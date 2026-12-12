@@ -2758,7 +2758,11 @@
 				"service_job": "Interventions",
 				"service_return": "Retours",
 				"service_unit": "Appareils client",
-				"skill": "Compétences"
+				"skill": "Compétences",
+				"sales_price": "Prix de vente",
+				"time_week": "Validation hebdomadaire",
+				"calendar": "Horaires de travail",
+				"machine_signal": "Machines"
 			},
 			"permissions": {
 				"project": {
@@ -3347,6 +3351,10 @@
 					"cancel": {
 						"label": "Annuler des ordres de fabrication",
 						"description": "Annuler les ordres de fabrication qui ne seront pas terminés."
+					},
+					"supervise": {
+						"label": "Superviser les ordres de fabrication",
+						"description": "Terminer une instruction de travail alors que des étapes obligatoires sont encore ouvertes, en indiquant un motif qui est conservé."
 					}
 				},
 				"work_instruction": {
@@ -3361,6 +3369,228 @@
 					"manage": {
 						"label": "Gérer les instructions de travail",
 						"description": "Rédiger, publier et archiver des instructions de travail."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Créer des clients",
+						"description": "Ajouter des clients."
+					},
+					"read": {
+						"label": "Voir les clients",
+						"description": "Voir les clients, leurs contacts et leurs adresses."
+					},
+					"update": {
+						"label": "Modifier les clients",
+						"description": "Modifier les clients, les contacts, les adresses et les références articles. Les listes de prix nécessitent aussi le droit de voir les prix de vente."
+					},
+					"delete": {
+						"label": "Supprimer des clients",
+						"description": "Supprimer les clients qui n'ont aucun document."
+					},
+					"share": {
+						"label": "Partager avec les clients",
+						"description": "Créer des liens de portail et indiquer les fichiers qu'un client peut ouvrir."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "Voir les prix de vente",
+						"description": "Voir les prix, remises et totaux sur les devis, les commandes et les listes de prix. Les marges nécessitent aussi le droit de voir les coûts."
+					},
+					"update": {
+						"label": "Modifier les listes de prix",
+						"description": "Modifier les listes de prix et leurs prix, ainsi que le prix de vente par défaut d'un article."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Créer des devis",
+						"description": "Créer des devis et des opportunités."
+					},
+					"read": {
+						"label": "Voir les devis",
+						"description": "Voir les devis et le suivi des opportunités."
+					},
+					"update": {
+						"label": "Modifier les devis",
+						"description": "Modifier les devis en brouillon et créer de nouvelles révisions."
+					},
+					"delete": {
+						"label": "Supprimer des devis",
+						"description": "Supprimer les devis en brouillon."
+					},
+					"send": {
+						"label": "Envoyer des devis",
+						"description": "Envoyer des devis, enregistrer la réponse du client et transformer un devis en commande."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Créer des commandes client",
+						"description": "Créer des commandes client."
+					},
+					"read": {
+						"label": "Voir les commandes client",
+						"description": "Voir les commandes client et ce qui a été expédié."
+					},
+					"update": {
+						"label": "Modifier les commandes client",
+						"description": "Modifier les commandes et lancer le travail qui produit leurs lignes."
+					},
+					"delete": {
+						"label": "Supprimer des commandes client",
+						"description": "Supprimer les commandes en brouillon."
+					},
+					"confirm": {
+						"label": "Confirmer des commandes client",
+						"description": "Confirmer les commandes, pour qu'elles puissent être expédiées et facturées."
+					},
+					"close": {
+						"label": "Clôturer des commandes client",
+						"description": "Clôturer, annuler et rouvrir des commandes."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Créer des factures",
+						"description": "Créer des factures à partir des commandes et des interventions."
+					},
+					"read": {
+						"label": "Voir les factures",
+						"description": "Voir les factures et ce que doivent les clients."
+					},
+					"update": {
+						"label": "Modifier les factures",
+						"description": "Modifier et supprimer les factures en brouillon."
+					},
+					"send": {
+						"label": "Envoyer des factures",
+						"description": "Envoyer des factures, les marquer comme payées et les annuler."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Créer des interventions",
+						"description": "Ouvrir des interventions."
+					},
+					"read": {
+						"label": "Voir les interventions",
+						"description": "Voir les interventions dans les projets accessibles."
+					},
+					"update": {
+						"label": "Modifier les interventions",
+						"description": "Modifier les interventions, enregistrer les pièces et le travail, et les terminer."
+					},
+					"delete": {
+						"label": "Supprimer des interventions",
+						"description": "Supprimer les interventions sur lesquelles rien n'est enregistré."
+					},
+					"dispatch": {
+						"label": "Planifier les interventions",
+						"description": "Planifier qui va sur quelle intervention et quand."
+					},
+					"bill": {
+						"label": "Facturer les interventions",
+						"description": "Voir et modifier ce qu'une intervention coûte au client, envoyer des estimations et établir sa facture."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Créer des appareils client",
+						"description": "Ajouter les produits que possèdent les clients."
+					},
+					"read": {
+						"label": "Voir les appareils client",
+						"description": "Voir les produits que possèdent les clients, avec leur garantie et leur historique."
+					},
+					"update": {
+						"label": "Modifier les appareils client",
+						"description": "Modifier les appareils, leur garantie et leur détenteur."
+					},
+					"delete": {
+						"label": "Supprimer des appareils client",
+						"description": "Supprimer les appareils sans historique."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Créer des retours",
+						"description": "Ouvrir des retours."
+					},
+					"read": {
+						"label": "Voir les retours",
+						"description": "Voir ce que les clients renvoient."
+					},
+					"update": {
+						"label": "Modifier les retours",
+						"description": "Réceptionner les retours et décider de ce qu'il en advient."
+					},
+					"delete": {
+						"label": "Supprimer des retours",
+						"description": "Supprimer les retours qui n'ont pas été réceptionnés."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "Voir le personnel",
+						"description": "Voir les profils, départements, postes et qui est absent. Jamais le motif."
+					},
+					"update": {
+						"label": "Modifier le personnel",
+						"description": "Modifier les profils, départements, postes, absences et champs de profil."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "Voir les compétences",
+						"description": "Voir les compétences, qui les possède et jusqu'à quand."
+					},
+					"update": {
+						"label": "Modifier les compétences",
+						"description": "Ajouter des compétences, enregistrer qui les possède et quel travail les exige."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "Voir les présences",
+						"description": "Voir les pointages de tout le monde. Chacun voit toujours les siens."
+					},
+					"update": {
+						"label": "Corriger les présences",
+						"description": "Ajouter et corriger des pointages, avec un motif."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Approuver les semaines",
+						"description": "Approuver et rouvrir la semaine de n'importe qui. Les responsables le peuvent toujours pour leurs propres équipes."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "Gérer les horaires de travail",
+						"description": "Modifier les jours fériés, les calendriers des sites et les horaires des postes de charge."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "Voir le planning",
+						"description": "Voir le plan, la charge par poste de charge et le plan d'affectation du personnel."
+					},
+					"update": {
+						"label": "Modifier le planning",
+						"description": "Planifier les ordres, les figer et les réordonner, et planifier qui travaille où."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "Voir les machines",
+						"description": "Voir ce que fait chaque machine en ce moment et ce qu'elle a fait."
+					},
+					"manage": {
+						"label": "Gérer les signaux machine",
+						"description": "Connecter des machines, remplacer leurs clés et régler le temps que personne n'a revendiqué."
 					}
 				}
 			},
@@ -5431,6 +5661,109 @@
 			"search": "Rechercher des permissions",
 			"title": "Qui peut faire quoi",
 			"via": "Par le rôle {{role}}"
+		},
+		"hub": {
+			"readOnly": "Seuls les administrateurs peuvent modifier ce paramètre.",
+			"projectSettings": "Paramètres du projet",
+			"overview": {
+				"nav": "Tous les paramètres",
+				"description": "Tous les paramètres de votre espace de travail, de ses applications et de votre compte, au même endroit. Recherchez ou choisissez un groupe.",
+				"open": "Aller à tous les paramètres",
+				"manageApps": "Activer ou désactiver des applications"
+			},
+			"groups": {
+				"workspace": "Espace de travail",
+				"workspaceDescription": "Nom, informations de l'entreprise, membres, numérotation et vos données.",
+				"work": "Travail",
+				"workDescription": "Le fonctionnement des projets et des tâches : labels, approbations et automatisation.",
+				"manufacturing": "Fabrication",
+				"manufacturingDescription": "Sites, unités et paramètres de chaque application que vous utilisez.",
+				"security": "Sécurité et accès",
+				"securityDescription": "Rôles et droits, appareils partagés et journal d'audit.",
+				"integrations": "Intégrations",
+				"integrationsDescription": "Webhooks, Slack, IA et agents.",
+				"account": "Compte",
+				"accountDescription": "Votre profil, votre langue, vos notifications et votre connexion.",
+				"instance": "Instance",
+				"instanceDescription": "Le serveur entier : connexion, e-mail, utilisateurs et état de santé."
+			},
+			"search": {
+				"label": "Rechercher dans les paramètres",
+				"placeholder": "Rechercher dans les paramètres",
+				"clear": "Effacer la recherche",
+				"results": "Paramètres trouvés",
+				"empty": "Aucun paramètre ne correspond",
+				"emptyHint": "Essayez un autre mot, par exemple devise, papier ou fuseau horaire."
+			},
+			"palette": {
+				"group": "Paramètres"
+			},
+			"module": {
+				"openApp": "Ouvrir {{app}}",
+				"unknown": "Il n'y a pas de page de paramètres ici. Elle appartient peut-être à une application absente de cette version.",
+				"offTitle": "{{app}} est désactivé",
+				"offDescription": "Activez-le dans Personnaliser la barre latérale pour l'utiliser et modifier ses paramètres.",
+				"noAccessTitle": "Vous ne pouvez pas voir ces paramètres",
+				"noAccessDescription": "Votre rôle n'inclut pas {{app}}. Demandez à un administrateur si vous en avez besoin."
+			},
+			"documents": {
+				"title": "Documents",
+				"description": "La façon dont chaque PDF est imprimé : devis, commandes, factures, commandes d'achat, bons et rapports.",
+				"paper": "Format de papier",
+				"paperDescription": "Automatique suit le fuseau horaire de l'espace de travail. Sans fuseau horaire, la langue de chaque lecteur décide. Un document déjà envoyé garde son format.",
+				"paperA4": "A4",
+				"paperLetter": "Lettre US",
+				"paperAutoIs": "Automatique ({{paper}})",
+				"paperAutoReader": "Automatique (selon la langue)",
+				"paperSaved": "Format de papier enregistré",
+				"paperSaveError": "Le format de papier n'a pas été enregistré. Réessayez.",
+				"companyElsewhere": "Le nom, l'adresse et le numéro fiscal de votre entreprise sont conservés à un seul endroit, Paramètres → Général, et imprimés sur chaque document.",
+				"openGeneral": "Ouvrir les informations de l'entreprise"
+			},
+			"keywords": {
+				"general": "nom, description, type d'espace de travail, projets, fabrication, fuseau horaire, jours ouvrés, jours fériés, pages publiques, e-mails, entreprise, adresse, taxe, TVA, devise, papier, A4, Letter, PDF, documents, supprimer, quitter, propriétaire",
+				"members": "personnes, inviter, utilisateurs, équipe, retirer",
+				"numbering": "numéros, séquence, préfixe, codes",
+				"billing": "forfait, abonnement, facture, paiement",
+				"exports": "export, télécharger, CSV, données",
+				"backups": "sauvegarde, restaurer, copie",
+				"trash": "supprimé, restaurer, corbeille",
+				"projects": "workflow, colonnes, statuts, estimations, réception, visibilité, intégrations, GitHub, écrans muraux",
+				"labels": "étiquettes, tags, couleurs",
+				"approvals": "politiques d'approbation, approbateurs, validation",
+				"automation": "règles, déclencheurs, automatique",
+				"aiSkills": "IA, compétences, prompts",
+				"aiMemory": "IA, mémoire, notes",
+				"sites": "usines, entrepôts, bureaux, emplacements",
+				"units": "unités de mesure, conversion, métrique, impérial",
+				"items": "pièces, publication, révisions, champs personnalisés, mode de numérotation",
+				"production": "ordres de fabrication, atelier, opérations, arrêts, motifs, postconsommation",
+				"scheduling": "plan, calendrier, horaires de travail, jours fériés, capacité",
+				"inventory": "stock, surlivraison, tolérance, comptages, emplacements, transferts, péremption",
+				"lots": "lots, numéros de série, traçabilité, rappel",
+				"purchasing": "fournisseurs, commandes d'achat, réception, tolérance, demandes, liens, champs personnalisés",
+				"sales": "clients, devis, commandes, factures, listes de prix, conditions, taxe, surlivraison, opportunités, règles, motifs",
+				"service": "interventions, garantie, estimations, planification, retours",
+				"quality": "NC, non-conformités, inspections, instruments de mesure, étalonnage",
+				"maintenance": "machines, postes de charge, demandes, préventive",
+				"people": "départements, postes, compétences, heures supplémentaires, absences, semaines, champs personnalisés",
+				"costing": "devise, facturable, date de verrouillage, taux, coûts",
+				"roles": "permissions, droits, accès, administrateur, membre, observateur",
+				"sharedDevices": "borne, kiosque, tablette, PIN, atelier, opérateurs",
+				"aiGovernance": "IA, politique, confidentialité, données, budget",
+				"auditLog": "historique, journal, qui a modifié",
+				"webhooks": "webhook, événements, HTTP, API",
+				"slack": "Slack, discussion, notifications",
+				"ai": "IA, modèles, fournisseur",
+				"agents": "IA, agents, connecteurs, MCP",
+				"information": "profil, nom, photo, e-mail",
+				"preferences": "langue, thème, sombre, clair, fuseau horaire, début de semaine, barre latérale",
+				"notifications": "e-mail, résumé, heures calmes, sons, push",
+				"security": "mot de passe, double authentification, sessions, PIN, clés d'accès",
+				"developer": "clés API, jetons, développeur",
+				"accountSlack": "Slack, personnel",
+				"instance": "serveur, connexion, e-mail, utilisateurs, administrateurs, santé, espaces de travail"
+			}
 		}
 	},
 	"navigation": {
@@ -5711,7 +6044,12 @@
 			"maintenance": "Mainte­nance",
 			"glossary": "Glossaire",
 			"moduleIntrosShown": "Les introductions des modules s'afficheront à nouveau.",
-			"showModuleIntros": "Réafficher les introductions des modules"
+			"showModuleIntros": "Réafficher les introductions des modules",
+			"about": "À propos de Margaya",
+			"aboutTitle": "À propos de Margaya",
+			"aboutVersion": "Version {{version}}",
+			"aboutLicense": "Margaya est un logiciel libre sous licence GNU Affero General Public License v3.0. Il repose sur des paquets open source, chacun sous sa propre licence.",
+			"thirdPartyNotices": "Mentions des logiciels tiers"
 		},
 		"focus": {
 			"menuLabel": "Mettre les notifications en pause",
@@ -5892,6 +6230,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée"
+			},
+			"supplier_approval_requested": {
+				"title": "Approuver le fournisseur {{supplierNumber}} {{supplierName}}",
+				"content": "Un fournisseur a été soumis à approbation. Approuvez-le ou refusez-le."
 			}
 		},
 		"reminderLeadTime": {
@@ -6050,7 +6392,8 @@
 				"purchase_order_late": "Une commande d'achat est en retard",
 				"supplier_quote_declined": "Un fournisseur a décliné une demande de devis",
 				"supplier_quote_submitted": "Un fournisseur a envoyé ses prix",
-				"operation_assigned": "vous a assigné une opération"
+				"operation_assigned": "vous a assigné une opération",
+				"supplier_approval_requested": "Quelqu'un a soumis un fournisseur à approbation"
 			},
 			"viewing": {
 				"archived": "Affichage des notifications archivées",
@@ -6078,7 +6421,8 @@
 				"close": "Fermer le résumé",
 				"generating": "Résumé en cours…"
 			},
-			"openOrder": "Ouvrir la commande"
+			"openOrder": "Ouvrir la commande",
+			"openSupplier": "Ouvrir le fournisseur"
 		}
 	},
 	"activity": {
@@ -10821,6 +11165,57 @@
 			"chartError": "Impossible de charger ce rapport",
 			"unpin": "Désépingler {{name}} de l'accueil",
 			"showing": "{{shown}} sur {{total}} affichés. Les autres se trouvent dans Analytics."
+		},
+		"plant": {
+			"title": "L'usine aujourd'hui",
+			"widgetTitle": "Usine",
+			"late_one": "{{count}} en retard",
+			"late_other": "{{count}} en retard",
+			"late_many": "{{count}} en retard",
+			"loadError": "Les chiffres de l'usine ne se sont pas chargés.",
+			"tiles": {
+				"workOrders": {
+					"title": "Ordres de fabrication",
+					"caption": "à échéance aujourd'hui",
+					"calm": "Rien à échéance aujourd'hui"
+				},
+				"machines": {
+					"title": "Machines",
+					"caption": "à l'arrêt maintenant",
+					"calm": "Toutes tournent"
+				},
+				"stock": {
+					"title": "Stock",
+					"caption": "sous le point de commande",
+					"calm": "Rien sous son minimum"
+				},
+				"ncrs": {
+					"title": "NC",
+					"caption": "ouvertes",
+					"calm": "Aucune NC ouverte"
+				},
+				"ship": {
+					"title": "À expédier",
+					"caption": "à échéance aujourd'hui",
+					"calm": "Rien à expédier aujourd'hui"
+				},
+				"deliveries": {
+					"title": "Livraisons attendues",
+					"caption": "à échéance aujourd'hui",
+					"calm": "Rien à échéance aujourd'hui"
+				},
+				"myWork": {
+					"title": "Mon travail",
+					"caption": "ouvert",
+					"calm": "Rien ne vous est assigné"
+				}
+			},
+			"empty": {
+				"title": "Aucune application d'usine à afficher pour l'instant",
+				"description": "Activez des applications comme Production ou Stocks, et leurs chiffres s'affichent ici.",
+				"askAdmin": "Demandez à un administrateur d'activer des applications comme Production ou Stocks.",
+				"action": "Personnaliser la barre latérale"
+			}
 		}
 	},
 	"intake": {
@@ -25801,7 +26196,8 @@
 				"moreCenters_other": "Et {{count}} autres postes de charge",
 				"noPlan": "Il n'y a pas encore de planning.",
 				"title": "Planning de production",
-				"unplanned": "non planifié"
+				"unplanned": "non planifié",
+				"nothingPlanned": "Rien de planifié"
 			}
 		},
 		"editor": {
@@ -26632,7 +27028,8 @@
 			"previous": "Précédent",
 			"reversal": "Extourne",
 			"reversed": "Extournée",
-			"title": "Registre des coûts"
+			"title": "Registre des coûts",
+			"noRate": "Aucun taux"
 		},
 		"lock": {
 			"timeRefused": "Ce jour est verrouillé pour les coûts ; son temps ne peut donc plus changer."
@@ -26675,7 +27072,8 @@
 			"priceTime": "Valoriser ce temps",
 			"priceTimeDone": "Temps valorisé",
 			"priceTimeError": "Impossible de valoriser le temps. Réessayez.",
-			"priceTimeNone": "Aucun temps n'a pu être valorisé. Ajoutez un taux qui couvre ces jours, ou ramenez la date de verrouillage à un jour antérieur."
+			"priceTimeNone": "Aucun temps n'a pu être valorisé. Ajoutez un taux qui couvre ces jours, ou ramenez la date de verrouillage à un jour antérieur.",
+			"production": "Inclut {{amount}} de temps de production issu des ordres de fabrication, valorisé dans leur propre registre de coûts."
 		},
 		"projects": {
 			"actual": "Réel",
@@ -26785,9 +27183,23 @@
 			"ownAndSubtasks_many": "{{own}} sur cette tâche, le reste sur {{count}} sous-tâches.",
 			"ownAndSubtasks_one": "{{own}} sur cette tâche, le reste sur {{count}} sous-tâche.",
 			"ownAndSubtasks_other": "{{own}} sur cette tâche, le reste sur {{count}} sous-tâches.",
-			"unavailable": "Indisponible"
+			"unavailable": "Indisponible",
+			"production": "Temps de production"
 		},
-		"title": "Coûts"
+		"title": "Coûts",
+		"exchange": {
+			"title": "Taux de change",
+			"hint": "Ce que vaut une unité d'une devise en {{company}}, la devise de l'entreprise. Les ordres de fabrication les utilisent quand les taux ci-dessus sont dans une autre devise. Chaque coût conserve le taux qu'il a utilisé.",
+			"empty": "Aucun taux de change pour l'instant.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Devise",
+			"rate": "Valeur en {{company}}",
+			"add": "Ajouter un taux de change",
+			"added": "Taux de change ajouté",
+			"deleted": "Taux de change retiré",
+			"delete": "Retirer le taux {{currency}}",
+			"saveError": "Le taux de change n'a pas pu être enregistré."
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -27485,6 +27897,10 @@
 			"turnedOff": "Désactivée",
 			"turnOff": "Désactiver",
 			"turnOn": "Réactiver"
+		},
+		"webhookFamily": {
+			"label": "Maintenance",
+			"description": "Ordres de maintenance et postes de charge qui tombent en panne ou redémarrent. Jamais les coûts."
 		}
 	},
 	"quality": {
@@ -27792,7 +28208,12 @@
 			"note": "Note",
 			"notePlaceholder": "Où elle se trouve, ou pourquoi cette décision a été prise",
 			"openItem": "Ouvrir l'article {{item}}",
-			"save": "Enregistrer"
+			"save": "Enregistrer",
+			"holdSuggested": "La matière concernée devrait être bloquée, mais la personne qui l'a indiquée n'a peut-être pas le droit de bloquer des lots. La bloquer maintenant ?",
+			"holdSuggestedAsk": "La matière concernée devrait être bloquée. Demandez à une personne autorisée à bloquer des lots de la bloquer.",
+			"holdSuggestedBadge": "Blocage suggéré",
+			"holdLots": "Bloquer les lots",
+			"lotsHeld": "Lots bloqués"
 		},
 		"links": {
 			"add": "Lier",
@@ -27946,7 +28367,8 @@
 			"dispositionSetNamed": "a pris une décision pour {{name}} : {{decision}}",
 			"lineAddedNamed": "a ajouté de la matière concernée : {{name}}",
 			"lineRemovedNamed": "a retiré de la matière concernée : {{name}}",
-			"lineUpdatedNamed": "a modifié la matière concernée : {{name}}"
+			"lineUpdatedNamed": "a modifié la matière concernée : {{name}}",
+			"lotsHeld": "a bloqué les lots indiqués"
 		},
 		"list": {
 			"clearFilters": "Effacer les filtres",
@@ -27964,6 +28386,24 @@
 			"openedBy": "Ouverte par",
 			"status": "Statut",
 			"title": "Rapport de non-conformité"
+		},
+		"templates": {
+			"title": "Modèles de NC",
+			"description": "Des préréglages pour les problèmes récurrents. En choisir un remplit une nouvelle NC ; chaque champ reste modifiable.",
+			"empty": "Aucun modèle pour l'instant.",
+			"add": "Nouveau modèle",
+			"newTitle": "Nouveau modèle de NC",
+			"editTitle": "Modifier le modèle de NC",
+			"dialogDescription": "Ne remplissez que ce qui est toujours identique. Une nouvelle NC reprend ces valeurs.",
+			"name": "Nom du modèle",
+			"namePlaceholder": "Par exemple : Surface rayée",
+			"lineDescription": "Première matière concernée",
+			"notSet": "Non défini",
+			"saved": "Modèle enregistré",
+			"editNamed": "Modifier {{name}}",
+			"deleteNamed": "Supprimer {{name}}",
+			"use": "Modèle",
+			"none": "Aucun modèle"
 		}
 	},
 	"records": {
@@ -28187,6 +28627,10 @@
 			"remove": "Retirer le tag {{tag}}",
 			"saveFailed": "Impossible d'enregistrer les tags",
 			"title": "Tags"
+		},
+		"webhookFamily": {
+			"label": "Enregistrements des applications",
+			"description": "Tâches liées, fichiers ajoutés et commentaires sur tout enregistrement d'application. Identifiants uniquement."
 		}
 	},
 	"approvalPolicies": {
@@ -28323,7 +28767,7 @@
 				"pending": "En attente d'approbation",
 				"rejected": "Refusée"
 			},
-			"afterRejection": "Repassez-la en brouillon, modifiez ce qui a été demandé, puis envoyez-la de nouveau en revue.",
+			"afterRejection": "Elle est repassée en brouillon. Modifiez ce qui a été demandé et renvoyez-la en revue, ou annulez-la.",
 			"decide": "Approuver ou refuser",
 			"lastReview": "Dernière revue",
 			"view": "Ouvrir l'approbation"
@@ -29485,12 +29929,14 @@
 			"bomsWillChange": "Les nomenclatures passeront à {{name}} (lignes : {{lines}}, articles : {{parents}}). Lignes laissées telles quelles : {{skipped}}.",
 			"changeFrozen": "Cet article dépend d'une demande de modification en revue ou approuvée ; il est donc figé. Repassez la demande de modification en brouillon pour le modifier.",
 			"stillUsed": "{{name}} est encore utilisé dans des nomenclatures (lignes : {{lines}}, articles : {{parents}}). Elles le conservent tant que vous ne les modifiez pas.",
-			"unitConverted": "Des lignes de nomenclature se convertissent dans l'unité actuelle de {{name}} ou sont en revue (lignes : {{lines}}). Modifiez ou retirez d'abord ces lignes.",
-			"unitInUse": "{{name}} est utilisé dans des nomenclatures (lignes : {{lines}}, articles : {{parents}}). Les valeurs des quantités ne changent pas et seront comptées dans la nouvelle unité.",
 			"hasMovements": "{{name}} a des mouvements de stock : son unité et son suivi ne peuvent plus changer. Créez plutôt un nouvel article.",
 			"inOpenStockWork": "{{name}} figure dans un document de stock ou un comptage encore ouvert. Terminez-le ou supprimez-le d'abord.",
 			"onOpenOrders": "{{name}} figure dans des commandes d'achat qui se convertissent dans son unité. Clôturez-les ou retirez d'abord les lignes.",
-			"plannedInUnit": "Des minimums, des cartes kanban ou des articles fournisseur pour {{name}} sont saisis dans son unité. Leurs valeurs restent et compteront dans la nouvelle unité."
+			"plannedInUnit": "Des minimums, des cartes kanban ou des articles fournisseur pour {{name}} sont saisis dans son unité. Leurs valeurs restent et compteront dans la nouvelle unité.",
+			"unitInBoms": "{{name}} figure dans les nomenclatures de {{boms}}. Retirez-le de ces nomenclatures avant de changer son unité.",
+			"unitInBomsMore_one": "{{name}} figure dans les nomenclatures de {{boms}} et de {{count}} autre. Retirez-le de ces nomenclatures avant de changer son unité.",
+			"unitInBomsMore_other": "{{name}} figure dans les nomenclatures de {{boms}} et de {{count}} autres. Retirez-le de ces nomenclatures avant de changer son unité.",
+			"unitInBomsMore_many": "{{name}} figure dans les nomenclatures de {{boms}} et de {{count}} autres. Retirez-le de ces nomenclatures avant de changer son unité."
 		},
 		"revision": {
 			"initial": "Première révision",
@@ -29505,7 +29951,12 @@
 			"obsoleted": "{{code}} est désormais obsolète",
 			"release": "Publier",
 			"released": "{{code}} publié",
-			"releasedOn": "Publiée le {{date}}"
+			"releasedOn": "Publiée le {{date}}",
+			"releaseTitle": "Publier {{code}} ?",
+			"releaseDescription": "Elle devient la révision en vigueur de son numéro.",
+			"useInBoms_one": "Utiliser cette révision dans la {{count}} ligne de nomenclature qui en utilise une plus ancienne",
+			"useInBoms_other": "Utiliser cette révision dans les {{count}} lignes de nomenclature qui en utilisent une plus ancienne",
+			"useInBoms_many": "Utiliser cette révision dans les {{count}} lignes de nomenclature qui en utilisent une plus ancienne"
 		},
 		"role": {
 			"material": "Utilise",
@@ -29633,6 +30084,10 @@
 			"outdated_many": "{{count}} de lignes de nomenclature utilisent encore une autre révision de cet article.",
 			"outdated_one": "{{count}} ligne de nomenclature utilise encore une autre révision de cet article.",
 			"outdated_other": "{{count}} lignes de nomenclature utilisent encore une autre révision de cet article."
+		},
+		"webhookFamily": {
+			"label": "Articles",
+			"description": "Articles ajoutés, modifiés, publiés ou supprimés, et nouvelles méthodes de fabrication. Jamais les coûts."
 		}
 	},
 	"moduleIntro": {
@@ -30076,6 +30531,23 @@
 				"issueBore": "Exemple : Diamètre d'alésage au-dessus de la tolérance",
 				"issueSupplier": "Exemple : Lot fournisseur avec des carters rayés",
 				"projectName": "Exemple : Non-conformités"
+			},
+			"plant": {
+				"siteName": "Usine d'exemple",
+				"workCenterCut": "Exemple : Découpe laser",
+				"workCenterAssembly": "Exemple : Établi de montage",
+				"partPlate": "Exemple : Tôle d'acier 3 mm",
+				"partBolt": "Exemple : Vis M6 × 20",
+				"partFoot": "Exemple : Pied en caoutchouc",
+				"productName": "Exemple : Ensemble support",
+				"operationCut": "Découper et plier la tôle",
+				"operationAssemble": "Monter les vis et les pieds",
+				"binName": "Exemple : Étagère à pièces",
+				"stockReference": "Stock initial d'exemple",
+				"supplierName": "Fournisseur d'exemple",
+				"customerName": "Client d'exemple",
+				"projectName": "Exemple : Production",
+				"machineName": "Exemple : Signal de la découpe laser"
 			}
 		},
 		"sampleData": {
@@ -30450,7 +30922,7 @@
 				"binsAll": "Aucun emplacement choisi : tout le site est compté.",
 				"binsBelow": "Tout ce qui se trouve sous un emplacement choisi est aussi compté.",
 				"blind": "Comptage à l'aveugle",
-				"blindHint": "Les pages de comptage n'affichent pas la quantité attendue par le système, pour que personne ne la recopie. Les personnes qui ont accès à la liste du stock l'y voient toujours.",
+				"blindHint": "Les personnes qui comptent ne voient pas la quantité attendue par le système, pour que personne ne recopie le chiffre. Les responsables autorisés à valider les comptages la voient toujours, tout comme la liste du stock.",
 				"cancel": "Annuler",
 				"categories": "Catégories d'articles",
 				"create": "Créer le comptage",
@@ -30627,7 +31099,8 @@
 				"started": "Démarré",
 				"task": "Tâche",
 				"title": "Propriétés",
-				"yes": "Oui"
+				"yes": "Oui",
+				"blindManager": "Masquée aux personnes qui comptent ; vous la voyez"
 			},
 			"search": "Rechercher des comptages",
 			"siteAll": "Tous les sites",
@@ -30675,12 +31148,12 @@
 				"whichBatch": "Lot",
 				"whichSerial": "Numéro de série"
 			},
-			"approvalBanner": "En attente d'approbation. Le stock change une fois le document approuvé et validé.",
+			"approvalBanner": "En attente d'approbation. Il sera validé automatiquement une fois approuvé.",
 			"approvalPolicy": {
 				"description": "Un ajustement ou une mise au rebut attend une approbation avant de modifier le stock.",
 				"name": "Ajustements de stock"
 			},
-			"approvedBanner": "Approuvé. Validez-le pour modifier le stock.",
+			"approvedBanner": "Approuvé, mais il n'a pas pu être validé automatiquement : le stock a changé depuis. Validez-le pour voir pourquoi.",
 			"audit": {
 				"category": "Stocks",
 				"corrected": "A corrigé un document de stock validé",
@@ -30791,7 +31264,8 @@
 				"shipped": "a envoyé les marchandises",
 				"submitted": "a envoyé le document pour approbation",
 				"voided": "a annulé le document : {{reason}}",
-				"withdrawn": "a repassé le document en brouillon"
+				"withdrawn": "a repassé le document en brouillon",
+				"autoPostRefused": "a été approuvé, mais n'a pas pu être validé automatiquement"
 			},
 			"inspection": {
 				"failed": "Non conforme",
@@ -31093,7 +31567,12 @@
 			"sourceWorkOrder": "Ordre de fabrication",
 			"sourceReturn": "Retour client",
 			"sourceSalesOrder": "Commande client",
-			"sourceServiceJob": "Intervention"
+			"sourceServiceJob": "Intervention",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} a été approuvé mais pas validé",
+				"notPostedContent": "Le stock a changé depuis son envoi. Ouvrez-le et validez-le à nouveau.",
+				"notPostedVerb": "Un ajustement approuvé n'a pas été validé"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "Un réapprovisionnement est déjà en cours",
@@ -31639,7 +32118,10 @@
 				"below": "Sous le minimum",
 				"in_stock": "En stock",
 				"negative": "Sous zéro"
-			}
+			},
+			"expired": "Périmé",
+			"expiredOf": "Périmé : {{quantity}}",
+			"expiredIn": "Périmé : {{quantity}}"
 		},
 		"tabs": {
 			"counts": "Comptages",
@@ -31650,7 +32132,11 @@
 			"settings": "Paramètres",
 			"stock": "Stock"
 		},
-		"title": "Stocks"
+		"title": "Stocks",
+		"webhookFamily": {
+			"label": "Stock",
+			"description": "Documents de stock validés, annulés ou corrigés, transferts expédiés et comptages validés. Jamais les quantités ni les valeurs."
+		}
 	},
 	"itemCost": {
 		"cancel": "Annuler",
@@ -32084,7 +32570,8 @@
 				"submit": "Réceptionner",
 				"title": "Réceptionner {{number}}",
 				"toCome": "{{quantity}} sur {{ordered}} à recevoir",
-				"usualLocation": "Emplacement habituel"
+				"usualLocation": "Emplacement habituel",
+				"savePrices": "Enregistrer ces prix dans la liste de prix du fournisseur"
 			},
 			"release": {
 				"ask": "Demander l'approbation",
@@ -32192,6 +32679,10 @@
 			"withdraw": {
 				"description": "La demande d'approbation prend fin et vous pouvez de nouveau modifier la commande.",
 				"title": "Reprendre la commande ?"
+			},
+			"webhookFamily": {
+				"label": "Commandes d'achat",
+				"description": "Commandes créées, émises, envoyées, confirmées, réceptionnées ou supprimées. Jamais les prix."
 			}
 		},
 		"public": {
@@ -32278,7 +32769,8 @@
 				"to": "À l'attention de {{supplier}}",
 				"total": "Total",
 				"unitPrice": "Prix unitaire",
-				"validUntil": "Prix valables jusqu'au"
+				"validUntil": "Prix valables jusqu'au",
+				"buyer": "Acheteur : {{name}}"
 			},
 			"retry": "Réessayer",
 			"tooMany": "Trop de tentatives. Veuillez patienter une minute, puis réessayer.",
@@ -32707,7 +33199,9 @@
 				"description": "Où l'on demande des achats.",
 				"project": "Projet pour les demandes",
 				"projectHint": "Chaque tâche ouverte de ce projet apparaît dans l'onglet Demandes. Le projet lui-même fonctionne comme avant.",
-				"title": "Demandes d'achat"
+				"title": "Demandes d'achat",
+				"doneOnOrder": "Marquer les demandes comme terminées à la commande",
+				"doneOnOrderHint": "Déplace la tâche de la demande vers la première colonne terminée du projet dès que sa commande d'achat est créée. La commande reste liée."
 			},
 			"saved": "Paramètres enregistrés",
 			"saveError": "Le paramètre n'a pas été enregistré. Réessayez.",
@@ -33072,6 +33566,10 @@
 				"inactive": "Désactivé",
 				"pending": "En attente d'approbation",
 				"rejected": "Refusé"
+			},
+			"webhookFamily": {
+				"label": "Fournisseurs",
+				"description": "Fournisseurs ajoutés, modifiés, approuvés ou supprimés. Jamais les prix."
 			}
 		},
 		"tabs": {
@@ -33616,7 +34114,7 @@
 			"noWork": "Aucun temps pour le moment",
 			"ofEstimate": "sur {{amount}}",
 			"operations": "Par opération",
-			"otherCurrency": "Le temps passé sur cet ordre n'est pas valorisé. Les taux sont en {{rates}}, cet ordre est en {{currency}}, et rien n'est converti.",
+			"otherCurrency": "Le temps passé sur cet ordre n'est pas valorisé. Les taux sont en {{rates}}, cet ordre est en {{currency}}, et aucun taux de change ne les relie. Ajoutez-en un dans Coûts → Taux.",
 			"partUnpriced": "{{value}} sans coût pour le moment",
 			"perPiece": "Coût par pièce bonne",
 			"planned": "Prévu {{value}}",
@@ -33944,6 +34442,17 @@
 				"saved": "Motif enregistré.",
 				"since": "Arrêté {{time}}",
 				"title": "Pourquoi le travail s'est-il arrêté ?"
+			},
+			"down": {
+				"open": "Machine à l'arrêt",
+				"title": "{{name}} est à l'arrêt",
+				"hint": "La maintenance est prévenue immédiatement. Aucun nouveau travail ne démarre ici, et le plan exclut cette machine jusqu'à sa réparation.",
+				"note": "Quel est le problème ?",
+				"send": "Signaler l'arrêt",
+				"done": "{{name}} est signalée à l'arrêt. La maintenance est prévenue.",
+				"already": "{{name}} était déjà signalée à l'arrêt.",
+				"noProject": "La maintenance ne peut pas encore être prévenue. Demandez à un administrateur de choisir un projet pour les demandes de l'atelier dans les paramètres de Maintenance.",
+				"failed": "Impossible de signaler l'arrêt de la machine. Réessayez."
 			}
 		},
 		"instructions": {
@@ -34370,7 +34879,11 @@
 				"takeBackOne": "Annuler {{number}}",
 				"takeBackTitle": "Annuler {{number}} ?",
 				"takenBack": "Annulé",
-				"takenBackToast": "{{number}} a été annulé"
+				"takenBackToast": "{{number}} a été annulé",
+				"undo": "Annuler",
+				"undoOne": "Annuler {{number}}",
+				"undoUntil": "Vous pouvez annuler votre propre sortie jusqu'à {{time}}",
+				"undoDescription": "Votre propre sortie peut être annulée pendant une heure. La matière revient en stock et quitte cet ordre. Le motif est facultatif."
 			},
 			"picking": {
 				"action": "Créer une liste de prélèvement",
@@ -34871,7 +35384,12 @@
 			},
 			"search": "Trouver une opération, un ordre ou un article",
 			"toTop": "Placer en tête",
-			"up": "Monter"
+			"up": "Monter",
+			"statusMove": {
+				"refused": "{{name}} ne peut pas être déplacé vers {{status}}. Faites-le glisser vers {{running}} pour le démarrer, ou vers {{paused}} pour le mettre en pause.",
+				"started": "{{name}} démarré",
+				"paused": "{{name}} en pause"
+			}
 		},
 		"records": {
 			"cancel": "Annuler",
@@ -35073,7 +35591,9 @@
 				"warn": "Avertir d'abord"
 			},
 			"requireStopReason": "Toujours demander pourquoi le travail s'est arrêté",
-			"requireStopReasonHint": "Quand quelqu'un met le travail en pause, la page de l'opération demande d'abord un motif. L'arrêt d'un chronomètre n'est jamais bloqué."
+			"requireStopReasonHint": "Quand quelqu'un met le travail en pause, la page de l'opération demande d'abord un motif. L'arrêt d'un chronomètre n'est jamais bloqué.",
+			"backflushScrap": "Consommer la matière des pièces rebutées",
+			"backflushScrapHint": "La matière automatique sort du stock pour chaque pièce produite, rebuts compris. Désactivé : uniquement pour les bonnes pièces réceptionnées."
 		},
 		"status": {
 			"cancelled": "Annulé",
@@ -35159,7 +35679,16 @@
 			"waiting": "En attente de votre réponse"
 		},
 		"title": "Vos commandes",
-		"yourReference": "Votre référence {{reference}}"
+		"yourReference": "Votre référence {{reference}}",
+		"invoices": {
+			"title": "Factures à payer",
+			"open": "À payer",
+			"overdue": "En retard",
+			"dated": "Datée du {{date}}",
+			"due": "Échéance le {{date}}",
+			"forOrder": "Pour la commande {{number}}",
+			"total": "Total TTC"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -35817,7 +36346,11 @@
 				"weeklyHours": "Heures par semaine",
 				"weeklyHoursHint": "Utilisé pour les personnes sans horaire propre.",
 				"weekSignOff": "Validation hebdomadaire des heures",
-				"weekSignOffHint": "Les heures de chaque semaine sont remises puis approuvées."
+				"weekSignOffHint": "Les heures de chaque semaine sont remises puis approuvées.",
+				"overtimePer": "Compter les heures supplémentaires par",
+				"overtimePerHint": "Semaine : les heures au-delà des heures prévues de la semaine. Jour : les heures au-delà des heures prévues de chaque jour, additionnées.",
+				"perWeek": "Semaine",
+				"perDay": "Jour"
 			},
 			"loading": "Chargement des paramètres",
 			"name": "Nom",
@@ -36054,6 +36587,10 @@
 				"label": "Vue des compétences",
 				"list": "Liste",
 				"matrix": "Matrice"
+			},
+			"order": {
+				"title": "Compétences",
+				"hint": "Validez une compétence pour une personne qui l'a démontrée lors du travail sur cet ordre."
 			}
 		},
 		"tabs": {
@@ -36149,7 +36686,11 @@
 				"returned": "Consultez le motif, modifiez la semaine du {{day}} et remettez-la à nouveau.",
 				"returnedTitle": "Votre semaine vous a été renvoyée",
 				"submitted": "La semaine du {{day}} attend votre approbation.",
-				"submittedTitle": "{{personName}} a remis une semaine"
+				"submittedTitle": "{{personName}} a remis une semaine",
+				"waitingTitle": "Des semaines attendent votre approbation",
+				"waiting_one": "{{count}} semaine remise attend votre approbation.",
+				"waiting_other": "{{count}} semaines remises attendent votre approbation.",
+				"waiting_many": "{{count}} semaines remises attendent votre approbation."
 			},
 			"perDay": "Temps par jour",
 			"reopen": {
@@ -36634,6 +37175,12 @@
 			"webhookFamily": {
 				"description": "Une facture a été envoyée, payée ou annulée. Jamais avec un montant.",
 				"label": "Factures"
+			},
+			"notice": {
+				"overdueTitle": "La facture {{invoiceNumber}} est en retard de paiement",
+				"overdueVerb": "Une facture est en retard de paiement",
+				"overdueContent": "{{customerName}} ne l'a pas payée à la date d'échéance.",
+				"open": "Ouvrir la facture"
 			}
 		},
 		"noAccess": {
@@ -37677,7 +38224,7 @@
 			"totals": {
 				"cost": "Coût",
 				"from": "Total à partir de",
-				"fromHint": "Certaines lignes ont plusieurs quantités. Ce total retient la plus petite de chacune.",
+				"fromHint": "Certaines lignes ont plusieurs quantités. Ce total retient le plus petit total de chacune.",
 				"internal": "Seules les personnes autorisées à voir les coûts voient ceci.",
 				"margin": "Marge",
 				"subtotal": "Sous-total",
@@ -37791,7 +38338,10 @@
 				"promisedDateHint": "Une commande ne peut pas être confirmée sans date promise sur chaque ligne.",
 				"terms": "Conditions des commandes",
 				"workProject": "Projet pour le travail des commandes",
-				"workProjectHint": "Les tâches créées à partir des lignes de commande arrivent ici."
+				"workProjectHint": "Les tâches créées à partir des lignes de commande arrivent ici.",
+				"overShipment": "Tolérance de surlivraison",
+				"overShipmentHint": "Quantité supplémentaire par rapport à la commande pouvant être expédiée sur une ligne, en pourcentage. 0 signifie jamais plus que la quantité commandée.",
+				"overShipmentUnavailable": "La tolérance ne peut pas être chargée pour le moment. Réessayez plus tard."
 			},
 			"pipeline": {
 				"description": "Chaque tâche de ce projet est une opportunité. Ses colonnes sont les étapes.",
@@ -39270,6 +39820,629 @@
 			"webhookFamily": {
 				"description": "Un appareil est ajouté, modifié, transféré, expédié ou retiré du service.",
 				"label": "Appareils client"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "À quoi sert cet espace de travail ?",
+		"hint": "Ce choix détermine les applications de départ et l'écran d'accueil. Vous pourrez le modifier plus tard dans les Paramètres.",
+		"kinds": {
+			"projects": {
+				"title": "Projets",
+				"description": "Planifiez et suivez le travail avec votre équipe."
+			},
+			"manufacturing": {
+				"title": "Fabrication",
+				"description": "Pilotez une usine : articles, stock, production et qualité."
+			},
+			"both": {
+				"title": "Les deux",
+				"description": "Les projets et l'usine dans un même espace de travail."
+			}
+		},
+		"setting": {
+			"title": "Type d'espace de travail",
+			"description": "Détermine les applications suggérées et la page sur laquelle s'ouvre l'Accueil. Chaque application reste activable une à une dans Personnaliser la barre latérale, et rien n'est jamais supprimé.",
+			"onlyAdmins": "Seuls les administrateurs peuvent modifier ce paramètre."
+		},
+		"switch": {
+			"title": "Passer à {{kind}} ?",
+			"description": "Voici ce qui change. Rien n'est supprimé.",
+			"turnOn": "Activées",
+			"turnOff": "Masquées",
+			"turnOffNote": "Leurs enregistrements sont conservés. Réactivez-les à tout moment dans Personnaliser la barre latérale.",
+			"kept": "Restent activées",
+			"noAppChange": "Aucune application ne change. Seul l'Accueil change.",
+			"homePlant": "L'Accueil s'ouvrira sur le tableau de bord de l'usine.",
+			"homeWork": "L'Accueil s'ouvrira sur votre travail.",
+			"confirm": "Passer à {{kind}}",
+			"done": "Cet espace de travail est désormais de type {{kind}}.",
+			"error": "Le type d'espace de travail n'a pas changé. Réessayez.",
+			"previewError": "L'aperçu des changements ne s'est pas chargé.",
+			"neededBy": "{{app}} en a besoin."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "Travail",
+			"make": "Fabriquer",
+			"stock": "Stock",
+			"buy": "Achats",
+			"sell": "Ventes",
+			"quality": "Qualité",
+			"maintenance": "Maintenance",
+			"people": "Personnel"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "Travail",
+			"make": "Fabriquer",
+			"stock": "Stock",
+			"buy": "Achats",
+			"sell": "Ventes",
+			"quality": "Qualité",
+			"maintenance": "Maintenance",
+			"people": "Personnel",
+			"admin": "Administration",
+			"searchPlaceholder": "Rechercher des permissions",
+			"showAll": "Afficher toutes les applications",
+			"noMatches": "Aucune permission ne correspond.",
+			"allInGroup": "Tout ce groupe",
+			"allInGroupFor": "Toutes les permissions de {{area}}",
+			"count_one": "{{on}} sur {{count}} activée",
+			"count_other": "{{on}} sur {{count}} activées",
+			"count_many": "{{on}} sur {{count}} activées"
+		},
+		"templates": {
+			"fromTemplate": "À partir d'un modèle",
+			"menuLabel": "Nouveau rôle à partir d'un modèle",
+			"planner": {
+				"name": "Planificateur",
+				"description": "Planifie les ordres de fabrication, le planning et les horaires de travail."
+			},
+			"operator": {
+				"name": "Opérateur",
+				"description": "Réalise le travail à l'atelier, suit les instructions et déplace le stock."
+			},
+			"warehouse": {
+				"name": "Magasin",
+				"description": "Réceptionne, déplace, compte et expédie le stock."
+			},
+			"buyer": {
+				"name": "Acheteur",
+				"description": "Travaille avec les fournisseurs, les demandes de devis et les commandes d'achat."
+			},
+			"sales": {
+				"name": "Commercial",
+				"description": "Gère les clients, les listes de prix, les devis et les commandes."
+			},
+			"technician": {
+				"name": "Technicien",
+				"description": "Réalise les interventions, les retours et la maintenance."
+			},
+			"quality_inspector": {
+				"name": "Inspecteur qualité",
+				"description": "Ouvre et tranche les NC, bloque les lots et étalonne les instruments de mesure."
+			},
+			"plant_manager": {
+				"name": "Directeur d'usine",
+				"description": "Pilote l'usine, sans les membres, les rôles ni les paramètres de l'espace de travail."
+			}
+		},
+		"matrix": {
+			"title": "Matrice des permissions",
+			"description": "Tous les rôles côte à côte. Lecture seule : modifiez un rôle ci-dessus.",
+			"download": "Télécharger en CSV",
+			"area": "Domaine",
+			"resource": "Ressource",
+			"permission": "Permission",
+			"yes": "Oui",
+			"no": "Non"
+		}
+	},
+	"tips": {
+		"none": "Aucune astuce pour cette page pour l'instant.",
+		"card": {
+			"counter": "Astuce {{current}} sur {{total}}",
+			"next": "Suivant",
+			"back": "Retour",
+			"done": "Terminé",
+			"skip": "Passer",
+			"never": "Ne plus afficher",
+			"offToast": "Les astuces de page sont désactivées. Réactivez-les depuis l'Aide."
+		},
+		"help": {
+			"show": "Afficher les astuces de cette page",
+			"turnOn": "Réactiver les astuces de page",
+			"turnedOn": "Les astuces de page sont de nouveau activées."
+		},
+		"sets": {
+			"home": {
+				"rail": "Cette barre ouvre chaque partie de l'espace de travail : <b>Accueil</b>, votre travail, les projets et les applications activées.",
+				"search": "Appuyez sur <b>Ctrl K</b> ou cliquez ici pour trouver n'importe quoi ou lancer une commande.",
+				"widgets": "Cliquez sur <b>Gérer les widgets</b> pour choisir ce qu'affiche votre accueil."
+			},
+			"myWork": {
+				"tabs": "Tout ce qui vous est assigné, regroupé par échéance. Changez de vue ici."
+			},
+			"inbox": {
+				"tabs": "Les mentions, assignations et mises à jour arrivent ici. Ouvrez-en une pour y accéder."
+			},
+			"projects": {
+				"new": "Cliquez sur <b>Créer un projet</b> pour en démarrer un à partir d'un modèle ou de zéro."
+			},
+			"board": {
+				"views": "Passez de <b>Tableau</b> à <b>Liste</b>, <b>Calendrier</b> ou aux autres vues de ce projet.",
+				"add": "Cliquez sur <b>+</b> en haut d'une colonne pour y ajouter une tâche.",
+				"filters": "Utilisez <b>Filtre</b> et <b>Affichage</b> pour restreindre le tableau et choisir ce que montrent les cartes."
+			},
+			"backlog": {
+				"views": "La vue liste affiche chaque tâche sur une ligne. Changez de vue ici.",
+				"filters": "Utilisez <b>Filtre</b> et <b>Affichage</b> pour restreindre la liste et choisir ses colonnes."
+			},
+			"task": {
+				"title": "Cliquez sur le titre ou la description pour les modifier. Les changements s'enregistrent d'eux-mêmes.",
+				"properties": "Définissez ici le statut, les personnes, les dates et les labels.",
+				"activity": "Commentez ici. Tapez <b>@</b> pour mentionner quelqu'un."
+			},
+			"pages": {
+				"new": "Cliquez sur <b>Nouvelle page</b> pour rédiger des notes, des spécifications ou des guides à côté du travail."
+			},
+			"page": {
+				"editor": "Tapez <b>/</b> pour les titres, listes, tableaux, images et plus encore."
+			},
+			"whiteboards": {
+				"new": "Cliquez sur <b>Nouveau tableau blanc</b> pour esquisser, planifier ou animer un atelier ensemble."
+			},
+			"whiteboard": {
+				"toolbar": "Choisissez un outil ici : stylo, formes, notes adhésives, texte et cadres."
+			},
+			"settings": {
+				"search": "Recherchez n'importe quel paramètre par son nom.",
+				"nav": "Les paramètres sont regroupés : espace de travail, travail, fabrication, sécurité, intégrations et votre compte."
+			},
+			"inspections": {
+				"new": "Cliquez sur <b>Commencer l'inspection</b> pour remplir une liste de contrôle."
+			},
+			"inspection": {
+				"page": "Répondez à chaque contrôle. Un contrôle non conforme peut ouvrir une NC."
+			},
+			"assets": {
+				"new": "Cliquez sur <b>Ajouter</b> pour enregistrer un outil, une machine ou un emplacement.",
+				"search": "Recherchez par code ou par nom, ou scannez une étiquette."
+			},
+			"assetsAsset": {
+				"sections": "Les détails, l'historique et les fichiers de l'équipement se trouvent dans ces sections."
+			},
+			"itemsItems": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"new": "Cliquez sur <b>Nouvel article</b> pour ajouter une pièce, une matière ou un produit.",
+				"search": "Recherchez par numéro ou par nom. Les filtres restreignent par type et par catégorie."
+			},
+			"itemsCategories": {
+				"new": "Cliquez sur <b>Nouvelle catégorie</b> pour regrouper des articles, par exemple matières premières ou produits finis."
+			},
+			"itemsChanges": {
+				"tab": "Les demandes de modification rassemblent un changement de conception, sa revue et sa publication."
+			},
+			"itemsFiles": {
+				"tab": "Chaque plan et chaque fichier joint à un article, au même endroit."
+			},
+			"itemsSettings": {
+				"tab": "La numérotation, les unités et les règles de publication des articles se trouvent ici."
+			},
+			"itemsItem": {
+				"sections": "Sa nomenclature, sa gamme, son stock, ses fichiers et son historique se trouvent dans ces sections.",
+				"release": "Cliquez sur <b>Publier</b> quand la conception est prête à être fabriquée."
+			},
+			"inventoryStock": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"receive": "Cliquez sur <b>Réceptionner du stock</b> pour enregistrer une entrée de marchandises.",
+				"search": "Recherchez un article pour voir ce qui est disponible, où et dans quel lot."
+			},
+			"inventoryDocuments": {
+				"new": "Cliquez sur <b>Nouveau document</b> pour réceptionner, déplacer, sortir ou ajuster du stock."
+			},
+			"inventoryMovements": {
+				"tab": "Chaque mouvement de stock, du plus récent au plus ancien. Rien n'est jamais écrasé."
+			},
+			"inventoryCounts": {
+				"new": "Cliquez sur <b>Nouveau comptage</b> pour compter une étagère ou tout le magasin."
+			},
+			"inventoryLocations": {
+				"new": "Cliquez sur <b>Nouvel emplacement</b> pour ajouter un magasin, une allée ou un casier."
+			},
+			"inventoryKanban": {
+				"new": "Cliquez sur <b>Nouvelle carte</b> pour réapprovisionner un article quand son bac se vide."
+			},
+			"inventorySettings": {
+				"tab": "Les motifs, les règles de stockage et l'approbation des mouvements de stock se trouvent ici."
+			},
+			"inventoryCount": {
+				"page": "Saisissez ce que vous avez compté. Les écarts sont validés à la fin du comptage."
+			},
+			"inventoryDocument": {
+				"post": "Vérifiez les lignes, puis validez le document pour déplacer le stock."
+			},
+			"inventoryBin": {
+				"page": "Tout ce qui est stocké à cet emplacement, avec les lots et les quantités."
+			},
+			"inventoryScan": {
+				"scanner": "Scannez une étiquette ou saisissez un code pour trouver un article, un emplacement ou un lot."
+			},
+			"lotsLots": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"search": "Recherchez un numéro de lot ou de série pour voir d'où il vient et où il est allé.",
+				"recall": "Cliquez sur <b>Ouvrir un rappel</b> pour suivre un lot défectueux jusqu'à chaque client."
+			},
+			"lotsRecalls": {
+				"recall": "Cliquez sur <b>Ouvrir un rappel</b> pour trouver chaque endroit où un lot est allé."
+			},
+			"lotsSettings": {
+				"tab": "La numérotation des lots et les règles de péremption se trouvent ici."
+			},
+			"lotsLot": {
+				"sections": "D'où vient le lot, où il est allé et ses contrôles qualité."
+			},
+			"lotsRecall": {
+				"page": "Traitez chaque endroit où le lot est allé et marquez chacun comme terminé."
+			},
+			"maintenanceOrders": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"new": "Cliquez sur <b>Créer un ordre</b> quand une machine doit être réparée.",
+				"search": "Recherchez des ordres. Les filtres affichent les ordres ouverts, en retard ou les vôtres."
+			},
+			"maintenancePlans": {
+				"new": "Cliquez sur <b>Ajouter un plan</b> pour un entretien récurrent, par date ou par heures de fonctionnement."
+			},
+			"maintenanceWorkCenters": {
+				"new": "Cliquez sur <b>Ajouter un poste de charge</b> pour chaque machine ou poste où le travail est réalisé."
+			},
+			"maintenanceMachines": {
+				"new": "Cliquez sur <b>Ajouter une machine</b> pour qu'une machine signale d'elle-même qu'elle tourne ou qu'elle est à l'arrêt."
+			},
+			"maintenanceProcesses": {
+				"new": "Cliquez sur <b>Ajouter un processus</b> pour des types de travail, comme le soudage ou la peinture."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Nommez les façons dont les machines tombent en panne, pour pouvoir compter les réparations par cause."
+			},
+			"maintenanceKpis": {
+				"tab": "Disponibilité, temps de réparation et temps entre pannes, par machine."
+			},
+			"maintenanceSettings": {
+				"tab": "Les projets, les niveaux de gravité et les notifications de la maintenance se trouvent ici."
+			},
+			"maintenanceOrder": {
+				"sections": "Le travail, les pièces, le temps et l'historique de cet ordre."
+			},
+			"maintenancePlan": {
+				"edit": "Cliquez sur <b>Modifier</b> pour changer la fréquence du travail."
+			},
+			"maintenanceRequest": {
+				"form": "Indiquez quelle machine et ce qui ne va pas. L'équipe le reçoit immédiatement."
+			},
+			"maintenanceScoreboard": {
+				"page": "Ordres ouverts, travaux en retard et machines à l'arrêt, pour un écran mural."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Cliquez sur <b>Créer un ordre</b> pour signaler un problème sur ce poste de charge.",
+				"sections": "Ses ordres, ses plans, l'état de la machine et ses fichiers se trouvent dans ces sections."
+			},
+			"productionOrders": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"new": "Cliquez sur <b>Nouvel ordre de fabrication</b> pour planifier une fabrication.",
+				"more": "Sous <b>Plus</b>, vous pouvez lancer plusieurs ordres à la fois."
+			},
+			"productionQueue": {
+				"tab": "Ce que chaque poste de charge fait ensuite. Faites glisser une carte pour changer l'ordre.",
+				"floor": "Cliquez sur <b>Atelier</b> pour l'écran à gros boutons utilisé par les opérateurs."
+			},
+			"productionInstructions": {
+				"new": "Cliquez sur <b>Nouvelle instruction</b> pour rédiger un travail étape par étape avec photos et contrôles."
+			},
+			"productionDashboard": {
+				"tab": "Production, ordres en retard et arrêts par motif, en direct."
+			},
+			"productionSettings": {
+				"tab": "Le projet de production, les motifs et les règles de l'atelier se trouvent ici."
+			},
+			"productionOrder": {
+				"sections": "Les opérations, la matière, la production et le coût de cet ordre.",
+				"release": "Cliquez sur <b>Lancer</b> pour envoyer l'ordre à l'atelier."
+			},
+			"productionFloor": {
+				"list": "Touchez un travail pour le démarrer. De gros boutons, faits pour les gants."
+			},
+			"productionOperation": {
+				"controls": "Touchez <b>Démarrer le réglage</b> ou <b>Démarrer le travail</b>, mettez en pause si besoin, puis touchez <b>Terminer</b> à la fin. Déclarez les pièces bonnes et rebutées au fur et à mesure."
+			},
+			"productionRun": {
+				"page": "Les pièces, le temps et les contrôles de cette exécution."
+			},
+			"productionUnit": {
+				"page": "Une unité sérialisée : ses étapes, ses contrôles et son historique."
+			},
+			"productionInstruction": {
+				"sections": "Ses étapes, ses versions et les endroits où elle est utilisée."
+			},
+			"purchasingOrders": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"new": "Cliquez sur <b>Nouvelle commande</b> pour acheter auprès d'un fournisseur.",
+				"search": "Recherchez des commandes par numéro, fournisseur ou article."
+			},
+			"purchasingRequests": {
+				"new": "Cliquez sur <b>Nouvelle demande</b> pour demander l'achat de quelque chose."
+			},
+			"purchasingSuppliers": {
+				"new": "Cliquez sur <b>Nouveau fournisseur</b> pour ajouter ceux auprès de qui vous achetez."
+			},
+			"purchasingQuotes": {
+				"new": "Demandez des prix aux fournisseurs ici, puis comparez leurs réponses côte à côte."
+			},
+			"purchasingDashboard": {
+				"tab": "Commandes ouvertes, livraisons en retard et dépenses en un coup d'œil."
+			},
+			"purchasingSettings": {
+				"tab": "La numérotation, l'approbation et les liens fournisseurs se trouvent ici."
+			},
+			"purchasingOrder": {
+				"send": "Envoyez la commande au fournisseur, puis réceptionnez les marchandises à leur arrivée."
+			},
+			"purchasingQuote": {
+				"page": "Saisissez les prix du fournisseur, ou laissez-le répondre par lien."
+			},
+			"purchasingRfq": {
+				"sections": "Les articles demandés, les fournisseurs sollicités et leurs réponses."
+			},
+			"purchasingSupplier": {
+				"sections": "Les contacts, articles, commandes et fichiers du fournisseur."
+			},
+			"qualityIssues": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"new": "Cliquez sur <b>Nouvelle NC</b> pour enregistrer un défaut ou une réclamation."
+			},
+			"qualityActions": {
+				"tab": "Les actions correctives de toutes les NC, avec leurs responsables et leurs échéances."
+			},
+			"qualityGauges": {
+				"new": "Cliquez sur <b>Ajouter un instrument</b> pour suivre un instrument de mesure et son étalonnage."
+			},
+			"qualityDashboard": {
+				"tab": "NC ouvertes, causes et actions en retard, en direct."
+			},
+			"qualitySettings": {
+				"tab": "Les types de NC, les modèles et les notifications se trouvent ici."
+			},
+			"qualityIssue": {
+				"sections": "Ce qui s'est mal passé, la décision, les actions et les fichiers."
+			},
+			"qualityGauge": {
+				"page": "Enregistrez chaque étalonnage ici. Les instruments en retard sont signalés."
+			},
+			"costingProjects": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les, ou chargez des données d'exemple pour découvrir.",
+				"tab": "Le budget de chaque projet face à ce que le temps et les dépenses ont coûté jusqu'ici."
+			},
+			"costingExpenses": {
+				"new": "Cliquez sur <b>Ajouter une dépense</b> pour enregistrer un coût qui n'est pas du temps."
+			},
+			"costingRates": {
+				"new": "Définissez ce que coûte une heure, par personne ou par rôle."
+			},
+			"costingExports": {
+				"tab": "Téléchargez les coûts sous forme de fichier pour votre comptabilité."
+			},
+			"costingSettings": {
+				"tab": "La devise et les règles de coût se trouvent ici."
+			},
+			"costingProject": {
+				"page": "Le budget, les dépenses et les prévisions de ce projet."
+			},
+			"salesOrders": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"new": "Cliquez sur <b>Nouvelle commande</b> pour enregistrer ce qu'un client a acheté.",
+				"search": "Recherchez des commandes par numéro, client ou article."
+			},
+			"salesQuotes": {
+				"new": "Cliquez sur <b>Nouveau devis</b> pour envoyer vos prix à un client."
+			},
+			"salesInvoices": {
+				"new": "Cliquez sur <b>Nouvelle facture</b> pour facturer un client."
+			},
+			"salesCustomers": {
+				"new": "Cliquez sur <b>Nouveau client</b> pour ajouter ceux à qui vous vendez."
+			},
+			"salesPipeline": {
+				"new": "Cliquez sur <b>Nouvelle opportunité</b> pour suivre une vente avant qu'elle ne devienne une commande."
+			},
+			"salesPrices": {
+				"new": "Cliquez sur <b>Nouvelle liste de prix</b> pour des prix par client ou par devise."
+			},
+			"salesDashboard": {
+				"tab": "Commandes ouvertes, lignes en retard et ce qui a été expédié ce mois-ci."
+			},
+			"salesSettings": {
+				"tab": "La numérotation, les règles et les motifs des ventes se trouvent ici."
+			},
+			"salesCustomer": {
+				"sections": "Les contacts, adresses, documents et fichiers du client."
+			},
+			"salesOrder": {
+				"confirm": "Confirmez la commande quand elle est correcte, puis expédiez-la en une fois ou en plusieurs parties."
+			},
+			"salesQuote": {
+				"send": "Envoyez le devis. Le client peut l'accepter par lien."
+			},
+			"salesInvoice": {
+				"send": "Envoyez la facture, puis marquez-la comme payée quand l'argent arrive."
+			},
+			"salesPriceList": {
+				"page": "Ajoutez des articles et des paliers de quantité à cette liste."
+			},
+			"serviceJobs": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"new": "Cliquez sur <b>Nouvelle intervention</b> pour une réparation ou une visite.",
+				"search": "Recherchez des interventions par numéro, client ou appareil."
+			},
+			"serviceDispatch": {
+				"new": "Cliquez sur <b>Planifier une visite</b>, ou faites glisser une intervention sur une personne et un jour."
+			},
+			"serviceUnits": {
+				"new": "Cliquez sur <b>Nouvel appareil</b> pour un produit chez un client, avec sa garantie."
+			},
+			"serviceReturns": {
+				"new": "Cliquez sur <b>Nouveau retour</b> quand un client renvoie quelque chose."
+			},
+			"serviceCustomers": {
+				"new": "Cliquez sur <b>Nouveau client</b> pour ajouter ceux que vous servez."
+			},
+			"serviceInvoices": {
+				"new": "Cliquez sur <b>Nouvelle facture</b> pour facturer une intervention terminée."
+			},
+			"serviceSettings": {
+				"tab": "Le projet des interventions, les statuts et les e-mails aux clients se trouvent ici."
+			},
+			"serviceJob": {
+				"sections": "Le problème, les constats, les pièces, le temps et l'estimation de cette intervention."
+			},
+			"serviceUnit": {
+				"sections": "La garantie, les interventions, les retours et les fichiers de l'appareil."
+			},
+			"serviceReturn": {
+				"page": "Réceptionnez le retour, puis décidez pour chaque ligne : réparer, remettre en stock, remplacer ou mettre au rebut."
+			},
+			"serviceFloor": {
+				"list": "Vos interventions du jour. Touchez-en une pour commencer."
+			},
+			"serviceFloorJob": {
+				"page": "Saisissez le temps, les notes, les photos et les pièces, puis terminez l'intervention."
+			},
+			"peoplePeople": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"profile": "Cliquez sur <b>Mon profil</b> pour renseigner vos propres informations.",
+				"search": "Recherchez des personnes par nom, département ou compétence."
+			},
+			"peopleSkills": {
+				"new": "Cliquez sur <b>Nouvelle compétence</b>, puis indiquez qui la possède et jusqu'à quand."
+			},
+			"peopleAbsences": {
+				"new": "Cliquez sur <b>Ajouter une absence</b> pour un congé ou une maladie. Les motifs restent privés."
+			},
+			"peopleAttendance": {
+				"clock": "Cliquez sur <b>Pointage</b> pour commencer ou terminer votre journée."
+			},
+			"peopleWeeks": {
+				"tab": "Remettez votre semaine ici. Les responsables l'approuvent."
+			},
+			"peopleSettings": {
+				"tab": "Les départements, les postes et les règles d'heures supplémentaires se trouvent ici."
+			},
+			"peoplePerson": {
+				"sections": "Le profil, les compétences, les absences et les heures de cette personne."
+			},
+			"peopleSkill": {
+				"page": "Qui possède cette compétence, à quel niveau et jusqu'à quand."
+			},
+			"peopleClock": {
+				"clock": "Touchez pour pointer votre arrivée ou votre départ. Un oubli ? Demandez une correction."
+			},
+			"schedulingTimeline": {
+				"intro": "Vos premiers pas dans cette application. Cochez-les pour bien démarrer.",
+				"tab": "Chaque opération planifiée par poste de charge. Cliquez sur l'une d'elles pour voir pourquoi elle se trouve là.",
+				"plan": "Cliquez sur <b>Replanifier</b> après de gros changements. Le plan se met aussi à jour de lui-même."
+			},
+			"schedulingBoard": {
+				"tab": "Le plan sous forme de colonnes par jour, une carte par opération."
+			},
+			"schedulingStaffing": {
+				"copy": "Cliquez sur <b>Copier la semaine dernière</b>, puis faites glisser des personnes sur les postes de charge."
+			},
+			"schedulingCapacity": {
+				"tab": "Heures disponibles face aux heures réservées, par poste de charge et par semaine."
+			},
+			"schedulingSettings": {
+				"tab": "Les horaires de travail, les jours fériés et les règles de planification se trouvent ici."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Entreprise",
+				"plant": "Usine",
+				"start": "Premier article"
+			},
+			"saveContinue": "Enregistrer et continuer",
+			"company": {
+				"title": "Parlez-nous de votre entreprise",
+				"subtitle": "Les commandes, les devis et les factures sont imprimés avec ces informations.",
+				"name": "Nom de l'entreprise",
+				"namePlaceholder": "Ateliers Dupont SARL",
+				"nameRequired": "Saisissez le nom de l'entreprise.",
+				"currency": "Devise",
+				"currencyHint": "Trois lettres, par exemple USD ou EUR.",
+				"currencyInvalid": "Utilisez un code à trois lettres comme USD.",
+				"saved": "Informations de l'entreprise enregistrées",
+				"error": "Les informations de l'entreprise n'ont pas pu être enregistrées. Réessayez."
+			},
+			"plant": {
+				"title": "Votre premier site et votre premier poste de charge",
+				"subtitle": "Un site est une usine ou un bâtiment. Un poste de charge est une machine ou un poste où le travail est réalisé.",
+				"siteName": "Nom du site",
+				"siteDefault": "Usine principale",
+				"siteHint": "Vous pourrez ajouter d'autres sites plus tard dans les Paramètres.",
+				"siteRequired": "Saisissez un nom de site.",
+				"workCenter": "Premier poste de charge",
+				"workCenterPlaceholder": "Fraiseuse CNC",
+				"workCenterHint": "Nommez une machine ou un poste. Ajoutez les autres plus tard.",
+				"workCenterRequired": "Nommez votre premier poste de charge.",
+				"siteCreated": "Site créé",
+				"workCenterCreated": "Poste de charge créé",
+				"error": "Le site ou le poste de charge n'a pas pu être enregistré. Réessayez."
+			},
+			"start": {
+				"title": "Ajoutez votre premier article, ou découvrez d'abord l'application",
+				"subtitle": "Les articles sont les pièces et les produits que vous fabriquez et achetez.",
+				"firstItem": "Votre premier article",
+				"itemName": "Nom de l'article",
+				"itemPlaceholder": "Équerre en acier",
+				"itemRequired": "Saisissez le nom de l'article.",
+				"supply": "Comment l'obtenez-vous ?",
+				"supplyMake": "Nous le fabriquons",
+				"supplyBuy": "Nous l'achetons",
+				"addItem": "Ajouter l'article",
+				"itemCreated": "Article ajouté",
+				"itemError": "L'article n'a pas pu être ajouté. Réessayez."
+			},
+			"sample": {
+				"title": "Charger une usine d'exemple",
+				"body": "Des articles d'exemple, une nomenclature, une gamme, des postes de charge, du stock, un client, un fournisseur, un ordre de fabrication et une machine. Supprimez le tout en un clic quand vous avez terminé.",
+				"load": "Charger l'usine d'exemple",
+				"loading": "Chargement de l'usine d'exemple…",
+				"loaded": "Usine d'exemple chargée",
+				"error": "L'usine d'exemple n'a pas pu être chargée. Réessayez.",
+				"remove": "Retirer les données d'exemple",
+				"removed": "Données d'exemple retirées",
+				"removeError": "Les données d'exemple n'ont pas pu être retirées. Réessayez.",
+				"kept_one": "{{count}} enregistrement d'exemple est utilisé et a été conservé.",
+				"kept_other": "{{count}} enregistrements d'exemple sont utilisés et ont été conservés.",
+				"kept_many": "{{count}} enregistrements d'exemple sont utilisés et ont été conservés.",
+				"confirmTitle": "Retirer l'usine d'exemple ?",
+				"confirmBody": "Les articles, commandes, stocks et autres enregistrements d'exemple disparaissent. Vos propres enregistrements restent."
+			},
+			"notice": {
+				"title": "Cet espace de travail contient une usine d'exemple",
+				"body": "Découvrez-la, puis retirez les enregistrements d'exemple en un clic."
+			},
+			"done": {
+				"company": "Informations de l'entreprise enregistrées",
+				"plant": "Site {{site}} avec le poste de charge {{workCenter}}",
+				"item": "Premier article : {{name}}",
+				"sample": "Usine d'exemple chargée",
+				"open": "Ouvrir le tableau de bord de l'usine",
+				"hint": "Chaque page affiche quelques astuces la première fois. Aide → Afficher les astuces de cette page les fait revenir."
 			}
 		}
 	}

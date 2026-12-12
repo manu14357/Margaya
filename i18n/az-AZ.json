@@ -1731,7 +1731,11 @@
 				"service_job": "Servis işləri",
 				"service_return": "Qaytarmalar",
 				"service_unit": "Müştəri qurğuları",
-				"skill": "Bacarıqlar"
+				"skill": "Bacarıqlar",
+				"sales_price": "Satış qiymətləri",
+				"time_week": "Həftəlik təsdiq",
+				"calendar": "İş saatları",
+				"machine_signal": "Maşınlar"
 			},
 			"permissions": {
 				"project": {
@@ -2320,6 +2324,10 @@
 					"cancel": {
 						"label": "İş sifarişlərini ləğv et",
 						"description": "Bitirilməyəcək iş sifarişlərini ləğv edin."
+					},
+					"supervise": {
+						"label": "İş sifarişlərinə nəzarət et",
+						"description": "Məcburi addımlar hələ açıq olarkən iş təlimatını bitirin; göstərdiyiniz səbəb saxlanılır."
 					}
 				},
 				"work_instruction": {
@@ -2334,6 +2342,228 @@
 					"manage": {
 						"label": "İş təlimatlarını idarə et",
 						"description": "İş təlimatlarını yazın, dərc edin və arxivləyin."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Müştəri yarat",
+						"description": "Müştəri əlavə edin."
+					},
+					"read": {
+						"label": "Müştərilərə bax",
+						"description": "Müştəriləri, onların əlaqə şəxslərini və ünvanlarını görün."
+					},
+					"update": {
+						"label": "Müştəriləri redaktə et",
+						"description": "Müştəriləri, əlaqə şəxslərini, ünvanları və hissə nömrələrini dəyişin. Qiymət siyahıları üçün satış qiymətlərinə baxmaq hüququ da lazımdır."
+					},
+					"delete": {
+						"label": "Müştəriləri sil",
+						"description": "Heç bir sənədi olmayan müştəriləri silin."
+					},
+					"share": {
+						"label": "Müştərilərlə paylaş",
+						"description": "Portal linkləri yaradın və müştərinin aça biləcəyi faylları işarələyin."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "Satış qiymətlərinə bax",
+						"description": "Təkliflərdə, sifarişlərdə və qiymət siyahılarında qiymətləri, endirimləri və cəmləri görün. Marjalar üçün xərclərə baxmaq hüququ da lazımdır."
+					},
+					"update": {
+						"label": "Qiymət siyahılarını redaktə et",
+						"description": "Qiymət siyahılarını və onların qiymətlərini, həmçinin məhsulun standart satış qiymətini dəyişin."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Təklif yarat",
+						"description": "Təkliflər və imkanlar yaradın."
+					},
+					"read": {
+						"label": "Təkliflərə bax",
+						"description": "Təklifləri və satış axınını görün."
+					},
+					"update": {
+						"label": "Təklifləri redaktə et",
+						"description": "Qaralama təklifləri redaktə edin və yeni reviziyalar yaradın."
+					},
+					"delete": {
+						"label": "Təklifləri sil",
+						"description": "Qaralama təklifləri silin."
+					},
+					"send": {
+						"label": "Təklif göndər",
+						"description": "Təklifləri göndərin, müştərinin cavabını qeyd edin və təklifi sifarişə çevirin."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Satış sifarişi yarat",
+						"description": "Satış sifarişləri yaradın."
+					},
+					"read": {
+						"label": "Satış sifarişlərinə bax",
+						"description": "Satış sifarişlərini və nələrin göndərildiyini görün."
+					},
+					"update": {
+						"label": "Satış sifarişlərini redaktə et",
+						"description": "Sifarişləri redaktə edin və onların sətirlərini istehsal edəcək işi başladın."
+					},
+					"delete": {
+						"label": "Satış sifarişlərini sil",
+						"description": "Qaralama sifarişləri silin."
+					},
+					"confirm": {
+						"label": "Satış sifarişlərini təsdiqlə",
+						"description": "Sifarişləri təsdiqləyin ki, onlar göndərilə və fakturalaşdırıla bilsin."
+					},
+					"close": {
+						"label": "Satış sifarişlərini bağla",
+						"description": "Sifarişləri bağlayın, ləğv edin və yenidən açın."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Faktura yarat",
+						"description": "Sifarişlərdən və servis işlərindən faktura yaradın."
+					},
+					"read": {
+						"label": "Fakturalara bax",
+						"description": "Fakturaları və müştərilərin borclarını görün."
+					},
+					"update": {
+						"label": "Fakturaları redaktə et",
+						"description": "Qaralama fakturaları redaktə edin və silin."
+					},
+					"send": {
+						"label": "Faktura göndər",
+						"description": "Fakturaları göndərin, ödənilmiş kimi işarələyin və etibarsız edin."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Servis işi yarat",
+						"description": "Servis işləri açın."
+					},
+					"read": {
+						"label": "Servis işlərinə bax",
+						"description": "Görə bildiyiniz layihələrdəki servis işlərini görün."
+					},
+					"update": {
+						"label": "Servis işlərini redaktə et",
+						"description": "İşləri redaktə edin, hissələri və görülən işi qeyd edin və işləri tamamlayın."
+					},
+					"delete": {
+						"label": "Servis işlərini sil",
+						"description": "Üzərində heç nə qeyd olunmamış servis işlərini silin."
+					},
+					"dispatch": {
+						"label": "Servis işlərini bölüşdür",
+						"description": "Kimin hansı işə nə vaxt gedəcəyini planlaşdırın."
+					},
+					"bill": {
+						"label": "Servis işlərini fakturalaşdır",
+						"description": "İşin müştəriyə neçəyə başa gəldiyini görün və dəyişin, qiymət təxminləri göndərin və işin fakturasını yaradın."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Müştəri qurğusu yarat",
+						"description": "Müştərilərdə olan məhsulları əlavə edin."
+					},
+					"read": {
+						"label": "Müştəri qurğularına bax",
+						"description": "Müştərilərdə olan məhsulları zəmanətləri və tarixçələri ilə birlikdə görün."
+					},
+					"update": {
+						"label": "Müştəri qurğularını redaktə et",
+						"description": "Qurğuları, onların zəmanətini və kimdə olduqlarını dəyişin."
+					},
+					"delete": {
+						"label": "Müştəri qurğularını sil",
+						"description": "Heç bir tarixçəsi olmayan qurğuları silin."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Qaytarma yarat",
+						"description": "Qaytarmalar açın."
+					},
+					"read": {
+						"label": "Qaytarmalara bax",
+						"description": "Müştərilərin geri göndərdiklərini görün."
+					},
+					"update": {
+						"label": "Qaytarmaları redaktə et",
+						"description": "Qaytarmaları qəbul edin və onlarla nə ediləcəyinə qərar verin."
+					},
+					"delete": {
+						"label": "Qaytarmaları sil",
+						"description": "Qəbul edilməmiş qaytarmaları silin."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "İnsanlara bax",
+						"description": "Profilləri, şöbələri, növbələri və kimin yoxluqda olduğunu görün. Səbəbini heç vaxt görmürsünüz."
+					},
+					"update": {
+						"label": "İnsanları redaktə et",
+						"description": "Profilləri, şöbələri, növbələri, yoxluqları və profil sahələrini dəyişin."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "Bacarıqlara bax",
+						"description": "Bacarıqları, onların kimdə olduğunu və nə vaxtadək qüvvədə olduğunu görün."
+					},
+					"update": {
+						"label": "Bacarıqları redaktə et",
+						"description": "Bacarıqlar əlavə edin, onların kimdə olduğunu və hansı işlərin onları tələb etdiyini qeyd edin."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "Davamiyyətə bax",
+						"description": "Hamının gəliş-gediş vaxtlarını görün. Hər kəs öz vaxtlarını həmişə görür."
+					},
+					"update": {
+						"label": "Davamiyyəti düzəlt",
+						"description": "Səbəb göstərməklə gəliş-gediş vaxtlarını əlavə edin və düzəldin."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Həftələri təsdiqlə",
+						"description": "İstənilən şəxsin həftəsini təsdiqləyin və yenidən açın. Rəhbərlər öz işçiləri üçün bunu həmişə edə bilər."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "İş saatlarını idarə et",
+						"description": "Bayram günlərini, obyekt təqvimlərini və iş mərkəzlərinin saatlarını dəyişin."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "Cədvələ bax",
+						"description": "Planı, hər iş mərkəzi üzrə yüklənməni və kadr planını görün."
+					},
+					"update": {
+						"label": "Cədvəli redaktə et",
+						"description": "Sifarişləri planlaşdırın, sabitləyin və sırasını dəyişin, kimin harada işləyəcəyini planlaşdırın."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "Maşınlara bax",
+						"description": "Hər maşının indi nə etdiyini və əvvəllər nə etdiyini görün."
+					},
+					"manage": {
+						"label": "Maşın siqnallarını idarə et",
+						"description": "Maşınları qoşun, onların açarlarını yeniləyin və heç kimin üzərinə götürmədiyi vaxtı nizamlayın."
 					}
 				}
 			},
@@ -5327,6 +5557,109 @@
 			"search": "İcazələrdə axtar",
 			"title": "Kim nə edə bilər",
 			"via": "{{role}} rolu vasitəsilə"
+		},
+		"hub": {
+			"readOnly": "Bunu yalnız inzibatçılar dəyişə bilər.",
+			"projectSettings": "Layihə parametrləri",
+			"overview": {
+				"nav": "Bütün parametrlər",
+				"description": "İş sahənizin, onun tətbiqlərinin və hesabınızın bütün parametrləri bir yerdə. Axtarın və ya qrup seçin.",
+				"open": "Bütün parametrlərə keç",
+				"manageApps": "Tətbiqləri aç və ya bağla"
+			},
+			"groups": {
+				"workspace": "İş sahəsi",
+				"workspaceDescription": "Ad, şirkət məlumatları, üzvlər, nömrələmə və məlumatlarınız.",
+				"work": "İş",
+				"workDescription": "Layihələrin və tapşırıqların necə işlədiyi: etiketlər, təsdiqlər və avtomatlaşdırma.",
+				"manufacturing": "İstehsal",
+				"manufacturingDescription": "Obyektlər, vahidlər və istifadə etdiyiniz hər tətbiqin parametrləri.",
+				"security": "Təhlükəsizlik və giriş",
+				"securityDescription": "Rollar və hüquqlar, paylaşılan cihazlar və audit jurnalı.",
+				"integrations": "İnteqrasiyalar",
+				"integrationsDescription": "Webhook-lar, Slack, Sİ və agentlər.",
+				"account": "Hesab",
+				"accountDescription": "Profiliniz, diliniz, bildirişləriniz və giriş.",
+				"instance": "Quraşdırma",
+				"instanceDescription": "Bütün server: giriş, e-poçt, istifadəçilər və vəziyyət."
+			},
+			"search": {
+				"label": "Parametrlərdə axtar",
+				"placeholder": "Parametrlərdə axtar",
+				"clear": "Axtarışı təmizlə",
+				"results": "Tapılan parametrlər",
+				"empty": "Uyğun parametr yoxdur",
+				"emptyHint": "Valyuta, kağız və ya saat qurşağı kimi başqa bir söz yoxlayın."
+			},
+			"palette": {
+				"group": "Parametrlər"
+			},
+			"module": {
+				"openApp": "{{app}} tətbiqini aç",
+				"unknown": "Burada parametrlər səhifəsi yoxdur. O, bu versiyada olmayan bir tətbiqə aid ola bilər.",
+				"offTitle": "{{app}} söndürülüb",
+				"offDescription": "Ondan istifadə etmək və parametrlərini dəyişmək üçün onu Yan paneli fərdiləşdir bölməsində aktivləşdirin.",
+				"noAccessTitle": "Bu parametrləri görə bilməzsiniz",
+				"noAccessDescription": "Rolunuza {{app}} daxil deyil. Lazımdırsa, inzibatçıdan soruşun."
+			},
+			"documents": {
+				"title": "Sənədlər",
+				"description": "Hər PDF-in necə çap olunduğu: təkliflər, sifarişlər, fakturalar, satınalma sifarişləri, qaimələr və hesabatlar.",
+				"paper": "Kağız ölçüsü",
+				"paperDescription": "Avtomatik seçim iş sahəsinin saat qurşağına əsaslanır. Saat qurşağı təyin edilməyibsə, hər oxucunun dili həlledicidir. Artıq göndərilmiş sənəd öz kağız ölçüsünü saxlayır.",
+				"paperA4": "A4",
+				"paperLetter": "Letter (ABŞ)",
+				"paperAutoIs": "Avtomatik ({{paper}})",
+				"paperAutoReader": "Avtomatik (dilə görə)",
+				"paperSaved": "Kağız ölçüsü saxlanıldı",
+				"paperSaveError": "Kağız ölçüsü saxlanılmadı. Yenidən cəhd edin.",
+				"companyElsewhere": "Şirkətinizin adı, ünvanı və VÖEN-i bir yerdə, Parametrlər → Ümumi bölməsində saxlanılır və hər sənəddə çap olunur.",
+				"openGeneral": "Şirkət məlumatlarını aç"
+			},
+			"keywords": {
+				"general": "ad, təsvir, iş sahəsinin növü, layihələr, istehsal, saat qurşağı, iş günləri, bayram günləri, ictimai səhifələr, e-poçtlar, şirkət, ünvan, vergi, valyuta, kağız, A4, Letter, PDF, sənədlər, sil, tərk et, sahib",
+				"members": "insanlar, dəvət, istifadəçilər, komanda, çıxar",
+				"numbering": "nömrələr, ardıcıllıq, prefiks, kodlar",
+				"billing": "plan, abunə, faktura, ödəniş",
+				"exports": "ixrac, endir, CSV, məlumatlar",
+				"backups": "ehtiyat nüsxə, bərpa, surət",
+				"trash": "silinmiş, bərpa, zibil qutusu",
+				"projects": "iş axını, sütunlar, statuslar, qiymətləndirmələr, qəbul, sorğular, görünürlük, inteqrasiyalar, GitHub, monitor lövhələri",
+				"labels": "teqlər, rənglər",
+				"approvals": "təsdiq siyasətləri, təsdiqləyənlər, təsdiq",
+				"automation": "qaydalar, tətiklər, avtomatik",
+				"aiSkills": "Sİ, bacarıqlar, sorğular",
+				"aiMemory": "Sİ, yaddaş, qeydlər",
+				"sites": "zavodlar, anbarlar, ofislər, məkanlar",
+				"units": "ölçü vahidləri, çevirmə, metrik, imperial",
+				"items": "hissələr, buraxılış, reviziyalar, xüsusi sahələr, nömrə rejimi",
+				"production": "iş sifarişləri, sex, əməliyyatlar, dayanmalar, səbəblər, avtomatik material çıxarılması, backflush",
+				"scheduling": "plan, təqvim, iş saatları, bayram günləri, güc, tutum",
+				"inventory": "ehtiyat, artıq göndərmə, tolerantlıq, sayımlar, yerlər, köçürmələr, istifadə müddəti",
+				"lots": "partiyalar, seriya nömrələri, izlənmə, geri çağırma",
+				"purchasing": "təchizatçılar, satınalma sifarişləri, qəbul, tolerantlıq, tələblər, linklər, xüsusi sahələr",
+				"sales": "müştərilər, təkliflər, sifarişlər, fakturalar, qiymət siyahıları, şərtlər, vergi, artıq göndərmə, satış axını, qaydalar, səbəblər",
+				"service": "servis işləri, zəmanət, smetalar, bölüşdürmə, qaytarmalar",
+				"quality": "NCR, uyğunsuzluq, yoxlamalar, ölçü alətləri, kalibrləmə",
+				"maintenance": "maşınlar, iş mərkəzləri, sorğular, profilaktik",
+				"people": "şöbələr, növbələr, bacarıqlar, əlavə iş vaxtı, yoxluqlar, həftələr, xüsusi sahələr",
+				"costing": "valyuta, ödənişli, kilid tarixi, dərəcələr, xərclər",
+				"roles": "icazələr, hüquqlar, giriş, inzibatçı, üzv, baxışçı",
+				"sharedDevices": "kiosk, planşet, PIN, sex, sex operatorları",
+				"aiGovernance": "Sİ, siyasət, məxfilik, məlumatlar, büdcə",
+				"auditLog": "tarixçə, jurnal, kim dəyişdi",
+				"webhooks": "webhook, hadisələr, HTTP, API",
+				"slack": "Slack, söhbət, bildirişlər",
+				"ai": "Sİ, modellər, provayder",
+				"agents": "Sİ, agentlər, konnektorlar, MCP",
+				"information": "profil, ad, foto, e-poçt",
+				"preferences": "dil, mövzu, qaranlıq, işıqlı, saat qurşağı, həftənin başlanğıcı, yan panel",
+				"notifications": "e-poçt, xülasə, sakit saatlar, səslər, push bildirişlər",
+				"security": "parol, iki faktorlu, sessiyalar, PIN, giriş açarları",
+				"developer": "API açarları, tokenlər, tərtibatçı",
+				"accountSlack": "Slack, şəxsi",
+				"instance": "server, giriş, e-poçt, istifadəçilər, inzibatçılar, vəziyyət, iş sahələri"
+			}
 		}
 	},
 	"navigation": {
@@ -5606,7 +5939,12 @@
 			"maintenance": "Texniki xidmət",
 			"glossary": "Lüğət",
 			"moduleIntrosShown": "Modul təqdimatları yenidən göstəriləcək.",
-			"showModuleIntros": "Modul təqdimatlarını yenidən göstər"
+			"showModuleIntros": "Modul təqdimatlarını yenidən göstər",
+			"about": "Margaya haqqında",
+			"aboutTitle": "Margaya haqqında",
+			"aboutVersion": "Versiya {{version}}",
+			"aboutLicense": "Margaya GNU Affero Ümumi İctimai Lisenziyası v3.0 əsasında yayılan azad proqram təminatıdır. O, hər biri öz lisenziyası ilə yayılan açıq mənbəli paketlər üzərində qurulub.",
+			"thirdPartyNotices": "Üçüncü tərəf bildirişləri"
 		},
 		"focus": {
 			"menuLabel": "Bildirişləri dayandır",
@@ -5792,6 +6130,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}"
+			},
+			"supplier_approval_requested": {
+				"title": "{{supplierNumber}} {{supplierName}} təchizatçısını təsdiqləyin",
+				"content": "Təchizatçı təsdiqə göndərildi. Onu təsdiqləyin və ya rədd edin."
 			}
 		},
 		"inbox": {
@@ -5937,7 +6279,8 @@
 				"purchase_order_late": "Satınalma sifarişi gecikir",
 				"supplier_quote_declined": "Təchizatçı qiymət təklifi verməkdən imtina etdi",
 				"supplier_quote_submitted": "Təchizatçı qiymətləri göndərdi",
-				"operation_assigned": "sizə əməliyyat təyin etdi"
+				"operation_assigned": "sizə əməliyyat təyin etdi",
+				"supplier_approval_requested": "Kimsə təchizatçını təsdiqə göndərdi"
 			},
 			"viewing": {
 				"archived": "Arxivlənmiş bildirişlərə baxılır",
@@ -5965,7 +6308,8 @@
 				"close": "Xülasəni bağla",
 				"generating": "Xülasə hazırlanır…"
 			},
-			"openOrder": "Sifarişi aç"
+			"openOrder": "Sifarişi aç",
+			"openSupplier": "Təchizatçını aç"
 		}
 	},
 	"activity": {
@@ -10635,6 +10979,56 @@
 			"chartError": "Bu hesabatı yükləmək mümkün olmadı",
 			"unpin": "{{name}} hesabatının Ana səhifədə bərkidilməsini ləğv et",
 			"showing": "{{total}} hesabatdan {{shown}} göstərilir. Qalanları Analitikadadır."
+		},
+		"plant": {
+			"title": "Bu gün zavodda",
+			"widgetTitle": "Zavod",
+			"late_one": "{{count}} gecikmiş",
+			"late_other": "{{count}} gecikmiş",
+			"loadError": "Zavod göstəriciləri yüklənmədi.",
+			"tiles": {
+				"workOrders": {
+					"title": "İş sifarişləri",
+					"caption": "bu gün bitməlidir",
+					"calm": "Bu gün bitməli heç nə yoxdur"
+				},
+				"machines": {
+					"title": "Maşınlar",
+					"caption": "hazırda dayanıb",
+					"calm": "Hamısı işləyir"
+				},
+				"stock": {
+					"title": "Ehtiyat",
+					"caption": "yenidən sifariş həddindən aşağı",
+					"calm": "Minimumdan aşağı heç nə yoxdur"
+				},
+				"ncrs": {
+					"title": "NCR-lər",
+					"caption": "açıq",
+					"calm": "Açıq NCR yoxdur"
+				},
+				"ship": {
+					"title": "Göndəriləcək",
+					"caption": "bu gün göndərilməlidir",
+					"calm": "Bu gün göndəriləcək heç nə yoxdur"
+				},
+				"deliveries": {
+					"title": "Çatdırılmalar",
+					"caption": "bu gün gözlənilir",
+					"calm": "Bu gün gözlənilən heç nə yoxdur"
+				},
+				"myWork": {
+					"title": "Mənim işim",
+					"caption": "açıq",
+					"calm": "Sizə təyin olunmuş heç nə yoxdur"
+				}
+			},
+			"empty": {
+				"title": "Hələ göstəriləcək zavod tətbiqi yoxdur",
+				"description": "İstehsal və ya Ehtiyat kimi tətbiqləri işə salın, onların göstəriciləri burada görünəcək.",
+				"askAdmin": "İstehsal və ya Ehtiyat kimi tətbiqləri işə salmaq üçün inzibatçıya müraciət edin.",
+				"action": "Yan paneli fərdiləşdir"
+			}
 		}
 	},
 	"intake": {
@@ -25509,7 +25903,8 @@
 				"moreCenters_other": "Və daha {{count}} iş mərkəzi",
 				"noPlan": "Hələ plan yoxdur.",
 				"title": "İstehsal cədvəli",
-				"unplanned": "planlaşdırılmayıb"
+				"unplanned": "planlaşdırılmayıb",
+				"nothingPlanned": "Heç nə planlaşdırılmayıb"
 			}
 		},
 		"editor": {
@@ -26323,7 +26718,8 @@
 			"previous": "Əvvəlki",
 			"reversal": "Əks yazılış",
 			"reversed": "Əks yazılıb",
-			"title": "Xərc jurnalı"
+			"title": "Xərc jurnalı",
+			"noRate": "Dərəcə yoxdur"
 		},
 		"lock": {
 			"timeRefused": "Bu gün xərc uçotu üçün kilidlənib, ona görə vaxtı dəyişə bilməz."
@@ -26364,7 +26760,8 @@
 			"priceTime": "Bu vaxtın xərcini hesabla",
 			"priceTimeDone": "Vaxtın xərci hesablandı",
 			"priceTimeError": "Vaxtın xərcini hesablamaq mümkün olmadı. Yenidən cəhd edin.",
-			"priceTimeNone": "Heç bir vaxtın xərci hesablana bilmədi. Həmin günləri əhatə edən dərəcə əlavə edin və ya kilid tarixini geri çəkin."
+			"priceTimeNone": "Heç bir vaxtın xərci hesablana bilmədi. Həmin günləri əhatə edən dərəcə əlavə edin və ya kilid tarixini geri çəkin.",
+			"production": "İş sifarişlərindən gələn və onların öz xərc kitabında qiymətləndirilən {{amount}} məbləğində istehsal vaxtı daxildir."
 		},
 		"projects": {
 			"actual": "Faktiki",
@@ -26472,9 +26869,23 @@
 			"label": "Xərc",
 			"ownAndSubtasks_one": "{{own}} bu tapşırıqda, qalanı {{count}} alt tapşırıqda.",
 			"ownAndSubtasks_other": "{{own}} bu tapşırıqda, qalanı {{count}} alt tapşırıqda.",
-			"unavailable": "Əlçatan deyil"
+			"unavailable": "Əlçatan deyil",
+			"production": "İstehsal vaxtı"
 		},
-		"title": "Xərclərin uçotu"
+		"title": "Xərclərin uçotu",
+		"exchange": {
+			"title": "Valyuta məzənnələri",
+			"hint": "Bir valyuta vahidinin şirkət valyutası olan {{company}} ilə dəyəri. Yuxarıdakı dərəcələr başqa valyutada olduqda iş sifarişləri bunlardan istifadə edir. Hər xərc istifadə etdiyi məzənnəni saxlayır.",
+			"empty": "Hələ valyuta məzənnəsi yoxdur.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Valyuta",
+			"rate": "{{company}} ilə dəyəri",
+			"add": "Valyuta məzənnəsi əlavə et",
+			"added": "Valyuta məzənnəsi əlavə edildi",
+			"deleted": "Valyuta məzənnəsi silindi",
+			"delete": "{{currency}} məzənnəsini sil",
+			"saveError": "Valyuta məzənnəsini saxlamaq mümkün olmadı."
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -27155,6 +27566,10 @@
 			"turnedOff": "Deaktiv edilib",
 			"turnOff": "Deaktiv et",
 			"turnOn": "Aktivləşdir"
+		},
+		"webhookFamily": {
+			"label": "Texniki xidmət",
+			"description": "Texniki xidmət sifarişləri, həmçinin dayanan və ya yenidən işə düşən iş mərkəzləri. Xərclər heç vaxt göndərilmir."
 		}
 	},
 	"quality": {
@@ -27461,7 +27876,12 @@
 			"note": "Qeyd",
 			"notePlaceholder": "Harada olduğu və ya bu qərarın səbəbi",
 			"openItem": "{{item}} məhsulunu aç",
-			"save": "Saxla"
+			"save": "Saxla",
+			"holdSuggested": "Buradakı material bloklanmalıdır, lakin onu qeyd edən şəxsin partiyaları bloklamaq hüququ olmaya bilər. İndi bloklansın?",
+			"holdSuggestedAsk": "Buradakı material bloklanmalıdır. Partiyaları bloklamaq hüququ olan birindən bunu etməsini xahiş edin.",
+			"holdSuggestedBadge": "Bloklama tövsiyə olunur",
+			"holdLots": "Partiyaları blokla",
+			"lotsHeld": "Partiyalar bloklandı"
 		},
 		"links": {
 			"add": "Əlaqələndir",
@@ -27614,7 +28034,8 @@
 			"dispositionSetNamed": "{{name}} üzrə qərar verdi: {{decision}}",
 			"lineAddedNamed": "təsirə məruz qalmış material əlavə etdi: {{name}}",
 			"lineRemovedNamed": "təsirə məruz qalmış materialı sildi: {{name}}",
-			"lineUpdatedNamed": "təsirə məruz qalmış materialı dəyişdi: {{name}}"
+			"lineUpdatedNamed": "təsirə məruz qalmış materialı dəyişdi: {{name}}",
+			"lotsHeld": "göstərilən partiyaları blokladı"
 		},
 		"list": {
 			"clearFilters": "Filtrləri təmizlə",
@@ -27632,6 +28053,24 @@
 			"openedBy": "Açan",
 			"status": "Status",
 			"title": "Uyğunsuzluq hesabatı"
+		},
+		"templates": {
+			"title": "NCR şablonları",
+			"description": "Təkrarlanan problemlər üçün hazır dəstlər. Birini seçmək yeni NCR-i doldurur; insanlar yenə də hər sahəni dəyişə bilər.",
+			"empty": "Hələ şablon yoxdur.",
+			"add": "Yeni şablon",
+			"newTitle": "Yeni NCR şablonu",
+			"editTitle": "NCR şablonunu redaktə et",
+			"dialogDescription": "Yalnız həmişə eyni olanları doldurun. Yeni NCR bu dəyərləri götürür.",
+			"name": "Şablonun adı",
+			"namePlaceholder": "Məsələn: Cızılmış səth",
+			"lineDescription": "İlk təsirlənən material",
+			"notSet": "Təyin edilməyib",
+			"saved": "Şablon saxlanıldı",
+			"editNamed": "{{name}} şablonunu redaktə et",
+			"deleteNamed": "{{name}} şablonunu sil",
+			"use": "Şablon",
+			"none": "Şablon yoxdur"
 		}
 	},
 	"records": {
@@ -27855,6 +28294,10 @@
 			"remove": "{{tag}} teqini sil",
 			"saveFailed": "Teqləri saxlamaq mümkün olmadı",
 			"title": "Teqlər"
+		},
+		"webhookFamily": {
+			"label": "Tətbiq qeydləri",
+			"description": "İstənilən tətbiq qeydinə bağlanan tapşırıqlar, əlavə edilən fayllar və şərhlər. Yalnız identifikatorlar."
 		}
 	},
 	"approvalPolicies": {
@@ -27989,7 +28432,7 @@
 				"pending": "Təsdiq gözləyir",
 				"rejected": "Rədd edilib"
 			},
-			"afterRejection": "Sorğunu qaralamaya qaytarın, istənilən dəyişiklikləri edin və yenidən baxışa göndərin.",
+			"afterRejection": "Sorğu qaralamaya qaytarıldı. İstənilənləri dəyişib yenidən baxışa göndərin və ya ləğv edin.",
 			"decide": "Təsdiqlə və ya rədd et",
 			"lastReview": "Son baxış",
 			"view": "Təsdiqi aç"
@@ -29133,12 +29576,13 @@
 			"bomsWillChange": "Material siyahıları {{name}} istifadəsinə keçəcək (sətir: {{lines}}, məhsul: {{parents}}). Olduğu kimi qalan sətir: {{skipped}}.",
 			"changeFrozen": "Bu məhsul baxışda olan və ya təsdiqlənmiş dəyişiklik sorğusuna aiddir, ona görə dondurulub. Onu dəyişmək üçün dəyişiklik sorğusunu qaralamaya qaytarın.",
 			"stillUsed": "{{name}} hələ də material siyahılarında istifadə olunur (sətir: {{lines}}, məhsul: {{parents}}). Siz dəyişənə qədər orada qalır.",
-			"unitConverted": "Bəzi material siyahısı sətirləri {{name}} üçün cari vahidə çevrilir və ya baxışdadır (sətir: {{lines}}). Əvvəlcə həmin sətirləri dəyişin və ya silin.",
-			"unitInUse": "{{name}} material siyahılarında istifadə olunur (sətir: {{lines}}, məhsul: {{parents}}). Miqdarların rəqəmləri dəyişmir və yeni vahidlə sayılacaq.",
 			"hasMovements": "{{name}} üzrə ehtiyat hərəkətləri var, ona görə vahidi və izləmə növü dəyişdirilə bilməz. Əvəzinə yeni məhsul yaradın.",
 			"inOpenStockWork": "{{name}} hələ açıq olan anbar sənədində və ya sayımdadır. Əvvəlcə onu bitirin və ya silin.",
 			"onOpenOrders": "{{name}} onun vahidinə çevrilən satınalma sifarişlərindədir. Əvvəlcə həmin sifarişləri bağlayın və ya sətirləri silin.",
-			"plannedInUnit": "{{name}} üçün minimumlar, kanban kartları və ya təchizatçı məhsulları onun vahidi ilə yazılıb. Rəqəmlər dəyişmir və yeni vahidlə hesablanacaq."
+			"plannedInUnit": "{{name}} üçün minimumlar, kanban kartları və ya təchizatçı məhsulları onun vahidi ilə yazılıb. Rəqəmlər dəyişmir və yeni vahidlə hesablanacaq.",
+			"unitInBoms": "{{name}} bu material siyahılarında var: {{boms}}. Vahidini dəyişməzdən əvvəl onu həmin material siyahılarından çıxarın.",
+			"unitInBomsMore_one": "{{name}} bu material siyahılarında və daha {{count}} siyahıda var: {{boms}}. Vahidini dəyişməzdən əvvəl onu həmin material siyahılarından çıxarın.",
+			"unitInBomsMore_other": "{{name}} bu material siyahılarında və daha {{count}} siyahıda var: {{boms}}. Vahidini dəyişməzdən əvvəl onu həmin material siyahılarından çıxarın."
 		},
 		"revision": {
 			"initial": "İlk reviziya",
@@ -29153,7 +29597,11 @@
 			"obsoleted": "{{code}} artıq istifadədən çıxarılıb",
 			"release": "Burax",
 			"released": "{{code}} buraxıldı",
-			"releasedOn": "Buraxılıb: {{date}}"
+			"releasedOn": "Buraxılıb: {{date}}",
+			"releaseTitle": "{{code}} buraxılsın?",
+			"releaseDescription": "O, öz nömrəsinin cari reviziyası olur.",
+			"useInBoms_one": "Köhnə reviziyadan istifadə edən {{count}} material siyahısı sətrində bu reviziyanı istifadə et",
+			"useInBoms_other": "Köhnə reviziyadan istifadə edən {{count}} material siyahısı sətrində bu reviziyanı istifadə et"
 		},
 		"role": {
 			"material": "İstifadə edir",
@@ -29277,6 +29725,10 @@
 			"moved_other": "{{count}} material siyahısı sətri indi bu reviziyadan istifadə edir",
 			"outdated_one": "{{count}} material siyahısı sətri hələ də bu məhsulun başqa reviziyasından istifadə edir.",
 			"outdated_other": "{{count}} material siyahısı sətri hələ də bu məhsulun başqa reviziyasından istifadə edir."
+		},
+		"webhookFamily": {
+			"label": "Məhsullar",
+			"description": "Əlavə edilən, dəyişdirilən, buraxılan və ya silinən məhsullar və yeni istehsal metodları. Xərclər heç vaxt göndərilmir."
 		}
 	},
 	"moduleIntro": {
@@ -29716,6 +30168,23 @@
 				"issueBore": "Nümunə: Deşik diametri tolerantlıqdan böyükdür",
 				"issueSupplier": "Nümunə: Korpusları cızılmış təchizatçı partiyası",
 				"projectName": "Nümunə: Uyğunsuzluqlar"
+			},
+			"plant": {
+				"siteName": "Nümunə zavod",
+				"workCenterCut": "Nümunə: Lazer kəsici",
+				"workCenterAssembly": "Nümunə: Yığım dəzgahı",
+				"partPlate": "Nümunə: Polad lövhə 3 mm",
+				"partBolt": "Nümunə: Bolt M6 × 20",
+				"partFoot": "Nümunə: Rezin ayaq",
+				"productName": "Nümunə: Kronşteyn qovşağı",
+				"operationCut": "Lövhəni kəs və bük",
+				"operationAssemble": "Boltları və ayaqları tax",
+				"binName": "Nümunə: Hissələr rəfi",
+				"stockReference": "Nümunə ilkin ehtiyat",
+				"supplierName": "Nümunə təchizatçı",
+				"customerName": "Nümunə müştəri",
+				"projectName": "Nümunə: İstehsal",
+				"machineName": "Nümunə: Lazer kəsici siqnalı"
 			}
 		},
 		"sampleData": {
@@ -30079,7 +30548,7 @@
 				"binsAll": "Yer seçilməyib: bütün obyekt sayılır.",
 				"binsBelow": "Seçilmiş yerin daxilindəki hər şey də sayılır.",
 				"blind": "Kor sayım",
-				"blindHint": "Sayım səhifələri sistemin nə qədər gözlədiyini göstərmir, beləliklə heç kim rəqəmi köçürmür. Ehtiyat siyahısını aça bilən şəxslər onu yenə də orada görür.",
+				"blindHint": "Sayım aparan şəxslər sistemin nə qədər gözlədiyini görmür, beləliklə heç kim rəqəmi köçürmür. Sayımları uçota ala bilən rəhbərlər onu yenə də görür, ehtiyat siyahısı da göstərir.",
 				"cancel": "Ləğv et",
 				"categories": "Məhsul kateqoriyaları",
 				"create": "Sayım yarat",
@@ -30243,7 +30712,8 @@
 				"started": "Başlanıb",
 				"task": "Tapşırıq",
 				"title": "Xüsusiyyətlər",
-				"yes": "Bəli"
+				"yes": "Bəli",
+				"blindManager": "Sayım aparanlardan gizlidir; siz görürsünüz"
 			},
 			"search": "Sayım axtar",
 			"siteAll": "Bütün obyektlər",
@@ -30291,12 +30761,12 @@
 				"whichBatch": "Partiya",
 				"whichSerial": "Seriya nömrəsi"
 			},
-			"approvalBanner": "Təsdiq gözlənilir. Ehtiyat təsdiqləndikdən və uçota alındıqdan sonra dəyişir.",
+			"approvalBanner": "Təsdiq gözlənilir. Təsdiqləndikdən sonra özü uçota alınır.",
 			"approvalPolicy": {
 				"description": "Tənzimləmə və ya hurdaya çıxarma ehtiyatı dəyişməzdən əvvəl təsdiq gözləyir.",
 				"name": "Ehtiyat tənzimləmələri"
 			},
-			"approvedBanner": "Təsdiqlənib. Ehtiyatı dəyişmək üçün uçota alın.",
+			"approvedBanner": "Təsdiqlənib, lakin özü uçota alına bilmədi: o vaxtdan ehtiyat dəyişib. Səbəbini görmək üçün uçota alın.",
 			"audit": {
 				"category": "Ehtiyatlar",
 				"corrected": "Uçota alınmış anbar sənədini düzəltdi",
@@ -30404,7 +30874,8 @@
 				"shipped": "yola saldı",
 				"submitted": "təsdiqə göndərdi",
 				"voided": "etibarsız etdi: {{reason}}",
-				"withdrawn": "qaralamaya qaytardı"
+				"withdrawn": "qaralamaya qaytardı",
+				"autoPostRefused": "təsdiqləndi, lakin özü uçota alına bilmədi"
 			},
 			"inspection": {
 				"failed": "Uğursuz",
@@ -30700,7 +31171,12 @@
 			"sourceWorkOrder": "İş sifarişi",
 			"sourceReturn": "Müştəri qaytarması",
 			"sourceSalesOrder": "Satış sifarişi",
-			"sourceServiceJob": "Servis işi"
+			"sourceServiceJob": "Servis işi",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} təsdiqləndi, lakin uçota alınmadı",
+				"notPostedContent": "Göndərildikdən sonra ehtiyat dəyişib. Onu açın və yenidən uçota alın.",
+				"notPostedVerb": "Təsdiqlənmiş düzəliş uçota alınmadı"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "Doldurma artıq icradadır",
@@ -31236,7 +31712,10 @@
 				"below": "Minimumdan aşağı",
 				"in_stock": "Ehtiyatda var",
 				"negative": "Sıfırdan aşağı"
-			}
+			},
+			"expired": "Müddəti bitib",
+			"expiredOf": "{{quantity}} müddəti bitib",
+			"expiredIn": "{{quantity}} müddəti bitib"
 		},
 		"tabs": {
 			"counts": "Sayımlar",
@@ -31247,7 +31726,11 @@
 			"settings": "Parametrlər",
 			"stock": "Ehtiyat"
 		},
-		"title": "Ehtiyatlar"
+		"title": "Ehtiyatlar",
+		"webhookFamily": {
+			"label": "Ehtiyat",
+			"description": "Uçota alınan, etibarsız edilən və ya düzəldilən ehtiyat sənədləri, göndərilən köçürmələr və uçota alınan sayımlar. Miqdarlar və ya dəyərlər heç vaxt göndərilmir."
+		}
 	},
 	"itemCost": {
 		"cancel": "Ləğv et",
@@ -31670,7 +32153,8 @@
 				"submit": "Qəbul et",
 				"title": "Qəbul: {{number}}",
 				"toCome": "Gözlənilir: {{quantity}} / {{ordered}}",
-				"usualLocation": "Adi yer"
+				"usualLocation": "Adi yer",
+				"savePrices": "Bu qiymətləri təchizatçının qiymət siyahısında saxla"
 			},
 			"release": {
 				"ask": "Təsdiq istə",
@@ -31777,6 +32261,10 @@
 			"withdraw": {
 				"description": "Təsdiq sorğusu dayandırılır və sifarişi yenidən dəyişə bilərsiniz.",
 				"title": "Sifariş geri götürülsün?"
+			},
+			"webhookFamily": {
+				"label": "Satınalma sifarişləri",
+				"description": "Yaradılan, buraxılan, göndərilən, təsdiqlənən, qəbul edilən və ya silinən sifarişlər. Qiymətlər heç vaxt göndərilmir."
 			}
 		},
 		"public": {
@@ -31863,7 +32351,8 @@
 				"to": "Təchizatçı: {{supplier}}",
 				"total": "Cəmi",
 				"unitPrice": "Vahidin qiyməti",
-				"validUntil": "Qiymətlərin etibarlılıq tarixi"
+				"validUntil": "Qiymətlərin etibarlılıq tarixi",
+				"buyer": "Alıcı: {{name}}"
 			},
 			"retry": "Yenidən cəhd edin",
 			"tooMany": "Həddən çox cəhd edilib. Zəhmət olmasa, bir dəqiqə gözləyin və yenidən cəhd edin.",
@@ -32282,7 +32771,9 @@
 				"description": "İnsanların nəyinsə alınmasını istədiyi yer.",
 				"project": "Tələblər üçün layihə",
 				"projectHint": "Bu layihədəki hər açıq tapşırıq Tələblər bölməsində görünür. Layihənin özü əvvəlki kimi işləyir.",
-				"title": "Satınalma tələbləri"
+				"title": "Satınalma tələbləri",
+				"doneOnOrder": "Sifariş veriləndə tələbləri tamamlanmış kimi işarələ",
+				"doneOnOrderHint": "Satınalma sifarişi yaradılan kimi tələbin tapşırığını layihənin ilk tamamlanma sütununa köçürür. Sifariş bağlı qalır."
 			},
 			"saved": "Parametrlər saxlanıldı",
 			"saveError": "Parametr saxlanılmadı. Yenidən cəhd edin.",
@@ -32630,6 +33121,10 @@
 				"inactive": "Deaktiv edilib",
 				"pending": "Təsdiq gözləyir",
 				"rejected": "Rədd edilib"
+			},
+			"webhookFamily": {
+				"label": "Təchizatçılar",
+				"description": "Əlavə edilən, dəyişdirilən, təsdiqlənən və ya silinən təchizatçılar. Qiymətlər heç vaxt göndərilmir."
 			}
 		},
 		"tabs": {
@@ -33155,7 +33650,7 @@
 			"noWork": "Hələ vaxt yoxdur",
 			"ofEstimate": "plan: {{amount}}",
 			"operations": "Əməliyyatlar üzrə",
-			"otherCurrency": "Bu sifarişin vaxtına xərc hesablanmır. Dərəcələr {{rates}} ilə, bu sifariş isə {{currency}} ilədir və heç nə çevrilmir.",
+			"otherCurrency": "Bu sifarişin vaxtına xərc yazılmır. Dərəcələr {{rates}} ilə, bu sifariş isə {{currency}} ilədir və onları əlaqələndirən valyuta məzənnəsi yoxdur. Xərclərin uçotu → Dərəcələr bölməsində məzənnə əlavə edin.",
 			"partUnpriced": "{{value}} üçün hələ xərc yoxdur",
 			"perPiece": "Bir yararlı ədədin maya dəyəri",
 			"planned": "Plan {{value}}",
@@ -33476,6 +33971,17 @@
 				"saved": "Səbəb saxlanıldı.",
 				"since": "Dayanıb: {{time}}",
 				"title": "İş niyə dayandı?"
+			},
+			"down": {
+				"open": "Maşın dayanıb",
+				"title": "{{name}} dayanıb",
+				"hint": "Texniki xidmətə dərhal xəbər verilir. Burada yeni iş başlamır və maşın təmir olunana qədər plan onu nəzərə almır.",
+				"note": "Nə nasazdır?",
+				"send": "Dayanıb kimi işarələ",
+				"done": "{{name}} dayanıb kimi işarələndi. Texniki xidmətə xəbər verildi.",
+				"already": "{{name}} artıq dayanıb kimi işarələnmişdi.",
+				"noProject": "Texniki xidmətə hələ xəbər vermək mümkün deyil. İnzibatçıdan Texniki xidmət parametrlərində sex sorğuları üçün layihə seçməsini xahiş edin.",
+				"failed": "Maşını dayanıb kimi işarələmək alınmadı. Yenidən cəhd edin."
 			}
 		},
 		"instructions": {
@@ -33898,7 +34404,11 @@
 				"takeBackOne": "{{number}} geri götür",
 				"takeBackTitle": "{{number}} geri götürülsün?",
 				"takenBack": "Geri götürülüb",
-				"takenBackToast": "{{number}} geri götürüldü"
+				"takenBackToast": "{{number}} geri götürüldü",
+				"undo": "Geri al",
+				"undoOne": "{{number}} əməliyyatını geri al",
+				"undoUntil": "Özünüz verdiyiniz materialı saat {{time}}-dək geri ala bilərsiniz",
+				"undoDescription": "Özünüz verdiyiniz materialı bir saat ərzində geri ala bilərsiniz. Material ehtiyata qayıdır və bu sifarişdən çıxarılır. Səbəb göstərmək məcburi deyil."
 			},
 			"picking": {
 				"action": "Yığım siyahısı yarat",
@@ -34387,7 +34897,12 @@
 			},
 			"search": "Əməliyyat, sifariş və ya məhsul tapın",
 			"toTop": "Ən yuxarıya köçür",
-			"up": "Yuxarı köçür"
+			"up": "Yuxarı köçür",
+			"statusMove": {
+				"refused": "{{name}} {{status}} statusuna köçürülə bilməz. Başlatmaq üçün onu {{running}}, fasilə vermək üçün {{paused}} sütununa sürükləyin.",
+				"started": "{{name}} başladı",
+				"paused": "{{name}} fasiləyə verildi"
+			}
 		},
 		"records": {
 			"cancel": "Ləğv et",
@@ -34587,7 +35102,9 @@
 				"warn": "Əvvəlcə xəbərdarlıq et"
 			},
 			"requireStopReason": "İşin niyə dayandığını həmişə soruş",
-			"requireStopReasonHint": "Kimsə işi fasiləyə verəndə əməliyyat səhifəsi əvvəlcə səbəb soruşur. Taymerin dayandırılması heç vaxt bloklanmır."
+			"requireStopReasonHint": "Kimsə işi fasiləyə verəndə əməliyyat səhifəsi əvvəlcə səbəb soruşur. Taymerin dayandırılması heç vaxt bloklanmır.",
+			"backflushScrap": "Brak hissələr üçün material sil",
+			"backflushScrapHint": "Avtomatik material çıxarılması brak daxil olmaqla istehsal olunan hər hissə üçün ehtiyatdan material silir. Söndürüləndə yalnız qəbul edilmiş yararlı hissələr üçün silir."
 		},
 		"status": {
 			"cancelled": "Ləğv edilib",
@@ -34673,7 +35190,16 @@
 			"waiting": "Sizi gözləyir"
 		},
 		"title": "Sifarişləriniz",
-		"yourReference": "Sizin istinadınız: {{reference}}"
+		"yourReference": "Sizin istinadınız: {{reference}}",
+		"invoices": {
+			"title": "Ödəniləcək fakturalar",
+			"open": "Ödəniləcək",
+			"overdue": "Vaxtı keçib",
+			"dated": "Tarix: {{date}}",
+			"due": "Son tarix: {{date}}",
+			"forOrder": "{{number}} sifarişi üçün",
+			"total": "Vergi daxil cəmi"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -35319,7 +35845,11 @@
 				"weeklyHours": "Həftəlik saatlar",
 				"weeklyHoursHint": "Öz saatları olmayan insanlar üçün istifadə olunur.",
 				"weekSignOff": "Həftələr təsdiqlənir",
-				"weekSignOffHint": "Hər həftənin saatları təhvil verilir və təsdiqlənir."
+				"weekSignOffHint": "Hər həftənin saatları təhvil verilir və təsdiqlənir.",
+				"overtimePer": "Əlavə iş vaxtını hesabla",
+				"overtimePerHint": "Həftə: həftənin planlaşdırılmış saatlarından artıq saatlar. Gün: hər günün planlaşdırılmış saatlarından artıq saatların cəmi.",
+				"perWeek": "Həftə üzrə",
+				"perDay": "Gün üzrə"
 			},
 			"loading": "Parametrlər yüklənir",
 			"name": "Ad",
@@ -35544,6 +36074,10 @@
 				"label": "Bacarıqların görünüşü",
 				"list": "Siyahı",
 				"matrix": "Matris"
+			},
+			"order": {
+				"title": "Bacarıqlar",
+				"hint": "Bu sifarişin işində bacarığını göstərən şəxs üçün həmin bacarığı təsdiqləyin."
 			}
 		},
 		"tabs": {
@@ -35637,7 +36171,10 @@
 				"returned": "Səbəbə baxın, {{day}} həftəsini dəyişin və yenidən təhvil verin.",
 				"returnedTitle": "Həftəniz sizə geri qaytarıldı",
 				"submitted": "{{day}} həftəsi təsdiqinizi gözləyir.",
-				"submittedTitle": "{{personName}} həftəni təhvil verdi"
+				"submittedTitle": "{{personName}} həftəni təhvil verdi",
+				"waitingTitle": "Həftələr təsdiqinizi gözləyir",
+				"waiting_one": "Təhvil verilmiş {{count}} həftə təsdiqinizi gözləyir.",
+				"waiting_other": "Təhvil verilmiş {{count}} həftə təsdiqinizi gözləyir."
 			},
 			"perDay": "Günlər üzrə vaxt",
 			"reopen": {
@@ -36115,6 +36652,12 @@
 			"webhookFamily": {
 				"description": "Faktura göndərildi, ödənildi və ya ləğv edildi. Məbləğ heç vaxt göndərilmir.",
 				"label": "Fakturalar"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} fakturasının vaxtı keçib",
+				"overdueVerb": "Fakturanın vaxtı keçib",
+				"overdueContent": "{{customerName}} onu son ödəniş tarixinədək ödəməyib.",
+				"open": "Fakturanı aç"
 			}
 		},
 		"noAccess": {
@@ -37135,7 +37678,7 @@
 			"totals": {
 				"cost": "Maya dəyəri",
 				"from": "Cəmi, ən azı",
-				"fromHint": "Bəzi sətirlərdə bir neçə miqdar var. Burada hər birinin ən kiçiyi hesablanır.",
+				"fromHint": "Bəzi sətirlərdə bir neçə miqdar var. Burada hər birinin ən aşağı cəmi hesablanır.",
 				"internal": "Bunu yalnız xərcləri görə bilən insanlar görür.",
 				"margin": "Marja",
 				"subtotal": "Aralıq cəm",
@@ -37248,7 +37791,10 @@
 				"promisedDateHint": "Hər sətirdə vəd edilən tarix olmadan sifariş təsdiqlənə bilməz.",
 				"terms": "Sifariş şərtləri",
 				"workProject": "Sifariş işləri üçün layihə",
-				"workProjectHint": "Sifariş sətirlərindən yaradılan tapşırıqlar buraya düşür."
+				"workProjectHint": "Sifariş sətirlərindən yaradılan tapşırıqlar buraya düşür.",
+				"overShipment": "Artıq göndərmə tolerantlığı",
+				"overShipmentHint": "Sətir üzrə sifariş ediləndən faizlə nə qədər artıq göndərilə bilər. 0 o deməkdir ki, heç vaxt sifariş ediləndən artıq göndərilmir.",
+				"overShipmentUnavailable": "Tolerantlığı hazırda yükləmək mümkün deyil. Bir az sonra yenidən cəhd edin."
 			},
 			"pipeline": {
 				"description": "Bu layihədəki hər tapşırıq sövdələşmədir. Onun sütunları mərhələlərdir.",
@@ -38705,6 +39251,627 @@
 			"webhookFamily": {
 				"description": "Qurğu əlavə edilir, dəyişdirilir, köçürülür, göndərilir və ya istismardan çıxarılır.",
 				"label": "Müştəri qurğuları"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "Bu iş sahəsi nə üçündür?",
+		"hint": "Başlanğıc tətbiqləri və ana ekranı müəyyən edir. Sonra Parametrlərdə dəyişə bilərsiniz.",
+		"kinds": {
+			"projects": {
+				"title": "Layihələr",
+				"description": "Komandanızla işi planlaşdırın və izləyin."
+			},
+			"manufacturing": {
+				"title": "İstehsal",
+				"description": "Zavodu idarə edin: məhsullar, ehtiyat, istehsal və keyfiyyət."
+			},
+			"both": {
+				"title": "Hər ikisi",
+				"description": "Layihələr və zavod bir iş sahəsində."
+			}
+		},
+		"setting": {
+			"title": "İş sahəsinin növü",
+			"description": "Hansı tətbiqlərin təklif olunacağını və Ana səhifənin nə ilə açılacağını müəyyən edir. Tətbiqləri Yan paneli fərdiləşdir bölməsində bir-bir aça və bağlaya bilərsiniz, heç nə silinmir.",
+			"onlyAdmins": "Bunu yalnız inzibatçılar dəyişə bilər."
+		},
+		"switch": {
+			"title": "{{kind}} növünə keçilsin?",
+			"description": "Nələrin dəyişəcəyi aşağıdadır. Heç nə silinmir.",
+			"turnOn": "Aktivləşəcək",
+			"turnOff": "Gizlədiləcək",
+			"turnOffNote": "Onların qeydləri qalır. İstənilən vaxt Yan paneli fərdiləşdir bölməsində yenidən aktivləşdirin.",
+			"kept": "Aktiv qalır",
+			"noAppChange": "Heç bir tətbiq dəyişmir. Yalnız Ana səhifə dəyişir.",
+			"homePlant": "Ana səhifə zavod panelində açılacaq.",
+			"homeWork": "Ana səhifə sizin işinizdə açılacaq.",
+			"confirm": "{{kind}} növünə keç",
+			"done": "Bu, artıq {{kind}} iş sahəsidir.",
+			"error": "İş sahəsinin növü dəyişmədi. Yenidən cəhd edin.",
+			"previewError": "Nələrin dəyişəcəyini yükləmək mümkün olmadı.",
+			"neededBy": "{{app}} buna ehtiyac duyur."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "İş",
+			"make": "İstehsal",
+			"stock": "Ehtiyat",
+			"buy": "Satınalma",
+			"sell": "Satış",
+			"quality": "Keyfiyyət",
+			"maintenance": "Texniki xidmət",
+			"people": "İnsanlar"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "İş",
+			"make": "İstehsal",
+			"stock": "Ehtiyat",
+			"buy": "Satınalma",
+			"sell": "Satış",
+			"quality": "Keyfiyyət",
+			"maintenance": "Texniki xidmət",
+			"people": "İnsanlar",
+			"admin": "İdarəetmə",
+			"searchPlaceholder": "İcazələrdə axtar",
+			"showAll": "Bütün tətbiqləri göstər",
+			"noMatches": "Uyğun icazə yoxdur.",
+			"allInGroup": "Bu qrupdakıların hamısı",
+			"allInGroupFor": "{{area}} sahəsindəki bütün icazələr",
+			"count_one": "{{count}} icazədən {{on}} aktivdir",
+			"count_other": "{{count}} icazədən {{on}} aktivdir"
+		},
+		"templates": {
+			"fromTemplate": "Şablondan",
+			"menuLabel": "Şablondan yeni rol",
+			"planner": {
+				"name": "Planlaşdırıcı",
+				"description": "İş sifarişlərini, cədvəli və iş saatlarını planlaşdırır."
+			},
+			"operator": {
+				"name": "Operator",
+				"description": "Sexdə işi icra edir, təlimatlara əməl edir və ehtiyatı köçürür."
+			},
+			"warehouse": {
+				"name": "Anbar",
+				"description": "Ehtiyatı qəbul edir, köçürür, sayır və göndərir."
+			},
+			"buyer": {
+				"name": "Alıcı",
+				"description": "Təchizatçılar, qiymət sorğuları və satınalma sifarişləri ilə işləyir."
+			},
+			"sales": {
+				"name": "Satış",
+				"description": "Müştərilər, qiymət siyahıları, təkliflər və sifarişlərlə məşğul olur."
+			},
+			"technician": {
+				"name": "Texnik",
+				"description": "Servis işlərini, qaytarmaları və texniki xidməti yerinə yetirir."
+			},
+			"quality_inspector": {
+				"name": "Keyfiyyət müfəttişi",
+				"description": "NCR-ləri açır və onlar üzrə qərar verir, partiyaları bloklayır və ölçü alətlərini kalibrləyir."
+			},
+			"plant_manager": {
+				"name": "Zavod rəhbəri",
+				"description": "Zavodu idarə edir; üzvlər, rollar və iş sahəsi parametrləri istisna olmaqla."
+			}
+		},
+		"matrix": {
+			"title": "İcazələr matrisi",
+			"description": "Bütün rollar yan-yana. Yalnız oxumaq üçün: rolu yuxarıda dəyişin.",
+			"download": "CSV endir",
+			"area": "Sahə",
+			"resource": "Resurs",
+			"permission": "İcazə",
+			"yes": "Bəli",
+			"no": "Xeyr"
+		}
+	},
+	"tips": {
+		"none": "Bu səhifə üçün hələ məsləhət yoxdur.",
+		"card": {
+			"counter": "Məsləhət {{current}} / {{total}}",
+			"next": "Növbəti",
+			"back": "Geri",
+			"done": "Hazır",
+			"skip": "Ötür",
+			"never": "Bir daha göstərmə",
+			"offToast": "Səhifə məsləhətləri söndürülüb. Onları Kömək menyusundan yenidən aktivləşdirin."
+		},
+		"help": {
+			"show": "Bu səhifənin məsləhətlərini göstər",
+			"turnOn": "Səhifə məsləhətlərini yenidən aktivləşdir",
+			"turnedOn": "Səhifə məsləhətləri yenidən aktivdir."
+		},
+		"sets": {
+			"home": {
+				"rail": "Bu panel iş sahəsinin hər bölməsini açır: <b>Ana səhifə</b>, işiniz, layihələr və aktiv tətbiqlər.",
+				"search": "İstənilən şeyi tapmaq və ya əmr icra etmək üçün <b>Ctrl K</b> düymələrini basın və ya bura klikləyin.",
+				"widgets": "Ana səhifənizdə nəyin görünəcəyini seçmək üçün <b>Vidcetləri idarə et</b> düyməsini klikləyin."
+			},
+			"myWork": {
+				"tabs": "Sizə təyin olunan hər şey, son tarixə görə qruplaşdırılıb. Görünüşü burada dəyişin."
+			},
+			"inbox": {
+				"tabs": "Xatırlatmalar, təyinatlar və yeniliklər bura gəlir. Birini açaraq ona keçin."
+			},
+			"projects": {
+				"new": "Şablondan və ya sıfırdan layihəyə başlamaq üçün <b>Layihə yarat</b> düyməsini klikləyin."
+			},
+			"board": {
+				"views": "Bu layihənin <b>Lövhə</b>, <b>Siyahı</b>, <b>Təqvim</b> və digər görünüşləri arasında keçid edin.",
+				"add": "Sütuna tapşırıq əlavə etmək üçün onun yuxarısındakı <b>+</b> düyməsini klikləyin.",
+				"filters": "Lövhəni daraltmaq və kartlarda nəyin görünəcəyini seçmək üçün <b>Süzgəc</b> və <b>Görünüş</b> seçimlərindən istifadə edin."
+			},
+			"backlog": {
+				"views": "Siyahı görünüşü hər tapşırığı bir sətir kimi göstərir. Görünüşləri burada dəyişin.",
+				"filters": "Siyahını daraltmaq və sütunlarını seçmək üçün <b>Süzgəc</b> və <b>Görünüş</b> seçimlərindən istifadə edin."
+			},
+			"task": {
+				"title": "Redaktə etmək üçün başlığa və ya təsvirə klikləyin. Dəyişikliklər avtomatik saxlanılır.",
+				"properties": "Statusu, şəxsləri, tarixləri və etiketləri burada təyin edin.",
+				"activity": "Burada şərh yazın. Kimisə xatırlatmaq üçün <b>@</b> yazın."
+			},
+			"pages": {
+				"new": "İşin yanında qeydlər, spesifikasiyalar və ya bələdçilər yazmaq üçün <b>Yeni səhifə</b> düyməsini klikləyin."
+			},
+			"page": {
+				"editor": "Başlıqlar, siyahılar, cədvəllər, şəkillər və daha çoxu üçün <b>/</b> yazın."
+			},
+			"whiteboards": {
+				"new": "Birlikdə eskiz çəkmək, planlaşdırmaq və ya seminar keçirmək üçün <b>Yeni ağ lövhə</b> düyməsini klikləyin."
+			},
+			"whiteboard": {
+				"toolbar": "Buradan alət seçin: qələm, fiqurlar, yapışqan qeydlər, mətn və çərçivələr."
+			},
+			"settings": {
+				"search": "İstənilən parametri adı ilə axtarın.",
+				"nav": "Parametrlər qruplara bölünüb: iş sahəsi, iş, istehsal, təhlükəsizlik, inteqrasiyalar və hesabınız."
+			},
+			"inspections": {
+				"new": "Yoxlama siyahısını doldurmaq üçün <b>Yoxlamaya başla</b> düyməsini klikləyin."
+			},
+			"inspection": {
+				"page": "Hər yoxlamaya cavab verin. Uğursuz yoxlama NCR yarada bilər."
+			},
+			"assets": {
+				"new": "Alət, maşın və ya məkanı qeydiyyata almaq üçün <b>Əlavə et</b> düyməsini klikləyin.",
+				"search": "Koda və ya ada görə axtarın, yaxud etiketi skan edin."
+			},
+			"assetsAsset": {
+				"sections": "Aktivin təfərrüatları, tarixçəsi və faylları bu bölmələrdədir."
+			},
+			"itemsItems": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"new": "Hissə, material və ya məhsul əlavə etmək üçün <b>Yeni məhsul</b> düyməsini klikləyin.",
+				"search": "Nömrəyə və ya ada görə axtarın. Süzgəclər növə və kateqoriyaya görə daraldır."
+			},
+			"itemsCategories": {
+				"new": "Məhsulları qruplaşdırmaq üçün <b>Yeni kateqoriya</b> düyməsini klikləyin, məsələn, xammal və ya hazır məhsul."
+			},
+			"itemsChanges": {
+				"tab": "Dəyişiklik sorğuları dizayn dəyişikliyini, ona baxışı və onun buraxılışını bir yerə toplayır."
+			},
+			"itemsFiles": {
+				"tab": "Məhsullara əlavə edilmiş bütün çertyojlar və fayllar bir yerdə."
+			},
+			"itemsSettings": {
+				"tab": "Məhsullar üçün nömrələmə, vahidlər və buraxılış qaydaları buradadır."
+			},
+			"itemsItem": {
+				"sections": "Onun material siyahısı, texnoloji marşrutu, ehtiyatı, faylları və tarixçəsi bu bölmələrdədir.",
+				"release": "Dizayn istehsala hazır olanda <b>Burax</b> düyməsini klikləyin."
+			},
+			"inventoryStock": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"receive": "Malları qəbul etmək üçün <b>Ehtiyat qəbul et</b> düyməsini klikləyin.",
+				"search": "Əldə nə olduğunu, harada və hansı partiyada olduğunu görmək üçün məhsul axtarın."
+			},
+			"inventoryDocuments": {
+				"new": "Ehtiyatı qəbul etmək, köçürmək, vermək və ya düzəltmək üçün <b>Yeni sənəd</b> düyməsini klikləyin."
+			},
+			"inventoryMovements": {
+				"tab": "Hər ehtiyat dəyişikliyi, ən yenisi birinci. Heç nə heç vaxt üzərinə yazılmır."
+			},
+			"inventoryCounts": {
+				"new": "Bir rəfi və ya bütün anbarı saymaq üçün <b>Yeni sayım</b> düyməsini klikləyin."
+			},
+			"inventoryLocations": {
+				"new": "Anbar, keçid və ya saxlama yeri əlavə etmək üçün <b>Yeni yer</b> düyməsini klikləyin."
+			},
+			"inventoryKanban": {
+				"new": "Məhsulun qutusu boşalmağa başlayanda onu doldurmaq üçün <b>Yeni kart</b> düyməsini klikləyin."
+			},
+			"inventorySettings": {
+				"tab": "Ehtiyat dəyişiklikləri üçün səbəblər, saxlama qaydaları və təsdiq buradadır."
+			},
+			"inventoryCount": {
+				"page": "Saydığınızı daxil edin. Fərqlər sayım bitəndə uçota alınır."
+			},
+			"inventoryDocument": {
+				"post": "Sətirləri yoxlayın, sonra ehtiyatı hərəkət etdirmək üçün sənədi uçota alın."
+			},
+			"inventoryBin": {
+				"page": "Bu yerdə saxlanılan hər şey, partiyaları və miqdarları ilə."
+			},
+			"inventoryScan": {
+				"scanner": "Məhsul, yer və ya partiya tapmaq üçün etiketi skan edin və ya kodu yazın."
+			},
+			"lotsLots": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"search": "Haradan gəldiyini və hara getdiyini görmək üçün partiya və ya seriya nömrəsi axtarın.",
+				"recall": "Qüsurlu partiyanı hər müştəriyə qədər izləmək üçün <b>Geri çağırma aç</b> düyməsini klikləyin."
+			},
+			"lotsRecalls": {
+				"recall": "Partiyanın getdiyi hər yeri tapmaq üçün <b>Geri çağırma aç</b> düyməsini klikləyin."
+			},
+			"lotsSettings": {
+				"tab": "Partiya nömrələmə və istifadə müddəti qaydaları buradadır."
+			},
+			"lotsLot": {
+				"sections": "Partiyanın haradan gəldiyi, hara getdiyi və keyfiyyət yoxlamaları."
+			},
+			"lotsRecall": {
+				"page": "Partiyanın getdiyi hər yeri bir-bir yoxlayın və hər birini tamamlanmış kimi işarələyin."
+			},
+			"maintenanceOrders": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"new": "Maşının təmirə ehtiyacı olanda <b>Sifariş yarat</b> düyməsini klikləyin.",
+				"search": "Sifarişləri axtarın. Süzgəclər açıq, gecikmiş və ya sizə aid olanları göstərir."
+			},
+			"maintenancePlans": {
+				"new": "Tarixə və ya iş saatlarına görə təkrarlanan xidmət üçün <b>Plan əlavə et</b> düyməsini klikləyin."
+			},
+			"maintenanceWorkCenters": {
+				"new": "İş görülən hər maşın və ya məntəqə üçün <b>İş mərkəzi əlavə et</b> düyməsini klikləyin."
+			},
+			"maintenanceMachines": {
+				"new": "Maşının işlədiyini və dayandığını özü bildirməsi üçün <b>Maşın əlavə et</b> düyməsini klikləyin."
+			},
+			"maintenanceProcesses": {
+				"new": "Qaynaq və ya rəngləmə kimi iş növləri üçün <b>Proses əlavə et</b> düyməsini klikləyin."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Təmirləri səbəbə görə saymaq mümkün olsun deyə maşınların sıradan çıxma növlərini adlandırın."
+			},
+			"maintenanceKpis": {
+				"tab": "Hər maşın üzrə işləmə müddəti, təmir müddəti və nasazlıqlar arasındakı müddət."
+			},
+			"maintenanceSettings": {
+				"tab": "Texniki xidmət üçün layihələr, ciddilik dərəcələri və bildirişlər buradadır."
+			},
+			"maintenanceOrder": {
+				"sections": "Bu sifarişin işi, hissələri, vaxtı və tarixçəsi."
+			},
+			"maintenancePlan": {
+				"edit": "İşin nə qədər tez-tez təkrarlandığını dəyişmək üçün <b>Redaktə et</b> düyməsini klikləyin."
+			},
+			"maintenanceRequest": {
+				"form": "Hansı maşın olduğunu və nəyin nasaz olduğunu yazın. Komanda bunu dərhal alır."
+			},
+			"maintenanceScoreboard": {
+				"page": "Divardakı ekran üçün açıq sifarişlər, gecikmiş işlər və dayanan maşınlar."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Bu iş mərkəzindəki problemi bildirmək üçün <b>Sifariş yarat</b> düyməsini klikləyin.",
+				"sections": "Onun sifarişləri, planları, maşın vəziyyəti və faylları bu bölmələrdədir."
+			},
+			"productionOrders": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"new": "İşi planlaşdırmaq üçün <b>Yeni iş sifarişi</b> düyməsini klikləyin.",
+				"more": "<b>Daha çox</b> menyusunda bir neçə sifarişi birdən buraxa bilərsiniz."
+			},
+			"productionQueue": {
+				"tab": "Hər iş mərkəzinin növbəti işi. Sıranı dəyişmək üçün kartı sürükləyin.",
+				"floor": "Operatorların istifadə etdiyi böyük düyməli ekran üçün <b>Sex</b> düyməsini klikləyin."
+			},
+			"productionInstructions": {
+				"new": "Fotolar və yoxlamalarla addım-addım iş yazmaq üçün <b>Yeni təlimat</b> düyməsini klikləyin."
+			},
+			"productionDashboard": {
+				"tab": "Buraxılış, gecikmiş sifarişlər və səbəbə görə dayanmalar, canlı."
+			},
+			"productionSettings": {
+				"tab": "İstehsal layihəsi, səbəblər və sex qaydaları buradadır."
+			},
+			"productionOrder": {
+				"sections": "Bu sifarişin əməliyyatları, materialları, buraxılışı və xərci.",
+				"release": "Sifarişi sexə göndərmək üçün <b>Burax</b> düyməsini klikləyin."
+			},
+			"productionFloor": {
+				"list": "Başlatmaq üçün işə toxunun. Böyük düymələr, əlcəklə istifadə üçün."
+			},
+			"productionOperation": {
+				"controls": "<b>Hazırlığa başla</b> və ya <b>İşə başla</b> düyməsinə toxunun, lazım olduqda fasilə verin və sonda <b>Bitir</b> düyməsinə toxunun. Yararlı və brak hissələri iş getdikcə qeyd edin."
+			},
+			"productionRun": {
+				"page": "Bu işləmənin hissələri, vaxtı və yoxlamaları."
+			},
+			"productionUnit": {
+				"page": "Bir seriya nömrəli məhsul: addımları, yoxlamaları və tarixçəsi."
+			},
+			"productionInstruction": {
+				"sections": "Onun addımları, versiyaları və harada istifadə olunduğu."
+			},
+			"purchasingOrders": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"new": "Təchizatçıdan almaq üçün <b>Yeni sifariş</b> düyməsini klikləyin.",
+				"search": "Sifarişləri nömrəyə, təchizatçıya və ya məhsula görə axtarın."
+			},
+			"purchasingRequests": {
+				"new": "Nəyinsə alınmasını istəmək üçün <b>Yeni tələb</b> düyməsini klikləyin."
+			},
+			"purchasingSuppliers": {
+				"new": "Kimdən aldığınızı əlavə etmək üçün <b>Yeni təchizatçı</b> düyməsini klikləyin."
+			},
+			"purchasingQuotes": {
+				"new": "Təchizatçılardan qiymətləri burada soruşun, sonra onların cavablarını yan-yana müqayisə edin."
+			},
+			"purchasingDashboard": {
+				"tab": "Açıq sifarişlər, gecikən çatdırılmalar və xərclər bir baxışda."
+			},
+			"purchasingSettings": {
+				"tab": "Nömrələmə, təsdiq və təchizatçı linkləri buradadır."
+			},
+			"purchasingOrder": {
+				"send": "Sifarişi təchizatçıya göndərin, mallar gələndə onları qəbul edin."
+			},
+			"purchasingQuote": {
+				"page": "Təchizatçının qiymətlərini daxil edin və ya onun link vasitəsilə cavab verməsinə imkan verin."
+			},
+			"purchasingRfq": {
+				"sections": "Soruşulan məhsullar, sorğu göndərilən təchizatçılar və onların cavabları."
+			},
+			"purchasingSupplier": {
+				"sections": "Təchizatçının əlaqə şəxsləri, məhsulları, sifarişləri və faylları."
+			},
+			"qualityIssues": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"new": "Qüsuru və ya şikayəti qeyd etmək üçün <b>Yeni NCR</b> düyməsini klikləyin."
+			},
+			"qualityActions": {
+				"tab": "Hər NCR-dən gələn düzəldici tədbirlər, məsul şəxslər və son tarixlərlə."
+			},
+			"qualityGauges": {
+				"new": "Ölçmə alətini və onun kalibrləməsini izləmək üçün <b>Ölçü aləti əlavə et</b> düyməsini klikləyin."
+			},
+			"qualityDashboard": {
+				"tab": "Açıq NCR-lər, səbəblər və gecikmiş tədbirlər, canlı."
+			},
+			"qualitySettings": {
+				"tab": "NCR növləri, şablonlar və bildirişlər buradadır."
+			},
+			"qualityIssue": {
+				"sections": "Nəyin səhv getdiyi, qərar, tədbirlər və fayllar."
+			},
+			"qualityGauge": {
+				"page": "Hər kalibrləməni burada qeyd edin. Vaxtı keçmiş ölçü alətləri işarələnir."
+			},
+			"costingProjects": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
+				"tab": "Hər layihənin büdcəsi və vaxtın, məsrəflərin indiyədək neçəyə başa gəldiyi."
+			},
+			"costingExpenses": {
+				"new": "Vaxt olmayan xərci qeyd etmək üçün <b>Məsrəf əlavə et</b> düyməsini klikləyin."
+			},
+			"costingRates": {
+				"new": "Bir saatın neçəyə başa gəldiyini hər şəxs və ya rol üzrə təyin edin."
+			},
+			"costingExports": {
+				"tab": "Mühasibatlığınız üçün xərcləri fayl kimi endirin."
+			},
+			"costingSettings": {
+				"tab": "Valyuta və xərc qaydaları buradadır."
+			},
+			"costingProject": {
+				"page": "Bu layihənin büdcəsi, xərcləri və proqnozu."
+			},
+			"salesOrders": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"new": "Müştərinin aldığını qeyd etmək üçün <b>Yeni sifariş</b> düyməsini klikləyin.",
+				"search": "Sifarişləri nömrəyə, müştəriyə və ya məhsula görə axtarın."
+			},
+			"salesQuotes": {
+				"new": "Müştəriyə qiymətlərinizi göndərmək üçün <b>Yeni təklif</b> düyməsini klikləyin."
+			},
+			"salesInvoices": {
+				"new": "Müştəriyə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin."
+			},
+			"salesCustomers": {
+				"new": "Kimə satdığınızı əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin."
+			},
+			"salesPipeline": {
+				"new": "Satışı sifarişə çevrilməzdən əvvəl izləmək üçün <b>Yeni sövdələşmə</b> düyməsini klikləyin."
+			},
+			"salesPrices": {
+				"new": "Müştəri və ya valyuta üzrə qiymətlər üçün <b>Yeni qiymət siyahısı</b> düyməsini klikləyin."
+			},
+			"salesDashboard": {
+				"tab": "Açıq sifarişlər, gecikən sətirlər və bu ay göndərilənlər."
+			},
+			"salesSettings": {
+				"tab": "Satış üçün nömrələmə, qaydalar və səbəblər buradadır."
+			},
+			"salesCustomer": {
+				"sections": "Müştərinin əlaqə şəxsləri, ünvanları, sənədləri və faylları."
+			},
+			"salesOrder": {
+				"confirm": "Sifariş düzgün olanda onu təsdiqləyin, sonra bir dəfəyə və ya hissə-hissə göndərin."
+			},
+			"salesQuote": {
+				"send": "Təklifi göndərin. Müştəri onu link vasitəsilə qəbul edə bilər."
+			},
+			"salesInvoice": {
+				"send": "Fakturanı göndərin, pul gələndə onu ödənilmiş kimi işarələyin."
+			},
+			"salesPriceList": {
+				"page": "Bu siyahıya məhsullar və miqdar pillələri əlavə edin."
+			},
+			"serviceJobs": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"new": "Təmir və ya səfər üçün <b>Yeni iş</b> düyməsini klikləyin.",
+				"search": "İşləri nömrəyə, müştəriyə və ya qurğuya görə axtarın."
+			},
+			"serviceDispatch": {
+				"new": "<b>Səfəri planlaşdır</b> düyməsini klikləyin və ya işi bir şəxsin və günün üzərinə sürükləyin."
+			},
+			"serviceUnits": {
+				"new": "Müştəridəki məhsulu zəmanəti ilə birlikdə əlavə etmək üçün <b>Yeni qurğu</b> düyməsini klikləyin."
+			},
+			"serviceReturns": {
+				"new": "Müştəri nəyisə geri göndərəndə <b>Yeni qaytarma</b> düyməsini klikləyin."
+			},
+			"serviceCustomers": {
+				"new": "Xidmət göstərdiyiniz müştəriləri əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin."
+			},
+			"serviceInvoices": {
+				"new": "Bitmiş işə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin."
+			},
+			"serviceSettings": {
+				"tab": "İşlər layihəsi, statuslar və müştəri e-poçtları buradadır."
+			},
+			"serviceJob": {
+				"sections": "Bu işin problemi, aşkar edilənlər, hissələr, vaxt və smeta."
+			},
+			"serviceUnit": {
+				"sections": "Qurğunun zəmanəti, işləri, qaytarmaları və faylları."
+			},
+			"serviceReturn": {
+				"page": "Qaytarmanı qəbul edin, sonra hər sətir üzrə qərar verin: təmir, ehtiyat, əvəzetmə və ya hurda."
+			},
+			"serviceFloor": {
+				"list": "Bu günkü işləriniz. Başlamaq üçün birinə toxunun."
+			},
+			"serviceFloorJob": {
+				"page": "Vaxtı, qeydləri, fotoları və hissələri qeyd edin, sonra işi tamamlayın."
+			},
+			"peoplePeople": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"profile": "Öz məlumatlarınızı doldurmaq üçün <b>Profilim</b> düyməsini klikləyin.",
+				"search": "İnsanları ada, şöbəyə və ya bacarığa görə axtarın."
+			},
+			"peopleSkills": {
+				"new": "<b>Yeni bacarıq</b> düyməsini klikləyin, sonra onun kimdə olduğunu və nə vaxtadək qüvvədə olduğunu göstərin."
+			},
+			"peopleAbsences": {
+				"new": "Məzuniyyət və ya xəstəlik üçün <b>Yoxluq əlavə et</b> düyməsini klikləyin. Səbəblər məxfi qalır."
+			},
+			"peopleAttendance": {
+				"clock": "Gününüzə başlamaq və ya onu bitirmək üçün <b>Gəliş və gediş</b> düyməsini klikləyin."
+			},
+			"peopleWeeks": {
+				"tab": "Həftənizi burada təhvil verin. Rəhbərlər onu təsdiqləyir."
+			},
+			"peopleSettings": {
+				"tab": "Şöbələr, növbələr və əlavə iş vaxtı qaydaları buradadır."
+			},
+			"peoplePerson": {
+				"sections": "Bu şəxsin profili, bacarıqları, yoxluqları və iş saatları."
+			},
+			"peopleSkill": {
+				"page": "Bu bacarığın kimdə, hansı səviyyədə və nə vaxtadək olduğu."
+			},
+			"peopleClock": {
+				"clock": "Gəlişi və ya gedişi qeyd etmək üçün toxunun. Birini unutmusunuz? Düzəliş istəyin."
+			},
+			"schedulingTimeline": {
+				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
+				"tab": "Hər iş mərkəzi üzrə planlaşdırılmış bütün əməliyyatlar. Niyə orada olduğunu görmək üçün birinə klikləyin.",
+				"plan": "Böyük dəyişikliklərdən sonra <b>Yenidən planlaşdır</b> düyməsini klikləyin. Plan özü də yenilənir."
+			},
+			"schedulingBoard": {
+				"tab": "Gün sütunları şəklində plan, hər əməliyyat üçün bir kart."
+			},
+			"schedulingStaffing": {
+				"copy": "<b>Keçən həftəni kopyala</b> düyməsini klikləyin, sonra insanları iş mərkəzlərinə sürükləyin."
+			},
+			"schedulingCapacity": {
+				"tab": "Hər iş mərkəzi və həftə üzrə mövcud saatlar və bron edilmiş saatlar."
+			},
+			"schedulingSettings": {
+				"tab": "İş saatları, bayram günləri və planlaşdırma qaydaları buradadır."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Şirkət",
+				"plant": "Zavod",
+				"start": "İlk məhsul"
+			},
+			"saveContinue": "Saxla və davam et",
+			"company": {
+				"title": "Bizə şirkətiniz haqqında danışın",
+				"subtitle": "Sifarişlər, təkliflər və fakturalar bu məlumatlarla çap olunur.",
+				"name": "Şirkətin adı",
+				"namePlaceholder": "Nümunə İstehsalat MMC",
+				"nameRequired": "Şirkətin adını daxil edin.",
+				"currency": "Valyuta",
+				"currencyHint": "Üç hərf, məsələn, AZN və ya EUR.",
+				"currencyInvalid": "AZN kimi üç hərfli kod istifadə edin.",
+				"saved": "Şirkət məlumatları saxlanıldı",
+				"error": "Şirkət məlumatlarını saxlamaq mümkün olmadı. Yenidən cəhd edin."
+			},
+			"plant": {
+				"title": "İlk obyektiniz və iş mərkəziniz",
+				"subtitle": "Obyekt zavod və ya binadır. İş mərkəzi iş görülən maşın və ya məntəqədir.",
+				"siteName": "Obyektin adı",
+				"siteDefault": "Əsas zavod",
+				"siteHint": "Sonra Parametrlərdə başqa obyektlər əlavə edə bilərsiniz.",
+				"siteRequired": "Obyektin adını daxil edin.",
+				"workCenter": "İlk iş mərkəzi",
+				"workCenterPlaceholder": "CNC frez dəzgahı",
+				"workCenterHint": "Bir maşın və ya məntəqəni adlandırın. Qalanlarını sonra əlavə edin.",
+				"workCenterRequired": "İlk iş mərkəzinizi adlandırın.",
+				"siteCreated": "Obyekt yaradıldı",
+				"workCenterCreated": "İş mərkəzi yaradıldı",
+				"error": "Obyekti və ya iş mərkəzini saxlamaq mümkün olmadı. Yenidən cəhd edin."
+			},
+			"start": {
+				"title": "İlk məhsulunuzu əlavə edin və ya əvvəlcə tanış olun",
+				"subtitle": "Məhsullar istehsal etdiyiniz və aldığınız hissələr və məmulatlardır.",
+				"firstItem": "İlk məhsulunuz",
+				"itemName": "Məhsulun adı",
+				"itemPlaceholder": "Polad kronşteyn",
+				"itemRequired": "Məhsulun adını daxil edin.",
+				"supply": "Onu necə əldə edirsiniz?",
+				"supplyMake": "Özümüz istehsal edirik",
+				"supplyBuy": "Satın alırıq",
+				"addItem": "Məhsul əlavə et",
+				"itemCreated": "Məhsul əlavə edildi",
+				"itemError": "Məhsulu əlavə etmək mümkün olmadı. Yenidən cəhd edin."
+			},
+			"sample": {
+				"title": "Nümunə zavod yükləyin",
+				"body": "Nümunə məhsullar, material siyahısı, texnoloji marşrut, iş mərkəzləri, ehtiyat, müştəri, təchizatçı, iş sifarişi və maşın. İşiniz bitəndə hamısını bir kliklə silin.",
+				"load": "Nümunə zavodu yüklə",
+				"loading": "Nümunə zavod yüklənir…",
+				"loaded": "Nümunə zavod yükləndi",
+				"error": "Nümunə zavodu yükləmək mümkün olmadı. Yenidən cəhd edin.",
+				"remove": "Nümunə məlumatları sil",
+				"removed": "Nümunə məlumatlar silindi",
+				"removeError": "Nümunə məlumatları silmək mümkün olmadı. Yenidən cəhd edin.",
+				"kept_one": "{{count}} nümunə qeyd istifadədədir və saxlanıldı.",
+				"kept_other": "{{count}} nümunə qeyd istifadədədir və saxlanıldı.",
+				"confirmTitle": "Nümunə zavod silinsin?",
+				"confirmBody": "Nümunə məhsullar, sifarişlər, ehtiyat və digər nümunə qeydlər silinir. Öz qeydləriniz qalır."
+			},
+			"notice": {
+				"title": "Bu iş sahəsində nümunə zavod var",
+				"body": "Tanış olun, sonra nümunə qeydləri bir kliklə silin."
+			},
+			"done": {
+				"company": "Şirkət məlumatları saxlanıldı",
+				"plant": "{{site}} obyekti və {{workCenter}} iş mərkəzi",
+				"item": "İlk məhsul: {{name}}",
+				"sample": "Nümunə zavod yükləndi",
+				"open": "Zavod panelini aç",
+				"hint": "Hər səhifə ilk dəfə bir neçə məsləhət göstərir. Kömək → Bu səhifənin məsləhətlərini göstər onları geri qaytarır."
 			}
 		}
 	}

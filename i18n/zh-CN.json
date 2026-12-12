@@ -1705,7 +1705,11 @@
 				"service_job": "服务工单",
 				"service_return": "退货",
 				"service_unit": "客户设备",
-				"skill": "技能"
+				"skill": "技能",
+				"sales_price": "销售价格",
+				"time_week": "周工时审批",
+				"calendar": "工作时间",
+				"machine_signal": "机器"
 			},
 			"permissions": {
 				"project": {
@@ -2294,6 +2298,10 @@
 					"cancel": {
 						"label": "取消生产工单",
 						"description": "取消不再继续完成的生产工单。"
+					},
+					"supervise": {
+						"label": "监督生产工单",
+						"description": "在必做步骤仍未完成时结束作业指导书，需填写原因，原因会被保留。"
 					}
 				},
 				"work_instruction": {
@@ -2308,6 +2316,228 @@
 					"manage": {
 						"label": "管理作业指导书",
 						"description": "编写、发布和归档作业指导书。"
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "创建客户",
+						"description": "添加客户。"
+					},
+					"read": {
+						"label": "查看客户",
+						"description": "查看客户及其联系人和地址。"
+					},
+					"update": {
+						"label": "编辑客户",
+						"description": "更改客户、联系人、地址和客户料号。价目表还需要查看销售价格的权限。"
+					},
+					"delete": {
+						"label": "删除客户",
+						"description": "删除没有任何单据的客户。"
+					},
+					"share": {
+						"label": "与客户共享",
+						"description": "创建门户链接，并标记客户可以打开的文件。"
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "查看销售价格",
+						"description": "查看报价单、订单和价目表上的价格、折扣和合计。查看毛利还需要查看成本的权限。"
+					},
+					"update": {
+						"label": "编辑价目表",
+						"description": "更改价目表及其价格，以及物料的默认销售价格。"
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "创建报价单",
+						"description": "创建报价单和商机。"
+					},
+					"read": {
+						"label": "查看报价单",
+						"description": "查看报价单和销售漏斗。"
+					},
+					"update": {
+						"label": "编辑报价单",
+						"description": "编辑报价单草稿并创建新版本。"
+					},
+					"delete": {
+						"label": "删除报价单",
+						"description": "删除报价单草稿。"
+					},
+					"send": {
+						"label": "发送报价单",
+						"description": "发送报价单、记录客户的答复，并将报价单转为订单。"
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "创建销售订单",
+						"description": "创建销售订单。"
+					},
+					"read": {
+						"label": "查看销售订单",
+						"description": "查看销售订单及已发货的内容。"
+					},
+					"update": {
+						"label": "编辑销售订单",
+						"description": "编辑订单，并启动生产订单行所需的工作。"
+					},
+					"delete": {
+						"label": "删除销售订单",
+						"description": "删除订单草稿。"
+					},
+					"confirm": {
+						"label": "确认销售订单",
+						"description": "确认订单，使其可以发货和开票。"
+					},
+					"close": {
+						"label": "关闭销售订单",
+						"description": "关闭、取消和重新打开订单。"
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "创建发票",
+						"description": "根据订单和服务工单创建发票。"
+					},
+					"read": {
+						"label": "查看发票",
+						"description": "查看发票以及客户的欠款。"
+					},
+					"update": {
+						"label": "编辑发票",
+						"description": "编辑和删除发票草稿。"
+					},
+					"send": {
+						"label": "发送发票",
+						"description": "发送发票、将其标记为已付款或作废。"
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "创建服务工单",
+						"description": "开立服务工单。"
+					},
+					"read": {
+						"label": "查看服务工单",
+						"description": "查看你有权查看的项目中的服务工单。"
+					},
+					"update": {
+						"label": "编辑服务工单",
+						"description": "编辑工单、记录零件和工时，并完成工单。"
+					},
+					"delete": {
+						"label": "删除服务工单",
+						"description": "删除尚未记录任何内容的服务工单。"
+					},
+					"dispatch": {
+						"label": "派工服务工单",
+						"description": "安排谁在什么时间去处理哪个工单。"
+					},
+					"bill": {
+						"label": "服务工单计费",
+						"description": "查看和更改工单向客户收取的费用、发送估价并开具发票。"
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "创建客户设备",
+						"description": "添加客户拥有的产品。"
+					},
+					"read": {
+						"label": "查看客户设备",
+						"description": "查看客户拥有的产品及其保修和历史记录。"
+					},
+					"update": {
+						"label": "编辑客户设备",
+						"description": "更改设备、其保修以及持有人。"
+					},
+					"delete": {
+						"label": "删除客户设备",
+						"description": "删除没有任何历史记录的设备。"
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "创建退货",
+						"description": "开立退货单。"
+					},
+					"read": {
+						"label": "查看退货",
+						"description": "查看客户退回的物品。"
+					},
+					"update": {
+						"label": "编辑退货",
+						"description": "接收退货并决定如何处理。"
+					},
+					"delete": {
+						"label": "删除退货",
+						"description": "删除尚未收货的退货单。"
+					}
+				},
+				"people": {
+					"read": {
+						"label": "查看人员",
+						"description": "查看档案、部门、班次以及谁不在岗。但不显示原因。"
+					},
+					"update": {
+						"label": "编辑人员",
+						"description": "更改档案、部门、班次、缺勤和档案字段。"
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "查看技能",
+						"description": "查看技能、谁拥有这些技能以及有效期。"
+					},
+					"update": {
+						"label": "编辑技能",
+						"description": "添加技能，记录谁拥有它们以及哪些工作需要它们。"
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "查看考勤",
+						"description": "查看所有人的打卡时间。每个人始终能看到自己的记录。"
+					},
+					"update": {
+						"label": "更正考勤",
+						"description": "添加和更正打卡时间，需填写原因。"
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "审批周工时",
+						"description": "审批和重新打开任何人的周工时。经理始终可以处理自己下属的周工时。"
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "管理工作时间",
+						"description": "更改节假日、站点日历和工作中心的工作时间。"
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "查看排程",
+						"description": "查看计划、各工作中心的负荷以及人员配置计划。"
+					},
+					"update": {
+						"label": "编辑排程",
+						"description": "排程订单、固定和调整其顺序，并安排谁在哪里工作。"
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "查看机器",
+						"description": "查看每台机器当前在做什么以及做过什么。"
+					},
+					"manage": {
+						"label": "管理机器信号",
+						"description": "连接机器、更换其密钥，并处理无人认领的时间。"
 					}
 				}
 			},
@@ -5225,6 +5455,109 @@
 			"search": "搜索权限",
 			"title": "谁能做什么",
 			"via": "通过 {{role}} 角色"
+		},
+		"hub": {
+			"readOnly": "只有管理员可以更改此项。",
+			"projectSettings": "项目设置",
+			"overview": {
+				"nav": "全部设置",
+				"description": "工作区、其应用和你的账户的所有设置都在这里。可以搜索或选择一个分组。",
+				"open": "前往全部设置",
+				"manageApps": "开启或关闭应用"
+			},
+			"groups": {
+				"workspace": "工作区",
+				"workspaceDescription": "名称、公司信息、成员、编号和你的数据。",
+				"work": "工作",
+				"workDescription": "项目和任务如何运作：标签、审批和自动化。",
+				"manufacturing": "制造",
+				"manufacturingDescription": "站点、单位以及你使用的每个应用的设置。",
+				"security": "安全与访问",
+				"securityDescription": "角色和权限、共享设备以及审计日志。",
+				"integrations": "集成",
+				"integrationsDescription": "Webhook、Slack、AI 和智能体。",
+				"account": "账户",
+				"accountDescription": "你的个人资料、语言、通知和登录。",
+				"instance": "实例",
+				"instanceDescription": "整个服务器：登录、邮件、用户和运行状况。"
+			},
+			"search": {
+				"label": "搜索设置",
+				"placeholder": "搜索设置",
+				"clear": "清除搜索",
+				"results": "找到的设置",
+				"empty": "没有匹配的设置",
+				"emptyHint": "换个词试试，例如货币、纸张或时区。"
+			},
+			"palette": {
+				"group": "设置"
+			},
+			"module": {
+				"openApp": "打开{{app}}",
+				"unknown": "这里没有设置页面。它可能属于此版本中没有的应用。",
+				"offTitle": "{{app}}已关闭",
+				"offDescription": "在“自定义侧边栏”中开启它，即可使用并更改其设置。",
+				"noAccessTitle": "你无法查看这些设置",
+				"noAccessDescription": "你的角色不包含{{app}}。如有需要，请联系管理员。"
+			},
+			"documents": {
+				"title": "单据",
+				"description": "所有 PDF 的打印方式：报价单、订单、发票、采购订单、单据和报表。",
+				"paper": "纸张大小",
+				"paperDescription": "“自动”跟随工作区时区。未设置时区时，由每位读者的语言决定。已发送的单据保留原纸张大小。",
+				"paperA4": "A4",
+				"paperLetter": "Letter（信纸）",
+				"paperAutoIs": "自动（{{paper}}）",
+				"paperAutoReader": "自动（按语言）",
+				"paperSaved": "纸张大小已保存",
+				"paperSaveError": "纸张大小未保存。请重试。",
+				"companyElsewhere": "公司名称、地址和税号统一保存在“设置 → 常规”中，并打印在每份单据上。",
+				"openGeneral": "打开公司信息"
+			},
+			"keywords": {
+				"general": "名称, 描述, 工作区类型, 项目, 制造, 时区, 工作日, 节假日, 公开页面, 邮件, 公司, 地址, 税, 货币, 纸张, A4, Letter, PDF, 单据, 删除, 离开, 所有者",
+				"members": "人员, 邀请, 用户, 团队, 移除",
+				"numbering": "编号, 序列, 前缀, 代码",
+				"billing": "套餐, 订阅, 发票, 付款",
+				"exports": "导出, 下载, CSV, 数据",
+				"backups": "备份, 恢复, 副本",
+				"trash": "已删除, 恢复, 回收站",
+				"projects": "工作流, 列, 状态, 估算, 收集箱, 可见性, 集成, GitHub, 看板大屏",
+				"labels": "标签, 颜色",
+				"approvals": "审批策略, 审批人, 签核",
+				"automation": "规则, 触发器, 自动",
+				"aiSkills": "AI, 技能, 提示词",
+				"aiMemory": "AI, 记忆, 笔记",
+				"sites": "工厂, 仓库, 办公室, 地点",
+				"units": "计量单位, 换算, 公制, 英制",
+				"items": "零件, 发布, 版本, 自定义字段, 编号方式",
+				"production": "生产工单, 车间, 工序, 停机, 原因, 倒冲",
+				"scheduling": "计划, 日历, 工作时间, 节假日, 产能",
+				"inventory": "库存, 超额发货, 容差, 盘点, 库位, 调拨, 过期",
+				"lots": "批次, 序列号, 追溯, 召回",
+				"purchasing": "供应商, 采购订单, 收货, 容差, 请购, 链接, 自定义字段",
+				"sales": "客户, 报价单, 订单, 发票, 价目表, 条款, 税, 超额发货, 销售漏斗, 规则, 原因",
+				"service": "服务工单, 保修, 估价, 派工, 退货",
+				"quality": "NCR, 检验, 量具, 校准",
+				"maintenance": "机器, 工作中心, 请求, 预防性",
+				"people": "部门, 班次, 技能, 加班, 缺勤, 周工时, 自定义字段",
+				"costing": "货币, 可计费, 锁定日期, 费率, 成本",
+				"roles": "权限, 权利, 访问, 管理员, 成员, 查看者",
+				"sharedDevices": "自助终端, 平板, PIN, 车间, 车间操作员",
+				"aiGovernance": "AI, 策略, 隐私, 数据, 预算",
+				"auditLog": "历史, 日志, 谁更改了",
+				"webhooks": "Webhook, 事件, HTTP, API",
+				"slack": "Slack, 聊天, 通知",
+				"ai": "AI, 模型, 提供商",
+				"agents": "AI, 智能体, 连接器, MCP",
+				"information": "个人资料, 姓名, 头像, 邮箱",
+				"preferences": "语言, 主题, 深色, 浅色, 时区, 每周开始日, 侧边栏",
+				"notifications": "邮件, 摘要, 免打扰时段, 声音, 推送",
+				"security": "密码, 双重验证, 会话, PIN, 通行密钥",
+				"developer": "API 密钥, 令牌, 开发者",
+				"accountSlack": "Slack, 个人",
+				"instance": "服务器, 登录, 邮件, 用户, 管理员, 运行状况, 工作区"
+			}
 		}
 	},
 	"navigation": {
@@ -5503,7 +5836,12 @@
 			"maintenance": "设备维护",
 			"glossary": "术语表",
 			"moduleIntrosShown": "模块简介将重新显示。",
-			"showModuleIntros": "重新显示模块简介"
+			"showModuleIntros": "重新显示模块简介",
+			"about": "关于 Margaya",
+			"aboutTitle": "关于 Margaya",
+			"aboutVersion": "版本 {{version}}",
+			"aboutLicense": "Margaya 是基于 GNU Affero 通用公共许可证 v3.0 的自由软件。它基于多个开源软件包构建，每个软件包各有其许可证。",
+			"thirdPartyNotices": "第三方声明"
 		},
 		"focus": {
 			"menuLabel": "暂停通知",
@@ -5683,6 +6021,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
+			},
+			"supplier_approval_requested": {
+				"title": "审批供应商 {{supplierNumber}} {{supplierName}}",
+				"content": "有供应商已提交审批。请批准或驳回。"
 			}
 		},
 		"inbox": {
@@ -5826,7 +6168,8 @@
 				"purchase_order_late": "采购订单已逾期",
 				"supplier_quote_declined": "供应商谢绝提供报价",
 				"supplier_quote_submitted": "供应商提交了报价",
-				"operation_assigned": "将一道工序分配给了你"
+				"operation_assigned": "将一道工序分配给了你",
+				"supplier_approval_requested": "有人提交了供应商审批"
 			},
 			"viewing": {
 				"archived": "正在查看已归档的通知",
@@ -5854,7 +6197,8 @@
 				"close": "关闭摘要",
 				"generating": "正在总结…"
 			},
-			"openOrder": "打开订单"
+			"openOrder": "打开订单",
+			"openSupplier": "打开供应商"
 		}
 	},
 	"activity": {
@@ -10451,6 +10795,56 @@
 			"chartError": "无法加载此报表",
 			"unpin": "从主页取消置顶 {{name}}",
 			"showing": "显示 {{shown}}/{{total}} 项。其余的在“分析”中。"
+		},
+		"plant": {
+			"title": "今日工厂",
+			"widgetTitle": "工厂",
+			"late_one": "{{count}} 个逾期",
+			"late_other": "{{count}} 个逾期",
+			"loadError": "工厂数据未能加载。",
+			"tiles": {
+				"workOrders": {
+					"title": "生产工单",
+					"caption": "今日到期",
+					"calm": "今日没有到期的工单"
+				},
+				"machines": {
+					"title": "机器",
+					"caption": "当前停机",
+					"calm": "全部运行中"
+				},
+				"stock": {
+					"title": "库存",
+					"caption": "低于再订货点",
+					"calm": "没有低于最低库存的物料"
+				},
+				"ncrs": {
+					"title": "NCR",
+					"caption": "未关闭",
+					"calm": "没有未关闭的 NCR"
+				},
+				"ship": {
+					"title": "待发货",
+					"caption": "今日到期",
+					"calm": "今日没有需要发货的"
+				},
+				"deliveries": {
+					"title": "到货",
+					"caption": "今日到期",
+					"calm": "今日没有到期的到货"
+				},
+				"myWork": {
+					"title": "我的工作",
+					"caption": "未完成",
+					"calm": "没有分配给你的工作"
+				}
+			},
+			"empty": {
+				"title": "暂无可显示的工厂应用",
+				"description": "开启生产或库存等应用后，它们的数据会显示在这里。",
+				"askAdmin": "请让管理员开启生产或库存等应用。",
+				"action": "自定义侧边栏"
+			}
 		}
 	},
 	"intake": {
@@ -25220,7 +25614,8 @@
 				"moreCenters_other": "还有 {{count}} 个工作中心",
 				"noPlan": "尚无计划。",
 				"title": "生产排程",
-				"unplanned": "未计划"
+				"unplanned": "未计划",
+				"nothingPlanned": "暂无计划"
 			}
 		},
 		"editor": {
@@ -26017,7 +26412,8 @@
 			"previous": "上一页",
 			"reversal": "冲销",
 			"reversed": "已冲销",
-			"title": "成本台账"
+			"title": "成本台账",
+			"noRate": "无费率"
 		},
 		"lock": {
 			"timeRefused": "该日已因成本核算而锁定，因此其工时无法更改。"
@@ -26056,7 +26452,8 @@
 			"priceTime": "计算这些工时的成本",
 			"priceTimeDone": "已计算工时成本",
 			"priceTimeError": "无法计算工时成本。请重试。",
-			"priceTimeNone": "没有可计算成本的工时。请添加覆盖这些日期的费率，或将锁定日期提前。"
+			"priceTimeNone": "没有可计算成本的工时。请添加覆盖这些日期的费率，或将锁定日期提前。",
+			"production": "包含来自生产工单的 {{amount}} 生产工时成本，按工单自身的成本台账计价。"
 		},
 		"projects": {
 			"actual": "实际",
@@ -26162,9 +26559,23 @@
 			"hours": "工时",
 			"label": "成本",
 			"ownAndSubtasks_other": "此任务 {{own}}，其余在 {{count}} 个子任务上。",
-			"unavailable": "不可用"
+			"unavailable": "不可用",
+			"production": "生产工时"
 		},
-		"title": "成本核算"
+		"title": "成本核算",
+		"exchange": {
+			"title": "汇率",
+			"hint": "一个单位的某种货币折合多少公司货币 {{company}}。当上面的费率使用其他货币时，生产工单会使用这些汇率。每笔成本都保留其所用的汇率。",
+			"empty": "暂无汇率。",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "货币",
+			"rate": "折合 {{company}}",
+			"add": "添加汇率",
+			"added": "汇率已添加",
+			"deleted": "汇率已移除",
+			"delete": "移除 {{currency}} 汇率",
+			"saveError": "无法保存汇率。"
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -26828,6 +27239,10 @@
 			"turnedOff": "已停用",
 			"turnOff": "停用",
 			"turnOn": "启用"
+		},
+		"webhookFamily": {
+			"label": "设备维护",
+			"description": "维护工单以及工作中心停机或恢复运行。不含成本。"
 		}
 	},
 	"quality": {
@@ -27133,7 +27548,12 @@
 			"note": "备注",
 			"notePlaceholder": "存放位置，或作出此决定的原因",
 			"openItem": "打开物料 {{item}}",
-			"save": "保存"
+			"save": "保存",
+			"holdSuggested": "此处的物料应被扣留，但登记它的人可能无权扣留批次。现在扣留吗？",
+			"holdSuggestedAsk": "此处的物料应被扣留。请让有权扣留批次的人进行扣留。",
+			"holdSuggestedBadge": "建议扣留",
+			"holdLots": "扣留批次",
+			"lotsHeld": "批次已扣留"
 		},
 		"links": {
 			"add": "关联",
@@ -27285,7 +27705,8 @@
 			"dispositionSetNamed": "决定了 {{name}} 的处置：{{decision}}",
 			"lineAddedNamed": "添加了受影响物料：{{name}}",
 			"lineRemovedNamed": "移除了受影响物料：{{name}}",
-			"lineUpdatedNamed": "修改了受影响物料：{{name}}"
+			"lineUpdatedNamed": "修改了受影响物料：{{name}}",
+			"lotsHeld": "扣留了所列批次"
 		},
 		"list": {
 			"clearFilters": "清除筛选",
@@ -27303,6 +27724,24 @@
 			"openedBy": "打开人",
 			"status": "状态",
 			"title": "不合格报告"
+		},
+		"templates": {
+			"title": "NCR 模板",
+			"description": "用于反复出现的问题的预设。选择后会填入新的 NCR，用户仍可修改每个字段。",
+			"empty": "暂无模板。",
+			"add": "新建模板",
+			"newTitle": "新建 NCR 模板",
+			"editTitle": "编辑 NCR 模板",
+			"dialogDescription": "只填写始终不变的内容。新的 NCR 会采用这些值。",
+			"name": "模板名称",
+			"namePlaceholder": "例如：表面划伤",
+			"lineDescription": "首个受影响物料",
+			"notSet": "未设置",
+			"saved": "模板已保存",
+			"editNamed": "编辑 {{name}}",
+			"deleteNamed": "删除 {{name}}",
+			"use": "模板",
+			"none": "无模板"
 		}
 	},
 	"records": {
@@ -27526,6 +27965,10 @@
 			"remove": "移除标签 {{tag}}",
 			"saveFailed": "无法保存标签",
 			"title": "标签"
+		},
+		"webhookFamily": {
+			"label": "应用记录",
+			"description": "任何应用记录上关联的任务、添加的文件和评论。仅包含 ID。"
 		}
 	},
 	"approvalPolicies": {
@@ -27658,7 +28101,7 @@
 				"pending": "等待审批",
 				"rejected": "已拒绝"
 			},
-			"afterRejection": "请将其退回草稿，按要求修改后再次提交评审。",
+			"afterRejection": "它已退回草稿。请按要求修改后再次提交评审，或将其取消。",
 			"decide": "批准或拒绝",
 			"lastReview": "上次评审",
 			"view": "打开审批"
@@ -28784,12 +29227,13 @@
 			"bomsWillChange": "BOM 将改用 {{name}}（行：{{lines}}，物料：{{parents}}）。保持不变的行：{{skipped}}。",
 			"changeFrozen": "此物料属于正在评审或已批准的变更申请，因此已被冻结。如需更改，请将变更申请退回草稿。",
 			"stillUsed": "{{name}} 仍在 BOM 中使用（行：{{lines}}，物料：{{parents}}）。在你更改之前，这些 BOM 会继续使用它。",
-			"unitConverted": "有 BOM 行换算为 {{name}} 的当前单位，或正在评审中（行：{{lines}}）。请先更改或移除这些行。",
-			"unitInUse": "{{name}} 正在 BOM 中使用（行：{{lines}}，物料：{{parents}}）。数量的数值保持不变，并将按新单位计算。",
 			"hasMovements": "{{name}} 已有库存变动，因此无法更改其单位和追踪方式。请改为新建物料。",
 			"inOpenStockWork": "{{name}} 仍在未完成的库存单据或盘点中。请先完成或删除它们。",
 			"onOpenOrders": "有采购订单换算为 {{name}} 的单位。请先关闭这些订单或移除相关行。",
-			"plannedInUnit": "{{name}} 的最低库存、看板卡或供应商料号是按其单位填写的。这些数字保持不变，但将按新单位计算。"
+			"plannedInUnit": "{{name}} 的最低库存、看板卡或供应商料号是按其单位填写的。这些数字保持不变，但将按新单位计算。",
+			"unitInBoms": "{{name}} 在 {{boms}} 的 BOM 中。请先将其从这些 BOM 中移除，再更改其单位。",
+			"unitInBomsMore_one": "{{name}} 在 {{boms}} 以及另外 {{count}} 个物料的 BOM 中。请先将其从这些 BOM 中移除，再更改其单位。",
+			"unitInBomsMore_other": "{{name}} 在 {{boms}} 以及另外 {{count}} 个物料的 BOM 中。请先将其从这些 BOM 中移除，再更改其单位。"
 		},
 		"revision": {
 			"initial": "首个修订版",
@@ -28804,7 +29248,11 @@
 			"obsoleted": "{{code}} 已作废",
 			"release": "发布",
 			"released": "{{code}} 已发布",
-			"releasedOn": "发布于 {{date}}"
+			"releasedOn": "发布于 {{date}}",
+			"releaseTitle": "发布 {{code}}？",
+			"releaseDescription": "它将成为该编号的当前版本。",
+			"useInBoms_one": "在仍使用旧版本的 {{count}} 个 BOM 行中改用此版本",
+			"useInBoms_other": "在仍使用旧版本的 {{count}} 个 BOM 行中改用此版本"
 		},
 		"role": {
 			"material": "使用",
@@ -28924,6 +29372,10 @@
 			"move": "使用此修订版",
 			"moved_other": "{{count}} 条 BOM 行现在使用此修订版",
 			"outdated_other": "仍有 {{count}} 条 BOM 行使用此物料的其他修订版。"
+		},
+		"webhookFamily": {
+			"label": "物料",
+			"description": "物料的添加、更改、发布或删除，以及新的制造方法。不含成本。"
 		}
 	},
 	"moduleIntro": {
@@ -29359,6 +29811,23 @@
 				"issueBore": "示例：孔径超出公差",
 				"issueSupplier": "示例：供应商批次中有划伤的壳体",
 				"projectName": "示例：不合格品"
+			},
+			"plant": {
+				"siteName": "示例工厂",
+				"workCenterCut": "示例：激光切割机",
+				"workCenterAssembly": "示例：装配工作台",
+				"partPlate": "示例：3 mm 钢板",
+				"partBolt": "示例：螺栓 M6 × 20",
+				"partFoot": "示例：橡胶脚垫",
+				"productName": "示例：支架组件",
+				"operationCut": "切割并折弯钢板",
+				"operationAssemble": "安装螺栓和脚垫",
+				"binName": "示例：零件货架",
+				"stockReference": "示例期初库存",
+				"supplierName": "示例供应商",
+				"customerName": "示例客户",
+				"projectName": "示例：生产",
+				"machineName": "示例：激光切割机信号"
 			}
 		},
 		"sampleData": {
@@ -29711,7 +30180,7 @@
 				"binsAll": "未选择库位：将盘点整个站点。",
 				"binsBelow": "所选库位的所有下级库位也会一并盘点。",
 				"blind": "盲盘",
-				"blindHint": "盘点页面不显示账面数量，以免有人照抄。可以打开库存列表的人仍能在那里看到。",
+				"blindHint": "盘点人员看不到系统预期的数量，以免有人照抄。有权过账盘点的经理仍能看到，库存列表中也能看到。",
 				"cancel": "取消",
 				"categories": "物料类别",
 				"create": "创建盘点",
@@ -29862,7 +30331,8 @@
 				"started": "开始时间",
 				"task": "任务",
 				"title": "属性",
-				"yes": "是"
+				"yes": "是",
+				"blindManager": "对盘点人员隐藏；你可以看到"
 			},
 			"search": "搜索盘点",
 			"siteAll": "所有站点",
@@ -29910,12 +30380,12 @@
 				"whichBatch": "批次",
 				"whichSerial": "序列号"
 			},
-			"approvalBanner": "正在等待审批。批准并过账后库存才会更改。",
+			"approvalBanner": "正在等待审批。批准后会自动过账。",
 			"approvalPolicy": {
 				"description": "库存调整或报废须经审批后才会更改库存。",
 				"name": "库存调整"
 			},
-			"approvedBanner": "已批准。过账后库存才会更改。",
+			"approvedBanner": "已批准，但无法自动过账：库存已发生变化。请手动过账以查看原因。",
 			"audit": {
 				"category": "库存",
 				"corrected": "更正了已过账的库存单据",
@@ -30020,7 +30490,8 @@
 				"shipped": "发出了货物",
 				"submitted": "提交了审批",
 				"voided": "作废了此单据：{{reason}}",
-				"withdrawn": "将其退回草稿"
+				"withdrawn": "将其退回草稿",
+				"autoPostRefused": "已获批准，但无法自动过账"
 			},
 			"inspection": {
 				"failed": "不合格",
@@ -30310,7 +30781,12 @@
 			"sourceWorkOrder": "生产工单",
 			"sourceReturn": "客户退货",
 			"sourceSalesOrder": "销售订单",
-			"sourceServiceJob": "服务工单"
+			"sourceServiceJob": "服务工单",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} 已批准但未过账",
+				"notPostedContent": "提交后库存已发生变化。请打开它并重新过账。",
+				"notPostedVerb": "一笔已批准的调整未能过账"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "补货已在进行中",
@@ -30836,7 +31312,10 @@
 				"below": "低于最低库存",
 				"in_stock": "有库存",
 				"negative": "低于零"
-			}
+			},
+			"expired": "已过期",
+			"expiredOf": "{{quantity}} 已过期",
+			"expiredIn": "{{quantity}} 已过期"
 		},
 		"tabs": {
 			"counts": "盘点",
@@ -30847,7 +31326,11 @@
 			"settings": "设置",
 			"stock": "库存"
 		},
-		"title": "库存"
+		"title": "库存",
+		"webhookFamily": {
+			"label": "库存",
+			"description": "库存单据的过账、作废或更正，调拨发运以及盘点过账。不含数量或金额。"
+		}
 	},
 	"itemCost": {
 		"cancel": "取消",
@@ -31259,7 +31742,8 @@
 				"submit": "收货",
 				"title": "{{number}} 收货",
 				"toCome": "待到货 {{quantity}} / {{ordered}}",
-				"usualLocation": "常用库位"
+				"usualLocation": "常用库位",
+				"savePrices": "将这些价格保存到供应商的价目表"
 			},
 			"release": {
 				"ask": "提交审批",
@@ -31365,6 +31849,10 @@
 			"withdraw": {
 				"description": "审批请求将结束，你可以再次更改订单。",
 				"title": "撤回订单？"
+			},
+			"webhookFamily": {
+				"label": "采购订单",
+				"description": "订单的创建、下达、发送、确认、收货或删除。不含价格。"
 			}
 		},
 		"public": {
@@ -31451,7 +31939,8 @@
 				"to": "致：{{supplier}}",
 				"total": "总计",
 				"unitPrice": "单价",
-				"validUntil": "报价有效期至"
+				"validUntil": "报价有效期至",
+				"buyer": "采购员：{{name}}"
 			},
 			"retry": "重试",
 			"tooMany": "尝试次数过多。请稍等一分钟后重试。",
@@ -31860,7 +32349,9 @@
 				"description": "成员提出采购需求的地方。",
 				"project": "申请所属项目",
 				"projectHint": "此项目中所有未完成的任务都会显示在“申请”标签页中。项目本身照常使用。",
-				"title": "采购申请"
+				"title": "采购申请",
+				"doneOnOrder": "下单后将请购标记为完成",
+				"doneOnOrderHint": "采购订单创建后，将请购的任务移到项目的第一个完成列。订单仍保持关联。"
 			},
 			"saved": "设置已保存",
 			"saveError": "设置未保存。请重试。",
@@ -32191,6 +32682,10 @@
 				"inactive": "已停用",
 				"pending": "待审批",
 				"rejected": "已驳回"
+			},
+			"webhookFamily": {
+				"label": "供应商",
+				"description": "供应商的添加、更改、批准或删除。不含价格。"
 			}
 		},
 		"tabs": {
@@ -32697,7 +33192,7 @@
 			"noWork": "暂无工时",
 			"ofEstimate": "预计 {{amount}}",
 			"operations": "按工序",
-			"otherCurrency": "此工单的工时不计成本。费率以 {{rates}} 计，而此工单以 {{currency}} 计，系统不做货币换算。",
+			"otherCurrency": "此工单的工时不计成本。费率以 {{rates}} 计，此工单以 {{currency}} 计，且没有汇率将两者关联。请在“成本核算 → 费率”中添加汇率。",
 			"partUnpriced": "{{value}} 尚无成本",
 			"perPiece": "每件合格品成本",
 			"planned": "计划 {{value}}",
@@ -33011,6 +33506,17 @@
 				"saved": "原因已保存。",
 				"since": "停工于 {{time}}",
 				"title": "为什么停工？"
+			},
+			"down": {
+				"open": "机器停机",
+				"title": "{{name}} 已停机",
+				"hint": "会立即通知设备维护。此处不再开始新工作，计划也会排除这台机器，直到修好为止。",
+				"note": "出了什么问题？",
+				"send": "标记为停机",
+				"done": "{{name}} 已标记为停机。已通知设备维护。",
+				"already": "{{name}} 已被标记为停机。",
+				"noProject": "暂时无法通知设备维护。请让管理员在设备维护设置中为车间报告选择一个项目。",
+				"failed": "无法将机器标记为停机。请重试。"
 			}
 		},
 		"instructions": {
@@ -33429,7 +33935,11 @@
 				"takeBackOne": "冲销 {{number}}",
 				"takeBackTitle": "冲销 {{number}}？",
 				"takenBack": "已冲销",
-				"takenBackToast": "{{number}} 已冲销"
+				"takenBackToast": "{{number}} 已冲销",
+				"undo": "撤销",
+				"undoOne": "撤销 {{number}}",
+				"undoUntil": "你可以在 {{time}} 之前撤销自己的领料",
+				"undoDescription": "你自己的领料可在一小时内撤销。物料会退回库存并从此工单移除。原因可选填。"
 			},
 			"picking": {
 				"action": "生成拣料单",
@@ -33906,7 +34416,12 @@
 			},
 			"search": "查找工序、工单或物料",
 			"toTop": "移到最前",
-			"up": "上移"
+			"up": "上移",
+			"statusMove": {
+				"refused": "{{name}} 不能移到 {{status}}。拖到 {{running}} 以开始，或拖到 {{paused}} 以暂停。",
+				"started": "{{name}} 已开始",
+				"paused": "{{name}} 已暂停"
+			}
 		},
 		"records": {
 			"cancel": "取消",
@@ -34104,7 +34619,9 @@
 				"warn": "先警告"
 			},
 			"requireStopReason": "始终询问停工原因",
-			"requireStopReasonHint": "有人暂停工作时，工序页面会先要求填写原因。停止计时永远不会被阻止。"
+			"requireStopReasonHint": "有人暂停工作时，工序页面会先要求填写原因。停止计时永远不会被阻止。",
+			"backflushScrap": "为报废件扣除物料",
+			"backflushScrapHint": "自动扣料会为每件产出（包括报废件）从库存中扣除物料。关闭时：仅为收货的合格件扣料。"
 		},
 		"status": {
 			"cancelled": "已取消",
@@ -34190,7 +34707,16 @@
 			"waiting": "等待你答复"
 		},
 		"title": "你的订单",
-		"yourReference": "你的参考号 {{reference}}"
+		"yourReference": "你的参考号 {{reference}}",
+		"invoices": {
+			"title": "待付款发票",
+			"open": "待付款",
+			"overdue": "已逾期",
+			"dated": "日期 {{date}}",
+			"due": "到期 {{date}}",
+			"forOrder": "对应订单 {{number}}",
+			"total": "含税合计"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -34824,7 +35350,11 @@
 				"weeklyHours": "每周工时",
 				"weeklyHoursHint": "用于未设置个人工时的人员。",
 				"weekSignOff": "按周确认工时",
-				"weekSignOffHint": "每周的工时需要提交并获得批准。"
+				"weekSignOffHint": "每周的工时需要提交并获得批准。",
+				"overtimePer": "加班计算方式",
+				"overtimePerHint": "按周：超出当周计划工时的小时数。按天：超出每天计划工时的小时数之和。",
+				"perWeek": "按周",
+				"perDay": "按天"
 			},
 			"loading": "正在加载设置",
 			"name": "名称",
@@ -35037,6 +35567,10 @@
 				"label": "技能视图",
 				"list": "列表",
 				"matrix": "矩阵"
+			},
+			"order": {
+				"title": "技能",
+				"hint": "为在此工单的工作中展示了某项技能的人员签核该技能。"
 			}
 		},
 		"tabs": {
@@ -35128,7 +35662,10 @@
 				"returned": "请查看原因，修改 {{day}} 这一周后重新提交。",
 				"returnedTitle": "你的周工时被退回",
 				"submitted": "{{day}} 这一周等待你批准。",
-				"submittedTitle": "{{personName}} 提交了周工时"
+				"submittedTitle": "{{personName}} 提交了周工时",
+				"waitingTitle": "有周工时等待你审批",
+				"waiting_one": "{{count}} 份已提交的周工时等待你审批。",
+				"waiting_other": "{{count}} 份已提交的周工时等待你审批。"
 			},
 			"perDay": "按天统计时间",
 			"reopen": {
@@ -35599,6 +36136,12 @@
 			"webhookFamily": {
 				"description": "发票已发送、已付款或已作废。不含金额。",
 				"label": "发票"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} 已逾期",
+				"overdueVerb": "有发票已逾期",
+				"overdueContent": "{{customerName}} 未在到期日前付款。",
+				"open": "打开发票"
 			}
 		},
 		"noAccess": {
@@ -36596,7 +37139,7 @@
 			"totals": {
 				"cost": "成本",
 				"from": "合计起",
-				"fromHint": "部分行有多个数量。此处按每行最小数量计算。",
+				"fromHint": "部分行有多个数量档。此处按每行的最低合计计算。",
 				"internal": "仅可查看成本的人员可见。",
 				"margin": "毛利",
 				"subtotal": "小计",
@@ -36708,7 +37251,10 @@
 				"promisedDateHint": "每一行都有承诺日期，订单才能确认。",
 				"terms": "订单条款",
 				"workProject": "订单工作项目",
-				"workProjectHint": "由订单行生成的任务放在这里。"
+				"workProjectHint": "由订单行生成的任务放在这里。",
+				"overShipment": "超额发货容差",
+				"overShipmentHint": "每行最多可以比订购数量多发多少，以百分比表示。0 表示绝不超过订购数量。",
+				"overShipmentUnavailable": "暂时无法加载容差。请稍后重试。"
 			},
 			"pipeline": {
 				"description": "此项目中的每个任务都是一个商机，其列就是各阶段。",
@@ -38143,6 +38689,627 @@
 			"webhookFamily": {
 				"description": "客户设备被添加、更改、转移、发货或退役。",
 				"label": "客户设备"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "这个工作区用于什么？",
+		"hint": "它决定初始应用和主页。之后可以在“设置”中更改。",
+		"kinds": {
+			"projects": {
+				"title": "项目",
+				"description": "与团队一起计划和跟踪工作。"
+			},
+			"manufacturing": {
+				"title": "制造",
+				"description": "运营工厂：物料、库存、生产和质量。"
+			},
+			"both": {
+				"title": "两者兼有",
+				"description": "项目和工厂在同一个工作区中。"
+			}
+		},
+		"setting": {
+			"title": "工作区类型",
+			"description": "决定推荐哪些应用以及主页打开什么。应用仍可在“自定义侧边栏”中逐个开关，任何内容都不会被删除。",
+			"onlyAdmins": "只有管理员可以更改此项。"
+		},
+		"switch": {
+			"title": "切换为{{kind}}？",
+			"description": "以下是将发生的变化。不会删除任何内容。",
+			"turnOn": "将开启",
+			"turnOff": "将隐藏",
+			"turnOffNote": "它们的记录会保留。可随时在“自定义侧边栏”中重新开启。",
+			"kept": "保持开启",
+			"noAppChange": "应用不会变化。只有主页会变化。",
+			"homePlant": "主页将打开工厂看板。",
+			"homeWork": "主页将打开你的工作。",
+			"confirm": "切换为{{kind}}",
+			"done": "此工作区现在的类型为{{kind}}。",
+			"error": "工作区类型未更改。请重试。",
+			"previewError": "未能加载将要发生的变化。",
+			"neededBy": "{{app}}需要它。"
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "工作",
+			"make": "生产",
+			"stock": "库存",
+			"buy": "采购",
+			"sell": "销售",
+			"quality": "质量",
+			"maintenance": "维护",
+			"people": "人员"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "工作",
+			"make": "生产",
+			"stock": "库存",
+			"buy": "采购",
+			"sell": "销售",
+			"quality": "质量",
+			"maintenance": "维护",
+			"people": "人员",
+			"admin": "管理",
+			"searchPlaceholder": "搜索权限",
+			"showAll": "显示所有应用",
+			"noMatches": "没有匹配的权限。",
+			"allInGroup": "本组全部",
+			"allInGroupFor": "{{area}}中的全部权限",
+			"count_one": "已开启 {{on}}/{{count}}",
+			"count_other": "已开启 {{on}}/{{count}}"
+		},
+		"templates": {
+			"fromTemplate": "从模板创建",
+			"menuLabel": "从模板新建角色",
+			"planner": {
+				"name": "计划员",
+				"description": "计划生产工单、排程和工作时间。"
+			},
+			"operator": {
+				"name": "操作员",
+				"description": "在车间执行工作、按作业指导操作并移动库存。"
+			},
+			"warehouse": {
+				"name": "仓库",
+				"description": "收货、移库、盘点和发货。"
+			},
+			"buyer": {
+				"name": "采购员",
+				"description": "负责供应商、询价单和采购订单。"
+			},
+			"sales": {
+				"name": "销售",
+				"description": "负责客户、价目表、报价单和订单。"
+			},
+			"technician": {
+				"name": "技术员",
+				"description": "处理服务工单、退货和设备维护。"
+			},
+			"quality_inspector": {
+				"name": "质检员",
+				"description": "开立和处置 NCR、扣留批次并校准量具。"
+			},
+			"plant_manager": {
+				"name": "厂长",
+				"description": "管理工厂，但不管理成员、角色或工作区设置。"
+			}
+		},
+		"matrix": {
+			"title": "权限矩阵",
+			"description": "所有角色并排显示。只读：请在上方更改角色。",
+			"download": "下载 CSV",
+			"area": "领域",
+			"resource": "资源",
+			"permission": "权限",
+			"yes": "是",
+			"no": "否"
+		}
+	},
+	"tips": {
+		"none": "此页面暂无提示。",
+		"card": {
+			"counter": "提示 {{current}}/{{total}}",
+			"next": "下一条",
+			"back": "上一条",
+			"done": "完成",
+			"skip": "跳过",
+			"never": "不再显示",
+			"offToast": "页面提示已关闭。可在“帮助”中重新开启。"
+		},
+		"help": {
+			"show": "显示此页面的提示",
+			"turnOn": "重新开启页面提示",
+			"turnedOn": "页面提示已重新开启。"
+		},
+		"sets": {
+			"home": {
+				"rail": "这个栏可打开工作区的每个部分：<b>主页</b>、你的工作、项目以及已开启的应用。",
+				"search": "按 <b>Ctrl K</b> 或点击这里，查找任何内容或执行命令。",
+				"widgets": "点击<b>管理小组件</b>，选择主页显示的内容。"
+			},
+			"myWork": {
+				"tabs": "所有分配给你的工作，按截止时间分组。在这里切换视图。"
+			},
+			"inbox": {
+				"tabs": "提及、分配和更新都会出现在这里。打开一条即可跳转过去。"
+			},
+			"projects": {
+				"new": "点击<b>创建项目</b>，从模板或从零开始创建。"
+			},
+			"board": {
+				"views": "在此项目的<b>看板</b>、<b>列表</b>、<b>日历</b>和其他视图之间切换。",
+				"add": "点击列顶部的 <b>+</b>，在该列中添加任务。",
+				"filters": "使用<b>筛选</b>和<b>显示</b>来缩小看板范围并选择卡片显示的内容。"
+			},
+			"backlog": {
+				"views": "列表视图将每个任务显示为一行。在这里切换视图。",
+				"filters": "使用<b>筛选</b>和<b>显示</b>来缩小列表范围并选择列。"
+			},
+			"task": {
+				"title": "点击标题或描述即可编辑。更改会自动保存。",
+				"properties": "在这里设置状态、人员、日期和标签。",
+				"activity": "在这里评论。输入 <b>@</b> 可提及某人。"
+			},
+			"pages": {
+				"new": "点击<b>新建页面</b>，在工作旁边编写笔记、规格或指南。"
+			},
+			"page": {
+				"editor": "输入 <b>/</b> 可插入标题、列表、表格、图片等。"
+			},
+			"whiteboards": {
+				"new": "点击<b>新建白板</b>，一起绘制草图、做计划或开展研讨。"
+			},
+			"whiteboard": {
+				"toolbar": "在这里选择工具：画笔、形状、便利贴、文本和框架。"
+			},
+			"settings": {
+				"search": "按名称搜索任何设置。",
+				"nav": "设置已分组：工作区、工作、制造、安全、集成和你的账户。"
+			},
+			"inspections": {
+				"new": "点击<b>开始检查</b>填写检查表。"
+			},
+			"inspection": {
+				"page": "逐项回答检查。未通过的检查可以发起 NCR。"
+			},
+			"assets": {
+				"new": "点击<b>添加</b>登记工具、机器或位置。",
+				"search": "按代码或名称搜索，或扫描标签。"
+			},
+			"assetsAsset": {
+				"sections": "资产的详情、历史记录和文件都在这些部分中。"
+			},
+			"itemsItems": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"new": "点击<b>新建物料</b>添加零件、材料或产品。",
+				"search": "按编号或名称搜索。筛选器可按种类和类别缩小范围。"
+			},
+			"itemsCategories": {
+				"new": "点击<b>新建类别</b>对物料分组，例如原材料或成品。"
+			},
+			"itemsChanges": {
+				"tab": "变更申请汇集设计变更、其评审和发布。"
+			},
+			"itemsFiles": {
+				"tab": "附加到物料的所有图纸和文件，集中在一处。"
+			},
+			"itemsSettings": {
+				"tab": "物料的编号、单位和发布规则都在这里。"
+			},
+			"itemsItem": {
+				"sections": "它的物料清单、工艺路线、库存、文件和历史记录都在这些部分中。",
+				"release": "设计可以投产时，点击<b>发布</b>。"
+			},
+			"inventoryStock": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"receive": "点击<b>收货</b>登记入库货物。",
+				"search": "搜索物料，查看现有数量、所在位置和批次。"
+			},
+			"inventoryDocuments": {
+				"new": "点击<b>新建单据</b>进行收货、移库、发料或库存调整。"
+			},
+			"inventoryMovements": {
+				"tab": "每一次库存变动，最新的在前。任何记录都不会被覆盖。"
+			},
+			"inventoryCounts": {
+				"new": "点击<b>新建盘点</b>盘点一个货架或整个仓库。"
+			},
+			"inventoryLocations": {
+				"new": "点击<b>新建库位</b>添加仓库、通道或库位。"
+			},
+			"inventoryKanban": {
+				"new": "点击<b>新建卡片</b>，在物料的料箱快用完时补货。"
+			},
+			"inventorySettings": {
+				"tab": "库存变动的原因、存储规则和审批都在这里。"
+			},
+			"inventoryCount": {
+				"page": "录入你盘点的数量。盘点完成后会过账差异。"
+			},
+			"inventoryDocument": {
+				"post": "检查各行，然后过账单据以移动库存。"
+			},
+			"inventoryBin": {
+				"page": "此库位中存放的所有物品，含批次和数量。"
+			},
+			"inventoryScan": {
+				"scanner": "扫描标签或输入代码，查找物料、库位或批次。"
+			},
+			"lotsLots": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"search": "搜索批次号或序列号，查看它从哪里来、到哪里去。",
+				"recall": "点击<b>发起召回</b>，将问题批次追溯到每个客户。"
+			},
+			"lotsRecalls": {
+				"recall": "点击<b>发起召回</b>，找到批次去过的每个地方。"
+			},
+			"lotsSettings": {
+				"tab": "批次编号和有效期规则都在这里。"
+			},
+			"lotsLot": {
+				"sections": "批次从哪里来、到哪里去以及其质量检查。"
+			},
+			"lotsRecall": {
+				"page": "逐一处理批次去过的每个地方，并将每项标记为完成。"
+			},
+			"maintenanceOrders": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"new": "机器需要维修时，点击<b>提出工单</b>。",
+				"search": "搜索工单。筛选器可显示未完成、逾期或你的工单。"
+			},
+			"maintenancePlans": {
+				"new": "对于按日期或运行小时数重复的保养，点击<b>添加计划</b>。"
+			},
+			"maintenanceWorkCenters": {
+				"new": "为每台机器或每个工位点击<b>添加工作中心</b>。"
+			},
+			"maintenanceMachines": {
+				"new": "点击<b>添加机器</b>，让机器自动报告运行和停机。"
+			},
+			"maintenanceProcesses": {
+				"new": "点击<b>添加工序</b>，添加焊接或喷漆等工作类型。"
+			},
+			"maintenanceFailureModes": {
+				"tab": "为机器的故障方式命名，以便按原因统计维修。"
+			},
+			"maintenanceKpis": {
+				"tab": "每台机器的运行率、修复时间和故障间隔时间。"
+			},
+			"maintenanceSettings": {
+				"tab": "设备维护的项目、严重程度和通知都在这里。"
+			},
+			"maintenanceOrder": {
+				"sections": "此工单的工作、零件、工时和历史记录。"
+			},
+			"maintenancePlan": {
+				"edit": "点击<b>编辑</b>更改这项工作的周期。"
+			},
+			"maintenanceRequest": {
+				"form": "说明是哪台机器以及出了什么问题。团队会立即收到。"
+			},
+			"maintenanceScoreboard": {
+				"page": "未完成工单、逾期工作和停机机器，适合挂墙屏幕显示。"
+			},
+			"maintenanceWorkCenter": {
+				"new": "点击<b>提出工单</b>报告此工作中心的问题。",
+				"sections": "它的工单、计划、机器状态和文件都在这些部分中。"
+			},
+			"productionOrders": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"new": "点击<b>新建生产工单</b>安排一项生产任务。",
+				"more": "在<b>更多</b>下可以一次下达多个工单。"
+			},
+			"productionQueue": {
+				"tab": "每个工作中心接下来要做什么。拖动卡片可更改顺序。",
+				"floor": "点击<b>车间</b>打开操作员使用的大按钮界面。"
+			},
+			"productionInstructions": {
+				"new": "点击<b>新建指导书</b>，编写带照片和检查项的分步作业。"
+			},
+			"productionDashboard": {
+				"tab": "实时显示产出、逾期工单和按原因统计的停机。"
+			},
+			"productionSettings": {
+				"tab": "生产项目、原因和车间规则都在这里。"
+			},
+			"productionOrder": {
+				"sections": "此工单的工序、物料、产出和成本。",
+				"release": "点击<b>下达</b>将工单发送到车间。"
+			},
+			"productionFloor": {
+				"list": "点按一项作业即可开始。按钮很大，戴手套也能操作。"
+			},
+			"productionOperation": {
+				"controls": "点按<b>开始准备</b>或<b>开始作业</b>，需要时可暂停，最后点按<b>完成</b>。随时报告合格件和报废件。"
+			},
+			"productionRun": {
+				"page": "本次运行的件数、工时和检查。"
+			},
+			"productionUnit": {
+				"page": "一个序列号单件：其步骤、检查和历史记录。"
+			},
+			"productionInstruction": {
+				"sections": "它的步骤、版本以及使用位置。"
+			},
+			"purchasingOrders": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"new": "点击<b>新建订单</b>向供应商采购。",
+				"search": "按编号、供应商或物料搜索订单。"
+			},
+			"purchasingRequests": {
+				"new": "点击<b>新建请求</b>申请采购某样东西。"
+			},
+			"purchasingSuppliers": {
+				"new": "点击<b>新建供应商</b>添加你的采购来源。"
+			},
+			"purchasingQuotes": {
+				"new": "在这里向供应商询价，然后并排比较他们的报价。"
+			},
+			"purchasingDashboard": {
+				"tab": "未完成订单、逾期到货和支出一目了然。"
+			},
+			"purchasingSettings": {
+				"tab": "编号、审批和供应商链接都在这里。"
+			},
+			"purchasingOrder": {
+				"send": "将订单发送给供应商，货物到达后再收货。"
+			},
+			"purchasingQuote": {
+				"page": "录入供应商的价格，或让他们通过链接回复。"
+			},
+			"purchasingRfq": {
+				"sections": "询价的物料、询价的供应商及其回复。"
+			},
+			"purchasingSupplier": {
+				"sections": "供应商的联系人、物料、订单和文件。"
+			},
+			"qualityIssues": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"new": "点击<b>新建 NCR</b>记录缺陷或投诉。"
+			},
+			"qualityActions": {
+				"tab": "来自每个 NCR 的纠正措施，含负责人和截止日期。"
+			},
+			"qualityGauges": {
+				"new": "点击<b>添加量具</b>跟踪测量工具及其校准。"
+			},
+			"qualityDashboard": {
+				"tab": "实时显示未关闭的 NCR、原因和逾期措施。"
+			},
+			"qualitySettings": {
+				"tab": "NCR 类型、模板和通知都在这里。"
+			},
+			"qualityIssue": {
+				"sections": "出了什么问题、处置决定、措施和文件。"
+			},
+			"qualityGauge": {
+				"page": "在这里记录每次校准。逾期的量具会被标记。"
+			},
+			"costingProjects": {
+				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
+				"tab": "每个项目的预算与目前工时和费用成本的对比。"
+			},
+			"costingExpenses": {
+				"new": "点击<b>添加费用</b>记录工时以外的成本。"
+			},
+			"costingRates": {
+				"new": "按人员或按角色设置每小时的成本。"
+			},
+			"costingExports": {
+				"tab": "将成本下载为文件，用于你的账务。"
+			},
+			"costingSettings": {
+				"tab": "货币和成本规则都在这里。"
+			},
+			"costingProject": {
+				"page": "此项目的预算、支出和预测。"
+			},
+			"salesOrders": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"new": "点击<b>新建订单</b>登记客户购买的内容。",
+				"search": "按编号、客户或物料搜索订单。"
+			},
+			"salesQuotes": {
+				"new": "点击<b>新建报价单</b>向客户发送你的价格。"
+			},
+			"salesInvoices": {
+				"new": "点击<b>新建发票</b>向客户开票。"
+			},
+			"salesCustomers": {
+				"new": "点击<b>新客户</b>添加你的销售对象。"
+			},
+			"salesPipeline": {
+				"new": "点击<b>新建商机</b>，在成为订单之前跟踪一笔销售。"
+			},
+			"salesPrices": {
+				"new": "点击<b>新建价目表</b>，设置按客户或按货币的价格。"
+			},
+			"salesDashboard": {
+				"tab": "未完成订单、逾期订单行以及本月已发货的内容。"
+			},
+			"salesSettings": {
+				"tab": "销售的编号、规则和原因都在这里。"
+			},
+			"salesCustomer": {
+				"sections": "客户的联系人、地址、单据和文件。"
+			},
+			"salesOrder": {
+				"confirm": "订单无误后确认，然后一次性或分批发货。"
+			},
+			"salesQuote": {
+				"send": "发送报价单。客户可以通过链接接受。"
+			},
+			"salesInvoice": {
+				"send": "发送发票，收到款项后将其标记为已付款。"
+			},
+			"salesPriceList": {
+				"page": "向此价目表添加物料和数量折扣档。"
+			},
+			"serviceJobs": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"new": "点击<b>新建工单</b>创建维修或上门服务。",
+				"search": "按编号、客户或设备搜索工单。"
+			},
+			"serviceDispatch": {
+				"new": "点击<b>安排上门</b>，或将工单拖到某个人和某一天。"
+			},
+			"serviceUnits": {
+				"new": "点击<b>新建客户设备</b>，登记客户处的产品及其保修。"
+			},
+			"serviceReturns": {
+				"new": "客户退回物品时，点击<b>新建退货</b>。"
+			},
+			"serviceCustomers": {
+				"new": "点击<b>新客户</b>添加你的服务对象。"
+			},
+			"serviceInvoices": {
+				"new": "点击<b>新建发票</b>为已完成的工单开票。"
+			},
+			"serviceSettings": {
+				"tab": "工单项目、状态和客户邮件都在这里。"
+			},
+			"serviceJob": {
+				"sections": "此工单的问题、发现、零件、工时和估价。"
+			},
+			"serviceUnit": {
+				"sections": "设备的保修、工单、退货和文件。"
+			},
+			"serviceReturn": {
+				"page": "接收退货，然后决定每一行：维修、入库、更换或报废。"
+			},
+			"serviceFloor": {
+				"list": "你今天的工单。点按一个即可开始。"
+			},
+			"serviceFloorJob": {
+				"page": "记录工时、备注、照片和零件，然后完成工单。"
+			},
+			"peoplePeople": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"profile": "点击<b>我的档案</b>填写你自己的信息。",
+				"search": "按姓名、部门或技能搜索人员。"
+			},
+			"peopleSkills": {
+				"new": "点击<b>新建技能</b>，然后说明谁拥有它以及有效期。"
+			},
+			"peopleAbsences": {
+				"new": "点击<b>添加缺勤</b>登记休假或病假。原因保持私密。"
+			},
+			"peopleAttendance": {
+				"clock": "点击<b>上下班打卡</b>开始或结束你的一天。"
+			},
+			"peopleWeeks": {
+				"tab": "在这里提交你的周工时。由经理审批。"
+			},
+			"peopleSettings": {
+				"tab": "部门、班次和加班规则都在这里。"
+			},
+			"peoplePerson": {
+				"sections": "此人的档案、技能、缺勤和工时。"
+			},
+			"peopleSkill": {
+				"page": "谁拥有这项技能、处于什么等级以及有效期。"
+			},
+			"peopleClock": {
+				"clock": "点按即可上班或下班打卡。忘记打卡？申请更正。"
+			},
+			"schedulingTimeline": {
+				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
+				"tab": "每个工作中心的所有已计划工序。点击一项查看它为何排在那里。",
+				"plan": "发生较大变化后点击<b>重新计划</b>。计划也会自动更新。"
+			},
+			"schedulingBoard": {
+				"tab": "以每日列显示的计划，每道工序一张卡片。"
+			},
+			"schedulingStaffing": {
+				"copy": "点击<b>复制上周</b>，然后将人员拖到工作中心。"
+			},
+			"schedulingCapacity": {
+				"tab": "按工作中心和周显示可用工时与已占用工时的对比。"
+			},
+			"schedulingSettings": {
+				"tab": "工作时间、节假日和计划规则都在这里。"
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "公司",
+				"plant": "工厂",
+				"start": "首个物料"
+			},
+			"saveContinue": "保存并继续",
+			"company": {
+				"title": "介绍一下你的公司",
+				"subtitle": "订单、报价单和发票上会打印这些信息。",
+				"name": "公司名称",
+				"namePlaceholder": "某某制造有限公司",
+				"nameRequired": "请输入公司名称。",
+				"currency": "货币",
+				"currencyHint": "三个字母，例如 CNY 或 USD。",
+				"currencyInvalid": "请使用三个字母的代码，例如 CNY。",
+				"saved": "公司信息已保存",
+				"error": "无法保存公司信息。请重试。"
+			},
+			"plant": {
+				"title": "你的第一个站点和工作中心",
+				"subtitle": "站点是一座工厂或一栋建筑。工作中心是进行工作的一台机器或一个工位。",
+				"siteName": "站点名称",
+				"siteDefault": "主工厂",
+				"siteHint": "之后可以在“设置”中添加更多站点。",
+				"siteRequired": "请输入站点名称。",
+				"workCenter": "第一个工作中心",
+				"workCenterPlaceholder": "数控铣床",
+				"workCenterHint": "先命名一台机器或一个工位，其余的以后再添加。",
+				"workCenterRequired": "请为第一个工作中心命名。",
+				"siteCreated": "站点已创建",
+				"workCenterCreated": "工作中心已创建",
+				"error": "无法保存站点或工作中心。请重试。"
+			},
+			"start": {
+				"title": "添加你的第一个物料，或先四处看看",
+				"subtitle": "物料是你制造和采购的零件和产品。",
+				"firstItem": "你的第一个物料",
+				"itemName": "物料名称",
+				"itemPlaceholder": "钢制支架",
+				"itemRequired": "请输入物料名称。",
+				"supply": "你如何获得它？",
+				"supplyMake": "自制",
+				"supplyBuy": "外购",
+				"addItem": "添加物料",
+				"itemCreated": "物料已添加",
+				"itemError": "无法添加物料。请重试。"
+			},
+			"sample": {
+				"title": "加载示例工厂",
+				"body": "示例物料、物料清单、工艺路线、工作中心、库存、一个客户、一个供应商、一张生产工单和一台机器。看完后一键全部移除。",
+				"load": "加载示例工厂",
+				"loading": "正在加载示例工厂…",
+				"loaded": "示例工厂已加载",
+				"error": "无法加载示例工厂。请重试。",
+				"remove": "移除示例数据",
+				"removed": "示例数据已移除",
+				"removeError": "无法移除示例数据。请重试。",
+				"kept_one": "{{count}} 条示例记录正在使用中，已保留。",
+				"kept_other": "{{count}} 条示例记录正在使用中，已保留。",
+				"confirmTitle": "移除示例工厂？",
+				"confirmBody": "示例物料、订单、库存和其他示例记录将被移除。你自己的记录会保留。"
+			},
+			"notice": {
+				"title": "此工作区包含示例工厂",
+				"body": "四处看看，然后一键移除示例记录。"
+			},
+			"done": {
+				"company": "公司信息已保存",
+				"plant": "站点 {{site}}，工作中心 {{workCenter}}",
+				"item": "首个物料：{{name}}",
+				"sample": "示例工厂已加载",
+				"open": "打开工厂看板",
+				"hint": "每个页面首次打开时都会显示几条提示。通过“帮助 → 显示此页面的提示”可以再次查看。"
 			}
 		}
 	}

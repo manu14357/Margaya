@@ -1791,7 +1791,11 @@
 				"people": "People",
 				"skill": "Skills",
 				"attendance": "Attendance",
-				"schedule": "Schedule"
+				"schedule": "Schedule",
+				"sales_price": "Sales prices",
+				"time_week": "Weekly sign-off",
+				"calendar": "Working hours",
+				"machine_signal": "Machines"
 			},
 			"permissions": {
 				"project": {
@@ -2380,6 +2384,10 @@
 					"cancel": {
 						"label": "Cancel work orders",
 						"description": "Cancel work orders that won't be finished."
+					},
+					"supervise": {
+						"label": "Supervise work orders",
+						"description": "Finish a work instruction while required steps are still open, giving a reason that is kept."
 					}
 				},
 				"work_instruction": {
@@ -2394,6 +2402,228 @@
 					"manage": {
 						"label": "Manage work instructions",
 						"description": "Write, publish and archive work instructions."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Create customers",
+						"description": "Add customers."
+					},
+					"read": {
+						"label": "View customers",
+						"description": "See customers, their contacts and addresses."
+					},
+					"update": {
+						"label": "Edit customers",
+						"description": "Change customers, contacts, addresses and part numbers. Price lists also need the right to view sales prices."
+					},
+					"delete": {
+						"label": "Delete customers",
+						"description": "Delete customers that have no documents."
+					},
+					"share": {
+						"label": "Share with customers",
+						"description": "Make portal links and mark files a customer may open."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "View sales prices",
+						"description": "See prices, discounts and totals on quotes, orders and price lists. Margins also need the right to view costs."
+					},
+					"update": {
+						"label": "Edit price lists",
+						"description": "Change price lists and their prices, and an item's default sale price."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Create quotes",
+						"description": "Create quotes and opportunities."
+					},
+					"read": {
+						"label": "View quotes",
+						"description": "See quotes and the sales pipeline."
+					},
+					"update": {
+						"label": "Edit quotes",
+						"description": "Edit draft quotes and make new revisions."
+					},
+					"delete": {
+						"label": "Delete quotes",
+						"description": "Delete draft quotes."
+					},
+					"send": {
+						"label": "Send quotes",
+						"description": "Send quotes, record the customer's answer and turn a quote into an order."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Create sales orders",
+						"description": "Create sales orders."
+					},
+					"read": {
+						"label": "View sales orders",
+						"description": "See sales orders and what has shipped."
+					},
+					"update": {
+						"label": "Edit sales orders",
+						"description": "Edit orders and start the work that makes their lines."
+					},
+					"delete": {
+						"label": "Delete sales orders",
+						"description": "Delete draft orders."
+					},
+					"confirm": {
+						"label": "Confirm sales orders",
+						"description": "Confirm orders, so they can ship and be invoiced."
+					},
+					"close": {
+						"label": "Close sales orders",
+						"description": "Close, cancel and reopen orders."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Create invoices",
+						"description": "Create invoices from orders and service jobs."
+					},
+					"read": {
+						"label": "View invoices",
+						"description": "See invoices and what customers owe."
+					},
+					"update": {
+						"label": "Edit invoices",
+						"description": "Edit and delete draft invoices."
+					},
+					"send": {
+						"label": "Send invoices",
+						"description": "Send invoices, mark them paid and void them."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Create service jobs",
+						"description": "Open service jobs."
+					},
+					"read": {
+						"label": "View service jobs",
+						"description": "See service jobs in projects you can see."
+					},
+					"update": {
+						"label": "Edit service jobs",
+						"description": "Edit jobs, record parts and work, and complete them."
+					},
+					"delete": {
+						"label": "Delete service jobs",
+						"description": "Delete service jobs with nothing recorded on them."
+					},
+					"dispatch": {
+						"label": "Dispatch service jobs",
+						"description": "Plan who goes to which job and when."
+					},
+					"bill": {
+						"label": "Bill service jobs",
+						"description": "See and change what a job costs the customer, send estimates and make its invoice."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Create customer units",
+						"description": "Add products customers have."
+					},
+					"read": {
+						"label": "View customer units",
+						"description": "See the products customers have, with their warranty and history."
+					},
+					"update": {
+						"label": "Edit customer units",
+						"description": "Change units, their warranty and who has them."
+					},
+					"delete": {
+						"label": "Delete customer units",
+						"description": "Delete units without any history."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Create returns",
+						"description": "Open returns."
+					},
+					"read": {
+						"label": "View returns",
+						"description": "See what customers send back."
+					},
+					"update": {
+						"label": "Edit returns",
+						"description": "Receive returns and decide what happens to them."
+					},
+					"delete": {
+						"label": "Delete returns",
+						"description": "Delete returns that were not received."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "View people",
+						"description": "See profiles, departments, shifts and who is away. Never why."
+					},
+					"update": {
+						"label": "Edit people",
+						"description": "Change profiles, departments, shifts, absences and profile fields."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "View skills",
+						"description": "See skills, who has them and until when."
+					},
+					"update": {
+						"label": "Edit skills",
+						"description": "Add skills, record who has them and which work needs them."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "View attendance",
+						"description": "See everyone's clock times. People always see their own."
+					},
+					"update": {
+						"label": "Correct attendance",
+						"description": "Add and correct clock times, with a reason."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Approve weeks",
+						"description": "Approve and reopen anyone's week. Managers always can for their own people."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "Manage working hours",
+						"description": "Change holidays, site calendars and work center hours."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "View the schedule",
+						"description": "See the plan, the load per work center and the staffing plan."
+					},
+					"update": {
+						"label": "Edit the schedule",
+						"description": "Plan orders, pin and reorder them, and plan who works where."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "View machines",
+						"description": "See what each machine does now and what it did."
+					},
+					"manage": {
+						"label": "Manage machine signals",
+						"description": "Connect machines, replace their keys and sort out time no one claimed."
 					}
 				}
 			},
@@ -5327,6 +5557,109 @@
 			"agent": "AI agent",
 			"projectsOnly": "Only in projects they were added to",
 			"note": "Inside restricted projects, a project role can narrow this further. Instance admins have every permission and aren't listed."
+		},
+		"hub": {
+			"readOnly": "Only admins can change this.",
+			"projectSettings": "Project settings",
+			"overview": {
+				"nav": "All settings",
+				"description": "Every setting of your workspace, its apps and your account, in one place. Search or pick a group.",
+				"open": "Go to all settings",
+				"manageApps": "Turn apps on or off"
+			},
+			"groups": {
+				"workspace": "Workspace",
+				"workspaceDescription": "Name, company details, members, numbering and your data.",
+				"work": "Work",
+				"workDescription": "How projects and tasks run: labels, approvals and automation.",
+				"manufacturing": "Manufacturing",
+				"manufacturingDescription": "Sites, units and the settings of each app you use.",
+				"security": "Security and access",
+				"securityDescription": "Roles and rights, shared devices and the audit log.",
+				"integrations": "Integrations",
+				"integrationsDescription": "Webhooks, Slack, AI and agents.",
+				"account": "Account",
+				"accountDescription": "Your profile, language, notifications and sign-in.",
+				"instance": "Instance",
+				"instanceDescription": "The whole server: sign-in, email, users and health."
+			},
+			"search": {
+				"label": "Search settings",
+				"placeholder": "Search settings",
+				"clear": "Clear search",
+				"results": "Settings found",
+				"empty": "No settings match",
+				"emptyHint": "Try another word, such as currency, paper or time zone."
+			},
+			"palette": {
+				"group": "Settings"
+			},
+			"module": {
+				"openApp": "Open {{app}}",
+				"unknown": "There is no settings page here. It may belong to an app that is not in this version.",
+				"offTitle": "{{app}} is off",
+				"offDescription": "Turn it on in Customize sidebar to use it and change its settings.",
+				"noAccessTitle": "You can't see these settings",
+				"noAccessDescription": "Your role doesn't include {{app}}. Ask an admin if you need it."
+			},
+			"documents": {
+				"title": "Documents",
+				"description": "How every PDF is printed: quotes, orders, invoices, purchase orders, slips and reports.",
+				"paper": "Paper size",
+				"paperDescription": "Automatic follows the workspace time zone. With no time zone set, each reader's language decides. A document already sent keeps its paper.",
+				"paperA4": "A4",
+				"paperLetter": "Letter",
+				"paperAutoIs": "Automatic ({{paper}})",
+				"paperAutoReader": "Automatic (by language)",
+				"paperSaved": "Paper size saved",
+				"paperSaveError": "The paper size wasn't saved. Try again.",
+				"companyElsewhere": "Your company's name, address and tax ID are kept in one place, Settings → General, and printed on every document.",
+				"openGeneral": "Open company details"
+			},
+			"keywords": {
+				"general": "name, description, workspace type, projects, manufacturing, time zone, working days, holidays, public pages, emails, company, address, tax, currency, paper, A4, Letter, PDF, documents, delete, leave, owner",
+				"members": "people, invite, users, team, remove",
+				"numbering": "numbers, sequence, prefix, codes",
+				"billing": "plan, subscription, invoice, payment",
+				"exports": "export, download, CSV, data",
+				"backups": "backup, restore, copy",
+				"trash": "deleted, restore, bin",
+				"projects": "workflow, columns, statuses, estimates, intake, visibility, integrations, GitHub, wallboards",
+				"labels": "tags, colors",
+				"approvals": "approval policies, approvers, sign-off",
+				"automation": "rules, triggers, automatic",
+				"aiSkills": "AI, skills, prompts",
+				"aiMemory": "AI, memory, notes",
+				"sites": "plants, warehouses, offices, locations",
+				"units": "units of measure, conversion, metric, imperial",
+				"items": "parts, release, revisions, custom fields, number mode",
+				"production": "work orders, floor, operations, stops, reasons, backflush",
+				"scheduling": "plan, calendar, working hours, holidays, capacity",
+				"inventory": "stock, over-shipment, tolerance, counts, bins, transfers, expiry",
+				"lots": "batches, serials, traceability, recall",
+				"purchasing": "suppliers, purchase orders, receiving, tolerance, requests, links, custom fields",
+				"sales": "customers, quotes, orders, invoices, price lists, terms, tax, over-shipment, pipeline, rules, reasons",
+				"service": "service jobs, warranty, estimates, dispatch, returns",
+				"quality": "NCR, inspections, gauges, calibration",
+				"maintenance": "machines, work centers, requests, preventive",
+				"people": "departments, shifts, skills, overtime, absences, weeks, custom fields",
+				"costing": "currency, billable, lock date, rates, costs",
+				"roles": "permissions, rights, access, admin, member, viewer",
+				"sharedDevices": "kiosk, tablet, PIN, floor, floor operators",
+				"aiGovernance": "AI, policy, privacy, data, budget",
+				"auditLog": "history, log, who changed",
+				"webhooks": "webhook, events, HTTP, API",
+				"slack": "Slack, chat, notifications",
+				"ai": "AI, models, provider",
+				"agents": "AI, agents, connectors, MCP",
+				"information": "profile, name, photo, email",
+				"preferences": "language, theme, dark, light, time zone, week start, sidebar",
+				"notifications": "email, digest, quiet hours, sounds, push",
+				"security": "password, two-factor, sessions, PIN, passkeys",
+				"developer": "API keys, tokens, developer",
+				"accountSlack": "Slack, personal",
+				"instance": "server, sign-in, email, users, admins, health, workspaces"
+			}
 		}
 	},
 	"navigation": {
@@ -5606,7 +5939,12 @@
 			"moreTabs": "More tabs",
 			"glossary": "Glossary",
 			"showModuleIntros": "Show module intros again",
-			"moduleIntrosShown": "Module intros will show again."
+			"moduleIntrosShown": "Module intros will show again.",
+			"about": "About Margaya",
+			"aboutTitle": "About Margaya",
+			"aboutVersion": "Version {{version}}",
+			"aboutLicense": "Margaya is free software under the GNU Affero General Public License v3.0. It is built on open source packages, each under its own licence.",
+			"thirdPartyNotices": "Third-party notices"
 		},
 		"focus": {
 			"menuLabel": "Pause notifications",
@@ -5792,6 +6130,10 @@
 			"operation_assigned": {
 				"title": "{{operationName}} on {{orderNumber}} is yours",
 				"content": "{{itemNumber}} {{itemName}}"
+			},
+			"supplier_approval_requested": {
+				"title": "Approve supplier {{supplierNumber}} {{supplierName}}",
+				"content": "A supplier was sent for approval. Approve or reject it."
 			}
 		},
 		"inbox": {
@@ -5943,7 +6285,8 @@
 				"supplier_quote_declined": "A supplier declined to quote",
 				"purchase_order_confirmed": "A supplier confirmed an order",
 				"purchase_order_late": "A purchase order is late",
-				"operation_assigned": "assigned you an operation"
+				"operation_assigned": "assigned you an operation",
+				"supplier_approval_requested": "Someone sent a supplier for approval"
 			},
 			"dropdown": {
 				"openInbox": "Open inbox",
@@ -5965,7 +6308,8 @@
 				"close": "Close summary",
 				"generating": "Summarizing…"
 			},
-			"openOrder": "Open the order"
+			"openOrder": "Open the order",
+			"openSupplier": "Open supplier"
 		}
 	},
 	"activity": {
@@ -11463,6 +11807,56 @@
 			"chartError": "Couldn't load this report",
 			"unpin": "Unpin {{name}} from Home",
 			"showing": "Showing {{shown}} of {{total}}. Analytics has the rest."
+		},
+		"plant": {
+			"title": "Plant today",
+			"widgetTitle": "Plant",
+			"late_one": "{{count}} late",
+			"late_other": "{{count}} late",
+			"loadError": "The plant numbers didn't load.",
+			"tiles": {
+				"workOrders": {
+					"title": "Work orders",
+					"caption": "due today",
+					"calm": "Nothing due today"
+				},
+				"machines": {
+					"title": "Machines",
+					"caption": "down now",
+					"calm": "All running"
+				},
+				"stock": {
+					"title": "Stock",
+					"caption": "below reorder point",
+					"calm": "Nothing below its minimum"
+				},
+				"ncrs": {
+					"title": "NCRs",
+					"caption": "open",
+					"calm": "No open NCRs"
+				},
+				"ship": {
+					"title": "To ship",
+					"caption": "due today",
+					"calm": "Nothing to ship today"
+				},
+				"deliveries": {
+					"title": "Deliveries",
+					"caption": "due today",
+					"calm": "Nothing due today"
+				},
+				"myWork": {
+					"title": "My work",
+					"caption": "open",
+					"calm": "Nothing assigned to you"
+				}
+			},
+			"empty": {
+				"title": "No plant apps to show yet",
+				"description": "Turn on apps such as Production or Inventory, and their numbers show here.",
+				"askAdmin": "Ask an admin to turn on apps such as Production or Inventory.",
+				"action": "Customize sidebar"
+			}
 		}
 	},
 	"stickies": {
@@ -25509,7 +25903,8 @@
 				"empty": "No work is planned for this project.",
 				"noPlan": "There is no plan yet.",
 				"moreCenters_one": "And one more work center",
-				"moreCenters_other": "And {{count}} more work centers"
+				"moreCenters_other": "And {{count}} more work centers",
+				"nothingPlanned": "Nothing planned"
 			}
 		},
 		"editor": {
@@ -26481,6 +26876,10 @@
 			"deleteDescription": "The comment is removed for everyone.",
 			"saveFailed": "Couldn't save the comment",
 			"deleteFailed": "Couldn't delete the comment"
+		},
+		"webhookFamily": {
+			"label": "App records",
+			"description": "Tasks linked, files added and comments on any app record. Ids only."
 		}
 	},
 	"costing": {
@@ -26568,7 +26967,8 @@
 			"priceTime": "Cost this time",
 			"priceTimeDone": "Time costed",
 			"priceTimeNone": "No time could be costed. Add a rate that covers those days, or move the lock date back.",
-			"priceTimeError": "Couldn't cost the time. Try again."
+			"priceTimeError": "Couldn't cost the time. Try again.",
+			"production": "Includes {{amount}} of production time from work orders, priced in their own cost ledger."
 		},
 		"ledger": {
 			"title": "Cost ledger",
@@ -26580,7 +26980,8 @@
 			"emptyDescription": "Priced time and approved expenses appear here.",
 			"page": "{{from}}–{{to}} of {{total}}",
 			"previous": "Previous",
-			"next": "Next"
+			"next": "Next",
+			"noRate": "No rate"
 		},
 		"expenseStatus": {
 			"submitted": "Waiting",
@@ -26746,7 +27147,8 @@
 			"unavailable": "Unavailable",
 			"hours": "Hours",
 			"ownAndSubtasks_one": "{{own}} on this task, the rest on {{count}} subtask.",
-			"ownAndSubtasks_other": "{{own}} on this task, the rest on {{count}} subtasks."
+			"ownAndSubtasks_other": "{{own}} on this task, the rest on {{count}} subtasks.",
+			"production": "Production time"
 		},
 		"hold": {
 			"badge": "On hold",
@@ -26768,6 +27170,19 @@
 			"confirmTitle": "Put {{name}} on hold?",
 			"confirmDescription": "While it's on hold, the project takes no new time: timers can't start and time ending after now is refused. Tasks, comments and everything else keep working. You can resume it at any time.",
 			"reasonOptional": "Reason (optional)"
+		},
+		"exchange": {
+			"title": "Exchange rates",
+			"hint": "What one unit of a currency is worth in {{company}}, the company currency. Work orders use them when the rates above are in another currency. Each cost keeps the rate it used.",
+			"empty": "No exchange rates yet.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Currency",
+			"rate": "Worth in {{company}}",
+			"add": "Add exchange rate",
+			"added": "Exchange rate added",
+			"deleted": "Exchange rate removed",
+			"delete": "Remove the {{currency}} rate",
+			"saveError": "The exchange rate could not be saved."
 		}
 	},
 	"maintenance": {
@@ -27378,6 +27793,10 @@
 				"noData": "No signals",
 				"waiting": "The machine hasn't sent a signal yet."
 			}
+		},
+		"webhookFamily": {
+			"label": "Maintenance",
+			"description": "Maintenance orders and work centers going down or back up. Never costs."
 		}
 	},
 	"quality": {
@@ -27586,7 +28005,12 @@
 			"notePlaceholder": "Where it is, or why this was decided",
 			"edit": "Edit {{line}}",
 			"editTitle": "Edit affected material",
-			"save": "Save"
+			"save": "Save",
+			"holdSuggested": "Material here should be on hold, but whoever named it may not hold lots. Hold it now?",
+			"holdSuggestedAsk": "Material here should be on hold. Ask someone who may hold lots to hold it.",
+			"holdSuggestedBadge": "Hold suggested",
+			"holdLots": "Hold lots",
+			"lotsHeld": "Lots held"
 		},
 		"actions": {
 			"title": "Actions",
@@ -27841,7 +28265,8 @@
 			"dispositionSetNamed": "decided on {{name}}: {{decision}}",
 			"actionAddedNamed": "added the action \"{{name}}\"",
 			"actionUpdatedNamed": "changed the action \"{{name}}\"",
-			"actionRemovedNamed": "removed the action \"{{name}}\""
+			"actionRemovedNamed": "removed the action \"{{name}}\"",
+			"lotsHeld": "held the named lots"
 		},
 		"report": {
 			"title": "Nonconformance report",
@@ -27855,6 +28280,24 @@
 			"action": "Action",
 			"noActions": "No actions.",
 			"download": "Download report (PDF)"
+		},
+		"templates": {
+			"title": "NCR templates",
+			"description": "Presets for problems that come back. Choosing one fills a new NCR; people can still change every field.",
+			"empty": "No templates yet.",
+			"add": "New template",
+			"newTitle": "New NCR template",
+			"editTitle": "Edit NCR template",
+			"dialogDescription": "Fill in only what is always the same. A new NCR takes these values.",
+			"name": "Template name",
+			"namePlaceholder": "For example: Scratched surface",
+			"lineDescription": "First affected material",
+			"notSet": "Not set",
+			"saved": "Template saved",
+			"editNamed": "Edit {{name}}",
+			"deleteNamed": "Delete {{name}}",
+			"use": "Template",
+			"none": "No template"
 		}
 	},
 	"pdf": {
@@ -28210,6 +28653,23 @@
 			},
 			"costing": {
 				"projectName": "Sample: Costed project"
+			},
+			"plant": {
+				"siteName": "Sample plant",
+				"workCenterCut": "Sample: Laser cutter",
+				"workCenterAssembly": "Sample: Assembly bench",
+				"partPlate": "Sample: Steel plate 3 mm",
+				"partBolt": "Sample: Bolt M6 × 20",
+				"partFoot": "Sample: Rubber foot",
+				"productName": "Sample: Bracket assembly",
+				"operationCut": "Cut and bend the plate",
+				"operationAssemble": "Fit the bolts and feet",
+				"binName": "Sample: Parts shelf",
+				"stockReference": "Sample opening stock",
+				"supplierName": "Sample supplier",
+				"customerName": "Sample customer",
+				"projectName": "Sample: Production",
+				"machineName": "Sample: Laser cutter signal"
 			}
 		},
 		"audit": {
@@ -29223,7 +29683,11 @@
 			"released": "{{code}} released",
 			"obsoleted": "{{code}} is now obsolete",
 			"releasedOn": "Released {{date}}",
-			"createdOn": "Created {{date}}"
+			"createdOn": "Created {{date}}",
+			"releaseTitle": "Release {{code}}?",
+			"releaseDescription": "It becomes the current revision of its number.",
+			"useInBoms_one": "Use this revision in the {{count}} BOM line that uses an older one",
+			"useInBoms_other": "Use this revision in the {{count}} BOM lines that use an older one"
 		},
 		"history": {
 			"revisionCreated": "created this as a new revision",
@@ -29274,15 +29738,16 @@
 			"draftRevision": "{{name}} is a draft, not the current revision.",
 			"supersededBy": "{{name}} is replaced by {{successor}}.",
 			"discontinued": "{{name}} is discontinued.",
-			"unitInUse": "{{name}} is used in BOMs (lines: {{lines}}, items: {{parents}}). Their quantities keep their numbers and will count in the new unit.",
-			"unitConverted": "BOM lines convert to the current unit of {{name}}, or are in review (lines: {{lines}}). Change or remove those lines first.",
 			"stillUsed": "{{name}} is still used in BOMs (lines: {{lines}}, items: {{parents}}). They keep it until you change them.",
 			"bomsWillChange": "BOMs will change to {{name}} (lines: {{lines}}, items: {{parents}}). Lines left as they are: {{skipped}}.",
 			"changeFrozen": "A change request in review or approved owns this item, so it is frozen. Send the change request back to draft to change it.",
 			"hasMovements": "{{name}} has stock movements, so its unit and tracking can't change. Create a new item instead.",
 			"inOpenStockWork": "{{name}} is on a stock document or count that is still open. Finish or delete it first.",
 			"onOpenOrders": "{{name}} is on purchase orders that convert to its unit. Close them or remove the lines first.",
-			"plannedInUnit": "Minimums, kanban cards or supplier parts of {{name}} are typed in its unit. Their numbers stay and will count in the new unit."
+			"plannedInUnit": "Minimums, kanban cards or supplier parts of {{name}} are typed in its unit. Their numbers stay and will count in the new unit.",
+			"unitInBoms": "{{name}} is in the BOMs of {{boms}}. Remove it from those BOMs before you change its unit.",
+			"unitInBomsMore_one": "{{name}} is in the BOMs of {{boms}} and {{count}} more. Remove it from those BOMs before you change its unit.",
+			"unitInBomsMore_other": "{{name}} is in the BOMs of {{boms}} and {{count}} more. Remove it from those BOMs before you change its unit."
 		},
 		"picker": {
 			"search": "Search items",
@@ -29313,6 +29778,10 @@
 			"move": "Use this revision",
 			"moved_one": "{{count}} BOM line now uses this revision",
 			"moved_other": "{{count}} BOM lines now use this revision"
+		},
+		"webhookFamily": {
+			"label": "Items",
+			"description": "Items added, changed, released or deleted, and new make methods. Never costs."
 		}
 	},
 	"workspaceBackup": {
@@ -29735,7 +30204,7 @@
 			"lastReview": "Last review",
 			"decide": "Approve or reject",
 			"view": "Open approval",
-			"afterRejection": "Send it back to draft, change what was asked, and send it for review again."
+			"afterRejection": "It went back to draft. Change what was asked and send it for review again, or cancel it."
 		},
 		"fields": {
 			"category": "Category",
@@ -30154,7 +30623,10 @@
 				"saved": "Planning saved",
 				"failed": "Could not save the planning. Try again.",
 				"checklistHidden": "A checklist is chosen in a project you can't see. It stays unless you choose another."
-			}
+			},
+			"expired": "Expired",
+			"expiredOf": "{{quantity}} expired",
+			"expiredIn": "{{quantity}} expired"
 		},
 		"kanban": {
 			"task": {
@@ -30281,7 +30753,7 @@
 				"addCategory": "Add a category",
 				"remove": "Remove {{name}}",
 				"blind": "Blind count",
-				"blindHint": "The counting pages don't show how much the system expects, so nobody copies the number. People who can open the stock list still see it there.",
+				"blindHint": "People who count don't see how much the system expects, so nobody copies the number. Managers who may post counts still see it, and so does the stock list.",
 				"includeZero": "Include empty places",
 				"includeZeroHint": "Also list places that held an item before and should be empty now.",
 				"notes": "Notes",
@@ -30441,7 +30913,8 @@
 				"started": "Started",
 				"confirmed": "Finished",
 				"posted": "Posted",
-				"task": "Task"
+				"task": "Task",
+				"blindManager": "Hidden from people who count; you see it"
 			},
 			"history": {
 				"started_one": "started the count with {{count}} place",
@@ -30604,8 +31077,8 @@
 			"notFoundDescription": "It may have been deleted, or the link is wrong.",
 			"deleteDescription": "The draft and its lines are removed. Stock does not change.",
 			"voidedBanner": "Voided by {{name}} on {{date}}. Reason: {{reason}}",
-			"approvalBanner": "Waiting for approval. Stock changes once it is approved and posted.",
-			"approvedBanner": "Approved. Post it to change the stock.",
+			"approvalBanner": "Waiting for approval. It posts by itself once it is approved.",
+			"approvedBanner": "Approved, but it could not post by itself: stock changed since. Post it to see why.",
 			"needsApprovalBanner": "This adjustment needs approval before it changes the stock.",
 			"movementsEmpty": "Nothing has moved yet.",
 			"movementsMore": "Only the first 200 movements are shown. The Movements tab of Inventory has them all.",
@@ -30938,7 +31411,8 @@
 				"inspectionFailed": "failed the inspection of {{item}}",
 				"inspectionStarted": "started the inspection of {{item}}",
 				"issueOpened": "opened an NCR for {{item}}",
-				"putAway": "put goods away with {{number}}"
+				"putAway": "put goods away with {{number}}",
+				"autoPostRefused": "was approved, but it could not post by itself"
 			},
 			"pdf": {
 				"packingSlip": "Packing slip",
@@ -31004,7 +31478,12 @@
 			"sourceWorkOrder": "Work order",
 			"sourceSalesOrder": "Sales order",
 			"sourceReturn": "Customer return",
-			"sourceServiceJob": "Service job"
+			"sourceServiceJob": "Service job",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} was approved but not posted",
+				"notPostedContent": "Stock changed since it was sent. Open it and post it again.",
+				"notPostedVerb": "An approved adjustment did not post"
+			}
 		},
 		"settings": {
 			"loading": "Loading settings",
@@ -31226,6 +31705,10 @@
 				"done": "{{code}} deleted",
 				"failed": "Could not delete the location. Try again."
 			}
+		},
+		"webhookFamily": {
+			"label": "Stock",
+			"description": "Stock documents posted, voided or corrected, transfers shipped and counts posted. Never quantities or values."
 		}
 	},
 	"purchasing": {
@@ -31525,7 +32008,8 @@
 				"locationOf": "Location for {{name}}",
 				"usualLocation": "Usual location",
 				"notes": "Notes",
-				"submit": "Receive"
+				"submit": "Receive",
+				"savePrices": "Save these prices to the supplier's price list"
 			},
 			"receipts": {
 				"emptyTitle": "Nothing has arrived yet",
@@ -31700,6 +32184,10 @@
 				"confirm": "View and confirm the order",
 				"linkNote": "The link is private. Please don't forward it.",
 				"footer": "Sent by {{company}}"
+			},
+			"webhookFamily": {
+				"label": "Purchase orders",
+				"description": "Orders made, released, sent, confirmed, received or deleted. Never prices."
 			}
 		},
 		"suppliers": {
@@ -32019,6 +32507,10 @@
 				"approvalRemoved": "Supplier approval removed",
 				"deleted": "Supplier deleted",
 				"imported": "Suppliers imported"
+			},
+			"webhookFamily": {
+				"label": "Suppliers",
+				"description": "Suppliers added, changed, approved or deleted. Never prices."
 			}
 		},
 		"quotes": {
@@ -32381,7 +32873,8 @@
 				"invalidAmount": "Type the amount as a number, with at most {{count}} decimals.",
 				"invalidDays": "Type the days as a whole number.",
 				"changed": "The request changed or closed since you opened this page. Here is how it is now.",
-				"failed": "Your prices weren't sent. What you typed is still here. Try again."
+				"failed": "Your prices weren't sent. What you typed is still here. Try again.",
+				"buyer": "Buyer: {{name}}"
 			},
 			"order": {
 				"eyebrow": "Purchase order",
@@ -32505,7 +32998,9 @@
 				"title": "Purchase requests",
 				"description": "Where people ask for things to be bought.",
 				"project": "Project for requests",
-				"projectHint": "Every open task in this project shows on the Requests tab. The project itself works as before."
+				"projectHint": "Every open task in this project shows on the Requests tab. The project itself works as before.",
+				"doneOnOrder": "Mark requests done when ordered",
+				"doneOnOrderHint": "Moves the request's task to the project's first done column once its purchase order is made. The order stays linked."
 			},
 			"suppliers": {
 				"description": "Which suppliers orders can go to.",
@@ -33209,7 +33704,11 @@
 				"takeBackTitle": "Take back {{number}}?",
 				"takeBackDescription": "Undoes it in stock and on this order. It stays in the list, marked as taken back.",
 				"takenBackToast": "{{number}} was taken back",
-				"showAll": "Show all {{count}}"
+				"showAll": "Show all {{count}}",
+				"undo": "Undo",
+				"undoOne": "Undo {{number}}",
+				"undoUntil": "You can undo your own issue until {{time}}",
+				"undoDescription": "Your own issue can be undone for an hour. It comes back into stock and off this order. A reason is optional."
 			},
 			"scan": {
 				"action": "Scan",
@@ -33302,7 +33801,7 @@
 			},
 			"noEstimate": "The estimate is made when the order is released.",
 			"incomplete": "The estimate is too low: a rate or an item cost was missing when the order was released.",
-			"otherCurrency": "Time on this order gets no cost. Rates are in {{rates}}, this order is in {{currency}}, and nothing is converted.",
+			"otherCurrency": "Time on this order gets no cost. Rates are in {{rates}}, this order is in {{currency}}, and no exchange rate links them. Add one under Costing → Rates.",
 			"costingOff": "Time on this order gets no cost while the Costing module is off.",
 			"unpricedTime": "{{time}} of work has no cost yet.",
 			"unpricedItems_one": "{{items}} was used and has no cost yet.",
@@ -33996,7 +34495,9 @@
 			"reasonKindLabel": "Used for",
 			"addReason": "Add reason",
 			"requireStopReason": "Always ask why work stopped",
-			"requireStopReasonHint": "When someone pauses work, the operation page asks for a reason first. Stopping a timer is never blocked."
+			"requireStopReasonHint": "When someone pauses work, the operation page asks for a reason first. Stopping a timer is never blocked.",
+			"backflushScrap": "Take material for scrapped pieces",
+			"backflushScrapHint": "Automatic material leaves stock for every piece made, scrap included. Off: only for the good pieces received."
 		},
 		"instructions": {
 			"new": "New instruction",
@@ -34573,6 +35074,17 @@
 				"saved": "Reason saved.",
 				"since": "Stopped {{time}}",
 				"change": "Change why work stopped"
+			},
+			"down": {
+				"open": "Machine down",
+				"title": "{{name}} is down",
+				"hint": "Maintenance is told at once. No new work starts here, and the plan leaves this machine out until it is fixed.",
+				"note": "What is wrong?",
+				"send": "Mark as down",
+				"done": "{{name}} is marked down. Maintenance is told.",
+				"already": "{{name}} was marked down already.",
+				"noProject": "Maintenance can't be told yet. Ask an admin to pick a project for floor requests in the Maintenance settings.",
+				"failed": "Couldn't mark the machine down. Try again."
 			}
 		},
 		"queue": {
@@ -34615,6 +35127,11 @@
 				"dropped": "{{name}} dropped in {{column}}, place {{position}}.",
 				"nowhere": "{{name}} isn't over a column.",
 				"cancelled": "{{name}} stays where it was."
+			},
+			"statusMove": {
+				"refused": "{{name}} can't be moved to {{status}}. Drag it to {{running}} to start it, or to {{paused}} to pause it.",
+				"started": "{{name}} started",
+				"paused": "{{name}} paused"
 			}
 		}
 	},
@@ -35755,6 +36272,12 @@
 				"title": "Delete draft {{number}}?",
 				"description": "The draft and its lines are gone for good.",
 				"orderDescription": "The draft is gone for good, and its quantities can be billed again on order {{order}}."
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} is overdue",
+				"overdueVerb": "An invoice is overdue",
+				"overdueContent": "{{customerName}} hasn't paid it by its due date.",
+				"open": "Open invoice"
 			}
 		},
 		"prices": {
@@ -36070,7 +36593,7 @@
 				"tax": "Tax ({{percent}}%)",
 				"total": "Total",
 				"from": "Total from",
-				"fromHint": "Some lines have several quantities. This counts the smallest of each.",
+				"fromHint": "Some lines have several quantities. This counts the lowest total of each.",
 				"cost": "Cost",
 				"margin": "Margin",
 				"internal": "Only people who may see costs see this."
@@ -36361,7 +36884,10 @@
 				"approvalProjectHint": "The approval tasks of orders go here.",
 				"linkDays": "Customer links valid for",
 				"linkDaysHint": "How long the links you send customers work: order status, quotes, and the default for portal links.",
-				"terms": "Order terms"
+				"terms": "Order terms",
+				"overShipment": "Over-shipment tolerance",
+				"overShipmentHint": "How much more than ordered may be shipped on a line, in percent. 0 means never more than ordered.",
+				"overShipmentUnavailable": "The tolerance can't be loaded right now. Try again later."
 			},
 			"invoices": {
 				"description": "When invoices are due, and how much more than ordered may be invoiced.",
@@ -37795,7 +38321,10 @@
 				"returnedTitle": "Your week came back to you",
 				"returned": "Look at the reason, change the week of {{day}} and hand it in again.",
 				"reminderTitle": "Hand in last week's hours",
-				"reminder": "The week of {{day}} isn't handed in yet."
+				"reminder": "The week of {{day}} isn't handed in yet.",
+				"waitingTitle": "Weeks wait for your approval",
+				"waiting_one": "{{count}} handed-in week waits for your approval.",
+				"waiting_other": "{{count}} handed-in weeks wait for your approval."
 			},
 			"rules": {
 				"submitted": "a week of time is handed in",
@@ -38115,6 +38644,10 @@
 				"content_other": "The first is {{skillName}} of {{personName}}. Its last day is {{day}}.",
 				"verb": "Skills run out soon",
 				"open": "Show the skills that run out"
+			},
+			"order": {
+				"title": "Skills",
+				"hint": "Sign off a skill for someone who showed it on this order's work."
 			}
 		},
 		"absences": {
@@ -38197,7 +38730,11 @@
 				"skillNotice": "Warn before a skill runs out",
 				"skillNoticeHint": "Days ahead. The person and their manager hear about it once.",
 				"hours": "hours",
-				"forgotRange": "Use whole hours from 1 to 48."
+				"forgotRange": "Use whole hours from 1 to 48.",
+				"overtimePer": "Count overtime per",
+				"overtimePerHint": "Week: hours past the week's planned hours. Day: hours past each day's planned hours, added up.",
+				"perWeek": "Week",
+				"perDay": "Day"
 			},
 			"departments": {
 				"title": "Departments",
@@ -38559,6 +39096,15 @@
 			"showPrices": "Show prices on this page",
 			"withPrices": "Shows prices",
 			"another": "Make another link"
+		},
+		"invoices": {
+			"title": "Invoices to pay",
+			"open": "To pay",
+			"overdue": "Overdue",
+			"dated": "Dated {{date}}",
+			"due": "Due {{date}}",
+			"forOrder": "For order {{number}}",
+			"total": "Total with tax"
 		}
 	},
 	"publicQuote": {
@@ -38706,6 +39252,627 @@
 			"answeredBy": "{{name}} on {{date}}",
 			"changed": "The estimate changed while you were looking at it. Please check it again.",
 			"failed": "Your answer didn't go through. Try again."
+		}
+	},
+	"workspaceKind": {
+		"legend": "What is this workspace for?",
+		"hint": "It picks the starting apps and the home screen. You can change it later in Settings.",
+		"kinds": {
+			"projects": {
+				"title": "Projects",
+				"description": "Plan and track work with your team."
+			},
+			"manufacturing": {
+				"title": "Manufacturing",
+				"description": "Run a plant: items, stock, production and quality."
+			},
+			"both": {
+				"title": "Both",
+				"description": "Projects and the plant in one workspace."
+			}
+		},
+		"setting": {
+			"title": "Workspace type",
+			"description": "Picks which apps are suggested and what Home opens on. Apps stay switchable one by one in Customize sidebar, and nothing is ever deleted.",
+			"onlyAdmins": "Only admins can change this."
+		},
+		"switch": {
+			"title": "Switch to {{kind}}?",
+			"description": "Here is what changes. Nothing is deleted.",
+			"turnOn": "Turned on",
+			"turnOff": "Hidden",
+			"turnOffNote": "Their records stay. Turn them back on any time in Customize sidebar.",
+			"kept": "Stays on",
+			"noAppChange": "No apps change. Only Home changes.",
+			"homePlant": "Home will open on the plant dashboard.",
+			"homeWork": "Home will open on your work.",
+			"confirm": "Switch to {{kind}}",
+			"done": "This is now a {{kind}} workspace.",
+			"error": "The workspace type didn't change. Try again.",
+			"previewError": "What would change didn't load.",
+			"neededBy": "{{app}} needs it."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "Work",
+			"make": "Make",
+			"stock": "Stock",
+			"buy": "Buy",
+			"sell": "Sell",
+			"quality": "Quality",
+			"maintenance": "Maintenance",
+			"people": "People"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "Work",
+			"make": "Make",
+			"stock": "Stock",
+			"buy": "Buy",
+			"sell": "Sell",
+			"quality": "Quality",
+			"maintenance": "Maintenance",
+			"people": "People",
+			"admin": "Admin",
+			"searchPlaceholder": "Search permissions",
+			"showAll": "Show all apps",
+			"noMatches": "No permissions match.",
+			"allInGroup": "All in this group",
+			"allInGroupFor": "All permissions in {{area}}",
+			"count_one": "{{on}} of {{count}} on",
+			"count_other": "{{on}} of {{count}} on"
+		},
+		"templates": {
+			"fromTemplate": "From template",
+			"menuLabel": "New role from a template",
+			"planner": {
+				"name": "Planner",
+				"description": "Plans work orders, the schedule and working hours."
+			},
+			"operator": {
+				"name": "Operator",
+				"description": "Runs work on the floor, follows instructions and moves stock."
+			},
+			"warehouse": {
+				"name": "Warehouse",
+				"description": "Receives, moves, counts and ships stock."
+			},
+			"buyer": {
+				"name": "Buyer",
+				"description": "Works with suppliers, requests for quote and purchase orders."
+			},
+			"sales": {
+				"name": "Sales",
+				"description": "Handles customers, price lists, quotes and orders."
+			},
+			"technician": {
+				"name": "Technician",
+				"description": "Does service jobs, returns and maintenance."
+			},
+			"quality_inspector": {
+				"name": "Quality inspector",
+				"description": "Opens and decides NCRs, holds lots and calibrates gauges."
+			},
+			"plant_manager": {
+				"name": "Plant manager",
+				"description": "Runs the plant, without members, roles or workspace settings."
+			}
+		},
+		"matrix": {
+			"title": "Permission matrix",
+			"description": "Every role side by side. Read only: change a role above.",
+			"download": "Download CSV",
+			"area": "Area",
+			"resource": "Resource",
+			"permission": "Permission",
+			"yes": "Yes",
+			"no": "No"
+		}
+	},
+	"tips": {
+		"none": "No tips for this page yet.",
+		"card": {
+			"counter": "Tip {{current}} of {{total}}",
+			"next": "Next",
+			"back": "Back",
+			"done": "Done",
+			"skip": "Skip",
+			"never": "Don’t show again",
+			"offToast": "Page tips are off. Turn them back on from Help."
+		},
+		"help": {
+			"show": "Show tips for this page",
+			"turnOn": "Turn page tips back on",
+			"turnedOn": "Page tips are on again."
+		},
+		"sets": {
+			"home": {
+				"rail": "This bar opens every part of the workspace: <b>Home</b>, your work, projects and the apps that are on.",
+				"search": "Press <b>Ctrl K</b> or click here to find anything or run a command.",
+				"widgets": "Click <b>Manage widgets</b> to choose what your home shows."
+			},
+			"myWork": {
+				"tabs": "Everything assigned to you, grouped by when it is due. Switch the view here."
+			},
+			"inbox": {
+				"tabs": "Mentions, assignments and updates land here. Open one to jump to it."
+			},
+			"projects": {
+				"new": "Click <b>Create project</b> to start one from a template or from scratch."
+			},
+			"board": {
+				"views": "Switch between <b>Board</b>, <b>List</b>, <b>Calendar</b> and the other views of this project.",
+				"add": "Click <b>+</b> at the top of a column to add a task there.",
+				"filters": "Use <b>Filter</b> and <b>Display</b> to narrow the board and pick what cards show."
+			},
+			"backlog": {
+				"views": "The list view shows every task as a row. Switch views here.",
+				"filters": "Use <b>Filter</b> and <b>Display</b> to narrow the list and pick its columns."
+			},
+			"task": {
+				"title": "Click the title or the description to edit them. Changes save on their own.",
+				"properties": "Set the status, people, dates and labels here.",
+				"activity": "Comment here. Type <b>@</b> to mention someone."
+			},
+			"pages": {
+				"new": "Click <b>New page</b> to write notes, specs or guides next to the work."
+			},
+			"page": {
+				"editor": "Type <b>/</b> for headings, lists, tables, images and more."
+			},
+			"whiteboards": {
+				"new": "Click <b>New whiteboard</b> to sketch, plan or run a workshop together."
+			},
+			"whiteboard": {
+				"toolbar": "Pick a tool here: pen, shapes, sticky notes, text and frames."
+			},
+			"settings": {
+				"search": "Search any setting by name.",
+				"nav": "Settings are grouped: workspace, work, manufacturing, security, integrations and your account."
+			},
+			"inspections": {
+				"new": "Click <b>Start inspection</b> to fill in a checklist."
+			},
+			"inspection": {
+				"page": "Answer each check. A failed check can raise an NCR."
+			},
+			"assets": {
+				"new": "Click <b>Add</b> to register a tool, machine or location.",
+				"search": "Search by code or name, or scan a label."
+			},
+			"assetsAsset": {
+				"sections": "The asset's details, history and files are in these sections."
+			},
+			"itemsItems": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"new": "Click <b>New item</b> to add a part, material or product.",
+				"search": "Search by number or name. Filters narrow by kind and category."
+			},
+			"itemsCategories": {
+				"new": "Click <b>New category</b> to group items, for example raw material or finished goods."
+			},
+			"itemsChanges": {
+				"tab": "Change requests collect a design change, its review and its release."
+			},
+			"itemsFiles": {
+				"tab": "Every drawing and file attached to an item, in one place."
+			},
+			"itemsSettings": {
+				"tab": "Numbering, units and release rules for items live here."
+			},
+			"itemsItem": {
+				"sections": "Its bill of materials, routing, stock, files and history are in these sections.",
+				"release": "Click <b>Release</b> when the design is ready to build."
+			},
+			"inventoryStock": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"receive": "Click <b>Receive stock</b> to book goods in.",
+				"search": "Search an item to see what is on hand, where and in which lot."
+			},
+			"inventoryDocuments": {
+				"new": "Click <b>New document</b> to receive, move, issue or adjust stock."
+			},
+			"inventoryMovements": {
+				"tab": "Every stock change, newest first. Nothing is ever overwritten."
+			},
+			"inventoryCounts": {
+				"new": "Click <b>New count</b> to count a shelf or the whole store."
+			},
+			"inventoryLocations": {
+				"new": "Click <b>New location</b> to add a store, aisle or bin."
+			},
+			"inventoryKanban": {
+				"new": "Click <b>New card</b> to refill an item when its bin runs low."
+			},
+			"inventorySettings": {
+				"tab": "Reasons, storage rules and approval for stock changes live here."
+			},
+			"inventoryCount": {
+				"page": "Enter what you counted. Differences post when the count is finished."
+			},
+			"inventoryDocument": {
+				"post": "Check the lines, then post the document to move the stock."
+			},
+			"inventoryBin": {
+				"page": "Everything stored in this location, with lots and quantities."
+			},
+			"inventoryScan": {
+				"scanner": "Scan a label or type a code to find an item, bin or lot."
+			},
+			"lotsLots": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"search": "Search a lot or serial number to see where it came from and where it went.",
+				"recall": "Click <b>Open a recall</b> to trace a bad lot to every customer."
+			},
+			"lotsRecalls": {
+				"recall": "Click <b>Open a recall</b> to find every place a lot went."
+			},
+			"lotsSettings": {
+				"tab": "Lot numbering and expiry rules live here."
+			},
+			"lotsLot": {
+				"sections": "Where the lot came from, where it went and its quality checks."
+			},
+			"lotsRecall": {
+				"page": "Work through every place the lot went and mark each one done."
+			},
+			"maintenanceOrders": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"new": "Click <b>Raise order</b> when a machine needs repair.",
+				"search": "Search orders. Filters show open, late or yours."
+			},
+			"maintenancePlans": {
+				"new": "Click <b>Add plan</b> for service that repeats, by date or by hours run."
+			},
+			"maintenanceWorkCenters": {
+				"new": "Click <b>Add work center</b> for each machine or station where work is done."
+			},
+			"maintenanceMachines": {
+				"new": "Click <b>Add machine</b> to let a machine report running and down by itself."
+			},
+			"maintenanceProcesses": {
+				"new": "Click <b>Add process</b> for kinds of work, such as welding or painting."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Name the ways machines fail, so repairs can be counted by cause."
+			},
+			"maintenanceKpis": {
+				"tab": "Uptime, time to repair and time between failures, per machine."
+			},
+			"maintenanceSettings": {
+				"tab": "Projects, severities and notices for maintenance live here."
+			},
+			"maintenanceOrder": {
+				"sections": "The work, parts, time and history of this order."
+			},
+			"maintenancePlan": {
+				"edit": "Click <b>Edit</b> to change how often the work comes round."
+			},
+			"maintenanceRequest": {
+				"form": "Say which machine and what is wrong. The team gets it at once."
+			},
+			"maintenanceScoreboard": {
+				"page": "Open orders, late work and machines down, for a screen on the wall."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Click <b>Raise order</b> to report a problem on this work center.",
+				"sections": "Its orders, plans, machine state and files are in these sections."
+			},
+			"productionOrders": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"new": "Click <b>New work order</b> to plan a job.",
+				"more": "Under <b>More</b> you can release several orders at once."
+			},
+			"productionQueue": {
+				"tab": "What each work center does next. Drag a card to change the order.",
+				"floor": "Click <b>Shop floor</b> for the big-button screen operators use."
+			},
+			"productionInstructions": {
+				"new": "Click <b>New instruction</b> to write step-by-step work with photos and checks."
+			},
+			"productionDashboard": {
+				"tab": "Output, late orders and stops by reason, live."
+			},
+			"productionSettings": {
+				"tab": "The production project, reasons and floor rules live here."
+			},
+			"productionOrder": {
+				"sections": "Operations, materials, output and cost of this order.",
+				"release": "Click <b>Release</b> to send the order to the floor."
+			},
+			"productionFloor": {
+				"list": "Tap a job to start it. Big buttons, made for gloves."
+			},
+			"productionOperation": {
+				"controls": "Tap <b>Start setup</b> or <b>Start work</b>, pause when you need to, and tap <b>Finish</b> at the end. Report good and scrap pieces as you go."
+			},
+			"productionRun": {
+				"page": "This run's pieces, time and checks."
+			},
+			"productionUnit": {
+				"page": "One serial unit: its steps, checks and history."
+			},
+			"productionInstruction": {
+				"sections": "Its steps, versions and where it is used."
+			},
+			"purchasingOrders": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"new": "Click <b>New order</b> to buy from a supplier.",
+				"search": "Search orders by number, supplier or item."
+			},
+			"purchasingRequests": {
+				"new": "Click <b>New request</b> to ask for something to be bought."
+			},
+			"purchasingSuppliers": {
+				"new": "Click <b>New supplier</b> to add who you buy from."
+			},
+			"purchasingQuotes": {
+				"new": "Ask suppliers for prices here, then compare their answers side by side."
+			},
+			"purchasingDashboard": {
+				"tab": "Open orders, late deliveries and spend at a glance."
+			},
+			"purchasingSettings": {
+				"tab": "Numbering, approval and supplier links live here."
+			},
+			"purchasingOrder": {
+				"send": "Send the order to the supplier, then receive the goods when they arrive."
+			},
+			"purchasingQuote": {
+				"page": "Enter the supplier's prices, or let them answer by link."
+			},
+			"purchasingRfq": {
+				"sections": "The items asked for, the suppliers asked and their answers."
+			},
+			"purchasingSupplier": {
+				"sections": "The supplier's contacts, items, orders and files."
+			},
+			"qualityIssues": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"new": "Click <b>New NCR</b> to record a defect or a complaint."
+			},
+			"qualityActions": {
+				"tab": "Corrective actions from every NCR, with owners and due dates."
+			},
+			"qualityGauges": {
+				"new": "Click <b>Add gauge</b> to track a measuring tool and its calibration."
+			},
+			"qualityDashboard": {
+				"tab": "Open NCRs, causes and late actions, live."
+			},
+			"qualitySettings": {
+				"tab": "NCR types, templates and notices live here."
+			},
+			"qualityIssue": {
+				"sections": "What went wrong, the decision, actions and files."
+			},
+			"qualityGauge": {
+				"page": "Record each calibration here. Late gauges are flagged."
+			},
+			"costingProjects": {
+				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
+				"tab": "Each project's budget against what time and expenses cost so far."
+			},
+			"costingExpenses": {
+				"new": "Click <b>Add expense</b> to record a cost that is not time."
+			},
+			"costingRates": {
+				"new": "Set what an hour costs, per person or per role."
+			},
+			"costingExports": {
+				"tab": "Download costs as a file for your accounts."
+			},
+			"costingSettings": {
+				"tab": "Currency and cost rules live here."
+			},
+			"costingProject": {
+				"page": "This project's budget, spend and forecast."
+			},
+			"salesOrders": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"new": "Click <b>New order</b> to book what a customer bought.",
+				"search": "Search orders by number, customer or item."
+			},
+			"salesQuotes": {
+				"new": "Click <b>New quote</b> to send a customer your prices."
+			},
+			"salesInvoices": {
+				"new": "Click <b>New invoice</b> to bill a customer."
+			},
+			"salesCustomers": {
+				"new": "Click <b>New customer</b> to add who you sell to."
+			},
+			"salesPipeline": {
+				"new": "Click <b>New deal</b> to track a sale before it is an order."
+			},
+			"salesPrices": {
+				"new": "Click <b>New price list</b> for prices per customer or per currency."
+			},
+			"salesDashboard": {
+				"tab": "Open orders, late lines and what shipped this month."
+			},
+			"salesSettings": {
+				"tab": "Numbering, rules and reasons for sales live here."
+			},
+			"salesCustomer": {
+				"sections": "The customer's contacts, addresses, documents and files."
+			},
+			"salesOrder": {
+				"confirm": "Confirm the order when it is right, then ship it in one go or in parts."
+			},
+			"salesQuote": {
+				"send": "Send the quote. The customer can accept it by link."
+			},
+			"salesInvoice": {
+				"send": "Send the invoice, then mark it paid when the money arrives."
+			},
+			"salesPriceList": {
+				"page": "Add items and quantity breaks to this list."
+			},
+			"serviceJobs": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"new": "Click <b>New job</b> for a repair or a visit.",
+				"search": "Search jobs by number, customer or unit."
+			},
+			"serviceDispatch": {
+				"new": "Click <b>Plan visit</b>, or drag a job onto a person and a day."
+			},
+			"serviceUnits": {
+				"new": "Click <b>New unit</b> for a product at a customer, with its warranty."
+			},
+			"serviceReturns": {
+				"new": "Click <b>New return</b> when a customer sends something back."
+			},
+			"serviceCustomers": {
+				"new": "Click <b>New customer</b> to add who you serve."
+			},
+			"serviceInvoices": {
+				"new": "Click <b>New invoice</b> to bill a finished job."
+			},
+			"serviceSettings": {
+				"tab": "The jobs project, statuses and customer emails live here."
+			},
+			"serviceJob": {
+				"sections": "The problem, findings, parts, time and estimate of this job."
+			},
+			"serviceUnit": {
+				"sections": "The unit's warranty, jobs, returns and files."
+			},
+			"serviceReturn": {
+				"page": "Receive the return, then decide each line: repair, stock, replace or scrap."
+			},
+			"serviceFloor": {
+				"list": "Your jobs for today. Tap one to start."
+			},
+			"serviceFloorJob": {
+				"page": "Log time, notes, photos and parts, then complete the job."
+			},
+			"peoplePeople": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"profile": "Click <b>My profile</b> to fill in your own details.",
+				"search": "Search people by name, department or skill."
+			},
+			"peopleSkills": {
+				"new": "Click <b>New skill</b>, then say who has it and until when."
+			},
+			"peopleAbsences": {
+				"new": "Click <b>Add absence</b> for leave or sickness. Reasons stay private."
+			},
+			"peopleAttendance": {
+				"clock": "Click <b>Clock in and out</b> to start or end your day."
+			},
+			"peopleWeeks": {
+				"tab": "Hand in your week here. Managers approve it."
+			},
+			"peopleSettings": {
+				"tab": "Departments, shifts and overtime rules live here."
+			},
+			"peoplePerson": {
+				"sections": "Profile, skills, absences and hours of this person."
+			},
+			"peopleSkill": {
+				"page": "Who has this skill, at which level and until when."
+			},
+			"peopleClock": {
+				"clock": "Tap to clock in or out. Forgot one? Ask for a correction."
+			},
+			"schedulingTimeline": {
+				"intro": "Your first steps for this app. Tick them off to get going.",
+				"tab": "Every planned operation per work center. Click one to see why it sits there.",
+				"plan": "Click <b>Plan again</b> after big changes. The plan also updates by itself."
+			},
+			"schedulingBoard": {
+				"tab": "The plan as day columns, one card per operation."
+			},
+			"schedulingStaffing": {
+				"copy": "Click <b>Copy last week</b>, then drag people onto work centers."
+			},
+			"schedulingCapacity": {
+				"tab": "Hours available against hours booked, per work center and week."
+			},
+			"schedulingSettings": {
+				"tab": "Work hours, holidays and planning rules live here."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Company",
+				"plant": "Plant",
+				"start": "First item"
+			},
+			"saveContinue": "Save and continue",
+			"company": {
+				"title": "Tell us about your company",
+				"subtitle": "Orders, quotes and invoices are printed with these.",
+				"name": "Company name",
+				"namePlaceholder": "Acme Fabrication Ltd",
+				"nameRequired": "Enter the company name.",
+				"currency": "Currency",
+				"currencyHint": "Three letters, for example USD or EUR.",
+				"currencyInvalid": "Use a three-letter code such as USD.",
+				"saved": "Company details saved",
+				"error": "The company details could not be saved. Try again."
+			},
+			"plant": {
+				"title": "Your first site and work center",
+				"subtitle": "A site is a plant or a building. A work center is a machine or a station where work is done.",
+				"siteName": "Site name",
+				"siteDefault": "Main plant",
+				"siteHint": "You can add more sites later in Settings.",
+				"siteRequired": "Enter a site name.",
+				"workCenter": "First work center",
+				"workCenterPlaceholder": "CNC mill",
+				"workCenterHint": "Name one machine or station. Add the rest later.",
+				"workCenterRequired": "Name your first work center.",
+				"siteCreated": "Site created",
+				"workCenterCreated": "Work center created",
+				"error": "The site or work center could not be saved. Try again."
+			},
+			"start": {
+				"title": "Add your first item, or look around first",
+				"subtitle": "Items are the parts and products you make and buy.",
+				"firstItem": "Your first item",
+				"itemName": "Item name",
+				"itemPlaceholder": "Steel bracket",
+				"itemRequired": "Enter the item's name.",
+				"supply": "How do you get it?",
+				"supplyMake": "We make it",
+				"supplyBuy": "We buy it",
+				"addItem": "Add item",
+				"itemCreated": "Item added",
+				"itemError": "The item could not be added. Try again."
+			},
+			"sample": {
+				"title": "Load a sample plant",
+				"body": "Example items, a bill of materials, a routing, work centers, stock, a customer, a supplier, a work order and a machine. Remove it all in one click when you are done.",
+				"load": "Load sample plant",
+				"loading": "Loading the sample plant…",
+				"loaded": "Sample plant loaded",
+				"error": "The sample plant could not be loaded. Try again.",
+				"remove": "Remove sample data",
+				"removed": "Sample data removed",
+				"removeError": "The sample data could not be removed. Try again.",
+				"kept_one": "{{count}} sample record is in use and was kept.",
+				"kept_other": "{{count}} sample records are in use and were kept.",
+				"confirmTitle": "Remove the sample plant?",
+				"confirmBody": "The example items, orders, stock and other sample records go. Your own records stay."
+			},
+			"notice": {
+				"title": "This workspace has a sample plant",
+				"body": "Look around, then remove the example records in one click."
+			},
+			"done": {
+				"company": "Company details saved",
+				"plant": "Site {{site}} with work center {{workCenter}}",
+				"item": "First item: {{name}}",
+				"sample": "Sample plant loaded",
+				"open": "Open the plant dashboard",
+				"hint": "Each page shows a few tips the first time. Help → Show tips for this page brings them back."
+			}
 		}
 	}
 }

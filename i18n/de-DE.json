@@ -2689,7 +2689,11 @@
 				"service_job": "Serviceaufträge",
 				"service_return": "Rücksendungen",
 				"service_unit": "Kundengeräte",
-				"skill": "Qualifikationen"
+				"skill": "Qualifikationen",
+				"sales_price": "Verkaufspreise",
+				"time_week": "Wochengenehmigung",
+				"calendar": "Arbeitszeiten",
+				"machine_signal": "Maschinen"
 			},
 			"permissions": {
 				"project": {
@@ -3278,6 +3282,10 @@
 					"cancel": {
 						"label": "Fertigungsaufträge stornieren",
 						"description": "Fertigungsaufträge stornieren, die nicht mehr fertiggestellt werden."
+					},
+					"supervise": {
+						"label": "Fertigungsaufträge beaufsichtigen",
+						"description": "Eine Arbeitsanweisung abschließen, obwohl Pflichtschritte noch offen sind, mit einer Begründung, die gespeichert wird."
 					}
 				},
 				"work_instruction": {
@@ -3292,6 +3300,228 @@
 					"manage": {
 						"label": "Arbeitsanweisungen verwalten",
 						"description": "Arbeitsanweisungen schreiben, veröffentlichen und archivieren."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Kunden anlegen",
+						"description": "Kunden hinzufügen."
+					},
+					"read": {
+						"label": "Kunden ansehen",
+						"description": "Kunden, ihre Kontakte und Adressen sehen."
+					},
+					"update": {
+						"label": "Kunden bearbeiten",
+						"description": "Kunden, Kontakte, Adressen und Teilenummern ändern. Für Preislisten ist auch das Recht zum Ansehen von Verkaufspreisen nötig."
+					},
+					"delete": {
+						"label": "Kunden löschen",
+						"description": "Kunden löschen, die keine Belege haben."
+					},
+					"share": {
+						"label": "Mit Kunden teilen",
+						"description": "Portal-Links erstellen und Dateien markieren, die ein Kunde öffnen darf."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "Verkaufspreise ansehen",
+						"description": "Preise, Rabatte und Summen in Angeboten, Aufträgen und Preislisten sehen. Für Margen ist auch das Recht zum Ansehen von Kosten nötig."
+					},
+					"update": {
+						"label": "Preislisten bearbeiten",
+						"description": "Preislisten und ihre Preise sowie den Standard-Verkaufspreis eines Artikels ändern."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Angebote erstellen",
+						"description": "Angebote und Verkaufschancen erstellen."
+					},
+					"read": {
+						"label": "Angebote ansehen",
+						"description": "Angebote und die Übersicht der Verkaufschancen sehen."
+					},
+					"update": {
+						"label": "Angebote bearbeiten",
+						"description": "Angebotsentwürfe bearbeiten und neue Revisionen erstellen."
+					},
+					"delete": {
+						"label": "Angebote löschen",
+						"description": "Angebotsentwürfe löschen."
+					},
+					"send": {
+						"label": "Angebote senden",
+						"description": "Angebote senden, die Antwort des Kunden erfassen und ein Angebot in einen Auftrag umwandeln."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Kundenaufträge erstellen",
+						"description": "Kundenaufträge erstellen."
+					},
+					"read": {
+						"label": "Kundenaufträge ansehen",
+						"description": "Kundenaufträge sehen und was bereits geliefert wurde."
+					},
+					"update": {
+						"label": "Kundenaufträge bearbeiten",
+						"description": "Aufträge bearbeiten und die Arbeit starten, die ihre Positionen herstellt."
+					},
+					"delete": {
+						"label": "Kundenaufträge löschen",
+						"description": "Auftragsentwürfe löschen."
+					},
+					"confirm": {
+						"label": "Kundenaufträge bestätigen",
+						"description": "Aufträge bestätigen, damit sie geliefert und in Rechnung gestellt werden können."
+					},
+					"close": {
+						"label": "Kundenaufträge abschließen",
+						"description": "Aufträge abschließen, stornieren und wieder öffnen."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Rechnungen erstellen",
+						"description": "Rechnungen aus Aufträgen und Serviceaufträgen erstellen."
+					},
+					"read": {
+						"label": "Rechnungen ansehen",
+						"description": "Rechnungen sehen und was Kunden schulden."
+					},
+					"update": {
+						"label": "Rechnungen bearbeiten",
+						"description": "Rechnungsentwürfe bearbeiten und löschen."
+					},
+					"send": {
+						"label": "Rechnungen senden",
+						"description": "Rechnungen senden, als bezahlt markieren und stornieren."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Serviceaufträge erstellen",
+						"description": "Serviceaufträge eröffnen."
+					},
+					"read": {
+						"label": "Serviceaufträge ansehen",
+						"description": "Serviceaufträge in den sichtbaren Projekten sehen."
+					},
+					"update": {
+						"label": "Serviceaufträge bearbeiten",
+						"description": "Aufträge bearbeiten, Teile und Arbeit erfassen und sie abschließen."
+					},
+					"delete": {
+						"label": "Serviceaufträge löschen",
+						"description": "Serviceaufträge löschen, auf denen nichts erfasst ist."
+					},
+					"dispatch": {
+						"label": "Serviceaufträge disponieren",
+						"description": "Planen, wer wann zu welchem Auftrag fährt."
+					},
+					"bill": {
+						"label": "Serviceaufträge abrechnen",
+						"description": "Sehen und ändern, was ein Auftrag den Kunden kostet, Kostenvoranschläge senden und die Rechnung dazu erstellen."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Kundengeräte anlegen",
+						"description": "Produkte hinzufügen, die Kunden besitzen."
+					},
+					"read": {
+						"label": "Kundengeräte ansehen",
+						"description": "Die Produkte der Kunden mit ihrer Garantie und ihrem Verlauf sehen."
+					},
+					"update": {
+						"label": "Kundengeräte bearbeiten",
+						"description": "Geräte, ihre Garantie und ihre Besitzer ändern."
+					},
+					"delete": {
+						"label": "Kundengeräte löschen",
+						"description": "Geräte ohne Verlauf löschen."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Rücksendungen anlegen",
+						"description": "Rücksendungen eröffnen."
+					},
+					"read": {
+						"label": "Rücksendungen ansehen",
+						"description": "Sehen, was Kunden zurückschicken."
+					},
+					"update": {
+						"label": "Rücksendungen bearbeiten",
+						"description": "Rücksendungen annehmen und entscheiden, was mit ihnen geschieht."
+					},
+					"delete": {
+						"label": "Rücksendungen löschen",
+						"description": "Rücksendungen löschen, die nicht angenommen wurden."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "Personal ansehen",
+						"description": "Profile, Abteilungen, Schichten und Abwesenheiten sehen. Nie den Grund."
+					},
+					"update": {
+						"label": "Personal bearbeiten",
+						"description": "Profile, Abteilungen, Schichten, Abwesenheiten und Profilfelder ändern."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "Qualifikationen ansehen",
+						"description": "Qualifikationen sehen, wer sie hat und bis wann."
+					},
+					"update": {
+						"label": "Qualifikationen bearbeiten",
+						"description": "Qualifikationen hinzufügen, erfassen, wer sie hat und welche Arbeit sie erfordert."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "Anwesenheit ansehen",
+						"description": "Die Stempelzeiten aller sehen. Die eigenen sieht jede Person immer."
+					},
+					"update": {
+						"label": "Anwesenheit korrigieren",
+						"description": "Stempelzeiten mit Begründung hinzufügen und korrigieren."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Wochen genehmigen",
+						"description": "Die Woche jeder Person genehmigen und wieder öffnen. Vorgesetzte können das für ihre eigenen Leute immer."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "Arbeitszeiten verwalten",
+						"description": "Feiertage, Kalender der Niederlassungen und Arbeitszeiten der Arbeitsplätze ändern."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "Plan ansehen",
+						"description": "Den Plan, die Auslastung pro Arbeitsplatz und den Personalplan sehen."
+					},
+					"update": {
+						"label": "Plan bearbeiten",
+						"description": "Aufträge einplanen, fixieren und umsortieren und planen, wer wo arbeitet."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "Maschinen ansehen",
+						"description": "Sehen, was jede Maschine gerade tut und was sie getan hat."
+					},
+					"manage": {
+						"label": "Maschinensignale verwalten",
+						"description": "Maschinen anbinden, ihre Schlüssel ersetzen und Zeit klären, die niemand zugeordnet hat."
 					}
 				}
 			},
@@ -5327,6 +5557,109 @@
 			"search": "Berechtigungen suchen",
 			"title": "Wer darf was",
 			"via": "Über die Rolle {{role}}"
+		},
+		"hub": {
+			"readOnly": "Nur Admins können das ändern.",
+			"projectSettings": "Projekteinstellungen",
+			"overview": {
+				"nav": "Alle Einstellungen",
+				"description": "Alle Einstellungen deines Workspace, seiner Apps und deines Kontos an einem Ort. Suche oder wähle eine Gruppe.",
+				"open": "Zu allen Einstellungen",
+				"manageApps": "Apps ein- oder ausschalten"
+			},
+			"groups": {
+				"workspace": "Workspace",
+				"workspaceDescription": "Name, Firmendaten, Mitglieder, Nummerierung und deine Daten.",
+				"work": "Arbeit",
+				"workDescription": "Wie Projekte und Aufgaben laufen: Labels, Genehmigungen und Automatisierung.",
+				"manufacturing": "Fertigung",
+				"manufacturingDescription": "Niederlassungen, Einheiten und die Einstellungen jeder App, die du nutzt.",
+				"security": "Sicherheit und Zugriff",
+				"securityDescription": "Rollen und Rechte, gemeinsame Geräte und das Audit-Log.",
+				"integrations": "Integrationen",
+				"integrationsDescription": "Webhooks, Slack, KI und Agenten.",
+				"account": "Konto",
+				"accountDescription": "Dein Profil, Sprache, Benachrichtigungen und Anmeldung.",
+				"instance": "Instanz",
+				"instanceDescription": "Der ganze Server: Anmeldung, E-Mail, Benutzer und Zustand."
+			},
+			"search": {
+				"label": "Einstellungen durchsuchen",
+				"placeholder": "Einstellungen durchsuchen",
+				"clear": "Suche löschen",
+				"results": "Gefundene Einstellungen",
+				"empty": "Keine passenden Einstellungen",
+				"emptyHint": "Versuche ein anderes Wort, zum Beispiel Währung, Papier oder Zeitzone."
+			},
+			"palette": {
+				"group": "Einstellungen"
+			},
+			"module": {
+				"openApp": "{{app}} öffnen",
+				"unknown": "Hier gibt es keine Einstellungsseite. Sie gehört vielleicht zu einer App, die es in dieser Version nicht gibt.",
+				"offTitle": "{{app}} ist ausgeschaltet",
+				"offDescription": "Schalte es unter „Seitenleiste anpassen“ ein, um es zu nutzen und seine Einstellungen zu ändern.",
+				"noAccessTitle": "Du kannst diese Einstellungen nicht sehen",
+				"noAccessDescription": "Deine Rolle umfasst {{app}} nicht. Bitte einen Admin darum, falls du es brauchst."
+			},
+			"documents": {
+				"title": "Dokumente",
+				"description": "Wie jedes PDF gedruckt wird: Angebote, Aufträge, Rechnungen, Bestellungen, Lieferscheine und Berichte.",
+				"paper": "Papierformat",
+				"paperDescription": "Automatisch richtet sich nach der Zeitzone des Workspace. Ohne Zeitzone entscheidet die Sprache der jeweiligen Leser. Ein bereits gesendetes Dokument behält sein Papierformat.",
+				"paperA4": "A4",
+				"paperLetter": "US-Letter",
+				"paperAutoIs": "Automatisch ({{paper}})",
+				"paperAutoReader": "Automatisch (nach Sprache)",
+				"paperSaved": "Papierformat gespeichert",
+				"paperSaveError": "Das Papierformat wurde nicht gespeichert. Versuche es erneut.",
+				"companyElsewhere": "Name, Adresse und Steuernummer deiner Firma werden an einem Ort gepflegt, unter Einstellungen → Allgemein, und auf jedes Dokument gedruckt.",
+				"openGeneral": "Firmendaten öffnen"
+			},
+			"keywords": {
+				"general": "Name, Beschreibung, Workspace-Typ, Projekte, Fertigung, Zeitzone, Arbeitstage, Feiertage, öffentliche Seiten, E-Mails, Firma, Adresse, Steuer, Währung, Papier, A4, Letter, PDF, Dokumente, löschen, verlassen, Inhaber",
+				"members": "Personen, einladen, Benutzer, Team, entfernen",
+				"numbering": "Nummern, Nummernkreis, Präfix, Codes",
+				"billing": "Tarif, Abonnement, Rechnung, Zahlung",
+				"exports": "Export, herunterladen, CSV, Daten",
+				"backups": "Sicherung, Backup, wiederherstellen, Kopie",
+				"trash": "gelöscht, wiederherstellen, Papierkorb",
+				"projects": "Workflow, Spalten, Status, Schätzungen, Eingang, Sichtbarkeit, Integrationen, GitHub, Anzeigetafeln",
+				"labels": "Tags, Farben, Labels",
+				"approvals": "Genehmigungsrichtlinien, Genehmiger, Freigabe",
+				"automation": "Regeln, Auslöser, automatisch",
+				"aiSkills": "KI, Skills, Prompts",
+				"aiMemory": "KI, Gedächtnis, Notizen",
+				"sites": "Werke, Lager, Büros, Standorte",
+				"units": "Mengeneinheiten, Umrechnung, metrisch, imperial",
+				"items": "Teile, Freigabe, Revisionen, benutzerdefinierte Felder, Nummernmodus",
+				"production": "Fertigungsaufträge, Werkstatt, Arbeitsgänge, Stillstände, Gründe, retrograde Entnahme",
+				"scheduling": "Plan, Kalender, Arbeitszeiten, Feiertage, Kapazität",
+				"inventory": "Bestand, Überlieferung, Toleranz, Zählungen, Lagerplätze, Umlagerungen, Ablaufdatum",
+				"lots": "Chargen, Seriennummern, Rückverfolgbarkeit, Rückruf",
+				"purchasing": "Lieferanten, Bestellungen, Wareneingang, Toleranz, Anforderungen, Links, benutzerdefinierte Felder",
+				"sales": "Kunden, Angebote, Aufträge, Rechnungen, Preislisten, Bedingungen, Steuer, Überlieferung, Verkaufschancen, Regeln, Gründe",
+				"service": "Serviceaufträge, Garantie, Kostenvoranschläge, Disposition, Rücksendungen",
+				"quality": "NCR, Abweichungsberichte, Inspektionen, Prüfmittel, Kalibrierung",
+				"maintenance": "Maschinen, Arbeitsplätze, Anfragen, vorbeugend",
+				"people": "Abteilungen, Schichten, Qualifikationen, Überstunden, Abwesenheiten, Wochen, benutzerdefinierte Felder",
+				"costing": "Währung, abrechenbar, Sperrdatum, Sätze, Kosten",
+				"roles": "Berechtigungen, Rechte, Zugriff, Admin, Mitglied, Betrachter",
+				"sharedDevices": "Kiosk, Tablet, PIN, Werkstatt, Werker",
+				"aiGovernance": "KI, Richtlinie, Datenschutz, Daten, Budget",
+				"auditLog": "Verlauf, Protokoll, wer hat geändert",
+				"webhooks": "Webhook, Ereignisse, HTTP, API",
+				"slack": "Slack, Chat, Benachrichtigungen",
+				"ai": "KI, Modelle, Anbieter",
+				"agents": "KI, Agenten, Konnektoren, MCP",
+				"information": "Profil, Name, Foto, E-Mail",
+				"preferences": "Sprache, Design, dunkel, hell, Zeitzone, Wochenbeginn, Seitenleiste",
+				"notifications": "E-Mail, Zusammenfassung, Ruhezeiten, Töne, Push",
+				"security": "Passwort, Zwei-Faktor, Sitzungen, PIN, Passkeys",
+				"developer": "API-Schlüssel, Tokens, Entwickler",
+				"accountSlack": "Slack, persönlich",
+				"instance": "Server, Anmeldung, E-Mail, Benutzer, Admins, Zustand, Workspaces"
+			}
 		}
 	},
 	"navigation": {
@@ -5606,7 +5939,12 @@
 			"maintenance": "Instand­haltung",
 			"glossary": "Glossar",
 			"moduleIntrosShown": "Moduleinführungen werden wieder angezeigt.",
-			"showModuleIntros": "Moduleinführungen wieder anzeigen"
+			"showModuleIntros": "Moduleinführungen wieder anzeigen",
+			"about": "Über Margaya",
+			"aboutTitle": "Über Margaya",
+			"aboutVersion": "Version {{version}}",
+			"aboutLicense": "Margaya ist freie Software unter der GNU Affero General Public License v3.0. Es baut auf Open-Source-Paketen auf, jedes unter seiner eigenen Lizenz.",
+			"thirdPartyNotices": "Hinweise zu Drittanbietern"
 		},
 		"focus": {
 			"menuLabel": "Benachrichtigungen pausieren",
@@ -5792,6 +6130,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
+			},
+			"supplier_approval_requested": {
+				"title": "Lieferant {{supplierNumber}} {{supplierName}} genehmigen",
+				"content": "Ein Lieferant wurde zur Genehmigung eingereicht. Genehmige oder lehne ihn ab."
 			}
 		},
 		"inbox": {
@@ -5937,7 +6279,8 @@
 				"purchase_order_late": "Eine Bestellung ist überfällig",
 				"supplier_quote_declined": "Ein Lieferant gibt kein Angebot ab",
 				"supplier_quote_submitted": "Ein Lieferant hat Preise gesendet",
-				"operation_assigned": "hat dir einen Arbeitsgang zugewiesen"
+				"operation_assigned": "hat dir einen Arbeitsgang zugewiesen",
+				"supplier_approval_requested": "Jemand hat einen Lieferanten zur Genehmigung eingereicht"
 			},
 			"viewing": {
 				"archived": "Archivierte Benachrichtigungen werden angezeigt",
@@ -5965,7 +6308,8 @@
 				"close": "Zusammenfassung schließen",
 				"generating": "Wird zusammengefasst…"
 			},
-			"openOrder": "Bestellung öffnen"
+			"openOrder": "Bestellung öffnen",
+			"openSupplier": "Lieferant öffnen"
 		}
 	},
 	"activity": {
@@ -10635,6 +10979,56 @@
 			"chartError": "Dieser Bericht konnte nicht geladen werden",
 			"unpin": "{{name}} von der Startseite lösen",
 			"showing": "{{shown}} von {{total}} werden angezeigt. Den Rest findest du in Analytics."
+		},
+		"plant": {
+			"title": "Werk heute",
+			"widgetTitle": "Werk",
+			"late_one": "{{count}} verspätet",
+			"late_other": "{{count}} verspätet",
+			"loadError": "Die Werkszahlen wurden nicht geladen.",
+			"tiles": {
+				"workOrders": {
+					"title": "Fertigungsaufträge",
+					"caption": "heute fällig",
+					"calm": "Heute ist nichts fällig"
+				},
+				"machines": {
+					"title": "Maschinen",
+					"caption": "stehen gerade still",
+					"calm": "Alle laufen"
+				},
+				"stock": {
+					"title": "Bestand",
+					"caption": "unter Meldebestand",
+					"calm": "Nichts unter seinem Minimum"
+				},
+				"ncrs": {
+					"title": "Abweichungsberichte",
+					"caption": "offen",
+					"calm": "Keine offenen Abweichungsberichte"
+				},
+				"ship": {
+					"title": "Zu liefern",
+					"caption": "heute fällig",
+					"calm": "Heute ist nichts zu liefern"
+				},
+				"deliveries": {
+					"title": "Anlieferungen",
+					"caption": "heute fällig",
+					"calm": "Heute ist nichts fällig"
+				},
+				"myWork": {
+					"title": "Meine Arbeit",
+					"caption": "offen",
+					"calm": "Dir ist nichts zugewiesen"
+				}
+			},
+			"empty": {
+				"title": "Noch keine Werks-Apps anzuzeigen",
+				"description": "Schalte Apps wie Fertigung oder Bestand ein, dann erscheinen ihre Zahlen hier.",
+				"askAdmin": "Bitte einen Admin, Apps wie Fertigung oder Bestand einzuschalten.",
+				"action": "Seitenleiste anpassen"
+			}
 		}
 	},
 	"intake": {
@@ -25509,7 +25903,8 @@
 				"moreCenters_other": "Und {{count}} weitere Arbeitsplätze",
 				"noPlan": "Es gibt noch keinen Plan.",
 				"title": "Fertigungsplan",
-				"unplanned": "nicht geplant"
+				"unplanned": "nicht geplant",
+				"nothingPlanned": "Nichts geplant"
 			}
 		},
 		"editor": {
@@ -25905,7 +26300,7 @@
 		},
 		"costing": {
 			"description": "Sieh, was Arbeit kostet: Stundensätze, Budgets und Ausgaben pro Projekt.",
-			"name": "Kosten\u00adrechnung",
+			"name": "Kosten­rechnung",
 			"preview": {
 				"budget": "Gib Projekten ein Budget und vergleiche die Istkosten damit.",
 				"expenses": "Erfasse Ausgaben direkt bei der Arbeit, zu der sie gehören.",
@@ -26323,7 +26718,8 @@
 			"previous": "Zurück",
 			"reversal": "Stornobuchung",
 			"reversed": "Storniert",
-			"title": "Kostenjournal"
+			"title": "Kostenjournal",
+			"noRate": "Kein Satz"
 		},
 		"lock": {
 			"timeRefused": "Dieser Tag ist für die Kostenrechnung gesperrt, daher kann seine Zeit nicht geändert werden."
@@ -26364,7 +26760,8 @@
 			"priceTime": "Diese Zeit bewerten",
 			"priceTimeDone": "Zeit bewertet",
 			"priceTimeError": "Die Zeit konnte nicht bewertet werden. Versuche es noch einmal.",
-			"priceTimeNone": "Es konnte keine Zeit bewertet werden. Füge einen Satz hinzu, der diese Tage abdeckt, oder setze das Sperrdatum zurück auf einen früheren Tag."
+			"priceTimeNone": "Es konnte keine Zeit bewertet werden. Füge einen Satz hinzu, der diese Tage abdeckt, oder setze das Sperrdatum zurück auf einen früheren Tag.",
+			"production": "Enthält {{amount}} Fertigungszeit aus Fertigungsaufträgen, bewertet in deren eigenem Kostenbuch."
 		},
 		"projects": {
 			"actual": "Ist",
@@ -26472,9 +26869,23 @@
 			"label": "Kosten",
 			"ownAndSubtasks_one": "{{own}} auf dieser Aufgabe, der Rest auf {{count}} Unteraufgabe.",
 			"ownAndSubtasks_other": "{{own}} auf dieser Aufgabe, der Rest auf {{count}} Unteraufgaben.",
-			"unavailable": "Nicht verfügbar"
+			"unavailable": "Nicht verfügbar",
+			"production": "Fertigungszeit"
 		},
-		"title": "Kostenrechnung"
+		"title": "Kostenrechnung",
+		"exchange": {
+			"title": "Wechselkurse",
+			"hint": "Was eine Einheit einer Währung in {{company}}, der Firmenwährung, wert ist. Fertigungsaufträge nutzen die Kurse, wenn die Sätze oben in einer anderen Währung sind. Jede Kostenbuchung behält den Kurs, den sie verwendet hat.",
+			"empty": "Noch keine Wechselkurse.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Währung",
+			"rate": "Wert in {{company}}",
+			"add": "Wechselkurs hinzufügen",
+			"added": "Wechselkurs hinzugefügt",
+			"deleted": "Wechselkurs entfernt",
+			"delete": "Den Kurs für {{currency}} entfernen",
+			"saveError": "Der Wechselkurs konnte nicht gespeichert werden."
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -27155,6 +27566,10 @@
 			"turnedOff": "Ausgeschaltet",
 			"turnOff": "Ausschalten",
 			"turnOn": "Einschalten"
+		},
+		"webhookFamily": {
+			"label": "Instandhaltung",
+			"description": "Instandhaltungsaufträge und Arbeitsplätze, die ausfallen oder wieder laufen. Nie Kosten."
 		}
 	},
 	"quality": {
@@ -27461,7 +27876,12 @@
 			"note": "Notiz",
 			"notePlaceholder": "Wo es sich befindet oder warum so entschieden wurde",
 			"openItem": "Artikel {{item}} öffnen",
-			"save": "Speichern"
+			"save": "Speichern",
+			"holdSuggested": "Material hier sollte gesperrt sein, aber wer es angegeben hat, darf vielleicht keine Chargen sperren. Jetzt sperren?",
+			"holdSuggestedAsk": "Material hier sollte gesperrt sein. Bitte jemanden, der Chargen sperren darf, es zu sperren.",
+			"holdSuggestedBadge": "Sperre empfohlen",
+			"holdLots": "Chargen sperren",
+			"lotsHeld": "Chargen gesperrt"
 		},
 		"links": {
 			"add": "Verknüpfen",
@@ -27614,7 +28034,8 @@
 			"dispositionSetNamed": "hat über {{name}} entschieden: {{decision}}",
 			"lineAddedNamed": "hat betroffenes Material hinzugefügt: {{name}}",
 			"lineRemovedNamed": "hat betroffenes Material entfernt: {{name}}",
-			"lineUpdatedNamed": "hat betroffenes Material geändert: {{name}}"
+			"lineUpdatedNamed": "hat betroffenes Material geändert: {{name}}",
+			"lotsHeld": "hat die angegebenen Chargen gesperrt"
 		},
 		"list": {
 			"clearFilters": "Filter zurücksetzen",
@@ -27632,6 +28053,24 @@
 			"openedBy": "Eröffnet von",
 			"status": "Status",
 			"title": "Abweichungsbericht"
+		},
+		"templates": {
+			"title": "Vorlagen für Abweichungsberichte",
+			"description": "Voreinstellungen für wiederkehrende Probleme. Eine Auswahl füllt einen neuen Abweichungsbericht aus; jedes Feld lässt sich weiterhin ändern.",
+			"empty": "Noch keine Vorlagen.",
+			"add": "Neue Vorlage",
+			"newTitle": "Neue Vorlage für Abweichungsberichte",
+			"editTitle": "Vorlage für Abweichungsberichte bearbeiten",
+			"dialogDescription": "Fülle nur aus, was immer gleich ist. Ein neuer Abweichungsbericht übernimmt diese Werte.",
+			"name": "Name der Vorlage",
+			"namePlaceholder": "Zum Beispiel: Zerkratzte Oberfläche",
+			"lineDescription": "Erstes betroffenes Material",
+			"notSet": "Nicht festgelegt",
+			"saved": "Vorlage gespeichert",
+			"editNamed": "{{name}} bearbeiten",
+			"deleteNamed": "{{name}} löschen",
+			"use": "Vorlage",
+			"none": "Keine Vorlage"
 		}
 	},
 	"records": {
@@ -27855,6 +28294,10 @@
 			"remove": "Tag {{tag}} entfernen",
 			"saveFailed": "Die Tags konnten nicht gespeichert werden",
 			"title": "Tags"
+		},
+		"webhookFamily": {
+			"label": "App-Datensätze",
+			"description": "Verknüpfte Aufgaben, hinzugefügte Dateien und Kommentare zu beliebigen App-Datensätzen. Nur IDs."
 		}
 	},
 	"approvalPolicies": {
@@ -27989,7 +28432,7 @@
 				"pending": "Wartet auf Genehmigung",
 				"rejected": "Abgelehnt"
 			},
-			"afterRejection": "Setze ihn zurück in den Entwurf, ändere, was verlangt wurde, und reiche ihn erneut zur Prüfung ein.",
+			"afterRejection": "Er ist zurück im Entwurf. Ändere, was verlangt wurde, und reiche ihn erneut zur Prüfung ein, oder storniere ihn.",
 			"decide": "Genehmigen oder ablehnen",
 			"lastReview": "Letzte Prüfung",
 			"view": "Genehmigung öffnen"
@@ -29133,12 +29576,13 @@
 			"bomsWillChange": "Stücklisten werden auf {{name}} umgestellt (Positionen: {{lines}}, Artikel: {{parents}}). Unverändert bleibende Positionen: {{skipped}}.",
 			"changeFrozen": "Dieser Artikel gehört zu einem Änderungsantrag, der in Prüfung oder genehmigt ist, und ist deshalb eingefroren. Setze den Änderungsantrag zurück in den Entwurf, um den Artikel zu ändern.",
 			"stillUsed": "{{name}} wird noch in Stücklisten verwendet (Positionen: {{lines}}, Artikel: {{parents}}). Das bleibt so, bis du sie änderst.",
-			"unitConverted": "Stücklistenpositionen rechnen in die aktuelle Einheit von {{name}} um oder sind in Prüfung (Positionen: {{lines}}). Ändere oder entferne diese Positionen zuerst.",
-			"unitInUse": "{{name}} wird in Stücklisten verwendet (Positionen: {{lines}}, Artikel: {{parents}}). Die Zahlenwerte der Mengen bleiben gleich und gelten dann in der neuen Einheit.",
 			"hasMovements": "{{name}} hat Bestandsbewegungen, daher können Einheit und Verfolgung nicht geändert werden. Erstelle stattdessen einen neuen Artikel.",
 			"inOpenStockWork": "{{name}} steht in einem Lagerbeleg oder einer Zählung, die noch offen sind. Schließe sie zuerst ab oder lösche sie.",
 			"onOpenOrders": "{{name}} steht in Bestellungen mit Umrechnung in seine Einheit. Schließe sie zuerst ab oder entferne die Positionen.",
-			"plannedInUnit": "Minimalbestände, Kanban-Karten oder Lieferantenartikel von {{name}} sind in seiner Einheit eingegeben. Ihre Zahlen bleiben und gelten dann in der neuen Einheit."
+			"plannedInUnit": "Minimalbestände, Kanban-Karten oder Lieferantenartikel von {{name}} sind in seiner Einheit eingegeben. Ihre Zahlen bleiben und gelten dann in der neuen Einheit.",
+			"unitInBoms": "{{name}} ist in den Stücklisten von {{boms}}. Entferne es aus diesen Stücklisten, bevor du seine Einheit änderst.",
+			"unitInBomsMore_one": "{{name}} ist in den Stücklisten von {{boms}} und {{count}} weiteren. Entferne es aus diesen Stücklisten, bevor du seine Einheit änderst.",
+			"unitInBomsMore_other": "{{name}} ist in den Stücklisten von {{boms}} und {{count}} weiteren. Entferne es aus diesen Stücklisten, bevor du seine Einheit änderst."
 		},
 		"revision": {
 			"initial": "Erste Revision",
@@ -29153,7 +29597,11 @@
 			"obsoleted": "{{code}} ist jetzt veraltet",
 			"release": "Freigeben",
 			"released": "{{code}} freigegeben",
-			"releasedOn": "Freigegeben am {{date}}"
+			"releasedOn": "Freigegeben am {{date}}",
+			"releaseTitle": "{{code}} freigeben?",
+			"releaseDescription": "Sie wird zur aktuellen Revision ihrer Nummer.",
+			"useInBoms_one": "Diese Revision in der {{count}} Stücklistenposition verwenden, die eine ältere nutzt",
+			"useInBoms_other": "Diese Revision in den {{count}} Stücklistenpositionen verwenden, die eine ältere nutzen"
 		},
 		"role": {
 			"material": "Verwendet",
@@ -29277,6 +29725,10 @@
 			"moved_other": "{{count}} Stücklistenpositionen verwenden jetzt diese Revision",
 			"outdated_one": "{{count}} Stücklistenposition verwendet noch eine andere Revision dieses Artikels.",
 			"outdated_other": "{{count}} Stücklistenpositionen verwenden noch eine andere Revision dieses Artikels."
+		},
+		"webhookFamily": {
+			"label": "Artikel",
+			"description": "Artikel hinzugefügt, geändert, freigegeben oder gelöscht sowie neue Fertigungsmethoden. Nie Kosten."
 		}
 	},
 	"moduleIntro": {
@@ -29716,6 +30168,23 @@
 				"issueBore": "Beispiel: Bohrungsdurchmesser über der Toleranz",
 				"issueSupplier": "Beispiel: Lieferantencharge mit zerkratzten Gehäusen",
 				"projectName": "Beispiel: Abweichungen"
+			},
+			"plant": {
+				"siteName": "Beispielwerk",
+				"workCenterCut": "Beispiel: Laserschneidanlage",
+				"workCenterAssembly": "Beispiel: Montagetisch",
+				"partPlate": "Beispiel: Stahlblech 3 mm",
+				"partBolt": "Beispiel: Schraube M6 × 20",
+				"partFoot": "Beispiel: Gummifuß",
+				"productName": "Beispiel: Halterungsbaugruppe",
+				"operationCut": "Blech schneiden und biegen",
+				"operationAssemble": "Schrauben und Füße montieren",
+				"binName": "Beispiel: Teileregal",
+				"stockReference": "Beispiel-Anfangsbestand",
+				"supplierName": "Beispiellieferant",
+				"customerName": "Beispielkunde",
+				"projectName": "Beispiel: Fertigung",
+				"machineName": "Beispiel: Signal der Laserschneidanlage"
 			}
 		},
 		"sampleData": {
@@ -30079,7 +30548,7 @@
 				"binsAll": "Kein Lagerplatz gewählt: Die ganze Niederlassung wird gezählt.",
 				"binsBelow": "Alles unterhalb eines gewählten Lagerplatzes wird mitgezählt.",
 				"blind": "Blindzählung",
-				"blindHint": "Die Zählseiten zeigen nicht, wie viel das System erwartet, damit niemand die Zahl abschreibt. Wer die Bestandsliste öffnen darf, sieht sie dort trotzdem.",
+				"blindHint": "Wer zählt, sieht nicht, wie viel das System erwartet, damit niemand die Zahl abschreibt. Verantwortliche, die Zählungen buchen dürfen, sehen sie weiterhin, ebenso die Bestandsliste.",
 				"cancel": "Abbrechen",
 				"categories": "Artikelkategorien",
 				"create": "Zählung erstellen",
@@ -30243,7 +30712,8 @@
 				"started": "Gestartet",
 				"task": "Aufgabe",
 				"title": "Eigenschaften",
-				"yes": "Ja"
+				"yes": "Ja",
+				"blindManager": "Für Zählende verborgen; du siehst sie"
 			},
 			"search": "Zählungen suchen",
 			"siteAll": "Alle Niederlassungen",
@@ -30291,12 +30761,12 @@
 				"whichBatch": "Charge",
 				"whichSerial": "Seriennummer"
 			},
-			"approvalBanner": "Wartet auf Genehmigung. Der Bestand ändert sich nach Genehmigung und Buchung.",
+			"approvalBanner": "Wartet auf Genehmigung. Wird nach der Genehmigung automatisch gebucht.",
 			"approvalPolicy": {
 				"description": "Eine Bestandskorrektur oder Verschrottung wartet auf Genehmigung, bevor sie den Bestand ändert.",
 				"name": "Bestandskorrekturen"
 			},
-			"approvedBanner": "Genehmigt. Buche die Korrektur, um den Bestand zu ändern.",
+			"approvedBanner": "Genehmigt, konnte aber nicht automatisch gebucht werden: Der Bestand hat sich seitdem geändert. Buche den Beleg, um den Grund zu sehen.",
 			"audit": {
 				"category": "Bestand",
 				"corrected": "Hat einen gebuchten Lagerbeleg berichtigt",
@@ -30404,7 +30874,8 @@
 				"shipped": "hat die Ware versendet",
 				"submitted": "hat den Beleg zur Genehmigung gesendet",
 				"voided": "hat den Beleg storniert: {{reason}}",
-				"withdrawn": "hat den Beleg in den Entwurf zurückgesetzt"
+				"withdrawn": "hat den Beleg in den Entwurf zurückgesetzt",
+				"autoPostRefused": "wurde genehmigt, konnte aber nicht automatisch gebucht werden"
 			},
 			"inspection": {
 				"failed": "Nicht bestanden",
@@ -30700,7 +31171,12 @@
 			"sourceWorkOrder": "Fertigungsauftrag",
 			"sourceReturn": "Kundenrücksendung",
 			"sourceSalesOrder": "Kundenauftrag",
-			"sourceServiceJob": "Serviceauftrag"
+			"sourceServiceJob": "Serviceauftrag",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} wurde genehmigt, aber nicht gebucht",
+				"notPostedContent": "Der Bestand hat sich seit dem Einreichen geändert. Öffne den Beleg und buche ihn erneut.",
+				"notPostedVerb": "Eine genehmigte Korrektur wurde nicht gebucht"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "Nachschub läuft bereits",
@@ -31236,7 +31712,10 @@
 				"below": "Unter dem Minimum",
 				"in_stock": "Auf Lager",
 				"negative": "Unter null"
-			}
+			},
+			"expired": "Abgelaufen",
+			"expiredOf": "{{quantity}} abgelaufen",
+			"expiredIn": "{{quantity}} abgelaufen"
 		},
 		"tabs": {
 			"counts": "Zählungen",
@@ -31247,7 +31726,11 @@
 			"settings": "Einstellungen",
 			"stock": "Bestand"
 		},
-		"title": "Bestand"
+		"title": "Bestand",
+		"webhookFamily": {
+			"label": "Bestand",
+			"description": "Bestandsbelege gebucht, storniert oder korrigiert, Umlagerungen versendet und Zählungen gebucht. Nie Mengen oder Werte."
+		}
 	},
 	"itemCost": {
 		"cancel": "Abbrechen",
@@ -31670,7 +32153,8 @@
 				"submit": "Wareneingang buchen",
 				"title": "Wareneingang zu {{number}}",
 				"toCome": "{{quantity}} von {{ordered}} ausstehend",
-				"usualLocation": "Standardlagerplatz"
+				"usualLocation": "Standardlagerplatz",
+				"savePrices": "Diese Preise in der Preisliste des Lieferanten speichern"
 			},
 			"release": {
 				"ask": "Um Genehmigung bitten",
@@ -31777,6 +32261,10 @@
 			"withdraw": {
 				"description": "Die Genehmigungsanfrage endet, und du kannst die Bestellung wieder ändern.",
 				"title": "Bestellung zurückziehen?"
+			},
+			"webhookFamily": {
+				"label": "Bestellungen",
+				"description": "Bestellungen erstellt, freigegeben, gesendet, bestätigt, empfangen oder gelöscht. Nie Preise."
 			}
 		},
 		"public": {
@@ -31863,7 +32351,8 @@
 				"to": "Für {{supplier}}",
 				"total": "Gesamtsumme",
 				"unitPrice": "Stückpreis",
-				"validUntil": "Preise gültig bis"
+				"validUntil": "Preise gültig bis",
+				"buyer": "Einkäufer: {{name}}"
 			},
 			"retry": "Erneut versuchen",
 			"tooMany": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.",
@@ -32282,7 +32771,9 @@
 				"description": "Wo Personen anfordern, was gekauft werden soll.",
 				"project": "Projekt für Anforderungen",
 				"projectHint": "Jede offene Aufgabe in diesem Projekt erscheint im Tab „Anforderungen“. Das Projekt selbst funktioniert wie bisher.",
-				"title": "Bestellanforderungen"
+				"title": "Bestellanforderungen",
+				"doneOnOrder": "Anforderungen bei Bestellung als erledigt markieren",
+				"doneOnOrderHint": "Verschiebt die Aufgabe der Anforderung in die erste Erledigt-Spalte des Projekts, sobald ihre Bestellung erstellt ist. Die Bestellung bleibt verknüpft."
 			},
 			"saved": "Einstellungen gespeichert",
 			"saveError": "Die Einstellung wurde nicht gespeichert. Versuche es noch einmal.",
@@ -32630,6 +33121,10 @@
 				"inactive": "Deaktiviert",
 				"pending": "Wartet auf Genehmigung",
 				"rejected": "Abgelehnt"
+			},
+			"webhookFamily": {
+				"label": "Lieferanten",
+				"description": "Lieferanten hinzugefügt, geändert, genehmigt oder gelöscht. Nie Preise."
 			}
 		},
 		"tabs": {
@@ -33155,7 +33650,7 @@
 			"noWork": "Noch keine Zeit",
 			"ofEstimate": "von {{amount}}",
 			"operations": "Nach Arbeitsgang",
-			"otherCurrency": "Zeit für diesen Auftrag bekommt keine Kosten. Die Sätze sind in {{rates}}, dieser Auftrag ist in {{currency}}, und es wird nichts umgerechnet.",
+			"otherCurrency": "Zeit für diesen Auftrag bekommt keine Kosten. Die Sätze sind in {{rates}}, dieser Auftrag ist in {{currency}}, und kein Wechselkurs verbindet sie. Füge einen unter Kostenrechnung → Sätze hinzu.",
 			"partUnpriced": "{{value}} noch ohne Kosten",
 			"perPiece": "Kosten pro Gutteil",
 			"planned": "Geplant {{value}}",
@@ -33476,6 +33971,17 @@
 				"saved": "Grund gespeichert.",
 				"since": "Gestoppt {{time}}",
 				"title": "Warum wurde die Arbeit gestoppt?"
+			},
+			"down": {
+				"open": "Maschine steht still",
+				"title": "{{name}} steht still",
+				"hint": "Die Instandhaltung wird sofort informiert. Hier startet keine neue Arbeit, und der Plan lässt diese Maschine aus, bis sie repariert ist.",
+				"note": "Was ist defekt?",
+				"send": "Als stillstehend melden",
+				"done": "{{name}} ist als stillstehend gemeldet. Die Instandhaltung ist informiert.",
+				"already": "{{name}} wurde bereits als stillstehend gemeldet.",
+				"noProject": "Die Instandhaltung kann noch nicht informiert werden. Bitte einen Admin, in den Instandhaltungs-Einstellungen ein Projekt für Werkstattmeldungen auszuwählen.",
+				"failed": "Die Maschine konnte nicht als stillstehend gemeldet werden. Versuche es erneut."
 			}
 		},
 		"instructions": {
@@ -33898,7 +34404,11 @@
 				"takeBackOne": "{{number}} zurücknehmen",
 				"takeBackTitle": "{{number}} zurücknehmen?",
 				"takenBack": "Zurückgenommen",
-				"takenBackToast": "{{number}} wurde zurückgenommen"
+				"takenBackToast": "{{number}} wurde zurückgenommen",
+				"undo": "Rückgängig",
+				"undoOne": "{{number}} rückgängig machen",
+				"undoUntil": "Du kannst deine eigene Entnahme bis {{time}} rückgängig machen",
+				"undoDescription": "Deine eigene Entnahme lässt sich eine Stunde lang rückgängig machen. Das Material kommt zurück in den Bestand und wird von diesem Auftrag abgezogen. Eine Begründung ist optional."
 			},
 			"picking": {
 				"action": "Kommissionierliste erstellen",
@@ -34387,7 +34897,12 @@
 			},
 			"search": "Arbeitsgang, Auftrag oder Artikel suchen",
 			"toTop": "Ganz nach oben",
-			"up": "Nach oben"
+			"up": "Nach oben",
+			"statusMove": {
+				"refused": "{{name}} kann nicht nach {{status}} verschoben werden. Ziehe es nach {{running}}, um es zu starten, oder nach {{paused}}, um es zu pausieren.",
+				"started": "{{name}} gestartet",
+				"paused": "{{name}} pausiert"
+			}
 		},
 		"records": {
 			"cancel": "Abbrechen",
@@ -34587,7 +35102,9 @@
 				"warn": "Zuerst warnen"
 			},
 			"requireStopReason": "Immer nach dem Grund für einen Stopp fragen",
-			"requireStopReasonHint": "Wenn jemand die Arbeit pausiert, fragt die Seite des Arbeitsgangs zuerst nach einem Grund. Das Stoppen eines Timers wird nie verhindert."
+			"requireStopReasonHint": "Wenn jemand die Arbeit pausiert, fragt die Seite des Arbeitsgangs zuerst nach einem Grund. Das Stoppen eines Timers wird nie verhindert.",
+			"backflushScrap": "Material für Ausschussteile entnehmen",
+			"backflushScrapHint": "Automatisches Material verlässt den Bestand für jedes gefertigte Teil, Ausschuss eingeschlossen. Aus: nur für die erhaltenen Gutteile."
 		},
 		"status": {
 			"cancelled": "Storniert",
@@ -34673,7 +35190,16 @@
 			"waiting": "Wartet auf Sie"
 		},
 		"title": "Ihre Aufträge",
-		"yourReference": "Ihr Zeichen {{reference}}"
+		"yourReference": "Ihr Zeichen {{reference}}",
+		"invoices": {
+			"title": "Zu zahlende Rechnungen",
+			"open": "Zu zahlen",
+			"overdue": "Überfällig",
+			"dated": "Vom {{date}}",
+			"due": "Fällig am {{date}}",
+			"forOrder": "Zum Auftrag {{number}}",
+			"total": "Summe inkl. Steuer"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -35319,7 +35845,11 @@
 				"weeklyHours": "Stunden pro Woche",
 				"weeklyHoursHint": "Gilt für Personen ohne eigene Stunden.",
 				"weekSignOff": "Wochen werden freigegeben",
-				"weekSignOffHint": "Die Stunden jeder Woche werden abgegeben und genehmigt."
+				"weekSignOffHint": "Die Stunden jeder Woche werden abgegeben und genehmigt.",
+				"overtimePer": "Überstunden zählen pro",
+				"overtimePerHint": "Woche: Stunden über den geplanten Stunden der Woche. Tag: Stunden über den geplanten Stunden jedes Tages, aufsummiert.",
+				"perWeek": "Woche",
+				"perDay": "Tag"
 			},
 			"loading": "Einstellungen werden geladen",
 			"name": "Name",
@@ -35544,6 +36074,10 @@
 				"label": "Ansicht der Qualifikationen",
 				"list": "Liste",
 				"matrix": "Matrix"
+			},
+			"order": {
+				"title": "Qualifikationen",
+				"hint": "Zeichne eine Qualifikation für jemanden ab, der sie bei der Arbeit an diesem Auftrag gezeigt hat."
 			}
 		},
 		"tabs": {
@@ -35637,7 +36171,10 @@
 				"returned": "Sieh dir den Grund an, ändere die Woche ab {{day}} und gib sie erneut ab.",
 				"returnedTitle": "Deine Woche wurde zurückgegeben",
 				"submitted": "Die Woche ab {{day}} wartet auf deine Genehmigung.",
-				"submittedTitle": "{{personName}} hat eine Woche abgegeben"
+				"submittedTitle": "{{personName}} hat eine Woche abgegeben",
+				"waitingTitle": "Wochen warten auf deine Genehmigung",
+				"waiting_one": "{{count}} abgegebene Woche wartet auf deine Genehmigung.",
+				"waiting_other": "{{count}} abgegebene Wochen warten auf deine Genehmigung."
 			},
 			"perDay": "Zeit pro Tag",
 			"reopen": {
@@ -36115,6 +36652,12 @@
 			"webhookFamily": {
 				"description": "Eine Rechnung wurde gesendet, bezahlt oder storniert. Nie mit Betrag.",
 				"label": "Rechnungen"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} ist überfällig",
+				"overdueVerb": "Eine Rechnung ist überfällig",
+				"overdueContent": "{{customerName}} hat sie bis zum Fälligkeitsdatum nicht bezahlt.",
+				"open": "Rechnung öffnen"
 			}
 		},
 		"noAccess": {
@@ -37135,7 +37678,7 @@
 			"totals": {
 				"cost": "Kosten",
 				"from": "Gesamt ab",
-				"fromHint": "Einige Positionen haben mehrere Mengen. Hier zählt jeweils die kleinste.",
+				"fromHint": "Einige Positionen haben mehrere Mengen. Hier zählt jeweils die niedrigste Summe.",
 				"internal": "Nur Personen, die Kosten sehen dürfen, sehen das.",
 				"margin": "Marge",
 				"subtotal": "Zwischensumme",
@@ -37248,7 +37791,10 @@
 				"promisedDateHint": "Ein Auftrag kann nicht ohne zugesagten Termin in jeder Position bestätigt werden.",
 				"terms": "Auftragsbedingungen",
 				"workProject": "Projekt für Auftragsarbeit",
-				"workProjectHint": "Aus Auftragspositionen erstellte Aufgaben landen hier."
+				"workProjectHint": "Aus Auftragspositionen erstellte Aufgaben landen hier.",
+				"overShipment": "Überlieferungstoleranz",
+				"overShipmentHint": "Wie viel mehr als bestellt auf einer Position geliefert werden darf, in Prozent. 0 heißt nie mehr als bestellt.",
+				"overShipmentUnavailable": "Die Toleranz kann gerade nicht geladen werden. Versuche es später erneut."
 			},
 			"pipeline": {
 				"description": "Jede Aufgabe in diesem Projekt ist eine Verkaufschance. Seine Spalten sind die Phasen.",
@@ -38705,6 +39251,627 @@
 			"webhookFamily": {
 				"description": "Ein Gerät wird hinzugefügt, geändert, verschoben, geliefert oder außer Betrieb genommen.",
 				"label": "Kundengeräte"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "Wofür ist dieser Workspace?",
+		"hint": "Davon hängen die Start-Apps und der Startbildschirm ab. Du kannst es später in den Einstellungen ändern.",
+		"kinds": {
+			"projects": {
+				"title": "Projekte",
+				"description": "Arbeit mit deinem Team planen und verfolgen."
+			},
+			"manufacturing": {
+				"title": "Fertigung",
+				"description": "Ein Werk führen: Artikel, Bestand, Fertigung und Qualität."
+			},
+			"both": {
+				"title": "Beides",
+				"description": "Projekte und das Werk in einem Workspace."
+			}
+		},
+		"setting": {
+			"title": "Workspace-Typ",
+			"description": "Legt fest, welche Apps vorgeschlagen werden und womit die Startseite öffnet. Apps bleiben unter „Seitenleiste anpassen“ einzeln schaltbar, und es wird nie etwas gelöscht.",
+			"onlyAdmins": "Nur Admins können das ändern."
+		},
+		"switch": {
+			"title": "Zu {{kind}} wechseln?",
+			"description": "Das ändert sich. Es wird nichts gelöscht.",
+			"turnOn": "Eingeschaltet",
+			"turnOff": "Ausgeblendet",
+			"turnOffNote": "Ihre Datensätze bleiben erhalten. Schalte sie jederzeit unter „Seitenleiste anpassen“ wieder ein.",
+			"kept": "Bleibt eingeschaltet",
+			"noAppChange": "Keine Apps ändern sich. Nur die Startseite ändert sich.",
+			"homePlant": "Die Startseite öffnet mit dem Werks-Dashboard.",
+			"homeWork": "Die Startseite öffnet mit deiner Arbeit.",
+			"confirm": "Zu {{kind}} wechseln",
+			"done": "Dieser Workspace ist jetzt vom Typ {{kind}}.",
+			"error": "Der Workspace-Typ wurde nicht geändert. Versuche es erneut.",
+			"previewError": "Die Vorschau der Änderungen wurde nicht geladen.",
+			"neededBy": "{{app}} braucht es."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "Arbeit",
+			"make": "Fertigung",
+			"stock": "Lager",
+			"buy": "Einkauf",
+			"sell": "Vertrieb",
+			"quality": "Qualität",
+			"maintenance": "Instandhaltung",
+			"people": "Personal"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "Arbeit",
+			"make": "Fertigung",
+			"stock": "Lager",
+			"buy": "Einkauf",
+			"sell": "Vertrieb",
+			"quality": "Qualität",
+			"maintenance": "Instandhaltung",
+			"people": "Personal",
+			"admin": "Verwaltung",
+			"searchPlaceholder": "Berechtigungen durchsuchen",
+			"showAll": "Alle Apps anzeigen",
+			"noMatches": "Keine passenden Berechtigungen.",
+			"allInGroup": "Alle in dieser Gruppe",
+			"allInGroupFor": "Alle Berechtigungen in {{area}}",
+			"count_one": "{{on}} von {{count}} aktiv",
+			"count_other": "{{on}} von {{count}} aktiv"
+		},
+		"templates": {
+			"fromTemplate": "Aus Vorlage",
+			"menuLabel": "Neue Rolle aus einer Vorlage",
+			"planner": {
+				"name": "Planer",
+				"description": "Plant Fertigungsaufträge, den Plan und die Arbeitszeiten."
+			},
+			"operator": {
+				"name": "Werker",
+				"description": "Führt Arbeit in der Werkstatt aus, folgt Anweisungen und bewegt Bestand."
+			},
+			"warehouse": {
+				"name": "Lager",
+				"description": "Nimmt Bestand an, lagert um, zählt und versendet ihn."
+			},
+			"buyer": {
+				"name": "Einkäufer",
+				"description": "Arbeitet mit Lieferanten, Angebotsanfragen und Bestellungen."
+			},
+			"sales": {
+				"name": "Vertrieb",
+				"description": "Betreut Kunden, Preislisten, Angebote und Aufträge."
+			},
+			"technician": {
+				"name": "Techniker",
+				"description": "Erledigt Serviceaufträge, Rücksendungen und Instandhaltung."
+			},
+			"quality_inspector": {
+				"name": "Qualitätsprüfer",
+				"description": "Legt Abweichungsberichte an und entscheidet sie, sperrt Chargen und kalibriert Prüfmittel."
+			},
+			"plant_manager": {
+				"name": "Werksleiter",
+				"description": "Leitet das Werk, ohne Mitglieder, Rollen oder Workspace-Einstellungen."
+			}
+		},
+		"matrix": {
+			"title": "Berechtigungsmatrix",
+			"description": "Alle Rollen nebeneinander. Nur lesbar: Ändere eine Rolle oben.",
+			"download": "CSV herunterladen",
+			"area": "Bereich",
+			"resource": "Ressource",
+			"permission": "Berechtigung",
+			"yes": "Ja",
+			"no": "Nein"
+		}
+	},
+	"tips": {
+		"none": "Für diese Seite gibt es noch keine Tipps.",
+		"card": {
+			"counter": "Tipp {{current}} von {{total}}",
+			"next": "Weiter",
+			"back": "Zurück",
+			"done": "Fertig",
+			"skip": "Überspringen",
+			"never": "Nicht mehr anzeigen",
+			"offToast": "Seitentipps sind aus. Schalte sie über die Hilfe wieder ein."
+		},
+		"help": {
+			"show": "Tipps für diese Seite anzeigen",
+			"turnOn": "Seitentipps wieder einschalten",
+			"turnedOn": "Seitentipps sind wieder an."
+		},
+		"sets": {
+			"home": {
+				"rail": "Diese Leiste öffnet jeden Bereich des Workspace: <b>Start</b>, deine Arbeit, Projekte und die eingeschalteten Apps.",
+				"search": "Drücke <b>Ctrl K</b> oder klicke hier, um alles zu finden oder einen Befehl auszuführen.",
+				"widgets": "Klicke auf <b>Widgets verwalten</b>, um festzulegen, was deine Startseite zeigt."
+			},
+			"myWork": {
+				"tabs": "Alles, was dir zugewiesen ist, gruppiert nach Fälligkeit. Wechsle hier die Ansicht."
+			},
+			"inbox": {
+				"tabs": "Erwähnungen, Zuweisungen und Updates landen hier. Öffne einen Eintrag, um direkt dorthin zu springen."
+			},
+			"projects": {
+				"new": "Klicke auf <b>Projekt erstellen</b>, um eines aus einer Vorlage oder von Grund auf zu beginnen."
+			},
+			"board": {
+				"views": "Wechsle zwischen <b>Board</b>, <b>Liste</b>, <b>Kalender</b> und den anderen Ansichten dieses Projekts.",
+				"add": "Klicke oben in einer Spalte auf <b>+</b>, um dort eine Aufgabe hinzuzufügen.",
+				"filters": "Mit <b>Filter</b> und <b>Anzeige</b> grenzt du das Board ein und legst fest, was Karten zeigen."
+			},
+			"backlog": {
+				"views": "Die Listenansicht zeigt jede Aufgabe als Zeile. Wechsle hier die Ansicht.",
+				"filters": "Mit <b>Filter</b> und <b>Anzeige</b> grenzt du die Liste ein und wählst ihre Spalten."
+			},
+			"task": {
+				"title": "Klicke auf den Titel oder die Beschreibung, um sie zu bearbeiten. Änderungen werden automatisch gespeichert.",
+				"properties": "Lege hier Status, Personen, Termine und Labels fest.",
+				"activity": "Kommentiere hier. Tippe <b>@</b>, um jemanden zu erwähnen."
+			},
+			"pages": {
+				"new": "Klicke auf <b>Neue Seite</b>, um Notizen, Spezifikationen oder Anleitungen direkt neben der Arbeit zu schreiben."
+			},
+			"page": {
+				"editor": "Tippe <b>/</b> für Überschriften, Listen, Tabellen, Bilder und mehr."
+			},
+			"whiteboards": {
+				"new": "Klicke auf <b>Neues Whiteboard</b>, um gemeinsam zu skizzieren, zu planen oder einen Workshop durchzuführen."
+			},
+			"whiteboard": {
+				"toolbar": "Wähle hier ein Werkzeug: Stift, Formen, Haftnotizen, Text und Rahmen."
+			},
+			"settings": {
+				"search": "Suche jede Einstellung nach ihrem Namen.",
+				"nav": "Die Einstellungen sind gruppiert: Workspace, Arbeit, Fertigung, Sicherheit, Integrationen und dein Konto."
+			},
+			"inspections": {
+				"new": "Klicke auf <b>Inspektion starten</b>, um eine Checkliste auszufüllen."
+			},
+			"inspection": {
+				"page": "Beantworte jede Prüfung. Eine nicht bestandene Prüfung kann einen Abweichungsbericht auslösen."
+			},
+			"assets": {
+				"new": "Klicke auf <b>Hinzufügen</b>, um ein Werkzeug, eine Maschine oder einen Standort zu erfassen.",
+				"search": "Suche nach Code oder Name oder scanne ein Etikett."
+			},
+			"assetsAsset": {
+				"sections": "Details, Verlauf und Dateien der Anlage findest du in diesen Abschnitten."
+			},
+			"itemsItems": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"new": "Klicke auf <b>Neuer Artikel</b>, um ein Teil, ein Material oder ein Produkt hinzuzufügen.",
+				"search": "Suche nach Nummer oder Name. Filter grenzen nach Art und Kategorie ein."
+			},
+			"itemsCategories": {
+				"new": "Klicke auf <b>Neue Kategorie</b>, um Artikel zu gruppieren, zum Beispiel Rohmaterial oder Fertigerzeugnisse."
+			},
+			"itemsChanges": {
+				"tab": "Änderungsanträge bündeln eine Konstruktionsänderung, ihre Prüfung und ihre Freigabe."
+			},
+			"itemsFiles": {
+				"tab": "Jede Zeichnung und jede Datei, die an einem Artikel hängt, an einem Ort."
+			},
+			"itemsSettings": {
+				"tab": "Nummerierung, Einheiten und Freigaberegeln für Artikel findest du hier."
+			},
+			"itemsItem": {
+				"sections": "Stückliste, Arbeitsplan, Bestand, Dateien und Verlauf findest du in diesen Abschnitten.",
+				"release": "Klicke auf <b>Freigeben</b>, wenn die Konstruktion fertigungsreif ist."
+			},
+			"inventoryStock": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"receive": "Klicke auf <b>Wareneingang buchen</b>, um Ware einzubuchen.",
+				"search": "Suche einen Artikel, um zu sehen, was wo und in welcher Charge vorrätig ist."
+			},
+			"inventoryDocuments": {
+				"new": "Klicke auf <b>Neuer Beleg</b>, um Bestand anzunehmen, umzulagern, zu entnehmen oder zu korrigieren."
+			},
+			"inventoryMovements": {
+				"tab": "Jede Bestandsänderung, die neueste zuerst. Es wird nie etwas überschrieben."
+			},
+			"inventoryCounts": {
+				"new": "Klicke auf <b>Neue Zählung</b>, um ein Regal oder das ganze Lager zu zählen."
+			},
+			"inventoryLocations": {
+				"new": "Klicke auf <b>Neuer Lagerplatz</b>, um ein Lager, einen Gang oder ein Fach hinzuzufügen."
+			},
+			"inventoryKanban": {
+				"new": "Klicke auf <b>Neue Karte</b>, um einen Artikel nachzufüllen, wenn sein Behälter zur Neige geht."
+			},
+			"inventorySettings": {
+				"tab": "Gründe, Lagerregeln und Genehmigung für Bestandsänderungen findest du hier."
+			},
+			"inventoryCount": {
+				"page": "Gib ein, was du gezählt hast. Differenzen werden gebucht, wenn die Zählung abgeschlossen ist."
+			},
+			"inventoryDocument": {
+				"post": "Prüfe die Positionen und buche dann den Beleg, um den Bestand zu bewegen."
+			},
+			"inventoryBin": {
+				"page": "Alles, was an diesem Lagerplatz liegt, mit Chargen und Mengen."
+			},
+			"inventoryScan": {
+				"scanner": "Scanne ein Etikett oder gib einen Code ein, um einen Artikel, einen Lagerplatz oder eine Charge zu finden."
+			},
+			"lotsLots": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"search": "Suche eine Chargen- oder Seriennummer, um zu sehen, woher sie kam und wohin sie ging.",
+				"recall": "Klicke auf <b>Rückruf eröffnen</b>, um eine fehlerhafte Charge bis zu jedem Kunden zurückzuverfolgen."
+			},
+			"lotsRecalls": {
+				"recall": "Klicke auf <b>Rückruf eröffnen</b>, um jeden Ort zu finden, an den eine Charge gegangen ist."
+			},
+			"lotsSettings": {
+				"tab": "Chargennummerierung und Ablaufregeln findest du hier."
+			},
+			"lotsLot": {
+				"sections": "Woher die Charge kam, wohin sie ging und ihre Qualitätsprüfungen."
+			},
+			"lotsRecall": {
+				"page": "Arbeite jeden Ort ab, an den die Charge ging, und markiere jeden als erledigt."
+			},
+			"maintenanceOrders": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"new": "Klicke auf <b>Auftrag anlegen</b>, wenn eine Maschine repariert werden muss.",
+				"search": "Aufträge durchsuchen. Filter zeigen offene, verspätete oder deine."
+			},
+			"maintenancePlans": {
+				"new": "Klicke auf <b>Plan hinzufügen</b> für wiederkehrende Wartung, nach Datum oder nach Betriebsstunden."
+			},
+			"maintenanceWorkCenters": {
+				"new": "Klicke auf <b>Arbeitsplatz hinzufügen</b> für jede Maschine oder Station, an der gearbeitet wird."
+			},
+			"maintenanceMachines": {
+				"new": "Klicke auf <b>Maschine hinzufügen</b>, damit eine Maschine Laufen und Stillstand selbst meldet."
+			},
+			"maintenanceProcesses": {
+				"new": "Klicke auf <b>Prozess hinzufügen</b> für Arbeitsarten wie Schweißen oder Lackieren."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Benenne die Arten, wie Maschinen ausfallen, damit Reparaturen nach Ursache gezählt werden können."
+			},
+			"maintenanceKpis": {
+				"tab": "Verfügbarkeit, Reparaturdauer und Zeit zwischen Ausfällen, pro Maschine."
+			},
+			"maintenanceSettings": {
+				"tab": "Projekte, Schweregrade und Benachrichtigungen für die Instandhaltung findest du hier."
+			},
+			"maintenanceOrder": {
+				"sections": "Arbeit, Teile, Zeit und Verlauf dieses Auftrags."
+			},
+			"maintenancePlan": {
+				"edit": "Klicke auf <b>Bearbeiten</b>, um zu ändern, wie oft die Arbeit ansteht."
+			},
+			"maintenanceRequest": {
+				"form": "Gib an, um welche Maschine es geht und was defekt ist. Das Team erhält es sofort."
+			},
+			"maintenanceScoreboard": {
+				"page": "Offene Aufträge, verspätete Arbeit und stillstehende Maschinen, für einen Bildschirm an der Wand."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Klicke auf <b>Auftrag anlegen</b>, um ein Problem an diesem Arbeitsplatz zu melden.",
+				"sections": "Aufträge, Pläne, Maschinenzustand und Dateien findest du in diesen Abschnitten."
+			},
+			"productionOrders": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"new": "Klicke auf <b>Neuer Fertigungsauftrag</b>, um einen Auftrag zu planen.",
+				"more": "Unter <b>Mehr</b> kannst du mehrere Aufträge auf einmal freigeben."
+			},
+			"productionQueue": {
+				"tab": "Was jeder Arbeitsplatz als Nächstes macht. Ziehe eine Karte, um die Reihenfolge zu ändern.",
+				"floor": "Klicke auf <b>Werkstatt</b> für den Bildschirm mit großen Tasten, den Werker nutzen."
+			},
+			"productionInstructions": {
+				"new": "Klicke auf <b>Neue Anweisung</b>, um Arbeit Schritt für Schritt mit Fotos und Prüfungen zu beschreiben."
+			},
+			"productionDashboard": {
+				"tab": "Ausbringung, verspätete Aufträge und Stillstände nach Grund, live."
+			},
+			"productionSettings": {
+				"tab": "Das Fertigungsprojekt, Gründe und Werkstattregeln findest du hier."
+			},
+			"productionOrder": {
+				"sections": "Arbeitsgänge, Material, Ausbringung und Kosten dieses Auftrags.",
+				"release": "Klicke auf <b>Freigeben</b>, um den Auftrag in die Werkstatt zu geben."
+			},
+			"productionFloor": {
+				"list": "Tippe auf einen Auftrag, um ihn zu starten. Große Tasten, gemacht für Handschuhe."
+			},
+			"productionOperation": {
+				"controls": "Tippe auf <b>Rüsten beginnen</b> oder <b>Arbeit beginnen</b>, pausiere bei Bedarf und tippe am Ende auf <b>Beenden</b>. Melde Gut- und Ausschussteile laufend."
+			},
+			"productionRun": {
+				"page": "Teile, Zeit und Prüfungen dieses Durchlaufs."
+			},
+			"productionUnit": {
+				"page": "Eine Serieneinheit: ihre Schritte, Prüfungen und ihr Verlauf."
+			},
+			"productionInstruction": {
+				"sections": "Ihre Schritte, Versionen und wo sie verwendet wird."
+			},
+			"purchasingOrders": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"new": "Klicke auf <b>Neue Bestellung</b>, um bei einem Lieferanten zu kaufen.",
+				"search": "Suche Bestellungen nach Nummer, Lieferant oder Artikel."
+			},
+			"purchasingRequests": {
+				"new": "Klicke auf <b>Neue Anforderung</b>, um etwas zum Kauf anzufordern."
+			},
+			"purchasingSuppliers": {
+				"new": "Klicke auf <b>Neuer Lieferant</b>, um hinzuzufügen, bei wem du kaufst."
+			},
+			"purchasingQuotes": {
+				"new": "Frage hier Lieferanten nach Preisen und vergleiche ihre Antworten nebeneinander."
+			},
+			"purchasingDashboard": {
+				"tab": "Offene Bestellungen, verspätete Lieferungen und Ausgaben auf einen Blick."
+			},
+			"purchasingSettings": {
+				"tab": "Nummerierung, Genehmigung und Lieferanten-Links findest du hier."
+			},
+			"purchasingOrder": {
+				"send": "Sende die Bestellung an den Lieferanten und buche den Wareneingang, wenn die Ware ankommt."
+			},
+			"purchasingQuote": {
+				"page": "Gib die Preise des Lieferanten ein oder lass ihn per Link antworten."
+			},
+			"purchasingRfq": {
+				"sections": "Die angefragten Artikel, die angefragten Lieferanten und ihre Antworten."
+			},
+			"purchasingSupplier": {
+				"sections": "Kontakte, Artikel, Bestellungen und Dateien des Lieferanten."
+			},
+			"qualityIssues": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"new": "Klicke auf <b>Neuer Abweichungsbericht</b>, um einen Fehler oder eine Reklamation zu erfassen."
+			},
+			"qualityActions": {
+				"tab": "Korrekturmaßnahmen aus allen Abweichungsberichten, mit Verantwortlichen und Fälligkeitsterminen."
+			},
+			"qualityGauges": {
+				"new": "Klicke auf <b>Prüfmittel hinzufügen</b>, um ein Messmittel und seine Kalibrierung zu verfolgen."
+			},
+			"qualityDashboard": {
+				"tab": "Offene Abweichungsberichte, Ursachen und verspätete Maßnahmen, live."
+			},
+			"qualitySettings": {
+				"tab": "Arten von Abweichungsberichten, Vorlagen und Benachrichtigungen findest du hier."
+			},
+			"qualityIssue": {
+				"sections": "Was schiefging, die Entscheidung, Maßnahmen und Dateien."
+			},
+			"qualityGauge": {
+				"page": "Erfasse hier jede Kalibrierung. Überfällige Prüfmittel werden markiert."
+			},
+			"costingProjects": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
+				"tab": "Das Budget jedes Projekts im Vergleich zu dem, was Zeit und Ausgaben bisher gekostet haben."
+			},
+			"costingExpenses": {
+				"new": "Klicke auf <b>Ausgabe hinzufügen</b>, um Kosten zu erfassen, die keine Zeit sind."
+			},
+			"costingRates": {
+				"new": "Lege fest, was eine Stunde kostet, pro Person oder pro Rolle."
+			},
+			"costingExports": {
+				"tab": "Lade die Kosten als Datei für deine Buchhaltung herunter."
+			},
+			"costingSettings": {
+				"tab": "Währung und Kostenregeln findest du hier."
+			},
+			"costingProject": {
+				"page": "Budget, Ausgaben und Prognose dieses Projekts."
+			},
+			"salesOrders": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"new": "Klicke auf <b>Neuer Auftrag</b>, um zu erfassen, was ein Kunde gekauft hat.",
+				"search": "Suche Aufträge nach Nummer, Kunde oder Artikel."
+			},
+			"salesQuotes": {
+				"new": "Klicke auf <b>Neues Angebot</b>, um einem Kunden deine Preise zu senden."
+			},
+			"salesInvoices": {
+				"new": "Klicke auf <b>Neue Rechnung</b>, um einem Kunden etwas in Rechnung zu stellen."
+			},
+			"salesCustomers": {
+				"new": "Klicke auf <b>Neuer Kunde</b>, um hinzuzufügen, an wen du verkaufst."
+			},
+			"salesPipeline": {
+				"new": "Klicke auf <b>Neue Verkaufschance</b>, um einen Verkauf zu verfolgen, bevor er ein Auftrag ist."
+			},
+			"salesPrices": {
+				"new": "Klicke auf <b>Neue Preisliste</b> für Preise pro Kunde oder pro Währung."
+			},
+			"salesDashboard": {
+				"tab": "Offene Aufträge, verspätete Positionen und was diesen Monat geliefert wurde."
+			},
+			"salesSettings": {
+				"tab": "Nummerierung, Regeln und Gründe für den Vertrieb findest du hier."
+			},
+			"salesCustomer": {
+				"sections": "Kontakte, Adressen, Belege und Dateien des Kunden."
+			},
+			"salesOrder": {
+				"confirm": "Bestätige den Auftrag, wenn er stimmt, und liefere ihn dann auf einmal oder in Teilen."
+			},
+			"salesQuote": {
+				"send": "Sende das Angebot. Der Kunde kann es per Link annehmen."
+			},
+			"salesInvoice": {
+				"send": "Sende die Rechnung und markiere sie als bezahlt, wenn das Geld eingeht."
+			},
+			"salesPriceList": {
+				"page": "Füge dieser Liste Artikel und Mengenstaffeln hinzu."
+			},
+			"serviceJobs": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"new": "Klicke auf <b>Neuer Serviceauftrag</b> für eine Reparatur oder einen Einsatz.",
+				"search": "Suche Aufträge nach Nummer, Kunde oder Gerät."
+			},
+			"serviceDispatch": {
+				"new": "Klicke auf <b>Einsatz planen</b> oder ziehe einen Auftrag auf eine Person und einen Tag."
+			},
+			"serviceUnits": {
+				"new": "Klicke auf <b>Neues Gerät</b> für ein Produkt bei einem Kunden, mit seiner Garantie."
+			},
+			"serviceReturns": {
+				"new": "Klicke auf <b>Neue Rücksendung</b>, wenn ein Kunde etwas zurückschickt."
+			},
+			"serviceCustomers": {
+				"new": "Klicke auf <b>Neuer Kunde</b>, um hinzuzufügen, wen du betreust."
+			},
+			"serviceInvoices": {
+				"new": "Klicke auf <b>Neue Rechnung</b>, um einen abgeschlossenen Auftrag abzurechnen."
+			},
+			"serviceSettings": {
+				"tab": "Das Serviceprojekt, Status und Kunden-E-Mails findest du hier."
+			},
+			"serviceJob": {
+				"sections": "Problem, Befunde, Teile, Zeit und Kostenvoranschlag dieses Auftrags."
+			},
+			"serviceUnit": {
+				"sections": "Garantie, Aufträge, Rücksendungen und Dateien des Geräts."
+			},
+			"serviceReturn": {
+				"page": "Nimm die Rücksendung an und entscheide dann über jede Position: reparieren, einlagern, ersetzen oder verschrotten."
+			},
+			"serviceFloor": {
+				"list": "Deine Aufträge für heute. Tippe auf einen, um zu beginnen."
+			},
+			"serviceFloorJob": {
+				"page": "Erfasse Zeit, Notizen, Fotos und Teile und schließe dann den Auftrag ab."
+			},
+			"peoplePeople": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"profile": "Klicke auf <b>Mein Profil</b>, um deine eigenen Angaben auszufüllen.",
+				"search": "Suche Personen nach Name, Abteilung oder Qualifikation."
+			},
+			"peopleSkills": {
+				"new": "Klicke auf <b>Neue Qualifikation</b> und gib dann an, wer sie hat und bis wann."
+			},
+			"peopleAbsences": {
+				"new": "Klicke auf <b>Abwesenheit hinzufügen</b> für Urlaub oder Krankheit. Gründe bleiben privat."
+			},
+			"peopleAttendance": {
+				"clock": "Klicke auf <b>Ein- und ausstempeln</b>, um deinen Tag zu beginnen oder zu beenden."
+			},
+			"peopleWeeks": {
+				"tab": "Gib hier deine Woche ab. Vorgesetzte genehmigen sie."
+			},
+			"peopleSettings": {
+				"tab": "Abteilungen, Schichten und Überstundenregeln findest du hier."
+			},
+			"peoplePerson": {
+				"sections": "Profil, Qualifikationen, Abwesenheiten und Stunden dieser Person."
+			},
+			"peopleSkill": {
+				"page": "Wer diese Qualifikation hat, auf welcher Stufe und bis wann."
+			},
+			"peopleClock": {
+				"clock": "Tippe, um ein- oder auszustempeln. Einmal vergessen? Bitte um eine Korrektur."
+			},
+			"schedulingTimeline": {
+				"intro": "Deine ersten Schritte für diese App. Hake sie ab, um loszulegen.",
+				"tab": "Jeder geplante Arbeitsgang pro Arbeitsplatz. Klicke auf einen, um zu sehen, warum er dort liegt.",
+				"plan": "Klicke nach großen Änderungen auf <b>Neu planen</b>. Der Plan aktualisiert sich auch von selbst."
+			},
+			"schedulingBoard": {
+				"tab": "Der Plan als Tagesspalten, eine Karte pro Arbeitsgang."
+			},
+			"schedulingStaffing": {
+				"copy": "Klicke auf <b>Letzte Woche kopieren</b> und ziehe dann Personen auf Arbeitsplätze."
+			},
+			"schedulingCapacity": {
+				"tab": "Verfügbare gegenüber gebuchten Stunden, pro Arbeitsplatz und Woche."
+			},
+			"schedulingSettings": {
+				"tab": "Arbeitszeiten, Feiertage und Planungsregeln findest du hier."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Firma",
+				"plant": "Werk",
+				"start": "Erster Artikel"
+			},
+			"saveContinue": "Speichern und weiter",
+			"company": {
+				"title": "Erzähl uns von deiner Firma",
+				"subtitle": "Aufträge, Angebote und Rechnungen werden mit diesen Angaben gedruckt.",
+				"name": "Firmenname",
+				"namePlaceholder": "Muster Metallbau GmbH",
+				"nameRequired": "Gib den Firmennamen ein.",
+				"currency": "Währung",
+				"currencyHint": "Drei Buchstaben, zum Beispiel USD oder EUR.",
+				"currencyInvalid": "Verwende einen dreistelligen Code wie USD.",
+				"saved": "Firmendaten gespeichert",
+				"error": "Die Firmendaten konnten nicht gespeichert werden. Versuche es erneut."
+			},
+			"plant": {
+				"title": "Deine erste Niederlassung und dein erster Arbeitsplatz",
+				"subtitle": "Eine Niederlassung ist ein Werk oder ein Gebäude. Ein Arbeitsplatz ist eine Maschine oder Station, an der gearbeitet wird.",
+				"siteName": "Name der Niederlassung",
+				"siteDefault": "Hauptwerk",
+				"siteHint": "Weitere Niederlassungen kannst du später in den Einstellungen hinzufügen.",
+				"siteRequired": "Gib einen Namen für die Niederlassung ein.",
+				"workCenter": "Erster Arbeitsplatz",
+				"workCenterPlaceholder": "CNC-Fräse",
+				"workCenterHint": "Benenne eine Maschine oder Station. Den Rest fügst du später hinzu.",
+				"workCenterRequired": "Benenne deinen ersten Arbeitsplatz.",
+				"siteCreated": "Niederlassung erstellt",
+				"workCenterCreated": "Arbeitsplatz erstellt",
+				"error": "Die Niederlassung oder der Arbeitsplatz konnte nicht gespeichert werden. Versuche es erneut."
+			},
+			"start": {
+				"title": "Füge deinen ersten Artikel hinzu oder sieh dich zuerst um",
+				"subtitle": "Artikel sind die Teile und Produkte, die du herstellst und kaufst.",
+				"firstItem": "Dein erster Artikel",
+				"itemName": "Artikelname",
+				"itemPlaceholder": "Stahlwinkel",
+				"itemRequired": "Gib den Namen des Artikels ein.",
+				"supply": "Wie bekommst du ihn?",
+				"supplyMake": "Wir stellen ihn her",
+				"supplyBuy": "Wir kaufen ihn",
+				"addItem": "Artikel hinzufügen",
+				"itemCreated": "Artikel hinzugefügt",
+				"itemError": "Der Artikel konnte nicht hinzugefügt werden. Versuche es erneut."
+			},
+			"sample": {
+				"title": "Beispielwerk laden",
+				"body": "Beispielartikel, eine Stückliste, ein Arbeitsplan, Arbeitsplätze, Bestand, ein Kunde, ein Lieferant, ein Fertigungsauftrag und eine Maschine. Entferne alles mit einem Klick, wenn du fertig bist.",
+				"load": "Beispielwerk laden",
+				"loading": "Beispielwerk wird geladen…",
+				"loaded": "Beispielwerk geladen",
+				"error": "Das Beispielwerk konnte nicht geladen werden. Versuche es erneut.",
+				"remove": "Beispieldaten entfernen",
+				"removed": "Beispieldaten entfernt",
+				"removeError": "Die Beispieldaten konnten nicht entfernt werden. Versuche es erneut.",
+				"kept_one": "{{count}} Beispieldatensatz wird verwendet und wurde behalten.",
+				"kept_other": "{{count}} Beispieldatensätze werden verwendet und wurden behalten.",
+				"confirmTitle": "Beispielwerk entfernen?",
+				"confirmBody": "Die Beispielartikel, Beispielaufträge, der Beispielbestand und die anderen Beispieldatensätze werden entfernt. Deine eigenen Datensätze bleiben."
+			},
+			"notice": {
+				"title": "Dieser Workspace enthält ein Beispielwerk",
+				"body": "Sieh dich um und entferne die Beispieldatensätze dann mit einem Klick."
+			},
+			"done": {
+				"company": "Firmendaten gespeichert",
+				"plant": "Niederlassung {{site}} mit Arbeitsplatz {{workCenter}}",
+				"item": "Erster Artikel: {{name}}",
+				"sample": "Beispielwerk geladen",
+				"open": "Werks-Dashboard öffnen",
+				"hint": "Jede Seite zeigt beim ersten Mal ein paar Tipps. Über Hilfe → Tipps für diese Seite anzeigen holst du sie zurück."
 			}
 		}
 	}

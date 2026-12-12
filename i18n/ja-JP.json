@@ -1705,7 +1705,11 @@
 				"service_job": "サービス案件",
 				"service_return": "返品",
 				"service_unit": "納入機器",
-				"skill": "スキル"
+				"skill": "スキル",
+				"sales_price": "販売価格",
+				"time_week": "週次の承認",
+				"calendar": "稼働時間",
+				"machine_signal": "機械"
 			},
 			"permissions": {
 				"project": {
@@ -2294,6 +2298,10 @@
 					"cancel": {
 						"label": "製造オーダーを中止",
 						"description": "終わらせない製造オーダーを中止できます。"
+					},
+					"supervise": {
+						"label": "製造オーダーを監督",
+						"description": "必須の手順が残っていても作業指示書を終了できます。入力した理由は記録として残ります。"
 					}
 				},
 				"work_instruction": {
@@ -2308,6 +2316,228 @@
 					"manage": {
 						"label": "作業指示書を管理",
 						"description": "作業指示書の作成、公開、アーカイブができます。"
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "顧客を作成",
+						"description": "顧客を追加できます。"
+					},
+					"read": {
+						"label": "顧客を表示",
+						"description": "顧客とその担当者、住所を確認できます。"
+					},
+					"update": {
+						"label": "顧客を編集",
+						"description": "顧客、担当者、住所、顧客品番を変更できます。価格表を扱うには、販売価格を表示する権限も必要です。"
+					},
+					"delete": {
+						"label": "顧客を削除",
+						"description": "書類が1件もない顧客を削除できます。"
+					},
+					"share": {
+						"label": "顧客と共有",
+						"description": "ポータルのリンクを作成し、顧客が開けるファイルを指定できます。"
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "販売価格を表示",
+						"description": "見積書、受注、価格表の価格、値引き、合計を確認できます。利益率を見るには、コストを表示する権限も必要です。"
+					},
+					"update": {
+						"label": "価格表を編集",
+						"description": "価格表とその価格、および品目の標準販売価格を変更できます。"
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "見積書を作成",
+						"description": "見積書と商談を作成できます。"
+					},
+					"read": {
+						"label": "見積書を表示",
+						"description": "見積書と営業パイプラインを確認できます。"
+					},
+					"update": {
+						"label": "見積書を編集",
+						"description": "見積書の下書きを編集し、新しい改訂版を作成できます。"
+					},
+					"delete": {
+						"label": "見積書を削除",
+						"description": "見積書の下書きを削除できます。"
+					},
+					"send": {
+						"label": "見積書を送付",
+						"description": "見積書を送付し、顧客の回答を記録して、見積書を受注に変換できます。"
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "受注を作成",
+						"description": "受注を作成できます。"
+					},
+					"read": {
+						"label": "受注を表示",
+						"description": "受注と出荷状況を確認できます。"
+					},
+					"update": {
+						"label": "受注を編集",
+						"description": "受注を編集し、その明細を製造する作業を開始できます。"
+					},
+					"delete": {
+						"label": "受注を削除",
+						"description": "受注の下書きを削除できます。"
+					},
+					"confirm": {
+						"label": "受注を確定",
+						"description": "受注を確定できます。確定すると出荷と請求が可能になります。"
+					},
+					"close": {
+						"label": "受注をクローズ",
+						"description": "受注のクローズ、取り消し、再オープンができます。"
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "請求書を作成",
+						"description": "受注やサービス案件から請求書を作成できます。"
+					},
+					"read": {
+						"label": "請求書を表示",
+						"description": "請求書と顧客の未払い額を確認できます。"
+					},
+					"update": {
+						"label": "請求書を編集",
+						"description": "請求書の下書きを編集・削除できます。"
+					},
+					"send": {
+						"label": "請求書を送付",
+						"description": "請求書を送付し、入金済みにしたり無効にしたりできます。"
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "サービス案件を作成",
+						"description": "サービス案件を起票できます。"
+					},
+					"read": {
+						"label": "サービス案件を表示",
+						"description": "表示できるプロジェクトのサービス案件を確認できます。"
+					},
+					"update": {
+						"label": "サービス案件を編集",
+						"description": "案件を編集し、部品と作業を記録して完了にできます。"
+					},
+					"delete": {
+						"label": "サービス案件を削除",
+						"description": "何も記録されていないサービス案件を削除できます。"
+					},
+					"dispatch": {
+						"label": "サービス案件を手配",
+						"description": "誰がどの案件にいつ行くかを計画できます。"
+					},
+					"bill": {
+						"label": "サービス案件を請求",
+						"description": "案件の顧客向けの費用を確認・変更し、概算見積を送付して請求書を作成できます。"
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "納入機器を作成",
+						"description": "顧客が所有する製品を追加できます。"
+					},
+					"read": {
+						"label": "納入機器を表示",
+						"description": "顧客が所有する製品を、保証と履歴を含めて確認できます。"
+					},
+					"update": {
+						"label": "納入機器を編集",
+						"description": "機器とその保証、所有者を変更できます。"
+					},
+					"delete": {
+						"label": "納入機器を削除",
+						"description": "履歴のない機器を削除できます。"
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "返品を作成",
+						"description": "返品を起票できます。"
+					},
+					"read": {
+						"label": "返品を表示",
+						"description": "顧客から返送された品物を確認できます。"
+					},
+					"update": {
+						"label": "返品を編集",
+						"description": "返品を受け入れ、その扱いを決定できます。"
+					},
+					"delete": {
+						"label": "返品を削除",
+						"description": "受け入れていない返品を削除できます。"
+					}
+				},
+				"people": {
+					"read": {
+						"label": "人材を表示",
+						"description": "プロフィール、部署、シフト、休暇中の人を確認できます。休暇の理由は表示されません。"
+					},
+					"update": {
+						"label": "人材を編集",
+						"description": "プロフィール、部署、シフト、休暇、プロフィール項目を変更できます。"
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "スキルを表示",
+						"description": "スキル、その保有者、有効期限を確認できます。"
+					},
+					"update": {
+						"label": "スキルを編集",
+						"description": "スキルを追加し、保有者とそのスキルが必要な作業を記録できます。"
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "勤怠を表示",
+						"description": "全員の打刻時刻を確認できます。自分の打刻はいつでも確認できます。"
+					},
+					"update": {
+						"label": "勤怠を修正",
+						"description": "理由を付けて打刻時刻を追加・修正できます。"
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "週次を承認",
+						"description": "誰の週でも承認・再オープンできます。マネージャーは自分の部下の週をいつでも承認できます。"
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "稼働時間を管理",
+						"description": "休日、拠点カレンダー、作業区の稼働時間を変更できます。"
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "スケジュールを表示",
+						"description": "計画、作業区ごとの負荷、人員配置計画を確認できます。"
+					},
+					"update": {
+						"label": "スケジュールを編集",
+						"description": "オーダーの計画、固定、並べ替えと、誰がどこで作業するかの計画ができます。"
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "機械を表示",
+						"description": "各機械が今何をしているか、これまで何をしていたかを確認できます。"
+					},
+					"manage": {
+						"label": "機械の信号を管理",
+						"description": "機械を接続し、そのキーを再発行して、誰も申告していない時間を整理できます。"
 					}
 				}
 			},
@@ -5225,6 +5455,109 @@
 			"search": "権限を検索",
 			"title": "誰が何をできるか",
 			"via": "{{role}} ロールを通じて"
+		},
+		"hub": {
+			"readOnly": "管理者のみが変更できます。",
+			"projectSettings": "プロジェクト設定",
+			"overview": {
+				"nav": "すべての設定",
+				"description": "ワークスペース、アプリ、アカウントのすべての設定を1か所にまとめています。検索するか、グループを選んでください。",
+				"open": "すべての設定へ移動",
+				"manageApps": "アプリのオン/オフを切り替え"
+			},
+			"groups": {
+				"workspace": "ワークスペース",
+				"workspaceDescription": "名前、会社情報、メンバー、採番、データ。",
+				"work": "作業",
+				"workDescription": "プロジェクトとタスクの進め方: ラベル、承認、自動化。",
+				"manufacturing": "製造",
+				"manufacturingDescription": "拠点、単位、利用中の各アプリの設定。",
+				"security": "セキュリティとアクセス",
+				"securityDescription": "ロールと権限、共有デバイス、監査ログ。",
+				"integrations": "連携",
+				"integrationsDescription": "Webhook、Slack、AI、エージェント。",
+				"account": "アカウント",
+				"accountDescription": "プロフィール、言語、通知、サインイン。",
+				"instance": "インスタンス",
+				"instanceDescription": "サーバー全体: サインイン、メール、ユーザー、稼働状況。"
+			},
+			"search": {
+				"label": "設定を検索",
+				"placeholder": "設定を検索",
+				"clear": "検索をクリア",
+				"results": "見つかった設定",
+				"empty": "一致する設定はありません",
+				"emptyHint": "通貨、用紙、タイムゾーンなど、別の言葉で試してください。"
+			},
+			"palette": {
+				"group": "設定"
+			},
+			"module": {
+				"openApp": "{{app}} を開く",
+				"unknown": "ここには設定ページがありません。このバージョンに含まれていないアプリのものかもしれません。",
+				"offTitle": "{{app}} はオフです",
+				"offDescription": "使用して設定を変更するには、「サイドバーをカスタマイズ」でオンにしてください。",
+				"noAccessTitle": "この設定は表示できません",
+				"noAccessDescription": "あなたのロールには {{app}} が含まれていません。必要な場合は管理者に依頼してください。"
+			},
+			"documents": {
+				"title": "書類",
+				"description": "すべての PDF の印刷方法: 見積書、注文書、請求書、発注書、各種伝票、レポート。",
+				"paper": "用紙サイズ",
+				"paperDescription": "「自動」はワークスペースのタイムゾーンに従います。タイムゾーンが未設定の場合は、閲覧する人の言語で決まります。送信済みの書類は元の用紙サイズのままです。",
+				"paperA4": "A4",
+				"paperLetter": "レター",
+				"paperAutoIs": "自動（{{paper}}）",
+				"paperAutoReader": "自動（言語に応じて）",
+				"paperSaved": "用紙サイズを保存しました",
+				"paperSaveError": "用紙サイズを保存できませんでした。もう一度お試しください。",
+				"companyElsewhere": "会社名、住所、税番号は「設定 → 一般」の1か所で管理され、すべての書類に印刷されます。",
+				"openGeneral": "会社情報を開く"
+			},
+			"keywords": {
+				"general": "名前, 説明, ワークスペースの種類, プロジェクト, 製造, タイムゾーン, 稼働日, 休日, 公開ページ, メール, 会社, 住所, 税, 通貨, 用紙, A4, レター, PDF, 書類, 削除, 退出, オーナー",
+				"members": "人, 招待, ユーザー, チーム, 削除",
+				"numbering": "番号, 連番, 接頭辞, コード, 採番",
+				"billing": "プラン, サブスクリプション, 請求書, 支払い",
+				"exports": "エクスポート, ダウンロード, CSV, データ",
+				"backups": "バックアップ, 復元, コピー",
+				"trash": "削除済み, 復元, ゴミ箱",
+				"projects": "ワークフロー, カラム, ステータス, 見積もり, 受付, 公開範囲, 連携, GitHub, ウォールボード",
+				"labels": "タグ, 色",
+				"approvals": "承認ポリシー, 承認者, サインオフ",
+				"automation": "ルール, トリガー, 自動",
+				"aiSkills": "AI, スキル, プロンプト",
+				"aiMemory": "AI, メモリ, メモ",
+				"sites": "工場, 倉庫, 事務所, 拠点",
+				"units": "単位, 換算, メートル法, ヤード・ポンド法",
+				"items": "部品, リリース, リビジョン, カスタムフィールド, 採番方法",
+				"production": "製造オーダー, 現場, 作業, 停止, 理由, バックフラッシュ",
+				"scheduling": "計画, カレンダー, 稼働時間, 休日, 能力",
+				"inventory": "在庫, 過剰出庫, 許容範囲, 棚卸, 保管場所, 在庫移動, 使用期限",
+				"lots": "ロット, シリアル, トレーサビリティ, リコール",
+				"purchasing": "仕入先, 発注, 入荷, 許容範囲, 購買依頼, リンク, カスタムフィールド",
+				"sales": "顧客, 見積書, 受注, 請求書, 価格表, 支払条件, 税, 過剰出荷, パイプライン, ルール, 理由",
+				"service": "サービス案件, 保証, 概算見積, 手配, 返品",
+				"quality": "NCR, 検査, ゲージ, 校正",
+				"maintenance": "機械, 作業区, 依頼, 予防保全",
+				"people": "部署, シフト, スキル, 残業, 休暇, 週次, カスタムフィールド",
+				"costing": "通貨, 請求可能, ロック日, レート, コスト",
+				"roles": "権限, 権利, アクセス, 管理者, メンバー, 閲覧者",
+				"sharedDevices": "キオスク, タブレット, PIN, 現場, 現場作業者",
+				"aiGovernance": "AI, ポリシー, プライバシー, データ, 予算",
+				"auditLog": "履歴, ログ, 変更者",
+				"webhooks": "Webhook, イベント, HTTP, API",
+				"slack": "Slack, チャット, 通知",
+				"ai": "AI, モデル, プロバイダー",
+				"agents": "AI, エージェント, コネクタ, MCP",
+				"information": "プロフィール, 名前, 写真, メール",
+				"preferences": "言語, テーマ, ダーク, ライト, タイムゾーン, 週の始まり, サイドバー",
+				"notifications": "メール, ダイジェスト, 消音時間帯, サウンド, プッシュ",
+				"security": "パスワード, 2要素認証, セッション, PIN, パスキー",
+				"developer": "APIキー, トークン, 開発者",
+				"accountSlack": "Slack, 個人",
+				"instance": "サーバー, サインイン, メール, ユーザー, 管理者, 稼働状況, ワークスペース"
+			}
 		}
 	},
 	"navigation": {
@@ -5503,7 +5836,12 @@
 			"maintenance": "保全",
 			"glossary": "用語集",
 			"moduleIntrosShown": "モジュールの紹介が再び表示されます。",
-			"showModuleIntros": "モジュールの紹介を再表示"
+			"showModuleIntros": "モジュールの紹介を再表示",
+			"about": "Margaya について",
+			"aboutTitle": "Margaya について",
+			"aboutVersion": "バージョン {{version}}",
+			"aboutLicense": "Margaya は GNU Affero General Public License v3.0 のもとで提供されるフリーソフトウェアです。オープンソースのパッケージを基に構築されており、各パッケージにはそれぞれのライセンスが適用されます。",
+			"thirdPartyNotices": "第三者ライセンス表示"
 		},
 		"focus": {
 			"menuLabel": "通知を一時停止",
@@ -5683,6 +6021,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
+			},
+			"supplier_approval_requested": {
+				"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
+				"content": "仕入先の承認が依頼されました。承認または却下してください。"
 			}
 		},
 		"inbox": {
@@ -5826,7 +6168,8 @@
 				"purchase_order_late": "発注が納期遅れです",
 				"supplier_quote_declined": "仕入先が見積を辞退しました",
 				"supplier_quote_submitted": "仕入先から価格が届きました",
-				"operation_assigned": "があなたに作業を割り当てました"
+				"operation_assigned": "があなたに作業を割り当てました",
+				"supplier_approval_requested": "仕入先の承認依頼が届きました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -5854,7 +6197,8 @@
 				"close": "要約を閉じる",
 				"generating": "要約しています…"
 			},
-			"openOrder": "発注を開く"
+			"openOrder": "発注を開く",
+			"openSupplier": "仕入先を開く"
 		}
 	},
 	"activity": {
@@ -10451,6 +10795,55 @@
 			"chartError": "このレポートを読み込めませんでした",
 			"unpin": "{{name}} のホームへのピン留めを解除",
 			"showing": "{{total}} 件中 {{shown}} 件を表示中。残りはアナリティクスで確認できます。"
+		},
+		"plant": {
+			"title": "今日の工場",
+			"widgetTitle": "工場",
+			"late_other": "{{count}} 件遅延",
+			"loadError": "工場の数値を読み込めませんでした。",
+			"tiles": {
+				"workOrders": {
+					"title": "製造オーダー",
+					"caption": "本日期限",
+					"calm": "本日期限のものはありません"
+				},
+				"machines": {
+					"title": "機械",
+					"caption": "停止中",
+					"calm": "すべて稼働中"
+				},
+				"stock": {
+					"title": "在庫",
+					"caption": "発注点未満",
+					"calm": "最小在庫を下回る品目はありません"
+				},
+				"ncrs": {
+					"title": "NCR",
+					"caption": "未完了",
+					"calm": "未完了の NCR はありません"
+				},
+				"ship": {
+					"title": "出荷予定",
+					"caption": "本日期限",
+					"calm": "本日出荷するものはありません"
+				},
+				"deliveries": {
+					"title": "入荷予定",
+					"caption": "本日期限",
+					"calm": "本日期限のものはありません"
+				},
+				"myWork": {
+					"title": "自分の作業",
+					"caption": "未完了",
+					"calm": "あなたに割り当てられたものはありません"
+				}
+			},
+			"empty": {
+				"title": "表示できる工場アプリはまだありません",
+				"description": "「生産」や「在庫」などのアプリをオンにすると、その数値がここに表示されます。",
+				"askAdmin": "「生産」や「在庫」などのアプリをオンにするよう管理者に依頼してください。",
+				"action": "サイドバーをカスタマイズ"
+			}
 		}
 	},
 	"intake": {
@@ -25220,7 +25613,8 @@
 				"moreCenters_other": "ほか {{count}} 件の作業区",
 				"noPlan": "まだ計画がありません。",
 				"title": "生産スケジュール",
-				"unplanned": "未計画"
+				"unplanned": "未計画",
+				"nothingPlanned": "計画なし"
 			}
 		},
 		"editor": {
@@ -26017,7 +26411,8 @@
 			"previous": "前へ",
 			"reversal": "取消",
 			"reversed": "取消済み",
-			"title": "原価台帳"
+			"title": "原価台帳",
+			"noRate": "レートなし"
 		},
 		"lock": {
 			"timeRefused": "その日は原価計算のためロックされているため、時間を変更できません。"
@@ -26056,7 +26451,8 @@
 			"priceTime": "この時間のコストを計算",
 			"priceTimeDone": "時間のコストを計算しました",
 			"priceTimeError": "時間のコストを計算できませんでした。もう一度お試しください。",
-			"priceTimeNone": "コストを計算できる時間がありませんでした。該当する日を対象とするレートを追加するか、ロック日を前の日付に戻してください。"
+			"priceTimeNone": "コストを計算できる時間がありませんでした。該当する日を対象とするレートを追加するか、ロック日を前の日付に戻してください。",
+			"production": "製造オーダーの生産時間 {{amount}} を含みます。これは製造オーダー自身の原価台帳で計算されています。"
 		},
 		"projects": {
 			"actual": "実績",
@@ -26162,9 +26558,23 @@
 			"hours": "時間",
 			"label": "コスト",
 			"ownAndSubtasks_other": "このタスクに {{own}}、残りは {{count}} 件のサブタスクに計上されています。",
-			"unavailable": "利用不可"
+			"unavailable": "利用不可",
+			"production": "生産時間"
 		},
-		"title": "原価管理"
+		"title": "原価管理",
+		"exchange": {
+			"title": "為替レート",
+			"hint": "各通貨の1単位が、会社の通貨である {{company}} でいくらに相当するかを示します。上のレートが別の通貨の場合、製造オーダーはこれを使用します。各コストは使用したレートを保持します。",
+			"empty": "為替レートはまだありません。",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "通貨",
+			"rate": "{{company}} 換算額",
+			"add": "為替レートを追加",
+			"added": "為替レートを追加しました",
+			"deleted": "為替レートを削除しました",
+			"delete": "{{currency}} のレートを削除",
+			"saveError": "為替レートを保存できませんでした。"
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -26828,6 +27238,10 @@
 			"turnedOff": "オフ",
 			"turnOff": "オフにする",
 			"turnOn": "オンにする"
+		},
+		"webhookFamily": {
+			"label": "保全",
+			"description": "保全オーダーと、作業区の停止・復旧。コストは含みません。"
 		}
 	},
 	"quality": {
@@ -27133,7 +27547,12 @@
 			"note": "メモ",
 			"notePlaceholder": "保管場所や、この決定の理由",
 			"openItem": "品目 {{item}} を開く",
-			"save": "保存"
+			"save": "保存",
+			"holdSuggested": "ここにある材料は保留にすべきですが、指定した人にはロットを保留する権限がない可能性があります。今すぐ保留にしますか？",
+			"holdSuggestedAsk": "ここにある材料は保留にすべきです。ロットを保留できる人に保留を依頼してください。",
+			"holdSuggestedBadge": "保留を推奨",
+			"holdLots": "ロットを保留",
+			"lotsHeld": "ロットを保留しました"
 		},
 		"links": {
 			"add": "リンク",
@@ -27285,7 +27704,8 @@
 			"dispositionSetNamed": "が {{name}} の処置を決定しました: {{decision}}",
 			"lineAddedNamed": "が影響を受ける材料を追加しました: {{name}}",
 			"lineRemovedNamed": "が影響を受ける材料を削除しました: {{name}}",
-			"lineUpdatedNamed": "が影響を受ける材料を変更しました: {{name}}"
+			"lineUpdatedNamed": "が影響を受ける材料を変更しました: {{name}}",
+			"lotsHeld": "が指定されたロットを保留しました"
 		},
 		"list": {
 			"clearFilters": "フィルターをクリア",
@@ -27303,6 +27723,24 @@
 			"openedBy": "起票者",
 			"status": "ステータス",
 			"title": "不適合報告書"
+		},
+		"templates": {
+			"title": "NCR テンプレート",
+			"description": "繰り返し起きる問題のプリセットです。選ぶと新しい NCR に入力されますが、すべての項目はあとから変更できます。",
+			"empty": "テンプレートはまだありません。",
+			"add": "新しいテンプレート",
+			"newTitle": "新しい NCR テンプレート",
+			"editTitle": "NCR テンプレートを編集",
+			"dialogDescription": "毎回同じ内容だけを入力してください。新しい NCR にはこれらの値が入ります。",
+			"name": "テンプレート名",
+			"namePlaceholder": "例: 表面の傷",
+			"lineDescription": "最初の影響を受ける材料",
+			"notSet": "未設定",
+			"saved": "テンプレートを保存しました",
+			"editNamed": "{{name}} を編集",
+			"deleteNamed": "{{name}} を削除",
+			"use": "テンプレート",
+			"none": "テンプレートなし"
 		}
 	},
 	"records": {
@@ -27526,6 +27964,10 @@
 			"remove": "タグ {{tag}} を削除",
 			"saveFailed": "タグを保存できませんでした",
 			"title": "タグ"
+		},
+		"webhookFamily": {
+			"label": "アプリのレコード",
+			"description": "任意のアプリのレコードへのタスクのリンク、ファイルの追加、コメント。ID のみ。"
 		}
 	},
 	"approvalPolicies": {
@@ -27658,7 +28100,7 @@
 				"pending": "承認待ち",
 				"rejected": "却下"
 			},
-			"afterRejection": "下書きに戻し、指摘された点を変更してから、もう一度レビューに提出してください。",
+			"afterRejection": "下書きに戻りました。指摘された点を変更して再度レビューに提出するか、取り消してください。",
 			"decide": "承認または却下",
 			"lastReview": "前回のレビュー",
 			"view": "承認を開く"
@@ -28784,12 +29226,12 @@
 			"bomsWillChange": "部品表が {{name}} に切り替わります（明細: {{lines}}、品目: {{parents}}）。変更されない明細: {{skipped}}。",
 			"changeFrozen": "この品目は、レビュー中または承認済みの変更依頼に属しているため、凍結されています。変更するには、変更依頼を下書きに戻してください。",
 			"stillUsed": "{{name}} はまだ部品表で使用されています（明細: {{lines}}、品目: {{parents}}）。変更するまで、そのまま使用されます。",
-			"unitConverted": "{{name}} の現在の単位に換算している、またはレビュー中の部品表の明細があります（明細: {{lines}}）。先にそれらの明細を変更または削除してください。",
-			"unitInUse": "{{name}} は部品表で使用されています（明細: {{lines}}、品目: {{parents}}）。数量の数値はそのまま残り、新しい単位の数量として扱われます。",
 			"hasMovements": "{{name}} には在庫の入出庫があるため、単位と追跡方法は変更できません。代わりに新しい品目を作成してください。",
 			"inOpenStockWork": "{{name}} は、未完了の在庫伝票または棚卸に含まれています。先にそれを完了または削除してください。",
 			"onOpenOrders": "{{name}} は、この品目の単位に換算している発注に含まれています。先に発注を終了するか、明細を削除してください。",
-			"plannedInUnit": "{{name}} の最小在庫、かんばんカード、または仕入先の品目は、この品目の単位で入力されています。数値はそのまま残り、新しい単位での数量として扱われます。"
+			"plannedInUnit": "{{name}} の最小在庫、かんばんカード、または仕入先の品目は、この品目の単位で入力されています。数値はそのまま残り、新しい単位での数量として扱われます。",
+			"unitInBoms": "{{name}} は {{boms}} の BOM に含まれています。単位を変更する前に、それらの BOM から外してください。",
+			"unitInBomsMore_other": "{{name}} は {{boms}} ほか {{count}} 件の BOM に含まれています。単位を変更する前に、それらの BOM から外してください。"
 		},
 		"revision": {
 			"initial": "最初のリビジョン",
@@ -28804,7 +29246,10 @@
 			"obsoleted": "{{code}} を廃止しました",
 			"release": "リリース",
 			"released": "{{code}} をリリースしました",
-			"releasedOn": "リリース日 {{date}}"
+			"releasedOn": "リリース日 {{date}}",
+			"releaseTitle": "{{code}} をリリースしますか？",
+			"releaseDescription": "その番号の現行リビジョンになります。",
+			"useInBoms_other": "古いリビジョンを使っている {{count}} 件の BOM 明細でこのリビジョンを使う"
 		},
 		"role": {
 			"material": "使用",
@@ -28924,6 +29369,10 @@
 			"move": "このリビジョンを使用",
 			"moved_other": "部品表の明細 {{count}} 件がこのリビジョンを使用するようになりました",
 			"outdated_other": "部品表の明細 {{count}} 件が、まだこの品目の別のリビジョンを使用しています。"
+		},
+		"webhookFamily": {
+			"label": "品目",
+			"description": "品目の追加、変更、リリース、削除と、新しい製造方法。コストは含みません。"
 		}
 	},
 	"moduleIntro": {
@@ -29359,6 +29808,23 @@
 				"issueBore": "サンプル: 穴径が公差超過",
 				"issueSupplier": "サンプル: 仕入先ロットのハウジングに傷",
 				"projectName": "サンプル: 不適合"
+			},
+			"plant": {
+				"siteName": "サンプル工場",
+				"workCenterCut": "サンプル: レーザー切断機",
+				"workCenterAssembly": "サンプル: 組立作業台",
+				"partPlate": "サンプル: 鋼板 3 mm",
+				"partBolt": "サンプル: ボルト M6 × 20",
+				"partFoot": "サンプル: ゴム脚",
+				"productName": "サンプル: ブラケット組立品",
+				"operationCut": "板を切断して曲げる",
+				"operationAssemble": "ボルトと脚を取り付ける",
+				"binName": "サンプル: 部品棚",
+				"stockReference": "サンプルの初期在庫",
+				"supplierName": "サンプル仕入先",
+				"customerName": "サンプル顧客",
+				"projectName": "サンプル: 生産",
+				"machineName": "サンプル: レーザー切断機の信号"
 			}
 		},
 		"sampleData": {
@@ -29711,7 +30177,7 @@
 				"binsAll": "保管場所が未選択のため、拠点全体が棚卸の対象になります。",
 				"binsBelow": "選択した保管場所の下にあるものも、すべて対象になります。",
 				"blind": "ブラインド棚卸",
-				"blindHint": "棚卸のページに帳簿数量が表示されないため、数字を書き写すことを防げます。在庫一覧を開ける人は、そちらで引き続き確認できます。",
+				"blindHint": "棚卸をする人には帳簿数量が表示されないため、数字の書き写しを防げます。棚卸を計上できる管理者と在庫一覧では、引き続き表示されます。",
 				"cancel": "キャンセル",
 				"categories": "品目カテゴリ",
 				"create": "棚卸を作成",
@@ -29862,7 +30328,8 @@
 				"started": "開始",
 				"task": "タスク",
 				"title": "プロパティ",
-				"yes": "はい"
+				"yes": "はい",
+				"blindManager": "棚卸をする人には非表示。あなたには表示されます"
 			},
 			"search": "棚卸を検索",
 			"siteAll": "すべての拠点",
@@ -29910,12 +30377,12 @@
 				"whichBatch": "ロット",
 				"whichSerial": "シリアル番号"
 			},
-			"approvalBanner": "承認待ちです。承認されて計上されると、在庫が変わります。",
+			"approvalBanner": "承認待ちです。承認されると自動的に計上されます。",
 			"approvalPolicy": {
 				"description": "調整または廃棄は、在庫を変更する前に承認を待ちます。",
 				"name": "在庫調整"
 			},
-			"approvedBanner": "承認されました。計上すると在庫が変わります。",
+			"approvedBanner": "承認されましたが、その後在庫が変わったため自動で計上できませんでした。計上すると理由を確認できます。",
 			"audit": {
 				"category": "在庫",
 				"corrected": "計上済みの在庫伝票を訂正しました",
@@ -30020,7 +30487,8 @@
 				"shipped": "が発送しました",
 				"submitted": "が承認を依頼しました",
 				"voided": "が無効化しました: {{reason}}",
-				"withdrawn": "が下書きに戻しました"
+				"withdrawn": "が下書きに戻しました",
+				"autoPostRefused": "が承認しましたが、自動では計上できませんでした"
 			},
 			"inspection": {
 				"failed": "不合格",
@@ -30310,7 +30778,12 @@
 			"sourceWorkOrder": "製造オーダー",
 			"sourceReturn": "顧客からの返品",
 			"sourceSalesOrder": "受注",
-			"sourceServiceJob": "サービス案件"
+			"sourceServiceJob": "サービス案件",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} は承認されましたが計上されていません",
+				"notPostedContent": "送信後に在庫が変わりました。開いてもう一度計上してください。",
+				"notPostedVerb": "承認された調整が計上されませんでした"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "すでに補充を手配中です",
@@ -30836,7 +31309,10 @@
 				"below": "最小在庫割れ",
 				"in_stock": "在庫あり",
 				"negative": "マイナス在庫"
-			}
+			},
+			"expired": "期限切れ",
+			"expiredOf": "{{quantity}} 期限切れ",
+			"expiredIn": "{{quantity}} 期限切れ"
 		},
 		"tabs": {
 			"counts": "棚卸",
@@ -30847,7 +31323,11 @@
 			"settings": "設定",
 			"stock": "在庫"
 		},
-		"title": "在庫"
+		"title": "在庫",
+		"webhookFamily": {
+			"label": "在庫",
+			"description": "在庫伝票の計上・無効化・訂正、在庫移動の出荷、棚卸の計上。数量や金額は含みません。"
+		}
 	},
 	"itemCost": {
 		"cancel": "キャンセル",
@@ -31259,7 +31739,8 @@
 				"submit": "入荷処理",
 				"title": "{{number}} を入荷処理",
 				"toCome": "{{ordered}} のうち未入荷 {{quantity}}",
-				"usualLocation": "通常の保管場所"
+				"usualLocation": "通常の保管場所",
+				"savePrices": "これらの価格を仕入先の価格表に保存"
 			},
 			"release": {
 				"ask": "承認を依頼",
@@ -31365,6 +31846,10 @@
 			"withdraw": {
 				"description": "承認依頼が終了し、発注を再び変更できるようになります。",
 				"title": "発注の承認依頼を取り下げますか？"
+			},
+			"webhookFamily": {
+				"label": "発注",
+				"description": "発注の作成、確定、送付、確認、入荷、削除。価格は含みません。"
 			}
 		},
 		"public": {
@@ -31451,7 +31936,8 @@
 				"to": "{{supplier}} 御中",
 				"total": "合計",
 				"unitPrice": "単価",
-				"validUntil": "価格の有効期限"
+				"validUntil": "価格の有効期限",
+				"buyer": "購買担当者: {{name}}"
 			},
 			"retry": "再試行",
 			"tooMany": "試行回数が多すぎます。1分ほどお待ちいただいてから、もう一度お試しください。",
@@ -31860,7 +32346,9 @@
 				"description": "メンバーが購入を依頼する場所です。",
 				"project": "依頼用のプロジェクト",
 				"projectHint": "このプロジェクトの未完了タスクが、すべて「依頼」タブに表示されます。プロジェクト自体の動作は変わりません。",
-				"title": "購買依頼"
+				"title": "購買依頼",
+				"doneOnOrder": "発注したら依頼を完了にする",
+				"doneOnOrderHint": "発注が作成されると、依頼のタスクをプロジェクトの最初の完了カラムに移動します。発注とのリンクは残ります。"
 			},
 			"saved": "設定を保存しました",
 			"saveError": "設定を保存できませんでした。もう一度お試しください。",
@@ -32191,6 +32679,10 @@
 				"inactive": "使用停止",
 				"pending": "承認待ち",
 				"rejected": "却下"
+			},
+			"webhookFamily": {
+				"label": "仕入先",
+				"description": "仕入先の追加、変更、承認、削除。価格は含みません。"
 			}
 		},
 		"tabs": {
@@ -32697,7 +33189,7 @@
 			"noWork": "時間はまだありません",
 			"ofEstimate": "見積 {{amount}}",
 			"operations": "作業別",
-			"otherCurrency": "このオーダーの時間には原価が付きません。レートは {{rates}}、このオーダーは {{currency}} で、通貨換算は行われません。",
+			"otherCurrency": "このオーダーの時間には原価が付きません。レートは {{rates}}、このオーダーは {{currency}} で、両者をつなぐ為替レートがありません。「原価管理 → レート」で追加してください。",
 			"partUnpriced": "{{value}} の原価がまだありません",
 			"perPiece": "良品1個あたりの原価",
 			"planned": "計画 {{value}}",
@@ -33011,6 +33503,17 @@
 				"saved": "理由を保存しました。",
 				"since": "{{time}} に停止",
 				"title": "作業が止まった理由は？"
+			},
+			"down": {
+				"open": "機械停止",
+				"title": "{{name}} が停止中",
+				"hint": "保全にすぐ通知されます。ここでは新しい作業は開始されず、修理されるまで計画からこの機械が外されます。",
+				"note": "何が問題ですか？",
+				"send": "停止中にする",
+				"done": "{{name}} を停止中にしました。保全に通知されました。",
+				"already": "{{name}} はすでに停止中になっています。",
+				"noProject": "まだ保全に通知できません。保全の設定で現場からの依頼用のプロジェクトを選ぶよう、管理者に依頼してください。",
+				"failed": "機械を停止中にできませんでした。もう一度お試しください。"
 			}
 		},
 		"instructions": {
@@ -33429,7 +33932,11 @@
 				"takeBackOne": "{{number}} を取り消す",
 				"takeBackTitle": "{{number}} を取り消しますか？",
 				"takenBack": "取り消し済み",
-				"takenBackToast": "{{number}} を取り消しました"
+				"takenBackToast": "{{number}} を取り消しました",
+				"undo": "元に戻す",
+				"undoOne": "{{number}} を元に戻す",
+				"undoUntil": "自分の払い出しは {{time}} まで元に戻せます",
+				"undoDescription": "自分の払い出しは1時間以内なら元に戻せます。在庫に戻り、このオーダーから外れます。理由の入力は任意です。"
 			},
 			"picking": {
 				"action": "ピッキングリストを作成",
@@ -33906,7 +34413,12 @@
 			},
 			"search": "作業、オーダー、品目を検索",
 			"toTop": "先頭へ移動",
-			"up": "上へ移動"
+			"up": "上へ移動",
+			"statusMove": {
+				"refused": "{{name}} を {{status}} に移動できません。開始するには {{running}} に、一時停止するには {{paused}} にドラッグしてください。",
+				"started": "{{name}} を開始しました",
+				"paused": "{{name}} を一時停止しました"
+			}
 		},
 		"records": {
 			"cancel": "キャンセル",
@@ -34104,7 +34616,9 @@
 				"warn": "先に警告"
 			},
 			"requireStopReason": "作業が止まった理由を必ず尋ねる",
-			"requireStopReasonHint": "作業を一時停止すると、作業ページで先に理由が求められます。タイマーの停止が妨げられることはありません。"
+			"requireStopReasonHint": "作業を一時停止すると、作業ページで先に理由が求められます。タイマーの停止が妨げられることはありません。",
+			"backflushScrap": "廃棄品の材料も引き落とす",
+			"backflushScrapHint": "自動払い出しの材料は、廃棄品を含め製造したすべての個数分が在庫から引き落とされます。オフの場合は、受け入れた良品の分だけです。"
 		},
 		"status": {
 			"cancelled": "中止",
@@ -34190,7 +34704,16 @@
 			"waiting": "ご回答待ち"
 		},
 		"title": "ご注文",
-		"yourReference": "貴社参照番号 {{reference}}"
+		"yourReference": "貴社参照番号 {{reference}}",
+		"invoices": {
+			"title": "お支払いいただく請求書",
+			"open": "未払い",
+			"overdue": "支払期限超過",
+			"dated": "発行日 {{date}}",
+			"due": "支払期限 {{date}}",
+			"forOrder": "ご注文 {{number}} 分",
+			"total": "税込合計"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -34824,7 +35347,11 @@
 				"weeklyHours": "週の勤務時間",
 				"weeklyHoursHint": "個別の勤務時間が設定されていない人に使われます。",
 				"weekSignOff": "週次承認を行う",
-				"weekSignOffHint": "毎週の勤務時間を提出し、承認を受けます。"
+				"weekSignOffHint": "毎週の勤務時間を提出し、承認を受けます。",
+				"overtimePer": "残業の計算単位",
+				"overtimePerHint": "週: 週の予定時間を超えた時間。日: 各日の予定時間を超えた時間の合計。",
+				"perWeek": "週",
+				"perDay": "日"
 			},
 			"loading": "設定を読み込み中",
 			"name": "名前",
@@ -35037,6 +35564,10 @@
 				"label": "スキルの表示",
 				"list": "一覧",
 				"matrix": "マトリクス"
+			},
+			"order": {
+				"title": "スキル",
+				"hint": "このオーダーの作業でスキルを示した人のスキルを認定します。"
 			}
 		},
 		"tabs": {
@@ -35128,7 +35659,9 @@
 				"returned": "理由を確認し、{{day}} の週を修正して再提出してください。",
 				"returnedTitle": "あなたの週が差し戻されました",
 				"submitted": "{{day}} の週があなたの承認を待っています。",
-				"submittedTitle": "{{personName}} が週を提出しました"
+				"submittedTitle": "{{personName}} が週を提出しました",
+				"waitingTitle": "承認待ちの週があります",
+				"waiting_other": "提出された {{count}} 件の週があなたの承認を待っています。"
 			},
 			"perDay": "日別の時間",
 			"reopen": {
@@ -35599,6 +36132,12 @@
 			"webhookFamily": {
 				"description": "請求書が送付、入金、または無効になったとき。金額は含みません。",
 				"label": "請求書"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} の支払期限が過ぎています",
+				"overdueVerb": "請求書の支払期限が過ぎました",
+				"overdueContent": "{{customerName}} が支払期限までに支払っていません。",
+				"open": "請求書を開く"
 			}
 		},
 		"noAccess": {
@@ -36596,7 +37135,7 @@
 			"totals": {
 				"cost": "原価",
 				"from": "合計（最小）",
-				"fromHint": "複数の数量がある明細があります。各明細の最小数量で計算しています。",
+				"fromHint": "複数の数量がある明細があります。各明細の最も低い合計で計算しています。",
 				"internal": "原価を閲覧できる人だけに表示されます。",
 				"margin": "利益",
 				"subtotal": "小計",
@@ -36708,7 +37247,10 @@
 				"promisedDateHint": "すべての明細に約束納期がないと受注を確定できません。",
 				"terms": "受注の条件",
 				"workProject": "受注の作業用のプロジェクト",
-				"workProjectHint": "受注の明細から作成したタスクはここに入ります。"
+				"workProjectHint": "受注の明細から作成したタスクはここに入ります。",
+				"overShipment": "過剰出荷の許容範囲",
+				"overShipmentHint": "明細ごとに受注数量を超えて出荷できる割合（%）。0 の場合は受注数量を超えて出荷できません。",
+				"overShipmentUnavailable": "現在、許容範囲を読み込めません。後でもう一度お試しください。"
 			},
 			"pipeline": {
 				"description": "このプロジェクトのタスクはすべて商談です。列がステージになります。",
@@ -38143,6 +38685,625 @@
 			"webhookFamily": {
 				"description": "納入機器が追加、変更、移動、出荷、または廃止されたとき。",
 				"label": "納入機器"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "このワークスペースの用途は？",
+		"hint": "最初に使うアプリとホーム画面が決まります。あとから設定で変更できます。",
+		"kinds": {
+			"projects": {
+				"title": "プロジェクト",
+				"description": "チームで作業を計画し、追跡します。"
+			},
+			"manufacturing": {
+				"title": "製造",
+				"description": "工場を運営します: 品目、在庫、生産、品質。"
+			},
+			"both": {
+				"title": "両方",
+				"description": "プロジェクトと工場を1つのワークスペースで。"
+			}
+		},
+		"setting": {
+			"title": "ワークスペースの種類",
+			"description": "おすすめするアプリと、ホームで最初に開く画面を決めます。アプリは「サイドバーをカスタマイズ」で1つずつ切り替えられ、何かが削除されることはありません。",
+			"onlyAdmins": "管理者のみが変更できます。"
+		},
+		"switch": {
+			"title": "{{kind}} に切り替えますか？",
+			"description": "変更される内容は次のとおりです。何も削除されません。",
+			"turnOn": "オンになる",
+			"turnOff": "非表示",
+			"turnOffNote": "レコードは残ります。「サイドバーをカスタマイズ」でいつでもオンに戻せます。",
+			"kept": "オンのまま",
+			"noAppChange": "アプリは変わりません。ホームだけが変わります。",
+			"homePlant": "ホームは工場ダッシュボードで開きます。",
+			"homeWork": "ホームはあなたの作業で開きます。",
+			"confirm": "{{kind}} に切り替える",
+			"done": "このワークスペースの種類は {{kind}} になりました。",
+			"error": "ワークスペースの種類を変更できませんでした。もう一度お試しください。",
+			"previewError": "変更内容を読み込めませんでした。",
+			"neededBy": "{{app}} に必要です。"
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "作業",
+			"make": "製造",
+			"stock": "在庫",
+			"buy": "購買",
+			"sell": "販売",
+			"quality": "品質",
+			"maintenance": "保全",
+			"people": "人材"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "作業",
+			"make": "製造",
+			"stock": "在庫",
+			"buy": "購買",
+			"sell": "販売",
+			"quality": "品質",
+			"maintenance": "保全",
+			"people": "人材",
+			"admin": "管理",
+			"searchPlaceholder": "権限を検索",
+			"showAll": "すべてのアプリを表示",
+			"noMatches": "一致する権限はありません。",
+			"allInGroup": "このグループのすべて",
+			"allInGroupFor": "{{area}} のすべての権限",
+			"count_other": "{{count}} 件中 {{on}} 件オン"
+		},
+		"templates": {
+			"fromTemplate": "テンプレートから",
+			"menuLabel": "テンプレートから新しいロール",
+			"planner": {
+				"name": "計画担当者",
+				"description": "製造オーダー、スケジュール、稼働時間を計画します。"
+			},
+			"operator": {
+				"name": "作業者",
+				"description": "現場で作業を行い、作業指示書に従い、在庫を移動します。"
+			},
+			"warehouse": {
+				"name": "倉庫",
+				"description": "在庫の入庫、移動、棚卸、出庫を行います。"
+			},
+			"buyer": {
+				"name": "購買担当者",
+				"description": "仕入先、見積依頼、発注を扱います。"
+			},
+			"sales": {
+				"name": "営業",
+				"description": "顧客、価格表、見積書、受注を扱います。"
+			},
+			"technician": {
+				"name": "技術者",
+				"description": "サービス案件、返品、保全を行います。"
+			},
+			"quality_inspector": {
+				"name": "品質検査員",
+				"description": "NCR を起票して判定し、ロットを保留し、ゲージを校正します。"
+			},
+			"plant_manager": {
+				"name": "工場長",
+				"description": "メンバー、ロール、ワークスペース設定を除いて、工場を運営します。"
+			}
+		},
+		"matrix": {
+			"title": "権限マトリクス",
+			"description": "すべてのロールを並べて表示します。読み取り専用です。変更は上のロールで行ってください。",
+			"download": "CSV をダウンロード",
+			"area": "領域",
+			"resource": "リソース",
+			"permission": "権限",
+			"yes": "はい",
+			"no": "いいえ"
+		}
+	},
+	"tips": {
+		"none": "このページのヒントはまだありません。",
+		"card": {
+			"counter": "ヒント {{current}}/{{total}}",
+			"next": "次へ",
+			"back": "戻る",
+			"done": "完了",
+			"skip": "スキップ",
+			"never": "今後表示しない",
+			"offToast": "ページのヒントをオフにしました。「ヘルプ」から再びオンにできます。"
+		},
+		"help": {
+			"show": "このページのヒントを表示",
+			"turnOn": "ページのヒントを再びオンにする",
+			"turnedOn": "ページのヒントを再びオンにしました。"
+		},
+		"sets": {
+			"home": {
+				"rail": "このバーからワークスペースのすべての場所を開けます: <b>ホーム</b>、自分の作業、プロジェクト、オンになっているアプリ。",
+				"search": "<b>Ctrl K</b> を押すか、ここをクリックすると、何でも検索したりコマンドを実行したりできます。",
+				"widgets": "<b>ウィジェットを管理</b> をクリックして、ホームに表示する内容を選びます。"
+			},
+			"myWork": {
+				"tabs": "あなたに割り当てられたすべての作業が、期限ごとにまとめられています。ここで表示を切り替えます。"
+			},
+			"inbox": {
+				"tabs": "メンション、割り当て、更新がここに届きます。開くとその場所へ移動します。"
+			},
+			"projects": {
+				"new": "<b>プロジェクトを作成</b> をクリックして、テンプレートから、またはゼロからプロジェクトを始めます。"
+			},
+			"board": {
+				"views": "このプロジェクトの <b>ボード</b>、<b>リスト</b>、<b>カレンダー</b> などのビューを切り替えます。",
+				"add": "カラムの上部にある <b>+</b> をクリックすると、そこにタスクを追加できます。",
+				"filters": "<b>フィルター</b> と <b>表示</b> で、ボードを絞り込み、カードに表示する内容を選びます。"
+			},
+			"backlog": {
+				"views": "リストビューでは、すべてのタスクが1行ずつ表示されます。ここでビューを切り替えます。",
+				"filters": "<b>フィルター</b> と <b>表示</b> で、リストを絞り込み、表示するカラムを選びます。"
+			},
+			"task": {
+				"title": "タイトルや説明をクリックすると編集できます。変更は自動で保存されます。",
+				"properties": "ここでステータス、担当者、日付、ラベルを設定します。",
+				"activity": "ここにコメントします。<b>@</b> を入力すると誰かをメンションできます。"
+			},
+			"pages": {
+				"new": "<b>新しいページ</b> をクリックして、作業のそばにメモ、仕様、ガイドを書きます。"
+			},
+			"page": {
+				"editor": "<b>/</b> を入力すると、見出し、リスト、表、画像などを挿入できます。"
+			},
+			"whiteboards": {
+				"new": "<b>新しいホワイトボード</b> をクリックして、一緒にスケッチ、計画、ワークショップを行います。"
+			},
+			"whiteboard": {
+				"toolbar": "ここでツールを選びます: ペン、図形、付箋、テキスト、フレーム。"
+			},
+			"settings": {
+				"search": "名前で設定を検索できます。",
+				"nav": "設定はグループに分かれています: ワークスペース、作業、製造、セキュリティ、連携、アカウント。"
+			},
+			"inspections": {
+				"new": "<b>点検を開始</b> をクリックして、チェックリストに記入します。"
+			},
+			"inspection": {
+				"page": "各チェックに回答します。不合格のチェックからは NCR を起票できます。"
+			},
+			"assets": {
+				"new": "<b>追加</b> をクリックして、工具、機械、ロケーションを登録します。",
+				"search": "コードや名前で検索するか、ラベルをスキャンします。"
+			},
+			"assetsAsset": {
+				"sections": "資産の詳細、履歴、ファイルはこれらのセクションにあります。"
+			},
+			"itemsItems": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"new": "<b>新しい品目</b> をクリックして、部品、材料、製品を追加します。",
+				"search": "番号や名前で検索します。フィルターで種類やカテゴリを絞り込めます。"
+			},
+			"itemsCategories": {
+				"new": "<b>新しいカテゴリ</b> をクリックして、原材料や完成品などの単位で品目をグループ化します。"
+			},
+			"itemsChanges": {
+				"tab": "変更依頼では、設計変更とそのレビュー、リリースをまとめて管理します。"
+			},
+			"itemsFiles": {
+				"tab": "品目に添付されたすべての図面とファイルを1か所にまとめています。"
+			},
+			"itemsSettings": {
+				"tab": "品目の採番、単位、リリースのルールはここで設定します。"
+			},
+			"itemsItem": {
+				"sections": "部品表、工程順序、在庫、ファイル、履歴はこれらのセクションにあります。",
+				"release": "設計が製造できる状態になったら <b>リリース</b> をクリックします。"
+			},
+			"inventoryStock": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"receive": "<b>在庫を入庫</b> をクリックして、品物を入庫します。",
+				"search": "品目を検索すると、手持ちの数量、保管場所、ロットが分かります。"
+			},
+			"inventoryDocuments": {
+				"new": "<b>新しい伝票</b> をクリックして、在庫の入庫、移動、払い出し、調整を行います。"
+			},
+			"inventoryMovements": {
+				"tab": "すべての在庫の変動を新しい順に表示します。上書きされることはありません。"
+			},
+			"inventoryCounts": {
+				"new": "<b>新しい棚卸</b> をクリックして、棚や倉庫全体を棚卸します。"
+			},
+			"inventoryLocations": {
+				"new": "<b>新しい保管場所</b> をクリックして、倉庫、通路、棚番を追加します。"
+			},
+			"inventoryKanban": {
+				"new": "<b>新しいカード</b> をクリックすると、容器の在庫が少なくなったときに品目を補充できます。"
+			},
+			"inventorySettings": {
+				"tab": "在庫変更の理由、保管ルール、承認はここで設定します。"
+			},
+			"inventoryCount": {
+				"page": "数えた数量を入力します。差異は棚卸の完了時に計上されます。"
+			},
+			"inventoryDocument": {
+				"post": "明細を確認してから伝票を計上し、在庫を移動します。"
+			},
+			"inventoryBin": {
+				"page": "この保管場所にあるすべての品物を、ロットと数量とともに表示します。"
+			},
+			"inventoryScan": {
+				"scanner": "ラベルをスキャンするかコードを入力して、品目、保管場所、ロットを探します。"
+			},
+			"lotsLots": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"search": "ロット番号やシリアル番号を検索すると、どこから来てどこへ行ったかが分かります。",
+				"recall": "<b>リコールを開始</b> をクリックして、不良ロットをすべての顧客までたどります。"
+			},
+			"lotsRecalls": {
+				"recall": "<b>リコールを開始</b> をクリックして、ロットが渡ったすべての場所を見つけます。"
+			},
+			"lotsSettings": {
+				"tab": "ロットの採番と使用期限のルールはここで設定します。"
+			},
+			"lotsLot": {
+				"sections": "ロットの出どころ、行き先、品質チェック。"
+			},
+			"lotsRecall": {
+				"page": "ロットが渡ったすべての場所を順に処理し、それぞれ完了にします。"
+			},
+			"maintenanceOrders": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"new": "機械の修理が必要なときは <b>オーダーを起票</b> をクリックします。",
+				"search": "オーダーを検索します。フィルターで未完了、遅延、自分のものを表示できます。"
+			},
+			"maintenancePlans": {
+				"new": "日付や稼働時間で繰り返す保全には <b>計画を追加</b> をクリックします。"
+			},
+			"maintenanceWorkCenters": {
+				"new": "作業を行う機械やステーションごとに <b>作業区を追加</b> をクリックします。"
+			},
+			"maintenanceMachines": {
+				"new": "<b>機械を追加</b> をクリックすると、機械が稼働中・停止中を自動で報告できるようになります。"
+			},
+			"maintenanceProcesses": {
+				"new": "溶接や塗装などの作業の種類ごとに <b>工程を追加</b> をクリックします。"
+			},
+			"maintenanceFailureModes": {
+				"tab": "機械の故障の仕方に名前を付けると、修理を原因別に集計できます。"
+			},
+			"maintenanceKpis": {
+				"tab": "機械ごとの稼働率、修理時間、故障間隔。"
+			},
+			"maintenanceSettings": {
+				"tab": "保全のプロジェクト、重大度、通知はここで設定します。"
+			},
+			"maintenanceOrder": {
+				"sections": "このオーダーの作業、部品、時間、履歴。"
+			},
+			"maintenancePlan": {
+				"edit": "<b>編集</b> をクリックして、作業の周期を変更します。"
+			},
+			"maintenanceRequest": {
+				"form": "どの機械で何が問題かを伝えてください。チームにすぐ届きます。"
+			},
+			"maintenanceScoreboard": {
+				"page": "壁掛け画面向けの、未完了のオーダー、遅れている作業、停止中の機械。"
+			},
+			"maintenanceWorkCenter": {
+				"new": "<b>オーダーを起票</b> をクリックして、この作業区の問題を報告します。",
+				"sections": "オーダー、計画、機械の状態、ファイルはこれらのセクションにあります。"
+			},
+			"productionOrders": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"new": "<b>新しい製造オーダー</b> をクリックして、作業を計画します。",
+				"more": "<b>その他</b> から複数のオーダーをまとめてリリースできます。"
+			},
+			"productionQueue": {
+				"tab": "各作業区で次に行う作業です。カードをドラッグして順番を変更します。",
+				"floor": "<b>現場</b> をクリックすると、作業者向けの大きなボタンの画面が開きます。"
+			},
+			"productionInstructions": {
+				"new": "<b>新しい作業指示書</b> をクリックして、写真とチェック付きの手順書を作成します。"
+			},
+			"productionDashboard": {
+				"tab": "生産量、遅れているオーダー、理由別の停止をリアルタイムで表示します。"
+			},
+			"productionSettings": {
+				"tab": "生産用のプロジェクト、理由、現場のルールはここで設定します。"
+			},
+			"productionOrder": {
+				"sections": "このオーダーの作業、材料、出来高、原価。",
+				"release": "<b>リリース</b> をクリックして、オーダーを現場に渡します。"
+			},
+			"productionFloor": {
+				"list": "作業をタップして開始します。手袋をしたままでも押せる大きなボタンです。"
+			},
+			"productionOperation": {
+				"controls": "<b>段取りを開始</b> または <b>作業を開始</b> をタップし、必要に応じて一時停止して、最後に <b>終了</b> をタップします。良品と廃棄品の数は作業しながら報告します。"
+			},
+			"productionRun": {
+				"page": "この作業実績の個数、時間、チェック。"
+			},
+			"productionUnit": {
+				"page": "シリアル管理された1台: その手順、チェック、履歴。"
+			},
+			"productionInstruction": {
+				"sections": "手順、バージョン、使用箇所。"
+			},
+			"purchasingOrders": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"new": "<b>新しい発注</b> をクリックして、仕入先から購入します。",
+				"search": "番号、仕入先、品目で発注を検索します。"
+			},
+			"purchasingRequests": {
+				"new": "<b>新しい依頼</b> をクリックして、購入してほしいものを依頼します。"
+			},
+			"purchasingSuppliers": {
+				"new": "<b>新しい仕入先</b> をクリックして、購入先を追加します。"
+			},
+			"purchasingQuotes": {
+				"new": "ここで仕入先に価格を問い合わせ、回答を並べて比較します。"
+			},
+			"purchasingDashboard": {
+				"tab": "未完了の発注、遅れている入荷、支出をひと目で確認できます。"
+			},
+			"purchasingSettings": {
+				"tab": "採番、承認、仕入先リンクはここで設定します。"
+			},
+			"purchasingOrder": {
+				"send": "発注を仕入先に送付し、品物が届いたら入荷処理をします。"
+			},
+			"purchasingQuote": {
+				"page": "仕入先の価格を入力するか、リンクから仕入先に回答してもらいます。"
+			},
+			"purchasingRfq": {
+				"sections": "依頼した品目、依頼先の仕入先、その回答。"
+			},
+			"purchasingSupplier": {
+				"sections": "仕入先の担当者、品目、発注、ファイル。"
+			},
+			"qualityIssues": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"new": "<b>新しいNCR</b> をクリックして、不良や苦情を記録します。"
+			},
+			"qualityActions": {
+				"tab": "すべての NCR の是正処置を、担当者と期限とともに表示します。"
+			},
+			"qualityGauges": {
+				"new": "<b>ゲージを追加</b> をクリックして、測定器とその校正を管理します。"
+			},
+			"qualityDashboard": {
+				"tab": "未完了の NCR、原因、遅れている処置をリアルタイムで表示します。"
+			},
+			"qualitySettings": {
+				"tab": "NCR の種類、テンプレート、通知はここで設定します。"
+			},
+			"qualityIssue": {
+				"sections": "何が起きたか、判定、処置、ファイル。"
+			},
+			"qualityGauge": {
+				"page": "校正のたびにここに記録します。期限切れのゲージには印が付きます。"
+			},
+			"costingProjects": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
+				"tab": "各プロジェクトの予算と、これまでにかかった時間と経費のコストを比較します。"
+			},
+			"costingExpenses": {
+				"new": "<b>経費を追加</b> をクリックして、時間以外のコストを記録します。"
+			},
+			"costingRates": {
+				"new": "1時間あたりのコストを、人ごとまたはロールごとに設定します。"
+			},
+			"costingExports": {
+				"tab": "会計用にコストをファイルでダウンロードします。"
+			},
+			"costingSettings": {
+				"tab": "通貨とコストのルールはここで設定します。"
+			},
+			"costingProject": {
+				"page": "このプロジェクトの予算、支出、見通し。"
+			},
+			"salesOrders": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"new": "<b>新しい受注</b> をクリックして、顧客が購入した内容を登録します。",
+				"search": "番号、顧客、品目で受注を検索します。"
+			},
+			"salesQuotes": {
+				"new": "<b>新しい見積書</b> をクリックして、顧客に価格を提示します。"
+			},
+			"salesInvoices": {
+				"new": "<b>新しい請求書</b> をクリックして、顧客に請求します。"
+			},
+			"salesCustomers": {
+				"new": "<b>新しい顧客</b> をクリックして、販売先を追加します。"
+			},
+			"salesPipeline": {
+				"new": "<b>新しい商談</b> をクリックして、受注になる前の商談を追跡します。"
+			},
+			"salesPrices": {
+				"new": "顧客別や通貨別の価格には <b>新しい価格表</b> をクリックします。"
+			},
+			"salesDashboard": {
+				"tab": "未完了の受注、遅れている明細、今月の出荷。"
+			},
+			"salesSettings": {
+				"tab": "販売の採番、ルール、理由はここで設定します。"
+			},
+			"salesCustomer": {
+				"sections": "顧客の担当者、住所、書類、ファイル。"
+			},
+			"salesOrder": {
+				"confirm": "内容が正しければ受注を確定し、一括または分割で出荷します。"
+			},
+			"salesQuote": {
+				"send": "見積書を送付します。顧客はリンクから承諾できます。"
+			},
+			"salesInvoice": {
+				"send": "請求書を送付し、入金されたら支払済みにします。"
+			},
+			"salesPriceList": {
+				"page": "この価格表に品目と数量別の価格を追加します。"
+			},
+			"serviceJobs": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"new": "修理や訪問には <b>新しい案件</b> をクリックします。",
+				"search": "番号、顧客、機器で案件を検索します。"
+			},
+			"serviceDispatch": {
+				"new": "<b>訪問を計画</b> をクリックするか、案件を担当者と日付にドラッグします。"
+			},
+			"serviceUnits": {
+				"new": "顧客先にある製品を保証とともに登録するには、<b>新しい納入機器</b> をクリックします。"
+			},
+			"serviceReturns": {
+				"new": "顧客から返送があったら <b>新しい返品</b> をクリックします。"
+			},
+			"serviceCustomers": {
+				"new": "<b>新しい顧客</b> をクリックして、サービス対象の顧客を追加します。"
+			},
+			"serviceInvoices": {
+				"new": "<b>新しい請求書</b> をクリックして、完了した案件を請求します。"
+			},
+			"serviceSettings": {
+				"tab": "案件用のプロジェクト、ステータス、顧客向けメールはここで設定します。"
+			},
+			"serviceJob": {
+				"sections": "この案件の問題、所見、部品、時間、概算見積。"
+			},
+			"serviceUnit": {
+				"sections": "機器の保証、案件、返品、ファイル。"
+			},
+			"serviceReturn": {
+				"page": "返品を受け入れてから、明細ごとに修理、在庫、交換、廃棄を決めます。"
+			},
+			"serviceFloor": {
+				"list": "今日のあなたの案件です。タップして開始します。"
+			},
+			"serviceFloorJob": {
+				"page": "時間、メモ、写真、部品を記録してから、案件を完了にします。"
+			},
+			"peoplePeople": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"profile": "<b>自分のプロフィール</b> をクリックして、自分の情報を入力します。",
+				"search": "名前、部署、スキルで人を検索します。"
+			},
+			"peopleSkills": {
+				"new": "<b>新しいスキル</b> をクリックし、保有者と有効期限を指定します。"
+			},
+			"peopleAbsences": {
+				"new": "休暇や病欠には <b>休暇を追加</b> をクリックします。理由は非公開のままです。"
+			},
+			"peopleAttendance": {
+				"clock": "<b>出退勤の打刻</b> をクリックして、1日の始業・終業を記録します。"
+			},
+			"peopleWeeks": {
+				"tab": "ここで週を提出します。マネージャーが承認します。"
+			},
+			"peopleSettings": {
+				"tab": "部署、シフト、残業のルールはここで設定します。"
+			},
+			"peoplePerson": {
+				"sections": "この人のプロフィール、スキル、休暇、勤務時間。"
+			},
+			"peopleSkill": {
+				"page": "このスキルの保有者、レベル、有効期限。"
+			},
+			"peopleClock": {
+				"clock": "タップして出勤・退勤を打刻します。打刻を忘れたら修正を依頼してください。"
+			},
+			"schedulingTimeline": {
+				"intro": "このアプリの最初のステップです。終わったものにチェックを付けて始めましょう。",
+				"tab": "作業区ごとに計画されたすべての作業です。クリックすると、そこに配置された理由が分かります。",
+				"plan": "大きな変更の後は <b>再計画</b> をクリックします。計画は自動でも更新されます。"
+			},
+			"schedulingBoard": {
+				"tab": "日ごとのカラムで表示した計画で、作業ごとに1枚のカードです。"
+			},
+			"schedulingStaffing": {
+				"copy": "<b>先週をコピー</b> をクリックしてから、人を作業区にドラッグします。"
+			},
+			"schedulingCapacity": {
+				"tab": "作業区と週ごとの、利用可能な時間と予約済みの時間。"
+			},
+			"schedulingSettings": {
+				"tab": "稼働時間、休日、計画のルールはここで設定します。"
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "会社",
+				"plant": "工場",
+				"start": "最初の品目"
+			},
+			"saveContinue": "保存して続行",
+			"company": {
+				"title": "会社について教えてください",
+				"subtitle": "注文書、見積書、請求書にはこの情報が印刷されます。",
+				"name": "会社名",
+				"namePlaceholder": "株式会社サンプル製作所",
+				"nameRequired": "会社名を入力してください。",
+				"currency": "通貨",
+				"currencyHint": "3文字のコード。例: JPY、USD。",
+				"currencyInvalid": "USD のような3文字のコードを使用してください。",
+				"saved": "会社情報を保存しました",
+				"error": "会社情報を保存できませんでした。もう一度お試しください。"
+			},
+			"plant": {
+				"title": "最初の拠点と作業区",
+				"subtitle": "拠点は工場や建物のことです。作業区は、作業を行う機械やステーションのことです。",
+				"siteName": "拠点名",
+				"siteDefault": "本社工場",
+				"siteHint": "拠点はあとから設定で追加できます。",
+				"siteRequired": "拠点名を入力してください。",
+				"workCenter": "最初の作業区",
+				"workCenterPlaceholder": "CNC フライス盤",
+				"workCenterHint": "機械かステーションを1つ入力してください。残りはあとで追加できます。",
+				"workCenterRequired": "最初の作業区の名前を入力してください。",
+				"siteCreated": "拠点を作成しました",
+				"workCenterCreated": "作業区を作成しました",
+				"error": "拠点または作業区を保存できませんでした。もう一度お試しください。"
+			},
+			"start": {
+				"title": "最初の品目を追加するか、先に見て回りましょう",
+				"subtitle": "品目とは、製造または購入する部品や製品のことです。",
+				"firstItem": "最初の品目",
+				"itemName": "品目名",
+				"itemPlaceholder": "鋼製ブラケット",
+				"itemRequired": "品目名を入力してください。",
+				"supply": "どのように調達しますか？",
+				"supplyMake": "自社で製造する",
+				"supplyBuy": "購入する",
+				"addItem": "品目を追加",
+				"itemCreated": "品目を追加しました",
+				"itemError": "品目を追加できませんでした。もう一度お試しください。"
+			},
+			"sample": {
+				"title": "サンプル工場を読み込む",
+				"body": "品目の例、部品表、工程順序、作業区、在庫、顧客、仕入先、製造オーダー、機械が含まれます。終わったら1クリックですべて削除できます。",
+				"load": "サンプル工場を読み込む",
+				"loading": "サンプル工場を読み込んでいます…",
+				"loaded": "サンプル工場を読み込みました",
+				"error": "サンプル工場を読み込めませんでした。もう一度お試しください。",
+				"remove": "サンプルデータを削除",
+				"removed": "サンプルデータを削除しました",
+				"removeError": "サンプルデータを削除できませんでした。もう一度お試しください。",
+				"kept_other": "{{count}} 件のサンプルレコードは使用中のため残しました。",
+				"confirmTitle": "サンプル工場を削除しますか？",
+				"confirmBody": "品目の例、オーダー、在庫などのサンプルレコードが削除されます。あなた自身のレコードは残ります。"
+			},
+			"notice": {
+				"title": "このワークスペースにはサンプル工場があります",
+				"body": "見て回ったら、1クリックでサンプルレコードを削除できます。"
+			},
+			"done": {
+				"company": "会社情報を保存しました",
+				"plant": "拠点 {{site}}、作業区 {{workCenter}}",
+				"item": "最初の品目: {{name}}",
+				"sample": "サンプル工場を読み込みました",
+				"open": "工場ダッシュボードを開く",
+				"hint": "各ページでは、初めて開いたときにいくつかのヒントが表示されます。「ヘルプ → このページのヒントを表示」でもう一度表示できます。"
 			}
 		}
 	}

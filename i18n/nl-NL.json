@@ -2567,7 +2567,11 @@
 				"service_job": "Serviceopdrachten",
 				"service_return": "Retouren",
 				"service_unit": "Klantinstallaties",
-				"skill": "Vaardigheden"
+				"skill": "Vaardigheden",
+				"sales_price": "Verkoopprijzen",
+				"time_week": "Wekelijkse goedkeuring",
+				"calendar": "Werktijden",
+				"machine_signal": "Machines"
 			},
 			"permissions": {
 				"project": {
@@ -3156,6 +3160,10 @@
 					"cancel": {
 						"label": "Werkorders annuleren",
 						"description": "Werkorders annuleren die niet meer worden afgemaakt."
+					},
+					"supervise": {
+						"label": "Toezicht houden op werkorders",
+						"description": "Een werkinstructie afronden terwijl verplichte stappen nog openstaan, met een reden die wordt bewaard."
 					}
 				},
 				"work_instruction": {
@@ -3170,6 +3178,228 @@
 					"manage": {
 						"label": "Werkinstructies beheren",
 						"description": "Werkinstructies schrijven, publiceren en archiveren."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Klanten aanmaken",
+						"description": "Klanten toevoegen."
+					},
+					"read": {
+						"label": "Klanten bekijken",
+						"description": "Klanten, hun contactpersonen en adressen bekijken."
+					},
+					"update": {
+						"label": "Klanten bewerken",
+						"description": "Klanten, contactpersonen, adressen en artikelnummers wijzigen. Voor prijslijsten is ook het recht nodig om verkoopprijzen te bekijken."
+					},
+					"delete": {
+						"label": "Klanten verwijderen",
+						"description": "Klanten zonder documenten verwijderen."
+					},
+					"share": {
+						"label": "Delen met klanten",
+						"description": "Portaallinks maken en aangeven welke bestanden een klant mag openen."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "Verkoopprijzen bekijken",
+						"description": "Prijzen, kortingen en totalen op offertes, orders en prijslijsten bekijken. Voor marges is ook het recht nodig om kosten te bekijken."
+					},
+					"update": {
+						"label": "Prijslijsten bewerken",
+						"description": "Prijslijsten en hun prijzen wijzigen, en de standaardverkoopprijs van een artikel."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Offertes aanmaken",
+						"description": "Offertes en verkoopkansen aanmaken."
+					},
+					"read": {
+						"label": "Offertes bekijken",
+						"description": "Offertes en de verkoopkansen bekijken."
+					},
+					"update": {
+						"label": "Offertes bewerken",
+						"description": "Conceptoffertes bewerken en nieuwe revisies maken."
+					},
+					"delete": {
+						"label": "Offertes verwijderen",
+						"description": "Conceptoffertes verwijderen."
+					},
+					"send": {
+						"label": "Offertes versturen",
+						"description": "Offertes versturen, het antwoord van de klant vastleggen en een offerte omzetten in een order."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Verkooporders aanmaken",
+						"description": "Verkooporders aanmaken."
+					},
+					"read": {
+						"label": "Verkooporders bekijken",
+						"description": "Verkooporders bekijken en zien wat er is verzonden."
+					},
+					"update": {
+						"label": "Verkooporders bewerken",
+						"description": "Orders bewerken en het werk starten dat hun regels produceert."
+					},
+					"delete": {
+						"label": "Verkooporders verwijderen",
+						"description": "Conceptorders verwijderen."
+					},
+					"confirm": {
+						"label": "Verkooporders bevestigen",
+						"description": "Orders bevestigen, zodat ze verzonden en gefactureerd kunnen worden."
+					},
+					"close": {
+						"label": "Verkooporders sluiten",
+						"description": "Orders sluiten, annuleren en heropenen."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Facturen aanmaken",
+						"description": "Facturen aanmaken op basis van orders en serviceopdrachten."
+					},
+					"read": {
+						"label": "Facturen bekijken",
+						"description": "Facturen bekijken en zien wat klanten nog moeten betalen."
+					},
+					"update": {
+						"label": "Facturen bewerken",
+						"description": "Conceptfacturen bewerken en verwijderen."
+					},
+					"send": {
+						"label": "Facturen versturen",
+						"description": "Facturen versturen, als betaald markeren en ongeldig maken."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Serviceopdrachten aanmaken",
+						"description": "Serviceopdrachten openen."
+					},
+					"read": {
+						"label": "Serviceopdrachten bekijken",
+						"description": "Serviceopdrachten bekijken in projecten die zichtbaar zijn."
+					},
+					"update": {
+						"label": "Serviceopdrachten bewerken",
+						"description": "Opdrachten bewerken, onderdelen en werk vastleggen en ze afronden."
+					},
+					"delete": {
+						"label": "Serviceopdrachten verwijderen",
+						"description": "Serviceopdrachten verwijderen waarop niets is vastgelegd."
+					},
+					"dispatch": {
+						"label": "Serviceopdrachten inplannen",
+						"description": "Plannen wie naar welke opdracht gaat en wanneer."
+					},
+					"bill": {
+						"label": "Serviceopdrachten factureren",
+						"description": "Bekijken en wijzigen wat een opdracht de klant kost, voorcalculaties versturen en de factuur ervan maken."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Klantinstallaties aanmaken",
+						"description": "Producten toevoegen die klanten in bezit hebben."
+					},
+					"read": {
+						"label": "Klantinstallaties bekijken",
+						"description": "De producten bekijken die klanten in bezit hebben, met hun garantie en geschiedenis."
+					},
+					"update": {
+						"label": "Klantinstallaties bewerken",
+						"description": "Installaties, hun garantie en de eigenaar ervan wijzigen."
+					},
+					"delete": {
+						"label": "Klantinstallaties verwijderen",
+						"description": "Installaties zonder geschiedenis verwijderen."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Retouren aanmaken",
+						"description": "Retouren openen."
+					},
+					"read": {
+						"label": "Retouren bekijken",
+						"description": "Bekijken wat klanten terugsturen."
+					},
+					"update": {
+						"label": "Retouren bewerken",
+						"description": "Retouren ontvangen en beslissen wat ermee gebeurt."
+					},
+					"delete": {
+						"label": "Retouren verwijderen",
+						"description": "Retouren verwijderen die niet zijn ontvangen."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "Personeel bekijken",
+						"description": "Profielen, afdelingen, diensten en afwezigen bekijken. Nooit de reden."
+					},
+					"update": {
+						"label": "Personeel bewerken",
+						"description": "Profielen, afdelingen, diensten, afwezigheden en profielvelden wijzigen."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "Vaardigheden bekijken",
+						"description": "Vaardigheden bekijken, wie ze heeft en tot wanneer."
+					},
+					"update": {
+						"label": "Vaardigheden bewerken",
+						"description": "Vaardigheden toevoegen, vastleggen wie ze heeft en welk werk ze vereist."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "Aanwezigheid bekijken",
+						"description": "De kloktijden van iedereen bekijken. Iedereen ziet altijd zijn eigen tijden."
+					},
+					"update": {
+						"label": "Aanwezigheid corrigeren",
+						"description": "Kloktijden toevoegen en corrigeren, met een reden."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Weken goedkeuren",
+						"description": "De week van iedereen goedkeuren en heropenen. Leidinggevenden kunnen dat altijd voor hun eigen mensen."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "Werktijden beheren",
+						"description": "Feestdagen, vestigingskalenders en werkplektijden wijzigen."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "De planning bekijken",
+						"description": "Het plan, de belasting per werkplek en de bezettingsplanning bekijken."
+					},
+					"update": {
+						"label": "De planning bewerken",
+						"description": "Orders inplannen, vastzetten en herschikken, en plannen wie waar werkt."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "Machines bekijken",
+						"description": "Bekijken wat elke machine nu doet en wat hij heeft gedaan."
+					},
+					"manage": {
+						"label": "Machinesignalen beheren",
+						"description": "Machines koppelen, hun sleutels vervangen en tijd toewijzen die niemand heeft geclaimd."
 					}
 				}
 			},
@@ -5327,6 +5557,109 @@
 			"search": "Permissies zoeken",
 			"title": "Wie mag wat",
 			"via": "Via de rol {{role}}"
+		},
+		"hub": {
+			"readOnly": "Alleen beheerders kunnen dit wijzigen.",
+			"projectSettings": "Projectinstellingen",
+			"overview": {
+				"nav": "Alle instellingen",
+				"description": "Alle instellingen van je werkruimte, de apps en je account op één plek. Zoek of kies een groep.",
+				"open": "Naar alle instellingen",
+				"manageApps": "Apps in- of uitschakelen"
+			},
+			"groups": {
+				"workspace": "Werkruimte",
+				"workspaceDescription": "Naam, bedrijfsgegevens, leden, nummering en je gegevens.",
+				"work": "Werk",
+				"workDescription": "Hoe projecten en taken verlopen: labels, goedkeuringen en automatisering.",
+				"manufacturing": "Productie",
+				"manufacturingDescription": "Vestigingen, eenheden en de instellingen van elke app die je gebruikt.",
+				"security": "Beveiliging en toegang",
+				"securityDescription": "Rollen en rechten, gedeelde apparaten en het auditlog.",
+				"integrations": "Integraties",
+				"integrationsDescription": "Webhooks, Slack, AI en agents.",
+				"account": "Account",
+				"accountDescription": "Je profiel, taal, meldingen en aanmelden.",
+				"instance": "Instantie",
+				"instanceDescription": "De hele server: aanmelden, e-mail, gebruikers en status."
+			},
+			"search": {
+				"label": "Instellingen doorzoeken",
+				"placeholder": "Instellingen doorzoeken",
+				"clear": "Zoekopdracht wissen",
+				"results": "Gevonden instellingen",
+				"empty": "Geen instellingen gevonden",
+				"emptyHint": "Probeer een ander woord, zoals valuta, papier of tijdzone."
+			},
+			"palette": {
+				"group": "Instellingen"
+			},
+			"module": {
+				"openApp": "{{app}} openen",
+				"unknown": "Hier is geen instellingenpagina. Misschien hoort die bij een app die niet in deze versie zit.",
+				"offTitle": "{{app}} staat uit",
+				"offDescription": "Schakel het in via Zijbalk aanpassen om het te gebruiken en de instellingen te wijzigen.",
+				"noAccessTitle": "Je kunt deze instellingen niet zien",
+				"noAccessDescription": "Je rol omvat {{app}} niet. Vraag een beheerder als je het nodig hebt."
+			},
+			"documents": {
+				"title": "Documenten",
+				"description": "Hoe elke pdf wordt afgedrukt: offertes, orders, facturen, inkooporders, bonnen en rapporten.",
+				"paper": "Papierformaat",
+				"paperDescription": "Automatisch volgt de tijdzone van de werkruimte. Zonder ingestelde tijdzone bepaalt de taal van elke lezer het formaat. Een al verzonden document behoudt zijn papierformaat.",
+				"paperA4": "A4",
+				"paperLetter": "Letter (VS)",
+				"paperAutoIs": "Automatisch ({{paper}})",
+				"paperAutoReader": "Automatisch (op basis van taal)",
+				"paperSaved": "Papierformaat opgeslagen",
+				"paperSaveError": "Het papierformaat is niet opgeslagen. Probeer het opnieuw.",
+				"companyElsewhere": "De naam, het adres en het btw-nummer van je bedrijf staan op één plek, Instellingen → Algemeen, en worden op elk document afgedrukt.",
+				"openGeneral": "Bedrijfsgegevens openen"
+			},
+			"keywords": {
+				"general": "naam, beschrijving, type werkruimte, projecten, productie, tijdzone, werkdagen, feestdagen, openbare pagina's, e-mails, bedrijf, adres, btw, belasting, valuta, papier, A4, Letter, pdf, documenten, verwijderen, verlaten, eigenaar",
+				"members": "mensen, uitnodigen, gebruikers, team, verwijderen",
+				"numbering": "nummers, reeks, voorvoegsel, codes",
+				"billing": "abonnement, plan, factuur, betaling",
+				"exports": "exporteren, downloaden, CSV, gegevens",
+				"backups": "back-up, herstellen, kopie",
+				"trash": "verwijderd, herstellen, prullenbak",
+				"projects": "werkstroom, kolommen, statussen, inschattingen, intake, zichtbaarheid, integraties, GitHub, informatieschermen, wallboards",
+				"labels": "tags, kleuren",
+				"approvals": "goedkeuringsbeleid, goedkeurders, aftekenen",
+				"automation": "regels, triggers, automatisch",
+				"aiSkills": "AI, vaardigheden, prompts",
+				"aiMemory": "AI, geheugen, notities",
+				"sites": "fabrieken, magazijnen, kantoren, locaties, vestigingen",
+				"units": "maateenheden, omrekening, metrisch, imperiaal",
+				"items": "onderdelen, vrijgave, revisies, aangepaste velden, nummermodus",
+				"production": "werkorders, werkvloer, bewerkingen, stilstanden, redenen, backflush",
+				"scheduling": "plan, kalender, werktijden, feestdagen, capaciteit",
+				"inventory": "voorraad, extra verzenden, tolerantie, tellingen, locaties, overboekingen, houdbaarheid",
+				"lots": "partijen, batches, serienummers, traceerbaarheid, terugroepactie",
+				"purchasing": "leveranciers, inkooporders, ontvangst, tolerantie, aanvragen, links, aangepaste velden",
+				"sales": "klanten, offertes, orders, facturen, prijslijsten, voorwaarden, btw, extra verzenden, verkoopkansen, regels, redenen",
+				"service": "serviceopdrachten, garantie, voorcalculaties, inzetplanning, retouren",
+				"quality": "afwijkingsrapport, NCR, inspecties, meetmiddelen, kalibratie",
+				"maintenance": "machines, werkplekken, aanvragen, preventief",
+				"people": "afdelingen, diensten, vaardigheden, overuren, afwezigheid, weken, aangepaste velden",
+				"costing": "valuta, factureerbaar, vergrendeldatum, tarieven, kosten",
+				"roles": "permissies, rechten, toegang, beheerder, lid, kijker",
+				"sharedDevices": "kiosk, tablet, pincode, PIN, werkvloer, operators",
+				"aiGovernance": "AI, beleid, privacy, gegevens, budget",
+				"auditLog": "geschiedenis, logboek, wie heeft gewijzigd",
+				"webhooks": "webhook, gebeurtenissen, HTTP, API",
+				"slack": "Slack, chat, meldingen",
+				"ai": "AI, modellen, aanbieder",
+				"agents": "AI, agents, connectoren, MCP",
+				"information": "profiel, naam, foto, e-mail",
+				"preferences": "taal, thema, donker, licht, tijdzone, begin van de week, zijbalk",
+				"notifications": "e-mail, samenvatting, stille uren, geluiden, push",
+				"security": "wachtwoord, tweestapsverificatie, sessies, pincode, passkeys",
+				"developer": "API-sleutels, tokens, ontwikkelaar",
+				"accountSlack": "Slack, persoonlijk",
+				"instance": "server, aanmelden, e-mail, gebruikers, beheerders, status, werkruimtes"
+			}
 		}
 	},
 	"navigation": {
@@ -5606,7 +5939,12 @@
 			"maintenance": "Onderhoud",
 			"glossary": "Begrippenlijst",
 			"moduleIntrosShown": "Module-introducties worden weer getoond.",
-			"showModuleIntros": "Module-introducties weer tonen"
+			"showModuleIntros": "Module-introducties weer tonen",
+			"about": "Over Margaya",
+			"aboutTitle": "Over Margaya",
+			"aboutVersion": "Versie {{version}}",
+			"aboutLicense": "Margaya is vrije software onder de GNU Affero General Public License v3.0. Het is gebouwd op opensourcepakketten, elk onder een eigen licentie.",
+			"thirdPartyNotices": "Kennisgevingen van derden"
 		},
 		"focus": {
 			"menuLabel": "Meldingen pauzeren",
@@ -5784,6 +6122,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "{{operationName}} van {{orderNumber}} is voor jou"
+			},
+			"supplier_approval_requested": {
+				"title": "Leverancier {{supplierNumber}} {{supplierName}} goedkeuren",
+				"content": "Een leverancier is ter goedkeuring aangeboden. Keur hem goed of wijs hem af."
 			}
 		},
 		"reminderLeadTime": {
@@ -5937,7 +6279,8 @@
 				"purchase_order_late": "Een inkooporder is te laat",
 				"supplier_quote_declined": "Een leverancier brengt geen offerte uit",
 				"supplier_quote_submitted": "Een leverancier heeft prijzen gestuurd",
-				"operation_assigned": "heeft je een bewerking toegewezen"
+				"operation_assigned": "heeft je een bewerking toegewezen",
+				"supplier_approval_requested": "Iemand heeft een leverancier ter goedkeuring aangeboden"
 			},
 			"viewing": {
 				"archived": "Gearchiveerde meldingen worden getoond",
@@ -5965,7 +6308,8 @@
 				"close": "Samenvatting sluiten",
 				"generating": "Samenvatten…"
 			},
-			"openOrder": "Order openen"
+			"openOrder": "Order openen",
+			"openSupplier": "Leverancier openen"
 		}
 	},
 	"activity": {
@@ -10635,6 +10979,56 @@
 			"chartError": "Dit rapport kon niet worden geladen",
 			"unpin": "{{name}} losmaken van Home",
 			"showing": "{{shown}} van {{total}} weergegeven. De rest staat in Analyse."
+		},
+		"plant": {
+			"title": "Fabriek vandaag",
+			"widgetTitle": "Fabriek",
+			"late_one": "{{count}} te laat",
+			"late_other": "{{count}} te laat",
+			"loadError": "De fabriekscijfers zijn niet geladen.",
+			"tiles": {
+				"workOrders": {
+					"title": "Werkorders",
+					"caption": "vandaag gepland",
+					"calm": "Niets voor vandaag"
+				},
+				"machines": {
+					"title": "Machines",
+					"caption": "nu stil",
+					"calm": "Alles draait"
+				},
+				"stock": {
+					"title": "Voorraad",
+					"caption": "onder bestelpunt",
+					"calm": "Niets onder het minimum"
+				},
+				"ncrs": {
+					"title": "Afwijkingsrapporten",
+					"caption": "openstaand",
+					"calm": "Geen open afwijkingsrapporten"
+				},
+				"ship": {
+					"title": "Te verzenden",
+					"caption": "vandaag gepland",
+					"calm": "Vandaag niets te verzenden"
+				},
+				"deliveries": {
+					"title": "Leveringen",
+					"caption": "vandaag verwacht",
+					"calm": "Vandaag niets verwacht"
+				},
+				"myWork": {
+					"title": "Mijn werk",
+					"caption": "openstaand",
+					"calm": "Niets aan jou toegewezen"
+				}
+			},
+			"empty": {
+				"title": "Nog geen fabrieksapps om te tonen",
+				"description": "Schakel apps zoals Productie of Voorraad in, dan verschijnen hun cijfers hier.",
+				"askAdmin": "Vraag een beheerder om apps zoals Productie of Voorraad in te schakelen.",
+				"action": "Zijbalk aanpassen"
+			}
 		}
 	},
 	"intake": {
@@ -25509,7 +25903,8 @@
 				"moreCenters_other": "En nog {{count}} werkplekken",
 				"noPlan": "Er is nog geen planning.",
 				"title": "Productieplanning",
-				"unplanned": "niet gepland"
+				"unplanned": "niet gepland",
+				"nothingPlanned": "Niets gepland"
 			}
 		},
 		"editor": {
@@ -26323,7 +26718,8 @@
 			"previous": "Vorige",
 			"reversal": "Tegenboeking",
 			"reversed": "Tegengeboekt",
-			"title": "Kostenjournaal"
+			"title": "Kostenjournaal",
+			"noRate": "Geen tarief"
 		},
 		"lock": {
 			"timeRefused": "Die dag is vergrendeld voor kostenberekening, dus de tijd ervan kan niet veranderen."
@@ -26364,7 +26760,8 @@
 			"priceTime": "Deze tijd waarderen",
 			"priceTimeDone": "Tijd gewaardeerd",
 			"priceTimeError": "De tijd kon niet worden gewaardeerd. Probeer het opnieuw.",
-			"priceTimeNone": "Er kon geen tijd worden gewaardeerd. Voeg een tarief toe dat die dagen dekt, of zet de afsluitdatum terug naar een eerdere dag."
+			"priceTimeNone": "Er kon geen tijd worden gewaardeerd. Voeg een tarief toe dat die dagen dekt, of zet de afsluitdatum terug naar een eerdere dag.",
+			"production": "Inclusief {{amount}} aan productietijd van werkorders, geprijsd in hun eigen kostenregister."
 		},
 		"projects": {
 			"actual": "Werkelijk",
@@ -26472,9 +26869,23 @@
 			"label": "Kosten",
 			"ownAndSubtasks_one": "{{own}} op deze taak, de rest op {{count}} subtaak.",
 			"ownAndSubtasks_other": "{{own}} op deze taak, de rest op {{count}} subtaken.",
-			"unavailable": "Niet beschikbaar"
+			"unavailable": "Niet beschikbaar",
+			"production": "Productietijd"
 		},
-		"title": "Kostenbeheer"
+		"title": "Kostenbeheer",
+		"exchange": {
+			"title": "Wisselkoersen",
+			"hint": "Wat één eenheid van een valuta waard is in {{company}}, de bedrijfsvaluta. Werkorders gebruiken ze wanneer de tarieven hierboven in een andere valuta staan. Elke kostenpost behoudt de koers die is gebruikt.",
+			"empty": "Nog geen wisselkoersen.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Valuta",
+			"rate": "Waarde in {{company}}",
+			"add": "Wisselkoers toevoegen",
+			"added": "Wisselkoers toegevoegd",
+			"deleted": "Wisselkoers verwijderd",
+			"delete": "De koers voor {{currency}} verwijderen",
+			"saveError": "De wisselkoers kon niet worden opgeslagen."
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -27155,6 +27566,10 @@
 			"turnedOff": "Uitgeschakeld",
 			"turnOff": "Uitschakelen",
 			"turnOn": "Inschakelen"
+		},
+		"webhookFamily": {
+			"label": "Onderhoud",
+			"description": "Onderhoudsorders en werkplekken die uitvallen of weer draaien. Nooit kosten."
 		}
 	},
 	"quality": {
@@ -27461,7 +27876,12 @@
 			"note": "Notitie",
 			"notePlaceholder": "Waar het ligt, of waarom dit is besloten",
 			"openItem": "Artikel {{item}} openen",
-			"save": "Opslaan"
+			"save": "Opslaan",
+			"holdSuggested": "Het materiaal hier zou geblokkeerd moeten worden, maar wie het heeft opgegeven mag misschien geen partijen blokkeren. Nu blokkeren?",
+			"holdSuggestedAsk": "Het materiaal hier zou geblokkeerd moeten worden. Vraag iemand die partijen mag blokkeren om het te blokkeren.",
+			"holdSuggestedBadge": "Blokkeren aanbevolen",
+			"holdLots": "Partijen blokkeren",
+			"lotsHeld": "Partijen geblokkeerd"
 		},
 		"links": {
 			"add": "Koppelen",
@@ -27614,7 +28034,8 @@
 			"dispositionSetNamed": "heeft over {{name}} besloten: {{decision}}",
 			"lineAddedNamed": "heeft getroffen materiaal toegevoegd: {{name}}",
 			"lineRemovedNamed": "heeft getroffen materiaal verwijderd: {{name}}",
-			"lineUpdatedNamed": "heeft getroffen materiaal gewijzigd: {{name}}"
+			"lineUpdatedNamed": "heeft getroffen materiaal gewijzigd: {{name}}",
+			"lotsHeld": "heeft de opgegeven partijen geblokkeerd"
 		},
 		"list": {
 			"clearFilters": "Filters wissen",
@@ -27632,6 +28053,24 @@
 			"openedBy": "Geopend door",
 			"status": "Status",
 			"title": "Afwijkingsrapport"
+		},
+		"templates": {
+			"title": "Sjablonen voor afwijkingsrapporten",
+			"description": "Voorinstellingen voor problemen die terugkomen. Als je er een kiest, wordt een nieuw afwijkingsrapport ingevuld; elk veld blijft te wijzigen.",
+			"empty": "Nog geen sjablonen.",
+			"add": "Nieuw sjabloon",
+			"newTitle": "Nieuw sjabloon voor afwijkingsrapport",
+			"editTitle": "Sjabloon voor afwijkingsrapport bewerken",
+			"dialogDescription": "Vul alleen in wat altijd hetzelfde is. Een nieuw afwijkingsrapport neemt deze waarden over.",
+			"name": "Naam van het sjabloon",
+			"namePlaceholder": "Bijvoorbeeld: Bekrast oppervlak",
+			"lineDescription": "Eerste betrokken materiaal",
+			"notSet": "Niet ingesteld",
+			"saved": "Sjabloon opgeslagen",
+			"editNamed": "{{name}} bewerken",
+			"deleteNamed": "{{name}} verwijderen",
+			"use": "Sjabloon",
+			"none": "Geen sjabloon"
 		}
 	},
 	"records": {
@@ -27855,6 +28294,10 @@
 			"remove": "Tag {{tag}} verwijderen",
 			"saveFailed": "De tags konden niet worden opgeslagen",
 			"title": "Tags"
+		},
+		"webhookFamily": {
+			"label": "App-records",
+			"description": "Gekoppelde taken, toegevoegde bestanden en reacties op elk app-record. Alleen ID's."
 		}
 	},
 	"approvalPolicies": {
@@ -27989,7 +28432,7 @@
 				"pending": "Wacht op goedkeuring",
 				"rejected": "Afgewezen"
 			},
-			"afterRejection": "Zet het terug naar concept, wijzig wat is gevraagd en dien het opnieuw ter beoordeling in.",
+			"afterRejection": "Het is teruggezet naar concept. Wijzig wat is gevraagd en dien het opnieuw ter beoordeling in, of annuleer het.",
 			"decide": "Goedkeuren of afwijzen",
 			"lastReview": "Laatste beoordeling",
 			"view": "Goedkeuring openen"
@@ -29133,12 +29576,13 @@
 			"bomsWillChange": "Stuklijsten worden omgezet naar {{name}} (regels: {{lines}}, artikelen: {{parents}}). Regels die ongewijzigd blijven: {{skipped}}.",
 			"changeFrozen": "Dit artikel hoort bij een wijzigingsverzoek dat in beoordeling of goedgekeurd is en is daarom bevroren. Zet het wijzigingsverzoek terug naar concept om het artikel te wijzigen.",
 			"stillUsed": "{{name}} wordt nog gebruikt in stuklijsten (regels: {{lines}}, artikelen: {{parents}}). Dat blijft zo totdat je ze wijzigt.",
-			"unitConverted": "Er zijn stuklijstregels die omrekenen naar de huidige eenheid van {{name}} of in beoordeling zijn (regels: {{lines}}). Wijzig of verwijder die regels eerst.",
-			"unitInUse": "{{name}} wordt gebruikt in stuklijsten (regels: {{lines}}, artikelen: {{parents}}). De aantallen houden hun getal en gelden voortaan in de nieuwe eenheid.",
 			"hasMovements": "{{name}} heeft voorraadbewegingen, dus de eenheid en de tracering kunnen niet veranderen. Maak in plaats daarvan een nieuw artikel.",
 			"inOpenStockWork": "{{name}} staat op een voorraaddocument of telling die nog open is. Rond die eerst af of verwijder die.",
 			"onOpenOrders": "{{name}} staat op inkooporders die omrekenen naar de eenheid van dit artikel. Sluit die orders of verwijder de regels eerst.",
-			"plannedInUnit": "Minima, kanbankaarten of leveranciersartikelen van {{name}} zijn in de eenheid van het artikel ingevoerd. De getallen blijven staan en gelden voortaan in de nieuwe eenheid."
+			"plannedInUnit": "Minima, kanbankaarten of leveranciersartikelen van {{name}} zijn in de eenheid van het artikel ingevoerd. De getallen blijven staan en gelden voortaan in de nieuwe eenheid.",
+			"unitInBoms": "{{name}} staat in de stuklijsten van {{boms}}. Verwijder het uit die stuklijsten voordat je de eenheid wijzigt.",
+			"unitInBomsMore_one": "{{name}} staat in de stuklijsten van {{boms}} en nog {{count}} andere. Verwijder het uit die stuklijsten voordat je de eenheid wijzigt.",
+			"unitInBomsMore_other": "{{name}} staat in de stuklijsten van {{boms}} en nog {{count}} andere. Verwijder het uit die stuklijsten voordat je de eenheid wijzigt."
 		},
 		"revision": {
 			"initial": "Eerste revisie",
@@ -29153,7 +29597,11 @@
 			"obsoleted": "{{code}} is nu verouderd",
 			"release": "Vrijgeven",
 			"released": "{{code}} vrijgegeven",
-			"releasedOn": "Vrijgegeven op {{date}}"
+			"releasedOn": "Vrijgegeven op {{date}}",
+			"releaseTitle": "{{code}} vrijgeven?",
+			"releaseDescription": "Het wordt de huidige revisie van zijn nummer.",
+			"useInBoms_one": "Deze revisie gebruiken in de {{count}} stuklijstregel die een oudere gebruikt",
+			"useInBoms_other": "Deze revisie gebruiken in de {{count}} stuklijstregels die een oudere gebruiken"
 		},
 		"role": {
 			"material": "Gebruikt",
@@ -29277,6 +29725,10 @@
 			"moved_other": "{{count}} stuklijstregels gebruiken nu deze revisie",
 			"outdated_one": "{{count}} stuklijstregel gebruikt nog een andere revisie van dit artikel.",
 			"outdated_other": "{{count}} stuklijstregels gebruiken nog een andere revisie van dit artikel."
+		},
+		"webhookFamily": {
+			"label": "Artikelen",
+			"description": "Artikelen die worden toegevoegd, gewijzigd, vrijgegeven of verwijderd, en nieuwe productiemethoden. Nooit kosten."
 		}
 	},
 	"moduleIntro": {
@@ -29716,6 +30168,23 @@
 				"issueBore": "Voorbeeld: Boringdiameter boven de tolerantie",
 				"issueSupplier": "Voorbeeld: Partij van leverancier met bekraste behuizingen",
 				"projectName": "Voorbeeld: Afwijkingen"
+			},
+			"plant": {
+				"siteName": "Voorbeeldfabriek",
+				"workCenterCut": "Voorbeeld: Lasersnijder",
+				"workCenterAssembly": "Voorbeeld: Montagebank",
+				"partPlate": "Voorbeeld: Staalplaat 3 mm",
+				"partBolt": "Voorbeeld: Bout M6 × 20",
+				"partFoot": "Voorbeeld: Rubberen voetje",
+				"productName": "Voorbeeld: Beugelsamenstelling",
+				"operationCut": "De plaat snijden en zetten",
+				"operationAssemble": "De bouten en voetjes monteren",
+				"binName": "Voorbeeld: Onderdelenschap",
+				"stockReference": "Voorbeeld-beginvoorraad",
+				"supplierName": "Voorbeeldleverancier",
+				"customerName": "Voorbeeldklant",
+				"projectName": "Voorbeeld: Productie",
+				"machineName": "Voorbeeld: Signaal lasersnijder"
 			}
 		},
 		"sampleData": {
@@ -30079,7 +30548,7 @@
 				"binsAll": "Geen locatie gekozen: de hele vestiging wordt geteld.",
 				"binsBelow": "Alles onder een gekozen locatie wordt ook geteld.",
 				"blind": "Blinde telling",
-				"blindHint": "De telpagina's tonen niet hoeveel het systeem verwacht, zodat niemand het getal overneemt. Wie de voorraadlijst kan openen, ziet het daar nog wel.",
+				"blindHint": "Tellers zien niet hoeveel het systeem verwacht, zodat niemand het getal overneemt. Leidinggevenden die tellingen mogen boeken, zien het nog wel, net als de voorraadlijst.",
 				"cancel": "Annuleren",
 				"categories": "Artikelcategorieën",
 				"create": "Telling aanmaken",
@@ -30243,7 +30712,8 @@
 				"started": "Gestart",
 				"task": "Taak",
 				"title": "Eigenschappen",
-				"yes": "Ja"
+				"yes": "Ja",
+				"blindManager": "Verborgen voor tellers; jij ziet het"
 			},
 			"search": "Tellingen zoeken",
 			"siteAll": "Alle vestigingen",
@@ -30291,12 +30761,12 @@
 				"whichBatch": "Partij",
 				"whichSerial": "Serienummer"
 			},
-			"approvalBanner": "Wacht op goedkeuring. De voorraad verandert na goedkeuring en boeking.",
+			"approvalBanner": "Wacht op goedkeuring. Het wordt vanzelf geboekt zodra het is goedgekeurd.",
 			"approvalPolicy": {
 				"description": "Een aanpassing of uitval wacht op goedkeuring voordat de voorraad verandert.",
 				"name": "Voorraadaanpassingen"
 			},
-			"approvedBanner": "Goedgekeurd. Boek het document om de voorraad te wijzigen.",
+			"approvedBanner": "Goedgekeurd, maar het kon niet vanzelf worden geboekt: de voorraad is intussen veranderd. Boek het om te zien waarom.",
 			"audit": {
 				"category": "Voorraad",
 				"corrected": "Heeft een geboekt voorraaddocument gecorrigeerd",
@@ -30404,7 +30874,8 @@
 				"shipped": "heeft dit verstuurd",
 				"submitted": "heeft dit ter goedkeuring verstuurd",
 				"voided": "heeft dit ongeldig gemaakt: {{reason}}",
-				"withdrawn": "heeft dit teruggezet naar concept"
+				"withdrawn": "heeft dit teruggezet naar concept",
+				"autoPostRefused": "is goedgekeurd, maar kon niet vanzelf worden geboekt"
 			},
 			"inspection": {
 				"failed": "Afgekeurd",
@@ -30700,7 +31171,12 @@
 			"sourceWorkOrder": "Werkorder",
 			"sourceReturn": "Klantretour",
 			"sourceSalesOrder": "Verkooporder",
-			"sourceServiceJob": "Serviceopdracht"
+			"sourceServiceJob": "Serviceopdracht",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} is goedgekeurd maar niet geboekt",
+				"notPostedContent": "De voorraad is veranderd sinds het werd ingediend. Open het en boek het opnieuw.",
+				"notPostedVerb": "Een goedgekeurde aanpassing is niet geboekt"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "Er is al een aanvulling onderweg",
@@ -31236,7 +31712,10 @@
 				"below": "Onder minimum",
 				"in_stock": "Op voorraad",
 				"negative": "Onder nul"
-			}
+			},
+			"expired": "Verlopen",
+			"expiredOf": "{{quantity}} verlopen",
+			"expiredIn": "{{quantity}} verlopen"
 		},
 		"tabs": {
 			"counts": "Tellingen",
@@ -31247,7 +31726,11 @@
 			"settings": "Instellingen",
 			"stock": "Voorraad"
 		},
-		"title": "Voorraad"
+		"title": "Voorraad",
+		"webhookFamily": {
+			"label": "Voorraad",
+			"description": "Voorraaddocumenten geboekt, ongeldig gemaakt of gecorrigeerd, overplaatsingen verzonden en tellingen geboekt. Nooit aantallen of waarden."
+		}
 	},
 	"itemCost": {
 		"cancel": "Annuleren",
@@ -31670,7 +32153,8 @@
 				"submit": "Ontvangen",
 				"title": "{{number}} ontvangen",
 				"toCome": "Nog {{quantity}} van {{ordered}} te ontvangen",
-				"usualLocation": "Vaste locatie"
+				"usualLocation": "Vaste locatie",
+				"savePrices": "Deze prijzen opslaan in de prijslijst van de leverancier"
 			},
 			"release": {
 				"ask": "Goedkeuring vragen",
@@ -31777,6 +32261,10 @@
 			"withdraw": {
 				"description": "Het goedkeuringsverzoek vervalt en je kunt de order weer wijzigen.",
 				"title": "De order terughalen?"
+			},
+			"webhookFamily": {
+				"label": "Inkooporders",
+				"description": "Orders aangemaakt, vrijgegeven, verzonden, bevestigd, ontvangen of verwijderd. Nooit prijzen."
 			}
 		},
 		"public": {
@@ -31863,7 +32351,8 @@
 				"to": "Voor {{supplier}}",
 				"total": "Totaal",
 				"unitPrice": "Stukprijs",
-				"validUntil": "Prijzen geldig tot en met"
+				"validUntil": "Prijzen geldig tot en met",
+				"buyer": "Inkoper: {{name}}"
 			},
 			"retry": "Opnieuw proberen",
 			"tooMany": "Te veel pogingen. Wacht een minuut en probeer het daarna opnieuw.",
@@ -32282,7 +32771,9 @@
 				"description": "Waar mensen aanvragen om iets in te kopen.",
 				"project": "Project voor aanvragen",
 				"projectHint": "Elke open taak in dit project staat op het tabblad Aanvragen. Het project zelf werkt zoals voorheen.",
-				"title": "Inkoopaanvragen"
+				"title": "Inkoopaanvragen",
+				"doneOnOrder": "Aanvragen als klaar markeren zodra ze zijn besteld",
+				"doneOnOrderHint": "Verplaatst de taak van de aanvraag naar de eerste klaar-kolom van het project zodra de inkooporder is aangemaakt. De order blijft gekoppeld."
 			},
 			"saved": "Instellingen opgeslagen",
 			"saveError": "De instelling is niet opgeslagen. Probeer het opnieuw.",
@@ -32630,6 +33121,10 @@
 				"inactive": "Uitgeschakeld",
 				"pending": "Wacht op goedkeuring",
 				"rejected": "Afgewezen"
+			},
+			"webhookFamily": {
+				"label": "Leveranciers",
+				"description": "Leveranciers toegevoegd, gewijzigd, goedgekeurd of verwijderd. Nooit prijzen."
 			}
 		},
 		"tabs": {
@@ -33155,7 +33650,7 @@
 			"noWork": "Nog geen tijd",
 			"ofEstimate": "van {{amount}}",
 			"operations": "Per bewerking",
-			"otherCurrency": "Tijd op deze order krijgt geen kosten. De tarieven zijn in {{rates}}, deze order is in {{currency}}, en er wordt niets omgerekend.",
+			"otherCurrency": "Tijd op deze order krijgt geen kosten. De tarieven zijn in {{rates}}, deze order is in {{currency}}, en geen wisselkoers verbindt ze. Voeg er een toe onder Kostenbeheer → Tarieven.",
 			"partUnpriced": "{{value}} heeft nog geen kosten",
 			"perPiece": "Kosten per goed stuk",
 			"planned": "Gepland {{value}}",
@@ -33476,6 +33971,17 @@
 				"saved": "Reden opgeslagen.",
 				"since": "Gestopt {{time}}",
 				"title": "Waarom is het werk gestopt?"
+			},
+			"down": {
+				"open": "Machine stil",
+				"title": "{{name}} staat stil",
+				"hint": "Onderhoud wordt meteen ingelicht. Hier start geen nieuw werk, en de planning laat deze machine buiten beschouwing tot hij is gerepareerd.",
+				"note": "Wat is er mis?",
+				"send": "Als stil markeren",
+				"done": "{{name}} is als stil gemarkeerd. Onderhoud is ingelicht.",
+				"already": "{{name}} was al als stil gemarkeerd.",
+				"noProject": "Onderhoud kan nog niet worden ingelicht. Vraag een beheerder om in de onderhoudsinstellingen een project te kiezen voor aanvragen vanaf de werkvloer.",
+				"failed": "Kon de machine niet als stil markeren. Probeer het opnieuw."
 			}
 		},
 		"instructions": {
@@ -33898,7 +34404,11 @@
 				"takeBackOne": "{{number}} terugdraaien",
 				"takeBackTitle": "{{number}} terugdraaien?",
 				"takenBack": "Teruggedraaid",
-				"takenBackToast": "{{number}} is teruggedraaid"
+				"takenBackToast": "{{number}} is teruggedraaid",
+				"undo": "Ongedaan maken",
+				"undoOne": "{{number}} ongedaan maken",
+				"undoUntil": "Je kunt je eigen uitgifte ongedaan maken tot {{time}}",
+				"undoDescription": "Je eigen uitgifte kan een uur lang ongedaan worden gemaakt. Het materiaal gaat terug naar de voorraad en van deze order af. Een reden is optioneel."
 			},
 			"picking": {
 				"action": "Een picklijst maken",
@@ -34387,7 +34897,12 @@
 			},
 			"search": "Zoek een bewerking, order of artikel",
 			"toTop": "Bovenaan zetten",
-			"up": "Omhoog verplaatsen"
+			"up": "Omhoog verplaatsen",
+			"statusMove": {
+				"refused": "{{name}} kan niet naar {{status}} worden verplaatst. Sleep het naar {{running}} om het te starten, of naar {{paused}} om het te pauzeren.",
+				"started": "{{name}} gestart",
+				"paused": "{{name}} gepauzeerd"
+			}
 		},
 		"records": {
 			"cancel": "Annuleren",
@@ -34587,7 +35102,9 @@
 				"warn": "Eerst waarschuwen"
 			},
 			"requireStopReason": "Altijd vragen waarom het werk is gestopt",
-			"requireStopReasonHint": "Als iemand het werk pauzeert, vraagt de bewerkingspagina eerst om een reden. Een timer stoppen wordt nooit tegengehouden."
+			"requireStopReasonHint": "Als iemand het werk pauzeert, vraagt de bewerkingspagina eerst om een reden. Een timer stoppen wordt nooit tegengehouden.",
+			"backflushScrap": "Materiaal afboeken voor afgekeurde stuks",
+			"backflushScrapHint": "Automatisch uitgegeven materiaal verlaat de voorraad voor elk gemaakt stuk, uitval inbegrepen. Uit: alleen voor de goede stuks die zijn ontvangen."
 		},
 		"status": {
 			"cancelled": "Geannuleerd",
@@ -34673,7 +35190,16 @@
 			"waiting": "Wacht op u"
 		},
 		"title": "Uw orders",
-		"yourReference": "Uw referentie {{reference}}"
+		"yourReference": "Uw referentie {{reference}}",
+		"invoices": {
+			"title": "Te betalen facturen",
+			"open": "Te betalen",
+			"overdue": "Achterstallig",
+			"dated": "Gedateerd {{date}}",
+			"due": "Vervalt op {{date}}",
+			"forOrder": "Voor order {{number}}",
+			"total": "Totaal incl. btw"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -35319,7 +35845,11 @@
 				"weeklyHours": "Uren per week",
 				"weeklyHoursHint": "Gebruikt voor mensen zonder eigen uren.",
 				"weekSignOff": "Weken worden afgesloten",
-				"weekSignOffHint": "De uren van elke week worden ingediend en goedgekeurd."
+				"weekSignOffHint": "De uren van elke week worden ingediend en goedgekeurd.",
+				"overtimePer": "Overuren tellen per",
+				"overtimePerHint": "Week: uren boven de geplande uren van de week. Dag: uren boven de geplande uren van elke dag, opgeteld.",
+				"perWeek": "Week",
+				"perDay": "Dag"
 			},
 			"loading": "Instellingen laden",
 			"name": "Naam",
@@ -35544,6 +36074,10 @@
 				"label": "Weergave van vaardigheden",
 				"list": "Lijst",
 				"matrix": "Matrix"
+			},
+			"order": {
+				"title": "Vaardigheden",
+				"hint": "Teken een vaardigheid af voor iemand die die heeft laten zien bij het werk van deze order."
 			}
 		},
 		"tabs": {
@@ -35637,7 +36171,10 @@
 				"returned": "Bekijk de reden, pas de week van {{day}} aan en dien hem opnieuw in.",
 				"returnedTitle": "Je week is teruggestuurd",
 				"submitted": "De week van {{day}} wacht op je goedkeuring.",
-				"submittedTitle": "{{personName}} heeft een week ingediend"
+				"submittedTitle": "{{personName}} heeft een week ingediend",
+				"waitingTitle": "Weken wachten op je goedkeuring",
+				"waiting_one": "{{count}} ingediende week wacht op je goedkeuring.",
+				"waiting_other": "{{count}} ingediende weken wachten op je goedkeuring."
 			},
 			"perDay": "Tijd per dag",
 			"reopen": {
@@ -36115,6 +36652,12 @@
 			"webhookFamily": {
 				"description": "Een factuur is verstuurd, betaald of ongeldig gemaakt. Nooit met een bedrag.",
 				"label": "Facturen"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} is achterstallig",
+				"overdueVerb": "Een factuur is achterstallig",
+				"overdueContent": "{{customerName}} heeft hem niet vóór de vervaldatum betaald.",
+				"open": "Factuur openen"
 			}
 		},
 		"noAccess": {
@@ -37135,7 +37678,7 @@
 			"totals": {
 				"cost": "Kosten",
 				"from": "Totaal vanaf",
-				"fromHint": "Sommige regels hebben meerdere aantallen. Hier telt telkens het kleinste.",
+				"fromHint": "Sommige regels hebben meerdere aantallen. Hier telt telkens het laagste totaal.",
 				"internal": "Alleen mensen die kosten mogen zien, zien dit.",
 				"margin": "Marge",
 				"subtotal": "Subtotaal",
@@ -37248,7 +37791,10 @@
 				"promisedDateHint": "Een order kan niet worden bevestigd zonder een toegezegde datum op elke regel.",
 				"terms": "Ordervoorwaarden",
 				"workProject": "Project voor orderwerk",
-				"workProjectHint": "Taken die van orderregels worden gemaakt, komen hier."
+				"workProjectHint": "Taken die van orderregels worden gemaakt, komen hier.",
+				"overShipment": "Tolerantie voor extra verzenden",
+				"overShipmentHint": "Hoeveel meer dan besteld er op een regel mag worden verzonden, in procenten. 0 betekent nooit meer dan besteld.",
+				"overShipmentUnavailable": "De tolerantie kan nu niet worden geladen. Probeer het later opnieuw."
 			},
 			"pipeline": {
 				"description": "Elke taak in dit project is een verkoopkans. De kolommen zijn de fases.",
@@ -38705,6 +39251,627 @@
 			"webhookFamily": {
 				"description": "Een installatie is toegevoegd, gewijzigd, verplaatst, verzonden of buiten gebruik gesteld.",
 				"label": "Klantinstallaties"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "Waarvoor is deze werkruimte?",
+		"hint": "Dit bepaalt de start-apps en het startscherm. Je kunt het later wijzigen in Instellingen.",
+		"kinds": {
+			"projects": {
+				"title": "Projecten",
+				"description": "Werk plannen en volgen met je team."
+			},
+			"manufacturing": {
+				"title": "Productie",
+				"description": "Een fabriek runnen: artikelen, voorraad, productie en kwaliteit."
+			},
+			"both": {
+				"title": "Beide",
+				"description": "Projecten en de fabriek in één werkruimte."
+			}
+		},
+		"setting": {
+			"title": "Type werkruimte",
+			"description": "Bepaalt welke apps worden voorgesteld en waar Home mee opent. Apps blijven één voor één in en uit te schakelen via Zijbalk aanpassen, en er wordt nooit iets verwijderd.",
+			"onlyAdmins": "Alleen beheerders kunnen dit wijzigen."
+		},
+		"switch": {
+			"title": "Overschakelen naar {{kind}}?",
+			"description": "Dit verandert er. Er wordt niets verwijderd.",
+			"turnOn": "Ingeschakeld",
+			"turnOff": "Verborgen",
+			"turnOffNote": "Hun records blijven bewaard. Schakel ze op elk moment weer in via Zijbalk aanpassen.",
+			"kept": "Blijft aan",
+			"noAppChange": "Er veranderen geen apps. Alleen Home verandert.",
+			"homePlant": "Home opent op het fabrieksdashboard.",
+			"homeWork": "Home opent op je werk.",
+			"confirm": "Overschakelen naar {{kind}}",
+			"done": "Dit is nu een werkruimte van het type {{kind}}.",
+			"error": "Het type werkruimte is niet gewijzigd. Probeer het opnieuw.",
+			"previewError": "Wat er zou veranderen, kon niet worden geladen.",
+			"neededBy": "{{app}} heeft het nodig."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "Werk",
+			"make": "Productie",
+			"stock": "Voorraad",
+			"buy": "Inkoop",
+			"sell": "Verkoop",
+			"quality": "Kwaliteit",
+			"maintenance": "Onderhoud",
+			"people": "Personeel"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "Werk",
+			"make": "Productie",
+			"stock": "Voorraad",
+			"buy": "Inkoop",
+			"sell": "Verkoop",
+			"quality": "Kwaliteit",
+			"maintenance": "Onderhoud",
+			"people": "Personeel",
+			"admin": "Beheer",
+			"searchPlaceholder": "Permissies zoeken",
+			"showAll": "Alle apps tonen",
+			"noMatches": "Geen permissies gevonden.",
+			"allInGroup": "Alles in deze groep",
+			"allInGroupFor": "Alle permissies in {{area}}",
+			"count_one": "{{on}} van {{count}} aan",
+			"count_other": "{{on}} van {{count}} aan"
+		},
+		"templates": {
+			"fromTemplate": "Vanuit sjabloon",
+			"menuLabel": "Nieuwe rol vanuit een sjabloon",
+			"planner": {
+				"name": "Productieplanner",
+				"description": "Plant werkorders, de planning en de werktijden."
+			},
+			"operator": {
+				"name": "Productiemedewerker",
+				"description": "Voert werk uit op de werkvloer, volgt instructies en verplaatst voorraad."
+			},
+			"warehouse": {
+				"name": "Magazijn",
+				"description": "Ontvangt, verplaatst, telt en verzendt voorraad."
+			},
+			"buyer": {
+				"name": "Inkoper",
+				"description": "Werkt met leveranciers, offerteaanvragen en inkooporders."
+			},
+			"sales": {
+				"name": "Verkoop",
+				"description": "Beheert klanten, prijslijsten, offertes en orders."
+			},
+			"technician": {
+				"name": "Monteur",
+				"description": "Voert serviceopdrachten, retouren en onderhoud uit."
+			},
+			"quality_inspector": {
+				"name": "Kwaliteitsinspecteur",
+				"description": "Opent en beoordeelt afwijkingsrapporten, blokkeert partijen en kalibreert meetmiddelen."
+			},
+			"plant_manager": {
+				"name": "Fabrieksmanager",
+				"description": "Leidt de fabriek, zonder leden, rollen of werkruimte-instellingen."
+			}
+		},
+		"matrix": {
+			"title": "Permissiematrix",
+			"description": "Alle rollen naast elkaar. Alleen-lezen: wijzig een rol hierboven.",
+			"download": "CSV downloaden",
+			"area": "Gebied",
+			"resource": "Onderdeel",
+			"permission": "Permissie",
+			"yes": "Ja",
+			"no": "Nee"
+		}
+	},
+	"tips": {
+		"none": "Nog geen tips voor deze pagina.",
+		"card": {
+			"counter": "Tip {{current}} van {{total}}",
+			"next": "Volgende",
+			"back": "Terug",
+			"done": "Klaar",
+			"skip": "Overslaan",
+			"never": "Niet meer tonen",
+			"offToast": "Paginatips staan uit. Zet ze weer aan via Help."
+		},
+		"help": {
+			"show": "Tips voor deze pagina tonen",
+			"turnOn": "Paginatips weer aanzetten",
+			"turnedOn": "Paginatips staan weer aan."
+		},
+		"sets": {
+			"home": {
+				"rail": "Deze balk opent elk deel van de werkruimte: <b>Home</b>, je werk, projecten en de apps die aanstaan.",
+				"search": "Druk op <b>Ctrl K</b> of klik hier om iets te zoeken of een opdracht uit te voeren.",
+				"widgets": "Klik op <b>Widgets beheren</b> om te kiezen wat je startpagina toont."
+			},
+			"myWork": {
+				"tabs": "Alles wat aan jou is toegewezen, gegroepeerd op vervaldatum. Wissel hier van weergave."
+			},
+			"inbox": {
+				"tabs": "Vermeldingen, toewijzingen en updates komen hier binnen. Open er een om ernaartoe te gaan."
+			},
+			"projects": {
+				"new": "Klik op <b>Project aanmaken</b> om er een te starten vanuit een sjabloon of helemaal opnieuw."
+			},
+			"board": {
+				"views": "Wissel tussen <b>Bord</b>, <b>Lijst</b>, <b>Kalender</b> en de andere weergaven van dit project.",
+				"add": "Klik op <b>+</b> boven aan een kolom om daar een taak toe te voegen.",
+				"filters": "Gebruik <b>Filteren</b> en <b>Weergave</b> om het bord te beperken en te kiezen wat de kaarten tonen."
+			},
+			"backlog": {
+				"views": "De lijstweergave toont elke taak als een rij. Wissel hier van weergave.",
+				"filters": "Gebruik <b>Filteren</b> en <b>Weergave</b> om de lijst te beperken en de kolommen te kiezen."
+			},
+			"task": {
+				"title": "Klik op de titel of de beschrijving om ze te bewerken. Wijzigingen worden vanzelf opgeslagen.",
+				"properties": "Stel hier de status, personen, datums en labels in.",
+				"activity": "Reageer hier. Typ <b>@</b> om iemand te vermelden."
+			},
+			"pages": {
+				"new": "Klik op <b>Nieuwe pagina</b> om notities, specificaties of handleidingen naast het werk te schrijven."
+			},
+			"page": {
+				"editor": "Typ <b>/</b> voor koppen, lijsten, tabellen, afbeeldingen en meer."
+			},
+			"whiteboards": {
+				"new": "Klik op <b>Nieuw tekenbord</b> om samen te schetsen, te plannen of een workshop te houden."
+			},
+			"whiteboard": {
+				"toolbar": "Kies hier een hulpmiddel: pen, vormen, plakbriefjes, tekst en frames."
+			},
+			"settings": {
+				"search": "Zoek elke instelling op naam.",
+				"nav": "Instellingen zijn gegroepeerd: werkruimte, werk, productie, beveiliging, integraties en je account."
+			},
+			"inspections": {
+				"new": "Klik op <b>Inspectie starten</b> om een checklist in te vullen."
+			},
+			"inspection": {
+				"page": "Beantwoord elke controle. Een mislukte controle kan een afwijkingsrapport opleveren."
+			},
+			"assets": {
+				"new": "Klik op <b>Toevoegen</b> om gereedschap, een machine of een locatie te registreren.",
+				"search": "Zoek op code of naam, of scan een label."
+			},
+			"assetsAsset": {
+				"sections": "De gegevens, geschiedenis en bestanden van het middel staan in deze secties."
+			},
+			"itemsItems": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"new": "Klik op <b>Nieuw artikel</b> om een onderdeel, materiaal of product toe te voegen.",
+				"search": "Zoek op nummer of naam. Filters beperken op soort en categorie."
+			},
+			"itemsCategories": {
+				"new": "Klik op <b>Nieuwe categorie</b> om artikelen te groeperen, bijvoorbeeld grondstoffen of eindproducten."
+			},
+			"itemsChanges": {
+				"tab": "Wijzigingsverzoeken bundelen een ontwerpwijziging, de beoordeling en de vrijgave ervan."
+			},
+			"itemsFiles": {
+				"tab": "Elke tekening en elk bestand bij een artikel, op één plek."
+			},
+			"itemsSettings": {
+				"tab": "Hier vind je de nummering, eenheden en vrijgaveregels voor artikelen."
+			},
+			"itemsItem": {
+				"sections": "De stuklijst, bewerkingsvolgorde, voorraad, bestanden en geschiedenis staan in deze secties.",
+				"release": "Klik op <b>Vrijgeven</b> als het ontwerp klaar is om te maken."
+			},
+			"inventoryStock": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"receive": "Klik op <b>Voorraad ontvangen</b> om goederen in te boeken.",
+				"search": "Zoek een artikel om te zien wat er op voorraad is, waar en in welke partij."
+			},
+			"inventoryDocuments": {
+				"new": "Klik op <b>Nieuw document</b> om voorraad te ontvangen, te verplaatsen, uit te geven of aan te passen."
+			},
+			"inventoryMovements": {
+				"tab": "Elke voorraadwijziging, de nieuwste eerst. Er wordt nooit iets overschreven."
+			},
+			"inventoryCounts": {
+				"new": "Klik op <b>Nieuwe telling</b> om een schap of het hele magazijn te tellen."
+			},
+			"inventoryLocations": {
+				"new": "Klik op <b>Nieuwe locatie</b> om een magazijn, gangpad of vak toe te voegen."
+			},
+			"inventoryKanban": {
+				"new": "Klik op <b>Nieuwe kaart</b> om een artikel aan te vullen wanneer de bak bijna leeg is."
+			},
+			"inventorySettings": {
+				"tab": "Hier vind je redenen, opslagregels en goedkeuring voor voorraadwijzigingen."
+			},
+			"inventoryCount": {
+				"page": "Vul in wat je hebt geteld. Verschillen worden geboekt wanneer de telling klaar is."
+			},
+			"inventoryDocument": {
+				"post": "Controleer de regels en boek dan het document om de voorraad te verplaatsen."
+			},
+			"inventoryBin": {
+				"page": "Alles wat op deze locatie ligt, met partijen en aantallen."
+			},
+			"inventoryScan": {
+				"scanner": "Scan een label of typ een code om een artikel, locatie of partij te vinden."
+			},
+			"lotsLots": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"search": "Zoek een partij- of serienummer om te zien waar het vandaan kwam en waar het naartoe ging.",
+				"recall": "Klik op <b>Een terugroepactie openen</b> om een slechte partij tot bij elke klant te volgen."
+			},
+			"lotsRecalls": {
+				"recall": "Klik op <b>Een terugroepactie openen</b> om elke plek te vinden waar een partij naartoe ging."
+			},
+			"lotsSettings": {
+				"tab": "Hier vind je de partijnummering en houdbaarheidsregels."
+			},
+			"lotsLot": {
+				"sections": "Waar de partij vandaan kwam, waar ze naartoe ging en de kwaliteitscontroles."
+			},
+			"lotsRecall": {
+				"page": "Werk elke plek af waar de partij naartoe ging en markeer elke plek als klaar."
+			},
+			"maintenanceOrders": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"new": "Klik op <b>Order aanmaken</b> wanneer een machine gerepareerd moet worden.",
+				"search": "Zoek orders. Filters tonen open, te late of je eigen orders."
+			},
+			"maintenancePlans": {
+				"new": "Klik op <b>Plan toevoegen</b> voor terugkerend onderhoud, op datum of op draaiuren."
+			},
+			"maintenanceWorkCenters": {
+				"new": "Klik op <b>Werkplek toevoegen</b> voor elke machine of elk station waar werk wordt gedaan."
+			},
+			"maintenanceMachines": {
+				"new": "Klik op <b>Machine toevoegen</b> zodat een machine zelf meldt of hij draait of stilstaat."
+			},
+			"maintenanceProcesses": {
+				"new": "Klik op <b>Proces toevoegen</b> voor soorten werk, zoals lassen of lakken."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Benoem de manieren waarop machines uitvallen, zodat reparaties per oorzaak geteld kunnen worden."
+			},
+			"maintenanceKpis": {
+				"tab": "Beschikbaarheid, reparatietijd en tijd tussen storingen, per machine."
+			},
+			"maintenanceSettings": {
+				"tab": "Hier vind je projecten, ernstniveaus en meldingen voor onderhoud."
+			},
+			"maintenanceOrder": {
+				"sections": "Het werk, de onderdelen, de tijd en de geschiedenis van deze order."
+			},
+			"maintenancePlan": {
+				"edit": "Klik op <b>Bewerken</b> om te wijzigen hoe vaak het werk terugkomt."
+			},
+			"maintenanceRequest": {
+				"form": "Geef aan welke machine het is en wat er mis is. Het team krijgt het meteen."
+			},
+			"maintenanceScoreboard": {
+				"page": "Open orders, te laat werk en stilstaande machines, voor een scherm aan de muur."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Klik op <b>Order aanmaken</b> om een probleem met deze werkplek te melden.",
+				"sections": "De orders, plannen, machinestatus en bestanden staan in deze secties."
+			},
+			"productionOrders": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"new": "Klik op <b>Nieuwe werkorder</b> om een klus te plannen.",
+				"more": "Onder <b>Meer</b> kun je meerdere orders tegelijk vrijgeven."
+			},
+			"productionQueue": {
+				"tab": "Wat elke werkplek hierna doet. Sleep een kaart om de volgorde te wijzigen.",
+				"floor": "Klik op <b>Werkvloer</b> voor het scherm met grote knoppen dat operators gebruiken."
+			},
+			"productionInstructions": {
+				"new": "Klik op <b>Nieuwe instructie</b> om stap voor stap werk te beschrijven met foto's en controles."
+			},
+			"productionDashboard": {
+				"tab": "Output, te late orders en stilstanden per reden, live."
+			},
+			"productionSettings": {
+				"tab": "Hier vind je het productieproject, de redenen en de regels voor de werkvloer."
+			},
+			"productionOrder": {
+				"sections": "Bewerkingen, materialen, output en kosten van deze order.",
+				"release": "Klik op <b>Vrijgeven</b> om de order naar de werkvloer te sturen."
+			},
+			"productionFloor": {
+				"list": "Tik op een klus om die te starten. Grote knoppen, gemaakt voor handschoenen."
+			},
+			"productionOperation": {
+				"controls": "Tik op <b>Instellen starten</b> of <b>Werk starten</b>, pauzeer wanneer nodig en tik aan het eind op <b>Afronden</b>. Meld onderweg goede stuks en uitval."
+			},
+			"productionRun": {
+				"page": "De stuks, tijd en controles van deze run."
+			},
+			"productionUnit": {
+				"page": "Eén exemplaar met serienummer: de stappen, controles en geschiedenis."
+			},
+			"productionInstruction": {
+				"sections": "De stappen, versies en waar de instructie wordt gebruikt."
+			},
+			"purchasingOrders": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"new": "Klik op <b>Nieuwe order</b> om bij een leverancier te kopen.",
+				"search": "Zoek orders op nummer, leverancier of artikel."
+			},
+			"purchasingRequests": {
+				"new": "Klik op <b>Nieuwe aanvraag</b> om te vragen of iets kan worden gekocht."
+			},
+			"purchasingSuppliers": {
+				"new": "Klik op <b>Nieuwe leverancier</b> om toe te voegen bij wie je koopt."
+			},
+			"purchasingQuotes": {
+				"new": "Vraag hier prijzen op bij leveranciers en vergelijk hun antwoorden naast elkaar."
+			},
+			"purchasingDashboard": {
+				"tab": "Open orders, te late leveringen en uitgaven in één oogopslag."
+			},
+			"purchasingSettings": {
+				"tab": "Hier vind je de nummering, goedkeuring en leverancierslinks."
+			},
+			"purchasingOrder": {
+				"send": "Stuur de order naar de leverancier en ontvang de goederen wanneer ze binnenkomen."
+			},
+			"purchasingQuote": {
+				"page": "Vul de prijzen van de leverancier in, of laat de leverancier via een link antwoorden."
+			},
+			"purchasingRfq": {
+				"sections": "De gevraagde artikelen, de aangeschreven leveranciers en hun antwoorden."
+			},
+			"purchasingSupplier": {
+				"sections": "De contactpersonen, artikelen, orders en bestanden van de leverancier."
+			},
+			"qualityIssues": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"new": "Klik op <b>Nieuw afwijkingsrapport</b> om een defect of een klacht vast te leggen."
+			},
+			"qualityActions": {
+				"tab": "Corrigerende maatregelen uit elk afwijkingsrapport, met eigenaars en vervaldatums."
+			},
+			"qualityGauges": {
+				"new": "Klik op <b>Meetmiddel toevoegen</b> om een meetinstrument en de kalibratie ervan te volgen."
+			},
+			"qualityDashboard": {
+				"tab": "Open afwijkingsrapporten, oorzaken en te late maatregelen, live."
+			},
+			"qualitySettings": {
+				"tab": "Hier vind je de soorten afwijkingsrapporten, sjablonen en meldingen."
+			},
+			"qualityIssue": {
+				"sections": "Wat er misging, de beslissing, maatregelen en bestanden."
+			},
+			"qualityGauge": {
+				"page": "Leg hier elke kalibratie vast. Meetmiddelen die te laat zijn, worden gemarkeerd."
+			},
+			"costingProjects": {
+				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
+				"tab": "Het budget van elk project tegenover wat tijd en uitgaven tot nu toe kosten."
+			},
+			"costingExpenses": {
+				"new": "Klik op <b>Uitgave toevoegen</b> om kosten vast te leggen die geen tijd zijn."
+			},
+			"costingRates": {
+				"new": "Stel in wat een uur kost, per persoon of per rol."
+			},
+			"costingExports": {
+				"tab": "Download kosten als bestand voor je boekhouding."
+			},
+			"costingSettings": {
+				"tab": "Hier vind je de valuta en kostenregels."
+			},
+			"costingProject": {
+				"page": "Het budget, de uitgaven en de prognose van dit project."
+			},
+			"salesOrders": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"new": "Klik op <b>Nieuwe order</b> om vast te leggen wat een klant heeft gekocht.",
+				"search": "Zoek orders op nummer, klant of artikel."
+			},
+			"salesQuotes": {
+				"new": "Klik op <b>Nieuwe offerte</b> om een klant je prijzen te sturen."
+			},
+			"salesInvoices": {
+				"new": "Klik op <b>Nieuwe factuur</b> om een klant te factureren."
+			},
+			"salesCustomers": {
+				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen aan wie je verkoopt."
+			},
+			"salesPipeline": {
+				"new": "Klik op <b>Nieuwe verkoopkans</b> om een verkoop te volgen voordat het een order is."
+			},
+			"salesPrices": {
+				"new": "Klik op <b>Nieuwe prijslijst</b> voor prijzen per klant of per valuta."
+			},
+			"salesDashboard": {
+				"tab": "Open orders, te late regels en wat er deze maand is verzonden."
+			},
+			"salesSettings": {
+				"tab": "Hier vind je de nummering, regels en redenen voor verkoop."
+			},
+			"salesCustomer": {
+				"sections": "De contactpersonen, adressen, documenten en bestanden van de klant."
+			},
+			"salesOrder": {
+				"confirm": "Bevestig de order als die klopt en verzend hem in één keer of in delen."
+			},
+			"salesQuote": {
+				"send": "Verstuur de offerte. De klant kan die via een link accepteren."
+			},
+			"salesInvoice": {
+				"send": "Verstuur de factuur en markeer hem als betaald wanneer het geld binnen is."
+			},
+			"salesPriceList": {
+				"page": "Voeg artikelen en staffels toe aan deze lijst."
+			},
+			"serviceJobs": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"new": "Klik op <b>Nieuwe opdracht</b> voor een reparatie of een bezoek.",
+				"search": "Zoek opdrachten op nummer, klant of installatie."
+			},
+			"serviceDispatch": {
+				"new": "Klik op <b>Bezoek plannen</b>, of sleep een opdracht naar een persoon en een dag."
+			},
+			"serviceUnits": {
+				"new": "Klik op <b>Nieuwe installatie</b> voor een product bij een klant, met de garantie ervan."
+			},
+			"serviceReturns": {
+				"new": "Klik op <b>Nieuwe retour</b> wanneer een klant iets terugstuurt."
+			},
+			"serviceCustomers": {
+				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen wie je bedient."
+			},
+			"serviceInvoices": {
+				"new": "Klik op <b>Nieuwe factuur</b> om een afgeronde opdracht te factureren."
+			},
+			"serviceSettings": {
+				"tab": "Hier vind je het opdrachtenproject, de statussen en de e-mails aan klanten."
+			},
+			"serviceJob": {
+				"sections": "Het probleem, de bevindingen, onderdelen, tijd en voorcalculatie van deze opdracht."
+			},
+			"serviceUnit": {
+				"sections": "De garantie, opdrachten, retouren en bestanden van de installatie."
+			},
+			"serviceReturn": {
+				"page": "Ontvang de retour en beslis per regel: repareren, op voorraad, vervangen of afvoeren."
+			},
+			"serviceFloor": {
+				"list": "Je opdrachten voor vandaag. Tik op een opdracht om te beginnen."
+			},
+			"serviceFloorJob": {
+				"page": "Leg tijd, notities, foto's en onderdelen vast en rond dan de opdracht af."
+			},
+			"peoplePeople": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"profile": "Klik op <b>Mijn profiel</b> om je eigen gegevens in te vullen.",
+				"search": "Zoek personen op naam, afdeling of vaardigheid."
+			},
+			"peopleSkills": {
+				"new": "Klik op <b>Nieuwe vaardigheid</b> en geef dan aan wie die heeft en tot wanneer."
+			},
+			"peopleAbsences": {
+				"new": "Klik op <b>Afwezigheid toevoegen</b> voor verlof of ziekte. Redenen blijven privé."
+			},
+			"peopleAttendance": {
+				"clock": "Klik op <b>In- en uitklokken</b> om je dag te beginnen of te beëindigen."
+			},
+			"peopleWeeks": {
+				"tab": "Dien hier je week in. Leidinggevenden keuren die goed."
+			},
+			"peopleSettings": {
+				"tab": "Hier vind je afdelingen, diensten en overurenregels."
+			},
+			"peoplePerson": {
+				"sections": "Profiel, vaardigheden, afwezigheden en uren van deze persoon."
+			},
+			"peopleSkill": {
+				"page": "Wie deze vaardigheid heeft, op welk niveau en tot wanneer."
+			},
+			"peopleClock": {
+				"clock": "Tik om in of uit te klokken. Een keer vergeten? Vraag een correctie aan."
+			},
+			"schedulingTimeline": {
+				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
+				"tab": "Elke geplande bewerking per werkplek. Klik erop om te zien waarom die daar staat.",
+				"plan": "Klik op <b>Opnieuw plannen</b> na grote wijzigingen. De planning wordt ook vanzelf bijgewerkt."
+			},
+			"schedulingBoard": {
+				"tab": "De planning in dagkolommen, één kaart per bewerking."
+			},
+			"schedulingStaffing": {
+				"copy": "Klik op <b>Vorige week kopiëren</b> en sleep dan mensen naar werkplekken."
+			},
+			"schedulingCapacity": {
+				"tab": "Beschikbare uren tegenover geboekte uren, per werkplek en week."
+			},
+			"schedulingSettings": {
+				"tab": "Hier vind je werktijden, feestdagen en planningsregels."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Bedrijf",
+				"plant": "Fabriek",
+				"start": "Eerste artikel"
+			},
+			"saveContinue": "Opslaan en doorgaan",
+			"company": {
+				"title": "Vertel ons over je bedrijf",
+				"subtitle": "Orders, offertes en facturen worden hiermee afgedrukt.",
+				"name": "Bedrijfsnaam",
+				"namePlaceholder": "Metaalbewerking Jansen B.V.",
+				"nameRequired": "Vul de bedrijfsnaam in.",
+				"currency": "Valuta",
+				"currencyHint": "Drie letters, bijvoorbeeld EUR of USD.",
+				"currencyInvalid": "Gebruik een code van drie letters, zoals EUR.",
+				"saved": "Bedrijfsgegevens opgeslagen",
+				"error": "De bedrijfsgegevens konden niet worden opgeslagen. Probeer het opnieuw."
+			},
+			"plant": {
+				"title": "Je eerste vestiging en werkplek",
+				"subtitle": "Een vestiging is een fabriek of een gebouw. Een werkplek is een machine of een station waar werk wordt gedaan.",
+				"siteName": "Naam van de vestiging",
+				"siteDefault": "Hoofdfabriek",
+				"siteHint": "Je kunt later meer vestigingen toevoegen in Instellingen.",
+				"siteRequired": "Vul een naam voor de vestiging in.",
+				"workCenter": "Eerste werkplek",
+				"workCenterPlaceholder": "CNC-freesmachine",
+				"workCenterHint": "Noem één machine of station. Voeg de rest later toe.",
+				"workCenterRequired": "Geef je eerste werkplek een naam.",
+				"siteCreated": "Vestiging aangemaakt",
+				"workCenterCreated": "Werkplek aangemaakt",
+				"error": "De vestiging of werkplek kon niet worden opgeslagen. Probeer het opnieuw."
+			},
+			"start": {
+				"title": "Voeg je eerste artikel toe, of kijk eerst rond",
+				"subtitle": "Artikelen zijn de onderdelen en producten die je maakt en inkoopt.",
+				"firstItem": "Je eerste artikel",
+				"itemName": "Artikelnaam",
+				"itemPlaceholder": "Stalen beugel",
+				"itemRequired": "Vul de naam van het artikel in.",
+				"supply": "Hoe kom je eraan?",
+				"supplyMake": "We maken het zelf",
+				"supplyBuy": "We kopen het in",
+				"addItem": "Artikel toevoegen",
+				"itemCreated": "Artikel toegevoegd",
+				"itemError": "Het artikel kon niet worden toegevoegd. Probeer het opnieuw."
+			},
+			"sample": {
+				"title": "Een voorbeeldfabriek laden",
+				"body": "Voorbeeldartikelen, een stuklijst, een bewerkingsvolgorde, werkplekken, voorraad, een klant, een leverancier, een werkorder en een machine. Verwijder alles met één klik als je klaar bent.",
+				"load": "Voorbeeldfabriek laden",
+				"loading": "Voorbeeldfabriek wordt geladen…",
+				"loaded": "Voorbeeldfabriek geladen",
+				"error": "De voorbeeldfabriek kon niet worden geladen. Probeer het opnieuw.",
+				"remove": "Voorbeeldgegevens verwijderen",
+				"removed": "Voorbeeldgegevens verwijderd",
+				"removeError": "De voorbeeldgegevens konden niet worden verwijderd. Probeer het opnieuw.",
+				"kept_one": "{{count}} voorbeeldrecord is in gebruik en is bewaard.",
+				"kept_other": "{{count}} voorbeeldrecords zijn in gebruik en zijn bewaard.",
+				"confirmTitle": "De voorbeeldfabriek verwijderen?",
+				"confirmBody": "De voorbeeldartikelen, -orders, -voorraad en andere voorbeeldrecords verdwijnen. Je eigen records blijven."
+			},
+			"notice": {
+				"title": "Deze werkruimte bevat een voorbeeldfabriek",
+				"body": "Kijk rond en verwijder de voorbeeldrecords daarna met één klik."
+			},
+			"done": {
+				"company": "Bedrijfsgegevens opgeslagen",
+				"plant": "Vestiging {{site}} met werkplek {{workCenter}}",
+				"item": "Eerste artikel: {{name}}",
+				"sample": "Voorbeeldfabriek geladen",
+				"open": "Het fabrieksdashboard openen",
+				"hint": "Elke pagina toont de eerste keer een paar tips. Help → Tips voor deze pagina tonen haalt ze terug."
 			}
 		}
 	}

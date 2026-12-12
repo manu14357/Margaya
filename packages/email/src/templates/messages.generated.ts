@@ -3900,6 +3900,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"title": "{{operationName}} on {{orderNumber}} is yours",
 					"content": "{{itemNumber}} {{itemName}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Approve supplier {{supplierNumber}} {{supplierName}}",
+					"content": "A supplier was sent for approval. Approve or reject it."
 				}
 			},
 			"reminderLeadTime": {
@@ -4092,6 +4096,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "{{supplierNumber}} {{supplierName}} təchizatçısını təsdiqləyin",
+					"content": "Təchizatçı təsdiqə göndərildi. Onu təsdiqləyin və ya rədd edin."
 				}
 			},
 			"reminderLeadTime": {
@@ -4284,6 +4292,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
+				},
+				"supplier_approval_requested": {
+					"title": "Lieferant {{supplierNumber}} {{supplierName}} genehmigen",
+					"content": "Ein Lieferant wurde zur Genehmigung eingereicht. Genehmige oder lehne ihn ab."
 				}
 			},
 			"reminderLeadTime": {
@@ -4476,6 +4488,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Σας ανατέθηκε η φάση {{operationName}} της {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Εγκρίνετε τον προμηθευτή {{supplierNumber}} {{supplierName}}",
+					"content": "Ένας προμηθευτής στάλθηκε για έγκριση. Εγκρίνετε ή απορρίψτε τον."
 				}
 			},
 			"reminderLeadTime": {
@@ -4671,6 +4687,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} de {{orderNumber}} es para ti"
+				},
+				"supplier_approval_requested": {
+					"title": "Aprobar el proveedor {{supplierNumber}} {{supplierName}}",
+					"content": "Se ha enviado un proveedor para su aprobación. Apruébalo o recházalo."
 				}
 			},
 			"reminderLeadTime": {
@@ -4869,6 +4889,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée"
+				},
+				"supplier_approval_requested": {
+					"title": "Approuver le fournisseur {{supplierNumber}} {{supplierName}}",
+					"content": "Un fournisseur a été soumis à approbation. Approuvez-le ou refusez-le."
 				}
 			},
 			"reminderLeadTime": {
@@ -5064,6 +5088,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{orderNumber}} का {{operationName}} आपको सौंपा गया"
+				},
+				"supplier_approval_requested": {
+					"title": "सप्लायर {{supplierNumber}} {{supplierName}} को स्वीकृत करें",
+					"content": "एक सप्लायर स्वीकृति के लिए भेजा गया। उसे स्वीकृत या अस्वीकार करें।"
 				}
 			},
 			"reminderLeadTime": {
@@ -5253,6 +5281,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda"
+				},
+				"supplier_approval_requested": {
+					"title": "Setujui pemasok {{supplierNumber}} {{supplierName}}",
+					"content": "Seorang pemasok telah diajukan untuk disetujui. Setujui atau tolak."
 				}
 			},
 			"reminderLeadTime": {
@@ -5445,6 +5477,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "La fase {{operationName}} di {{orderNumber}} è assegnata a te"
+				},
+				"supplier_approval_requested": {
+					"title": "Approva il fornitore {{supplierNumber}} {{supplierName}}",
+					"content": "Un fornitore è stato inviato per l'approvazione. Approvalo o rifiutalo."
 				}
 			},
 			"reminderLeadTime": {
@@ -5637,6 +5673,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
+				},
+				"supplier_approval_requested": {
+					"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
+					"content": "仕入先の承認が依頼されました。承認または却下してください。"
 				}
 			},
 			"reminderLeadTime": {
@@ -5823,6 +5863,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다"
+				},
+				"supplier_approval_requested": {
+					"title": "공급업체 승인 요청: {{supplierNumber}} {{supplierName}}",
+					"content": "공급업체 승인이 요청되었습니다. 승인하거나 반려하세요."
 				}
 			},
 			"reminderLeadTime": {
@@ -6012,6 +6056,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Доделена ти е операција: {{operationName}}, {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Одобри го добавувачот {{supplierNumber}} {{supplierName}}",
+					"content": "Добавувач е испратен на одобрување. Одобри го или одбиј го."
 				}
 			},
 			"reminderLeadTime": {
@@ -6204,6 +6252,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} van {{orderNumber}} is voor jou"
+				},
+				"supplier_approval_requested": {
+					"title": "Leverancier {{supplierNumber}} {{supplierName}} goedkeuren",
+					"content": "Een leverancier is ter goedkeuring aangeboden. Keur hem goed of wijs hem af."
 				}
 			},
 			"reminderLeadTime": {
@@ -6402,6 +6454,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Przypisano Ci operację {{operationName}} w zleceniu {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Zatwierdź dostawcę {{supplierNumber}} {{supplierName}}",
+					"content": "Dostawca został wysłany do zatwierdzenia. Zatwierdź go lub odrzuć."
 				}
 			},
 			"reminderLeadTime": {
@@ -6603,6 +6659,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} em {{orderNumber}} é com você"
+				},
+				"supplier_approval_requested": {
+					"title": "Aprovar o fornecedor {{supplierNumber}} {{supplierName}}",
+					"content": "Um fornecedor foi enviado para aprovação. Aprove-o ou rejeite-o."
 				}
 			},
 			"reminderLeadTime": {
@@ -6804,6 +6864,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Вам назначена операция «{{operationName}}» в заказе {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Утвердите поставщика {{supplierNumber}} {{supplierName}}",
+					"content": "Поставщик отправлен на утверждение. Утвердите или отклоните его."
 				}
 			},
 			"reminderLeadTime": {
@@ -7002,6 +7066,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı"
+				},
+				"supplier_approval_requested": {
+					"title": "{{supplierNumber}} {{supplierName}} tedarikçisini onaylayın",
+					"content": "Bir tedarikçi onaya gönderildi. Onaylayın veya reddedin."
 				}
 			},
 			"reminderLeadTime": {
@@ -7200,6 +7268,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "Вам призначено операцію «{{operationName}}» у {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Погодьте постачальника {{supplierNumber}} {{supplierName}}",
+					"content": "Постачальника надіслано на погодження. Погодьте або відхиліть його."
 				}
 			},
 			"reminderLeadTime": {
@@ -7395,6 +7467,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{operationName}} của {{orderNumber}} được giao cho bạn"
+				},
+				"supplier_approval_requested": {
+					"title": "Phê duyệt nhà cung cấp {{supplierNumber}} {{supplierName}}",
+					"content": "Một nhà cung cấp đã được gửi để phê duyệt. Hãy phê duyệt hoặc từ chối."
 				}
 			},
 			"reminderLeadTime": {
@@ -7581,6 +7657,10 @@ const notificationTexts = {
 				"operation_assigned": {
 					"content": "{{itemNumber}} {{itemName}}",
 					"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
+				},
+				"supplier_approval_requested": {
+					"title": "审批供应商 {{supplierNumber}} {{supplierName}}",
+					"content": "有供应商已提交审批。请批准或驳回。"
 				}
 			},
 			"reminderLeadTime": {

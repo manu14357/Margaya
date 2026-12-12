@@ -2520,7 +2520,11 @@
 				"service_job": "Pekerjaan servis",
 				"service_return": "Retur",
 				"service_unit": "Unit pelanggan",
-				"skill": "Keahlian"
+				"skill": "Keahlian",
+				"sales_price": "Harga jual",
+				"time_week": "Persetujuan mingguan",
+				"calendar": "Jam kerja",
+				"machine_signal": "Mesin"
 			},
 			"permissions": {
 				"project": {
@@ -3109,6 +3113,10 @@
 					"cancel": {
 						"label": "Batalkan perintah kerja",
 						"description": "Batalkan perintah kerja yang tidak akan diselesaikan."
+					},
+					"supervise": {
+						"label": "Awasi perintah kerja",
+						"description": "Selesaikan instruksi kerja saat langkah wajib masih terbuka, dengan alasan yang disimpan."
 					}
 				},
 				"work_instruction": {
@@ -3123,6 +3131,228 @@
 					"manage": {
 						"label": "Kelola instruksi kerja",
 						"description": "Tulis, terbitkan, dan arsipkan instruksi kerja."
+					}
+				},
+				"customer": {
+					"create": {
+						"label": "Buat pelanggan",
+						"description": "Tambahkan pelanggan."
+					},
+					"read": {
+						"label": "Lihat pelanggan",
+						"description": "Lihat pelanggan beserta kontak dan alamatnya."
+					},
+					"update": {
+						"label": "Ubah pelanggan",
+						"description": "Ubah pelanggan, kontak, alamat, dan nomor part pelanggan. Daftar harga juga memerlukan hak untuk melihat harga jual."
+					},
+					"delete": {
+						"label": "Hapus pelanggan",
+						"description": "Hapus pelanggan yang belum memiliki dokumen."
+					},
+					"share": {
+						"label": "Bagikan dengan pelanggan",
+						"description": "Buat tautan portal dan tandai file yang boleh dibuka pelanggan."
+					}
+				},
+				"sales_price": {
+					"read": {
+						"label": "Lihat harga jual",
+						"description": "Lihat harga, diskon, dan total pada penawaran harga, pesanan, dan daftar harga. Margin juga memerlukan hak untuk melihat biaya."
+					},
+					"update": {
+						"label": "Ubah daftar harga",
+						"description": "Ubah daftar harga dan harganya, serta harga jual default suatu barang."
+					}
+				},
+				"sales_quote": {
+					"create": {
+						"label": "Buat penawaran harga",
+						"description": "Buat penawaran harga dan peluang."
+					},
+					"read": {
+						"label": "Lihat penawaran harga",
+						"description": "Lihat penawaran harga dan alur penjualan."
+					},
+					"update": {
+						"label": "Ubah penawaran harga",
+						"description": "Ubah draf penawaran harga dan buat revisi baru."
+					},
+					"delete": {
+						"label": "Hapus penawaran harga",
+						"description": "Hapus draf penawaran harga."
+					},
+					"send": {
+						"label": "Kirim penawaran harga",
+						"description": "Kirim penawaran harga, catat jawaban pelanggan, dan ubah penawaran harga menjadi pesanan."
+					}
+				},
+				"sales_order": {
+					"create": {
+						"label": "Buat pesanan penjualan",
+						"description": "Buat pesanan penjualan."
+					},
+					"read": {
+						"label": "Lihat pesanan penjualan",
+						"description": "Lihat pesanan penjualan dan apa yang sudah dikirim."
+					},
+					"update": {
+						"label": "Ubah pesanan penjualan",
+						"description": "Ubah pesanan dan mulai pekerjaan yang membuat baris-barisnya."
+					},
+					"delete": {
+						"label": "Hapus pesanan penjualan",
+						"description": "Hapus draf pesanan."
+					},
+					"confirm": {
+						"label": "Konfirmasi pesanan penjualan",
+						"description": "Konfirmasi pesanan agar dapat dikirim dan ditagihkan."
+					},
+					"close": {
+						"label": "Tutup pesanan penjualan",
+						"description": "Tutup, batalkan, dan buka kembali pesanan."
+					}
+				},
+				"sales_invoice": {
+					"create": {
+						"label": "Buat faktur",
+						"description": "Buat faktur dari pesanan dan pekerjaan servis."
+					},
+					"read": {
+						"label": "Lihat faktur",
+						"description": "Lihat faktur dan utang pelanggan."
+					},
+					"update": {
+						"label": "Ubah faktur",
+						"description": "Ubah dan hapus draf faktur."
+					},
+					"send": {
+						"label": "Kirim faktur",
+						"description": "Kirim faktur, tandai lunas, dan batalkan faktur."
+					}
+				},
+				"service_job": {
+					"create": {
+						"label": "Buat pekerjaan servis",
+						"description": "Buka pekerjaan servis."
+					},
+					"read": {
+						"label": "Lihat pekerjaan servis",
+						"description": "Lihat pekerjaan servis di proyek yang dapat Anda lihat."
+					},
+					"update": {
+						"label": "Ubah pekerjaan servis",
+						"description": "Ubah pekerjaan, catat suku cadang dan pekerjaan yang dilakukan, lalu selesaikan."
+					},
+					"delete": {
+						"label": "Hapus pekerjaan servis",
+						"description": "Hapus pekerjaan servis yang belum memiliki catatan apa pun."
+					},
+					"dispatch": {
+						"label": "Tugaskan pekerjaan servis",
+						"description": "Atur siapa yang pergi ke pekerjaan mana dan kapan."
+					},
+					"bill": {
+						"label": "Tagih pekerjaan servis",
+						"description": "Lihat dan ubah biaya pekerjaan bagi pelanggan, kirim estimasi biaya, dan buat fakturnya."
+					}
+				},
+				"service_unit": {
+					"create": {
+						"label": "Buat unit pelanggan",
+						"description": "Tambahkan produk yang dimiliki pelanggan."
+					},
+					"read": {
+						"label": "Lihat unit pelanggan",
+						"description": "Lihat produk yang dimiliki pelanggan, beserta garansi dan riwayatnya."
+					},
+					"update": {
+						"label": "Ubah unit pelanggan",
+						"description": "Ubah unit, garansinya, dan siapa yang memilikinya."
+					},
+					"delete": {
+						"label": "Hapus unit pelanggan",
+						"description": "Hapus unit yang belum memiliki riwayat."
+					}
+				},
+				"service_return": {
+					"create": {
+						"label": "Buat retur",
+						"description": "Buka retur."
+					},
+					"read": {
+						"label": "Lihat retur",
+						"description": "Lihat apa yang dikirim kembali oleh pelanggan."
+					},
+					"update": {
+						"label": "Ubah retur",
+						"description": "Terima retur dan putuskan apa yang dilakukan terhadapnya."
+					},
+					"delete": {
+						"label": "Hapus retur",
+						"description": "Hapus retur yang belum diterima."
+					}
+				},
+				"people": {
+					"read": {
+						"label": "Lihat personel",
+						"description": "Lihat profil, departemen, shift, dan siapa yang sedang tidak hadir. Alasannya tidak pernah ditampilkan."
+					},
+					"update": {
+						"label": "Ubah personel",
+						"description": "Ubah profil, departemen, shift, ketidakhadiran, dan field profil."
+					}
+				},
+				"skill": {
+					"read": {
+						"label": "Lihat keahlian",
+						"description": "Lihat keahlian, siapa yang memilikinya, dan sampai kapan."
+					},
+					"update": {
+						"label": "Ubah keahlian",
+						"description": "Tambahkan keahlian, catat siapa yang memilikinya, dan pekerjaan mana yang membutuhkannya."
+					}
+				},
+				"attendance": {
+					"read": {
+						"label": "Lihat kehadiran",
+						"description": "Lihat jam absen semua orang. Setiap orang selalu dapat melihat miliknya sendiri."
+					},
+					"update": {
+						"label": "Koreksi kehadiran",
+						"description": "Tambahkan dan koreksi jam absen, dengan alasan."
+					}
+				},
+				"time_week": {
+					"approve": {
+						"label": "Setujui minggu",
+						"description": "Setujui dan buka kembali minggu siapa pun. Manajer selalu dapat melakukannya untuk anggota timnya sendiri."
+					}
+				},
+				"calendar": {
+					"manage": {
+						"label": "Kelola jam kerja",
+						"description": "Ubah hari libur, kalender fasilitas, dan jam kerja pusat kerja."
+					}
+				},
+				"schedule": {
+					"read": {
+						"label": "Lihat jadwal",
+						"description": "Lihat rencana, beban per pusat kerja, dan rencana penempatan staf."
+					},
+					"update": {
+						"label": "Ubah jadwal",
+						"description": "Rencanakan pesanan, sematkan dan ubah urutannya, serta atur siapa bekerja di mana."
+					}
+				},
+				"machine_signal": {
+					"read": {
+						"label": "Lihat mesin",
+						"description": "Lihat apa yang sedang dan sudah dikerjakan setiap mesin."
+					},
+					"manage": {
+						"label": "Kelola sinyal mesin",
+						"description": "Hubungkan mesin, ganti kuncinya, dan selesaikan waktu yang tidak diklaim siapa pun."
 					}
 				}
 			},
@@ -5225,6 +5455,109 @@
 			"search": "Cari izin",
 			"title": "Siapa yang dapat melakukan apa",
 			"via": "Melalui peran {{role}}"
+		},
+		"hub": {
+			"readOnly": "Hanya admin yang dapat mengubah ini.",
+			"projectSettings": "Pengaturan proyek",
+			"overview": {
+				"nav": "Semua pengaturan",
+				"description": "Setiap pengaturan ruang kerja, aplikasinya, dan akun Anda, di satu tempat. Cari atau pilih grup.",
+				"open": "Buka semua pengaturan",
+				"manageApps": "Aktifkan atau nonaktifkan aplikasi"
+			},
+			"groups": {
+				"workspace": "Ruang kerja",
+				"workspaceDescription": "Nama, detail perusahaan, anggota, penomoran, dan data Anda.",
+				"work": "Pekerjaan",
+				"workDescription": "Cara proyek dan tugas berjalan: label, persetujuan, dan otomatisasi.",
+				"manufacturing": "Manufaktur",
+				"manufacturingDescription": "Fasilitas, satuan, dan pengaturan setiap aplikasi yang Anda gunakan.",
+				"security": "Keamanan dan akses",
+				"securityDescription": "Peran dan hak, perangkat bersama, dan log audit.",
+				"integrations": "Integrasi",
+				"integrationsDescription": "Webhook, Slack, AI, dan agen.",
+				"account": "Akun",
+				"accountDescription": "Profil, bahasa, notifikasi, dan proses masuk Anda.",
+				"instance": "Instans",
+				"instanceDescription": "Seluruh server: proses masuk, email, pengguna, dan kesehatan sistem."
+			},
+			"search": {
+				"label": "Cari pengaturan",
+				"placeholder": "Cari pengaturan",
+				"clear": "Hapus pencarian",
+				"results": "Pengaturan yang ditemukan",
+				"empty": "Tidak ada pengaturan yang cocok",
+				"emptyHint": "Coba kata lain, misalnya mata uang, kertas, atau zona waktu."
+			},
+			"palette": {
+				"group": "Pengaturan"
+			},
+			"module": {
+				"openApp": "Buka {{app}}",
+				"unknown": "Tidak ada halaman pengaturan di sini. Mungkin halaman ini milik aplikasi yang tidak ada di versi ini.",
+				"offTitle": "{{app}} nonaktif",
+				"offDescription": "Aktifkan di Sesuaikan bilah sisi untuk menggunakannya dan mengubah pengaturannya.",
+				"noAccessTitle": "Anda tidak dapat melihat pengaturan ini",
+				"noAccessDescription": "Peran Anda tidak mencakup {{app}}. Mintalah kepada admin jika Anda membutuhkannya."
+			},
+			"documents": {
+				"title": "Dokumen",
+				"description": "Cara setiap PDF dicetak: penawaran harga, pesanan, faktur, pesanan pembelian, slip, dan laporan.",
+				"paper": "Ukuran kertas",
+				"paperDescription": "Otomatis mengikuti zona waktu ruang kerja. Jika zona waktu belum diatur, bahasa setiap pembaca yang menentukan. Dokumen yang sudah dikirim tetap memakai ukuran kertasnya.",
+				"paperA4": "A4",
+				"paperLetter": "Letter (surat)",
+				"paperAutoIs": "Otomatis ({{paper}})",
+				"paperAutoReader": "Otomatis (menurut bahasa)",
+				"paperSaved": "Ukuran kertas disimpan",
+				"paperSaveError": "Ukuran kertas tidak tersimpan. Coba lagi.",
+				"companyElsewhere": "Nama, alamat, dan nomor pajak (NPWP) perusahaan Anda disimpan di satu tempat, Pengaturan → Umum, dan dicetak di setiap dokumen.",
+				"openGeneral": "Buka detail perusahaan"
+			},
+			"keywords": {
+				"general": "nama, deskripsi, jenis ruang kerja, proyek, manufaktur, zona waktu, hari kerja, hari libur, halaman publik, email, perusahaan, alamat, pajak, mata uang, kertas, A4, Letter, PDF, dokumen, hapus, keluar, pemilik",
+				"members": "orang, undang, pengguna, tim, keluarkan",
+				"numbering": "nomor, urutan, awalan, kode",
+				"billing": "paket, langganan, faktur, pembayaran",
+				"exports": "ekspor, unduh, CSV, data",
+				"backups": "cadangan, pulihkan, salinan",
+				"trash": "dihapus, pulihkan, sampah",
+				"projects": "alur kerja, kolom, status, estimasi, intake, visibilitas, integrasi, GitHub, papan tampilan",
+				"labels": "tag, warna",
+				"approvals": "kebijakan persetujuan, penyetuju, pengesahan",
+				"automation": "aturan, pemicu, otomatis",
+				"aiSkills": "AI, keterampilan, prompt",
+				"aiMemory": "AI, memori, catatan",
+				"sites": "pabrik, gudang, kantor, lokasi",
+				"units": "satuan ukur, konversi, metrik, imperial",
+				"items": "part, rilis, revisi, field kustom, mode penomoran",
+				"production": "perintah kerja, lantai produksi, operasi, penghentian, alasan, backflush",
+				"scheduling": "rencana, kalender, jam kerja, hari libur, kapasitas",
+				"inventory": "stok, kelebihan kirim, toleransi, penghitungan, lokasi, transfer, kedaluwarsa",
+				"lots": "batch, nomor seri, ketertelusuran, penarikan produk",
+				"purchasing": "pemasok, pesanan pembelian, penerimaan, toleransi, permintaan, tautan, field kustom",
+				"sales": "pelanggan, penawaran harga, pesanan, faktur, daftar harga, syarat, pajak, kelebihan kirim, alur penjualan, aturan, alasan",
+				"service": "pekerjaan servis, garansi, estimasi biaya, penugasan, retur",
+				"quality": "NCR, inspeksi, alat ukur, kalibrasi",
+				"maintenance": "mesin, pusat kerja, permintaan, preventif",
+				"people": "departemen, shift, keahlian, lembur, ketidakhadiran, minggu, field kustom",
+				"costing": "mata uang, dapat ditagih, tanggal kunci, tarif, biaya",
+				"roles": "izin, hak, akses, admin, anggota, pelihat",
+				"sharedDevices": "kios, tablet, PIN, lantai produksi, operator lantai produksi",
+				"aiGovernance": "AI, kebijakan, privasi, data, anggaran",
+				"auditLog": "riwayat, log, siapa yang mengubah",
+				"webhooks": "webhook, peristiwa, HTTP, API",
+				"slack": "Slack, obrolan, notifikasi",
+				"ai": "AI, model, penyedia",
+				"agents": "AI, agen, konektor, MCP",
+				"information": "profil, nama, foto, email",
+				"preferences": "bahasa, tema, gelap, terang, zona waktu, awal minggu, bilah sisi",
+				"notifications": "email, ringkasan, jam tenang, suara, push",
+				"security": "kata sandi, autentikasi dua faktor, sesi, PIN, kunci sandi",
+				"developer": "kunci API, token, pengembang",
+				"accountSlack": "Slack, pribadi",
+				"instance": "server, masuk, email, pengguna, admin, kesehatan, ruang kerja"
+			}
 		}
 	},
 	"navigation": {
@@ -5503,7 +5836,12 @@
 			"maintenance": "Pemeli­haraan",
 			"glossary": "Glosarium",
 			"moduleIntrosShown": "Pengantar modul akan ditampilkan lagi.",
-			"showModuleIntros": "Tampilkan lagi pengantar modul"
+			"showModuleIntros": "Tampilkan lagi pengantar modul",
+			"about": "Tentang Margaya",
+			"aboutTitle": "Tentang Margaya",
+			"aboutVersion": "Versi {{version}}",
+			"aboutLicense": "Margaya adalah perangkat lunak bebas di bawah GNU Affero General Public License v3.0. Margaya dibangun di atas paket sumber terbuka, masing-masing dengan lisensinya sendiri.",
+			"thirdPartyNotices": "Pemberitahuan pihak ketiga"
 		},
 		"focus": {
 			"menuLabel": "Jeda notifikasi",
@@ -5678,6 +6016,10 @@
 			"operation_assigned": {
 				"content": "{{itemNumber}} {{itemName}}",
 				"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda"
+			},
+			"supplier_approval_requested": {
+				"title": "Setujui pemasok {{supplierNumber}} {{supplierName}}",
+				"content": "Seorang pemasok telah diajukan untuk disetujui. Setujui atau tolak."
 			}
 		},
 		"reminderLeadTime": {
@@ -5826,7 +6168,8 @@
 				"purchase_order_late": "Pesanan pembelian terlambat",
 				"supplier_quote_declined": "Pemasok menolak memberi penawaran",
 				"supplier_quote_submitted": "Pemasok mengirim harga",
-				"operation_assigned": "menugaskan operasi kepada Anda"
+				"operation_assigned": "menugaskan operasi kepada Anda",
+				"supplier_approval_requested": "Seseorang mengajukan pemasok untuk disetujui"
 			},
 			"viewing": {
 				"archived": "Melihat notifikasi yang diarsipkan",
@@ -5854,7 +6197,8 @@
 				"close": "Tutup ringkasan",
 				"generating": "Meringkas…"
 			},
-			"openOrder": "Buka pesanan"
+			"openOrder": "Buka pesanan",
+			"openSupplier": "Buka pemasok"
 		}
 	},
 	"activity": {
@@ -10451,6 +10795,56 @@
 			"chartError": "Tidak dapat memuat laporan ini",
 			"unpin": "Lepas sematan {{name}} dari Beranda",
 			"showing": "Menampilkan {{shown}} dari {{total}}. Selebihnya ada di Analitik."
+		},
+		"plant": {
+			"title": "Pabrik hari ini",
+			"widgetTitle": "Pabrik",
+			"late_one": "{{count}} terlambat",
+			"late_other": "{{count}} terlambat",
+			"loadError": "Angka pabrik tidak dapat dimuat.",
+			"tiles": {
+				"workOrders": {
+					"title": "Perintah kerja",
+					"caption": "jatuh tempo hari ini",
+					"calm": "Tidak ada yang jatuh tempo hari ini"
+				},
+				"machines": {
+					"title": "Mesin",
+					"caption": "sedang berhenti",
+					"calm": "Semua berjalan"
+				},
+				"stock": {
+					"title": "Stok",
+					"caption": "di bawah titik pemesanan ulang",
+					"calm": "Tidak ada yang di bawah minimumnya"
+				},
+				"ncrs": {
+					"title": "NCR",
+					"caption": "terbuka",
+					"calm": "Tidak ada NCR terbuka"
+				},
+				"ship": {
+					"title": "Akan dikirim",
+					"caption": "jatuh tempo hari ini",
+					"calm": "Tidak ada yang dikirim hari ini"
+				},
+				"deliveries": {
+					"title": "Kedatangan",
+					"caption": "jatuh tempo hari ini",
+					"calm": "Tidak ada yang jatuh tempo hari ini"
+				},
+				"myWork": {
+					"title": "Pekerjaan saya",
+					"caption": "terbuka",
+					"calm": "Tidak ada yang ditugaskan kepada Anda"
+				}
+			},
+			"empty": {
+				"title": "Belum ada aplikasi pabrik untuk ditampilkan",
+				"description": "Aktifkan aplikasi seperti Produksi atau Persediaan, dan angkanya akan muncul di sini.",
+				"askAdmin": "Mintalah admin mengaktifkan aplikasi seperti Produksi atau Persediaan.",
+				"action": "Sesuaikan bilah sisi"
+			}
 		}
 	},
 	"intake": {
@@ -25220,7 +25614,8 @@
 				"moreCenters_other": "Dan {{count}} pusat kerja lainnya",
 				"noPlan": "Belum ada rencana.",
 				"title": "Jadwal produksi",
-				"unplanned": "belum direncanakan"
+				"unplanned": "belum direncanakan",
+				"nothingPlanned": "Tidak ada yang direncanakan"
 			}
 		},
 		"editor": {
@@ -26017,7 +26412,8 @@
 			"previous": "Sebelumnya",
 			"reversal": "Pembalikan",
 			"reversed": "Dibalik",
-			"title": "Buku besar biaya"
+			"title": "Buku besar biaya",
+			"noRate": "Tanpa tarif"
 		},
 		"lock": {
 			"timeRefused": "Hari tersebut dikunci untuk kalkulasi biaya, sehingga waktunya tidak dapat diubah."
@@ -26056,7 +26452,8 @@
 			"priceTime": "Hitung biaya waktu ini",
 			"priceTimeDone": "Biaya waktu dihitung",
 			"priceTimeError": "Tidak dapat menghitung biaya waktu. Coba lagi.",
-			"priceTimeNone": "Tidak ada waktu yang dapat dihitung biayanya. Tambahkan tarif yang mencakup hari-hari tersebut, atau majukan tanggal kunci ke tanggal yang lebih awal."
+			"priceTimeNone": "Tidak ada waktu yang dapat dihitung biayanya. Tambahkan tarif yang mencakup hari-hari tersebut, atau majukan tanggal kunci ke tanggal yang lebih awal.",
+			"production": "Termasuk {{amount}} waktu produksi dari perintah kerja, yang dihargai di buku besar biayanya sendiri."
 		},
 		"projects": {
 			"actual": "Aktual",
@@ -26162,9 +26559,23 @@
 			"hours": "Jam",
 			"label": "Biaya",
 			"ownAndSubtasks_other": "{{own}} pada tugas ini, sisanya pada {{count}} subtugas.",
-			"unavailable": "Tidak tersedia"
+			"unavailable": "Tidak tersedia",
+			"production": "Waktu produksi"
 		},
-		"title": "Kalkulasi biaya"
+		"title": "Kalkulasi biaya",
+		"exchange": {
+			"title": "Kurs",
+			"hint": "Berapa nilai satu unit mata uang dalam {{company}}, mata uang perusahaan. Perintah kerja memakainya saat tarif di atas berada dalam mata uang lain. Setiap biaya menyimpan kurs yang dipakainya.",
+			"empty": "Belum ada kurs.",
+			"row": "1 {{currency}} = {{rate}} {{company}}",
+			"currency": "Mata uang",
+			"rate": "Nilai dalam {{company}}",
+			"add": "Tambah kurs",
+			"added": "Kurs ditambahkan",
+			"deleted": "Kurs dihapus",
+			"delete": "Hapus kurs {{currency}}",
+			"saveError": "Kurs tidak dapat disimpan."
+		}
 	},
 	"floorOperators": {
 		"actions": {
@@ -26828,6 +27239,10 @@
 			"turnedOff": "Dinonaktifkan",
 			"turnOff": "Nonaktifkan",
 			"turnOn": "Aktifkan"
+		},
+		"webhookFamily": {
+			"label": "Pemeliharaan",
+			"description": "Perintah pemeliharaan dan pusat kerja yang berhenti atau berjalan kembali. Tidak pernah berisi biaya."
 		}
 	},
 	"quality": {
@@ -27133,7 +27548,12 @@
 			"note": "Catatan",
 			"notePlaceholder": "Lokasinya, atau alasan keputusan ini",
 			"openItem": "Buka barang {{item}}",
-			"save": "Simpan"
+			"save": "Simpan",
+			"holdSuggested": "Material di sini seharusnya ditahan, tetapi orang yang mencatatnya mungkin tidak berhak menahan lot. Tahan sekarang?",
+			"holdSuggestedAsk": "Material di sini seharusnya ditahan. Mintalah orang yang berhak menahan lot untuk menahannya.",
+			"holdSuggestedBadge": "Disarankan ditahan",
+			"holdLots": "Tahan lot",
+			"lotsHeld": "Lot ditahan"
 		},
 		"links": {
 			"add": "Tautkan",
@@ -27285,7 +27705,8 @@
 			"dispositionSetNamed": "menetapkan disposisi {{name}}: {{decision}}",
 			"lineAddedNamed": "menambahkan material terdampak: {{name}}",
 			"lineRemovedNamed": "menghapus material terdampak: {{name}}",
-			"lineUpdatedNamed": "mengubah material terdampak: {{name}}"
+			"lineUpdatedNamed": "mengubah material terdampak: {{name}}",
+			"lotsHeld": "menahan lot yang disebutkan"
 		},
 		"list": {
 			"clearFilters": "Hapus filter",
@@ -27303,6 +27724,24 @@
 			"openedBy": "Dibuka oleh",
 			"status": "Status",
 			"title": "Laporan ketidaksesuaian"
+		},
+		"templates": {
+			"title": "Templat NCR",
+			"description": "Preset untuk masalah yang sering berulang. Memilih salah satu akan mengisi NCR baru; orang tetap dapat mengubah setiap field.",
+			"empty": "Belum ada templat.",
+			"add": "Templat baru",
+			"newTitle": "Templat NCR baru",
+			"editTitle": "Ubah templat NCR",
+			"dialogDescription": "Isi hanya yang selalu sama. NCR baru akan mengambil nilai-nilai ini.",
+			"name": "Nama templat",
+			"namePlaceholder": "Contoh: Permukaan tergores",
+			"lineDescription": "Material terdampak pertama",
+			"notSet": "Belum diatur",
+			"saved": "Templat disimpan",
+			"editNamed": "Ubah {{name}}",
+			"deleteNamed": "Hapus {{name}}",
+			"use": "Templat",
+			"none": "Tanpa templat"
 		}
 	},
 	"records": {
@@ -27526,6 +27965,10 @@
 			"remove": "Hapus tag {{tag}}",
 			"saveFailed": "Tidak dapat menyimpan tag",
 			"title": "Tag"
+		},
+		"webhookFamily": {
+			"label": "Catatan aplikasi",
+			"description": "Tugas yang ditautkan, file yang ditambahkan, dan komentar pada catatan aplikasi mana pun. Hanya ID."
 		}
 	},
 	"approvalPolicies": {
@@ -27658,7 +28101,7 @@
 				"pending": "Menunggu persetujuan",
 				"rejected": "Ditolak"
 			},
-			"afterRejection": "Kembalikan ke draf, ubah yang diminta, lalu kirim lagi untuk ditinjau.",
+			"afterRejection": "Permintaan ini kembali menjadi draf. Ubah yang diminta lalu kirim lagi untuk ditinjau, atau batalkan.",
 			"decide": "Setujui atau tolak",
 			"lastReview": "Peninjauan terakhir",
 			"view": "Buka persetujuan"
@@ -28784,12 +29227,13 @@
 			"bomsWillChange": "BOM akan beralih ke {{name}} (baris: {{lines}}, barang: {{parents}}). Baris yang dibiarkan apa adanya: {{skipped}}.",
 			"changeFrozen": "Barang ini milik permintaan perubahan yang sedang ditinjau atau sudah disetujui, sehingga dibekukan. Kembalikan permintaan perubahan ke draf untuk mengubahnya.",
 			"stillUsed": "{{name}} masih digunakan di BOM (baris: {{lines}}, barang: {{parents}}). BOM tersebut tetap memakainya sampai Anda mengubahnya.",
-			"unitConverted": "Ada baris BOM yang dikonversi ke satuan {{name}} saat ini, atau sedang ditinjau (baris: {{lines}}). Ubah atau hapus baris tersebut terlebih dahulu.",
-			"unitInUse": "{{name}} digunakan di BOM (baris: {{lines}}, barang: {{parents}}). Angka kuantitasnya tetap sama dan akan dihitung dalam satuan baru.",
 			"hasMovements": "{{name}} memiliki pergerakan stok, jadi satuan dan pelacakannya tidak dapat diubah. Buat barang baru sebagai gantinya.",
 			"inOpenStockWork": "{{name}} ada di dokumen stok atau penghitungan yang masih terbuka. Selesaikan atau hapus terlebih dahulu.",
 			"onOpenOrders": "{{name}} ada di pesanan pembelian yang dikonversi ke satuannya. Tutup pesanan tersebut atau hapus barisnya terlebih dahulu.",
-			"plannedInUnit": "Minimum, kartu kanban, atau data pemasok untuk {{name}} diisi dalam satuannya. Angkanya tetap dan akan dihitung dalam satuan baru."
+			"plannedInUnit": "Minimum, kartu kanban, atau data pemasok untuk {{name}} diisi dalam satuannya. Angkanya tetap dan akan dihitung dalam satuan baru.",
+			"unitInBoms": "{{name}} ada di BOM {{boms}}. Keluarkan dari BOM tersebut sebelum Anda mengubah satuannya.",
+			"unitInBomsMore_one": "{{name}} ada di BOM {{boms}} dan {{count}} lainnya. Keluarkan dari BOM tersebut sebelum Anda mengubah satuannya.",
+			"unitInBomsMore_other": "{{name}} ada di BOM {{boms}} dan {{count}} lainnya. Keluarkan dari BOM tersebut sebelum Anda mengubah satuannya."
 		},
 		"revision": {
 			"initial": "Revisi pertama",
@@ -28804,7 +29248,11 @@
 			"obsoleted": "{{code}} kini usang",
 			"release": "Rilis",
 			"released": "{{code}} dirilis",
-			"releasedOn": "Dirilis {{date}}"
+			"releasedOn": "Dirilis {{date}}",
+			"releaseTitle": "Rilis {{code}}?",
+			"releaseDescription": "Revisi ini menjadi revisi terkini dari nomornya.",
+			"useInBoms_one": "Gunakan revisi ini di {{count}} baris BOM yang masih memakai revisi lama",
+			"useInBoms_other": "Gunakan revisi ini di {{count}} baris BOM yang masih memakai revisi lama"
 		},
 		"role": {
 			"material": "Menggunakan",
@@ -28924,6 +29372,10 @@
 			"move": "Gunakan revisi ini",
 			"moved_other": "{{count}} baris BOM kini menggunakan revisi ini",
 			"outdated_other": "{{count}} baris BOM masih menggunakan revisi lain dari barang ini."
+		},
+		"webhookFamily": {
+			"label": "Barang",
+			"description": "Barang yang ditambahkan, diubah, dirilis, atau dihapus, serta metode pembuatan baru. Tidak pernah berisi biaya."
 		}
 	},
 	"moduleIntro": {
@@ -29359,6 +29811,23 @@
 				"issueBore": "Contoh: Diameter lubang melebihi toleransi",
 				"issueSupplier": "Contoh: Lot pemasok dengan rumahan tergores",
 				"projectName": "Contoh: Ketidaksesuaian"
+			},
+			"plant": {
+				"siteName": "Pabrik contoh",
+				"workCenterCut": "Contoh: Mesin potong laser",
+				"workCenterAssembly": "Contoh: Meja perakitan",
+				"partPlate": "Contoh: Pelat baja 3 mm",
+				"partBolt": "Contoh: Baut M6 × 20",
+				"partFoot": "Contoh: Kaki karet",
+				"productName": "Contoh: Rakitan braket",
+				"operationCut": "Potong dan tekuk pelat",
+				"operationAssemble": "Pasang baut dan kaki",
+				"binName": "Contoh: Rak part",
+				"stockReference": "Stok awal contoh",
+				"supplierName": "Pemasok contoh",
+				"customerName": "Pelanggan contoh",
+				"projectName": "Contoh: Produksi",
+				"machineName": "Contoh: Sinyal mesin potong laser"
 			}
 		},
 		"sampleData": {
@@ -29711,7 +30180,7 @@
 				"binsAll": "Tidak ada lokasi yang dipilih: seluruh fasilitas dihitung.",
 				"binsBelow": "Semua yang ada di bawah lokasi yang dipilih juga dihitung.",
 				"blind": "Penghitungan buta",
-				"blindHint": "Halaman penghitungan tidak menampilkan jumlah yang diharapkan sistem, sehingga tidak ada yang menyalin angkanya. Orang yang dapat membuka daftar stok tetap melihatnya di sana.",
+				"blindHint": "Orang yang menghitung tidak melihat jumlah yang diharapkan sistem, sehingga tidak ada yang menyalin angkanya. Manajer yang boleh memposting penghitungan tetap melihatnya, begitu pula daftar stok.",
 				"cancel": "Batal",
 				"categories": "Kategori barang",
 				"create": "Buat penghitungan",
@@ -29862,7 +30331,8 @@
 				"started": "Dimulai",
 				"task": "Tugas",
 				"title": "Properti",
-				"yes": "Ya"
+				"yes": "Ya",
+				"blindManager": "Disembunyikan dari penghitung; Anda dapat melihatnya"
 			},
 			"search": "Cari penghitungan",
 			"siteAll": "Semua fasilitas",
@@ -29910,12 +30380,12 @@
 				"whichBatch": "Batch",
 				"whichSerial": "Nomor seri"
 			},
-			"approvalBanner": "Menunggu persetujuan. Stok berubah setelah disetujui dan diposting.",
+			"approvalBanner": "Menunggu persetujuan. Dokumen akan terposting otomatis setelah disetujui.",
 			"approvalPolicy": {
 				"description": "Penyesuaian atau afkir menunggu persetujuan sebelum mengubah stok.",
 				"name": "Penyesuaian stok"
 			},
-			"approvedBanner": "Disetujui. Posting untuk mengubah stok.",
+			"approvedBanner": "Disetujui, tetapi tidak dapat terposting otomatis: stok telah berubah sejak itu. Posting untuk melihat alasannya.",
 			"audit": {
 				"category": "Persediaan",
 				"corrected": "Mengoreksi dokumen stok yang sudah diposting",
@@ -30020,7 +30490,8 @@
 				"shipped": "mengirimkannya",
 				"submitted": "mengirimnya untuk persetujuan",
 				"voided": "membatalkannya: {{reason}}",
-				"withdrawn": "mengembalikannya ke draf"
+				"withdrawn": "mengembalikannya ke draf",
+				"autoPostRefused": "disetujui, tetapi tidak dapat terposting otomatis"
 			},
 			"inspection": {
 				"failed": "Gagal",
@@ -30310,7 +30781,12 @@
 			"sourceWorkOrder": "Perintah kerja",
 			"sourceReturn": "Retur pelanggan",
 			"sourceSalesOrder": "Pesanan penjualan",
-			"sourceServiceJob": "Pekerjaan servis"
+			"sourceServiceJob": "Pekerjaan servis",
+			"notice": {
+				"notPostedTitle": "{{documentNumber}} disetujui tetapi belum diposting",
+				"notPostedContent": "Stok berubah sejak dokumen dikirim. Buka dan posting lagi.",
+				"notPostedVerb": "Penyesuaian yang disetujui tidak terposting"
+			}
 		},
 		"kanban": {
 			"alreadyAsked": "Pengisian ulang sudah berjalan",
@@ -30836,7 +31312,10 @@
 				"below": "Di bawah minimum",
 				"in_stock": "Ada stok",
 				"negative": "Di bawah nol"
-			}
+			},
+			"expired": "Kedaluwarsa",
+			"expiredOf": "{{quantity}} kedaluwarsa",
+			"expiredIn": "{{quantity}} kedaluwarsa"
 		},
 		"tabs": {
 			"counts": "Penghitungan",
@@ -30847,7 +31326,11 @@
 			"settings": "Pengaturan",
 			"stock": "Stok"
 		},
-		"title": "Persediaan"
+		"title": "Persediaan",
+		"webhookFamily": {
+			"label": "Stok",
+			"description": "Dokumen stok yang diposting, dibatalkan, atau dikoreksi, transfer yang dikirim, dan penghitungan yang diposting. Tidak pernah berisi kuantitas atau nilai."
+		}
 	},
 	"itemCost": {
 		"cancel": "Batal",
@@ -31259,7 +31742,8 @@
 				"submit": "Terima",
 				"title": "Terima {{number}}",
 				"toCome": "{{quantity}} dari {{ordered}} belum datang",
-				"usualLocation": "Lokasi biasa"
+				"usualLocation": "Lokasi biasa",
+				"savePrices": "Simpan harga ini ke daftar harga pemasok"
 			},
 			"release": {
 				"ask": "Minta persetujuan",
@@ -31365,6 +31849,10 @@
 			"withdraw": {
 				"description": "Permintaan persetujuan berakhir dan Anda dapat mengubah pesanan lagi.",
 				"title": "Tarik kembali pesanan?"
+			},
+			"webhookFamily": {
+				"label": "Pesanan pembelian",
+				"description": "Pesanan yang dibuat, dirilis, dikirim, dikonfirmasi, diterima, atau dihapus. Tidak pernah berisi harga."
 			}
 		},
 		"public": {
@@ -31451,7 +31939,8 @@
 				"to": "Untuk {{supplier}}",
 				"total": "Total",
 				"unitPrice": "Harga satuan",
-				"validUntil": "Harga berlaku hingga"
+				"validUntil": "Harga berlaku hingga",
+				"buyer": "Pembeli: {{name}}"
 			},
 			"retry": "Coba lagi",
 			"tooMany": "Terlalu banyak percobaan. Mohon tunggu sebentar, lalu coba lagi.",
@@ -31860,7 +32349,9 @@
 				"description": "Tempat orang mengajukan kebutuhan pembelian.",
 				"project": "Proyek untuk permintaan",
 				"projectHint": "Setiap tugas terbuka di proyek ini tampil di tab Permintaan. Proyeknya sendiri tetap berfungsi seperti biasa.",
-				"title": "Permintaan pembelian"
+				"title": "Permintaan pembelian",
+				"doneOnOrder": "Tandai permintaan selesai saat dipesan",
+				"doneOnOrderHint": "Memindahkan tugas permintaan ke kolom selesai pertama di proyek setelah pesanan pembeliannya dibuat. Pesanan tetap tertaut."
 			},
 			"saved": "Pengaturan disimpan",
 			"saveError": "Pengaturan tidak tersimpan. Coba lagi.",
@@ -32191,6 +32682,10 @@
 				"inactive": "Dinonaktifkan",
 				"pending": "Menunggu persetujuan",
 				"rejected": "Ditolak"
+			},
+			"webhookFamily": {
+				"label": "Pemasok",
+				"description": "Pemasok yang ditambahkan, diubah, disetujui, atau dihapus. Tidak pernah berisi harga."
 			}
 		},
 		"tabs": {
@@ -32697,7 +33192,7 @@
 			"noWork": "Belum ada waktu",
 			"ofEstimate": "dari {{amount}}",
 			"operations": "Per operasi",
-			"otherCurrency": "Waktu pada perintah ini tidak diberi biaya. Tarif dalam {{rates}}, perintah ini dalam {{currency}}, dan tidak ada yang dikonversi.",
+			"otherCurrency": "Waktu pada perintah ini tidak diberi biaya. Tarif dalam {{rates}}, perintah ini dalam {{currency}}, dan tidak ada kurs yang menghubungkan keduanya. Tambahkan kurs di Kalkulasi biaya → Tarif.",
 			"partUnpriced": "{{value}} belum memiliki biaya",
 			"perPiece": "Biaya per hasil baik",
 			"planned": "Direncanakan {{value}}",
@@ -33011,6 +33506,17 @@
 				"saved": "Alasan disimpan.",
 				"since": "Berhenti {{time}}",
 				"title": "Mengapa pekerjaan berhenti?"
+			},
+			"down": {
+				"open": "Mesin berhenti",
+				"title": "{{name}} berhenti",
+				"hint": "Tim pemeliharaan langsung diberi tahu. Tidak ada pekerjaan baru yang dimulai di sini, dan rencana tidak menyertakan mesin ini sampai diperbaiki.",
+				"note": "Apa masalahnya?",
+				"send": "Tandai berhenti",
+				"done": "{{name}} ditandai berhenti. Tim pemeliharaan sudah diberi tahu.",
+				"already": "{{name}} sudah ditandai berhenti sebelumnya.",
+				"noProject": "Tim pemeliharaan belum dapat diberi tahu. Mintalah admin memilih proyek untuk laporan lantai produksi di pengaturan Pemeliharaan.",
+				"failed": "Tidak dapat menandai mesin berhenti. Coba lagi."
 			}
 		},
 		"instructions": {
@@ -33429,7 +33935,11 @@
 				"takeBackOne": "Tarik kembali {{number}}",
 				"takeBackTitle": "Tarik kembali {{number}}?",
 				"takenBack": "Ditarik kembali",
-				"takenBackToast": "{{number}} sudah ditarik kembali"
+				"takenBackToast": "{{number}} sudah ditarik kembali",
+				"undo": "Urungkan",
+				"undoOne": "Urungkan {{number}}",
+				"undoUntil": "Anda dapat mengurungkan pengeluaran material Anda sendiri hingga {{time}}",
+				"undoDescription": "Pengeluaran material Anda sendiri dapat diurungkan selama satu jam. Material kembali ke stok dan keluar dari perintah ini. Alasan bersifat opsional."
 			},
 			"picking": {
 				"action": "Buat daftar pengambilan",
@@ -33906,7 +34416,12 @@
 			},
 			"search": "Cari operasi, perintah, atau barang",
 			"toTop": "Pindahkan ke paling atas",
-			"up": "Pindahkan ke atas"
+			"up": "Pindahkan ke atas",
+			"statusMove": {
+				"refused": "{{name}} tidak dapat dipindahkan ke {{status}}. Seret ke {{running}} untuk memulainya, atau ke {{paused}} untuk menjedanya.",
+				"started": "{{name}} dimulai",
+				"paused": "{{name}} dijeda"
+			}
 		},
 		"records": {
 			"cancel": "Batal",
@@ -34104,7 +34619,9 @@
 				"warn": "Beri peringatan dulu"
 			},
 			"requireStopReason": "Selalu tanyakan mengapa pekerjaan berhenti",
-			"requireStopReasonHint": "Saat seseorang menjeda pekerjaan, halaman operasi menanyakan alasannya terlebih dahulu. Menghentikan pengatur waktu tidak pernah dicegah."
+			"requireStopReasonHint": "Saat seseorang menjeda pekerjaan, halaman operasi menanyakan alasannya terlebih dahulu. Menghentikan pengatur waktu tidak pernah dicegah.",
+			"backflushScrap": "Keluarkan material untuk barang afkir",
+			"backflushScrapHint": "Material otomatis keluar dari stok untuk setiap barang yang dibuat, termasuk afkir. Nonaktif: hanya untuk barang baik yang diterima."
 		},
 		"status": {
 			"cancelled": "Dibatalkan",
@@ -34190,7 +34707,16 @@
 			"waiting": "Menunggu jawaban Anda"
 		},
 		"title": "Pesanan Anda",
-		"yourReference": "Referensi Anda {{reference}}"
+		"yourReference": "Referensi Anda {{reference}}",
+		"invoices": {
+			"title": "Faktur yang harus dibayar",
+			"open": "Harus dibayar",
+			"overdue": "Lewat jatuh tempo",
+			"dated": "Tanggal {{date}}",
+			"due": "Jatuh tempo {{date}}",
+			"forOrder": "Untuk pesanan {{number}}",
+			"total": "Total termasuk pajak"
+		}
 	},
 	"customers": {
 		"actions": {
@@ -34824,7 +35350,11 @@
 				"weeklyHours": "Jam per minggu",
 				"weeklyHoursHint": "Dipakai untuk orang yang tidak memiliki jam sendiri.",
 				"weekSignOff": "Minggu disetujui",
-				"weekSignOffHint": "Jam setiap minggu diserahkan dan disetujui."
+				"weekSignOffHint": "Jam setiap minggu diserahkan dan disetujui.",
+				"overtimePer": "Hitung lembur per",
+				"overtimePerHint": "Minggu: jam yang melebihi jam terencana minggu itu. Hari: jam yang melebihi jam terencana setiap hari, dijumlahkan.",
+				"perWeek": "Minggu",
+				"perDay": "Hari"
 			},
 			"loading": "Memuat pengaturan",
 			"name": "Nama",
@@ -35037,6 +35567,10 @@
 				"label": "Tampilan keahlian",
 				"list": "Daftar",
 				"matrix": "Matriks"
+			},
+			"order": {
+				"title": "Keahlian",
+				"hint": "Sahkan keahlian untuk orang yang menunjukkannya dalam pekerjaan perintah ini."
 			}
 		},
 		"tabs": {
@@ -35128,7 +35662,10 @@
 				"returned": "Baca alasannya, ubah minggu {{day}}, lalu serahkan lagi.",
 				"returnedTitle": "Minggu Anda dikembalikan",
 				"submitted": "Minggu {{day}} menunggu persetujuan Anda.",
-				"submittedTitle": "{{personName}} menyerahkan satu minggu"
+				"submittedTitle": "{{personName}} menyerahkan satu minggu",
+				"waitingTitle": "Ada minggu yang menunggu persetujuan Anda",
+				"waiting_one": "{{count}} minggu yang diserahkan menunggu persetujuan Anda.",
+				"waiting_other": "{{count}} minggu yang diserahkan menunggu persetujuan Anda."
 			},
 			"perDay": "Waktu per hari",
 			"reopen": {
@@ -35599,6 +36136,12 @@
 			"webhookFamily": {
 				"description": "Faktur dikirim, dilunasi, atau dibatalkan. Tidak pernah menyertakan jumlah.",
 				"label": "Faktur"
+			},
+			"notice": {
+				"overdueTitle": "{{invoiceNumber}} sudah lewat jatuh tempo",
+				"overdueVerb": "Sebuah faktur sudah lewat jatuh tempo",
+				"overdueContent": "{{customerName}} belum membayarnya hingga tanggal jatuh tempo.",
+				"open": "Buka faktur"
 			}
 		},
 		"noAccess": {
@@ -36596,7 +37139,7 @@
 			"totals": {
 				"cost": "Biaya",
 				"from": "Total mulai",
-				"fromHint": "Beberapa baris memiliki beberapa kuantitas. Ini menghitung yang terkecil dari masing-masing.",
+				"fromHint": "Beberapa baris memiliki beberapa kuantitas. Ini menghitung total terendah dari masing-masing.",
 				"internal": "Hanya orang yang boleh melihat biaya yang dapat melihat ini.",
 				"margin": "Margin",
 				"subtotal": "Subtotal",
@@ -36708,7 +37251,10 @@
 				"promisedDateHint": "Pesanan tidak dapat dikonfirmasi tanpa tanggal dijanjikan di setiap baris.",
 				"terms": "Ketentuan pesanan",
 				"workProject": "Proyek untuk pekerjaan pesanan",
-				"workProjectHint": "Tugas yang dibuat dari baris pesanan masuk ke sini."
+				"workProjectHint": "Tugas yang dibuat dari baris pesanan masuk ke sini.",
+				"overShipment": "Toleransi kelebihan kirim",
+				"overShipmentHint": "Berapa banyak lebih dari jumlah pesanan yang boleh dikirim pada satu baris, dalam persen. 0 berarti tidak pernah lebih dari jumlah pesanan.",
+				"overShipmentUnavailable": "Toleransi tidak dapat dimuat saat ini. Coba lagi nanti."
 			},
 			"pipeline": {
 				"description": "Setiap tugas di proyek ini adalah peluang. Kolomnya adalah tahap-tahapnya.",
@@ -38143,6 +38689,627 @@
 			"webhookFamily": {
 				"description": "Unit ditambahkan, diubah, dipindahkan, dikirim, atau dipensiunkan.",
 				"label": "Unit pelanggan"
+			}
+		}
+	},
+	"workspaceKind": {
+		"legend": "Untuk apa ruang kerja ini?",
+		"hint": "Pilihan ini menentukan aplikasi awal dan layar beranda. Anda dapat mengubahnya nanti di Pengaturan.",
+		"kinds": {
+			"projects": {
+				"title": "Proyek",
+				"description": "Rencanakan dan lacak pekerjaan bersama tim Anda."
+			},
+			"manufacturing": {
+				"title": "Manufaktur",
+				"description": "Jalankan pabrik: barang, stok, produksi, dan mutu."
+			},
+			"both": {
+				"title": "Keduanya",
+				"description": "Proyek dan pabrik dalam satu ruang kerja."
+			}
+		},
+		"setting": {
+			"title": "Jenis ruang kerja",
+			"description": "Menentukan aplikasi mana yang disarankan dan apa yang dibuka Beranda. Aplikasi tetap dapat diaktifkan satu per satu di Sesuaikan bilah sisi, dan tidak ada yang pernah dihapus.",
+			"onlyAdmins": "Hanya admin yang dapat mengubah ini."
+		},
+		"switch": {
+			"title": "Beralih ke {{kind}}?",
+			"description": "Berikut yang berubah. Tidak ada yang dihapus.",
+			"turnOn": "Diaktifkan",
+			"turnOff": "Disembunyikan",
+			"turnOffNote": "Catatannya tetap ada. Aktifkan kembali kapan saja di Sesuaikan bilah sisi.",
+			"kept": "Tetap aktif",
+			"noAppChange": "Tidak ada aplikasi yang berubah. Hanya Beranda yang berubah.",
+			"homePlant": "Beranda akan membuka dasbor pabrik.",
+			"homeWork": "Beranda akan membuka pekerjaan Anda.",
+			"confirm": "Beralih ke {{kind}}",
+			"done": "Ini sekarang ruang kerja {{kind}}.",
+			"error": "Jenis ruang kerja tidak berubah. Coba lagi.",
+			"previewError": "Daftar perubahan tidak dapat dimuat.",
+			"neededBy": "{{app}} membutuhkannya."
+		}
+	},
+	"appRail": {
+		"groups": {
+			"work": "Kerja",
+			"make": "Produksi",
+			"stock": "Stok",
+			"buy": "Beli",
+			"sell": "Jual",
+			"quality": "Mutu",
+			"maintenance": "Pemeliharaan",
+			"people": "Personel"
+		}
+	},
+	"roles": {
+		"areas": {
+			"work": "Kerja",
+			"make": "Produksi",
+			"stock": "Stok",
+			"buy": "Beli",
+			"sell": "Jual",
+			"quality": "Mutu",
+			"maintenance": "Pemeliharaan",
+			"people": "Personel",
+			"admin": "Administrasi",
+			"searchPlaceholder": "Cari izin",
+			"showAll": "Tampilkan semua aplikasi",
+			"noMatches": "Tidak ada izin yang cocok.",
+			"allInGroup": "Semua dalam grup ini",
+			"allInGroupFor": "Semua izin di {{area}}",
+			"count_one": "{{on}} dari {{count}} aktif",
+			"count_other": "{{on}} dari {{count}} aktif"
+		},
+		"templates": {
+			"fromTemplate": "Dari templat",
+			"menuLabel": "Peran baru dari templat",
+			"planner": {
+				"name": "Perencana",
+				"description": "Merencanakan perintah kerja, jadwal, dan jam kerja."
+			},
+			"operator": {
+				"name": "Operator produksi",
+				"description": "Menjalankan pekerjaan di lantai produksi, mengikuti instruksi, dan memindahkan stok."
+			},
+			"warehouse": {
+				"name": "Gudang",
+				"description": "Menerima, memindahkan, menghitung, dan mengirim stok."
+			},
+			"buyer": {
+				"name": "Pembeli",
+				"description": "Bekerja dengan pemasok, permintaan penawaran, dan pesanan pembelian."
+			},
+			"sales": {
+				"name": "Penjualan",
+				"description": "Menangani pelanggan, daftar harga, penawaran harga, dan pesanan."
+			},
+			"technician": {
+				"name": "Teknisi",
+				"description": "Mengerjakan pekerjaan servis, retur, dan pemeliharaan."
+			},
+			"quality_inspector": {
+				"name": "Inspektur mutu",
+				"description": "Membuka dan memutuskan NCR, menahan lot, dan mengalibrasi alat ukur."
+			},
+			"plant_manager": {
+				"name": "Manajer pabrik",
+				"description": "Menjalankan pabrik, tanpa anggota, peran, atau pengaturan ruang kerja."
+			}
+		},
+		"matrix": {
+			"title": "Matriks izin",
+			"description": "Semua peran berdampingan. Hanya-baca: ubah peran di atas.",
+			"download": "Unduh CSV",
+			"area": "Bidang",
+			"resource": "Sumber daya",
+			"permission": "Izin",
+			"yes": "Ya",
+			"no": "Tidak"
+		}
+	},
+	"tips": {
+		"none": "Belum ada tips untuk halaman ini.",
+		"card": {
+			"counter": "Tips {{current}} dari {{total}}",
+			"next": "Berikutnya",
+			"back": "Kembali",
+			"done": "Selesai",
+			"skip": "Lewati",
+			"never": "Jangan tampilkan lagi",
+			"offToast": "Tips halaman nonaktif. Aktifkan kembali dari Bantuan."
+		},
+		"help": {
+			"show": "Tampilkan tips untuk halaman ini",
+			"turnOn": "Aktifkan kembali tips halaman",
+			"turnedOn": "Tips halaman aktif kembali."
+		},
+		"sets": {
+			"home": {
+				"rail": "Bilah ini membuka setiap bagian ruang kerja: <b>Beranda</b>, pekerjaan Anda, proyek, dan aplikasi yang aktif.",
+				"search": "Tekan <b>Ctrl K</b> atau klik di sini untuk menemukan apa saja atau menjalankan perintah.",
+				"widgets": "Klik <b>Kelola widget</b> untuk memilih apa yang ditampilkan beranda Anda."
+			},
+			"myWork": {
+				"tabs": "Semua yang ditugaskan kepada Anda, dikelompokkan menurut tenggatnya. Ganti tampilan di sini."
+			},
+			"inbox": {
+				"tabs": "Sebutan, penugasan, dan pembaruan masuk ke sini. Buka salah satunya untuk langsung menuju ke sana."
+			},
+			"projects": {
+				"new": "Klik <b>Buat proyek</b> untuk memulai dari templat atau dari awal."
+			},
+			"board": {
+				"views": "Beralih antara <b>Papan</b>, <b>Daftar</b>, <b>Kalender</b>, dan tampilan lain proyek ini.",
+				"add": "Klik <b>+</b> di bagian atas kolom untuk menambahkan tugas di sana.",
+				"filters": "Gunakan <b>Filter</b> dan <b>Tampilan</b> untuk mempersempit papan dan memilih isi kartu."
+			},
+			"backlog": {
+				"views": "Tampilan daftar menampilkan setiap tugas sebagai baris. Ganti tampilan di sini.",
+				"filters": "Gunakan <b>Filter</b> dan <b>Tampilan</b> untuk mempersempit daftar dan memilih kolomnya."
+			},
+			"task": {
+				"title": "Klik judul atau deskripsi untuk mengubahnya. Perubahan tersimpan otomatis.",
+				"properties": "Atur status, orang, tanggal, dan label di sini.",
+				"activity": "Beri komentar di sini. Ketik <b>@</b> untuk menyebut seseorang."
+			},
+			"pages": {
+				"new": "Klik <b>Halaman baru</b> untuk menulis catatan, spesifikasi, atau panduan di samping pekerjaan."
+			},
+			"page": {
+				"editor": "Ketik <b>/</b> untuk judul, daftar, tabel, gambar, dan lainnya."
+			},
+			"whiteboards": {
+				"new": "Klik <b>Papan tulis baru</b> untuk membuat sketsa, merencanakan, atau menjalankan lokakarya bersama."
+			},
+			"whiteboard": {
+				"toolbar": "Pilih alat di sini: pena, bentuk, catatan tempel, teks, dan bingkai."
+			},
+			"settings": {
+				"search": "Cari pengaturan apa pun berdasarkan nama.",
+				"nav": "Pengaturan dikelompokkan: ruang kerja, pekerjaan, manufaktur, keamanan, integrasi, dan akun Anda."
+			},
+			"inspections": {
+				"new": "Klik <b>Mulai inspeksi</b> untuk mengisi daftar periksa."
+			},
+			"inspection": {
+				"page": "Jawab setiap pemeriksaan. Pemeriksaan yang gagal dapat memunculkan NCR."
+			},
+			"assets": {
+				"new": "Klik <b>Tambah</b> untuk mendaftarkan alat, mesin, atau lokasi.",
+				"search": "Cari berdasarkan kode atau nama, atau pindai label."
+			},
+			"assetsAsset": {
+				"sections": "Detail, riwayat, dan file aset ada di bagian-bagian ini."
+			},
+			"itemsItems": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"new": "Klik <b>Barang baru</b> untuk menambahkan part, material, atau produk.",
+				"search": "Cari berdasarkan nomor atau nama. Filter mempersempit menurut jenis dan kategori."
+			},
+			"itemsCategories": {
+				"new": "Klik <b>Kategori baru</b> untuk mengelompokkan barang, misalnya bahan baku atau barang jadi."
+			},
+			"itemsChanges": {
+				"tab": "Permintaan perubahan menghimpun perubahan desain, peninjauannya, dan rilisnya."
+			},
+			"itemsFiles": {
+				"tab": "Setiap gambar teknik dan file yang dilampirkan ke barang, di satu tempat."
+			},
+			"itemsSettings": {
+				"tab": "Aturan penomoran, satuan, dan rilis untuk barang ada di sini."
+			},
+			"itemsItem": {
+				"sections": "Daftar material, rute operasi, stok, file, dan riwayatnya ada di bagian-bagian ini.",
+				"release": "Klik <b>Rilis</b> saat desain siap diproduksi."
+			},
+			"inventoryStock": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"receive": "Klik <b>Terima stok</b> untuk mencatat barang masuk.",
+				"search": "Cari barang untuk melihat jumlah yang tersedia, lokasinya, dan lotnya."
+			},
+			"inventoryDocuments": {
+				"new": "Klik <b>Dokumen baru</b> untuk menerima, memindahkan, mengeluarkan, atau menyesuaikan stok."
+			},
+			"inventoryMovements": {
+				"tab": "Setiap perubahan stok, terbaru lebih dulu. Tidak ada yang pernah ditimpa."
+			},
+			"inventoryCounts": {
+				"new": "Klik <b>Penghitungan baru</b> untuk menghitung satu rak atau seluruh gudang."
+			},
+			"inventoryLocations": {
+				"new": "Klik <b>Lokasi baru</b> untuk menambahkan gudang, lorong, atau lokasi simpan."
+			},
+			"inventoryKanban": {
+				"new": "Klik <b>Kartu baru</b> untuk mengisi ulang barang saat wadahnya hampir habis."
+			},
+			"inventorySettings": {
+				"tab": "Alasan, aturan penyimpanan, dan persetujuan untuk perubahan stok ada di sini."
+			},
+			"inventoryCount": {
+				"page": "Masukkan hasil hitungan Anda. Selisihnya diposting saat penghitungan selesai."
+			},
+			"inventoryDocument": {
+				"post": "Periksa baris-barisnya, lalu posting dokumen untuk memindahkan stok."
+			},
+			"inventoryBin": {
+				"page": "Semua yang disimpan di lokasi ini, beserta lot dan kuantitasnya."
+			},
+			"inventoryScan": {
+				"scanner": "Pindai label atau ketik kode untuk menemukan barang, lokasi, atau lot."
+			},
+			"lotsLots": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"search": "Cari nomor lot atau nomor seri untuk melihat asal dan tujuannya.",
+				"recall": "Klik <b>Buka penarikan produk</b> untuk menelusuri lot bermasalah hingga ke setiap pelanggan."
+			},
+			"lotsRecalls": {
+				"recall": "Klik <b>Buka penarikan produk</b> untuk menemukan setiap tempat yang dituju sebuah lot."
+			},
+			"lotsSettings": {
+				"tab": "Aturan penomoran lot dan kedaluwarsa ada di sini."
+			},
+			"lotsLot": {
+				"sections": "Asal lot, tujuannya, dan pemeriksaan mutunya."
+			},
+			"lotsRecall": {
+				"page": "Tangani setiap tempat yang dituju lot dan tandai masing-masing selesai."
+			},
+			"maintenanceOrders": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"new": "Klik <b>Buat perintah</b> saat mesin perlu diperbaiki.",
+				"search": "Cari perintah. Filter menampilkan yang terbuka, terlambat, atau milik Anda."
+			},
+			"maintenancePlans": {
+				"new": "Klik <b>Tambah rencana</b> untuk servis yang berulang, menurut tanggal atau jam operasi."
+			},
+			"maintenanceWorkCenters": {
+				"new": "Klik <b>Tambah pusat kerja</b> untuk setiap mesin atau stasiun tempat pekerjaan dilakukan."
+			},
+			"maintenanceMachines": {
+				"new": "Klik <b>Tambah mesin</b> agar mesin melaporkan sendiri saat berjalan dan berhenti."
+			},
+			"maintenanceProcesses": {
+				"new": "Klik <b>Tambah proses</b> untuk jenis pekerjaan, seperti pengelasan atau pengecatan."
+			},
+			"maintenanceFailureModes": {
+				"tab": "Namai cara-cara mesin rusak, agar perbaikan dapat dihitung menurut penyebabnya."
+			},
+			"maintenanceKpis": {
+				"tab": "Waktu aktif, waktu perbaikan, dan waktu antarkerusakan, per mesin."
+			},
+			"maintenanceSettings": {
+				"tab": "Proyek, tingkat keparahan, dan pemberitahuan untuk pemeliharaan ada di sini."
+			},
+			"maintenanceOrder": {
+				"sections": "Pekerjaan, suku cadang, waktu, dan riwayat perintah ini."
+			},
+			"maintenancePlan": {
+				"edit": "Klik <b>Ubah</b> untuk mengubah seberapa sering pekerjaan ini berulang."
+			},
+			"maintenanceRequest": {
+				"form": "Sebutkan mesin mana dan apa masalahnya. Tim langsung menerimanya."
+			},
+			"maintenanceScoreboard": {
+				"page": "Perintah terbuka, pekerjaan terlambat, dan mesin yang berhenti, untuk layar di dinding."
+			},
+			"maintenanceWorkCenter": {
+				"new": "Klik <b>Buat perintah</b> untuk melaporkan masalah di pusat kerja ini.",
+				"sections": "Perintah, rencana, status mesin, dan file-nya ada di bagian-bagian ini."
+			},
+			"productionOrders": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"new": "Klik <b>Perintah kerja baru</b> untuk merencanakan pekerjaan.",
+				"more": "Di bawah <b>Lainnya</b> Anda dapat merilis beberapa perintah sekaligus."
+			},
+			"productionQueue": {
+				"tab": "Apa yang dikerjakan setiap pusat kerja berikutnya. Seret kartu untuk mengubah urutan.",
+				"floor": "Klik <b>Lantai produksi</b> untuk layar bertombol besar yang dipakai operator."
+			},
+			"productionInstructions": {
+				"new": "Klik <b>Instruksi baru</b> untuk menulis pekerjaan langkah demi langkah dengan foto dan pemeriksaan."
+			},
+			"productionDashboard": {
+				"tab": "Output, perintah terlambat, dan penghentian menurut alasan, secara langsung."
+			},
+			"productionSettings": {
+				"tab": "Proyek produksi, alasan, dan aturan lantai produksi ada di sini."
+			},
+			"productionOrder": {
+				"sections": "Operasi, material, output, dan biaya perintah ini.",
+				"release": "Klik <b>Rilis</b> untuk mengirim perintah ke lantai produksi."
+			},
+			"productionFloor": {
+				"list": "Ketuk pekerjaan untuk memulainya. Tombol besar, dibuat untuk tangan bersarung."
+			},
+			"productionOperation": {
+				"controls": "Ketuk <b>Mulai penyiapan</b> atau <b>Mulai bekerja</b>, jeda saat perlu, lalu ketuk <b>Selesaikan</b> di akhir. Laporkan barang baik dan afkir sambil bekerja."
+			},
+			"productionRun": {
+				"page": "Jumlah barang, waktu, dan pemeriksaan pada proses ini."
+			},
+			"productionUnit": {
+				"page": "Satu unit bernomor seri: langkah, pemeriksaan, dan riwayatnya."
+			},
+			"productionInstruction": {
+				"sections": "Langkah, versi, dan tempat instruksi ini digunakan."
+			},
+			"purchasingOrders": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"new": "Klik <b>Pesanan baru</b> untuk membeli dari pemasok.",
+				"search": "Cari pesanan berdasarkan nomor, pemasok, atau barang."
+			},
+			"purchasingRequests": {
+				"new": "Klik <b>Permintaan baru</b> untuk meminta sesuatu dibeli."
+			},
+			"purchasingSuppliers": {
+				"new": "Klik <b>Pemasok baru</b> untuk menambahkan tempat Anda membeli."
+			},
+			"purchasingQuotes": {
+				"new": "Minta harga dari pemasok di sini, lalu bandingkan jawaban mereka berdampingan."
+			},
+			"purchasingDashboard": {
+				"tab": "Pesanan terbuka, pengiriman terlambat, dan belanja dalam sekilas."
+			},
+			"purchasingSettings": {
+				"tab": "Penomoran, persetujuan, dan tautan pemasok ada di sini."
+			},
+			"purchasingOrder": {
+				"send": "Kirim pesanan ke pemasok, lalu terima barangnya saat tiba."
+			},
+			"purchasingQuote": {
+				"page": "Masukkan harga pemasok, atau biarkan mereka menjawab lewat tautan."
+			},
+			"purchasingRfq": {
+				"sections": "Barang yang diminta, pemasok yang ditanya, dan jawaban mereka."
+			},
+			"purchasingSupplier": {
+				"sections": "Kontak, barang, pesanan, dan file pemasok."
+			},
+			"qualityIssues": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"new": "Klik <b>NCR baru</b> untuk mencatat cacat atau keluhan."
+			},
+			"qualityActions": {
+				"tab": "Tindakan korektif dari setiap NCR, beserta penanggung jawab dan tenggatnya."
+			},
+			"qualityGauges": {
+				"new": "Klik <b>Tambah alat ukur</b> untuk melacak alat ukur dan kalibrasinya."
+			},
+			"qualityDashboard": {
+				"tab": "NCR terbuka, penyebab, dan tindakan terlambat, secara langsung."
+			},
+			"qualitySettings": {
+				"tab": "Jenis NCR, templat, dan pemberitahuan ada di sini."
+			},
+			"qualityIssue": {
+				"sections": "Apa yang salah, keputusan, tindakan, dan file."
+			},
+			"qualityGauge": {
+				"page": "Catat setiap kalibrasi di sini. Alat ukur yang terlambat ditandai."
+			},
+			"costingProjects": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
+				"tab": "Anggaran setiap proyek dibandingkan dengan biaya waktu dan pengeluaran sejauh ini."
+			},
+			"costingExpenses": {
+				"new": "Klik <b>Tambah pengeluaran</b> untuk mencatat biaya selain waktu."
+			},
+			"costingRates": {
+				"new": "Tetapkan biaya per jam, per orang atau per peran."
+			},
+			"costingExports": {
+				"tab": "Unduh biaya sebagai file untuk pembukuan Anda."
+			},
+			"costingSettings": {
+				"tab": "Mata uang dan aturan biaya ada di sini."
+			},
+			"costingProject": {
+				"page": "Anggaran, belanja, dan prakiraan proyek ini."
+			},
+			"salesOrders": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"new": "Klik <b>Pesanan baru</b> untuk mencatat apa yang dibeli pelanggan.",
+				"search": "Cari pesanan berdasarkan nomor, pelanggan, atau barang."
+			},
+			"salesQuotes": {
+				"new": "Klik <b>Penawaran harga baru</b> untuk mengirim harga Anda ke pelanggan."
+			},
+			"salesInvoices": {
+				"new": "Klik <b>Faktur baru</b> untuk menagih pelanggan."
+			},
+			"salesCustomers": {
+				"new": "Klik <b>Pelanggan baru</b> untuk menambahkan pihak yang Anda jual."
+			},
+			"salesPipeline": {
+				"new": "Klik <b>Peluang baru</b> untuk melacak penjualan sebelum menjadi pesanan."
+			},
+			"salesPrices": {
+				"new": "Klik <b>Daftar harga baru</b> untuk harga per pelanggan atau per mata uang."
+			},
+			"salesDashboard": {
+				"tab": "Pesanan terbuka, baris terlambat, dan apa yang dikirim bulan ini."
+			},
+			"salesSettings": {
+				"tab": "Penomoran, aturan, dan alasan untuk penjualan ada di sini."
+			},
+			"salesCustomer": {
+				"sections": "Kontak, alamat, dokumen, dan file pelanggan."
+			},
+			"salesOrder": {
+				"confirm": "Konfirmasi pesanan jika sudah benar, lalu kirim sekaligus atau bertahap."
+			},
+			"salesQuote": {
+				"send": "Kirim penawaran harga. Pelanggan dapat menerimanya lewat tautan."
+			},
+			"salesInvoice": {
+				"send": "Kirim faktur, lalu tandai lunas saat uangnya masuk."
+			},
+			"salesPriceList": {
+				"page": "Tambahkan barang dan jenjang kuantitas ke daftar ini."
+			},
+			"serviceJobs": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"new": "Klik <b>Pekerjaan baru</b> untuk perbaikan atau kunjungan.",
+				"search": "Cari pekerjaan berdasarkan nomor, pelanggan, atau unit."
+			},
+			"serviceDispatch": {
+				"new": "Klik <b>Jadwalkan kunjungan</b>, atau seret pekerjaan ke seseorang dan suatu hari."
+			},
+			"serviceUnits": {
+				"new": "Klik <b>Unit baru</b> untuk produk di tempat pelanggan, beserta garansinya."
+			},
+			"serviceReturns": {
+				"new": "Klik <b>Retur baru</b> saat pelanggan mengirim sesuatu kembali."
+			},
+			"serviceCustomers": {
+				"new": "Klik <b>Pelanggan baru</b> untuk menambahkan pihak yang Anda layani."
+			},
+			"serviceInvoices": {
+				"new": "Klik <b>Faktur baru</b> untuk menagih pekerjaan yang selesai."
+			},
+			"serviceSettings": {
+				"tab": "Proyek pekerjaan, status, dan email pelanggan ada di sini."
+			},
+			"serviceJob": {
+				"sections": "Masalah, temuan, suku cadang, waktu, dan estimasi biaya pekerjaan ini."
+			},
+			"serviceUnit": {
+				"sections": "Garansi, pekerjaan, retur, dan file unit."
+			},
+			"serviceReturn": {
+				"page": "Terima retur, lalu putuskan setiap baris: perbaiki, masukkan ke stok, ganti, atau afkirkan."
+			},
+			"serviceFloor": {
+				"list": "Pekerjaan Anda hari ini. Ketuk salah satu untuk memulai."
+			},
+			"serviceFloorJob": {
+				"page": "Catat waktu, catatan, foto, dan suku cadang, lalu selesaikan pekerjaan."
+			},
+			"peoplePeople": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"profile": "Klik <b>Profil saya</b> untuk mengisi data Anda sendiri.",
+				"search": "Cari orang berdasarkan nama, departemen, atau keahlian."
+			},
+			"peopleSkills": {
+				"new": "Klik <b>Keahlian baru</b>, lalu sebutkan siapa yang memilikinya dan sampai kapan."
+			},
+			"peopleAbsences": {
+				"new": "Klik <b>Tambah ketidakhadiran</b> untuk cuti atau sakit. Alasannya tetap pribadi."
+			},
+			"peopleAttendance": {
+				"clock": "Klik <b>Absen masuk dan pulang</b> untuk memulai atau mengakhiri hari Anda."
+			},
+			"peopleWeeks": {
+				"tab": "Serahkan minggu Anda di sini. Manajer yang menyetujuinya."
+			},
+			"peopleSettings": {
+				"tab": "Departemen, shift, dan aturan lembur ada di sini."
+			},
+			"peoplePerson": {
+				"sections": "Profil, keahlian, ketidakhadiran, dan jam kerja orang ini."
+			},
+			"peopleSkill": {
+				"page": "Siapa yang memiliki keahlian ini, pada tingkat apa, dan sampai kapan."
+			},
+			"peopleClock": {
+				"clock": "Ketuk untuk absen masuk atau pulang. Lupa absen? Ajukan koreksi."
+			},
+			"schedulingTimeline": {
+				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai untuk mulai.",
+				"tab": "Setiap operasi yang direncanakan per pusat kerja. Klik salah satu untuk melihat mengapa operasi itu ada di sana.",
+				"plan": "Klik <b>Rencanakan ulang</b> setelah perubahan besar. Rencana juga diperbarui dengan sendirinya."
+			},
+			"schedulingBoard": {
+				"tab": "Rencana dalam kolom per hari, satu kartu per operasi."
+			},
+			"schedulingStaffing": {
+				"copy": "Klik <b>Salin minggu lalu</b>, lalu seret orang ke pusat kerja."
+			},
+			"schedulingCapacity": {
+				"tab": "Jam tersedia dibandingkan jam yang dipesan, per pusat kerja dan minggu."
+			},
+			"schedulingSettings": {
+				"tab": "Jam kerja, hari libur, dan aturan perencanaan ada di sini."
+			}
+		}
+	},
+	"onboarding": {
+		"manufacturing": {
+			"stepNames": {
+				"company": "Perusahaan",
+				"plant": "Pabrik",
+				"start": "Barang pertama"
+			},
+			"saveContinue": "Simpan dan lanjutkan",
+			"company": {
+				"title": "Ceritakan tentang perusahaan Anda",
+				"subtitle": "Pesanan, penawaran harga, dan faktur dicetak dengan data ini.",
+				"name": "Nama perusahaan",
+				"namePlaceholder": "PT Maju Teknik Fabrikasi",
+				"nameRequired": "Masukkan nama perusahaan.",
+				"currency": "Mata uang",
+				"currencyHint": "Tiga huruf, misalnya IDR atau USD.",
+				"currencyInvalid": "Gunakan kode tiga huruf seperti IDR.",
+				"saved": "Detail perusahaan disimpan",
+				"error": "Detail perusahaan tidak dapat disimpan. Coba lagi."
+			},
+			"plant": {
+				"title": "Fasilitas dan pusat kerja pertama Anda",
+				"subtitle": "Fasilitas adalah pabrik atau gedung. Pusat kerja adalah mesin atau stasiun tempat pekerjaan dilakukan.",
+				"siteName": "Nama fasilitas",
+				"siteDefault": "Pabrik utama",
+				"siteHint": "Anda dapat menambahkan fasilitas lain nanti di Pengaturan.",
+				"siteRequired": "Masukkan nama fasilitas.",
+				"workCenter": "Pusat kerja pertama",
+				"workCenterPlaceholder": "Mesin frais CNC",
+				"workCenterHint": "Namai satu mesin atau stasiun. Tambahkan sisanya nanti.",
+				"workCenterRequired": "Namai pusat kerja pertama Anda.",
+				"siteCreated": "Fasilitas dibuat",
+				"workCenterCreated": "Pusat kerja dibuat",
+				"error": "Fasilitas atau pusat kerja tidak dapat disimpan. Coba lagi."
+			},
+			"start": {
+				"title": "Tambahkan barang pertama Anda, atau lihat-lihat dulu",
+				"subtitle": "Barang adalah part dan produk yang Anda buat dan beli.",
+				"firstItem": "Barang pertama Anda",
+				"itemName": "Nama barang",
+				"itemPlaceholder": "Braket baja",
+				"itemRequired": "Masukkan nama barang.",
+				"supply": "Bagaimana Anda memperolehnya?",
+				"supplyMake": "Kami membuatnya",
+				"supplyBuy": "Kami membelinya",
+				"addItem": "Tambah barang",
+				"itemCreated": "Barang ditambahkan",
+				"itemError": "Barang tidak dapat ditambahkan. Coba lagi."
+			},
+			"sample": {
+				"title": "Muat pabrik contoh",
+				"body": "Barang contoh, daftar material, rute operasi, pusat kerja, stok, pelanggan, pemasok, perintah kerja, dan mesin. Hapus semuanya dengan satu klik setelah selesai.",
+				"load": "Muat pabrik contoh",
+				"loading": "Memuat pabrik contoh…",
+				"loaded": "Pabrik contoh dimuat",
+				"error": "Pabrik contoh tidak dapat dimuat. Coba lagi.",
+				"remove": "Hapus data contoh",
+				"removed": "Data contoh dihapus",
+				"removeError": "Data contoh tidak dapat dihapus. Coba lagi.",
+				"kept_one": "{{count}} catatan contoh sedang digunakan dan tetap disimpan.",
+				"kept_other": "{{count}} catatan contoh sedang digunakan dan tetap disimpan.",
+				"confirmTitle": "Hapus pabrik contoh?",
+				"confirmBody": "Barang, pesanan, stok contoh, dan catatan contoh lainnya akan dihapus. Catatan Anda sendiri tetap ada."
+			},
+			"notice": {
+				"title": "Ruang kerja ini memiliki pabrik contoh",
+				"body": "Lihat-lihat, lalu hapus catatan contoh dengan satu klik."
+			},
+			"done": {
+				"company": "Detail perusahaan disimpan",
+				"plant": "Fasilitas {{site}} dengan pusat kerja {{workCenter}}",
+				"item": "Barang pertama: {{name}}",
+				"sample": "Pabrik contoh dimuat",
+				"open": "Buka dasbor pabrik",
+				"hint": "Setiap halaman menampilkan beberapa tips saat pertama kali dibuka. Bantuan → Tampilkan tips untuk halaman ini akan memunculkannya kembali."
 			}
 		}
 	}
