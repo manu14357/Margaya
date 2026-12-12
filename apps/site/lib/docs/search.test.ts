@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankDocs } from "@/components/docs/docs-search";
+import { rankDocs, splitSection } from "@/components/docs/docs-search";
 import { renderDocMarkdown } from "./markdown";
 import { buildDocsSearchIndex, type DocsSearchEntry } from "./search";
 import { getAllDocPages, getDocPageBody } from "./source";
@@ -27,6 +27,17 @@ describe("buildDocsSearchIndex", () => {
         );
       }
     }
+  });
+
+  it("names each page's tab first in its section", () => {
+    const items = index.find((entry) =>
+      entry.href.endsWith("/core/manufacturing/items"),
+    );
+    expect(items?.section).toBe("Manufacturing › Make");
+    const cycles = index.find((entry) =>
+      entry.href.endsWith("/core/functional/cycles"),
+    );
+    expect(splitSection(cycles?.section ?? "").tab).toBe("Projects & work");
   });
 
   it("titles operations by their summary and indexes parameter names", () => {
@@ -71,6 +82,26 @@ describe("rankDocs", () => {
       ["section", "/docs/a#docker-compose"],
     ]);
     expect(rows[2]?.context).toBe("Install");
+  });
+
+  it("shows a page row's tab as a badge and its group as context", () => {
+    const rows = rankDocs(
+      [
+        entry({
+          title: "Lots",
+          section: "Manufacturing › Stock",
+          sections: [{ id: "trace-a-lot", text: "Trace lots" }],
+        }),
+      ],
+      "lots",
+    );
+    expect(rows[0]).toMatchObject({ tab: "Manufacturing", context: "Stock" });
+    // Headings sit under their page row, which already shows the tab.
+    expect(rows[1]).toMatchObject({ kind: "section", tab: null });
+    expect(splitSection("API Reference")).toEqual({
+      tab: "API Reference",
+      group: "",
+    });
   });
 
   it("requires every term to match somewhere on the page", () => {

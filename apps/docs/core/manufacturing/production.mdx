@@ -5,29 +5,29 @@ description: Plan work orders from your items, give them material, follow them o
 
 The **Production** app turns "make 50 of these by Friday" into a work order. The order knows how the item is made, what material it needs and where each step is done. People report their work on the floor, finished goods go into stock, and you see what it cost.
 
-Production is one of the workspace [modules](/core/functional/apps). Like every module it starts off, and it needs the [Items](/core/functional/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
+Production is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
 
 Two parts have their own guide:
 
-- [Work on the shop floor](/core/functional/production-floor): the queue, timers and reporting pieces.
-- [Work instructions](/core/functional/work-instructions): steps with photos and checks that people follow.
+- [Work on the shop floor](/core/manufacturing/production-floor): the queue, timers and reporting pieces.
+- [Work instructions](/core/manufacturing/work-instructions): steps with photos and checks that people follow.
 
 Production works on its own, and does more with other modules on:
 
 | Module | What it adds |
 | --- | --- |
-| [Inventory](/core/functional/inventory) | Material leaves stock and finished goods go in. Without it, only the order's own figures change |
-| [Lots](/core/functional/lots) | Batch and serial numbers for material and finished goods |
-| [Maintenance](/core/functional/maintenance#work-centers-and-processes) | Work centers, a queue for each one, and machine problems reported from the floor |
-| [Costing](/core/functional/costing) | Hourly rates, so time on an order gets a cost |
-| [Quality](/core/functional/quality) | Quality issues reported from the floor |
+| [Inventory](/core/manufacturing/inventory) | Material leaves stock and finished goods go in. Without it, only the order's own figures change |
+| [Lots](/core/manufacturing/lots) | Batch and serial numbers for material and finished goods |
+| [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes) | Work centers, a queue for each one, and machine problems reported from the floor |
+| [Costing](/core/manufacturing/costing) | Hourly rates, so time on an order gets a cost |
+| [Quality](/core/manufacturing/quality) | Quality issues reported from the floor |
 
 <Screenshot src="production/orders" alt="The Work orders tab with four orders for a guide roller, from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
 
 ## First steps
 
-1. Write how the item is made: its materials and operations, in a [make method](/core/functional/item-methods). Make that method **Active**.
-2. Add a [site](/core/functional/apps#sites) in **Settings → Sites**. With Inventory on, an order needs one before it can be released.
+1. Write how the item is made: its materials and operations, in a [make method](/core/manufacturing/item-methods). Make that method **Active**.
+2. Add a [site](/core/manufacturing/apps#sites) in **Settings → Sites**. With Inventory on, an order needs one before it can be released.
 3. Choose a project for the orders. Each order gets a card on that project's board.
 4. Create a work order and release it.
 
@@ -89,7 +89,7 @@ It stops the release when:
 
 It warns you, and lets you go on, when material is short at the site, when the item isn't released or in use, or when a work center is switched off.
 
-Releasing fixes the version of each work instruction and the cost estimate. With [Lots](/core/functional/lots) on, it also gives the order its batch number, or one serial number for each piece.
+Releasing fixes the version of each work instruction and the cost estimate. With [Lots](/core/manufacturing/lots) on, it also gives the order its batch number, or one serial number for each piece.
 
 To release many drafts, open the menu on the **Work orders** tab and choose **Release drafts**. Each order is checked on its own. One that can't be released stays a draft.
 
@@ -127,7 +127,7 @@ Return unused material before you cancel. What you don't return counts as used.
 
 An order opens on **Operations**. The other tabs are **Materials**, **Costs**, **Production record**, **Files** and **History**. History also has the comments.
 
-On **Operations**, **Stops** lists each time work stood still, with the reason and how long it lasted. With [Scheduling](/core/functional/scheduling) on, the order's details show its **Planned finish**, marked when the plan finishes it after the due date.
+On **Operations**, **Stops** lists each time work stood still, with the reason and how long it lasted. With [Scheduling](/core/manufacturing/scheduling) on, the order's details show its **Planned finish**, marked when the plan finishes it after the due date.
 
 <Screenshot src="production/order-page" alt="A work order in progress with its three operations, how many pieces each has finished, and its item, dates, customer and project beside them" caption="A work order" />
 
@@ -160,7 +160,7 @@ The **Materials** tab lists what the order needs. Each row shows how much is iss
 
 The needed quantity is the quantity per piece times the pieces to start, plus the expected loss. It is rounded up to what the unit allows.
 
-With **Inventory** on, material moves with a [stock document](/core/functional/inventory#stock-documents) of the kind **Material issue**. Its number starts with `IS-`.
+With **Inventory** on, material moves with a [stock document](/core/manufacturing/inventory#stock-documents) of the kind **Material issue**. Its number starts with `IS-`.
 
 ### Issue material
 
@@ -180,7 +180,7 @@ You can issue material until the order is closed or cancelled. Taking more than 
 
 ### Let material be taken automatically
 
-For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/functional/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
+For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/manufacturing/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
 
 The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first.
 
@@ -192,7 +192,7 @@ Material tracked by batch or serial number is never taken automatically, because
 
 **Make a picking list** prepares a transfer that brings what is missing to the line. Choose where to **Bring it to**, or leave **The work center's own location**. Material that is already there, or on an open picking list, is left out.
 
-Nothing moves until someone picks the list. It is a normal [transfer](/core/functional/inventory#transfers), and it shows under **Picking lists** on the order. The pieces still have to be issued to the order at the line.
+Nothing moves until someone picks the list. It is a normal [transfer](/core/manufacturing/inventory#transfers), and it shows under **Picking lists** on the order. The pieces still have to be issued to the order at the line.
 
 ### Change the material
 
@@ -223,7 +223,7 @@ The **Costs** tab shows to people with **View costs** (`cost:read`). It sets the
 
 | Cost | Where it comes from |
 | --- | --- |
-| **Labour**, **Machine**, **Overhead** | The time at each operation, at the rates of its work center. Needs [Costing](/core/functional/costing#rates) |
+| **Labour**, **Machine**, **Overhead** | The time at each operation, at the rates of its work center. Needs [Costing](/core/manufacturing/costing#rates) |
 | **Material** | What was issued, at the item's cost on that day |
 | **Other costs** | What you add by hand, such as a subcontractor |
 
@@ -237,10 +237,10 @@ If a rate or an item cost was missing, the tab says how much time or which item 
 
 Receiving finished goods moves cost from the order into stock. It also updates the item's cost, as the average of what you had and what you made. Closing the order writes what is left as **Variance at close**. Cancelling writes it off.
 
-Someone can [keep an item's cost fixed](/core/functional/costing#what-an-item-costs). Then orders leave it alone.
+Someone can [keep an item's cost fixed](/core/manufacturing/costing#what-an-item-costs). Then orders leave it alone.
 
 <Info>
-The order prices hours at the work center's rates. A [project's costs](/core/functional/costing#project-budgets-and-actual-cost) price the same hours at each person's rate. They answer two different questions, so never add them together.
+The order prices hours at the work center's rates. A [project's costs](/core/manufacturing/costing#project-budgets-and-actual-cost) price the same hours at each person's rate. They answer two different questions, so never add them together.
 </Info>
 
 Costs are kept in the company currency and nothing is converted. If Costing uses another currency, time on orders gets no cost.
@@ -297,7 +297,7 @@ Choose the **Project** and the **Site** a new order starts with, or leave **Ask 
 | **Finish an operation by itself** | Finishes an operation when all its pieces are reported. Off by default |
 | **Lots and serial numbers must be scanned** | Choosing a number from a list is not enough. Shows when Lots is on |
 | **Confirm the production record before closing** | An order can't close without a confirmed, current record |
-| **Always ask why work stopped** | When someone pauses work, the operation page asks for a reason before they go on. Stopping a timer is never blocked. See [When work stops](/core/functional/production-floor#when-work-stops) |
+| **Always ask why work stopped** | When someone pauses work, the operation page asks for a reason before they go on. Stopping a timer is never blocked. See [When work stops](/core/manufacturing/production-floor#when-work-stops) |
 
 ### More than planned
 

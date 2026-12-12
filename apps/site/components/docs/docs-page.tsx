@@ -126,7 +126,9 @@ export function DocsPageView({ page }: { page: DocPage }) {
   const lastUpdated = getDocLastUpdated(page.id);
   const { previous, next } = getDocNeighbours(page);
   const eyebrow = [page.tab, page.group].filter(Boolean).join(" › ");
-  const sidebar = tab ? <DocsSidebarNav tab={tab} page={page} /> : null;
+  const sidebar = tab ? (
+    <DocsSidebarNav tab={tab} page={page} tabs={tabs} />
+  ) : null;
   const width = operation
     ? "docs-main-wide"
     : landing

@@ -3,7 +3,7 @@ title: Engineering changes
 description: Change released items through a reviewed change request - drafts, what changes, where it is used, approval and one release that applies everything
 ---
 
-An **engineering change request** changes [items](/core/functional/items) that are already in use, with review before anything takes effect. You list the affected items, edit a draft of each one, see exactly what changes and where the items are used, get it approved, then **release** it: every draft becomes the one in use at once.
+An **engineering change request** changes [items](/core/manufacturing/items) that are already in use, with review before anything takes effect. You list the affected items, edit a draft of each one, see exactly what changes and where the items are used, get it approved, then **release** it: every draft becomes the one in use at once.
 
 Change requests are part of the Items module and need it to be on. Each one is a task in the **Engineering changes** project, which Margaya creates from its template the first time someone raises a change request. Comments, assignees, due dates, attachments and approvals work as on any task.
 
@@ -40,7 +40,7 @@ Add each item the change touches, with the kind of change:
 
 | Change | What release does |
 | --- | --- |
-| **New version** | Activates a new version of the item's [make method](/core/functional/item-methods), on the same revision. Use it when parts made either way are interchangeable. Only for items you make: a bought item without a method gets a new revision. |
+| **New version** | Activates a new version of the item's [make method](/core/manufacturing/item-methods), on the same revision. Use it when parts made either way are interchangeable. Only for items you make: a bought item without a method gets a new revision. |
 | **New revision** | Releases a new revision of the item, with its own make method. The old revision stays as history. |
 | **New part** | Creates a new item, inactive until release. It can **replace** an existing item, with a cutover. |
 
@@ -50,7 +50,7 @@ A new part can't be linked to tasks, or used by other items, until the change is
 
 ### Cutover
 
-When a new part replaces an item, choose how to switch over (**Use up old stock first**, **Prefer the new item**, **Old item from stock only** or **Stop using the old item at once**) and, optionally, the date the old item is discontinued and the date the new one takes effect. Release records it on the old item as its [replacement](/core/functional/items#replacements).
+When a new part replaces an item, choose how to switch over (**Use up old stock first**, **Prefer the new item**, **Old item from stock only** or **Stop using the old item at once**) and, optionally, the date the old item is discontinued and the date the new one takes effect. Release records it on the old item as its [replacement](/core/manufacturing/items#replacements).
 
 ## Changes and where used
 
@@ -70,7 +70,7 @@ The release window also lists every change it is about to put in use.
 
 Release then applies every item in one go: new parts first, then new versions are activated and new revisions released, and the drafts stop belonging to the change. If anything fails, nothing is applied. Sending the same release again does nothing new. While one release runs, a second one is refused.
 
-Select **Summary (PDF)** on the change request to download its [PDF](/core/functional/record-pdfs): who raised it, who approved it and their comments, who released it, the reason, the items and everything that changed. A copy made at release is kept with the change request when file storage is on.
+Select **Summary (PDF)** on the change request to download its [PDF](/core/manufacturing/record-pdfs): who raised it, who approved it and their comments, who released it, the reason, the items and everything that changed. A copy made at release is kept with the change request when file storage is on.
 
 ## Categories
 

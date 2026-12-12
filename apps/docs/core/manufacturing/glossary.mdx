@@ -1,0 +1,107 @@
+---
+title: Manufacturing glossary
+description: The words the manufacturing apps use, such as BOM, routing, work center, lot, NCR, MRP and OEE, explained in plain words
+---
+
+Plants have a lot of short words. This page explains the ones you meet in Margaya and in plant work in general, each in a sentence or two, with a link to where it is used. Inside the app, **Help** → **Glossary** explains the words of the apps you have turned on (see [Module help](/core/manufacturing/module-help#glossary)).
+
+## Things you make and buy
+
+- **Item**: anything you make, buy, keep in stock or sell: a part, a material, a tool, a consumable or a service. Every app uses the same item list. [Items](/core/manufacturing/items)
+- **Revision**: a version of an item's design, such as *A*, *B*, *C*. A released revision is the one people build. [Revisions](/core/manufacturing/items#revisions)
+- **BOM (bill of materials)**: the list of parts and materials that go into one item, with how many of each. A bike's BOM lists two wheels, one frame and so on. [The bill of materials](/core/manufacturing/item-methods#the-bill-of-materials)
+- **Routing**: the steps to make an item, in order, with the work center and the time for each step. Cut, then weld, then paint. [Routing](/core/manufacturing/item-methods#routing)
+- **Operation**: one step of a routing, or of a work order. People start, pause and finish operations on the floor.
+- **Make method**: an item's BOM and routing together, kept in versions. A work order copies the method when it is made, so later changes don't upset running work. [Make methods](/core/manufacturing/item-methods)
+- **Where used**: every item whose BOM contains this one. Look here before you change a part.
+- **Engineering change (change request)**: a reviewed proposal to change released items. It is approved, then released in one go. [Engineering changes](/core/manufacturing/engineering-changes)
+- **Unit of measure**: what a quantity is counted in: each, metre, kilogram, litre. Conversions turn one into another, such as 1 dozen = 12 each. [Units of measure](/core/manufacturing/apps#units-of-measure)
+
+## Making
+
+- **Work order**: an order to make a quantity of one item by a date. It carries its own copy of the BOM and routing. [Production](/core/manufacturing/production)
+- **Work center**: a place where work is done: a machine, a cell or a line. Operations, machines, skills, hours and cost rates all point at work centers. [Work centers](/core/manufacturing/maintenance#work-centers-and-processes)
+- **Process**: a kind of work, such as welding or painting. A work center lists the processes it can run.
+- **Queue**: the order in which a work center will work through its operations. [Plan the queue](/core/manufacturing/production-floor#plan-the-queue)
+- **Shop floor**: where the work is done, and the Margaya screen operators use there to start, report and finish work. [Shop floor](/core/manufacturing/production-floor)
+- **Work instruction**: step-by-step directions for a job, with photos and checks, that people follow at the machine. [Work instructions](/core/manufacturing/work-instructions)
+- **Issue material**: take material out of stock for a work order.
+- **Backflush**: taking material out of stock automatically when finished pieces are reported, instead of issuing it by hand. Margaya calls it **Take from stock by itself**. [Let material be taken automatically](/core/manufacturing/production#let-material-be-taken-automatically)
+- **Scrap**: pieces that came out bad and can't be used. They are reported apart from the good pieces.
+- **WIP (work in progress)**: work that has started but is not finished yet.
+- **Setup time**: the time to get a machine ready for a job before the first piece.
+- **Make or buy**: whether a missing part is made in your plant (a work order) or bought from a supplier (a purchase order).
+
+## Planning
+
+- **Schedule**: a plan of when each operation runs on each work center, worked out from the hours the work centers have. In Margaya it only suggests: it never changes your orders' own dates. [Scheduling](/core/manufacturing/scheduling)
+- **Capacity**: how many hours a work center can work in a period, against how many are booked. [Capacity](/core/manufacturing/scheduling#capacity)
+- **Lead time**: how long something takes from order to arrival, or from start to finish.
+- **Minimum (reorder point)**: the stock level below which you order more. Margaya can create a reorder task when stock falls below it. [Minimums and reorder tasks](/core/manufacturing/inventory#minimums-and-reorder-tasks)
+- **MRP (material requirements planning)**: working out what to buy and make, and when, from what customers ordered, what the BOMs need and what is already in stock. Margaya does this in smaller steps you can see: minimums create reorder tasks, a sales order line can start a work order or a purchase request, and the schedule says when material holds an order up.
+- **Kanban card**: a card that sits with a bin of parts. When the bin is empty, the card says what to order again. [Kanban cards](/core/manufacturing/inventory#kanban-cards)
+
+## Stock
+
+- **Site**: a plant, warehouse or office where you keep stock and do work. [Sites](/core/manufacturing/apps#sites)
+- **Location (bin)**: a storage place inside a site, such as a shelf or a bin. [Locations](/core/manufacturing/inventory#locations)
+- **Stock document**: a record of stock that moved: received, shipped, moved or adjusted. Stock changes only through documents, so there is always a reason. [Stock documents](/core/manufacturing/inventory#stock-documents)
+- **On hand and available**: *on hand* is what is on the shelf. *Available* leaves out stock waiting for inspection, on hold, or in a place that doesn't count, such as quarantine.
+- **Count (cycle count)**: checking what is really on the shelf against what Margaya expects, then correcting the difference. A **blind count** hides the expected number from the person counting. [Count stock](/core/manufacturing/inventory-counts-and-scanning#count-stock)
+- **Lot (batch)**: a quantity made or received together, sharing one number and often one expiry date. [Lots](/core/manufacturing/lots)
+- **Serial number**: a number for one single piece, such as one machine.
+- **Traceability**: being able to follow a lot or serial number back to its supplier and forward to every customer who got it. [Trace a lot](/core/manufacturing/lots#trace-a-lot)
+- **Hold (quarantine)**: stock that may not be used until someone decides what to do with it. [Hold, release and reject](/core/manufacturing/lots#hold-release-and-reject)
+- **Recall**: finding everyone who received a bad lot and getting it back. [Run a recall](/core/manufacturing/lots#run-a-recall)
+- **Shelf life and expiry**: how long a lot may be used, and the date it runs out. [Shelf life and expiry](/core/manufacturing/lots#shelf-life-and-expiry)
+
+## Buying and selling
+
+- **Supplier**: a company you buy from. [Suppliers](/core/manufacturing/purchasing#suppliers)
+- **Purchase request**: a note that something needs to be bought. A buyer turns requests into a purchase order. [Purchase requests](/core/manufacturing/purchasing#purchase-requests)
+- **Purchase order (PO)**: an order to a supplier for items at agreed prices and dates. [Purchase orders](/core/manufacturing/purchasing#purchase-orders)
+- **RFQ (request for quote)**: asking one or more suppliers for their prices. [Supplier quotes](/core/manufacturing/supplier-quotes)
+- **Receiving**: booking what a supplier delivered into stock. [Receive what arrives](/core/manufacturing/purchasing#receive-what-arrives)
+- **Quote**: your offer to a customer, with prices for one or more quantities. [Quotes](/core/manufacturing/sales#quotes)
+- **Sales order**: a customer's order that you have confirmed. [Sales orders](/core/manufacturing/sales#sales-orders)
+- **Price list**: the prices you charge, per currency, with lower prices for larger quantities. [Price lists](/core/manufacturing/customers#price-lists)
+- **Packing slip**: the paper that goes in the box and lists what was shipped.
+- **Invoice**: the bill you send for what was shipped or done. [Invoices](/core/manufacturing/sales#invoices)
+- **Customer portal**: a private page where a customer sees their orders, quotes and service jobs. [The customer portal](/core/manufacturing/sales#the-customer-portal)
+
+## Service
+
+- **Unit**: one product at one customer, usually with a serial number. [Units](/core/manufacturing/service#units)
+- **Warranty**: the period in which repairs are free. Margaya works it out from the unit's dates.
+- **Service job**: a repair or a visit for a customer. [Service jobs](/core/manufacturing/service#service-jobs)
+- **Dispatch**: deciding which technician does which job, and when. [Dispatch](/core/manufacturing/service#dispatch)
+- **RMA (return)**: a product the customer sends back, with a number so you know it when it arrives. [Returns](/core/manufacturing/service#returns)
+
+## Quality
+
+- **NCR (nonconformance report)**: a record that something is not as it should be: a bad part, a wrong delivery, a process gone off. [NCRs](/core/manufacturing/quality#ncrs)
+- **Disposition**: the decision about bad material, such as use as is, rework, scrap or return to the supplier.
+- **Corrective action**: what you do so the problem doesn't happen again.
+- **Inspection**: a checklist with pass or fail answers and measured values, filled in on a task or when goods arrive. [Inspections](/core/functional/inspections)
+- **Gauge**: a measuring tool, such as a caliper. **Calibration** checks that it still measures right, every so often. [Gauges](/core/manufacturing/quality#gauges)
+
+## Maintenance
+
+- **Maintenance order**: a job to fix or look after a machine. [Maintenance orders](/core/manufacturing/maintenance#maintenance-orders)
+- **Preventive maintenance**: work done on a schedule, before something breaks, such as an oil change every 500 hours. [Preventive plans](/core/manufacturing/maintenance#preventive-plans)
+- **Downtime**: time a work center could not work because it was broken or being fixed.
+- **Failure mode**: the way something broke, such as *motor overheated*. [Failure modes](/core/manufacturing/maintenance#failure-modes)
+- **MTTR (mean time to repair)**: how long a repair takes on average. [KPIs](/core/manufacturing/maintenance#kpis-and-the-scoreboard)
+- **MTBF (mean time between failures)**: how long a machine runs on average before it breaks again.
+- **OEE (overall equipment effectiveness)**: one number for how well a machine is used: how much of the planned time it ran, how fast it ran, and how many good pieces it made. Margaya shows the parts of it, such as downtime, running time and good and scrap pieces.
+- **Machine signal**: a message a machine sends by itself to say it is running, idle, down or offline. [Machines](/core/manufacturing/maintenance#machines)
+
+## People and costs
+
+- **Shift**: the hours someone usually works, such as 06:00 to 14:00. [Shifts](/core/manufacturing/people#shifts)
+- **Skill**: something a person is qualified to do, sometimes with an expiry date. The floor can check skills before work starts. [Skills](/core/manufacturing/people#skills)
+- **Attendance**: when people clock in and out. [Attendance and weeks](/core/manufacturing/attendance-and-weeks)
+- **Floor operator**: a person without an email address who uses only the workspace's shared devices, with a PIN. [Floor operators](/core/manufacturing/floor-operators)
+- **Cost rate**: what an hour of a person or a work center costs. [Rates](/core/manufacturing/costing#rates)
+- **Item cost**: what one piece of an item costs, set from what you paid or what it cost to make. [What an item costs](/core/manufacturing/costing#what-an-item-costs)
+- **Cost roll-up**: adding up the cost of an item from its BOM and routing. [Cost roll-up](/core/manufacturing/item-methods#cost-roll-up)

@@ -3,7 +3,7 @@
  * price list, the pipeline, a quote and the page the customer opens, orders,
  * an invoice, the dashboard, the customer portal, service jobs, an estimate
  * the customer opens, dispatch, a unit, a return and My jobs
- * (apps/docs/core/functional/customers.mdx, sales.mdx and service.mdx).
+ * (apps/docs/core/manufacturing/customers.mdx, sales.mdx and service.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. The customers, items, orders and jobs are
  * fictional; the first run creates them in the demo workspace and later runs

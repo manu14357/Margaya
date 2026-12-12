@@ -17,19 +17,19 @@ Some records can be downloaded as a PDF to print, attach to an email or hand to 
 | --- | --- | --- | --- |
 | Item | **Item sheet** | Number, revision, name, status, kind, unit, category, description, properties, revisions, the item's picture and a QR code of its number | Anyone who can see items (`item:read`) |
 | Item | **Bill of materials** | The item's active make method: every material line with its level, quantity per and total quantity, then the operations with their work centers and times | Anyone who can also see make methods (`item_method:read`) |
-| [Stock document](/core/functional/inventory#stock-documents) | **Packing slip** | What is in a shipment or a transfer to another site, with the carrier and tracking number | Anyone who can view stock (`stock:read`) |
-| [Stock document](/core/functional/inventory#stock-documents) | **Goods receipt** | What a receipt brought in, and where it went | Anyone who can view stock (`stock:read`) |
-| [Change request](/core/functional/engineering-changes) | **Summary** | Stage, who raised and released it, each approver's decision and comment, the reason, the items and everything that changed on them, and a QR code of its number. Select it at the bottom of the change request on its task | Anyone who can see change requests and make methods (`item_method:read`) |
-| [Request for quote](/core/functional/supplier-quotes#the-request-as-a-pdf) and supplier quote | **Download PDF** | The request with your company details, the lines and quantities, and room for prices and lead times. No prices, internal notes or other suppliers. It is also attached to the emails to suppliers | Anyone who can view quotes (`rfq:read`) |
-| [Work order](/core/functional/production) | **Print traveler** | The operations, steps and materials to hang on the job, with a QR code for each operation | Anyone who can see the order (`work_order:read`) |
-| [Work instruction](/core/functional/work-instructions) | **Print (PDF)** | Every step of the version in use, with its pictures | Anyone who can view work instructions (`work_instruction:read`) |
-| [Work instruction](/core/functional/work-instructions) | **Print draft (PDF)** | The same for the draft, marked **DRAFT** | Anyone who can manage work instructions (`work_instruction:manage`) |
+| [Stock document](/core/manufacturing/inventory#stock-documents) | **Packing slip** | What is in a shipment or a transfer to another site, with the carrier and tracking number | Anyone who can view stock (`stock:read`) |
+| [Stock document](/core/manufacturing/inventory#stock-documents) | **Goods receipt** | What a receipt brought in, and where it went | Anyone who can view stock (`stock:read`) |
+| [Change request](/core/manufacturing/engineering-changes) | **Summary** | Stage, who raised and released it, each approver's decision and comment, the reason, the items and everything that changed on them, and a QR code of its number. Select it at the bottom of the change request on its task | Anyone who can see change requests and make methods (`item_method:read`) |
+| [Request for quote](/core/manufacturing/supplier-quotes#the-request-as-a-pdf) and supplier quote | **Download PDF** | The request with your company details, the lines and quantities, and room for prices and lead times. No prices, internal notes or other suppliers. It is also attached to the emails to suppliers | Anyone who can view quotes (`rfq:read`) |
+| [Work order](/core/manufacturing/production) | **Print traveler** | The operations, steps and materials to hang on the job, with a QR code for each operation | Anyone who can see the order (`work_order:read`) |
+| [Work instruction](/core/manufacturing/work-instructions) | **Print (PDF)** | Every step of the version in use, with its pictures | Anyone who can view work instructions (`work_instruction:read`) |
+| [Work instruction](/core/manufacturing/work-instructions) | **Print draft (PDF)** | The same for the draft, marked **DRAFT** | Anyone who can manage work instructions (`work_instruction:manage`) |
 
 A bill of materials prints up to 2,000 lines; a longer one says so on the page and the rest is in the CSV export. These documents never print costs.
 
-A [purchase order](/core/functional/purchasing#send-it-to-the-supplier) has its own **Download PDF**. It prints your company details, the supplier, the lines and the totals. Prices are left out when your role can't see them. A draft is marked as not valid.
+A [purchase order](/core/manufacturing/purchasing#send-it-to-the-supplier) has its own **Download PDF**. It prints your company details, the supplier, the lines and the totals. Prices are left out when your role can't see them. A draft is marked as not valid.
 
-A [production record](/core/functional/production#production-record) has its own **PDF** button next to each saved version.
+A [production record](/core/manufacturing/production#production-record) has its own **PDF** button next to each saved version.
 
 The paper is Letter for US English and A4 for every other language.
 

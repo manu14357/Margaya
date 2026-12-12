@@ -341,7 +341,7 @@ Name | Description |
 | `MARGAYA_AI_SPEECH_FORMAT` (`openai`, the default, or `fish` for Fish Audio), `MARGAYA_AI_SPEECH_BASE_URL`, `MARGAYA_AI_SPEECH_MODEL`, `MARGAYA_AI_SPEECH_API_KEY` | A speech-to-text endpoint for voice input.
 | `MARGAYA_DOCS_DIR` | Where the API finds Margaya's guides, which Ask searches for questions about using Margaya. The images set it to `/app/apps/docs/core`; elsewhere it defaults to `../docs/core` from the API folder. Without the folder, Ask simply doesn't use the guides.
 | `MARGAYA_DOCS_URL` | The documentation site that Ask's guide links, the A2A agent card and the MCP and A2A OAuth metadata point to. Default `https://manu14357.github.io/Margaya/docs`.
-| `MARGAYA_PDF_FONTS_DIR` | A folder with the fonts printed PDFs use. The images include them, the Chinese, Japanese and Korean font too; from source, `pnpm --filter @margaya/api pdf:fonts` downloads that one into `apps/api/assets/fonts`, the default. See [Print records as PDF](/core/functional/record-pdfs#languages-and-fonts).
+| `MARGAYA_PDF_FONTS_DIR` | A folder with the fonts printed PDFs use. The images include them, the Chinese, Japanese and Korean font too; from source, `pnpm --filter @margaya/api pdf:fonts` downloads that one into `apps/api/assets/fonts`, the default. See [Print records as PDF](/core/manufacturing/record-pdfs#languages-and-fonts).
 
 These are server-only and have no field in the panel:
 

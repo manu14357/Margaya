@@ -3,25 +3,25 @@ title: Sales
 description: Quote your customers with several quantities at once, turn a yes into an order, make or buy what is missing, ship in parts, invoice what left and let customers follow it all on their own page
 ---
 
-The **Sales** app covers selling from the first quote to the paid invoice: quotes the customer can accept online, sales orders with approval, shipments with packing slips, and invoices. Customers, their prices and the sales pipeline are described in [Customers](/core/functional/customers).
+The **Sales** app covers selling from the first quote to the paid invoice: quotes the customer can accept online, sales orders with approval, shipments with packing slips, and invoices. Customers, their prices and the sales pipeline are described in [Customers](/core/manufacturing/customers).
 
-Sales is one of the workspace [modules](/core/functional/apps) and needs [Items](/core/functional/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Sales under **Modules** and chooses **Turn on for the workspace**. Then open **Sales** from the main navigation. Its tabs are **Orders**, **Quotes**, **Invoices**, **Customers**, **Pipeline**, **Prices**, **Dashboard** and **Settings**. You see the ones your role allows.
+Sales is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Sales under **Modules** and chooses **Turn on for the workspace**. Then open **Sales** from the main navigation. Its tabs are **Orders**, **Quotes**, **Invoices**, **Customers**, **Pipeline**, **Prices**, **Dashboard** and **Settings**. You see the ones your role allows.
 
 Sales does more with other modules on:
 
 | Module | What it adds |
 | --- | --- |
-| [Inventory](/core/functional/inventory) | Shipments take goods out of stock, and orders warn when stock is short. Without it, only the order's own quantities change |
-| [Lots](/core/functional/lots) | You choose the batches and serial numbers that leave |
-| [Production](/core/functional/production) | A work order for an order line |
-| [Purchasing](/core/functional/purchasing) | A purchase request for an order line |
-| [Service](/core/functional/service) | Serial numbers you ship become units at the customer |
+| [Inventory](/core/manufacturing/inventory) | Shipments take goods out of stock, and orders warn when stock is short. Without it, only the order's own quantities change |
+| [Lots](/core/manufacturing/lots) | You choose the batches and serial numbers that leave |
+| [Production](/core/manufacturing/production) | A work order for an order line |
+| [Purchasing](/core/manufacturing/purchasing) | A purchase request for an order line |
+| [Service](/core/manufacturing/service) | Serial numbers you ship become units at the customer |
 
 ## First steps
 
 1. Open **Settings** and fill in **Company details**. They are printed on every quote, order and invoice.
-2. [Add a customer](/core/functional/customers#add-a-customer), with a contact who has an email address and an address.
-3. Give your items a [sale price](/core/functional/customers#sale-prices-of-an-item).
+2. [Add a customer](/core/manufacturing/customers#add-a-customer), with a contact who has an email address and an address.
+3. Give your items a [sale price](/core/manufacturing/customers#sale-prices-of-an-item).
 4. Create a quote and send it, or create an order straight away.
 
 ## Quotes
@@ -32,15 +32,15 @@ A quote offers items to one customer, with one or more quantities per line, so t
 
 ### Write a quote
 
-1. On the **Quotes** tab, select **New quote**, or **New quote** on a customer's page, or **Create quote** on a deal in the [pipeline](/core/functional/customers#the-sales-pipeline).
+1. On the **Quotes** tab, select **New quote**, or **New quote** on a customer's page, or **Create quote** on a deal in the [pipeline](/core/manufacturing/customers#the-sales-pipeline).
 2. Choose the **Customer**. Its contact, addresses, currency and tax come along. Leave **Valid until** empty to use your workspace's usual time.
 3. Select **Create quote**, then **Add line** for each thing you offer.
 
 A line is an **Item**, **Other goods or work** with your own description, or a **One-off charge** such as tooling or freight, which is always billed whatever the customer picks. Under **Quantities and prices**, use **Add a quantity** to offer the same line at 50, 100 and 500 pieces. Each quantity has its own price, **Discount %** and lead time in **Days**.
 
-- Leave a price empty to use the customer's [price list](/core/functional/customers#price-lists). A price you type stays.
+- Leave a price empty to use the customer's [price list](/core/manufacturing/customers#price-lists). A price you type stays.
 - **We don't quote this line** keeps the line on the quote without a price. Say **Why not?**; the customer doesn't see the reason.
-- **Customer's part number** fills in from the customer's [part numbers](/core/functional/customers#customer-part-numbers).
+- **Customer's part number** fills in from the customer's [part numbers](/core/manufacturing/customers#customer-part-numbers).
 - **Our cost for one** is used only for the margin. Empty, the item's own cost counts. Costs and margins show only to people who may see costs, and never to the customer.
 - **Note to the customer** is printed under the line. **Internal note** is never printed or shared.
 
@@ -150,9 +150,9 @@ Once confirmed, only the promised date and note of a line can change, with **Cha
 
 For a line that isn't in stock, select **Make or buy** on the line and choose **How?**
 
-- **Work order**: needs [Production](/core/functional/production) and an item on the line.
+- **Work order**: needs [Production](/core/manufacturing/production) and an item on the line.
 - **Task**: in the project from the settings (**The usual project from the settings**) or another one, with a **Task template** if you like.
-- **Purchase request**: needs [Purchasing](/core/functional/purchasing). It lands in the purchasing request project.
+- **Purchase request**: needs [Purchasing](/core/manufacturing/purchasing). It lands in the purchasing request project.
 
 Set **Needed by** and select **Start**. The work and the line are linked both ways: the line shows the work and when it is **Done**, and the work shows the order. More than was ordered gives a warning.
 
@@ -168,7 +168,7 @@ You can ship in as many parts as you like. With Inventory on, the goods leave st
 
 The **Shipments** tab lists every shipment with its **Packing slip**, a PDF without prices. **Take back** cancels a shipment that was wrong: the goods go back into stock where they were, and count as not shipped. Then ship again with the right quantities. Taking back needs **Adjust stock** (`stock:adjust`).
 
-With [Service](/core/functional/service#units) on, each serial number you ship becomes a unit at the customer, with its warranty.
+With [Service](/core/manufacturing/service#units) on, each serial number you ship becomes a unit at the customer, with its warranty.
 
 ### Finish an order
 
@@ -214,7 +214,7 @@ A sent invoice is never edited. Void it and make it again. A draft can be delete
 
 An invoice is **Overdue** when it is sent, not paid, and its due date has passed. The list filters by **Overdue**, and **What customers owe** shows the open and overdue invoices. **Export CSV** gives one row per line. Its price columns stay empty for people who may not see prices.
 
-Finished [service jobs](/core/functional/service#bill-the-customer) are invoiced the same way. With Sales off, Service has its own **Invoices** tab.
+Finished [service jobs](/core/manufacturing/service#bill-the-customer) are invoiced the same way. With Sales off, Service has its own **Invoices** tab.
 
 ## Dashboard
 
@@ -232,7 +232,7 @@ Customers never sign in. They get private links, and each link shows only what i
 
 ### Order status links
 
-An order's link shows its status (**In progress**, **Partly shipped**, **Shipped** or **Done**), the lines with how much has shipped and when each is promised, the shipments with their carrier and tracking number, and the order's [shared files](/core/functional/customers#share-files-with-the-customer). Prices show only when the link was made with **Show prices on this page**. Cancelling the order turns its links off.
+An order's link shows its status (**In progress**, **Partly shipped**, **Shipped** or **Done**), the lines with how much has shipped and when each is promised, the shipments with their carrier and tracking number, and the order's [shared files](/core/manufacturing/customers#share-files-with-the-customer). Prices show only when the link was made with **Show prices on this page**. Cancelling the order turns its links off.
 
 ### The customer portal
 
@@ -240,7 +240,7 @@ The portal is one page per customer with everything in one place:
 
 - open orders, and orders finished in the last 180 days, with their shipments
 - **Quotes waiting for your answer**. To answer, the customer uses the link in the quote's email
-- service jobs and their status, with an estimate waiting for an answer, when [Service](/core/functional/service) is on
+- service jobs and their status, with an estimate waiting for an answer, when [Service](/core/manufacturing/service) is on
 - the files you shared with the customer
 
 <Screenshot src="sales/portal" alt="A customer's portal with its open orders and shipments, a quote waiting for an answer and its service jobs" caption="The customer portal" />
@@ -265,7 +265,7 @@ A rule covers **Every item**, **One item** or a **Category**, and every customer
 
 ## Settings
 
-The **Settings** tab needs **workspace:manage_settings**. Besides **Company details**, the [pipeline](/core/functional/customers#the-sales-pipeline), the reasons, the rules and **Customer fields**, it has:
+The **Settings** tab needs **workspace:manage_settings**. Besides **Company details**, the [pipeline](/core/manufacturing/customers#the-sales-pipeline), the reasons, the rules and **Customer fields**, it has:
 
 | Setting | What it does |
 | --- | --- |
@@ -298,7 +298,7 @@ The **Settings** tab needs **workspace:manage_settings**. Besides **Company deta
 | **Send invoices** (`sales_invoice:send`): send, mark paid and void | No | No | Yes |
 | **View sales prices** (`sales_price:read`) | No | Yes | Yes |
 
-Sending a quote also needs **View sales prices**. Without it, quotes, orders, invoices and the dashboard show quantities only, and their exports leave prices out. Shipping with Inventory on also needs **Move stock**. For customers and price lists, see [Customers](/core/functional/customers#permissions). Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
+Sending a quote also needs **View sales prices**. Without it, quotes, orders, invoices and the dashboard show quantities only, and their exports leave prices out. Shipping with Inventory on also needs **Move stock**. For customers and price lists, see [Customers](/core/manufacturing/customers#permissions). Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
 
 ## Audit log, API and AI assistants
 

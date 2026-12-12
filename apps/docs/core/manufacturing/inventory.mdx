@@ -5,19 +5,19 @@ description: Keep stock per site and storage place, receive, ship, move and adju
 
 The **Inventory** app tells you how much of each item you have, where it is, and how it got there. Every change is a movement that stays on record, so you can always see why a number is what it is.
 
-Inventory is one of the workspace [modules](/core/functional/apps). Like every module it starts off, and it needs the [Items](/core/functional/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
+Inventory is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
 
-Counting and the **Scan** page have their own guide: [Stock counts and scanning](/core/functional/inventory-counts-and-scanning).
+Counting and the **Scan** page have their own guide: [Stock counts and scanning](/core/manufacturing/inventory-counts-and-scanning).
 
 <Screenshot src="inventory/stock" alt="The Stock tab of Inventory with items, what is on hand, what is available and a badge on an item below its minimum" caption="The Stock tab" />
 
 ## First steps
 
-1. Add your [sites](/core/functional/apps#sites) in **Settings → Sites**. Stock always belongs to a site.
-2. Set **Tracking** to **Quantity only** on the items you want to keep in stock. With [Lots](/core/functional/lots) on, you can also track them by batch or by serial number.
+1. Add your [sites](/core/manufacturing/apps#sites) in **Settings → Sites**. Stock always belongs to a site.
+2. Set **Tracking** to **Quantity only** on the items you want to keep in stock. With [Lots](/core/manufacturing/lots) on, you can also track them by batch or by serial number.
 3. Add a stock location, such as a shelf or a receiving area. A location is optional: stock can also be at a site without one.
 4. Enter your opening stock, by hand or from a CSV file.
-5. Do a first [count](/core/functional/inventory-counts-and-scanning#count-stock) of one or two shelves to check the numbers.
+5. Do a first [count](/core/manufacturing/inventory-counts-and-scanning#count-stock) of one or two shelves to check the numbers.
 
 ## Items that keep stock
 
@@ -27,19 +27,19 @@ Counting and the **Scan** page have their own guide: [Stock counts and scanning]
 | --- | --- |
 | **Not tracked** | No stock. Services never have stock either |
 | **Quantity only** | How many there are in each place |
-| **By batch** | How many of each batch there are in each place. Needs [Lots](/core/functional/lots) |
-| **By serial number** | Where each single piece is. Needs [Lots](/core/functional/lots) |
+| **By batch** | How many of each batch there are in each place. Needs [Lots](/core/manufacturing/lots) |
+| **By serial number** | Where each single piece is. Needs [Lots](/core/manufacturing/lots) |
 
-Quantities are kept in the item's own unit. You can enter another unit, such as a box, when the workspace has a [conversion](/core/functional/apps#conversions) for it.
+Quantities are kept in the item's own unit. You can enter another unit, such as a box, when the workspace has a [conversion](/core/manufacturing/apps#conversions) for it.
 
 Once an item has movements, its unit and tracking can't change. Create a new item instead. While an item is on an open document or count, finish or delete that first.
 
-An item's page has a **Stock** tab with **On hand** and **Available**, its locations at each site, its planning, and **Latest movements**. With [Production](/core/functional/production) on, **Needed by work orders** lists the open orders that still need the item and how much. With Lots on, the tab also lists the batches or serial numbers in stock.
+An item's page has a **Stock** tab with **On hand** and **Available**, its locations at each site, its planning, and **Latest movements**. With [Production](/core/manufacturing/production) on, **Needed by work orders** lists the open orders that still need the item and how much. With Lots on, the tab also lists the batches or serial numbers in stock.
 
 <Screenshot src="inventory/item-stock" alt="The Stock tab on an item's page with on hand and available totals, the locations at each site and the latest movements" caption="Stock on an item's page" />
 
 <Info>
-**On hand** is everything you have at a site. **Available** leaves out stock that is waiting for inspection, lies in a location that doesn't count as available, or belongs to a [lot that is on hold or rejected](/core/functional/lots#hold-release-and-reject). Minimums look at available stock.
+**On hand** is everything you have at a site. **Available** leaves out stock that is waiting for inspection, lies in a location that doesn't count as available, or belongs to a [lot that is on hold or rejected](/core/manufacturing/lots#hold-release-and-reject). Minimums look at available stock.
 </Info>
 
 ## Locations
@@ -90,7 +90,7 @@ Every movement comes from a document. Each kind has its own number:
 | **Adjustment** | `AD-00001` | The stock is wrong, damaged or scrapped |
 | **Material issue** | `IS-00001` | A work order uses material |
 
-Receipts for a purchase order are made on the order in [Purchasing](/core/functional/purchasing) and show up here too. In the same way, a [work order](/core/functional/production#material) makes its material issues and the receipts of its finished goods. To undo one, use **Take back** on the order.
+Receipts for a purchase order are made on the order in [Purchasing](/core/manufacturing/purchasing) and show up here too. In the same way, a [work order](/core/manufacturing/production#material) makes its material issues and the receipts of its finished goods. To undo one, use **Take back** on the order.
 
 ### Create and post a document
 
@@ -105,11 +105,11 @@ If you leave the location empty, goods that come in go to the item's **Usual loc
 
 <Screenshot src="inventory/document" alt="A posted receipt with its lines, the locations the goods went to and its history" caption="A stock document" />
 
-A document's page also shows its movements, linked tasks, files and history. Its menu downloads a **packing slip** for a shipment or a transfer between sites, and a **goods receipt** for a receipt. See [Documents as PDF](/core/functional/record-pdfs).
+A document's page also shows its movements, linked tasks, files and history. Its menu downloads a **packing slip** for a shipment or a transfer between sites, and a **goods receipt** for a receipt. See [Documents as PDF](/core/manufacturing/record-pdfs).
 
 ### Batches and serial numbers
 
-For an item tracked by batch or serial number, the line also asks which ones. Going out, Margaya suggests the batches that expire first. Coming in, leave the number empty to take the next one. The numbers must add up to the quantity of the line, or the document can't be posted. [Lots in stock documents](/core/functional/lots#lots-in-stock-documents) explains it step by step.
+For an item tracked by batch or serial number, the line also asks which ones. Going out, Margaya suggests the batches that expire first. Coming in, leave the number empty to take the next one. The numbers must add up to the quantity of the line, or the document can't be posted. [Lots in stock documents](/core/manufacturing/lots#lots-in-stock-documents) explains it step by step.
 
 ### Warnings and problems
 
@@ -153,11 +153,11 @@ Some goods need a check before you use them. Set it up once:
 From then on, received goods of that item go to the inspection location and show **Waiting for inspection**. They are on hand but not available, and they can't leave.
 
 - Select **Record inspection** and choose **Passed** or **Failed**.
-- With the [Quality](/core/functional/quality) module on, you can also choose an **Inspection checklist** in the planning. Then select **Start inspection**: Margaya opens a task with that [checklist](/core/functional/inspections), and completing it decides the result.
+- With the [Quality](/core/manufacturing/quality) module on, you can also choose an **Inspection checklist** in the planning. Then select **Start inspection**: Margaya opens a task with that [checklist](/core/functional/inspections), and completing it decides the result.
 - When the goods passed, select **Put away** and choose where they go. You can do it in parts.
 - When they failed, they stay in the inspection location. With Quality on, **Open an NCR** starts a nonconformance report for the line.
 
-Batches and serial numbers of these goods are on hold until the result. Passed releases them, and failed [rejects](/core/functional/lots#hold-release-and-reject) them.
+Batches and serial numbers of these goods are on hold until the result. Passed releases them, and failed [rejects](/core/manufacturing/lots#hold-release-and-reject) them.
 
 Opening stock is never inspected.
 
@@ -248,6 +248,6 @@ Guests see no stock. Stock belongs to the workspace, not to a project, so everyo
 
 The [audit log](/core/functional/audit-log) records under **Inventory** when a document is posted, sent, corrected or voided, when a count corrects the stock or is cancelled, and when the settings change. Entries never hold quantities.
 
-Every action is in the API reference under [stock](/api-reference/endpoints/inventory-stock/listStock), [documents](/api-reference/endpoints/inventory-documents/listStockDocuments), [counts](/api-reference/endpoints/inventory-counts/listStockCounts) and [settings](/api-reference/endpoints/inventory/getInventorySettings). [API keys](/core/functional/account-security#api-keys) can be limited to the **Stock** area. Stock changes don't send webhooks, but [lots](/core/functional/lots#audit-log-api-and-ai-assistants) and [work orders](/core/functional/production#audit-log-api-and-ai-assistants) do.
+Every action is in the API reference under [stock](/api-reference/endpoints/inventory-stock/listStock), [documents](/api-reference/endpoints/inventory-documents/listStockDocuments), [counts](/api-reference/endpoints/inventory-counts/listStockCounts) and [settings](/api-reference/endpoints/inventory/getInventorySettings). [API keys](/core/functional/account-security#api-keys) can be limited to the **Stock** area. Stock changes don't send webhooks, but [lots](/core/manufacturing/lots#audit-log-api-and-ai-assistants) and [work orders](/core/manufacturing/production#audit-log-api-and-ai-assistants) do.
 
 Assistants connected through [MCP](/core/integrations/mcp) can look up stock, movements, locations and documents. They can't change them.

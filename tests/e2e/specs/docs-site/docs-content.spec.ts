@@ -27,20 +27,27 @@ const guidePages = navigationPages.filter(
 );
 
 test.describe("sidebar", () => {
-  test("docs.json lists both tabs and the guide sections", () => {
+  test("docs.json lists the tabs and the guide sections", () => {
     expect(config.navigation.tabs.map((tab) => tab.tab)).toEqual([
-      "Guides",
+      "Get started",
+      "Projects & work",
+      "Manufacturing",
+      "Administration",
+      "Self-hosting",
       "API Reference",
     ]);
     const groups = docsNavigation(config).map((group) => group.group);
     expect(groups).toEqual(
       expect.arrayContaining([
-        "Overview",
-        "Functional Guides",
-        "Installation",
+        "Start here",
+        "Tasks and boards",
+        "Make",
+        "Stock",
+        "Members and access",
         "Integrations",
-        "Authentication Providers",
-        "Deployment & Operations",
+        "Installation",
+        "Sign-in providers",
+        "Deployment",
         "Projects",
         "Tasks",
         "Notifications",

@@ -3,7 +3,7 @@ title: Attendance and Weeks
 description: Clock in and out on the web, a phone or a shared device, check and correct attendance, and hand in and approve a week of hours
 ---
 
-Two parts of the [People](/core/functional/people) app deal with hours:
+Two parts of the [People](/core/manufacturing/people) app deal with hours:
 
 - **Attendance** records when people arrive and leave: clocking in and out.
 - **Weeks** collects the time people logged on tasks during a week, so it can be handed in and approved. After that, the hours stay as they are.
@@ -12,7 +12,7 @@ Each part is turned on in the People **Settings** tab, under **General**: **Cloc
 
 ## Clock in and out
 
-Open **People** and select **Clock in and out** in the side panel. On the [shop floor](/core/functional/production-floor) page, a bar at the top says whether you are clocked in and opens the clock.
+Open **People** and select **Clock in and out** in the side panel. On the [shop floor](/core/manufacturing/production-floor) page, a bar at the top says whether you are clocked in and opens the clock.
 
 1. Select **Clock in** when you arrive. To leave a message, select **Add a note** first.
 2. Select **Clock out** when you leave.
@@ -24,7 +24,7 @@ Only the server's clock counts. A phone or tablet with a wrong time can't move a
 Ways to clock in and out:
 
 - **In the browser** on a computer, or on a phone. The clock page is made for small screens.
-- **On a [shared device](/core/functional/shared-devices)**: unlock it with your PIN, then open the clock. A shared device reaches only your own clock, nothing else of People.
+- **On a [shared device](/core/manufacturing/shared-devices)**: unlock it with your PIN, then open the clock. A shared device reaches only your own clock, nothing else of People.
 - **On the floor**: **End my shift** on the shop floor also clocks you out, at the moment you press it.
 
 When clocking in and out is turned off, the page says so.
@@ -41,7 +41,7 @@ The next time you clock in or out, the page asks **When did you leave?**. Enter 
 
 ## Check attendance
 
-The **Attendance** tab has four views. You see your own hours and those of the people you [manage](/core/functional/people#managers). People with **View attendance** (`attendance:read`) see everyone's.
+The **Attendance** tab has four views. You see your own hours and those of the people you [manage](/core/manufacturing/people#managers). People with **View attendance** (`attendance:read`) see everyone's.
 
 | View | What it shows |
 | --- | --- |
@@ -56,7 +56,7 @@ Filter by **Department** and **Person**, and move between weeks.
 
 ### Planned hours and overtime
 
-What was planned comes from the person's [shift](/core/functional/people#shifts), in the time zone of their site. Holidays and days away are taken off. A person without a shift has their **Hours a week** spread over the workspace's working days.
+What was planned comes from the person's [shift](/core/manufacturing/people#shifts), in the time zone of their site. Holidays and days away are taken off. A person without a shift has their **Hours a week** spread over the workspace's working days.
 
 The break of a shift is taken off when nobody clocked out for it. Stored times are never rounded.
 
@@ -125,7 +125,7 @@ Hours of an approved week change only by a correction:
 2. Under **What should it be?**, enter the hours, such as `1h 30m`. `0` takes the time out.
 3. Give a reason and save.
 
-The first entry stays as it is. A second entry, marked **Correction**, holds the difference. The week's total and the [costs](/core/functional/costing) follow, and the reason stays in the week's history.
+The first entry stays as it is. A second entry, marked **Correction**, holds the difference. The week's total and the [costs](/core/manufacturing/costing) follow, and the reason stays in the week's history.
 
 To let the person change the week themselves, select **Open again** and give a reason. Its hours can change until it is handed in and approved again.
 

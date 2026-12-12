@@ -4,7 +4,7 @@
  * absences, the clock, attendance, weeks waiting for approval, the People
  * settings, the plan with its timeline, board, staffing and capacity, the
  * floor's schedule, and machines with their history
- * (apps/docs/core/functional/people.mdx, attendance-and-weeks.mdx,
+ * (apps/docs/core/manufacturing/people.mdx, attendance-and-weeks.mdx,
  * scheduling.mdx and maintenance.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. Every person, skill and machine is fictional.

@@ -31,7 +31,7 @@ If the server can't prepare a model, the card says why and opens the original fi
 2. Select **Upload** and pick one or more files, or drop files on the list.
 3. A progress message shows each upload; **Cancel** stops the rest.
 
-You need the record's edit right (for items, `item:update`) and a record you can still edit: a record that is locked, such as a released item revision under strict release control or a draft item whose [change request](/core/functional/engineering-changes) is in review, keeps its files as they are.
+You need the record's edit right (for items, `item:update`) and a record you can still edit: a record that is locked, such as a released item revision under strict release control or a draft item whose [change request](/core/manufacturing/engineering-changes) is in review, keeps its files as they are.
 
 | Limit | Value |
 | --- | --- |
@@ -52,11 +52,11 @@ An item's picture comes from its files:
 - On the **3D model** card or in the preview of a 3D or CAD model, turn the model to the side you want and select **Use as thumbnail** to save that view as a 300 px picture.
 - For a picture file, open the row's **⋯** menu and select **Use as thumbnail**.
 
-The item keeps that file as its picture: on its page, in the items list and on the [item sheet PDF](/core/functional/record-pdfs). Until somebody chooses one, the item shows the picture your server made of its newest 3D model, and it goes away with the model. People who may not open the file don't see its picture. Thumbnails don't show in the Files list.
+The item keeps that file as its picture: on its page, in the items list and on the [item sheet PDF](/core/manufacturing/record-pdfs). Until somebody chooses one, the item shows the picture your server made of its newest 3D model, and it goes away with the model. People who may not open the file don't see its picture. Thumbnails don't show in the Files list.
 
 ### Files and new revisions
 
-A new revision, also one drafted by a [change request](/core/functional/engineering-changes), starts with the 3D models and the thumbnail of the revision it was made from. Each model keeps its type, the revision printed on it and who may see or change it; only its **Released** mark is taken off, so you can replace it. Drawings, certificates and other files stay with their own revision.
+A new revision, also one drafted by a [change request](/core/manufacturing/engineering-changes), starts with the 3D models and the thumbnail of the revision it was made from. Each model keeps its type, the revision printed on it and who may see or change it; only its **Released** mark is taken off, so you can replace it. Drawings, certificates and other files stay with their own revision.
 
 From then on the two revisions are separate: replacing or deleting a model on one leaves the other as it was.
 

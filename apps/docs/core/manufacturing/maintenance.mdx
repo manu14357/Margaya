@@ -5,11 +5,11 @@ description: Raise maintenance orders, let people report problems from the floor
 
 The **Maintenance** app keeps machines running: orders for repairs, preventive plans that raise orders on a schedule, the work centers and processes your shop runs on, and the figures that show what fails most.
 
-Maintenance is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
+Maintenance is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
 
 ## Maintenance orders
 
-An order is a record attached to a task. The task carries the title, priority, assignees, due date, comments, files, time and status, so boards, automations and approvals keep working. Each order gets a number from the workspace's `MO-` sequence, such as `MO-0007` (see [Numbering](/core/functional/app-records#numbering)).
+An order is a record attached to a task. The task carries the title, priority, assignees, due date, comments, files, time and status, so boards, automations and approvals keep working. Each order gets a number from the workspace's `MO-` sequence, such as `MO-0007` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
 <Screenshot src="maintenance/orders" alt="The Orders tab of Maintenance with the setup checklist, the filters and three open orders" caption="The Orders tab" />
 
@@ -58,7 +58,7 @@ Floor reports go to one project, chosen in the Maintenance **Settings** tab unde
 
 To tell people when a problem is reported, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
 
-On a [shared device](/core/functional/shared-devices), people can report a problem, see the orders and the scoreboard, and work an order.
+On a [shared device](/core/manufacturing/shared-devices), people can report a problem, see the orders and the scoreboard, and work an order.
 
 ## Preventive plans
 
@@ -97,7 +97,7 @@ A work center is a place where work runs: a machine, a cell or a line. Add one u
 | **Processes it can run** | Processes from the **Processes** tab |
 | **Notes** | Optional |
 
-Rates for work centers are kept in [Costing](/core/functional/costing).
+Rates for work centers are kept in [Costing](/core/manufacturing/costing).
 
 - **Deactivate** takes a work center out of pickers, new orders and plans and keeps its history. **Activate** brings it back.
 - A work center that orders, plans or processes still use can't be deleted; deactivate it instead.
@@ -120,7 +120,7 @@ You need **Manage machine signals** (`machine_signal:manage`).
 1. On the **Machines** tab, select **Add machine**.
 2. Choose the work center and give it a **Name**, such as *Saw controller*.
 3. Set **Offline after (minutes)**: a machine that sends nothing for this long shows as **Offline**. 15 minutes unless you change it, up to a day.
-4. Turn on **Add running time to the running operation** if you want running time to become machine time on the floor. It needs the [Production](/core/functional/production) app. See [Running time](#running-time).
+4. Turn on **Add running time to the running operation** if you want running time to become machine time on the floor. It needs the [Production](/core/manufacturing/production) app. See [Running time](#running-time).
 5. Turn on **Raise a maintenance request for a fault** and set **After (minutes)** to raise an order when a fault lasts that long. It needs a **Project for floor reports** in the Maintenance **Settings**.
 6. Select **Add machine**.
 
@@ -162,7 +162,7 @@ The **How to send signals** dialog on the **Machines** tab shows the same exampl
 
 ### States and history
 
-The state shows on the **Machines** tab, in the **Station** view of the [shop floor](/core/functional/production-floor) and on the [scoreboard](#kpis-and-the-scoreboard).
+The state shows on the **Machines** tab, in the **Station** view of the [shop floor](/core/manufacturing/production-floor) and on the [scoreboard](#kpis-and-the-scoreboard).
 
 On the work center's page, the **Machine** section covers a **Period** of 7, 14 or 31 days: the time **Running**, the **Time with a fault**, the number of **Faults** and the **Longest fault**. A bar for each day, from midnight to midnight where the machine stands, shows its running time, and **Latest faults** lists the faults with their notes. History is kept for 180 days.
 

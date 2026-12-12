@@ -54,11 +54,11 @@ test("the docs index loads with a sidebar of sections", async ({ page }) => {
   await expect(page).toHaveTitle(/Margaya/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 
-  // Every sidebar group from docs.json on the Guides tab is shown.
+  // Every sidebar group from docs.json on the Get started tab is shown.
   const guideGroups = [
     ...new Set(
       docsNavigation()
-        .filter((group) => group.tab === "Guides")
+        .filter((group) => group.tab === "Get started")
         .map((group) => group.group),
     ),
   ];

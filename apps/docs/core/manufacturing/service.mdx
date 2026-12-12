@@ -5,17 +5,17 @@ description: Keep track of the products your customers have and their warranty, 
 
 The **Service** app is for the work you do on products after they are sold: repairs in your shop, visits at the customer, and goods that come back. It knows which **units** each customer has and whether they are still in warranty, so a job starts with the right facts.
 
-Service is one of the workspace [modules](/core/functional/apps). It needs no other module. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Service under **Modules** and chooses **Turn on for the workspace**. Then open **Service** from the main navigation. Its tabs are **Jobs**, **Dispatch**, **Units**, **Returns**, **Customers** and **Settings**; with [Sales](/core/functional/sales) off there is an **Invoices** tab too. You see the ones your role allows. The **My jobs** page for technicians is in the side panel.
+Service is one of the workspace [modules](/core/manufacturing/apps). It needs no other module. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Service under **Modules** and chooses **Turn on for the workspace**. Then open **Service** from the main navigation. Its tabs are **Jobs**, **Dispatch**, **Units**, **Returns**, **Customers** and **Settings**; with [Sales](/core/manufacturing/sales) off there is an **Invoices** tab too. You see the ones your role allows. The **My jobs** page for technicians is in the side panel.
 
-Customers are shared with Sales. See [Customers](/core/functional/customers) for their contacts, addresses, files and portal.
+Customers are shared with Sales. See [Customers](/core/manufacturing/customers) for their contacts, addresses, files and portal.
 
 Service does more with other modules on:
 
 | Module | What it adds |
 | --- | --- |
-| [Inventory](/core/functional/inventory) | Parts used on a job leave stock, and returned goods come back into it |
-| [Sales](/core/functional/sales) | Serial numbers you ship become units at the customer, and returns name the order the goods went out on |
-| [Costing](/core/functional/costing) | Hourly rates, so the time on a job gets a cost |
+| [Inventory](/core/manufacturing/inventory) | Parts used on a job leave stock, and returned goods come back into it |
+| [Sales](/core/manufacturing/sales) | Serial numbers you ship become units at the customer, and returns name the order the goods went out on |
+| [Costing](/core/manufacturing/costing) | Hourly rates, so the time on a job gets a cost |
 | [Assets and locations](/core/functional/assets-and-locations) | A QR label on a unit, to look it up or report a problem |
 
 ## First steps
@@ -70,7 +70,7 @@ The page has the tabs **Job**, **Estimate**, **Costs**, **Customer**, **Files** 
 - **Work**: the **Problem**, the **Findings** and the **Resolution**. Select **Write** to fill them in.
 - **Parts and charges**: **Add part** for a part used on the job, **Add charge** for something to bill that isn't a part, such as travel.
 - **Time**: **Start timer**, **Stop** or **Log time**. This is the time of the job's task. Starting a timer also starts a job that waits.
-- **Costs**: what the job cost you. Labour is priced by [Costing](/core/functional/costing#rates), parts at what they cost when they were used. Shows only with **View costs** (`cost:read`).
+- **Costs**: what the job cost you. Labour is priced by [Costing](/core/manufacturing/costing#rates), parts at what they cost when they were used. Shows only with **View costs** (`cost:read`).
 - **Customer**: the message for the customer and the [status page links](#what-the-customer-sees).
 
 ### Parts
@@ -119,7 +119,7 @@ While the customer has the estimate, its lines and the job's prices can't change
 
 ## Bill the customer
 
-When a **Billable** job is completed, select **Make invoice**. For **Time and parts**, check the **Hours to bill**; they start with the hours logged on the job. Margaya makes a draft [invoice](/core/functional/sales#invoices) with the hours at the job's hourly price and the parts and charges used, or with the fixed price. Check it, then send it like any other invoice.
+When a **Billable** job is completed, select **Make invoice**. For **Time and parts**, check the **Hours to bill**; they start with the hours logged on the job. Margaya makes a draft [invoice](/core/manufacturing/sales#invoices) with the hours at the job's hourly price and the parts and charges used, or with the fixed price. Check it, then send it like any other invoice.
 
 A job has one invoice. Voiding the invoice lets you bill the job again. Billing needs **Bill service jobs** (`service_job:bill`) and **View sales prices** (`sales_price:read`).
 
@@ -149,7 +149,7 @@ On the **Units** tab, select **New unit**. Choose the **Customer**, the **Produc
 
 Units also come from:
 
-- **Shipments**: with **Make units from shipments** on (the default), every serial number that leaves on a [sales order](/core/functional/sales#ship) becomes a unit at the customer, or moves there. Taking the shipment back undoes it.
+- **Shipments**: with **Make units from shipments** on (the default), every serial number that leaves on a [sales order](/core/manufacturing/sales#ship) becomes a unit at the customer, or moves there. Taking the shipment back undoes it.
 - **Import**: a CSV file with a customer (`customer_number` or `customer`) and a serial number or name on each row. The other columns are `item`, `address`, `shipped_on`, `labour_warranty_ends`, `parts_warranty_ends` and `notes`. The import only adds: a unit that is there already stays as it is.
 
 ### Warranty and status
@@ -192,7 +192,7 @@ A return is what a customer sends back, with its own number from the `RMA-` sequ
 
 A return names no more than the order shipped, less what other returns of it already ask for.
 
-With Inventory on, received goods wait on hold at the site's **Inspection location** from the [Inventory settings](/core/functional/inventory#settings), or at another location for goods on hold, until you decide. They don't count as available. Goods that come for repair stay the customer's and never enter your stock. With Inventory off, only the return's own quantities change.
+With Inventory on, received goods wait on hold at the site's **Inspection location** from the [Inventory settings](/core/manufacturing/inventory#settings), or at another location for goods on hold, until you decide. They don't count as available. Goods that come for repair stay the customer's and never enter your stock. With Inventory off, only the return's own quantities change.
 
 ### Decide what happens
 
@@ -229,16 +229,16 @@ For a replacement, a credit or nothing to do, also say what happens with the goo
 
 ### On a shared device
 
-On a [shared device](/core/functional/shared-devices), Service shows only **My jobs**. People can find a job, a unit or a customer, open a new job, start, hold, resume and complete it, run their timer, write the findings and resolution, add and take back parts, and add photos. The device never shows prices, and it can't reach estimates, invoices, dispatch, units, returns, costs or the settings. A device limited to some projects shows only the jobs of those projects and can't open new ones.
+On a [shared device](/core/manufacturing/shared-devices), Service shows only **My jobs**. People can find a job, a unit or a customer, open a new job, start, hold, resume and complete it, run their timer, write the findings and resolution, add and take back parts, and add photos. The device never shows prices, and it can't reach estimates, invoices, dispatch, units, returns, costs or the settings. A device limited to some projects shows only the jobs of those projects and can't open new ones.
 
 ## What the customer sees
 
 Two kinds of link, both without signing in:
 
-- **Status page**: under **Status page links** on the job's **Customer** tab. It shows how far the job is (**Received**, **Being worked on**, **Waiting** or **Done**), when it was received, started and done, the **Message for the customer** and the files you [shared](/core/functional/customers#share-files-with-the-customer). Never prices, names of your team or why the job waits.
+- **Status page**: under **Status page links** on the job's **Customer** tab. It shows how far the job is (**Received**, **Being worked on**, **Waiting** or **Done**), when it was received, started and done, the **Message for the customer** and the files you [shared](/core/manufacturing/customers#share-files-with-the-customer). Never prices, names of your team or why the job waits.
 - **Estimate**: made by sending the [estimate](#estimates).
 
-Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Jobs also show on the customer's [portal](/core/functional/sales#the-customer-portal).
+Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Jobs also show on the customer's [portal](/core/manufacturing/sales#the-customer-portal).
 
 With **Email customers** on in the settings, the job's contact gets a short email when work starts, waits and is done, each once, with a link to the status page. The email names no price and never says why the job waits.
 
@@ -272,7 +272,7 @@ The **Settings** tab needs **workspace:manage_settings**.
 | **Create returns** (`service_return:create`) and **Edit returns** (`service_return:update`): receive and decide | No | Yes | Yes |
 | **Delete returns** (`service_return:delete`) | No | No | Yes |
 
-Prices on jobs and estimates also need **View sales prices** (`sales_price:read`), and costs need **View costs** (`cost:read`). With Inventory on, parts from stock and received goods also need the right to move stock. For customers, see [Customers](/core/functional/customers#permissions). Guests don't see Service. Change roles under **Settings** > **Workspace** > **Roles**.
+Prices on jobs and estimates also need **View sales prices** (`sales_price:read`), and costs need **View costs** (`cost:read`). With Inventory on, parts from stock and received goods also need the right to move stock. For customers, see [Customers](/core/manufacturing/customers#permissions). Guests don't see Service. Change roles under **Settings** > **Workspace** > **Roles**.
 
 A job follows its project. In a [restricted project](/core/functional/restricted-projects), only its people see the job.
 

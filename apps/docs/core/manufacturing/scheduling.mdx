@@ -3,16 +3,16 @@ title: Scheduling
 description: Plan work orders against the real hours of each work center, see when every order will finish and why, and give the floor the plan's order of work
 ---
 
-The **Scheduling** app plans the operations of your open [work orders](/core/functional/production) on the work centers that do them. It respects working hours, holidays, maintenance, earlier operations, material and, if you want, who is at work and which skills they have. It shows when each order will really finish, and why a step can't start earlier.
+The **Scheduling** app plans the operations of your open [work orders](/core/manufacturing/production) on the work centers that do them. It respects working hours, holidays, maintenance, earlier operations, material and, if you want, who is at work and which skills they have. It shows when each order will really finish, and why a step can't start earlier.
 
 The plan never changes an order by itself. It suggests: people decide.
 
-Scheduling is one of the workspace [modules](/core/functional/apps). It needs [Production](/core/functional/production), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Scheduling** from the main navigation. Its tabs are **Timeline**, **Board**, **Staffing**, **Capacity** and **Settings**. You see the ones your role allows.
+Scheduling is one of the workspace [modules](/core/manufacturing/apps). It needs [Production](/core/manufacturing/production), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Scheduling** from the main navigation. Its tabs are **Timeline**, **Board**, **Staffing**, **Capacity** and **Settings**. You see the ones your role allows.
 
 ## First steps
 
 1. Set the working hours and holidays on the **Settings** tab.
-2. Make sure each operation has a work center. Work centers come from [Maintenance](/core/functional/maintenance#work-centers-and-processes).
+2. Make sure each operation has a work center. Work centers come from [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes).
 3. Release your work orders. The first plan is made by itself a moment later, or select **Plan again** on the **Timeline**.
 
 ## Working hours and holidays
@@ -23,8 +23,8 @@ The **Settings** tab needs **Manage working hours** (`calendar:manage`).
 
 Each work center takes its hours from the first of these that says something:
 
-1. **Runs around the clock**, set on the [work center](/core/functional/maintenance#work-centers-and-processes).
-2. Its own shifts, under **Work center shifts** in the [People](/core/functional/people#work-center-shifts) settings.
+1. **Runs around the clock**, set on the [work center](/core/manufacturing/maintenance#work-centers-and-processes).
+2. Its own shifts, under **Work center shifts** in the [People](/core/manufacturing/people#work-center-shifts) settings.
 3. The shifts of its site.
 4. The working hours of its site.
 5. The workspace's working hours.
@@ -58,7 +58,7 @@ An operation that began is never interrupted by another one. It pauses where the
 
 Besides working hours and holidays, the plan respects:
 
-- maintenance: while a [down](/core/functional/maintenance#down-work-centers) order holds a work center, and the planned time of preventive work that takes it offline;
+- maintenance: while a [down](/core/manufacturing/maintenance#down-work-centers) order holds a work center, and the planned time of preventive work that takes it offline;
 - parts made by other orders, which come first;
 - the settings below.
 
@@ -70,7 +70,7 @@ Under **Planning** on the **Settings** tab. Changing them needs **workspace:mana
 | --- | --- |
 | **Plan again after changes** | On by default. Orders, reported work, hours and people make a new plan a moment later. Off: only when someone selects **Plan again** |
 | **Plan only with people** | Work centers are used only in the hours somebody is put there on the **Staffing** tab. Off: their open hours count. A site can choose its own under **Sites** |
-| **Plan only with the right skills** | Work that needs a [skill](/core/functional/people#where-a-skill-is-needed) goes only to people who have it |
+| **Plan only with the right skills** | Work that needs a [skill](/core/manufacturing/people#where-a-skill-is-needed) goes only to people who have it |
 | **Wait for material** | Work starts when its material should be there, from stock or what is on its way. Off: missing material is shown, and nothing waits for it |
 
 With **Plan again after changes** on, many changes close together make one plan: it waits until things are quiet for 15 seconds, and never more than two minutes. Every night, a new plan also picks up what changed with the passing of time.
@@ -137,7 +137,7 @@ Select **Try it** under **What if this order went first?**. Margaya makes the pl
 
 ### Use the suggested order
 
-**Use the suggested order** gives the [queues](/core/functional/production-floor#plan-the-queue) of the work centers the plan's sequence. Places set by hand in the queues are replaced. The orders' dates stay as they are. It needs **Edit the schedule** and **Edit work orders**.
+**Use the suggested order** gives the [queues](/core/manufacturing/production-floor#plan-the-queue) of the work centers the plan's sequence. Places set by hand in the queues are replaced. The orders' dates stay as they are. It needs **Edit the schedule** and **Edit work orders**.
 
 ## Board
 
@@ -197,7 +197,7 @@ On a work order's page, **Planned finish** shows when the plan finishes it, mark
 
 ## On the floor and on the wall
 
-The [Shop floor](/core/functional/production-floor#the-schedule-on-the-floor) page has a **Schedule** view: what runs at each work center **Now**, what **Comes next** and when, and **You work here today** where the staffing board puts you. It shows the plan; it doesn't change anything. Without a plan, work shows in the order of its queue. It works on [shared devices](/core/functional/shared-devices) too.
+The [Shop floor](/core/manufacturing/production-floor#the-schedule-on-the-floor) page has a **Schedule** view: what runs at each work center **Now**, what **Comes next** and when, and **You work here today** where the staffing board puts you. It shows the plan; it doesn't change anything. Without a plan, work shows in the order of its queue. It works on [shared devices](/core/manufacturing/shared-devices) too.
 
 A [wallboard](/core/functional/wallboards#slides) can show the **Production schedule** as a slide.
 

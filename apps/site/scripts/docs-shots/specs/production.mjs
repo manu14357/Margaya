@@ -2,7 +2,7 @@
  * Screenshots for the Production and Lots guides: work orders, one order
  * with its material, costs and production record, the queue, the shop floor,
  * a work instruction, and a batch with its trace and recall
- * (apps/docs/core/functional/production.mdx, production-floor.mdx,
+ * (apps/docs/core/manufacturing/production.mdx, production-floor.mdx,
  * work-instructions.mdx and lots.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. The items, orders and batches are fictional.

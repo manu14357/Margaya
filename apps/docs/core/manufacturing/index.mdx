@@ -1,0 +1,118 @@
+---
+title: Manufacturing overview
+description: What each manufacturing app does for a plant, in the order work flows through it, and how the apps hand work to each other
+---
+
+Margaya starts as a place to plan and track work. The manufacturing apps add what a plant needs on top: items and how they are made, work orders, stock, buying, selling, quality, maintenance and people. Each app is a [module](/core/manufacturing/apps) that a workspace turns on only when it needs it. Tasks, projects and pages stay available the whole time, because a lot of plant work is still a task.
+
+New to the words? Keep the [manufacturing glossary](/core/manufacturing/glossary) open next to this page. Not sure which kind of workspace to make? Read [Choosing a workspace type](/core/functional/choose-a-workspace-type).
+
+## How work flows through a plant
+
+Most plants follow the same path, from a customer's question to a happy customer. Each step below names the app that does it.
+
+<Steps>
+<Step title="A customer asks for a price">
+**Customers** keeps the companies you sell to. In **Sales** you write a quote, send it as a link or PDF, and the customer accepts it online. [Customers](/core/manufacturing/customers) · [Sales](/core/manufacturing/sales)
+</Step>
+<Step title="The customer orders">
+The accepted quote becomes a sales order. When the goods are not in stock, a line can start a work order (make it) or a purchase request (buy it). [Make or buy what is missing](/core/manufacturing/sales#make-or-buy-what-is-missing)
+</Step>
+<Step title="You describe what you make">
+**Items** is your one list of parts, materials and products. An item's make method holds its bill of materials (what goes in) and its routing (the steps, and the work center for each step). [Items](/core/manufacturing/items) · [Make methods](/core/manufacturing/item-methods)
+</Step>
+<Step title="You plan the job">
+**Production** turns "make 50 by Friday" into a work order that copies the method. **Scheduling** puts every order against the real hours of each work center and tells you when it will finish, and why. [Production](/core/manufacturing/production) · [Scheduling](/core/manufacturing/scheduling)
+</Step>
+<Step title="You buy what is missing">
+**Purchasing** keeps your suppliers and their prices. Ask several suppliers for prices at once, turn the best answer into a purchase order and send it. [Purchasing](/core/manufacturing/purchasing) · [Supplier quotes](/core/manufacturing/supplier-quotes)
+</Step>
+<Step title="Goods arrive">
+**Inventory** receives the order into a storage place, optionally after an inspection. **Lots** records the batch or serial number, so you can trace it later. [Inventory](/core/manufacturing/inventory) · [Lots](/core/manufacturing/lots)
+</Step>
+<Step title="People make it on the floor">
+Operators open the **Shop floor** on a phone, tablet or shared screen, start the operation, follow the work instruction, take material and report good and scrap pieces. **People** checks that they have the skill for the job. [Shop floor](/core/manufacturing/production-floor) · [Work instructions](/core/manufacturing/work-instructions) · [People](/core/manufacturing/people)
+</Step>
+<Step title="You check the quality">
+Something wrong? Raise an NCR in **Quality**, hold the affected material, decide what happens to it and track the actions that stop it happening again. Gauges stay in calibration. [Quality](/core/manufacturing/quality)
+</Step>
+<Step title="You ship and invoice">
+Finished goods go into stock. The sales order ships them, in parts if needed, and you invoice what left. The customer follows it on their own page. [Ship](/core/manufacturing/sales#ship) · [Invoices](/core/manufacturing/sales#invoices)
+</Step>
+<Step title="You look after it">
+**Service** knows which products each customer has and their warranty. Plan repairs and visits, get the estimate approved online, and handle returns. [Service](/core/manufacturing/service)
+</Step>
+</Steps>
+
+Two apps run next to this path the whole time:
+
+- **Maintenance** keeps the machines running: maintenance orders, problem reports from the floor, preventive plans, and machines that report their own state. A machine that is down is left out of the plan until it is up again. [Maintenance](/core/manufacturing/maintenance)
+- **Costing** puts a price on time with hourly rates for people and work centers, and shows what a work order should cost next to what it did. [Costing](/core/manufacturing/costing)
+
+## What a plant does, and which app does it
+
+| What you need to do | App | Read |
+| --- | --- | --- |
+| Keep one list of parts, materials and products | Items | [Items](/core/manufacturing/items) |
+| Say how something is made: parts, steps, work centers | Items | [Make methods](/core/manufacturing/item-methods) |
+| Change a released part safely, with a review | Items | [Engineering changes](/core/manufacturing/engineering-changes) |
+| Plan and follow jobs | Production | [Production](/core/manufacturing/production) |
+| Do the work at the machine | Production | [Shop floor](/core/manufacturing/production-floor) |
+| Show people how a job is done, step by step | Production | [Work instructions](/core/manufacturing/work-instructions) |
+| Know when each job will be done | Scheduling | [Scheduling](/core/manufacturing/scheduling) |
+| Know what is in stock, and where | Inventory | [Inventory](/core/manufacturing/inventory) |
+| Count stock and move it with a scanner | Inventory | [Counts and scanning](/core/manufacturing/inventory-counts-and-scanning) |
+| Trace batches and serial numbers, run a recall | Lots | [Lots](/core/manufacturing/lots) |
+| Buy from suppliers | Purchasing | [Purchasing](/core/manufacturing/purchasing) |
+| Compare supplier prices | Purchasing | [Supplier quotes](/core/manufacturing/supplier-quotes) |
+| Keep customers and their prices | Sales or Service | [Customers](/core/manufacturing/customers) |
+| Quote, take orders, ship and invoice | Sales | [Sales](/core/manufacturing/sales) |
+| Repair, visit and take back products | Service | [Service](/core/manufacturing/service) |
+| Record problems and keep gauges calibrated | Quality | [Quality](/core/manufacturing/quality) |
+| Fix and look after machines | Maintenance | [Maintenance](/core/manufacturing/maintenance) |
+| Know who works where, their shifts and skills | People | [People](/core/manufacturing/people) |
+| Clock in and out, sign off weekly hours | People | [Attendance and weeks](/core/manufacturing/attendance-and-weeks) |
+| Price time and see job costs | Costing | [Costing](/core/manufacturing/costing) |
+
+## How the apps connect
+
+The apps share their records, so nobody types the same thing twice:
+
+- **One item list.** Inventory, Purchasing, Production, Sales and Service all use the items from Items. Change an item once, and every app sees it.
+- **One stock.** Receiving a purchase order, taking material for a work order, putting finished goods away, shipping a sales order and using parts on a service job all move the same stock, with the same batch and serial numbers.
+- **One set of work centers.** Work centers live in [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes). Routings, the floor queue, the schedule, machine signals, people's skills and cost rates all point at them.
+- **One trace.** A batch can be followed from the supplier, through every work order, to the customer who got it. If something is wrong with it, you can hold it and run a recall. [Trace a lot](/core/manufacturing/lots#trace-a-lot)
+- **Tasks stay tasks.** A sales deal, a service job and a reorder are tasks too. They sit on boards, have comments and people, and follow the same rules as any other task.
+- **Records link to each other.** Every app record has a number, a history and links to the records it came from. See [Record links](/core/manufacturing/app-records).
+
+Some apps need others first. Turn them on in this order: **Items**, then **Inventory**, **Purchasing**, **Production** or **Sales**; **Lots** after Inventory; **Scheduling** after Production. Quality, Maintenance, Service, People and Costing need nothing else. [Modules that need other modules](/core/manufacturing/apps#modules-that-need-other-modules)
+
+## Screens for the floor
+
+- **Phones and tablets.** The shop floor, the Scan page and service jobs are made for small screens.
+- **Shared devices.** A tablet at a line can be used by several people, each unlocking it with a personal PIN. People without an email address can be [floor operators](/core/manufacturing/floor-operators). [Shared devices](/core/manufacturing/shared-devices)
+- **Wall screens.** Show the board, the plan, machine states and the maintenance scoreboard full screen, updated live. [Wallboards](/core/functional/wallboards)
+- **No connection.** Work keeps going where the network drops and syncs when it comes back. [Work offline](/core/functional/work-offline)
+
+Screens update live: when someone moves stock or a machine goes down, everyone else sees it without refreshing.
+
+## Your server, your data
+
+Margaya runs on your own server, with Docker Compose or Helm. Your drawings, prices and production data stay there. Costs, prices and pay are shown only to people whose role allows it, and they are never put in notifications, webhooks or MCP tools. [Install Margaya](/core/installation/index)
+
+## Where to start
+
+<CardGroup cols={2}>
+  <Card title="Choose a workspace type" icon="layers" href="/core/functional/choose-a-workspace-type">
+    A Manufacturing workspace turns on the plant apps and opens on the plant dashboard.
+  </Card>
+  <Card title="Turn on the apps you need" icon="settings" href="/core/manufacturing/apps">
+    Each app starts off. Turn on only what your plant uses.
+  </Card>
+  <Card title="Try it with sample data" icon="zap" href="/core/manufacturing/module-help">
+    Load sample records, look around, and remove them in one click.
+  </Card>
+  <Card title="Learn the words" icon="book-open" href="/core/manufacturing/glossary">
+    BOM, routing, lot, NCR and the rest, in plain words.
+  </Card>
+</CardGroup>

@@ -33,7 +33,7 @@ Expand a row (the arrow at its end) to see its details: the fields that changed 
 | Members and invitations | Invitation sent, revoked, accepted or declined; member added by [provisioning](/core/social-providers/saml-and-scim#provisioning-with-scim); member removed; member left; role changed |
 | Roles | Custom role created, changed (permissions added and removed) or deleted |
 | API keys | Key created or revoked, including a key deleted when [its owner is removed](/core/functional/collaborate-with-team#remove-a-member). A key belongs to a person and works in every workspace they are in, so each of those workspaces records it |
-| Shared devices | [Shared device](/core/functional/shared-devices) added, changed, given a new setup link or revoked; shared-device settings changed; device unlocked (under the person who unlocked it); too many wrong PINs on a device. PINs and badge codes are never recorded |
+| Shared devices | [Shared device](/core/manufacturing/shared-devices) added, changed, given a new setup link or revoked; shared-device settings changed; device unlocked (under the person who unlocked it); too many wrong PINs on a device. PINs and badge codes are never recorded |
 | Webhooks | Webhook created, changed, deleted, signing secret rotated |
 | Integrations | Slack, Discord, Mattermost, Telegram, GitHub, Gitea and generic webhook integrations connected, changed or disconnected |
 | Workspace settings | Workspace created; name, slug, logo, description or time zone changed; ownership transferred |
@@ -46,20 +46,20 @@ Expand a row (the arrow at its end) to see its details: the fields that changed 
 | AI | [AI settings](/core/functional/ai-setup) changed (which fields, never a key); suggested labels applied automatically by [triage](/core/functional/ai-triage-and-briefs); MCP connectors added, changed or deleted |
 | Agents | [Agent](/core/functional/ai-agents) created, changed or deleted; schedule created, changed, deleted or turned off on its own (with the reason); change made by an agent for someone; change approved, rejected or undone |
 | External agents (A2A) | Work received from an external agent over [A2A](/core/integrations/a2a), with the skill it asked for |
-| Maintenance | [Maintenance order](/core/functional/maintenance) raised, changed (which fields, never their contents), status changed or deleted, named by its number |
-| Inventory | [Stock document](/core/functional/inventory#stock-documents) posted, sent, corrected or voided; stock corrected with a count; count cancelled; Inventory settings changed. Never a quantity |
-| Purchasing | [Purchase order](/core/functional/purchasing) status changed, sent to a supplier or deleted; Purchasing settings changed. Never a price |
-| Suppliers | [Supplier](/core/functional/purchasing#suppliers) added, status changed, approval removed or deleted; suppliers imported |
-| Work orders | [Work order](/core/functional/production) created, status changed or deleted. Never a quantity or a cost |
+| Maintenance | [Maintenance order](/core/manufacturing/maintenance) raised, changed (which fields, never their contents), status changed or deleted, named by its number |
+| Inventory | [Stock document](/core/manufacturing/inventory#stock-documents) posted, sent, corrected or voided; stock corrected with a count; count cancelled; Inventory settings changed. Never a quantity |
+| Purchasing | [Purchase order](/core/manufacturing/purchasing) status changed, sent to a supplier or deleted; Purchasing settings changed. Never a price |
+| Suppliers | [Supplier](/core/manufacturing/purchasing#suppliers) added, status changed, approval removed or deleted; suppliers imported |
+| Work orders | [Work order](/core/manufacturing/production) created, status changed or deleted. Never a quantity or a cost |
 | Production | Production settings changed |
-| Work instructions | [Work instruction](/core/functional/work-instructions) created, published, archived, restored or deleted, and one finished with steps open. Never the text or the answers |
-| Lots | [Lot](/core/functional/lots) status changed; recall opened or closed; lot settings changed |
-| Customers | [Customer](/core/functional/customers) added, status changed or deleted; customers imported |
-| Prices | [Price list](/core/functional/customers#price-lists) changed. Never a price |
-| Quotes, Sales orders, Invoices | [Quote](/core/functional/sales#quotes) sent or answered; [sales order](/core/functional/sales#sales-orders) confirmed, status changed or deleted; [invoice](/core/functional/sales#invoices) sent, marked as paid or voided. Never a price |
+| Work instructions | [Work instruction](/core/manufacturing/work-instructions) created, published, archived, restored or deleted, and one finished with steps open. Never the text or the answers |
+| Lots | [Lot](/core/manufacturing/lots) status changed; recall opened or closed; lot settings changed |
+| Customers | [Customer](/core/manufacturing/customers) added, status changed or deleted; customers imported |
+| Prices | [Price list](/core/manufacturing/customers#price-lists) changed. Never a price |
+| Quotes, Sales orders, Invoices | [Quote](/core/manufacturing/sales#quotes) sent or answered; [sales order](/core/manufacturing/sales#sales-orders) confirmed, status changed or deleted; [invoice](/core/manufacturing/sales#invoices) sent, marked as paid or voided. Never a price |
 | Sales | Sales settings changed |
-| Service jobs, Customer units, Customer returns | [Service job](/core/functional/service) created, status changed, estimate answered or deleted; customer unit changed; customer return status changed; Service settings changed |
-| Module sample data | [Sample data](/core/functional/module-help#sample-data) loaded or removed for a module, with how many records were removed or kept |
+| Service jobs, Customer units, Customer returns | [Service job](/core/manufacturing/service) created, status changed, estimate answered or deleted; customer unit changed; customer return status changed; Service settings changed |
+| Module sample data | [Sample data](/core/manufacturing/module-help#sample-data) loaded or removed for a module, with how many records were removed or kept |
 
 Changes an agent makes show the agent as the **Actor**, with "Agent, on behalf of" the person it worked for.
 

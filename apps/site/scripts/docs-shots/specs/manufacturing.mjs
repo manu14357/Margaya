@@ -1,7 +1,7 @@
 /**
  * Screenshots for the manufacturing modules: an item's page with its 3D
  * model, its structure, an engineering change, an NCR and the maintenance
- * orders (apps/docs/core/functional/items.mdx, item-methods.mdx,
+ * orders (apps/docs/core/manufacturing/items.mdx, item-methods.mdx,
  * engineering-changes.mdx, quality.mdx and maintenance.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. The modules, items and records are fictional; the

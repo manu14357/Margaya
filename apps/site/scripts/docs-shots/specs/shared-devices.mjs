@@ -1,6 +1,6 @@
 /**
  * Screenshots for the shared devices guide
- * (apps/docs/core/functional/shared-devices): the workspace settings, a
+ * (apps/docs/core/manufacturing/shared-devices): the workspace settings, a
  * device's setup link, the lock screen, the PIN step and the bar a person
  * sees once they unlock.
  *

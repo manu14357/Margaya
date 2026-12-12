@@ -41,11 +41,11 @@
   }
 
   .docs-top-nav {
-    @apply ml-4 hidden items-stretch gap-1 self-stretch lg:flex;
+    @apply ml-2 hidden items-stretch gap-0.5 self-stretch xl:flex;
   }
 
   .docs-top-link {
-    @apply relative flex items-center px-2.5 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2;
+    @apply relative flex items-center whitespace-nowrap px-2.5 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2;
   }
 
   .docs-top-link[aria-current="page"] {
@@ -87,11 +87,28 @@
   }
 
   .docs-sheet-link {
-    @apply flex h-11 items-center rounded-md px-2 font-medium text-muted-foreground text-sm hover:bg-accent hover:text-foreground;
+    @apply flex h-11 items-center gap-3 rounded-md px-2 font-medium text-muted-foreground text-sm hover:bg-accent hover:text-foreground;
   }
 
   .docs-sheet-link[aria-current="page"] {
-    @apply text-foreground;
+    @apply bg-accent text-foreground;
+  }
+
+  /* The tabs above the sidebar, where the header has no room for them. */
+  .docs-tab-switcher {
+    @apply mb-6 border-b pb-5 xl:hidden;
+  }
+
+  .docs-tab-switch-link {
+    @apply flex min-h-8 items-center gap-2.5 rounded-md px-2 py-1.5 font-medium text-[0.875rem] text-muted-foreground leading-5 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-0;
+  }
+
+  .docs-tab-switch-link[aria-current="true"] {
+    @apply bg-accent text-foreground;
+  }
+
+  .docs-tab-switch-link[aria-current="true"] svg {
+    @apply text-primary;
   }
 
   .docs-sheet-button {
@@ -1171,6 +1188,10 @@
     @apply absolute top-0 bottom-0 left-5 border-l;
   }
 
+  .docs-search-tab {
+    @apply shrink-0 whitespace-nowrap rounded-full border bg-background px-2 py-0.5 font-medium text-[0.6875rem] text-muted-foreground leading-4;
+  }
+
   .docs-search-row-icon {
     @apply flex min-w-4 shrink-0 items-center justify-center text-muted-foreground;
   }
@@ -1205,6 +1226,7 @@
     }
 
     .docs-nav-link,
+    .docs-tab-switch-link,
     .docs-nav-summary,
     .docs-nav-group-link {
       @apply min-h-11;

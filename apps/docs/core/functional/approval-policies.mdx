@@ -18,7 +18,7 @@ Open **Settings** > **Workspace** > **Approvals**. You need the **Manage workspa
 3. If several kinds of record can have policies, choose what it **Applies to**.
 4. Under **People**, tick the people who approve. They are asked in the order you tick them. AI agents can't approve.
 5. Under **Roles**, tick roles whose members are also asked, after the named people. Everyone holding the role when a record asks is included.
-   With the [People](/core/functional/people#departments-in-approval-policies) app on, tick **Departments** too: everyone in them and their leads are asked, after the named people.
+   With the [People](/core/manufacturing/people#departments-in-approval-policies) app on, tick **Departments** too: everyone in them and their leads are asked, after the named people.
 6. With more than one approver, choose **Approvals needed**: **Every approver**, or a number. Turn on **One at a time, in order** if each person should be asked only after the one before has approved.
 7. Leave **Policy on** turned on, and click **Create policy**.
 
@@ -45,7 +45,7 @@ The **Items** app's engineering change requests use the **Change requests** poli
 
 ## Purchase orders and suppliers
 
-With the [Purchasing](/core/functional/purchasing) app on, two more kinds of record can have policies:
+With the [Purchasing](/core/manufacturing/purchasing) app on, two more kinds of record can have policies:
 
 - **Purchase orders**: a policy can start **From amount**, in the order's currency. Releasing an order it covers asks for approval, and the order is released once the approvers agree. A policy in another currency doesn't cover it.
 - **Suppliers**: while a policy is on, a supplier is approved by its approvers, not with **Approve** on the supplier's page.
@@ -54,7 +54,7 @@ Both run on a task. Choose its project in **Purchasing** > **Settings** under **
 
 ## Stock adjustments and counts
 
-With the [Inventory](/core/functional/inventory#approvals) app on, two more kinds of record can have policies:
+With the [Inventory](/core/manufacturing/inventory#approvals) app on, two more kinds of record can have policies:
 
 - **Stock adjustments**: an adjustment is sent for approval before it can be posted. Once it is approved, someone still posts it.
 - **Stock counts**: a finished count is sent for approval and corrects the stock by itself once it is approved.
@@ -63,7 +63,7 @@ Both run on a task. Choose its project in **Inventory** > **Settings** under **P
 
 ## Sales orders
 
-With the [Sales](/core/functional/sales#confirm-it) app on, **Sales orders** can have policies. A policy can start **From amount**, in the order's own currency. Confirming an order it covers asks for approval, and the order stays a draft for the customer until the approvers agree. A line added later asks again only when the order is then worth more than was approved.
+With the [Sales](/core/manufacturing/sales#confirm-it) app on, **Sales orders** can have policies. A policy can start **From amount**, in the order's own currency. Confirming an order it covers asks for approval, and the order stays a draft for the customer until the approvers agree. A line added later asks again only when the order is then worth more than was approved.
 
 The approval runs on a task, which never names the amount. Choose its project in **Sales** > **Settings** under **Project for approvals**; without one, approval can't be asked for.
 

@@ -7,7 +7,7 @@ The **Lots** app puts a number on your stock, so you know not just how much you 
 
 A **lot** is either a **batch**, which is many pieces with one number, or a **serial number**, which is one single piece.
 
-Lots is one of the workspace [modules](/core/functional/apps). Like every module it starts off, and it needs [Inventory](/core/functional/inventory), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Lots** from the main navigation. Its tabs are **Lots**, **Recalls** and **Settings**. You see the ones your role allows.
+Lots is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs [Inventory](/core/manufacturing/inventory), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Lots** from the main navigation. Its tabs are **Lots**, **Recalls** and **Settings**. You see the ones your role allows.
 
 ## First steps
 
@@ -44,7 +44,7 @@ An item can have numbers of its own:
 2. Under **Rules for new batches** (or **Rules for new serial numbers**), turn on **Own batch numbers for this item**.
 3. Change the **Format of the numbers** if you like. It starts with the item's number.
 
-The shared sequences are under **Settings** → **Workspace** → **Numbering**. See [Numbering](/core/functional/app-records#numbering).
+The shared sequences are under **Settings** → **Workspace** → **Numbering**. See [Numbering](/core/manufacturing/app-records#numbering).
 
 ## Shelf life and expiry
 
@@ -84,7 +84,7 @@ On a receipt, one batch takes the whole quantity. Enter the number in **Batch nu
 
 For serial numbers, type, paste or scan them one after the other. The ones you leave out get the next numbers. A line can have up to 1,000 serial numbers.
 
-The same fields show when you receive a [purchase order](/core/functional/purchasing#receive-what-arrives).
+The same fields show when you receive a [purchase order](/core/manufacturing/purchasing#receive-what-arrives).
 
 ### When stock goes out or moves
 
@@ -92,19 +92,19 @@ Margaya fills in the batches for you, first the ones that expire first. Change t
 
 Lots that are on hold, rejected or expired are never suggested. Lots on hold and rejected lots can't be shipped to a customer or used for a work order, and for expired ones your [rule](#shelf-life-and-expiry) decides. You can still move all of them, for example to a quarantine shelf.
 
-Stock with a batch or serial number never goes below zero, whatever the [site's rule](/core/functional/inventory#stock-rules) says.
+Stock with a batch or serial number never goes below zero, whatever the [site's rule](/core/manufacturing/inventory#stock-rules) says.
 
 ### Counting
 
-A [stock count](/core/functional/inventory-counts-and-scanning#count-batches-and-serial-numbers) lists each batch and each serial number on its own line.
+A [stock count](/core/manufacturing/inventory-counts-and-scanning#count-batches-and-serial-numbers) lists each batch and each serial number on its own line.
 
 ### Work orders
 
-With [Production](/core/functional/production) on, a work order gets its batch number, or a serial number for each piece, when it is released. People choose or scan the batches of the material they use. This is what connects a finished piece to the material inside it.
+With [Production](/core/manufacturing/production) on, a work order gets its batch number, or a serial number for each piece, when it is released. People choose or scan the batches of the material they use. This is what connects a finished piece to the material inside it.
 
 ### Stock you already have
 
-The [opening stock file](/core/functional/inventory#enter-opening-stock) has two more columns for these items: `lot` for the number, and `expires_on` for the date, written as `2027-06-30`. Use one row for each batch and place, and one row for each serial number.
+The [opening stock file](/core/manufacturing/inventory#enter-opening-stock) has two more columns for these items: `lot` for the number, and `expires_on` for the date, written as `2027-06-30`. Use one row for each batch and place, and one row for each serial number.
 
 ## Find a lot
 
@@ -142,8 +142,8 @@ Stock on hold or rejected is on hand, but not **Available**. Minimums and work o
 A lot can have more than one hold, for example from an NCR and from a recall. It is free again only when all of them are gone. The page lists each hold with where it came from:
 
 - **Put on hold by hand**: anyone who can hold lots releases it.
-- **Inspection**: goods that are [inspected on receipt](/core/functional/inventory#inspection-on-receipt). The result decides. Passed releases the lot and failed rejects it.
-- **NCR**: a [quality issue](/core/functional/quality) names this lot. It holds the lot until someone decides what to do with the material. Scrapping it or sending it back rejects the lot. Other decisions release it.
+- **Inspection**: goods that are [inspected on receipt](/core/manufacturing/inventory#inspection-on-receipt). The result decides. Passed releases the lot and failed rejects it.
+- **NCR**: a [quality issue](/core/manufacturing/quality) names this lot. It holds the lot until someone decides what to do with the material. Scrapping it or sending it back rejects the lot. Other decisions release it.
 - **Recall**: see below.
 
 Rejecting a lot doesn't remove it. Select **Scrap or adjust** next to the place where it lies. To send it back, post a shipment with the purpose **Return to a supplier**, or a return on the purchase order.

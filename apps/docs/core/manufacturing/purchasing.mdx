@@ -3,11 +3,11 @@ title: Purchasing
 description: Keep your suppliers and their prices, turn requests into purchase orders, send them as a PDF or a private link, and receive what arrives
 ---
 
-The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/functional/supplier-quotes).
+The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/manufacturing/supplier-quotes).
 
-Purchasing is one of the workspace [modules](/core/functional/apps) and needs [Items](/core/functional/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
+Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
 
-It works with or without [Inventory](/core/functional/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
+It works with or without [Inventory](/core/manufacturing/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
 
 ## First steps
 
@@ -20,7 +20,7 @@ It works with or without [Inventory](/core/functional/inventory). With Inventory
 
 ## Suppliers
 
-Select **New supplier** on the **Suppliers** tab. Only the name is needed. A name you already use is refused, and a similar one shows a warning. Each supplier gets a number from the `SU-` sequence, such as `SU-00012` (see [Numbering](/core/functional/app-records#numbering)).
+Select **New supplier** on the **Suppliers** tab. Only the name is needed. A name you already use is refused, and a similar one shows a warning. Each supplier gets a number from the `SU-` sequence, such as `SU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
 A supplier's page has these tabs:
 
@@ -168,13 +168,13 @@ The buyer, the project, the internal notes, the supplier's reference and the pro
 
 Each delivery is listed on the **Receipts** tab. More than was ordered is refused, unless an admin allows a little extra in **Settings** under **Receiving**.
 
-To correct a mistake, void the receipt in [Inventory](/core/functional/inventory); the quantities then come off the order again. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
+To correct a mistake, void the receipt in [Inventory](/core/manufacturing/inventory); the quantities then come off the order again. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
 
 ### Finish an order
 
 - **Close short** on a line: the rest isn't coming. **Expect the rest again** undoes it.
 - **Close order**: nothing more can be received, even when lines are still open.
-- **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself. If the order was made from a [supplier quote](/core/functional/supplier-quotes), the quote can be ordered again.
+- **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself. If the order was made from a [supplier quote](/core/manufacturing/supplier-quotes), the quote can be ordered again.
 - **Reopen**: a closed order can be received again. A cancelled one becomes a draft and must be released again. It takes its supplier quote back if nobody has ordered or cancelled that quote since. Otherwise the order reopens without the quote, and its history says why.
 
 In the more menu, **Copy to a new order** starts a new draft with the same lines, and **Save prices to supplier** puts the order's prices in the supplier's price list.
@@ -227,7 +227,7 @@ Prices show only to people with **Edit purchase orders** or **View costs**. Ever
 | **Delete purchase orders** (`purchase_order:delete`): only drafts that were never released | No | No | Yes |
 | **Set item costs** (`item_cost:update`) | No | No | Yes |
 
-With Inventory on, receiving also needs the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/functional/supplier-quotes#permissions).
+With Inventory on, receiving also needs the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/manufacturing/supplier-quotes#permissions).
 
 ## API and MCP
 

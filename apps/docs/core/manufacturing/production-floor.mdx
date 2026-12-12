@@ -3,10 +3,10 @@ title: Shop Floor
 description: Plan the queue of each work center, and start, pause, report and finish work on a phone, a tablet or a shared device
 ---
 
-This page covers two parts of [Production](/core/functional/production): the **Queue**, where a planner decides what is made next, and the **Shop floor** page, where people do the work and report it.
+This page covers two parts of [Production](/core/manufacturing/production): the **Queue**, where a planner decides what is made next, and the **Shop floor** page, where people do the work and report it.
 
 <Info>
-Work only reaches the floor when its order is [released](/core/functional/production#release). An operation is one step of an order, such as cutting or welding.
+Work only reaches the floor when its order is [released](/core/manufacturing/production#release). An operation is one step of an order, such as cutting or welding.
 </Info>
 
 ## Plan the queue
@@ -33,27 +33,27 @@ Planning needs **Edit work orders** (`work_order:update`). Everyone with **View 
 
 ## Open the shop floor
 
-Select **Shop floor** in the side panel of Production, or the button at the top of the **Queue** tab. The page has two views, **My work** and **Station**, and a third, **Schedule**, when [Scheduling](/core/functional/scheduling) is on and you may see the schedule.
+Select **Shop floor** in the side panel of Production, or the button at the top of the **Queue** tab. The page has two views, **My work** and **Station**, and a third, **Schedule**, when [Scheduling](/core/manufacturing/scheduling) is on and you may see the schedule.
 
-With [clocking in and out](/core/functional/attendance-and-weeks#clock-in-and-out) turned on, a bar at the top says whether you are clocked in and opens the clock.
+With [clocking in and out](/core/manufacturing/attendance-and-weeks#clock-in-and-out) turned on, a bar at the top says whether you are clocked in and opens the clock.
 
 <Screenshot src="production/floor" alt="The Shop floor page on a tablet with My work and Station, a scan field, the operation that is running now and what was worked on lately" caption="The Shop floor page" />
 
 **My work** is for someone who moves between machines. It shows what is **Running now**, what is **Assigned to you** and what you **Worked on lately**.
 
-**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. When the work center's [machine sends signals](/core/functional/maintenance#machines), its state shows too, such as **Running** or **Fault**. Use **Change work center** when the device moves.
+**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. When the work center's [machine sends signals](/core/manufacturing/maintenance#machines), its state shows too, such as **Running** or **Fault**. Use **Change work center** when the device moves.
 
-Work centers come from [Maintenance](/core/functional/maintenance#work-centers-and-processes). Without that module, use **My work** and scanning.
+Work centers come from [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes). Without that module, use **My work** and scanning.
 
 ### The schedule on the floor
 
-**Schedule** shows the [plan](/core/functional/scheduling) for each work center: what runs **Now** and what **Comes next**, with the time it should start, or **No time yet**. It opens on the work center where the staffing board puts you today, marked **You work here today**, or else on the one this device stands at. **Show every work center** shows them all, and **Show only this one** goes back. The view only reads the plan; it never changes the queue. Without a plan, work shows in the order of its queue.
+**Schedule** shows the [plan](/core/manufacturing/scheduling) for each work center: what runs **Now** and what **Comes next**, with the time it should start, or **No time yet**. It opens on the work center where the staffing board puts you today, marked **You work here today**, or else on the one this device stands at. **Show every work center** shows them all, and **Show only this one** goes back. The view only reads the plan; it never changes the queue. Without a plan, work shows in the order of its queue.
 
 <Screenshot src="scheduling/floor" alt="The shop floor Schedule view on a tablet, listing what each work center runs next" caption="The schedule on the floor" />
 
 ### Scan to open work
 
-Scan the code on a printed [traveler](/core/functional/production#the-orders-page), or the label of a serial number or a batch. You can also type the number of an order or its reference. Margaya opens the operation. An order with several open operations shows them all and asks **Which one?**.
+Scan the code on a printed [traveler](/core/manufacturing/production#the-orders-page), or the label of a serial number or a batch. You can also type the number of an order or its reference. Margaya opens the operation. An order with several open operations shows them all and asks **Which one?**.
 
 Scanning only opens a page. It never starts a timer or changes anything.
 
@@ -86,11 +86,11 @@ The first start or report moves the order to **In progress**.
 | What you see | Why | What to do |
 | --- | --- | --- |
 | The order isn't released, or is on hold | A planner decides when work starts | Ask for it to be released or resumed |
-| Earlier operations aren't done | The work before this one comes first | Finish it, or ask an admin to [allow an early start](/core/functional/production#on-the-floor) |
-| The work center is down | Maintenance has a [breakdown](/core/functional/maintenance) open for it | Wait for the repair, or have the work moved to another machine |
+| Earlier operations aren't done | The work before this one comes first | Finish it, or ask an admin to [allow an early start](/core/manufacturing/production#on-the-floor) |
+| The work center is down | Maintenance has a [breakdown](/core/manufacturing/maintenance) open for it | Wait for the repair, or have the work moved to another machine |
 | The work center is being maintained | Planned maintenance is under way | This is a warning. You can go on |
-| The pieces are on hold | Someone [held their serial numbers or batch](/core/functional/lots#hold-release-and-reject) | Ask quality to release them |
-| You don't have a skill the work needs | With [People](/core/functional/people#the-skill-check-on-the-floor) on, the operation needs a skill you don't have, that ran out, or at a higher level | Ask a supervisor. Someone with **Edit skills** can allow you to work without it. Some skills only warn |
+| The pieces are on hold | Someone [held their serial numbers or batch](/core/manufacturing/lots#hold-release-and-reject) | Ask quality to release them |
+| You don't have a skill the work needs | With [People](/core/manufacturing/people#the-skill-check-on-the-floor) on, the operation needs a skill you don't have, that ran out, or at a higher level | Ask a supervisor. Someone with **Edit skills** can allow you to work without it. Some skills only warn |
 
 ## Report pieces
 
@@ -99,7 +99,7 @@ The first start or report moves the order to **In progress**.
 3. For scrap, choose a reason or write a note. For rework, a reason is optional.
 4. Confirm with the big button. It repeats what you entered, so you can check it once more.
 
-Good pieces move on to the next operation. **Scrap** means the piece is lost. **Rework** means it stays here and needs more work. To plan the extra work as its own step, a planner uses [Send back for rework](/core/functional/production#change-the-operations) on the order.
+Good pieces move on to the next operation. **Scrap** means the piece is lost. **Rework** means it stays here and needs more work. To plan the extra work as its own step, a planner uses [Send back for rework](/core/manufacturing/production#change-the-operations) on the order.
 
 More good pieces than planned are refused, unless an admin allows some extra.
 
@@ -114,8 +114,8 @@ It isn't possible any more once the pieces are in stock. The receipt has to be t
 The tabs under the buttons hold what you need for the work. **Steps** and **Instruction** show only when the operation has them.
 
 - **Steps**: what to record, such as a measured length, a photo or a pass or fail. A number outside its limits counts as failed. Required steps must be answered and passed before you can finish.
-- **Instruction**: the [work instruction](/core/functional/work-instructions) for this operation.
-- **Material**: what the order needs here. [Scan a label or select **Issue**](/core/functional/production#issue-material) to take it.
+- **Instruction**: the [work instruction](/core/manufacturing/work-instructions) for this operation.
+- **Material**: what the order needs here. [Scan a label or select **Issue**](/core/manufacturing/production#issue-material) to take it.
 - **Reports**: what was reported so far, and by whom.
 - **Files**: drawings and photos of the operation, the order and the item.
 - **Notes**: messages for the next shift.
@@ -130,7 +130,7 @@ Select **Finish** when the pieces are done. Margaya stops the timers of the oper
 When something is missing, you see **Not quite done** with the list. Depending on what it is, you can:
 
 - Select **Report … good and finish**, when you only forgot to report the pieces.
-- Select **Finish short** and give a reason, when fewer pieces are enough and an admin [allowed it](/core/functional/production#on-the-floor).
+- Select **Finish short** and give a reason, when fewer pieces are enough and an admin [allowed it](/core/manufacturing/production#on-the-floor).
 - Select **Finish anyway** and give a reason. This needs **Edit work orders**.
 
 An admin can let an operation finish by itself as soon as all its pieces are reported.
@@ -147,14 +147,14 @@ While the operation stands still, it shows **Stopped** and since when. Select **
 
 Finishing, ending your shift, and a timer that stops because you start other work don't count as stops. You explain your own stops. Explaining someone else's needs **Edit work orders**.
 
-Admins add the reasons under the Production [Settings](/core/functional/production#reasons), as the kind **Stop**. Each order shows its **Stops** with the reason and how long work stood still, and the [dashboard](/core/functional/production#dashboard) adds them up under **Stops by reason**.
+Admins add the reasons under the Production [Settings](/core/manufacturing/production#reasons), as the kind **Stop**. Each order shows its **Stops** with the reason and how long work stood still, and the [dashboard](/core/manufacturing/production#dashboard) adds them up under **Stops by reason**.
 
 ## When something is wrong
 
 Report what is wrong, so someone can act on it. On the **Details** tab, under **Something wrong?**:
 
-- **Report a machine problem** raises a [maintenance order](/core/functional/maintenance) for the work center. It shows when Maintenance is on and you may report problems.
-- **Report a quality issue** raises an [NCR](/core/functional/quality) about the order. It shows when Quality is on.
+- **Report a machine problem** raises a [maintenance order](/core/manufacturing/maintenance) for the work center. It shows when Maintenance is on and you may report problems.
+- **Report a quality issue** raises an [NCR](/core/manufacturing/quality) about the order. It shows when Quality is on.
 
 Pause your timer while you wait. Your time then says how long you really worked.
 
@@ -162,11 +162,11 @@ Pause your timer while you wait. Your time then says how long you really worked.
 
 On **My work**, **End my shift** stops all your running timers. It finishes nothing, so the next shift can carry on. **Today** shows how long you worked on orders today.
 
-With clocking in and out turned on, **End my shift** also [clocks you out](/core/functional/attendance-and-weeks#clock-in-and-out) at that moment.
+With clocking in and out turned on, **End my shift** also [clocks you out](/core/manufacturing/attendance-and-weeks#clock-in-and-out) at that moment.
 
 ## Without a connection
 
-If the connection drops while you are on an operation, keep working. Starting, pausing, saying why work stopped, reporting, finishing, answering steps and ending the shift are saved on the device. So are the answers, photos and finish of a [work instruction](/core/functional/work-instructions#follow-an-instruction). Margaya sends them when you are back online, with the time you tapped the button.
+If the connection drops while you are on an operation, keep working. Starting, pausing, saying why work stopped, reporting, finishing, answering steps and ending the shift are saved on the device. So are the answers, photos and finish of a [work instruction](/core/manufacturing/work-instructions#follow-an-instruction). Margaya sends them when you are back online, with the time you tapped the button.
 
 A change can be refused later, for example when the order was paused in the meantime. The page then asks you to open the offline changes and settle it. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention).
 
@@ -174,7 +174,7 @@ Opening other orders, issuing material and taking back reports need a connection
 
 ## On a shared device
 
-On a [shared device](/core/functional/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page with its **Schedule**, say why work stopped, follow work instructions, issue and return material, and clock in and out.
+On a [shared device](/core/manufacturing/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page with its **Schedule**, say why work stopped, follow work instructions, issue and return material, and clock in and out.
 
 The order list, the queue, costs, settings, receiving finished goods and opening finished work again need a person's own sign-in. A device that is limited to some projects shows only the orders of those projects.
 
@@ -184,7 +184,7 @@ A [wallboard](/core/functional/wallboards#slides) can show a work center: what r
 
 ## Where the time goes
 
-Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time-from-the-shop-floor) on the order's task, with the name of the operation. Correct an entry there if a timer ran too long. With [Costing](/core/functional/costing) on, it also gives the order its labour and machine cost.
+Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time-from-the-shop-floor) on the order's task, with the name of the operation. Correct an entry there if a timer ran too long. With [Costing](/core/manufacturing/costing) on, it also gives the order its labour and machine cost.
 
 ## Permissions
 

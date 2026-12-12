@@ -5,7 +5,7 @@ description: Ask several suppliers for prices with one request, compare their an
 
 When you don't know the price yet, ask for it. A **request for quote** goes to one or more suppliers, each answers on a private page, and you compare the answers and order from the ones you choose.
 
-Quotes are part of the [Purchasing](/core/functional/purchasing) app. Open **Purchasing** and its **Quotes** tab, which lists your **Requests** and your **Supplier quotes**. Requests are numbered `RFQ-00001`, quotes `SQ-00001`.
+Quotes are part of the [Purchasing](/core/manufacturing/purchasing) app. Open **Purchasing** and its **Quotes** tab, which lists your **Requests** and your **Supplier quotes**. Requests are numbered `RFQ-00001`, quotes `SQ-00001`.
 
 ## Ask for prices
 
@@ -50,7 +50,7 @@ If a supplier quotes in another currency, type a rate. It is used only to compar
 3. Create the orders. Margaya makes one draft purchase order per supplier and closes the request.
 4. Optionally save all quoted prices to the suppliers' items, so the next order fills them in.
 
-The orders are drafts. Check, [release and send](/core/functional/purchasing#release-an-order) them as usual.
+The orders are drafts. Check, [release and send](/core/manufacturing/purchasing#release-an-order) them as usual.
 
 If you cancel or delete an order, its quote is no longer **Ordered** and you can order from it again. A request closes when you order, so select **Reopen** on the request first.
 
@@ -85,7 +85,7 @@ Only drafts and cancelled requests can be deleted.
 | **Send requests for quote** (`rfq:send`): send, reopen, and order the chosen prices | No | No | Yes |
 | **Delete quotes** (`rfq:delete`) | No | No | Yes |
 
-Creating orders from a quote also needs **Create purchase orders**, and saving prices needs **Edit suppliers**. Prices show to the [same people](/core/functional/purchasing#who-can-see-prices) as on orders.
+Creating orders from a quote also needs **Create purchase orders**, and saving prices needs **Edit suppliers**. Prices show to the [same people](/core/manufacturing/purchasing#who-can-see-prices) as on orders.
 
 ## API
 

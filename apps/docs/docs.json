@@ -35,125 +35,221 @@
 		{
 			"source": "/core/guide/migrating-from-v1",
 			"destination": "/core/installation/environment-variables"
+		},
+		{
+			"source": "/core/functional/apps",
+			"destination": "/core/manufacturing/apps"
+		},
+		{
+			"source": "/core/functional/module-help",
+			"destination": "/core/manufacturing/module-help"
+		},
+		{
+			"source": "/core/functional/items",
+			"destination": "/core/manufacturing/items"
+		},
+		{
+			"source": "/core/functional/item-methods",
+			"destination": "/core/manufacturing/item-methods"
+		},
+		{
+			"source": "/core/functional/engineering-changes",
+			"destination": "/core/manufacturing/engineering-changes"
+		},
+		{
+			"source": "/core/functional/production",
+			"destination": "/core/manufacturing/production"
+		},
+		{
+			"source": "/core/functional/production-floor",
+			"destination": "/core/manufacturing/production-floor"
+		},
+		{
+			"source": "/core/functional/work-instructions",
+			"destination": "/core/manufacturing/work-instructions"
+		},
+		{
+			"source": "/core/functional/scheduling",
+			"destination": "/core/manufacturing/scheduling"
+		},
+		{
+			"source": "/core/functional/inventory",
+			"destination": "/core/manufacturing/inventory"
+		},
+		{
+			"source": "/core/functional/inventory-counts-and-scanning",
+			"destination": "/core/manufacturing/inventory-counts-and-scanning"
+		},
+		{
+			"source": "/core/functional/lots",
+			"destination": "/core/manufacturing/lots"
+		},
+		{
+			"source": "/core/functional/purchasing",
+			"destination": "/core/manufacturing/purchasing"
+		},
+		{
+			"source": "/core/functional/supplier-quotes",
+			"destination": "/core/manufacturing/supplier-quotes"
+		},
+		{
+			"source": "/core/functional/customers",
+			"destination": "/core/manufacturing/customers"
+		},
+		{
+			"source": "/core/functional/sales",
+			"destination": "/core/manufacturing/sales"
+		},
+		{
+			"source": "/core/functional/service",
+			"destination": "/core/manufacturing/service"
+		},
+		{
+			"source": "/core/functional/quality",
+			"destination": "/core/manufacturing/quality"
+		},
+		{
+			"source": "/core/functional/maintenance",
+			"destination": "/core/manufacturing/maintenance"
+		},
+		{
+			"source": "/core/functional/people",
+			"destination": "/core/manufacturing/people"
+		},
+		{
+			"source": "/core/functional/attendance-and-weeks",
+			"destination": "/core/manufacturing/attendance-and-weeks"
+		},
+		{
+			"source": "/core/functional/costing",
+			"destination": "/core/manufacturing/costing"
+		},
+		{
+			"source": "/core/functional/app-records",
+			"destination": "/core/manufacturing/app-records"
+		},
+		{
+			"source": "/core/functional/record-pdfs",
+			"destination": "/core/manufacturing/record-pdfs"
+		},
+		{
+			"source": "/core/functional/record-files",
+			"destination": "/core/manufacturing/record-files"
+		},
+		{
+			"source": "/core/functional/shared-devices",
+			"destination": "/core/manufacturing/shared-devices"
+		},
+		{
+			"source": "/core/functional/floor-operators",
+			"destination": "/core/manufacturing/floor-operators"
 		}
 	],
 	"navigation": {
 		"tabs": [
 			{
-				"tab": "Guides",
+				"tab": "Get started",
+				"groups": [
+					{
+						"group": "Start here",
+						"pages": [
+							"index",
+							"core/index",
+							"core/functional/choose-a-workspace-type",
+							"core/functional/create-workspace-and-project"
+						]
+					},
+					{
+						"group": "Templates",
+						"pages": [
+							"core/functional/templates/create-a-workspace",
+							"core/functional/templates/create-a-project",
+							"core/functional/templates/catalog",
+							"core/functional/templates/admin-and-api"
+						]
+					},
+					{
+						"group": "Getting around",
+						"pages": [
+							"core/functional/home",
+							"core/functional/your-work",
+							"core/functional/inbox",
+							"core/functional/favorites-and-recent-items",
+							"core/functional/keyboard-shortcuts",
+							"core/functional/calendar-feeds",
+							"core/functional/member-profiles"
+						]
+					},
+					{
+						"group": "Desktop app",
+						"pages": [
+							"core/functional/desktop-app",
+							"core/functional/desktop-app-quick-add-and-search"
+						]
+					},
+					{
+						"group": "Your account",
+						"pages": [
+							"core/functional/manage-your-account",
+							"core/functional/account-security",
+							"core/functional/account-notifications",
+							"core/functional/feedback"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Projects & work",
 				"groups": [
 					{
 						"group": "Overview",
-						"pages": ["index", "core/index"]
+						"pages": ["core/functional/index"]
 					},
 					{
-						"group": "Functional Guides",
+						"group": "Tasks and boards",
 						"pages": [
-							"core/functional/index",
-							"core/functional/create-workspace-and-project",
-							{
-								"group": "Templates",
-								"pages": [
-									"core/functional/templates/create-a-project",
-									"core/functional/templates/create-a-workspace",
-									"core/functional/templates/catalog",
-									"core/functional/templates/admin-and-api"
-								]
-							},
-							{
-								"group": "Getting around",
-								"pages": [
-									"core/functional/home",
-									"core/functional/your-work",
-									"core/functional/inbox",
-									"core/functional/favorites-and-recent-items",
-									"core/functional/calendar-feeds",
-									"core/functional/keyboard-shortcuts",
-									"core/functional/desktop-app",
-									"core/functional/desktop-app-quick-add-and-search",
-									"core/functional/member-profiles"
-								]
-							},
-							{
-								"group": "Tasks and boards",
-								"pages": [
-									"core/functional/plan-and-execute-tasks",
-									"core/functional/quick-add",
-									"core/functional/multiple-assignees",
-									"core/functional/bulk-edit-tasks",
-									"core/functional/custom-fields",
-									"core/functional/time-tracking",
-									"core/functional/description-history",
-									"core/functional/file-preview",
-									"core/functional/collaborate-with-team",
-									"core/functional/configure-workflows",
-									"core/functional/project-features-and-column-groups",
-									"core/functional/restricted-projects",
-									"core/functional/guest-access",
-									"core/functional/who-can-do-what",
-									"core/functional/manage-workspace-labels",
-									"core/functional/automations",
-									"core/functional/workspace-automation",
-									"core/functional/task-templates",
-									"core/functional/repeating-tasks",
-									"core/functional/publish-a-project-board",
-									"core/functional/wallboards",
-									"core/functional/qr-codes-and-labels",
-									"core/functional/assets-and-locations",
-									"core/functional/work-offline"
-								]
-							},
-							{
-								"group": "Planning",
-								"pages": [
-									"core/functional/backlog-planning",
-									"core/functional/cycles",
-									"core/functional/modules",
-									"core/functional/estimates",
-									"core/functional/views",
-									"core/functional/intake",
-									"core/functional/analytics",
-									"core/functional/forecast-and-risk",
-									"core/functional/project-updates",
-									"core/functional/inspections",
-									"core/functional/approvals",
-									"core/functional/approval-policies"
-								]
-							},
-							{
-								"group": "Apps",
-								"pages": [
-									"core/functional/apps",
-									"core/functional/quality",
-									"core/functional/maintenance",
-									"core/functional/costing",
-									"core/functional/items",
-									"core/functional/item-methods",
-									"core/functional/engineering-changes",
-									"core/functional/inventory",
-									"core/functional/inventory-counts-and-scanning",
-									"core/functional/lots",
-									"core/functional/purchasing",
-									"core/functional/supplier-quotes",
-									"core/functional/production",
-									"core/functional/production-floor",
-									"core/functional/work-instructions",
-									"core/functional/scheduling",
-									"core/functional/people",
-									"core/functional/attendance-and-weeks",
-									"core/functional/customers",
-									"core/functional/sales",
-									"core/functional/service",
-									"core/functional/app-records",
-									"core/functional/record-pdfs",
-									"core/functional/record-files",
-									"core/functional/module-help"
-								]
-							},
-							{
-								"group": "Pages and drafts",
-								"pages": ["core/functional/pages", "core/functional/drafts"]
-							},
+							"core/functional/plan-and-execute-tasks",
+							"core/functional/quick-add",
+							"core/functional/multiple-assignees",
+							"core/functional/bulk-edit-tasks",
+							"core/functional/custom-fields",
+							"core/functional/time-tracking",
+							"core/functional/description-history",
+							"core/functional/file-preview",
+							"core/functional/collaborate-with-team",
+							"core/functional/configure-workflows",
+							"core/functional/project-features-and-column-groups",
+							"core/functional/manage-workspace-labels",
+							"core/functional/task-templates",
+							"core/functional/repeating-tasks",
+							"core/functional/drafts"
+						]
+					},
+					{
+						"group": "Planning",
+						"pages": [
+							"core/functional/backlog-planning",
+							"core/functional/cycles",
+							"core/functional/modules",
+							"core/functional/estimates",
+							"core/functional/views",
+							"core/functional/intake",
+							"core/functional/analytics",
+							"core/functional/forecast-and-risk",
+							"core/functional/project-updates"
+						]
+					},
+					{
+						"group": "Automate and approve",
+						"pages": [
+							"core/functional/automations",
+							"core/functional/approvals"
+						]
+					},
+					{
+						"group": "Pages and whiteboards",
+						"pages": [
+							"core/functional/pages",
 							{
 								"group": "Whiteboards",
 								"pages": [
@@ -170,109 +266,229 @@
 									"core/functional/whiteboards/phones-tablets-and-desktop",
 									"core/functional/whiteboards/limits-and-troubleshooting"
 								]
-							},
-							{
-								"group": "AI",
-								"pages": [
-									"core/functional/ai-overview",
-									"core/functional/ai-setup",
-									"core/functional/ai-privacy-and-data",
-									"core/functional/ai-governance",
-									"core/functional/ask-ai",
-									"core/functional/build-mode",
-									"core/functional/build-with-ai",
-									"core/functional/ai-writing",
-									"core/functional/ai-triage-and-briefs",
-									"core/functional/ai-skills-and-memory",
-									"core/functional/ai-agents",
-									"core/functional/coding-agents",
-									"core/functional/my-brief"
-								]
-							},
-							{
-								"group": "Data",
-								"pages": [
-									"core/functional/import-tasks-from-csv",
-									"core/functional/import-from-jira",
-									"core/functional/import-from-trello",
-									"core/functional/import-from-linear",
-									"core/functional/import-from-asana",
-									"core/functional/import-github-issues",
-									"core/functional/import-pages",
-									"core/functional/export-tasks",
-									"core/functional/export-workspace",
-									"core/functional/workspace-backup",
-									"core/functional/archives",
-									"core/functional/trash-and-restore",
-									"core/functional/audit-log",
-									"core/functional/webhooks"
-								]
-							},
-							{
-								"group": "Account and workspace",
-								"pages": [
-									"core/functional/manage-your-account",
-									"core/functional/account-security",
-									"core/functional/shared-devices",
-									"core/functional/floor-operators",
-									"core/functional/account-notifications",
-									"core/functional/feedback",
-									"core/functional/personalize-your-workspace"
-								]
 							}
 						]
 					},
+					{
+						"group": "Field and frontline work",
+						"pages": [
+							"core/functional/inspections",
+							"core/functional/assets-and-locations",
+							"core/functional/qr-codes-and-labels",
+							"core/functional/wallboards",
+							"core/functional/work-offline",
+							"core/functional/publish-a-project-board"
+						]
+					},
+					{
+						"group": "AI",
+						"pages": [
+							"core/functional/ai-overview",
+							"core/functional/ask-ai",
+							"core/functional/build-mode",
+							"core/functional/build-with-ai",
+							"core/functional/ai-writing",
+							"core/functional/ai-triage-and-briefs",
+							"core/functional/ai-skills-and-memory",
+							"core/functional/ai-agents",
+							"core/functional/coding-agents",
+							"core/functional/my-brief"
+						]
+					},
+					{
+						"group": "Import, export and clean up",
+						"pages": [
+							"core/functional/import-tasks-from-csv",
+							"core/functional/import-from-jira",
+							"core/functional/import-from-trello",
+							"core/functional/import-from-linear",
+							"core/functional/import-from-asana",
+							"core/functional/import-github-issues",
+							"core/functional/import-pages",
+							"core/functional/export-tasks",
+							"core/functional/archives",
+							"core/functional/trash-and-restore"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Manufacturing",
+				"groups": [
+					{
+						"group": "Start here",
+						"pages": [
+							"core/manufacturing/index",
+							"core/manufacturing/glossary",
+							"core/manufacturing/apps",
+							"core/manufacturing/module-help"
+						]
+					},
+					{
+						"group": "Make",
+						"pages": [
+							"core/manufacturing/items",
+							"core/manufacturing/item-methods",
+							"core/manufacturing/engineering-changes",
+							"core/manufacturing/production",
+							"core/manufacturing/production-floor",
+							"core/manufacturing/work-instructions",
+							"core/manufacturing/scheduling"
+						]
+					},
+					{
+						"group": "Stock",
+						"pages": [
+							"core/manufacturing/inventory",
+							"core/manufacturing/inventory-counts-and-scanning",
+							"core/manufacturing/lots"
+						]
+					},
+					{
+						"group": "Buy",
+						"pages": [
+							"core/manufacturing/purchasing",
+							"core/manufacturing/supplier-quotes"
+						]
+					},
+					{
+						"group": "Sell and service",
+						"pages": [
+							"core/manufacturing/customers",
+							"core/manufacturing/sales",
+							"core/manufacturing/service"
+						]
+					},
+					{
+						"group": "Quality",
+						"pages": ["core/manufacturing/quality"]
+					},
+					{
+						"group": "Maintenance",
+						"pages": ["core/manufacturing/maintenance"]
+					},
+					{
+						"group": "People",
+						"pages": [
+							"core/manufacturing/people",
+							"core/manufacturing/attendance-and-weeks"
+						]
+					},
+					{
+						"group": "Costs",
+						"pages": ["core/manufacturing/costing"]
+					},
+					{
+						"group": "On the floor",
+						"pages": [
+							"core/manufacturing/shared-devices",
+							"core/manufacturing/floor-operators"
+						]
+					},
+					{
+						"group": "Records",
+						"pages": [
+							"core/manufacturing/app-records",
+							"core/manufacturing/record-pdfs",
+							"core/manufacturing/record-files"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Administration",
+				"groups": [
+					{
+						"group": "Members and access",
+						"pages": [
+							"core/functional/who-can-do-what",
+							"core/functional/guest-access",
+							"core/functional/restricted-projects",
+							"core/functional/personalize-your-workspace"
+						]
+					},
+					{
+						"group": "Workspace rules",
+						"pages": [
+							"core/functional/approval-policies",
+							"core/functional/workspace-automation"
+						]
+					},
+					{
+						"group": "AI settings",
+						"pages": [
+							"core/functional/ai-setup",
+							"core/functional/ai-governance",
+							"core/functional/ai-privacy-and-data"
+						]
+					},
+					{
+						"group": "Data and history",
+						"pages": [
+							"core/functional/export-workspace",
+							"core/functional/workspace-backup",
+							"core/functional/audit-log"
+						]
+					},
+					{
+						"group": "Integrations",
+						"pages": [
+							"core/functional/webhooks",
+							"core/integrations/outgoing-webhooks",
+							"core/integrations/mcp",
+							"core/integrations/mcp-stateless",
+							"core/integrations/a2a",
+							"core/integrations/slack",
+							"core/integrations/slack-app",
+							"core/integrations/discord",
+							"core/integrations/mattermost",
+							"core/integrations/telegram",
+							"core/integrations/extension-starter",
+							{
+								"group": "GitHub",
+								"pages": [
+									"core/integrations/github/setup",
+									"core/integrations/github/configuration",
+									"core/integrations/github/troubleshooting"
+								]
+							},
+							{
+								"group": "Gitea",
+								"pages": ["core/integrations/gitea/setup"]
+							}
+						]
+					}
+				]
+			},
+			{
+				"tab": "Self-hosting",
+				"groups": [
 					{
 						"group": "Installation",
 						"pages": [
 							"core/installation/index",
 							"core/installation/docker-compose",
+							"core/installation/environment-variables",
+							"core/installation/start-services",
 							"core/installation/object-storage-and-image-uploads",
 							"core/installation/storage-backends",
-							"core/installation/environment-variables",
 							"core/installation/email-intake",
+							"core/installation/desktop-app"
+						]
+					},
+					{
+						"group": "Run your server",
+						"pages": [
 							"core/installation/instance-admin",
 							"core/installation/health-page",
 							"core/installation/monitoring",
-							"core/installation/desktop-app",
-							"core/installation/start-services",
 							"core/installation/migration",
 							"core/installation/backup-and-restore",
 							"core/installation/verify-a-release"
 						]
 					},
 					{
-						"group": "Platform",
-						"pages": ["platform/licensing"]
-					},
-					{
-						"group": "GitHub Integration",
-						"pages": [
-							"core/integrations/github/setup",
-							"core/integrations/github/configuration",
-							"core/integrations/github/troubleshooting"
-						]
-					},
-					{
-						"group": "Gitea Integration",
-						"pages": ["core/integrations/gitea/setup"]
-					},
-					{
-						"group": "Integrations",
-						"pages": [
-							"core/integrations/mcp",
-							"core/integrations/mcp-stateless",
-							"core/integrations/a2a",
-							"core/integrations/discord",
-							"core/integrations/slack",
-							"core/integrations/slack-app",
-							"core/integrations/mattermost",
-							"core/integrations/telegram",
-							"core/integrations/outgoing-webhooks"
-						]
-					},
-					{
-						"group": "Authentication Providers",
+						"group": "Sign-in providers",
 						"pages": [
 							"core/social-providers/github",
 							"core/social-providers/google",
@@ -286,12 +502,16 @@
 						]
 					},
 					{
-						"group": "Deployment & Operations",
+						"group": "Deployment",
 						"pages": [
 							"core/reverse-proxy/nginx",
 							"core/deployments/railway",
 							"core/deployments/coolify"
 						]
+					},
+					{
+						"group": "Licensing",
+						"pages": ["platform/licensing"]
 					}
 				]
 			},

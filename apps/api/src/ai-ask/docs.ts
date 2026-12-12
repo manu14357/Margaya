@@ -245,7 +245,9 @@ export function docsItems(question: string): AskItem[] {
     const guides = [
       ...new Set(
         load()
-          .filter((section) => section.page.startsWith("core/functional/"))
+          .filter((section) =>
+            /^core\/(functional|manufacturing)\//.test(section.page),
+          )
           .map((section) => section.pageTitle),
       ),
     ];

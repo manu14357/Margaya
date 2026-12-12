@@ -26,7 +26,7 @@ Creating and editing checklists needs permission to edit the project (**project:
 2. Give it a name and, if you like, a description.
 3. Add items, grouped into sections. Each item has a check (the question) and an answer type:
    - **Pass / fail / N/A**: one tap per answer.
-   - **Number with limits**: a measured value. Set the lowest and highest accepted values and a unit; a value outside them fails the item. With the [Quality](/core/functional/quality) app on, **Accepted values given as** can also be **Nominal with tolerance**: it then accepts values from the nominal minus the minus tolerance to the nominal plus the plus tolerance. The API fields are `nominal`, `tolPlus` and `tolMinus`.
+   - **Number with limits**: a measured value. Set the lowest and highest accepted values and a unit; a value outside them fails the item. With the [Quality](/core/manufacturing/quality) app on, **Accepted values given as** can also be **Nominal with tolerance**: it then accepts values from the nominal minus the minus tolerance to the nominal plus the plus tolerance. The API fields are `nominal`, `tolPlus` and `tolMinus`.
    - **Text**: a free answer, such as a meter reading or a batch number.
    - **Photo**: one or more photos.
 4. Set each item's options:
@@ -69,7 +69,7 @@ The inspection screen is made for a phone on the floor: large buttons, one tap p
 
 1. Open the inspection from the task or the project's **Inspections** tab.
 2. Optionally note the **Asset or location** in your own words, or pick one from the register, then click **Start inspection**. You become the person doing it; only you can answer it.
-3. Answer each item. **Pass**, **Fail** and **N/A** save as soon as you tap them. A number saves when you leave the field or press Enter, and its accepted range is shown under it. With the Quality app on, you can also choose the [gauge](/core/functional/quality#gauges-on-inspection-answers) you measured with.
+3. Answer each item. **Pass**, **Fail** and **N/A** save as soon as you tap them. A number saves when you leave the field or press Enter, and its accepted range is shown under it. With the Quality app on, you can also choose the [gauge](/core/manufacturing/quality#gauges-on-inspection-answers) you measured with.
 4. Add a comment to any item, or a photo. On a phone, **Add photo** opens the camera. Photos are stored as attachments of the task.
 5. When a failed item needs a photo, the screen asks for one with **Take a photo**.
 
@@ -122,7 +122,7 @@ Opening a follow-up task needs permission to create tasks in the target project.
 
 ## Open an NCR
 
-With the [Quality](/core/functional/quality) app on, a completed inspection with failed items shows **Open an NCR** to people who may raise NCRs. The failed items go into one nonconformance report, linked to the inspection.
+With the [Quality](/core/manufacturing/quality) app on, a completed inspection with failed items shows **Open an NCR** to people who may raise NCRs. The failed items go into one nonconformance report, linked to the inspection.
 
 ## Review results
 

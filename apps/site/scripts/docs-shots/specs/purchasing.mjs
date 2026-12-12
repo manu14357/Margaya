@@ -1,7 +1,7 @@
 /**
  * Screenshots for the Purchasing guides: the order list, an order, a
  * supplier's price list, comparing quotes, the page a supplier opens and the
- * dashboard (apps/docs/core/functional/purchasing.mdx and
+ * dashboard (apps/docs/core/manufacturing/purchasing.mdx and
  * supplier-quotes.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. The suppliers, items and orders are fictional; the

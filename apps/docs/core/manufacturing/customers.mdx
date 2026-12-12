@@ -3,9 +3,9 @@ title: Customers
 description: Keep the companies you sell to and service, with their contacts, addresses, part numbers, files and prices, and follow every deal from the first request to the order
 ---
 
-Customers are shared by two modules. [Sales](/core/functional/sales) quotes, sells and invoices to them, and [Service](/core/functional/service) repairs what they bought. Both have a **Customers** tab, and they show the same customers. A customer, its contacts and its addresses are entered once and used everywhere.
+Customers are shared by two modules. [Sales](/core/manufacturing/sales) quotes, sells and invoices to them, and [Service](/core/manufacturing/service) repairs what they bought. Both have a **Customers** tab, and they show the same customers. A customer, its contacts and its addresses are entered once and used everywhere.
 
-Customers need **Sales** or **Service** to be on. Like every [module](/core/functional/apps) they start off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar** and chooses **Turn on for the workspace** under **Modules**. Sales also needs [Items](/core/functional/items). With both off, customers stay as they are, but nobody can open them.
+Customers need **Sales** or **Service** to be on. Like every [module](/core/manufacturing/apps) they start off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar** and chooses **Turn on for the workspace** under **Modules**. Sales also needs [Items](/core/manufacturing/items). With both off, customers stay as they are, but nobody can open them.
 
 <Screenshot src="customers/list" alt="The Customers tab of Sales with the search, the status and type filters, and customers with their numbers, types and statuses" caption="The Customers tab" />
 
@@ -16,7 +16,7 @@ Customers need **Sales** or **Service** to be on. Like every [module](/core/func
 3. Open **More details** for the **Type**, the **Owner**, the **Currency**, the **Payment terms**, the **Days to pay**, the **Price list**, the **Tax ID** and the **Tax (%)**.
 4. Select **Add customer**.
 
-Each customer gets a number from the `CU-` sequence, such as `CU-00012` (see [Numbering](/core/functional/app-records#numbering)). A name you already use is refused, and a name that looks like another customer's shows a warning first.
+Each customer gets a number from the `CU-` sequence, such as `CU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)). A name you already use is refused, and a name that looks like another customer's shows a warning first.
 
 - **Type** is your own word for a group of customers, such as *Distributor*. Types sort the list and can have their own [price list](#price-lists).
 - **Days to pay** decides when an invoice is due. Left empty, the **Days to pay** in the Sales settings counts.
@@ -36,7 +36,7 @@ You can also add a customer while you work: the customer picker on a quote, an o
 | **On hold** | Quotes and orders can still be prepared, but not confirmed or shipped until you take the customer off hold |
 | **Turned off** | No new quotes, orders or jobs can name the customer. Everything done for them stays |
 
-On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Take off hold** or **Turn on**. A customer can go from any status to any other. A turned off customer's [portal](/core/functional/sales#the-customer-portal) stops opening.
+On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Take off hold** or **Turn on**. A customer can go from any status to any other. A turned off customer's [portal](/core/manufacturing/sales#the-customer-portal) stops opening.
 
 ## The customer's page
 
@@ -44,7 +44,7 @@ The page has the tabs **Overview**, **Documents**, **Part numbers**, **Files** a
 
 <Screenshot src="customers/customer" alt="A customer's page with its contacts, addresses and what it owes, and its type, owner, currency, payment terms and price list beside them" caption="A customer's page" />
 
-- **Overview**: what the customer owes, its **Contacts** and **Addresses**, the notes and the [portal link](/core/functional/sales#the-customer-portal).
+- **Overview**: what the customer owes, its **Contacts** and **Addresses**, the notes and the [portal link](/core/manufacturing/sales#the-customer-portal).
 - **Documents**: quotes, orders, invoices, deals, service jobs, units and returns of this customer, newest first. You see the kinds your role may open.
 - **Part numbers**: what the customer calls your items. See [below](#customer-part-numbers).
 - **Files**: files of the customer, and which of them [the customer can see](#share-files-with-the-customer).
@@ -66,7 +66,7 @@ You can do the same from the item: its page has a **Sales** section with the par
 
 ### Share files with the customer
 
-On the **Files** tab of a customer, or of one of its quotes, orders, invoices, jobs, units or returns, select **Share with customer** next to a file. It then shows on the customer's [portal](/core/functional/sales#the-customer-portal) and on the status page of that record. **Stop sharing** takes it off again at once.
+On the **Files** tab of a customer, or of one of its quotes, orders, invoices, jobs, units or returns, select **Share with customer** next to a file. It then shows on the customer's [portal](/core/manufacturing/sales#the-customer-portal) and on the status page of that record. **Stop sharing** takes it off again at once.
 
 Only pictures and PDFs can be shared, and only files you may open yourself. A file that is deleted, or moved to a record of another customer, is shared nowhere. Sharing needs **Share with customers** (`customer:share`).
 

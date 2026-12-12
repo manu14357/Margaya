@@ -1,7 +1,7 @@
 /**
  * Screenshots for the Inventory guides: the stock list, stock on an item's
  * page, the locations, a posted receipt, a kanban card, a running count and
- * the Scan page on a phone (apps/docs/core/functional/inventory.mdx and
+ * the Scan page on a phone (apps/docs/core/manufacturing/inventory.mdx and
  * inventory-counts-and-scanning.mdx).
  *
  * LOCAL DEVELOPMENT ONLY. The places, items and documents are fictional.

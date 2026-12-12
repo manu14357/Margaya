@@ -5,11 +5,11 @@ description: Record nonconformances (NCRs) with their affected material, disposi
 
 The **Quality** app records what went wrong with a part, a product or a process, what was decided about it and what was done so it doesn't happen again. It also keeps the measuring instruments on your [asset register](/core/functional/assets-and-locations) in calibration.
 
-Quality is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Quality** from the main navigation. Its tabs are **NCRs**, **Actions**, **Gauges**, **Dashboard** and **Settings**.
+Quality is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Quality** from the main navigation. Its tabs are **NCRs**, **Actions**, **Gauges**, **Dashboard** and **Settings**.
 
 ## NCRs
 
-A nonconformance report (NCR) is a record attached to a task. The task carries the title, assignees, due date, comments and status, so boards, views, automations and approvals keep working as usual. The NCR adds the quality details. Each NCR gets a number from the workspace's `QI-` sequence, such as `QI-0042` (see [Numbering](/core/functional/app-records#numbering)).
+A nonconformance report (NCR) is a record attached to a task. The task carries the title, assignees, due date, comments and status, so boards, views, automations and approvals keep working as usual. The NCR adds the quality details. Each NCR gets a number from the workspace's `QI-` sequence, such as `QI-0042` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
 ### Open an NCR
 
@@ -42,11 +42,11 @@ The NCR also shows its containment, worked out from its containment actions: **N
 
 ### Affected material
 
-Under **Affected material**, add a line for each part, drawing or batch that is affected: **What is affected**, optionally a **Lot or serial** and a **Quantity**, then **Add**. With the [Items](/core/functional/items) app on, **Choose an item** links the line to an item and fills in its name. The pencil on a line corrects it or adds a **Note**.
+Under **Affected material**, add a line for each part, drawing or batch that is affected: **What is affected**, optionally a **Lot or serial** and a **Quantity**, then **Add**. With the [Items](/core/manufacturing/items) app on, **Choose an item** links the line to an item and fills in its name. The pencil on a line corrects it or adds a **Note**.
 
 Each line starts **Not decided**. Deciding what happens to it is the disposition: **Use as is**, **Rework**, **Repair**, **Scrap**, **Return to supplier**, **Return to customer** or **Concession**. The decision is recorded with who made it and when; setting it back to **Not decided** takes it back. A disposition is a recorded decision only: it doesn't move any stock.
 
-With the [Lots](/core/functional/lots#hold-release-and-reject) app on, pick the batch or serial number of an item that is tracked that way. The lot is then on hold until you decide:
+With the [Lots](/core/manufacturing/lots#hold-release-and-reject) app on, pick the batch or serial number of an item that is tracked that way. The lot is then on hold until you decide:
 
 - **Use as is**, **Rework**, **Repair** and **Concession** release it.
 - **Scrap**, **Return to supplier** and **Return to customer** reject it. If the line covers only a part of a batch, the batch stays on hold instead.
@@ -63,7 +63,7 @@ The **Actions** tab of the app lists the actions of every NCR you can see, open 
 
 Under **Links**, connect the NCR to a **Project**, an **Asset**, an inspection, or a **Reference**: a number or name of something kept outside Margaya, such as a supplier, a lot or a purchase order line. Linked items you can't see show as **Something you can't see**.
 
-The NCR page also lists the tasks linked to it and its history. See [Record links and history](/core/functional/app-records#record-links-and-history).
+The NCR page also lists the tasks linked to it and its history. See [Record links and history](/core/manufacturing/app-records#record-links-and-history).
 
 ### Close an NCR
 

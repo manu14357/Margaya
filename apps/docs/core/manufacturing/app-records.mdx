@@ -3,7 +3,7 @@ title: Numbering, Record Links and Scanning
 description: How app records such as NCRs, gauges and maintenance orders are numbered, linked to tasks, tracked in their history and opened with a scanner
 ---
 
-The [apps](/core/functional/apps) share a few building blocks: readable numbers for their records, links between records and tasks, a history of every record, and a scanner that opens what a code names. They are there only while at least one app is on.
+The [apps](/core/manufacturing/apps) share a few building blocks: readable numbers for their records, links between records and tasks, a history of every record, and a scanner that opens what a code names. They are there only while at least one app is on.
 
 ## Numbering
 
@@ -11,25 +11,25 @@ App records get readable numbers, such as `QI-0042`. Each kind of record has its
 
 | Sequence | App | Starts as |
 | --- | --- | --- |
-| **Quality issues** | [Quality](/core/functional/quality) (NCRs) | `QI-0001` |
-| **Gauges** | [Quality](/core/functional/quality#gauges) | `GA-0001` |
-| **Maintenance orders** | [Maintenance](/core/functional/maintenance) | `MO-0001` |
-| **Stock receipts** | [Inventory](/core/functional/inventory#stock-documents) | `RC-00001` |
-| **Stock shipments** | [Inventory](/core/functional/inventory#stock-documents) | `SH-00001` |
-| **Material issues** | [Inventory](/core/functional/inventory#stock-documents) | `IS-00001` |
-| **Stock transfers** | [Inventory](/core/functional/inventory#stock-documents) | `TR-00001` |
-| **Stock adjustments** | [Inventory](/core/functional/inventory#stock-documents) | `AD-00001` |
-| Stock counts | [Inventory](/core/functional/inventory-counts-and-scanning#count-stock) | `CT-00001` |
-| Kanban cards | [Inventory](/core/functional/inventory#kanban-cards) | `KB-00001` |
-| **Suppliers** | [Purchasing](/core/functional/purchasing#suppliers) | `SU-00001` |
-| **Purchase orders** | [Purchasing](/core/functional/purchasing#purchase-orders) | `PO-00001` |
-| **Requests for quote** | [Purchasing](/core/functional/supplier-quotes) | `RFQ-00001` |
-| **Supplier quotes** | [Purchasing](/core/functional/supplier-quotes) | `SQ-00001` |
-| **Work orders** | [Production](/core/functional/production) | `WO-00001` |
-| **Work instructions** | [Production](/core/functional/work-instructions) | `WI-00001` |
-| **Batches** | [Lots](/core/functional/lots#numbers) | `B-00001` |
-| **Serial numbers** | [Lots](/core/functional/lots#numbers) | `S-00001` |
-| **Recalls** | [Lots](/core/functional/lots#run-a-recall) | `RCL-00001` |
+| **Quality issues** | [Quality](/core/manufacturing/quality) (NCRs) | `QI-0001` |
+| **Gauges** | [Quality](/core/manufacturing/quality#gauges) | `GA-0001` |
+| **Maintenance orders** | [Maintenance](/core/manufacturing/maintenance) | `MO-0001` |
+| **Stock receipts** | [Inventory](/core/manufacturing/inventory#stock-documents) | `RC-00001` |
+| **Stock shipments** | [Inventory](/core/manufacturing/inventory#stock-documents) | `SH-00001` |
+| **Material issues** | [Inventory](/core/manufacturing/inventory#stock-documents) | `IS-00001` |
+| **Stock transfers** | [Inventory](/core/manufacturing/inventory#stock-documents) | `TR-00001` |
+| **Stock adjustments** | [Inventory](/core/manufacturing/inventory#stock-documents) | `AD-00001` |
+| Stock counts | [Inventory](/core/manufacturing/inventory-counts-and-scanning#count-stock) | `CT-00001` |
+| Kanban cards | [Inventory](/core/manufacturing/inventory#kanban-cards) | `KB-00001` |
+| **Suppliers** | [Purchasing](/core/manufacturing/purchasing#suppliers) | `SU-00001` |
+| **Purchase orders** | [Purchasing](/core/manufacturing/purchasing#purchase-orders) | `PO-00001` |
+| **Requests for quote** | [Purchasing](/core/manufacturing/supplier-quotes) | `RFQ-00001` |
+| **Supplier quotes** | [Purchasing](/core/manufacturing/supplier-quotes) | `SQ-00001` |
+| **Work orders** | [Production](/core/manufacturing/production) | `WO-00001` |
+| **Work instructions** | [Production](/core/manufacturing/work-instructions) | `WI-00001` |
+| **Batches** | [Lots](/core/manufacturing/lots#numbers) | `B-00001` |
+| **Serial numbers** | [Lots](/core/manufacturing/lots#numbers) | `S-00001` |
+| **Recalls** | [Lots](/core/manufacturing/lots#run-a-recall) | `RCL-00001` |
 
 Open **Settings** → **Workspace** → **Numbering** to see the sequences of the apps that are on, each with its **Next number**. Select **Edit** to change:
 
@@ -63,10 +63,10 @@ With at least one app on, a barcode or QR scanner that types like a keyboard (a 
 
 - a link to a page of this workspace, such as a QR label;
 - a task key, such as `WEB-12`, in a project you can see;
-- an asset or location code from [Assets and locations](/core/functional/assets-and-locations), if you can see the register. A location that holds stock opens its [Inventory](/core/functional/inventory#locations) page if you can view stock;
+- an asset or location code from [Assets and locations](/core/functional/assets-and-locations), if you can see the register. A location that holds stock opens its [Inventory](/core/manufacturing/inventory#locations) page if you can view stock;
 - the number of an app record, such as `QI-0042` or `MO-0007`, of an app that is on and that your role can read.
 
-When more than one thing matches, Margaya asks **Open which one?**. When nothing matches, it says so. A scan only ever opens a page: it never changes anything, so scanning twice is harmless. The [Scan page](/core/functional/inventory-counts-and-scanning#the-scan-page) of Inventory reads the scanner itself: there a scan fills in the move or the count, and nothing is saved until you confirm.
+When more than one thing matches, Margaya asks **Open which one?**. When nothing matches, it says so. A scan only ever opens a page: it never changes anything, so scanning twice is harmless. The [Scan page](/core/manufacturing/inventory-counts-and-scanning#the-scan-page) of Inventory reads the scanner itself: there a scan fills in the move or the count, and nothing is saved until you confirm.
 
 Margaya tells a scanner from a person typing by speed: a scanner types the whole code within milliseconds and ends it with Enter or Tab.
 

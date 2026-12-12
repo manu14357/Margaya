@@ -3,14 +3,14 @@ title: People
 description: Keep a directory of your people with their managers, departments and shifts, plan absences, and record which skills they have and where the work needs them
 ---
 
-The **People** app records who works with you: their profile, who they report to, their department and shift, when they are away, and which skills they have. The skill check on the shop floor and the [schedule](/core/functional/scheduling) both read it.
+The **People** app records who works with you: their profile, who they report to, their department and shift, when they are away, and which skills they have. The skill check on the shop floor and the [schedule](/core/manufacturing/scheduling) both read it.
 
-People is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **People** from the main navigation. Its tabs are **People**, **Skills**, **Absences**, **Attendance**, **Weeks** and **Settings**. You see the ones your role allows. The **Clock in and out** page is in the side panel.
+People is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **People** from the main navigation. Its tabs are **People**, **Skills**, **Absences**, **Attendance**, **Weeks** and **Settings**. You see the ones your role allows. The **Clock in and out** page is in the side panel.
 
 Two parts have their own guide:
 
-- [Attendance and weeks](/core/functional/attendance-and-weeks): clocking in and out, and signing off a week of hours.
-- [Scheduling](/core/functional/scheduling): who works at which work center, and when the work gets done.
+- [Attendance and weeks](/core/manufacturing/attendance-and-weeks): clocking in and out, and signing off a week of hours.
+- [Scheduling](/core/manufacturing/scheduling): who works at which work center, and when the work gets done.
 
 ## First steps
 
@@ -62,7 +62,7 @@ The **Manager** field builds your organisation chart. A manager can:
 
 - see the employment details and absence reasons of the people below them, at every level;
 - plan absences for them;
-- see, correct and approve their [attendance and weeks](/core/functional/attendance-and-weeks).
+- see, correct and approve their [attendance and weeks](/core/manufacturing/attendance-and-weeks).
 
 They need no extra permission for this. **My team** lists the people who report to you.
 
@@ -101,7 +101,7 @@ A shift that people, work centers or a staffing plan use can't be deleted. Turn 
 
 ### Work center shifts
 
-Under **Work center shifts**, choose which shifts each work center runs. Leave all unticked to run every shift of its site. [Scheduling](/core/functional/scheduling#working-hours-and-holidays) plans work only in these hours. People with **Edit people** or **Manage working hours** can change it.
+Under **Work center shifts**, choose which shifts each work center runs. Leave all unticked to run every shift of its site. [Scheduling](/core/manufacturing/scheduling#working-hours-and-holidays) plans work only in these hours. People with **Edit people** or **Manage working hours** can change it.
 
 ## Absences
 
@@ -123,7 +123,7 @@ You can add absences for yourself and for the people you manage. People with **E
 
 The reason and the note are seen only by the person, their managers and people with **Edit people**. Everyone else sees **Away**. The schedule, the staffing board and attendance know when someone is away, never why.
 
-With [Scheduling](/core/functional/scheduling) on, people who can edit the schedule also see **Add overtime** here: extra hours for a person at a work center on one day. Overtime counts toward the work center's capacity.
+With [Scheduling](/core/manufacturing/scheduling) on, people who can edit the schedule also see **Add overtime** here: extra hours for a person at a work center on one day. Overtime counts toward the work center's capacity.
 
 <Screenshot src="people/absences" alt="The Absences tab listing time off with the person, the dates and the kind of absence" caption="Absences" />
 
@@ -171,7 +171,7 @@ A skill can be needed in three ways. All of them count.
 | --- | --- | --- |
 | A process | On the skill's page, under **Process**, turn on the switch that says the process **asks for a skill** | The level **Able**. Choose under **Without it** whether to **Stop the start** or **Warn only** |
 | A work center or an item | On the skill's page, under **Needed at**, select **Add a place** | The **Lowest level** you choose, and **Stop the start** or **Warn only** |
-| One operation of a make method | In the item's [make method](/core/functional/item-methods), choose **Skill needed** on the operation | The level **Able**. It always stops the start |
+| One operation of a make method | In the item's [make method](/core/manufacturing/item-methods), choose **Skill needed** on the operation | The level **Able**. It always stops the start |
 
 When a process asks for a skill but no skill is tied to it, the **Skills** tab says so. Select **Don't ask for a skill** to switch it off, or add a skill with that process.
 
@@ -192,7 +192,7 @@ The **Settings** tab needs **Edit people**. Under **General**:
 | Setting | What it does |
 | --- | --- |
 | **Hours a week** | For people without their own hours. 40 unless you change it |
-| **Clock in and out** | Lets people record when they arrive and leave. See [Attendance and weeks](/core/functional/attendance-and-weeks) |
+| **Clock in and out** | Lets people record when they arrive and leave. See [Attendance and weeks](/core/manufacturing/attendance-and-weeks) |
 | **Forgot to clock out after** | Hours after which an open time counts as forgotten, from 1 to 48 |
 | **Weeks are signed off** | Each week's hours are handed in and approved |
 | **Warn before a skill runs out** | Days ahead |
