@@ -127,6 +127,8 @@ Return unused material before you cancel. What you don't return counts as used.
 
 An order opens on **Operations**. The other tabs are **Materials**, **Costs**, **Production record**, **Files** and **History**. History also has the comments.
 
+On **Operations**, **Stops** lists each time work stood still, with the reason and how long it lasted. With [Scheduling](/core/functional/scheduling) on, the order's details show its **Planned finish**, marked when the plan finishes it after the due date.
+
 <Screenshot src="production/order-page" alt="A work order in progress with its three operations, how many pieces each has finished, and its item, dates, customer and project beside them" caption="A work order" />
 
 **Edit** changes the quantity, dates, priority, customer and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
@@ -271,7 +273,7 @@ The **Dashboard** tab shows what needs attention and how it went:
 
 - **Open orders**, **Late**, **Due in 7 days**, **In progress**, **Ready to close** and **Drafts**
 - the late orders
-- for the period you choose: finished orders that were on time or late, **Good pieces**, **Scrap by reason** and **Hours by work center**
+- for the period you choose: finished orders that were on time or late, **Good pieces**, **Scrap by reason**, **Hours by work center** and **Stops by reason**: the hours work stood still after someone stopped it, by the reason they gave
 - with **View costs**: **Work in progress**, what was charged, moved to stock and written off, and the variance
 
 Pieces are counted in one unit at a time. Choose it in **Unit**. **Export CSV** saves the orders that still hold cost, up to 5,000 rows.
@@ -295,6 +297,7 @@ Choose the **Project** and the **Site** a new order starts with, or leave **Ask 
 | **Finish an operation by itself** | Finishes an operation when all its pieces are reported. Off by default |
 | **Lots and serial numbers must be scanned** | Choosing a number from a list is not enough. Shows when Lots is on |
 | **Confirm the production record before closing** | An order can't close without a confirmed, current record |
+| **Always ask why work stopped** | When someone pauses work, the operation page asks for a reason before they go on. Stopping a timer is never blocked. See [When work stops](/core/functional/production-floor#when-work-stops) |
 
 ### More than planned
 
@@ -306,7 +309,7 @@ Choose a project, and then the column its orders' tasks move to for each status.
 
 ### Reasons
 
-Add the reasons people pick for **Scrap** and **Rework**, such as *Wrong size*. A reason that was used can't be deleted. Switch it off instead.
+Add the reasons people pick for **Scrap** and **Rework**, such as *Wrong size*, and for a **Stop**, such as *Waiting for material*. A reason that was used can't be deleted. Switch it off instead.
 
 ## Permissions
 

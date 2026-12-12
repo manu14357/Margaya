@@ -18,10 +18,11 @@ Open **Settings** > **Workspace** > **Approvals**. You need the **Manage workspa
 3. If several kinds of record can have policies, choose what it **Applies to**.
 4. Under **People**, tick the people who approve. They are asked in the order you tick them. AI agents can't approve.
 5. Under **Roles**, tick roles whose members are also asked, after the named people. Everyone holding the role when a record asks is included.
+   With the [People](/core/functional/people#departments-in-approval-policies) app on, tick **Departments** too: everyone in them and their leads are asked, after the named people.
 6. With more than one approver, choose **Approvals needed**: **Every approver**, or a number. Turn on **One at a time, in order** if each person should be asked only after the one before has approved.
 7. Leave **Policy on** turned on, and click **Create policy**.
 
-Up to 20 people and 10 roles fit in one policy. The person who asks for an approval is never asked to approve their own record; if that leaves nobody, the request is refused and says so.
+Up to 20 people, 10 roles and 10 departments fit in one policy. A policy needs at least one person, role or department. The person who asks for an approval is never asked to approve their own record; if that leaves nobody, the request is refused and says so.
 
 ## Which policy applies
 
@@ -59,6 +60,12 @@ With the [Inventory](/core/functional/inventory#approvals) app on, two more kind
 - **Stock counts**: a finished count is sent for approval and corrects the stock by itself once it is approved.
 
 Both run on a task. Choose its project in **Inventory** > **Settings** under **Project for approvals**; without one, approval can't be asked for.
+
+## Sales orders
+
+With the [Sales](/core/functional/sales#confirm-it) app on, **Sales orders** can have policies. A policy can start **From amount**, in the order's own currency. Confirming an order it covers asks for approval, and the order stays a draft for the customer until the approvers agree. A line added later asks again only when the order is then worth more than was approved.
+
+The approval runs on a task, which never names the amount. Choose its project in **Sales** > **Settings** under **Project for approvals**; without one, approval can't be asked for.
 
 ## API
 

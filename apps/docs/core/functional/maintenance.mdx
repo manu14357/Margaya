@@ -5,7 +5,7 @@ description: Raise maintenance orders, let people report problems from the floor
 
 The **Maintenance** app keeps machines running: orders for repairs, preventive plans that raise orders on a schedule, the work centers and processes your shop runs on, and the figures that show what fails most.
 
-Maintenance is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
+Maintenance is one of the workspace [modules](/core/functional/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
 
 ## Maintenance orders
 
@@ -101,17 +101,96 @@ Rates for work centers are kept in [Costing](/core/functional/costing).
 
 - **Deactivate** takes a work center out of pickers, new orders and plans and keeps its history. **Activate** brings it back.
 - A work center that orders, plans or processes still use can't be deleted; deactivate it instead.
-- **Export CSV** downloads every work center. **Import CSV** takes a file of up to 1 MB: **Check file** shows what would change, rows match existing work centers by name, and either every row is imported or none.
+- **Export CSV** downloads every work center. **Import CSV** takes a file of up to 1 MB: **Check file** shows what would change and lists any problem in your language, rows match existing work centers by name, and either every row is imported or none.
 
-The work center's page shows whether it is down, its open orders, its preventive plans, its last closed orders, the next preventive order, and its downtime and mean time to repair over 90 days.
+The work center's page shows whether it is down, its open orders, its preventive plans, its last closed orders, the next preventive order, and its downtime and mean time to repair over 90 days. When a [machine](#machines) sends signals for it, the **Machine** section shows what it did.
 
 A process is a kind of work and the work centers that can do it. Add one under **Processes** with a **Name**, a **Type** (**Process**, **Assembly**, **Inspection** or **Outside (supplier)**) and the **Work centers that run it**. An outside process is done by a supplier and runs on no work center; every other process needs at least one.
+
+## Machines
+
+A machine's controller, a sensor or a small script can tell Margaya what the machine is doing: running, idle, at a fault or switched off. Each work center has at most one machine that does. The **Machines** tab lists them with their state, since when, and their **Last signal**.
+
+<Screenshot src="maintenance/machines" alt="The Machines tab with one machine running and one in fault, their controller, site and last signal" caption="Machines" />
+
+### Add a machine
+
+You need **Manage machine signals** (`machine_signal:manage`).
+
+1. On the **Machines** tab, select **Add machine**.
+2. Choose the work center and give it a **Name**, such as *Saw controller*.
+3. Set **Offline after (minutes)**: a machine that sends nothing for this long shows as **Offline**. 15 minutes unless you change it, up to a day.
+4. Turn on **Add running time to the running operation** if you want running time to become machine time on the floor. It needs the [Production](/core/functional/production) app. See [Running time](#running-time).
+5. Turn on **Raise a maintenance request for a fault** and set **After (minutes)** to raise an order when a fault lasts that long. It needs a **Project for floor reports** in the Maintenance **Settings**.
+6. Select **Add machine**.
+
+Margaya shows the **Machine key** once. Copy it into the program that sends the signals: the dialog closes only after you copied it. Anyone who has the key can send signals for this machine, and Margaya keeps only a hash of it.
+
+On a machine's row, **Replace key** makes a new key; the old one stops working at once. **Turn off** stops its key until you **Turn on** the machine again, and keeps its history. A machine that never sent a signal can be deleted.
+
+### Send signals
+
+Any device that can make a web request can send signals. Send a `POST` to `/api/machine-push` on your Margaya address, with the key as a bearer token. No one signs in.
+
+```bash
+curl -X POST https://margaya.example.com/api/machine-push \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"id": "signal-1", "state": "running"}'
+```
+
+A signal has:
+
+| Field | What it is |
+| --- | --- |
+| `id` | Your own id for the signal. A repeated id is ignored, so sending again after a failed request is safe |
+| `state` | `running` (**Running**: it works), `idle` (**Idle**: it is on and waits), `down` (**Fault**: it can't work) or `offline` (**Offline**: it was switched off) |
+| `at` | Optional. When it happened, such as `2026-01-31T08:30:00Z`. Without it, the signal counts as now |
+| `note` | Optional. A short text, up to 200 characters, such as the fault code |
+
+To send up to 100 signals at once, put them in a list named `signals`: `{"signals": [ ... ]}`. A request is at most 64 KB.
+
+Good to know:
+
+- Send the state again every few minutes, even when nothing changed. Silence shows as **Offline**.
+- Signals count in the order they happened. One from before the last signal heard changes nothing: history that is written stays.
+- An `at` more than 2 minutes ahead of the server is refused, and so is one older than 3 days. The **Machines** tab then says **Its clock is ahead** or **Its signals are too old**. The answer lists the refused ids, so you can send them again with the right time.
+- Each machine can send up to 120 requests a minute.
+- A wrong, replaced or turned-off key gets `401`, and so does a key of a workspace where Maintenance is off.
+
+The **How to send signals** dialog on the **Machines** tab shows the same example with your own address.
+
+### States and history
+
+The state shows on the **Machines** tab, in the **Station** view of the [shop floor](/core/functional/production-floor) and on the [scoreboard](#kpis-and-the-scoreboard).
+
+On the work center's page, the **Machine** section covers a **Period** of 7, 14 or 31 days: the time **Running**, the **Time with a fault**, the number of **Faults** and the **Longest fault**. A bar for each day, from midnight to midnight where the machine stands, shows its running time, and **Latest faults** lists the faults with their notes. History is kept for 180 days.
+
+<Screenshot src="maintenance/machine-history" alt="The Machine section of a work center page with its state history" caption="A machine's history" />
+
+### A fault that lasts
+
+With **Raise a maintenance request for a fault** on, a fault that lasts longer than **After (minutes)** raises a maintenance order in the project for floor reports, with the impact **Down**, like a report from the floor would. That marks the work center **Down**. There is one order per fault, and none when an open order already holds the work center down.
+
+### Running time
+
+With **Add running time to the running operation** on, the time a machine runs becomes machine time of the operation loaded on its work center: the one someone works on there (the latest to start), else the one the machine last ran for and nobody stopped, else the only one under way. A short idle stretch of up to 5 minutes, such as changing a part, doesn't end a run. Running time under a minute is dropped.
+
+A machine timer someone starts at the work center is taken over by the signals. One someone stops stays stopped for the rest of that run.
+
+Running time that fits no operation waits under **Time to review** on the **Machines** tab, with **To review** and **Decided** to choose from:
+
+- **Choose operation** answers **What did the machine run for?**. Search by order, item or operation. The time is added to that operation.
+- **Dismiss** says why it was no work, such as a warm-up or a test run.
+- **Take back** undoes a decision. Time that was added leaves its operation.
+
+Time nobody decides on leaves the list after 30 days, marked **Nobody decided in time**. Choosing an operation needs **Manage machine signals** and **Report work** (`work_order:report`).
 
 ## Failure modes
 
 Failure modes record why something broke, so the KPIs can show what fails most. Add them under **Failure modes** with a name and a **Type** (**Maintenance**, **Quality**, **Operations** or **Other**). An order records a suspected and an actual failure mode. A failure mode that an order records can't be deleted; deactivate it instead.
 
-**Import CSV** on the **Failure modes** tab adds many at once. The columns are **name**, **type** (`maintenance`, `quality`, `operations` or `other`) and **active** (`yes` or `no`). A new name adds a failure mode; a name you already have (in any case) updates its type and active flag, and blank cells keep what is stored. **Check file** lists every problem by row; nothing is imported while any row has one.
+**Import CSV** on the **Failure modes** tab adds many at once. The columns are **name**, **type** (`maintenance`, `quality`, `operations` or `other`) and **active** (`yes` or `no`). A new name adds a failure mode; a name you already have (in any case) updates its type and active flag, and blank cells keep what is stored. **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
 
 ## KPIs and the scoreboard
 
@@ -135,6 +214,8 @@ Repair time runs from when work started (or the order was raised) to completion.
 | Delete orders and plans; manage failure modes; change the Maintenance settings | **Delete maintenance** (`maintenance:delete`) | No | No | Yes | Yes |
 | See work centers and processes | **View work centers** (`work_center:read`) | Yes | Yes | Yes | Yes |
 | Add, edit, import, deactivate and delete work centers and processes | **Manage work centers** (`work_center:manage`) | No | No | Yes | Yes |
+| See machines and their history | **View work centers** (`work_center:read`) | Yes | Yes | Yes | Yes |
+| Add machines, replace their keys, decide about running time | **Manage machine signals** (`machine_signal:manage`) | No | No | Yes | Yes |
 
 Custom roles can mix these. Orders and plans in [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project.
 
@@ -142,5 +223,6 @@ Custom roles can mix these. Orders and plans in [restricted projects](/core/func
 
 - **Export CSV** on the **Orders** toolbar downloads the orders as filtered on screen, up to 10,000 rows, with their task, work centers, asset, assignee, dates and failure modes. Orders of [restricted projects](/core/functional/restricted-projects) you can't see are left out, and the file holds no costs. On phones the button shows only its icon.
 - The [audit log](/core/functional/audit-log) records under **Maintenance** when an order is raised, changed, changes status or is deleted. An entry names the order by its number and lists which fields changed, never their contents. Entries of an order in a restricted project stay hidden from people who can't see the project.
+- Under **Machines**, it records when a machine is added, changed, gets a new key or is deleted, and decisions about running time. It never holds a key.
 
-Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters) and [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans). API keys can be limited to the Maintenance and work center areas like any other area; see [API keys](/core/functional/account-security#api-keys).
+Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters), [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans) and [Maintenance: machines](/api-reference/endpoints/maintenance-machines/listMachines). API keys can be limited to the Maintenance and work center areas like any other area; see [API keys](/core/functional/account-security#api-keys).

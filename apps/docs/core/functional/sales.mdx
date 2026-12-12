@@ -1,0 +1,309 @@
+---
+title: Sales
+description: Quote your customers with several quantities at once, turn a yes into an order, make or buy what is missing, ship in parts, invoice what left and let customers follow it all on their own page
+---
+
+The **Sales** app covers selling from the first quote to the paid invoice: quotes the customer can accept online, sales orders with approval, shipments with packing slips, and invoices. Customers, their prices and the sales pipeline are described in [Customers](/core/functional/customers).
+
+Sales is one of the workspace [modules](/core/functional/apps) and needs [Items](/core/functional/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Sales under **Modules** and chooses **Turn on for the workspace**. Then open **Sales** from the main navigation. Its tabs are **Orders**, **Quotes**, **Invoices**, **Customers**, **Pipeline**, **Prices**, **Dashboard** and **Settings**. You see the ones your role allows.
+
+Sales does more with other modules on:
+
+| Module | What it adds |
+| --- | --- |
+| [Inventory](/core/functional/inventory) | Shipments take goods out of stock, and orders warn when stock is short. Without it, only the order's own quantities change |
+| [Lots](/core/functional/lots) | You choose the batches and serial numbers that leave |
+| [Production](/core/functional/production) | A work order for an order line |
+| [Purchasing](/core/functional/purchasing) | A purchase request for an order line |
+| [Service](/core/functional/service) | Serial numbers you ship become units at the customer |
+
+## First steps
+
+1. Open **Settings** and fill in **Company details**. They are printed on every quote, order and invoice.
+2. [Add a customer](/core/functional/customers#add-a-customer), with a contact who has an email address and an address.
+3. Give your items a [sale price](/core/functional/customers#sale-prices-of-an-item).
+4. Create a quote and send it, or create an order straight away.
+
+## Quotes
+
+A quote offers items to one customer, with one or more quantities per line, so the customer can choose. Each quote gets a number from the `QT-` sequence.
+
+<Screenshot src="sales/quote" alt="A sent quote with three lines, two of them priced at several quantities with their lead times, and the customer, owner and last valid day beside them" caption="A quote with several quantities" />
+
+### Write a quote
+
+1. On the **Quotes** tab, select **New quote**, or **New quote** on a customer's page, or **Create quote** on a deal in the [pipeline](/core/functional/customers#the-sales-pipeline).
+2. Choose the **Customer**. Its contact, addresses, currency and tax come along. Leave **Valid until** empty to use your workspace's usual time.
+3. Select **Create quote**, then **Add line** for each thing you offer.
+
+A line is an **Item**, **Other goods or work** with your own description, or a **One-off charge** such as tooling or freight, which is always billed whatever the customer picks. Under **Quantities and prices**, use **Add a quantity** to offer the same line at 50, 100 and 500 pieces. Each quantity has its own price, **Discount %** and lead time in **Days**.
+
+- Leave a price empty to use the customer's [price list](/core/functional/customers#price-lists). A price you type stays.
+- **We don't quote this line** keeps the line on the quote without a price. Say **Why not?**; the customer doesn't see the reason.
+- **Customer's part number** fills in from the customer's [part numbers](/core/functional/customers#customer-part-numbers).
+- **Our cost for one** is used only for the margin. Empty, the item's own cost counts. Costs and margins show only to people who may see costs, and never to the customer.
+- **Note to the customer** is printed under the line. **Internal note** is never printed or shared.
+
+**Update prices** looks up the price lists again, for example after you changed the currency. Prices you typed stay. When lines have several quantities, the total shows **Total from**, which counts the smallest quantity of each line.
+
+### Send it
+
+Select **Send** and choose **How does it go out?**
+
+- **By email with the PDF**: check **To**, **Language**, **Subject** and **Message**. Keep the private link on and the customer can answer online. Answers to the email come to you.
+- **As a private link I pass on**: you get a link to copy. It is shown only once.
+- **I send it myself**: the quote is marked as sent. Use **Download PDF** and send the file as you like.
+
+Sending fixes what the quote says. From then on the PDF, the customer's page and the order read what was sent. The quote stands until its **Valid until** day, or for the days set under **Valid for** in the settings, counted from the day it is sent.
+
+Margaya checks the quote first. It stops sending when no line has a price, a line has **No price yet**, an item is no longer in use or the last day has passed. It warns about a price of 0. A customer that is turned off stops it, and one on hold gives a warning. [Sales rules](#sales-rules) are checked too.
+
+If the server has no [email set up](/core/installation/instance-admin#email), send it as a link or yourself. **Customer links** lists the links of the quote, whether they were opened, and lets you **Turn off** one.
+
+### What the customer sees
+
+The link opens the quote without signing in. The customer sees the lines, prices, lead times, terms and addresses, and can **Download PDF**. They never see your costs, margins or internal notes.
+
+<Screenshot src="sales/public-quote" alt="The page a customer opens from a quote's link: the offered lines with a choice of quantity on each, the total, and the buttons to accept or decline" caption="What the customer sees" />
+
+To order, the customer chooses a quantity for each line, or leaves lines out, and selects **Accept quote**. They can add **Your order number** and a note. To say no, they select **Decline** and can say why. A quote can be answered once. The owner of the quote gets a notification either way.
+
+When **Answer online** is off in the settings, the page shows the quote only and asks the customer to reply by email or phone.
+
+### When the customer answers another way
+
+- **Record a yes**: choose the lines and quantities they take, **Who said yes?** and a note. Charges are always included.
+- **Mark as lost**: choose **Why was it lost?** and add a note. Its links stop taking answers.
+
+A quote where the customer took only some lines is **Partly accepted**. The lines marked **Not accepted** stay out of the order.
+
+### Statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being written. Everything can change |
+| **Sent** | The customer has it |
+| **Accepted** and **Partly accepted** | The customer said yes to all or part of it |
+| **Lost** | The customer declined, or you marked it lost |
+| **Expired** | Its last day passed without an answer |
+| **Cancelled** | You took it back |
+| **Replaced** | A newer revision took its place |
+
+A sent quote ends the day after its last day. Margaya checks every hour and tells the owner once. Make a new revision to offer it again.
+
+### Revisions, copies and cancelling
+
+- **New revision** makes a draft with the same number, such as `QT-00012 R2`, to change and send again. The revision before it becomes **Replaced**, and its links stop at once, so nobody accepts an offer that is being changed. **Delete draft** on the new revision lets the one before it stand again; share it anew, because its links stay off.
+- The **Revisions** tab lists every revision. **Compare** shows what changed between two.
+- **Copy to a new quote** starts a new draft with its own number for the same customer. List prices are looked up again.
+- **Cancel quote** takes it back. Its links stop, and nobody can accept it any more. It can't be undone.
+
+### Turn it into an order
+
+On an accepted quote, select **Create order**. The order gets the lines the customer took, at the quantities and prices they read. A quote has one order. If that order is cancelled, the quote can be ordered again.
+
+## Sales orders
+
+Each order gets a number from the `SO-` sequence.
+
+<Screenshot src="sales/orders" alt="The Orders tab of Sales with the search, the filters and orders in different statuses, one of them late" caption="The Orders tab" />
+
+### Create an order
+
+1. On the **Orders** tab, select **New order**, or **Create order** on an accepted quote.
+2. Choose the **Customer**. Its contact, addresses, currency and tax come along.
+3. Select **Create order**, then **Add line** for each thing the customer ordered.
+
+A line is an **Item**, **Other goods or work**, or a **One-off charge** such as freight, which is billed but never shipped. A price left empty comes from the customer's price list, and **Use it** puts the list price back on a line where you typed another. Each line has its own **Promised** date; empty, the order's **Promised date** counts. **Where it comes from** says whether the line ships **From stock**, is **Made here** or is **Bought in**.
+
+**Edit details** changes the **Customer's order number**, the **Owner**, the dates, **Ships from**, the terms and the notes. **Note to the customer** is printed on the order confirmation. **Internal notes** are never printed or shared.
+
+<Screenshot src="sales/order" alt="A confirmed sales order with its lines, how much of each has shipped, where each comes from, and the customer, promised date and site beside them" caption="An order's page" />
+
+### Confirm it
+
+**Confirm** fixes the lines and prices, so the order can ship and be invoiced. Margaya checks it first:
+
+- **Fix this first** lists what stops it: no lines, a customer on hold or turned off, a missing customer's order number or promised date when the settings require them, and sales rules that stop.
+- **Check before you go on** lists warnings: the customer's order number is on another order, a line has no price, an item is a draft or no longer in use, or there is not enough in stock for a line from stock. You can go on; the history keeps what you accepted.
+
+If an [approval policy](/core/functional/approval-policies#sales-orders) covers the order, the button is **Ask for approval**. The approvers decide on a task in the **Project for approvals** from the settings, and the order is confirmed when they approve. The task never names an amount. **Take back from approval** makes the order a draft again.
+
+Once confirmed, only the promised date and note of a line can change, with **Change date or note**. You can still add lines. A new line counts right away, unless the order is now worth more than was approved: then it says **This order needs approval again**, and nothing ships or is invoiced until it is approved or you close the new line short.
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being written. Everything can change |
+| **In approval** | The approvers are deciding |
+| **Open** | Confirmed. It can ship and be invoiced |
+| **Partly shipped** and **Shipped** | Some or all of it has left |
+| **Closed** | Nothing more ships or is invoiced |
+| **Cancelled** | Called off before anything left |
+
+### Send it to the customer
+
+**Email to customer** sends the order confirmation as a PDF. You can **Add a private link where the customer follows the order, without prices**. Use **Download confirmation** to send the file yourself.
+
+**Customer links** makes a link without an email, and lists the links with whether they were opened. Turn on **Show prices on this page** if the customer should see prices there; you need **View sales prices** for that. See [what the customer sees](#order-status-links).
+
+### Make or buy what is missing
+
+For a line that isn't in stock, select **Make or buy** on the line and choose **How?**
+
+- **Work order**: needs [Production](/core/functional/production) and an item on the line.
+- **Task**: in the project from the settings (**The usual project from the settings**) or another one, with a **Task template** if you like.
+- **Purchase request**: needs [Purchasing](/core/functional/purchasing). It lands in the purchasing request project.
+
+Set **Needed by** and select **Start**. The work and the line are linked both ways: the line shows the work and when it is **Done**, and the work shows the order. More than was ordered gives a warning.
+
+### Ship
+
+1. Select **Ship**.
+2. Check **Ships from**, and fill in **Shipped on** (today when empty), the **Carrier** and the **Tracking number**.
+3. Under **What leaves**, enter a quantity per line, or select **Everything**.
+4. With Inventory on, choose the location, or leave **Usual location**, and the batches or serial numbers that leave.
+5. Add **Notes**, which are printed on the packing slip, and select **Ship**.
+
+You can ship in as many parts as you like. With Inventory on, the goods leave stock right away, which also needs **Move stock** (`stock:move`). Shipping is stopped for a customer on hold, for more than is in stock when the site doesn't allow stock below zero, for more than was ordered, and for a line that was closed short.
+
+The **Shipments** tab lists every shipment with its **Packing slip**, a PDF without prices. **Take back** cancels a shipment that was wrong: the goods go back into stock where they were, and count as not shipped. Then ship again with the right quantities. Taking back needs **Adjust stock** (`stock:adjust`).
+
+With [Service](/core/functional/service#units) on, each serial number you ship becomes a unit at the customer, with its warranty.
+
+### Finish an order
+
+- **Close short** on a line: nothing more of it ships, and the customer pays only for what did. **Open the line again** undoes it.
+- **Close order**: nothing more is shipped or invoiced. Margaya warns about lines not fully shipped or invoiced, and work for the order that is still open. **Reopen** opens it again.
+- **Cancel order**: only while nothing has shipped or been invoiced. The customer's links stop working. Margaya doesn't tell the customer, so do that yourself.
+- **Delete draft**: only for a draft.
+
+**Copy to a new order** starts a new draft with the same customer, terms, prices and lines, without dates.
+
+### Late orders
+
+Margaya checks every hour for lines that haven't left by their promised date. The order's owner gets one notification per promised date; a new date starts again. On the **Orders** tab, filter by **Late** or **To ship**.
+
+An item's page lists **For sales orders**: what open orders still have to send of it.
+
+## Invoices
+
+Each invoice gets a number from the `INV-` sequence. By default only owners and admins see invoices.
+
+<Screenshot src="sales/invoice" alt="A sent invoice with the lines billed from an order, the total with tax, the due date and the order it bills" caption="An invoice" />
+
+### Create an invoice
+
+1. On the **Invoices** tab, select **New invoice**. Or select **Create invoice** on an order.
+2. Under **Invoice for**, choose **An order** or **A customer, without an order**.
+3. For an order, check **How much to bill**. It starts with what shipped and isn't billed yet. Charges are billed at once, in full. To bill ahead, type a quantity.
+4. Select **Make invoice**. It starts as a draft. The customer sees nothing until you send it.
+
+What a draft bills counts on its order at once, so the same pieces are never billed twice. Billing more than was ordered is refused, unless the settings allow a little extra. A line can have a price below zero, for a deduction such as a deposit already paid.
+
+The **Due date** comes from the customer's **Days to pay**, else from the settings. Leave it empty to use the terms.
+
+### Send and get paid
+
+- **Email to customer** sends the invoice as a PDF. The invoice then counts as sent and can't be edited. **Email again** sends the same PDF again.
+- **Mark as sent** is for an invoice you sent yourself. Use **Download PDF** first.
+- **Mark as paid**, with the day it **Paid on** and a note such as the bank's reference, when all of the money has arrived. **Undo paid** opens it again.
+- **Void invoice**: nothing is owed on it any more. It stays in the list as voided, and what it billed of the order can be billed again. A paid invoice is marked unpaid first. Voiding can't be undone.
+- **Make a copy**: a new draft with the same lines, dated today, for example to bill again after voiding.
+
+A sent invoice is never edited. Void it and make it again. A draft can be deleted with **Delete draft**.
+
+An invoice is **Overdue** when it is sent, not paid, and its due date has passed. The list filters by **Overdue**, and **What customers owe** shows the open and overdue invoices. **Export CSV** gives one row per line. Its price columns stay empty for people who may not see prices.
+
+Finished [service jobs](/core/functional/service#bill-the-customer) are invoiced the same way. With Sales off, Service has its own **Invoices** tab.
+
+## Dashboard
+
+<Screenshot src="sales/dashboard" alt="The Sales dashboard with orders to ship, late lines, what shipped and isn't invoiced, the quote funnel and sales by month" caption="The Dashboard tab" />
+
+The **Dashboard** tab shows:
+
+- **Orders to ship**, **Late lines**, **Shipped, not invoiced**, **Drafts** and **Waiting for approval**, and the late orders
+- the funnel: **Open opportunities**, **Quotes waiting**, **Quotes won**, **Quotes lost** and **Orders confirmed**
+- with **View sales prices**: what goods still to ship are worth, and **Shipped by month** and **Invoiced by month**, before tax, for one **Currency** and **Period** at a time
+
+## What customers see
+
+Customers never sign in. They get private links, and each link shows only what it is for. No link shows internal notes, costs, people of your team or your other customers. A link works for the days set under **Customer links valid for** unless you choose another time, and a quote's link works at least through the quote's last day.
+
+### Order status links
+
+An order's link shows its status (**In progress**, **Partly shipped**, **Shipped** or **Done**), the lines with how much has shipped and when each is promised, the shipments with their carrier and tracking number, and the order's [shared files](/core/functional/customers#share-files-with-the-customer). Prices show only when the link was made with **Show prices on this page**. Cancelling the order turns its links off.
+
+### The customer portal
+
+The portal is one page per customer with everything in one place:
+
+- open orders, and orders finished in the last 180 days, with their shipments
+- **Quotes waiting for your answer**. To answer, the customer uses the link in the quote's email
+- service jobs and their status, with an estimate waiting for an answer, when [Service](/core/functional/service) is on
+- the files you shared with the customer
+
+<Screenshot src="sales/portal" alt="A customer's portal with its open orders and shipments, a quote waiting for an answer and its service jobs" caption="The customer portal" />
+
+To make one, open the customer's page. Under **Portal link**, choose how long it **Works for** and whether to **Show prices on this page**, and select **Create link**. Copy it then: it is shown only once. The list shows when each link was opened, and **Turn off** stops a link.
+
+The portal is read-only. A customer that is turned off has no portal: its links stop opening, and you can't make a new one. Making portal links needs **Share with customers** (`customer:share`), and a link with prices needs **View sales prices** too.
+
+## Sales rules
+
+Rules check every quote and order line they cover. Add them in **Settings** under **Sales rules** with **Add rule**.
+
+| Check | What it does |
+| --- | --- |
+| **Not sold** | The item may not be sold to these customers |
+| **Smallest quantity** and **Largest quantity** | A line below or above the limit |
+| **Sold in steps of** | For example cable sold by the 10 m |
+| **Lowest unit price** | After the discount, in the document's currency |
+| **Largest discount** | In percent |
+
+A rule covers **Every item**, **One item** or a **Category**, and every customer, **One customer** or a **Customer type**. **When it fails** it either **Warns** and lets people go on, or **Stops** the line from being saved. You can write your own **Message**. Customers never see rules or their messages. Removing a rule leaves saved lines as they are.
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**. Besides **Company details**, the [pipeline](/core/functional/customers#the-sales-pipeline), the reasons, the rules and **Customer fields**, it has:
+
+| Setting | What it does |
+| --- | --- |
+| **Valid for** | How long a quote stands, counted from the day it is sent. 30 days unless you change it |
+| **Answer online** | Customers can accept or decline a quote on its page. On by default |
+| **Reasons a line isn't quoted** | Offered when a quote line gets no price |
+| **Quote terms**, **Order terms** and **Invoice terms** | Printed at the end of every document of that kind |
+| **Customer order number** | An order can't be confirmed without the customer's own order number |
+| **Promised date** | An order can't be confirmed without a promised date on every line |
+| **Project for order work** | Where tasks made from order lines go |
+| **Project for approvals** | Where the approval tasks of orders go. Without one, approval can't be asked for |
+| **Customer links valid for** | How long customer links work. 30 days unless you change it |
+| **Days to pay** | When invoices are due, unless the customer has its own. 30 days unless you change it |
+| **Invoice more than ordered** | How much more, in percent. 0 means never more than ordered |
+| **Within the limit** | **Warn** or **Say nothing** when an invoice is above the order but within the limit |
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| **View quotes** (`sales_quote:read`) and **View sales orders** (`sales_order:read`) | Yes | Yes | Yes |
+| **Create quotes** (`sales_quote:create`) and **Edit quotes** (`sales_quote:update`) | No | Yes | Yes |
+| **Send quotes** (`sales_quote:send`): send, record the answer and create the order | No | Yes | Yes |
+| **Delete quotes** (`sales_quote:delete`): drafts only | No | No | Yes |
+| **Create sales orders** (`sales_order:create`) and **Edit sales orders** (`sales_order:update`): also make or buy | No | Yes | Yes |
+| **Confirm sales orders** (`sales_order:confirm`): confirm and ship | No | Yes | Yes |
+| **Close sales orders** (`sales_order:close`): close, cancel and reopen | No | No | Yes |
+| **Delete sales orders** (`sales_order:delete`): drafts only | No | No | Yes |
+| **View invoices** (`sales_invoice:read`), **Create invoices** (`sales_invoice:create`) and **Edit invoices** (`sales_invoice:update`) | No | No | Yes |
+| **Send invoices** (`sales_invoice:send`): send, mark paid and void | No | No | Yes |
+| **View sales prices** (`sales_price:read`) | No | Yes | Yes |
+
+Sending a quote also needs **View sales prices**. Without it, quotes, orders, invoices and the dashboard show quantities only, and their exports leave prices out. Shipping with Inventory on also needs **Move stock**. For customers and price lists, see [Customers](/core/functional/customers#permissions). Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Quotes**, **Sales orders**, **Invoices** and **Sales** when a quote is sent or answered, an order is confirmed, changes status or is deleted, an invoice is sent, paid or voided, and the settings change. Entries never hold a price.
+
+[Webhooks](/core/functional/webhooks#events) send `sales_quote.*`, `sales_order.*` and `sales_invoice.*` events, such as `sales_quote.answered`, `sales_order.confirmed`, `sales_order.late` and `sales_invoice.paid`, with the number, status and customer, never a price. [Workspace automation](/core/functional/workspace-automation) can react when a quote is sent, accepted, lost or ends, and when an order is confirmed, fully shipped, cancelled or late.
+
+Everything here is in the API reference under [quotes, invoices and settings](/api-reference/endpoints/sales/listSalesQuotes), [orders](/api-reference/endpoints/sales-orders/listSalesOrders) and [customer pages](/api-reference/endpoints/public-customer-pages/getPublicCustomerPortal). [API keys](/core/functional/account-security#api-keys) can be limited to the **Sales quotes**, **Sales orders** and **Invoices** areas. Assistants connected through [MCP](/core/integrations/mcp) can search and read quotes and orders. They never see prices, and they can't send, confirm or ship anything.

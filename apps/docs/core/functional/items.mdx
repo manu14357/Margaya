@@ -41,7 +41,7 @@ Select rows with their checkboxes (or the checkbox above the list for every show
 - **Export** in the list's toolbar downloads the list as CSV, with the filters you set.
 - **Import from CSV** (in the top bar's more menu) reads a CSV file with the columns `number`, `revision`, `kind`, `name`, `description`, `unit`, `supply`, `tracking`, `category`, `status`, `active`, `external_ref` and `external_url`. Number and name are needed. A row for an item that already exists can leave `kind` empty.
 
-An import always starts with **Check file**, which saves nothing and lists every problem by row and column. When the file has no problems, **Import** writes every row in one go, or none. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
+An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
 ### Print labels
 
@@ -82,7 +82,7 @@ A revision is a version of an item. The first revision has no label; the next on
 | **Obsolete** | No longer used. It can be released again. |
 
 - **New revision** copies the item's details, its [3D models and picture](/core/functional/record-files#files-and-new-revisions), and a draft copy of its make method, into a new draft revision. Other files stay with their revision. The current revision stays current until the new one is released.
-- **Release** checks first: a made item without an active make method shows a warning to confirm. If the revision it replaces was never released, that one becomes **Obsolete**.
+- **Release** checks first: a made item without an active make method shows a warning to confirm. If the revision it replaces was never released, that draft becomes **Obsolete**, and its history records the change. A draft that an engineering change owns is left to that change.
 - **Make obsolete** warns when bills of materials still use the revision. They keep it until you change them.
 - Releasing and making obsolete need **Release make methods** (`item_method:release`).
 

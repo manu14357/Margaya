@@ -9,10 +9,10 @@ describe("buildDocsSearchIndex", () => {
 
   it("has one entry per page and stays small enough to load lazily", () => {
     expect(index).toHaveLength(getAllDocPages().length);
-    // A budget, not a target: about 820 KB once the production and lots
-    // guides and their API reference pages landed, so a raise here should
-    // follow real growth in the docs, not a bloated entry.
-    expect(JSON.stringify(index).length).toBeLessThan(900_000);
+    // A budget, not a target: about 975 KB once the sales, service, people
+    // and scheduling guides and their API reference pages landed, so a raise
+    // here should follow real growth in the docs, not a bloated entry.
+    expect(JSON.stringify(index).length).toBeLessThan(1_050_000);
   });
 
   it("deep-links headings to ids the rendered page really has", () => {

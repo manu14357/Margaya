@@ -15,11 +15,15 @@ Quotes are part of the [Purchasing](/core/functional/purchasing) app. Open **Pur
 4. Choose the suppliers, up to 30.
 5. Send the request. Once it is sent, its lines can't change.
 
-Each supplier gets a quote and a private link of its own. If the server can send [email](/core/installation/instance-admin#email), turn on **Email the link** and Margaya writes to each supplier's contact. Otherwise copy the links and send them yourself: **they are shown only once**. If a supplier loses it, use **Send a new link**. Earlier links keep working.
+Each supplier gets a quote and a private link of its own. If the server can send [email](/core/installation/instance-admin#email), turn on **Email the link** and Margaya writes to each supplier's contact, with the request attached as a PDF. Otherwise copy the links and send them yourself: **they are shown only once**. If a supplier loses it, use **Send a new link**. Earlier links keep working.
 
 <Info>
 If your role can't see prices, Margaya sends the emails but doesn't show you the links, because the page behind a link shows prices.
 </Info>
+
+### The request as a PDF
+
+On a request with lines, the menu has **Download PDF**. It shows the request for quote with your company details, the lines and their quantities, and room for the supplier to write prices and lead times on paper. On a supplier's quote, the same menu item gives that supplier's own copy. The PDF never holds prices, internal notes or the other suppliers. It needs **View quotes** (`rfq:read`).
 
 ## What the supplier sees
 

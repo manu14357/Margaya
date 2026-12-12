@@ -441,6 +441,26 @@
 			"height": 306,
 			"format": "webp"
 		},
+		"customers/customer": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/pipeline": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/price-list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"cycles/cycle-detail": {
 			"width": 1128,
 			"height": 900,
@@ -1056,6 +1076,16 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"maintenance/machine-history": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/machines": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"maintenance/orders": {
 			"width": 1440,
 			"height": 900,
@@ -1191,6 +1221,51 @@
 			"height": 447,
 			"format": "webp"
 		},
+		"people/absences": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/attendance-week": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/clock": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"people/directory": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/person": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/skill-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/skills-matrix": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/weeks-approve": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"production/costs": {
 			"width": 1440,
 			"height": 900,
@@ -1297,6 +1372,111 @@
 			"format": "webp"
 		},
 		"quality/issue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/invoice": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/portal": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"sales/public-quote": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"sales/quote": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/board": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/capacity": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"scheduling/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/staffing": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/timeline": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/why": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/dispatch": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/estimate": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"service/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"service/job": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/jobs": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/return": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/unit": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"

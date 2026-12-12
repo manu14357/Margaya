@@ -73,7 +73,7 @@ For a few items, open **Adjust stock** and choose **Set to**. For many, import a
 1. On the **Stock** tab, open the menu and choose **Import opening stock**.
 2. Select **Save an example file** to see the columns. `item` and `quantity` are required. `revision`, `kind`, `site`, `location`, `unit` and `note` are optional. With one site you can leave `site` out. Items tracked by batch or serial number also need `lot`, the number, and can have `expires_on`, such as `2027-06-30`.
 3. Choose your file and, if you like, a **Date**. Empty means today.
-4. Select **Check file**. It lists every problem by row and saves nothing.
+4. Select **Check file**. It lists every problem by row, in your language, and saves nothing.
 5. Import the rows. Either all of them are saved or none.
 
 A file can have up to 5,000 rows and 2 MB. Put the total on one row if an item lies in the same place twice. An item with batches has one row for each batch and place, and one with serial numbers has one row for each piece. The import adds to what is there, so Margaya asks you to confirm when an item already has stock, and it refuses the same rows a second time. To undo an import, void the receipts it made.

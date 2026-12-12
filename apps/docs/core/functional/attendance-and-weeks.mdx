@@ -1,0 +1,160 @@
+---
+title: Attendance and Weeks
+description: Clock in and out on the web, a phone or a shared device, check and correct attendance, and hand in and approve a week of hours
+---
+
+Two parts of the [People](/core/functional/people) app deal with hours:
+
+- **Attendance** records when people arrive and leave: clocking in and out.
+- **Weeks** collects the time people logged on tasks during a week, so it can be handed in and approved. After that, the hours stay as they are.
+
+Each part is turned on in the People **Settings** tab, under **General**: **Clock in and out** and **Weeks are signed off**. Both start off. Changing them needs **Edit people** (`people:update`).
+
+## Clock in and out
+
+Open **People** and select **Clock in and out** in the side panel. On the [shop floor](/core/functional/production-floor) page, a bar at the top says whether you are clocked in and opens the clock.
+
+1. Select **Clock in** when you arrive. To leave a message, select **Add a note** first.
+2. Select **Clock out** when you leave.
+
+The page shows whether you are **Clocked in** and since when, your shift, **Today's times**, what was **Planned today** and your hours **This week**. **All my times** opens your attendance, and **My week** your week of hours.
+
+Only the server's clock counts. A phone or tablet with a wrong time can't move anyone's hours, and pressing a button twice changes nothing.
+
+Ways to clock in and out:
+
+- **In the browser** on a computer, or on a phone. The clock page is made for small screens.
+- **On a [shared device](/core/functional/shared-devices)**: unlock it with your PIN, then open the clock. A shared device reaches only your own clock, nothing else of People.
+- **On the floor**: **End my shift** on the shop floor also clocks you out, at the moment you press it.
+
+When clocking in and out is turned off, the page says so.
+
+<Screenshot src="people/clock" alt="Clock in and out on a phone, showing the person clocked in with a Clock out button" caption="Clocked in on a phone" />
+
+### When you forgot to clock out
+
+An entry that stays open longer than **Forgot to clock out after** (12 hours unless an admin changes it) counts as forgotten. Every hour, Margaya marks such entries once, and you and your manager get a notice. Margaya never guesses when you left.
+
+The next time you clock in or out, the page asks **When did you leave?**. Enter the time, or choose **End of my shift** or **Just now**. Then select **Save and clock in**, or **Save only**. Somebody checks this time afterwards.
+
+**End my shift** on the floor never closes a forgotten entry. It stays open until you say when you left.
+
+## Check attendance
+
+The **Attendance** tab has four views. You see your own hours and those of the people you [manage](/core/functional/people#managers). People with **View attendance** (`attendance:read`) see everyone's.
+
+| View | What it shows |
+| --- | --- |
+| **Now** | Who is **Clocked in**, who **Forgot to clock out**, who is **Expected, not in yet**, who **Left for today**, who is **Away**, and who has **No work planned today** |
+| **Days** | Every entry with its **Clocked in** and **Clocked out** times. Marks show entries that were **Taken out**, **Not clocked out**, are **To check** or were changed **By hand** |
+| **Week** | Hours per person and day: what they **Worked**, what was **Planned** and the **Overtime** |
+| **To check** | Forgotten clock-outs and times people added or corrected themselves |
+
+Filter by **Department** and **Person**, and move between weeks.
+
+<Screenshot src="people/attendance-week" alt="The week view of attendance: hours worked each day per person, with worked, planned and overtime totals" caption="A week of attendance" />
+
+### Planned hours and overtime
+
+What was planned comes from the person's [shift](/core/functional/people#shifts), in the time zone of their site. Holidays and days away are taken off. A person without a shift has their **Hours a week** spread over the workspace's working days.
+
+The break of a shift is taken off when nobody clocked out for it. Stored times are never rounded.
+
+**Overtime** is what each day went past the shift. For people without a shift, it is what the week went past their hours.
+
+### Look at entries
+
+On **To check**, select **Looks right** on an entry, or **All look right** for the whole list. You review the entries of the people whose hours you decide on, never your own.
+
+### Export
+
+**Export CSV** saves one line for every time somebody clocked in, for up to 366 days and 20,000 lines. It holds only the people you can see.
+
+## Correct attendance
+
+Every change keeps the old times, who changed them and the reason in the entry's **History**. An entry is never deleted.
+
+| What | How | Who |
+| --- | --- | --- |
+| Add a day somebody couldn't clock | **Add times**, with the **From** and **To** times and a **Reason** | The person themselves, their managers and people with **Correct attendance** |
+| Change the times | **Correct times**, with a **Reason** | The same |
+| Stop an entry from counting | **Take out**, with a reason. It stays visible | Managers and people with **Correct attendance** |
+| Count it again | **Put back** | The same |
+
+What you add or correct for yourself waits on **To check** for somebody else. What a manager writes about their people counts as checked.
+
+Times can't be in the future, the clock-out has to be after the clock-in, one entry lasts at most 24 hours, and entries of one person can't overlap.
+
+Once your week is [handed in or approved](#sign-off-a-week), you can't change your own attendance of that week. Ask whoever approves it.
+
+## Sign off a week
+
+The **Weeks** tab shows a week as **Time per task** and **Time per day**: what you **Logged** on tasks, and how long you were **At work** by the clock. It has three views: **My week**, **To approve** and **Everyone**.
+
+A week runs from Monday to Sunday in the workspace's time zone. Time counts on the day it started.
+
+### Hand in your week
+
+1. Open **My week**. Add missing time with **Add time**: find the task by key or title and choose the **Day**. Change an entry with **Edit**.
+2. Stop any running timer. A week with a running timer can't be handed in.
+3. Select **Hand in**. Add a note for whoever approves it, if you like.
+
+The week is then **Waiting for approval**. Your manager gets a notice, or, without a manager, the people who may approve weeks. While it waits, select **Take back** to change something. A week that hasn't started yet can't be handed in.
+
+Once a week, from 08:00 on Monday in the workspace's time zone, people who logged time in the week before and haven't handed it in get a reminder.
+
+### Approve a week
+
+You can approve the weeks of the people you manage, at every level, and everyone's with **Approve weeks** (`time_week:approve`). Nobody approves their own week, except an owner who has no manager.
+
+1. Open **To approve**. It shows how many weeks are waiting.
+2. Open a week to see its hours.
+3. Select **Approve**, or **Send back** with a reason. A week that was sent back can be changed and handed in again with **Hand in again**.
+
+To approve many at once, tick the weeks, or **Select all weeks**, and select **Approve**. Up to 200 weeks are approved in one go. Each one that can't be approved says why.
+
+The person gets a notice when their week is approved or sent back. The **Everyone** view shows each person's week as **Not handed in**, **Waiting for approval**, **Approved** or **Sent back**.
+
+<Screenshot src="people/weeks-approve" alt="The weeks waiting for approval, with a handed-in week ready to approve" caption="Weeks to approve" />
+
+### Correct an approved week
+
+Hours of an approved week change only by a correction:
+
+1. Open the week and select **Correct** next to an entry.
+2. Under **What should it be?**, enter the hours, such as `1h 30m`. `0` takes the time out.
+3. Give a reason and save.
+
+The first entry stays as it is. A second entry, marked **Correction**, holds the difference. The week's total and the [costs](/core/functional/costing) follow, and the reason stays in the week's history.
+
+To let the person change the week themselves, select **Open again** and give a reason. Its hours can change until it is handed in and approved again.
+
+### What a handed-in or approved week locks
+
+While a week is **Waiting for approval** or **Approved**, and weeks are signed off:
+
+- Time on tasks in that week can't be added, changed, moved or deleted, from anywhere: the web app, timers, the shop floor, [API keys](/core/functional/account-security#api-keys) and AI assistants. Stopping a timer is always possible.
+- A task or project that holds hours of such a week can't be moved to the trash. Archive it, or have the week opened again first.
+- The person can't correct their own attendance of that week.
+
+Only approvers change it, with **Correct**, **Send back** or **Open again**.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| Clock in and out, see your own hours, hand in your week | **View people** (`people:read`) | Yes | Yes | Yes | Yes |
+| See everyone's attendance | **View attendance** (`attendance:read`) | No | No | Yes | Yes |
+| Add, correct, take out and check anyone's attendance | **Correct attendance** (`attendance:update`) | No | No | Yes | Yes |
+| See, approve, send back, open again and correct anyone's week | **Approve weeks** (`time_week:approve`) | No | No | Yes | Yes |
+| Turn attendance and weekly sign-off on or off | **Edit people** (`people:update`) | No | No | Yes | Yes |
+
+Managers always have these rights for the people below them. An [API key](/core/functional/account-security#api-keys) limited to some areas needs the **Attendance** area, also for your own hours.
+
+## Audit log, notifications and API
+
+The [audit log](/core/functional/audit-log) records corrections, exports and every step of a week: **Week handed in**, **Week taken back**, **Week approved**, **Week sent back**, **Week opened again** and **Approved time corrected**. Events and webhooks carry ids, times and hours, never a note or a reason.
+
+A [workspace automation](/core/functional/workspace-automation) rule can react when **A week of time is handed in**, **A week of time is approved** or **A week of time is sent back**.
+
+Everything here is in the API reference under [Attendance](/api-reference/endpoints/attendance/getClock) and [Time weeks](/api-reference/endpoints/time-weeks/listTimeWeeks).

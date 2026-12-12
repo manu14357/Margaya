@@ -54,7 +54,7 @@ A blind count hides quantities only on the count and on the Scan page. The **Sto
 
 ### Count with a file
 
-On a started count, **Export to CSV** saves the list of places. Fill in the `counted` column and bring it back with **Import results**. Rows with an empty `counted` cell are skipped. If the shelves were counted earlier, set **Counted at**, so that goods moved since then are left alone. The file is checked first, and either all rows are saved or none. The limit is 10,000 rows and 4 MB.
+On a started count, **Export to CSV** saves the list of places. Fill in the `counted` column and bring it back with **Import results**. Rows with an empty `counted` cell are skipped. Problems with the file are listed in your language. If the shelves were counted earlier, set **Counted at**, so that goods moved since then are left alone. The file is checked first, and either all rows are saved or none. The limit is 10,000 rows and 4 MB.
 
 ### Review and correct the stock
 
@@ -74,7 +74,7 @@ The **Scan** page is made for a phone, a tablet or a hand scanner. Open it from 
 
 | Job | What it does | Needs |
 | --- | --- | --- |
-| **Look up** | Shows what is in a location, or where an item is | **View stock** or **Count stock** |
+| **Look up** | Shows what is in a location, or where an item is | **View stock**, **Count stock** or **Move stock**. Without **View stock**, it shows where things are but no quantities |
 | **Move** | Moves an item to another location of the same site | **Move stock** |
 | **Count** | Enters results for a running count | **Count stock** |
 
@@ -112,4 +112,4 @@ Starting, finishing and posting a count happen on the count's own page.
 
 On a [shared device](/core/functional/shared-devices), Inventory has only the **Scan** page. People can look up and move stock and enter count results, as far as their role allows. Documents, adjustments, settings and the rest of a count need their own sign-in.
 
-A device that is limited to some projects has no Inventory, because stock doesn't belong to a project.
+A device that is limited to some projects can still look up where an item is and move stock to another location, because stock doesn't belong to a project. It sees no quantities, and the page says **Quantities are not shown here. You can still see where things are and move them.** Counting stays off on such a device: a count's list is the stock of a whole site.

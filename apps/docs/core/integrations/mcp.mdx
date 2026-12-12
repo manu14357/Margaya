@@ -293,6 +293,12 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; never returns costs; see [Production](/core/functional/production))
 - Work instructions (read only): `get_work_instruction` (needs the Production app on; see [Work instructions](/core/functional/work-instructions))
 - Lots (read only): `search_lots`, `get_lot`, `trace_lot` (needs the Lots app on; see [Lots and serial numbers](/core/functional/lots))
+- Customers (read only): `search_customers`, `get_customer` (needs the Sales or Service app on; never returns prices or tax details; see [Customers](/core/functional/customers))
+- Quotes (read only): `search_quotes`, `get_quote` (needs the Sales app on; never returns prices or costs; see [Sales](/core/functional/sales#quotes))
+- Sales orders (read only): `search_sales_orders`, `get_sales_order` (needs the Sales app on; never returns prices; see [Sales](/core/functional/sales#sales-orders))
+- Service jobs (read only): `search_service_jobs`, `get_service_job` (needs the Service app on; never returns prices, costs or contact details; see [Service](/core/functional/service))
+- Units at customers (read only): `search_service_units` (with what is in warranty today; needs the Service app on; see [Service](/core/functional/service#units))
+- People and skills (read only): `list_people_skills` (who can do which work, with levels and last days; names only; needs the People app on)
 - Approvals: `get_task_approvals`, `request_task_approval` (see [Approvals and locked tasks](/core/functional/approvals)). There is no tool to approve or reject: a decision is made by the named approver themself, in the app or through the API with their own session or API key.
 - Agents: `list_agents`, `run_agent`, `get_agent_run` (needs AI to be on for the workspace; see [AI agents](/core/functional/ai-agents))
 

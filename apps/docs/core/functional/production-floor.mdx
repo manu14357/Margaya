@@ -33,15 +33,23 @@ Planning needs **Edit work orders** (`work_order:update`). Everyone with **View 
 
 ## Open the shop floor
 
-Select **Shop floor** in the side panel of Production, or the button at the top of the **Queue** tab. The page has two views.
+Select **Shop floor** in the side panel of Production, or the button at the top of the **Queue** tab. The page has two views, **My work** and **Station**, and a third, **Schedule**, when [Scheduling](/core/functional/scheduling) is on and you may see the schedule.
+
+With [clocking in and out](/core/functional/attendance-and-weeks#clock-in-and-out) turned on, a bar at the top says whether you are clocked in and opens the clock.
 
 <Screenshot src="production/floor" alt="The Shop floor page on a tablet with My work and Station, a scan field, the operation that is running now and what was worked on lately" caption="The Shop floor page" />
 
 **My work** is for someone who moves between machines. It shows what is **Running now**, what is **Assigned to you** and what you **Worked on lately**.
 
-**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. Use **Change work center** when the device moves.
+**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. When the work center's [machine sends signals](/core/functional/maintenance#machines), its state shows too, such as **Running** or **Fault**. Use **Change work center** when the device moves.
 
 Work centers come from [Maintenance](/core/functional/maintenance#work-centers-and-processes). Without that module, use **My work** and scanning.
+
+### The schedule on the floor
+
+**Schedule** shows the [plan](/core/functional/scheduling) for each work center: what runs **Now** and what **Comes next**, with the time it should start, or **No time yet**. It opens on the work center where the staffing board puts you today, marked **You work here today**, or else on the one this device stands at. **Show every work center** shows them all, and **Show only this one** goes back. The view only reads the plan; it never changes the queue. Without a plan, work shows in the order of its queue.
+
+<Screenshot src="scheduling/floor" alt="The shop floor Schedule view on a tablet, listing what each work center runs next" caption="The schedule on the floor" />
 
 ### Scan to open work
 
@@ -82,6 +90,7 @@ The first start or report moves the order to **In progress**.
 | The work center is down | Maintenance has a [breakdown](/core/functional/maintenance) open for it | Wait for the repair, or have the work moved to another machine |
 | The work center is being maintained | Planned maintenance is under way | This is a warning. You can go on |
 | The pieces are on hold | Someone [held their serial numbers or batch](/core/functional/lots#hold-release-and-reject) | Ask quality to release them |
+| You don't have a skill the work needs | With [People](/core/functional/people#the-skill-check-on-the-floor) on, the operation needs a skill you don't have, that ran out, or at a higher level | Ask a supervisor. Someone with **Edit skills** can allow you to work without it. Some skills only warn |
 
 ## Report pieces
 
@@ -130,9 +139,19 @@ The last operation finishes the order. The pieces then go into stock and the ord
 
 **Open again** brings back an operation that was finished too early. It needs **Edit work orders** and isn't on shared devices.
 
+## When work stops
+
+When you pause work on an operation, the page asks **Why did work stop?**. Tap a reason, or write a few words in the note, and select **Save reason**. You can skip it, unless an admin turned on **Always ask why work stopped**: then the page asks before you go on. Pausing itself is never refused or held up. The reason can also come a moment later.
+
+While the operation stands still, it shows **Stopped** and since when. Select **Change why work stopped** to say more. Starting again, or finishing, ends the stop.
+
+Finishing, ending your shift, and a timer that stops because you start other work don't count as stops. You explain your own stops. Explaining someone else's needs **Edit work orders**.
+
+Admins add the reasons under the Production [Settings](/core/functional/production#reasons), as the kind **Stop**. Each order shows its **Stops** with the reason and how long work stood still, and the [dashboard](/core/functional/production#dashboard) adds them up under **Stops by reason**.
+
 ## When something is wrong
 
-There is no list of reasons for a stopped machine. Instead, report what is wrong, so someone can act on it. On the **Details** tab, under **Something wrong?**:
+Report what is wrong, so someone can act on it. On the **Details** tab, under **Something wrong?**:
 
 - **Report a machine problem** raises a [maintenance order](/core/functional/maintenance) for the work center. It shows when Maintenance is on and you may report problems.
 - **Report a quality issue** raises an [NCR](/core/functional/quality) about the order. It shows when Quality is on.
@@ -143,9 +162,11 @@ Pause your timer while you wait. Your time then says how long you really worked.
 
 On **My work**, **End my shift** stops all your running timers. It finishes nothing, so the next shift can carry on. **Today** shows how long you worked on orders today.
 
+With clocking in and out turned on, **End my shift** also [clocks you out](/core/functional/attendance-and-weeks#clock-in-and-out) at that moment.
+
 ## Without a connection
 
-If the connection drops while you are on an operation, keep working. Starting, pausing, reporting, finishing, answering steps and ending the shift are saved on the device. Margaya sends them when you are back online, with the time you tapped the button.
+If the connection drops while you are on an operation, keep working. Starting, pausing, saying why work stopped, reporting, finishing, answering steps and ending the shift are saved on the device. So are the answers, photos and finish of a [work instruction](/core/functional/work-instructions#follow-an-instruction). Margaya sends them when you are back online, with the time you tapped the button.
 
 A change can be refused later, for example when the order was paused in the meantime. The page then asks you to open the offline changes and settle it. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention).
 
@@ -153,7 +174,7 @@ Opening other orders, issuing material and taking back reports need a connection
 
 ## On a shared device
 
-On a [shared device](/core/functional/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page, follow work instructions, and issue and return material.
+On a [shared device](/core/functional/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page with its **Schedule**, say why work stopped, follow work instructions, issue and return material, and clock in and out.
 
 The order list, the queue, costs, settings, receiving finished goods and opening finished work again need a person's own sign-in. A device that is limited to some projects shows only the orders of those projects.
 
@@ -171,7 +192,7 @@ Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time
 | --- | --- | --- | --- | --- | --- |
 | Look at the queue and the shop floor | **View work orders** (`work_order:read`) | Yes | Yes | Yes | Yes |
 | Start, pause, report, answer steps, finish, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
-| Plan the queue, finish anyway, open again, take back other people's reports | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Plan the queue, finish anyway, open again, take back other people's reports, explain other people's stops | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
 | Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 
 You see only the operations of orders whose project you can see.

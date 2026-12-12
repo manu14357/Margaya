@@ -27,8 +27,23 @@ People who can manage workspace settings (Owners and Admins by default) manage w
 | A work order is released | Production | A work order is released |
 | A work order is completed | Production | A work order is completed |
 | A work order is cancelled | Production | A work order is cancelled |
+| A quote is sent | Sales | A quote goes out, by email, as a link or marked as sent |
+| A quote is accepted | Sales | The customer accepts all or part of a quote, online or written down by someone |
+| A quote is lost or declined | Sales | The customer declines a quote, or someone marks it lost |
+| A quote ends without an answer | Sales | A sent quote passes its last day |
+| A sales order is confirmed | Sales | An order is confirmed, after its approval if it needed one |
+| A sales order has fully shipped | Sales | The last of an order leaves |
+| A sales order is cancelled | Sales | An order is cancelled |
+| A sales order is late | Sales | A line of an order hasn't left by its promised date |
+| A service job is made | Service | A service job is created |
+| A service job is completed | Service | A service job is completed |
+| A service estimate is approved | Service | The customer approves an estimate, online or written down by someone |
+| A service estimate is declined | Service | The customer declines an estimate |
+| A customer return is authorized | Service | A return is authorized |
+| A customer return is received | Service | Goods of a return come in |
+| A customer return is closed | Service | A return is closed |
 
-NCR, inspection and work order triggers can be limited to some projects. A trigger whose app is turned off never fires.
+NCR, inspection, work order and service job triggers can be limited to some projects. A trigger whose app is turned off never fires.
 
 ## Actions
 
@@ -36,7 +51,7 @@ A rule runs one to five actions, in order:
 
 - **Create a task** in a project of the workspace, with a title, an optional description, priority and due date. The new task is linked to the record, so it shows under the record's tasks.
 - **Notify people**: chosen people and everyone with chosen workspace roles, with an optional message. Only people who can see the record are told.
-- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders, change requests and work orders have a task of their own; items, lots and recalls do not, so these actions do nothing for their triggers.
+- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders, change requests, work orders and service jobs have a task of their own; items, lots, recalls, quotes, sales orders and customer returns do not, so these actions do nothing for their triggers.
 
 Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
 
