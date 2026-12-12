@@ -7,6 +7,7 @@ import { errorResult, textResult } from "../utils/mcp-result.js";
 import { mcpToolAnnotations } from "./annotations.js";
 import { registerCustomerTools } from "./customer-tools.js";
 import { registerLotTools } from "./lot-tools.js";
+import { registerMachineTools } from "./machine-tools.js";
 import { mcpToolOutputSchema } from "./output.js";
 import { registerPeopleSkillTools } from "./people-skill-tools.js";
 import { registerPlanningTools } from "./planning-tools.js";
@@ -1862,6 +1863,12 @@ export function registerTools(
     run,
   });
   registerPeopleSkillTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerMachineTools<CallToolResult>({
     register: (name, config, callback) =>
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,

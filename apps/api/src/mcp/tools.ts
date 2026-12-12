@@ -11,6 +11,7 @@ import {
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
 import { registerCustomerTools } from "./customer-tools";
 import { registerLotTools } from "./lot-tools";
+import { registerMachineTools } from "./machine-tools";
 import { mcpToolOutputSchema, structuredOf } from "./output";
 import { registerPeopleSkillTools } from "./people-skill-tools";
 import { registerPlanningTools } from "./planning-tools";
@@ -2077,6 +2078,7 @@ export function registerMcpTools(
   // Batches and serial numbers: the same file as the package's.
   registerLotTools({ register: registerTool, client, run });
   registerPeopleSkillTools({ register: registerTool, client, run });
+  registerMachineTools({ register: registerTool, client, run });
   registerCustomerTools({ register: registerTool, client, run });
   registerSalesOrderTools({ register: registerTool, client, run });
   registerSalesQuoteTools({ register: registerTool, client, run });

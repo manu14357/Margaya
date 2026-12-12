@@ -297,6 +297,7 @@ describe("the MCP tool files", () => {
       "./annotations",
       "./customer-tools",
       "./lot-tools",
+      "./machine-tools",
       "./output",
       "./people-skill-tools",
       "./planning-tools",
@@ -312,6 +313,7 @@ describe("the MCP tool files", () => {
     ]);
     expect(imports(source("customer-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("lot-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("machine-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("planning-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("people-skill-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("purchasing-tools.ts"))).toEqual(["zod"]);

@@ -6,12 +6,12 @@
 		"url": "https://github.com/manu14357/Margaya",
 		"source": "github"
 	},
-	"version": "1.6.0",
+	"version": "1.7.0",
 	"packages": [
 		{
 			"registryType": "npm",
 			"identifier": "@margaya/mcp",
-			"version": "1.6.0",
+			"version": "1.7.0",
 			"transport": {
 				"type": "stdio"
 			},

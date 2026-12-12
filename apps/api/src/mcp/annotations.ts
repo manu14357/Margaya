@@ -91,6 +91,9 @@ const READ_ONLY = new Set([
   "trace_lot",
   // Who can do which work (People app).
   "list_people_skills",
+  // Machines that send signals (Maintenance app).
+  "list_machines",
+  "get_machine_state",
   // Customers (Sales and Service apps).
   "search_customers",
   "get_customer",

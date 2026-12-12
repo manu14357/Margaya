@@ -167,6 +167,7 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Service jobs (read only): `search_service_jobs`, `get_service_job` (needs the Service app on; never returns prices, costs or contact details)
 - Products at customers (read only): `search_service_units` (with what is in warranty today; needs the Service app on)
 - People and skills (read only): `list_people_skills` (who can do which work, with levels and last days; names only; needs the People app on)
+- Machines (read only): `list_machines` (each machine's state now, since when and when it was last heard), `get_machine_state` (a work center's machine: minutes running, idle, down and offline per day, stops and faults); never keys; needs machine_signal:read and the Maintenance app on
 - Work instructions (read only): `get_work_instruction` (needs the Production app on)
 - Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`

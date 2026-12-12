@@ -1,6 +1,6 @@
 {
-	"version": "1.6.0",
-	"sha256": "826ede470668b617e6bd9306a70ab4d4cf78c7a2f896e5d811bc1b13aab7a18d",
+	"version": "1.7.0",
+	"sha256": "54b03038a8c6080a7070bb6dd2fada7976dcd38ba29f343ddd13a725088174ce",
 	"tools": {
 		"add_module_link": "530f7f39c3d4e056",
 		"add_whiteboard_sticky": "77f80a40064c74a6",
@@ -42,6 +42,7 @@
 		"get_item_bom": "4e03c1741cca7b92",
 		"get_item_stock": "afff49b96a688d05",
 		"get_lot": "f5ab9c2fd109a105",
+		"get_machine_state": "ab9a8aab551a0e77",
 		"get_module": "c42a2b78e2fdff56",
 		"get_page": "c2547c557b44d3d6",
 		"get_project": "6f8a56dab4351f0e",
@@ -69,6 +70,7 @@
 		"list_inspections": "53fc9742e77fa4fe",
 		"list_intake_items": "79aa5e5765f50a40",
 		"list_item_used_in": "eb04405c4de66468",
+		"list_machines": "90c28d04a7e7625c",
 		"list_module_tasks": "57726b3ae4c1c0dd",
 		"list_modules": "981de61551da98d5",
 		"list_notifications": "e904126106d8cca6",
