@@ -20,6 +20,11 @@ export const approvalPolicySchema = z
       description: "Named approvers who have left the workspace since.",
     }),
     approverRoles: z.array(z.string()),
+    approverDepartments: z
+      .array(z.object({ id: z.string(), name: z.string() }))
+      .openapi({
+        description: "Their people and their lead are asked.",
+      }),
     requiredCount: z.number().int().nullable(),
     ordered: z.boolean(),
     active: z.boolean(),

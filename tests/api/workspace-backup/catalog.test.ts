@@ -22,6 +22,10 @@ const LOOKS_SECRET_BUT_IS_NOT = new Set([
   // Whether an instruction step's check passed.
   "work_order_step_record.passed",
   "work_instruction_step_record.passed",
+  // Whether a People profile field is private: a flag, not its value.
+  "member_field.is_private",
+  // A manager's notes on a profile: workspace data, restored with it.
+  "member_profile.private_notes",
 ]);
 const SECRET_LIKE =
   /pass|secret|token|api_?key|hash|session|credential|private|signing/i;

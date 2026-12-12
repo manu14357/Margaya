@@ -1,6 +1,5 @@
 import { compareDecimal } from "@margaya/apps";
 import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
-import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   itemTable,
@@ -14,13 +13,17 @@ import { unitFactor } from "../inventory/catalog";
 import { publishPurchasingChange, recordEvent } from "../purchasing/platform";
 import { SUPPLIER_RECORD_TYPE } from "../purchasing/types";
 import {
+  type CellProblem,
   type CheckedRow,
+  CodedError,
+  cellProblem,
   type ImportAction,
   type ImportColumn,
   parseImportTable,
   type RecordImportDefinition,
   type RecordImportReport,
   runRecordImport,
+  thrownProblem,
 } from "../record-import";
 import type { Transaction } from "../utils/posting";
 import { cleanCurrency, cleanLine, isForeignKeyViolation } from "./clean";
@@ -159,8 +162,6 @@ type Context = {
   /** How many of the groups are new to the list. */
   added: number;
 };
-
-type Problem = { column: Column | null; message: string };
 
 export type SupplierItemImportReport = RecordImportReport & {
   existing: ImportMode;
@@ -306,32 +307,26 @@ function findItem(
   cells: Cells,
   context: Context,
   present: ReadonlySet<Column>,
-): Item | Problem {
+): Item | CellProblem {
   const number = cells.item_number;
   if (!number) {
     const part = cells.supplier_part_number;
     if (!part) {
-      return {
-        column: "item_number",
-        message: "Every row needs the item's number",
-      };
+      return cellProblem("item_number", "required");
     }
     const found = context.byPartNumber.get(token(part)) ?? [];
     if (found.length === 1 && found[0]) return found[0];
-    return {
-      column: "supplier_part_number",
-      message:
-        found.length === 0
-          ? `No item of this supplier has the part number ${part}; give the item_number`
-          : `${found.length} items of this supplier have the part number ${part}; give the item_number`,
-    };
+    return cellProblem(
+      "supplier_part_number",
+      found.length === 0 ? "part_number_unknown" : "part_number_ambiguous",
+      { value: part, count: found.length },
+    );
   }
   const all = context.items.get(token(number)) ?? [];
   if (all.length === 0) {
-    return {
-      column: "item_number",
-      message: `No item has the number ${number}`,
-    };
+    return cellProblem("item_number", "item_number_unknown", {
+      value: number,
+    });
   }
   const revision = cells.item_revision;
   let found = all.filter((item) => token(item.revision) === token(revision));
@@ -341,12 +336,9 @@ function findItem(
     found = all.filter((item) => item.current);
   }
   if (found.length === 0) {
-    return {
-      column: "item_revision",
-      message: revision
-        ? `${number} has no revision ${revision}`
-        : `${number} has no current revision; give the item_revision`,
-    };
+    return revision
+      ? cellProblem("item_revision", "revision_unknown", { number, revision })
+      : cellProblem("item_revision", "revision_no_current", { number });
   }
   // A part and a consumable may share a number: the one on the list wins.
   if (found.length > 1) {
@@ -355,25 +347,17 @@ function findItem(
   }
   const [item] = found;
   if (!item || found.length > 1) {
-    return {
-      column: "item_number",
-      message: `${found.length} items have the number ${number}; add this one on the supplier's page`,
-    };
+    return cellProblem("item_number", "item_ambiguous", { number });
   }
   return item;
 }
 
-function reader(problems: Problem[]) {
+function reader(problems: CellProblem[]) {
   return <Value>(column: Column, run: () => Value): Value | undefined => {
     try {
       return run();
     } catch (error) {
-      const text = error instanceof HTTPException ? error.message : "Not valid";
-      // The problem names its column already.
-      const message = text.startsWith(`${column}: `)
-        ? text.slice(column.length + 2)
-        : text;
-      problems.push({ column, message });
+      problems.push(thrownProblem(column, error));
       return undefined;
     }
   };
@@ -398,13 +382,16 @@ async function readUnit(
   context: Context,
   item: Item,
   link: Link | null,
-  problems: Problem[],
+  problems: CellProblem[],
 ): Promise<Pick<Fields, "purchaseUnitId" | "conversionFactor">> {
   if (cells.item_unit && token(cells.item_unit) !== token(item.unitCode)) {
-    problems.push({
-      column: "item_unit",
-      message: `${labelOf(item)} is kept in ${item.unitCode}, not in ${cells.item_unit}`,
-    });
+    problems.push(
+      cellProblem("item_unit", "kept_in_other_unit", {
+        item: labelOf(item),
+        unit: item.unitCode,
+        typed: cells.item_unit,
+      }),
+    );
   }
   if (!cells.purchase_unit && !cells.units_per_purchase_unit) return {};
   const given = cells.units_per_purchase_unit
@@ -421,20 +408,23 @@ async function readUnit(
   if (cells.purchase_unit) {
     const unit = context.units.get(token(cells.purchase_unit));
     if (!unit) {
-      problems.push({
-        column: "purchase_unit",
-        message: `No unit has the code ${cells.purchase_unit}`,
-      });
+      problems.push(
+        cellProblem("purchase_unit", "not_found", {
+          value: cells.purchase_unit,
+        }),
+      );
       return {};
     }
     unitId = unit.id === item.unitId ? null : unit.id;
   }
   if (!unitId) {
     if (given && compareDecimal(given, "1", 12) !== 0) {
-      problems.push({
-        column: "units_per_purchase_unit",
-        message: `Give the purchase_unit that holds ${cells.units_per_purchase_unit} ${item.unitCode}`,
-      });
+      problems.push(
+        cellProblem("units_per_purchase_unit", "purchase_unit_needed", {
+          quantity: cells.units_per_purchase_unit,
+          unit: item.unitCode,
+        }),
+      );
       return {};
     }
     return { purchaseUnitId: null, conversionFactor: "1" };
@@ -445,10 +435,12 @@ async function readUnit(
       ? link.conversionFactor
       : await factorBetween(context, unitId, item.unitId));
   if (!factor) {
-    problems.push({
-      column: "units_per_purchase_unit",
-      message: `Say how many ${item.unitCode} one ${cells.purchase_unit} holds`,
-    });
+    problems.push(
+      cellProblem("units_per_purchase_unit", "units_held_needed", {
+        unit: item.unitCode,
+        purchaseUnit: cells.purchase_unit,
+      }),
+    );
     return {};
   }
   return { purchaseUnitId: unitId, conversionFactor: factor };
@@ -460,7 +452,7 @@ async function readFields(
   context: Context,
   item: Item,
   link: Link | null,
-  problems: Problem[],
+  problems: CellProblem[],
 ): Promise<Fields> {
   const attempt = reader(problems);
   const fields: Fields = await readUnit(cells, context, item, link, problems);
@@ -487,10 +479,12 @@ async function readFields(
     if (Number.isInteger(days) && days >= 0 && days <= MAX_LEAD_TIME_DAYS) {
       fields.leadTimeDays = days;
     } else {
-      problems.push({
-        column: "lead_time_days",
-        message: `A whole number of days from 0 to ${MAX_LEAD_TIME_DAYS}`,
-      });
+      problems.push(
+        cellProblem("lead_time_days", "whole_number", {
+          min: 0,
+          max: MAX_LEAD_TIME_DAYS,
+        }),
+      );
     }
   }
   for (const column of ["preferred", "active"] as const) {
@@ -498,7 +492,7 @@ async function readFields(
     const word = token(cells[column]);
     if (YES.has(word)) fields[column] = true;
     else if (NO.has(word)) fields[column] = false;
-    else problems.push({ column, message: "Write true or false" });
+    else problems.push(cellProblem(column, "yes_no"));
   }
   return fields;
 }
@@ -514,7 +508,7 @@ function isCalendarDate(value: string) {
 function readPrice(
   cells: Cells,
   context: Context,
-  problems: Problem[],
+  problems: CellProblem[],
 ): Price | null {
   if (!cells.unit_price) {
     // A currency alone says nothing: many files have it on every row.
@@ -522,10 +516,9 @@ function readPrice(
       (column) => cells[column],
     );
     if (orphan) {
-      problems.push({
-        column: "unit_price",
-        message: `The row has a ${orphan} but no unit_price`,
-      });
+      problems.push(
+        cellProblem("unit_price", "price_missing", { name: orphan }),
+      );
     }
     return null;
   }
@@ -541,10 +534,7 @@ function readPrice(
   );
   const validFrom = cells.valid_from || null;
   if (validFrom && !isCalendarDate(validFrom)) {
-    problems.push({
-      column: "valid_from",
-      message: "Write the date as YYYY-MM-DD",
-    });
+    problems.push(cellProblem("valid_from", "not_date"));
   }
   if (!unitPrice || !minQuantity || !currency) return null;
   return { minQuantity, unitPrice, currency, validFrom };
@@ -579,7 +569,7 @@ function refuseChanges(
   fields: Fields,
   { item, link }: Group,
   context: Context,
-  problems: Problem[],
+  problems: CellProblem[],
 ) {
   const unitChanged = "purchaseUnitId" in fields;
   if (
@@ -587,17 +577,22 @@ function refuseChanges(
     link.prices.size > 0 &&
     (unitChanged || "conversionFactor" in fields)
   ) {
-    problems.push({
-      column: unitChanged ? "purchase_unit" : "units_per_purchase_unit",
-      message: `${labelOf(item)} has saved prices per purchase unit; change the unit on the supplier's page`,
-    });
+    problems.push(
+      cellProblem(
+        unitChanged ? "purchase_unit" : "units_per_purchase_unit",
+        "unit_has_prices",
+        { item: labelOf(item) },
+      ),
+    );
   }
   const other = context.preferredElsewhere.get(item.id);
   if (fields.preferred && other) {
-    problems.push({
-      column: "preferred",
-      message: `${other} is the preferred supplier of ${labelOf(item)}; leave preferred empty, or change it on the supplier's page`,
-    });
+    problems.push(
+      cellProblem("preferred", "preferred_elsewhere", {
+        supplier: other,
+        item: labelOf(item),
+      }),
+    );
   }
 }
 
@@ -606,7 +601,7 @@ async function startGroup(
   cells: Cells,
   item: Item,
   context: Context,
-  problems: Problem[],
+  problems: CellProblem[],
 ): Promise<{ group: Group; fields: Fields }> {
   const link = context.links.get(item.id) ?? null;
   const given = await readFields(cells, context, item, link, problems);
@@ -626,10 +621,9 @@ async function startGroup(
   if (!link) {
     context.added += 1;
     if (context.links.size + context.added > MAX_SUPPLIER_ITEMS) {
-      problems.push({
-        column: null,
-        message: `A supplier has at most ${MAX_SUPPLIER_ITEMS} items`,
-      });
+      problems.push(
+        cellProblem(null, "too_many_items", { max: MAX_SUPPLIER_ITEMS }),
+      );
     }
   }
   return { group, fields };
@@ -640,16 +634,18 @@ function priceToWrite(
   cells: Cells,
   { item, link, prices, ...group }: Group,
   context: Context,
-  problems: Problem[],
+  problems: CellProblem[],
 ): { price: Price | null; change: "new" | "changed" | null } {
   const price = readPrice(cells, context, problems);
   if (!price) return { price: null, change: null };
   const key = priceKey(price);
   if (prices.has(key)) {
-    problems.push({
-      column: "from_quantity",
-      message: `${labelOf(item)} has this quantity twice in ${price.currency}`,
-    });
+    problems.push(
+      cellProblem("from_quantity", "quantity_repeated", {
+        item: labelOf(item),
+        currency: price.currency,
+      }),
+    );
   }
   prices.add(key);
   const saved = link?.prices.get(key);
@@ -659,10 +655,12 @@ function priceToWrite(
       : { price: null, change: null };
   }
   if ((link?.prices.size ?? 0) + group.newPrices + 1 > MAX_PRICE_BREAKS) {
-    problems.push({
-      column: "from_quantity",
-      message: `${labelOf(item)} would have more than ${MAX_PRICE_BREAKS} price breaks`,
-    });
+    problems.push(
+      cellProblem("from_quantity", "too_many_price_breaks", {
+        item: labelOf(item),
+        max: MAX_PRICE_BREAKS,
+      }),
+    );
   }
   return { price, change: "new" };
 }
@@ -675,7 +673,7 @@ async function checkRow(
 ) {
   const item = findItem(cells, context, present);
   if (!("id" in item)) return { ok: false as const, problems: [item] };
-  const problems: Problem[] = [];
+  const problems: CellProblem[] = [];
   let group = context.groups.get(item.id);
   let fields: Fields = {};
   if (group) {
@@ -683,10 +681,9 @@ async function checkRow(
       const value = cells[column];
       const first = group.first[column];
       if (!value || token(value) === token(first)) continue;
-      problems.push({
-        column,
-        message: `${labelOf(item)} has ${first || "nothing"} here in its first row; the rows of one item must agree`,
-      });
+      problems.push(
+        cellProblem(column, "rows_disagree", { item: labelOf(item) }),
+      );
     }
   } else {
     ({ group, fields } = await startGroup(cells, item, context, problems));
@@ -712,10 +709,7 @@ async function checkRow(
 }
 
 const stale = () =>
-  new HTTPException(409, {
-    message:
-      "This supplier's items or prices were changed after the file was checked. Check the file again.",
-  });
+  new CodedError("list_changed_since_check", {}, undefined, 409);
 
 // "updated" is the supplier itself: blank currencies were read as its own.
 const ITEM_ACTIONS = [

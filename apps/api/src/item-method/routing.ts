@@ -18,6 +18,7 @@ import {
   workCenterTable,
   workInstructionTable,
 } from "../database/schema";
+import { loadSkill } from "../skill/skills";
 import { assertSameSet, positiveDecimal, unreleasedUseProblem } from "./lines";
 import {
   MAX_OPERATIONS_PER_METHOD,
@@ -49,6 +50,7 @@ export type OperationInput = {
   inspectionChecklistId?: string | null;
   workInstructionId?: string | null;
   workInstructionRequired?: boolean;
+  skillId?: string | null;
 };
 
 const MAX_MINUTES = "1000000";
@@ -76,6 +78,7 @@ export async function assertInWorkspace(
     processId?: string | null;
     workCenterId?: string | null;
     inspectionChecklistId?: string | null;
+    skillId?: string | null;
   },
   checklistAccess: {
     /** The caller's restricted projects: their checklists are unknown. */
@@ -115,6 +118,7 @@ export async function assertInWorkspace(
       });
     }
   }
+  if (values.skillId) await loadSkill(tx, workspaceId, values.skillId);
   if (values.inspectionChecklistId) {
     const [row] = await tx
       .select({
@@ -195,6 +199,7 @@ function operationValues(input: Partial<OperationInput>) {
   if (input.workInstructionRequired !== undefined) {
     set.workInstructionRequired = input.workInstructionRequired;
   }
+  if (input.skillId !== undefined) set.skillId = input.skillId;
   // Nothing to follow, nothing to require.
   if (input.workInstructionId === null) set.workInstructionRequired = false;
   // A work center picked from the list replaces typed text, and back.

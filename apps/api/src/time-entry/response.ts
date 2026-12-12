@@ -29,6 +29,10 @@ export const timeEntrySchema = z
         "What was done at the operation: setup, labour, or machine, which belongs to the work center and has no user. Null for time on a task alone.",
     }),
     workCenterId: z.string().nullable(),
+    correctsId: z.string().nullable().openapi({
+      description:
+        "Set on a correction of approved time: the entry it corrects. Its duration is the difference and can be below zero, so sums stay right.",
+    }),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })
@@ -40,6 +44,10 @@ export const timeEntryListSchema = z.array(
       userName: z.string().nullable(),
       operationName: z.string().nullable(),
       workCenterName: z.string().nullable(),
+      locked: z.boolean().openapi({
+        description:
+          "In a week that was handed in or approved (People app): it can't be changed or deleted.",
+      }),
     })
     .openapi("TimeEntryWithUser"),
 );

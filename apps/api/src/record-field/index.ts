@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { assertRecordAccess } from "../app-record/access";
+import { assertRecordAccess, assertRecordTypeOn } from "../app-record/access";
 import { getAppRecordType, type PermissionMap } from "../app-record/registry";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
 import { publishEvent } from "../events";
@@ -18,7 +18,6 @@ import {
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { appDisabledError, isWorkspaceAppEnabled } from "../workspace-app/gate";
 import {
   deletedSchema,
   recordFieldDefinitionListSchema,
@@ -86,9 +85,7 @@ async function assertRecordType(
   if (!(await hasWorkspacePermission(c, permission))) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
   }
-  if (!(await isWorkspaceAppEnabled(workspaceId, definition.appKey))) {
-    throw appDisabledError(definition.appKey);
-  }
+  await assertRecordTypeOn(workspaceId, definition);
   return definition;
 }
 

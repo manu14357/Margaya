@@ -30,9 +30,10 @@ import {
   readViewFilters,
 } from "../view/normalize";
 import type { ViewDisplay, ViewDisplayProperties } from "../view/types";
+import { canShowSchedule, scheduleSlide } from "./schedule-slide";
 import { tileStatus, tileValues } from "./tiles";
 import { hashWallboardToken, isWallboardTokenShape } from "./token";
-import type { WallboardSlide } from "./types";
+import type { WALLBOARD_LAYOUTS, WallboardSlide } from "./types";
 import { slideWorkCenters, workCenterQueue } from "./work-center";
 
 // What a screen shows (no session; the token is the only credential). Every
@@ -55,7 +56,7 @@ const LAST_SEEN_STEP_MS = 60_000;
 const CACHE_TTL_MS = 10_000;
 const CACHE_MAX = 200;
 
-export type ScreenLayout = "board" | "list" | "table" | "calendar" | "queue";
+export type ScreenLayout = (typeof WALLBOARD_LAYOUTS)[number];
 type ScreenField =
   | "key"
   | "status"
@@ -236,12 +237,17 @@ async function availableSlides(
   screen: ResolvedScreen,
 ): Promise<AvailableSlide[]> {
   const { slides, workspaceId } = screen.wallboard;
-  const [views, centers] = await Promise.all([
+  const owner = { workspaceId, ownerId: screen.ownerId };
+  const [views, centers, schedule] = await Promise.all([
     slideViews(screen),
-    slideWorkCenters(slides, { workspaceId, ownerId: screen.ownerId }),
+    slideWorkCenters(slides, owner),
+    canShowSchedule(slides, owner),
   ]);
   return slides.flatMap((slide, index): AvailableSlide[] => {
     if (slide.source === "board") return [{ index, slide, view: null }];
+    if (slide.source === "schedule") {
+      return schedule ? [{ index, slide, view: null }] : [];
+    }
     if (slide.source === "work_center") {
       const workCenter = centers.get(slide.workCenterId ?? "");
       return workCenter ? [{ index, slide, view: null, workCenter }] : [];
@@ -285,7 +291,11 @@ export async function getScreen(screen: ResolvedScreen) {
           index,
           source: slide.source,
           name: workCenter ?? view?.name ?? null,
-          layout: workCenter ? ("queue" as const) : layoutOf(view),
+          layout: workCenter
+            ? ("queue" as const)
+            : slide.source === "schedule"
+              ? ("schedule" as const)
+              : layoutOf(view),
           dwellSeconds: slide.dwellSeconds,
         })),
         tiles: tiles.map((tile) => {
@@ -499,6 +509,23 @@ export async function getScreenSlide(screen: ResolvedScreen, index: number) {
           columns: [],
           groups: [],
           queue,
+        };
+      }
+      if (found.slide.source === "schedule") {
+        const { total, schedule } = await scheduleSlide({
+          ...wallboard,
+          ownerId: screen.ownerId,
+        });
+        return {
+          index,
+          name: null,
+          layout: "schedule" as const,
+          groupBy: null,
+          today: zonedDay(new Date(), screen.timeZone),
+          totalCount: total,
+          columns: [],
+          groups: [],
+          schedule,
         };
       }
       const layout = layoutOf(view);

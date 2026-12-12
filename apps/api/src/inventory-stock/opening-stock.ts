@@ -39,7 +39,12 @@ import {
   newLotProblems,
 } from "../lot/rules";
 import { findLotsByNumber, isTracked } from "../lot/service";
-import { type RecordImportReport, runRecordImport } from "../record-import";
+import {
+  type CellProblem,
+  cellProblem,
+  type RecordImportReport,
+  runRecordImport,
+} from "../record-import";
 import {
   assertPreflight,
   type PostingProblem,
@@ -178,50 +183,42 @@ async function loadCatalog(workspaceId: string) {
 }
 type Catalog = Awaited<ReturnType<typeof loadCatalog>>;
 
-type Problem = { column: string | null; message: string };
-
 function findItem(
   cells: Record<ColumnKey, string>,
   catalog: Catalog,
-): CatalogItem | Problem {
+): CatalogItem | CellProblem {
   const number = cells.item.trim();
-  if (!number) return { column: "item", message: "Name the item" };
+  if (!number) return cellProblem("item", "required");
   let found = catalog.byNumber.get(keyOf(number)) ?? [];
   if (cells.kind) {
     found = found.filter((item) => item.kind === keyOf(cells.kind));
   }
   if (found.length === 0) {
-    return { column: "item", message: `No item has the number ${number}` };
+    return cellProblem("item", "not_found", { value: number });
   }
   if (cells.revision) {
     const revision = keyOf(cells.revision);
     found = found.filter((item) => keyOf(item.revision) === revision);
     if (found.length === 0) {
-      return {
-        column: "revision",
-        message: `${number} has no revision ${cells.revision}`,
-      };
+      return cellProblem("revision", "revision_unknown", {
+        number,
+        revision: cells.revision,
+      });
     }
   } else {
     found = found.filter((item) => item.isCurrentRevision);
   }
   const [item, ...others] = found;
   if (!item) {
-    return {
-      column: "revision",
-      message: `${number} has no current revision; name one`,
-    };
+    return cellProblem("revision", "revision_no_current", { number });
   }
   if (others.length > 0) {
-    return {
-      column: "kind",
-      message: `Several items have the number ${number}; add a kind column`,
-    };
+    return cellProblem("kind", "kind_needed", { number });
   }
   return item;
 }
 
-const isProblem = (value: object): value is Problem => "message" in value;
+const isProblem = (value: object): value is CellProblem => "message" in value;
 
 /** A typed quantity in the item's own unit, or why it can't be. */
 function convert(
@@ -234,30 +231,23 @@ function convert(
       OpeningRow,
       "quantity" | "enteredQuantity" | "enteredUnitId" | "conversionFactor"
     >
-  | Problem {
-  if (/^-\d/.test(typed)) {
-    return { column: "quantity", message: "Write a number above zero" };
-  }
+  | CellProblem {
+  if (/^-\d/.test(typed)) return cellProblem("quantity", "positive_number");
   if (!isDecimalString(typed) || !/^\d{1,12}(\.\d+)?$/.test(typed)) {
-    return {
-      column: "quantity",
-      message: "Write a number with a point for decimals, like 1250.5",
-    };
+    return cellProblem("quantity", "not_number");
   }
   if (compareDecimal(typed, "0") <= 0) {
-    return { column: "quantity", message: "Write a number above zero" };
+    return cellProblem("quantity", "positive_number");
   }
   const unit = unitCode
     ? catalog.unitByCode.get(unitCodeKey(unitCode))
     : { id: item.unitId, code: item.unitCode, decimals: item.unitDecimals };
-  if (!unit) {
-    return { column: "unit", message: `No unit has the code ${unitCode}` };
-  }
+  if (!unit) return cellProblem("unit", "not_found", { value: unitCode });
   if (decimalPlaces(typed) > unit.decimals) {
-    return {
-      column: "quantity",
-      message: `A quantity in ${unit.code} has at most ${unit.decimals} decimal places`,
-    };
+    return cellProblem("quantity", "unit_decimals", {
+      unit: unit.code,
+      decimals: unit.decimals,
+    });
   }
   if (unit.id === item.unitId) {
     return {
@@ -269,23 +259,24 @@ function convert(
   }
   const path = conversionPath(unit.id, item.unitId, catalog.conversions);
   if (!path) {
-    return {
-      column: "unit",
-      message: `There is no conversion from ${unit.code} to ${item.unitCode}, the unit of ${stockItemLabel(item)}`,
-    };
+    return cellProblem("unit", "no_conversion", {
+      from: unit.code,
+      to: item.unitCode,
+      item: stockItemLabel(item),
+    });
   }
   const quantity = scaleByFactors(typed, path);
   if (
     item.unitDimension === "count" &&
     decimalPlaces(quantity) > item.unitDecimals
   ) {
-    return {
-      column: "quantity",
-      message: `${typed} ${unit.code} is ${quantity} ${item.unitCode}, which is not a whole quantity`,
-    };
+    return cellProblem("quantity", "not_whole", {
+      typed: `${typed} ${unit.code}`,
+      quantity: `${quantity} ${item.unitCode}`,
+    });
   }
   if (compareDecimal(quantity, "0") <= 0) {
-    return { column: "quantity", message: "Too small for the item's unit" };
+    return cellProblem("quantity", "too_small");
   }
   return {
     quantity,
@@ -299,44 +290,29 @@ function lotProblems(
   item: CatalogItem,
   cells: Record<ColumnKey, string>,
   quantity: string | null,
-): Problem[] {
+): CellProblem[] {
   const label = stockItemLabel(item);
   if (!isTracked(item)) {
     return cells.lot || cells.expires_on
       ? [
-          {
-            column: cells.lot ? "lot" : "expires_on",
-            message: `${label} is not tracked by batch or serial number`,
-          },
+          cellProblem(cells.lot ? "lot" : "expires_on", "not_tracked", {
+            item: label,
+          }),
         ]
       : [];
   }
-  const problems: Problem[] = [];
+  const problems: CellProblem[] = [];
   const serial = item.tracking === "serial";
   if (!cells.lot) {
-    problems.push({
-      column: "lot",
-      message: serial
-        ? `Name the serial number of ${label}`
-        : `Name the batch of ${label}`,
-    });
+    problems.push(cellProblem("lot", "lot_missing", { item: label }));
   } else if (cells.lot.length > MAX_LOT_NUMBER) {
-    problems.push({
-      column: "lot",
-      message: `At most ${MAX_LOT_NUMBER} characters`,
-    });
+    problems.push(cellProblem("lot", "too_long", { max: MAX_LOT_NUMBER }));
   }
   if (cells.expires_on && !isCalendarDay(cells.expires_on)) {
-    problems.push({
-      column: "expires_on",
-      message: "Write the date as YYYY-MM-DD",
-    });
+    problems.push(cellProblem("expires_on", "not_date"));
   }
   if (serial && quantity !== null && compareDecimal(quantity, "1") !== 0) {
-    problems.push({
-      column: "quantity",
-      message: "A serial number is one piece; give each its own row",
-    });
+    problems.push(cellProblem("quantity", "serial_one_piece"));
   }
   return problems;
 }
@@ -347,40 +323,40 @@ function checkRow(
   placed: Set<string>,
 ):
   | { ok: true; action: "create"; value: OpeningRow }
-  | { ok: false; problems: Problem[] } {
-  const problems: Problem[] = [];
+  | { ok: false; problems: CellProblem[] } {
+  const problems: CellProblem[] = [];
   const item = findItem(cells, catalog);
   if (isProblem(item)) return { ok: false, problems: [item] };
   const notStocked = notStockedProblem(item);
   if (notStocked) {
-    problems.push({ column: "item", message: notStocked.message });
+    problems.push(
+      cellProblem("item", "not_kept_in_stock", { item: stockItemLabel(item) }),
+    );
   }
   const onlySite = catalog.sites.length === 1 ? catalog.sites[0] : undefined;
   const site = cells.site ? catalog.siteByKey.get(keyOf(cells.site)) : onlySite;
   if (!site) {
-    problems.push({
-      column: "site",
-      message: cells.site ? `No site is called ${cells.site}` : "Name the site",
-    });
+    problems.push(
+      cells.site
+        ? cellProblem("site", "not_found", { value: cells.site })
+        : cellProblem("site", "required"),
+    );
   }
   const bin = cells.location
     ? catalog.binByCode.get(keyOf(cells.location))
     : null;
   if (bin === undefined) {
-    problems.push({
-      column: "location",
-      message: `No stock location has the code ${cells.location}`,
-    });
+    problems.push(
+      cellProblem("location", "not_found", { value: cells.location }),
+    );
   } else if (bin && site && bin.siteId !== site.id) {
-    problems.push({
-      column: "location",
-      message: `${bin.code} belongs to another site`,
-    });
+    problems.push(
+      cellProblem("location", "location_other_site", { location: bin.code }),
+    );
   } else if (bin && !bin.active) {
-    problems.push({
-      column: "location",
-      message: `${bin.code} is turned off; it takes no new stock`,
-    });
+    problems.push(
+      cellProblem("location", "location_off", { location: bin.code }),
+    );
   }
   const converted = convert(cells.quantity, cells.unit, item, catalog);
   if (isProblem(converted)) problems.push(converted);
@@ -392,7 +368,7 @@ function checkRow(
     ),
   );
   if (cells.note.length > 2_000) {
-    problems.push({ column: "note", message: "At most 2000 characters" });
+    problems.push(cellProblem("note", "too_long", { max: 2_000 }));
   }
   if (site && bin !== undefined) {
     const lot = isTracked(item) ? keyOf(cells.lot) : "";
@@ -401,13 +377,13 @@ function checkRow(
         ? `${item.id}|${lot}`
         : `${item.id}|${site.id}|${bin?.id ?? ""}|${lot}`;
     if (placed.has(place) && (lot || !isTracked(item))) {
-      problems.push({
-        column: lot ? "lot" : null,
-        message:
-          item.tracking === "serial"
-            ? `Serial number ${cells.lot} is on an earlier row`
-            : `${stockItemLabel(item)}${lot ? `, batch ${cells.lot},` : ""} is in this place on an earlier row; put the total on one row`,
-      });
+      problems.push(
+        item.tracking === "serial"
+          ? cellProblem("lot", "serial_repeated", { lot: cells.lot })
+          : cellProblem(lot ? "lot" : null, "place_repeated", {
+              item: `${stockItemLabel(item)}${lot ? ` (${cells.lot})` : ""}`,
+            }),
+      );
     }
     placed.add(place);
   }
@@ -495,7 +471,9 @@ async function importedAs(
 }
 
 const repeated = (numbers: readonly string[]) =>
-  `This file was imported already, as ${numbers.slice(0, 3).join(", ")}${numbers.length > 3 ? "…" : ""}. Void ${numbers.length > 1 ? "those documents" : "that document"} first to import it again.`;
+  cellProblem(null, "imported_already", {
+    documents: `${numbers.slice(0, 3).join(", ")}${numbers.length > 3 ? "…" : ""}`,
+  });
 
 /** Opening stock on top of stock that is there already is worth a question. */
 async function alreadyStocked(
@@ -676,9 +654,9 @@ export async function importOpeningStock(input: {
   if (report.problems.length > 0) return answer;
   const batches = openingBatches(rows);
   const hashes = batches.map((batch) => batch.hash);
-  const refuse = (message: string): OpeningReport => ({
+  const refuse = (problem: CellProblem): OpeningReport => ({
     ...answer,
-    problems: [{ row: 0, column: null, message }],
+    problems: [{ row: 0, ...problem }],
   });
   if (dryRun) {
     const earlier = await importedAs(db, workspaceId, hashes);
@@ -694,9 +672,13 @@ export async function importOpeningStock(input: {
   if (blocks.length > 0) {
     return {
       ...answer,
-      problems: blocks
-        .slice(0, 200)
-        .map(({ message }) => ({ row: 0, column: null, message })),
+      problems: blocks.slice(0, 200).map(({ code, values, message }) => ({
+        row: 0,
+        column: null,
+        code,
+        values: values ?? {},
+        message,
+      })),
     };
   }
   answer.warnings = problems;

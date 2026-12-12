@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, not } from "drizzle-orm";
 import db from "../database";
 import {
   pageTable,
@@ -7,6 +7,10 @@ import {
   whiteboardTable,
 } from "../database/schema";
 import { HOURLY_JOB_HOLD_MS, withJobLease } from "../scheduler/leader-lock";
+import {
+  projectHoldsSignedTime,
+  taskHoldsSignedTime,
+} from "../time-week/guard";
 import { hardDeleteTasks } from "./hard-delete";
 import { hardDeletePage } from "./page-trash";
 import { hardDeleteProject } from "./project-trash";
@@ -17,7 +21,8 @@ import { hardDeleteWhiteboard } from "./whiteboard-trash";
 // TRASH_RETENTION_DAYS is deleted permanently through the same code as a
 // manual "Delete permanently". Projects go first, so their tasks, pages and
 // whiteboards leave with them; then trashed tasks, pages and whiteboards of
-// live projects. 0 days turns it off.
+// live projects. What holds hours of a week that was handed in or approved
+// waits until the week is open again. 0 days turns it off.
 
 export const TRASH_PURGE_LEASE = "trash-purge";
 const LEASE_MS = 10 * 60 * 1000;
@@ -61,6 +66,7 @@ async function purgeOnce(
         and(
           isNotNull(projectTable.deletedAt),
           lt(projectTable.deletedAt, cutoff),
+          not(projectHoldsSignedTime),
         ),
       )
       .orderBy(asc(projectTable.deletedAt))
@@ -87,6 +93,7 @@ async function purgeOnce(
         and(
           isNotNull(taskTable.deletedAt),
           lt(taskTable.deletedAt, cutoff),
+          not(taskHoldsSignedTime),
           // Tasks of a trashed project leave with the project.
           isNull(projectTable.deletedAt),
         ),

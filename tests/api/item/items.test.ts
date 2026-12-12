@@ -12,10 +12,11 @@ import {
 } from "../../../apps/api/src/item/items";
 import { nextRevisionLabel } from "../../../apps/api/src/item/revisions";
 import {
+  cellProblem,
   parseImportTable,
   type RecordImportDefinition,
   runRecordImport,
-} from "../../../apps/api/src/record-import/service";
+} from "../../../apps/api/src/record-import";
 
 function refused(run: () => unknown): string {
   try {
@@ -196,7 +197,7 @@ describe("record import", () => {
         ? { ok: true, action: "create", value: { number: cells.number } }
         : {
             ok: false,
-            problems: [{ column: "name", message: "name: required" }],
+            problems: [cellProblem("name", "required")],
           },
     commit,
   });
@@ -220,8 +221,14 @@ describe("record import", () => {
     });
     expect(bad.committed).toBe(false);
     expect(bad.problems).toEqual([
-      { row: 3, column: "name", message: "name: required" },
-      { row: 4, column: null, message: "This row repeats row 2" },
+      { row: 3, ...cellProblem("name", "required") },
+      {
+        row: 4,
+        column: null,
+        code: "row_repeated",
+        values: { other: 2 },
+        message: "This row repeats row 2",
+      },
     ]);
     expect(commits).toBe(0);
 

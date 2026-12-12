@@ -316,7 +316,8 @@ const workInstruction = apiRouter<Variables>()
   })
   .openapi(routes.answerStepRoute, async (c) => {
     const { workspaceId, runId, stepId } = c.req.valid("param");
-    const { value, fileId, note, idempotencyKey } = c.req.valid("json");
+    const { value, fileId, note, idempotencyKey, occurredAt } =
+      c.req.valid("json");
     await answerStep({
       workspaceId,
       userId: c.get("userId"),
@@ -325,16 +326,19 @@ const workInstruction = apiRouter<Variables>()
       answer: { value, fileId },
       note,
       idempotencyKey,
+      occurredAt,
     });
     return c.json(await currentRun(c, workspaceId, runId), 200);
   })
   .openapi(routes.finishRunRoute, async (c) => {
     const { workspaceId, runId } = c.req.valid("param");
+    const { overrideReason, occurredAt } = c.req.valid("json");
     await finishRun({
       workspaceId,
       userId: c.get("userId"),
       runId,
-      overrideReason: c.req.valid("json").overrideReason,
+      overrideReason,
+      occurredAt,
       mayOverride: await hasWorkspacePermission(c, {
         work_order: ["update"],
       }),

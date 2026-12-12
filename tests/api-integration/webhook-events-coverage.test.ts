@@ -199,6 +199,91 @@ async function scene() {
     userId: user,
     workOrder: { id: "order-1", number: "WO-00001", status: "in_progress" },
   };
+  const onInvoice = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    record: {
+      type: "sales_invoice",
+      id: "invoice-1",
+      number: "INV-00001",
+      status: "sent",
+    },
+    customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+  };
+  const onServiceJob = {
+    workspaceId: s.workspaceId,
+    projectId,
+    taskId: task.id,
+    userId: user,
+    record: {
+      type: "service_job",
+      id: "job-1",
+      number: "SJ-00001",
+      status: "in_progress",
+    },
+    customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+  };
+  const onQuote = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    record: {
+      type: "sales_quote",
+      id: "quote-1",
+      number: "QT-00001",
+      status: "sent",
+    },
+    customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+  };
+  // Shapes as customer/customers.ts, sales-order/action.ts,
+  // service-unit/service.ts, service-return/core.ts and schedule/lateness.ts
+  // publish them.
+  const buyer = { id: "customer-1", number: "CU-00001", name: "Northwind" };
+  const onCustomer = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    customer: { ...buyer, status: "active" },
+  };
+  const onSalesOrder = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    record: {
+      type: "sales_order",
+      id: "sales-order-1",
+      number: "SO-00001",
+      status: "open",
+    },
+    customer: buyer,
+  };
+  const onUnit = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    record: {
+      type: "service_unit",
+      id: "unit-1",
+      number: "SN-1001",
+      status: "in_service",
+    },
+    customer: buyer,
+  };
+  const onReturn = {
+    workspaceId: s.workspaceId,
+    userId: user,
+    record: {
+      type: "service_return",
+      id: "return-1",
+      number: "RMA-00001",
+      status: "received",
+    },
+    customer: buyer,
+  };
+  const onLateness = {
+    ...onOrder,
+    userId: null,
+    schedule: {
+      dueDate: "2026-12-10",
+      projectedEnd: "2026-12-12T16:00:00.000Z",
+    },
+  };
   const atOperation = {
     ...onOrder,
     operation: { id: "op-1", name: "Weld", workCenterId: null },
@@ -225,6 +310,42 @@ async function scene() {
     title: "Brittle steel",
     status: "open",
     lots: 3,
+    userId: user,
+  };
+  const onHours = {
+    workspaceId: s.workspaceId,
+    entryId: "attendance-1",
+    personId: user,
+    clockIn: "2026-12-01T06:00:00.000Z",
+    clockOut: "2026-12-01T14:00:00.000Z",
+    voided: false,
+    userId: user,
+  };
+  const onAbsence = {
+    workspaceId: s.workspaceId,
+    absenceId: "absence-1",
+    personId: user,
+    startsOn: "2026-12-01",
+    endsOn: "2026-12-03",
+    userId: user,
+  };
+  const onHeldSkill = {
+    workspaceId: s.workspaceId,
+    memberSkillId: "held-1",
+    personId: user,
+    skillId: "skill-1",
+    skillName: "TIG welding",
+    level: 2,
+    expiresOn: "2027-12-01",
+    userId: user,
+  };
+  const onWeek = {
+    workspaceId: s.workspaceId,
+    weekId: "week-1",
+    personId: user,
+    weekStart: "2026-11-30",
+    minutes: 2400,
+    status: "submitted",
     userId: user,
   };
   const payloads: Record<string, Record<string, unknown>> = {
@@ -552,6 +673,68 @@ async function scene() {
     },
     "change_request.released": { ...onChange, itemCount: 2 },
     "change_request.deleted": onChange,
+    "customer.created": onCustomer,
+    "customer.updated": {
+      ...onCustomer,
+      customer: { ...buyer, status: "on_hold" },
+      changed: ["status"],
+      changes: { status: { old: "active", new: "on_hold" } },
+    },
+    "customer.deleted": onCustomer,
+    "sales_opportunity.outcome_changed": {
+      workspaceId: s.workspaceId,
+      projectId,
+      taskId: task.id,
+      userId: user,
+      from: "open",
+      to: "won",
+      customerId: "customer-1",
+    },
+    "sales_order.created": {
+      ...onSalesOrder,
+      record: { ...onSalesOrder.record, status: "draft" },
+    },
+    "sales_order.confirmed": {
+      ...onSalesOrder,
+      changes: { status: { old: "in_approval", new: "open" } },
+    },
+    "sales_order.status_changed": {
+      ...onSalesOrder,
+      record: { ...onSalesOrder.record, status: "shipped" },
+      changes: { status: { old: "open", new: "shipped" } },
+    },
+    "sales_order.late": { ...onSalesOrder, userId: null },
+    "service_unit.created": onUnit,
+    "service_unit.changed": {
+      ...onUnit,
+      changes: { customer: { old: "Contoso", new: "Northwind" } },
+    },
+    "service_return.received": onReturn,
+    "service_return.status_changed": {
+      ...onReturn,
+      record: { ...onReturn.record, status: "closed" },
+      changes: { status: { old: "received", new: "closed" } },
+    },
+    "work_order.late": onLateness,
+    "work_order.back_on_time": {
+      ...onLateness,
+      schedule: { ...onLateness.schedule, projectedEnd: null },
+    },
+    "sales_quote.sent": onQuote,
+    "sales_quote.answered": onQuote,
+    "sales_quote.expired": onQuote,
+    "sales_invoice.sent": onInvoice,
+    "sales_invoice.paid": onInvoice,
+    "sales_invoice.voided": onInvoice,
+    "service_job.created": onServiceJob,
+    "service_job.status_changed": {
+      ...onServiceJob,
+      changes: { status: { old: "open", new: "in_progress" } },
+    },
+    "service_job.estimate_answered": {
+      ...onServiceJob,
+      changes: { estimate: { old: "sent", new: "approved" } },
+    },
     "work_order.created": onOrder,
     "work_order.released": onOrder,
     "work_order.status_changed": {
@@ -578,6 +761,31 @@ async function scene() {
       failedChecks: 1,
       overridden: false,
     },
+    "attendance.clocked_in": { ...onHours, clockOut: null },
+    "attendance.clocked_out": onHours,
+    "attendance.corrected": { ...onHours, change: "changed" },
+    "time_week.submitted": onWeek,
+    "time_week.withdrawn": { ...onWeek, status: null },
+    "time_week.approved": { ...onWeek, status: "approved" },
+    "time_week.returned": { ...onWeek, status: "returned" },
+    "time_week.reopened": { ...onWeek, status: "returned" },
+    "time_week.corrected": {
+      ...onWeek,
+      status: "approved",
+      timeEntryId: "entry-1",
+    },
+    "person.updated": {
+      workspaceId: s.workspaceId,
+      personId: user,
+      userId: user,
+    },
+    "member_absence.created": onAbsence,
+    "member_absence.updated": onAbsence,
+    "member_absence.deleted": onAbsence,
+    "member_skill.granted": onHeldSkill,
+    "member_skill.updated": onHeldSkill,
+    "member_skill.removed": onHeldSkill,
+    "member_skill.expiring": { ...onHeldSkill, userId: undefined },
     "lot.created": onLot,
     "lot.status_changed": {
       ...onLot,
@@ -587,6 +795,14 @@ async function scene() {
     "lot.expiring": { ...onLot, expiresOn: "2026-12-31" },
     "lot.recall_opened": onRecall,
     "lot.recall_closed": { ...onRecall, status: "closed" },
+    "machine.state_changed": {
+      workspaceId: s.workspaceId,
+      workCenterId: "wc-1",
+      previousState: "running",
+      state: "down",
+      since: "2026-12-04T08:30:00.000Z",
+      userId: null,
+    },
   };
   return { s, webhook, projectId, payloads, task, page, quality };
 }
@@ -785,7 +1001,24 @@ describe("every mapped internal event", () => {
       expect(row.event, internal).toBe(source?.event);
       expect(row.entityType, internal).toBe(source?.entity);
       // These belong to the workspace, not to a project.
-      const shared = ["gauge", "lot", "lot_recall", "work_instruction"];
+      const shared = [
+        "gauge",
+        "lot",
+        "lot_recall",
+        "work_instruction",
+        "machine",
+        "attendance",
+        "time_week",
+        "person",
+        "member_absence",
+        "member_skill",
+        "customer",
+        "sales_quote",
+        "sales_order",
+        "sales_invoice",
+        "service_unit",
+        "service_return",
+      ];
       expect(body.project?.id ?? null, internal).toBe(
         shared.includes(source?.entity ?? "") ? null : projectId,
       );
@@ -944,7 +1177,62 @@ describe("every mapped internal event", () => {
       },
       changes: { stage: { old: "draft", new: "in_review" } },
     });
+    expect(results.get("sales_invoice.sent")?.data).toEqual({
+      id: "invoice-1",
+      number: "INV-00001",
+      status: "sent",
+      customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+    });
+    // Customers, orders, units and returns carry ids, numbers and statuses:
+    // never a price, a total, a note or a contact.
+    expect(results.get("customer.updated")?.data).toEqual({
+      id: "customer-1",
+      number: "CU-00001",
+      name: "Northwind",
+      status: "on_hold",
+      changed: ["status"],
+      changes: { status: { old: "active", new: "on_hold" } },
+    });
+    expect(results.get("sales_opportunity.outcome_changed")?.data).toEqual({
+      taskId: task.id,
+      projectId,
+      customerId: "customer-1",
+      from: "open",
+      to: "won",
+    });
+    // The daily job has no actor.
+    expect(results.get("sales_order.late")?.actor).toBeNull();
+    expect(results.get("sales_order.late")?.data).toEqual({
+      id: "sales-order-1",
+      number: "SO-00001",
+      status: "open",
+      customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+    });
+    // The previous customer's name stays inside.
+    expect(results.get("service_unit.changed")?.data).toEqual({
+      id: "unit-1",
+      number: "SN-1001",
+      status: "in_service",
+      customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+    });
+    expect(results.get("service_return.status_changed")?.data).toEqual({
+      id: "return-1",
+      number: "RMA-00001",
+      status: "closed",
+      customer: { id: "customer-1", number: "CU-00001", name: "Northwind" },
+    });
     const order = { id: "order-1", number: "WO-00001", status: "in_progress" };
+    // The plan's job has no actor; it says the due date and the projected end.
+    expect(results.get("work_order.late")?.actor).toBeNull();
+    expect(results.get("work_order.late")?.data).toEqual({
+      ...order,
+      projectId,
+      taskId: task.id,
+      schedule: {
+        dueDate: "2026-12-10",
+        projectedEnd: "2026-12-12T16:00:00.000Z",
+      },
+    });
     expect(results.get("work_order.completed")?.data).toEqual({
       ...order,
       projectId,
@@ -974,6 +1262,12 @@ describe("every mapped internal event", () => {
     expect(results.get("lot.expiring")).toMatchObject({
       actor: null,
       data: { expiresOn: "2026-12-31" },
+    });
+    // A machine has no actor, and its note stays inside.
+    expect(results.get("machine.state_changed")).toMatchObject({
+      actor: null,
+      data: { id: "wc-1", state: "down" },
+      changes: { state: { old: "running", new: "down" } },
     });
     expect(results.get("lot.recall_opened")?.data).toEqual({
       id: "recall-1",

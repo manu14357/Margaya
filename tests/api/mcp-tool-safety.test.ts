@@ -295,18 +295,29 @@ describe("the MCP tool files", () => {
       "../project/features",
       "../task-query/schema",
       "./annotations",
+      "./customer-tools",
       "./lot-tools",
       "./output",
+      "./people-skill-tools",
       "./planning-tools",
       "./purchasing-tools",
+      "./sales-order-tools",
+      "./sales-quote-tools",
+      "./service-job-tools",
+      "./service-unit-tools",
       "./tasks",
       "./work-instruction-tools",
       "./work-order-tools",
       "zod",
     ]);
+    expect(imports(source("customer-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("lot-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("planning-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("people-skill-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("purchasing-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("sales-quote-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("service-job-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("service-unit-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("work-instruction-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("work-order-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("tasks.ts"))).toEqual([

@@ -533,6 +533,13 @@
 			"when": 1796967215742,
 			"tag": "0075_manufacturing_phase4",
 			"breakpoints": true
+		},
+		{
+			"idx": 76,
+			"version": "7",
+			"when": 1797022087910,
+			"tag": "0076_manufacturing_phase5",
+			"breakpoints": true
 		}
 	]
 }

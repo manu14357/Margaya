@@ -4,20 +4,23 @@ import { requireProductionApp } from "../production/platform";
 import { preflightResponses } from "../utils/posting";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { operationAccess } from "../work-order/access";
+import { operationAccess, workOrderAccess } from "../work-order/access";
 import {
+  explainedSchema,
   finishedSchema,
   floorOperationSchema,
   floorScanSchema,
   floorWorkCenterListSchema,
   mineSchema,
   operationStateSchema,
+  pausedSchema,
   queueSchema,
   reportedSchema,
   reversedSchema,
   shiftEndedSchema,
   startedSchema,
   stepAnsweredSchema,
+  stopListSchema,
   travelerSchema,
 } from "./response";
 import {
@@ -26,6 +29,7 @@ import {
   finishBody,
   lotParam,
   operationParam,
+  orderParam,
   pauseBody,
   queueQuery,
   reopenBody,
@@ -36,6 +40,7 @@ import {
   startBody,
   stepAnswerBody,
   stepParam,
+  stopReasonBody,
   workspaceParam,
 } from "./schema";
 
@@ -195,13 +200,51 @@ export const pauseRoute = createRoute({
   path: "/{workspaceId}/floor/operations/{operationId}/pause",
   tags: TAGS,
   summary: "Stop a timer at an operation",
-  description: `Stops the caller's timer there, or the machine's. Never refused: without a running timer nothing happens. ${IDEMPOTENT}`,
+  description: `Stops the caller's timer there, or the machine's. Never refused: without a running timer nothing happens. When nothing runs there any more, that is a stop, and its reason can be given next. ${IDEMPOTENT}`,
   middleware: writes(),
   request: { params: operationParam, body: json(pauseBody) },
   responses: {
-    200: jsonResponse("The operation's status", operationStateSchema),
+    200: jsonResponse("The operation's status and its stop", pausedSchema),
     403: refused[403],
     404: refused[404],
+  },
+});
+
+export const stopReasonRoute = createRoute({
+  method: "post",
+  operationId: "explainOperationStop",
+  path: "/{workspaceId}/floor/operations/{operationId}/stop-reason",
+  tags: TAGS,
+  summary: "Say why work stopped",
+  description: `A reason from the workspace's list, a note, or both. Sending it again replaces what was said. Anyone explains their own stop; someone else's also needs work_order:update. Nothing happens when nothing was stopped. ${IDEMPOTENT}`,
+  middleware: writes(),
+  request: { params: operationParam, body: json(stopReasonBody) },
+  responses: {
+    200: jsonResponse("The stop it is about", explainedSchema),
+    400: refused[400],
+    403: refused[403],
+    404: refused[404],
+  },
+});
+
+export const orderStopsRoute = createRoute({
+  method: "get",
+  operationId: "listWorkOrderStops",
+  path: "/{workspaceId}/floor/orders/{orderId}/stops",
+  tags: TAGS,
+  summary: "List a work order's stops",
+  description:
+    "When work at its operations stood still, for how long and why, the newest 200 first. Needs work_order:read.",
+  middleware: [
+    workOrderAccess(),
+    requireWorkspacePermission({ work_order: ["read"] }),
+    requireProductionApp(),
+  ],
+  request: { params: orderParam },
+  responses: {
+    200: jsonResponse("The stops", stopListSchema),
+    403: denied("work_order:read"),
+    404: errorResponse("Unknown order, or one in a project you can't see"),
   },
 });
 

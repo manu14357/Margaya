@@ -12,6 +12,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { unitConversionTable, unitTable } from "../database/schema";
 import { publishEvent } from "../events";
+import { CodedError } from "../record-import/problems";
 
 export type UnitRow = typeof unitTable.$inferSelect;
 export type ConversionRow = typeof unitConversionTable.$inferSelect;
@@ -432,8 +433,9 @@ export function assertQuantityFitsUnit(
   unit: Pick<UnitRow, "code" | "decimals">,
 ) {
   if (decimalPlaces(quantity) > unit.decimals) {
-    throw new HTTPException(400, {
-      message: `A quantity in ${unit.code} has at most ${unit.decimals} decimal places`,
+    throw new CodedError("unit_decimals", {
+      unit: unit.code,
+      decimals: unit.decimals,
     });
   }
 }

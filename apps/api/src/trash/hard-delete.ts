@@ -5,6 +5,7 @@ import { publishEvent } from "../events";
 import { removeTaskOwnedRecordData } from "../record-link/service";
 import { handOverAssets } from "../storage/asset-handover";
 import { deleteS3Keys } from "../storage/cleanup-assets";
+import { assertTasksFreeOfSignedTime } from "../time-week/guard";
 
 // Permanent deletes (C7). The database cascades remove comments, labels,
 // relations, time entries, attachments and the other task-owned rows. Files
@@ -26,6 +27,7 @@ function chunks<T>(items: T[], size = CHUNK): T[][] {
 async function deleteTaskRows(taskIds: string[]) {
   const deleted: (typeof taskTable.$inferSelect)[] = [];
   const leaving = [...new Set(taskIds)];
+  for (const ids of chunks(leaving)) await assertTasksFreeOfSignedTime(db, ids);
   for (const ids of chunks(leaving)) {
     const assets = await db
       .select({

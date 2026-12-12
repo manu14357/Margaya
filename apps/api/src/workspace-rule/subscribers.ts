@@ -175,6 +175,8 @@ for (const [event, type] of [
   ["work_order.released", "work_order_released"],
   ["work_order.completed", "work_order_completed"],
   ["work_order.cancelled", "work_order_cancelled"],
+  ["work_order.late", "work_order_late"],
+  ["work_order.back_on_time", "work_order_back_on_time"],
 ] as const) {
   subscribeToEvent<Data>(event, async (data) => {
     const order = data.workOrder as Data | undefined;
@@ -185,5 +187,145 @@ for (const [event, type] of [
         "workOrderId",
       ),
     );
+  });
+}
+
+// Sales records are named in `record`.
+for (const event of [
+  "sales_quote.sent",
+  "sales_quote.answered",
+  "sales_quote.expired",
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    const record = data.record as Data | undefined;
+    const type =
+      event === "sales_quote.sent"
+        ? "sales_quote_sent"
+        : event === "sales_quote.expired"
+          ? "sales_quote_expired"
+          : record?.status === "lost"
+            ? "sales_quote_lost"
+            : "sales_quote_accepted";
+    queue(
+      hit(
+        { ...data, salesQuoteId: record?.id },
+        { type, recordType: "sales_quote" },
+        "salesQuoteId",
+      ),
+    );
+  });
+}
+
+for (const event of [
+  "sales_order.confirmed",
+  "sales_order.status_changed",
+  "sales_order.late",
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    const record = data.record as Data | undefined;
+    const changes = data.changes as Record<string, Data> | undefined;
+    const type =
+      event === "sales_order.confirmed"
+        ? "sales_order_confirmed"
+        : event === "sales_order.late"
+          ? "sales_order_late"
+          : record?.status === "cancelled"
+            ? "sales_order_cancelled"
+            : // Opening a closed order again ships nothing.
+              record?.status === "shipped" && changes?.status?.old !== "closed"
+              ? "sales_order_shipped"
+              : null;
+    if (!type) return;
+    queue(
+      hit(
+        { ...data, salesOrderId: record?.id },
+        { type, recordType: "sales_order" },
+        "salesOrderId",
+      ),
+    );
+  });
+}
+
+// Service jobs: made, completed, and what the customer said to the estimate.
+for (const event of [
+  "service_job.created",
+  "service_job.status_changed",
+  "service_job.estimate_answered",
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    const record = data.record as Data | undefined;
+    const changes = data.changes as Record<string, Data> | undefined;
+    const type =
+      event === "service_job.created"
+        ? "service_job_created"
+        : event === "service_job.estimate_answered"
+          ? changes?.estimate?.new === "approved"
+            ? "service_estimate_approved"
+            : "service_estimate_declined"
+          : record?.status === "completed"
+            ? "service_job_completed"
+            : null;
+    if (!type) return;
+    queue(
+      hit(
+        { ...data, serviceJobId: record?.id },
+        { type, recordType: "service_job" },
+        "serviceJobId",
+      ),
+    );
+  });
+}
+
+// Customer returns: the status says what happened; goods that come in have
+// their own event, once per receipt.
+subscribeToEvent<Data>("service_return.status_changed", async (data) => {
+  const record = data.record as Data | undefined;
+  const changes = data.changes as Record<string, Data> | undefined;
+  const type =
+    record?.status === "authorized" && changes?.status?.old === "draft"
+      ? "service_return_authorized"
+      : record?.status === "closed"
+        ? "service_return_closed"
+        : null;
+  if (!type) return;
+  queue(
+    hit(
+      { ...data, returnId: record?.id },
+      { type, recordType: "service_return" },
+      "returnId",
+    ),
+  );
+});
+
+subscribeToEvent<Data>("service_return.received", async (data) => {
+  const record = data.record as Data | undefined;
+  queue(
+    hit(
+      { ...data, returnId: record?.id },
+      { type: "service_return_received", recordType: "service_return" },
+      "returnId",
+    ),
+  );
+});
+
+// The person's skill: who reads it is the rule of its certificate.
+subscribeToEvent<Data>("member_skill.expiring", async (data) => {
+  queue(
+    hit(
+      data,
+      { type: "skill_expiring", recordType: "member_skill" },
+      "memberSkillId",
+    ),
+  );
+});
+
+// A week of time, named by its person and Monday, never by its hours.
+for (const [event, type] of [
+  ["time_week.submitted", "time_week_submitted"],
+  ["time_week.approved", "time_week_approved"],
+  ["time_week.returned", "time_week_returned"],
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    queue(hit(data, { type, recordType: "time_week" }, "weekId"));
   });
 }

@@ -1,6 +1,7 @@
 import { addDecimal, compareDecimal } from "@margaya/apps";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { clockOutAtShiftEnd } from "../attendance/clock";
 import { defaultBillableForTask } from "../costing/billable";
 import { assertProjectTakesTime, guardNewTime } from "../costing/time-cost";
 import {
@@ -16,7 +17,9 @@ import {
 import type { Executor } from "../inventory/catalog";
 import { WORK_ORDER_EVENTS } from "../production/types";
 import { notHiddenProject } from "../project/visibility";
+import { operationSkillProblems } from "../skill/gate";
 import { stopRunningEntries } from "../time-entry/timer";
+import { assertWeekTakesTime } from "../time-week/guard";
 import {
   assertPreflight,
   type PostingContext,
@@ -57,6 +60,7 @@ import {
   refreshUnit,
   unitOfReport,
 } from "./reports";
+import { endStops, recordStops, type StopReason } from "./stops";
 import {
   closeEntries,
   lockOrdersOfTime,
@@ -92,10 +96,10 @@ const NEWER_TIMER =
 const aboutOperation = (id: string) => ({ type: "work_order_operation", id });
 
 /** The first work at an operation starts it, and with it a released order. */
-async function beginWork(
+export async function beginWork(
   context: PostingContext,
   place: Place,
-  input: { userId: string; at: Date; running: boolean },
+  input: { userId: string | null; at: Date; running: boolean },
 ): Promise<Place> {
   const { order, operation } = place;
   const [begun] = await context.tx
@@ -110,6 +114,7 @@ async function beginWork(
     })
     .where(eq(workOrderOperationTable.id, operation.id))
     .returning();
+  if (input.running) await endStops(context.tx, [operation.id], input.at);
   return {
     order:
       order.status === "released"
@@ -164,7 +169,14 @@ export async function startOperation(
   if (running) return { timeEntryId: running.id };
 
   const settings = await loadProductionSettings(tx, input.workspaceId);
-  const problems = await startProblems(tx, place, settings);
+  const problems = [
+    ...(await startProblems(tx, place, settings)),
+    ...(await operationSkillProblems(tx, {
+      ...place,
+      userId: input.userId,
+      at,
+    })),
+  ];
   let machineRuns: Awaited<ReturnType<typeof machineTimers>> = [];
   if (isMachine && !operation.workCenterId) {
     problems.push({
@@ -193,6 +205,11 @@ export async function startOperation(
   );
   await assertProjectTakesTime(tx, order.taskId, undefined);
   await guardNewTime(tx, order.taskId, at);
+  await assertWeekTakesTime(tx, {
+    taskId: order.taskId,
+    userId: isMachine ? null : input.userId,
+    at: [at],
+  });
 
   if (isMachine) {
     await closeEntries(context, machineRuns, { at, userId: input.userId });
@@ -310,7 +327,10 @@ async function refuseOlderStart(
   if (newer) throw new HTTPException(409, { message: NEWER_TIMER });
 }
 
-/** Stops the caller's timer there, or the machine's while it runs for it. */
+/**
+ * Stops the caller's timer there, or the machine's while it runs for it.
+ * Never refused: why comes after it, through explainStop.
+ */
 export async function pauseOperation(
   context: PostingContext,
   input: Caller & { kind?: "machine" },
@@ -334,6 +354,7 @@ export async function pauseOperation(
   await closeEntries(context, running, {
     at: input.at ?? new Date(),
     userId: input.userId,
+    stop: {},
   });
   announce(context, place, input.userId, WORK_ORDER_EVENTS.operationPaused);
 }
@@ -349,6 +370,11 @@ export async function reportQuantity(
     note?: string | null;
     /** The caller finishes the operation itself right after. */
     keepOpen?: boolean;
+    /**
+     * Written down on the order's page for the people who did the work: the
+     * caller's own skills say nothing about it.
+     */
+    forOthers?: boolean;
   },
 ): Promise<{ id: string }> {
   const { tx } = context;
@@ -370,7 +396,18 @@ export async function reportQuantity(
 
   const problems = stateProblems(place);
   const open = problems.length === 0;
-  if (open) problems.push(...(await waitingProblems(tx, place, settings)));
+  if (open) {
+    problems.push(
+      ...(await waitingProblems(tx, place, settings)),
+      ...(input.forOthers
+        ? []
+        : await operationSkillProblems(tx, {
+            ...place,
+            userId: input.userId,
+            at: input.at,
+          })),
+    );
+  }
   if (input.kind === "scrap" && !reason && !note) {
     problems.push({
       code: "reason_required",
@@ -699,6 +736,7 @@ export async function finishOperation(
       ? input.shortReason?.trim() || overrideReason
       : null;
   await stopOperationTimers(context, [operation.id], input.userId, at);
+  await endStops(tx, [operation.id], at);
   const [finished] = await tx
     .update(workOrderOperationTable)
     .set({
@@ -794,6 +832,7 @@ export async function endShift(
     at: input.at ?? new Date(),
     userId: input.userId,
   });
+  await clockOutAtShiftEnd(context, input);
   return { stopped: running.length };
 }
 
@@ -809,10 +848,36 @@ export async function stopOrderWork(
     order: WorkOrderRow;
     userId: string;
     to: "paused" | "done" | "cancelled";
+    /** "paused": why. */
+    reason?: StopReason;
   },
 ): Promise<void> {
   const { order, userId, to } = input;
+  const operations = await context.tx
+    .select({
+      id: workOrderOperationTable.id,
+      workspaceId: workOrderOperationTable.workspaceId,
+      workCenterId: workOrderOperationTable.workCenterId,
+      status: workOrderOperationTable.status,
+    })
+    .from(workOrderOperationTable)
+    .where(eq(workOrderOperationTable.workOrderId, order.id));
+  const at = new Date();
   await stopOrderTimers(context, order.id, userId);
+  if (to === "paused") {
+    await recordStops(context, {
+      operations: operations.filter(({ status }) => status === "in_progress"),
+      userId,
+      at,
+      reason: input.reason ?? {},
+    });
+  } else {
+    await endStops(
+      context.tx,
+      operations.map(({ id }) => id),
+      at,
+    );
+  }
   // Work reported without a timer runs too.
   const open: WorkOrderOperationStatus[] =
     to === "paused"

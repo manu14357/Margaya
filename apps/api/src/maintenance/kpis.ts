@@ -26,6 +26,7 @@ import {
   workCenterTable,
   workspaceTable,
 } from "../database/schema";
+import { machineStates } from "../machine-signal/states";
 import { notHiddenProject } from "../project/visibility";
 import { taskColumnJoin, taskGroupSql } from "../task/scope";
 import { daySpan, shiftDate } from "../utils/calendar-date";
@@ -558,6 +559,7 @@ export async function maintenanceScoreboard(
         desc(maintenanceOrderTable.actualEnd),
       ),
   ]);
+  const machines = await machineStates(workspaceId, ids);
   const countsOf = new Map(counts.map((row) => [row.workCenterId, row]));
   const lastOf = new Map(completions.map((row) => [row.workCenterId, row]));
   const completedBy = await completersOf(
@@ -588,6 +590,7 @@ export async function maintenanceScoreboard(
             }
           : null,
         state: (isDown || overdue > 0 ? "alert" : "good") as "alert" | "good",
+        machine: machines.get(wc.id) ?? null,
       };
     }),
   };

@@ -23,7 +23,7 @@ import type { Place } from "./gates";
 export function announce(
   context: PostingContext,
   { order, operation }: Place,
-  userId: string,
+  userId: string | null,
   name?: WorkOrderEventName,
   extra: Pick<WorkOrderEvent, "report"> = {},
 ) {

@@ -28,6 +28,20 @@ export const WEBHOOK_FAMILIES = [
   "work_instruction",
   "lot",
   "work_order",
+  "customer",
+  "sales_opportunity",
+  "sales_quote",
+  "sales_order",
+  "sales_invoice",
+  "service_unit",
+  "service_return",
+  "service_job",
+  "machine",
+  "attendance",
+  "time_week",
+  "person",
+  "member_absence",
+  "member_skill",
 ] as const;
 export type WebhookFamily = (typeof WEBHOOK_FAMILIES)[number];
 
@@ -410,6 +424,8 @@ const workOrderEntry = (
 
 const orderChange = (p: Payload) => ({ changes: value(p, "changes") });
 const orderOperation = (p: Payload) => ({ operation: value(p, "operation") });
+/** The due date and when the plan finishes it (Scheduling app). */
+const orderSchedule = (p: Payload) => ({ schedule: value(p, "schedule") });
 
 /** A run lives with its task, or the task of its work order. */
 const instructionRunSource = source({
@@ -432,6 +448,156 @@ const instructionRunSource = source({
   privacy: ["triage"],
 });
 
+/**
+ * Documents of the Sales app: the number, the status and the customer.
+ * Never a price or a total.
+ */
+const salesEntry = (name: string, entity: WebhookEntityType): EntryInput => {
+  const record = (p: Payload) =>
+    typeof p.record === "object" && p.record !== null
+      ? (p.record as Payload)
+      : {};
+  return {
+    entity,
+    sources: {
+      [name]: source({
+        entityId: (p) => str(record(p), "id"),
+        locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+        payloadData: (p) => ({
+          id: value(record(p), "id"),
+          number: value(record(p), "number"),
+          status: value(record(p), "status"),
+          customer: value(p, "customer"),
+        }),
+      }),
+    },
+  };
+};
+
+/** A customer: its number, name and status, and which fields changed. */
+const customerEntry = (name: string): EntryInput => {
+  const customer = (p: Payload) =>
+    typeof p.customer === "object" && p.customer !== null
+      ? (p.customer as Payload)
+      : {};
+  return {
+    entity: "customer",
+    sources: {
+      [name]: source({
+        entityId: (p) => str(customer(p), "id"),
+        locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+        payloadData: (p) => ({
+          id: value(customer(p), "id"),
+          number: value(customer(p), "number"),
+          name: value(customer(p), "name"),
+          status: value(customer(p), "status"),
+          changed: value(p, "changed"),
+          changes: value(p, "changes"),
+        }),
+      }),
+    },
+  };
+};
+
+/** A service job: as the sales records, with its task and what changed. */
+const serviceJobEntry = (name: string): EntryInput => {
+  const { payloadData } = salesEntry(name, "service_job").sources[
+    name
+  ] as SourceSpec;
+  return {
+    entity: "service_job",
+    sources: {
+      [name]: source({
+        entityId: (p) => str((p.record ?? {}) as Payload, "id"),
+        locate: (p) => ({
+          workspaceId: str(p, "workspaceId"),
+          taskId: str(p, "taskId"),
+        }),
+        payloadData: (p) => ({
+          ...payloadData?.(p),
+          projectId: value(p, "projectId"),
+          taskId: value(p, "taskId"),
+          changes: value(p, "changes"),
+        }),
+      }),
+    },
+  };
+};
+
+/** A person's clock: ids and times, never a note or why it was corrected. */
+const attendanceEntry = (name: string): EntryInput => ({
+  entity: "attendance",
+  sources: {
+    [name]: source({
+      entityId: (p) => str(p, "entryId"),
+      locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+      payloadData: (p) => ({
+        id: value(p, "entryId"),
+        userId: value(p, "personId"),
+        clockIn: value(p, "clockIn"),
+        clockOut: value(p, "clockOut"),
+        voided: p.voided === true,
+      }),
+    }),
+  },
+});
+
+/** A person's week: whose, which and its total, never a note or a reason. */
+const timeWeekEntry = (name: string): EntryInput => ({
+  entity: "time_week",
+  sources: {
+    [name]: source({
+      entityId: (p) => str(p, "weekId"),
+      locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+      payloadData: (p) => ({
+        id: value(p, "weekId"),
+        userId: value(p, "personId"),
+        weekStart: value(p, "weekStart"),
+        status: value(p, "status"),
+        minutes: value(p, "minutes"),
+        ...(p.timeEntryId ? { timeEntryId: value(p, "timeEntryId") } : {}),
+      }),
+    }),
+  },
+});
+
+/** Days away: whose and which days, never why. */
+const absenceEntry = (name: string): EntryInput => ({
+  entity: "member_absence",
+  sources: {
+    [name]: source({
+      entityId: (p) => str(p, "absenceId"),
+      locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+      payloadData: (p) => ({
+        id: value(p, "absenceId"),
+        userId: value(p, "personId"),
+        startsOn: value(p, "startsOn"),
+        endsOn: value(p, "endsOn"),
+      }),
+    }),
+  },
+});
+
+/** Who has which skill and until when, never the note on it. */
+const heldSkillEntry = (name: string, hasActor = true): EntryInput => ({
+  entity: "member_skill",
+  sources: {
+    [name]: source({
+      entityId: (p) => str(p, "memberSkillId"),
+      locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+      ...(hasActor ? {} : { actor: noActor }),
+      payloadData: (p) => ({
+        id: value(p, "memberSkillId"),
+        userId: value(p, "personId"),
+        skillId: value(p, "skillId"),
+        skill: value(p, "skillName"),
+        ...(p.level === undefined ? {} : { level: value(p, "level") }),
+        expiresOn: value(p, "expiresOn"),
+      }),
+    }),
+  },
+});
+
 // --- the catalog --------------------------------------------------------------
 
 type EntryInput = {
@@ -440,6 +606,58 @@ type EntryInput = {
 };
 
 const ENTRIES: Record<string, EntryInput> = {
+  "customer.created": customerEntry("customer.created"),
+  "customer.updated": customerEntry("customer.updated"),
+  "customer.deleted": customerEntry("customer.deleted"),
+  "sales_opportunity.outcome_changed": {
+    entity: "sales_opportunity",
+    sources: {
+      "sales_opportunity.outcome_changed": source({
+        entityId: (p) => str(p, "taskId"),
+        locate: (p) => ({
+          workspaceId: str(p, "workspaceId"),
+          projectId: str(p, "projectId"),
+          taskId: str(p, "taskId"),
+        }),
+        payloadData: (p) => ({
+          taskId: value(p, "taskId"),
+          projectId: value(p, "projectId"),
+          customerId: value(p, "customerId"),
+          from: value(p, "from"),
+          to: value(p, "to"),
+        }),
+      }),
+    },
+  },
+  "sales_quote.sent": salesEntry("sales_quote.sent", "sales_quote"),
+  "sales_quote.answered": salesEntry("sales_quote.answered", "sales_quote"),
+  "sales_quote.expired": salesEntry("sales_quote.expired", "sales_quote"),
+  "sales_order.created": salesEntry("sales_order.created", "sales_order"),
+  "sales_order.confirmed": salesEntry("sales_order.confirmed", "sales_order"),
+  "sales_order.status_changed": salesEntry(
+    "sales_order.status_changed",
+    "sales_order",
+  ),
+  "sales_order.late": salesEntry("sales_order.late", "sales_order"),
+  "sales_invoice.sent": salesEntry("sales_invoice.sent", "sales_invoice"),
+  "sales_invoice.paid": salesEntry("sales_invoice.paid", "sales_invoice"),
+  "sales_invoice.voided": salesEntry("sales_invoice.voided", "sales_invoice"),
+  // Customer units and returns: the number, the status and the customer.
+  "service_unit.created": salesEntry("service_unit.created", "service_unit"),
+  "service_unit.changed": salesEntry("service_unit.changed", "service_unit"),
+  "service_return.received": salesEntry(
+    "service_return.received",
+    "service_return",
+  ),
+  "service_return.status_changed": salesEntry(
+    "service_return.status_changed",
+    "service_return",
+  ),
+  "service_job.created": serviceJobEntry("service_job.created"),
+  "service_job.status_changed": serviceJobEntry("service_job.status_changed"),
+  "service_job.estimate_answered": serviceJobEntry(
+    "service_job.estimate_answered",
+  ),
   "work_order.created": workOrderEntry("work_order.created"),
   "work_order.released": workOrderEntry("work_order.released"),
   "work_order.status_changed": workOrderEntry(
@@ -449,6 +667,11 @@ const ENTRIES: Record<string, EntryInput> = {
   "work_order.completed": workOrderEntry("work_order.completed"),
   "work_order.closed": workOrderEntry("work_order.closed"),
   "work_order.cancelled": workOrderEntry("work_order.cancelled"),
+  "work_order.late": workOrderEntry("work_order.late", orderSchedule),
+  "work_order.back_on_time": workOrderEntry(
+    "work_order.back_on_time",
+    orderSchedule,
+  ),
   "work_order.operation_started": workOrderEntry(
     "work_order.operation_started",
     orderOperation,
@@ -1441,6 +1664,50 @@ const ENTRIES: Record<string, EntryInput> = {
       }),
     },
   },
+  // Ids and states; a signal's note stays inside.
+  "machine.state_changed": {
+    entity: "machine",
+    sources: {
+      "machine.state_changed": source({
+        entityId: (p) => str(p, "workCenterId"),
+        locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+        actor: noActor,
+        changes: (p) => ({ state: oldNew(p, "previousState", "state") }),
+        payloadData: (p) => ({
+          id: value(p, "workCenterId"),
+          state: value(p, "state"),
+          since: value(p, "since"),
+        }),
+      }),
+    },
+  },
+  "attendance.clocked_in": attendanceEntry("attendance.clocked_in"),
+  "attendance.clocked_out": attendanceEntry("attendance.clocked_out"),
+  "attendance.corrected": attendanceEntry("attendance.corrected"),
+  "time_week.submitted": timeWeekEntry("time_week.submitted"),
+  "time_week.withdrawn": timeWeekEntry("time_week.withdrawn"),
+  "time_week.approved": timeWeekEntry("time_week.approved"),
+  "time_week.returned": timeWeekEntry("time_week.returned"),
+  "time_week.reopened": timeWeekEntry("time_week.reopened"),
+  "time_week.corrected": timeWeekEntry("time_week.corrected"),
+  // Only that it changed: no field of a person leaves by webhook.
+  "person.updated": {
+    entity: "person",
+    sources: {
+      "person.updated": source({
+        entityId: (p) => str(p, "personId"),
+        locate: (p) => ({ workspaceId: str(p, "workspaceId") }),
+        payloadData: (p) => ({ userId: value(p, "personId") }),
+      }),
+    },
+  },
+  "member_absence.created": absenceEntry("member_absence.created"),
+  "member_absence.updated": absenceEntry("member_absence.updated"),
+  "member_absence.deleted": absenceEntry("member_absence.deleted"),
+  "member_skill.granted": heldSkillEntry("member_skill.granted"),
+  "member_skill.updated": heldSkillEntry("member_skill.updated"),
+  "member_skill.removed": heldSkillEntry("member_skill.removed"),
+  "member_skill.expiring": heldSkillEntry("member_skill.expiring", false),
   "lot.recall_opened": {
     entity: "lot_recall",
     sources: { "lot.recall_opened": recallSource() },
@@ -1644,6 +1911,12 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "approval policy configuration; recorded in the audit log",
   // The Maintenance app's events stay internal until its public
   // webhook events are designed.
+  "machine.source_created": "a machine's setup; recorded in the audit log",
+  "machine.source_updated": "a machine's setup; recorded in the audit log",
+  "machine.source_key_replaced": "a machine's setup; recorded in the audit log",
+  "machine.source_deleted": "a machine's setup; recorded in the audit log",
+  "machine.time_decided":
+    "a decision about running time; recorded in the audit log",
   "maintenance.work_center_created": "Maintenance app; not public yet",
   "maintenance.work_center_updated": "Maintenance app; not public yet",
   "maintenance.work_center_deleted": "Maintenance app; not public yet",
@@ -1724,7 +1997,36 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "purchasing.changed": "realtime hint; ids only",
   "lots.changed": "realtime hint; ids only",
   "lot.settings_changed": "Lots app configuration; recorded in the audit log",
+  "attendance.exported": "a CSV download; recorded in the audit log",
+  "person.imported": "a CSV import; recorded in the audit log",
+  "department.changed": "People app configuration; recorded in the audit log",
+  "shift.changed": "People app configuration; recorded in the audit log",
+  "people.settings_changed":
+    "People app configuration; recorded in the audit log",
+  "skill.changed": "People app configuration; recorded in the audit log",
+  "skill_pass.granted":
+    "a supervisor's decision on one operation; recorded in the audit log",
   "production.changed": "realtime hint; ids only",
+  "sales.changed": "realtime hint; ids only",
+  "customer.changed": "realtime hint; ids only",
+  "customer.imported": "one import; recorded in the audit log",
+  "price_list.changed": "price lists; private, recorded in the audit log",
+  "sales.settings_changed":
+    "Sales app configuration; recorded in the audit log",
+  "sales_order.deleted":
+    "a deleted draft; not public, recorded in the audit log",
+  "service.changed": "realtime hint; ids only",
+  "service_job.deleted": "a job nothing happened on; recorded in the audit log",
+  "service.settings_updated":
+    "Service app configuration; recorded in the audit log",
+  "people.changed": "realtime hint; ids only",
+  "schedule.changed": "realtime hint; ids only",
+  "schedule.calendar_changed":
+    "workspace configuration; recorded in the audit log",
+  "schedule.settings_updated":
+    "Scheduling app configuration; recorded in the audit log",
+  "schedule.published":
+    "the sequence of the floor's queues; recorded in the audit log",
   "production.settings_updated":
     "Production app configuration; recorded in the audit log",
   "work_order.deleted": "drafts only; recorded in the audit log",

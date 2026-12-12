@@ -1,12 +1,26 @@
 import { HTTPException } from "hono/http-exception";
 import { isKnownCurrency } from "../costing/money";
+import {
+  CodedError,
+  type ImportCode,
+  type ImportValues,
+} from "../record-import/problems";
 
 // Input cleaning shared by the supplier routes, the CSV import and the
 // company profile.
 
-export function bad(message: string): never {
+/** A 400; with a code where an import can meet it too. */
+export function bad(
+  message: string,
+  code?: ImportCode,
+  values?: ImportValues,
+): never {
+  if (code) throw new CodedError(code, values, message);
   throw new HTTPException(400, { message });
 }
+
+const tooLong = (field: string, max: number) =>
+  bad(`${field}: at most ${max} characters`, "too_long", { max });
 
 /** One line of text: inner whitespace collapsed, empty is null. */
 export function cleanLine(
@@ -16,7 +30,7 @@ export function cleanLine(
 ): string | null {
   const text = (raw ?? "").replace(/\s+/g, " ").trim();
   if (!text) return null;
-  if (text.length > max) bad(`${field}: at most ${max} characters`);
+  if (text.length > max) tooLong(field, max);
   return text;
 }
 
@@ -28,7 +42,7 @@ export function cleanNotes(
 ): string | null {
   const text = (raw ?? "").replace(/\r\n/g, "\n").trim();
   if (!text) return null;
-  if (text.length > max) bad(`${field}: at most ${max} characters`);
+  if (text.length > max) tooLong(field, max);
   return text;
 }
 
@@ -38,7 +52,7 @@ export function requiredLine(
   max: number,
 ): string {
   const text = cleanLine(raw, field, max);
-  if (!text) bad(`${field}: required`);
+  if (!text) bad(`${field}: required`, "required");
   return text;
 }
 
@@ -52,7 +66,7 @@ export function cleanEmail(
   const text = (raw ?? "").trim();
   if (!text) return null;
   if (text.length > 254 || !EMAIL.test(text)) {
-    bad(`${field}: not an email address`);
+    bad(`${field}: not an email address`, "not_email");
   }
   return text;
 }
@@ -71,7 +85,7 @@ export function cleanWebsite(
   try {
     url = new URL(withScheme);
   } catch {
-    return bad(`${field}: not a web address`);
+    return bad(`${field}: not a web address`, "not_url");
   }
   if (
     !["http:", "https:"].includes(url.protocol) ||
@@ -80,14 +94,16 @@ export function cleanWebsite(
     url.password ||
     withScheme.length > 500
   ) {
-    bad(`${field}: not a web address`);
+    bad(`${field}: not a web address`, "not_url");
   }
   return withScheme;
 }
 
 export function cleanCurrency(raw: string, field = "currency"): string {
   const code = raw.trim().toUpperCase();
-  if (!isKnownCurrency(code)) bad(`${field}: not a currency code`);
+  if (!isKnownCurrency(code)) {
+    bad(`${field}: not a currency code`, "not_currency");
+  }
   return code;
 }
 

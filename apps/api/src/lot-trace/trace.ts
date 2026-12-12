@@ -100,6 +100,8 @@ export async function partnerDocuments(
         eq(docs.kind, kind),
         // Output of a work order came from inside.
         or(sql`${docs.sourceType} is null`, ne(docs.sourceType, "work_order")),
+        // What a customer sent back did not come from there.
+        or(sql`${docs.purpose} is null`, ne(docs.purpose, "customer_return")),
       ),
     )
     .groupBy(docs.id, ledger.lotId)

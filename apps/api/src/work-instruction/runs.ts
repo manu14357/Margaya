@@ -607,6 +607,14 @@ function assertOpen(run: RunRow) {
   if (run.finishedAt) throw new HTTPException(409, { message: RUN_FINISHED });
 }
 
+/** When it was done: never ahead of the server, nor before the run began. */
+function doneAt(run: RunRow, occurredAt: string | undefined): Date {
+  const now = Date.now();
+  if (!occurredAt) return new Date(now);
+  const said = Date.parse(occurredAt);
+  return new Date(Math.min(now, Math.max(said, run.startedAt.getTime())));
+}
+
 async function assertRunPhoto(
   tx: Transaction,
   workspaceId: string,
@@ -641,6 +649,7 @@ export async function answerStep(input: {
   answer: AnswerInput;
   note?: string | null;
   idempotencyKey?: string | null;
+  occurredAt?: string;
 }) {
   const { workspaceId, userId, runId } = input;
   await withSafePosting(
@@ -680,6 +689,7 @@ export async function answerStep(input: {
         passed,
         note: input.note?.trim() || null,
         recordedBy: userId,
+        recordedAt: doneAt(run, input.occurredAt),
       });
       afterCommit(() => announceRun(run));
     },
@@ -696,6 +706,7 @@ export async function finishRun(input: {
   runId: string;
   overrideReason?: string | null;
   mayOverride: boolean;
+  occurredAt?: string;
 }) {
   const { workspaceId, userId, runId } = input;
   const overrideReason = input.overrideReason?.trim() || null;
@@ -739,7 +750,7 @@ export async function finishRun(input: {
       await tx
         .update(workInstructionRunTable)
         .set({
-          finishedAt: new Date(),
+          finishedAt: doneAt(run, input.occurredAt),
           finishedBy: userId,
           overrideReason: overridden ? overrideReason : null,
         })

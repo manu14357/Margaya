@@ -1,19 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import {
-  columnTable,
   productionStatusColumnTable,
-  taskTable,
   type WorkOrderPriority,
   type WorkOrderStatus,
 } from "../database/schema";
-import { publishEvent } from "../events";
 import { type LandingColumn, landingColumns } from "../task/landing";
-import {
-  completedAtAssignment,
-  completedColumn,
-  entryColumn,
-  taskGroupOf,
-} from "../task/scope";
+import { moveRecordCard } from "../task/move-card";
+import { completedColumn, entryColumn } from "../task/scope";
 import type { PostingContext, Transaction } from "../utils/posting";
 import { startOfLocalDayUtc } from "../utils/timezone";
 import { TASK_PRIORITY } from "./status";
@@ -80,7 +73,7 @@ export async function columnFor(
 
 /** Moves the order's card to the column of its new status. */
 export async function moveCard(
-  { tx, afterCommit }: PostingContext,
+  context: PostingContext,
   input: {
     taskId: string;
     projectId: string;
@@ -88,47 +81,14 @@ export async function moveCard(
     userId: string | null;
   },
 ): Promise<void> {
-  const [task] = await tx
-    .select({
-      status: taskTable.status,
-      title: taskTable.title,
-      userId: taskTable.userId,
-      group: columnTable.group,
-    })
-    .from(taskTable)
-    .leftJoin(columnTable, eq(columnTable.id, taskTable.columnId))
-    .where(eq(taskTable.id, input.taskId))
-    .limit(1);
-  const target = await columnFor(tx, input.projectId, input.status);
-  if (!task || !target || target.column.slug === task.status) return;
-  // Without a mapping a card already among the right columns stays there.
-  if (!target.mapped && task.group === target.column.group) return;
-  await tx
-    .update(taskTable)
-    .set({
-      status: target.column.slug,
-      columnId: target.column.id,
-      completedAt: completedAtAssignment(
-        taskGroupOf(target.column.slug, target.column),
-        new Date(),
-      ),
-    })
-    .where(eq(taskTable.id, input.taskId));
-  afterCommit(async () => {
-    await publishEvent("task.status_changed", {
-      taskId: input.taskId,
-      projectId: input.projectId,
-      userId: input.userId,
-      oldStatus: task.status,
-      newStatus: target.column.slug,
-      title: task.title,
-      assigneeId: task.userId,
-      type: "status_changed",
-    });
-    await publishEvent("task-relation.refresh", {
-      projectId: input.projectId,
-      userId: input.userId,
-    });
+  const target = await columnFor(context.tx, input.projectId, input.status);
+  await moveRecordCard(context, {
+    taskId: input.taskId,
+    projectId: input.projectId,
+    userId: input.userId,
+    column: target?.column ?? null,
+    // Without a mapping a card already among the right columns stays there.
+    stayInGroup: !target?.mapped,
   });
 }
 

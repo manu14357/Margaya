@@ -5,6 +5,7 @@ import {
   workOrderOperationTable,
   workspaceTable,
 } from "../database/schema";
+import { correctedSeconds, notCorrection } from "../time-entry/corrections";
 import type { Transaction } from "../utils/posting";
 import { localDateString } from "../utils/timezone";
 import { AMOUNT_SCALE, hoursOf, timeAmount, uncoveredSeconds } from "./amounts";
@@ -50,7 +51,7 @@ export async function loadWorkedTime(
       processId: workOrderOperationTable.processId,
       workKind: timeEntryTable.workKind,
       startTime: timeEntryTable.startTime,
-      duration: timeEntryTable.duration,
+      seconds: correctedSeconds,
       timezone: workspaceTable.timezone,
     })
     .from(timeEntryTable)
@@ -65,6 +66,7 @@ export async function loadWorkedTime(
     .where(
       and(
         isNotNull(timeEntryTable.endTime),
+        notCorrection,
         "timeEntryId" in by
           ? eq(timeEntryTable.id, by.timeEntryId)
           : inArray(timeEntryTable.operationId, [...by.operationIds]),
@@ -78,7 +80,7 @@ export async function loadWorkedTime(
     processId: row.processId,
     workKind: row.workKind ?? "labour",
     startTime: row.startTime,
-    seconds: Math.max(0, row.duration ?? 0),
+    seconds: Math.max(0, row.seconds),
     day: localDateString(row.startTime, row.timezone),
   }));
 }

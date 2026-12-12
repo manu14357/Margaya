@@ -300,7 +300,8 @@ async function releaseProblems(
  * becomes released, active and the current revision of its number; the
  * flag leaves every other revision. Refuses a revision that is released
  * already. Contract used by change requests (Lane J), which pass
- * `fromChange` to release the parts and revisions they own.
+ * `fromChange` to release the parts and revisions they own. Answers the
+ * released row and the drafts it made obsolete, for the caller's events.
  */
 export async function releaseRevision(
   tx: Transaction,
@@ -310,7 +311,7 @@ export async function releaseRevision(
     fromChange?: boolean;
     acknowledgedWarnings?: string[];
   },
-): Promise<ItemRow> {
+): Promise<{ released: ItemRow; replacedDrafts: ItemRow[] }> {
   await lockStructureOfItem(tx, input.itemId);
   const [item] = await tx
     .select()
@@ -358,7 +359,7 @@ export async function releaseRevision(
         isNull(itemTable.createdByChangeId),
       ),
     )
-    .returning({ id: itemTable.id });
+    .returning();
   for (const replaced of replacedDrafts) {
     await writeItemHistory(tx, {
       workspaceId: item.workspaceId,
@@ -403,7 +404,7 @@ export async function releaseRevision(
       changes: acknowledgementChanges(acknowledged),
     });
   }
-  return released;
+  return { released, replacedDrafts };
 }
 
 export async function releaseItem(input: {
@@ -411,7 +412,7 @@ export async function releaseItem(input: {
   userId: string;
   acknowledgedWarnings?: string[];
 }) {
-  const row = await db.transaction((tx) =>
+  const { released: row, replacedDrafts } = await db.transaction((tx) =>
     releaseRevision(tx, {
       itemId: input.item.id,
       actorId: input.userId,
@@ -422,6 +423,12 @@ export async function releaseItem(input: {
     from: input.item.revisionStatus,
     to: "released",
   });
+  for (const draft of replacedDrafts) {
+    await publishItemEvent("item.status_changed", draft, input.userId, {
+      from: "draft",
+      to: "obsolete",
+    });
+  }
   return row;
 }
 

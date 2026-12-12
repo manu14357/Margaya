@@ -1,5 +1,6 @@
 import type {
   DigestBrief,
+  DigestLateOrder,
   DigestMention,
   DigestProjectUpdate,
   DigestTask,
@@ -38,6 +39,7 @@ import {
   buildTaskUrl,
 } from "../notification-preferences/delivery";
 import { projectVisibleSql } from "../project/visibility";
+import { lateOrdersOf } from "../schedule/digest";
 import { taskAssigneeJoin } from "../task/assignees";
 import {
   taskColumnJoin,
@@ -48,12 +50,14 @@ import { workspaceInboxUrl } from "./links";
 
 // What a digest says, per workspace the user belongs to, limited to what
 // they can see: open tasks assigned to them that are overdue or due within
-// 7 days, mentions since the last digest, and how many inbox notifications
-// arrived since then and are still unread.
+// 7 days, work orders the plan finishes too late, mentions since the last
+// digest, and how many inbox notifications arrived since then and are still
+// unread.
 
 const DUE_HORIZON_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_DUE_ROWS = 1000;
 const MAX_DUE_LISTED = 10;
+const MAX_LATE_ORDERS_LISTED = 5;
 const MAX_MENTIONS_LISTED = 5;
 const MAX_MENTION_ROWS = 500;
 const MENTION_TYPES = ["task_mention", "page_mention"];
@@ -244,6 +248,11 @@ function projectUpdatesUrl(workspaceId: string, projectId: string) {
   return `${clientUrl}/dashboard/workspace/${workspaceId}/project/${projectId}/updates`;
 }
 
+function workOrderUrl(workspaceId: string, orderId: string) {
+  const clientUrl = process.env.MARGAYA_CLIENT_URL || "http://localhost:5173";
+  return `${clientUrl}/dashboard/workspace/${workspaceId}/production/orders/${orderId}`;
+}
+
 async function unreadCountsOf(
   userId: string,
   workspaceIds: string[],
@@ -319,13 +328,16 @@ export async function buildDigestWorkspaces(
   if (workspaces.length === 0) return [];
   const ids = workspaces.map((workspace) => workspace.id);
 
-  const [dueRows, mentionRows, unread, updateRows] = await Promise.all([
+  const [dueRows, mentionRows, unread, updateRows, late] = await Promise.all([
     dueTasksOf(input.userId, ids, input.now),
     mentionsOf(input.userId, ids, input.since),
     unreadCountsOf(input.userId, ids, input.since, input.now),
     projectUpdatesOf(input.userId, ids, input.since),
+    lateOrdersOf(input.userId, ids),
   ]);
   const formatDue = dueLabelFormatter(input.timeZone, input.locale);
+  // A work order is due on a day, whatever the reader's time zone.
+  const formatDay = dueLabelFormatter("UTC", input.locale);
 
   const result: DigestWorkspace[] = [];
   for (const workspace of workspaces) {
@@ -375,6 +387,17 @@ export async function buildDigestWorkspaces(
             : row.summary,
         url: projectUpdatesUrl(workspace.id, row.projectId),
       }));
+    const lateHere = late.get(workspace.id) ?? [];
+    const lateOrders: DigestLateOrder[] = lateHere
+      .slice(0, MAX_LATE_ORDERS_LISTED)
+      .map((order) => ({
+        number: order.number,
+        url: workOrderUrl(workspace.id, order.id),
+        projectName: order.projectName,
+        dueLabel: order.dueDate
+          ? formatDay.format(new Date(order.dueDate))
+          : "",
+      }));
     const brief = input.includeBrief
       ? await briefSection(
           input.userId,
@@ -390,7 +413,8 @@ export async function buildDigestWorkspaces(
       mentions.length === 0 &&
       unreadCount === 0 &&
       !brief &&
-      projectUpdates.length === 0
+      projectUpdates.length === 0 &&
+      lateOrders.length === 0
     ) {
       continue;
     }
@@ -404,6 +428,12 @@ export async function buildDigestWorkspaces(
       unreadCount,
       ...(brief ? { brief } : {}),
       ...(projectUpdates.length > 0 ? { projectUpdates } : {}),
+      ...(lateOrders.length > 0
+        ? {
+            lateOrders,
+            moreLateOrders: lateHere.length - lateOrders.length,
+          }
+        : {}),
     });
   }
   return result;

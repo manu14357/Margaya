@@ -41,7 +41,7 @@ export type ExpiryNoticeOutcome = {
   notified: number;
 };
 
-const hourIn = (timezone: string, now: Date) =>
+export const hourIn = (timezone: string, now: Date) =>
   Number(
     new Intl.DateTimeFormat("en-GB", {
       timeZone: timezone,

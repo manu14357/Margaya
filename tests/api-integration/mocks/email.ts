@@ -114,15 +114,22 @@ export const sentSupplierQuoteRequestEmails: Array<{
   to: string;
   subject: string;
   data: Record<string, unknown>;
+  attachments: { filename: string; content: Buffer }[];
 }> = [];
 
 export async function sendSupplierQuoteRequestEmail(
   to: string,
   subject: string,
   data: Record<string, unknown>,
+  options: { attachments?: { filename: string; content: Buffer }[] } = {},
 ): Promise<EmailResult> {
   if (!smtpConfigured) return { success: false, reason: "SMTP_NOT_CONFIGURED" };
-  sentSupplierQuoteRequestEmails.push({ to, subject, data });
+  sentSupplierQuoteRequestEmails.push({
+    to,
+    subject,
+    data,
+    attachments: options.attachments ?? [],
+  });
   return { success: true };
 }
 

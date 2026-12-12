@@ -1,4 +1,6 @@
+import { machineNowSchema } from "../machine-signal/response";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { importProblemFields } from "../record-import/problems";
 import {
   failureModeTypeSchema,
   orderImpactSchema,
@@ -51,7 +53,14 @@ export const workCenterListSchema = z
 
 const referenceSchema = z
   .object({
-    key: z.enum(["orders", "plans", "processes", "routings", "work_orders"]),
+    key: z.enum([
+      "orders",
+      "plans",
+      "processes",
+      "routings",
+      "work_orders",
+      "machines",
+    ]),
     count: z.number(),
   })
   .openapi("WorkCenterReference");
@@ -71,7 +80,9 @@ export const workCenterImportSchema = z
     dryRun: z.boolean(),
     created: z.number(),
     updated: z.number(),
-    problems: z.array(z.object({ row: z.number(), message: z.string() })),
+    problems: z.array(
+      z.object({ ...importProblemFields, column: z.string().nullable() }),
+    ),
     ignoredColumns: z.array(z.string()).openapi({
       description:
         "Header names that match no column; their values are not imported.",
@@ -289,6 +300,9 @@ export const scoreboardSchema = z
           .nullable(),
         state: z.enum(["good", "alert"]).openapi({
           description: "alert while down or with overdue preventive work.",
+        }),
+        machine: machineNowSchema.openapi({
+          description: "What its machine says; null without one that does.",
         }),
       }),
     ),

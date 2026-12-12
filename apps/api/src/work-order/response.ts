@@ -24,6 +24,14 @@ const item = z.object({
   unit: z.string(),
 });
 
+const projected = z
+  .object({ finish: nullableResponseTimestamp, late: z.boolean() })
+  .nullable()
+  .openapi({
+    description:
+      "When the plan finishes it and whether that is after its due date; null when it isn't planned or the Scheduling app is off. Never the order's own date.",
+  });
+
 export const orderSummarySchema = z
   .object({
     id: z.string(),
@@ -38,6 +46,7 @@ export const orderSummarySchema = z
     startDate: day,
     dueDate: day,
     late: z.boolean(),
+    projected,
     project: named,
     site: named.nullable(),
     taskId: z.string(),
@@ -87,6 +96,7 @@ const operationSchema = z
       })
       .nullable(),
     instructionRequired: z.boolean(),
+    skill: named.nullable(),
     tools: z.array(
       z.object({
         itemId: z.string(),
@@ -159,6 +169,7 @@ export const orderSchema = z
     startDate: day,
     dueDate: day,
     late: z.boolean(),
+    projected,
     project: named,
     task: z.object({
       id: z.string(),
@@ -281,6 +292,7 @@ export const settingsSchema = z
     autoFinish: z.boolean(),
     requireTrackedScan: z.boolean(),
     requireRecordReview: z.boolean(),
+    requireStopReason: z.boolean(),
   })
   .openapi("ProductionSettings");
 

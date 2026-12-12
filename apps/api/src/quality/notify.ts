@@ -2,10 +2,12 @@ import { eq } from "drizzle-orm";
 import db from "../database";
 import { gaugeTable, registerItemTable } from "../database/schema";
 import { notifySystem } from "../notification/system";
+import { memberIdsWith } from "../utils/member-ids-with";
 
-// Inbox notices about a gauge, to the person who looks after it (or who made
-// it a gauge when it has no owner). Without them a failed gauge, or one that
-// falls due while no calibration project is set, would pass unseen.
+// Inbox notices about a gauge, to the person who looks after it, else to who
+// made it a gauge; only while that person may read gauges. Without them a
+// failed gauge, or one that falls due while no calibration project is set,
+// would pass unseen.
 
 export const GAUGE_DUE_TYPE = "gauge_due";
 export const GAUGE_FAILED_TYPE = "gauge_failed";
@@ -37,9 +39,13 @@ export async function notifyGaugeOwner(input: {
   actorId?: string | null;
 }) {
   const gauge = await gaugeOf(input.registerItemId);
-  const userId = gauge?.ownerId ?? gauge?.createdBy;
-  if (!gauge || !userId || gauge.status === "retired") return;
-  if (userId === input.actorId) return;
+  if (!gauge || gauge.status === "retired") return;
+  // They may have left the workspace, or lost the right to see gauges.
+  const readers = await memberIdsWith(input.workspaceId, { gauge: ["read"] });
+  const userId = [gauge.ownerId, gauge.createdBy].find(
+    (id) => id && readers.includes(id),
+  );
+  if (!userId || userId === input.actorId) return;
   const failed = input.type === GAUGE_FAILED_TYPE;
   await notifySystem({
     userId,

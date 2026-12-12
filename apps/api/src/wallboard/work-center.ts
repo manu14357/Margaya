@@ -13,7 +13,11 @@ import type { WallboardSlide } from "./types";
 const MAX_RUNNING = 6;
 const MAX_NEXT = 8;
 
-type Reader = { workspaceId: string; projectId: string; ownerId: string };
+export type Reader = {
+  workspaceId: string;
+  projectId: string;
+  ownerId: string;
+};
 
 /** The work centers these slides may show, by id. */
 export async function slideWorkCenters(
@@ -39,8 +43,14 @@ export async function slideWorkCenters(
   return new Map(rows.map((row) => [row.id, row.name]));
 }
 
-export async function workCenterQueue(reader: Reader, workCenterId: string) {
-  const { workspaceId, projectId, ownerId } = reader;
+type Card = Awaited<ReturnType<typeof floorQueue>>["cards"][number];
+
+/** The owner's floor with every other project left out. */
+export async function readerOfProject({
+  workspaceId,
+  projectId,
+  ownerId,
+}: Reader) {
   const others = await db
     .select({ id: projectTable.id })
     .from(projectTable)
@@ -50,35 +60,42 @@ export async function workCenterQueue(reader: Reader, workCenterId: string) {
         notInArray(projectTable.id, [projectId]),
       ),
     );
-  const floor = {
+  return {
     workspaceId,
     userId: ownerId,
     hiddenProjectIds: others.map(({ id }) => id),
   };
+}
+
+/** What a wall shows of an operation. */
+export const shownCard = (card: Card) => ({
+  order: card.order.number,
+  operation: card.name,
+  item: card.item.number,
+  itemName: card.item.name,
+  unit: card.item.unit,
+  good: card.goodQuantity,
+  target: card.targetQuantity,
+  dueDate: card.order.dueDate,
+  late: card.order.late,
+  priority: card.order.priority,
+});
+
+export async function workCenterQueue(reader: Reader, workCenterId: string) {
+  const floor = await readerOfProject(reader);
   const [{ cards }, { workCenters }] = await Promise.all([
     floorQueue(floor, { workCenterId }),
     floorWorkCenters(floor),
   ]);
   const center = workCenters.find(({ id }) => id === workCenterId);
-  const shown = (card: (typeof cards)[number]) => ({
-    order: card.order.number,
-    operation: card.name,
-    item: card.item.number,
-    itemName: card.item.name,
-    unit: card.item.unit,
-    good: card.goodQuantity,
-    target: card.targetQuantity,
-    dueDate: card.order.dueDate,
-    late: card.order.late,
-    priority: card.order.priority,
-  });
   const running = cards.filter((card) => card.status === "in_progress");
   const next = cards.filter((card) => card.status !== "in_progress");
   return {
     down: center?.down ?? false,
     maintained: center?.maintained ?? false,
+    machine: center?.machine ?? null,
     running: running.slice(0, MAX_RUNNING).map((card) => ({
-      ...shown(card),
+      ...shownCard(card),
       since:
         card.running.length > 0
           ? new Date(
@@ -88,7 +105,7 @@ export async function workCenterQueue(reader: Reader, workCenterId: string) {
       people: card.running.flatMap((run) => run.user?.name ?? []),
     })),
     next: next.slice(0, MAX_NEXT).map((card) => ({
-      ...shown(card),
+      ...shownCard(card),
       ready: card.status !== "waiting",
     })),
     waitingCount: next.length,

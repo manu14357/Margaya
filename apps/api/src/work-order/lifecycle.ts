@@ -15,6 +15,7 @@ import {
   subtract,
 } from "../production-floor/progress";
 import { loadOrderOperations } from "../production-floor/reports";
+import { stopReasonText } from "../production-floor/stops";
 import {
   assertPreflight,
   canTransition,
@@ -169,14 +170,23 @@ export async function releaseOrders(
   return results;
 }
 
-export function pauseOrder(call: OrderCall): Promise<null> {
+export function pauseOrder(
+  call: OrderCall & { reasonId?: string | null; note?: string | null },
+): Promise<null> {
   return onOrder(call, "order_pause", async (order, context) => {
     assertAllowed("pause", order);
-    await stopOrderWork(context, { order, userId: call.userId, to: "paused" });
+    const why = await stopReasonText(context.tx, call.workspaceId, call);
+    await stopOrderWork(context, {
+      order,
+      userId: call.userId,
+      to: "paused",
+      reason: { reasonId: call.reasonId, note: call.note },
+    });
     await changeWorkOrderStatus(context, {
       order,
       to: "paused",
       userId: call.userId,
+      reason: why,
     });
     return null;
   });
@@ -235,6 +245,7 @@ async function reportFinished(
       quantity,
       acknowledgedWarnings: input.acknowledgedWarnings,
       keepOpen: true,
+      forOthers: true,
     });
   }
   return loadWorkOrder(context.tx, order.workspaceId, order.id);

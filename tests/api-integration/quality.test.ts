@@ -1,4 +1,4 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, like } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db, { schema } from "../../apps/api/src/database";
@@ -18,9 +18,15 @@ import {
   taskTable,
   unitTable,
   workspaceAppTable,
+  workspaceRoleTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { runGaugeDueAlerts } from "../../apps/api/src/quality/jobs";
+import {
+  GAUGE_FAILED_TYPE,
+  notifyGaugeOwner,
+} from "../../apps/api/src/quality/notify";
 import { claimTaskNumber } from "../../apps/api/src/task/controllers/claim-task-numbers";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -919,6 +925,46 @@ describe("gauges and calibration", () => {
     // The same due date is alerted once only.
     await db.delete(jobLeaseTable);
     expect(await runGaugeDueAlerts(now)).toMatchObject({ alerted: 0 });
+  });
+
+  it("tells nobody about a gauge they may not read", async () => {
+    const s = await scene();
+    const asset = await s.addAsset("CAL-7");
+    await ok(
+      await s.call(s.owner, "PUT", `/gauge/${asset.id}`, {
+        ownerId: s.member.id,
+      }),
+    );
+    // The member looks after it, but their role lost the gauges since.
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspace.id,
+      role: "no_gauges",
+      permission: JSON.stringify({
+        workspace: ["read"],
+        quality_issue: ["read"],
+      }),
+    });
+    await db
+      .update(workspaceUserTable)
+      .set({ role: "no_gauges" })
+      .where(eq(workspaceUserTable.userId, s.member.id));
+    const notices = () =>
+      db
+        .select({
+          userId: notificationTable.userId,
+          type: notificationTable.type,
+        })
+        .from(notificationTable)
+        .where(like(notificationTable.type, "gauge_%"));
+    await notifyGaugeOwner({
+      type: GAUGE_FAILED_TYPE,
+      workspaceId: s.workspace.id,
+      registerItemId: asset.id,
+    });
+    // Whoever made it a gauge hears instead, so it does not pass unseen.
+    expect(await notices()).toEqual([
+      { userId: s.owner.id, type: "gauge_failed" },
+    ]);
   });
 
   it("tells the owner about a failed gauge and finishes the calibration task on a pass", async () => {

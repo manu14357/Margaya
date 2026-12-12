@@ -19,6 +19,7 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { loadQuoteLines, lockQuote } from "./core";
 import "./records";
 import { chooseWinners, orderQuote, orderRfq, saveQuotePrices } from "./orders";
+import "./pdf";
 import {
   addQuoteLine,
   changeQuoteStatus,

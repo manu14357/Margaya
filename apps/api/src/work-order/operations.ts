@@ -61,6 +61,7 @@ export type OperationPatch = {
   inspectionChecklistId?: string | null;
   workInstructionId?: string | null;
   instructionRequired?: boolean;
+  skillId?: string | null;
   dependsOn?: string[];
   steps?: (StepInput & { id?: string })[];
   tools?: { itemId: string; quantity?: string; note?: string | null }[];
@@ -191,6 +192,7 @@ async function operationValues(
   if (patch.inspectionChecklistId !== undefined) {
     values.inspectionChecklistId = patch.inspectionChecklistId;
   }
+  if (patch.skillId !== undefined) values.skillId = patch.skillId;
   if (patch.tools) values.tools = await toolValues(context, order, patch.tools);
   if (patch.parameters) {
     values.parameters = patch.parameters.map(({ key, value, unit }) => ({
@@ -617,6 +619,7 @@ export async function sendBack(
         reasonId: call.reasonId,
         note: call.note,
         keepOpen: true,
+        forOthers: true,
       });
     }
     // It stands right after the operation its pieces come from.
@@ -647,6 +650,7 @@ export async function sendBack(
       instruction: call.note?.trim() || operation.instruction,
       tools: operation.tools,
       parameters: operation.parameters,
+      skillId: operation.skillId,
       reworkOfId: operation.id,
     });
     await orderHistory(context, order, call.userId, "sent_back", {

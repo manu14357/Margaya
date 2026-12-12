@@ -164,7 +164,7 @@ const createTimeEntryRoute = createRoute({
     ),
     404: lookupNotFound("task"),
     409: errorResponse(
-      "The project is on hold: it takes no timers and no time that ends after the hold began",
+      "The project is on hold (it takes no timers and no time that ends after the hold began), or the week was handed in or approved (People app)",
     ),
     422: errorResponse(
       "The entry's day is on or before the Costing lock date (while the Costing app is on)",
@@ -200,6 +200,9 @@ const updateTimeEntryRoute = createRoute({
     ),
     404: errorResponse(
       "No such entry, or it is in a workspace the caller can't access",
+    ),
+    409: errorResponse(
+      "A correction itself, or the entry is in a week that was handed in or approved (People app)",
     ),
     422: errorResponse(
       "The entry's old or new day is on or before the Costing lock date (while costing applies to it)",
@@ -248,6 +251,9 @@ const deleteTimeEntryRoute = createRoute({
   request: { params: timeEntryParam },
   responses: {
     200: jsonResponse("The deleted time entry", timeEntrySchema),
+    409: errorResponse(
+      "A correction itself, or the entry is in a week that was handed in or approved (People app)",
+    ),
     422: errorResponse(
       "The entry's day is on or before the Costing lock date (while costing applies to it)",
     ),
@@ -302,7 +308,13 @@ const timeEntry = apiRouter<Variables>()
     );
   })
   .openapi(getTaskTimeEntriesRoute, async (c) =>
-    c.json(await getTimeEntriesByTaskId(c.req.valid("param").taskId), 200),
+    c.json(
+      await getTimeEntriesByTaskId(
+        c.req.valid("param").taskId,
+        c.get("workspaceId"),
+      ),
+      200,
+    ),
   )
   .openapi(getTimeEntryRoute, async (c) =>
     c.json(await getTimeEntry(c.req.valid("param").id), 200),

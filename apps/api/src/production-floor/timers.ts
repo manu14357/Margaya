@@ -22,6 +22,7 @@ import { WORK_ORDER_RECORD_TYPE } from "../production/types";
 import { closingValues } from "../time-entry/timer";
 import type { PostingContext, Transaction } from "../utils/posting";
 import { postTimeCost, reverseCosts } from "../work-order-cost/ledger";
+import { recordStops, type StopReason } from "./stops";
 
 // Time entries of operations. An operation runs while one of its timers
 // does, whatever stopped the timer: the floor, the timer in the header, a
@@ -74,10 +75,16 @@ export async function lockOrdersOfTime(
  * The work-order side of time entries that were stopped or edited in this
  * transaction: their cost at the work center's rates, and operations that
  * nobody works on any more become paused. Plain time entries cost one read.
+ * `stop`: somebody stopped the work, so what comes to a stop says why; left
+ * out for a timer that ends for another cause.
  */
 export async function settleOperationTime(
   context: PostingContext,
-  input: { entryIds: readonly string[]; userId: string | null },
+  input: {
+    entryIds: readonly string[];
+    userId: string | null;
+    stop?: StopReason;
+  },
 ): Promise<void> {
   if (input.entryIds.length === 0) return;
   const { tx } = context;
@@ -103,9 +110,15 @@ export async function settleOperationTime(
       userId: input.userId,
     });
   }
+  const ends = entries.flatMap((entry) => entry.endTime?.getTime() ?? []);
   await pauseIdleOperations(
     context,
     entries.map((entry) => entry.operationId),
+    input.stop && {
+      reason: input.stop,
+      userId: input.userId,
+      at: ends.length > 0 ? new Date(Math.max(...ends)) : new Date(),
+    },
   );
 }
 
@@ -140,11 +153,12 @@ export async function releaseOperationTime(
 export async function pauseIdleOperations(
   context: PostingContext,
   operationIds: readonly string[],
+  stop?: { reason: StopReason; userId: string | null; at: Date },
 ): Promise<void> {
   const ids = [...new Set(operationIds)].sort();
   if (ids.length === 0) return;
   const { tx } = context;
-  await tx
+  const paused = await tx
     .update(workOrderOperationTable)
     .set({ status: "paused" })
     .where(
@@ -163,7 +177,13 @@ export async function pauseIdleOperations(
             ),
         ),
       ),
-    );
+    )
+    .returning({
+      id: workOrderOperationTable.id,
+      workspaceId: workOrderOperationTable.workspaceId,
+      workCenterId: workOrderOperationTable.workCenterId,
+    });
+  if (stop) await recordStops(context, { operations: paused, ...stop });
   const changed = await tx
     .select({
       workspaceId: workOrderOperationTable.workspaceId,
@@ -199,7 +219,7 @@ type OpenEntry = { id: string; startTime: Date };
 export async function closeEntries(
   context: PostingContext,
   entries: readonly OpenEntry[],
-  input: { at: Date; userId: string | null },
+  input: { at: Date; userId: string | null; stop?: StopReason },
 ): Promise<void> {
   for (const entry of entries) {
     await context.tx
@@ -211,6 +231,7 @@ export async function closeEntries(
     context,
     entries.map((entry) => entry.id),
     input.userId,
+    input.stop,
   );
 }
 
@@ -219,6 +240,7 @@ export async function priceStopped(
   context: PostingContext,
   entryIds: readonly string[],
   userId: string | null,
+  stop?: StopReason,
 ): Promise<void> {
   for (const id of entryIds) {
     const change = await syncTimeEntryCost(context.tx, id, userId, {
@@ -226,7 +248,7 @@ export async function priceStopped(
     });
     context.afterCommit(() => publishLedgerChange(change, userId));
   }
-  await settleOperationTime(context, { entryIds, userId });
+  await settleOperationTime(context, { entryIds, userId, stop });
 }
 
 function openEntries(tx: Transaction, where: ReturnType<typeof and>) {

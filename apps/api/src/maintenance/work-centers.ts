@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   itemMethodOperationTable,
+  machineSourceTable,
   maintenanceOrderTable,
   maintenanceOrderWorkCenterTable,
   maintenancePlanTable,
@@ -331,7 +332,13 @@ function changedFields(
 }
 
 export type WorkCenterReference = {
-  key: "orders" | "plans" | "processes" | "routings" | "work_orders";
+  key:
+    | "orders"
+    | "plans"
+    | "processes"
+    | "routings"
+    | "work_orders"
+    | "machines";
   count: number;
 };
 
@@ -341,47 +348,60 @@ async function referencesOf(
   id: string,
 ): Promise<WorkCenterReference[]> {
   const count = sql<number>`count(*)::int`;
-  const [[own], [extra], [plans], [processes], [routings], [workOrders]] =
-    await Promise.all([
-      tx
-        .select({ count })
-        .from(maintenanceOrderTable)
-        .where(eq(maintenanceOrderTable.workCenterId, id)),
-      tx
-        .select({ count })
-        .from(maintenanceOrderWorkCenterTable)
-        .where(eq(maintenanceOrderWorkCenterTable.workCenterId, id)),
-      tx
-        .select({ count })
-        .from(maintenancePlanTable)
-        .where(eq(maintenancePlanTable.workCenterId, id)),
-      tx
-        .select({ count })
-        .from(processWorkCenterTable)
-        .where(eq(processWorkCenterTable.workCenterId, id)),
-      // Routings (item methods) with an operation on it; the foreign key
-      // restricts, so these must be counted before the delete.
-      tx
-        .select({
-          count: sql<number>`count(distinct ${itemMethodOperationTable.methodId})::int`,
-        })
-        .from(itemMethodOperationTable)
-        .where(eq(itemMethodOperationTable.workCenterId, id)),
-      // Work orders with an operation on it, finished ones too: their record
-      // names where the work was done.
-      tx
-        .select({
-          count: sql<number>`count(distinct ${workOrderOperationTable.workOrderId})::int`,
-        })
-        .from(workOrderOperationTable)
-        .where(eq(workOrderOperationTable.workCenterId, id)),
-    ]);
+  const [
+    [own],
+    [extra],
+    [plans],
+    [processes],
+    [routings],
+    [workOrders],
+    [machines],
+  ] = await Promise.all([
+    tx
+      .select({ count })
+      .from(maintenanceOrderTable)
+      .where(eq(maintenanceOrderTable.workCenterId, id)),
+    tx
+      .select({ count })
+      .from(maintenanceOrderWorkCenterTable)
+      .where(eq(maintenanceOrderWorkCenterTable.workCenterId, id)),
+    tx
+      .select({ count })
+      .from(maintenancePlanTable)
+      .where(eq(maintenancePlanTable.workCenterId, id)),
+    tx
+      .select({ count })
+      .from(processWorkCenterTable)
+      .where(eq(processWorkCenterTable.workCenterId, id)),
+    // Routings (item methods) with an operation on it; the foreign key
+    // restricts, so these must be counted before the delete.
+    tx
+      .select({
+        count: sql<number>`count(distinct ${itemMethodOperationTable.methodId})::int`,
+      })
+      .from(itemMethodOperationTable)
+      .where(eq(itemMethodOperationTable.workCenterId, id)),
+    // Work orders with an operation on it, finished ones too: their record
+    // names where the work was done.
+    tx
+      .select({
+        count: sql<number>`count(distinct ${workOrderOperationTable.workOrderId})::int`,
+      })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workCenterId, id)),
+    // A machine that sends signals, with its key and its history.
+    tx
+      .select({ count })
+      .from(machineSourceTable)
+      .where(eq(machineSourceTable.workCenterId, id)),
+  ]);
   return referenceList({
     orders: (own?.count ?? 0) + (extra?.count ?? 0),
     plans: plans?.count ?? 0,
     processes: processes?.count ?? 0,
     routings: routings?.count ?? 0,
     work_orders: workOrders?.count ?? 0,
+    machines: machines?.count ?? 0,
   });
 }
 
@@ -389,7 +409,16 @@ async function referencesOf(
 export function referenceList(
   counts: Record<WorkCenterReference["key"], number>,
 ): WorkCenterReference[] {
-  return (["orders", "plans", "processes", "routings", "work_orders"] as const)
+  return (
+    [
+      "orders",
+      "plans",
+      "processes",
+      "routings",
+      "work_orders",
+      "machines",
+    ] as const
+  )
     .map((key) => ({ key, count: Number(counts[key] ?? 0) }))
     .filter((reference) => reference.count > 0);
 }

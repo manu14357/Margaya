@@ -920,6 +920,13 @@ export const timeEntryTable = pgTable(
       (): AnyPgColumn => workOrderOperationTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    // A correction made after the week was signed off names the entry it
+    // corrects; that entry stays as it was approved. A correction holds only
+    // the difference, so it goes with the entry it corrects.
+    correctsId: text("corrects_id").references(
+      (): AnyPgColumn => timeEntryTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
     workKind: text("work_kind").$type<TimeEntryWorkKind>(),
     workCenterId: text("work_center_id").references(
       (): AnyPgColumn => workCenterTable.id,
@@ -941,6 +948,9 @@ export const timeEntryTable = pgTable(
     index("time_entry_workCenterId_idx")
       .on(table.workCenterId)
       .where(sql`${table.workCenterId} is not null`),
+    index("time_entry_correctsId_idx")
+      .on(table.correctsId)
+      .where(sql`${table.correctsId} is not null`),
     // A machine runs one thing at a time.
     uniqueIndex("time_entry_open_machine_unique")
       .on(table.workCenterId)
@@ -9919,6 +9929,12 @@ export const itemMethodOperationTable = pgTable(
     workInstructionRequired: boolean("work_instruction_required")
       .notNull()
       .default(false),
+    // Who works here needs this skill (People app), besides what the process
+    // and the work center ask for.
+    skillId: text("skill_id").references((): AnyPgColumn => skillTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -9938,6 +9954,7 @@ export const itemMethodOperationTable = pgTable(
     index("item_method_operation_workInstructionId_idx").on(
       table.workInstructionId,
     ),
+    index("item_method_operation_skillId_idx").on(table.skillId),
     index("item_method_operation_inspectionChecklistId_idx").on(
       table.inspectionChecklistId,
     ),
@@ -10511,6 +10528,11 @@ export const approvalPolicyTable = pgTable(
       .default([]),
     // Role names (built-in or custom): every member holding one is asked.
     approverRoles: jsonb("approver_roles")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // Departments of the People app: everyone in them is asked.
+    approverDepartmentIds: jsonb("approver_department_ids")
       .$type<string[]>()
       .notNull()
       .default([]),
@@ -11179,7 +11201,15 @@ export const INVENTORY_DOCUMENT_STATUSES = [
 ] as const;
 export type InventoryDocumentStatus =
   (typeof INVENTORY_DOCUMENT_STATUSES)[number];
-export const INVENTORY_SOURCE_TYPES = ["purchase_order", "work_order"] as const;
+export const INVENTORY_SOURCE_TYPES = [
+  "purchase_order",
+  "work_order",
+  // Shipments to a customer, and goods a customer sends back.
+  "sales_order",
+  "service_return",
+  // Parts a service job uses.
+  "service_job",
+] as const;
 export type InventorySourceType = (typeof INVENTORY_SOURCE_TYPES)[number];
 
 // The one stock-document model. Purchasing receipts are rows here with a
@@ -11733,8 +11763,19 @@ export const inventoryKanbanTable = pgTable(
 // Rules people write themselves, checked by the guard-rule engine before a
 // posting. Storage rules are the first kind: an item (or a category) may
 // only be put in bins that carry one of the storage types.
-export const GUARD_RULE_KINDS = ["storage"] as const;
+export const GUARD_RULE_KINDS = ["storage", "sales"] as const;
 export type GuardRuleKind = (typeof GUARD_RULE_KINDS)[number];
+/** What a sales rule asks of a quote or order line. */
+export const SALES_RULE_CONDITIONS = [
+  // Not sold to the customers it names (or to anyone).
+  "not_sold",
+  "min_quantity",
+  "max_quantity",
+  "quantity_multiple",
+  "min_unit_price",
+  "max_discount_percent",
+] as const;
+export type SalesRuleCondition = (typeof SALES_RULE_CONDITIONS)[number];
 
 export const guardRuleTable = pgTable(
   "guard_rule",
@@ -11752,6 +11793,17 @@ export const guardRuleTable = pgTable(
       onUpdate: "cascade",
     }),
     storageTypes: text("storage_types").array().notNull().default([]),
+    // Sales rules: the condition, its number, and whom it is for. No item
+    // and no category means every line; no customer and no type, everyone.
+    condition: text("condition").$type<SalesRuleCondition>(),
+    value: numeric("value", { precision: 18, scale: 6 }),
+    customerId: text("customer_id").references(
+      (): AnyPgColumn => customerTable.id,
+      { onDelete: "cascade", onUpdate: "cascade" },
+    ),
+    customerType: text("customer_type"),
+    // Shown to the person instead of the standard text.
+    message: text("message"),
     severity: text("severity").$type<"warn" | "block">().notNull(),
     active: boolean("active").notNull().default(true),
     createdBy: p3User("created_by"),
@@ -11762,15 +11814,20 @@ export const guardRuleTable = pgTable(
     index("guard_rule_workspace_kind_idx").on(table.workspaceId, table.kind),
     index("guard_rule_itemId_idx").on(table.itemId),
     index("guard_rule_categoryId_idx").on(table.categoryId),
+    index("guard_rule_customerId_idx").on(table.customerId),
     index("guard_rule_createdBy_idx").on(table.createdBy),
-    check("guard_rule_kind_check", sql`${table.kind} in ('storage')`),
+    check("guard_rule_kind_check", sql`${table.kind} in ('storage', 'sales')`),
+    check(
+      "guard_rule_condition_check",
+      sql`(${table.kind} = 'sales') = (${table.condition} is not null) and (${table.condition} is null or ${table.condition} in ('not_sold', 'min_quantity', 'max_quantity', 'quantity_multiple', 'min_unit_price', 'max_discount_percent')) and (${table.condition} is null or ${table.condition} = 'not_sold' or ${table.value} is not null)`,
+    ),
     check(
       "guard_rule_severity_check",
       sql`${table.severity} in ('warn', 'block')`,
     ),
     check(
       "guard_rule_target_check",
-      sql`num_nonnulls(${table.itemId}, ${table.categoryId}) = 1`,
+      sql`num_nonnulls(${table.itemId}, ${table.categoryId}) = 1 or (${table.kind} = 'sales' and num_nonnulls(${table.itemId}, ${table.categoryId}) = 0)`,
     ),
   ],
 );
@@ -11801,7 +11858,17 @@ export const workspaceCompanyProfileTable = pgTable(
   ],
 );
 
-export const SHARE_LINK_KINDS = ["supplier_quote", "po_ack"] as const;
+export const SHARE_LINK_KINDS = [
+  "supplier_quote",
+  "po_ack",
+  // For customers: a quote to answer, an order's or a job's progress, an
+  // estimate to approve, and everything open for one customer.
+  "sales_quote",
+  "order_status",
+  "service_status",
+  "service_estimate",
+  "portal",
+] as const;
 export type ShareLinkKind = (typeof SHARE_LINK_KINDS)[number];
 
 // One link for someone outside the workspace. Only the token's hash is kept;
@@ -11815,6 +11882,9 @@ export const shareLinkTable = pgTable(
     recordType: text("record_type").notNull(),
     recordId: text("record_id").notNull(),
     tokenHash: text("token_hash").notNull(),
+    // Order status pages and customer portals leave prices out unless set;
+    // the other kinds always show their own.
+    showPrices: boolean("show_prices").notNull().default(false),
     recipientName: text("recipient_name"),
     recipientEmail: text("recipient_email"),
     expiresAt: p3Time("expires_at").notNull(),
@@ -11839,7 +11909,7 @@ export const shareLinkTable = pgTable(
     index("share_link_createdBy_idx").on(table.createdBy),
     check(
       "share_link_kind_check",
-      sql`${table.kind} in ('supplier_quote', 'po_ack')`,
+      sql`${table.kind} in ('supplier_quote', 'po_ack', 'sales_quote', 'order_status', 'service_status', 'service_estimate', 'portal')`,
     ),
   ],
 );
@@ -13152,6 +13222,8 @@ export const productionSettingsTable = pgTable(
     requireRecordReview: boolean("require_record_review")
       .notNull()
       .default(false),
+    // Whoever stops work says why. The stop itself never waits for it.
+    requireStopReason: boolean("require_stop_reason").notNull().default(false),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
@@ -13172,7 +13244,7 @@ export const productionSettingsTable = pgTable(
   ],
 );
 
-export const PRODUCTION_REASON_KINDS = ["scrap", "rework"] as const;
+export const PRODUCTION_REASON_KINDS = ["scrap", "rework", "stop"] as const;
 export type ProductionReasonKind = (typeof PRODUCTION_REASON_KINDS)[number];
 
 export const productionReasonTable = pgTable(
@@ -13195,7 +13267,7 @@ export const productionReasonTable = pgTable(
     ),
     check(
       "production_reason_kind_check",
-      sql`${table.kind} in ('scrap', 'rework')`,
+      sql`${table.kind} in ('scrap', 'rework', 'stop')`,
     ),
   ],
 );
@@ -13454,6 +13526,11 @@ export const workOrderOperationTable = pgTable(
     instructionRequired: boolean("instruction_required")
       .notNull()
       .default(false),
+    // The skill this operation asks for, copied from the routing.
+    skillId: text("skill_id").references((): AnyPgColumn => skillTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     // Work sent back: the operation that has to be done again.
     reworkOfId: text("rework_of_id"),
     // The routing operation it was copied from; history only.
@@ -13489,6 +13566,7 @@ export const workOrderOperationTable = pgTable(
       table.instructionVersionId,
     ),
     index("work_order_operation_reworkOfId_idx").on(table.reworkOfId),
+    index("work_order_operation_skillId_idx").on(table.skillId),
     index("work_order_operation_finishedBy_idx").on(table.finishedBy),
     foreignKey({
       name: "work_order_operation_rework_of_id_fk",
@@ -14039,3 +14117,2520 @@ export const workInstructionStepRecordTable = pgTable(
   ],
 );
 // ---- phase4: end ----
+
+// ---- phase5: start ----
+// Customers, Sales, Service, People, Scheduling and machine signals. Same
+// rules as phases 3 and 4: quantities are numeric(18, 6) in the item's own
+// unit, prices numeric(18, 6) and totals numeric(18, 4) in one currency per
+// document, history is append-only, and references history needs use
+// "no action".
+const p5Date = (name: string) => date(name, { mode: "string" });
+
+/** A name and postal address, copied onto a document when it is fixed. */
+export type PostalAddress = {
+  name: string | null;
+  line1: string | null;
+  line2: string | null;
+  city: string | null;
+  region: string | null;
+  postalCode: string | null;
+  country: string | null;
+};
+
+// ---- Customers ----
+// Shared by Sales and Service: open while either app is on.
+export const CUSTOMER_STATUSES = [
+  "prospect",
+  "active",
+  "on_hold",
+  "inactive",
+] as const;
+export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
+
+// Prices per item, with quantity breaks. A customer uses its own list, else
+// the list of its type, else the default list (the items' standard prices).
+export const priceListTable = pgTable(
+  "price_list",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    name: text("name").notNull(),
+    currency: text("currency").notNull(),
+    // The items' own sale prices; one list per workspace and currency.
+    isDefault: boolean("is_default").notNull().default(false),
+    customerType: text("customer_type"),
+    validFrom: p5Date("valid_from"),
+    validTo: p5Date("valid_to"),
+    active: boolean("active").notNull().default(true),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("price_list_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    uniqueIndex("price_list_default_unique")
+      .on(table.workspaceId, table.currency)
+      .where(sql`${table.isDefault}`),
+    index("price_list_createdBy_idx").on(table.createdBy),
+    check(
+      "price_list_dates_check",
+      sql`${table.validFrom} is null or ${table.validTo} is null or ${table.validFrom} <= ${table.validTo}`,
+    ),
+  ],
+);
+
+export const priceListItemTable = pgTable(
+  "price_list_item",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    priceListId: text("price_list_id")
+      .notNull()
+      .references(() => priceListTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The price from this quantity up, per item unit.
+    minQuantity: p3Quantity("min_quantity").notNull().default("1"),
+    unitPrice: p3Price("unit_price").notNull(),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("price_list_item_break_unique").on(
+      table.priceListId,
+      table.itemId,
+      table.minQuantity,
+    ),
+    index("price_list_item_itemId_idx").on(table.itemId),
+    index("price_list_item_workspaceId_idx").on(table.workspaceId),
+    index("price_list_item_updatedBy_idx").on(table.updatedBy),
+    check(
+      "price_list_item_values_check",
+      sql`${table.minQuantity} > 0 and ${table.unitPrice} >= 0`,
+    ),
+  ],
+);
+
+export const customerTable = pgTable(
+  "customer",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    name: text("name").notNull(),
+    status: text("status").$type<CustomerStatus>().notNull().default("active"),
+    // A free label price lists and sales rules can name: "Distributor".
+    type: text("type"),
+    ownerId: p3User("owner_id"),
+    currency: text("currency").notNull(),
+    paymentTerms: text("payment_terms"),
+    // Days until an invoice is due; null: the Sales setting.
+    paymentDays: integer("payment_days"),
+    priceListId: text("price_list_id").references(() => priceListTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    email: text("email"),
+    phone: text("phone"),
+    website: text("website"),
+    taxId: text("tax_id"),
+    // Tax put on new documents, in percent; 0 puts none.
+    taxPercent: p3Percent("tax_percent").notNull().default("0"),
+    notes: text("notes"),
+    externalRef: text("external_ref"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("customer_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("customer_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("customer_ownerId_idx").on(table.ownerId),
+    index("customer_priceListId_idx").on(table.priceListId),
+    index("customer_createdBy_idx").on(table.createdBy),
+    index("customer_updatedBy_idx").on(table.updatedBy),
+    check(
+      "customer_status_check",
+      sql`${table.status} in ('prospect', 'active', 'on_hold', 'inactive')`,
+    ),
+    check(
+      "customer_values_check",
+      sql`${table.taxPercent} between 0 and 100 and (${table.paymentDays} is null or ${table.paymentDays} between 0 and 365)`,
+    ),
+  ],
+);
+
+/** Belongs to the customer and goes with it. */
+const p5OwnCustomer = () =>
+  text("customer_id")
+    .notNull()
+    .references(() => customerTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+/** Named by a document: a customer with documents can't be deleted. */
+const p5Customer = () =>
+  text("customer_id").references(() => customerTable.id, {
+    onUpdate: "cascade",
+  });
+
+export const CUSTOMER_CONTACT_ROLES = [
+  "buyer",
+  "engineering",
+  "accounts",
+  "receiving",
+  "service",
+  "other",
+] as const;
+export type CustomerContactRole = (typeof CUSTOMER_CONTACT_ROLES)[number];
+
+export const customerContactTable = pgTable(
+  "customer_contact",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    customerId: p5OwnCustomer(),
+    name: text("name").notNull(),
+    email: text("email"),
+    phone: text("phone"),
+    role: text("role").$type<CustomerContactRole>().notNull().default("buyer"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    notes: text("notes"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("customer_contact_customerId_idx").on(table.customerId),
+    index("customer_contact_workspaceId_idx").on(table.workspaceId),
+    uniqueIndex("customer_contact_primary_unique")
+      .on(table.customerId)
+      .where(sql`${table.isPrimary}`),
+    check(
+      "customer_contact_role_check",
+      sql`${table.role} in ('buyer', 'engineering', 'accounts', 'receiving', 'service', 'other')`,
+    ),
+  ],
+);
+const p5Contact = () =>
+  text("contact_id").references(() => customerContactTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+
+export const customerSiteTable = pgTable(
+  "customer_site",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    customerId: p5OwnCustomer(),
+    name: text("name").notNull(),
+    line1: text("line1"),
+    line2: text("line2"),
+    city: text("city"),
+    region: text("region"),
+    postalCode: text("postal_code"),
+    country: text("country"),
+    isShipTo: boolean("is_ship_to").notNull().default(false),
+    isBillTo: boolean("is_bill_to").notNull().default(false),
+    notes: text("notes"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("customer_site_customerId_idx").on(table.customerId),
+    index("customer_site_workspaceId_idx").on(table.workspaceId),
+    // The address new documents start with.
+    uniqueIndex("customer_site_ship_to_unique")
+      .on(table.customerId)
+      .where(sql`${table.isShipTo}`),
+    uniqueIndex("customer_site_bill_to_unique")
+      .on(table.customerId)
+      .where(sql`${table.isBillTo}`),
+  ],
+);
+const p5CustomerSite = (name: string) =>
+  text(name).references(() => customerSiteTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+
+// The customer's own number and name for an item, printed on its documents.
+export const customerItemTable = pgTable(
+  "customer_item",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    customerId: p5OwnCustomer(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    partNumber: text("part_number").notNull(),
+    description: text("description"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("customer_item_unique").on(table.customerId, table.itemId),
+    index("customer_item_itemId_idx").on(table.itemId),
+    index("customer_item_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+export const CUSTOMER_FILE_KINDS = ["task_attachment", "record_file"] as const;
+export type CustomerFileKind = (typeof CUSTOMER_FILE_KINDS)[number];
+
+// Files someone marked "share with customer". The customer portal and the
+// status pages serve these and no others, and only images and PDFs.
+export const customerSharedFileTable = pgTable(
+  "customer_shared_file",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    customerId: p5OwnCustomer(),
+    recordType: text("record_type").notNull(),
+    recordId: text("record_id").notNull(),
+    fileKind: text("file_kind").$type<CustomerFileKind>().notNull(),
+    fileId: text("file_id").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("customer_shared_file_unique").on(
+      table.recordType,
+      table.recordId,
+      table.fileKind,
+      table.fileId,
+    ),
+    index("customer_shared_file_customerId_idx").on(table.customerId),
+    index("customer_shared_file_workspaceId_idx").on(table.workspaceId),
+    index("customer_shared_file_file_idx").on(table.fileKind, table.fileId),
+    index("customer_shared_file_createdBy_idx").on(table.createdBy),
+    check(
+      "customer_shared_file_kind_check",
+      sql`${table.fileKind} in ('task_attachment', 'record_file')`,
+    ),
+  ],
+);
+
+// ---- Sales ----
+export const salesSettingsTable = pgTable(
+  "sales_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    quoteValidDays: integer("quote_valid_days").notNull().default(30),
+    quoteTerms: text("quote_terms"),
+    orderTerms: text("order_terms"),
+    invoiceTerms: text("invoice_terms"),
+    paymentDays: integer("payment_days").notNull().default(30),
+    // Customers may accept or decline a quote on its page; off: they only
+    // read it, and someone records the answer.
+    onlineAnswers: boolean("online_answers").notNull().default(true),
+    // Invoicing more than was ordered: as for over-shipment.
+    overInvoiceTolerancePct: p3Percent("over_invoice_tolerance_pct")
+      .notNull()
+      .default("0"),
+    overInvoiceWithin: text("over_invoice_within")
+      .$type<WithinToleranceMode>()
+      .notNull()
+      .default("warn"),
+    requireCustomerPo: boolean("require_customer_po").notNull().default(false),
+    requirePromisedDate: boolean("require_promised_date")
+      .notNull()
+      .default(false),
+    // Where opportunities, work made from order lines, and approval tasks go.
+    pipelineProjectId: p3Project("pipeline_project_id"),
+    workProjectId: p3Project("work_project_id"),
+    approvalProjectId: p3Project("approval_project_id"),
+    shareLinkDays: integer("share_link_days").notNull().default(30),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("sales_settings_pipelineProjectId_idx").on(table.pipelineProjectId),
+    index("sales_settings_workProjectId_idx").on(table.workProjectId),
+    index("sales_settings_approvalProjectId_idx").on(table.approvalProjectId),
+    index("sales_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "sales_settings_values_check",
+      sql`${table.quoteValidDays} between 1 and 365 and ${table.paymentDays} between 0 and 365 and ${table.shareLinkDays} between 1 and 365 and ${table.overInvoiceTolerancePct} between 0 and 100 and ${table.overInvoiceWithin} in ('warn', 'silent')`,
+    ),
+  ],
+);
+
+export const SALES_REASON_KINDS = ["no_quote", "lost"] as const;
+export type SalesReasonKind = (typeof SALES_REASON_KINDS)[number];
+
+export const salesReasonTable = pgTable(
+  "sales_reason",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<SalesReasonKind>().notNull(),
+    name: text("name").notNull(),
+    active: boolean("active").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("sales_reason_workspace_name_unique").on(
+      table.workspaceId,
+      table.kind,
+      sql`lower(${table.name})`,
+    ),
+    check(
+      "sales_reason_kind_check",
+      sql`${table.kind} in ('no_quote', 'lost')`,
+    ),
+  ],
+);
+const p5Reason = (name: string) =>
+  text(name).references(() => salesReasonTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+
+export const OPPORTUNITY_OUTCOMES = ["open", "won", "lost"] as const;
+export type OpportunityOutcome = (typeof OPPORTUNITY_OUTCOMES)[number];
+
+// What a task is when it is a sales opportunity. The task keeps the title,
+// owner, stage (its column), dates, comments and files.
+export const salesOpportunityTable = pgTable(
+  "sales_opportunity",
+  {
+    taskId: text("task_id")
+      .primaryKey()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    customerId: p5Customer(),
+    contactId: p5Contact(),
+    value: p3Amount("value"),
+    currency: text("currency").notNull(),
+    expectedCloseOn: p5Date("expected_close_on"),
+    outcome: text("outcome")
+      .$type<OpportunityOutcome>()
+      .notNull()
+      .default("open"),
+    lostReasonId: p5Reason("lost_reason_id"),
+    lostNote: text("lost_note"),
+    closedAt: p3Time("closed_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("sales_opportunity_workspace_outcome_idx").on(
+      table.workspaceId,
+      table.outcome,
+      table.expectedCloseOn,
+    ),
+    index("sales_opportunity_customerId_idx").on(table.customerId),
+    index("sales_opportunity_contactId_idx").on(table.contactId),
+    index("sales_opportunity_lostReasonId_idx").on(table.lostReasonId),
+    index("sales_opportunity_createdBy_idx").on(table.createdBy),
+    check(
+      "sales_opportunity_outcome_check",
+      sql`${table.outcome} in ('open', 'won', 'lost') and (${table.outcome} = 'open') = (${table.closedAt} is null)`,
+    ),
+  ],
+);
+
+export const SALES_LINE_KINDS = ["item", "charge"] as const;
+export type SalesLineKind = (typeof SALES_LINE_KINDS)[number];
+
+export const SALES_QUOTE_STATUSES = [
+  "draft",
+  "sent",
+  // Every quoted line was taken, or only some of them.
+  "accepted",
+  "partly_accepted",
+  "lost",
+  "expired",
+  "cancelled",
+  // A newer revision took its place.
+  "replaced",
+] as const;
+export type SalesQuoteStatus = (typeof SALES_QUOTE_STATUSES)[number];
+
+export const salesQuoteTable = pgTable(
+  "sales_quote",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    // Every revision keeps the number; the first is revision 0.
+    number: text("number").notNull(),
+    revision: integer("revision").notNull().default(0),
+    customerId: p5Customer().notNull(),
+    contactId: p5Contact(),
+    shipToId: p5CustomerSite("ship_to_id"),
+    billToId: p5CustomerSite("bill_to_id"),
+    // The customer's own reference for its request.
+    reference: text("reference"),
+    ownerId: p3User("owner_id"),
+    status: text("status").$type<SalesQuoteStatus>().notNull().default("draft"),
+    // Valid through this day, in the workspace's time zone.
+    expiresOn: p5Date("expires_on"),
+    currency: text("currency").notNull(),
+    taxPercent: p3Percent("tax_percent").notNull().default("0"),
+    terms: text("terms"),
+    customerNotes: text("customer_notes"),
+    internalNotes: text("internal_notes"),
+    // The pipeline task, and the request it came from.
+    opportunityTaskId: p3Task("opportunity_task_id"),
+    requestTaskId: p3Task("request_task_id"),
+    // What the customer was sent: later edits elsewhere never change it.
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>(),
+    sentBy: p3User("sent_by"),
+    sentAt: p3Time("sent_at"),
+    answeredAt: p3Time("answered_at"),
+    answeredByName: text("answered_by_name"),
+    answeredByEmail: text("answered_by_email"),
+    // Null when the customer answered by itself on the quote page.
+    answerRecordedBy: p3User("answer_recorded_by"),
+    answerNote: text("answer_note"),
+    customerPo: text("customer_po"),
+    lostReasonId: p5Reason("lost_reason_id"),
+    lostNote: text("lost_note"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("sales_quote_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+      table.revision,
+    ),
+    index("sales_quote_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.expiresOn,
+    ),
+    index("sales_quote_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("sales_quote_customerId_idx").on(table.customerId, table.status),
+    index("sales_quote_contactId_idx").on(table.contactId),
+    index("sales_quote_shipToId_idx").on(table.shipToId),
+    index("sales_quote_billToId_idx").on(table.billToId),
+    index("sales_quote_ownerId_idx").on(table.ownerId),
+    index("sales_quote_opportunityTaskId_idx").on(table.opportunityTaskId),
+    index("sales_quote_requestTaskId_idx").on(table.requestTaskId),
+    index("sales_quote_lostReasonId_idx").on(table.lostReasonId),
+    index("sales_quote_sentBy_idx").on(table.sentBy),
+    index("sales_quote_answerRecordedBy_idx").on(table.answerRecordedBy),
+    index("sales_quote_createdBy_idx").on(table.createdBy),
+    index("sales_quote_updatedBy_idx").on(table.updatedBy),
+    check(
+      "sales_quote_status_check",
+      sql`${table.status} in ('draft', 'sent', 'accepted', 'partly_accepted', 'lost', 'expired', 'cancelled', 'replaced')`,
+    ),
+    check(
+      "sales_quote_values_check",
+      sql`${table.revision} >= 0 and ${table.taxPercent} between 0 and 100`,
+    ),
+  ],
+);
+
+export const salesQuoteLineTable = pgTable(
+  "sales_quote_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    quoteId: text("quote_id")
+      .notNull()
+      .references(() => salesQuoteTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    // A charge is a one-off amount: tooling, setup, freight.
+    kind: text("kind").$type<SalesLineKind>().notNull().default("item"),
+    itemId: p3Item(),
+    description: text("description").notNull(),
+    customerPartNumber: text("customer_part_number"),
+    unitId: p3Unit("unit_id"),
+    // Set when we won't quote it.
+    noQuote: boolean("no_quote").notNull().default(false),
+    noQuoteReasonId: p5Reason("no_quote_reason_id"),
+    // What one costs us, typed or taken from the item; needs cost:read.
+    unitCost: p3Price("unit_cost"),
+    note: text("note"),
+    internalNote: text("internal_note"),
+    // The break the customer took; null with the quote answered: declined.
+    acceptedBreakId: text("accepted_break_id"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("sales_quote_line_quote_idx").on(table.quoteId, table.position),
+    index("sales_quote_line_workspaceId_idx").on(table.workspaceId),
+    index("sales_quote_line_itemId_idx").on(table.itemId),
+    index("sales_quote_line_unitId_idx").on(table.unitId),
+    index("sales_quote_line_reasonId_idx").on(table.noQuoteReasonId),
+    check(
+      "sales_quote_line_kind_check",
+      sql`${table.kind} in ('item', 'charge')`,
+    ),
+  ],
+);
+
+// A line's price at one quantity. A charge has one, at quantity 1.
+export const salesQuoteBreakTable = pgTable(
+  "sales_quote_break",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    lineId: text("line_id")
+      .notNull()
+      .references(() => salesQuoteLineTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    quantity: p3Quantity("quantity").notNull(),
+    unitPrice: p3Price("unit_price").notNull(),
+    discountPercent: p3Percent("discount_percent").notNull().default("0"),
+    leadTimeDays: integer("lead_time_days"),
+    // Where the price came from: "manual", or the price list's name.
+    priceSource: text("price_source"),
+  },
+  (table) => [
+    uniqueIndex("sales_quote_break_quantity_unique").on(
+      table.lineId,
+      table.quantity,
+    ),
+    index("sales_quote_break_workspaceId_idx").on(table.workspaceId),
+    check(
+      "sales_quote_break_values_check",
+      sql`${table.quantity} > 0 and ${table.unitPrice} >= 0 and ${table.discountPercent} between 0 and 100 and (${table.leadTimeDays} is null or ${table.leadTimeDays} >= 0)`,
+    ),
+  ],
+);
+
+export const SALES_ORDER_STATUSES = [
+  "draft",
+  "in_approval",
+  "open",
+  "partly_shipped",
+  "shipped",
+  "closed",
+  "cancelled",
+] as const;
+export type SalesOrderStatus = (typeof SALES_ORDER_STATUSES)[number];
+
+export const salesOrderTable = pgTable(
+  "sales_order",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    customerId: p5Customer().notNull(),
+    contactId: p5Contact(),
+    shipToId: p5CustomerSite("ship_to_id"),
+    billToId: p5CustomerSite("bill_to_id"),
+    // Copied when the order is confirmed.
+    shipTo: jsonb("ship_to").$type<PostalAddress>(),
+    billTo: jsonb("bill_to").$type<PostalAddress>(),
+    customerPo: text("customer_po"),
+    quoteId: text("quote_id").references(() => salesQuoteTable.id, {
+      onUpdate: "cascade",
+    }),
+    ownerId: p3User("owner_id"),
+    // From open on, partly_shipped and shipped follow the lines' counters.
+    status: text("status").$type<SalesOrderStatus>().notNull().default("draft"),
+    currency: text("currency").notNull(),
+    taxPercent: p3Percent("tax_percent").notNull().default("0"),
+    orderDate: p5Date("order_date"),
+    promisedDate: p5Date("promised_date"),
+    // The site it ships from.
+    siteId: p3Site(),
+    terms: text("terms"),
+    customerNotes: text("customer_notes"),
+    internalNotes: text("internal_notes"),
+    // The task its approval runs on, the request, and the total approved.
+    taskId: p3Task("task_id"),
+    approvalRequestId: text("approval_request_id").references(
+      () => taskApprovalRequestTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    approvedTotal: p3Amount("approved_total"),
+    confirmedBy: p3User("confirmed_by"),
+    confirmedAt: p3Time("confirmed_at"),
+    closedBy: p3User("closed_by"),
+    closedAt: p3Time("closed_at"),
+    cancelledBy: p3User("cancelled_by"),
+    cancelledAt: p3Time("cancelled_at"),
+    cancelReason: text("cancel_reason"),
+    // The last confirmation emailed to the customer.
+    emailedAt: p3Time("emailed_at"),
+    emailedTo: text("emailed_to"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("sales_order_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("sales_order_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.promisedDate,
+    ),
+    index("sales_order_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("sales_order_customerId_idx").on(table.customerId, table.status),
+    // One order per quote; an order that was cancelled frees it.
+    uniqueIndex("sales_order_quote_unique")
+      .on(table.quoteId)
+      .where(
+        sql`${table.quoteId} is not null and ${table.status} <> 'cancelled'`,
+      ),
+    index("sales_order_quoteId_idx").on(table.quoteId),
+    index("sales_order_contactId_idx").on(table.contactId),
+    index("sales_order_shipToId_idx").on(table.shipToId),
+    index("sales_order_billToId_idx").on(table.billToId),
+    index("sales_order_ownerId_idx").on(table.ownerId),
+    index("sales_order_siteId_idx").on(table.siteId),
+    index("sales_order_taskId_idx").on(table.taskId),
+    index("sales_order_approvalRequestId_idx").on(table.approvalRequestId),
+    index("sales_order_confirmedBy_idx").on(table.confirmedBy),
+    index("sales_order_closedBy_idx").on(table.closedBy),
+    index("sales_order_cancelledBy_idx").on(table.cancelledBy),
+    index("sales_order_createdBy_idx").on(table.createdBy),
+    index("sales_order_updatedBy_idx").on(table.updatedBy),
+    check(
+      "sales_order_status_check",
+      sql`${table.status} in ('draft', 'in_approval', 'open', 'partly_shipped', 'shipped', 'closed', 'cancelled')`,
+    ),
+    check(
+      "sales_order_values_check",
+      sql`${table.taxPercent} between 0 and 100`,
+    ),
+  ],
+);
+
+export const SALES_FULFILMENTS = ["stock", "make", "buy"] as const;
+export type SalesFulfilment = (typeof SALES_FULFILMENTS)[number];
+
+export const salesOrderLineTable = pgTable(
+  "sales_order_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => salesOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    kind: text("kind").$type<SalesLineKind>().notNull().default("item"),
+    itemId: p3Item(),
+    description: text("description").notNull(),
+    customerPartNumber: text("customer_part_number"),
+    unitId: p3Unit("unit_id"),
+    quantity: p3Quantity("quantity").notNull(),
+    // Kept in the transaction of each shipment and invoice. A charge is
+    // never shipped.
+    shippedQuantity: p3Quantity("shipped_quantity").notNull().default("0"),
+    invoicedQuantity: p3Quantity("invoiced_quantity").notNull().default("0"),
+    unitPrice: p3Price("unit_price").notNull(),
+    discountPercent: p3Percent("discount_percent").notNull().default("0"),
+    priceSource: text("price_source"),
+    promisedDate: p5Date("promised_date"),
+    fulfilment: text("fulfilment")
+      .$type<SalesFulfilment>()
+      .notNull()
+      .default("stock"),
+    quoteLineId: text("quote_line_id").references(
+      () => salesQuoteLineTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    note: text("note"),
+    // Nothing more of it will ship, though less was shipped than ordered.
+    closedShortAt: p3Time("closed_short_at"),
+    closedShortReason: text("closed_short_reason"),
+    // The due date somebody was told was missed; a new date tells again.
+    lateNotifiedFor: p5Date("late_notified_for"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("sales_order_line_order_idx").on(table.orderId, table.position),
+    index("sales_order_line_workspaceId_idx").on(table.workspaceId),
+    index("sales_order_line_itemId_idx").on(table.itemId),
+    index("sales_order_line_unitId_idx").on(table.unitId),
+    index("sales_order_line_quoteLineId_idx").on(table.quoteLineId),
+    check(
+      "sales_order_line_values_check",
+      sql`${table.kind} in ('item', 'charge') and ${table.fulfilment} in ('stock', 'make', 'buy') and ${table.quantity} > 0 and ${table.shippedQuantity} >= 0 and ${table.invoicedQuantity} >= 0 and ${table.unitPrice} >= 0 and ${table.discountPercent} between 0 and 100`,
+    ),
+  ],
+);
+
+// The tasks and work orders that make an order line.
+export const salesOrderWorkTable = pgTable(
+  "sales_order_work",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    lineId: text("line_id")
+      .notNull()
+      .references(() => salesOrderLineTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // A work order's own task, or a plain task.
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workOrderId: text("work_order_id").references(() => workOrderTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    quantity: p3Quantity("quantity").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("sales_order_work_lineId_idx").on(table.lineId),
+    uniqueIndex("sales_order_work_taskId_unique").on(table.taskId),
+    index("sales_order_work_workOrderId_idx").on(table.workOrderId),
+    index("sales_order_work_workspaceId_idx").on(table.workspaceId),
+    index("sales_order_work_createdBy_idx").on(table.createdBy),
+    check("sales_order_work_quantity_check", sql`${table.quantity} > 0`),
+  ],
+);
+
+export const SALES_INVOICE_STATUSES = [
+  "draft",
+  "sent",
+  "paid",
+  "voided",
+] as const;
+export type SalesInvoiceStatus = (typeof SALES_INVOICE_STATUSES)[number];
+
+// A plain invoice: no ledger, no payments in parts. Sent and paid are marked
+// by hand; a mistake is voided and made again.
+export const salesInvoiceTable = pgTable(
+  "sales_invoice",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    customerId: p5Customer().notNull(),
+    contactId: p5Contact(),
+    billToId: p5CustomerSite("bill_to_id"),
+    billTo: jsonb("bill_to").$type<PostalAddress>(),
+    // What it bills: an order, a service job, or neither.
+    orderId: text("order_id").references(() => salesOrderTable.id, {
+      onUpdate: "cascade",
+    }),
+    serviceJobId: text("service_job_id").references(
+      (): AnyPgColumn => serviceJobTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    customerPo: text("customer_po"),
+    status: text("status")
+      .$type<SalesInvoiceStatus>()
+      .notNull()
+      .default("draft"),
+    currency: text("currency").notNull(),
+    taxPercent: p3Percent("tax_percent").notNull().default("0"),
+    // The one date of the invoice, chosen by a person and never restamped.
+    invoiceDate: p5Date("invoice_date").notNull(),
+    dueDate: p5Date("due_date").notNull(),
+    terms: text("terms"),
+    customerNotes: text("customer_notes"),
+    sentBy: p3User("sent_by"),
+    sentAt: p3Time("sent_at"),
+    // What the customer was sent: later edits elsewhere never change it.
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>(),
+    emailedAt: p3Time("emailed_at"),
+    emailedTo: text("emailed_to"),
+    paidOn: p5Date("paid_on"),
+    paidNote: text("paid_note"),
+    voidedBy: p3User("voided_by"),
+    voidedAt: p3Time("voided_at"),
+    voidReason: text("void_reason"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("sales_invoice_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("sales_invoice_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.dueDate,
+    ),
+    index("sales_invoice_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("sales_invoice_customerId_idx").on(table.customerId, table.status),
+    index("sales_invoice_contactId_idx").on(table.contactId),
+    index("sales_invoice_billToId_idx").on(table.billToId),
+    index("sales_invoice_orderId_idx").on(table.orderId),
+    index("sales_invoice_serviceJobId_idx").on(table.serviceJobId),
+    index("sales_invoice_sentBy_idx").on(table.sentBy),
+    index("sales_invoice_voidedBy_idx").on(table.voidedBy),
+    index("sales_invoice_createdBy_idx").on(table.createdBy),
+    index("sales_invoice_updatedBy_idx").on(table.updatedBy),
+    check(
+      "sales_invoice_status_check",
+      sql`${table.status} in ('draft', 'sent', 'paid', 'voided') and (${table.status} <> 'paid' or ${table.paidOn} is not null)`,
+    ),
+    check(
+      "sales_invoice_values_check",
+      sql`${table.taxPercent} between 0 and 100 and ${table.dueDate} >= ${table.invoiceDate}`,
+    ),
+  ],
+);
+
+export const salesInvoiceLineTable = pgTable(
+  "sales_invoice_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    invoiceId: text("invoice_id")
+      .notNull()
+      .references(() => salesInvoiceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    // Several invoice lines may bill one order line; they are added up
+    // before the line counts as invoiced.
+    orderLineId: text("order_line_id").references(
+      () => salesOrderLineTable.id,
+      { onUpdate: "cascade" },
+    ),
+    itemId: p3Item(),
+    description: text("description").notNull(),
+    customerPartNumber: text("customer_part_number"),
+    quantity: p3Quantity("quantity").notNull(),
+    unitId: p3Unit("unit_id"),
+    unitPrice: p3Price("unit_price").notNull(),
+    discountPercent: p3Percent("discount_percent").notNull().default("0"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("sales_invoice_line_invoice_idx").on(table.invoiceId, table.position),
+    index("sales_invoice_line_orderLineId_idx").on(table.orderLineId),
+    index("sales_invoice_line_itemId_idx").on(table.itemId),
+    index("sales_invoice_line_unitId_idx").on(table.unitId),
+    index("sales_invoice_line_workspaceId_idx").on(table.workspaceId),
+    check(
+      "sales_invoice_line_values_check",
+      sql`${table.quantity} > 0 and ${table.discountPercent} between 0 and 100`,
+    ),
+  ],
+);
+
+// ---- Service ----
+export const serviceSettingsTable = pgTable(
+  "service_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    // Where the task of a new job goes.
+    jobProjectId: p3Project("job_project_id"),
+    labourWarrantyMonths: integer("labour_warranty_months")
+      .notNull()
+      .default(12),
+    partsWarrantyMonths: integer("parts_warranty_months").notNull().default(12),
+    // A shipped serial number becomes a customer unit.
+    createUnitsOnShipment: boolean("create_units_on_shipment")
+      .notNull()
+      .default(true),
+    // Per hour; what a job starts with.
+    defaultBillRate: p3Price("default_bill_rate"),
+    estimateTerms: text("estimate_terms"),
+    // One email to the contact when a job starts, waits or is done.
+    emailCustomers: boolean("email_customers").notNull().default(false),
+    shareLinkDays: integer("share_link_days").notNull().default(90),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("service_settings_jobProjectId_idx").on(table.jobProjectId),
+    index("service_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "service_settings_values_check",
+      sql`${table.labourWarrantyMonths} between 0 and 600 and ${table.partsWarrantyMonths} between 0 and 600 and ${table.shareLinkDays} between 1 and 365 and (${table.defaultBillRate} is null or ${table.defaultBillRate} >= 0)`,
+    ),
+  ],
+);
+
+export const SERVICE_UNIT_STATUSES = [
+  "in_service",
+  "at_depot",
+  "returned",
+  "retired",
+] as const;
+export type ServiceUnitStatus = (typeof SERVICE_UNIT_STATUSES)[number];
+export const SERVICE_UNIT_SOURCES = ["manual", "import", "shipment"] as const;
+export type ServiceUnitSource = (typeof SERVICE_UNIT_SOURCES)[number];
+
+/** What a unit was before a shipment moved it to another customer. */
+export type ServiceUnitBefore = {
+  customerId: string;
+  customerSiteId: string | null;
+  lotId: string | null;
+  status: ServiceUnitStatus;
+  shippedOn: string | null;
+  labourWarrantyEnds: string | null;
+  partsWarrantyEnds: string | null;
+  documentId: string | null;
+  orderLineId: string | null;
+  beforeShipment: ServiceUnitBefore | null;
+};
+
+// One product at a customer. Whether it is in warranty is worked out from
+// the dates and today, never stored.
+export const serviceUnitTable = pgTable(
+  "service_unit",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    customerId: p5Customer().notNull(),
+    customerSiteId: p5CustomerSite("customer_site_id"),
+    itemId: p3Item(),
+    name: text("name").notNull(),
+    serialNumber: text("serial_number"),
+    // The serial number in stock history it was shipped as.
+    lotId: p4Lot(),
+    status: text("status")
+      .$type<ServiceUnitStatus>()
+      .notNull()
+      .default("in_service"),
+    source: text("source")
+      .$type<ServiceUnitSource>()
+      .notNull()
+      .default("manual"),
+    shippedOn: p5Date("shipped_on"),
+    labourWarrantyEnds: p5Date("labour_warranty_ends"),
+    partsWarrantyEnds: p5Date("parts_warranty_ends"),
+    // History, not live links: the shipment and order line it came from.
+    documentId: text("document_id"),
+    orderLineId: text("order_line_id"),
+    // Where it was before that shipment, for a shipment taken back.
+    beforeShipment: jsonb("before_shipment").$type<ServiceUnitBefore>(),
+    // Its asset, for a label and "report a problem".
+    registerItemId: p3OptionalBin("register_item_id"),
+    notes: text("notes"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    // One unit per serial number of an item, whoever owns it now.
+    uniqueIndex("service_unit_item_serial_unique")
+      .on(table.workspaceId, table.itemId, sql`lower(${table.serialNumber})`)
+      .where(
+        sql`${table.serialNumber} is not null and ${table.itemId} is not null`,
+      ),
+    uniqueIndex("service_unit_registerItemId_unique")
+      .on(table.registerItemId)
+      .where(sql`${table.registerItemId} is not null`),
+    index("service_unit_workspace_serial_idx").on(
+      table.workspaceId,
+      sql`lower(${table.serialNumber})`,
+    ),
+    index("service_unit_workspace_created_idx").on(
+      table.workspaceId,
+      table.createdAt,
+      table.id,
+    ),
+    index("service_unit_customerId_idx").on(table.customerId),
+    index("service_unit_customerSiteId_idx").on(table.customerSiteId),
+    index("service_unit_itemId_idx").on(table.itemId),
+    index("service_unit_lotId_idx").on(table.lotId),
+    index("service_unit_createdBy_idx").on(table.createdBy),
+    index("service_unit_updatedBy_idx").on(table.updatedBy),
+    check(
+      "service_unit_values_check",
+      sql`${table.status} in ('in_service', 'at_depot', 'returned', 'retired') and ${table.source} in ('manual', 'import', 'shipment')`,
+    ),
+  ],
+);
+const p5Unit = () =>
+  text("unit_id").references(() => serviceUnitTable.id, {
+    onDelete: "set null",
+    onUpdate: "cascade",
+  });
+
+export const SERVICE_JOB_STATUSES = [
+  "open",
+  "in_progress",
+  "on_hold",
+  "completed",
+  "cancelled",
+] as const;
+export type ServiceJobStatus = (typeof SERVICE_JOB_STATUSES)[number];
+export const SERVICE_COVERAGES = ["billable", "warranty", "contract"] as const;
+export type ServiceCoverage = (typeof SERVICE_COVERAGES)[number];
+export const SERVICE_WORK_SITES = ["depot", "customer_site"] as const;
+export type ServiceWorkSite = (typeof SERVICE_WORK_SITES)[number];
+export const SERVICE_BILLING_METHODS = ["time_materials", "fixed"] as const;
+export type ServiceBillingMethod = (typeof SERVICE_BILLING_METHODS)[number];
+export const SERVICE_ESTIMATE_STATUSES = [
+  "none",
+  "draft",
+  "sent",
+  "approved",
+  "declined",
+] as const;
+export type ServiceEstimateStatus = (typeof SERVICE_ESTIMATE_STATUSES)[number];
+
+// What a task is when it is a service job. The task keeps the title, people,
+// dates, comments, files and time; the job keeps the rest. Its status moves
+// the task to a column of the matching kind, never the other way round.
+export const serviceJobTable = pgTable(
+  "service_job",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    customerId: p5Customer().notNull(),
+    contactId: p5Contact(),
+    customerSiteId: p5CustomerSite("customer_site_id"),
+    unitId: p5Unit(),
+    status: text("status").$type<ServiceJobStatus>().notNull().default("open"),
+    holdReason: text("hold_reason"),
+    coverage: text("coverage")
+      .$type<ServiceCoverage>()
+      .notNull()
+      .default("billable"),
+    workSite: text("work_site")
+      .$type<ServiceWorkSite>()
+      .notNull()
+      .default("depot"),
+    billing: text("billing")
+      .$type<ServiceBillingMethod>()
+      .notNull()
+      .default("time_materials"),
+    currency: text("currency").notNull(),
+    // Per hour, for time and materials; the one price, for fixed.
+    billRate: p3Price("bill_rate"),
+    fixedPrice: p3Amount("fixed_price"),
+    customerReference: text("customer_reference"),
+    problem: text("problem"),
+    findings: text("findings"),
+    resolution: text("resolution"),
+    // The one text the customer's status page shows.
+    customerMessage: text("customer_message"),
+    estimateStatus: text("estimate_status")
+      .$type<ServiceEstimateStatus>()
+      .notNull()
+      .default("none"),
+    // What the customer was sent.
+    estimateSnapshot:
+      jsonb("estimate_snapshot").$type<Record<string, unknown>>(),
+    estimateSentAt: p3Time("estimate_sent_at"),
+    estimateAnsweredAt: p3Time("estimate_answered_at"),
+    estimateAnsweredByName: text("estimate_answered_by_name"),
+    estimateAnsweredByEmail: text("estimate_answered_by_email"),
+    estimateAnswerNote: text("estimate_answer_note"),
+    // Null when the customer answered by itself.
+    estimateRecordedBy: p3User("estimate_recorded_by"),
+    startedAt: p3Time("started_at"),
+    completedBy: p3User("completed_by"),
+    completedAt: p3Time("completed_at"),
+    // Who took the finished work over, for the service report.
+    signedByName: text("signed_by_name"),
+    cancelledAt: p3Time("cancelled_at"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("service_job_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    uniqueIndex("service_job_taskId_unique").on(table.taskId),
+    index("service_job_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    index("service_job_customerId_idx").on(table.customerId, table.status),
+    index("service_job_contactId_idx").on(table.contactId),
+    index("service_job_customerSiteId_idx").on(table.customerSiteId),
+    index("service_job_unitId_idx").on(table.unitId),
+    index("service_job_estimateRecordedBy_idx").on(table.estimateRecordedBy),
+    index("service_job_completedBy_idx").on(table.completedBy),
+    index("service_job_createdBy_idx").on(table.createdBy),
+    index("service_job_updatedBy_idx").on(table.updatedBy),
+    check(
+      "service_job_status_check",
+      sql`${table.status} in ('open', 'in_progress', 'on_hold', 'completed', 'cancelled')`,
+    ),
+    check(
+      "service_job_values_check",
+      sql`${table.coverage} in ('billable', 'warranty', 'contract') and ${table.workSite} in ('depot', 'customer_site') and ${table.billing} in ('time_materials', 'fixed') and ${table.estimateStatus} in ('none', 'draft', 'sent', 'approved', 'declined') and (${table.billRate} is null or ${table.billRate} >= 0) and (${table.fixedPrice} is null or ${table.fixedPrice} >= 0)`,
+    ),
+  ],
+);
+
+export const SERVICE_LINE_KINDS = ["labour", "part", "charge"] as const;
+export type ServiceLineKind = (typeof SERVICE_LINE_KINDS)[number];
+export const SERVICE_LINE_STAGES = ["estimate", "used"] as const;
+export type ServiceLineStage = (typeof SERVICE_LINE_STAGES)[number];
+
+// `estimate`: what the customer is asked to approve; locked while sent or
+// approved. `used`: parts and charges that went into the job; a part that
+// was brought back keeps its row at 0. Labour that was worked comes from the
+// task's time entries.
+export const serviceJobLineTable = pgTable(
+  "service_job_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => serviceJobTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    stage: text("stage").$type<ServiceLineStage>().notNull(),
+    kind: text("kind").$type<ServiceLineKind>().notNull(),
+    position: integer("position").notNull().default(0),
+    itemId: p3Item(),
+    description: text("description").notNull(),
+    // Hours for labour.
+    quantity: p3Quantity("quantity").notNull(),
+    unitPrice: p3Price("unit_price").notNull().default("0"),
+    // Used parts: what one cost when it was used, for people with cost:read.
+    unitCost: p3Price("unit_cost"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("service_job_line_job_idx").on(
+      table.jobId,
+      table.stage,
+      table.position,
+    ),
+    index("service_job_line_itemId_idx").on(table.itemId),
+    index("service_job_line_workspaceId_idx").on(table.workspaceId),
+    index("service_job_line_createdBy_idx").on(table.createdBy),
+    check(
+      "service_job_line_values_check",
+      sql`${table.stage} in ('estimate', 'used') and ${table.kind} in ('labour', 'part', 'charge') and (${table.quantity} > 0 or (${table.stage} = 'used' and ${table.quantity} = 0)) and ${table.unitPrice} >= 0`,
+    ),
+  ],
+);
+
+// Who works on a job on which day: the dispatch grid.
+export const serviceAssignmentTable = pgTable(
+  "service_assignment",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => serviceJobTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    day: p5Date("day").notNull(),
+    hours: numeric("hours", { precision: 6, scale: 2 }).notNull().default("1"),
+    note: text("note"),
+    position: integer("position").notNull().default(0),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("service_assignment_unique").on(
+      table.jobId,
+      table.userId,
+      table.day,
+    ),
+    index("service_assignment_workspace_day_idx").on(
+      table.workspaceId,
+      table.day,
+    ),
+    index("service_assignment_user_day_idx").on(table.userId, table.day),
+    index("service_assignment_createdBy_idx").on(table.createdBy),
+    check(
+      "service_assignment_hours_check",
+      sql`${table.hours} > 0 and ${table.hours} <= 24`,
+    ),
+  ],
+);
+
+export const SERVICE_RETURN_STATUSES = [
+  "draft",
+  "authorized",
+  "received",
+  "closed",
+  "cancelled",
+] as const;
+export type ServiceReturnStatus = (typeof SERVICE_RETURN_STATUSES)[number];
+
+export const serviceReturnTable = pgTable(
+  "service_return",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    number: text("number").notNull(),
+    customerId: p5Customer().notNull(),
+    contactId: p5Contact(),
+    status: text("status")
+      .$type<ServiceReturnStatus>()
+      .notNull()
+      .default("draft"),
+    reference: text("reference"),
+    orderId: text("order_id").references(() => salesOrderTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Where the goods come in.
+    siteId: p3Site(),
+    customerNotes: text("customer_notes"),
+    internalNotes: text("internal_notes"),
+    authorizedBy: p3User("authorized_by"),
+    authorizedAt: p3Time("authorized_at"),
+    receivedBy: p3User("received_by"),
+    receivedAt: p3Time("received_at"),
+    closedBy: p3User("closed_by"),
+    closedAt: p3Time("closed_at"),
+    cancelReason: text("cancel_reason"),
+    createdBy: p3User("created_by"),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("service_return_workspace_number_unique").on(
+      table.workspaceId,
+      sql`lower(${table.number})`,
+    ),
+    index("service_return_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.createdAt,
+    ),
+    index("service_return_customerId_idx").on(table.customerId),
+    index("service_return_contactId_idx").on(table.contactId),
+    index("service_return_orderId_idx").on(table.orderId),
+    index("service_return_siteId_idx").on(table.siteId),
+    index("service_return_authorizedBy_idx").on(table.authorizedBy),
+    index("service_return_receivedBy_idx").on(table.receivedBy),
+    index("service_return_closedBy_idx").on(table.closedBy),
+    index("service_return_createdBy_idx").on(table.createdBy),
+    index("service_return_updatedBy_idx").on(table.updatedBy),
+    check(
+      "service_return_status_check",
+      sql`${table.status} in ('draft', 'authorized', 'received', 'closed', 'cancelled')`,
+    ),
+  ],
+);
+
+export const SERVICE_DISPOSITIONS = [
+  "repair",
+  "replace",
+  "credit",
+  "restock",
+  "scrap",
+  "no_action",
+] as const;
+export type ServiceDisposition = (typeof SERVICE_DISPOSITIONS)[number];
+
+export const serviceReturnLineTable = pgTable(
+  "service_return_line",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    returnId: text("return_id")
+      .notNull()
+      .references(() => serviceReturnTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").notNull().default(0),
+    unitId: p5Unit(),
+    itemId: p3Item(),
+    description: text("description").notNull(),
+    serialNumber: text("serial_number"),
+    quantity: p3Quantity("quantity").notNull(),
+    // Never above what was authorized.
+    receivedQuantity: p3Quantity("received_quantity").notNull().default("0"),
+    reason: text("reason"),
+    disposition: text("disposition").$type<ServiceDisposition>(),
+    dispositionNote: text("disposition_note"),
+    jobId: text("job_id").references(() => serviceJobTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("service_return_line_return_idx").on(table.returnId, table.position),
+    index("service_return_line_unitId_idx").on(table.unitId),
+    index("service_return_line_itemId_idx").on(table.itemId),
+    index("service_return_line_jobId_idx").on(table.jobId),
+    index("service_return_line_workspaceId_idx").on(table.workspaceId),
+    check(
+      "service_return_line_values_check",
+      sql`${table.quantity} > 0 and ${table.receivedQuantity} >= 0 and (${table.disposition} is null or ${table.disposition} in ('repair', 'replace', 'credit', 'restock', 'scrap', 'no_action'))`,
+    ),
+  ],
+);
+
+// ---- People ----
+export const peopleSettingsTable = pgTable(
+  "people_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    weeklyHours: numeric("weekly_hours", { precision: 6, scale: 2 })
+      .notNull()
+      .default("40"),
+    // Clocking in and out; off until someone turns it on.
+    attendance: boolean("attendance").notNull().default(false),
+    // "Did you forget to clock out?" after this many hours.
+    forgotClockOutHours: integer("forgot_clock_out_hours")
+      .notNull()
+      .default(12),
+    // People submit their week and someone approves it.
+    weekSignOff: boolean("week_sign_off").notNull().default(false),
+    // The week (its Monday) whose "submit your week" reminder went out.
+    weekReminderFor: p5Date("week_reminder_for"),
+    skillNoticeDays: integer("skill_notice_days").notNull().default(30),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("people_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "people_settings_values_check",
+      sql`${table.weeklyHours} > 0 and ${table.weeklyHours} <= 168 and ${table.forgotClockOutHours} between 1 and 48 and ${table.skillNoticeDays} between 0 and 365`,
+    ),
+  ],
+);
+
+export const departmentTable = pgTable(
+  "department",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    name: text("name").notNull(),
+    parentId: text("parent_id"),
+    managerId: p3User("manager_id"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("department_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("department_parentId_idx").on(table.parentId),
+    index("department_managerId_idx").on(table.managerId),
+    foreignKey({
+      name: "department_parent_id_fk",
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+    check("department_parent_check", sql`${table.parentId} <> ${table.id}`),
+  ],
+);
+
+// Hours people work. An end at or before the start is on the next day.
+export const shiftTable = pgTable(
+  "shift",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    // Null: every site.
+    siteId: p3Site(),
+    name: text("name").notNull(),
+    // HH:MM in the site's time zone.
+    startTime: text("start_time").notNull(),
+    endTime: text("end_time").notNull(),
+    breakMinutes: integer("break_minutes").notNull().default(0),
+    // 0 Sunday to 6 Saturday: the days it starts on.
+    days: integer("days").array().notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("shift_workspace_site_name_unique").on(
+      table.workspaceId,
+      sql`coalesce(${table.siteId}, '')`,
+      sql`lower(${table.name})`,
+    ),
+    index("shift_siteId_idx").on(table.siteId),
+    check(
+      "shift_times_check",
+      sql`${table.startTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' and ${table.endTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' and ${table.breakMinutes} between 0 and 720`,
+    ),
+  ],
+);
+
+// The shifts a work center runs; none means every shift of its site.
+export const workCenterShiftTable = pgTable(
+  "work_center_shift",
+  {
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    shiftId: text("shift_id")
+      .notNull()
+      .references(() => shiftTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+  },
+  (table) => [
+    primaryKey({
+      name: "work_center_shift_pk",
+      columns: [table.workCenterId, table.shiftId],
+    }),
+    index("work_center_shift_shiftId_idx").on(table.shiftId),
+    index("work_center_shift_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+export const MEMBER_FIELD_TYPES = [
+  "text",
+  "number",
+  "date",
+  "select",
+  "boolean",
+] as const;
+export type MemberFieldType = (typeof MEMBER_FIELD_TYPES)[number];
+
+// Extra facts a workspace keeps about its people.
+export const memberFieldTable = pgTable(
+  "member_field",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    label: text("label").notNull(),
+    type: text("type").$type<MemberFieldType>().notNull(),
+    options: jsonb("options").$type<string[]>().notNull().default([]),
+    // Only people who manage people see it; else every member does.
+    isPrivate: boolean("is_private").notNull().default(false),
+    // The person may fill it in.
+    selfEditable: boolean("self_editable").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("member_field_workspace_label_unique").on(
+      table.workspaceId,
+      sql`lower(${table.label})`,
+    ),
+    check(
+      "member_field_type_check",
+      sql`${table.type} in ('text', 'number', 'date', 'select', 'boolean')`,
+    ),
+  ],
+);
+
+export const memberProfileTable = pgTable(
+  "member_profile",
+  {
+    workspaceId: p3Workspace(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    title: text("title"),
+    employeeNumber: text("employee_number"),
+    departmentId: text("department_id").references(() => departmentTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    managerId: p3User("manager_id"),
+    siteId: p3Site(),
+    shiftId: text("shift_id").references(() => shiftTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The station they usually work at.
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Null: the workspace's.
+    weeklyHours: numeric("weekly_hours", { precision: 6, scale: 2 }),
+    startedOn: p5Date("started_on"),
+    phone: text("phone"),
+    // Only for people who manage people.
+    privateNotes: text("private_notes"),
+    /** Member field id to value. */
+    fields: jsonb("fields")
+      .$type<Record<string, string | number | boolean>>()
+      .notNull()
+      .default({}),
+    updatedBy: p3User("updated_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    primaryKey({
+      name: "member_profile_pk",
+      columns: [table.workspaceId, table.userId],
+    }),
+    uniqueIndex("member_profile_employee_number_unique")
+      .on(table.workspaceId, sql`lower(${table.employeeNumber})`)
+      .where(sql`${table.employeeNumber} is not null`),
+    index("member_profile_userId_idx").on(table.userId),
+    index("member_profile_departmentId_idx").on(table.departmentId),
+    index("member_profile_managerId_idx").on(table.managerId),
+    index("member_profile_siteId_idx").on(table.siteId),
+    index("member_profile_shiftId_idx").on(table.shiftId),
+    index("member_profile_workCenterId_idx").on(table.workCenterId),
+    index("member_profile_updatedBy_idx").on(table.updatedBy),
+    check(
+      "member_profile_hours_check",
+      sql`${table.weeklyHours} is null or (${table.weeklyHours} > 0 and ${table.weeklyHours} <= 168)`,
+    ),
+  ],
+);
+
+const p5Member = () =>
+  text("user_id")
+    .notNull()
+    .references(() => userTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    });
+
+export const ABSENCE_KINDS = ["vacation", "sick", "training", "other"] as const;
+export type AbsenceKind = (typeof ABSENCE_KINDS)[number];
+
+export const memberAbsenceTable = pgTable(
+  "member_absence",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    userId: p5Member(),
+    // Others see "away"; the kind and the note are for the person, their
+    // manager and people who manage people.
+    kind: text("kind").$type<AbsenceKind>().notNull().default("vacation"),
+    startsOn: p5Date("starts_on").notNull(),
+    endsOn: p5Date("ends_on").notNull(),
+    // Hours off on each of the days; null: the whole day.
+    hours: numeric("hours", { precision: 5, scale: 2 }),
+    note: text("note"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("member_absence_workspace_days_idx").on(
+      table.workspaceId,
+      table.startsOn,
+      table.endsOn,
+    ),
+    index("member_absence_user_idx").on(table.userId, table.startsOn),
+    index("member_absence_createdBy_idx").on(table.createdBy),
+    check(
+      "member_absence_values_check",
+      sql`${table.kind} in ('vacation', 'sick', 'training', 'other') and ${table.startsOn} <= ${table.endsOn} and (${table.hours} is null or (${table.hours} > 0 and ${table.hours} <= 24))`,
+    ),
+  ],
+);
+
+// Who stands at which work center on a day. The schedule counts on it.
+export const staffingAssignmentTable = pgTable(
+  "staffing_assignment",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    userId: p5Member(),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    day: p5Date("day").notNull(),
+    shiftId: text("shift_id").references(() => shiftTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // A part of the day, or more than the shift (overtime); null: all of it.
+    hours: numeric("hours", { precision: 5, scale: 2 }),
+    overtime: boolean("overtime").notNull().default(false),
+    note: text("note"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("staffing_assignment_unique").on(
+      table.userId,
+      table.workCenterId,
+      table.day,
+      sql`coalesce(${table.shiftId}, '')`,
+    ),
+    index("staffing_assignment_workspace_day_idx").on(
+      table.workspaceId,
+      table.day,
+    ),
+    index("staffing_assignment_workCenter_day_idx").on(
+      table.workCenterId,
+      table.day,
+    ),
+    index("staffing_assignment_shiftId_idx").on(table.shiftId),
+    index("staffing_assignment_createdBy_idx").on(table.createdBy),
+    check(
+      "staffing_assignment_hours_check",
+      sql`${table.hours} is null or (${table.hours} > 0 and ${table.hours} <= 24)`,
+    ),
+  ],
+);
+
+export const skillTable = pgTable(
+  "skill",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    name: text("name").notNull(),
+    description: text("description"),
+    // Null: not tied to a kind of work ("Forklift", "First aid"). A process
+    // that requires a skill asks for any active skill tied to it.
+    processId: text("process_id").references(() => processTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // How long it lasts; null: it never runs out.
+    validDays: integer("valid_days"),
+    active: boolean("active").notNull().default(true),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("skill_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("skill_processId_idx").on(table.processId),
+    index("skill_createdBy_idx").on(table.createdBy),
+    check(
+      "skill_valid_days_check",
+      sql`${table.validDays} is null or ${table.validDays} > 0`,
+    ),
+  ],
+);
+
+export const memberSkillTable = pgTable(
+  "member_skill",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    skillId: text("skill_id")
+      .notNull()
+      .references(() => skillTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: p5Member(),
+    trainedOn: p5Date("trained_on").notNull(),
+    // Held without a gap since this day; a renewal in time keeps it, so work
+    // done before the renewal still counts. Null: since trained_on.
+    heldSince: p5Date("held_since"),
+    // Valid through this day; null: for good.
+    expiresOn: p5Date("expires_on"),
+    // 1 in training, 2 works alone, 3 can train others. Work that asks for a
+    // skill asks for 2, unless the requirement says otherwise.
+    level: integer("level").notNull().default(2),
+    note: text("note"),
+    // The day its "runs out soon" notice went out, so it goes out once.
+    noticeOn: p5Date("notice_on"),
+    grantedBy: p3User("granted_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("member_skill_unique").on(table.skillId, table.userId),
+    index("member_skill_userId_idx").on(table.userId),
+    index("member_skill_workspace_expires_idx").on(
+      table.workspaceId,
+      table.expiresOn,
+    ),
+    index("member_skill_grantedBy_idx").on(table.grantedBy),
+    check(
+      "member_skill_dates_check",
+      sql`${table.expiresOn} is null or ${table.expiresOn} >= ${table.trainedOn}`,
+    ),
+    check("member_skill_level_check", sql`${table.level} between 1 and 3`),
+  ],
+);
+
+// A skill everyone needs at a work center, or for work on an item, whatever
+// the operation. Processes ask through process.requires_skill, a single
+// operation through its own skill_id.
+export const skillRequirementTable = pgTable(
+  "skill_requirement",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    skillId: text("skill_id")
+      .notNull()
+      .references(() => skillTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    minLevel: integer("min_level").notNull().default(2),
+    policy: text("policy").$type<"block" | "warn">().notNull().default("block"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("skill_requirement_unique").on(
+      table.skillId,
+      sql`coalesce(${table.workCenterId}, '')`,
+      sql`coalesce(${table.itemId}, '')`,
+    ),
+    index("skill_requirement_workspaceId_idx").on(table.workspaceId),
+    index("skill_requirement_workCenterId_idx").on(table.workCenterId),
+    index("skill_requirement_itemId_idx").on(table.itemId),
+    index("skill_requirement_createdBy_idx").on(table.createdBy),
+    check(
+      "skill_requirement_values_check",
+      sql`num_nonnulls(${table.workCenterId}, ${table.itemId}) = 1 and ${table.minLevel} between 1 and 3 and ${table.policy} in ('block', 'warn')`,
+    ),
+  ],
+);
+
+// A supervisor let this person work on this operation without the skill.
+export const skillPassTable = pgTable(
+  "skill_pass",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    userId: p5Member(),
+    operationId: p4Operation(),
+    reason: text("reason").notNull(),
+    grantedBy: p3User("granted_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("skill_pass_unique").on(table.operationId, table.userId),
+    index("skill_pass_workspaceId_idx").on(table.workspaceId),
+    index("skill_pass_userId_idx").on(table.userId),
+    index("skill_pass_grantedBy_idx").on(table.grantedBy),
+  ],
+);
+
+// Being at work, apart from time on tasks.
+export const attendanceEntryTable = pgTable(
+  "attendance_entry",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    userId: p5Member(),
+    clockIn: p3Time("clock_in").notNull(),
+    clockOut: p3Time("clock_out"),
+    note: text("note"),
+    // Set when someone other than the clock wrote the times. The old times
+    // and the reason are in record_event. What a person wrote about
+    // themselves waits for someone else's review.
+    editedBy: p3User("edited_by"),
+    editedAt: p3Time("edited_at"),
+    reviewedBy: p3User("reviewed_by"),
+    reviewedAt: p3Time("reviewed_at"),
+    // Taken out of the hours, with a reason; the row stays to be seen.
+    voidedAt: p3Time("voided_at"),
+    // Open for longer than the workspace allows: the person was asked, and
+    // someone reviews it. The time itself is never guessed.
+    forgottenAt: p3Time("forgotten_at"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("attendance_entry_open_unique")
+      .on(table.workspaceId, table.userId)
+      .where(sql`${table.clockOut} is null and ${table.voidedAt} is null`),
+    index("attendance_entry_workspace_in_idx").on(
+      table.workspaceId,
+      table.clockIn,
+    ),
+    index("attendance_entry_user_in_idx").on(table.userId, table.clockIn),
+    index("attendance_entry_reviewedBy_idx").on(table.reviewedBy),
+    index("attendance_entry_editedBy_idx").on(table.editedBy),
+    check(
+      "attendance_entry_times_check",
+      sql`${table.clockOut} is null or ${table.clockOut} >= ${table.clockIn}`,
+    ),
+  ],
+);
+
+export const TIME_WEEK_STATUSES = [
+  "submitted",
+  "approved",
+  "returned",
+] as const;
+export type TimeWeekStatus = (typeof TIME_WEEK_STATUSES)[number];
+
+// A person's week of time entries, handed in. Submitted and approved weeks
+// lock their entries; returned ones open again. No row: not handed in.
+export const timeWeekTable = pgTable(
+  "time_week",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    userId: p5Member(),
+    // The Monday it starts on.
+    weekStart: p5Date("week_start").notNull(),
+    status: text("status").$type<TimeWeekStatus>().notNull(),
+    minutes: integer("minutes").notNull().default(0),
+    note: text("note"),
+    submittedAt: p3Time("submitted_at").notNull(),
+    decidedBy: p3User("decided_by"),
+    decidedAt: p3Time("decided_at"),
+    reason: text("reason"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("time_week_unique").on(
+      table.workspaceId,
+      table.userId,
+      table.weekStart,
+    ),
+    index("time_week_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.weekStart,
+    ),
+    index("time_week_userId_idx").on(table.userId),
+    index("time_week_decidedBy_idx").on(table.decidedBy),
+    check(
+      "time_week_status_check",
+      sql`${table.status} in ('submitted', 'approved', 'returned')`,
+    ),
+  ],
+);
+
+// ---- Scheduling ----
+// Days off with a name, for the workspace or one site. The workspace's own
+// `holidays` list is kept equal to the rows without a site, because repeating
+// tasks read it.
+export const workspaceHolidayTable = pgTable(
+  "workspace_holiday",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    siteId: text("site_id").references(() => siteTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    day: p5Date("day").notNull(),
+    name: text("name").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("workspace_holiday_unique").on(
+      table.workspaceId,
+      sql`coalesce(${table.siteId}, '')`,
+      table.day,
+    ),
+    index("workspace_holiday_siteId_idx").on(table.siteId),
+    index("workspace_holiday_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+export const scheduleSettingsTable = pgTable(
+  "schedule_settings",
+  {
+    workspaceId: p3Workspace().primaryKey(),
+    // The working day where no shift says otherwise, HH:MM.
+    dayStart: text("day_start").notNull().default("08:00"),
+    dayEnd: text("day_end").notNull().default("16:00"),
+    // Plan only the hours somebody is assigned to the work center for.
+    staffingRequired: boolean("staffing_required").notNull().default(false),
+    // Count only people with the skill a process asks for.
+    skillsRequired: boolean("skills_required").notNull().default(false),
+    // Nothing starts before its material should be there. Off: missing
+    // material is shown as a reason, and nothing waits for it.
+    waitForMaterial: boolean("wait_for_material").notNull().default(false),
+    // Plan again by itself after a change.
+    autoPlan: boolean("auto_plan").notNull().default(true),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("schedule_settings_updatedBy_idx").on(table.updatedBy),
+    check(
+      "schedule_settings_times_check",
+      sql`${table.dayStart} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' and ${table.dayEnd} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`,
+    ),
+  ],
+);
+
+// A site's own working days and hours; null fields follow the workspace.
+export const siteCalendarTable = pgTable(
+  "site_calendar",
+  {
+    siteId: text("site_id")
+      .primaryKey()
+      .references(() => siteTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    workingDays: integer("working_days").array(),
+    dayStart: text("day_start"),
+    dayEnd: text("day_end"),
+    staffingRequired: boolean("staffing_required"),
+    updatedBy: p3User("updated_by"),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("site_calendar_workspaceId_idx").on(table.workspaceId),
+    index("site_calendar_updatedBy_idx").on(table.updatedBy),
+    check(
+      "site_calendar_times_check",
+      sql`(${table.dayStart} is null or ${table.dayStart} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$') and (${table.dayEnd} is null or ${table.dayEnd} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$')`,
+    ),
+  ],
+);
+
+export const SCHEDULE_RUN_OUTCOMES = [
+  "running",
+  "done",
+  "failed",
+  // A newer run finished first.
+  "superseded",
+] as const;
+export type ScheduleRunOutcome = (typeof SCHEDULE_RUN_OUTCOMES)[number];
+
+// One plan of one site (or of the orders without a site). The newest run
+// that finished is the plan; older ones are kept for a short while.
+export const scheduleRunTable = pgTable(
+  "schedule_run",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    siteId: text("site_id").references(() => siteTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    outcome: text("outcome")
+      .$type<ScheduleRunOutcome>()
+      .notNull()
+      .default("running"),
+    // "person", "change" or "nightly".
+    trigger: text("trigger").notNull(),
+    orders: integer("orders").notNull().default(0),
+    operations: integer("operations").notNull().default(0),
+    late: integer("late").notNull().default(0),
+    error: text("error"),
+    startedBy: p3User("started_by"),
+    startedAt: p3Time("started_at").defaultNow().notNull(),
+    finishedAt: p3Time("finished_at"),
+  },
+  (table) => [
+    index("schedule_run_workspace_site_idx").on(
+      table.workspaceId,
+      table.siteId,
+      table.startedAt,
+    ),
+    index("schedule_run_siteId_idx").on(table.siteId),
+    index("schedule_run_startedBy_idx").on(table.startedBy),
+    check(
+      "schedule_run_outcome_check",
+      sql`${table.outcome} in ('running', 'done', 'failed', 'superseded')`,
+    ),
+  ],
+);
+
+export const SCHEDULE_DEADLINES = ["none", "asap", "soft", "hard"] as const;
+export type ScheduleDeadline = (typeof SCHEDULE_DEADLINES)[number];
+
+// What the schedule says about a work order. The dates people set stay on
+// the order itself; nothing here is ever written over them.
+export const scheduleOrderTable = pgTable(
+  "schedule_order",
+  {
+    workOrderId: text("work_order_id")
+      .primaryKey()
+      .references(() => workOrderTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    // Set by people: how much the due date matters.
+    deadline: text("deadline")
+      .$type<ScheduleDeadline>()
+      .notNull()
+      .default("soft"),
+    projectedStartAt: p3Time("projected_start_at"),
+    projectedEndAt: p3Time("projected_end_at"),
+    // Set while it is projected to finish after its due date.
+    lateSince: p3Time("late_since"),
+    // The plan is older than the order.
+    staleAt: p3Time("stale_at"),
+    staleReason: text("stale_reason"),
+    runId: text("run_id").references(() => scheduleRunTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("schedule_order_workspace_late_idx")
+      .on(table.workspaceId, table.lateSince)
+      .where(sql`${table.lateSince} is not null`),
+    index("schedule_order_workspace_stale_idx")
+      .on(table.workspaceId, table.staleAt)
+      .where(sql`${table.staleAt} is not null`),
+    index("schedule_order_workspaceId_idx").on(table.workspaceId),
+    index("schedule_order_runId_idx").on(table.runId),
+    check(
+      "schedule_order_deadline_check",
+      sql`${table.deadline} in ('none', 'asap', 'soft', 'hard')`,
+    ),
+  ],
+);
+
+// Why an operation can't start or finish earlier, as a code the app puts
+// into words.
+export const SCHEDULE_DELAYS = [
+  "queued_behind",
+  "waits_for_operation",
+  "no_operator",
+  "closed",
+  "maintenance",
+  "too_little_time",
+  "no_work_center",
+  "beyond_horizon",
+  // A date or time people gave: the order's start date, a pinned start.
+  "start_date",
+  "pinned",
+  "waits_for_material",
+] as const;
+export type ScheduleDelay = (typeof SCHEDULE_DELAYS)[number];
+
+export const scheduleOperationTable = pgTable(
+  "schedule_operation",
+  {
+    operationId: text("operation_id")
+      .primaryKey()
+      .references(() => workOrderOperationTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    workOrderId: p4Order(),
+    // The work center the plan uses; the operation's own when it has one.
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    projectedStartAt: p3Time("projected_start_at"),
+    projectedEndAt: p3Time("projected_end_at"),
+    // A suggestion next to the rank people set, never over it.
+    suggestedRank: doublePrecision("suggested_rank"),
+    delay: text("delay").$type<ScheduleDelay>(),
+    // Ids and times the reason's text needs; never names or costs.
+    delayParams: jsonb("delay_params").$type<Record<string, string>>(),
+    // When it has to be done for the order to be on time, worked back from
+    // the due date; pinned when a person set it.
+    needBy: p3Time("need_by"),
+    needByPinned: boolean("need_by_pinned").notNull().default(false),
+    // A person said it starts then: the plan keeps the place for it.
+    pinnedStartAt: p3Time("pinned_start_at"),
+    runId: text("run_id").references(() => scheduleRunTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("schedule_operation_workOrderId_idx").on(table.workOrderId),
+    index("schedule_operation_workCenter_start_idx").on(
+      table.workCenterId,
+      table.projectedStartAt,
+    ),
+    index("schedule_operation_workspaceId_idx").on(table.workspaceId),
+    index("schedule_operation_runId_idx").on(table.runId),
+    check(
+      "schedule_operation_delay_check",
+      sql`${table.delay} is null or ${table.delay} in ('queued_behind', 'waits_for_operation', 'no_operator', 'closed', 'maintenance', 'too_little_time', 'no_work_center', 'beyond_horizon', 'start_date', 'pinned', 'waits_for_material')`,
+    ),
+  ],
+);
+
+// The bars of the timeline: one operation's work, cut where the work center
+// or the person is not working. Rebuilt by each run.
+export const scheduleReservationTable = pgTable(
+  "schedule_reservation",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => scheduleRunTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    operationId: p4Operation(),
+    workOrderId: p4Order(),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The person the hours come from, when people are planned.
+    userId: text("user_id").references(() => userTable.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+    startAt: p3Time("start_at").notNull(),
+    endAt: p3Time("end_at").notNull(),
+    workMinutes: numeric("work_minutes", { precision: 12, scale: 3 }).notNull(),
+  },
+  (table) => [
+    index("schedule_reservation_workCenter_start_idx").on(
+      table.workCenterId,
+      table.startAt,
+    ),
+    index("schedule_reservation_workspace_start_idx").on(
+      table.workspaceId,
+      table.startAt,
+    ),
+    index("schedule_reservation_runId_idx").on(table.runId),
+    index("schedule_reservation_operationId_idx").on(table.operationId),
+    index("schedule_reservation_workOrderId_idx").on(table.workOrderId),
+    index("schedule_reservation_userId_idx").on(table.userId),
+    check(
+      "schedule_reservation_times_check",
+      sql`${table.startAt} < ${table.endAt} and ${table.workMinutes} >= 0`,
+    ),
+  ],
+);
+
+// ---- Machine signals ----
+export const MACHINE_STATES = ["running", "idle", "down", "offline"] as const;
+export type MachineState = (typeof MACHINE_STATES)[number];
+export type MachineSourceProblem = "clock_ahead" | "too_old";
+
+// A sensor, gateway or script that tells what a work center's machine is
+// doing. Only the hash of its key is kept.
+export const machineSourceTable = pgTable(
+  "machine_source",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    keyHash: text("key_hash").notNull(),
+    // Its first characters, to tell keys apart.
+    keyPrefix: text("key_prefix").notNull(),
+    active: boolean("active").notNull().default(true),
+    // Offline after this long without a signal.
+    offlineAfterMinutes: integer("offline_after_minutes").notNull().default(15),
+    // Give running time to the operation loaded on the work center.
+    attributeTime: boolean("attribute_time").notNull().default(false),
+    state: text("state").$type<MachineState>().notNull().default("offline"),
+    stateSince: p3Time("state_since"),
+    lastSignalAt: p3Time("last_signal_at"),
+    // Raise a maintenance request once it is down this long; null: never.
+    requestAfterMinutes: integer("request_after_minutes"),
+    // Why the last signals were refused, until a good one comes.
+    lastProblem: text("last_problem").$type<MachineSourceProblem>(),
+    lastProblemAt: p3Time("last_problem_at"),
+    // Attribution: the operation the machine last ran for, its running time
+    // entry, and up to when running time has an owner or a review row. No
+    // foreign keys: deleting an entry must not wait for this row's lock.
+    loadedOperationId: text("loaded_operation_id"),
+    loadedEntryId: text("loaded_entry_id"),
+    timeSettledAt: p3Time("time_settled_at"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("machine_source_key_hash_unique").on(table.keyHash),
+    // One voice per work center, or two would contradict each other.
+    uniqueIndex("machine_source_work_center_active_unique")
+      .on(table.workCenterId)
+      .where(sql`${table.active}`),
+    index("machine_source_workCenterId_idx").on(table.workCenterId),
+    index("machine_source_workspaceId_idx").on(table.workspaceId),
+    index("machine_source_createdBy_idx").on(table.createdBy),
+    check(
+      "machine_source_values_check",
+      sql`${table.state} in ('running', 'idle', 'down', 'offline') and ${table.offlineAfterMinutes} between 1 and 1440 and (${table.requestAfterMinutes} is null or ${table.requestAfterMinutes} between 1 and 10080) and (${table.lastProblem} is null or ${table.lastProblem} in ('clock_ahead', 'too_old'))`,
+    ),
+  ],
+);
+
+// The ids of recent signals, so a repeat changes nothing. Kept as long as a
+// signal may be late; older ones are refused by their time.
+export const machineSignalTable = pgTable(
+  "machine_signal",
+  {
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => machineSourceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    signalId: text("signal_id").notNull(),
+    receivedAt: p3Time("received_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sourceId, table.signalId] }),
+    index("machine_signal_receivedAt_idx").on(table.receivedAt),
+  ],
+);
+
+// One stretch of one state. Append-only: the open stretch gets its end when
+// the next one starts.
+export const machineStateLogTable = pgTable(
+  "machine_state_log",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => machineSourceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    state: text("state").$type<MachineState>().notNull(),
+    startedAt: p3Time("started_at").notNull(),
+    endedAt: p3Time("ended_at"),
+    note: text("note"),
+    // Down for so long that a maintenance request was raised, once.
+    requestedAt: p3Time("requested_at"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("machine_state_log_open_unique")
+      .on(table.sourceId)
+      .where(sql`${table.endedAt} is null`),
+    index("machine_state_log_source_start_idx").on(
+      table.sourceId,
+      table.startedAt,
+    ),
+    index("machine_state_log_workCenter_start_idx").on(
+      table.workCenterId,
+      table.startedAt,
+    ),
+    index("machine_state_log_workspace_start_idx").on(
+      table.workspaceId,
+      table.startedAt,
+    ),
+    check(
+      "machine_state_log_values_check",
+      sql`${table.state} in ('running', 'idle', 'down', 'offline') and (${table.endedAt} is null or ${table.endedAt} >= ${table.startedAt})`,
+    ),
+  ],
+);
+
+export const MACHINE_TIME_STATUSES = [
+  "open",
+  "assigned",
+  "dismissed",
+  "expired",
+] as const;
+export type MachineTimeStatus = (typeof MACHINE_TIME_STATUSES)[number];
+
+// Running time no operation could take: someone says what it was for.
+export const machineTimeTable = pgTable(
+  "machine_time",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    stateLogId: text("state_log_id")
+      .notNull()
+      .references(() => machineStateLogTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workCenterId: text("work_center_id")
+      .notNull()
+      .references(() => workCenterTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    startedAt: p3Time("started_at").notNull(),
+    endedAt: p3Time("ended_at").notNull(),
+    status: text("status").$type<MachineTimeStatus>().notNull().default("open"),
+    operationId: text("operation_id").references(
+      () => workOrderOperationTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // The machine time it became.
+    timeEntryId: text("time_entry_id").references(() => timeEntryTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    note: text("note"),
+    decidedBy: p3User("decided_by"),
+    decidedAt: p3Time("decided_at"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("machine_time_state_log_unique").on(
+      table.stateLogId,
+      table.startedAt,
+    ),
+    index("machine_time_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+      table.startedAt,
+    ),
+    index("machine_time_workCenterId_idx").on(table.workCenterId),
+    index("machine_time_operationId_idx").on(table.operationId),
+    index("machine_time_timeEntryId_idx").on(table.timeEntryId),
+    index("machine_time_decidedBy_idx").on(table.decidedBy),
+    check(
+      "machine_time_values_check",
+      sql`${table.status} in ('open', 'assigned', 'dismissed', 'expired') and ${table.startedAt} < ${table.endedAt}`,
+    ),
+  ],
+);
+
+// ---- Production: why work stopped ----
+// One row per stop of an operation, with a reason people pick from the
+// workspace's list. Stopping never waits for a reason.
+export const workOrderStopTable = pgTable(
+  "work_order_stop",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    operationId: p4Operation(),
+    workCenterId: text("work_center_id").references(() => workCenterTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    userId: p3User("user_id"),
+    reasonId: text("reason_id").references(() => productionReasonTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Kept as it was then: a reason can be renamed or removed.
+    reasonName: text("reason_name"),
+    note: text("note"),
+    stoppedAt: p3Time("stopped_at").notNull(),
+    // Set when somebody starts the operation again or finishes it.
+    resumedAt: p3Time("resumed_at"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("work_order_stop_operation_idx").on(
+      table.operationId,
+      table.stoppedAt,
+    ),
+    uniqueIndex("work_order_stop_open_unique")
+      .on(table.operationId)
+      .where(sql`${table.resumedAt} is null`),
+    index("work_order_stop_workspace_idx").on(
+      table.workspaceId,
+      table.stoppedAt,
+    ),
+    index("work_order_stop_workCenterId_idx").on(table.workCenterId),
+    index("work_order_stop_userId_idx").on(table.userId),
+    index("work_order_stop_reasonId_idx").on(table.reasonId),
+    check(
+      "work_order_stop_times_check",
+      sql`${table.resumedAt} is null or ${table.resumedAt} >= ${table.stoppedAt}`,
+    ),
+  ],
+);
+// ---- phase5: end ----

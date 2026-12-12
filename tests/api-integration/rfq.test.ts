@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { RecordViewer } from "../../apps/api/src/app-record/registry";
 import db from "../../apps/api/src/database";
 import {
   purchaseOrderLineTable,
@@ -11,6 +12,7 @@ import {
   supplierQuoteTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
+import { findRecordPdfDocument } from "../../apps/api/src/pdf/service";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -247,11 +249,58 @@ describe("requests for quote", () => {
     expect(sentSupplierQuoteRequestEmails.map((mail) => mail.to)).toEqual([
       "alpha@supplier.example",
     ]);
+    const [attached] = sentSupplierQuoteRequestEmails[0]?.attachments ?? [];
+    expect(attached?.filename).toBe(`${rfq.number}.pdf`);
+    expect(attached?.content.subarray(0, 5).toString()).toBe("%PDF-");
     expect((await post("lines", { itemId, quantities: ["9"] })).status).toBe(
       409,
     );
     // Sending twice would mail twice.
     expect((await post("send", { email: true })).status).toBe(409);
+  });
+
+  it("prints what is asked, and nothing a supplier must not read", async () => {
+    const s = await purchasingScene();
+    const { rfq, token } = await sentRequest(s);
+    await answer(s, token("Alpha"), [["1.20", "0.90"], ["0.50"]]);
+    await s.ok(s.owner, "PATCH", `${s.p}/rfqs/${rfq.id}`, {
+      internalNotes: "Beta is our plan B",
+    });
+    const full = await s.ok(s.owner, "GET", `${s.p}/rfqs/${rfq.id}`);
+    const quoteId = full.suppliers.find(
+      (one: Json) => one.supplier.name === "Alpha",
+    ).quoteId;
+    const pdf = (as: PurchasingScene["owner"], type: string, id: string) =>
+      s.request(
+        as,
+        "GET",
+        `/workspace/${s.workspaceId}/records/${type}/${id}/pdf/request`,
+      );
+    for (const [type, id] of [
+      ["rfq", rfq.id],
+      ["supplier_quote", quoteId],
+    ] as const) {
+      const response = await pdf(s.member, type, id);
+      expect(response.status, response.text).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/pdf");
+      expect((await pdf(s.viewer, type, id)).status).toBe(403);
+    }
+    const spec = JSON.stringify(
+      await Promise.all([
+        findRecordPdfDocument("rfq", "request")?.build(
+          { workspaceId: s.workspaceId } as RecordViewer,
+          rfq.id,
+        ),
+        findRecordPdfDocument("supplier_quote", "request")?.build(
+          { workspaceId: s.workspaceId } as RecordViewer,
+          quoteId,
+        ),
+      ]),
+    );
+    expect(spec).toContain("Alpha");
+    for (const secret of ["Beta", "plan B", "1.2", "0.9", "0.5"]) {
+      expect(spec, secret).not.toContain(secret);
+    }
   });
 
   it("keeps people without the right out", async () => {

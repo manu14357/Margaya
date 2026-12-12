@@ -4,8 +4,10 @@ import db from "../database";
 import { assetTable, projectTable, taskTable } from "../database/schema";
 import { publishEvent } from "../events";
 import { removeTaskOwnedRecordData } from "../record-link/service";
+import { assertProjectFreeOfJobs } from "../service-job/task-guard";
 import { handOverAssets } from "../storage/asset-handover";
 import { deleteS3Keys } from "../storage/cleanup-assets";
+import { assertProjectFreeOfSignedTime } from "../time-week/guard";
 import {
   deleteBoardAssetObjects,
   projectBoardAssetKeys,
@@ -39,6 +41,8 @@ export async function trashProject(
   const now = new Date();
   const result = await db.transaction(async (tx) => {
     await assertProjectFreeOfOrders(tx, projectId);
+    await assertProjectFreeOfJobs(tx, projectId);
+    await assertProjectFreeOfSignedTime(tx, projectId);
     const [project] = await tx
       .update(projectTable)
       .set({ deletedAt: now, deletedBy: userId })
@@ -129,6 +133,7 @@ export async function hardDeleteProject(
   project: ProjectRow,
   userId: string | null,
 ) {
+  await assertProjectFreeOfSignedTime(db, project.id);
   const assets = await db
     .select({
       id: assetTable.id,

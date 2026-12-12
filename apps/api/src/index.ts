@@ -52,12 +52,14 @@ import appRecord from "./app-record";
 import approvalPolicy from "./approval-policy";
 import archive from "./archive";
 import assetRegister from "./asset-register";
+import attendance from "./attendance";
 import auditLog, { auditCapture } from "./audit-log";
 import { auth } from "./auth";
 import { organizationRoutes } from "./auth-openapi";
 import { authRouteInventory } from "./auth-route-inventory";
 import automationRule from "./automation-rule";
 import billing from "./billing";
+import calendar from "./calendar";
 import calendarFeed, { calendarFeedPublic } from "./calendar-feed";
 // wave2-J: engineering change requests inside the Items app.
 import changeRequest from "./change-request";
@@ -68,6 +70,8 @@ import companyProfile from "./company-profile";
 import config from "./config";
 import costing from "./costing";
 import customField from "./custom-field";
+import customer from "./customer";
+import publicPortal from "./customer-portal/public";
 import cycle from "./cycle";
 import db, { connectDatabaseClient, getDatabase, schema } from "./database";
 import { withStartupMigrationLock } from "./database/migration-lock";
@@ -118,6 +122,8 @@ import jiraImport from "./jira-import";
 import label from "./label";
 import lot from "./lot";
 import lotTrace from "./lot-trace";
+import machineSignal from "./machine-signal";
+import machinePush from "./machine-signal/push";
 import maintenance from "./maintenance";
 import mattermostIntegration from "./mattermost-integration";
 import mcpRoutes, { type McpOAuthRoutes, mcpWellKnownRoutes } from "./mcp";
@@ -165,6 +171,7 @@ import pageCollection from "./page-collection";
 import pageJournal from "./page-journal";
 import pageTag from "./page-tag";
 import recordPdf from "./pdf";
+import people from "./people";
 import { initializePlugins } from "./plugins";
 import { migrateGitHubIntegration } from "./plugins/github/migration";
 import productionFloor from "./production-floor";
@@ -196,11 +203,25 @@ import recordField from "./record-field";
 import recordFile from "./record-file";
 import rfq from "./rfq";
 import roleReport from "./role-report";
+import sales from "./sales";
+import salesInvoice from "./sales-invoice";
+import salesOrder from "./sales-order";
+import publicOrder from "./sales-order/public";
+import salesQuote from "./sales-quote";
+import publicQuote from "./sales-quote/public";
 import scan from "./scan";
+import schedule from "./schedule";
+import service from "./service";
+import serviceJob from "./service-job";
+import publicServiceJob from "./service-job/public";
+import serviceReturn from "./service-return";
+import serviceUnit from "./service-unit";
 import shareLink from "./share-link";
 import publicSupplier from "./share-link/public";
 import site from "./site";
+import skill from "./skill";
 import supplier from "./supplier";
+import timeWeek from "./time-week";
 import trash from "./trash";
 import unit from "./unit";
 import wallboard, { wallboardScreen } from "./wallboard";
@@ -219,7 +240,12 @@ import workspaceRule from "./workspace-rule";
 import "./inventory/subscribers";
 import "./lot/subscribers";
 import "./production/subscribers";
+import "./customer/subscribers";
+import "./people/subscribers";
 import "./purchasing/subscribers";
+import "./sales/subscribers";
+import "./schedule/subscribers";
+import "./service/subscribers";
 import "./recent-visit/subscribers";
 import "./workspace/members-realtime";
 import "./ws/workspace-hints";
@@ -714,6 +740,13 @@ export function createApp() {
   const intakeEmailInboundApi = api.route("/intake-email", intakeEmailInbound);
   // Suppliers answer a quote request or confirm an order by link.
   const publicSupplierApi = api.route("/public-supplier", publicSupplier);
+  // Customers answer a quote or an estimate and follow their orders by link.
+  const publicQuoteApi = api.route("/public-customer", publicQuote);
+  const publicOrderApi = api.route("/public-customer", publicOrder);
+  const publicServiceJobApi = api.route("/public-customer", publicServiceJob);
+  const publicPortalApi = api.route("/public-customer", publicPortal);
+  // Machines send their state with the key of their source.
+  const machinePushApi = api.route("/machine-push", machinePush);
   const publicPageApi = api.route("/public-page", publicPage);
   const publicWhiteboardApi = api.route("/public-whiteboard", publicWhiteboard);
   // Calendar apps fetch feeds without a session; the URL token authenticates.
@@ -1396,6 +1429,23 @@ export function createApp() {
   const productionFloorApi = api.route("/production", productionFloor);
   const workOrderCostApi = api.route("/production", workOrderCost);
   const workInstructionApi = api.route("/work-instructions", workInstruction);
+  // Customers, Sales, Service, People, Scheduling and machine signals.
+  const customerApi = api.route("/customers", customer);
+  const salesApi = api.route("/sales", sales);
+  const salesQuoteApi = api.route("/sales", salesQuote);
+  const salesOrderApi = api.route("/sales", salesOrder);
+  const salesInvoiceApi = api.route("/sales", salesInvoice);
+  const serviceApi = api.route("/service", service);
+  const serviceUnitApi = api.route("/service", serviceUnit);
+  const serviceJobApi = api.route("/service", serviceJob);
+  const serviceReturnApi = api.route("/service", serviceReturn);
+  const peopleApi = api.route("/people", people);
+  const skillApi = api.route("/people", skill);
+  const attendanceApi = api.route("/people", attendance);
+  const timeWeekApi = api.route("/people", timeWeek);
+  const calendarApi = api.route("/scheduling", calendar);
+  const scheduleApi = api.route("/scheduling", schedule);
+  const machineSignalApi = api.route("/machine-signals", machineSignal);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1648,6 +1698,11 @@ export function createApp() {
     intakeFormApi,
     publicIntakeFormApi,
     publicSupplierApi,
+    publicQuoteApi,
+    publicOrderApi,
+    publicServiceJobApi,
+    publicPortalApi,
+    machinePushApi,
     intakeEmailInboundApi,
     taskQueryApi,
     subscriptionApi,
@@ -1704,6 +1759,22 @@ export function createApp() {
     productionFloorApi,
     workOrderCostApi,
     workInstructionApi,
+    customerApi,
+    salesApi,
+    salesQuoteApi,
+    salesOrderApi,
+    salesInvoiceApi,
+    serviceApi,
+    serviceUnitApi,
+    serviceJobApi,
+    serviceReturnApi,
+    peopleApi,
+    skillApi,
+    attendanceApi,
+    timeWeekApi,
+    calendarApi,
+    scheduleApi,
+    machineSignalApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -1954,6 +2025,11 @@ const {
   intakeFormApi,
   publicIntakeFormApi,
   publicSupplierApi,
+  publicQuoteApi,
+  publicOrderApi,
+  publicServiceJobApi,
+  publicPortalApi,
+  machinePushApi,
   intakeEmailInboundApi,
   taskQueryApi,
   subscriptionApi,
@@ -2010,6 +2086,22 @@ const {
   productionFloorApi,
   workOrderCostApi,
   workInstructionApi,
+  customerApi,
+  salesApi,
+  salesQuoteApi,
+  salesOrderApi,
+  salesInvoiceApi,
+  serviceApi,
+  serviceUnitApi,
+  serviceJobApi,
+  serviceReturnApi,
+  peopleApi,
+  skillApi,
+  attendanceApi,
+  timeWeekApi,
+  calendarApi,
+  scheduleApi,
+  machineSignalApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -2112,6 +2204,11 @@ export type AppType =
   | typeof intakeFormApi
   | typeof publicIntakeFormApi
   | typeof publicSupplierApi
+  | typeof publicQuoteApi
+  | typeof publicOrderApi
+  | typeof publicServiceJobApi
+  | typeof publicPortalApi
+  | typeof machinePushApi
   | typeof intakeEmailInboundApi
   | typeof taskQueryApi
   | typeof subscriptionApi
@@ -2168,6 +2265,22 @@ export type AppType =
   | typeof productionFloorApi
   | typeof workOrderCostApi
   | typeof workInstructionApi
+  | typeof customerApi
+  | typeof salesApi
+  | typeof salesQuoteApi
+  | typeof salesOrderApi
+  | typeof salesInvoiceApi
+  | typeof serviceApi
+  | typeof serviceUnitApi
+  | typeof serviceJobApi
+  | typeof serviceReturnApi
+  | typeof peopleApi
+  | typeof skillApi
+  | typeof attendanceApi
+  | typeof timeWeekApi
+  | typeof calendarApi
+  | typeof scheduleApi
+  | typeof machineSignalApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi

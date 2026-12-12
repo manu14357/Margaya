@@ -255,6 +255,7 @@ export async function copyMethodOnto(
           : null,
         instructionRequired:
           row.workInstructionId !== null && row.workInstructionRequired,
+        skillId: row.skillId,
         methodOperationId: row.id,
       })),
     );

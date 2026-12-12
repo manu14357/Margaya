@@ -9,10 +9,16 @@ import {
   TASK_QUERY_MODES,
 } from "../task-query/schema";
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
+import { registerCustomerTools } from "./customer-tools";
 import { registerLotTools } from "./lot-tools";
 import { mcpToolOutputSchema, structuredOf } from "./output";
+import { registerPeopleSkillTools } from "./people-skill-tools";
 import { registerPlanningTools } from "./planning-tools";
 import { registerPurchasingTools } from "./purchasing-tools";
+import { registerSalesOrderTools } from "./sales-order-tools";
+import { registerSalesQuoteTools } from "./sales-quote-tools";
+import { registerServiceJobTools } from "./service-job-tools";
+import { registerServiceUnitTools } from "./service-unit-tools";
 import {
   type AgentRunJson,
   clientSupportsTasks,
@@ -2070,6 +2076,12 @@ export function registerMcpTools(
 
   // Batches and serial numbers: the same file as the package's.
   registerLotTools({ register: registerTool, client, run });
+  registerPeopleSkillTools({ register: registerTool, client, run });
+  registerCustomerTools({ register: registerTool, client, run });
+  registerSalesOrderTools({ register: registerTool, client, run });
+  registerSalesQuoteTools({ register: registerTool, client, run });
+  registerServiceJobTools({ register: registerTool, client, run });
+  registerServiceUnitTools({ register: registerTool, client, run });
 
   // Work instructions: the same file as the package's.
   registerWorkInstructionTools({ register: registerTool, client, run });

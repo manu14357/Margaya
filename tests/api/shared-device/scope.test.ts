@@ -271,6 +271,29 @@ describe("what a shared device may call", () => {
     expect(SHARED_DEVICE_PERMISSIONS.lot).toBeUndefined();
   });
 
+  it("reads the floor's schedule and nothing else of the plan", () => {
+    expect(allowed("GET", "/api/scheduling/w1/floor")).toBe(true);
+    expect(SHARED_DEVICE_PERMISSIONS.schedule).toEqual(["read"]);
+    expect(allowed("GET", "/api/scheduling/other/floor")).toBe(false);
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      expect(allowed(method, "/api/scheduling/w1/floor"), method).toBe(false);
+    }
+    for (const path of [
+      "plan",
+      "plan/state",
+      "plan/operations/o1",
+      "plan/orders/o1",
+      "capacity",
+      "staffing",
+      "settings",
+      "calendars",
+      "floor/anything",
+    ]) {
+      expect(allowed("GET", `/api/scheduling/w1/${path}`), path).toBe(false);
+      expect(allowed("POST", `/api/scheduling/w1/${path}`), path).toBe(false);
+    }
+  });
+
   it("opens the floor's files and notes and adds to them, nothing more", () => {
     const records = "/api/workspace/w1/records";
     for (const [method, path] of [
@@ -458,6 +481,61 @@ describe("what a shared device may call", () => {
     expect(allowed("PUT", "/api/user/timezone")).toBe(false);
   });
 
+  it("does service on the floor and nothing else of the app", () => {
+    const base = "/api/service/w1";
+    const job = `${base}/jobs/j1`;
+    for (const [method, path] of [
+      ["GET", `${base}/jobs`],
+      ["GET", job],
+      ["GET", `${base}/floor/find`],
+      ["GET", `${base}/floor/parts`],
+      ["POST", `${base}/jobs`],
+      ["POST", `${job}/start`],
+      ["POST", `${job}/hold`],
+      ["POST", `${job}/resume`],
+      ["POST", `${job}/complete`],
+      ["POST", `${job}/parts`],
+      ["POST", `${job}/parts/l1/return`],
+      ["POST", `${job}/timer/start`],
+      ["POST", `${job}/timer/stop`],
+      ["PUT", `${job}/work`],
+      ["GET", "/api/workspace/w1/records/service_job/j1/files"],
+      ["POST", "/api/workspace/w1/records/service_job/j1/files/upload"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(true);
+    }
+    for (const [method, path] of [
+      // Another workspace's jobs.
+      ["GET", "/api/service/w2/jobs"],
+      ["POST", "/api/service/w2/jobs/j1/start"],
+      // The office's work: the record, its estimate, costs and the money.
+      ["PATCH", job],
+      ["DELETE", job],
+      ["POST", `${job}/cancel`],
+      ["POST", `${job}/reopen`],
+      ["GET", `${job}/costs`],
+      ["PUT", `${job}/estimate`],
+      ["GET", `${job}/estimate/pdf`],
+      ["GET", `${job}/estimate/email`],
+      ["POST", `${job}/estimate/send`],
+      ["POST", `${job}/estimate/answer`],
+      ["POST", `${job}/estimate/revise`],
+      ["POST", `${job}/invoice`],
+      ["PATCH", `${job}/parts/l1`],
+      ["GET", `${base}/tasks/t1/job`],
+      ["GET", `${base}/dispatch`],
+      ["POST", `${base}/dispatch/visits`],
+      ["DELETE", `${base}/dispatch/visits/v1`],
+      ["GET", `${base}/settings`],
+      ["PATCH", `${base}/settings`],
+      ["GET", `${base}/units`],
+      ["GET", `${base}/returns`],
+      ["DELETE", "/api/workspace/w1/records/service_job/j1/files/f1"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+  });
+
   it("carries a ceiling shaped like a scoped key", () => {
     const key = sharedDeviceKey("u1", { ...device, projectIds: ["p1"] });
     expect(key).toMatchObject({
@@ -470,10 +548,12 @@ describe("what a shared device may call", () => {
     const whole = sharedDeviceKey("u1", device);
     expect(whole.projectIds).toBeNull();
     expect(whole.permissions).toBe(SHARED_DEVICE_PERMISSIONS);
-    // Stock is no project's, so a device limited to projects has none of it.
-    const { stock, ...rest } = SHARED_DEVICE_PERMISSIONS;
-    expect(stock).toEqual(["read", "move", "count"]);
-    expect(key.permissions).toEqual(rest);
+    // Stock is no project's: a device limited to projects only moves it.
+    expect(SHARED_DEVICE_PERMISSIONS.stock).toEqual(["read", "move", "count"]);
+    expect(key.permissions).toEqual({
+      ...SHARED_DEVICE_PERMISSIONS,
+      stock: ["move"],
+    });
     // Routine work only: nothing that deletes, manages or administers.
     expect(SHARED_DEVICE_PERMISSIONS.task).not.toContain("delete");
     expect(SHARED_DEVICE_PERMISSIONS.workspace).toEqual(["read"]);
@@ -586,17 +666,61 @@ describe("workspace-wide reads of a device limited to projects", () => {
     }
     expect(read(`${floor}/end-shift`, undefined, "POST")).toBe(true);
     expect(read(`${floor}/queue`, undefined, "POST")).toBe(false);
+    // The schedule leaves orders of other projects out.
+    expect(read("/api/scheduling/w1/floor")).toBe(true);
+    expect(read("/api/scheduling/w1/plan")).toBe(false);
     // Orders name their project; without one the read fails closed.
     expect(read("/api/production/w1/orders")).toBe(false);
   });
 
-  it("has no stock at all: stock belongs to no project", () => {
-    expect(read("/api/inventory/w1/scan")).toBe(false);
-    expect(read("/api/inventory/w1/counts")).toBe(false);
-    expect(read("/api/inventory/w1/moves", undefined, "POST")).toBe(false);
-    expect(read("/api/inventory/w1/counts/c1/entries", undefined, "POST")).toBe(
-      false,
-    );
+  it("finds service jobs, and writes no job that names no project", () => {
+    for (const path of ["jobs", "floor/find", "floor/parts"]) {
+      expect(read(`/api/service/w1/${path}`), path).toBe(true);
+    }
+    expect(read("/api/service/w1/jobs", undefined, "POST")).toBe(false);
+    expect(read("/api/service/w1/dispatch")).toBe(false);
+    expect(read("/api/service/w1/settings")).toBe(false);
+    expect(
+      read(
+        "/api/workspace/w1/records/service_job/j1/files/upload",
+        undefined,
+        "POST",
+      ),
+    ).toBe(true);
+  });
+
+  it("looks places up and moves stock, and never counts it", () => {
+    for (const path of [
+      "/api/inventory/w1/scan",
+      "/api/inventory/w1/scan/bins/b1",
+      "/api/inventory/w1/scan/items/i1",
+      "/api/lots/w1/items/i1/lots",
+    ]) {
+      expect(read(path), path).toBe(true);
+      expect(read(path, undefined, "POST"), path).toBe(false);
+    }
+    expect(read("/api/inventory/w1/moves", undefined, "POST")).toBe(true);
+    for (const path of [
+      "/api/inventory/w1/counts",
+      "/api/inventory/w1/counts/c1",
+      "/api/inventory/w1/counts/c1/lines",
+      "/api/inventory/w1/moves",
+      "/api/inventory/w1/stock",
+      "/api/inventory/w1/movements",
+      "/api/inventory/w1/documents",
+      "/api/lots/w1/lots",
+    ]) {
+      expect(read(path), path).toBe(false);
+    }
+    for (const path of [
+      "/api/inventory/w1/counts/c1/entries",
+      "/api/inventory/w1/moves/m1",
+      "/api/inventory/w1/documents",
+      "/api/inventory/w1/adjustments",
+      "/api/lots/w1/items/i1/lots/l1",
+    ]) {
+      expect(read(path, undefined, "POST"), path).toBe(false);
+    }
   });
 
   it("refuses the rest, and every other write", () => {

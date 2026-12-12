@@ -579,7 +579,9 @@ export async function getDocument(
     between ? arrived.has(lineId) : movedIds.has(lineId);
   const moved = lines.filter((line) => isMoved(line.id)).length;
   const wholeOnly =
-    document.purpose === "put_away" || closedShort(document, live);
+    document.purpose === "put_away" ||
+    document.sourceType !== null ||
+    closedShort(document, live);
   const allowedActions = documentActions(
     {
       kind: document.kind,

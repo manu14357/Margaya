@@ -1,6 +1,14 @@
 import { HTTPException } from "hono/http-exception";
 import { parseCsvRecords } from "../jira-import/csv";
 import { z } from "../openapi";
+import {
+  type CellProblem,
+  cellProblem,
+  type ImportProblem,
+  ImportRowError,
+  importProblemFields,
+  thrownProblem,
+} from "./problems";
 
 // The generic record import: CSV in, rows checked, a dry-run report, then
 // one commit. Every module import (items, work centers, gauges, failure
@@ -22,13 +30,6 @@ export type ImportColumn<Key extends string> = {
   required?: boolean;
 };
 
-export type ImportProblem = {
-  /** 1-based file row (the header is row 1). */
-  row: number;
-  column: string | null;
-  message: string;
-};
-
 export type ImportAction = "create" | "update" | "skip";
 
 export type CheckedRow<Row> = {
@@ -39,7 +40,7 @@ export type CheckedRow<Row> = {
 
 export type RowCheck<Row> =
   | { ok: true; action: ImportAction; value: Row }
-  | { ok: false; problems: { column: string | null; message: string }[] };
+  | { ok: false; problems: CellProblem[] };
 
 export type RecordImportDefinition<Key extends string, Row, Context> = {
   columns: readonly ImportColumn<Key>[];
@@ -109,11 +110,7 @@ export const recordImportReportSchema = z
     updated: z.number().int(),
     ignoredColumns: z.array(z.string()),
     problems: z.array(
-      z.object({
-        row: z.number().int(),
-        column: z.string().nullable(),
-        message: z.string(),
-      }),
+      z.object({ ...importProblemFields, column: z.string().nullable() }),
     ),
   })
   .openapi("RecordImportReport");
@@ -166,9 +163,7 @@ export function parseImportTable<Key extends string>(
   if (!records) {
     return {
       ...empty,
-      problems: [
-        { row: 1, column: null, message: "A quoted value never closes" },
-      ],
+      problems: [{ row: 1, ...cellProblem(null, "quote_open") }],
     };
   }
   const [header = [], ...data] = records;
@@ -189,8 +184,7 @@ export function parseImportTable<Key extends string>(
     .filter((column) => column.required && !present.has(column.key))
     .map((column) => ({
       row: 1,
-      column: column.key,
-      message: `The file needs a "${column.key}" column`,
+      ...cellProblem(column.key, "column_missing", { name: column.key }),
     }));
   if (problems.length > 0) {
     return { rows: [], present, ignoredColumns, problems };
@@ -203,7 +197,7 @@ export function parseImportTable<Key extends string>(
       rows: [],
       present,
       ignoredColumns,
-      problems: [{ row: 2, column: null, message: "The file has no rows" }],
+      problems: [{ row: 2, ...cellProblem(null, "no_rows") }],
     };
   }
   if (rows.length > maxRows) {
@@ -214,8 +208,7 @@ export function parseImportTable<Key extends string>(
       problems: [
         {
           row: maxRows + 2,
-          column: null,
-          message: `Import at most ${maxRows} rows at a time`,
+          ...cellProblem(null, "too_many_rows", { max: maxRows }),
         },
       ],
     };
@@ -243,16 +236,11 @@ function capped(problems: ImportProblem[]): ImportProblem[] {
   const shown = problems.slice(0, MAX_REPORTED_PROBLEMS);
   shown.push({
     row: 0,
-    column: null,
-    message: `${problems.length - MAX_REPORTED_PROBLEMS} more problems not shown`,
+    ...cellProblem(null, "more_problems", {
+      count: problems.length - MAX_REPORTED_PROBLEMS,
+    }),
   });
   return shown;
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof HTTPException && error.message
-    ? error.message
-    : "Invalid value";
 }
 
 /** Checks the whole file, then commits it unless dry-run or any problem. */
@@ -292,8 +280,7 @@ export async function runRecordImport<Key extends string, Row, Context>(
       if (earlier) {
         report.problems.push({
           row: line,
-          column: null,
-          message: `This row repeats row ${earlier}`,
+          ...cellProblem(null, "row_repeated", { other: earlier }),
         });
         continue;
       }
@@ -310,11 +297,7 @@ export async function runRecordImport<Key extends string, Row, Context>(
       checked.push({ line, action: result.action, value: result.value });
       report[result.action] += 1;
     } catch (error) {
-      report.problems.push({
-        row: line,
-        column: null,
-        message: messageOf(error),
-      });
+      report.problems.push({ row: line, ...thrownProblem(null, error) });
     }
   }
   if (report.problems.length > 0 || dryRun) {
@@ -331,7 +314,11 @@ export async function runRecordImport<Key extends string, Row, Context>(
     report.committed = true;
   } catch (error) {
     if (error instanceof HTTPException && error.status < 500) {
-      report.problems.push({ row: 0, column: null, message: messageOf(error) });
+      report.problems.push(
+        error instanceof ImportRowError
+          ? { row: error.row, ...thrownProblem(null, error.reason) }
+          : { row: 0, ...thrownProblem(null, error) },
+      );
       return report;
     }
     throw error;

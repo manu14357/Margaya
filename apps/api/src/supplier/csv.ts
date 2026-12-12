@@ -1,5 +1,4 @@
 import { and, asc, eq, sql } from "drizzle-orm";
-import { HTTPException } from "hono/http-exception";
 import { pickListFilters } from "../app-record/export-filters";
 import { loadCompanyProfile } from "../company-profile/service";
 import db from "../database";
@@ -11,11 +10,16 @@ import {
 import { publishEvent } from "../events";
 import { diffFields } from "../record-event";
 import {
+  type CellProblem,
   type CheckedRow,
+  CodedError,
+  cellProblem,
+  type ImportCode,
   type ImportColumn,
   type RecordImportDefinition,
   type RecordImportReport,
   runRecordImport,
+  thrownProblem,
 } from "../record-import";
 import type { CellValue } from "../task-export/encoders/cell";
 import { bad, cleanLine } from "./clean";
@@ -243,23 +247,18 @@ async function loadContext(workspaceId: string): Promise<Context> {
   };
 }
 
-type Problem = { column: string | null; message: string };
-
 /** The values a row gives, cleaned, with every problem by column. */
 function readCells(
   cells: Record<Column, string>,
   context: Context,
   existing: Existing | null,
 ) {
-  const problems: Problem[] = [];
+  const problems: CellProblem[] = [];
   const attempt = <T>(column: Column, run: () => T): T | undefined => {
     try {
       return run();
     } catch (error) {
-      problems.push({
-        column,
-        message: error instanceof HTTPException ? error.message : "Not valid",
-      });
+      problems.push(thrownProblem(column, error));
       return undefined;
     }
   };
@@ -279,10 +278,12 @@ function readCells(
   if (cells.lead_time_days) {
     const days = Number(cells.lead_time_days);
     if (!Number.isInteger(days) || days < 0 || days > MAX_LEAD_TIME_DAYS) {
-      problems.push({
-        column: "lead_time_days",
-        message: `A whole number of days from 0 to ${MAX_LEAD_TIME_DAYS}`,
-      });
+      problems.push(
+        cellProblem("lead_time_days", "whole_number", {
+          min: 0,
+          max: MAX_LEAD_TIME_DAYS,
+        }),
+      );
     } else fields.leadTimeDays = days;
   }
 
@@ -326,20 +327,13 @@ function checkNewRow(
   const { fields, contact, address, problems } = read;
   const status = cells.status ? token(cells.status) : "active";
   if (status !== "active" && status !== "inactive") {
-    problems.push({
-      column: "status",
-      message:
-        "A new supplier is active or inactive; approval happens on its page",
-    });
+    problems.push(cellProblem("status", "supplier_new_status"));
   }
   if (!fields.name && !problems.some(({ column }) => column === "name")) {
-    problems.push({ column: "name", message: "name: required" });
+    problems.push(cellProblem("name", "required"));
   }
   if (!contact.name && Object.keys(contact).length > 0) {
-    problems.push({
-      column: "contact_name",
-      message: "The contact needs a name",
-    });
+    problems.push(cellProblem("contact_name", "contact_name_missing"));
   }
   if (problems.length > 0 || !fields.name) {
     return { ok: false as const, problems };
@@ -423,34 +417,17 @@ function checkExistingRow(
   if (report.existing === "skip") {
     return { ok: true as const, action: "skip" as const, value };
   }
-  const refuse = (column: Column, message: string) =>
-    problems.push({ column, message });
-  if (statusDiffers) {
-    refuse(
-      "status",
-      `${existing.number} is ${existing.status}; change the status on the supplier's page`,
-    );
-  }
-  if (contactDiffers) {
-    refuse(
-      "contact_name",
-      `${existing.number} has another main contact; change contacts on the supplier's page`,
-    );
-  }
-  if (addressDiffers) {
-    refuse(
-      "address_line1",
-      `${existing.number} has another main address; change addresses on the supplier's page`,
-    );
-  }
+  const refuse = (column: Column, code: ImportCode) =>
+    problems.push(cellProblem(column, code, { number: existing.number }));
+  if (statusDiffers) refuse("status", "differs_change_on_page");
+  if (contactDiffers) refuse("contact_name", "differs_change_on_page");
+  if (addressDiffers) refuse("address_line1", "differs_change_on_page");
   if (existing.approvedAt || existing.status === "pending") {
     for (const field of APPROVED_FIELDS) {
       if (!(field in changes)) continue;
       refuse(
         field === "name" ? "name" : "tax_id",
-        existing.approvedAt
-          ? `${existing.number} is approved; changing its name or tax ID removes the approval, so do it on the supplier's page`
-          : `${existing.number} is waiting for approval; its name and tax ID can't change now`,
+        existing.approvedAt ? "supplier_approved" : "supplier_waiting",
       );
     }
   }
@@ -488,10 +465,10 @@ function definition(input: {
         return {
           ok: false,
           problems: [
-            {
-              column: "number",
-              message: `${byName.number} has this name; the number in the file is ${cells.number}`,
-            },
+            cellProblem("number", "name_has_other_number", {
+              number: byName.number,
+              typed: cells.number,
+            }),
           ],
         };
       }
@@ -502,9 +479,7 @@ function definition(input: {
       if (other) {
         return {
           ok: false,
-          problems: [
-            { column: "name", message: "The file has this name twice" },
-          ],
+          problems: [cellProblem("name", "name_twice")],
         };
       }
       if (name) context.namesInFile.set(name, label);
@@ -545,9 +520,12 @@ async function commitRows(input: {
       if (!value.existing) continue;
       const supplier = await lockSupplier(tx, workspaceId, value.existing.id);
       if (supplier.updatedAt > input.checkedAt) {
-        throw new HTTPException(409, {
-          message: `${supplier.number} ${supplier.name} was changed after the file was checked. Check the file again.`,
-        });
+        throw new CodedError(
+          "changed_since_check",
+          { name: `${supplier.number} ${supplier.name}` },
+          undefined,
+          409,
+        );
       }
       const changed = await writeSupplierFields(tx, {
         supplier,

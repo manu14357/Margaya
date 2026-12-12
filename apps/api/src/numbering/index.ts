@@ -1,4 +1,5 @@
 import { HTTPException } from "hono/http-exception";
+import { assertRecordTypeOn } from "../app-record/access";
 import { publishEvent } from "../events";
 import {
   apiRouter,
@@ -9,7 +10,6 @@ import {
 } from "../openapi";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { assertWorkspaceAppEnabled } from "../workspace-app/gate";
 import { isRecordSequence, sequenceDefinition } from "./definitions";
 import { numberSequenceListSchema, numberSequenceSchema } from "./response";
 import {
@@ -34,7 +34,7 @@ async function assertSequenceAvailable(workspaceId: string, key: string) {
   if (!definition || isRecordSequence(key)) {
     throw new HTTPException(404, { message: "Unknown number sequence" });
   }
-  await assertWorkspaceAppEnabled(workspaceId, definition.appKey);
+  await assertRecordTypeOn(workspaceId, definition);
 }
 
 const listRoute = createRoute({

@@ -1,6 +1,7 @@
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
+import type { InventorySourceType } from "../database/schema";
 import { taskCreateProbe } from "../inspection";
 import { loadStockSettings } from "../inventory/catalog";
 import { isInventoryAppOn, requireInventoryApp } from "../inventory/platform";
@@ -17,6 +18,8 @@ import {
 import { isProductionAppOn } from "../production/platform";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { isPurchasingAppOn } from "../purchasing/platform";
+import { isSalesAppOn } from "../sales/platform";
+import { isServiceAppOn } from "../service/platform";
 import { preflightResponses } from "../utils/posting";
 import {
   requireWorkspacePermission,
@@ -142,11 +145,21 @@ const inWorkspace = (permissions: Permissions) =>
   ] as const;
 
 /**
- * Purchase orders are received, and work orders issue and receive, with the
- * Inventory app off too, so what they booked can be taken back while
- * Purchasing or Production is on. Everything else is refused while Inventory
- * is off.
+ * Orders, jobs and returns book their quantities with the Inventory app off
+ * too, so those can be taken back while the app they belong to is on.
+ * Everything else is refused while Inventory is off.
  */
+const SOURCE_APP_ON: Record<
+  InventorySourceType,
+  (workspaceId: string) => Promise<boolean>
+> = {
+  purchase_order: isPurchasingAppOn,
+  work_order: isProductionAppOn,
+  sales_order: isSalesAppOn,
+  service_return: isServiceAppOn,
+  service_job: isServiceAppOn,
+};
+
 async function requireInventoryOrOrderReceipt(
   c: Context<{ Variables: Variables }>,
   next: Next,
@@ -158,12 +171,9 @@ async function requireInventoryOrOrderReceipt(
       workspaceId,
       c.req.param("documentId") ?? "",
     );
-    const orderAppOn =
-      document?.sourceType === "purchase_order"
-        ? await isPurchasingAppOn(workspaceId)
-        : document?.sourceType === "work_order" &&
-          (await isProductionAppOn(workspaceId));
-    if (!orderAppOn) throw appDisabledError("inventory");
+    const isOn = document?.sourceType && SOURCE_APP_ON[document.sourceType];
+    if (!isOn || !(await isOn(workspaceId)))
+      throw appDisabledError("inventory");
   }
   return next();
 }

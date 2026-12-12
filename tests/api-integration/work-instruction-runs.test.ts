@@ -156,6 +156,23 @@ describe("a run for an operation", () => {
         .where(eq(workInstructionStepRecordTable.stepId, torque.id)),
     ).toHaveLength(2);
 
+    // Sent late by a device without a connection: the time it was given
+    // counts, so it doesn't replace what someone answered after it.
+    const startedAt = Date.parse(fixed.json.startedAt);
+    const late = await answer(torque.id, {
+      value: "19",
+      occurredAt: new Date(startedAt - 60_000).toISOString(),
+    });
+    expect(late.json.steps[1].record.value).toBe("22.5");
+    const ahead = await answer(torque.id, {
+      value: "23",
+      occurredAt: new Date(Date.now() + 3_600_000).toISOString(),
+    });
+    expect(ahead.json.steps[1].record.value).toBe("23");
+    expect(
+      Date.parse(ahead.json.steps[1].record.recordedAt),
+    ).toBeLessThanOrEqual(Date.now());
+
     // A photo has to be one of this run's.
     expect((await answer(photo.id, { fileId: "nope" })).status).toBe(400);
     const foreign = await s.file("work_instruction", made.id);

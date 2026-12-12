@@ -130,6 +130,10 @@ const operationFields = {
   workInstructionRequired: z.boolean().optional().openapi({
     description: "The operation can't finish until the instruction is done.",
   }),
+  skillId: id.nullish().openapi({
+    description:
+      "The skill everyone who works on it needs, besides what its process, work center and item ask for (People app).",
+  }),
 };
 
 export const createOperationBody = z.object({
@@ -154,6 +158,7 @@ export const updateOperationBody = z.object({
   inspectionChecklistId: operationFields.inspectionChecklistId,
   workInstructionId: operationFields.workInstructionId,
   workInstructionRequired: operationFields.workInstructionRequired,
+  skillId: operationFields.skillId,
   acknowledgedWarnings: acknowledgedWarningsField,
 });
 

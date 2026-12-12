@@ -252,7 +252,10 @@ export const sendSupplierQuoteRequestEmail = (
   to: string,
   subject: string,
   data: SupplierQuoteRequestEmailProps,
-  options: { replyTo?: string } = {},
+  options: {
+    replyTo?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
 ): Promise<EmailResult> =>
   sendHtmlAndText(to, subject, SupplierQuoteRequestEmail(data), options);
 

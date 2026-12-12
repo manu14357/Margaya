@@ -23,7 +23,13 @@ export type RecordType =
   | "change_request"
   | "inventory_lot"
   | "lot_recall"
-  | "work_order";
+  | "work_order"
+  | "sales_quote"
+  | "sales_order"
+  | "service_job"
+  | "service_return"
+  | "member_skill"
+  | "time_week";
 
 /** What an event says about its record: ids and flags, nothing else. */
 export type TriggerHit = {
@@ -61,6 +67,15 @@ const RECORD_KINDS: Record<RecordType, RecordKind> = {
   inventory_lot: { appKey: "lots", read: { lot: ["read"] } },
   lot_recall: { appKey: "lots", read: { lot: ["read"] } },
   work_order: { appKey: "production", read: { work_order: ["read"] } },
+  sales_quote: { appKey: "sales", read: { sales_quote: ["read"] } },
+  sales_order: { appKey: "sales", read: { sales_order: ["read"] } },
+  service_job: { appKey: "service", read: { service_job: ["read"] } },
+  service_return: {
+    appKey: "service",
+    read: { service_return: ["read"] },
+  },
+  member_skill: { appKey: "people", read: { skill: ["read"] } },
+  time_week: { appKey: "people", read: { time_week: ["approve"] } },
 };
 
 export function recordKind(recordType: RecordType): RecordKind {

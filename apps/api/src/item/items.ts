@@ -38,6 +38,7 @@ import { FROZEN_CHANGE_STAGES, lockBomStructure } from "../item-method/lock";
 import { publishMethodUpdated } from "../item-method/write";
 import { notHiddenProject } from "../project/visibility";
 import { diffFields } from "../record-event";
+import { CodedError } from "../record-import/problems";
 import { escapeLikePattern } from "../search/like-pattern";
 import { ensureStandardUnits } from "../unit/service";
 import {
@@ -117,15 +118,17 @@ function pgCode(error: unknown): string | undefined {
 
 export function cleanNumber(raw: string): string {
   const value = raw.trim();
-  if (!value) throw new HTTPException(400, { message: "number: required" });
+  if (!value) throw new CodedError("required", {}, "number: required");
   if (value.length > MAX_NUMBER) {
-    throw new HTTPException(400, {
-      message: `number: at most ${MAX_NUMBER} characters`,
-    });
+    throw new CodedError(
+      "too_long",
+      { max: MAX_NUMBER },
+      `number: at most ${MAX_NUMBER} characters`,
+    );
   }
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this refuses
   if (/[\u0000-\u001f]/.test(value)) {
-    throw new HTTPException(400, { message: "number: no control characters" });
+    throw new CodedError("bad_characters", {}, "number: no control characters");
   }
   return value;
 }
@@ -135,25 +138,31 @@ export function cleanRevision(raw: string | null | undefined): string {
   const value = (raw ?? "").trim();
   if (value === "0") return "";
   if (value.length > MAX_REVISION) {
-    throw new HTTPException(400, {
-      message: `revision: at most ${MAX_REVISION} characters`,
-    });
+    throw new CodedError(
+      "too_long",
+      { max: MAX_REVISION },
+      `revision: at most ${MAX_REVISION} characters`,
+    );
   }
   if (value && !/^[\p{L}\p{N}._-]+$/u.test(value)) {
-    throw new HTTPException(400, {
-      message: "revision: letters, digits, dot, dash or underscore",
-    });
+    throw new CodedError(
+      "bad_characters",
+      {},
+      "revision: letters, digits, dot, dash or underscore",
+    );
   }
   return value;
 }
 
 export function cleanName(raw: string): string {
   const value = raw.trim().replace(/\s+/g, " ");
-  if (!value) throw new HTTPException(400, { message: "name: required" });
+  if (!value) throw new CodedError("required", {}, "name: required");
   if (value.length > MAX_NAME) {
-    throw new HTTPException(400, {
-      message: `name: at most ${MAX_NAME} characters`,
-    });
+    throw new CodedError(
+      "too_long",
+      { max: MAX_NAME },
+      `name: at most ${MAX_NAME} characters`,
+    );
   }
   return value;
 }
@@ -166,9 +175,11 @@ export function cleanText(
   const value = (raw ?? "").trim();
   if (!value) return null;
   if (value.length > max) {
-    throw new HTTPException(400, {
-      message: `${field}: at most ${max} characters`,
-    });
+    throw new CodedError(
+      "too_long",
+      { max },
+      `${field}: at most ${max} characters`,
+    );
   }
   return value;
 }
@@ -181,12 +192,14 @@ export function cleanUrl(raw: string | null | undefined): string | null {
   try {
     url = new URL(value);
   } catch {
-    throw new HTTPException(400, { message: "externalUrl: not a link" });
+    throw new CodedError("not_url", {}, "externalUrl: not a link");
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new HTTPException(400, {
-      message: "externalUrl: only http and https links",
-    });
+    throw new CodedError(
+      "not_url",
+      {},
+      "externalUrl: only http and https links",
+    );
   }
   return url.toString();
 }

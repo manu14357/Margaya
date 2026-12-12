@@ -11,6 +11,7 @@ import {
   recentVisitTable,
   recordEventTable,
   recordTaskLinkTable,
+  serviceJobTable,
   taskTable,
   workInstructionRunTable,
   workOrderOperationTable,
@@ -512,6 +513,15 @@ export async function removeTaskOwnedRecordData(
         )
         .where(inArray(workOrderTable.taskId, ids))
     ).map((row) => ({ ...row, recordType: "work_order_operation" })),
+    ...(
+      await tx
+        .select({
+          id: serviceJobTable.id,
+          workspaceId: serviceJobTable.workspaceId,
+        })
+        .from(serviceJobTable)
+        .where(inArray(serviceJobTable.taskId, ids))
+    ).map((row) => ({ ...row, recordType: "service_job" })),
   ];
   const groups = new Map<
     string,

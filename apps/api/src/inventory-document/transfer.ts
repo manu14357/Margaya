@@ -389,7 +389,11 @@ export function undoLine(
       const live = await liveRows(tx, document.id);
       // Moving a put-away again would skip the receipt's own check of what
       // is left to put away; a new put-away makes it.
-      if (document.purpose === "put_away" || closedShort(document, live)) {
+      if (
+        document.purpose === "put_away" ||
+        document.sourceType ||
+        closedShort(document, live)
+      ) {
         throw new HTTPException(409, {
           message: "Void this transfer instead",
         });

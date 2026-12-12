@@ -89,6 +89,22 @@ const READ_ONLY = new Set([
   "search_lots",
   "get_lot",
   "trace_lot",
+  // Who can do which work (People app).
+  "list_people_skills",
+  // Customers (Sales and Service apps).
+  "search_customers",
+  "get_customer",
+  // Sales orders (Sales app).
+  "search_sales_orders",
+  "get_sales_order",
+  // Quotes (Sales app).
+  "search_quotes",
+  "get_quote",
+  // Customer units (Service app).
+  "search_service_units",
+  // Service jobs (Service app).
+  "search_service_jobs",
+  "get_service_job",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage

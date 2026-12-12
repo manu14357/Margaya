@@ -8,11 +8,18 @@ import {
 } from "../database/schema";
 import createLabel from "../label/controllers/create-label";
 import { projectDefaultAssignee } from "../project/people";
-import createTask from "../task/controllers/create-task";
+import createTask, {
+  type CreateTaskInput,
+} from "../task/controllers/create-task";
 import { entryColumn } from "../task/scope";
 import { validateCustomFieldValue } from "../task/validate-task-fields";
 import { setTaskRecurrence } from "../task-recurrence/rules";
-import { applyTitlePattern, getTemplate, templateScope } from "./templates";
+import {
+  applyTitlePattern,
+  getTemplate,
+  type TemplateResponse,
+  templateScope,
+} from "./templates";
 
 /** The template's field values that still fit their field (options change). */
 async function currentFieldValues(
@@ -40,6 +47,95 @@ async function currentFieldValues(
     );
     return problem ? [] : [{ fieldId: field.id, value }];
   });
+}
+
+async function entrySlugOf(projectId: string): Promise<string> {
+  const columns = await db
+    .select({
+      slug: columnTable.slug,
+      position: columnTable.position,
+      group: columnTable.group,
+    })
+    .from(columnTable)
+    .where(eq(columnTable.projectId, projectId));
+  return entryColumn(columns)?.slug ?? "to-do";
+}
+
+/**
+ * What a create starts with when it follows a template: its title pattern,
+ * description, column, priority, assignees, estimate and field values.
+ */
+export async function templateTaskInput(
+  template: TemplateResponse,
+  input: { title?: string; status?: string; userId: string },
+): Promise<CreateTaskInput> {
+  const { projectId } = template;
+  const title = applyTitlePattern(template.titlePattern, input.title);
+  if (!title) {
+    throw new HTTPException(400, { message: "The task needs a title" });
+  }
+  const [project] = await db
+    .select({ estimatesEnabled: projectTable.estimatesEnabled })
+    .from(projectTable)
+    .where(eq(projectTable.id, projectId))
+    .limit(1);
+  const defaultAssignee =
+    template.assigneeIds.length === 0
+      ? await projectDefaultAssignee(projectId)
+      : null;
+  return {
+    projectId,
+    currentUserId: input.userId,
+    assigneeIds:
+      template.assigneeIds.length > 0
+        ? template.assigneeIds
+        : defaultAssignee
+          ? [defaultAssignee]
+          : [],
+    title,
+    description: template.description,
+    status:
+      input.status ?? template.column?.slug ?? (await entrySlugOf(projectId)),
+    priority: template.priority ?? undefined,
+    estimatePointId: project?.estimatesEnabled
+      ? template.estimatePointId
+      : null,
+    customFields: await currentFieldValues(
+      projectId,
+      template.customFieldValues,
+    ),
+  };
+}
+
+/** The template's labels and sub-tasks, once the task exists. */
+export async function addTemplateParts(
+  template: TemplateResponse,
+  input: { taskId: string; workspaceId: string; userId: string },
+): Promise<string[]> {
+  for (const label of template.labels) {
+    await createLabel(
+      label.name,
+      label.color,
+      input.taskId,
+      input.workspaceId,
+      input.userId,
+    );
+  }
+  if (template.subtasks.length === 0) return [];
+  const status = await entrySlugOf(template.projectId);
+  const subtaskIds: string[] = [];
+  for (const title of template.subtasks) {
+    const subtask = await createTask({
+      projectId: template.projectId,
+      currentUserId: input.userId,
+      assigneeIds: [],
+      title,
+      status,
+      parentId: input.taskId,
+    });
+    subtaskIds.push(subtask.id);
+  }
+  return subtaskIds;
 }
 
 /**
@@ -77,76 +173,14 @@ export async function applyTemplate({
     });
   }
 
-  const resolvedTitle = applyTitlePattern(template.titlePattern, title);
-  if (!resolvedTitle) {
-    throw new HTTPException(400, { message: "The task needs a title" });
-  }
-
-  const [project] = await db
-    .select({ estimatesEnabled: projectTable.estimatesEnabled })
-    .from(projectTable)
-    .where(eq(projectTable.id, scope.projectId))
-    .limit(1);
-  const columns = await db
-    .select({
-      slug: columnTable.slug,
-      position: columnTable.position,
-      group: columnTable.group,
-    })
-    .from(columnTable)
-    .where(eq(columnTable.projectId, scope.projectId));
-  const entrySlug = entryColumn(columns)?.slug ?? "to-do";
-  const targetStatus = status ?? template.column?.slug ?? entrySlug;
-
-  const defaultAssignee =
-    template.assigneeIds.length === 0
-      ? await projectDefaultAssignee(scope.projectId)
-      : null;
-
-  const task = await createTask({
-    projectId: scope.projectId,
-    currentUserId: userId,
-    assigneeIds:
-      template.assigneeIds.length > 0
-        ? template.assigneeIds
-        : defaultAssignee
-          ? [defaultAssignee]
-          : [],
-    title: resolvedTitle,
-    description: template.description,
-    status: targetStatus,
-    priority: template.priority ?? undefined,
-    estimatePointId: project?.estimatesEnabled
-      ? template.estimatePointId
-      : null,
-    customFields: await currentFieldValues(
-      scope.projectId,
-      template.customFieldValues,
-    ),
+  const task = await createTask(
+    await templateTaskInput(template, { title, status, userId }),
+  );
+  const subtaskIds = await addTemplateParts(template, {
+    taskId: task.id,
+    workspaceId: scope.workspaceId,
+    userId,
   });
-
-  for (const label of template.labels) {
-    await createLabel(
-      label.name,
-      label.color,
-      task.id,
-      scope.workspaceId,
-      userId,
-    );
-  }
-
-  const subtaskIds: string[] = [];
-  for (const subtaskTitle of template.subtasks) {
-    const subtask = await createTask({
-      projectId: scope.projectId,
-      currentUserId: userId,
-      assigneeIds: [],
-      title: subtaskTitle,
-      status: entrySlug,
-      parentId: task.id,
-    });
-    subtaskIds.push(subtask.id);
-  }
 
   if (template.recurrence) {
     await setTaskRecurrence({

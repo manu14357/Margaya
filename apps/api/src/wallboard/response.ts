@@ -1,7 +1,9 @@
 import { WORK_ORDER_PRIORITIES } from "../database/schema";
+import { machineNowSchema } from "../machine-signal/response";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import {
   WALLBOARD_GOOD_WHEN,
+  WALLBOARD_LAYOUTS,
   WALLBOARD_SLIDE_SOURCES,
   WALLBOARD_THEMES,
   WALLBOARD_TILE_KINDS,
@@ -128,9 +130,9 @@ export const wallboardScreenSchema = z
         source: z.enum(WALLBOARD_SLIDE_SOURCES),
         name: z.string().nullable().openapi({
           description:
-            "The view's or work center's name; null for the project board.",
+            "The view's or work center's name; null for the project board and the schedule.",
         }),
-        layout: z.enum(["board", "list", "table", "calendar", "queue"]),
+        layout: z.enum(WALLBOARD_LAYOUTS),
         dwellSeconds: z.number().int(),
       }),
     ),
@@ -174,6 +176,9 @@ const workCenterQueueSchema = z
   .object({
     down: z.boolean(),
     maintained: z.boolean(),
+    machine: machineNowSchema.openapi({
+      description: "What its machine says; null without one that does.",
+    }),
     running: z.array(
       queueCard.extend({
         since: nullableResponseTimestamp,
@@ -191,11 +196,42 @@ const workCenterQueueSchema = z
   })
   .openapi("WallboardWorkCenterQueue");
 
+const scheduleSlideSchema = z
+  .object({
+    plannedAt: nullableResponseTimestamp.openapi({
+      description: "When the plan was made; null: there is none yet.",
+    }),
+    hiddenCount: z.number().int().openapi({
+      description: "Work centers with work that have no room on the slide.",
+    }),
+    workCenters: z.array(
+      z.object({
+        name: z.string(),
+        timeZone: z.string(),
+        down: z.boolean(),
+        maintained: z.boolean(),
+        running: z.array(queueCard),
+        next: z.array(
+          queueCard.extend({
+            start: nullableResponseTimestamp.openapi({
+              description: "When the plan starts it; null: not planned.",
+            }),
+            plannedLate: z.boolean().openapi({
+              description: "Its order is projected to finish after it is due.",
+            }),
+          }),
+        ),
+        moreCount: z.number().int(),
+      }),
+    ),
+  })
+  .openapi("WallboardSchedule");
+
 export const wallboardSlideContentSchema = z
   .object({
     index: z.number().int(),
     name: z.string().nullable(),
-    layout: z.enum(["board", "list", "table", "calendar", "queue"]),
+    layout: z.enum(WALLBOARD_LAYOUTS),
     groupBy: z.string().nullable(),
     today: z
       .string()
@@ -219,6 +255,9 @@ export const wallboardSlideContentSchema = z
     ),
     queue: workCenterQueueSchema.optional().openapi({
       description: "Only for layout queue; groups is then empty.",
+    }),
+    schedule: scheduleSlideSchema.optional().openapi({
+      description: "Only for layout schedule; groups is then empty.",
     }),
   })
   .openapi("WallboardSlideContent");

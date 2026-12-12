@@ -5,10 +5,16 @@ import type { MargayaClient } from "../margaya/client.js";
 import { buildFullTaskUpdateBody } from "../margaya/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { mcpToolAnnotations } from "./annotations.js";
+import { registerCustomerTools } from "./customer-tools.js";
 import { registerLotTools } from "./lot-tools.js";
 import { mcpToolOutputSchema } from "./output.js";
+import { registerPeopleSkillTools } from "./people-skill-tools.js";
 import { registerPlanningTools } from "./planning-tools.js";
 import { registerPurchasingTools } from "./purchasing-tools.js";
+import { registerSalesOrderTools } from "./sales-order-tools.js";
+import { registerSalesQuoteTools } from "./sales-quote-tools.js";
+import { registerServiceJobTools } from "./service-job-tools.js";
+import { registerServiceUnitTools } from "./service-unit-tools.js";
 import { registerWorkInstructionTools } from "./work-instruction-tools.js";
 import { registerWorkOrderTools } from "./work-order-tools.js";
 
@@ -1850,6 +1856,42 @@ export function registerTools(
     run,
   });
   registerLotTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerPeopleSkillTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerCustomerTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerSalesOrderTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerSalesQuoteTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerServiceJobTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+  registerServiceUnitTools<CallToolResult>({
     register: (name, config, callback) =>
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,

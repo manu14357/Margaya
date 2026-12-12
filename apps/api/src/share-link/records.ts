@@ -4,61 +4,34 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   purchaseOrderTable,
+  purchasingSettingsTable,
   rfqTable,
-  type ShareLinkKind,
   supplierContactTable,
   supplierQuoteTable,
 } from "../database/schema";
 import { requestHiddenProjectIds } from "../project/visibility";
+import {
+  maySeePrices,
+  publishPurchasingChange,
+  recordEvent,
+} from "../purchasing/platform";
 import {
   PURCHASE_ORDER_RECORD_TYPE,
   SUPPLIER_QUOTE_RECORD_TYPE,
 } from "../purchasing/types";
 import { assertUsableSupplier } from "../rfq/core";
 import type { Transaction } from "../utils/posting";
+import { registerSharedRecord, type SharedRecordRef } from "./registry";
 
-// The records a link can open, who may share them, and when.
-
-type PermissionMap = Record<string, string[]>;
-
-export const SHARED_RECORD_TYPES = [
-  SUPPLIER_QUOTE_RECORD_TYPE,
-  PURCHASE_ORDER_RECORD_TYPE,
-] as const;
-export type SharedRecordType = (typeof SHARED_RECORD_TYPES)[number];
-
-export const SHARED_RECORDS: Record<
-  SharedRecordType,
-  { kind: ShareLinkKind; read: PermissionMap; share: PermissionMap }
-> = {
-  supplier_quote: {
-    kind: "supplier_quote",
-    read: { rfq: ["read"] },
-    share: { rfq: ["send"] },
-  },
-  purchase_order: {
-    kind: "po_ack",
-    read: { purchase_order: ["read"] },
-    share: { purchase_order: ["release"] },
-  },
-};
+// Purchasing's records behind a link: who may share them, and when.
 
 const notFound = () =>
   new HTTPException(404, { message: "Record not found in this workspace" });
 
-/**
- * The project of an order, for the hint about a change to its links. 404 when
- * the caller can't see that project. Quotes belong to no project.
- */
-export async function visibleProjectOf(
+async function projectOfOrder(
   c: Context,
-  input: {
-    workspaceId: string;
-    recordType: SharedRecordType;
-    recordId: string;
-  },
+  input: SharedRecordRef,
 ): Promise<string | null> {
-  if (input.recordType !== PURCHASE_ORDER_RECORD_TYPE) return null;
   const [order] = await db
     .select({ projectId: purchaseOrderTable.projectId })
     .from(purchaseOrderTable)
@@ -82,44 +55,33 @@ export async function visibleProjectOf(
 const SHAREABLE_ORDER = new Set(["released", "partially_received", "received"]);
 const SHAREABLE_QUOTE = new Set(["draft", "requested", "submitted"]);
 
-/**
- * Locks the record and checks a person outside may be shown it now: 404 for
- * another workspace's record, 422 for one that isn't ready or is finished, or
- * a quote of a supplier not in use.
- */
-export async function lockShareableRecord(
-  tx: Transaction,
-  input: {
-    workspaceId: string;
-    recordType: SharedRecordType;
-    recordId: string;
-  },
-): Promise<{ contactId: string | null; quoteStatus: string | null }> {
-  if (input.recordType === PURCHASE_ORDER_RECORD_TYPE) {
-    const [order] = await tx
-      .select({
-        status: purchaseOrderTable.status,
-        amending: purchaseOrderTable.amending,
-        contactId: purchaseOrderTable.contactId,
-      })
-      .from(purchaseOrderTable)
-      .where(
-        and(
-          eq(purchaseOrderTable.id, input.recordId),
-          eq(purchaseOrderTable.workspaceId, input.workspaceId),
-        ),
-      )
-      .limit(1)
-      .for("update");
-    if (!order) throw notFound();
-    if (!SHAREABLE_ORDER.has(order.status) || order.amending) {
-      throw new HTTPException(422, {
-        message: "Release the order before you share it with the supplier",
-      });
-    }
-    return { contactId: order.contactId, quoteStatus: null };
+async function lockOrder(tx: Transaction, input: SharedRecordRef) {
+  const [order] = await tx
+    .select({
+      status: purchaseOrderTable.status,
+      amending: purchaseOrderTable.amending,
+      contactId: purchaseOrderTable.contactId,
+    })
+    .from(purchaseOrderTable)
+    .where(
+      and(
+        eq(purchaseOrderTable.id, input.recordId),
+        eq(purchaseOrderTable.workspaceId, input.workspaceId),
+      ),
+    )
+    .limit(1)
+    .for("update");
+  if (!order) throw notFound();
+  if (!SHAREABLE_ORDER.has(order.status) || order.amending) {
+    throw new HTTPException(422, {
+      message: "Release the order before you share it with the supplier",
+    });
   }
+  return { contact: await contactOf(tx, order.contactId) };
+}
 
+/** Also refuses a quote of a supplier that is not in use. */
+async function lockQuote(tx: Transaction, input: SharedRecordRef) {
   const [known] = await tx
     .select({ rfqId: supplierQuoteTable.rfqId })
     .from(supplierQuoteTable)
@@ -165,11 +127,11 @@ export async function lockShareableRecord(
     });
   }
   await assertUsableSupplier(tx, input.workspaceId, quote.supplierId);
-  return { contactId: quote.contactId, quoteStatus: quote.status };
+  return { contact: await contactOf(tx, quote.contactId) };
 }
 
 /** The name and address of a contact, to note who a link was made for. */
-export async function contactOf(tx: Transaction, contactId: string | null) {
+async function contactOf(tx: Transaction, contactId: string | null) {
   if (!contactId) return null;
   const [row] = await tx
     .select({
@@ -181,3 +143,58 @@ export async function contactOf(tx: Transaction, contactId: string | null) {
     .limit(1);
   return row ?? null;
 }
+
+const common = {
+  showsHiddenPrices: async (c: Context) => !(await maySeePrices(c)),
+  defaultDays: async (tx: Transaction, workspaceId: string) => {
+    const [settings] = await tx
+      .select({ days: purchasingSettingsTable.shareLinkDays })
+      .from(purchasingSettingsTable)
+      .where(eq(purchasingSettingsTable.workspaceId, workspaceId))
+      .limit(1);
+    return settings?.days ?? null;
+  },
+};
+
+registerSharedRecord(PURCHASE_ORDER_RECORD_TYPE, {
+  ...common,
+  read: { purchase_order: ["read"] },
+  share: { purchase_order: ["release"] },
+  projectOf: projectOfOrder,
+  lockShareable: lockOrder,
+  publish: (ref) =>
+    publishPurchasingChange({ recordType: PURCHASE_ORDER_RECORD_TYPE, ...ref }),
+});
+
+registerSharedRecord(SUPPLIER_QUOTE_RECORD_TYPE, {
+  ...common,
+  read: { rfq: ["read"] },
+  share: { rfq: ["send"] },
+  // Quotes belong to no project.
+  projectOf: async () => null,
+  lockShareable: lockQuote,
+  // Sharing a draft asks for the quote.
+  afterCreate: async (tx, { workspaceId, recordId, userId }) => {
+    const requested = await tx
+      .update(supplierQuoteTable)
+      .set({ status: "requested" })
+      .where(
+        and(
+          eq(supplierQuoteTable.id, recordId),
+          eq(supplierQuoteTable.status, "draft"),
+        ),
+      )
+      .returning({ id: supplierQuoteTable.id });
+    if (requested.length === 0) return;
+    await recordEvent(tx, {
+      workspaceId,
+      recordType: SUPPLIER_QUOTE_RECORD_TYPE,
+      recordId,
+      action: "status_changed",
+      actorId: userId,
+      changes: { status: { from: "draft", to: "requested" } },
+    });
+  },
+  publish: (ref) =>
+    publishPurchasingChange({ recordType: SUPPLIER_QUOTE_RECORD_TYPE, ...ref }),
+});

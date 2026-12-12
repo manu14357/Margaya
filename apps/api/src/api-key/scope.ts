@@ -60,6 +60,19 @@ export const API_KEY_AREAS = [
   "work_instruction",
   // The Lots app's batches, serial units, trace and recalls.
   "lot",
+  // Customers, the Sales app and the Service app.
+  "customer",
+  "sales_quote",
+  "sales_order",
+  "sales_invoice",
+  "service_job",
+  "service_unit",
+  "service_return",
+  // The People and Scheduling apps.
+  "people",
+  "skill",
+  "attendance",
+  "schedule",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 

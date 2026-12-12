@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import { beforeEach, describe, expect, it } from "vitest";
 import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db, { type schema } from "../../apps/api/src/database";
@@ -1294,5 +1295,264 @@ describe("turning tracking and the app on and off", () => {
     } else {
       expect(draft.status).toBeGreaterThanOrEqual(400);
     }
+  });
+});
+
+describe("documents of sales orders, service jobs and returns", () => {
+  type Source = PostSourceDocumentInput["source"]["type"];
+
+  /** The scene with a stand-in for the records that own the documents. */
+  async function withSource(run: (s: Scene, post: Poster) => Promise<void>) {
+    const s = await scene();
+    const types: Source[] = ["sales_order", "service_return", "service_job"];
+    const originals = types.map((type) => documentSource(type));
+    for (const type of types) {
+      registerDocumentSource(type, {
+        read: { stock: ["read"] },
+        onReversed: async () => {},
+        label: async (_workspaceId, ids) =>
+          new Map(ids.map((id) => [id, { number: id, projectId: null }])),
+      });
+    }
+    const poster: Poster = (type, kind, lines, extra = {}) =>
+      withSafePosting(
+        {
+          workspaceId: s.workspaceId,
+          userId: s.owner.id,
+          scope: "test.source",
+          recordType: "test",
+          recordId: "t",
+          lock: async () => ({}),
+        },
+        (_row, context) =>
+          postSourceDocument(context, {
+            workspaceId: s.workspaceId,
+            userId: s.owner.id,
+            kind,
+            siteId: s.main,
+            postingDate: new Date().toISOString().slice(0, 10),
+            source: { type, id: "doc-1" },
+            partnerName: "Northwind",
+            lines,
+            postStock: true,
+            ...extra,
+          }),
+      ).then((posted) => posted.result);
+    try {
+      await run(s, poster);
+    } finally {
+      for (const [index, type] of types.entries()) {
+        const original = originals[index];
+        if (original) registerDocumentSource(type, original);
+      }
+    }
+  }
+  type Poster = (
+    type: Source,
+    kind: PostSourceDocumentInput["kind"],
+    lines: PostSourceDocumentInput["lines"],
+    extra?: Partial<PostSourceDocumentInput>,
+  ) => Promise<{ documentId: string; number: string; lines: Json[] }>;
+
+  const codes = async (run: Promise<unknown>) => {
+    const error = await run.then(
+      () => null,
+      (reason: unknown) => reason,
+    );
+    if (!(error instanceof HTTPException)) throw error ?? new Error("posted");
+    return refused(error.getResponse());
+  };
+
+  it("ships an order's lots to the customer, never a lot that is held", async () => {
+    await withSource(async (s, post) => {
+      const itemId = await s.item("S-1", "serial");
+      const shelf = await s.bin("SHELF");
+      await s.receive(itemId, shelf, [
+        { number: "SN1", quantity: "1" },
+        { number: "SN2", quantity: "1" },
+      ]);
+      const one = await lotNamed(itemId, "SN1");
+      const two = await lotNamed(itemId, "SN2");
+      await db
+        .update(lotTable)
+        .set({ status: "rejected" })
+        .where(eq(lotTable.id, two.id));
+      const line = (lotId: string) => ({
+        itemId,
+        quantity: "1",
+        binId: shelf,
+        sourceLineId: "l1",
+        lots: [{ lotId, quantity: "1" }],
+        limit: { ordered: "1", alreadyPosted: "0" },
+      });
+      // Only a return to the supplier may take unfit goods out.
+      expect(
+        (await codes(post("sales_order", "shipment", [line(two.id)]))).status,
+      ).toBe(422);
+      expect(
+        await codes(
+          post("sales_order", "shipment", [line(one.id), line(two.id)]),
+        ),
+      ).toMatchObject({ status: 422 });
+      const shipped = await post("sales_order", "shipment", [line(one.id)]);
+      expect(shipped.lines[0]?.lots).toEqual([
+        { lotId: one.id, quantity: "1" },
+      ]);
+      const document = await ok(
+        await s.call(s.owner, "GET", `/documents/${shipped.documentId}`),
+      );
+      expect(document).toMatchObject({
+        kind: "shipment",
+        purpose: "customer",
+        partnerName: "Northwind",
+        source: { type: "sales_order", id: "doc-1", number: "doc-1" },
+      });
+      const listed = await ok(
+        await s.call(s.owner, "GET", "/documents?sourceType=sales_order"),
+      );
+      expect(listed.documents).toHaveLength(1);
+      expect(await stockOf(itemId)).toEqual({ SN2: "1" });
+      await s.send(`/documents/${shipped.documentId}/void`, {
+        reason: "Wrong customer",
+      });
+      expect(await stockOf(itemId)).toEqual({ SN1: "1", SN2: "1" });
+      await expectSoundBooks();
+    });
+  });
+
+  it("keeps what a customer sends back on hold until its return decides", async () => {
+    await withSource(async (s, post) => {
+      const serial = await s.item("S-1", "serial");
+      const plain = await s.item("Q-1", "quantity");
+      const shelf = await s.bin("SHELF");
+      await s.receive(serial, shelf, [{ number: "SN1", quantity: "1" }]);
+      const unit = await lotNamed(serial, "SN1");
+      await post("sales_order", "shipment", [
+        {
+          itemId: serial,
+          quantity: "1",
+          binId: shelf,
+          sourceLineId: "l1",
+          lots: [{ lotId: unit.id, quantity: "1" }],
+        },
+      ]);
+      const back = (binId: string | null = null) => [
+        {
+          itemId: serial,
+          quantity: "1",
+          binId,
+          sourceLineId: "r1",
+          lots: [{ number: "SN1", quantity: "1" }],
+        },
+        { itemId: plain, quantity: "3", binId, sourceLineId: "r2" },
+      ];
+      // Nowhere to keep them apart yet.
+      expect(
+        (await codes(post("service_return", "receipt", back()))).codes,
+      ).toEqual(["return_bin_missing", "return_bin_missing"]);
+      expect(
+        (await codes(post("service_return", "receipt", back(shelf)))).codes,
+      ).toEqual(["return_bin_available"]);
+      const quarantine = await s.bin("HOLD", s.main, false);
+      await db.insert(inventorySiteSettingsTable).values({
+        workspaceId: s.workspaceId,
+        siteId: s.main,
+        inspectionBinId: quarantine,
+      });
+      const received = await post("service_return", "receipt", back());
+      expect(await stockOf(serial, quarantine)).toEqual({ SN1: "1" });
+      expect(await stockOf(plain, quarantine)).toEqual({ "": "3" });
+      expect(await s.available(serial)).toBe("0");
+      expect(await s.available(plain)).toBe("0");
+      const held = await lotNamed(serial, "SN1");
+      expect(held).toMatchObject({ status: "on_hold", supplierName: null });
+
+      const restock = await post("service_return", "transfer", [
+        {
+          itemId: serial,
+          quantity: "1",
+          binId: quarantine,
+          toBinId: shelf,
+          sourceLineId: "r1",
+          lots: [{ lotId: unit.id, quantity: "1" }],
+        },
+        {
+          itemId: plain,
+          quantity: "1",
+          binId: quarantine,
+          toBinId: shelf,
+          sourceLineId: "r2",
+        },
+      ]);
+      expect((await lotNamed(serial, "SN1")).status).toBe("available");
+      expect(await s.available(serial)).toBe("1");
+      expect(await s.available(plain)).toBe("1");
+      // The return decides as a whole: one line can't go back on its own.
+      const undo = await s.call(
+        s.owner,
+        "POST",
+        `/documents/${restock.documentId}/lines/${restock.lines[0]?.id}/undo`,
+        {},
+      );
+      expect(undo.status).toBe(409);
+      await s.send(`/documents/${restock.documentId}/void`, {
+        reason: "Not fit after all",
+      });
+      expect((await lotNamed(serial, "SN1")).status).toBe("on_hold");
+      expect(await s.available(serial)).toBe("0");
+
+      const scrapped = await post("service_return", "adjustment", [
+        {
+          itemId: plain,
+          quantity: "3",
+          binId: quarantine,
+          sourceLineId: "r2",
+          note: "Broken beyond repair",
+        },
+      ]);
+      expect(await stockOf(plain)).toEqual({});
+      await s.send(`/documents/${scrapped.documentId}/void`, {
+        reason: "Wrong box",
+      });
+      // Sending the repaired piece back frees it as well.
+      const returned = await post("service_return", "shipment", [
+        {
+          itemId: serial,
+          quantity: "1",
+          binId: quarantine,
+          sourceLineId: "r1",
+          lots: [{ lotId: unit.id, quantity: "1" }],
+        },
+      ]);
+      expect(await stockOf(serial)).toEqual({});
+      await s.send(`/documents/${returned.documentId}/void`, { reason: "No" });
+      await s.send(`/documents/${received.documentId}/void`, { reason: "No" });
+      expect(await stockOf(serial)).toEqual({});
+      expect((await lotNamed(serial, "SN1")).status).toBe("available");
+      await expectSoundBooks();
+    });
+  });
+
+  it("issues the parts of a service job and brings one back", async () => {
+    await withSource(async (s, post) => {
+      const itemId = await s.item("B-1");
+      const shelf = await s.bin("SHELF");
+      await s.receive(itemId, shelf, [{ number: "A", quantity: "5" }]);
+      const a = await lotNamed(itemId, "A");
+      const line = (quantity: string, direction: "in" | "out") => ({
+        itemId,
+        quantity,
+        direction,
+        sourceLineId: "p1",
+        lots: [{ lotId: a.id, quantity }],
+      });
+      await post("service_job", "issue", [line("2", "out")]);
+      await post("service_job", "issue", [line("1", "in")]);
+      expect(await stockOf(itemId)).toEqual({ A: "4" });
+      expect(
+        (await codes(post("service_job", "issue", [line("9", "out")]))).status,
+      ).toBe(422);
+      await expectSoundBooks();
+    });
   });
 });

@@ -30,6 +30,7 @@ import {
   workOrderQuantityTable,
   workOrderTable,
 } from "../database/schema";
+import { machineStates } from "../machine-signal/states";
 import { MAINTENANCE_APP_KEY } from "../maintenance/types";
 import { notHiddenProject } from "../project/visibility";
 import { escapeLikePattern } from "../search/like-pattern";
@@ -363,8 +364,8 @@ export async function myWork(reader: FloorReader) {
   };
 }
 
-/** Elapsed seconds of an entry, up to now while it runs. */
-export const entrySeconds = sql<number>`coalesce(sum(greatest(0, extract(epoch from (coalesce(${timeEntryTable.endTime}, now() at time zone 'utc') - ${timeEntryTable.startTime})))), 0)::int`;
+/** Seconds of these entries with their corrections, up to now while one runs. */
+export const entrySeconds = sql<number>`greatest(0, coalesce(sum(coalesce(${timeEntryTable.duration}, greatest(0, extract(epoch from (now() at time zone 'utc' - ${timeEntryTable.startTime}))))), 0))::int`;
 
 async function secondsToday(reader: FloorReader): Promise<number> {
   const [today, timezone] = await Promise.all([
@@ -391,7 +392,7 @@ export async function floorWorkCenters(reader: FloorReader) {
     reader.workspaceId,
     MAINTENANCE_APP_KEY,
   );
-  const [centers, counts] = await Promise.all([
+  const [centers, counts, machines] = await Promise.all([
     db
       .select({
         id: workCenterTable.id,
@@ -427,6 +428,7 @@ export async function floorWorkCenters(reader: FloorReader) {
         ),
       )
       .groupBy(operations.workCenterId, operations.status),
+    machineStates(reader.workspaceId),
   ]);
   const of = (id: string | null, ...statuses: WorkOrderOperationStatus[]) =>
     counts
@@ -442,6 +444,7 @@ export async function floorWorkCenters(reader: FloorReader) {
       ready: of(center.id, "ready", "paused"),
       running: of(center.id, "in_progress"),
       waiting: of(center.id, "waiting"),
+      machine: machines.get(center.id) ?? null,
     })),
     unassigned: of(null),
   };

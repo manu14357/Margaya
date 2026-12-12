@@ -13,6 +13,7 @@ import {
   itemOperationToolTable,
   itemTable,
   processTable,
+  skillTable,
   taskTable,
   unitTable,
   workCenterTable,
@@ -268,6 +269,8 @@ export async function getMethodDetail(
       workInstructionName: workInstructionTable.name,
       workInstructionArchivedAt: workInstructionTable.archivedAt,
       workInstructionRequired: itemMethodOperationTable.workInstructionRequired,
+      skillId: skillTable.id,
+      skillName: skillTable.name,
     })
     .from(itemMethodOperationTable)
     .leftJoin(
@@ -289,6 +292,7 @@ export async function getMethodDetail(
       workInstructionTable,
       eq(workInstructionTable.id, itemMethodOperationTable.workInstructionId),
     )
+    .leftJoin(skillTable, eq(skillTable.id, itemMethodOperationTable.skillId))
     .where(eq(itemMethodOperationTable.methodId, methodId))
     .orderBy(
       asc(itemMethodOperationTable.position),
@@ -454,6 +458,9 @@ export async function getMethodDetail(
           }
         : null,
       workInstructionRequired: row.workInstructionRequired,
+      skill: row.skillId
+        ? { id: row.skillId, name: row.skillName ?? "" }
+        : null,
       steps: steps
         .filter((step) => step.operationId === row.id)
         .map((step) => ({

@@ -19,6 +19,7 @@ import {
   type TaskGroup,
 } from "../../task/scope";
 import { assertStatusWriteAllowed } from "../../task-approval/guards";
+import type { Transaction } from "../../utils/posting";
 import { publishIntakeItemUpdated } from "../events";
 import { assertTransition } from "../status";
 import { lockIntakeItem, requireIntakeItem, triageUpdate } from "./shared";
@@ -83,12 +84,15 @@ export async function acceptIntakeItem({
   workspaceId,
   userId,
   status,
+  within,
 }: {
   itemId: string;
   projectId: string;
   workspaceId: string;
   userId: string;
   status: string;
+  /** Runs in the same transaction: a failure leaves the request waiting. */
+  within?: (tx: Transaction, task: { id: string }) => Promise<void>;
 }) {
   const target = await resolveTarget(projectId, status);
   // A column that requires approval takes the task only once it is approved.
@@ -143,6 +147,7 @@ export async function acceptIntakeItem({
       .update(intakeItemTable)
       .set(triageUpdate("accept", userId))
       .where(eq(intakeItemTable.id, itemId));
+    await within?.(tx, { id: accepted.id });
 
     return { previousStatus: locked.status, task: accepted };
   });

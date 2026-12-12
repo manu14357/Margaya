@@ -3,7 +3,11 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { memberStatements, satisfies } from "../ai-agent/rights";
 import { recordViewer } from "../app-record/access";
-import { getAppRecordType, visibleSummaries } from "../app-record/registry";
+import {
+  getAppRecordType,
+  isTypeInApps,
+  visibleSummaries,
+} from "../app-record/registry";
 import { recordAudit } from "../audit-log/record";
 import { mayCreateTasksIn } from "../automation-rule/actions";
 import db from "../database";
@@ -16,7 +20,7 @@ import {
 } from "../database/schema";
 import type { ApiKey, z } from "../openapi";
 import { canSeeProject } from "../project/visibility";
-import { isWorkspaceAppEnabled } from "../workspace-app/gate";
+import { enabledWorkspaceApps } from "../workspace-app/gate";
 import { forgetWorkspaceRules } from "./engine";
 import type {
   createWorkspaceRuleBody,
@@ -456,6 +460,7 @@ export async function listWorkspaceRuleRuns(input: {
   // same rules as the record's own page.
   const viewer = await recordViewer(input.userId, input.workspaceId);
   const rights = await memberStatements(input.workspaceId, input.userId);
+  const enabledApps = await enabledWorkspaceApps(input.workspaceId);
   const byType = new Map<string, Set<string>>();
   for (const row of rows) {
     const ids = byType.get(row.recordType) ?? new Set<string>();
@@ -475,9 +480,7 @@ export async function listWorkspaceRuleRuns(input: {
     ) {
       continue;
     }
-    if (!(await isWorkspaceAppEnabled(input.workspaceId, definition.appKey))) {
-      continue;
-    }
+    if (!isTypeInApps(definition, enabledApps)) continue;
     const summaries = await definition.load(input.workspaceId, [...ids]);
     for (const summary of await visibleSummaries(
       definition,

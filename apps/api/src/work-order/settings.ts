@@ -33,6 +33,7 @@ export type ProductionSettings = {
   autoFinish: boolean;
   requireTrackedScan: boolean;
   requireRecordReview: boolean;
+  requireStopReason: boolean;
 };
 
 /** The workspace's production settings, or the defaults before anyone saved. */
@@ -60,6 +61,7 @@ export async function loadProductionSettings(
     autoFinish: row?.autoFinish ?? false,
     requireTrackedScan: row?.requireTrackedScan ?? false,
     requireRecordReview: row?.requireRecordReview ?? false,
+    requireStopReason: row?.requireStopReason ?? false,
   };
 }
 

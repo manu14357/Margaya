@@ -91,6 +91,8 @@ export type AppRecordExport = {
 export type AppRecordType = {
   type: string;
   appKey: AppKey;
+  /** Other apps that open the type too: customers work in Service as well. */
+  otherAppKeys?: readonly AppKey[];
   permissions: { read: PermissionMap; update: PermissionMap };
   /** Icon name from the web icon set; the app's icon when left out. */
   icon?: string;
@@ -243,6 +245,16 @@ export function registerAppRecordType(definition: AppRecordType) {
 
 export function getAppRecordType(type: string): AppRecordType | undefined {
   return types.get(type);
+}
+
+/** Whether one of the apps the type belongs to is among `enabledApps`. */
+export function isTypeInApps(
+  definition: Pick<AppRecordType, "appKey" | "otherAppKeys">,
+  enabledApps: readonly string[],
+): boolean {
+  return [definition.appKey, ...(definition.otherAppKeys ?? [])].some((key) =>
+    enabledApps.includes(key),
+  );
 }
 
 /** Every type that has records; see `listOnly`. */

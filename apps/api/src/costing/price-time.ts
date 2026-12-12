@@ -5,6 +5,7 @@ import {
   timeEntryCostTable,
   timeEntryTable,
 } from "../database/schema";
+import { notCorrection } from "../time-entry/corrections";
 import { notMachineTime } from "../time-entry/machine-time";
 import { emptyChange, publishLedgerChange } from "./ledger";
 import { syncTimeEntryCost } from "./time-cost";
@@ -41,6 +42,7 @@ export async function priceProjectTime(input: {
           isNotNull(timeEntryTable.endTime),
           isNull(timeEntryCostTable.costEntryId),
           notMachineTime,
+          notCorrection,
           after ? gt(timeEntryTable.id, after) : undefined,
         ),
       )

@@ -27,6 +27,7 @@ import {
   isTracked,
   loadLots,
 } from "../lot/service";
+import { CodedError } from "../record-import/problems";
 import { assertQuantityFitsUnit } from "../unit/service";
 import {
   type PostingContext,
@@ -129,12 +130,10 @@ export function checkedResult(quantity: string, item: StockItem): string {
   });
   const value = roundDecimal(quantity);
   if (!fitsQuantityColumn(value)) {
-    throw new HTTPException(400, { message: "The quantity is too large" });
+    throw new CodedError("too_large", {}, "The quantity is too large");
   }
   if (item.tracking === "serial" && compareDecimal(value, "1") > 0) {
-    throw new HTTPException(400, {
-      message: "A serial number is there once or not at all: enter 1 or 0",
-    });
+    throw new CodedError("serial_one_or_none");
   }
   return value;
 }
@@ -289,7 +288,13 @@ export async function addFoundLine(
   lotId: string | null,
 ): Promise<{ line: CountLineRow; added: boolean }> {
   const problem = notStockedProblem(item);
-  if (problem) throw new HTTPException(400, { message: problem.message });
+  if (problem) {
+    throw new CodedError(
+      "not_kept_in_stock",
+      { item: item.number },
+      problem.message,
+    );
+  }
   const bin = binId
     ? (await loadBins(tx, count.workspaceId, [binId])).get(binId)
     : null;
@@ -297,14 +302,10 @@ export async function addFoundLine(
     throw new HTTPException(400, { message: "Stock location not found" });
   }
   if (bin && bin.siteId !== count.siteId) {
-    throw new HTTPException(400, {
-      message: `${bin.code} belongs to another site`,
-    });
+    throw new CodedError("location_other_site", { location: bin.code });
   }
   if (bin && !bin.active) {
-    throw new HTTPException(400, {
-      message: `${bin.code} is turned off; it takes no new stock.`,
-    });
+    throw new CodedError("location_off", { location: bin.code });
   }
   const outside = await outOfScope(
     tx,
@@ -313,7 +314,7 @@ export async function addFoundLine(
     item,
     bin ?? null,
   );
-  if (outside) throw new HTTPException(400, { message: outside });
+  if (outside) throw outside;
   await lockSiteForCounts(tx, count.siteId);
   const binKey = bin?.id ?? "";
   const other = await overlappingCounts(tx, {
@@ -322,9 +323,15 @@ export async function addFoundLine(
     places: [{ itemId: item.id, binKey }],
   });
   if (other.numbers.length > 0) {
-    throw new HTTPException(409, {
-      message: `${item.number}${bin ? ` in ${bin.code}` : ""} is on count ${other.numbers.join(", ")} already`,
-    });
+    throw new CodedError(
+      "on_other_count",
+      {
+        item: `${item.number}${bin ? ` (${bin.code})` : ""}`,
+        counts: other.numbers.join(", "),
+      },
+      `${item.number}${bin ? ` in ${bin.code}` : ""} is on count ${other.numbers.join(", ")} already`,
+      409,
+    );
   }
   const inserted = await tx
     .insert(inventoryCountLineTable)

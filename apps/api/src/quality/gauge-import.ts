@@ -8,7 +8,9 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import {
+  type CellProblem,
   type CheckedRow,
+  cellProblem,
   type RecordImportDefinition,
   runRecordImport,
 } from "../record-import";
@@ -110,21 +112,16 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
       };
     },
     check: (cells, context) => {
-      const problems: { column: string | null; message: string }[] = [];
+      const problems: CellProblem[] = [];
       const code = cells.code.trim();
       const item = code ? context.items.get(code.toLowerCase()) : undefined;
-      if (!code)
-        problems.push({ column: "code", message: "Add an asset code" });
+      if (!code) problems.push(cellProblem("code", "required"));
       else if (!item) {
-        problems.push({
-          column: "code",
-          message: `No asset has the code "${code}"`,
-        });
+        problems.push(cellProblem("code", "not_found", { value: code }));
       } else if (item.kind !== "asset") {
-        problems.push({
-          column: "code",
-          message: `"${code}" is a location; only an asset can be a gauge`,
-        });
+        problems.push(
+          cellProblem("code", "location_not_gauge", { value: code }),
+        );
       }
       const body: Partial<GaugeFields> = {};
       const role = cells.role.trim().toLowerCase();
@@ -132,10 +129,9 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
         const known = GAUGE_ROLES.find((value) => value === role);
         if (known) body.gaugeRole = known;
         else {
-          problems.push({
-            column: "role",
-            message: `Role must be one of ${GAUGE_ROLES.join(", ")}`,
-          });
+          problems.push(
+            cellProblem("role", "one_of", { options: GAUGE_ROLES.join(", ") }),
+          );
         }
       }
       const interval = cells.calibration_interval_days.trim();
@@ -144,10 +140,12 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
         if (Number.isInteger(days) && days >= 1 && days <= MAX_INTERVAL_DAYS) {
           body.calibrationIntervalDays = days;
         } else {
-          problems.push({
-            column: "calibration_interval_days",
-            message: `Use whole days from 1 to ${MAX_INTERVAL_DAYS}`,
-          });
+          problems.push(
+            cellProblem("calibration_interval_days", "whole_number", {
+              min: 1,
+              max: MAX_INTERVAL_DAYS,
+            }),
+          );
         }
       }
       const owner = cells.owner.trim().toLowerCase();
@@ -157,13 +155,13 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
         if (byEmail) body.ownerId = byEmail;
         else if (byName.length === 1) body.ownerId = byName[0] ?? null;
         else {
-          problems.push({
-            column: "owner",
-            message:
-              byName.length > 1
-                ? `More than one member is called "${cells.owner.trim()}"; use their email`
-                : `No member of this workspace is "${cells.owner.trim()}"`,
-          });
+          problems.push(
+            cellProblem(
+              "owner",
+              byName.length > 1 ? "member_ambiguous" : "member_unknown",
+              { value: cells.owner.trim() },
+            ),
+          );
         }
       }
       if (problems.length > 0 || !item) return { ok: false, problems };

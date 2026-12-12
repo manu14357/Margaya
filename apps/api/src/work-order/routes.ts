@@ -35,6 +35,7 @@ import {
   listOrdersQuery,
   operationParam,
   orderParam,
+  pauseBody,
   projectParam,
   reasonParam,
   reasonsQuery,
@@ -336,8 +337,8 @@ export const pauseRoute = createRoute({
   tags: TAGS,
   summary: "Pause a work order",
   description:
-    "Stops every timer on the order. Nothing can be started or reported until it goes on. Needs work_order:update.",
-  ...moving("update", actionBody),
+    "Stops every timer on the order, with a reason when there is one. Nothing can be started or reported until it goes on. Needs work_order:update.",
+  ...moving("update", pauseBody),
 });
 
 export const resumeRoute = createRoute({

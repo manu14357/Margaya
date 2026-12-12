@@ -1,5 +1,8 @@
+// The same build of the registry the API service loads.
+
 import { HTTPException } from "hono/http-exception";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { APP_DEFINITIONS } from "../../../packages/apps/dist/index.js";
 
 type Row = {
   workspaceId: string;
@@ -90,6 +93,17 @@ const switchingOff = new Set<string>();
 const { setWorkspaceApp, listWorkspaceApps } = await import(
   "../../../apps/api/src/workspace-app/service"
 );
+// Every app ships today; these cases mark one as not shipped yet.
+async function withUnshippedSales<T>(run: () => Promise<T>) {
+  const { sales } = APP_DEFINITIONS;
+  sales.available = false;
+  try {
+    return await run();
+  } finally {
+    sales.available = true;
+  }
+}
+
 const { registerAppDisableGuard, registerAppEnableHook, resetAppHooks } =
   await import("../../../apps/api/src/workspace-app/registry");
 
@@ -152,13 +166,15 @@ describe("switching an app on", () => {
   });
 
   it("refuses an app this version does not ship", async () => {
-    const result = await refusal(
-      setWorkspaceApp({
-        workspaceId: "w1",
-        appKey: "sales",
-        enabled: true,
-        userId: "u1",
-      }),
+    const result = await withUnshippedSales(() =>
+      refusal(
+        setWorkspaceApp({
+          workspaceId: "w1",
+          appKey: "sales",
+          enabled: true,
+          userId: "u1",
+        }),
+      ),
     );
     expect(result.status).toBe(400);
     expect(published).not.toHaveBeenCalled();
@@ -230,7 +246,9 @@ describe("switching an app off", () => {
 describe("the app list", () => {
   it("lists available apps, plus unshipped ones only while on", async () => {
     rows = [row("lots", true)];
-    const { apps, enabled } = await listWorkspaceApps("w1");
+    const { apps, enabled } = await withUnshippedSales(() =>
+      listWorkspaceApps("w1"),
+    );
     const keys = apps.map((app) => app.key);
     expect(keys).toContain("quality");
     expect(keys).toContain("lots");

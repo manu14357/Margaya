@@ -117,12 +117,9 @@ describe("Settings → Apps", () => {
     ]);
   });
 
-  it("refuses apps this version doesn't ship and unknown keys", async () => {
+  it("refuses unknown keys", async () => {
     const { workspace, admin } = await scene();
     const put = json("PUT", { enabled: true });
-    expect(
-      (await admin(`/workspace/${workspace.id}/apps/sales`, put)).status,
-    ).toBe(400);
     expect(
       (await admin(`/workspace/${workspace.id}/apps/warehouse`, put)).status,
     ).toBe(400);

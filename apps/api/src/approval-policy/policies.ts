@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   approvalPolicyTable,
+  departmentTable,
   userTable,
   workspaceRoleTable,
   workspaceUserTable,
@@ -19,7 +20,8 @@ type PolicyRow = typeof approvalPolicyTable.$inferSelect;
 
 export const POLICY_NOT_FOUND = "Approval policy not found";
 export const UNKNOWN_RECORD_TYPE = "This record type has no approvals";
-export const NO_APPROVERS = "Name at least one approver or role";
+export const NO_APPROVERS = "Name at least one approver, role or department";
+export const UNKNOWN_DEPARTMENT = "Department not found in this workspace";
 export const NOT_MEMBERS =
   "Each approver must be a person in this workspace (AI agents never approve)";
 export const UNKNOWN_ROLE = "Role not found in this workspace";
@@ -74,12 +76,29 @@ async function assertRoles(workspaceId: string, roles: string[]) {
   }
 }
 
+async function assertDepartments(workspaceId: string, ids: string[]) {
+  if (ids.length === 0) return;
+  const rows = await db
+    .select({ id: departmentTable.id })
+    .from(departmentTable)
+    .where(
+      and(
+        eq(departmentTable.workspaceId, workspaceId),
+        inArray(departmentTable.id, ids),
+      ),
+    );
+  if (rows.length !== ids.length) {
+    throw new HTTPException(400, { message: UNKNOWN_DEPARTMENT });
+  }
+}
+
 type PolicyFields = {
   recordType: string;
   minAmount: string | null;
   currency: string | null;
   approverUserIds: string[];
   approverRoles: string[];
+  approverDepartmentIds: string[];
   requiredCount: number | null;
 };
 
@@ -91,9 +110,10 @@ type PolicyFields = {
 export async function assertPolicy(
   workspaceId: string,
   policy: PolicyFields,
-  verify: { users: string[]; roles: string[] } = {
+  verify: { users: string[]; roles: string[]; departments: string[] } = {
     users: policy.approverUserIds,
     roles: policy.approverRoles,
+    departments: policy.approverDepartmentIds,
   },
 ) {
   const type = getApprovalRecordType(policy.recordType);
@@ -104,12 +124,14 @@ export async function assertPolicy(
   if (policy.currency !== null && policy.minAmount === null) {
     throw new HTTPException(400, { message: CURRENCY_WITHOUT_AMOUNT });
   }
-  if (policy.approverUserIds.length + policy.approverRoles.length === 0) {
+  const groups =
+    policy.approverRoles.length + policy.approverDepartmentIds.length;
+  if (policy.approverUserIds.length + groups === 0) {
     throw new HTTPException(400, { message: NO_APPROVERS });
   }
   if (
     policy.requiredCount !== null &&
-    policy.approverRoles.length === 0 &&
+    groups === 0 &&
     policy.requiredCount > policy.approverUserIds.length
   ) {
     throw new HTTPException(400, { message: COUNT_TOO_HIGH });
@@ -117,6 +139,7 @@ export async function assertPolicy(
   await Promise.all([
     assertMembers(workspaceId, verify.users),
     assertRoles(workspaceId, verify.roles),
+    assertDepartments(workspaceId, verify.departments),
   ]);
 }
 
@@ -143,6 +166,20 @@ async function shapePolicies(workspaceId: string, rows: PolicyRow[]) {
         )
     : [];
   const byId = new Map(members.map((member) => [member.id, member]));
+  const departmentIds = unique(
+    rows.flatMap((row) => row.approverDepartmentIds),
+  );
+  const departments = departmentIds.length
+    ? await db
+        .select({ id: departmentTable.id, name: departmentTable.name })
+        .from(departmentTable)
+        .where(
+          and(
+            eq(departmentTable.workspaceId, workspaceId),
+            inArray(departmentTable.id, departmentIds),
+          ),
+        )
+    : [];
   return rows.map((row) => {
     const approverUsers = row.approverUserIds.flatMap((id) => {
       const member = byId.get(id);
@@ -157,6 +194,9 @@ async function shapePolicies(workspaceId: string, rows: PolicyRow[]) {
       approverUsers,
       removedApproverCount: row.approverUserIds.length - approverUsers.length,
       approverRoles: row.approverRoles,
+      approverDepartments: departments.filter(({ id }) =>
+        row.approverDepartmentIds.includes(id),
+      ),
       requiredCount: row.requiredCount,
       ordered: row.ordered,
       active: row.active,
@@ -220,6 +260,7 @@ export async function createPolicy(input: {
   currency: string | null;
   approverUserIds: string[];
   approverRoles: string[];
+  approverDepartmentIds: string[];
   requiredCount: number | null;
   ordered: boolean;
   active: boolean;
@@ -228,6 +269,7 @@ export async function createPolicy(input: {
     ...input,
     approverUserIds: unique(input.approverUserIds),
     approverRoles: unique(input.approverRoles),
+    approverDepartmentIds: unique(input.approverDepartmentIds),
   };
   await assertPolicy(input.workspaceId, values);
   const [row] = await db
@@ -240,6 +282,7 @@ export async function createPolicy(input: {
       currency: values.currency,
       approverUserIds: values.approverUserIds,
       approverRoles: values.approverRoles,
+      approverDepartmentIds: values.approverDepartmentIds,
       requiredCount: values.requiredCount,
       ordered: values.ordered,
       active: values.active,
@@ -268,6 +311,7 @@ export async function updatePolicy(input: {
     currency: string | null;
     approverUserIds: string[];
     approverRoles: string[];
+    approverDepartmentIds: string[];
     requiredCount: number | null;
     ordered: boolean;
     active: boolean;
@@ -282,11 +326,15 @@ export async function updatePolicy(input: {
     ...(input.patch.approverRoles
       ? { approverRoles: unique(input.patch.approverRoles) }
       : {}),
+    ...(input.patch.approverDepartmentIds
+      ? { approverDepartmentIds: unique(input.patch.approverDepartmentIds) }
+      : {}),
   };
   const next = { ...current, ...patch };
   await assertPolicy(input.workspaceId, next, {
     users: patch.approverUserIds ?? [],
     roles: patch.approverRoles ?? [],
+    departments: patch.approverDepartmentIds ?? [],
   });
   const changed = Object.keys(patch).filter(
     (key) =>

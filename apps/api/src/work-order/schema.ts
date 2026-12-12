@@ -212,6 +212,16 @@ export const actionBody = z
   .object({ acknowledgedWarnings: acknowledgedWarningsField, idempotencyKey })
   .openapi("WorkOrderActionInput");
 
+export const pauseBody = z
+  .object({
+    reasonId: id.nullable().optional().openapi({
+      description: 'An active production reason of kind "stop".',
+    }),
+    note: reason.openapi({ description: "Why, in words." }),
+    idempotencyKey,
+  })
+  .openapi("PauseWorkOrderInput");
+
 export const completeBody = z
   .object({
     quantity: decimal.optional().openapi({
@@ -285,6 +295,9 @@ const operationFields = {
     description: "The work instruction it runs with: its published version.",
   }),
   instructionRequired: z.boolean().optional(),
+  skillId: id.nullable().optional().openapi({
+    description: "The skill everyone who works on it needs (People app).",
+  }),
   dependsOn: z.array(id).max(MAX_OPERATIONS).optional().openapi({
     description: "The operations that must be done first.",
   }),
@@ -365,6 +378,10 @@ export const updateSettingsBody = z
     autoFinish: z.boolean().optional(),
     requireTrackedScan: z.boolean().optional(),
     requireRecordReview: z.boolean().optional(),
+    requireStopReason: z.boolean().optional().openapi({
+      description:
+        "Whoever stops work is asked why. The stop itself never waits for it.",
+    }),
   })
   .openapi("UpdateProductionSettingsInput");
 

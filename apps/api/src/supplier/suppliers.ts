@@ -146,7 +146,11 @@ export function cleanSupplierFields(
       ? stages.find((name) => name.toLowerCase() === stage.toLowerCase())
       : null;
     if (stage && !known && stage !== currentStage) {
-      bad(`stage: "${stage}" is not one of this workspace's supplier stages`);
+      bad(
+        `stage: "${stage}" is not one of this workspace's supplier stages`,
+        "one_of",
+        { options: stages.join(", ") },
+      );
     }
     out.stage = known ?? stage;
   }

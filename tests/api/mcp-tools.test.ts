@@ -938,3 +938,473 @@ describe("lot tools (batches and serial numbers)", () => {
     );
   });
 });
+
+describe("customer unit tools", () => {
+  it("finds units with the named fields only", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        units: [
+          {
+            id: "u1",
+            name: "Pump",
+            serialNumber: "SN-1",
+            status: "in_service",
+            labourWarrantyEnds: "2027-01-01",
+            warranty: { labour: true, parts: false },
+            item: null,
+            customer: { id: "c1", number: "C-1", name: "Acme", phone: "123" },
+            site: null,
+            notes: "Key under the mat",
+          },
+        ],
+        nextCursor: null,
+        hasAny: true,
+      }),
+    );
+    const result = await call("search_service_units", {
+      workspaceId: "ws 1",
+      warranty: "covered",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/service/ws%201/units?warranty=covered",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      units: [{ serialNumber: "SN-1", warranty: { labour: true } }],
+      nextCursor: null,
+    });
+    expect(text).not.toMatch(/mat|123/);
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    expect(mcpToolAnnotations("search_service_units").readOnlyHint).toBe(true);
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/service-unit-tools.ts")).toBe(
+      read("apps/api/src/mcp/service-unit-tools.ts"),
+    );
+  });
+});
+
+describe("service job tools", () => {
+  const job = {
+    id: "j1",
+    number: "SJ-1",
+    title: "Pump leaks",
+    status: "in_progress",
+    holdReason: null,
+    coverage: "billable",
+    workSite: "depot",
+    estimateStatus: "approved",
+    customerReference: null,
+    priority: "high",
+    dueDate: null,
+    overdue: false,
+    taskId: "t1",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    customer: { id: "c1", number: "C-1", name: "Acme", phone: "123" },
+    unit: { id: "u1", name: "Pump", serialNumber: "SN-1" },
+    project: { id: "p1", name: "Repairs" },
+    assignees: [{ id: "m1", name: "Mia", image: null }],
+    nextVisit: null,
+  };
+
+  it("finds jobs with the named fields only", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({ jobs: [{ ...job, billRate: "85.5" }], total: 1 }),
+    );
+    const result = await call("search_service_jobs", {
+      workspaceId: "ws 1",
+      status: "active",
+      personId: "me",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/service/ws%201/jobs?status=active&personId=me&limit=25&offset=0",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      jobs: [{ number: "SJ-1", customer: { name: "Acme" } }],
+      total: 1,
+    });
+    expect(text).not.toMatch(/85\.5|"123"/);
+  });
+
+  it("reads one job without prices, costs or contact details", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        ...job,
+        billing: "time_materials",
+        billRate: "85.5",
+        fixedPrice: null,
+        problem: "Leaks",
+        contact: { id: "k1", name: "Bo", email: "bo@x.test", phone: "555" },
+        task: { id: "t1", key: "REP-1", status: "doing", projectId: "p1" },
+        estimate: {
+          status: "approved",
+          lines: [
+            {
+              kind: "labour",
+              description: "Labour",
+              quantity: "2",
+              unitPrice: "85.5",
+              amount: "171",
+              item: null,
+            },
+          ],
+          totals: { subtotal: "171", tax: "0", total: "171" },
+        },
+        used: [],
+        time: { seconds: 7200, billableSeconds: 7200 },
+        visits: [
+          {
+            id: "v1",
+            day: "2026-12-12",
+            hours: "2",
+            note: "Gate code 4711",
+            user: { id: "m1", name: "Mia" },
+          },
+        ],
+      }),
+    );
+    const result = await call("get_service_job", {
+      workspaceId: "w1",
+      jobId: "j 1",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/service/w1/jobs/j%201",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      problem: "Leaks",
+      workedSeconds: 7200,
+      estimate: { status: "approved", lines: [{ quantity: "2" }] },
+      visits: [{ day: "2026-12-12", user: { name: "Mia" } }],
+    });
+    expect(text).not.toMatch(/85\.5|171|bo@x|555|4711/);
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const tool of ["search_service_jobs", "get_service_job"]) {
+      expect(mcpToolAnnotations(tool).readOnlyHint, tool).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/service-job-tools.ts")).toBe(
+      read("apps/api/src/mcp/service-job-tools.ts"),
+    );
+  });
+});
+
+describe("customer tools", () => {
+  it("finds customers with the named fields only", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        customers: [
+          {
+            id: "c1",
+            number: "C-1",
+            name: "Acme",
+            status: "active",
+            type: null,
+            owner: null,
+            priceListId: "pl1",
+            taxPercent: "20",
+            contact: { id: "k1", name: "Kim", email: "kim@acme.test" },
+          },
+        ],
+        total: 1,
+        nextCursor: null,
+      }),
+    );
+    const result = await call("search_customers", {
+      workspaceId: "ws 1",
+      q: "acme",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/customers/ws%201/customers?q=acme",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      customers: [{ name: "Acme", contact: { name: "Kim" } }],
+      total: 1,
+      nextCursor: null,
+    });
+    expect(text).not.toMatch(/priceList|taxPercent/);
+  });
+
+  it("gives one customer without notes, tax details or totals", async () => {
+    apiFetch
+      .mockResolvedValueOnce(
+        Response.json({
+          id: "c1",
+          number: "C-1",
+          name: "Acme",
+          status: "active",
+          taxId: "GB123",
+          internalNotes: "Slow payer",
+          contacts: [{ id: "k1", name: "Kim", role: "buyer", notes: "x" }],
+          addresses: [],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          groups: [
+            {
+              kind: "order",
+              total: 1,
+              entries: [
+                { id: "o1", number: "SO-1", status: "open", amount: "900" },
+              ],
+            },
+          ],
+        }),
+      );
+    const result = await call("get_customer", {
+      workspaceId: "ws1",
+      customerId: "c1",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      contacts: [{ name: "Kim", role: "buyer" }],
+      documents: [{ kind: "order", entries: [{ number: "SO-1" }] }],
+    });
+    expect(text).not.toMatch(/GB123|Slow|900/);
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const name of ["search_customers", "get_customer"]) {
+      expect(mcpToolAnnotations(name).readOnlyHint, name).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/customer-tools.ts")).toBe(
+      read("apps/api/src/mcp/customer-tools.ts"),
+    );
+  });
+});
+
+describe("quote tools", () => {
+  it("finds quotes with the named fields only", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        quotes: [
+          {
+            id: "q1",
+            number: "Q-1",
+            revision: 1,
+            status: "sent",
+            customer: { id: "c1", name: "Acme" },
+            currency: "EUR",
+            total: "912.50",
+            totalFrom: false,
+          },
+        ],
+        total: 1,
+      }),
+    );
+    const result = await call("search_quotes", {
+      workspaceId: "ws 1",
+      status: ["open", "won"],
+      customerId: "c1",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/sales/ws%201/quotes?status=open%2Cwon&customerId=c1",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      quotes: [{ number: "Q-1", revision: 1, customer: { name: "Acme" } }],
+      total: 1,
+    });
+    expect(text).not.toMatch(/912|EUR/);
+  });
+
+  it("gives one quote without prices, costs, notes or contact details", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        id: "q1",
+        number: "Q-1",
+        status: "partly_accepted",
+        customer: { id: "c1", number: "C-1", name: "Acme" },
+        contact: { name: "Kim", email: "kim@acme.test", phone: "123" },
+        internalNotes: "Slow payer",
+        subtotal: "900",
+        cost: "700",
+        answer: { name: "Kim", note: "Too dear" },
+        lines: [
+          {
+            id: "l1",
+            description: "Bracket",
+            unitCost: "7.11",
+            internalNote: "Old tool",
+            noQuoteReason: { id: "r1", name: "No room" },
+            acceptedBreakId: "b1",
+            breaks: [
+              {
+                id: "b1",
+                quantity: "100",
+                unitPrice: "9.22",
+                discountPercent: "3.33",
+                amount: "891.27",
+                marginPercent: "22.8",
+                leadTimeDays: 14,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const result = await call("get_quote", {
+      workspaceId: "ws1",
+      quoteId: "q/1",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/sales/ws1/quotes/q%2F1",
+    );
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      number: "Q-1",
+      lines: [
+        {
+          description: "Bracket",
+          acceptedBreakId: "b1",
+          breaks: [{ id: "b1", quantity: "100", leadTimeDays: 14 }],
+        },
+      ],
+    });
+    expect(text).not.toMatch(
+      /Kim|Slow|900|700|7\.11|Old tool|No room|9\.22|3\.33|891|22\.8|dear/,
+    );
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const name of ["search_quotes", "get_quote"]) {
+      expect(mcpToolAnnotations(name).readOnlyHint, name).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/sales-quote-tools.ts")).toBe(
+      read("apps/api/src/mcp/sales-quote-tools.ts"),
+    );
+  });
+});
+
+describe("sales order tools", () => {
+  it("finds orders with the named fields only", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        orders: [
+          {
+            id: "so1",
+            number: "SO-1",
+            status: "partly_shipped",
+            customer: { id: "c1", name: "Acme" },
+            customerPo: "PO-9",
+            dueDate: "2026-12-20",
+            late: true,
+            currency: "EUR",
+            total: "912.50",
+            lineCount: 3,
+            shippedLineCount: 1,
+          },
+        ],
+        total: 1,
+      }),
+    );
+    const result = await call("search_sales_orders", {
+      workspaceId: "ws 1",
+      status: "late",
+      customerId: "c1",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/sales/ws%201/orders?limit=50&status=late&customerId=c1",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      orders: [{ number: "SO-1", late: true, customer: { name: "Acme" } }],
+      total: 1,
+    });
+    expect(text).not.toMatch(/912|EUR/);
+  });
+
+  it("gives one order without prices, notes or contact details", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        id: "so1",
+        number: "SO-1",
+        status: "open",
+        customer: { id: "c1", number: "C-1", name: "Acme", phone: "123" },
+        contact: { name: "Kim", email: "kim@acme.test" },
+        internalNotes: "Slow payer",
+        customerNotes: "Ring twice",
+        currency: "EUR",
+        subtotal: "900",
+        total: "990",
+        emailedTo: "kim@acme.test",
+        lines: [
+          {
+            id: "l1",
+            description: "Bracket",
+            quantity: "10",
+            toShipQuantity: "6",
+            unitPrice: "9.22",
+            discountPercent: "3.33",
+            amount: "891.27",
+            priceSource: "price_list",
+            note: "Wrap it",
+          },
+        ],
+        shipments: [
+          { id: "d1", number: "SH-1", carrier: "Post", shippedBy: "Ana" },
+        ],
+      }),
+    );
+    const result = await call("get_sales_order", {
+      workspaceId: "ws1",
+      orderId: "so/1",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/sales/ws1/orders/so%2F1",
+    );
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      number: "SO-1",
+      customer: { name: "Acme" },
+      lines: [{ description: "Bracket", toShipQuantity: "6" }],
+      shipments: [{ number: "SH-1", carrier: "Post" }],
+    });
+    expect(text).not.toMatch(
+      /Kim|Slow|Ring|123|EUR|900|990|9\.22|3\.33|891|price_list|Wrap|Ana/,
+    );
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const name of ["search_sales_orders", "get_sales_order"]) {
+      expect(mcpToolAnnotations(name).readOnlyHint, name).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/sales-order-tools.ts")).toBe(
+      read("apps/api/src/mcp/sales-order-tools.ts"),
+    );
+  });
+});

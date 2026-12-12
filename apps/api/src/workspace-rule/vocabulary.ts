@@ -26,6 +26,27 @@ export const WORKSPACE_TRIGGER_TYPES = [
   "work_order_released",
   "work_order_completed",
   "work_order_cancelled",
+  "work_order_late",
+  "work_order_back_on_time",
+  "sales_quote_sent",
+  "sales_quote_accepted",
+  "sales_quote_lost",
+  "sales_quote_expired",
+  "sales_order_confirmed",
+  "sales_order_shipped",
+  "sales_order_cancelled",
+  "sales_order_late",
+  "service_job_created",
+  "service_job_completed",
+  "service_estimate_approved",
+  "service_estimate_declined",
+  "service_return_authorized",
+  "service_return_received",
+  "service_return_closed",
+  "skill_expiring",
+  "time_week_submitted",
+  "time_week_approved",
+  "time_week_returned",
 ] as const;
 export type WorkspaceTriggerType = (typeof WORKSPACE_TRIGGER_TYPES)[number];
 
@@ -72,10 +93,49 @@ export const workspaceTriggerSchema = z
       type: z.literal("work_order_cancelled"),
       projectIds: projectFilter,
     }),
+    z.strictObject({
+      type: z.literal("work_order_late"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("work_order_back_on_time"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({ type: z.literal("sales_quote_sent") }),
+    z.strictObject({ type: z.literal("sales_quote_accepted") }),
+    z.strictObject({ type: z.literal("sales_quote_lost") }),
+    z.strictObject({ type: z.literal("sales_quote_expired") }),
+    z.strictObject({ type: z.literal("sales_order_confirmed") }),
+    z.strictObject({ type: z.literal("sales_order_shipped") }),
+    z.strictObject({ type: z.literal("sales_order_cancelled") }),
+    z.strictObject({ type: z.literal("sales_order_late") }),
+    z.strictObject({
+      type: z.literal("service_job_created"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("service_job_completed"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("service_estimate_approved"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({
+      type: z.literal("service_estimate_declined"),
+      projectIds: projectFilter,
+    }),
+    z.strictObject({ type: z.literal("service_return_authorized") }),
+    z.strictObject({ type: z.literal("service_return_received") }),
+    z.strictObject({ type: z.literal("service_return_closed") }),
+    z.strictObject({ type: z.literal("skill_expiring") }),
+    z.strictObject({ type: z.literal("time_week_submitted") }),
+    z.strictObject({ type: z.literal("time_week_approved") }),
+    z.strictObject({ type: z.literal("time_week_returned") }),
   ])
   .openapi("WorkspaceRuleTrigger", {
     description:
-      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items), a lot in stock expires soon, a lot is put on hold outside a recall or rejected, a recall is opened (Lots), or a work order is released, completed or cancelled (Production). A trigger of a module that is off never fires.",
+      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items), a lot in stock expires soon, a lot is put on hold outside a recall or rejected, a recall is opened (Lots), a work order is released, completed or cancelled (Production), the plan says a work order will be late or on time again (Scheduling), a quote is sent, accepted (also in part), lost or expired, a sales order is confirmed, fully shipped, cancelled or late (Sales), a service job is made or completed, its estimate approved or declined, or a customer return is authorized, received (each time goods come in) or closed (Service), or a person's skill runs out soon, or a week of time is handed in, approved or sent back (People). A trigger of a module that is off never fires.",
   });
 export type WorkspaceTrigger = z.infer<typeof workspaceTriggerSchema>;
 

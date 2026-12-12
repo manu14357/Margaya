@@ -13,7 +13,9 @@ import {
   settleOperationTime,
 } from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
+import { assertWeekTakesTime } from "../../time-week/guard";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
+import { assertNotCorrection, dropCorrections } from "../corrections";
 import { resolveDuration } from "../duration";
 
 type UpdateTimeEntryParams = {
@@ -46,6 +48,7 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
     });
   }
 
+  assertNotCorrection(existingTimeEntry);
   if (existingTimeEntry.taskId) {
     await assertTaskUnlocked(existingTimeEntry.taskId);
   }
@@ -62,7 +65,18 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
     if (existingTimeEntry.operationId) {
       await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
     }
+    await assertWeekTakesTime(tx, {
+      taskId: existingTimeEntry.taskId,
+      userId: existingTimeEntry.userId,
+      at: [existingTimeEntry.startTime, startTime],
+    });
     await guardTimeEntryChange(tx, timeEntryId);
+    if (
+      startTime.getTime() !== existingTimeEntry.startTime.getTime() ||
+      effectiveEndTime?.getTime() !== existingTimeEntry.endTime?.getTime()
+    ) {
+      await dropCorrections(tx, timeEntryId);
+    }
     const [updated] = await tx
       .update(timeEntryTable)
       .set({

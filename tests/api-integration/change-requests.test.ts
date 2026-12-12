@@ -572,6 +572,34 @@ describe("what reviewers see and what stays still", () => {
     expect(released.changeRequest.approval.state).toBe("approved");
   });
 
+  it("retires a first revision nobody released when the change releases the next one", async () => {
+    const s = await scene();
+    const bolt = await s.item("Bolt", {
+      supply: "buy",
+      revisionStatus: "draft",
+    });
+    const change = await s.create({
+      items: [{ itemId: bolt.id, changeType: "revision" }],
+    });
+    const newItemId = change.items[0].newItem.id as string;
+    await s.approve(change.id);
+    await s.ok(s.release(change.id, "first-revision-0001"));
+    const rows = await db
+      .select({
+        id: itemTable.id,
+        status: itemTable.revisionStatus,
+        current: itemTable.isCurrentRevision,
+      })
+      .from(itemTable)
+      .where(inArray(itemTable.id, [bolt.id, newItemId]));
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { id: bolt.id, status: "obsolete", current: false },
+        { id: newItemId, status: "released", current: true },
+      ]),
+    );
+  });
+
   it("refuses a new version of an item without a method, and lists changes across revisions", async () => {
     const s = await scene();
     const bolt = await s.item("Bolt", { supply: "buy" });

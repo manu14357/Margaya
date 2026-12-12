@@ -7,6 +7,7 @@ import {
   workOrderStepTable,
   workOrderUnitTable,
 } from "../database/schema";
+import { operationSkillProblems } from "../skill/gate";
 import { assertPreflight, type PostingContext } from "../utils/posting";
 import { lockOperation } from "../work-order/service";
 import { stateProblems } from "./gates";
@@ -50,7 +51,18 @@ export async function answerStep(
     )
     .limit(1);
   if (!step) throw new HTTPException(404, { message: "Step not found" });
-  assertPreflight(stateProblems(place));
+  assertPreflight([
+    ...stateProblems(place),
+    // Who may not work here may not answer for the work either. A warning
+    // was acknowledged when the work began.
+    ...(
+      await operationSkillProblems(tx, {
+        ...place,
+        userId: input.userId,
+        at: input.at,
+      })
+    ).filter(({ severity }) => severity === "block"),
+  ]);
 
   if (input.lotId) {
     const [unit] = await tx

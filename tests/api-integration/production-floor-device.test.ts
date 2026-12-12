@@ -14,6 +14,7 @@ import {
 import db from "../../apps/api/src/database";
 import {
   inventoryDocumentTable,
+  peopleSettingsTable,
   timeEntryTable,
   type WorkInstructionVersionStatus,
   workInstructionRunTable,
@@ -180,6 +181,7 @@ const FLOOR_SCREEN_ROUTES = [
   "POST /floor/operations/:operationId/pause",
   "POST /floor/operations/:operationId/reports",
   "POST /floor/operations/:operationId/reports/:quantityId/reverse",
+  "POST /floor/operations/:operationId/stop-reason",
   "POST /floor/operations/:operationId/steps/:stepId/answers",
   "POST /floor/operations/:operationId/finish",
   "POST /floor/end-shift",
@@ -313,6 +315,48 @@ describe("production on a shared device", () => {
     expect(
       await db.select({ id: timeEntryTable.id }).from(timeEntryTable),
     ).toEqual([]);
+  });
+
+  it("clocks the person in and out, and shows nobody's hours", async () => {
+    const s = await deviceScene();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspaceId,
+      appKey: "people",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    await db
+      .insert(peopleSettingsTable)
+      .values({ workspaceId: s.workspaceId, attendance: true });
+    const people = `/api/people/${s.workspaceId}`;
+    expect(
+      (await ok(await s.tap("POST", `${people}/clock/in`, {}))).open,
+    ).not.toBeNull();
+    expect((await ok(await s.tap("GET", `${people}/clock`))).person.id).toBe(
+      s.userId,
+    );
+    expect(
+      (await ok(await s.tap("POST", `${people}/clock/out`, {}))).open,
+    ).toBe(null);
+    // The person is an owner: only the device stands in the way.
+    for (const path of [
+      "attendance/now",
+      "attendance?from=2026-03-02&to=2026-03-08",
+      "attendance/week?weekStart=2026-03-02",
+      "attendance.csv?from=2026-03-02&to=2026-03-08",
+      "weeks?weekStart=2026-03-02",
+      "weeks/waiting",
+      `weeks/${s.userId}/2026-03-02`,
+      "people",
+      "settings",
+    ]) {
+      const there = await s.tap("GET", `${people}/${path}`);
+      expect([path, there.status]).toEqual([path, 403]);
+    }
+    for (const path of ["attendance", "attendance/review", "weeks/submit"]) {
+      const there = await s.tap("POST", `${people}/${path}`, {});
+      expect([path, there.status]).toEqual([path, 403]);
+    }
   });
 
   it("doesn't name an order outside the device's project", async () => {

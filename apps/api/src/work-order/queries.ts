@@ -25,6 +25,7 @@ import {
   projectTable,
   registerItemTable,
   siteTable,
+  skillTable,
   taskTable,
   unitTable,
   userTable,
@@ -40,6 +41,7 @@ import {
 } from "../database/schema";
 import { isInventoryAppOn } from "../inventory/platform";
 import { notHiddenProject } from "../project/visibility";
+import { projectedFinish } from "../schedule/service";
 import { escapeLikePattern } from "../search/like-pattern";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { workspaceToday } from "../utils/timezone";
@@ -229,6 +231,19 @@ function orderSummary({ order, ...row }: SummaryRow, today: string) {
   };
 }
 
+/** Adds when the last plan finishes each; null without Scheduling. */
+async function withProjected<Order extends { id: string }>(
+  workspaceId: string,
+  rows: readonly Order[],
+) {
+  const plans = await projectedFinish(
+    db,
+    workspaceId,
+    rows.map(({ id }) => id),
+  );
+  return rows.map((row) => ({ ...row, projected: plans.get(row.id) ?? null }));
+}
+
 export async function listOrders(
   reader: OrderReader,
   filter: OrderFilter,
@@ -258,7 +273,10 @@ export async function listOrders(
       .where(where),
   ]);
   return {
-    orders: rows.map((row) => orderSummary(row, today)),
+    orders: await withProjected(
+      reader.workspaceId,
+      rows.map((row) => orderSummary(row, today)),
+    ),
     total: total?.value ?? 0,
   };
 }
@@ -292,6 +310,7 @@ async function operationRows(orderId: string) {
         versionId: workInstructionVersionTable.id,
         version: workInstructionVersionTable.version,
       },
+      skill: { id: skillTable.id, name: skillTable.name },
     })
     .from(operations)
     .leftJoin(processTable, eq(processTable.id, operations.processId))
@@ -308,6 +327,7 @@ async function operationRows(orderId: string) {
       workInstructionTable,
       eq(workInstructionTable.id, workInstructionVersionTable.instructionId),
     )
+    .leftJoin(skillTable, eq(skillTable.id, operations.skillId))
     .where(eq(operations.workOrderId, orderId))
     .orderBy(asc(operations.position), asc(operations.id));
 }
@@ -365,6 +385,7 @@ export async function orderOperations(orderId: string) {
         }
       : null,
     instructionRequired: operation.instructionRequired,
+    skill: row.skill,
     tools: operation.tools,
     parameters: operation.parameters,
     steps: steps
@@ -468,66 +489,72 @@ export async function orderDetail(
 ) {
   const { workspaceId } = reader;
   const order = await loadWorkOrder(db, workspaceId, orderId);
-  const [[about], steps, related, person, inventoryOn, newest, today] =
-    await Promise.all([
-      db
-        .select({
-          item: {
-            id: itemTable.id,
-            number: itemTable.number,
-            revision: itemTable.revision,
-            name: itemTable.name,
-            unit: unitTable.code,
-            decimals: unitTable.decimals,
-            tracking: itemTable.tracking,
-          },
-          task: {
-            id: taskTable.id,
-            title: taskTable.title,
-            number: taskTable.number,
-            status: taskTable.status,
-            assigneeId: taskTable.userId,
-          },
-          project: {
-            id: projectTable.id,
-            name: projectTable.name,
-            slug: projectTable.slug,
-          },
-          site: { id: siteTable.id, name: siteTable.name },
-          bin: { id: registerItemTable.id, code: registerItemTable.code },
-        })
-        .from(orders)
-        .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
-        .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .leftJoin(siteTable, eq(siteTable.id, orders.siteId))
-        .leftJoin(
-          registerItemTable,
-          eq(registerItemTable.id, orders.outputBinId),
-        )
-        .where(eq(orders.id, order.id)),
-      orderOperations(order.id),
-      relatedOrders(reader, order),
-      peopleOf([
-        order.createdBy,
-        order.releasedBy,
-        order.completedBy,
-        order.closedBy,
-        order.cancelledBy,
-      ]),
-      isInventoryAppOn(workspaceId),
-      db
-        .select({ id: itemMethodTable.id, version: itemMethodTable.version })
-        .from(itemMethodTable)
-        .where(
-          and(
-            eq(itemMethodTable.itemId, order.itemId),
-            eq(itemMethodTable.status, "active"),
-          ),
+  const [
+    [about],
+    steps,
+    related,
+    person,
+    inventoryOn,
+    newest,
+    today,
+    projected,
+  ] = await Promise.all([
+    db
+      .select({
+        item: {
+          id: itemTable.id,
+          number: itemTable.number,
+          revision: itemTable.revision,
+          name: itemTable.name,
+          unit: unitTable.code,
+          decimals: unitTable.decimals,
+          tracking: itemTable.tracking,
+        },
+        task: {
+          id: taskTable.id,
+          title: taskTable.title,
+          number: taskTable.number,
+          status: taskTable.status,
+          assigneeId: taskTable.userId,
+        },
+        project: {
+          id: projectTable.id,
+          name: projectTable.name,
+          slug: projectTable.slug,
+        },
+        site: { id: siteTable.id, name: siteTable.name },
+        bin: { id: registerItemTable.id, code: registerItemTable.code },
+      })
+      .from(orders)
+      .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
+      .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .leftJoin(siteTable, eq(siteTable.id, orders.siteId))
+      .leftJoin(registerItemTable, eq(registerItemTable.id, orders.outputBinId))
+      .where(eq(orders.id, order.id)),
+    orderOperations(order.id),
+    relatedOrders(reader, order),
+    peopleOf([
+      order.createdBy,
+      order.releasedBy,
+      order.completedBy,
+      order.closedBy,
+      order.cancelledBy,
+    ]),
+    isInventoryAppOn(workspaceId),
+    db
+      .select({ id: itemMethodTable.id, version: itemMethodTable.version })
+      .from(itemMethodTable)
+      .where(
+        and(
+          eq(itemMethodTable.itemId, order.itemId),
+          eq(itemMethodTable.status, "active"),
         ),
-      workspaceToday(workspaceId),
-    ]);
+      ),
+    workspaceToday(workspaceId),
+    projectedFinish(db, workspaceId, [order.id]),
+  ]);
   if (!about) throw new Error("The order's item is missing");
   const { slug, ...project } = about.project;
   return {
@@ -546,6 +573,7 @@ export async function orderDetail(
     startDate: order.startDate,
     dueDate: order.dueDate,
     late: isLate(order, today),
+    projected: projected.get(order.id) ?? null,
     project,
     task: {
       id: about.task.id,
@@ -603,7 +631,11 @@ export async function orderOfTask(reader: OrderReader, taskId: string) {
       ),
     )
     .limit(1);
-  return row ? orderSummary(row, today) : null;
+  if (!row) return null;
+  const [order] = await withProjected(reader.workspaceId, [
+    orderSummary(row, today),
+  ]);
+  return order ?? null;
 }
 
 /** Summaries in the list's own order, for the CSV. */

@@ -158,6 +158,11 @@ export const startOperationRunBody = z
   })
   .openapi("StartOperationInstructionRequest");
 
+const occurredAt = z.iso.datetime({ offset: true }).optional().openapi({
+  description:
+    "When it was done, for work sent later than it was done (a device without a connection). Never later than now or before the run started.",
+});
+
 export const answerStepBody = z
   .object({
     value: z
@@ -177,6 +182,7 @@ export const answerStepBody = z
       description:
         "A key of your own per answer: sending the same one again writes nothing.",
     }),
+    occurredAt,
   })
   .openapi("AnswerWorkInstructionStepRequest");
 
@@ -192,5 +198,6 @@ export const finishRunBody = z
         description:
           "Why it is finished with required steps open; needs work_order:update.",
       }),
+    occurredAt,
   })
   .openapi("FinishWorkInstructionRunRequest");

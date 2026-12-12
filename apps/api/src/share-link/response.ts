@@ -5,6 +5,10 @@ export const shareLinkSchema = z
   .object({
     id: z.string(),
     kind: z.enum(SHARE_LINK_KINDS),
+    showPrices: z.boolean().openapi({
+      description:
+        "Whether an order status page or a customer portal shows prices.",
+    }),
     recipientName: z.string().nullable(),
     recipientEmail: z.string().nullable(),
     expiresAt: responseTimestamp,

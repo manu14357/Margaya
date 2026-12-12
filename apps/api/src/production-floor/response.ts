@@ -7,6 +7,7 @@ import {
   WORK_ORDER_STATUSES,
   WORK_ORDER_UNIT_STATUSES,
 } from "../database/schema";
+import { machineNowSchema } from "../machine-signal/response";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { postingProblemSchema } from "../utils/posting";
 
@@ -107,6 +108,9 @@ export const floorWorkCenterListSchema = z
         ready: z.number(),
         running: z.number(),
         waiting: z.number(),
+        machine: machineNowSchema.openapi({
+          description: "What its machine says; null without one that does.",
+        }),
       }),
     ),
     unassigned: z.number().openapi({
@@ -130,6 +134,46 @@ const operationRefSchema = z.object({
   status: z.enum(WORK_ORDER_OPERATION_STATUSES),
   workCenter: named.nullable(),
 });
+
+const stopSchema = z
+  .object({
+    id: z.string(),
+    operation: named,
+    workCenter: named.nullable(),
+    stoppedBy: named.nullable(),
+    stoppedAt: responseTimestamp,
+    resumedAt: nullableResponseTimestamp.openapi({
+      description: "When work went on or was finished; null: still stopped.",
+    }),
+    reasonId: z.string().nullable(),
+    reason: z.string().nullable().openapi({
+      description: "As it was called then; null: nobody said why.",
+    }),
+    note: z.string().nullable(),
+    canExplain: z.boolean(),
+  })
+  .openapi("OperationStop");
+
+export const stopListSchema = z
+  .object({
+    stops: z.array(stopSchema),
+    more: z.boolean().openapi({ description: "There are older ones." }),
+  })
+  .openapi("OperationStopList");
+
+export const pausedSchema = z
+  .object({
+    status: z.enum(WORK_ORDER_OPERATION_STATUSES),
+    stopId: z.string().nullable().openapi({
+      description:
+        "The stop this made, to say why; null while someone else, or the machine, works on.",
+    }),
+  })
+  .openapi("PausedOperation");
+
+export const explainedSchema = z
+  .object({ stopId: z.string().nullable() })
+  .openapi("ExplainedStop");
 
 export const floorOperationSchema = floorCardSchema
   .extend({
@@ -221,7 +265,12 @@ export const floorOperationSchema = floorCardSchema
     reasons: z.object({
       scrap: z.array(named),
       rework: z.array(named),
+      stop: z.array(named),
     }),
+    stop: stopSchema.nullable().openapi({
+      description: "The stop it is in now; null while work goes on.",
+    }),
+    stopReasonRequired: z.boolean(),
     mySeconds: z.number().openapi({
       description: "The caller's time here, the running timer too.",
     }),

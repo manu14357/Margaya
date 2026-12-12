@@ -138,6 +138,12 @@ export const AUDIT_ACTIONS = [
   "maintenance.order_updated",
   "maintenance.order_status_changed",
   "maintenance.order_deleted",
+  // Machines that send signals: never a key, not even its first characters.
+  "machine.source_created",
+  "machine.source_updated",
+  "machine.source_key_replaced",
+  "machine.source_deleted",
+  "machine.time_decided",
   // wave2-I: approval policies (who approves which records).
   "approval_policy.created",
   "approval_policy.updated",
@@ -186,6 +192,63 @@ export const AUDIT_ACTIONS = [
   "work_order.status_changed",
   "work_order.deleted",
   "production.settings_changed",
+  // Customers and price lists: numbers, names of lists and statuses, never a
+  // price, an address or a note.
+  "customer.created",
+  "customer.status_changed",
+  "customer.deleted",
+  "customer.imported",
+  "price_list.changed",
+  // Sales settings, reasons and rules: what changed, not to what.
+  "sales.settings_changed",
+  // Quotes: ids, numbers and statuses, never an amount.
+  "sales_quote.sent",
+  "sales_quote.answered",
+  // Sales orders: ids, numbers and statuses, never an amount.
+  "sales_order.confirmed",
+  "sales_order.status_changed",
+  "sales_order.deleted",
+  // Invoices: ids, numbers and statuses, never an amount.
+  "sales_invoice.sent",
+  "sales_invoice.paid",
+  "sales_invoice.voided",
+  // Customer units (another customer or status) and returns.
+  "service_unit.changed",
+  "service_return.status_changed",
+  // Service jobs: numbers, statuses and the answer, never an amount.
+  "service_job.created",
+  "service_job.status_changed",
+  "service_job.estimate_answered",
+  "service_job.deleted",
+  "service.settings_changed",
+  // Hours: whose and which, never a note or a reason.
+  "attendance.corrected",
+  "attendance.exported",
+  "time_week.submitted",
+  "time_week.withdrawn",
+  "time_week.approved",
+  "time_week.returned",
+  "time_week.reopened",
+  "time_week.corrected",
+  // People: whose, which days and which skill. Never why somebody is away, a
+  // note, or the value of a personal field.
+  "person.updated",
+  "person.imported",
+  "department.changed",
+  "shift.changed",
+  "people.settings_changed",
+  "member_absence.created",
+  "member_absence.updated",
+  "member_absence.deleted",
+  "skill.changed",
+  "member_skill.granted",
+  "member_skill.updated",
+  "member_skill.removed",
+  "skill_pass.granted",
+  // Scheduling: which hours or settings, and who gave the floor its sequence.
+  "schedule.settings_changed",
+  "schedule.calendar_changed",
+  "schedule.published",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

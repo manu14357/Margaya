@@ -9,6 +9,7 @@ import {
   timeEntryTable,
   workspaceTable,
 } from "../database/schema";
+import { correctedSeconds } from "../time-entry/corrections";
 import { localDateString } from "../utils/zoned-date";
 import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import type { Executor, Transaction } from "./db";
@@ -45,7 +46,9 @@ type EntryContext = {
   taskId: string;
   startTime: Date;
   endTime: Date | null;
-  duration: number | null;
+  /** With its corrections. */
+  seconds: number;
+  correctsId: string | null;
   billable: boolean;
   projectId: string;
   workspaceId: string;
@@ -65,7 +68,8 @@ async function loadEntry(
       taskId: timeEntryTable.taskId,
       startTime: timeEntryTable.startTime,
       endTime: timeEntryTable.endTime,
-      duration: timeEntryTable.duration,
+      seconds: correctedSeconds,
+      correctsId: timeEntryTable.correctsId,
       billable: timeEntryTable.billable,
       projectId: taskTable.projectId,
       workspaceId: projectTable.workspaceId,
@@ -184,6 +188,8 @@ export async function syncTimeEntryCost(
   const entry = await loadEntry(tx, timeEntryId, true);
   // A machine is no one's labour: Production prices it at its work center.
   if (!entry || entry.workKind === "machine") return null;
+  // A correction has no cost of its own: it is in the cost of its entry.
+  if (entry.correctsId) return null;
   const { snapshot, live } = await loadSnapshot(tx, timeEntryId);
   if (!snapshot && !(await costingActive(entry.workspaceId))) return null;
 
@@ -208,7 +214,7 @@ export async function syncTimeEntryCost(
     assertOpen(day, lockDate);
   }
 
-  const seconds = Math.max(0, entry.duration ?? 0);
+  const seconds = Math.max(0, entry.seconds);
   const rate = await personRateOn(tx, {
     workspaceId: entry.workspaceId,
     userId: entry.userId,

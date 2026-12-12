@@ -5,15 +5,27 @@ export const WALLBOARD_THEMES = ["dark", "light"] as const;
 export type WallboardTheme = (typeof WALLBOARD_THEMES)[number];
 
 /**
- * What a slide shows: a saved view of the project, its whole board, or a work
- * center: what runs there and what comes next (Production app).
+ * What a slide shows: a saved view of the project, its whole board, a work
+ * center: what runs there and what comes next (Production app), or the
+ * schedule: the same for every work center, with planned times (Scheduling
+ * app).
  */
 export const WALLBOARD_SLIDE_SOURCES = [
   "board",
   "view",
   "work_center",
+  "schedule",
 ] as const;
 export type WallboardSlideSource = (typeof WALLBOARD_SLIDE_SOURCES)[number];
+
+export const WALLBOARD_LAYOUTS = [
+  "board",
+  "list",
+  "table",
+  "calendar",
+  "queue",
+  "schedule",
+] as const;
 
 export type WallboardSlide = {
   source: WallboardSlideSource;

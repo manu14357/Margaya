@@ -13,6 +13,11 @@ import type { Context, Next } from "hono";
 const API_CONTENT_SECURITY_POLICY =
   "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
+// A file served to people outside (order, job and portal downloads) asks for
+// `sandbox` on top; the API policy keeps it, as it only takes rights away.
+const asksForSandbox = (policy: string | null) =>
+  Boolean(policy?.split(";").some((part) => part.trim() === "sandbox"));
+
 const keepsOwnPolicy = (c: Context) =>
   c.req.path.startsWith("/api/auth/reference") ||
   ((c.req.path.startsWith("/api/auth/sso/saml2/sp/acs/") ||
@@ -43,7 +48,12 @@ export function securityHeaders() {
       const headers = c.res.headers;
       const ownFrameOptions = keepsOwnFrameOptions(c);
       if (!keepsOwnPolicy(c)) {
-        headers.set("Content-Security-Policy", API_CONTENT_SECURITY_POLICY);
+        headers.set(
+          "Content-Security-Policy",
+          asksForSandbox(headers.get("Content-Security-Policy"))
+            ? `${API_CONTENT_SECURITY_POLICY}; sandbox`
+            : API_CONTENT_SECURITY_POLICY,
+        );
       }
       headers.set("X-Content-Type-Options", "nosniff");
       if (!ownFrameOptions) headers.set("X-Frame-Options", "DENY");

@@ -86,6 +86,22 @@ export const pauseBody = z
   })
   .openapi("PauseOperationInput");
 
+export const stopReasonBody = z
+  .object({
+    stopId: id.optional().openapi({
+      description:
+        "Left out: the newest stop of the operation the caller may speak for.",
+    }),
+    reasonId: id.nullable().optional().openapi({
+      description: 'An active production reason of kind "stop".',
+    }),
+    note: text(2000),
+    occurredAt,
+  })
+  .openapi("ExplainStopInput");
+
+export const orderParam = workspaceParam.extend({ orderId: z.string() });
+
 export const reportBody = z
   .object({
     kind: z.enum(WORK_ORDER_QUANTITY_KINDS),

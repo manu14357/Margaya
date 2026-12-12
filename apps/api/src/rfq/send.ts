@@ -14,6 +14,7 @@ import {
   supplierQuoteTable,
   userTable,
 } from "../database/schema";
+import { pickLocale } from "../project-template/text";
 import { limitSupplierEmails } from "../purchasing/platform";
 import { SUPPLIER_QUOTE_RECORD_TYPE } from "../purchasing/types";
 import { createShareLink } from "../share-link/service";
@@ -33,13 +34,14 @@ import {
   quoteHistory,
   rfqHistory,
 } from "./core";
+import { renderRequestPdf } from "./pdf";
 import { assertQuoteAction } from "./quotes";
 import { copyRequestLines, requestLines } from "./rfqs";
 import { runWrite } from "./run";
 import { rfqMachine } from "./status";
 
 // Asking suppliers: every quote gets a private link, shown once in the
-// answer, and, when wanted, an email with it. The links are made in the same
+// answer, and, when wanted, an email with it and the request as a PDF. The links are made in the same
 // transaction as the status; emails go out after the commit, so a failed one
 // never undoes the sending and the buyer can still copy the link.
 
@@ -151,6 +153,12 @@ async function emailQuotes(
       const copy = { company: company.displayName, number: input.number };
       const locale = sender?.locale ?? null;
       try {
+        // Before the mail is counted: a page that can't be made costs none.
+        const pdf = await renderRequestPdf({
+          workspaceId: input.workspaceId,
+          quoteId: sent.quoteId,
+          locale: pickLocale({ userLocale: locale }),
+        });
         await limitSupplierEmails(input.workspaceId);
         const result = await sendSupplierQuoteRequestEmail(
           to,
@@ -165,7 +173,16 @@ async function emailQuotes(
             expiresAt: sent.expiresAt,
             locale,
           },
-          { replyTo: company.email ?? sender?.email },
+          {
+            replyTo: company.email ?? sender?.email,
+            attachments: [
+              {
+                filename: pdf.fileName,
+                content: pdf.bytes,
+                contentType: "application/pdf",
+              },
+            ],
+          },
         );
         return {
           ...sent,

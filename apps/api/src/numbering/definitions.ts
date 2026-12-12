@@ -8,6 +8,8 @@ import type { AppKey } from "@margaya/apps";
 export type SequenceDefinition = {
   key: string;
   appKey: AppKey;
+  /** Other apps that take these numbers too. */
+  otherAppKeys?: readonly AppKey[];
   prefix: string;
   suffix: string;
   padding: number;

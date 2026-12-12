@@ -1,5 +1,5 @@
 import { APP_DEFINITIONS } from "@margaya/apps";
-import { getAppRecordType } from "../../app-record/registry";
+import { getAppRecordType, isTypeInApps } from "../../app-record/registry";
 import { isWorkspaceGuest } from "../../project/visibility";
 import { memberPermissionCheck } from "../../search/search-workspace";
 import { enabledWorkspaceApps } from "../../workspace-app/gate";
@@ -49,7 +49,7 @@ export const resolveAppRecords: EntityResolver = async (
     if (!definition) continue;
     const hidden =
       guest ||
-      !enabled.includes(definition.appKey) ||
+      !isTypeInApps(definition, enabled) ||
       !can?.(definition.permissions.read);
     const loaded = [
       ...(await definition.load(workspaceId, recordIds)).values(),

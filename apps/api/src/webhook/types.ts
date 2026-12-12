@@ -47,6 +47,29 @@ export const WEBHOOK_ENTITY_TYPES = [
   "lot_recall",
   // Work orders (Production app).
   "work_order",
+  // Customers (Sales and Service apps) and opportunities (Sales app).
+  "customer",
+  "sales_opportunity",
+  // Quotes (Sales app).
+  "sales_quote",
+  // Sales orders (Sales app).
+  "sales_order",
+  // Invoices (Sales app).
+  "sales_invoice",
+  // Products at customers, and their returns (Service app).
+  "service_unit",
+  "service_return",
+  // Service jobs (Service app).
+  "service_job",
+  // A work center's machine (Maintenance app).
+  "machine",
+  // Attendance entries and time weeks (People app).
+  "attendance",
+  "time_week",
+  // Profiles, days away and who has which skill (People app).
+  "person",
+  "member_absence",
+  "member_skill",
 ] as const;
 export type WebhookEntityType = (typeof WEBHOOK_ENTITY_TYPES)[number];
 

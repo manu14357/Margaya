@@ -14,10 +14,15 @@ import { itemsInStockUse } from "../inventory-stock/item-use";
 import { FROZEN_CHANGE_STAGES, lockBomStructure } from "../item-method/lock";
 import { diffFields } from "../record-event";
 import {
+  type CellProblem,
   type CheckedRow,
+  cellProblem,
+  type ImportCode,
   type ImportColumn,
+  type ImportValues,
   type RecordImportDefinition,
   runRecordImport,
+  thrownProblem,
 } from "../record-import";
 import type { CellValue } from "../task-export/encoders/cell";
 import { ensureStandardUnits } from "../unit/service";
@@ -35,7 +40,6 @@ import {
   type ItemRow,
   listConditions,
   listOrder,
-  TRACKING_NEEDS_LOTS,
   updateItemInTx,
 } from "./items";
 import { getItemSettings, type ItemSettings } from "./settings";
@@ -276,18 +280,19 @@ function definition(
       };
     },
     check: (cells, context, present) => {
-      const problems: { column: string | null; message: string }[] = [];
-      const fail = (column: Column | null, message: string) => {
-        problems.push({ column, message });
+      const problems: CellProblem[] = [];
+      const fail = (
+        column: Column | null,
+        code: ImportCode,
+        values?: ImportValues,
+      ) => {
+        problems.push(cellProblem(column, code, values));
       };
       const attempt = <T>(column: Column, run: () => T): T | undefined => {
         try {
           return run();
         } catch (error) {
-          fail(
-            column,
-            error instanceof Error ? error.message : "Invalid value",
-          );
+          problems.push(thrownProblem(column, error));
           return undefined;
         }
       };
@@ -304,21 +309,15 @@ function definition(
           ? undefined
           : (known[0] ?? "part");
       if (!kind && !kindRaw) {
-        fail(
-          "kind",
-          `Several items use this number (${known.join(", ")}); add the kind`,
-        );
+        fail("kind", "kind_needed", { number: cells.number.trim() });
       } else if (!kind) {
-        fail("kind", `Kind must be one of: ${ITEM_KINDS.join(", ")}`);
+        fail("kind", "one_of", { options: ITEM_KINDS.join(", ") });
       }
       const number = cells.number
         ? (attempt("number", () => cleanNumber(cells.number)) ?? null)
         : null;
       if (!number && context.settings.numberMode === "manual") {
-        fail(
-          "number",
-          "A number is required (numbers are typed in this workspace)",
-        );
+        fail("number", "item_number_required");
       }
       const revision =
         attempt("revision", () => cleanRevision(cells.revision)) ?? "";
@@ -332,10 +331,7 @@ function definition(
         kind &&
         context.kinds.get(number.toLowerCase())?.has(kind)
       ) {
-        fail(
-          "revision",
-          "This number exists without that revision; create revisions on the item page",
-        );
+        fail("revision", "revision_not_by_import");
       }
 
       const values: Row["values"] = {
@@ -356,30 +352,27 @@ function definition(
       }
       if (present.has("unit") && cells.unit) {
         const unitId = context.units.get(cells.unit.trim().toLowerCase());
-        if (!unitId) fail("unit", `No unit with the code "${cells.unit}"`);
+        if (!unitId) fail("unit", "not_found", { value: cells.unit });
         else values.unitId = unitId;
       }
       if (present.has("supply") && cells.supply) {
         const supply = SUPPLY_ALIASES[token(cells.supply)];
-        if (!supply)
-          fail("supply", `Supply must be one of: ${ITEM_SUPPLIES.join(", ")}`);
-        else values.supply = supply;
+        if (!supply) {
+          fail("supply", "one_of", { options: ITEM_SUPPLIES.join(", ") });
+        } else values.supply = supply;
       }
       if (present.has("tracking") && cells.tracking) {
         const tracking = TRACKING_ALIASES[token(cells.tracking)];
         if (!tracking) {
-          fail(
-            "tracking",
-            `Tracking must be one of: ${ITEM_TRACKINGS.join(", ")}`,
-          );
+          fail("tracking", "one_of", { options: ITEM_TRACKINGS.join(", ") });
         } else if (
           LOT_TRACKINGS.includes(tracking) &&
           !context.lotsOn &&
           existing?.tracking !== tracking
         ) {
-          fail("tracking", TRACKING_NEEDS_LOTS);
+          fail("tracking", "tracking_needs_lots");
         } else if (kind === "service" && tracking !== "none") {
-          fail("tracking", "A service item is never tracked");
+          fail("tracking", "service_not_tracked");
         } else values.tracking = tracking;
       }
       if (has("category")) {
@@ -388,29 +381,25 @@ function definition(
           const categoryId = context.categories.get(
             cells.category.trim().toLowerCase(),
           );
-          if (!categoryId)
-            fail("category", `No category named "${cells.category}"`);
-          else values.categoryId = categoryId;
+          if (!categoryId) {
+            fail("category", "not_found", { value: cells.category });
+          } else values.categoryId = categoryId;
         }
       }
       if (present.has("active") && cells.active) {
         const flag = cells.active.trim().toLowerCase();
         if (YES.has(flag)) values.active = true;
         else if (NO.has(flag)) values.active = false;
-        else fail("active", "Active must be true or false");
+        else fail("active", "yes_no");
       }
       if (present.has("status") && cells.status) {
         const status = token(cells.status) as ItemRevisionStatus;
         if (!(ITEM_REVISION_STATUSES as readonly string[]).includes(status)) {
-          fail(
-            "status",
-            `Status must be one of: ${ITEM_REVISION_STATUSES.join(", ")}`,
-          );
+          fail("status", "one_of", {
+            options: ITEM_REVISION_STATUSES.join(", "),
+          });
         } else if (status !== (existing?.revisionStatus ?? "draft")) {
-          fail(
-            "status",
-            "Status can't be changed by import; release revisions on the item page",
-          );
+          fail("status", "status_not_by_import");
         }
       }
       if (has("external_ref")) {
@@ -423,7 +412,9 @@ function definition(
           cleanUrl(cells.external_url),
         );
       }
-      if (!existing && !values.name) fail("name", "name: required");
+      // An empty name cell was refused already, above.
+      const named = problems.some((problem) => problem.column === "name");
+      if (!existing && !values.name && !named) fail("name", "required");
       if (problems.length > 0) return { ok: false, problems };
 
       if (!existing) {
@@ -450,40 +441,23 @@ function definition(
       const refused =
         existing.createdByChangeId &&
         context.frozenChanges.has(existing.createdByChangeId)
-          ? {
-              column: null,
-              message:
-                "A change request in review or approved owns this item, so it is frozen",
-            }
+          ? cellProblem(null, "item_frozen")
           : "active" in changes &&
               values.active &&
               existing.createdByChangeId &&
               existing.revisionStatus === "draft"
-            ? {
-                column: "active",
-                message:
-                  "This part comes from a change request; it becomes active when the change is released",
-              }
+            ? cellProblem("active", "active_with_change")
             : "unitId" in changes && context.used.has(existing.id)
-              ? {
-                  column: "unit",
-                  message:
-                    "Bills of materials use this item; change its unit on the item page",
-                }
+              ? cellProblem("unit", "unit_in_boms")
               : ("unitId" in changes || "tracking" in changes) &&
                   context.stockUse.moved.has(existing.id)
-                ? {
-                    column: "unitId" in changes ? "unit" : "tracking",
-                    message:
-                      "This item has stock movements, batches or serial numbers, or is on open stock work, so its unit and tracking can't change",
-                  }
+                ? cellProblem(
+                    "unitId" in changes ? "unit" : "tracking",
+                    "item_in_stock_use",
+                  )
                 : "unitId" in changes &&
                     context.stockUse.unitUsed.has(existing.id)
-                  ? {
-                      column: "unit",
-                      message:
-                        "Orders, minimums, kanban cards or supplier parts are typed in this item's unit; change it on the item page",
-                    }
+                  ? cellProblem("unit", "unit_in_use")
                   : null;
       if (refused) return { ok: false, problems: [refused] };
       const engineering = ["unitId", "supply", "tracking"].filter(
@@ -496,12 +470,7 @@ function definition(
       ) {
         return {
           ok: false,
-          problems: [
-            {
-              column: null,
-              message: `This revision is ${existing.revisionStatus}; change its unit, supply or tracking on the item page`,
-            },
-          ],
+          problems: [cellProblem(null, "revision_released")],
         };
       }
       return {

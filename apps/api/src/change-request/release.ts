@@ -538,12 +538,15 @@ async function releaseOne(
       });
     }
     if (minted.revisionStatus === "draft") {
-      const released = await releaseRevision(tx, {
+      const { released, replacedDrafts } = await releaseRevision(tx, {
         itemId: minted.id,
         actorId,
         fromChange: true,
       });
-      input.releasedItems.push({ row: released, from: minted.revisionStatus });
+      input.releasedItems.push(
+        { row: released, from: minted.revisionStatus },
+        ...replacedDrafts.map((draft) => ({ row: draft, from: "draft" })),
+      );
     }
   }
   if (row.draftMethodId) {
@@ -697,7 +700,7 @@ export async function releaseChangeRequest(input: {
         for (const { row, from } of releasedItems) {
           await publishItemEvent("item.status_changed", row, input.userId, {
             from,
-            to: "released",
+            to: row.revisionStatus,
             changeRequestId: cr.id,
           });
         }

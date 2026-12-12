@@ -276,10 +276,14 @@ export function cleanNumber(
     decimalPlaces(text) > limits.decimals ||
     (text.split(".")[0] ?? "").replace(/^0+/, "").length > limits.digits
   ) {
-    bad(`${field}: a number with at most ${limits.decimals} decimals`);
+    bad(
+      `${field}: a number with at most ${limits.decimals} decimals`,
+      "number_decimals",
+      { decimals: limits.decimals },
+    );
   }
   if (!limits.zero && compareDecimal(text, "0", limits.decimals) <= 0) {
-    bad(`${field}: must be above zero`);
+    bad(`${field}: must be above zero`, "positive_number");
   }
   return roundDecimal(text, limits.decimals);
 }

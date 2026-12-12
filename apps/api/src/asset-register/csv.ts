@@ -4,6 +4,11 @@ import db from "../database";
 import { registerItemTable } from "../database/schema";
 import { assertRegisterImportKeepsBins } from "../inventory-stock/bin-use";
 import { parseCsvRecords } from "../jira-import/csv";
+import {
+  cellProblem,
+  type ImportProblem,
+  thrownProblem,
+} from "../record-import/problems";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import {
   cleanCode,
@@ -71,8 +76,6 @@ const STATUS_ALIASES: Record<string, RegisterItemStatus> = {
 
 export const MAX_IMPORT_BYTES = 1024 * 1024;
 
-export type ImportProblem = { row: number; message: string };
-
 type ParsedRow = {
   line: number;
   code: string;
@@ -110,10 +113,6 @@ function detectDelimiter(firstLine: string) {
   return counts[0]?.delimiter ?? ",";
 }
 
-function messageOf(error: unknown) {
-  return error instanceof HTTPException ? error.message : "Invalid value";
-}
-
 /** Rows read from the file, with each row's problems; nothing is written. */
 export function parseImport(text: string) {
   const body = text.replace(/^﻿/, "");
@@ -127,7 +126,7 @@ export function parseImport(text: string) {
     return {
       rows: [],
       present: new Set<CsvColumn>(),
-      problems: [{ row: 1, message: "A quoted value never closes" }],
+      problems: [{ row: 1, ...cellProblem(null, "quote_open") }],
     };
   }
   const [header, ...data] = records;
@@ -140,7 +139,7 @@ export function parseImport(text: string) {
     if (!columns.includes(required)) {
       problems.push({
         row: 1,
-        message: `The file needs a "${required}" column`,
+        ...cellProblem(required, "column_missing", { name: required }),
       });
     }
   }
@@ -152,7 +151,7 @@ export function parseImport(text: string) {
     return {
       rows: [],
       present,
-      problems: [{ row: 2, message: "The file has no rows" }],
+      problems: [{ row: 2, ...cellProblem(null, "no_rows") }],
     };
   }
   if (nonBlank.length > MAX_IMPORT_ROWS) {
@@ -162,7 +161,7 @@ export function parseImport(text: string) {
       problems: [
         {
           row: MAX_IMPORT_ROWS + 2,
-          message: `Import at most ${MAX_IMPORT_ROWS} rows at a time`,
+          ...cellProblem(null, "too_many_rows", { max: MAX_IMPORT_ROWS }),
         },
       ],
     };
@@ -178,6 +177,8 @@ export function parseImport(text: string) {
         ? (cells[index] ?? "").trim().replace(/^'(?=[=+\-@])/, "")
         : "";
     };
+    // The cell being read, for what its check throws.
+    let at: CsvColumn = "code";
     try {
       const code = cleanCode(cell("code"));
       const lower = code.toLowerCase();
@@ -185,7 +186,7 @@ export function parseImport(text: string) {
       if (earlier) {
         problems.push({
           row: line,
-          message: `The code "${code}" is also on row ${earlier}`,
+          ...cellProblem("code", "row_repeated", { other: earlier }),
         });
         continue;
       }
@@ -195,7 +196,9 @@ export function parseImport(text: string) {
       if (!kind) {
         problems.push({
           row: line,
-          message: `Kind must be one of: ${REGISTER_ITEM_KINDS.join(", ")}`,
+          ...cellProblem("kind", "one_of", {
+            options: REGISTER_ITEM_KINDS.join(", "),
+          }),
         });
         continue;
       }
@@ -204,7 +207,9 @@ export function parseImport(text: string) {
       if (!status) {
         problems.push({
           row: line,
-          message: `Status must be one of: ${REGISTER_ITEM_STATUSES.join(", ")}`,
+          ...cellProblem("status", "one_of", {
+            options: REGISTER_ITEM_STATUSES.join(", "),
+          }),
         });
         continue;
       }
@@ -212,7 +217,9 @@ export function parseImport(text: string) {
       if (externalRef && externalRef.length > MAX_EXTERNAL_REF) {
         problems.push({
           row: line,
-          message: `External IDs can be at most ${MAX_EXTERNAL_REF} characters`,
+          ...cellProblem("external_ref", "too_long", {
+            max: MAX_EXTERNAL_REF,
+          }),
         });
         continue;
       }
@@ -220,23 +227,27 @@ export function parseImport(text: string) {
       if (notes && notes.length > MAX_ITEM_NOTES) {
         problems.push({
           row: line,
-          message: `Notes can be at most ${MAX_ITEM_NOTES} characters`,
+          ...cellProblem("notes", "too_long", { max: MAX_ITEM_NOTES }),
         });
         continue;
       }
+      at = "name";
+      const name = cleanName(cell("name"));
+      at = "external_url";
+      const externalUrl = cleanExternalUrl(cell("external_url"));
       rows.push({
         line,
         code,
-        name: cleanName(cell("name")),
+        name,
         kind,
         parentCode: cell("parent_code") || null,
         status,
         externalRef,
-        externalUrl: cleanExternalUrl(cell("external_url")),
+        externalUrl,
         notes,
       });
     } catch (error) {
-      problems.push({ row: line, message: messageOf(error) });
+      problems.push({ row: line, ...thrownProblem(at, error) });
     }
   }
   return { rows, present, problems };
@@ -273,14 +284,16 @@ export function checkTree(rows: ParsedRow[], existing: Existing[]) {
     if (!parent) {
       problems.push({
         row: row.line,
-        message: `No location has the code "${row.parentCode}"`,
+        ...cellProblem("parent_code", "not_found", { value: row.parentCode }),
       });
       continue;
     }
     if (parent.kind !== "location") {
       problems.push({
         row: row.line,
-        message: `"${row.parentCode}" is an asset; only a location can hold items`,
+        ...cellProblem("parent_code", "parent_is_asset", {
+          value: row.parentCode,
+        }),
       });
       continue;
     }
@@ -290,7 +303,10 @@ export function checkTree(rows: ParsedRow[], existing: Existing[]) {
     const visited = new Set<string>();
     while (current) {
       if (visited.has(current)) {
-        problems.push({ row: row.line, message: "Parents form a loop" });
+        problems.push({
+          row: row.line,
+          ...cellProblem("parent_code", "parent_loop"),
+        });
         break;
       }
       visited.add(current);
@@ -300,7 +316,9 @@ export function checkTree(rows: ParsedRow[], existing: Existing[]) {
       if (depth > MAX_LOCATION_DEPTH) {
         problems.push({
           row: row.line,
-          message: `Locations nest at most ${MAX_LOCATION_DEPTH} levels deep`,
+          ...cellProblem("parent_code", "too_deep", {
+            max: MAX_LOCATION_DEPTH,
+          }),
         });
         break;
       }
@@ -345,7 +363,7 @@ export async function importItems(input: {
     for (const row of toUpdate) {
       problems.push({
         row: row.line,
-        message: `"${row.code}" already exists, and you can't edit existing items`,
+        ...cellProblem("code", "already_exists_locked", { value: row.code }),
       });
     }
   }
@@ -356,7 +374,7 @@ export async function importItems(input: {
       if (holds) {
         problems.push({
           row: row.line,
-          message: `"${row.code}" holds other items, so it must stay a location`,
+          ...cellProblem("kind", "holds_items", { value: row.code }),
         });
       }
     }
@@ -364,7 +382,7 @@ export async function importItems(input: {
   if (existing.length + toCreate.length > MAX_ITEMS_PER_WORKSPACE) {
     problems.push({
       row: 1,
-      message: `A workspace can hold at most ${MAX_ITEMS_PER_WORKSPACE.toLocaleString("en-US")} assets and locations`,
+      ...cellProblem(null, "too_many_items", { max: MAX_ITEMS_PER_WORKSPACE }),
     });
   }
   problems.sort((a, b) => a.row - b.row);

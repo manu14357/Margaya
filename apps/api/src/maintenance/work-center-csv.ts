@@ -8,6 +8,12 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { parseCsvRecords } from "../jira-import/csv";
+import {
+  cellProblem,
+  type ImportCode,
+  type ImportProblem,
+  type ImportValues,
+} from "../record-import/problems";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { recordEvent } from "./platform";
 import {
@@ -52,8 +58,6 @@ const ALIASES: Record<string, Column> = {
   active: "active",
   processes: "processes",
 };
-
-export type ImportProblem = { row: number; message: string };
 
 export type ParsedWorkCenterRow = {
   line: number;
@@ -111,7 +115,7 @@ export function parseWorkCenterCsv(text: string): {
     return {
       rows: [],
       present: new Set(),
-      problems: [{ row: 1, message: "A quoted value never closes" }],
+      problems: [{ row: 1, ...cellProblem(null, "quote_open") }],
       ignored: [],
     };
   }
@@ -128,7 +132,9 @@ export function parseWorkCenterCsv(text: string): {
       rows: [],
       present,
       ignored,
-      problems: [{ row: 1, message: 'The file needs a "name" column' }],
+      problems: [
+        { row: 1, ...cellProblem("name", "column_missing", { name: "name" }) },
+      ],
     };
   }
   const nonBlank = data
@@ -139,7 +145,7 @@ export function parseWorkCenterCsv(text: string): {
       rows: [],
       present,
       ignored,
-      problems: [{ row: 2, message: "The file has no rows" }],
+      problems: [{ row: 2, ...cellProblem(null, "no_rows") }],
     };
   }
   if (nonBlank.length > MAX_IMPORT_ROWS) {
@@ -150,7 +156,7 @@ export function parseWorkCenterCsv(text: string): {
       problems: [
         {
           row: MAX_IMPORT_ROWS + 2,
-          message: `Import at most ${MAX_IMPORT_ROWS} rows at a time`,
+          ...cellProblem(null, "too_many_rows", { max: MAX_IMPORT_ROWS }),
         },
       ],
     };
@@ -167,30 +173,31 @@ export function parseWorkCenterCsv(text: string): {
         ? (cells[index] ?? "").trim().replace(/^'(?=[=+\-@])/, "")
         : "";
     };
-    const problem = (message: string) => problems.push({ row: line, message });
+    const problem = (column: Column, code: ImportCode, values?: ImportValues) =>
+      problems.push({ row: line, ...cellProblem(column, code, values) });
     const name = cell("name").replace(/\s+/g, " ");
     if (!name) {
-      problem("Add a name");
+      problem("name", "required");
       continue;
     }
     if (name.length > MAX_NAME) {
-      problem(`Names can be at most ${MAX_NAME} characters`);
+      problem("name", "too_long", { max: MAX_NAME });
       continue;
     }
     const earlier = seen.get(name.toLowerCase());
     if (earlier) {
-      problem(`The name "${name}" is also on row ${earlier}`);
+      problem("name", "row_repeated", { other: earlier });
       continue;
     }
     seen.set(name.toLowerCase(), line);
     const description = cell("description");
     if (description.length > MAX_DESCRIPTION) {
-      problem(`Descriptions can be at most ${MAX_DESCRIPTION} characters`);
+      problem("description", "too_long", { max: MAX_DESCRIPTION });
       continue;
     }
     const department = cell("department");
     if (department.length > MAX_DEPARTMENT) {
-      problem(`Departments can be at most ${MAX_DEPARTMENT} characters`);
+      problem("department", "too_long", { max: MAX_DEPARTMENT });
       continue;
     }
     const unitRaw = cell("default_time_unit").toLowerCase();
@@ -201,13 +208,13 @@ export function parseWorkCenterCsv(text: string): {
           ? unitRaw
           : "bad";
     if (unit === "bad") {
-      problem("Default time unit must be minutes or hours");
+      problem("default_time_unit", "one_of", { options: "minutes, hours" });
       continue;
     }
     const alwaysOn = yesNo(cell("always_on"));
     const active = yesNo(cell("active"));
     if (alwaysOn === "bad" || active === "bad") {
-      problem("Use yes or no for always_on and active");
+      problem(alwaysOn === "bad" ? "always_on" : "active", "yes_no");
       continue;
     }
     const processText = cell("processes");
@@ -300,21 +307,19 @@ export async function importWorkCenters({
   };
   const planned: Planned[] = [];
   for (const row of rows) {
-    const problem = (message: string) =>
-      problems.push({ row: row.line, message });
+    const problem = (column: Column, code: ImportCode, value: string) =>
+      problems.push({ row: row.line, ...cellProblem(column, code, { value }) });
     let assetId: string | null | undefined;
     if (present.has("asset_code")) {
       if (row.assetCode) {
         const asset = assetByCode.get(row.assetCode.toLowerCase());
         if (asset?.kind !== "asset") {
-          problem(`No asset has the code "${row.assetCode}"`);
+          problem("asset_code", "not_found", row.assetCode);
           continue;
         }
         const owner = assetOwner.get(asset.id);
         if (owner && owner !== row.name.toLowerCase()) {
-          problem(
-            `The asset "${row.assetCode}" already belongs to another work center`,
-          );
+          problem("asset_code", "asset_has_work_center", row.assetCode);
           continue;
         }
         assetOwner.set(asset.id, row.name.toLowerCase());
@@ -328,8 +333,9 @@ export async function importWorkCenters({
       const missing = row.processes.filter(
         (name) => !processByName.has(name.toLowerCase()),
       );
-      if (missing.length > 0) {
-        problem(`No process is called "${missing[0]}"`);
+      const [unknown] = missing;
+      if (unknown) {
+        problem("processes", "not_found", unknown);
         continue;
       }
       processIds = [

@@ -337,6 +337,18 @@ export const dashboardSchema = z
         "The units pieces were reported in, the most used first. Different units are never added.",
     }),
     output: z.array(z.object({ bucket: text, unit: text, quantity: decimal })),
+    stopsByReason: z
+      .array(
+        z.object({
+          reason: z.string().nullable(),
+          stops: z.number(),
+          seconds: z.number(),
+        }),
+      )
+      .openapi({
+        description:
+          "Stops of operations that began in the period and how long they stood still, until now for one that still does. Null: nobody said why.",
+      }),
     scrapByReason: z.array(
       z.object({
         reasonId: nullableText,

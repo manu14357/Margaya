@@ -63,7 +63,8 @@ async function unpricedSeconds(projectId: string): Promise<number> {
     .innerJoin(taskTable, eq(taskTable.id, timeEntryTable.taskId))
     .leftJoin(
       timeEntryCostTable,
-      eq(timeEntryCostTable.timeEntryId, timeEntryTable.id),
+      // A correction counts with its entry, which carries the cost of both.
+      sql`${timeEntryCostTable.timeEntryId} = coalesce(${timeEntryTable.correctsId}, ${timeEntryTable.id})`,
     )
     .where(
       and(

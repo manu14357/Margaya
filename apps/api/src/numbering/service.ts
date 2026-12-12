@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { isTypeInApps } from "../app-record/registry";
 import db from "../database";
 import { numberSequenceTable, workspaceTable } from "../database/schema";
 import { enabledWorkspaceApps } from "../workspace-app/gate";
@@ -220,7 +221,7 @@ export async function listSequences(
     workspaceTimeZone(db, workspaceId),
   ]);
   const definitions = sequenceDefinitions().filter((definition) =>
-    enabled.includes(definition.appKey),
+    isTypeInApps(definition, enabled),
   );
   const sequences = await Promise.all(
     definitions.map((definition) => readSequence(db, workspaceId, definition)),

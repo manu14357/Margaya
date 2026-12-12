@@ -400,7 +400,9 @@ export async function resolveLineLots(
         })),
         madeOn: postingDate,
         supplierName:
-          document.kind === "receipt" && !workOrderId
+          document.kind === "receipt" &&
+          !workOrderId &&
+          document.purpose !== "customer_return"
             ? document.partnerName
             : null,
         sourceDocumentId: document.id,

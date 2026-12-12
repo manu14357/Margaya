@@ -5,6 +5,7 @@ import { enableAgentRunner, maintainAgentRuns } from "../ai-agent/runner";
 import { runAgentSchedules } from "../ai-agent/schedules";
 import { runEmbeddingIndexer } from "../ai-memory/indexer";
 import { runApiRequestLogRetention } from "../api-key/request-log";
+import { runForgottenClockOuts } from "../attendance/forgotten";
 import { runAuditLogRetention } from "../audit-log/retention";
 import {
   runAutomationDueDates,
@@ -20,6 +21,7 @@ import { pollIntakeMailboxes } from "../intake-email/poll-job";
 import { runStockBalanceCheck } from "../inventory-document/jobs";
 import { runStockLevelCheck } from "../inventory-stock/jobs";
 import { runExpiryNotices } from "../lot/expiry-notices";
+import { runMachineCleanup, runMachineWatch } from "../machine-signal/jobs";
 import { runMaintenancePlans } from "../maintenance/plans";
 import { deleteExpiredStates } from "../mcp/oauth-store";
 import { runMcpOauthCleanup } from "../mcp/tokens";
@@ -33,12 +35,17 @@ import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
 import { runOrderWatch } from "../purchase-order/jobs";
 import { runGaugeDueAlerts } from "../quality/jobs";
+import { runSalesOrderWatch } from "../sales-order/jobs";
+import { runQuoteExpiry } from "../sales-quote/jobs";
+import { runNightlyPlans, runPlanWatch } from "../schedule/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
+import { runSkillNotices } from "../skill/notices";
 import { sweepAbandonedUploads } from "../storage/upload-sweep";
 import { runExportCleanup } from "../task-export/cleanup";
 import { recoverExports } from "../task-export/runner";
 import { runTaskRecurrence } from "../task-recurrence/job";
+import { runWeekReminders } from "../time-week/notices";
 import { runTrashPurge } from "../trash/purge-job";
 import { sweepWebhookDeliveries } from "../webhook/dispatch/dispatcher";
 import { runWebhookRetention } from "../webhook/retention";
@@ -253,6 +260,21 @@ export function initializeScheduler(): void {
       withCheckIn("maintenance-plans", () => runMaintenancePlans()),
     ),
   );
+  // Machines that went quiet, running time that has waited and faults that
+  // last too long. One instance, by lease.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("machine-watch", () => runMachineWatch()),
+    ),
+  );
+  // Old signal ids, old machine history and unanswered running time.
+  jobs.push(
+    new Cron(
+      "33 2 * * *",
+      withCheckIn("machine-cleanup", () => runMachineCleanup()),
+    ),
+  );
   // Gauges entering their due-soon window get one calibration task
   // each. Leader-only through its job lease; a claimed gauge is not alerted
   // twice for the same due date.
@@ -270,12 +292,67 @@ export function initializeScheduler(): void {
       withCheckIn("purchasing-order-watch", () => runOrderWatch()),
     ),
   );
+  // Quotes whose last day is over in their workspace. Leader-only through
+  // its lease.
+  jobs.push(
+    new Cron(
+      "7 * * * *",
+      withCheckIn("sales-quote-expiry", () => runQuoteExpiry()),
+    ),
+  );
+  // Order lines promised for a day that passed tell the owner once per day
+  // promised, and approvals whose end no instance heard are settled.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "27 * * * *",
+      withCheckIn("sales-order-watch", () => runSalesOrderWatch()),
+    ),
+  );
   // Lots that expire soon: one notice a day per workspace, in its morning,
   // and each lot once. Leader-only through its lease.
   jobs.push(
     new Cron(
       "47 * * * *",
       withCheckIn("lots-expiry-notices", () => runExpiryNotices()),
+    ),
+  );
+  // Plans: every minute what an instance left behind, every hour the
+  // workspaces in which it is night. Leader-only through their leases.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("schedule-watch", () => runPlanWatch()),
+    ),
+  );
+  jobs.push(
+    new Cron(
+      "9 * * * *",
+      withCheckIn("schedule-nightly", () => runNightlyPlans()),
+    ),
+  );
+  // Skills that run out soon: the person and their manager, once per last
+  // day, in the workspace's morning. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "53 * * * *",
+      withCheckIn("people-skill-notices", () => runSkillNotices()),
+    ),
+  );
+  // Open attendance entries past the workspace's limit: the person and their
+  // manager are asked once. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "27 * * * *",
+      withCheckIn("attendance-forgotten", () => runForgottenClockOuts()),
+    ),
+  );
+  // Who hasn't handed in last week's hours: once a week per workspace, in
+  // its morning. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "7 * * * *",
+      withCheckIn("time-week-reminders", () => runWeekReminders()),
     ),
   );
   // Requeues exports a crash left behind and starts queued ones on this

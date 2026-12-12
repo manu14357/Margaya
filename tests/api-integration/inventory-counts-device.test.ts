@@ -363,7 +363,7 @@ describe("stock on a shared device", () => {
     expect(count?.status).toBe("counting");
   }, 180_000);
 
-  it("gives a device limited to projects no stock at all", async () => {
+  it("lets a device limited to projects look up and move, without quantities", async () => {
     const countId = await openCount();
     const { project } = await createProjectFixture({
       workspaceId,
@@ -375,20 +375,54 @@ describe("stock on a shared device", () => {
       projectIds: [project.id],
     });
     const base = `/api/inventory/${workspaceId}`;
+    // Nothing hides the numbers but the device: no blind count covers them.
+    await request(ownerCookie, "POST", `${base}/counts/${countId}/cancel`);
+    for (const path of [
+      "/scan?code=P-1",
+      `/scan/bins/${binA}`,
+      `/scan/items/${itemId}`,
+    ]) {
+      const response = await request(device, "GET", `${base}${path}`);
+      expect([response.status, path]).toEqual([200, path]);
+      const answer = (await response.json()) as Json;
+      for (const row of [...(answer.stock ?? []), ...(answer.places ?? [])]) {
+        expect(row.onHand).toBeNull();
+      }
+    }
+    const move = { itemId, siteId, fromBinId: binA, toBinId: binB };
+    const tooMuch = await request(device, "POST", `${base}/moves`, {
+      ...move,
+      quantity: "999999",
+    });
+    expect(tooMuch.status).toBe(422);
+    const refusal = (await tooMuch.json()) as Json;
+    expect(refusal.problems[0]).toMatchObject({
+      code: "negative_stock",
+      values: { onHand: null },
+    });
+    expect(refusal.problems[0].message).not.toContain("on hand");
+    const moved = await request(device, "POST", `${base}/moves`, {
+      ...move,
+      quantity: "1",
+    });
+    expect(moved.status).toBe(201);
+
+    // Counting, the documents and the stock list stay the office's.
+    const { id: document } = (await moved.json()) as Json;
     for (const [method, path, body] of [
-      ["GET", "/scan?code=P-1"],
-      ["GET", `/scan/bins/${binA}`],
       ["GET", "/counts"],
-      [
-        "POST",
-        "/moves",
-        { itemId, siteId, fromBinId: binA, toBinId: binB, quantity: "1" },
-      ],
+      ["GET", `/counts/${countId}/lines`],
       [
         "POST",
         `/counts/${countId}/entries`,
         { itemId, binId: binA, quantity: "1" },
       ],
+      ["GET", "/stock"],
+      ["GET", "/movements"],
+      ["GET", "/moves"],
+      ["GET", `/documents/${document}`],
+      ["POST", `/documents/${document}/void`, {}],
+      ["POST", "/adjustments", { ...move, quantity: "1" }],
     ] as [string, string, Json?][]) {
       const response = await request(device, method, `${base}${path}`, body);
       expect([response.status, path]).toEqual([403, path]);

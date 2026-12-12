@@ -15,6 +15,7 @@ import {
   workOrderOperationTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
+import { correctedSeconds, notCorrection } from "../time-entry/corrections";
 import type { WorkOrderRow } from "../work-order/service";
 import { AMOUNT_SCALE, isZero, minDecimal, negate } from "./amounts";
 import { orderCurrency, timePricing } from "./rates";
@@ -124,7 +125,7 @@ export async function unpricedTime(executor: Executor, orderId: string) {
     .select({
       id: timeEntryTable.id,
       operationId: timeEntryTable.operationId,
-      seconds: sql<number>`coalesce(${timeEntryTable.duration}, 0)::float8`,
+      seconds: correctedSeconds,
     })
     .from(timeEntryTable)
     .innerJoin(
@@ -135,7 +136,8 @@ export async function unpricedTime(executor: Executor, orderId: string) {
       and(
         eq(workOrderOperationTable.workOrderId, orderId),
         isNotNull(timeEntryTable.endTime),
-        sql`${timeEntryTable.duration} > 0`,
+        notCorrection,
+        sql`${correctedSeconds} > 0`,
         notExists(
           executor
             .select({ id: cost.id })

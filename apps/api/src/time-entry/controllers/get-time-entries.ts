@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import db from "../../database";
 import {
   timeEntryTable,
@@ -6,8 +6,9 @@ import {
   workCenterTable,
   workOrderOperationTable,
 } from "../../database/schema";
+import { signedEntryIds } from "../../time-week/guard";
 
-async function getTimeEntriesByTaskId(taskId: string) {
+async function getTimeEntriesByTaskId(taskId: string, workspaceId: string) {
   const timeEntries = await db
     .select({
       id: timeEntryTable.id,
@@ -24,6 +25,7 @@ async function getTimeEntriesByTaskId(taskId: string) {
       workKind: timeEntryTable.workKind,
       workCenterId: timeEntryTable.workCenterId,
       workCenterName: workCenterTable.name,
+      correctsId: timeEntryTable.correctsId,
       createdAt: timeEntryTable.createdAt,
       updatedAt: timeEntryTable.updatedAt,
     })
@@ -38,9 +40,13 @@ async function getTimeEntriesByTaskId(taskId: string) {
       eq(workCenterTable.id, timeEntryTable.workCenterId),
     )
     .where(eq(timeEntryTable.taskId, taskId))
-    .orderBy(timeEntryTable.startTime);
+    .orderBy(asc(timeEntryTable.startTime), asc(timeEntryTable.createdAt));
 
-  return timeEntries;
+  const signed = await signedEntryIds(db, workspaceId, timeEntries);
+  return timeEntries.map((entry) => ({
+    ...entry,
+    locked: signed.has(entry.id),
+  }));
 }
 
 export default getTimeEntriesByTaskId;

@@ -62,7 +62,7 @@ async function stopTimeEntry({
       });
       await settleOperationTime(
         { tx, afterCommit: (step) => void afterCommit.push(step) },
-        { entryIds: [timeEntryId], userId },
+        { entryIds: [timeEntryId], userId, stop: {} },
       );
     }
     return closed;

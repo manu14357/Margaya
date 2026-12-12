@@ -41,7 +41,7 @@ export const wallboardSlideInput = z
   .object({
     source: z.enum(WALLBOARD_SLIDE_SOURCES).openapi({
       description:
-        "board: the project's board (every column). view: a shared saved view of the project, shown in its own layout. work_center: what runs at a work center and what comes next, for the project's work orders (Production app).",
+        "board: the project's board (every column). view: a shared saved view of the project, shown in its own layout. work_center: what runs at a work center and what comes next, for the project's work orders (Production app). schedule: the same for every work center, with the times the plan starts them (Scheduling app).",
     }),
     viewId: z.string().min(1).max(128).nullable().optional().openapi({
       description:

@@ -2,7 +2,11 @@ import { and, eq, inArray } from "drizzle-orm";
 import db from "../database";
 import { pageTable, projectTable, whiteboardTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
+import { MACHINE_AUDIT_EVENTS } from "../machine-signal/audit";
 import { MAINTENANCE_AUDIT_EVENTS } from "../maintenance/audit";
+import { SCHEDULE_AUDIT_EVENTS } from "../schedule/audit";
+import { SERVICE_JOB_AUDIT_EVENTS } from "../service-job/audit";
+import { SERVICE_RETURN_AUDIT_EVENTS } from "../service-return/audit";
 import {
   BOARD_LIFECYCLE_EVENTS,
   boardLifecycleActions,
@@ -257,9 +261,17 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
   ),
   // Maintenance orders (maintenance/audit.ts).
   ...MAINTENANCE_AUDIT_EVENTS,
+  // Machines that send signals (machine-signal/audit.ts).
+  ...MACHINE_AUDIT_EVENTS,
+  // Service jobs and the Service settings (service-job/audit.ts).
+  ...SERVICE_JOB_AUDIT_EVENTS,
+  // Customer units and returns (service-return/audit.ts).
+  ...SERVICE_RETURN_AUDIT_EVENTS,
   // Work instructions (work-instruction/audit.ts).
   ...WORK_INSTRUCTION_AUDIT_EVENTS,
   ...WORK_ORDER_AUDIT_EVENTS,
+  // The plan's settings and hours (schedule/audit.ts).
+  ...SCHEDULE_AUDIT_EVENTS,
   "workspace.created": async (data) => {
     const workspaceId = str(data.workspaceId);
     if (!workspaceId) return null;

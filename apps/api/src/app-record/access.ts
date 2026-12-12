@@ -14,6 +14,7 @@ import {
   type AppRecordSummary,
   type AppRecordType,
   getAppRecordType,
+  isTypeInApps,
   type RecordViewer,
   visibleSummaries,
 } from "./registry";
@@ -21,6 +22,17 @@ import {
 export const RECORD_NOT_FOUND =
   "Record not found, or not in a workspace you can reach";
 const UNKNOWN_TYPE = "Unknown record type";
+
+/** 403 APP_DISABLED while every app the type belongs to is off. */
+export async function assertRecordTypeOn(
+  workspaceId: string,
+  definition: Pick<AppRecordType, "appKey" | "otherAppKeys">,
+): Promise<void> {
+  for (const key of [definition.appKey, ...(definition.otherAppKeys ?? [])]) {
+    if (await isWorkspaceAppEnabled(workspaceId, key)) return;
+  }
+  throw appDisabledError(definition.appKey);
+}
 
 export type RecordAccess = {
   definition: AppRecordType;
@@ -115,9 +127,7 @@ export async function assertRecordAccess(
   if (!(await hasWorkspacePermission(c, definition.permissions[input.need]))) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
   }
-  if (!(await isWorkspaceAppEnabled(input.workspaceId, definition.appKey))) {
-    throw appDisabledError(definition.appKey);
-  }
+  await assertRecordTypeOn(input.workspaceId, definition);
   const loaded = (
     await definition.load(input.workspaceId, [input.recordId])
   ).get(input.recordId);
@@ -147,7 +157,7 @@ export async function readableRecordTypes(
   return definitions.filter(
     (definition) =>
       !(onDevice && definition.appKey === "inventory") &&
-      enabledApps.includes(definition.appKey) &&
+      isTypeInApps(definition, enabledApps) &&
       can(definition.permissions.read),
   );
 }

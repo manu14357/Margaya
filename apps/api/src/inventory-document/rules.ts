@@ -14,6 +14,7 @@ import {
   loadBins,
   loadStockItems,
   loadStockSites,
+  type StockBin,
   type StockItem,
   stockItemLabel,
 } from "../inventory/catalog";
@@ -247,8 +248,13 @@ export async function holdProblems(
       });
     }
   }
-  // Putting passed stock away is what the location is for.
-  if (document.kind === "transfer" && document.purpose !== "put_away") {
+  // Putting passed stock away is what the location is for, and so is putting
+  // back what the return of a customer decided on.
+  if (
+    document.kind === "transfer" &&
+    document.purpose !== "put_away" &&
+    document.sourceType !== "service_return"
+  ) {
     for (const line of lines) {
       const from = line.fromBinId ? bins.get(line.fromBinId) : null;
       if (!from || from.nettable) continue;
@@ -344,10 +350,35 @@ export async function documentProblems(
   return problems;
 }
 
+/** The site's inspection location, while it can hold stock back. */
+export async function inspectionBin(
+  executor: Executor,
+  workspaceId: string,
+  siteId: string,
+): Promise<StockBin | null> {
+  const [site] = await executor
+    .select({ binId: inventorySiteSettingsTable.inspectionBinId })
+    .from(inventorySiteSettingsTable)
+    .where(
+      and(
+        eq(inventorySiteSettingsTable.workspaceId, workspaceId),
+        eq(inventorySiteSettingsTable.siteId, siteId),
+      ),
+    )
+    .limit(1);
+  if (!site?.binId) return null;
+  const bins = await loadBins(executor, workspaceId, [site.binId]);
+  const bin = bins.get(site.binId);
+  return bin && bin.siteId === siteId && bin.active && !bin.nettable
+    ? bin
+    : null;
+}
+
 /**
  * Receipt lines whose item is inspected on arrival at this site, the bin
  * they wait in, and a problem when the site has none. Opening stock is
- * never inspected, and neither is an item that is not kept in stock.
+ * never inspected, and neither is an item that is not kept in stock. What a
+ * customer sent back is judged by its return, not by an inspection here.
  */
 export async function inspectedOnArrival(
   executor: Executor,
@@ -366,7 +397,8 @@ export async function inspectedOnArrival(
   if (
     document.kind !== "receipt" ||
     !document.siteId ||
-    document.purpose === "opening_stock"
+    document.purpose === "opening_stock" ||
+    document.sourceType === "service_return"
   ) {
     return none;
   }
@@ -393,26 +425,11 @@ export async function inspectedOnArrival(
     (line) => (items.get(line.itemId ?? "")?.tracking ?? "none") !== "none",
   );
   if (waiting.length === 0) return none;
-  const [site] = await executor
-    .select({ binId: inventorySiteSettingsTable.inspectionBinId })
-    .from(inventorySiteSettingsTable)
-    .where(
-      and(
-        eq(inventorySiteSettingsTable.workspaceId, document.workspaceId),
-        eq(inventorySiteSettingsTable.siteId, document.siteId),
-      ),
-    )
-    .limit(1);
-  const bins = await loadBins(
+  const usable = await inspectionBin(
     executor,
     document.workspaceId,
-    site?.binId ? [site.binId] : [],
+    document.siteId,
   );
-  const bin = site?.binId ? bins.get(site.binId) : undefined;
-  const usable =
-    bin && bin.siteId === document.siteId && bin.active && !bin.nettable
-      ? bin
-      : null;
   return {
     lineIds: new Set(waiting.map((line) => line.id)),
     binId: usable?.id ?? null,

@@ -37,6 +37,7 @@ import {
   finishRoute,
   mineRoute,
   operationRoute,
+  orderStopsRoute,
   pauseRoute,
   queueRoute,
   reopenRoute,
@@ -45,11 +46,13 @@ import {
   scanRoute,
   startRoute,
   stepRoute,
+  stopReasonRoute,
   unitRoute,
   workCentersRoute,
 } from "./routes";
 import { scanOnFloor } from "./scan";
 import { answerStep } from "./steps";
+import { explainStop, openStop, orderStops } from "./stops";
 import { unitTraveler } from "./traveler";
 
 // Mounted at /production. Paths: /{workspaceId}/floor….
@@ -212,8 +215,40 @@ const router = apiRouter<BaseVariables>()
     await post(c, "pause", call, (context) =>
       pauseOperation(context, { ...call, kind, at }),
     );
-    const { operation } = await stateOf(call.operationId);
-    return c.json({ status: operation.status }, 200);
+    const [{ operation }, stop] = await Promise.all([
+      stateOf(call.operationId),
+      openStop(call.operationId, {
+        userId: call.userId,
+        mayExplainOthers: false,
+      }),
+    ]);
+    return c.json(
+      {
+        status: operation.status,
+        stopId: stop?.canExplain ? stop.id : null,
+      },
+      200,
+    );
+  })
+  .openapi(stopReasonRoute, async (c) => {
+    const call = callOf(c, c.req.valid("param"));
+    const { occurredAt, stopId, ...reason } = c.req.valid("json");
+    const at = doneAt(occurredAt);
+    const mayExplainOthers = await mayUpdate(c);
+    const stop = await post(c, "stop_reason", call, (context) =>
+      explainStop(context, { ...call, stopId, reason, mayExplainOthers, at }),
+    );
+    return c.json({ stopId: stop?.id ?? null }, 200);
+  })
+  .openapi(orderStopsRoute, async (c) => {
+    const { workspaceId, orderId } = c.req.valid("param");
+    return c.json(
+      await orderStops(workspaceId, orderId, {
+        userId: c.get("userId") as string,
+        mayExplainOthers: await mayUpdate(c),
+      }),
+      200,
+    );
   })
   .openapi(reportRoute, async (c) => {
     const call = callOf(c, c.req.valid("param"));

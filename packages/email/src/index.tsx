@@ -44,6 +44,7 @@ export type {
 } from "./templates/notification-batch";
 export type {
   DigestBrief,
+  DigestLateOrder,
   DigestMention,
   DigestProjectUpdate,
   DigestTask,

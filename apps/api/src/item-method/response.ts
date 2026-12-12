@@ -145,6 +145,7 @@ export const itemMethodOperationSchema = z
       })
       .nullable(),
     workInstructionRequired: z.boolean(),
+    skill: namedRef.nullable(),
     steps: z.array(itemOperationStepSchema),
     tools: z.array(itemOperationToolSchema),
     parameters: z.array(itemOperationParameterSchema),

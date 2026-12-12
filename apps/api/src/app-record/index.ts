@@ -36,13 +36,10 @@ import {
 } from "../utils/require-workspace-permission";
 import { validateAndParseDate } from "../utils/validate-dates";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import {
-  appDisabledError,
-  enabledWorkspaceApps,
-  isWorkspaceAppEnabled,
-} from "../workspace-app/gate";
+import { enabledWorkspaceApps } from "../workspace-app/gate";
 import {
   assertRecordAccess,
+  assertRecordTypeOn,
   readableRecordTypes,
   recordViewer,
 } from "./access";
@@ -388,9 +385,7 @@ const appRecord = apiRouter<Variables>()
     if (!(await hasWorkspacePermission(c, definition.permissions.read))) {
       throw new HTTPException(403, { message: "Insufficient permissions" });
     }
-    if (!(await isWorkspaceAppEnabled(workspaceId, definition.appKey))) {
-      throw appDisabledError(definition.appKey);
-    }
+    await assertRecordTypeOn(workspaceId, definition);
     const { columns, rows, fileName } = definition.exportList;
     const viewer = await recordViewer(c.get("userId"), workspaceId);
     const capped = await viewer.cappedProjectIds?.(definition.permissions.read);

@@ -2,16 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
+import { type ShareLinkKind, shareLinkTable } from "../database/schema";
+import { recordEvent } from "../record-event";
 import {
-  purchasingSettingsTable,
-  type ShareLinkKind,
-  shareLinkTable,
-} from "../database/schema";
-import { isPurchasingAppOn, recordEvent } from "../purchasing/platform";
-import {
-  PURCHASE_ORDER_RECORD_TYPE,
-  SUPPLIER_QUOTE_RECORD_TYPE,
-} from "../purchasing/types";
+  isLinkKindOn,
+  isSharedRecordType,
+  SHARE_LINK_TARGETS,
+  sharedRecord,
+} from "./registry";
 
 // Links for people outside the workspace. The rules every kind follows:
 //
@@ -40,21 +38,6 @@ const MAX_LIVE_LINKS = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Reloads within this time count as one visit. */
 const VISIT_MINUTES = 5;
-
-/** Where each kind opens in the web app, and the record it is about. */
-export const SHARE_LINK_TARGETS: Record<
-  ShareLinkKind,
-  { path: string; recordType: string }
-> = {
-  supplier_quote: {
-    path: "/supplier-quote",
-    recordType: SUPPLIER_QUOTE_RECORD_TYPE,
-  },
-  po_ack: {
-    path: "/order-confirmation",
-    recordType: PURCHASE_ORDER_RECORD_TYPE,
-  },
-};
 
 const LINK_UNAVAILABLE = "This link isn't available";
 
@@ -91,6 +74,8 @@ export async function createShareLink(
     recordId: string;
     recipientName?: string | null;
     recipientEmail?: string | null;
+    /** Order status pages and portals only: whether the page has prices. */
+    showPrices?: boolean;
     /** 1 to 365; the workspace's own default when left out. */
     expiresInDays?: number | null;
   },
@@ -102,14 +87,13 @@ export async function createShareLink(
     });
   }
   let days = input.expiresInDays ?? null;
-  if (days === null) {
-    const [settings] = await tx
-      .select({ days: purchasingSettingsTable.shareLinkDays })
-      .from(purchasingSettingsTable)
-      .where(eq(purchasingSettingsTable.workspaceId, input.workspaceId))
-      .limit(1);
-    days = settings?.days ?? DEFAULT_LINK_DAYS;
+  if (days === null && isSharedRecordType(input.recordType)) {
+    days = await sharedRecord(input.recordType).defaultDays(
+      tx,
+      input.workspaceId,
+    );
   }
+  days ??= DEFAULT_LINK_DAYS;
   if (!Number.isInteger(days) || days < 1 || days > MAX_LINK_DAYS) {
     throw new HTTPException(400, {
       message: `expiresInDays: from 1 to ${MAX_LINK_DAYS}`,
@@ -143,6 +127,7 @@ export async function createShareLink(
       recordType: input.recordType,
       recordId: input.recordId,
       tokenHash: hashToken(token),
+      showPrices: input.showPrices ?? false,
       recipientName: input.recipientName?.trim() || null,
       recipientEmail: input.recipientEmail?.trim() || null,
       expiresAt,
@@ -225,7 +210,7 @@ export async function resolveShareLink(
       ),
     )
     .limit(1);
-  if (!link || !(await isPurchasingAppOn(link.workspaceId))) {
+  if (!link || !(await isLinkKindOn(link.workspaceId, kind))) {
     throw shareLinkUnavailable();
   }
   return link;
@@ -288,6 +273,7 @@ export async function listShareLinks(input: {
     .select({
       id: shareLinkTable.id,
       kind: shareLinkTable.kind,
+      showPrices: shareLinkTable.showPrices,
       recipientName: shareLinkTable.recipientName,
       recipientEmail: shareLinkTable.recipientEmail,
       expiresAt: shareLinkTable.expiresAt,

@@ -7,6 +7,8 @@ vi.mock("../../../apps/api/src/database", () => {
   const db = {
     select: (...args: unknown[]) => mockSelect(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
+    // Corrections of the entry are dropped before it changes.
+    delete: () => ({ where: async () => [] }),
     // The edit and its costing run in one transaction on the same handle.
     transaction: (run: (tx: unknown) => unknown) => run(db),
   };

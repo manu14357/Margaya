@@ -19,11 +19,16 @@ import { recordEvent } from "../inventory/platform";
 import { STOCK_COUNT_RECORD_TYPE } from "../inventory/types";
 import { isTracked } from "../lot/service";
 import {
+  type CellProblem,
+  CodedError,
+  cellProblem,
   type ImportColumn,
+  ImportRowError,
   parseImportTable,
   type RecordImportDefinition,
   runRecordImport,
-} from "../record-import/service";
+  thrownProblem,
+} from "../record-import";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { maySeeExpected, type StockViewer } from "./access";
 import { announceCount } from "./announce";
@@ -234,26 +239,27 @@ function revisionOf(
   revision: string,
   binKey: string,
   namesRevision: boolean,
-): StockItem | string {
+): StockItem | CellProblem {
   const items = context.items.get(number.toLowerCase()) ?? [];
-  if (items.length === 0) return "Item not found";
+  if (items.length === 0) {
+    return cellProblem("item", "not_found", { value: number });
+  }
   if (namesRevision && revision) {
     return (
       items.find(
         (item) => item.revision.toLowerCase() === revision.toLowerCase(),
-      ) ?? "This item has no such revision"
+      ) ?? cellProblem("revision", "revision_unknown", { number, revision })
     );
   }
   const listed = items.filter((item) =>
     context.listed.has(key(item.id, binKey)),
   );
   if (listed.length === 1 && listed[0]) return listed[0];
-  if (listed.length > 1) return "Say which revision was counted";
+  const unclear = cellProblem("revision", "revision_needed", { number });
+  if (listed.length > 1) return unclear;
   return (
     items.find((item) => context.current.has(item.id)) ??
-    (items.length === 1 && items[0]
-      ? items[0]
-      : "Say which revision was counted")
+    (items.length === 1 && items[0] ? items[0] : unclear)
   );
 }
 
@@ -319,15 +325,12 @@ export async function importCount(input: {
       return importContext(count, named("item"), named("lot").filter(Boolean));
     },
     check: (cells, context, present) => {
-      const problems: { column: string | null; message: string }[] = [];
+      const problems: CellProblem[] = [];
       const binId = cells.bin
         ? (context.bins.get(cells.bin.toLowerCase()) ?? null)
         : null;
       if (cells.bin && !binId) {
-        problems.push({
-          column: "bin",
-          message: "This site has no stock location with that code",
-        });
+        problems.push(cellProblem("bin", "not_found", { value: cells.bin }));
       }
       const item = cells.item
         ? revisionOf(
@@ -337,33 +340,27 @@ export async function importCount(input: {
             binId ?? "",
             present.has("revision"),
           )
-        : "Name the item";
-      if (typeof item === "string") {
-        problems.push({ column: "item", message: item });
-      }
+        : cellProblem("item", "required");
+      if ("code" in item) problems.push(item);
       // "Not counted" is an empty cell; only a number is a result.
       const counted = cells.counted.replace(/\s/g, "");
       let quantity = "0";
       if (counted) {
         if (!isDecimalString(counted) || counted.startsWith("-")) {
-          problems.push({
-            column: "counted",
-            message:
-              "Enter a number, zero or more, with a dot for decimals, or leave it empty",
-          });
-        } else if (typeof item !== "string") {
+          problems.push(cellProblem("counted", "zero_or_more"));
+        } else if (!("code" in item)) {
           try {
             quantity = checkedResult(counted, item);
           } catch (error) {
             if (!(error instanceof HTTPException)) throw error;
-            problems.push({ column: "counted", message: error.message });
+            problems.push(thrownProblem("counted", error));
           }
         }
       }
       if (cells.note.length > 500) {
-        problems.push({ column: "note", message: "At most 500 characters" });
+        problems.push(cellProblem("note", "too_long", { max: 500 }));
       }
-      if (problems.length > 0 || typeof item === "string") {
+      if (problems.length > 0 || "code" in item) {
         return { ok: false, problems };
       }
       const lotId = cells.lot
@@ -371,16 +368,16 @@ export async function importCount(input: {
         : null;
       // An empty result needs no lot: nothing is written for the row.
       const lotProblem = !isTracked(item)
-        ? cells.lot && "This item is not tracked by batch or serial number"
+        ? cells.lot && cellProblem("lot", "not_tracked", { item: item.number })
         : !cells.lot
-          ? counted && "Name the batch or serial number that was counted"
+          ? counted && cellProblem("lot", "lot_missing", { item: item.number })
           : !lotId &&
-            "This item has no such lot. Add it while counting on the Scan page";
+            cellProblem("lot", "lot_unknown", {
+              item: item.number,
+              lot: cells.lot,
+            });
       if (lotProblem) {
-        return {
-          ok: false,
-          problems: [{ column: "lot", message: lotProblem }],
-        };
+        return { ok: false, problems: [lotProblem] };
       }
       const line = context.lines.get(
         lineKey(item.id, binId ?? "", lotId ?? ""),
@@ -395,11 +392,23 @@ export async function importCount(input: {
       };
       if (!counted) return { ok: true, action: "skip", value };
       if (!line) {
-        const refusal =
-          notStockedProblem(item)?.message ??
-          scopeRefusal(count.scope, context.scopeBins, item, binId, cells.bin);
+        if (notStockedProblem(item)) {
+          return {
+            ok: false,
+            problems: [
+              cellProblem("item", "not_kept_in_stock", { item: item.number }),
+            ],
+          };
+        }
+        const refusal = scopeRefusal(
+          count.scope,
+          context.scopeBins,
+          item,
+          binId,
+          cells.bin,
+        );
         return refusal
-          ? { ok: false, problems: [{ column: "item", message: refusal }] }
+          ? { ok: false, problems: [thrownProblem("item", refusal)] }
           : { ok: true, action: "create", value };
       }
       const same =
@@ -426,9 +435,7 @@ export async function importCount(input: {
         for (const { value, line: fileRow } of ordered) {
           const item = items.get(value.itemId);
           if (!item) {
-            throw new HTTPException(400, {
-              message: `Row ${fileRow}: Item not found`,
-            });
+            throw new ImportRowError(fileRow, new CodedError("invalid"));
           }
           const binKey = value.binId ?? "";
           const lotKey = value.lotId ?? "";
@@ -457,9 +464,7 @@ export async function importCount(input: {
               lineId = found.line.id;
             } catch (error) {
               if (!(error instanceof HTTPException)) throw error;
-              throw new HTTPException(error.status, {
-                message: `Row ${fileRow}: ${error.message}`,
-              });
+              throw new ImportRowError(fileRow, error);
             }
             created += 1;
           } else {

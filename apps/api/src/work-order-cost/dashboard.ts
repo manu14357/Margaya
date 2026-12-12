@@ -22,6 +22,7 @@ import {
   workOrderDependencyTable,
   workOrderOperationTable,
   workOrderQuantityTable,
+  workOrderStopTable,
   workOrderTable,
 } from "../database/schema";
 import { notHiddenProject } from "../project/visibility";
@@ -51,6 +52,7 @@ const orders = workOrderTable;
 const cost = workOrderCostTable;
 const report = workOrderQuantityTable;
 const operation = workOrderOperationTable;
+const stop = workOrderStopTable;
 
 const SOON_DAYS = 7;
 const LATE_ORDERS = 10;
@@ -126,163 +128,204 @@ export async function productionDashboard(
     .having(sql`${left} <> 0`)
     .as("held");
 
-  const [[counts], late, finished, output, scrap, hours, inProgress, spent] =
-    await Promise.all([
-      db
-        .select({
-          draft: sql<number>`count(*) filter (where ${orders.status} = 'draft')::int`,
-          open: sql<number>`count(*) filter (where ${open})::int`,
-          running: sql<number>`count(*) filter (where ${orders.status} = 'in_progress')::int`,
-          late: sql<number>`count(*) filter (where ${open} and ${orders.dueDate} < ${today}::date)::int`,
-          dueSoon: sql<number>`count(*) filter (where ${open} and ${orders.dueDate} between ${today}::date and ${soon}::date)::int`,
-          toClose: sql<number>`count(*) filter (where ${orders.status} = 'completed')::int`,
-        })
-        .from(orders)
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .where(mine),
-      db
-        .select({
-          id: orders.id,
-          number: orders.number,
-          status: orders.status,
-          dueDate: sql<string>`${orders.dueDate}::text`,
-          quantity: sql<string>`trim_scale(${orders.quantity})::text`,
-          completed: sql<string>`trim_scale(${orders.completedQuantity})::text`,
-          item: itemTable.name,
-          unit: unitTable.code,
-        })
-        .from(orders)
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
-        .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
-        .where(and(mine, open, sql`${orders.dueDate} < ${today}::date`))
-        .orderBy(asc(orders.dueDate), asc(orders.number))
-        .limit(LATE_ORDERS + 1),
-      db
-        .select({
-          bucket: completedOn.as("bucket"),
-          onTime: sql<number>`count(*) filter (where ${onTime})::int`,
-          late: sql<number>`count(*) filter (where not ${onTime})::int`,
-        })
-        .from(orders)
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .where(
-          and(
-            mine,
-            inArray(orders.status, ["completed", "closed"]),
-            sql`${orders.completedAt} >= ${since.toISOString()}::timestamptz`,
+  const [
+    [counts],
+    late,
+    finished,
+    output,
+    scrap,
+    hours,
+    stops,
+    inProgress,
+    spent,
+  ] = await Promise.all([
+    db
+      .select({
+        draft: sql<number>`count(*) filter (where ${orders.status} = 'draft')::int`,
+        open: sql<number>`count(*) filter (where ${open})::int`,
+        running: sql<number>`count(*) filter (where ${orders.status} = 'in_progress')::int`,
+        late: sql<number>`count(*) filter (where ${open} and ${orders.dueDate} < ${today}::date)::int`,
+        dueSoon: sql<number>`count(*) filter (where ${open} and ${orders.dueDate} between ${today}::date and ${soon}::date)::int`,
+        toClose: sql<number>`count(*) filter (where ${orders.status} = 'completed')::int`,
+      })
+      .from(orders)
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .where(mine),
+    db
+      .select({
+        id: orders.id,
+        number: orders.number,
+        status: orders.status,
+        dueDate: sql<string>`${orders.dueDate}::text`,
+        quantity: sql<string>`trim_scale(${orders.quantity})::text`,
+        completed: sql<string>`trim_scale(${orders.completedQuantity})::text`,
+        item: itemTable.name,
+        unit: unitTable.code,
+      })
+      .from(orders)
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
+      .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+      .where(and(mine, open, sql`${orders.dueDate} < ${today}::date`))
+      .orderBy(asc(orders.dueDate), asc(orders.number))
+      .limit(LATE_ORDERS + 1),
+    db
+      .select({
+        bucket: completedOn.as("bucket"),
+        onTime: sql<number>`count(*) filter (where ${onTime})::int`,
+        late: sql<number>`count(*) filter (where not ${onTime})::int`,
+      })
+      .from(orders)
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .where(
+        and(
+          mine,
+          inArray(orders.status, ["completed", "closed"]),
+          sql`${orders.completedAt} >= ${since.toISOString()}::timestamptz`,
+        ),
+      )
+      .groupBy(sql`bucket`),
+    db
+      .select({
+        bucket: reportedOn.as("bucket"),
+        unit: unitTable.code,
+        quantity: pieces,
+      })
+      .from(report)
+      .innerJoin(operation, eq(operation.id, report.operationId))
+      .innerJoin(orders, eq(orders.id, report.workOrderId))
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
+      .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+      .where(
+        and(
+          mine,
+          stands,
+          eq(report.kind, "good"),
+          leavesOrder,
+          sql`${report.recordedAt} >= ${since.toISOString()}::timestamptz`,
+        ),
+      )
+      .groupBy(sql`bucket`, unitTable.code),
+    db
+      .select({
+        reasonId: report.reasonId,
+        reason: productionReasonTable.name,
+        unit: unitTable.code,
+        quantity: pieces,
+      })
+      .from(report)
+      .innerJoin(orders, eq(orders.id, report.workOrderId))
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
+      .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+      .leftJoin(
+        productionReasonTable,
+        eq(productionReasonTable.id, report.reasonId),
+      )
+      .where(
+        and(
+          mine,
+          stands,
+          eq(report.kind, "scrap"),
+          sql`${report.recordedAt} >= ${since.toISOString()}::timestamptz`,
+        ),
+      )
+      .groupBy(report.reasonId, productionReasonTable.name, unitTable.code)
+      .orderBy(desc(sql`sum(${report.quantity})`)),
+    db
+      .select({
+        workCenterId: workCenterTable.id,
+        name: workCenterTable.name,
+        labourSeconds: sql<number>`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.workKind} is distinct from 'machine'), 0)::float8`,
+        machineSeconds: sql<number>`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.workKind} = 'machine'), 0)::float8`,
+      })
+      .from(timeEntryTable)
+      .innerJoin(operation, eq(operation.id, timeEntryTable.operationId))
+      .innerJoin(orders, eq(orders.id, operation.workOrderId))
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .leftJoin(
+        workCenterTable,
+        eq(
+          workCenterTable.id,
+          sql`coalesce(${timeEntryTable.workCenterId}, ${operation.workCenterId})`,
+        ),
+      )
+      .where(
+        and(
+          mine,
+          sql`${timeEntryTable.endTime} is not null`,
+          // time_entry keeps UTC without a zone.
+          sql`${timeEntryTable.startTime} >= ${since.toISOString()}::timestamptz at time zone 'UTC'`,
+        ),
+      )
+      .groupBy(workCenterTable.id, workCenterTable.name)
+      .orderBy(desc(sql`sum(${timeEntryTable.duration})`)),
+    // A renamed reason counts with its new name; one that was removed
+    // keeps the name it had.
+    db
+      .select({
+        reason: sql<
+          string | null
+        >`coalesce(${productionReasonTable.name}, ${stop.reasonName})`.as(
+          "stop_reason",
+        ),
+        stops: sql<number>`count(*)::int`,
+        seconds:
+          sql<number>`sum(extract(epoch from coalesce(${stop.resumedAt}, now()) - ${stop.stoppedAt}))::float8`.as(
+            "stop_seconds",
           ),
-        )
-        .groupBy(sql`bucket`),
-      db
-        .select({
-          bucket: reportedOn.as("bucket"),
-          unit: unitTable.code,
-          quantity: pieces,
-        })
-        .from(report)
-        .innerJoin(operation, eq(operation.id, report.operationId))
-        .innerJoin(orders, eq(orders.id, report.workOrderId))
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
-        .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
-        .where(
-          and(
-            mine,
-            stands,
-            eq(report.kind, "good"),
-            leavesOrder,
-            sql`${report.recordedAt} >= ${since.toISOString()}::timestamptz`,
-          ),
-        )
-        .groupBy(sql`bucket`, unitTable.code),
-      db
-        .select({
-          reasonId: report.reasonId,
-          reason: productionReasonTable.name,
-          unit: unitTable.code,
-          quantity: pieces,
-        })
-        .from(report)
-        .innerJoin(orders, eq(orders.id, report.workOrderId))
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .innerJoin(itemTable, eq(itemTable.id, orders.itemId))
-        .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
-        .leftJoin(
-          productionReasonTable,
-          eq(productionReasonTable.id, report.reasonId),
-        )
-        .where(
-          and(
-            mine,
-            stands,
-            eq(report.kind, "scrap"),
-            sql`${report.recordedAt} >= ${since.toISOString()}::timestamptz`,
-          ),
-        )
-        .groupBy(report.reasonId, productionReasonTable.name, unitTable.code)
-        .orderBy(desc(sql`sum(${report.quantity})`)),
-      db
-        .select({
-          workCenterId: workCenterTable.id,
-          name: workCenterTable.name,
-          labourSeconds: sql<number>`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.workKind} is distinct from 'machine'), 0)::float8`,
-          machineSeconds: sql<number>`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.workKind} = 'machine'), 0)::float8`,
-        })
-        .from(timeEntryTable)
-        .innerJoin(operation, eq(operation.id, timeEntryTable.operationId))
-        .innerJoin(orders, eq(orders.id, operation.workOrderId))
-        .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-        .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-        .leftJoin(
-          workCenterTable,
-          eq(
-            workCenterTable.id,
-            sql`coalesce(${timeEntryTable.workCenterId}, ${operation.workCenterId})`,
-          ),
-        )
-        .where(
-          and(
-            mine,
-            sql`${timeEntryTable.endTime} is not null`,
-            // time_entry keeps UTC without a zone.
-            sql`${timeEntryTable.startTime} >= ${since.toISOString()}::timestamptz at time zone 'UTC'`,
-          ),
-        )
-        .groupBy(workCenterTable.id, workCenterTable.name)
-        .orderBy(desc(sql`sum(${timeEntryTable.duration})`)),
-      reader.costs
-        ? db
-            .select({
-              currency: held.currency,
-              amount: sql<string>`trim_scale(sum(${held.amount}))::text`,
-              orders: sql<number>`count(*)::int`,
-            })
-            .from(held)
-            .groupBy(held.currency)
-            .orderBy(asc(held.currency))
-        : null,
-      reader.costs
-        ? db
-            .select({
-              currency: cost.currency,
-              kind: cost.kind,
-              amount: sql<string>`trim_scale(sum(${cost.amount}))::text`,
-            })
-            .from(cost)
-            .innerJoin(orders, eq(orders.id, cost.workOrderId))
-            .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
-            .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-            .where(and(mine, sql`${cost.entryDate} >= ${from}::date`))
-            .groupBy(cost.currency, cost.kind)
-            .orderBy(asc(cost.currency))
-        : null,
-    ]);
+      })
+      .from(stop)
+      .innerJoin(operation, eq(operation.id, stop.operationId))
+      .innerJoin(orders, eq(orders.id, operation.workOrderId))
+      .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+      .leftJoin(
+        productionReasonTable,
+        eq(productionReasonTable.id, stop.reasonId),
+      )
+      .where(
+        and(
+          mine,
+          sql`${stop.stoppedAt} >= ${since.toISOString()}::timestamptz`,
+        ),
+      )
+      .groupBy(sql`stop_reason`)
+      .orderBy(sql`stop_seconds desc`),
+    reader.costs
+      ? db
+          .select({
+            currency: held.currency,
+            amount: sql<string>`trim_scale(sum(${held.amount}))::text`,
+            orders: sql<number>`count(*)::int`,
+          })
+          .from(held)
+          .groupBy(held.currency)
+          .orderBy(asc(held.currency))
+      : null,
+    reader.costs
+      ? db
+          .select({
+            currency: cost.currency,
+            kind: cost.kind,
+            amount: sql<string>`trim_scale(sum(${cost.amount}))::text`,
+          })
+          .from(cost)
+          .innerJoin(orders, eq(orders.id, cost.workOrderId))
+          .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
+          .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+          .where(and(mine, sql`${cost.entryDate} >= ${from}::date`))
+          .groupBy(cost.currency, cost.kind)
+          .orderBy(asc(cost.currency))
+      : null,
+  ]);
 
   // The most used unit first; a page shows one unit at a time.
   const units = new Map<string, number>();
@@ -308,6 +351,7 @@ export async function productionDashboard(
     units: [...units].sort((a, b) => b[1] - a[1]).map(([code]) => code),
     output,
     scrapByReason: topPerUnit(scrap),
+    stopsByReason: stops.slice(0, TOP_REASONS),
     hoursByWorkCenter: hours.slice(0, TOP_CENTERS),
     moreWorkCenters: hours.length > TOP_CENTERS,
     costs: inProgress && spent ? { inProgress, byKind: spent } : null,

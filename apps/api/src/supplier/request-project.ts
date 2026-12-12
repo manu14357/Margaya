@@ -28,7 +28,12 @@ const TEMPLATE_ID = "procurement";
 /** Most key suffixes tried before giving up (PUR, PUR2 ... PUR50). */
 const MAX_SLUG_TRIES = 50;
 
-async function freeSlug(tx: Transaction, workspaceId: string, base: string) {
+/** `base`, or `base2`, `base3` … when projects use it already. */
+export async function freeSlug(
+  tx: Transaction,
+  workspaceId: string,
+  base: string,
+) {
   const rows = await tx
     .select({ slug: sql<string>`lower(${projectTable.slug})` })
     .from(projectTable)

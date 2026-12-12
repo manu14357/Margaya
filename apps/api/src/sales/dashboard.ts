@@ -1,0 +1,309 @@
+import { roundDecimal } from "@margaya/apps";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  ne,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import db from "../database";
+import {
+  customerTable,
+  inventoryDocumentLineTable,
+  inventoryDocumentTable,
+  itemTable,
+  projectTable,
+  salesInvoiceLineTable,
+  salesInvoiceTable,
+  salesOpportunityTable,
+  salesOrderLineTable,
+  salesOrderTable,
+  salesQuoteTable,
+  taskTable,
+  unitTable,
+  userTable,
+} from "../database/schema";
+import { notHiddenProject } from "../project/visibility";
+import { monthsBack } from "../purchase-order/dashboard";
+import { currencyDigits } from "../purchase-order/money";
+import { itemNumber } from "../purchase-order/snapshot";
+import {
+  isLateLine,
+  isOpenOrder,
+  linePromised,
+  lineStillToShip,
+} from "../sales-order/queries";
+import { quantityToShip } from "../sales-order/status";
+import { workspaceToday } from "../utils/timezone";
+import { SALES_ORDER_RECORD_TYPE } from "./types";
+
+// The sales dashboard: how far deals got, what is still to ship, what is
+// late, and what was shipped and invoiced by month. Amounts are before tax and
+// one currency at a time: currencies are never added together.
+
+const LATE_LINES = 20;
+
+const orders = salesOrderTable;
+const lines = salesOrderLineTable;
+const documents = inventoryDocumentTable;
+const documentLines = inventoryDocumentLineTable;
+const invoices = salesInvoiceTable;
+const invoiceLines = salesInvoiceLineTable;
+const quotes = salesQuoteTable;
+
+export type DashboardReader = {
+  workspaceId: string;
+  hiddenProjectIds: readonly string[];
+  /** Whether the caller sees sales prices. */
+  prices: boolean;
+  can: (permission: Record<string, string[]>) => boolean;
+};
+
+const net = (quantity: SQL, price: SQL, discount: SQL) =>
+  sql<string>`coalesce(sum(${quantity} * ${price} * (100 - ${discount}) / 100), 0)::text`;
+
+const inCurrency = <Row extends { currency: string; total: string }>(
+  rows: Row[],
+): Row[] =>
+  rows.map((row) => ({
+    ...row,
+    total: roundDecimal(row.total, currencyDigits(row.currency)),
+  }));
+
+async function funnelOf(
+  reader: DashboardReader,
+  input: { today: string; from: string },
+) {
+  const { workspaceId } = reader;
+  const { today, from } = input;
+  const answered = sql`${quotes.answeredAt} >= ${from}::date`;
+  const mine = eq(quotes.workspaceId, workspaceId);
+  const readQuotes = reader.can({ sales_quote: ["read"] });
+  const [[opportunities], [quoted], [ordered]] = await Promise.all([
+    readQuotes
+      ? db
+          .select({ open: count() })
+          .from(salesOpportunityTable)
+          .innerJoin(taskTable, eq(taskTable.id, salesOpportunityTable.taskId))
+          .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+          .where(
+            and(
+              eq(salesOpportunityTable.workspaceId, workspaceId),
+              eq(salesOpportunityTable.outcome, "open"),
+              isNull(taskTable.deletedAt),
+              isNull(projectTable.deletedAt),
+              notHiddenProject(taskTable.projectId, reader.hiddenProjectIds),
+            ),
+          )
+      : [],
+    readQuotes
+      ? db
+          .select({
+            waiting: sql<number>`count(*) filter (where ${quotes.status} = 'sent' and (${quotes.expiresOn} is null or ${quotes.expiresOn} >= ${today}))::int`,
+            won: sql<number>`count(*) filter (where ${quotes.status} in ('accepted', 'partly_accepted') and ${answered})::int`,
+            lost: sql<number>`count(*) filter (where ${quotes.status} = 'lost' and ${answered})::int`,
+          })
+          .from(quotes)
+          .where(mine)
+      : [],
+    db
+      .select({ confirmed: count() })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.workspaceId, workspaceId),
+          sql`${orders.confirmedAt} is not null`,
+          ne(orders.status, "cancelled"),
+          gte(orders.orderDate, from),
+        ),
+      ),
+  ]);
+  return {
+    // Null: the caller may not see quotes.
+    quotes:
+      opportunities && quoted
+        ? { opportunities: opportunities.open, ...quoted }
+        : null,
+    orders: ordered?.confirmed ?? 0,
+  };
+}
+
+/** What left by month, at the prices of the order lines it left for. */
+function shippedByMonth(workspaceId: string, from: string) {
+  const month = sql<string>`to_char(${documents.postingDate}, 'YYYY-MM')`;
+  return db
+    .select({
+      month,
+      currency: orders.currency,
+      total: net(
+        sql`coalesce(${documentLines.correctedQuantity}, ${documentLines.quantity})`,
+        sql`${lines.unitPrice}`,
+        sql`${lines.discountPercent}`,
+      ),
+    })
+    .from(documentLines)
+    .innerJoin(documents, eq(documents.id, documentLines.documentId))
+    .innerJoin(lines, eq(lines.id, documentLines.sourceLineId))
+    .innerJoin(orders, eq(orders.id, lines.orderId))
+    .where(
+      and(
+        eq(documents.workspaceId, workspaceId),
+        eq(documents.sourceType, SALES_ORDER_RECORD_TYPE),
+        eq(documents.kind, "shipment"),
+        ne(documents.status, "voided"),
+        eq(orders.workspaceId, workspaceId),
+        gte(documents.postingDate, from),
+      ),
+    )
+    .groupBy(month, orders.currency)
+    .orderBy(asc(month), asc(orders.currency));
+}
+
+function invoicedByMonth(workspaceId: string, from: string) {
+  const month = sql<string>`to_char(${invoices.invoiceDate}, 'YYYY-MM')`;
+  return db
+    .select({
+      month,
+      currency: invoices.currency,
+      total: net(
+        sql`${invoiceLines.quantity}`,
+        sql`${invoiceLines.unitPrice}`,
+        sql`${invoiceLines.discountPercent}`,
+      ),
+    })
+    .from(invoiceLines)
+    .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+    .where(
+      and(
+        eq(invoices.workspaceId, workspaceId),
+        inArray(invoices.status, ["sent", "paid"]),
+        gte(invoices.invoiceDate, from),
+      ),
+    )
+    .groupBy(month, invoices.currency)
+    .orderBy(asc(month), asc(invoices.currency));
+}
+
+export async function salesDashboard(
+  reader: DashboardReader,
+  input: { months: number },
+) {
+  const { workspaceId, prices } = reader;
+  const today = await workspaceToday(workspaceId);
+  const from = monthsBack(today, input.months - 1);
+  const mine = eq(orders.workspaceId, workspaceId);
+  const readInvoices = reader.can({ sales_invoice: ["read"] });
+
+  const [
+    statuses,
+    [lineCounts],
+    funnel,
+    lateLines,
+    openValue,
+    shipped,
+    invoiced,
+  ] = await Promise.all([
+    db
+      .select({ status: orders.status, count: count() })
+      .from(orders)
+      .where(mine)
+      .groupBy(orders.status),
+    db
+      .select({
+        late: sql<number>`count(*) filter (where ${isLateLine(today)})::int`,
+        toInvoice: sql<number>`count(distinct ${orders.id}) filter (where ${isOpenOrder} and ${lines.shippedQuantity} > ${lines.invoicedQuantity})::int`,
+      })
+      .from(lines)
+      .innerJoin(orders, eq(orders.id, lines.orderId))
+      .where(mine),
+    funnelOf(reader, { today, from }),
+    db
+      .select({
+        line: lines,
+        orderId: orders.id,
+        orderNumber: orders.number,
+        customerId: customerTable.id,
+        customerName: customerTable.name,
+        ownerName: userTable.name,
+        itemNumber: itemTable.number,
+        itemRevision: itemTable.revision,
+        unitCode: unitTable.code,
+        dueDate: sql<string>`${linePromised}::text`,
+      })
+      .from(lines)
+      .innerJoin(orders, eq(orders.id, lines.orderId))
+      .innerJoin(customerTable, eq(customerTable.id, orders.customerId))
+      .leftJoin(userTable, eq(userTable.id, orders.ownerId))
+      .leftJoin(itemTable, eq(itemTable.id, lines.itemId))
+      .leftJoin(unitTable, eq(unitTable.id, lines.unitId))
+      .where(and(mine, isLateLine(today)))
+      .orderBy(asc(linePromised), asc(orders.number), asc(lines.position))
+      .limit(LATE_LINES + 1),
+    prices
+      ? db
+          .select({
+            currency: orders.currency,
+            total: net(
+              sql`(${lines.quantity} - ${lines.shippedQuantity})`,
+              sql`${lines.unitPrice}`,
+              sql`${lines.discountPercent}`,
+            ),
+          })
+          .from(lines)
+          .innerJoin(orders, eq(orders.id, lines.orderId))
+          .where(and(mine, isOpenOrder, lineStillToShip))
+          .groupBy(orders.currency)
+          .orderBy(asc(orders.currency))
+      : null,
+    prices ? shippedByMonth(workspaceId, from) : null,
+    prices && readInvoices ? invoicedByMonth(workspaceId, from) : null,
+  ]);
+
+  const statusCount = (...wanted: string[]) =>
+    statuses
+      .filter((row) => wanted.includes(row.status))
+      .reduce((sum, row) => sum + row.count, 0);
+  const months: string[] = [];
+  for (let back = input.months - 1; back >= 0; back -= 1) {
+    months.push(monthsBack(today, back).slice(0, 7));
+  }
+  return {
+    today,
+    counts: {
+      toShip: statusCount("open", "partly_shipped"),
+      lateLines: lineCounts?.late ?? 0,
+      // Orders with something shipped that no invoice names yet.
+      toInvoice: readInvoices ? (lineCounts?.toInvoice ?? 0) : null,
+      draft: statusCount("draft"),
+      inApproval: statusCount("in_approval"),
+    },
+    funnel,
+    pricesHidden: !prices,
+    openValue: openValue && inCurrency(openValue),
+    months,
+    shippedByMonth: shipped && inCurrency(shipped),
+    invoicedByMonth: invoiced && inCurrency(invoiced),
+    lateLines: lateLines.slice(0, LATE_LINES).map((row) => ({
+      id: row.line.id,
+      order: { id: row.orderId, number: row.orderNumber },
+      customer: { id: row.customerId, name: row.customerName },
+      ownerName: row.ownerName,
+      item: row.itemNumber
+        ? itemNumber({
+            number: row.itemNumber,
+            revision: row.itemRevision ?? "",
+          })
+        : null,
+      description: row.line.description,
+      toShipQuantity: quantityToShip(row.line),
+      unitCode: row.unitCode,
+      dueDate: row.dueDate,
+    })),
+    moreLateLines: lateLines.length > LATE_LINES,
+  };
+}

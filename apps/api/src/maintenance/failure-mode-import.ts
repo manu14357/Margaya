@@ -1,10 +1,12 @@
 import { eq } from "drizzle-orm";
-import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { failureModeTable } from "../database/schema";
 import { publishEvent } from "../events";
 import {
+  type CellProblem,
   type CheckedRow,
+  CodedError,
+  cellProblem,
   type RecordImportDefinition,
   runRecordImport,
 } from "../record-import";
@@ -68,28 +70,26 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
       };
     },
     check: (cells, context) => {
-      const problems: { column: string | null; message: string }[] = [];
+      const problems: CellProblem[] = [];
       const name = cells.name.replace(/\s+/g, " ").trim();
-      if (!name) problems.push({ column: "name", message: "Add a name" });
+      if (!name) problems.push(cellProblem("name", "required"));
       else if (name.length > MAX_NAME) {
-        problems.push({
-          column: "name",
-          message: `Names can be at most ${MAX_NAME} characters`,
-        });
+        problems.push(cellProblem("name", "too_long", { max: MAX_NAME }));
       }
       const typeText = cells.type.trim().toLowerCase();
       const type = typeText
         ? (FAILURE_MODE_TYPES.find((value) => value === typeText) ?? "bad")
         : null;
       if (type === "bad") {
-        problems.push({
-          column: "type",
-          message: `Type must be one of ${FAILURE_MODE_TYPES.join(", ")}`,
-        });
+        problems.push(
+          cellProblem("type", "one_of", {
+            options: FAILURE_MODE_TYPES.join(", "),
+          }),
+        );
       }
       const active = yesNo(cells.active);
       if (active === "bad") {
-        problems.push({ column: "active", message: "Use yes or no" });
+        problems.push(cellProblem("active", "yes_no"));
       }
       if (problems.length > 0 || type === "bad" || active === "bad") {
         return { ok: false, problems };
@@ -132,10 +132,7 @@ function definition(userId: string): RecordImportDefinition<Key, Row, Context> {
       } catch (error) {
         // Someone added a failure mode by one of these names meanwhile.
         if (isUniqueViolation(error)) {
-          throw new HTTPException(409, {
-            message:
-              "Another failure mode took one of these names meanwhile. Check the file again.",
-          });
+          throw new CodedError("name_taken_meanwhile", {}, undefined, 409);
         }
         throw error;
       }

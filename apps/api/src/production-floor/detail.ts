@@ -5,6 +5,7 @@ import db from "../database";
 import {
   itemTable,
   lotTable,
+  type ProductionReasonKind,
   productionReasonTable,
   timeEntryTable,
   unitTable,
@@ -17,6 +18,7 @@ import {
   workOrderStepTable,
   workOrderUnitTable,
 } from "../database/schema";
+import { operationSkillProblems } from "../skill/gate";
 import { OPERATION_NOT_FOUND } from "../work-order/service";
 import { loadProductionSettings } from "../work-order/settings";
 import { isRunning } from "../work-order/status";
@@ -25,6 +27,7 @@ import { newestStepRecords, operationInspection } from "./checks";
 import { startProblems } from "./gates";
 import { finishProblems } from "./operations";
 import { loadOrderOperations } from "./reports";
+import { openStop } from "./stops";
 
 // Everything the operation screen shows, in one answer: the screen works
 // from it while the signal is gone.
@@ -58,11 +61,11 @@ export async function activeReasons(workspaceId: string) {
       asc(productionReasonTable.position),
       asc(productionReasonTable.name),
     );
-  const of = (kind: "scrap" | "rework") =>
+  const of = (kind: ProductionReasonKind) =>
     rows
       .filter((row) => row.kind === kind)
       .map(({ id, name }) => ({ id, name }));
-  return { scrap: of("scrap"), rework: of("rework") };
+  return { scrap: of("scrap"), rework: of("rework"), stop: of("stop") };
 }
 
 async function stepsOf(operationId: string) {
@@ -240,6 +243,7 @@ export async function floorOperation(
     around,
     starting,
     finishing,
+    stop,
     [instruction],
   ] = await Promise.all([
     db
@@ -254,8 +258,15 @@ export async function floorOperation(
     activeReasons(reader.workspaceId),
     operationInspection(db, operation),
     shortOperations(order.id),
-    startProblems(db, place, settings),
+    Promise.all([
+      startProblems(db, place, settings),
+      operationSkillProblems(db, { ...place, userId: reader.userId }),
+    ]).then((problems) => problems.flat()),
     finishProblems(db, place, {}),
+    openStop(operation.id, {
+      userId: reader.userId,
+      mayExplainOthers: can.update,
+    }),
     operation.instructionVersionId
       ? db
           .select({
@@ -334,6 +345,8 @@ export async function floorOperation(
         (recordedBy === reader.userId || can.update),
     })),
     reasons,
+    stop,
+    stopReasonRequired: settings.requireStopReason,
     ...time,
     before: around.before(operation.id),
     after: around.after(operation.id),

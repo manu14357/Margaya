@@ -17,6 +17,7 @@ import {
   settleOperationTime,
 } from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
+import { assertWeekTakesTime } from "../../time-week/guard";
 import { resolveDuration } from "../duration";
 import { stopRunningEntries } from "../timer";
 
@@ -63,6 +64,7 @@ async function createTimeEntry({
           ),
         );
       }
+      await assertWeekTakesTime(tx, { taskId, userId, at: [startTime] });
       // Only an open entry is a timer; logging a finished range stops nothing.
       const stoppedEntries = endTime
         ? []

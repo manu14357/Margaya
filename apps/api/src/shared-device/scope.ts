@@ -32,6 +32,16 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // releasing, completing or costing an order. The routes below name it.
   work_order: ["read", "report"],
   work_instruction: ["read", "run"],
+  // The schedule as the floor reads it: what comes next and when. The route
+  // below names it; the plan itself, staffing and capacity stay off.
+  schedule: ["read"],
+  // The Service app's floor side: find or make a job, do its work, time it
+  // and say what it took. Never planning visits, the estimate, the invoice,
+  // costs or prices, and no cancelling or deleting. The routes below name it.
+  service_job: ["create", "read", "update"],
+  // The People app's clock: clocking in and out, for oneself. The routes
+  // below name it; nobody's profile, hours or absences open on a device.
+  people: ["read"],
 };
 
 export type SharedDeviceRef = {
@@ -162,6 +172,16 @@ const STOCK_FLOOR_READS = [
   /^\/counts(?:\/[^/]+(?:\/lines)?)?$/,
 ];
 const STOCK_FLOOR_WRITES = [/^\/moves$/, /^\/counts\/[^/]+\/entries$/];
+// Stock belongs to no project. A device limited to some projects may still
+// look up where an item is and bring it to the line, and nothing more: moving
+// changes no total and leaves a transfer anyone can trace. It holds
+// stock:move only, so every one of these answers without a quantity
+// (inventory-count/floor.ts), refusals included. Counts stay off: their list
+// is the stock of a whole site, and a result changes what the books say.
+const PROJECT_LIMITED_STOCK = ["move"];
+const STOCK_LOOKUPS =
+  /^\/api\/inventory\/[^/]+\/scan(?:\/(?:bins|items)\/[^/]+)?$/;
+const STOCK_MOVE = /^\/api\/inventory\/[^/]+\/moves$/;
 // Which batches or serial numbers of one item there are, to say which move.
 const LOT_CHOICE = /^\/api\/lots\/([^/]+)\/items\/[^/]+\/lots$/;
 
@@ -201,7 +221,9 @@ const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
   {
     read: [floorRoute(`floor/operations/${FLOOR_ID}`)],
     write: [
-      floorRoute(`floor/operations/${FLOOR_ID}/(?:start|pause|reports|finish)`),
+      floorRoute(
+        `floor/operations/${FLOOR_ID}/(?:start|pause|stop-reason|reports|finish)`,
+      ),
       floorRoute(`floor/operations/${FLOOR_ID}/reports/${FLOOR_ID}/reverse`),
       floorRoute(`floor/operations/${FLOOR_ID}/steps/${FLOOR_ID}/answers`),
     ],
@@ -216,6 +238,59 @@ const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
 function floorRoute(path: string) {
   return new RegExp(`^/api/production/[^/]+/${path}$`);
 }
+
+// Service: the floor screens, in the device's own workspace. Everything else
+// of the app answers 403, also where the person's own role could: editing a
+// job's record, its estimate, links and invoice, the dispatch board, costs,
+// settings, units, returns, cancelling, deleting and opening a job again.
+const SERVICE_WORKSPACE_READS = [
+  /^\/api\/service\/[^/]+\/(?:jobs|floor\/find|floor\/parts)$/,
+];
+const SERVICE_JOB_READ = /^\/api\/service\/[^/]+\/jobs\/[^/]+$/;
+const SERVICE_JOB_WRITES: Record<string, RegExp[]> = {
+  POST: [
+    /^\/api\/service\/[^/]+\/jobs$/,
+    /^\/api\/service\/[^/]+\/jobs\/[^/]+\/(?:start|hold|resume|complete|parts|timer\/(?:start|stop)|parts\/[^/]+\/return)$/,
+  ],
+  // Findings, resolution and who signed.
+  PUT: [/^\/api\/service\/[^/]+\/jobs\/[^/]+\/work$/],
+};
+
+function serviceAllowed(
+  upper: string,
+  path: string,
+  safe: boolean,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  if (path.split("/")[3] !== device.workspaceId) return false;
+  const routes = safe
+    ? [...SERVICE_WORKSPACE_READS, SERVICE_JOB_READ]
+    : (SERVICE_JOB_WRITES[upper] ?? []);
+  return routes.some((pattern) => pattern.test(path));
+}
+
+// The clock of the unlocked person: their state, in and out. Not attendance,
+// corrections, weeks, absences or anything else of the People app, whatever
+// their own role could do.
+const CLOCK_READ = /^\/api\/people\/([^/]+)\/clock$/;
+const CLOCK_WRITE = /^\/api\/people\/([^/]+)\/clock\/(?:in|out)$/;
+
+function clockAllowed(
+  upper: string,
+  path: string,
+  safe: boolean,
+  device: Pick<SharedDeviceRef, "workspaceId">,
+) {
+  const route = safe
+    ? CLOCK_READ.exec(path)
+    : upper === "POST"
+      ? CLOCK_WRITE.exec(path)
+      : null;
+  return route?.[1] === device.workspaceId;
+}
+
+// The floor's read-only schedule; nothing else of the Scheduling app.
+const FLOOR_SCHEDULE = /^\/api\/scheduling\/([^/]+)\/floor$/;
 
 // The instruction of an operation or a task, followed step by step. Never
 // writing one, or the list of them.
@@ -251,15 +326,17 @@ function productionAllowed(
   );
 }
 
-// Files on the floor: reading the ones of a work order, an operation and an
-// instruction run, and adding a photo to the last two. The path of a file's
-// bytes names no record: that route (record-file) checks the same types, and
-// the pictures of an instruction's steps.
+// Files on the floor: reading the ones of a work order, an operation, an
+// instruction run and a service job, and adding a photo to the last three.
+// The path of a file's bytes names no record: that route (record-file)
+// checks the same types, and the pictures of an instruction's steps.
 // An operation also takes notes: reading and adding, not changing one.
 const FILE_RECORD_TYPES = [
   "work_order",
   "work_order_operation",
   "work_instruction_run",
+  // A service job's photos from the floor.
+  "service_job",
 ];
 const RECORD_FILES = new RegExp(
   `^/api/workspace/([^/]+)/records/(${FILE_RECORD_TYPES.join("|")})/[^/]+/files(/upload)?$`,
@@ -338,6 +415,14 @@ export function sharedDeviceRouteAllowed(
   ) {
     return productionAllowed(upper, path, safe, device);
   }
+  if (path.startsWith("/api/service/")) {
+    return serviceAllowed(upper, path, safe, device);
+  }
+  if (path.startsWith("/api/people/")) {
+    return clockAllowed(upper, path, safe, device);
+  }
+  const schedule = FLOOR_SCHEDULE.exec(path);
+  if (schedule) return safe && schedule[1] === device.workspaceId;
   if (recordFileAllowed(upper, path, safe, device)) return true;
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
@@ -382,6 +467,16 @@ const PROJECT_LIMITED_WORKSPACE_READS = [
   // Queues, own work and units leave out orders of other projects; the work
   // centers belong to no project and count only visible ones.
   ...FLOOR_WORKSPACE_READS,
+  // Operations of other projects are left out, as in the queues.
+  FLOOR_SCHEDULE,
+  // Jobs of other projects are left out, and units and customers too; parts
+  // belong to no project and name no stock.
+  ...SERVICE_WORKSPACE_READS,
+  // Where an item is and what a place holds, without quantities.
+  STOCK_LOOKUPS,
+  LOT_CHOICE,
+  // The unlocked person's own clock; attendance belongs to no project.
+  CLOCK_READ,
   // A record of another project, and so its files, is not found.
   RECORD_FILES,
   RECORD_FILE,
@@ -400,12 +495,15 @@ export function projectLimitedDeviceReadAllowed(
 ): boolean {
   // The writes without a project in their path: the floor report looks its
   // project up and checks it against the device's projects itself, the end
-  // of a shift stops only the person's own timers, and a photo or a note
-  // goes on a record of the device's projects or on none.
+  // of a shift stops only the person's own timers, the clock is the person's
+  // own, a photo or a note goes on a record of the device's projects or on
+  // none, and a move of stock is no project's.
   if (method.toUpperCase() === "POST") {
     return (
       MAINTENANCE_REQUEST.test(path) ||
       END_SHIFT.test(path) ||
+      CLOCK_WRITE.test(path) ||
+      STOCK_MOVE.test(path) ||
       RECORD_FILES.test(path) ||
       OPERATION_NOTES.test(path)
     );
@@ -428,14 +526,13 @@ export function projectLimitedDeviceReadAllowed(
  */
 export function sharedDeviceKey(userId: string, device: SharedDeviceRef) {
   const projectIds = device.projectIds?.length ? device.projectIds : null;
-  // Stock belongs to no project, so a device limited to some projects has
-  // none of it.
-  const { stock: _stock, ...withoutStock } = SHARED_DEVICE_PERMISSIONS;
   return {
     id: "",
     userId,
     enabled: true,
-    permissions: projectIds ? withoutStock : SHARED_DEVICE_PERMISSIONS,
+    permissions: projectIds
+      ? { ...SHARED_DEVICE_PERMISSIONS, stock: PROJECT_LIMITED_STOCK }
+      : SHARED_DEVICE_PERMISSIONS,
     projectIds,
     readOnly: false,
     agentRun: null,

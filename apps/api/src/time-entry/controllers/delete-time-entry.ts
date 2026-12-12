@@ -14,7 +14,9 @@ import {
   runAfterCommit,
 } from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
+import { assertWeekTakesTime } from "../../time-week/guard";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
+import { assertNotCorrection, dropCorrections } from "../corrections";
 
 /**
  * Deletes a time entry. Its author may always delete it; anyone else needs
@@ -35,6 +37,8 @@ async function deleteTimeEntry({
       userId: timeEntryTable.userId,
       taskId: timeEntryTable.taskId,
       operationId: timeEntryTable.operationId,
+      startTime: timeEntryTable.startTime,
+      correctsId: timeEntryTable.correctsId,
     })
     .from(timeEntryTable)
     .where(eq(timeEntryTable.id, timeEntryId))
@@ -47,6 +51,7 @@ async function deleteTimeEntry({
     });
   }
 
+  assertNotCorrection(entry);
   if (entry.taskId) await assertTaskUnlocked(entry.taskId);
 
   // A priced entry leaves a reversal row in the cost ledger; a locked day
@@ -57,6 +62,7 @@ async function deleteTimeEntry({
     if (entry.operationId) {
       await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
     }
+    await assertWeekTakesTime(tx, { ...entry, at: [entry.startTime] });
     await guardTimeEntryChange(tx, timeEntryId);
     change = await reverseTimeEntryCost(tx, timeEntryId, userId);
     const context = {
@@ -67,6 +73,7 @@ async function deleteTimeEntry({
       entryId: timeEntryId,
       userId,
     });
+    await dropCorrections(tx, timeEntryId);
     const [row] = await tx
       .delete(timeEntryTable)
       .where(eq(timeEntryTable.id, timeEntryId))

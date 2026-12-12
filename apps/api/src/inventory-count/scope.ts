@@ -17,6 +17,7 @@ import {
   type StockBin,
   type StockItem,
 } from "../inventory/catalog";
+import { CodedError } from "../record-import/problems";
 import type { Transaction } from "../utils/posting";
 import { OPEN_COUNT_STATUSES } from "./types";
 
@@ -120,7 +121,7 @@ export async function outOfScope(
   scope: InventoryCountScope,
   item: StockItem,
   bin: StockBin | null,
-): Promise<string | null> {
+): Promise<CodedError | null> {
   const bins = await scopeBinIds(executor, workspaceId, scope);
   return scopeRefusal(scope, bins, item, bin?.id ?? null, bin?.code ?? "");
 }
@@ -132,11 +133,11 @@ export function scopeRefusal(
   item: Pick<StockItem, "id" | "number" | "categoryId">,
   binId: string | null,
   binCode: string,
-): string | null {
+): CodedError | null {
   if (bins && (!binId || !bins.has(binId))) {
     return binId
-      ? `${binCode} is not part of this count`
-      : "This count covers some bins only; choose one of them";
+      ? new CodedError("not_in_count", { name: binCode })
+      : new CodedError("location_needed");
   }
   const limited = scope.itemIds.length > 0 || scope.categoryIds.length > 0;
   if (
@@ -144,7 +145,7 @@ export function scopeRefusal(
     !scope.itemIds.includes(item.id) &&
     !(item.categoryId && scope.categoryIds.includes(item.categoryId))
   ) {
-    return `${item.number} is not part of this count`;
+    return new CodedError("not_in_count", { name: item.number });
   }
   return null;
 }

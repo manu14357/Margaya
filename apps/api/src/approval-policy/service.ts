@@ -10,6 +10,7 @@ import {
   userTable,
   workspaceUserTable,
 } from "../database/schema";
+import { departmentMemberIds } from "../people/service";
 import { eligibleApprovers } from "../task-approval/approvers";
 import requestApproval from "../task-approval/controllers/request-approval";
 import { splitRoles } from "../utils/role-ceiling";
@@ -109,7 +110,7 @@ export function choosePolicy<T extends PolicyCandidate>(
   return matching[0] ?? null;
 }
 
-/** Named people first (in the policy's order), then role holders by name. */
+/** Named people first (in the policy's order), then everyone else by name. */
 export function orderApprovers(
   userIds: readonly string[],
   roleHolders: readonly { id: string; name: string }[],
@@ -128,7 +129,7 @@ export function orderApprovers(
 export type RequiredApprovals = {
   policyId: string;
   policyName: string;
-  /** Members to ask, in order: named people, then role holders by name. */
+  /** Members to ask, in order: named people, then the others by name. */
   approverIds: string[];
   /** Approvals needed; null means every approver. */
   requiredCount: number | null;
@@ -138,8 +139,8 @@ export type RequiredApprovals = {
 /**
  * The approvals a record needs under the workspace's policies, or null when
  * no active policy covers it. Approvers are the policy's named people who
- * are still members, plus every member holding one of its roles (never AI
- * agents). Whether each may approve a given task is checked when the
+ * are still members, plus every member holding one of its roles, and the
+ * people and the lead of its departments (never AI agents). Whether each may approve a given task is checked when the
  * request is made (requestRecordApproval).
  */
 export async function requiredApprovalsFor(
@@ -160,6 +161,7 @@ export async function requiredApprovalsFor(
       createdAt: approvalPolicyTable.createdAt,
       approverUserIds: approvalPolicyTable.approverUserIds,
       approverRoles: approvalPolicyTable.approverRoles,
+      approverDepartmentIds: approvalPolicyTable.approverDepartmentIds,
       requiredCount: approvalPolicyTable.requiredCount,
       ordered: approvalPolicyTable.ordered,
     })
@@ -193,15 +195,24 @@ export async function requiredApprovalsFor(
     );
   const memberIds = new Set(members.map((member) => member.id));
   const roles = new Set(policy.approverRoles);
-  const roleHolders = members.filter((member) =>
-    splitRoles(member.role).some((role) => roles.has(role)),
+  const inDepartment = new Set(
+    await departmentMemberIds(
+      executor,
+      input.workspaceId,
+      policy.approverDepartmentIds,
+    ),
+  );
+  const others = members.filter(
+    (member) =>
+      inDepartment.has(member.id) ||
+      splitRoles(member.role).some((role) => roles.has(role)),
   );
   return {
     policyId: policy.id,
     policyName: policy.name,
     approverIds: orderApprovers(
       policy.approverUserIds.filter((id) => memberIds.has(id)),
-      roleHolders,
+      others,
     ),
     requiredCount: policy.requiredCount,
     ordered: policy.ordered,

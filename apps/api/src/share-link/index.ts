@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
-import { shareLinkTable, supplierQuoteTable } from "../database/schema";
+import { type ShareLinkKind, shareLinkTable } from "../database/schema";
 import {
   apiRouter,
   type BaseVariables,
@@ -10,21 +10,19 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import {
-  maySeePrices,
-  publishPurchasingChange,
-  recordEvent,
-  requirePurchasingApp,
-} from "../purchasing/platform";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { appDisabledError } from "../workspace-app/gate";
+import "./records";
 import {
-  contactOf,
-  lockShareableRecord,
-  SHARED_RECORDS,
+  isLinkKindOn,
+  isSharedRecordType,
+  OPTIONAL_PRICE_KINDS,
+  SHARE_LINK_TARGETS,
+  SHARED_RECORD_KINDS,
   type SharedRecordType,
-  visibleProjectOf,
-} from "./records";
+  sharedRecord,
+} from "./registry";
 import {
   createdShareLinkSchema,
   revokedShareLinkSchema,
@@ -39,23 +37,28 @@ import {
 import { createShareLink, listShareLinks, revokeShareLinks } from "./service";
 
 // Links for people outside the workspace. Mounted under /workspace. The
-// permission depends on the record: supplier quotes need rfq:read to see
-// links and rfq:send to make or turn one off, orders purchase_order:read and
-// purchase_order:release. A link opens a page with prices, so making one needs
-// the right to see them too.
+// permission depends on the record (registry.ts): supplier quotes need
+// rfq:read to see links and rfq:send to make or turn one off, orders
+// purchase_order:read and purchase_order:release, and so on. A link that opens
+// a page with prices needs the right to see them too.
 
 const TAGS = ["Share links"];
-const middleware = [workspaceAccess.fromParam(), requirePurchasingApp()];
-const REFUSED = "Missing permission, or the Purchasing app is off";
+const middleware = [workspaceAccess.fromParam()];
+const REFUSED = "Missing permission, or the record's app is off";
 
 type Variables = BaseVariables & { workspaceId: string };
 
+/** The app of the record is on and the caller's role grants the right. */
 async function assertMay(
-  c: Context,
+  c: Context<{ Variables: Variables }>,
   recordType: SharedRecordType,
   right: "read" | "share",
+  kind: ShareLinkKind = SHARED_RECORD_KINDS[recordType][0],
 ) {
-  if (!(await hasWorkspacePermission(c, SHARED_RECORDS[recordType][right]))) {
+  if (!(await isLinkKindOn(c.get("workspaceId"), kind))) {
+    throw appDisabledError(SHARE_LINK_TARGETS[kind].apps[0]);
+  }
+  if (!(await hasWorkspacePermission(c, sharedRecord(recordType)[right]))) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
   }
 }
@@ -67,13 +70,13 @@ const listRoute = createRoute({
   tags: TAGS,
   summary: "List a record's share links",
   description:
-    "The links made for a supplier quote or purchase order, newest first, with visits and answers. Never the link itself.",
+    "The links made for a record (a quote, an order, a service job, a customer), newest first, with visits and answers. Never the link itself.",
   middleware,
   request: { params: workspaceIdParam, query: listLinksQuery },
   responses: {
     200: jsonResponse("The links", shareLinkListSchema),
     403: errorResponse(REFUSED),
-    404: errorResponse("The order is not in this workspace"),
+    404: errorResponse("The record is not in this workspace"),
   },
 });
 
@@ -84,7 +87,7 @@ const createLinkRoute = createRoute({
   tags: TAGS,
   summary: "Create a share link",
   description:
-    "Makes a link that opens one supplier quote or purchase order without signing in. The answer holds the link once; it can't be read again. The page shows prices, so the caller must be allowed to see them. A quote that was a draft becomes requested.",
+    "Makes a link that opens one record without signing in. The answer holds the link once; it can't be read again. When the page shows prices, the caller must be allowed to see them. A supplier quote that was a draft becomes requested.",
   middleware,
   request: {
     params: workspaceIdParam,
@@ -99,7 +102,7 @@ const createLinkRoute = createRoute({
     403: errorResponse(`${REFUSED}, or you may not see prices`),
     404: errorResponse("The record is not in this workspace"),
     422: errorResponse(
-      "The record can't be shared now, its supplier is not in use, or it has too many live links",
+      "The record can't be shared now, its supplier or customer is not in use, or it has too many live links",
     ),
   },
 });
@@ -129,7 +132,7 @@ const shareLink = apiRouter<Variables>()
       recordType,
       recordId,
     };
-    await visibleProjectOf(c, record);
+    await sharedRecord(recordType).projectOf(c, record, "read");
     const links = await listShareLinks(record);
     return c.json({ links }, 200);
   })
@@ -138,62 +141,48 @@ const shareLink = apiRouter<Variables>()
     const workspaceId = c.get("workspaceId");
     const userId = c.get("userId");
     const { recordType, recordId } = body;
-    await assertMay(c, recordType, "share");
-    const projectId = await visibleProjectOf(c, {
-      workspaceId,
-      recordType,
-      recordId,
-    });
-    if (!(await maySeePrices(c))) {
+    const kind = body.kind ?? SHARED_RECORD_KINDS[recordType][0];
+    if (!SHARED_RECORD_KINDS[recordType].includes(kind)) {
+      throw new HTTPException(400, {
+        message: `A ${kind} link can't open a ${recordType}`,
+      });
+    }
+    await assertMay(c, recordType, "share", kind);
+    const shared = sharedRecord(recordType);
+    const ref = { workspaceId, recordId };
+    const projectId = await shared.projectOf(c, ref, "share");
+    const showPrices = body.showPrices ?? false;
+    if (showPrices && !OPTIONAL_PRICE_KINDS.has(kind)) {
+      throw new HTTPException(400, {
+        message: `showPrices: a ${kind} link has no such setting`,
+      });
+    }
+    if (await shared.showsHiddenPrices(c, kind, showPrices)) {
       throw new HTTPException(403, {
         message: "The link shows prices your role can't see",
       });
     }
     const link = await db.transaction(async (tx) => {
-      const record = await lockShareableRecord(tx, {
-        workspaceId,
-        recordType,
-        recordId,
-      });
+      const record = await shared.lockShareable(tx, { ...ref, kind });
       const contact =
-        body.recipientName || body.recipientEmail
-          ? null
-          : await contactOf(tx, record.contactId);
+        body.recipientName || body.recipientEmail ? null : record.contact;
       const created = await createShareLink(
         { tx },
         {
-          workspaceId,
+          ...ref,
           userId,
-          kind: SHARED_RECORDS[recordType].kind,
+          kind,
           recordType,
-          recordId,
           recipientName: body.recipientName ?? contact?.name,
           recipientEmail: body.recipientEmail ?? contact?.email,
+          showPrices,
           expiresInDays: body.expiresInDays,
         },
       );
-      if (record.quoteStatus === "draft") {
-        await tx
-          .update(supplierQuoteTable)
-          .set({ status: "requested" })
-          .where(eq(supplierQuoteTable.id, recordId));
-        await recordEvent(tx, {
-          workspaceId,
-          recordType,
-          recordId,
-          action: "status_changed",
-          actorId: userId,
-          changes: { status: { from: "draft", to: "requested" } },
-        });
-      }
+      await shared.afterCreate?.(tx, { ...ref, kind, userId });
       return created;
     });
-    await publishPurchasingChange({
-      workspaceId,
-      recordType,
-      recordId,
-      projectId,
-    });
+    await shared.publish({ ...ref, projectId });
     c.header("Cache-Control", "no-store");
     return c.json(link, 201);
   })
@@ -202,6 +191,7 @@ const shareLink = apiRouter<Variables>()
     const workspaceId = c.get("workspaceId");
     const [link] = await db
       .select({
+        kind: shareLinkTable.kind,
         recordType: shareLinkTable.recordType,
         recordId: shareLinkTable.recordId,
       })
@@ -213,16 +203,14 @@ const shareLink = apiRouter<Variables>()
         ),
       )
       .limit(1);
-    const recordType = link?.recordType as SharedRecordType | undefined;
-    if (!link || !recordType || !SHARED_RECORDS[recordType]) {
+    const recordType = link?.recordType;
+    if (!link || !isSharedRecordType(recordType)) {
       throw new HTTPException(404, { message: "Share link not found" });
     }
-    await assertMay(c, recordType, "share");
-    const projectId = await visibleProjectOf(c, {
-      workspaceId,
-      recordType,
-      recordId: link.recordId,
-    });
+    await assertMay(c, recordType, "share", link.kind);
+    const shared = sharedRecord(recordType);
+    const ref = { workspaceId, recordId: link.recordId };
+    const projectId = await shared.projectOf(c, ref, "share");
     const count = await db.transaction((tx) =>
       revokeShareLinks(
         { tx },
@@ -235,14 +223,7 @@ const shareLink = apiRouter<Variables>()
         },
       ),
     );
-    if (count > 0) {
-      await publishPurchasingChange({
-        workspaceId,
-        recordType,
-        recordId: link.recordId,
-        projectId,
-      });
-    }
+    if (count > 0) await shared.publish({ ...ref, projectId });
     return c.json({ revoked: count > 0 }, 200);
   });
 
