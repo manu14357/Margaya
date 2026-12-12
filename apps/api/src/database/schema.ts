@@ -267,6 +267,13 @@ export const workspaceTable = pgTable("workspace", {
   logo: text("logo"),
   metadata: text("metadata"),
   description: text("description"),
+  // What the workspace is for: "projects", "manufacturing" or "both". It
+  // only picks the starting apps, the home screen and the rail grouping;
+  // apps stay switchable one by one. Existing workspaces are "both".
+  kind: text("kind")
+    .$type<"projects" | "manufacturing" | "both">()
+    .notNull()
+    .default("both"),
   // IANA zone that defines "today" and day boundaries for server-side date
   // logic (cycles, automations, reminders). UTC keeps legacy behaviour.
   timezone: text("timezone").notNull().default("UTC"),

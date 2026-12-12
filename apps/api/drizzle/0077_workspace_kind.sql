@@ -1,0 +1,1 @@
+ALTER TABLE "workspace" ADD COLUMN "kind" text DEFAULT 'both' NOT NULL;

@@ -540,6 +540,13 @@
 			"when": 1797022087910,
 			"tag": "0076_manufacturing_phase5",
 			"breakpoints": true
+		},
+		{
+			"idx": 77,
+			"version": "7",
+			"when": 1797050202703,
+			"tag": "0077_workspace_kind",
+			"breakpoints": true
 		}
 	]
 }

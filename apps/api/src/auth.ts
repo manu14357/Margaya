@@ -585,6 +585,15 @@ function createAuthInstance(
                 input: true,
                 required: false,
               },
+              // What the workspace is for: "projects", "manufacturing" or
+              // "both". It picks the starting apps and the home screen;
+              // workspace/kind.ts checks the value.
+              kind: {
+                type: "string",
+                input: true,
+                required: false,
+                defaultValue: "both",
+              },
             },
           },
           member: {
