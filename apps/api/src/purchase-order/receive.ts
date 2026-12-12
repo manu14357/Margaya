@@ -32,6 +32,7 @@ import {
 import { recordPurchaseCost, takeBackReceiptCost } from "../item-cost/service";
 import type { LotQuantity } from "../lot/service";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
+import { inItemOrder, recordSupplierPrice } from "../supplier/lookup";
 import { assertQuantityFitsUnit } from "../unit/service";
 import { lockOrder, type PostingProblem } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
@@ -202,6 +203,11 @@ export async function receiveOrder(
     trackingNumber?: string | null;
     lines: readonly ReceiptLineInput[];
     acknowledgedWarnings?: readonly string[];
+    /**
+     * P3-10: also keep the received lines' prices in the supplier's price
+     * list. Off unless asked; the route checks the rights for it.
+     */
+    savePrices?: boolean;
   },
 ): Promise<{ documentId: string; number: string }> {
   const { workspaceId, userId } = call;
@@ -338,6 +344,7 @@ export async function receiveOrder(
           unitCost: cost.unitCost,
           currency: order.currency,
           sourceId: order.id,
+          receiptKey: receipt.documentId,
           stocked: postStock ? cost.quantity : null,
         });
       }
@@ -346,6 +353,35 @@ export async function receiveOrder(
         receipt: receipt.number,
         lines: arriving.size,
       });
+      if (call.savePrices) {
+        const priced = [...arriving.keys()].flatMap((lineId) => {
+          const line = byId.get(lineId);
+          return line?.itemId && compareDecimal(line.unitPrice, "0") > 0
+            ? [line]
+            : [];
+        });
+        for (const line of inItemOrder(priced)) {
+          await recordSupplierPrice(context, {
+            workspaceId,
+            userId,
+            supplierId: order.supplierId,
+            itemId: line.itemId ?? "",
+            quantity: roundDecimal(line.quantity),
+            unitPrice: roundDecimal(line.unitPrice),
+            currency: order.currency,
+            source: "order",
+            sourceId: order.id,
+            purchaseUnitId: line.unitId,
+            conversionFactor: line.conversionFactor,
+            supplierPartNumber: line.supplierPartNumber,
+          });
+        }
+        if (priced.length > 0) {
+          await orderHistory(tx, order, "prices_saved", userId, {
+            lines: priced.length,
+          });
+        }
+      }
       announceOrder(context, saved);
       publishStatusChange(context, order, saved, userId);
       return receipt;
@@ -419,6 +455,7 @@ registerDocumentSource(PURCHASE_ORDER_RECORD_TYPE, {
         currency: order.currency,
         source: "purchase",
         sourceId: order.id,
+        receiptKey: input.documentId,
         stocked: document?.stockPosted ? cost.quantity : null,
       });
     }

@@ -15,6 +15,8 @@ export type PeopleSettings = {
   forgotClockOutHours: number;
   weekSignOff: boolean;
   skillNoticeDays: number;
+  /** "week": what a week went past its hours; "day": each day on its own. */
+  overtimePer: "week" | "day";
 };
 
 const FIELDS = [
@@ -23,6 +25,7 @@ const FIELDS = [
   "forgotClockOutHours",
   "weekSignOff",
   "skillNoticeDays",
+  "overtimePer",
 ] as const satisfies readonly (keyof PeopleSettings)[];
 
 const DEFAULTS: PeopleSettings = {
@@ -31,6 +34,7 @@ const DEFAULTS: PeopleSettings = {
   forgotClockOutHours: 12,
   weekSignOff: false,
   skillNoticeDays: 30,
+  overtimePer: "week",
 };
 
 export async function loadPeopleSettings(
@@ -44,6 +48,7 @@ export async function loadPeopleSettings(
       forgotClockOutHours: peopleSettingsTable.forgotClockOutHours,
       weekSignOff: peopleSettingsTable.weekSignOff,
       skillNoticeDays: peopleSettingsTable.skillNoticeDays,
+      overtimePer: peopleSettingsTable.overtimePer,
     })
     .from(peopleSettingsTable)
     .where(eq(peopleSettingsTable.workspaceId, workspaceId))

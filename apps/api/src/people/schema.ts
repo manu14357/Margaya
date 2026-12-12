@@ -213,6 +213,10 @@ export const updateSettingsBody = z
     skillNoticeDays: z.number().int().min(0).max(365).openapi({
       description: "Days before its last day in which a skill is running out.",
     }),
+    overtimePer: z.enum(["week", "day"]).openapi({
+      description:
+        "week: overtime is what a week went past its hours, so a long day evens out a short one. day: what each day went past its own.",
+    }),
   })
   .partial()
   .openapi("UpdatePeopleSettingsRequest");

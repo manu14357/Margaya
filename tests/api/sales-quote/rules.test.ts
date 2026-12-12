@@ -156,6 +156,15 @@ describe("a quote's money", () => {
     });
   });
 
+  it("counts the lowest total, also when a bigger quantity costs less", () => {
+    // A minimum charge makes 1 piece dearer than 10.
+    const minimum = [entry("m", "1", "80"), entry("n", "10", "5")];
+    expect(quoteTotals(header, [priced(minimum)])).toMatchObject({
+      subtotal: "50",
+      from: true,
+    });
+  });
+
   it("counts what was taken afterwards, and leaves the rest out", () => {
     const totals = quoteTotals(header, [
       priced(steps, "b"),

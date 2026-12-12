@@ -510,7 +510,7 @@ export async function readPlan(
           kind: one.kind,
           openEnded: one.openEnded,
           order:
-            reader.maintenance && !hidden.has(one.projectId)
+            one.orderId && reader.maintenance && !hidden.has(one.projectId)
               ? { id: one.orderId, number: one.number }
               : null,
         })),

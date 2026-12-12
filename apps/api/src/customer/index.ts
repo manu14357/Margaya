@@ -43,6 +43,7 @@ import {
   updateContact,
 } from "./parts";
 import { requireCustomers } from "./platform";
+import { assertMayChooseCustomerList } from "./price-access";
 import { priceRoutes } from "./price-routes";
 import {
   customerAddressSchema,
@@ -193,7 +194,7 @@ const updateRoute = createRoute({
   tags: TAGS,
   summary: "Update a customer",
   description:
-    "Changes the fields sent. Documents already made keep what they have. Needs customer:update, and sales_price:read to choose a price list.",
+    "Changes the fields sent. Documents already made keep what they have. Needs customer:update, and sales_price:update to give the customer another price list.",
   middleware: access({ customer: ["update"] }),
   request: { params: customerParam, body: json(updateCustomerBody) },
   responses: {
@@ -440,13 +441,18 @@ async function detailFor(c: Context, workspaceId: string, customerId: string) {
   });
 }
 
-/** Naming a price list tells something about prices. */
-async function assertMayChoosePriceList(c: Context, priceListId: unknown) {
+/** Naming a price list tells something about prices; changing it sets them. */
+async function assertMayChoosePriceList(
+  c: Context,
+  priceListId: string | null | undefined,
+  current: string | null,
+) {
   if (priceListId !== undefined && !(await maySeeSalesPrices(c))) {
     throw new HTTPException(403, {
       message: "You can't see sales prices, so you can't choose a price list",
     });
   }
+  await assertMayChooseCustomerList(c, priceListId, current);
 }
 
 const KIND_APPS: Record<CustomerDocumentKind, "sales" | "service"> = {
@@ -472,7 +478,7 @@ const customer = customerRouter()
     const { workspaceId } = c.req.valid("param");
     const { acknowledgedWarnings, contact, address, status, ...fields } =
       c.req.valid("json");
-    await assertMayChoosePriceList(c, fields.priceListId);
+    await assertMayChoosePriceList(c, fields.priceListId, null);
     const row = await createCustomer({
       workspaceId,
       userId: c.get("userId"),
@@ -504,7 +510,14 @@ const customer = customerRouter()
   .openapi(updateRoute, async (c) => {
     const { workspaceId, customerId } = c.req.valid("param");
     const { acknowledgedWarnings, ...fields } = c.req.valid("json");
-    await assertMayChoosePriceList(c, fields.priceListId);
+    if (fields.priceListId !== undefined) {
+      const current = await loadCustomer(db, workspaceId, customerId);
+      await assertMayChoosePriceList(
+        c,
+        fields.priceListId,
+        current.priceListId,
+      );
+    }
     await updateCustomer({
       workspaceId,
       customerId,

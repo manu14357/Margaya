@@ -22,7 +22,7 @@ import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import { openPortalFile, portalFiles } from "./files";
 import "./records";
 import { type PortalScope, portalScope } from "./scope";
-import { portalJobs, portalOrders, portalQuotes } from "./view";
+import { portalInvoices, portalJobs, portalOrders, portalQuotes } from "./view";
 
 // The portal of one customer: read-only, opened by a link, nobody signs in.
 // Mounted under /public-customer before the app-wide auth middleware.
@@ -143,6 +143,23 @@ const portalSchema = z
         }),
       )
       .openapi({ description: "Service jobs, open or recently completed." }),
+    invoices: z
+      .array(
+        z.object({
+          number: z.string(),
+          invoiceDate: z.string(),
+          dueDate: z.string(),
+          overdue: z.boolean(),
+          customerPo: z.string().nullable(),
+          orderNumber: z.string().nullable(),
+          currency: z.string(),
+          total: z.string(),
+        }),
+      )
+      .openapi({
+        description:
+          "Invoices sent and not paid, overdue ones included. Always empty unless the link shows prices.",
+      }),
     files: z.array(
       z.object({
         id: z.string(),
@@ -207,11 +224,12 @@ const getFileRoute = createRoute({
 });
 
 async function portal(scope: PortalScope) {
-  const [company, orders, quotes, jobs, files] = await Promise.all([
+  const [company, orders, quotes, jobs, invoices, files] = await Promise.all([
     publicCompany(db, scope.workspaceId),
     portalOrders(scope),
     portalQuotes(scope),
     portalJobs(scope),
+    portalInvoices(scope),
     portalFiles(scope),
   ]);
   return {
@@ -221,6 +239,7 @@ async function portal(scope: PortalScope) {
     orders,
     quotes,
     jobs,
+    invoices,
     files: files.map((file) => ({
       id: file.id,
       name: file.fileName,

@@ -11,6 +11,7 @@ import {
   floorOperationSchema,
   floorScanSchema,
   floorWorkCenterListSchema,
+  machineDownSchema,
   mineSchema,
   operationStateSchema,
   pausedSchema,
@@ -28,6 +29,7 @@ import {
   endShiftBody,
   finishBody,
   lotParam,
+  machineDownBody,
   operationParam,
   orderParam,
   pauseBody,
@@ -41,6 +43,7 @@ import {
   stepAnswerBody,
   stepParam,
   stopReasonBody,
+  workCenterParam,
   workspaceParam,
 } from "./schema";
 
@@ -340,6 +343,31 @@ export const endShiftRoute = createRoute({
     200: jsonResponse("How many timers stopped", shiftEndedSchema),
     400: refused[400],
     403: refused[403],
+  },
+});
+
+export const machineDownRoute = createRoute({
+  method: "post",
+  operationId: "markMachineDown",
+  path: "/{workspaceId}/floor/work-centers/{workCenterId}/down",
+  tags: TAGS,
+  summary: "Mark a machine down",
+  description: `Raises a "down" maintenance order for the work center in the project the Maintenance settings name for floor requests: the floor refuses new work there and the plan leaves it out until that order is completed or cancelled. Down already: nothing new. Needs the Maintenance app. ${IDEMPOTENT}`,
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ work_order: ["report"] }),
+    requireProductionApp(),
+    idempotent(),
+  ],
+  request: { params: workCenterParam, body: json(machineDownBody) },
+  responses: {
+    200: jsonResponse("It is down", machineDownSchema),
+    400: refused[400],
+    403: refused[403],
+    404: errorResponse("Unknown work center"),
+    409: errorResponse(
+      "The Maintenance app is off, or no project is set for floor requests",
+    ),
   },
 });
 

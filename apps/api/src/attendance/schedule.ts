@@ -87,6 +87,7 @@ export async function loadSchedules(
           shift: (profile?.shiftId && shifts.get(profile.shiftId)) || null,
           weeklyHours: Number(profile?.weeklyHours ?? settings.weeklyHours),
           workingDays: workspace?.workingDays ?? [1, 2, 3, 4, 5],
+          overtimePer: settings.overtimePer,
           closed: closed.get(siteId) ?? new Set(),
           away: absences.filter((absence) => absence.userId === userId),
         },

@@ -542,6 +542,10 @@ async function createWorkspaceRow(
     // Public pages and A2A start off: the owner turns them on again.
     allowPublicPages: false,
     allowA2a: false,
+    kind:
+      source.kind === "projects" || source.kind === "manufacturing"
+        ? source.kind
+        : "both",
     memberEmailVisibility:
       source.memberEmailVisibility === "admins" ? "admins" : "everyone",
     createdAt: new Date(),

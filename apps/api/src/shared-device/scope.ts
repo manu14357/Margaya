@@ -215,6 +215,9 @@ const FLOOR_WORKSPACE_READS = [
   /^\/api\/production\/[^/]+\/floor\/units\/[^/]+$/,
 ];
 const END_SHIFT = /^\/api\/production\/[^/]+\/floor\/end-shift$/;
+// Marking a machine down: a work center belongs to no project (E-7).
+const MACHINE_DOWN =
+  /^\/api\/production\/[^/]+\/floor\/work-centers\/[^/]+\/down$/;
 const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
   // One operation: its timers, pieces, steps and finish. Taking a report
   // back is for the person's own ones; the route checks whose it is.
@@ -320,9 +323,11 @@ function productionAllowed(
   }
   return (
     upper === "POST" &&
-    [END_SHIFT, ...FLOOR_ROUTES.flatMap(({ write }) => write)].some((pattern) =>
-      pattern.test(path),
-    )
+    [
+      END_SHIFT,
+      MACHINE_DOWN,
+      ...FLOOR_ROUTES.flatMap(({ write }) => write),
+    ].some((pattern) => pattern.test(path))
   );
 }
 
@@ -502,6 +507,7 @@ export function projectLimitedDeviceReadAllowed(
     return (
       MAINTENANCE_REQUEST.test(path) ||
       END_SHIFT.test(path) ||
+      MACHINE_DOWN.test(path) ||
       CLOCK_WRITE.test(path) ||
       STOCK_MOVE.test(path) ||
       RECORD_FILES.test(path) ||

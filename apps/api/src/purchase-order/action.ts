@@ -103,6 +103,8 @@ export async function acknowledgeInHistory(
 }
 
 type OrderEvent =
+  | "purchase_order.created"
+  | "purchase_order.confirmed"
   | "purchase_order.status_changed"
   | "purchase_order.sent"
   | "purchase_order.deleted";

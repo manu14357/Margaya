@@ -206,6 +206,11 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
   if (!found) throw new HTTPException(404, { message: RETURN_NOT_FOUND });
   const { row } = found;
   const inventoryOn = await isInventoryAppOn(workspaceId);
+  // With Inventory on, sending back and deciding move stock, and scrapping
+  // adjusts it: offer only what the stock rights let the caller finish.
+  const moves = !inventoryOn || can({ stock: ["move"] });
+  const scraps = !inventoryOn || can({ stock: ["adjust"] });
+  const decides = moves || scraps || can({ service_job: ["create"] });
   const lines = await loadReturnLines(db, returnId);
   const peopleIds = [
     row.createdBy,
@@ -318,8 +323,12 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
           },
           row.status,
           can,
+        ).filter((action) =>
+          action === "send_back" ? moves : action === "decide" ? decides : true,
         ),
-        goodsChoices: zero(onHold) ? [] : [...GOODS_TO],
+        goodsChoices: zero(onHold)
+          ? []
+          : GOODS_TO.filter((goods) => goods !== "scrap" || scraps),
       };
     }),
     documents: documents.map(({ status, ...document }) => ({

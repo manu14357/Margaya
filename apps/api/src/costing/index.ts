@@ -24,6 +24,11 @@ import {
   expenseAccess,
 } from "./access";
 import {
+  addExchangeRate,
+  deleteExchangeRate,
+  listExchangeRates,
+} from "./exchange";
+import {
   approveExpense,
   createExpense,
   listExpenses,
@@ -42,7 +47,9 @@ import {
   costingSettingsSchema,
   costRateListSchema,
   costRateSchema,
+  deletedExchangeRateSchema,
   deletedRateSchema,
+  exchangeRateListSchema,
   expenseListSchema,
   expenseSchema,
   lockPreviewSchema,
@@ -52,10 +59,12 @@ import {
 import {
   costEntriesQuery,
   costingSettingsBody,
+  createExchangeRateBody,
   createExpenseBody,
   createExportBody,
   createRateBody,
   decideExpenseBody,
+  exchangeRateParam,
   expenseParam,
   listExpensesQuery,
   listRatesQuery,
@@ -166,6 +175,81 @@ const lockPreviewRoute = createRoute({
     403: errorResponse(
       `No workspace access, missing workspace:manage_settings, or ${APP_OFF}`,
     ),
+  },
+});
+
+// --- Exchange rates (P4-1) --------------------------------------------------
+
+const listExchangeRatesRoute = createRoute({
+  method: "get",
+  operationId: "listExchangeRates",
+  path: "/workspace/{workspaceId}/exchange-rates",
+  tags: TAGS,
+  summary: "List exchange rates",
+  description:
+    "What one unit of each currency is worth in the company currency, from a day on. Used where Costing rates price a work order kept in another currency; each cost keeps the rate it used. Needs cost:read.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ cost: ["read"] }),
+    costing,
+  ] as const,
+  request: { params: workspaceIdParam },
+  responses: {
+    200: jsonResponse(
+      "The rates, newest first per currency",
+      exchangeRateListSchema,
+    ),
+    403: errorResponse(`No workspace access, missing cost:read, or ${APP_OFF}`),
+  },
+});
+
+const createExchangeRateRoute = createRoute({
+  method: "post",
+  operationId: "createExchangeRate",
+  path: "/workspace/{workspaceId}/exchange-rates",
+  tags: TAGS,
+  summary: "Add an exchange rate",
+  description:
+    "Adds what one unit of a currency is worth in the company currency from a day on. Costs already written keep the rate they used. Needs cost_rate:manage.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ cost_rate: ["manage"] }),
+    costing,
+  ] as const,
+  request: { params: workspaceIdParam, body: json(createExchangeRateBody) },
+  responses: {
+    200: jsonResponse("The rates", exchangeRateListSchema),
+    400: errorResponse("Invalid body"),
+    403: errorResponse(
+      `No workspace access, missing cost_rate:manage, or ${APP_OFF}`,
+    ),
+    409: errorResponse("The currency has a rate from that day already"),
+    422: errorResponse(
+      "Not a currency, a rate above 0 or a date, or the company currency itself",
+    ),
+  },
+});
+
+const deleteExchangeRateRoute = createRoute({
+  method: "delete",
+  operationId: "deleteExchangeRate",
+  path: "/workspace/{workspaceId}/exchange-rates/{exchangeRateId}",
+  tags: TAGS,
+  summary: "Remove an exchange rate",
+  description:
+    "Removes a rate. Costs priced with it keep it. Needs cost_rate:manage.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ cost_rate: ["manage"] }),
+    costing,
+  ] as const,
+  request: { params: exchangeRateParam },
+  responses: {
+    200: jsonResponse("The removed rate", deletedExchangeRateSchema),
+    403: errorResponse(
+      `No workspace access, missing cost_rate:manage, or ${APP_OFF}`,
+    ),
+    404: errorResponse("No such rate in this workspace"),
   },
 });
 
@@ -640,6 +724,27 @@ const costingApi = apiRouter<Variables>()
         workspaceId: c.get("workspaceId"),
         userId: c.get("userId"),
       }),
+      200,
+    ),
+  )
+  .openapi(listExchangeRatesRoute, async (c) =>
+    c.json(await listExchangeRates(c.get("workspaceId")), 200),
+  )
+  .openapi(createExchangeRateRoute, async (c) => {
+    const workspaceId = c.get("workspaceId");
+    await addExchangeRate({
+      workspaceId,
+      userId: c.get("userId"),
+      ...c.req.valid("json"),
+    });
+    return c.json(await listExchangeRates(workspaceId), 200);
+  })
+  .openapi(deleteExchangeRateRoute, async (c) =>
+    c.json(
+      await deleteExchangeRate(
+        c.get("workspaceId"),
+        c.req.valid("param").exchangeRateId,
+      ),
       200,
     ),
   )

@@ -26,6 +26,8 @@ import {
   siteTable,
   taskTemplateTable,
   workspaceAppTable,
+  workspaceRoleTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { runSalesOrderWatch } from "../../apps/api/src/sales-order/jobs";
 import decideApproval from "../../apps/api/src/task-approval/controllers/decide-approval";
@@ -961,6 +963,46 @@ describe("the customer's page", () => {
     const priced = await s.page((await s.link(id, { showPrices: true })).token);
     expect(priced.json).toMatchObject({ pricesShown: true });
     expect(priced.text).toMatch(/22/);
+  });
+
+  it("rechecks its maker's rights at every open (P5-7)", async () => {
+    const s = await scene();
+    const { id } = await s.open();
+    const seller = await s.role("seller", {
+      customer: ["read"],
+      sales_order: ["read", "confirm"],
+      sales_price: ["read"],
+    });
+    const made = await s.ok(seller, "POST", s.links, {
+      recordType: "sales_order",
+      recordId: id,
+      showPrices: true,
+    });
+    const token = tokenOf(made.url);
+    const missing = await s.page("not-a-token-not-a-token-not-a-token");
+    expect((await s.page(token)).json.pricesShown).toBe(true);
+    const grant = (permission: Json) =>
+      db
+        .update(workspaceRoleTable)
+        .set({ permission: JSON.stringify(permission) })
+        .where(eq(workspaceRoleTable.role, "seller"));
+    // No longer sees prices: the page stays, without them.
+    await grant({ customer: ["read"], sales_order: ["read", "confirm"] });
+    const plain = await s.page(token);
+    expect(plain.status).toBe(200);
+    expect(plain.json).toMatchObject({ pricesShown: false, total: null });
+    // No longer may share orders: the one neutral 404.
+    await grant({ customer: ["read"], sales_order: ["read"] });
+    const gone = await s.page(token);
+    expect(gone.status).toBe(404);
+    expect(gone.text).toBe(missing.text);
+    // The right back, the link works again; out of the workspace, it stops.
+    await grant({ customer: ["read"], sales_order: ["read", "confirm"] });
+    expect((await s.page(token)).status).toBe(200);
+    await db
+      .delete(workspaceUserTable)
+      .where(eq(workspaceUserTable.userId, seller.id));
+    expect((await s.page(token)).status).toBe(404);
   });
 
   it("says the same 404 for every token that doesn't open it", async () => {

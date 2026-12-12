@@ -4,6 +4,7 @@ import db from "../../apps/api/src/database";
 import {
   auditLogTable,
   inventoryItemSettingsTable,
+  machineSourceTable,
   maintenanceOrderTable,
   memberAbsenceTable,
   memberProfileTable,
@@ -190,6 +191,47 @@ describe("maintenance and material", () => {
     expect(
       (await ok(await s.api("GET", `/plan/operations/${s.first.cut}`))).delay,
     ).toMatchObject({ code: "maintenance" });
+  });
+
+  it("closes a work center whose machine reports down, until it is up (P5-11)", async () => {
+    const s = await scheduleScene({ apps: ["maintenance"] });
+    const [machine] = await db
+      .insert(machineSourceTable)
+      .values({
+        workspaceId: s.workspaceId,
+        workCenterId: s.saw,
+        name: "A saw sensor",
+        keyHash: "a-p5-11-hash",
+        keyPrefix: "a-p5",
+        state: "down",
+        stateSince: new Date(Date.now() - HOUR),
+        lastSignalAt: new Date(Date.now() - HOUR),
+      })
+      .returning();
+    // No maintenance order anywhere.
+    expect(await db.select().from(maintenanceOrderTable)).toEqual([]);
+    await s.run();
+    let plan = await s.read();
+    const stuck = s.operationOf(plan, s.first.cut);
+    expect(stuck.delay).toMatchObject({ code: "maintenance" });
+    if (stuck.start) expect(at(stuck.start)).toBeGreaterThan(Date.now() + DAY);
+    const saw = plan.workCenters.find((row: Json) => row.id === s.saw);
+    expect(saw.down).toBe(true);
+    expect(saw.closures).toEqual([
+      expect.objectContaining({ kind: "down", order: null, openEnded: true }),
+    ]);
+    // The up signal opens it again.
+    await db
+      .update(machineSourceTable)
+      .set({ state: "running", stateSince: new Date() })
+      .where(eq(machineSourceTable.id, machine?.id ?? ""));
+    await s.run();
+    plan = await s.read();
+    const free = s.operationOf(plan, s.first.cut);
+    expect(at(free.start)).toBeLessThan(Date.now() + HOUR);
+    expect(
+      plan.workCenters.find((row: Json) => row.id === s.saw).closures,
+    ).toEqual([]);
   });
 
   it("only names missing material, until a setting makes it wait", async () => {

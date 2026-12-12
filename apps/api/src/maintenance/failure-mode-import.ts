@@ -21,7 +21,7 @@ import { FAILURE_MODE_TYPES, type FailureModeType, MAX_NAME } from "./types";
 const COLUMNS = [
   { key: "name", aliases: ["failure_mode"], required: true },
   { key: "type", aliases: ["failure_mode_type"] },
-  { key: "active" },
+  { key: "active", yesNo: true },
 ] as const;
 type Key = (typeof COLUMNS)[number]["key"];
 

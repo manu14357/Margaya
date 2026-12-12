@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  completeWidgetList,
   DEFAULT_HOME_WIDGETS,
-  listsEveryWidgetOnce,
   MAX_PINNED_REPORTS,
   normalizeHomeWidgets,
   sameWidgetList,
@@ -17,6 +17,7 @@ describe("home widgets", () => {
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      { key: "plant", enabled: true },
     ]);
     expect(normalizeHomeWidgets([])).toEqual(DEFAULT_HOME_WIDGETS);
     expect(normalizeHomeWidgets(null)).toEqual(DEFAULT_HOME_WIDGETS);
@@ -40,6 +41,7 @@ describe("home widgets", () => {
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      { key: "plant", enabled: true },
     ]);
   });
 
@@ -49,40 +51,33 @@ describe("home widgets", () => {
     ).toEqual({ key: "my-brief", enabled: true });
   });
 
-  it("requires every widget exactly once", () => {
+  it("completes a list an older client sends, keeping saved entries", () => {
+    const saved = normalizeHomeWidgets([
+      { key: "plant", enabled: false },
+      { key: "recents", enabled: false },
+    ]);
+    const older = DEFAULT_HOME_WIDGETS.filter(({ key }) => key !== "plant");
+    const complete = completeWidgetList(older, saved);
+    expect(complete?.map(({ key }) => key)).toEqual([
+      ...older.map(({ key }) => key),
+      "plant",
+    ]);
+    expect(complete?.at(-1)).toEqual({ key: "plant", enabled: false });
+    expect(completeWidgetList([], DEFAULT_HOME_WIDGETS)).toEqual(
+      DEFAULT_HOME_WIDGETS,
+    );
+  });
+
+  it("refuses a widget sent twice", () => {
     expect(
-      listsEveryWidgetOnce([
-        { key: "recents" },
-        { key: "stickies" },
-        { key: "quick-links" },
-        { key: "risks" },
-        { key: "my-brief" },
-        { key: "pinned-reports" },
-        { key: "project-updates" },
-      ]),
-    ).toBe(true);
-    expect(
-      listsEveryWidgetOnce([{ key: "recents" }, { key: "stickies" }]),
-    ).toBe(false);
-    expect(
-      listsEveryWidgetOnce([
-        { key: "recents" },
-        { key: "recents" },
-        { key: "stickies" },
-      ]),
-    ).toBe(false);
-    expect(
-      listsEveryWidgetOnce([
-        { key: "recents" },
-        { key: "stickies" },
-        { key: "quick-links" },
-        { key: "risks" },
-        { key: "my-brief" },
-        { key: "pinned-reports" },
-        { key: "project-updates" },
-        { key: "tour" },
-      ]),
-    ).toBe(false);
+      completeWidgetList(
+        [
+          { key: "recents", enabled: true },
+          { key: "recents", enabled: false },
+        ],
+        DEFAULT_HOME_WIDGETS,
+      ),
+    ).toBeNull();
   });
 
   it("keeps pinned reports on their widget only, unique and capped", () => {

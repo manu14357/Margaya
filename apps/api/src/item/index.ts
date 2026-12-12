@@ -255,7 +255,7 @@ const updateItemRoute = createRoute({
   tags: TAGS,
   summary: "Update an item",
   description:
-    "Changes the fields sent. Number and kind never change. On a released or obsolete revision, unit, supply and tracking follow release control: off allows, warn answers 409 until acknowledged, enforce answers 422. A new supply moves the lines of draft bills of materials to the matching line type; a new unit, or turning the item off, warns while live bills of materials use it, and lines with their own conversion block a new unit. Needs item:update.",
+    "Changes the fields sent. Number and kind never change. On a released or obsolete revision, unit, supply and tracking follow release control: off allows, warn answers 409 until acknowledged, enforce answers 422. A new supply moves the lines of draft bills of materials to the matching line type; a new unit is refused (422, naming them) while active or draft bills of materials use the item, and turning the item off warns while they do. Needs item:update.",
   middleware: fromItem({ item: ["update"] }),
   request: {
     params: itemIdParam,
@@ -340,7 +340,7 @@ const releaseRoute = createRoute({
   tags: TAGS,
   summary: "Release a revision",
   description:
-    "Releases a draft (or brings back an obsolete) revision: it becomes active and the current revision of its number. A made item without an active method warns first. Parts drafted by a change request are released by that change. Needs item_method:release.",
+    "Releases a draft (or brings back an obsolete) revision: it becomes active and the current revision of its number. With useInBoms, bills of materials that use an older revision move to it in the same step. A made item without an active method warns first. Parts drafted by a change request are released by that change. Needs item_method:release.",
   middleware: fromItem({ item: ["read"], item_method: ["release"] }),
   request: {
     params: itemIdParam,
@@ -686,7 +686,9 @@ async function detailFor(c: Context, item: ItemRow) {
   const { releaseControl } = await getItemSettings(item.workspaceId);
   const [hidden, outdated] = await Promise.all([
     requestHiddenProjectIds(c),
-    outdatedUses(db, item, releaseControl),
+    outdatedUses(db, item, releaseControl, {
+      forRelease: item.revisionStatus !== "released",
+    }),
   ]);
   const [detail] = await withPictures(
     item.workspaceId,
@@ -850,11 +852,12 @@ const items = apiRouter<Variables>()
     );
   })
   .openapi(releaseRoute, async (c) => {
-    const acknowledged = c.req.valid("json")?.acknowledgedWarnings;
+    const body = c.req.valid("json");
     const row = await releaseItem({
       item: c.get("item"),
       userId: c.get("userId"),
-      acknowledgedWarnings: acknowledged,
+      acknowledgedWarnings: body?.acknowledgedWarnings,
+      useInBoms: body?.useInBoms,
     });
     return c.json(await detailFor(c, row), 200);
   })

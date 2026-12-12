@@ -161,6 +161,7 @@ const publicQuoteSchema = z
   .object({
     company: companySchema,
     supplierName: z.string(),
+    buyerName: z.string().nullable(),
     number: z.string(),
     title: z.string().nullable(),
     note: z.string().nullable(),

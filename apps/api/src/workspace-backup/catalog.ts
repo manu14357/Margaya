@@ -277,6 +277,7 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   // Quality.
   { name: "quality_settings" },
   { name: "quality_issue_type" },
+  { name: "quality_issue_template" },
   { name: "quality_issue" },
   { name: "quality_issue_line" },
   { name: "quality_issue_link" },
@@ -297,6 +298,7 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   // Costing.
   { name: "costing_settings" },
   { name: "cost_rate" },
+  { name: "exchange_rate" },
   { name: "expense" },
   { name: "cost_entry", strictIds: ["source_id"] },
   { name: "time_entry_cost" },
@@ -347,6 +349,10 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
 
   // Inventory and Purchasing (phase 3).
   { name: "workspace_company_profile", optional: true },
+  // item_cost_entry (the cost history) is left out on purpose: entry numbers
+  // are generated, reversals point at them by value and receipt keys hold
+  // ids that are not foreign keys, so restored history would be wrong. The
+  // first cost write after a restore seeds an opening entry from item_cost.
   { name: "item_cost", optional: true },
   { name: "inventory_settings", optional: true },
   // Lots first: balances and document lines point at them.

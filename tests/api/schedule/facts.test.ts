@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../../apps/api/src/database", () => ({ default: {} }));
 
 import { mondayOf } from "../../../apps/api/src/schedule/capacity";
-import { closedBy } from "../../../apps/api/src/schedule/closures";
+import {
+  closedBy,
+  closedByMachine,
+} from "../../../apps/api/src/schedule/closures";
 import {
   LONGEST_WAIT_MS,
   QUIET_MS,
@@ -173,6 +176,27 @@ describe("what maintenance closes", () => {
         horizon,
       ),
     ).toMatchObject({ start: 98 * HOUR, end: 115 * HOUR });
+  });
+  it("a machine that is down closes its work center until it is up, with no order", () => {
+    expect(
+      closedByMachine({ workCenterId: "saw", since: at(97) }, now, horizon),
+    ).toEqual({
+      workCenterId: "saw",
+      start: 97 * HOUR,
+      end: horizon,
+      kind: "down",
+      openEnded: true,
+      orderId: "",
+      number: "",
+      projectId: "",
+    });
+    // A sender's clock ahead of ours: closed from now.
+    expect(
+      closedByMachine({ workCenterId: "saw", since: at(101) }, now, horizon),
+    ).toMatchObject({ start: now });
+    expect(
+      closedByMachine({ workCenterId: "saw", since: null }, now, horizon),
+    ).toMatchObject({ start: now });
   });
 });
 

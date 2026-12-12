@@ -326,6 +326,16 @@ export const stepAnsweredSchema = z
   .object({ id: z.string(), passed: z.boolean().nullable() })
   .openapi("AnsweredStep");
 
+export const machineDownSchema = z
+  .object({
+    workCenterId: z.string(),
+    down: z.literal(true),
+    alreadyDown: z.boolean().openapi({
+      description: "It was down already; nothing new was raised.",
+    }),
+  })
+  .openapi("MachineMarkedDown");
+
 export const shiftEndedSchema = z
   .object({ stopped: z.number() })
   .openapi("EndedShift");

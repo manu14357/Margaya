@@ -32,7 +32,7 @@ import {
   withSafePosting,
 } from "../utils/posting/safe-posting";
 import { ISSUE_NOT_FOUND, type IssueRow } from "./access";
-import { fillLots, settleIssueLots } from "./issue-lots";
+import { fillLots, holdSuggestedLots, settleIssueLots } from "./issue-lots";
 import {
   nextNumber,
   RECORD_TYPE,
@@ -65,6 +65,8 @@ import type {
 export type IssueCaller = {
   userId: string;
   hidden: readonly string[];
+  /** lot:hold. Without it, naming a lot only suggests its hold. */
+  mayHoldLots?: boolean;
 };
 
 /**
@@ -283,6 +285,7 @@ async function insertIssue(
     projectId: string;
     taskId: string;
     userId: string;
+    mayHoldLots?: boolean;
   } & IssueFields,
   lines: readonly NewLine[] = [],
   links: (typeof qualityIssueLinkTable.$inferInsert)[] = [],
@@ -331,6 +334,7 @@ async function insertIssue(
           issue,
           userId: input.userId,
           lotIds: lines.map((line) => line.lotId),
+          mayHold: input.mayHoldLots,
         });
       }
       if (links.length > 0) {
@@ -431,6 +435,7 @@ export async function createIssue(input: {
       projectId,
       taskId,
       userId: caller.userId,
+      mayHoldLots: caller.mayHoldLots,
       source: body.source,
       severity: body.severity,
       issueTypeId: body.issueTypeId,
@@ -677,7 +682,12 @@ export async function deleteIssue(issue: IssueRow, caller: IssueCaller) {
     await tx
       .delete(qualityIssueLineTable)
       .where(eq(qualityIssueLineTable.issueId, issue.id));
-    await settleIssueLots(context, { issue, userId: caller.userId, lotIds });
+    await settleIssueLots(context, {
+      issue,
+      userId: caller.userId,
+      lotIds,
+      mayHold: caller.mayHoldLots,
+    });
     await tx
       .delete(qualityIssueTable)
       .where(eq(qualityIssueTable.id, issue.id));
@@ -923,6 +933,7 @@ export async function addLine(
       issue,
       userId: caller.userId,
       lotIds: [body.lotId],
+      mayHold: caller.mayHoldLots,
     });
   });
   await publishIssue("quality.issue_updated", issue, caller.userId, {
@@ -993,6 +1004,7 @@ export async function updateLine(
         issue,
         userId: caller.userId,
         lotIds: [line.lotId, changes.lotId],
+        mayHold: caller.mayHoldLots,
       });
     }
   });
@@ -1028,6 +1040,7 @@ export async function deleteLine(
       issue,
       userId: caller.userId,
       lotIds: [line.lotId],
+      mayHold: caller.mayHoldLots,
     });
   });
   await publishIssue("quality.issue_updated", issue, caller.userId, {
@@ -1074,6 +1087,7 @@ export async function setDisposition(
         issue,
         userId: caller.userId,
         lotIds: [line.lotId],
+        mayHold: caller.mayHoldLots,
       });
     }
   });
@@ -1081,6 +1095,22 @@ export async function setDisposition(
     lineId: line.id,
     disposition: body.disposition,
     previousDisposition: line.disposition,
+  });
+  return issueDetail(issue.id, caller.hidden);
+}
+
+/**
+ * Holds the lots the NCR suggests holding: what its lines named while the
+ * writer couldn't hold lots. The route checked lot:hold.
+ */
+export async function holdIssueLots(issue: IssueRow, caller: IssueCaller) {
+  await assertIssueOpen(issue);
+  await writeIssue(issue, caller, "quality.hold_lots", async (context) => {
+    await holdSuggestedLots(context, { issue, userId: caller.userId });
+    await history(context.tx, issue, "lots_held", caller.userId);
+  });
+  await publishIssue("quality.issue_updated", issue, caller.userId, {
+    changed: ["lines"],
   });
   return issueDetail(issue.id, caller.hidden);
 }

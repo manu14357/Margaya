@@ -53,7 +53,9 @@ import {
   publishTaskCreated,
 } from "../task/controllers/create-task";
 import { landingColumns, openToNewTasks } from "../task/landing";
+import { moveRecordCard } from "../task/move-card";
 import {
+  completedColumn,
   entryColumn,
   inTriageColumnSql,
   PLANNED_STATUS,
@@ -771,6 +773,22 @@ export async function orderFromRequest(input: {
         taskId,
         lines,
       });
+      // P3-2: when the setting says so, the request reads as done once it is
+      // ordered. The order stays linked either way; a column that asks for
+      // an approval is never entered this way.
+      const settings = await loadPurchasingSettings(tx, workspaceId);
+      if (settings.requestDoneOnOrder) {
+        const columns = (await landingColumns(tx, request.projectId)).filter(
+          (column) => !column.requiresApproval,
+        );
+        await moveRecordCard(context, {
+          taskId,
+          projectId: request.projectId,
+          userId,
+          column: completedColumn(columns),
+          stayInGroup: true,
+        });
+      }
       context.afterCommit(() =>
         publishEvent("record.task_linked", {
           workspaceId,

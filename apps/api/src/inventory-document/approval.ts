@@ -10,6 +10,7 @@ import db from "../database";
 import {
   inventoryDocumentTable,
   projectTable,
+  recordEventTable,
   recordTaskLinkTable,
   taskApprovalRequestTable,
   taskTable,
@@ -21,10 +22,12 @@ import {
   INVENTORY_APP_KEY,
   STOCK_DOCUMENT_RECORD_TYPE,
 } from "../inventory/types";
+import { notifySystem } from "../notification/system";
 import { createTaskFromRecord } from "../record-link/service";
 import { eligibleApprovers } from "../task-approval/approvers";
 import cancelApproval from "../task-approval/controllers/cancel-approval";
 import { lockedTaskIds } from "../task-approval/guards";
+import { memberIdsWith } from "../utils/member-ids-with";
 import {
   assertPreflight,
   assertTransition,
@@ -34,7 +37,14 @@ import { workspaceToday } from "../utils/timezone";
 import { lineEntries } from "./entries";
 import { lineLotProblems } from "./line-lots";
 import { type DocumentRow, loadLines } from "./lines";
-import { block, type DocumentRef, type PostCall, refOf } from "./post";
+import {
+  block,
+  type DocumentRef,
+  onDocument,
+  type PostCall,
+  postLocked,
+  refOf,
+} from "./post";
 import { documentProblems, loadReasonKinds } from "./rules";
 import { documentMachine } from "./status";
 import {
@@ -48,9 +58,9 @@ import { DOCUMENT_NOT_FOUND } from "./types";
 
 // Approval of an adjustment. A policy names the approvers; the approval
 // itself runs on a task, which needs a project to live in. While it runs the
-// document is locked; once approved, somebody with stock:adjust posts it.
-// Nothing posts by itself: stock may have changed since, and the person who
-// posts sees and answers the checks.
+// document is locked; once approved it posts by itself, through the same
+// checks as Post (postApproved). Stock may have changed since: when the
+// checks refuse, it waits for somebody with stock:adjust to post it.
 
 registerApprovalRecordType({
   type: ADJUSTMENT_APPROVAL_TYPE,
@@ -315,7 +325,7 @@ export async function withdrawDocument(input: {
 }
 
 /**
- * The approval ended. Approved: the document waits for somebody to post it.
+ * The approval ended. Approved: the document posts by itself (postApproved).
  * Anything else sends it back to draft. Only the request the submit opened
  * counts, never another one on the same task.
  */
@@ -360,4 +370,142 @@ export async function onApprovalEnded(data: {
       return null;
     },
   );
+  await postApproved({
+    workspaceId: document.workspaceId,
+    documentId: document.id,
+    requestId: data.requestId,
+    approverId: userId,
+  });
+}
+
+/** Who sent the document for approval last, and the warnings they accepted. */
+async function lastSubmit(workspaceId: string, documentId: string) {
+  const [row] = await db
+    .select({
+      actorId: recordEventTable.actorId,
+      changes: recordEventTable.changes,
+    })
+    .from(recordEventTable)
+    .where(
+      and(
+        eq(recordEventTable.workspaceId, workspaceId),
+        eq(recordEventTable.recordType, STOCK_DOCUMENT_RECORD_TYPE),
+        eq(recordEventTable.recordId, documentId),
+        eq(recordEventTable.action, "submitted"),
+      ),
+    )
+    .orderBy(desc(recordEventTable.createdAt))
+    .limit(1);
+  const warnings = row?.changes?.warnings;
+  return {
+    submitterId: row?.actorId ?? null,
+    warnings: Array.isArray(warnings)
+      ? warnings.filter((code): code is string => typeof code === "string")
+      : [],
+  };
+}
+
+/**
+ * An approved adjustment posts by itself, as the approver (P3-4), through
+ * the same checks as Post and with only the warnings the submitter accepted:
+ * stock may have changed since. When the checks refuse, it stays approved
+ * and waiting, its history says why and the submitter is told, so somebody
+ * with stock:adjust posts it by hand. Runs once per request: a second
+ * delivery, a retry or a document taken back meanwhile finds it no longer
+ * waiting and does nothing.
+ */
+export async function postApproved(input: {
+  workspaceId: string;
+  documentId: string;
+  requestId: string;
+  approverId: string | null;
+}) {
+  const { workspaceId, documentId, requestId } = input;
+  const submit = await lastSubmit(workspaceId, documentId);
+  const poster = input.approverId ?? submit.submitterId;
+  if (!poster) return;
+  const waiting = (document: DocumentRow) =>
+    document.status === "in_approval" &&
+    document.approvalRequestId === requestId;
+  try {
+    await onDocument(
+      { workspaceId, userId: poster, documentId },
+      "inventory.document_auto_post",
+      async (document, lines, context) => {
+        if (!waiting(document)) return null;
+        return postLocked(context, {
+          document,
+          lines,
+          userId: poster,
+          acknowledgedWarnings: submit.warnings,
+        });
+      },
+    );
+  } catch (error) {
+    if (!(error instanceof HTTPException)) throw error;
+    const codes = await refusalCodes(error);
+    const { result: refused } = await withSafePosting(
+      {
+        workspaceId,
+        userId: null,
+        scope: "inventory.document_auto_post_refused",
+        recordType: STOCK_DOCUMENT_RECORD_TYPE,
+        recordId: documentId,
+        lock: lockDocument(workspaceId, documentId),
+      },
+      async (row, context) => {
+        if (!waiting(row)) return null;
+        await writeHistory(context.tx, row, null, "auto_post_refused", {
+          codes,
+        });
+        changedAfterCommit(context, workspaceId);
+        return row;
+      },
+    );
+    if (refused) await notifyNotPosted(refused, submit.submitterId, codes);
+  }
+}
+
+/** The problem codes of a refusal, never its numbers. */
+async function refusalCodes(error: HTTPException): Promise<string[]> {
+  const body = (await error.res
+    ?.clone()
+    .json()
+    .catch(() => null)) as { problems?: { code?: unknown }[] } | null;
+  const codes = (body?.problems ?? []).flatMap((problem) =>
+    typeof problem.code === "string" ? [problem.code] : [],
+  );
+  return codes.length > 0 ? [...new Set(codes)] : [`http_${error.status}`];
+}
+
+export const ADJUSTMENT_NOT_POSTED_TYPE = "stock_adjustment_not_posted";
+
+/** Tells the submitter, while they may still read stock, what is left to do. */
+async function notifyNotPosted(
+  document: DocumentRow,
+  submitterId: string | null,
+  codes: string[],
+) {
+  const userId = submitterId ?? document.createdBy;
+  if (!userId) return;
+  const readers = await memberIdsWith(document.workspaceId, {
+    stock: ["read"],
+  });
+  if (!readers.includes(userId)) return;
+  await notifySystem({
+    userId,
+    type: ADJUSTMENT_NOT_POSTED_TYPE,
+    // English fallbacks for email and digests; the web renders the type.
+    title: `${document.number} was approved but not posted`,
+    content: "Stock changed since it was sent. Open it and post it again.",
+    eventData: {
+      workspaceId: document.workspaceId,
+      stockDocumentId: document.id,
+      documentNumber: document.number,
+      codes,
+    },
+    resourceId: document.workspaceId,
+    resourceType: "workspace",
+    actorId: null,
+  });
 }

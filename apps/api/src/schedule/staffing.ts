@@ -155,7 +155,15 @@ function warningsFor(board: Board, assignment: Draft) {
   const minutes = (one: Draft) => {
     const place = board.centers.get(one.workCenterId);
     return place && !one.overtime
-      ? minutesIn(assignedWindows(one, place, board.calendars, []))
+      ? minutesIn(
+          assignedWindows(
+            one,
+            place,
+            board.calendars,
+            [],
+            board.profiles.get(one.userId)?.shiftId ?? null,
+          ),
+        )
       : 0;
   };
   const others = board.assignments.filter(

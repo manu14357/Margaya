@@ -35,6 +35,7 @@ import {
   type WorkOrderRow,
 } from "../work-order/service";
 import { loadProductionSettings } from "../work-order/settings";
+import { backflushScrapped } from "../work-order-material/output";
 import { receiveOutput } from "../work-order-material/service";
 import { checkProblems } from "./checks";
 import {
@@ -473,6 +474,13 @@ export async function reportQuantity(
   );
   if (unit) await refreshUnit(context, order, unit.lotId);
   const updated = await refreshOrderProgress(context, begun.order);
+  if (input.kind === "scrap") {
+    await backflushScrapped(context, {
+      order: updated,
+      userId: input.userId,
+      postingDate: await workspaceToday(order.workspaceId, tx),
+    });
+  }
   await rememberWarnings(context, order, input.userId, acknowledged);
   announce(
     context,
@@ -712,6 +720,11 @@ export async function finishOperation(
      * settings block it. The route checked work_order:update.
      */
     overrideReason?: string | null;
+    /**
+     * work_order:supervise: passing a required instruction that is not
+     * finished also needs this, as finishing the run itself does.
+     */
+    maySupervise?: boolean;
   },
 ): Promise<void> {
   const { tx } = context;
@@ -724,6 +737,15 @@ export async function finishOperation(
   // Pressing finish twice finishes once.
   if (operation.status === "done") return;
 
+  if (input.overrideReason?.trim() && !input.maySupervise) {
+    const open = await instructionFinishProblems(tx, operation.id);
+    if (open.length > 0) {
+      throw new HTTPException(403, {
+        message:
+          "Finishing with the work instruction's required steps open needs work_order:supervise",
+      });
+    }
+  }
   const { problems, short } = await finishProblems(tx, place, input);
   const { acknowledged } = assertPreflight(
     problems,

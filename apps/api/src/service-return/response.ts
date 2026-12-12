@@ -94,7 +94,7 @@ const lineSchema = z
     allowedActions: z.array(z.enum(["decide", "send_back", "undo_decision"])),
     goodsChoices: z.array(z.enum(GOODS_TO)).openapi({
       description:
-        "Where its goods can go when it is decided; empty while none are on hold.",
+        "Where its goods can go when it is decided; empty while none are on hold. Scrap needs stock:adjust while Inventory is on.",
     }),
   })
   .openapi("ServiceReturnLine");

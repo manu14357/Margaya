@@ -193,7 +193,7 @@ export async function renderEstimatePdf(input: {
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,
-    paper: input.paper ?? defaultPaper(locale),
+    paper: input.paper ?? workspace.paper ?? defaultPaper(locale),
   });
   return { bytes, fileName: pdfFileName(spec.fileName) };
 }

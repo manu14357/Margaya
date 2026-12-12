@@ -7631,6 +7631,61 @@ export const qualityIssueTypeTable = pgTable(
   ],
 );
 
+// A preset that fills a new NCR (wave 7, E-5). Nothing points back at it: an
+// NCR keeps the values it was made with, so a template is simply deleted.
+export const qualityIssueTemplateTable = pgTable(
+  "quality_issue_template",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    title: text("title"),
+    description: text("description"),
+    source: text("source").$type<"internal" | "supplier" | "customer">(),
+    severity: text("severity").$type<"minor" | "major" | "critical">(),
+    issueTypeId: text("issue_type_id").references(
+      () => qualityIssueTypeTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    // The affected material line it starts with, when there is one.
+    lineDescription: text("line_description"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("quality_issue_template_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("quality_issue_template_issueTypeId_idx").on(table.issueTypeId),
+    index("quality_issue_template_createdBy_idx").on(table.createdBy),
+    check(
+      "quality_issue_template_source_check",
+      sql`${table.source} is null or ${table.source} in ('internal', 'supplier', 'customer')`,
+    ),
+    check(
+      "quality_issue_template_severity_check",
+      sql`${table.severity} is null or ${table.severity} in ('minor', 'major', 'critical')`,
+    ),
+  ],
+);
+
 // A nonconformance report (NCR): attached 1:1 to the task people work on,
 // like an inspection run. Closed while closedAt is set; the task's closed
 // column locks it. Containment is derived on read from typed actions.
@@ -8691,6 +8746,46 @@ export const costRateTable = pgTable(
       "cost_rate_range_check",
       sql`${table.validTo} is null or ${table.validTo} >= ${table.validFrom}`,
     ),
+  ],
+);
+
+// Exchange rates of the workspace (wave 7, P4-1): one row says what one unit
+// of `currency` was worth in the company currency (item-cost companyCurrency)
+// from `validFrom` on, until a later row of the same currency. Used where two
+// currencies meet (Costing rates pricing a work order kept in the company
+// currency); every row priced that way keeps the rate it used, so a later
+// rate never changes a cost already written.
+export const exchangeRateTable = pgTable(
+  "exchange_rate",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    currency: text("currency").notNull(),
+    rate: numeric("rate", { precision: 20, scale: 10 }).notNull(),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("exchange_rate_day_unique").on(
+      table.workspaceId,
+      table.currency,
+      table.validFrom,
+    ),
+    index("exchange_rate_createdBy_idx").on(table.createdBy),
+    check("exchange_rate_rate_check", sql`${table.rate} > 0`),
   ],
 );
 
@@ -11857,6 +11952,9 @@ export const workspaceCompanyProfileTable = pgTable(
     taxId: text("tax_id"),
     // ISO 4217; the currency new documents start with.
     currency: text("currency").notNull().default("USD"),
+    // The paper every PDF prints on: "a4" or "letter". Null follows the
+    // workspace's time zone (pdf/paper.ts).
+    paperSize: text("paper_size").$type<"a4" | "letter">(),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
@@ -11948,6 +12046,10 @@ export const purchasingSettingsTable = pgTable(
     approvalProjectId: p3Project("approval_project_id"),
     defaultTerms: text("default_terms"),
     shareLinkDays: integer("share_link_days").notNull().default(30),
+    // Ordering a request moves its task to the first done column.
+    requestDoneOnOrder: boolean("request_done_on_order")
+      .notNull()
+      .default(false),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
@@ -13231,6 +13333,9 @@ export const productionSettingsTable = pgTable(
       .default(false),
     // Whoever stops work says why. The stop itself never waits for it.
     requireStopReason: boolean("require_stop_reason").notNull().default(false),
+    // Backflushed material also leaves for the pieces scrapped, not only
+    // for the good ones received.
+    backflushScrap: boolean("backflush_scrap").notNull().default(true),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
@@ -13898,6 +14003,9 @@ export const workOrderCostTable = pgTable(
     sourceType: text("source_type").$type<WorkOrderCostSource>().notNull(),
     sourceId: text("source_id"),
     note: text("note"),
+    // Time priced with Costing rates kept in another currency: what one unit
+    // of that currency was worth in this row's currency (exchange_rate).
+    exchangeRate: numeric("exchange_rate", { precision: 20, scale: 10 }),
     reversesId: text("reverses_id"),
     createdBy: p3User("created_by"),
     createdAt: p3CreatedAt(),
@@ -14990,6 +15098,8 @@ export const salesInvoiceTable = pgTable(
     snapshot: jsonb("snapshot").$type<Record<string, unknown>>(),
     emailedAt: p3Time("emailed_at"),
     emailedTo: text("emailed_to"),
+    // When the daily job told people it is overdue; each invoice once.
+    overdueNoticedAt: p3Time("overdue_noticed_at"),
     paidOn: p5Date("paid_on"),
     paidNote: text("paid_note"),
     voidedBy: p3User("voided_by"),
@@ -15564,6 +15674,12 @@ export const peopleSettingsTable = pgTable(
     // The week (its Monday) whose "submit your week" reminder went out.
     weekReminderFor: p5Date("week_reminder_for"),
     skillNoticeDays: integer("skill_notice_days").notNull().default(30),
+    // Overtime is what a week went past its hours, or the sum of what each
+    // day went past its own.
+    overtimePer: text("overtime_per")
+      .$type<"week" | "day">()
+      .notNull()
+      .default("week"),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
@@ -16641,3 +16757,62 @@ export const workOrderStopTable = pgTable(
   ],
 );
 // ---- phase5: end ----
+
+// ---- wave7-B: start ----
+// The moving average's own history: every receipt that averaged into an
+// item's cost, every cost a person set or cleared, and every receipt taken
+// back. Voiding a receipt replays it without that receipt (P3-11), so the
+// cost is what it would be had the receipt never happened. Amounts stay
+// here; they never leave through events, history, logs or webhooks.
+export const ITEM_COST_ENTRY_KINDS = [
+  "opening",
+  "manual",
+  "cleared",
+  "purchase",
+  "production",
+  "takeback",
+] as const;
+export type ItemCostEntryKind = (typeof ITEM_COST_ENTRY_KINDS)[number];
+
+export const itemCostEntryTable = pgTable(
+  "item_cost_entry",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // The order entries were written in, under the item's lock.
+    entryNumber: bigint("entry_number", {
+      mode: "number",
+    }).generatedAlwaysAsIdentity(),
+    kind: text("kind").$type<ItemCostEntryKind>().notNull(),
+    // Which receipt: a stock document (purchase) or document line (output).
+    receiptKey: text("receipt_key"),
+    // A takeback: the entry_number of the receipt it takes back.
+    reversesEntry: bigint("reverses_entry", { mode: "number" }),
+    // Receipts and takebacks, in the item's own unit. Null on a receipt: no
+    // stock was written, so its cost counted alone.
+    quantity: p3Quantity("quantity"),
+    unitCost: p3Price("unit_cost"),
+    currency: text("currency"),
+    // On hand everywhere just before the receipt arrived.
+    onHandBefore: p3Quantity("on_hand_before"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("item_cost_entry_item_idx").on(table.itemId, table.entryNumber),
+    index("item_cost_entry_receipt_idx").on(table.itemId, table.receiptKey),
+    index("item_cost_entry_workspace_idx").on(table.workspaceId),
+    index("item_cost_entry_createdBy_idx").on(table.createdBy),
+    check(
+      "item_cost_entry_kind_check",
+      sql`${table.kind} in ('opening', 'manual', 'cleared', 'purchase', 'production', 'takeback')`,
+    ),
+  ],
+);
+// ---- wave7-B: end ----

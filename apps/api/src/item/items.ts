@@ -29,7 +29,6 @@ import { itemStockProblems } from "../inventory-stock/item-use";
 import {
   applySupplyToDrafts,
   liveUsesOf,
-  moveLinesToUnit,
   stillUsedProblems,
   unitChangeProblems,
 } from "../item-method/component-change";
@@ -89,7 +88,8 @@ import {
 //   tracking) follow release control: off allows, warn asks for an
 //   acknowledgement, enforce refuses. Descriptive fields stay editable.
 // - Unit and tracking stay once stock moved: every stock figure is kept in
-//   the item's unit (inventory-stock/item-use.ts).
+//   the item's unit (inventory-stock/item-use.ts). The unit also stays while
+//   a draft or active BOM uses the item; the refusal names those BOMs.
 // - Delete refuses an item that tasks or bills of materials still use, and
 //   a released revision (mark it obsolete instead).
 
@@ -1096,9 +1096,7 @@ async function useProblems(
 ): Promise<PostingProblem[]> {
   const problems: PostingProblem[] = [];
   if (values.unitId && values.unitId !== item.unitId) {
-    problems.push(
-      ...unitChangeProblems(item, await liveUsesOf(tx, item.id), values.unitId),
-    );
+    problems.push(...unitChangeProblems(item, await liveUsesOf(tx, item.id)));
   }
   problems.push(...(await itemStockProblems(tx, item, values)));
   if (values.active === false && item.active) {
@@ -1107,20 +1105,18 @@ async function useProblems(
   return problems;
 }
 
-/** Carries a saved unit or supply change to the BOM lines of the item. */
+/**
+ * Carries a saved supply change to the BOM lines of the item. A unit change
+ * never reaches a BOM line: it is refused while one uses the item.
+ */
 async function carryToLines(
   tx: Transaction,
   before: ItemRow,
   after: ItemRow,
 ): Promise<string[]> {
-  return [
-    ...(before.unitId !== after.unitId
-      ? await moveLinesToUnit(tx, after.id, after.unitId)
-      : []),
-    ...(before.supply !== after.supply
-      ? await applySupplyToDrafts(tx, after.id, after.supply)
-      : []),
-  ];
+  return before.supply !== after.supply
+    ? await applySupplyToDrafts(tx, after.id, after.supply)
+    : [];
 }
 
 const touchesLines = (patch: ItemPatch) =>

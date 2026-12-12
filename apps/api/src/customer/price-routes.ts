@@ -1,4 +1,5 @@
 import { createRoute, errorResponse, jsonResponse } from "../openapi";
+import { assertMayChangeList } from "./price-access";
 import {
   createPriceList,
   customerPrice,
@@ -52,9 +53,13 @@ import { shareFile, unshareFile, visibleSharedFiles } from "./shared-files";
 // Price lists, the items' sale prices, and files shared with a customer.
 
 const SEE = { customer: ["read"], sales_price: ["read"] };
-const CHANGE = { customer: ["update"], sales_price: ["read"] };
+// Price lists are sales data: sales_price:update writes them, and a list a
+// customer has as its own also needs customer:update (price-access.ts).
+const CHANGE = { sales_price: ["read", "update"] };
 const mayNotSee = denied("customer:read or sales_price:read");
-const mayNotChange = denied("customer:update or sales_price:read");
+const mayNotChange = denied(
+  "sales_price:update (and customer:update for a customer's own list)",
+);
 const gone = errorResponse(PRICE_LIST_NOT_FOUND);
 
 const listRoute = createRoute({
@@ -80,7 +85,7 @@ const createListRoute = createRoute({
   tags: TAGS,
   summary: "Create a price list",
   description:
-    "Empty, or with the prices of copyFromId in the same currency. Needs customer:update and sales_price:read.",
+    "Empty, or with the prices of copyFromId in the same currency. Needs sales_price:update.",
   middleware: access(CHANGE),
   request: { params: workspaceParam, body: json(createPriceListBody) },
   responses: {
@@ -116,7 +121,7 @@ const updateListRoute = createRoute({
   tags: TAGS,
   summary: "Update a price list",
   description:
-    "Changes the name, the customer type, the dates or whether it is in use; never the currency. A default list keeps no dates or type and stays in use. Needs customer:update and sales_price:read.",
+    "Changes the name, the customer type, the dates or whether it is in use; never the currency. A default list keeps no dates or type and stays in use. Needs sales_price:update, and customer:update when a customer has the list as its own.",
   middleware: access(CHANGE),
   request: { params: priceListParam, body: json(updatePriceListBody) },
   responses: {
@@ -135,7 +140,7 @@ const deleteListRoute = createRoute({
   tags: TAGS,
   summary: "Delete a price list",
   description:
-    "Deletes the list with its prices. Its customers fall back to the list of their type, else the default one; documents keep their prices. Needs customer:update and sales_price:read.",
+    "Deletes the list with its prices. Its customers fall back to the list of their type, else the default one; documents keep their prices. Needs sales_price:update, and customer:update when a customer has the list as its own.",
   middleware: access(CHANGE),
   request: { params: priceListParam },
   responses: {
@@ -169,7 +174,7 @@ const setPricesRoute = createRoute({
   tags: TAGS,
   summary: "Set an item's prices on a list",
   description:
-    "Replaces every quantity break of the item; an empty list takes the item off. Needs customer:update and sales_price:read.",
+    "Replaces every quantity break of the item; an empty list takes the item off. Needs sales_price:update, and customer:update when a customer has the list as its own.",
   middleware: access(CHANGE),
   request: { params: priceListItemParam, body: json(setPricesBody) },
   responses: {
@@ -204,7 +209,7 @@ const setSalePriceRoute = createRoute({
   tags: TAGS,
   summary: "Set an item's own sale price",
   description:
-    "Writes to the default list of the currency (the company's when left out) and makes that list the first time. No breaks clears the price. Needs customer:update and sales_price:read.",
+    "Writes to the default list of the currency (the company's when left out) and makes that list the first time. No breaks clears the price. Needs sales_price:update.",
   middleware: access(CHANGE),
   request: { params: itemParam, body: json(setSalePriceBody) },
   responses: {
@@ -309,6 +314,7 @@ export const priceRoutes = customerRouter()
   })
   .openapi(updateListRoute, async (c) => {
     const { workspaceId, priceListId } = c.req.valid("param");
+    await assertMayChangeList(c, workspaceId, priceListId);
     await updatePriceList({
       workspaceId,
       priceListId,
@@ -319,6 +325,7 @@ export const priceRoutes = customerRouter()
   })
   .openapi(deleteListRoute, async (c) => {
     const { workspaceId, priceListId } = c.req.valid("param");
+    await assertMayChangeList(c, workspaceId, priceListId);
     return c.json(
       await deletePriceList({
         workspaceId,
@@ -337,6 +344,7 @@ export const priceRoutes = customerRouter()
   })
   .openapi(setPricesRoute, async (c) => {
     const ref = { ...c.req.valid("param"), userId: c.get("userId") };
+    await assertMayChangeList(c, ref.workspaceId, ref.priceListId);
     return c.json(await setItemPrices({ ...ref, ...c.req.valid("json") }), 200);
   })
   .openapi(itemPricesRoute, async (c) => {

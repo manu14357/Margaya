@@ -63,6 +63,7 @@ const manifestSchema = z.object({
       .max(1000)
       .optional(),
     memberEmailVisibility: z.string().max(32).optional(),
+    kind: z.string().max(32).optional(),
   }),
   requestedBy: z.string().max(128),
   includeFiles: z.boolean(),

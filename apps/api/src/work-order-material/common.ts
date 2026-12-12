@@ -83,11 +83,16 @@ export async function currentQuantities(tx: Transaction, orderId: string) {
     .select({
       completed: workOrderTable.completedQuantity,
       received: workOrderTable.receivedQuantity,
+      scrapped: workOrderTable.scrappedQuantity,
     })
     .from(workOrderTable)
     .where(eq(workOrderTable.id, orderId))
     .limit(1);
-  return { completed: row?.completed ?? "0", received: row?.received ?? "0" };
+  return {
+    completed: row?.completed ?? "0",
+    received: row?.received ?? "0",
+    scrapped: row?.scrapped ?? "0",
+  };
 }
 
 /** Whether stock is written: the Inventory app is on. */

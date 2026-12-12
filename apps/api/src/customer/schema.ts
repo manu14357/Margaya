@@ -104,7 +104,7 @@ const customerFields = {
   }),
   priceListId: id.nullable().optional().openapi({
     description:
-      "The customer's own price list, in its currency. Needs sales_price:read.",
+      "The customer's own price list, in its currency. Needs sales_price:read, and sales_price:update to change it.",
   }),
   email: line,
   phone: line,

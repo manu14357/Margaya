@@ -27,6 +27,7 @@ export type PurchasingSettings = {
   approvalProjectId: string | null;
   defaultTerms: string | null;
   shareLinkDays: number;
+  requestDoneOnOrder: boolean;
 };
 
 export const DEFAULT_PURCHASING_SETTINGS: PurchasingSettings = {
@@ -40,6 +41,7 @@ export const DEFAULT_PURCHASING_SETTINGS: PurchasingSettings = {
   approvalProjectId: null,
   defaultTerms: null,
   shareLinkDays: 30,
+  requestDoneOnOrder: false,
 };
 
 const trimZeros = (value: string) =>
@@ -66,6 +68,7 @@ export async function loadPurchasingSettings(
     approvalProjectId: row.approvalProjectId,
     defaultTerms: row.defaultTerms,
     shareLinkDays: row.shareLinkDays,
+    requestDoneOnOrder: row.requestDoneOnOrder,
   };
 }
 

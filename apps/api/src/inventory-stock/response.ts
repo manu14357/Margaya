@@ -94,6 +94,10 @@ export const stockListSchema = z
         category: namedRef.nullable(),
         onHand: amount,
         available: amount,
+        expired: amount.openapi({
+          description:
+            "In lots past their expiry date: not available, shown apart.",
+        }),
         minQuantity: amount.nullable().openapi({
           description:
             "The minimum at the chosen site, or of the only site that has one.",
@@ -141,11 +145,16 @@ export const itemStockSchema = z
     }),
     onHand: amount,
     available: amount,
+    expired: amount.openapi({
+      description:
+        "In lots past their expiry date: not available, shown apart.",
+    }),
     sites: z.array(
       z.object({
         site: siteRef.extend({ archived: z.boolean() }),
         onHand: amount,
         available: amount,
+        expired: amount,
         bins: z.array(
           z.object({
             bin: binRef
@@ -159,6 +168,7 @@ export const itemStockSchema = z
               .openapi({ description: "Null: at the site, in no bin." }),
             onHand: amount,
             available: amount,
+            expired: amount,
           }),
         ),
         settings: stockSettingsSchema.nullable(),

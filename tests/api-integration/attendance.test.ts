@@ -459,14 +459,32 @@ describe("attendance", () => {
     );
     const text = await response.text();
     expect(text).not.toMatch(/sick|private/i);
-    const [row] = JSON.parse(text).people;
-    expect(row.days[0]).toMatchObject({
+    const [byWeek] = JSON.parse(text).people;
+    // Per week, the default: one long night in a short week is no overtime.
+    expect(byWeek.days[0]).toMatchObject({
       day: MONDAY,
       // Nine hours and ten seconds, half an hour of break taken off.
       seconds: 8.5 * 3600 + 10,
       plannedSeconds: 7.5 * 3600,
-      overtimeSeconds: 3600 + 10,
+      overtimeSeconds: 0,
     });
+    expect(byWeek.overtimeSeconds).toBe(0);
+    // Per day (P5-8): the hour past the shift counts.
+    await db
+      .insert(peopleSettingsTable)
+      .values({ workspaceId: scene.workspaceId, overtimePer: "day" })
+      .onConflictDoUpdate({
+        target: peopleSettingsTable.workspaceId,
+        set: { overtimePer: "day" },
+      });
+    const perDay = await scene.request(
+      scene.lead,
+      "GET",
+      `${scene.people}/attendance/week?weekStart=${MONDAY}&userId=${scene.mia.id}`,
+    );
+    const [row] = JSON.parse(await perDay.text()).people;
+    expect(row.days[0]).toMatchObject({ overtimeSeconds: 3600 + 10 });
+    expect(row.overtimeSeconds).toBe(3600 + 10);
     expect(row.days[1]).toMatchObject({ seconds: 0 });
     expect(row.days[3]).toMatchObject({
       plannedSeconds: 0,

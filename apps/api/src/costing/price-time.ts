@@ -1,6 +1,7 @@
-import { and, asc, eq, gt, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, isNull, or } from "drizzle-orm";
 import db from "../database";
 import {
+  costEntryTable,
   taskTable,
   timeEntryCostTable,
   timeEntryTable,
@@ -16,7 +17,8 @@ const BATCH = 200;
 
 /**
  * Prices the project's finished time that has no cost: logged while Costing
- * was off, or before a rate covered its day. Each entry is priced at its own
+ * was off, or before a rate covered its day (also billable time that only
+ * its bill rate priced). Each entry is priced at its own
  * day's rate, exactly as if it had just ended. An entry with still no rate,
  * or on a locked day, stays unpriced; one that is priced is never touched.
  */
@@ -35,13 +37,23 @@ export async function priceProjectTime(input: {
         timeEntryCostTable,
         eq(timeEntryCostTable.timeEntryId, timeEntryTable.id),
       )
+      .leftJoin(
+        costEntryTable,
+        eq(costEntryTable.id, timeEntryCostTable.costEntryId),
+      )
       .where(
         and(
           eq(taskTable.projectId, input.projectId),
           isNull(taskTable.deletedAt),
           isNotNull(timeEntryTable.endTime),
-          isNull(timeEntryCostTable.costEntryId),
+          // No row, or billable time priced with no cost rate ("No rate").
+          or(
+            isNull(timeEntryCostTable.costEntryId),
+            isNull(costEntryTable.rateId),
+          ),
           notMachineTime,
+          // The work order's own ledger prices time on its operations.
+          isNull(timeEntryTable.operationId),
           notCorrection,
           after ? gt(timeEntryTable.id, after) : undefined,
         ),

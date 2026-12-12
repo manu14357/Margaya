@@ -28,6 +28,7 @@ const DEFAULTS = [
   { key: "my-brief", enabled: false },
   { key: "pinned-reports", enabled: false },
   { key: "project-updates", enabled: false },
+  { key: "plant", enabled: true },
 ];
 
 async function preferences(role = "member") {
@@ -80,6 +81,7 @@ describe("API integration: home preferences", () => {
       { key: "my-brief", enabled: true },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: true },
+      { key: "plant", enabled: false },
     ];
     const saved = (await (
       await expectStatus(put(widgets), 200)
@@ -138,10 +140,9 @@ describe("API integration: home preferences", () => {
     expect((await put(tooMany)).status).toBe(400);
   });
 
-  it("requires every widget exactly once", async () => {
+  it("refuses a widget listed twice", async () => {
     const { put } = await preferences();
-    const message = "List every home widget exactly once";
-    await expectStatus(put(DEFAULTS.slice(0, 2)), 400, message);
+    const message = "List each home widget at most once";
     await expectStatus(
       put([...DEFAULTS.slice(0, 2), { key: "recents", enabled: false }]),
       400,
@@ -149,6 +150,32 @@ describe("API integration: home preferences", () => {
     );
     await expectStatus(put([...DEFAULTS, { key: "tour", enabled: true }]), 400);
     await expectStatus(put("all"), 400);
+  });
+
+  it("keeps a widget an older client leaves out as saved", async () => {
+    const { get, put } = await preferences();
+    // An older client: it lists every widget it knows, without "plant".
+    const older = DEFAULTS.filter(({ key }) => key !== "plant");
+    const saved = (await (
+      await expectStatus(put([...older].reverse()), 200)
+    ).json()) as Preferences;
+    expect(saved.widgets).toEqual([
+      ...[...older].reverse(),
+      { key: "plant", enabled: true },
+    ]);
+
+    // A newer client hides plant; the older one saving again keeps it hidden
+    // and keeps the order it sends.
+    await expectStatus(put([...older, { key: "plant", enabled: false }]), 200);
+    const again = (await (
+      await expectStatus(put(older.slice(0, 2)), 200)
+    ).json()) as Preferences;
+    expect(again.widgets).toEqual([
+      ...older.slice(0, 2),
+      ...older.slice(2),
+      { key: "plant", enabled: false },
+    ]);
+    expect(await get()).toMatchObject({ widgets: again.widgets });
   });
 
   it("publishes nothing for an unchanged list", async () => {
@@ -185,6 +212,7 @@ describe("API integration: home preferences", () => {
       { key: "my-brief", enabled: false },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: false },
+      { key: "plant", enabled: true },
     ]);
   });
 

@@ -9,6 +9,7 @@ import {
   importProblemFields,
   thrownProblem,
 } from "./problems";
+import { localYesNo, yesNoWordsOf } from "./yes-no";
 
 // The generic record import: CSV in, rows checked, a dry-run report, then
 // one commit. Every module import (items, work centers, gauges, failure
@@ -22,12 +23,16 @@ import {
 //   export's formula guard (a leading apostrophe) is undone on read.
 // - The commit runs once, with every row, inside the definition's own
 //   transaction; it re-checks what can race (numbers, names).
+// - Yes/no columns (`yesNo`) also take the importing person's own words for
+//   yes, no, true and false (yes-no.ts).
 
 export type ImportColumn<Key extends string> = {
   key: Key;
   /** Other header spellings accepted for this column. */
   aliases?: readonly string[];
   required?: boolean;
+  /** Yes or no: the importer's language's words arrive as "true"/"false". */
+  yesNo?: boolean;
 };
 
 export type ImportAction = "create" | "update" | "skip";
@@ -243,10 +248,36 @@ function capped(problems: ImportProblem[]): ImportProblem[] {
   return shown;
 }
 
+/** Turns the importer's own words in yes/no columns into "true"/"false". */
+async function readLocalYesNo<Key extends string>(
+  rows: ParsedTable<Key>["rows"],
+  columns: readonly ImportColumn<Key>[],
+  userId?: string | null,
+) {
+  const keys = columns.filter((column) => column.yesNo).map(({ key }) => key);
+  if (keys.length === 0) return;
+  // Loaded here: the rest of the import engine needs no database module.
+  const { importerLocale } = await import("./importer-locale");
+  const words = yesNoWordsOf(await importerLocale(userId));
+  if (!words) return;
+  for (const { cells } of rows) {
+    for (const key of keys) {
+      const value = localYesNo(cells[key] ?? "", words);
+      if (value) cells[key] = value;
+    }
+  }
+}
+
 /** Checks the whole file, then commits it unless dry-run or any problem. */
 export async function runRecordImport<Key extends string, Row, Context>(
   definition: RecordImportDefinition<Key, Row, Context>,
-  input: { workspaceId: string; csv: string; dryRun?: boolean },
+  input: {
+    workspaceId: string;
+    csv: string;
+    dryRun?: boolean;
+    /** The importing person; else the request's caller. */
+    userId?: string | null;
+  },
 ): Promise<RecordImportReport> {
   const dryRun = input.dryRun ?? false;
   const table = parseImportTable(
@@ -270,6 +301,7 @@ export async function runRecordImport<Key extends string, Row, Context>(
     report.problems = capped(report.problems);
     return report;
   }
+  await readLocalYesNo(table.rows, definition.columns, input.userId);
   const context = await definition.prepare(input.workspaceId);
   const checked: CheckedRow<Row>[] = [];
   const seen = new Map<string, number>();

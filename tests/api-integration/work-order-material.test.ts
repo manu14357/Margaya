@@ -76,11 +76,12 @@ async function scene(apps: string[] = ["inventory"]) {
     method: string,
     path: string,
     body?: Json,
+    headers: Record<string, string> = {},
   ) => {
     mockAuthenticatedSession(as);
     return app.request(`/api${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   };
@@ -665,6 +666,101 @@ describe("changing what an order needs", () => {
 });
 
 describe("finished goods", () => {
+  it("takes automatic material for scrapped pieces too, once, and keeps it on a void (P4-6)", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const floorOf = async (orderId: string) => {
+      const [first] = await db
+        .select({ id: workOrderOperationTable.id })
+        .from(workOrderOperationTable)
+        .where(eq(workOrderOperationTable.workOrderId, orderId))
+        .orderBy(workOrderOperationTable.position)
+        .limit(1);
+      return `/production/${s.workspaceId}/floor/operations/${first?.id}`;
+    };
+    const floor = await floorOf(order.id);
+    const scrap = (quantity: string, key: string, at = floor) =>
+      s.request(
+        s.user,
+        "POST",
+        `${at}/reports`,
+        { kind: "scrap", quantity, note: "Bent" },
+        { "Idempotency-Key": key },
+      );
+    const report = await ok(await scrap("2", "b-scrap-key-1"));
+    // Two pieces of two each: four left the shelf for the scrap.
+    expect((await material(order.materialId)).issued).toBe(4);
+    expect(await onHand(s.materialId)).toBe(46);
+    // A replay of the same report (offline, twice) takes nothing more.
+    await ok(await scrap("2", "b-scrap-key-1"));
+    expect((await material(order.materialId)).issued).toBe(4);
+
+    // Six good pieces: their material, and nothing again for the scrap.
+    await s.finish(order.id, "6");
+    const receipt = await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(16);
+    expect(await onHand(s.materialId)).toBe(34);
+    // Voiding the receipt gives back what the good pieces took, never what
+    // the scrapped ones used.
+    await ok(await s.voidDocument(receipt.documentId));
+    expect((await material(order.materialId)).issued).toBe(4);
+    expect(await onHand(s.materialId)).toBe(46);
+
+    // Taking the scrap report back leaves the material on the order: the
+    // piece goes on and its good receipt takes nothing more for it.
+    await ok(
+      await s.request(
+        s.user,
+        "POST",
+        `${floor}/reports/${report.ids[0]}/reverse`,
+        {},
+      ),
+    );
+    expect((await material(order.materialId)).issued).toBe(4);
+
+    // Off: only the good pieces received take material (a new order).
+    const other = await s.order();
+    await db
+      .insert(productionSettingsTable)
+      .values({ workspaceId: s.workspaceId, backflushScrap: false })
+      .onConflictDoUpdate({
+        target: productionSettingsTable.workspaceId,
+        set: { backflushScrap: false },
+      });
+    await ok(await scrap("3", "b-scrap-key-2", await floorOf(other.id)));
+    expect((await material(other.materialId)).issued).toBe(0);
+    await s.finish(other.id, "6");
+    await ok(await s.post(other.id, "output/receive"));
+    expect((await material(other.materialId)).issued).toBe(12);
+    expect(await onHand(s.materialId)).toBe(34);
+  });
+
+  it("never refuses a scrap report because the automatic material is short (P4-6)", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    const [first] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position)
+      .limit(1);
+    const answer = await s.request(
+      s.user,
+      "POST",
+      `/production/${s.workspaceId}/floor/operations/${first?.id}/reports`,
+      { kind: "scrap", quantity: "1", note: "Cracked" },
+    );
+    expect(answer.status, await answer.clone().text()).toBe(200);
+    const [row] = await db
+      .select({ scrapped: workOrderTable.scrappedQuantity })
+      .from(workOrderTable)
+      .where(eq(workOrderTable.id, order.id));
+    expect(Number(row?.scrapped)).toBe(1);
+  });
+
   it("receives in parts, takes the material with it, and no more than was made", async () => {
     const s = await scene();
     await setBackflush(s);

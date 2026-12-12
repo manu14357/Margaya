@@ -14,6 +14,8 @@ import {
 import db from "../../apps/api/src/database";
 import {
   inventoryDocumentTable,
+  maintenanceOrderTable,
+  maintenanceSettingsTable,
   peopleSettingsTable,
   timeEntryTable,
   type WorkInstructionVersionStatus,
@@ -185,6 +187,7 @@ const FLOOR_SCREEN_ROUTES = [
   "POST /floor/operations/:operationId/steps/:stepId/answers",
   "POST /floor/operations/:operationId/finish",
   "POST /floor/end-shift",
+  "POST /floor/work-centers/:workCenterId/down",
   "GET /orders/:orderId/materials",
   "GET /orders/:orderId/materials/scan",
   "POST /orders/:orderId/materials/issue",
@@ -298,6 +301,34 @@ describe("production on a shared device", () => {
     expect(refused).toContain("POST /floor/operations/:operationId/reopen");
     expect(refused).toContain("PATCH /floor/operations/:operationId/dispatch");
   }, 180_000);
+
+  it("marks the machine down from the tablet, even one limited to a project (E-7)", async () => {
+    for (const otherProject of [false, true]) {
+      await resetInstanceState();
+      resetSignInLockoutMemory();
+      resetRateLimitMemory();
+      resetLockoutAuditMemory();
+      resetPinBudgetMemory();
+      const s = await deviceScene({ otherProject });
+      await db.insert(workspaceAppTable).values({
+        workspaceId: s.workspaceId,
+        appKey: "maintenance",
+        enabled: true,
+        enabledBy: s.owner.id,
+      });
+      await db
+        .insert(maintenanceSettingsTable)
+        .values({ workspaceId: s.workspaceId, requestProjectId: s.project.id });
+      const response = await s.tap(
+        "POST",
+        `${s.api}/floor/work-centers/${s.saw}/down`,
+        { note: "Blade snapped" },
+      );
+      expect(response.status, await response.clone().text()).toBe(200);
+      expect(await response.json()).toMatchObject({ alreadyDown: false });
+      expect(await db.select().from(maintenanceOrderTable)).toHaveLength(1);
+    }
+  });
 
   it("shows a device limited to another project none of it", async () => {
     const s = await deviceScene({ otherProject: true });

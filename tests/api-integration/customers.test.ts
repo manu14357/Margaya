@@ -12,7 +12,7 @@ import {
 } from "../../apps/api/src/database/schema";
 import { submitIntakeItem } from "../../apps/api/src/intake/service";
 import { resetTestDatabase } from "./helpers/database";
-import { createWorkspaceMember } from "./helpers/fixtures";
+import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
 import type { Json, User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 
@@ -231,12 +231,13 @@ describe("prices", () => {
       name: "Distributors",
       customerType: "Distributor",
     });
-    await s.ok(
-      s.member,
-      "PUT",
-      `${s.base}/price-lists/${distributors.id}/items/${itemId}`,
-      { breaks: [{ minQuantity: "1", unitPrice: "9" }] },
+    const breaks = { breaks: [{ minQuantity: "1", unitPrice: "9" }] };
+    const listItem = `${s.base}/price-lists/${distributors.id}/items/${itemId}`;
+    // Members read prices; editing a list needs sales_price:update.
+    expect((await s.request(s.member, "PUT", listItem, breaks)).status).toBe(
+      403,
     );
+    await s.ok(s.owner, "PUT", listItem, breaks);
     expect((await s.price(typed.id, itemId)).unitPrice).toBe("9");
 
     // Its own list wins, but only while it is valid.
@@ -320,13 +321,14 @@ describe("prices", () => {
   });
 
   it("makes one standard list when two people price at once", async () => {
-    const s = await scene();
+    const s = { ...(await scene()), admin: undefined as unknown as User };
+    s.admin = await addWorkspaceMember(s.workspaceId, "admin");
     const bolt = await s.item("BOLT");
     const nut = await s.item("NUT");
     const results = await Promise.all(
       [bolt, nut].map((itemId, index) =>
         s.request(
-          index ? s.member : s.owner,
+          index ? s.admin : s.owner,
           "PUT",
           `${s.base}/item-prices/${itemId}`,
           {
@@ -348,6 +350,123 @@ describe("prices", () => {
         ),
       );
     expect(lists).toHaveLength(1);
+  });
+});
+
+describe("who changes prices (sales_price:update)", () => {
+  const breaks = [{ minQuantity: "1", unitPrice: "9" }];
+
+  it("refuses plain members every price list write", async () => {
+    const s = await scene();
+    const itemId = await s.item("BOLT");
+    const list = await s.ok(s.owner, "POST", `${s.base}/price-lists`, {
+      name: "Special",
+    });
+    const writes: [string, string, Json][] = [
+      ["POST", "/price-lists", { name: "Mine" }],
+      ["PATCH", `/price-lists/${list.id}`, { name: "Renamed" }],
+      ["PUT", `/price-lists/${list.id}/items/${itemId}`, { breaks }],
+      ["PUT", `/item-prices/${itemId}`, { breaks }],
+      ["DELETE", `/price-lists/${list.id}`, {}],
+    ];
+    for (const [method, path, body] of writes) {
+      const res = await s.request(
+        s.member,
+        method,
+        `${s.base}${path}`,
+        method === "DELETE" ? undefined : body,
+      );
+      expect(res.status, `${method} ${path}`).toBe(403);
+    }
+    // Owners and admins have it.
+    const admin = await addWorkspaceMember(s.workspaceId, "admin");
+    await s.ok(
+      admin,
+      "PUT",
+      `${s.base}/price-lists/${list.id}/items/${itemId}`,
+      { breaks },
+    );
+  });
+
+  it("lets sales_price:update set an item's sale price without item:update", async () => {
+    const s = await scene();
+    const itemId = await s.item("BOLT");
+    const pricer = await s.role("pricer", {
+      customer: ["read"],
+      sales_price: ["read", "update"],
+    });
+    const prices = await s.ok(
+      pricer,
+      "PUT",
+      `${s.base}/item-prices/${itemId}`,
+      { breaks },
+    );
+    expect(prices.priceLists[0].breaks).toEqual([
+      { minQuantity: "1", unitPrice: "9" },
+    ]);
+  });
+
+  it("needs customer:update too for a customer's own list", async () => {
+    const s = await scene();
+    const itemId = await s.item("BOLT");
+    const pricer = await s.role("pricer", {
+      customer: ["read"],
+      sales_price: ["read", "update"],
+    });
+    const seller = await s.role("seller", {
+      customer: ["read", "update"],
+      sales_price: ["read", "update"],
+    });
+    const list = await s.ok(pricer, "POST", `${s.base}/price-lists`, {
+      name: "Northwind only",
+    });
+    const own = `${s.base}/price-lists/${list.id}`;
+    await s.ok(pricer, "PUT", `${own}/items/${itemId}`, { breaks });
+    const customer = await s.made("Northwind");
+    await s.ok(s.owner, "PATCH", `${s.base}/customers/${customer.id}`, {
+      priceListId: list.id,
+    });
+    for (const [method, path, body] of [
+      ["PUT", `${own}/items/${itemId}`, { breaks }],
+      ["PATCH", own, { name: "Renamed" }],
+      ["DELETE", own, undefined],
+    ] as const) {
+      const res = await s.request(pricer, method, path, body);
+      expect(res.status, `${method} ${path}`).toBe(403);
+      expect(res.text).toContain("customer:update");
+    }
+    await s.ok(seller, "PUT", `${own}/items/${itemId}`, { breaks });
+    await s.ok(seller, "PATCH", own, { name: "Renamed" });
+  });
+
+  it("needs sales_price:update to give a customer another list", async () => {
+    const s = await scene();
+    const list = await s.ok(s.owner, "POST", `${s.base}/price-lists`, {
+      name: "Special",
+    });
+    const customer = await s.made("Northwind");
+    const path = `${s.base}/customers/${customer.id}`;
+    // The member has customer:update and sales_price:read, not update.
+    const refused = await s.request(s.member, "PATCH", path, {
+      priceListId: list.id,
+    });
+    expect(refused.status).toBe(403);
+    expect(refused.text).toContain("sales_price:update");
+    await s.ok(s.owner, "PATCH", path, { priceListId: list.id });
+    // Sending the list it has already, with other changes, is fine.
+    const kept = await s.ok(s.member, "PATCH", path, {
+      priceListId: list.id,
+      phone: "555",
+    });
+    expect(kept.priceList.id).toBe(list.id);
+    expect(
+      (await s.request(s.member, "PATCH", path, { priceListId: null })).status,
+    ).toBe(403);
+    // Nor can a member make a customer with its own list.
+    expect(
+      (await s.create({ name: "Contoso", priceListId: list.id }, s.member))
+        .status,
+    ).toBe(403);
   });
 });
 

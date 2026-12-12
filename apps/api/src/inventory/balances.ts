@@ -7,27 +7,44 @@ import {
   inventoryLocationTable,
   lotTable,
 } from "../database/schema";
+import { workspaceToday } from "../utils/timezone";
 import type { Executor } from "./catalog";
 
 // Reading stock. Two figures, never mixed up: "on hand" is everything
 // physically there; "available" leaves out bins marked not available
-// (quarantine, inspection) and lots on hold or rejected. Stock in no bin is
-// available. An expired lot still counts: its policy may allow it.
+// (quarantine, inspection), lots on hold or rejected, and lots past their
+// expiry date (P4-5). Stock in no bin is available. Expired stock is shown
+// apart as "expired": a policy may still let a person use it, with a
+// reason, but nothing counts on it. "Today" is the workspace's.
 
 export const onHandSum = sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}), 0)`;
+/** Whether a lot is past its last good day, the expiry date itself. */
+export const isExpiredOn = (today: string) =>
+  sql<boolean>`(${lotTable.expiresOn} is not null and ${lotTable.expiresOn} < ${today}::date)`;
 /**
- * Whether a balance row is available. Needs left joins of inventory_location
- * on the balance's bin_id and of inventory_lot on its lot_id.
+ * Whether a balance row is available on `today`. Needs left joins of
+ * inventory_location on the balance's bin_id and of inventory_lot on its
+ * lot_id.
  */
-export const isAvailable = sql<boolean>`(${inventoryLocationTable.nettable} is not false and coalesce(${lotTable.status}, 'available') = 'available')`;
-/** Needs the joins of `isAvailable`. */
-export const availableSum = sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}) filter (where ${isAvailable}), 0)`;
+export const isAvailableOn = (today: string) =>
+  sql<boolean>`(${inventoryLocationTable.nettable} is not false and coalesce(${lotTable.status}, 'available') = 'available' and not coalesce(${isExpiredOn(today)}, false))`;
+/** Needs the joins of `isAvailableOn`. */
+export const availableSumOn = (today: string) =>
+  sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}) filter (where ${isAvailableOn(today)}), 0)`;
+/**
+ * Stock in expired lots that would be available otherwise: not on hold, not
+ * rejected, not in a bin kept out. Needs the joins of `isAvailableOn`.
+ */
+export const expiredSumOn = (today: string) =>
+  sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}) filter (where ${inventoryLocationTable.nettable} is not false and coalesce(${lotTable.status}, 'available') = 'available' and ${isExpiredOn(today)}), 0)`;
 
 export type StockLevel = {
   itemId: string;
   siteId: string;
   onHand: string;
   available: string;
+  /** Left out of available because its lots are past their expiry date. */
+  expired: string;
 };
 
 /** Levels per item and site; pairs that never had stock are missing. */
@@ -36,12 +53,14 @@ export async function stockLevels(
   input: { workspaceId: string; itemIds: readonly string[]; siteId?: string },
 ): Promise<StockLevel[]> {
   if (input.itemIds.length === 0) return [];
+  const today = await workspaceToday(input.workspaceId, executor);
   const rows = await executor
     .select({
       itemId: inventoryBalanceTable.itemId,
       siteId: inventoryBalanceTable.siteId,
       onHand: onHandSum,
-      available: availableSum,
+      available: availableSumOn(today),
+      expired: expiredSumOn(today),
     })
     .from(inventoryBalanceTable)
     .leftJoin(
@@ -63,6 +82,7 @@ export async function stockLevels(
     ...row,
     onHand: addDecimal(row.onHand, "0"),
     available: addDecimal(row.available, "0"),
+    expired: addDecimal(row.expired, "0"),
   }));
 }
 

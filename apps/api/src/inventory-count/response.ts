@@ -92,7 +92,7 @@ export const countSchema = z
     postedBy: person,
     expectedVisible: z.boolean().openapi({
       description:
-        "Whether you see what the books expect. Always false while people count a blind count.",
+        "Whether you see what the books expect. In a blind count only people with stock:adjust see it before it is posted.",
     }),
     allowedActions: allowedActionsField,
   })

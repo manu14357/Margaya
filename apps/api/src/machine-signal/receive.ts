@@ -209,6 +209,8 @@ export async function markOffline(sourceId: string, now: Date) {
     if (
       !source?.active ||
       source.state === "offline" ||
+      // A fault stands until the machine says it is up again.
+      source.state === "down" ||
       !quietSince ||
       now.getTime() - quietSince.getTime() < source.offlineAfterMinutes * 60_000
     ) {

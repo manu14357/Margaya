@@ -542,7 +542,7 @@ describe("what reviewers see and what stays still", () => {
     expect(await upload()).not.toBe(409);
   });
 
-  it("offers neither a new request nor a cancel on the task's approval during review", async () => {
+  it("sends a rejected change back to draft, where it can be sent again", async () => {
     const s = await scene();
     const bracket = await s.item("Bracket");
     const change = await s.create({
@@ -550,15 +550,23 @@ describe("what reviewers see and what stays still", () => {
     });
     await s.ok(s.submit(change.id));
     await s.decide(change, "rejected");
+    expect(
+      await eventually(
+        () => s.stageOf(change.id),
+        (stage) => stage === "draft",
+      ),
+    ).toBe("draft");
     const record = await s.ok(
       s.request(s.owner, "GET", `/task-approval/task/${change.taskId}`),
     );
+    // The refusal stays as history; the change request asks again by submit.
     expect(record.current.status).toBe("rejected");
-    expect(record.can).toMatchObject({ request: false, cancel: false });
-    // The way on: back to draft, where the refusal is history.
-    const draft = await s.ok(s.move(change.id, "back_to_draft", "in_review"));
-    expect((await s.read(change.id)).stage).toBe("draft");
-    expect(draft).toBeTruthy();
+    // Moving it by hand now is a stale move: it is in draft already.
+    expect((await s.move(change.id, "back_to_draft", "in_review")).status).toBe(
+      409,
+    );
+    await s.ok(s.submit(change.id));
+    expect(await s.stageOf(change.id)).toBe("in_review");
   });
 
   it("keeps who approved on a released change", async () => {

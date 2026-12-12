@@ -29,6 +29,7 @@ const everything = allows(
   "service_job:bill",
   "service_job:dispatch",
   "service_job:delete",
+  "sales_price:read",
 );
 
 describe("what may be done with a service job", () => {
@@ -74,11 +75,30 @@ describe("what may be done with a service job", () => {
     expect(sent).not.toContain("send_estimate");
     const draft = jobActions(
       facts({ estimateStatus: "draft", estimateLines: 2 }),
-      allows("service_job:update"),
+      allows("service_job:update", "sales_price:read"),
     );
     // Sending names prices: it needs the billing right.
     expect(draft).toContain("change_estimate");
     expect(draft).not.toContain("send_estimate");
+  });
+
+  it("hides estimate and invoice work from someone who can't see prices", () => {
+    const noPrices = allows(
+      "service_job:update",
+      "service_job:bill",
+      "service_job:dispatch",
+      "service_job:delete",
+    );
+    const draft = jobActions(
+      facts({ estimateStatus: "draft", estimateLines: 2 }),
+      noPrices,
+    );
+    expect(draft).not.toContain("change_estimate");
+    expect(draft).not.toContain("send_estimate");
+    expect(draft).toContain("update");
+    expect(jobActions(facts({ status: "completed" }), noPrices)).not.toContain(
+      "invoice",
+    );
   });
 
   it("deletes only a job nothing happened on", () => {

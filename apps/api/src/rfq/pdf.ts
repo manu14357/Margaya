@@ -267,7 +267,7 @@ export async function renderRequestPdf(input: {
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,
-    paper: defaultPaper(locale),
+    paper: workspace.paper ?? defaultPaper(locale),
   });
   return { bytes, fileName: pdfFileName(spec.fileName) };
 }

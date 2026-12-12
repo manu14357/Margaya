@@ -357,6 +357,7 @@ export async function buildWorkspaceBackup(
         workingDays: workspace.workingDays,
         holidays: workspace.holidays,
         memberEmailVisibility: workspace.memberEmailVisibility,
+        kind: workspace.kind,
       },
       requestedBy,
       includeFiles: row.includeFiles,

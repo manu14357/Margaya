@@ -309,6 +309,7 @@ export async function postOutputCost(
     unitCost,
     currency,
     sourceId: order.id,
+    receiptKey: input.documentLineId,
     stocked: (await isInStock(tx, input.documentLineId))
       ? input.quantity
       : null,
@@ -389,6 +390,7 @@ export async function reverseCosts(
       currency: row.currency,
       source: "production",
       sourceId: row.workOrderId,
+      receiptKey: row.sourceId,
       stocked: taken(row.quantity),
     });
   }

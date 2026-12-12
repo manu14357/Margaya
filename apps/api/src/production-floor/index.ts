@@ -20,6 +20,7 @@ import {
 } from "./cards";
 import { floorOperation, shortOperations } from "./detail";
 import { dispatchOperation } from "./dispatch";
+import { markMachineDown } from "./machine-down";
 import {
   endShift,
   finishOperation,
@@ -35,6 +36,7 @@ import {
   dispatchRoute,
   endShiftRoute,
   finishRoute,
+  machineDownRoute,
   mineRoute,
   operationRoute,
   orderStopsRoute,
@@ -284,6 +286,9 @@ const router = apiRouter<BaseVariables>()
         message: "Finishing without the checks needs work_order:update",
       });
     }
+    const maySupervise = body.overrideReason
+      ? await hasWorkspacePermission(c, { work_order: ["supervise"] })
+      : false;
     await post(c, "finish", call, async (context) => {
       if (good) {
         await reportQuantity(context, {
@@ -295,7 +300,7 @@ const router = apiRouter<BaseVariables>()
           at,
         });
       }
-      await finishOperation(context, { ...call, ...body, at });
+      await finishOperation(context, { ...call, ...body, at, maySupervise });
     });
     const { operation, orderStatus } = await stateOf(call.operationId);
     const around = await shortOperations(operation.workOrderId);
@@ -336,6 +341,18 @@ const router = apiRouter<BaseVariables>()
       await post(c, "end_shift", { workspaceId }, (context) =>
         endShift(context, { workspaceId, userId, at }),
       ),
+      200,
+    );
+  })
+  .openapi(machineDownRoute, async (c) => {
+    const { workspaceId, workCenterId } = c.req.valid("param");
+    return c.json(
+      await markMachineDown({
+        workspaceId,
+        workCenterId,
+        userId: c.get("userId") as string,
+        ...c.req.valid("json"),
+      }),
       200,
     );
   })

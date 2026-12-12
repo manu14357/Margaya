@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm";
 import db from "../database";
 import { recordEventTable, userTable } from "../database/schema";
 
@@ -101,9 +101,18 @@ export async function recordEvent(
     action: input.action,
     actorId: input.actorId,
     changes,
+    createdAt: insertedAt(),
   });
   return true;
 }
+
+/**
+ * The column default is now(), the transaction's start, so every entry one
+ * transaction writes would share a time, and the random ids would order them
+ * by chance. The wall clock at the insert keeps them in the order they
+ * happened; history reads by created_at, then id.
+ */
+const insertedAt = () => sql`clock_timestamp()`;
 
 const EVENTS_PER_INSERT = 1_000;
 
@@ -121,6 +130,7 @@ export async function recordEvents(
         action: input.action,
         actorId: input.actorId,
         changes: meaningfulChanges(input.changes),
+        createdAt: insertedAt(),
       })),
     );
   }

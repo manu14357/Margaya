@@ -5,7 +5,10 @@ vi.mock("../../../apps/api/src/database", () => ({ default: {} }));
 
 import { movesToRevision } from "../../../apps/api/src/item/use-in-boms";
 import { linesToRepoint } from "../../../apps/api/src/item-method/activate";
-import { unitChangeProblems } from "../../../apps/api/src/item-method/component-change";
+import {
+  UNIT_CHANGE_BOMS_SHOWN,
+  unitChangeProblems,
+} from "../../../apps/api/src/item-method/component-change";
 import { nextVersion } from "../../../apps/api/src/item-method/copy";
 import {
   type EdgeLoader,
@@ -291,47 +294,46 @@ describe("unreleasedUseProblem", () => {
 
 describe("unitChangeProblems", () => {
   const item = { id: "i1", number: "IT-00001", revision: "" };
-  const use = (values: Record<string, unknown> = {}) => ({
-    unitId: "ea",
-    conversionFactor: null,
-    parentItemId: "p1",
-    changeStage: null,
-    ...values,
+  const use = (
+    parentItemId: string,
+    parentNumber: string,
+    parentRevision = "",
+  ) => ({
+    parentItemId,
+    parentNumber,
+    parentRevision,
   });
 
   it("says nothing while no live BOM uses the item", () => {
-    expect(unitChangeProblems(item, [], "kg")).toEqual([]);
+    expect(unitChangeProblems(item, [])).toEqual([]);
   });
 
-  it("warns with the counts, because the quantities change meaning", () => {
-    const problems = unitChangeProblems(
-      item,
-      [use(), use(), use({ parentItemId: "p2" })],
-      "kg",
-    );
+  it("refuses while a BOM uses the item, naming each BOM once", () => {
+    const problems = unitChangeProblems(item, [
+      use("p2", "TOP-2", "B"),
+      use("p1", "TOP-1"),
+      use("p1", "TOP-1"),
+    ]);
     expect(problems).toMatchObject([
       {
-        code: "item_unit_in_use",
-        severity: "warn",
-        values: { lines: 3, parents: 2 },
+        code: "item_unit_in_boms",
+        severity: "block",
+        values: { lines: 3, parents: 2, boms: "TOP-1, TOP-2 rev B", more: 0 },
       },
     ]);
+    expect(problems[0].message).toContain("TOP-1, TOP-2 rev B");
   });
 
-  it("blocks while a line converts to the old unit or is in review", () => {
-    const converted = use({ unitId: "g", conversionFactor: "0.001" });
-    expect(unitChangeProblems(item, [converted], "lb")[0]).toMatchObject({
-      code: "item_unit_converted",
-      severity: "block",
-    });
-    // Typed in the very unit the item moves to: it fits without a factor.
-    expect(unitChangeProblems(item, [converted], "g")[0]?.severity).toBe(
-      "warn",
+  it("names the first BOMs and counts the rest", () => {
+    const many = Array.from({ length: UNIT_CHANGE_BOMS_SHOWN + 3 }, (_, i) =>
+      use(`p${i}`, `TOP-${String(i).padStart(2, "0")}`),
     );
-    expect(
-      unitChangeProblems(item, [use({ changeStage: "in_review" })], "kg")[0]
-        ?.severity,
-    ).toBe("block");
+    const [problem] = unitChangeProblems(item, many);
+    expect(problem.values?.more).toBe(3);
+    expect(String(problem.values?.boms).split(", ")).toHaveLength(
+      UNIT_CHANGE_BOMS_SHOWN,
+    );
+    expect(problem.message).toContain("and 3 more");
   });
 });
 

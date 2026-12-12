@@ -653,7 +653,12 @@ describe("a blind count", () => {
     const a = await s.bin("A");
     await s.post([{ itemId: item, binId: a, quantity: SECRET }]);
     const count = await s.started();
-    expect(count.expectedVisible).toBe(false);
+    // P3-7: a manager, who may post counts, still sees it while people count.
+    expect(count.expectedVisible).toBe(true);
+    expect((await s.lines(count.id, s.owner))[0].systemQuantity).toBe(SECRET);
+    expect(
+      (await s.ok(s.counter, "GET", `/counts/${count.id}`)).expectedVisible,
+    ).toBe(false);
 
     const seen: string[] = [];
     const take = async (
@@ -669,7 +674,7 @@ describe("a blind count", () => {
     };
     const path = `/counts/${count.id}`;
     const [line] = await s.lines(count.id, s.counter);
-    for (const as of [s.counter, s.member, s.owner]) {
+    for (const as of [s.counter, s.member]) {
       await take(as, "GET", "/counts");
       await take(as, "GET", path);
       await take(as, "GET", `${path}/lines`);
@@ -1057,6 +1062,12 @@ describe("who may do what", () => {
     await s.ok(s.member, "POST", `${path}/confirm`, {});
     const refused = await s.request(s.member, "POST", `${path}/post`, {});
     expect(refused.status).toBe(403);
+    // P3-6: a member without stock:adjust changes nothing, the API key or
+    // a retry alike.
+    expect(await s.onHand(item, a)).toBe("4");
+    expect((await s.request(s.member, "POST", `${path}/post`, {})).status).toBe(
+      403,
+    );
     await s.ok(s.owner, "POST", `${path}/post`, {});
     expect(await s.onHand(item, a)).toBe("3");
   });

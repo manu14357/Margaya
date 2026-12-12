@@ -646,6 +646,17 @@ describe("time weeks", () => {
       .from(notificationTable)
       .where(eq(notificationTable.type, "time_week_reminder"));
     expect(reminded).toEqual([{ userId: scene.noah.id }]);
+    // The approver gets one "weeks waiting" notice in the same pass (P5-8).
+    const waiting = await db
+      .select({
+        userId: notificationTable.userId,
+        eventData: notificationTable.eventData,
+      })
+      .from(notificationTable)
+      .where(eq(notificationTable.type, "time_week_waiting"));
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0]?.userId).toBe(scene.lead.id);
+    expect(waiting[0]?.eventData).toMatchObject({ count: 1 });
   });
 
   it("leaves the hours of somebody who left with the workspace", async () => {

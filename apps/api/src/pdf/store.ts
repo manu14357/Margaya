@@ -51,6 +51,7 @@ export async function storeRecordPdf(
           locale,
           workspaceName: workspace.name,
           timeZone: workspace.timeZone,
+          paper: workspace.paper ?? undefined,
         }),
         fileName: pdfFileName(input.spec.fileName),
       };

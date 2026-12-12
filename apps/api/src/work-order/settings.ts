@@ -34,6 +34,7 @@ export type ProductionSettings = {
   requireTrackedScan: boolean;
   requireRecordReview: boolean;
   requireStopReason: boolean;
+  backflushScrap: boolean;
 };
 
 /** The workspace's production settings, or the defaults before anyone saved. */
@@ -62,6 +63,7 @@ export async function loadProductionSettings(
     requireTrackedScan: row?.requireTrackedScan ?? false,
     requireRecordReview: row?.requireRecordReview ?? false,
     requireStopReason: row?.requireStopReason ?? false,
+    backflushScrap: row?.backflushScrap ?? true,
   };
 }
 

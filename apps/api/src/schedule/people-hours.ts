@@ -100,13 +100,17 @@ const windowsOn = (
 
 /**
  * The hours an assignment stands for: its shift's, else the work center's own
- * on that day. Overtime may be on a day nobody works otherwise.
+ * on that day. A work center with no hours that day counts the person's own
+ * usual shift of that day (P5-10). Overtime may be on a day nobody works
+ * otherwise.
  */
 export function assignedWindows(
   assignment: Pick<Assignment, "day" | "shiftId" | "hours" | "overtime">,
   center: WorkCenterHours,
   calendars: Calendars,
   away: readonly Away[],
+  /** The person's own shift, from their profile. */
+  ownShiftId: string | null = null,
 ): WorkWindow[] {
   const { day, overtime } = assignment;
   if (!overtime && center.closed.has(day)) return [];
@@ -118,11 +122,18 @@ export function assignedWindows(
     ? calendars.siteHours(center.siteId).hours
     : center.hours;
   const today = usual.filter(({ days }) => days.includes(weekdayOf(day)));
+  const own = calendars.shifts.find(({ id }) => id === ownShiftId);
+  const ownToday =
+    own && (overtime || own.days.includes(weekdayOf(day))) ? [own] : [];
   const hours = shift
     ? [shift]
-    : today.length > 0 || !overtime
+    : today.length > 0
       ? today
-      : usual.slice(0, 1);
+      : ownToday.length > 0
+        ? ownToday
+        : overtime
+          ? usual.slice(0, 1)
+          : [];
   let windows = windowsOn(hours, day, center.timezone);
   if (assignment.hours !== null) {
     windows = firstHours(windows, Number(assignment.hours));

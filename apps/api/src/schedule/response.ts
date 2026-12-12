@@ -87,14 +87,17 @@ const planWorkCenterSchema = named.extend({
           .nullable()
           .openapi({
             description:
-              "The maintenance order; null when the caller can't see it.",
+              "The maintenance order; null when the caller can't see it, or when the machine's own signal closed it.",
           }),
         openEnded: z.boolean().openapi({
           description: "Nobody said when it ends; it lasts as far as is known.",
         }),
       }),
     )
-    .openapi({ description: "Maintenance that takes it out of use." }),
+    .openapi({
+      description:
+        "Maintenance, or a machine that reports down, that takes it out of use.",
+    }),
   busy: z.array(span).openapi({
     description: "Work of orders the caller can't see.",
   }),

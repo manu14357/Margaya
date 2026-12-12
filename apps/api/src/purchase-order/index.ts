@@ -353,8 +353,21 @@ const purchaseOrder = apiRouter<Variables>()
         message: "Receiving moves stock here, which needs stock:move",
       });
     }
+    const body = c.req.valid("json");
+    if (
+      body.savePrices &&
+      !(await hasWorkspacePermission(c, {
+        purchase_order: ["update"],
+        supplier: ["update"],
+      }))
+    ) {
+      throw new HTTPException(403, {
+        message:
+          "Saving prices to the supplier needs purchase_order:update and supplier:update",
+      });
+    }
     const call = callOf(c, orderId);
-    const receipt = await receiveOrder({ ...call, ...c.req.valid("json") });
+    const receipt = await receiveOrder({ ...call, ...body });
     return c.json(receipt, 200);
   })
   .openapi(emailDraftRoute, async (c) => {

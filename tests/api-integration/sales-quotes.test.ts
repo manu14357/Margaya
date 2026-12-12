@@ -134,7 +134,10 @@ async function scene() {
   const firstOf = (quote: Json) =>
     quote.lines
       .filter((line: Json) => line.kind === "item" && !line.noQuote)
-      .map((line: Json) => ({ lineId: line.id, breakId: line.breaks[0].id }));
+      .map((line: Json) => ({
+        lineKey: line.key,
+        breakKey: line.breaks[0].key,
+      }));
   const today = await workspaceToday(workspaceId);
   return {
     ...s,
@@ -630,7 +633,20 @@ describe("the customer's page", () => {
       },
     ]);
     const { lines } = (await s.page(token)).json;
-    const choice = { lineId: lines[0].id, breakId: lines[0].breaks[1].id };
+    // Snapshot keys, never our ids (P5-3).
+    expect(lines.map((line: Json) => line.key)).toEqual(["L1", "L2", "L3"]);
+    expect(lines[0].breaks.map((entry: Json) => entry.key)).toEqual([
+      "L1-1",
+      "L1-2",
+    ]);
+    const rows = await db
+      .select({ id: salesQuoteLineTable.id })
+      .from(salesQuoteLineTable)
+      .where(eq(salesQuoteLineTable.quoteId, id));
+    const pageText = JSON.stringify(lines);
+    for (const row of rows) expect(pageText).not.toContain(row.id);
+    expect(pageText).not.toMatch(/"id"/);
+    const choice = { lineKey: "L1", breakKey: "L1-2" };
     const base = { name: "Bo  Buyer", revision: 0 };
 
     // A price can't even be named; what was not offered is refused.
@@ -641,10 +657,12 @@ describe("the customer's page", () => {
     expect(priced.status).toBe(400);
     for (const bad of [
       [],
-      [{ lineId: lines[2].id, breakId: lines[2].breaks[0].id }],
-      [{ lineId: lines[0].id, breakId: lines[1].breaks[0].id }],
-      [choice, { ...choice, breakId: lines[0].breaks[0].id }],
-      [{ lineId: "nope", breakId: "nope" }],
+      [{ lineKey: "L3", breakKey: "L3-1" }],
+      [{ lineKey: "L1", breakKey: "L2-1" }],
+      [choice, { ...choice, breakKey: "L1-1" }],
+      [{ lineKey: "nope", breakKey: "nope" }],
+      // An internal id is no key.
+      [{ lineKey: rows[0]?.id, breakKey: "L1-1" }],
     ]) {
       const res = await s.page(token, "/accept", { ...base, lines: bad });
       expect(res.status).toBe(400);
@@ -718,7 +736,7 @@ describe("the customer's page", () => {
       s.page(token, "/accept", {
         name: "A",
         revision: 0,
-        lines: [{ lineId: lines[0].id, breakId: lines[0].breaks[0].id }],
+        lines: [{ lineKey: lines[0].key, breakKey: lines[0].breaks[0].key }],
       }),
       s.page(token, "/decline", { name: "B", revision: 0, note: "No" }),
     ]);

@@ -36,6 +36,10 @@ const document = z
     quantity: decimal,
     lines: z.number().int(),
     createdAt: responseTimestamp,
+    undoUntil: z.string().nullable().openapi({
+      description:
+        "Until when you may undo this issue yourself: your own, by hand, within an hour. Null otherwise.",
+    }),
   })
   .openapi("WorkOrderStockDocument");
 

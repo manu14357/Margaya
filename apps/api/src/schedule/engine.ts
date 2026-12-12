@@ -482,7 +482,8 @@ export function plan(input: EngineInput): EngineResult {
         code: "maintenance",
         params: {
           workCenterId: centerId,
-          maintenanceOrderId: closure.orderId,
+          // None when the machine's own signal closed it.
+          ...(closure.orderId ? { maintenanceOrderId: closure.orderId } : {}),
           until: iso(closure.end),
         },
       };
@@ -510,6 +511,9 @@ export function plan(input: EngineInput): EngineResult {
     const stopped = candidates.find((center) =>
       center.closures.some((closure) => closure.end >= horizon),
     );
+    const stoppedBy =
+      stopped?.closures.find((closure) => closure.end >= horizon)?.orderId ??
+      "";
     return without
       ? { code: "no_operator", params: {} }
       : stopped
@@ -517,9 +521,7 @@ export function plan(input: EngineInput): EngineResult {
             code: "maintenance",
             params: {
               workCenterId: stopped.id,
-              maintenanceOrderId:
-                stopped.closures.find((closure) => closure.end >= horizon)
-                  ?.orderId ?? "",
+              ...(stoppedBy ? { maintenanceOrderId: stoppedBy } : {}),
             },
           }
         : { code: "beyond_horizon", params: {} };

@@ -321,7 +321,7 @@ const linesRoute = createRoute({
     200: jsonResponse("The places", countLineListSchema),
     400: errorResponse("Invalid cursor"),
     403: errorResponse(
-      `Differences of a blind count, no workspace access, missing stock:read and stock:count, or ${APP_OFF}`,
+      `Differences of a blind count without stock:adjust, no workspace access, missing stock:read and stock:count, or ${APP_OFF}`,
     ),
     404: notFound,
   },

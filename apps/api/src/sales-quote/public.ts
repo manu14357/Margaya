@@ -35,6 +35,7 @@ import { workspaceToday } from "../utils/timezone";
 import { applyAcceptance, applyLoss } from "./answer";
 import { type LockedQuote, loadQuoteLines, lockQuote, stateOf } from "./core";
 import { renderQuotePdf } from "./pdf";
+import { breakKey, idsFromKeys, lineKey, takenKey } from "./public-keys";
 import { postalLines, type QuoteSnapshot, sentSnapshot } from "./snapshot";
 import { effectiveStatus } from "./status";
 import { MAX_LINES, MAX_TEXT } from "./types";
@@ -43,7 +44,8 @@ import { MAX_LINES, MAX_TEXT } from "./types";
 // before the app-wide auth middleware: the link's token authenticates,
 // nobody signs in. It comes in the X-Share-Token header, never in the URL, so
 // no log keeps it. Everything shown was fixed when the quote was sent; an
-// answer names lines and quantities, never a price, and counts once.
+// answer names lines and quantities, never a price, and counts once. Lines
+// and quantities are named by snapshot keys, never by our ids.
 
 const TAGS = ["Public customer pages"];
 const LINK_404 =
@@ -109,14 +111,14 @@ const acceptBody = z
     lines: z
       .array(
         z.strictObject({
-          lineId: z.string().min(1).max(64),
-          breakId: z.string().min(1).max(64),
+          lineKey: z.string().min(1).max(16).openapi({ example: "L1" }),
+          breakKey: z.string().min(1).max(16).openapi({ example: "L1-2" }),
         }),
       )
       .max(MAX_LINES)
       .openapi({
         description:
-          "The lines you take, each with one of its quantities. Charges are always included.",
+          "The lines you take by their keys, each with the key of one of its quantities. Charges are always included.",
       }),
   })
   .openapi("AcceptPublicSalesQuote");
@@ -159,7 +161,9 @@ const quoteSchema = z
     notes: z.string().nullable(),
     lines: z.array(
       z.object({
-        id: z.string(),
+        key: z.string().openapi({
+          description: "The line's place on the quote: L1, L2 …",
+        }),
         kind: z.enum(["item", "charge"]),
         itemNumber: z.string().nullable(),
         description: z.string(),
@@ -167,10 +171,12 @@ const quoteSchema = z
         unitCode: z.string().nullable(),
         noQuote: z.boolean(),
         note: z.string().nullable(),
-        acceptedBreakId: z.string().nullable(),
+        acceptedBreakKey: z.string().nullable(),
         breaks: z.array(
           z.object({
-            id: z.string(),
+            key: z.string().openapi({
+              description: "The line and the quantity's place: L1-1, L1-2 …",
+            }),
             quantity: z.string(),
             unitPrice: z.string(),
             discountPercent: z.string(),
@@ -401,8 +407,8 @@ function offerText(
     taxPercent: offer.taxPercent,
     terms: offer.terms,
     notes: offer.customerNotes,
-    lines: offer.lines.map((line) => ({
-      id: line.id,
+    lines: offer.lines.map((line, lineIndex) => ({
+      key: lineKey(lineIndex),
       kind: line.kind,
       itemNumber: line.itemNumber,
       description: line.description,
@@ -410,9 +416,9 @@ function offerText(
       unitCode: line.unitCode,
       noQuote: line.noQuote,
       note: line.note,
-      acceptedBreakId: taken.get(line.id) ?? null,
-      breaks: line.breaks.map((entry) => ({
-        id: entry.id,
+      acceptedBreakKey: takenKey(offer, lineIndex, taken.get(line.id)),
+      breaks: line.breaks.map((entry, breakIndex) => ({
+        key: breakKey(lineIndex, breakIndex),
         quantity: entry.quantity,
         unitPrice: entry.unitPrice,
         discountPercent: entry.discountPercent,
@@ -490,7 +496,14 @@ const publicCustomerQuote = router
     );
     const { revision, ...body } = c.req.valid("json");
     await answer(link, revision, (context, state) =>
-      applyAcceptance(context, state, { ...body, userId: null }),
+      applyAcceptance(context, state, {
+        ...body,
+        lines: idsFromKeys(
+          sentSnapshot(state.quote) ?? { lines: [] },
+          body.lines,
+        ),
+        userId: null,
+      }),
     );
     return c.json(await publicView(link), 200);
   })

@@ -8,7 +8,8 @@ import {
 import { type SalesTotals, salesLineAmount, salesTotals } from "../sales/money";
 
 // What a quote adds up to. A line with several quantities counts with one of
-// them: the one the customer took, else the smallest. A charge always counts.
+// them: the one the customer took, else the one with the lowest amount, so the
+// list and the page can say "From {lowest total}". A charge always counts.
 
 type Break = {
   id: string;
@@ -38,7 +39,7 @@ export function quoteTotals(
         line.breaks.find((entry) => entry.id === line.acceptedBreakId) ?? []
       );
     }
-    return line.breaks[0] ?? [];
+    return lowestBreak(line.breaks, quote.currency) ?? [];
   });
   return {
     ...salesTotals(chosen, quote.taxPercent, quote.currency),
@@ -47,6 +48,21 @@ export function quoteTotals(
 }
 
 export const breakAmount = salesLineAmount;
+
+/** The quantity whose amount is lowest; on a tie, the smaller quantity. */
+function lowestBreak<T extends Break>(
+  breaks: readonly T[],
+  currency: string,
+): T | undefined {
+  let best: { entry: T; amount: string } | undefined;
+  for (const entry of breaks) {
+    const amount = salesLineAmount(entry, currency);
+    if (!best || compareDecimal(amount, best.amount) < 0) {
+      best = { entry, amount };
+    }
+  }
+  return best?.entry;
+}
 
 /** The price of one after the discount, at most 6 decimals. */
 export function netPrice(

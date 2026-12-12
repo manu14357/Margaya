@@ -401,7 +401,7 @@ const submitRoute = createRoute({
   tags: TAGS,
   summary: "Send an adjustment for approval",
   description:
-    "Opens an approval task in the project the Inventory settings name. 422 with code approval_project_missing while none is set. Needs stock:adjust.",
+    "Opens an approval task in the project the Inventory settings name. Once approved it posts by itself; if the stock changed so it can no longer post, it stays approved and the submitter is told. 422 with code approval_project_missing while none is set. Needs stock:adjust.",
   middleware: [...inWorkspace(ADJUST)] as const,
   request: { params: documentParam, body: jsonBody(submitDocumentBody) },
   responses: posted,

@@ -85,13 +85,19 @@ function peopleOf(facts: ScheduleFacts): EnginePerson[] {
   return people.ids.map((id) => {
     const away = people.absences.get(id) ?? [];
     const at = new Map<string, WorkWindow[]>();
+    const profile = people.profiles.get(id) ?? { siteId: null, shiftId: null };
     for (const assignment of assigned.get(id) ?? []) {
       const center = facts.centers.get(assignment.workCenterId);
       if (!center) continue;
-      const windows = assignedWindows(assignment, center, calendars, away);
+      const windows = assignedWindows(
+        assignment,
+        center,
+        calendars,
+        away,
+        profile.shiftId,
+      );
       at.set(center.id, [...(at.get(center.id) ?? []), ...windows]);
     }
-    const profile = people.profiles.get(id) ?? { siteId: null, shiftId: null };
     return {
       id,
       // Only a skill asks for somebody at a work center nobody is put on.

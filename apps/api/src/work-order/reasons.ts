@@ -6,6 +6,7 @@ import {
   productionReasonTable,
   workOrderQuantityTable,
 } from "../database/schema";
+import { announceReasonsChanged } from "../ws/settings-hints";
 import { MAX_REASONS } from "./limits";
 
 // Why pieces are scrapped or sent back. A reason that was used is switched
@@ -75,6 +76,7 @@ export async function createReason(input: {
       .returning(columns),
   );
   if (!reason) throw new Error("The reason was not written");
+  await announceReasonsChanged(input.workspaceId, "production");
   return reason;
 }
 
@@ -96,6 +98,7 @@ export async function updateReason(input: {
       .returning(columns),
   );
   if (!reason) throw new HTTPException(404, { message: REASON_NOT_FOUND });
+  await announceReasonsChanged(input.workspaceId, "production");
   return reason;
 }
 
@@ -130,4 +133,5 @@ export async function deleteReason(input: {
       .delete(productionReasonTable)
       .where(eq(productionReasonTable.id, reason.id));
   });
+  await announceReasonsChanged(input.workspaceId, "production");
 }

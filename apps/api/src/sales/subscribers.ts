@@ -1,13 +1,13 @@
 import { recordAudit, trackAudit } from "../audit-log/record";
 import { subscribeToEvent } from "../events";
-import { usersWhoCanSeeProject } from "../project/visibility";
-import { memberIdsWith } from "../utils/member-ids-with";
-import { broadcastToUser } from "../ws";
+import { hintRecordReaders, type Need } from "../ws/record-hints";
 import { syncOpportunities } from "./pipeline";
 import {
   SALES_CHANGED_EVENT,
+  SALES_EVENTS,
   SALES_SETTINGS_EVENT,
   type SalesChangedEvent,
+  type SalesEvent,
   type SalesRecordType,
 } from "./types";
 
@@ -15,10 +15,7 @@ import {
 // person's details, to members who may read that kind of record and see its
 // project, when it has one.
 
-const READ_PERMISSION: Record<
-  SalesRecordType,
-  Record<string, readonly string[]>
-> = {
+const READ_PERMISSION: Record<SalesRecordType, Need> = {
   sales_quote: { sales_quote: ["read"] },
   sales_order: { sales_order: ["read"] },
   sales_invoice: { sales_invoice: ["read"] },
@@ -28,19 +25,35 @@ const READ_PERMISSION: Record<
 void subscribeToEvent<SalesChangedEvent>(SALES_CHANGED_EVENT, async (data) => {
   const needed = data && READ_PERMISSION[data.recordType];
   if (!needed) return;
-  const hint = {
-    type: "SALES_CHANGED",
-    workspaceId: data.workspaceId,
-    recordType: data.recordType,
-    recordId: data.recordId,
-  };
-  const readers = await memberIdsWith(data.workspaceId, needed);
-  for (const userId of data.projectId
-    ? await usersWhoCanSeeProject(data.projectId, readers)
-    : readers) {
-    broadcastToUser(userId, hint);
-  }
+  await hintRecordReaders(
+    {
+      workspaceId: data.workspaceId,
+      type: "SALES_CHANGED",
+      recordType: data.recordType,
+      recordId: data.recordId,
+      projectId: data.projectId,
+    },
+    needed,
+  );
 });
+
+// The named events reach the same screens even where a writer publishes no
+// sales.changed; a pair for one record within the window is one hint.
+for (const name of Object.values(SALES_EVENTS)) {
+  void subscribeToEvent<SalesEvent>(name, async (data) => {
+    const needed = data?.record && READ_PERMISSION[data.record.type];
+    if (!needed || !data.workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "SALES_CHANGED",
+        recordType: data.record.type,
+        recordId: data.record.id,
+      },
+      needed,
+    );
+  });
+}
 
 // Settings, reasons and rules touch no single record: everyone who reads
 // quotes refetches, and the audit log keeps the names of what changed.
@@ -50,9 +63,11 @@ void subscribeToEvent<{
   changed?: string[];
 }>(SALES_SETTINGS_EVENT, async ({ workspaceId, userId, changed }) => {
   if (!workspaceId) return;
-  const hint = { type: "SALES_CHANGED", workspaceId };
-  const readers = await memberIdsWith(workspaceId, { sales_quote: ["read"] });
-  for (const reader of readers) broadcastToUser(reader, hint);
+  await hintRecordReaders({ workspaceId, type: "SALES_CHANGED" }, [
+    READ_PERMISSION.sales_quote,
+    READ_PERMISSION.sales_order,
+    READ_PERMISSION.sales_invoice,
+  ]);
   await trackAudit(() =>
     recordAudit({
       workspaceId,

@@ -165,7 +165,13 @@ export const useInBomsBody = z
   .openapi("UseRevisionInBomsRequest");
 
 export const releaseItemBody = z
-  .object({ acknowledgedWarnings: acknowledgedWarningsField })
+  .object({
+    acknowledgedWarnings: acknowledgedWarningsField,
+    useInBoms: z.boolean().optional().openapi({
+      description:
+        "Also move the bills of materials that use an older revision of this number to this one, in the same step (as POST /item/{itemId}/use-in-boms, without asking again). Off when left out.",
+    }),
+  })
   .openapi("ReleaseItemRequest");
 
 const categoryFields = {

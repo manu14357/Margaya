@@ -18,6 +18,7 @@ import {
   taskTable,
 } from "../database/schema";
 import { notHiddenProject } from "../project/visibility";
+import { isMissingObject, storageUnavailable } from "../storage/read-errors";
 import { getPrivateObject } from "../storage/s3";
 import { type PortalScope, portalReads } from "./scope";
 
@@ -160,7 +161,11 @@ export async function openPortalFile(scope: PortalScope, sharedFileId: string) {
     )
     .limit(1);
   if (!stored) return null;
-  const object = await getPrivateObject(stored.key).catch(() => null);
+  // Gone answers like a file never shared; storage that is down, 503.
+  const object = await getPrivateObject(stored.key).catch((error) => {
+    if (isMissingObject(error)) return null;
+    throw storageUnavailable();
+  });
   if (!object) return null;
   // What the store says it is wins over what was noted at upload.
   const contentType = bareType(object.contentType || file.mimeType);

@@ -28,6 +28,16 @@ void subscribeToEvent<LotsChangedEvent>(LOTS_CHANGED_EVENT, async (data) => {
   for (const userId of readers) broadcastToUser(userId, hint);
 });
 
+// Closing a recall changes no lot, but the recall list shows it.
+for (const name of [LOT_EVENTS.recallOpened, LOT_EVENTS.recallClosed]) {
+  void subscribeToEvent<RecallEvent>(name, async (data) => {
+    if (!data?.workspaceId) return;
+    const hint = { type: "LOTS_CHANGED", workspaceId: data.workspaceId };
+    const readers = await memberIdsWith(data.workspaceId, { lot: ["read"] });
+    for (const userId of readers) broadcastToUser(userId, hint);
+  });
+}
+
 // Holding, rejecting and recalling lots is written to the audit log, with
 // numbers and statuses only. A recall's holds are in its own entry.
 

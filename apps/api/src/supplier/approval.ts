@@ -29,6 +29,7 @@ import { assertTransition } from "../utils/posting/status-machine";
 import { assertProjectPermission } from "../utils/project-permission-probe";
 import { cleanLine } from "./clean";
 import { loadSupplier, type SupplierRow } from "./lookup";
+import { notifySupplierApprovers } from "./notify";
 import { liveProject, loadPurchasingSettings } from "./settings";
 import {
   lockSupplier,
@@ -317,6 +318,9 @@ export async function moveSupplier(
     await withdrawRequest(before, userId);
   }
   await announceMove(before, userId, to, action);
+  if (action === "submit" && !policy) {
+    await notifySupplierApprovers(before, userId);
+  }
 }
 
 /** What a finished request does to the supplier that waited for it. */

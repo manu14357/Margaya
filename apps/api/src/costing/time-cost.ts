@@ -43,6 +43,8 @@ type EntryContext = {
   id: string;
   userId: string | null;
   workKind: TimeEntryWorkKind | null;
+  /** Time on a work order's operation: its order's ledger prices it. */
+  operationId: string | null;
   taskId: string;
   startTime: Date;
   endTime: Date | null;
@@ -65,6 +67,7 @@ async function loadEntry(
       id: timeEntryTable.id,
       userId: timeEntryTable.userId,
       workKind: timeEntryTable.workKind,
+      operationId: timeEntryTable.operationId,
       taskId: timeEntryTable.taskId,
       startTime: timeEntryTable.startTime,
       endTime: timeEntryTable.endTime,
@@ -157,7 +160,7 @@ export async function guardNewTime(
 }
 
 function postedLabour(row: CostEntryRow | null): LabourPosting | null {
-  if (!row || row.rateId === null || row.rateMinor === null) return null;
+  if (!row) return null;
   return {
     projectId: row.projectId,
     taskId: row.taskId,
@@ -196,7 +199,11 @@ export async function syncTimeEntryCost(
   const { lockDate } = await getCostingSettings(entry.workspaceId, tx);
   const day = entryDay(entry.startTime, entry.timezone);
 
-  if (!entry.endTime) {
+  // Setup and labour on a work order's operation are priced once, by the
+  // order's own ledger at its work center's rate (work-order-cost/time.ts);
+  // Costing reads them from there (production-costs.ts). A row priced here
+  // before the time moved onto an operation is taken back.
+  if (!entry.endTime || entry.operationId) {
     // Running: nothing is priced until it stops.
     if (live) {
       const change = emptyChange(entry.workspaceId);
@@ -230,24 +237,28 @@ export async function syncTimeEntryCost(
       })
     : null;
 
-  const next: LabourPosting | null = rate
-    ? {
-        projectId: entry.projectId,
-        taskId: entry.taskId,
-        userId: entry.userId,
-        entryDate: day,
-        seconds,
-        rateMinor: rate.rateMinor,
-        rateId: rate.id,
-        amountMinor: amountForSeconds(seconds, rate.rateMinor),
-        billable: entry.billable,
-        billRateMinor: billRate?.rateMinor ?? null,
-        billRateId: billRate?.id ?? null,
-        billAmountMinor: billRate
-          ? amountForSeconds(seconds, billRate.rateMinor)
-          : null,
-      }
-    : null;
+  // Billable time with a bill rate but no cost rate still counts what it
+  // is worth: a row with no rate and no cost, shown as "No rate", that
+  // pricing the project's time fills in once a cost rate covers the day.
+  const next: LabourPosting | null =
+    rate || billRate
+      ? {
+          projectId: entry.projectId,
+          taskId: entry.taskId,
+          userId: entry.userId,
+          entryDate: day,
+          seconds,
+          rateMinor: rate?.rateMinor ?? null,
+          rateId: rate?.id ?? null,
+          amountMinor: rate ? amountForSeconds(seconds, rate.rateMinor) : 0,
+          billable: entry.billable,
+          billRateMinor: billRate?.rateMinor ?? null,
+          billRateId: billRate?.id ?? null,
+          billAmountMinor: billRate
+            ? amountForSeconds(seconds, billRate.rateMinor)
+            : null,
+        }
+      : null;
 
   const posted = postedLabour(live);
   if (samePosting(posted, next) && snapshot?.entryDate === day) return null;

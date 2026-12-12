@@ -190,17 +190,20 @@ describe("the schedule on a wallboard", () => {
     expect(text).not.toContain(s.owner.name);
   });
 
-  it("leaves idle work centers out, and keeps one that is down", async () => {
+  it("shows idle work centers last, marked idle (P5-12)", async () => {
     const s = await wall();
-    const names = async () =>
-      (await ok(await s.get("/slides/0"))).schedule.workCenters.map(
-        (row: Json) => row.name,
-      );
     await db
       .insert(workCenterTable)
       .values({ workspaceId: s.workspaceId, name: "Idle" });
-    expect(await names()).not.toContain("Idle");
-    expect(await names()).toContain("Saw");
+    const rows: Json[] = (await ok(await s.get("/slides/0"))).schedule
+      .workCenters;
+    const idle = rows.find((row) => row.name === "Idle");
+    expect(idle).toMatchObject({ idle: true, running: [], next: [] });
+    expect(rows.find((row) => row.name === "Saw")).toMatchObject({
+      idle: false,
+    });
+    const firstIdle = rows.findIndex((row) => row.idle);
+    expect(rows.slice(firstIdle).every((row) => row.idle)).toBe(true);
   });
 
   it("goes when the app is off or its owner may not read the plan", async () => {

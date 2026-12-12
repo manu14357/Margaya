@@ -13,6 +13,7 @@ import {
   recordAttachmentTable,
   serviceSettingsTable,
   shareLinkTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { putPrivateObject } from "../../apps/api/src/storage/s3";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
@@ -310,6 +311,48 @@ describe("the status page", () => {
     await s.does(s.id, "cancel", { reason: "No" });
     expect((await s.open(url, "service-job")).status).toBe(404);
     expect((await share(s)).status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("rechecks its maker's rights and sight at every open (P5-7)", async () => {
+    const s = await estimated();
+    const made = await share(s, s.member);
+    expect(made.status, made.text).toBe(201);
+    const { url } = made.json;
+    expect((await s.open(url, "service-job")).status).toBe(200);
+    const missing = await s.open(
+      "https://x.example/s/not-a-token-not-a-token-not-a-token",
+      "service-job",
+    );
+    // The project goes out of the maker's sight: the neutral 404.
+    await s.hideProject();
+    const hidden = await s.open(url, "service-job");
+    expect(hidden.status).toBe(404);
+    expect(hidden.text).toBe(missing.text);
+    await db
+      .insert(projectMemberTable)
+      .values({ projectId: s.projectId, userId: s.member.id, role: "member" });
+    expect((await s.open(url, "service-job")).status).toBe(200);
+    // A project role that can't update jobs stops it again.
+    await db
+      .update(projectMemberTable)
+      .set({ role: "viewer" })
+      .where(eq(projectMemberTable.userId, s.member.id));
+    expect((await s.open(url, "service-job")).status).toBe(404);
+  });
+
+  it("stops the estimate's link once its sender may not bill", async () => {
+    const s = await estimated();
+    const url = await s.send();
+    expect((await s.open(url, "estimate")).status).toBe(200);
+    // The owner who sent it becomes a plain member: no service_job:bill.
+    await db
+      .update(workspaceUserTable)
+      .set({ role: "member" })
+      .where(eq(workspaceUserTable.userId, s.owner.id));
+    expect((await s.open(url, "estimate")).status).toBe(404);
+    expect((await s.open(url, "estimate/answer", "POST", yes)).status).toBe(
+      404,
+    );
   });
 
   it("makes no estimate link, and none of a job you can't see", async () => {

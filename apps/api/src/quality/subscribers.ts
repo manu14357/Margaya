@@ -154,6 +154,7 @@ export const QUALITY_HINT_EVENTS = [
   "quality.issue_reopened",
   "quality.disposition_set",
   "quality.issue_types_changed",
+  "quality.issue_templates_changed",
   "quality.settings_changed",
   "quality.gauge_changed",
   "quality.calibration_recorded",

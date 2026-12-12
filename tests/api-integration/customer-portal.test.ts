@@ -11,6 +11,7 @@ import {
   inventoryDocumentTable,
   projectTable,
   recordAttachmentTable,
+  salesInvoiceTable,
   type salesOrderTable,
   salesQuoteTable,
   serviceUnitTable,
@@ -329,7 +330,7 @@ describe("what the portal shows", () => {
         "about address amount carrier closedShort company completedAt currency",
         "customerName customerPartNumber customerPo",
         "customerReference description email estimateWaiting expiresOn files id",
-        "itemNumber jobs kind lines message name number openedAt orderDate",
+        "invoices itemNumber jobs kind lines message name number openedAt orderDate",
         "orders phone pricesShown promisedDate quantities quantity quotes",
         "reference revision sentAt serialNumber sharedAt shipments shippedOn",
         "shippedQuantity size status total trackingNumber type unitCode",
@@ -354,6 +355,75 @@ describe("what the portal shows", () => {
       lines: [{ amount: "20" }],
     });
     expect(page.quotes[0].lines[0].quantities[0].amount).toBe("7777");
+  });
+
+  it("lists sent and overdue invoices only on a link that shows prices", async () => {
+    const s = await scene();
+    const today = await workspaceToday(s.workspaceId);
+    const line = { description: "Repair", quantity: "1", unitPrice: "100" };
+    const late = await s.sent({ customerId: s.customerId, lines: [line] });
+    await db
+      .update(salesInvoiceTable)
+      .set({
+        invoiceDate: shiftDate(today, -40),
+        dueDate: shiftDate(today, -10),
+      })
+      .where(eq(salesInvoiceTable.id, late));
+    await s.sent({ customerId: s.customerId, lines: [line] });
+    // Neither a draft, a paid one nor another customer's.
+    await s.draft({ customerId: s.customerId, lines: [line] });
+    const paid = await s.sent({ customerId: s.customerId, lines: [line] });
+    expect((await s.act(paid, "pay", { paidOn: today })).status).toBe(200);
+    await s.sent({ customerId: s.rivalId, lines: [line] });
+
+    const plain = (await s.open((await s.link()).token)).json;
+    expect(plain.invoices).toEqual([]);
+
+    const page = (await s.open((await s.link({ showPrices: true })).token))
+      .json;
+    expect(page.invoices).toHaveLength(2);
+    const [first, second] = page.invoices;
+    const lateNumber = (await s.get(late)).number;
+    expect(first).toMatchObject({
+      number: lateNumber,
+      overdue: true,
+      currency: "USD",
+    });
+    expect(second.overdue).toBe(false);
+    expect(Object.keys(first).sort()).toEqual(
+      [
+        "currency",
+        "customerPo",
+        "dueDate",
+        "invoiceDate",
+        "number",
+        "orderNumber",
+        "overdue",
+        "total",
+      ].sort(),
+    );
+    expect(JSON.stringify(page.invoices)).not.toContain(late);
+  });
+
+  it("shows no invoices when the link's maker may not read them", async () => {
+    const s = await scene();
+    await s.sent({
+      customerId: s.customerId,
+      lines: [{ description: "Repair", quantity: "1", unitPrice: "100" }],
+    });
+    const seller = await s.role("seller", {
+      customer: ["read", "share"],
+      sales_order: ["read"],
+      sales_price: ["read"],
+    });
+    const made = await s.ok(seller, "POST", linksPath(s.workspaceId), {
+      recordType: "customer",
+      recordId: s.customerId,
+      showPrices: true,
+    });
+    const page = (await s.open(tokenOf(made.url))).json;
+    expect(page.pricesShown).toBe(true);
+    expect(page.invoices).toEqual([]);
   });
 
   it("leaves out drafts, cancelled and old ones, and other customers", async () => {
@@ -540,6 +610,27 @@ describe("what its maker may read", () => {
 });
 
 describe("files", () => {
+  it("answers 503 with Retry-After while storage is down, 404 when the file is gone (P5-14)", async () => {
+    const s = await scene();
+    const gone = await s.file("customer", s.customerId, "gone.pdf");
+    const kept = await s.file("customer", s.customerId, "kept.pdf");
+    const { token } = await s.link();
+    await rm(path.join(storageDir, "test", "gone.pdf"));
+    const missing = await s.open(token, `/files/${gone.sharedId}`);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("retry-after")).toBeNull();
+    // Storage that doesn't answer: nothing listens on the discard port.
+    vi.stubEnv("S3_ENDPOINT", "http://127.0.0.1:9");
+    vi.stubEnv("S3_BUCKET", "a-down");
+    vi.stubEnv("S3_ACCESS_KEY_ID", "a-key");
+    vi.stubEnv("S3_SECRET_ACCESS_KEY", "a-secret");
+    const down = await s.open(token, `/files/${kept.sharedId}`);
+    expect(down.status).toBe(503);
+    expect(down.headers.get("retry-after")).toBe("30");
+    expect(down.text).toContain("try again");
+    expect(down.text).not.toContain("127.0.0.1");
+  });
+
   it("serves a shared file as a download that can't run", async () => {
     const s = await scene();
     const { sharedId } = await s.file("customer", s.customerId, "photo.png", {

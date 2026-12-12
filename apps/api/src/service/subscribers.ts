@@ -1,10 +1,11 @@
 import { subscribeToEvent } from "../events";
-import { usersWhoCanSeeProject } from "../project/visibility";
-import { memberIdsWith } from "../utils/member-ids-with";
-import { broadcastToUser } from "../ws";
+import { hintRecordReaders, type Need } from "../ws/record-hints";
 import {
   SERVICE_CHANGED_EVENT,
+  SERVICE_EVENTS,
+  SERVICE_SETTINGS_EVENT,
   type ServiceChangedEvent,
+  type ServiceEvent,
   type ServiceRecordType,
 } from "./types";
 
@@ -12,10 +13,7 @@ import {
 // person's details, to members who may read that kind of record and see its
 // project, when it has one.
 
-const READ_PERMISSION: Record<
-  ServiceRecordType,
-  Record<string, readonly string[]>
-> = {
+const READ_PERMISSION: Record<ServiceRecordType, Need> = {
   service_job: { service_job: ["read"] },
   service_unit: { service_unit: ["read"] },
   service_return: { service_return: ["read"] },
@@ -26,17 +24,46 @@ void subscribeToEvent<ServiceChangedEvent>(
   async (data) => {
     const needed = data && READ_PERMISSION[data.recordType];
     if (!needed) return;
-    const hint = {
-      type: "SERVICE_CHANGED",
-      workspaceId: data.workspaceId,
-      recordType: data.recordType,
-      recordId: data.recordId,
-    };
-    const readers = await memberIdsWith(data.workspaceId, needed);
-    for (const userId of data.projectId
-      ? await usersWhoCanSeeProject(data.projectId, readers)
-      : readers) {
-      broadcastToUser(userId, hint);
-    }
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "SERVICE_CHANGED",
+        recordType: data.recordType,
+        recordId: data.recordId,
+        projectId: data.projectId,
+      },
+      needed,
+    );
+  },
+);
+
+// The named events reach the same screens even where a writer publishes no
+// service.changed; a pair for one record within the window is one hint.
+for (const name of Object.values(SERVICE_EVENTS)) {
+  void subscribeToEvent<ServiceEvent>(name, async (data) => {
+    const needed = data?.record && READ_PERMISSION[data.record.type];
+    if (!needed || !data.workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "SERVICE_CHANGED",
+        recordType: data.record.type,
+        recordId: data.record.id,
+        projectId: data.projectId,
+      },
+      needed,
+    );
+  });
+}
+
+// Settings touch no single record.
+void subscribeToEvent<{ workspaceId?: string }>(
+  SERVICE_SETTINGS_EVENT,
+  async (data) => {
+    if (!data?.workspaceId) return;
+    await hintRecordReaders(
+      { workspaceId: data.workspaceId, type: "SERVICE_CHANGED" },
+      Object.values(READ_PERMISSION),
+    );
   },
 );

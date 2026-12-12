@@ -5,12 +5,14 @@ import {
   isDecimalString,
   roundDecimal,
 } from "@margaya/apps";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  type ItemCostEntryKind,
   type ItemCostSource,
   inventoryBalanceTable,
+  itemCostEntryTable,
   itemCostTable,
   itemTable,
   workspaceCompanyProfileTable,
@@ -18,7 +20,12 @@ import {
 import { publishItemEvent } from "../item/items";
 import { writeItemHistory } from "../item/platform";
 import type { PostingContext, Transaction } from "../utils/posting";
-import { averageCost, averageWithout } from "./average";
+import {
+  averageCost,
+  averageWithout,
+  replayAverage,
+  replayStart,
+} from "./average";
 
 // What one unit of an item costs now, in the item's own unit and the
 // company's currency. This file is the only writer of item_cost, and the
@@ -26,8 +33,9 @@ import { averageCost, averageWithout } from "./average";
 //
 // - a purchase or a work order's output averages its cost with what is on
 //   hand (recordPurchaseCost, recordProductionCost). Nothing on hand, or less
-//   than nothing: the new cost counts alone. Taking a receipt back takes its
-//   cost out again (takeBackReceiptCost);
+//   than nothing: the new cost counts alone. Taking a receipt back replays
+//   the average without it, as if it never arrived (takeBackReceiptCost,
+//   P3-11), from the history in item_cost_entry;
 // - a person writes it (setItemCost) and may lock it, so receipts leave it
 //   alone until someone unlocks or clears it.
 //
@@ -133,6 +141,11 @@ type ReceiptCost = {
   /** The purchase order or work order it comes from. */
   sourceId: string;
   /**
+   * Which receipt: the stock document of a purchase, the document line of a
+   * work order's output. Lets a void find it in the history again.
+   */
+  receiptKey?: string | null;
+  /**
    * How much of it is in stock already, in the item's own unit. Null: no
    * stock was written, so there is nothing to average with.
    */
@@ -186,6 +199,50 @@ async function writeReceiptCost(
   afterCommit(() => publishCostChange(item, input.userId));
 }
 
+type NewCostEntry = {
+  kind: ItemCostEntryKind;
+  receiptKey?: string | null;
+  reversesEntry?: number | null;
+  quantity?: string | null;
+  unitCost?: string | null;
+  currency?: string | null;
+  onHandBefore?: string | null;
+};
+
+/**
+ * Writes one row of the item's cost history; the caller holds the item's
+ * lock. The first row of an item that already has a cost starts with that
+ * cost, so a replay never starts from nothing it did not know.
+ */
+async function writeCostEntry(
+  tx: Transaction,
+  item: LockedItem,
+  current: ItemCostRow | null,
+  userId: string | null,
+  entry: NewCostEntry,
+): Promise<void> {
+  if (current && entry.kind !== "opening") {
+    const [any] = await tx
+      .select({ id: itemCostEntryTable.id })
+      .from(itemCostEntryTable)
+      .where(eq(itemCostEntryTable.itemId, item.id))
+      .limit(1);
+    if (!any) {
+      await writeCostEntry(tx, item, current, userId, {
+        kind: "opening",
+        unitCost: current.unitCost,
+        currency: current.currency,
+      });
+    }
+  }
+  await tx.insert(itemCostEntryTable).values({
+    workspaceId: item.workspaceId,
+    itemId: item.id,
+    createdBy: userId,
+    ...entry,
+  });
+}
+
 async function recordReceiptCost(
   context: PostingContext,
   source: "purchase" | "production",
@@ -197,18 +254,27 @@ async function recordReceiptCost(
   const locked = await lockItem(tx, input.workspaceId, input.itemId);
   if (!locked || locked.cost?.locked) return;
   const { item, cost: current } = locked;
+  // Before this receipt, which is in the balances by now.
+  const onHandBefore =
+    input.stocked === null
+      ? null
+      : addDecimal(await onHandOf(tx, item.id), `-${input.stocked}`);
+  await writeCostEntry(tx, item, current, input.userId, {
+    kind: source,
+    receiptKey: input.receiptKey ?? null,
+    quantity: input.stocked,
+    unitCost,
+    currency: input.currency,
+    onHandBefore,
+  });
   await writeReceiptCost(context, {
     item,
     current,
     unitCost:
-      input.stocked === null
+      onHandBefore === null || input.stocked === null
         ? unitCost
         : averageCost({
-            // Before this receipt, which is in the balances by now.
-            onHand: addDecimal(
-              await onHandOf(tx, item.id),
-              `-${input.stocked}`,
-            ),
+            onHand: onHandBefore,
             cost:
               current?.currency === input.currency ? current.unitCost : null,
             quantity: input.stocked,
@@ -243,10 +309,57 @@ export function recordProductionCost(
   return recordReceiptCost(context, "production", input);
 }
 
+/** The history a replay needs: everything from the last reset on. */
+async function replayEntries(
+  tx: Transaction,
+  itemId: string,
+  receiptEntry: number,
+) {
+  const resets = await tx
+    .select({
+      entryNumber: itemCostEntryTable.entryNumber,
+      kind: itemCostEntryTable.kind,
+      quantity: itemCostEntryTable.quantity,
+      unitCost: itemCostEntryTable.unitCost,
+      onHandBefore: itemCostEntryTable.onHandBefore,
+      reversesEntry: itemCostEntryTable.reversesEntry,
+    })
+    .from(itemCostEntryTable)
+    .where(
+      and(
+        eq(itemCostEntryTable.itemId, itemId),
+        sql`${itemCostEntryTable.entryNumber} < ${receiptEntry}`,
+        sql`(${itemCostEntryTable.kind} in ('opening', 'manual', 'cleared') or (${itemCostEntryTable.kind} in ('purchase', 'production') and ${itemCostEntryTable.quantity} is null))`,
+      ),
+    )
+    .orderBy(desc(itemCostEntryTable.entryNumber))
+    .limit(1);
+  const start = replayStart(resets, receiptEntry);
+  return tx
+    .select({
+      entryNumber: itemCostEntryTable.entryNumber,
+      kind: itemCostEntryTable.kind,
+      quantity: itemCostEntryTable.quantity,
+      unitCost: itemCostEntryTable.unitCost,
+      onHandBefore: itemCostEntryTable.onHandBefore,
+      reversesEntry: itemCostEntryTable.reversesEntry,
+    })
+    .from(itemCostEntryTable)
+    .where(
+      and(
+        eq(itemCostEntryTable.itemId, itemId),
+        gte(itemCostEntryTable.entryNumber, start),
+      ),
+    )
+    .orderBy(asc(itemCostEntryTable.entryNumber));
+}
+
 /**
- * Takes a receipt's cost out of the average again, before its stock moves
- * back. Only while that receipt's source still is what the cost stands on:
- * after another purchase, or a cost someone typed, the number is theirs.
+ * Takes a receipt back out of the average, before its stock moves back: the
+ * average is replayed from its history as if the receipt never arrived
+ * (P3-11), whatever came after it. A cost a person locked stays; the
+ * takeback is still written, so a later replay knows. A receipt from before
+ * the history was kept is taken out only while it is what the cost stands on.
  */
 export async function takeBackReceiptCost(
   context: PostingContext,
@@ -255,7 +368,41 @@ export async function takeBackReceiptCost(
   const { tx } = context;
   if (input.stocked === null) return;
   const locked = await lockItem(tx, input.workspaceId, input.itemId);
-  if (!locked?.cost || locked.cost.locked) return;
+  if (!locked) return;
+  const [receipt] = input.receiptKey
+    ? await tx
+        .select({
+          entryNumber: itemCostEntryTable.entryNumber,
+          currency: itemCostEntryTable.currency,
+        })
+        .from(itemCostEntryTable)
+        .where(
+          and(
+            eq(itemCostEntryTable.itemId, input.itemId),
+            eq(itemCostEntryTable.receiptKey, input.receiptKey),
+            inArray(itemCostEntryTable.kind, [input.source]),
+          ),
+        )
+        .orderBy(desc(itemCostEntryTable.entryNumber))
+        .limit(1)
+    : [];
+  if (receipt) {
+    const { item, cost: current } = locked;
+    await writeCostEntry(tx, item, current, input.userId, {
+      kind: "takeback",
+      receiptKey: input.receiptKey,
+      reversesEntry: receipt.entryNumber,
+      quantity: input.stocked,
+      currency: input.currency,
+    });
+    if (!current || current.locked) return;
+    const unitCost = replayAverage(
+      await replayEntries(tx, item.id, receipt.entryNumber),
+    );
+    await writeReplayedCost(context, { item, current, unitCost, input });
+    return;
+  }
+  if (!locked.cost || locked.cost.locked) return;
   const { item, cost: current } = locked;
   if (
     current.source !== input.source ||
@@ -272,6 +419,38 @@ export async function takeBackReceiptCost(
   });
   if (unitCost === null) return;
   await writeReceiptCost(context, { ...input, item, current, unitCost });
+}
+
+/** Writes what a replay gave; null: the item has no cost any more. */
+async function writeReplayedCost(
+  { tx, afterCommit }: PostingContext,
+  input: {
+    item: LockedItem;
+    current: ItemCostRow;
+    unitCost: string | null;
+    input: { userId: string | null; source: "purchase" | "production" };
+  },
+): Promise<void> {
+  const { item, current, unitCost } = input;
+  const { userId, source } = input.input;
+  if (unitCost === null) {
+    await tx.delete(itemCostTable).where(eq(itemCostTable.itemId, item.id));
+  } else if (compareDecimal(current.unitCost, unitCost, COST_SCALE) === 0) {
+    return;
+  } else {
+    await tx
+      .update(itemCostTable)
+      .set({ unitCost, updatedBy: userId, updatedAt: new Date() })
+      .where(eq(itemCostTable.itemId, item.id));
+  }
+  await writeItemHistory(tx, {
+    workspaceId: item.workspaceId,
+    itemId: item.id,
+    action: unitCost === null ? "cost_cleared" : "cost_updated",
+    actorId: userId,
+    changes: { source, takenBack: true },
+  });
+  afterCommit(() => publishCostChange(item, userId));
 }
 
 export async function loadItemCost(
@@ -327,6 +506,13 @@ export async function setItemCost(input: {
         ...values,
       })
       .onConflictDoUpdate({ target: itemCostTable.itemId, set: values });
+    if (!sameCost) {
+      await writeCostEntry(tx, locked.item, current, input.userId, {
+        kind: "manual",
+        unitCost,
+        currency,
+      });
+    }
     if (sameCost && current.locked === input.locked) return null;
     await writeItemHistory(tx, {
       workspaceId: input.workspaceId,
@@ -358,6 +544,9 @@ export async function clearItemCost(input: {
     await tx
       .delete(itemCostTable)
       .where(eq(itemCostTable.itemId, input.itemId));
+    await writeCostEntry(tx, locked.item, current, input.userId, {
+      kind: "cleared",
+    });
     await writeItemHistory(tx, {
       workspaceId: input.workspaceId,
       itemId: input.itemId,

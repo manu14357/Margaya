@@ -29,10 +29,12 @@ import {
   removeMaterialRoute,
   returnRoute,
   scanRoute,
+  undoIssueRoute,
   updateMaterialRoute,
 } from "./routes";
 import { scanMaterial } from "./scan";
 import { receiveOutput } from "./service";
+import { undoOwnIssue } from "./undo";
 
 // Mounted at /production. Paths: /{workspaceId}/orders/{orderId}/materials…,
 // /{workspaceId}/orders/{orderId}/output…, /{workspaceId}/demand….
@@ -79,7 +81,15 @@ const router = apiRouter<BaseVariables>()
   .openapi(materialsRoute, async (c) => {
     const { workspaceId, orderId } = c.req.valid("param");
     const order = await loadWorkOrder(db, workspaceId, orderId);
-    return c.json(await orderMaterials(db, order, await mayReadStock(c)), 200);
+    return c.json(
+      await orderMaterials(
+        db,
+        order,
+        await mayReadStock(c),
+        c.get("userId") as string,
+      ),
+      200,
+    );
   })
   .openapi(addMaterialRoute, async (c) => {
     const call = callOf(c, c.req.valid("param"));
@@ -166,6 +176,17 @@ const router = apiRouter<BaseVariables>()
       ),
     );
     return c.json(receipt, 200);
+  })
+  .openapi(undoIssueRoute, async (c) => {
+    const { workspaceId, orderId, documentId } = c.req.valid("param");
+    const done = await undoOwnIssue({
+      ...c.req.valid("json"),
+      workspaceId,
+      orderId,
+      documentId,
+      userId: c.get("userId") as string,
+    });
+    return c.json(done, 200);
   })
   .openapi(demandRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");

@@ -644,7 +644,7 @@ export const finishRunRoute = createRoute({
   tags: TAGS,
   summary: "Finish a run",
   description:
-    "Closes the run; its answers can't change afterwards. With required steps still open it is refused with the code instruction_steps_open, unless you may update work orders and give a reason. Needs work_instruction:run.",
+    "Closes the run; its answers can't change afterwards. With required steps still open it is refused with the code instruction_steps_open, unless you may supervise work orders (work_order:supervise) and give a reason. Needs work_instruction:run.",
   middleware: RUN_WRITE,
   request: { params: runParam, body: json(finishRunBody) },
   responses: {

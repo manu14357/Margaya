@@ -1,4 +1,14 @@
 import { subscribeToEvent } from "../events";
+import {
+  COUNT_CANCELLED_EVENT,
+  COUNT_POSTED_EVENT,
+} from "../inventory-count/types";
+import {
+  DOCUMENT_CORRECTED_EVENT,
+  DOCUMENT_POSTED_EVENT,
+  DOCUMENT_VOIDED_EVENT,
+  TRANSFER_SHIPPED_EVENT,
+} from "../inventory-document/types";
 import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToUser } from "../ws";
 import {
@@ -51,3 +61,19 @@ void subscribeToEvent<InventoryChangedEvent>(
     if (data?.workspaceId) await sendHint(data.workspaceId, {});
   },
 );
+
+// A document posted, voided, corrected or shipped, or a count posted or
+// cancelled: the lists show the new status even where no stock moved. One
+// per action, so no throttle.
+for (const name of [
+  DOCUMENT_POSTED_EVENT,
+  DOCUMENT_VOIDED_EVENT,
+  DOCUMENT_CORRECTED_EVENT,
+  TRANSFER_SHIPPED_EVENT,
+  COUNT_POSTED_EVENT,
+  COUNT_CANCELLED_EVENT,
+]) {
+  void subscribeToEvent<{ workspaceId?: string }>(name, async (data) => {
+    if (data?.workspaceId) await sendHint(data.workspaceId, {});
+  });
+}

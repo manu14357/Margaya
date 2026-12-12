@@ -269,6 +269,10 @@ export const updateSettingsBody = z
     approvalProjectId: id.nullable().optional(),
     defaultTerms: notes,
     shareLinkDays: z.number().int().min(1).max(365).optional(),
+    requestDoneOnOrder: z.boolean().optional().openapi({
+      description:
+        "Move a request's task to the project's first done column once it is ordered. Off by default.",
+    }),
   })
   .openapi("UpdatePurchasingSettingsRequest");
 

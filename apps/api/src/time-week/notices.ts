@@ -25,13 +25,15 @@ import { mondayOf, weekRange } from "./week";
 
 // Who hears about a week: a person's manager when it is handed in (or
 // whoever may approve weeks when they have none), the person when it is
-// decided on, and once a week the people whose last one isn't in yet.
+// decided on, and once a week the people whose last one isn't in yet, and
+// each approver one "weeks waiting" notice with how many wait for them.
 
 export const WEEK_NOTICES = {
   submitted: "time_week_submitted",
   approved: "time_week_approved",
   returned: "time_week_returned",
   reminder: "time_week_reminder",
+  waiting: "time_week_waiting",
 } as const;
 
 export const REMINDER_LEASE = "time-week-reminders";
@@ -46,6 +48,8 @@ type Notice = {
   actorId: string | null;
   week: Pick<TimeWeekEvent, "workspaceId" | "personId" | "weekStart"> & {
     personName?: string;
+    /** "Weeks waiting": how many; the web's plural form reads it. */
+    count?: number;
   };
 };
 
@@ -166,7 +170,57 @@ async function remindWorkspace(workspaceId: string, now: Date) {
       week: { workspaceId, personId: person.id, weekStart },
     });
   }
+  await remindApprovers(workspaceId, weekStart);
   return people.length;
+}
+
+/**
+ * Who decides on how many handed-in weeks: each person's manager, or
+ * whoever may approve weeks when they have none. Never the person.
+ */
+export async function weeksWaitingFor(
+  workspaceId: string,
+): Promise<Map<string, number>> {
+  const waiting = await db
+    .select({ personId: timeWeekTable.userId })
+    .from(timeWeekTable)
+    .where(
+      and(
+        eq(timeWeekTable.workspaceId, workspaceId),
+        eq(timeWeekTable.status, "submitted"),
+      ),
+    );
+  const counts = new Map<string, number>();
+  const deciders = new Map<string, string[]>();
+  for (const { personId } of waiting) {
+    if (!personId) continue;
+    let readers = deciders.get(personId);
+    if (!readers) {
+      readers = await decidersOf(workspaceId, personId);
+      deciders.set(personId, readers);
+    }
+    for (const reader of readers) {
+      counts.set(reader, (counts.get(reader) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+/** One notice per approver, in the same weekly pass as the reminders. */
+async function remindApprovers(workspaceId: string, weekStart: string) {
+  for (const [userId, count] of await weeksWaitingFor(workspaceId)) {
+    await tell({
+      userId,
+      type: WEEK_NOTICES.waiting,
+      title: "Weeks wait for your approval",
+      content:
+        count === 1
+          ? "1 handed-in week waits for your approval."
+          : `${count} handed-in weeks wait for your approval.`,
+      actorId: null,
+      week: { workspaceId, personId: userId, weekStart, count },
+    });
+  }
 }
 
 export async function remindAboutWeeks(now: Date) {

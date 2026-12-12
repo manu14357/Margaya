@@ -202,7 +202,7 @@ const scheduleSlideSchema = z
       description: "When the plan was made; null: there is none yet.",
     }),
     hiddenCount: z.number().int().openapi({
-      description: "Work centers with work that have no room on the slide.",
+      description: "Work centers that have no room on the slide.",
     }),
     workCenters: z.array(
       z.object({
@@ -210,6 +210,10 @@ const scheduleSlideSchema = z
         timeZone: z.string(),
         down: z.boolean(),
         maintained: z.boolean(),
+        idle: z.boolean().openapi({
+          description:
+            "Nothing runs, waits or holds it down; idle ones come last.",
+        }),
         running: z.array(queueCard),
         next: z.array(
           queueCard.extend({

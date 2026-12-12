@@ -299,9 +299,9 @@ async function announceStage(
 
 /**
  * The task's approval request ended. Approved moves a change request in
- * review to approved; "changes requested" sends it back to draft so the
- * engineers can change it. Other outcomes leave the stage: the change
- * request shows the decision and people decide what's next.
+ * review to approved; "changes requested" and "rejected" send it back to
+ * draft, so the engineers can change it and ask again (or cancel it). The
+ * history keeps which outcome it was.
  */
 export async function onApprovalResolved(data: {
   taskId?: string;
@@ -313,7 +313,7 @@ export async function onApprovalResolved(data: {
   const action =
     data.outcome === "approved"
       ? ("approve" as const)
-      : data.outcome === "changes_requested"
+      : data.outcome === "changes_requested" || data.outcome === "rejected"
         ? ("back_to_draft" as const)
         : null;
   if (!action) return;

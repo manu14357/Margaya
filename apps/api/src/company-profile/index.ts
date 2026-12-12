@@ -8,6 +8,7 @@ import {
   nullableResponseTimestamp,
   z,
 } from "../openapi";
+import { PAPER_SIZES } from "../pdf/paper";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { saveCompanyProfile } from "./save";
@@ -40,6 +41,14 @@ const companyProfileSchema = z
     currency: z.string().openapi({
       description: "The currency new suppliers and documents start with.",
     }),
+    paperSize: z.enum(PAPER_SIZES).nullable().openapi({
+      description:
+        "The paper every PDF of the workspace prints on. Null is automatic: see paperSizeAuto.",
+    }),
+    paperSizeAuto: z.enum(PAPER_SIZES).nullable().openapi({
+      description:
+        "What automatic prints on, from the workspace time zone. Null while the zone is UTC: each document then follows the language of the person it is made for.",
+    }),
     updatedAt: nullableResponseTimestamp,
   })
   .openapi("CompanyProfile");
@@ -61,6 +70,10 @@ const saveBody = z
     currency: z.string().max(10).optional().openapi({
       description: "An ISO 4217 code, for example EUR.",
     }),
+    paperSize: z.enum(PAPER_SIZES).nullable().optional().openapi({
+      description:
+        "A4 or Letter for every PDF; null goes back to automatic (from the time zone).",
+    }),
   })
   .openapi("SaveCompanyProfileRequest");
 
@@ -71,7 +84,7 @@ const getRoute = createRoute({
   tags: TAGS,
   summary: "Get the company profile",
   description:
-    "The company name, address, contact details, tax ID and currency that purchase orders and other documents are printed with. Needs workspace:read.",
+    "The company name, address, contact details, tax ID, currency and paper size that every PDF (purchase orders, quotes, invoices and the rest) is printed with. Needs workspace:read.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ workspace: ["read"] }),

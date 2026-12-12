@@ -13,6 +13,7 @@ import {
   type PostingProblem,
 } from "../utils/posting";
 import {
+  announceMethods,
   cleanRevision,
   familyCondition,
   ITEM_NOT_FOUND,
@@ -20,7 +21,9 @@ import {
   publishItemEvent,
 } from "./items";
 import { type Transaction, writeItemHistory } from "./platform";
+import { getItemSettings } from "./settings";
 import { ITEM_RECORD_TYPE } from "./types";
+import { moveUsesToRevision } from "./use-in-boms";
 
 // Revisions: one item row per revision of a number, with status draft,
 // released or obsolete. Rules (stricter than the reference, 20 A-11 to A-15):
@@ -407,18 +410,41 @@ export async function releaseRevision(
   return { released, replacedDrafts };
 }
 
+/**
+ * Releases a revision. With `useInBoms`, the BOMs that use an older revision
+ * of the number move to it in the same transaction (the "Use this revision
+ * in BOMs" box of the release dialog, ticked by default): a released part
+ * nobody's BOM uses yet is rarely what a person meant.
+ */
 export async function releaseItem(input: {
   item: ItemRow;
   userId: string;
   acknowledgedWarnings?: string[];
+  useInBoms?: boolean;
 }) {
-  const { released: row, replacedDrafts } = await db.transaction((tx) =>
-    releaseRevision(tx, {
+  const releaseControl = input.useInBoms
+    ? (await getItemSettings(input.item.workspaceId)).releaseControl
+    : null;
+  const {
+    released: row,
+    replacedDrafts,
+    moved,
+  } = await db.transaction(async (tx) => {
+    const result = await releaseRevision(tx, {
       itemId: input.item.id,
       actorId: input.userId,
       acknowledgedWarnings: input.acknowledgedWarnings,
-    }),
-  );
+    });
+    const moved = releaseControl
+      ? await moveUsesToRevision(tx, {
+          itemId: input.item.id,
+          userId: input.userId,
+          acknowledgedWarnings: ["item_boms_will_change"],
+          releaseControl,
+        })
+      : null;
+    return { ...result, moved };
+  });
   await publishItemEvent("item.status_changed", row, input.userId, {
     from: input.item.revisionStatus,
     to: "released",
@@ -429,6 +455,8 @@ export async function releaseItem(input: {
       to: "obsolete",
     });
   }
+  if (moved)
+    await announceMethods(row.workspaceId, moved.methodIds, input.userId);
   return row;
 }
 

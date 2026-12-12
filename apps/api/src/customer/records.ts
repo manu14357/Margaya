@@ -93,7 +93,9 @@ registerAppRecordType({
   icon: "tags",
   permissions: {
     read: { customer: ["read"], sales_price: ["read"] },
-    update: { customer: ["update"], sales_price: ["read"] },
+    // Price lists are sales data (P5-2): their fields, tags, files and
+    // comments are written with sales_price:update, like the list itself.
+    update: { sales_price: ["read", "update"] },
   },
   load: async (workspaceId, ids) => {
     if (ids.length === 0) return new Map();

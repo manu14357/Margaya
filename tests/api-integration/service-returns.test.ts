@@ -111,13 +111,15 @@ describe("without stock", () => {
       "returned",
     );
     expect((await r.done("reopen")).status).toBe("received");
+    // Newest first. Receiving books the goods, then moves the status, in
+    // one transaction; the entries keep that order.
     expect(await s.history("service_return", row.id)).toEqual([
       "status_changed",
       "status_changed",
       "line_decided",
       "line_decided",
-      "goods_received",
       "status_changed",
+      "goods_received",
       "status_changed",
       "created",
     ]);
@@ -324,6 +326,22 @@ describe("with stock", () => {
       goodsChoices: ["stock", "scrap", "customer"],
     });
     expect(await s.inBin(s.itemId, s.bay)).toBe(5);
+    // Only what the stock rights let the caller finish is offered.
+    const mover = await s.role("returns-mover", {
+      service_return: ["read", "update"],
+      stock: ["read", "move"],
+    });
+    const asMover = await s.ok(mover, "GET", s.r.one);
+    expect(asMover.lines[0]).toMatchObject({
+      allowedActions: ["decide"],
+      goodsChoices: ["stock", "customer"],
+    });
+    const clerk = await s.role("returns-desk", {
+      service_return: ["read", "update"],
+    });
+    expect((await s.ok(clerk, "GET", s.r.one)).lines[0].allowedActions).toEqual(
+      [],
+    );
     // A credit note still has to say where the goods go.
     const decide = (body: Json) => s.r.act(`lines/${s.lineId}/decide`, body);
     expect((await decide({ disposition: "credit" })).status).toBe(400);

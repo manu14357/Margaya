@@ -94,8 +94,8 @@ for (const eventName of CHANGE_REQUEST_HINT_EVENTS) {
 }
 
 // An approval was asked for, withdrawn or decided on a change request's task:
-// its screens show the approval state, so they refresh too (a rejection moves
-// no stage, so nothing else would tell them). Other tasks cost one indexed
+// its screens show the approval state, so they refresh too (a withdrawn
+// request moves no stage, so nothing else would tell them). Other tasks cost one indexed
 // lookup.
 for (const eventName of [
   "task.approval_requested",

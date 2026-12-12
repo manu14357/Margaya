@@ -31,6 +31,7 @@ import { notHiddenProject } from "../project/visibility";
 import { assigneeDetailsOfTasks } from "../task/assignees";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { ISSUE_NOT_FOUND } from "./access";
+import { suggestedHoldLines } from "./issue-lots";
 import { closeFindings, deriveContainment } from "./rules";
 import { qualitySettings } from "./settings";
 import type { ActionKind, ContainmentState } from "./types";
@@ -477,6 +478,7 @@ export async function issueDetail(
   const states = actionStates(actions);
   const [summary] = await toIssueSummaries([row], reader);
   if (!summary) throw new HTTPException(404, { message: ISSUE_NOT_FOUND });
+  const suggested = await suggestedHoldLines(reader, row.issue, lines);
   return {
     ...summary,
     containment: deriveContainment(states),
@@ -493,6 +495,7 @@ export async function issueDetail(
       decidedBy: personOf(line.decidedBy),
       decidedAt: line.decidedAt,
       note: line.note,
+      holdSuggested: suggested.has(line.id),
       createdAt: line.createdAt,
     })),
     links,

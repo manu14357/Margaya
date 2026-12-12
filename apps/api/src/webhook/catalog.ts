@@ -42,6 +42,14 @@ export const WEBHOOK_FAMILIES = [
   "person",
   "member_absence",
   "member_skill",
+  // ---- wave7-B: start ----
+  "purchase_order",
+  "supplier",
+  "item",
+  "stock",
+  "record",
+  "maintenance",
+  // ---- wave7-B: end ----
 ] as const;
 export type WebhookFamily = (typeof WEBHOOK_FAMILIES)[number];
 
@@ -597,6 +605,264 @@ const heldSkillEntry = (name: string, hasActor = true): EntryInput => ({
     }),
   },
 });
+
+// ---- wave7-B: start ----
+// Records of the manufacturing apps (decisions P3-9 and E-10): ids, numbers,
+// statuses and the names of changed fields, taken from the bus payload,
+// which never carries a price, a cost, a total or a quantity.
+
+/** One record event whose data is the named payload fields. */
+const idsEntry = (
+  name: string,
+  entity: WebhookEntityType,
+  fields: Record<string, string>,
+  locateBy: "workspace" | "task" = "workspace",
+): EntryInput => {
+  const idKey = fields.id ?? "id";
+  return {
+    entity,
+    sources: {
+      [name]: source({
+        entityId: (p) => str(p, idKey),
+        locate: (p) =>
+          locateBy === "task"
+            ? { workspaceId: str(p, "workspaceId"), taskId: str(p, "taskId") }
+            : { workspaceId: str(p, "workspaceId") },
+        payloadData: (p) =>
+          Object.fromEntries(
+            Object.entries(fields).map(([out, from]) => [out, value(p, from)]),
+          ),
+      }),
+    },
+  };
+};
+
+const purchaseOrderFields = {
+  id: "purchaseOrderId",
+  number: "number",
+  projectId: "projectId",
+  supplierId: "supplierId",
+  from: "from",
+  to: "to",
+  revision: "revision",
+};
+const supplierFields = {
+  id: "supplierId",
+  number: "number",
+  changed: "changed",
+  from: "from",
+  to: "to",
+};
+const itemFields = {
+  id: "itemId",
+  number: "number",
+  revision: "revision",
+  kind: "kind",
+  changed: "changed",
+  from: "from",
+  to: "to",
+  fromItemId: "fromItemId",
+};
+const methodFields = {
+  id: "methodId",
+  itemId: "itemId",
+  version: "version",
+  archivedMethodId: "archivedMethodId",
+};
+const stockDocumentFields = {
+  id: "documentId",
+  number: "number",
+  kind: "kind",
+  status: "status",
+  siteId: "siteId",
+  toSiteId: "toSiteId",
+  itemIds: "itemIds",
+};
+const stockCountFields = {
+  id: "countId",
+  number: "number",
+  siteId: "siteId",
+  lines: "lines",
+  changed: "changed",
+};
+const recordFields = (extra: Record<string, string>) => ({
+  id: "recordId",
+  recordType: "recordType",
+  ...extra,
+});
+const maintenanceOrderFields = {
+  id: "orderId",
+  taskId: "taskId",
+  number: "number",
+  source: "source",
+  impact: "impact",
+  fromFloor: "fromFloor",
+  changed: "changed",
+  from: "from",
+  to: "to",
+};
+const workCenterFields = { id: "workCenterId" };
+
+const MANUFACTURING_RECORD_ENTRIES: Record<string, EntryInput> = {
+  "purchase_order.created": idsEntry(
+    "purchase_order.created",
+    "purchase_order",
+    purchaseOrderFields,
+  ),
+  "purchase_order.status_changed": idsEntry(
+    "purchase_order.status_changed",
+    "purchase_order",
+    purchaseOrderFields,
+  ),
+  "purchase_order.sent": idsEntry(
+    "purchase_order.sent",
+    "purchase_order",
+    purchaseOrderFields,
+  ),
+  "purchase_order.confirmed": idsEntry(
+    "purchase_order.confirmed",
+    "purchase_order",
+    purchaseOrderFields,
+  ),
+  "purchase_order.deleted": idsEntry(
+    "purchase_order.deleted",
+    "purchase_order",
+    purchaseOrderFields,
+  ),
+  "supplier.created": idsEntry("supplier.created", "supplier", supplierFields),
+  "supplier.updated": idsEntry("supplier.updated", "supplier", supplierFields),
+  "supplier.status_changed": idsEntry(
+    "supplier.status_changed",
+    "supplier",
+    supplierFields,
+  ),
+  "supplier.deleted": idsEntry("supplier.deleted", "supplier", supplierFields),
+  "item.created": idsEntry("item.created", "item", itemFields),
+  "item.updated": idsEntry("item.updated", "item", itemFields),
+  "item.deleted": idsEntry("item.deleted", "item", itemFields),
+  "item.revision_created": idsEntry(
+    "item.revision_created",
+    "item",
+    itemFields,
+  ),
+  "item.status_changed": idsEntry("item.status_changed", "item", itemFields),
+  "item.method_activated": {
+    entity: "item_method",
+    sources: {
+      "item_method.activated": idsEntry(
+        "item_method.activated",
+        "item_method",
+        methodFields,
+      ).sources["item_method.activated"] as SourceSpec,
+    },
+  },
+  "item.method_updated": {
+    entity: "item_method",
+    sources: {
+      "item_method.updated": idsEntry(
+        "item_method.updated",
+        "item_method",
+        methodFields,
+      ).sources["item_method.updated"] as SourceSpec,
+    },
+  },
+  ...Object.fromEntries(
+    [
+      ["stock.document_posted", "inventory.document_posted"],
+      ["stock.document_voided", "inventory.document_voided"],
+      ["stock.document_corrected", "inventory.document_corrected"],
+      ["stock.transfer_shipped", "inventory.transfer_shipped"],
+    ].map(([name, internal]) => [
+      name,
+      {
+        entity: "stock_document" as const,
+        sources: {
+          [internal as string]: idsEntry(
+            internal as string,
+            "stock_document",
+            stockDocumentFields,
+          ).sources[internal as string] as SourceSpec,
+        },
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    [
+      ["stock.count_posted", "inventory.count_posted"],
+      ["stock.count_cancelled", "inventory.count_cancelled"],
+    ].map(([name, internal]) => [
+      name,
+      {
+        entity: "stock_count" as const,
+        sources: {
+          [internal as string]: idsEntry(
+            internal as string,
+            "stock_count",
+            stockCountFields,
+          ).sources[internal as string] as SourceSpec,
+        },
+      },
+    ]),
+  ),
+  "record.task_linked": idsEntry(
+    "record.task_linked",
+    "record",
+    recordFields({ taskId: "taskId", projectId: "projectId" }),
+  ),
+  "record.task_unlinked": idsEntry(
+    "record.task_unlinked",
+    "record",
+    recordFields({ taskId: "taskId", projectId: "projectId" }),
+  ),
+  "record.file_added": idsEntry(
+    "record.file_added",
+    "record",
+    recordFields({ fileId: "fileId", kind: "kind" }),
+  ),
+  "record.file_removed": idsEntry(
+    "record.file_removed",
+    "record",
+    recordFields({ fileId: "fileId" }),
+  ),
+  "record.comment_added": idsEntry(
+    "record.comment_added",
+    "record",
+    recordFields({ commentId: "commentId" }),
+  ),
+  "record.comment_updated": idsEntry(
+    "record.comment_updated",
+    "record",
+    recordFields({ commentId: "commentId" }),
+  ),
+  "record.comment_deleted": idsEntry(
+    "record.comment_deleted",
+    "record",
+    recordFields({ commentId: "commentId" }),
+  ),
+  ...Object.fromEntries(
+    [
+      "maintenance.order_created",
+      "maintenance.order_updated",
+      "maintenance.order_status_changed",
+      "maintenance.order_completed",
+      "maintenance.order_deleted",
+    ].map((name) => [
+      name,
+      idsEntry(name, "maintenance_order", maintenanceOrderFields, "task"),
+    ]),
+  ),
+  "maintenance.work_center_down": idsEntry(
+    "maintenance.work_center_down",
+    "work_center",
+    workCenterFields,
+  ),
+  "maintenance.work_center_up": idsEntry(
+    "maintenance.work_center_up",
+    "work_center",
+    workCenterFields,
+  ),
+};
+// ---- wave7-B: end ----
 
 // --- the catalog --------------------------------------------------------------
 
@@ -1716,6 +1982,7 @@ const ENTRIES: Record<string, EntryInput> = {
     entity: "lot_recall",
     sources: { "lot.recall_closed": recallSource() },
   },
+  ...MANUFACTURING_RECORD_ENTRIES,
 };
 
 /**
@@ -1859,6 +2126,7 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "instance.admin_added": "instance-level, not a workspace event",
   "instance.admin_removed": "instance-level, not a workspace event",
   "quality.issue_types_changed": "Quality app configuration",
+  "quality.issue_templates_changed": "Quality app configuration",
   "quality.settings_changed":
     "Quality app configuration; recorded in the audit log",
   "quality.gauge_changed": "UI refresh hint for the gauge list",
@@ -1869,32 +2137,12 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "affected items of a change request; its release carries the outcome",
   "change_request.categories_changed": "Items app configuration",
   // ---- wave2-J: end ----
-  // The Items app's item master and make methods stay internal until their
-  // public webhook events are designed, like the Maintenance app's. Their
-  // payloads carry ids, numbers and changed field names, never costs.
-  "item.created": "Items app; not public yet",
-  "item.updated": "Items app; not public yet",
-  "item.deleted": "Items app; not public yet",
-  "item.revision_created": "Items app; not public yet",
-  "item.status_changed": "Items app; not public yet",
+  // Items events are public (item.*); imports, task links and settings stay
+  // inside.
   "item.imported": "Items app CSV import; not public yet",
   "item.task_items_changed": "item links on tasks; not public yet",
   "item.categories_changed": "Items app configuration",
   "item.settings_changed": "Items app configuration",
-  "item_method.updated": "Items app make methods; not public yet",
-  "item_method.activated": "Items app make methods; not public yet",
-  // Purchase orders; payloads carry ids, numbers and statuses, never prices.
-  "purchase_order.status_changed": "Purchasing app; not public yet",
-  "purchase_order.sent": "Purchasing app; not public yet",
-  "purchase_order.deleted": "Purchasing app; not public yet",
-  // Stock counts; payloads carry ids and numbers of lines.
-  "inventory.count_posted": "Inventory app; not public yet",
-  "inventory.count_cancelled": "Inventory app; not public yet",
-  // Stock documents; payloads carry ids, never quantities.
-  "inventory.document_posted": "Inventory app; not public yet",
-  "inventory.transfer_shipped": "Inventory app; not public yet",
-  "inventory.document_voided": "Inventory app; not public yet",
-  "inventory.document_corrected": "Inventory app; not public yet",
   "inventory.settings_changed": "Inventory app configuration",
   // Publishing is the event receivers act on; the rest is in the audit log.
   "work_instruction.created": "drafts; recorded in the audit log",
@@ -1909,8 +2157,8 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "approval policy configuration; recorded in the audit log",
   "approval_policy.deleted":
     "approval policy configuration; recorded in the audit log",
-  // The Maintenance app's events stay internal until its public
-  // webhook events are designed.
+  // A machine's setup and the Maintenance app's configuration stay inside;
+  // its orders and work centers going down or up are public.
   "machine.source_created": "a machine's setup; recorded in the audit log",
   "machine.source_updated": "a machine's setup; recorded in the audit log",
   "machine.source_key_replaced": "a machine's setup; recorded in the audit log",
@@ -1921,21 +2169,18 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "maintenance.work_center_updated": "Maintenance app; not public yet",
   "maintenance.work_center_deleted": "Maintenance app; not public yet",
   "maintenance.work_centers_imported": "Maintenance app; not public yet",
-  "maintenance.work_center_down": "Maintenance app; not public yet",
-  "maintenance.work_center_up": "Maintenance app; not public yet",
   "maintenance.process_changed": "Maintenance app; not public yet",
   "maintenance.failure_modes_changed": "Maintenance app; not public yet",
   "maintenance.settings_updated": "Maintenance app; not public yet",
-  "maintenance.order_created": "Maintenance app; not public yet",
-  "maintenance.order_updated": "Maintenance app; not public yet",
-  "maintenance.order_deleted": "Maintenance app; not public yet",
-  "maintenance.order_status_changed": "Maintenance app; not public yet",
-  "maintenance.order_completed": "Maintenance app; not public yet",
   "maintenance.plan_changed": "Maintenance app; not public yet",
   // Platform frame: app switches, sites, units and numbering are workspace
   // settings, recorded in the audit log.
   "workspace.app_enabled": "workspace app switch; recorded in the audit log",
   "workspace.app_disabled": "workspace app switch; recorded in the audit log",
+  "workspace.kind_changed": "workspace type switch; recorded in the audit log",
+  "workspace.roles_changed": "workspace roles; recorded in the audit log",
+  "production.reasons_changed": "Production app configuration",
+  "costing.exchange_rates_changed": "Costing configuration; rates are money",
   "workspace.app_settings_updated":
     "workspace app settings; recorded in the audit log",
   "site.created": "workspace sites; recorded in the audit log",
@@ -1946,20 +2191,14 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "unit.changed": "workspace units of measure; recorded in the audit log",
   "numbering.sequence_updated":
     "record numbering settings; recorded in the audit log",
-  "record.task_linked": "app record links; not public yet",
-  "record.task_unlinked": "app record links; not public yet",
   "record.list_exported": "export of an app list; recorded in the audit log",
   // wave2-H: record files, fields, tags and comments (ids only).
-  "record.file_added": "record files; not public yet",
-  "record.file_removed": "record files; not public yet",
   "record.file_updated": "record file metadata; not public yet",
   "record.file_model_changed": "web model of a record file; not public yet",
-  "record.fields_updated": "record custom field values; not public yet",
+  "record.fields_updated":
+    "record custom field values; values may hold prices or costs",
   "record.fields_changed": "record custom field settings; not public yet",
   "record.tags_updated": "record tags; not public yet",
-  "record.comment_added": "record comments; not public yet",
-  "record.comment_updated": "record comments; not public yet",
-  "record.comment_deleted": "record comments; not public yet",
   // Costing: costs are private to cost readers, so none of them leave
   // Margaya through webhooks.
   "costing.settings_updated":
@@ -1983,12 +2222,6 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   // A module's sample data (module-help/): admin setup, audited.
   "module.sample_data_loaded": "module sample data; recorded in the audit log",
   "module.sample_data_removed": "module sample data; recorded in the audit log",
-  // Suppliers: numbers and field names only, never prices.
-  "supplier.created": "suppliers; not public yet, recorded in the audit log",
-  "supplier.updated": "suppliers; not public yet",
-  "supplier.status_changed":
-    "suppliers; not public yet, recorded in the audit log",
-  "supplier.deleted": "suppliers; not public yet, recorded in the audit log",
   "supplier.imported": "suppliers; not public yet, recorded in the audit log",
   "purchasing.settings_changed":
     "purchasing settings; recorded in the audit log",

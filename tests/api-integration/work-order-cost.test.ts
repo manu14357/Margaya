@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { syncTimeEntryCost } from "../../apps/api/src/costing/time-cost";
 import db, { type schema } from "../../apps/api/src/database";
 import {
+  costEntryTable,
   costingSettingsTable,
   costRateTable,
   itemCostTable,
@@ -9,6 +11,7 @@ import {
   productionSettingsTable,
   projectTable,
   recordEventTable,
+  timeEntryCostTable,
   timeEntryTable,
   workCenterTable,
   workOrderCostTable,
@@ -533,6 +536,190 @@ describe("time", () => {
       timePricing: "on",
       totals: { labour: "60" },
     });
+  });
+
+  it("prices time through the exchange rate of its day, keeps that rate, and refuses what it must (P4-1)", async () => {
+    const s = await scene();
+    const member = await addWorkspaceMember(s.workspaceId, "member");
+    const viewer = await addWorkspaceMember(s.workspaceId, "viewer");
+    await db
+      .insert(costingSettingsTable)
+      .values({ workspaceId: s.workspaceId, currency: "EUR" });
+    const rates = `/costing/workspace/${s.workspaceId}/exchange-rates`;
+    // Only rate managers add; only cost readers read.
+    expect(
+      (
+        await s.request(member, "POST", rates, {
+          currency: "EUR",
+          rate: "1.1",
+          validFrom: "2026-01-01",
+        })
+      ).status,
+    ).toBe(403);
+    expect((await s.request(viewer, "GET", rates)).status).toBe(403);
+    expect((await s.request(member, "GET", rates)).status).toBe(403);
+    // The company currency is always 1; nonsense is refused.
+    for (const body of [
+      { currency: "USD", rate: "2", validFrom: "2026-01-01" },
+      { currency: "EUR", rate: "0", validFrom: "2026-01-01" },
+      { currency: "EUR", rate: "-1", validFrom: "2026-01-01" },
+      { currency: "EU1", rate: "1", validFrom: "2026-01-01" },
+    ]) {
+      expect((await s.request(s.user, "POST", rates, body)).status).toBe(422);
+    }
+    const list = await s.ok(s.user, "POST", rates, {
+      currency: "EUR",
+      rate: "1.1",
+      validFrom: "2026-01-01",
+    });
+    expect(list).toMatchObject({
+      companyCurrency: "USD",
+      rates: [{ currency: "EUR", validFrom: "2026-01-01" }],
+    });
+    expect(
+      (
+        await s.request(s.user, "POST", rates, {
+          currency: "EUR",
+          rate: "1.2",
+          validFrom: "2026-01-01",
+        })
+      ).status,
+    ).toBe(409);
+
+    const order = await s.order();
+    await s.work(order.cut.id, "08:00", "09:00");
+    // 60 EUR an hour of labour and 12 of overhead, at 1.1 USD each.
+    expect(await ledger(order.id)).toEqual({ labour: 66, overhead: 13.2 });
+    const rows = await db
+      .select()
+      .from(workOrderCostTable)
+      .where(eq(workOrderCostTable.workOrderId, order.id));
+    expect(rows.every((row) => Number(row.exchangeRate) === 1.1)).toBe(true);
+    expect(await s.cost(order.id)).toMatchObject({
+      currency: "USD",
+      timePricing: "on",
+    });
+
+    // A later rate prices later days only; what was written stays.
+    await s.ok(s.user, "POST", rates, {
+      currency: "EUR",
+      rate: "1.5",
+      validFrom: "2026-06-02",
+    });
+    const repriced = await s.ok(s.user, "POST", s.path(order.id, "cost/price"));
+    expect(repriced).toBeTruthy();
+    expect(await ledger(order.id)).toEqual({ labour: 66, overhead: 13.2 });
+
+    // Costing reads the order's ledger in its own currency (P4-8): back by
+    // the rate each row kept, so 60 + 12 EUR, and no second labour row.
+    const summary = await s.ok(
+      s.user,
+      "GET",
+      `/costing/project/${s.project.id}/summary`,
+    );
+    expect(summary).toMatchObject({
+      currency: "EUR",
+      productionMinor: 7200,
+      totalMinor: 7200,
+    });
+
+    // Removing a rate changes nothing written.
+    const id = (await s.ok(s.user, "GET", rates)).rates[0].id;
+    expect((await s.request(member, "DELETE", `${rates}/${id}`)).status).toBe(
+      403,
+    );
+    await s.ok(s.user, "DELETE", `${rates}/${id}`);
+    expect((await s.request(s.user, "DELETE", `${rates}/${id}`)).status).toBe(
+      404,
+    );
+    expect(await ledger(order.id)).toEqual({ labour: 66, overhead: 13.2 });
+  });
+
+  it("prices operation time once, in the order's ledger, and Costing reads it (P4-8)", async () => {
+    const s = await scene();
+    const order = await s.order();
+    const entryId = await s.work(order.cut.id, "08:00", "09:00", {
+      workKind: "setup",
+    });
+    // Costing's own pricing, as a stopped timer or an edit runs it.
+    await db.transaction((tx) => syncTimeEntryCost(tx, entryId, s.user.id));
+    expect(
+      await db
+        .select()
+        .from(costEntryTable)
+        .where(eq(costEntryTable.sourceId, entryId)),
+    ).toEqual([]);
+    expect(await ledger(order.id)).toEqual({ labour: 60, overhead: 12 });
+    const summary = await s.ok(
+      s.user,
+      "GET",
+      `/costing/project/${s.project.id}/summary`,
+    );
+    expect(summary).toMatchObject({
+      currency: "USD",
+      productionMinor: 7200,
+      totalMinor: 7200,
+      // Nothing waits for a price: the order's ledger priced it.
+      unpricedSeconds: 0,
+    });
+    const task = await s.ok(
+      s.user,
+      "GET",
+      `/costing/task/${await taskOf(order.cut.id)}/summary`,
+    );
+    expect(task).toMatchObject({ productionMinor: 7200, totalMinor: 7200 });
+    const projects = await s.ok(
+      s.user,
+      "GET",
+      `/costing/workspace/${s.workspaceId}/projects`,
+    );
+    expect(
+      projects.projects.find(
+        (row: { projectId: string }) => row.projectId === s.project.id,
+      ),
+    ).toMatchObject({ actualMinor: 7200 });
+    // A member never sees it.
+    const member = await addWorkspaceMember(s.workspaceId, "member");
+    expect(
+      (
+        await s.request(
+          member,
+          "GET",
+          `/costing/project/${s.project.id}/summary`,
+        )
+      ).status,
+    ).toBe(403);
+
+    // An existing install may still hold the row Costing posted for this
+    // time before the rule: then that row alone counts, never both.
+    const [legacy] = await db
+      .insert(costEntryTable)
+      .values({
+        workspaceId: s.workspaceId,
+        projectId: s.project.id,
+        taskId: await taskOf(order.cut.id),
+        kind: "labour",
+        sourceType: "time_entry",
+        sourceId: entryId,
+        entryDate: "2026-03-02",
+        seconds: 3600,
+        amountMinor: 5000,
+      })
+      .returning({ id: costEntryTable.id });
+    await db.insert(timeEntryCostTable).values({
+      timeEntryId: entryId,
+      workspaceId: s.workspaceId,
+      entryDate: "2026-03-02",
+      costEntryId: legacy.id,
+    });
+    expect(
+      await s.ok(s.user, "GET", `/costing/project/${s.project.id}/summary`),
+    ).toMatchObject({ productionMinor: 0, totalMinor: 5000 });
+    // Touching the entry takes the old row back; the order's ledger counts.
+    await db.transaction((tx) => syncTimeEntryCost(tx, entryId, s.user.id));
+    expect(
+      await s.ok(s.user, "GET", `/costing/project/${s.project.id}/summary`),
+    ).toMatchObject({ productionMinor: 7200, totalMinor: 7200 });
   });
 
   it("prices later what had no rate or cost at the time", async () => {

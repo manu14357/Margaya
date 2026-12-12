@@ -65,6 +65,24 @@ export const issueTypeListSchema = z
   .object({ types: z.array(issueTypeSchema) })
   .openapi("QualityIssueTypeList");
 
+export const issueTemplateSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    title: z.string().nullable(),
+    description: z.string().nullable(),
+    source: z.enum(ISSUE_SOURCES).nullable(),
+    severity: z.enum(ISSUE_SEVERITIES).nullable(),
+    issueTypeId: z.string().nullable(),
+    lineDescription: z.string().nullable(),
+    updatedAt: responseTimestamp,
+  })
+  .openapi("QualityIssueTemplate");
+
+export const issueTemplateListSchema = z
+  .object({ templates: z.array(issueTemplateSchema) })
+  .openapi("QualityIssueTemplateList");
+
 export const issueSummarySchema = z
   .object({
     id: z.string(),
@@ -110,6 +128,10 @@ export const issueLineSchema = z
     decidedBy: person,
     decidedAt: nullableResponseTimestamp,
     note: z.string().nullable(),
+    holdSuggested: z.boolean().openapi({
+      description:
+        "The NCR would hold this line's lot, but whoever wrote it may not hold lots (lot:hold). Someone who may holds it with POST …/hold-lots.",
+    }),
     createdAt: responseTimestamp,
   })
   .openapi("QualityIssueLine");

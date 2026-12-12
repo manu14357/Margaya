@@ -14,6 +14,7 @@ import db from "../database";
 import {
   inventoryDocumentTable,
   projectTable,
+  salesInvoiceTable,
   salesOrderLineTable,
   salesOrderTable,
   salesQuoteTable,
@@ -25,6 +26,8 @@ import { notHiddenProject } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { salesLineAmount } from "../sales/money";
 import { SALES_ORDER_RECORD_TYPE } from "../sales/types";
+import type { InvoiceSnapshot } from "../sales-invoice/snapshot";
+import { isOverdue } from "../sales-invoice/status";
 import {
   billableQuantity,
   OPEN_STATUSES,
@@ -245,4 +248,51 @@ export async function portalJobs(scope: PortalScope) {
     unitName: job.unitName,
     serialNumber: job.serialNumber,
   }));
+}
+
+/**
+ * Invoices sent and not paid yet, overdue ones included, as they were sent.
+ * An invoice is nothing but money, so none show unless the link shows prices.
+ */
+export async function portalInvoices(scope: PortalScope) {
+  if (!scope.sales || !scope.prices || !portalReads(scope, "sales_invoice")) {
+    return [];
+  }
+  const [today, invoices] = await Promise.all([
+    workspaceToday(scope.workspaceId),
+    db
+      .select({
+        status: salesInvoiceTable.status,
+        invoiceDate: salesInvoiceTable.invoiceDate,
+        dueDate: salesInvoiceTable.dueDate,
+        snapshot: salesInvoiceTable.snapshot,
+      })
+      .from(salesInvoiceTable)
+      .where(
+        and(
+          eq(salesInvoiceTable.workspaceId, scope.workspaceId),
+          eq(salesInvoiceTable.customerId, scope.customerId),
+          eq(salesInvoiceTable.status, "sent"),
+          isNotNull(salesInvoiceTable.snapshot),
+        ),
+      )
+      .orderBy(asc(salesInvoiceTable.dueDate), asc(salesInvoiceTable.id))
+      .limit(MAX_EACH),
+  ]);
+  return invoices.flatMap((invoice) => {
+    const said = invoice.snapshot as unknown as InvoiceSnapshot | null;
+    if (!said) return [];
+    return [
+      {
+        number: said.number,
+        invoiceDate: invoice.invoiceDate,
+        dueDate: invoice.dueDate,
+        overdue: isOverdue(invoice, today),
+        customerPo: said.customerPo,
+        orderNumber: said.orderNumber,
+        currency: said.currency,
+        total: said.total,
+      },
+    ];
+  });
 }

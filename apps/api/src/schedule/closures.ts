@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import {
+  machineSourceTable,
   maintenanceOrderTable,
   maintenanceOrderWorkCenterTable,
   projectTable,
@@ -13,7 +14,8 @@ import { group } from "./group";
 
 // When maintenance takes a work center out of use: while a fault holds it
 // down, while planned work on it goes on, and in the planned window of work
-// that needs it stopped.
+// that needs it stopped. A machine that reports "down" closes its work center
+// too, with no order, until it reports that it is up again.
 
 export type Closure = {
   workCenterId: string;
@@ -23,6 +25,7 @@ export type Closure = {
   kind: "down" | "maintenance";
   /** Nobody said when it ends: it lasts to the end of what is planned. */
   openEnded: boolean;
+  /** Empty when a machine's own signal closes it. */
   orderId: string;
   number: string;
   projectId: string;
@@ -76,6 +79,44 @@ export function closedBy(
     : null;
 }
 
+/** Pure: a machine that is down now closes its work center until it is up. */
+export function closedByMachine(
+  machine: { workCenterId: string; since: Date | null },
+  now: number,
+  horizon: number,
+): Closure {
+  return {
+    workCenterId: machine.workCenterId,
+    start: Math.min(machine.since?.getTime() ?? now, now),
+    end: horizon,
+    kind: "down",
+    openEnded: true,
+    orderId: "",
+    number: "",
+    projectId: "",
+  };
+}
+
+async function machinesDown(
+  executor: Executor,
+  input: { workspaceId: string; now: number; horizon: number },
+) {
+  const rows = await executor
+    .select({
+      workCenterId: machineSourceTable.workCenterId,
+      since: machineSourceTable.stateSince,
+    })
+    .from(machineSourceTable)
+    .where(
+      and(
+        eq(machineSourceTable.workspaceId, input.workspaceId),
+        eq(machineSourceTable.active, true),
+        eq(machineSourceTable.state, "down"),
+      ),
+    );
+  return rows.map((row) => closedByMachine(row, input.now, input.horizon));
+}
+
 /** Per work center, by start. Nothing while the Maintenance app is off. */
 export async function loadClosures(
   executor: Executor,
@@ -108,21 +149,24 @@ export async function loadClosures(
       ? [{ order, projectId, closed }]
       : [];
   });
-  if (closing.length === 0) return new Map();
+  const machines = await machinesDown(executor, input);
+  if (closing.length === 0 && machines.length === 0) return new Map();
   const more = maintenanceOrderWorkCenterTable;
   const extra = group(
-    await executor
-      .select()
-      .from(more)
-      .where(
-        inArray(
-          more.orderId,
-          closing.map(({ order }) => order.id),
-        ),
-      ),
+    closing.length
+      ? await executor
+          .select()
+          .from(more)
+          .where(
+            inArray(
+              more.orderId,
+              closing.map(({ order }) => order.id),
+            ),
+          )
+      : [],
     ({ orderId }) => orderId,
   );
-  const closures = closing.flatMap(({ order, projectId, closed }) => {
+  const ordered = closing.flatMap(({ order, projectId, closed }) => {
     const places = (extra.get(order.id) ?? []).map((row) => row.workCenterId);
     if (order.workCenterId) places.push(order.workCenterId);
     return [...new Set(places)].map((workCenterId) => ({
@@ -133,6 +177,7 @@ export async function loadClosures(
       ...closed,
     }));
   });
+  const closures: Closure[] = [...ordered, ...machines];
   closures.sort(
     (a, b) =>
       a.start - b.start || b.end - a.end || (a.orderId < b.orderId ? -1 : 1),

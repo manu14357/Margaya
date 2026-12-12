@@ -22,6 +22,11 @@ export type Schedule = {
   weeklyHours: number;
   /** Weekdays the workspace works, for people without a shift. */
   workingDays: readonly number[];
+  /**
+   * People setting "Count overtime per": the week (the default) or each day.
+   * Left out, it is the week.
+   */
+  overtimePer?: "week" | "day";
   closed: ReadonlySet<string>;
   /** `hours` null: the whole day. */
   away: readonly { from: string; to: string; hours: number | null }[];
@@ -110,7 +115,7 @@ export type DayHours = {
   /** Taken off for a break nobody clocked out for. */
   breakSeconds: number;
   plannedSeconds: number;
-  /** Past the shift of this day; 0 for people without a shift. */
+  /** Past what was planned this day, when overtime counts per day; else 0. */
   overtimeSeconds: number;
   closed: boolean;
   away: { hours: number | null } | null;
@@ -162,7 +167,8 @@ export function dayHours(input: {
       seconds,
       breakSeconds,
       plannedSeconds: planned,
-      overtimeSeconds: schedule.shift ? Math.max(0, seconds - planned) : 0,
+      overtimeSeconds:
+        schedule.overtimePer === "day" ? Math.max(0, seconds - planned) : 0,
       closed: schedule.closed.has(day),
       away: awayOn(day, schedule),
     };
@@ -170,16 +176,17 @@ export function dayHours(input: {
 }
 
 /**
- * Overtime of a week: what each day went past its shift, or, for people
- * without one, what the week went past its hours.
+ * Overtime of a week, as the People setting counts it: what each day went
+ * past its plan (per day), or what the whole week went past its plan (per
+ * week, the default), so a long day evens out a short one.
  */
 export function weekOvertime(
   days: readonly DayHours[],
-  schedule: Pick<Schedule, "shift">,
+  schedule: Pick<Schedule, "overtimePer">,
 ): number {
   const sum = (of: (day: DayHours) => number) =>
     days.reduce((total, day) => total + of(day), 0);
-  if (schedule.shift) return sum((day) => day.overtimeSeconds);
+  if (schedule.overtimePer === "day") return sum((day) => day.overtimeSeconds);
   return Math.max(
     0,
     sum((day) => day.seconds) - sum((day) => day.plannedSeconds),

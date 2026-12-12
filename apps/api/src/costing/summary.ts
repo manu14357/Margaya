@@ -9,6 +9,7 @@ import {
   isNull,
   lte,
   notInArray,
+  or,
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -27,6 +28,11 @@ import { publishEvent } from "../events";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { notMachineTime } from "../time-entry/machine-time";
 import type { BudgetKind, CostKind } from "./money";
+import {
+  productionByProject,
+  projectProductionMinor,
+  tasksProductionMinor,
+} from "./production-costs";
 import { getCostingSettings } from "./settings";
 
 // Budget against actual. Every figure is an aggregate over the append-only
@@ -36,6 +42,7 @@ import { getCostingSettings } from "./settings";
 
 // The project a task sits in now, which may differ from the ledger row's.
 const taskProject = alias(projectTable, "task_project");
+const unpricedRow = alias(costEntryTable, "unpriced_row");
 
 const sumMinor = (column: unknown) =>
   sql<string>`coalesce(sum(${column}), 0)::bigint`;
@@ -55,7 +62,10 @@ async function budgetsOf(projectId: string) {
     .orderBy(asc(projectBudgetTable.kind));
 }
 
-/** Finished time on the project's live tasks that no cost row carries. */
+/**
+ * Finished time on the project's live tasks that no cost row carries, or
+ * whose row has no cost rate (billable time shown as "No rate").
+ */
 async function unpricedSeconds(projectId: string): Promise<number> {
   const [row] = await db
     .select({ seconds: sumMinor(timeEntryTable.duration) })
@@ -66,13 +76,16 @@ async function unpricedSeconds(projectId: string): Promise<number> {
       // A correction counts with its entry, which carries the cost of both.
       sql`${timeEntryCostTable.timeEntryId} = coalesce(${timeEntryTable.correctsId}, ${timeEntryTable.id})`,
     )
+    .leftJoin(unpricedRow, eq(unpricedRow.id, timeEntryCostTable.costEntryId))
     .where(
       and(
         eq(taskTable.projectId, projectId),
         isNull(taskTable.deletedAt),
         isNotNull(timeEntryTable.endTime),
-        isNull(timeEntryCostTable.costEntryId),
+        or(isNull(timeEntryCostTable.costEntryId), isNull(unpricedRow.rateId)),
         notMachineTime,
+        // Priced by the work order's own ledger, never here.
+        isNull(timeEntryTable.operationId),
       ),
     );
   return toNumber(row?.seconds);
@@ -124,6 +137,7 @@ export async function projectCostSummary(
   const hidden = new Set(view.hiddenProjectIds);
   const { currency } = await getCostingSettings(workspaceId);
   const inProject = eq(costEntryTable.projectId, projectId);
+  const production = await projectProductionMinor(projectId, currency);
 
   const [totals] = await db
     .select({
@@ -197,7 +211,8 @@ export async function projectCostSummary(
   return {
     projectId,
     currency,
-    totalMinor: toNumber(totals?.amount),
+    totalMinor: toNumber(totals?.amount) + production,
+    productionMinor: production,
     billableMinor: toNumber(totals?.billable),
     seconds: toNumber(totals?.seconds),
     unpricedSeconds: await unpricedSeconds(projectId),
@@ -272,11 +287,16 @@ export async function taskCostSummary(taskId: string, workspaceId: string) {
 
   const total = (pick: (row: (typeof byKind)[number]) => string) =>
     byKind.reduce((sum, row) => sum + toNumber(pick(row)), 0);
+  const [production, ownProduction] = await Promise.all([
+    tasksProductionMinor(ids, currency),
+    tasksProductionMinor([taskId], currency),
+  ]);
   return {
     taskId,
     currency,
-    totalMinor: total((row) => row.amount),
-    ownMinor: total((row) => row.own),
+    totalMinor: total((row) => row.amount) + production,
+    productionMinor: production,
+    ownMinor: total((row) => row.own) + ownProduction,
     billableMinor: total((row) => row.billable),
     seconds: total((row) => row.seconds),
     subtaskCount: ids.length - 1,
@@ -335,6 +355,7 @@ export async function workspaceProjectCosts(
       ),
     )
     .orderBy(asc(projectTable.position), asc(projectTable.name));
+  const production = await productionByProject(workspaceId, currency);
 
   return {
     currency,
@@ -345,7 +366,7 @@ export async function workspaceProjectCosts(
       icon: row.icon,
       heldAt: row.heldAt,
       budgetMinor: row.budget === null ? null : toNumber(row.budget),
-      actualMinor: toNumber(row.amount),
+      actualMinor: toNumber(row.amount) + (production.get(row.projectId) ?? 0),
       billableMinor: toNumber(row.billable),
     })),
   };
@@ -391,6 +412,7 @@ export async function listCostEntries(
       amountMinor: costEntryTable.amountMinor,
       billable: costEntryTable.billable,
       billAmountMinor: costEntryTable.billAmountMinor,
+      rateId: costEntryTable.rateId,
       description: costEntryTable.description,
       reversesId: costEntryTable.reversesId,
       reversedBy: reversal.id,
@@ -411,7 +433,7 @@ export async function listCostEntries(
     .where(where);
   return {
     currency,
-    entries: rows.map(({ taskProjectId, taskProjectSlug, ...row }) => {
+    entries: rows.map(({ taskProjectId, taskProjectSlug, rateId, ...row }) => {
       const label = taskLabel(
         {
           number: row.taskNumber,
@@ -427,6 +449,7 @@ export async function listCostEntries(
         taskTitle: label.title,
         taskKey: label.key,
         seconds: view.withRates ? row.seconds : null,
+        noRate: row.kind === "labour" && rateId === null,
         amountMinor: toNumber(row.amountMinor),
         billAmountMinor:
           row.billAmountMinor === null ? null : toNumber(row.billAmountMinor),

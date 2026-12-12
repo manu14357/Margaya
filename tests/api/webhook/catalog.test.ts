@@ -242,6 +242,44 @@ describe("webhook catalog completeness", () => {
     expect(webhookSourceFor("task.automation_applied")?.entity).toBe("project");
   });
 
+  it("sends manufacturing records with ids and statuses, never money", () => {
+    const order = webhookSourceFor("purchase_order.created");
+    expect(order?.event).toBe("purchase_order.created");
+    expect(order?.entity).toBe("purchase_order");
+    const data = order?.payloadData?.({
+      workspaceId: "w",
+      purchaseOrderId: "po-1",
+      number: "PO-1",
+      supplierId: "s-1",
+      total: "100",
+      unitPrice: "5",
+      userId: "u",
+    });
+    expect(data).toMatchObject({
+      id: "po-1",
+      number: "PO-1",
+      supplierId: "s-1",
+    });
+    expect(JSON.stringify(data)).not.toMatch(/total|unitPrice|100/);
+    expect(webhookSourceFor("item_method.activated")?.event).toBe(
+      "item.method_activated",
+    );
+    expect(webhookSourceFor("inventory.document_posted")?.event).toBe(
+      "stock.document_posted",
+    );
+    expect(
+      webhookSourceFor("maintenance.order_created")?.locate({
+        workspaceId: "w",
+        taskId: "t",
+      }),
+    ).toEqual({ workspaceId: "w", taskId: "t" });
+    // Custom field values may hold prices, so they stay inside.
+    expect(WEBHOOK_EXCLUDED_EVENTS["record.fields_updated"]).toMatch(/price/);
+    for (const name of ["costing.cost_entry_created", "price_list.changed"]) {
+      expect(webhookSourceFor(name), name).toBeNull();
+    }
+  });
+
   it("lists every family in the catalog response", () => {
     const catalog = webhookEventCatalog();
     expect(catalog.families.map((family) => family.key)).toEqual([

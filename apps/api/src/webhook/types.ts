@@ -70,6 +70,19 @@ export const WEBHOOK_ENTITY_TYPES = [
   "person",
   "member_absence",
   "member_skill",
+  // Purchase orders and suppliers (Purchasing app), items and make methods
+  // (Items app), stock documents and counts (Inventory app), any app
+  // record's links, files and comments, and maintenance orders and work
+  // centers (Maintenance app). Never money.
+  "purchase_order",
+  "supplier",
+  "item",
+  "item_method",
+  "stock_document",
+  "stock_count",
+  "record",
+  "maintenance_order",
+  "work_center",
 ] as const;
 export type WebhookEntityType = (typeof WEBHOOK_ENTITY_TYPES)[number];
 

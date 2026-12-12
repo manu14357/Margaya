@@ -52,10 +52,10 @@ export async function requireStockFloor(c: Context, next: Next) {
  * frozen quantity, the expected one, the difference and what is on hand.
  *
  * - An open count shows it to people with stock:read.
- * - A blind count shows it to nobody while people count, the manager
- *   included. That holds for the count and the floor Scan page; the stock
- *   list stays open to people with stock:read. Once confirmed it shows to people who may post it
- *   (stock:adjust), and once posted to everyone with stock:read: the
+ * - A blind count hides it from the people who count while they count, on
+ *   the count and on the floor Scan page; the stock list stays open to
+ *   people with stock:read. Managers, who may post counts (stock:adjust),
+ *   still see it (P3-7). Once posted everyone with stock:read sees it: the
  *   difference is then a movement like any other.
  */
 export function maySeeExpected(
@@ -63,8 +63,6 @@ export function maySeeExpected(
   viewer: StockViewer,
 ): boolean {
   if (!viewer.read) return false;
-  if (!count.blind) return true;
-  if (count.status === "draft" || count.status === "counting") return false;
-  if (count.status === "posted") return true;
+  if (!count.blind || count.status === "posted") return true;
   return viewer.adjust;
 }

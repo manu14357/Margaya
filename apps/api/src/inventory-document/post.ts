@@ -763,13 +763,21 @@ async function tellSource(
  * today. Refused when the stock is no longer where the document put it.
  */
 export function voidDocument(
-  call: DocumentCall & { reason: string },
+  call: DocumentCall & {
+    reason: string;
+    /**
+     * A caller's own rule, checked on the locked document before anything
+     * moves; it throws to refuse. Undoing one's own material issue uses it.
+     */
+    allow?: (document: DocumentRow, lines: readonly LineRow[]) => void;
+  },
 ): Promise<DocumentRef> {
   return onDocument(
     call,
     "inventory.document_void",
     async (document, lines, context) => {
       assertTransition(documentMachine, document.status, "void");
+      call.allow?.(document, lines);
       const { tx } = context;
       const { workspaceId, userId } = call;
       await tellSource(

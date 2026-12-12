@@ -8,12 +8,18 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { parseCsvRecords } from "../jira-import/csv";
+import { importerLocale } from "../record-import/importer-locale";
 import {
   cellProblem,
   type ImportCode,
   type ImportProblem,
   type ImportValues,
 } from "../record-import/problems";
+import {
+  localYesNo,
+  type YesNoWords,
+  yesNoWordsOf,
+} from "../record-import/yes-no";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { recordEvent } from "./platform";
 import {
@@ -88,8 +94,8 @@ function detectDelimiter(firstLine: string) {
   return counts[0]?.delimiter ?? ",";
 }
 
-function yesNo(raw: string): boolean | null | "bad" {
-  const value = raw.trim().toLowerCase();
+function yesNo(raw: string, words?: YesNoWords | null): boolean | null | "bad" {
+  const value = (localYesNo(raw, words ?? null) ?? raw).trim().toLowerCase();
   if (!value) return null;
   if (["yes", "y", "true", "1"].includes(value)) return true;
   if (["no", "n", "false", "0"].includes(value)) return false;
@@ -97,7 +103,11 @@ function yesNo(raw: string): boolean | null | "bad" {
 }
 
 /** Pure: rows and problems from the CSV text; nothing is read or written. */
-export function parseWorkCenterCsv(text: string): {
+export function parseWorkCenterCsv(
+  text: string,
+  /** The importing person's own words for yes and no (yes-no.ts). */
+  words: YesNoWords | null = null,
+): {
   rows: ParsedWorkCenterRow[];
   present: Set<Column>;
   problems: ImportProblem[];
@@ -211,8 +221,8 @@ export function parseWorkCenterCsv(text: string): {
       problem("default_time_unit", "one_of", { options: "minutes, hours" });
       continue;
     }
-    const alwaysOn = yesNo(cell("always_on"));
-    const active = yesNo(cell("active"));
+    const alwaysOn = yesNo(cell("always_on"), words);
+    const active = yesNo(cell("active"), words);
     if (alwaysOn === "bad" || active === "bad") {
       problem(alwaysOn === "bad" ? "always_on" : "active", "yes_no");
       continue;
@@ -249,7 +259,10 @@ export async function importWorkCenters({
   csv: string;
   dryRun: boolean;
 }) {
-  const { rows, present, problems, ignored } = parseWorkCenterCsv(csv);
+  const { rows, present, problems, ignored } = parseWorkCenterCsv(
+    csv,
+    yesNoWordsOf(await importerLocale(userId)),
+  );
   const result = {
     dryRun,
     created: 0,

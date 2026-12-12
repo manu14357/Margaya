@@ -13,6 +13,7 @@ import { linkRecordToTask } from "../record-link/service";
 import { loadSupplier, supplierOrderProblems } from "../supplier/lookup";
 import { assertPreflight, type PostingContext } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
+import { publishOrderEvent } from "./action";
 import { announceOrder, loadPurchasingRules, orderHistory } from "./core";
 import { bad, type OrderLineInput, prepareLine } from "./lines";
 import { currencyAmount, orderTotals } from "./money";
@@ -247,5 +248,12 @@ export async function createPurchaseOrder(
     });
   }
   announceOrder(context, ref);
+  publishOrderEvent(
+    context,
+    "purchase_order.created",
+    { ...ref, number },
+    userId,
+    { supplierId: supplier.id },
+  );
   return { id: order.id, number };
 }

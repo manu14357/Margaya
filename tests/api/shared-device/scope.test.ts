@@ -673,6 +673,23 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/production/w1/orders")).toBe(false);
   });
 
+  it("marks a machine down, and nothing else of a work center (E-7)", () => {
+    const down = "/api/production/w1/floor/work-centers/wc1/down";
+    expect(read(down, undefined, "POST")).toBe(true);
+    expect(read(down)).toBe(false);
+    expect(read(down, undefined, "DELETE")).toBe(false);
+    expect(allowed("POST", down)).toBe(true);
+    for (const [method, path] of [
+      ["GET", down],
+      ["DELETE", down],
+      ["POST", "/api/production/other/floor/work-centers/wc1/down"],
+      ["POST", "/api/production/w1/floor/work-centers/wc1/up"],
+      ["PATCH", "/api/production/w1/floor/work-centers/wc1"],
+    ] as const) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
+    }
+  });
+
   it("finds service jobs, and writes no job that names no project", () => {
     for (const path of ["jobs", "floor/find", "floor/parts"]) {
       expect(read(`/api/service/w1/${path}`), path).toBe(true);

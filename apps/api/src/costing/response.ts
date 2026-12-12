@@ -51,6 +51,28 @@ export const costRateSchema = z
 
 export const costRateListSchema = z.array(costRateSchema);
 
+export const exchangeRateListSchema = z
+  .object({
+    companyCurrency: z.string(),
+    rates: z.array(
+      z.object({
+        id: z.string(),
+        currency: z.string(),
+        rate: z.string().openapi({
+          description:
+            "What one unit of the currency is worth in the company currency, from validFrom until the next rate of that currency.",
+        }),
+        validFrom: z.string(),
+        createdAt: responseTimestamp,
+      }),
+    ),
+  })
+  .openapi("ExchangeRateList");
+
+export const deletedExchangeRateSchema = z
+  .object({ id: z.string() })
+  .openapi("DeletedExchangeRate");
+
 export const deletedRateSchema = z
   .object({ id: z.string(), deleted: z.literal(true) })
   .openapi("DeletedCostRate");
@@ -76,13 +98,16 @@ export const projectCostSummarySchema = z
     projectId: z.string(),
     currency: z.string(),
     totalMinor: minor(
-      "Actual cost: the sum of every ledger row, reversals included.",
+      "Actual cost: the sum of every ledger row, reversals included, plus productionMinor.",
+    ),
+    productionMinor: minor(
+      "Production time on the work orders of these tasks (setup, labour, machine time, overhead), read from each order's own cost ledger, which alone prices it. Rows in another currency count by the exchange rate they kept, or not at all. Included in totalMinor.",
     ),
     billableMinor: minor("What the billable time is worth at bill rates."),
     seconds: z.number().openapi({ description: "Priced labour time." }),
     unpricedSeconds: z.number().openapi({
       description:
-        "Finished time with no cost row: logged while Costing was off, with no rate in force, or stopped on a locked day.",
+        'Finished time with no cost: logged while Costing was off, with no cost rate in force (billable time then shows "No rate"), or stopped on a locked day.',
     }),
     budgets: z.array(budgetSchema),
     byKind: z.array(kindTotals),
@@ -134,7 +159,13 @@ export const taskCostSummarySchema = z
   .object({
     taskId: z.string(),
     currency: z.string(),
-    totalMinor: z.number(),
+    totalMinor: z.number().openapi({
+      description:
+        "Every ledger row of the task and its subtasks, plus productionMinor.",
+    }),
+    productionMinor: minor(
+      "Production time on the work orders of these tasks (setup, labour, machine time, overhead), read from each order's own cost ledger, which alone prices it. Rows in another currency count by the exchange rate they kept, or not at all. Included in totalMinor.",
+    ),
     ownMinor: z.number().openapi({ description: "Without subtasks." }),
     billableMinor: z.number(),
     seconds: z.number(),
@@ -190,6 +221,10 @@ export const costEntrySchema = z
         "Priced time; null for expenses, and for every row without cost_rate:read (with the amount it would give away the person's rate).",
     }),
     amountMinor: z.number(),
+    noRate: z.boolean().openapi({
+      description:
+        'Labour with no cost rate that day: billable time kept for what it is worth, its cost shown as "No rate" (amountMinor 0). Pricing the project\'s time fills it in once a rate covers the day.',
+    }),
     billable: z.boolean(),
     billAmountMinor: z.number().nullable(),
     description: z.string().nullable(),

@@ -29,6 +29,7 @@ import {
   machineScene,
   minutesOf,
   reviews,
+  sourceRow,
   stateLog,
   switchMaintenance,
   unclaimed,
@@ -186,7 +187,7 @@ async function planner(s: MachineScene) {
       project: ["read"],
       task: ["read"],
       work_center: ["read"],
-      machine_signal: ["manage"],
+      machine_signal: ["read", "manage"],
       work_order: ["read", "report"],
     }),
   });
@@ -379,6 +380,20 @@ describe("a maintenance request for a fault that lasts", () => {
     expect(center?.downSince).not.toBeNull();
   });
 
+  it("still raises it when the machine goes quiet after the fault (P5-13)", async () => {
+    const s = await machineScene({ offlineAfterMinutes: 10 });
+    await withRequests(s, 20);
+    await s.send(["down", 30]);
+    // Silent for 30 minutes, past its 10: the fault stands all the same.
+    expect(await watchMachines()).toMatchObject({ offline: 0, requests: 1 });
+    expect((await sourceRow(s.machine.id)).state).toBe("down");
+    expect(await db.select().from(maintenanceOrderTable)).toHaveLength(1);
+    expect(await watchMachines()).toMatchObject({ offline: 0, requests: 0 });
+    // Only an up signal ends it.
+    await s.send(["running", 0]);
+    expect((await sourceRow(s.machine.id)).state).toBe("running");
+  });
+
   it("raises none when an order already holds the work center down", async () => {
     const s = await machineScene();
     await withRequests(s, 5);
@@ -470,7 +485,7 @@ describe("setting machines up", () => {
         ]);
       }
     }
-    // Reading states needs work_center:read; the key's start stays hidden.
+    // Reading states needs machine_signal:read; the key's start stays hidden.
     const history = `/machines/${s.saw}/history`;
     for (const path of ["/machines", history]) {
       expect(await status(operator, ["GET", path])).toBe(403);

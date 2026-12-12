@@ -19,6 +19,7 @@ import {
   addMaterialBody,
   demandQuery,
   issueBody,
+  issueDocumentParam,
   itemParam,
   materialParam,
   orderParam,
@@ -26,6 +27,7 @@ import {
   receiveBody,
   returnBody,
   scanQuery,
+  undoIssueBody,
   updateMaterialBody,
   workspaceParam,
 } from "./schema";
@@ -169,6 +171,32 @@ export const returnRoute = createRoute({
     403: denied("work_order:report"),
     404: materialGone,
     ...preflightResponses,
+  },
+});
+
+export const undoIssueRoute = createRoute({
+  method: "post",
+  operationId: "undoWorkOrderIssue",
+  path: "/{workspaceId}/orders/{orderId}/materials/issues/{documentId}/undo",
+  tags: TAGS,
+  summary: "Undo your own material issue",
+  description:
+    "Takes back an issue you posted by hand, within an hour, as a void of its stock document: the stock, lots, the order's quantities and costs come back. A backflush, a return, someone else's issue or one older than an hour answers 403; those are voided by someone with stock:adjust. Needs work_order:report.",
+  middleware: orderAccess({ work_order: ["report"] }),
+  request: { params: issueDocumentParam, body: json(undoIssueBody) },
+  responses: {
+    200: jsonResponse("The voided stock document", moveResultSchema),
+    400: invalid,
+    403: errorResponse(
+      "Missing work_order:report, the Production app is off, or it isn't your own issue of the last hour",
+    ),
+    404: errorResponse(`${NOT_FOUND}, or no such issue on it`),
+    ...preflightResponses,
+    409: {
+      ...preflightResponses[409],
+      description:
+        "Voided already, or the order is closed or cancelled; or warnings to acknowledge: resend with every code in acknowledgedWarnings",
+    },
   },
 });
 

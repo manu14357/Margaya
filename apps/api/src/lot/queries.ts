@@ -211,7 +211,12 @@ async function summaries(
       supplierName: row.supplierName,
       createdAt: row.createdAt,
       onHand: amounts ? own.onHand : null,
-      available: amounts ? lotAvailable(row.status, own.available) : null,
+      // Past its expiry date nothing of it is available (P4-5).
+      available: amounts
+        ? isExpired(row.expiresOn, today)
+          ? "0"
+          : lotAvailable(row.status, own.available)
+        : null,
       places: amounts ? own.places : null,
     };
   });
@@ -349,7 +354,7 @@ export async function hasLots(workspaceId: string): Promise<boolean> {
 
 // --- one lot -----------------------------------------------------------------
 
-async function placesOf(lotId: string, status: LotStatus) {
+async function placesOf(lotId: string, status: LotStatus, expired: boolean) {
   const rows = await db
     .select({
       onHand: inventoryBalanceTable.onHand,
@@ -384,7 +389,7 @@ async function placesOf(lotId: string, status: LotStatus) {
       ? { id: row.binId, code: row.binCode ?? "", name: row.binName ?? "" }
       : null,
     onHand: addDecimal(row.onHand, "0"),
-    available: row.nettable !== false && status === "available",
+    available: row.nettable !== false && status === "available" && !expired,
   }));
 }
 
@@ -569,7 +574,9 @@ export async function lotDetail(reader: LotReader, lotId: string) {
       loadItemLotRules(db, reader.workspaceId, [summary.item.id]),
       loadLotProperties(db, [summary.item.id]),
       holdsOf(lotId, reader),
-      reader.stock ? placesOf(lotId, summary.status) : null,
+      reader.stock
+        ? placesOf(lotId, summary.status, summary.expiry === "expired")
+        : null,
       reader.stock && row.sourceDocumentId
         ? db
             .select({

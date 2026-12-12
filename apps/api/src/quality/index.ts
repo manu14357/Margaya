@@ -41,6 +41,13 @@ import {
 } from "./gauges";
 import { failedItemsOf } from "./inspection-link";
 import {
+  createIssueTemplate,
+  deleteIssueTemplate,
+  listIssueTemplates,
+  updateIssueTemplate,
+  withTemplate,
+} from "./issue-templates";
+import {
   createIssueType,
   listIssueTypes,
   updateIssueType,
@@ -54,6 +61,7 @@ import {
   createIssueFromInspection,
   deleteIssue,
   deleteLine,
+  holdIssueLots,
   type IssueCaller,
   issueIdForTask,
   listWorkspaceActions,
@@ -78,6 +86,8 @@ import {
   issueForTaskSchema,
   issueListSchema,
   issueSchema,
+  issueTemplateListSchema,
+  issueTemplateSchema,
   issueTypeListSchema,
   issueTypeSchema,
   qualitySettingsSchema,
@@ -88,12 +98,14 @@ import {
   createActionBody,
   createFromInspectionBody,
   createIssueBody,
+  createIssueTemplateBody,
   createIssueTypeBody,
   createLineBody,
   createLinkBody,
   dispositionBody,
   gaugeParam,
   issueIdParam,
+  issueTemplateIdParam,
   issueTypeIdParam,
   lineParam,
   linkParam,
@@ -105,6 +117,7 @@ import {
   taskIdParam,
   updateActionBody,
   updateIssueBody,
+  updateIssueTemplateBody,
   updateIssueTypeBody,
   updateLineBody,
   updateSettingsBody,
@@ -138,7 +151,11 @@ function jsonBody<T>(schema: T) {
 }
 
 async function callerOf(c: Context): Promise<IssueCaller> {
-  return { userId: c.get("userId"), hidden: await requestHiddenProjectIds(c) };
+  return {
+    userId: c.get("userId"),
+    hidden: await requestHiddenProjectIds(c),
+    mayHoldLots: await hasWorkspacePermission(c, { lot: ["hold"] }),
+  };
 }
 
 const inWorkspace = (
@@ -262,6 +279,84 @@ const updateTypeRoute = createRoute({
     403: errorResponse(`Missing workspace:manage_settings, or ${APP_OFF}`),
     404: errorResponse("Type not found"),
     409: errorResponse("The name is taken"),
+  },
+});
+
+// --- NCR templates -----------------------------------------------------------
+
+const listTemplatesRoute = createRoute({
+  method: "get",
+  operationId: "listQualityIssueTemplates",
+  path: "/workspace/{workspaceId}/issue-templates",
+  tags: TAGS,
+  summary: "List NCR templates",
+  description:
+    "Presets that fill a new NCR, by name. Needs quality_issue:read.",
+  middleware: [...inWorkspace({ quality_issue: ["read"] })] as const,
+  request: { params: workspaceIdParam },
+  responses: {
+    200: jsonResponse("The templates", issueTemplateListSchema),
+    403: errorResponse(`Missing quality_issue:read, or ${APP_OFF}`),
+  },
+});
+
+const createTemplateRoute = createRoute({
+  method: "post",
+  operationId: "createQualityIssueTemplate",
+  path: "/workspace/{workspaceId}/issue-templates",
+  tags: TAGS,
+  summary: "Create an NCR template",
+  description:
+    "Names are unique in the workspace, ignoring case. Needs workspace:manage_settings.",
+  middleware: [...inWorkspace({ workspace: ["manage_settings"] })] as const,
+  request: {
+    params: workspaceIdParam,
+    body: jsonBody(createIssueTemplateBody),
+  },
+  responses: {
+    200: jsonResponse("The template", issueTemplateSchema),
+    400: errorResponse("An unknown or archived NCR type"),
+    403: errorResponse(`Missing workspace:manage_settings, or ${APP_OFF}`),
+    409: errorResponse("The name is taken"),
+  },
+});
+
+const updateTemplateRoute = createRoute({
+  method: "patch",
+  operationId: "updateQualityIssueTemplate",
+  path: "/workspace/{workspaceId}/issue-templates/{templateId}",
+  tags: TAGS,
+  summary: "Change an NCR template",
+  description:
+    "NCRs made from it keep their own values. Needs workspace:manage_settings.",
+  middleware: [...inWorkspace({ workspace: ["manage_settings"] })] as const,
+  request: {
+    params: issueTemplateIdParam,
+    body: jsonBody(updateIssueTemplateBody),
+  },
+  responses: {
+    200: jsonResponse("The template", issueTemplateSchema),
+    400: errorResponse("An unknown or archived NCR type"),
+    403: errorResponse(`Missing workspace:manage_settings, or ${APP_OFF}`),
+    404: errorResponse("Template not found"),
+    409: errorResponse("The name is taken"),
+  },
+});
+
+const deleteTemplateRoute = createRoute({
+  method: "delete",
+  operationId: "deleteQualityIssueTemplate",
+  path: "/workspace/{workspaceId}/issue-templates/{templateId}",
+  tags: TAGS,
+  summary: "Delete an NCR template",
+  description:
+    "NCRs made from it keep their own values. Needs workspace:manage_settings.",
+  middleware: [...inWorkspace({ workspace: ["manage_settings"] })] as const,
+  request: { params: issueTemplateIdParam },
+  responses: {
+    200: jsonResponse("The deleted template's id", deletedSchema),
+    403: errorResponse(`Missing workspace:manage_settings, or ${APP_OFF}`),
+    404: errorResponse("Template not found"),
   },
 });
 
@@ -554,6 +649,24 @@ const dispositionRoute = createRoute({
   },
 });
 
+const holdLotsRoute = createRoute({
+  method: "post",
+  operationId: "holdQualityIssueLots",
+  path: "/issue/{issueId}/hold-lots",
+  tags: TAGS,
+  summary: "Hold the suggested lots",
+  description:
+    "Holds the lots the NCR's lines name while nothing is decided about them, where whoever named them could not hold lots (holdSuggested on the line). Holding twice holds once. Needs quality_issue:read and lot:hold.",
+  middleware: [...onIssue({ quality_issue: ["read"], lot: ["hold"] })] as const,
+  request: { params: issueIdParam },
+  responses: {
+    200: jsonResponse("The NCR", issueSchema),
+    403: errorResponse(`Missing lot:hold, or ${APP_OFF}`),
+    404: errorResponse("NCR not found"),
+    409: errorResponse("The NCR is closed or its task is locked"),
+  },
+});
+
 const addLinkRoute = createRoute({
   method: "post",
   operationId: "addQualityIssueLink",
@@ -791,6 +904,38 @@ const quality = apiRouter<Variables>()
       200,
     ),
   )
+  .openapi(listTemplatesRoute, async (c) =>
+    c.json(await listIssueTemplates(c.req.valid("param").workspaceId), 200),
+  )
+  .openapi(createTemplateRoute, async (c) =>
+    c.json(
+      await createIssueTemplate(
+        c.req.valid("param").workspaceId,
+        c.get("userId"),
+        c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
+  .openapi(updateTemplateRoute, async (c) => {
+    const { workspaceId, templateId } = c.req.valid("param");
+    return c.json(
+      await updateIssueTemplate(
+        workspaceId,
+        templateId,
+        c.get("userId"),
+        c.req.valid("json"),
+      ),
+      200,
+    );
+  })
+  .openapi(deleteTemplateRoute, async (c) => {
+    const { workspaceId, templateId } = c.req.valid("param");
+    return c.json(
+      await deleteIssueTemplate(workspaceId, templateId, c.get("userId")),
+      200,
+    );
+  })
   .openapi(listIssuesRoute, async (c) =>
     c.json(
       await listIssues(
@@ -802,7 +947,10 @@ const quality = apiRouter<Variables>()
     ),
   )
   .openapi(createIssueRoute, async (c) => {
-    const body = c.req.valid("json");
+    const body = await withTemplate(
+      c.req.valid("param").workspaceId,
+      c.req.valid("json"),
+    );
     const caller = await callerOf(c);
     if (body.taskId) await assertTaskWritable(c, body.taskId);
     await assertItemsReadable(c, body.lines ?? []);
@@ -951,6 +1099,9 @@ const quality = apiRouter<Variables>()
       ),
       200,
     ),
+  )
+  .openapi(holdLotsRoute, async (c) =>
+    c.json(await holdIssueLots(c.get("qualityIssue"), await callerOf(c)), 200),
   )
   .openapi(addLinkRoute, async (c) =>
     c.json(

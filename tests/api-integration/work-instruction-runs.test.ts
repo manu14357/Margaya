@@ -257,7 +257,7 @@ describe("a run for an operation", () => {
     expect(history?.changes).toMatchObject({ operation: "Cut", version: 1 });
   });
 
-  it("is finished early only with a reason and work_order:update", async () => {
+  it("is finished early only with a reason and work_order:supervise", async () => {
     const s = await instructionScene();
     const made = await s.instruction(STEPS);
     const operation = await s.operation(made.versionId);
@@ -274,14 +274,36 @@ describe("a run for an operation", () => {
       overrideReason: "In a hurry",
     });
     expect(refused.status).toBe(403);
+    // A member edits work orders but doesn't supervise them (P4-2).
+    expect((await s.ok(s.member, "GET", runUrl(s, run.id))).canOverride).toBe(
+      false,
+    );
+    const memberTry = await s.request(s.member, "POST", finish, {
+      overrideReason: "Gauge is broken",
+    });
+    expect(memberTry.status).toBe(403);
+    expect(memberTry.text).toContain("work_order:supervise");
     expect(
-      (await s.request(s.member, "POST", finish, { overrideReason: " " }))
+      (await s.request(s.admin, "POST", finish, { overrideReason: " " }))
         .status,
     ).toBe(422);
-    const done = await s.ok(s.member, "POST", finish, {
+    expect((await s.ok(s.admin, "GET", runUrl(s, run.id))).canOverride).toBe(
+      true,
+    );
+    const done = await s.ok(s.admin, "POST", finish, {
       overrideReason: " Gauge is broken ",
     });
     expect(done.overrideReason).toBe("Gauge is broken");
+    const [history] = await db
+      .select({ changes: recordEventTable.changes })
+      .from(recordEventTable)
+      .where(
+        and(
+          eq(recordEventTable.recordId, operation.orderId),
+          eq(recordEventTable.action, "instruction_finished"),
+        ),
+      );
+    expect(history?.changes).toMatchObject({ reason: "Gauge is broken" });
     expect(finished[0]).toMatchObject({ overridden: true });
     expect(JSON.stringify(finished)).not.toContain("Gauge is broken");
     expect(await instructionFinishProblems(db, operation.id)).toEqual([]);

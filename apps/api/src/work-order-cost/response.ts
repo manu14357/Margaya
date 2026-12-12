@@ -17,11 +17,12 @@ export const costRefSchema = z.object({ id: text }).openapi("WorkOrderCostRef");
 export const orderCostSchema = z
   .object({
     currency: text.openapi({
-      description: "The currency of every amount here. Nothing is converted.",
+      description:
+        "The currency of every amount here. Time priced with rates in another currency was converted with the exchange rate of its day, which each cost row keeps.",
     }),
     timePricing: z.enum(["on", "costing_off", "other_currency"]).openapi({
       description:
-        "Whether new time gets a cost: the Costing app must be on and its rates in the order's currency.",
+        "Whether new time gets a cost: the Costing app must be on, and its rates in the order's currency or convertible with an exchange rate (other_currency: no exchange rate for the pair at all).",
     }),
     ratesCurrency: nullableText.openapi({
       description: "The rates' currency, when it isn't the order's; else null.",

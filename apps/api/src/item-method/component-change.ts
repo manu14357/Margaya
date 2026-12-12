@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   changeRequestTable,
   itemMethodLineTable,
@@ -20,6 +21,8 @@ export type LiveUse = {
   methodId: string;
   methodStatus: string;
   parentItemId: string;
+  parentNumber: string;
+  parentRevision: string;
   unitId: string;
   conversionFactor: string | null;
   lineType: string;
@@ -27,6 +30,8 @@ export type LiveUse = {
   changeId: string | null;
   changeStage: string | null;
 };
+
+const parentItem = alias(itemTable, "parent_item");
 
 /** BOM lines on active or draft methods that use the item. */
 export async function liveUsesOf(
@@ -39,6 +44,8 @@ export async function liveUsesOf(
       methodId: itemMethodLineTable.methodId,
       methodStatus: itemMethodTable.status,
       parentItemId: itemMethodLineTable.parentItemId,
+      parentNumber: parentItem.number,
+      parentRevision: parentItem.revision,
       unitId: itemMethodLineTable.unitId,
       conversionFactor: itemMethodLineTable.conversionFactor,
       lineType: itemMethodLineTable.lineType,
@@ -51,6 +58,7 @@ export async function liveUsesOf(
       itemMethodTable,
       eq(itemMethodTable.id, itemMethodLineTable.methodId),
     )
+    .innerJoin(parentItem, eq(parentItem.id, itemMethodLineTable.parentItemId))
     .leftJoin(
       changeRequestTable,
       eq(changeRequestTable.id, itemMethodTable.changeId),
@@ -78,48 +86,49 @@ const valuesOf = (
   parents: new Set(uses.map((use) => use.parentItemId)).size,
 });
 
+/** How many BOMs a refusal names; the rest is a count. */
+export const UNIT_CHANGE_BOMS_SHOWN = 10;
+
 /**
- * Problems of giving a used item another unit. BOM quantities without their
- * own factor count in the item's unit, so the change reads them in the new
- * one: that needs an acknowledgement. Lines with a factor to the old unit,
- * and drafts frozen in a review, block it. Pure, for the unit tests.
+ * Problems of giving a used item another unit. Refused while any draft or
+ * active BOM uses the item: its quantities were typed in the old unit, and
+ * reading them in the new one would silently change what every order of
+ * those BOMs consumes. The answer lists the BOMs, so a person can change
+ * them first. Pure, for the unit tests.
  */
 export function unitChangeProblems(
   item: ItemRef,
   uses: readonly Pick<
     LiveUse,
-    "unitId" | "conversionFactor" | "parentItemId" | "changeStage"
+    "parentItemId" | "parentNumber" | "parentRevision"
   >[],
-  newUnitId: string,
 ): PostingProblem[] {
   if (uses.length === 0) return [];
-  const target = { type: ITEM_RECORD_TYPE, id: item.id };
+  const boms = new Map<string, string>();
+  for (const use of uses) {
+    boms.set(
+      use.parentItemId,
+      use.parentRevision
+        ? `${use.parentNumber} rev ${use.parentRevision}`
+        : use.parentNumber,
+    );
+  }
+  const names = [...boms.values()].sort((a, b) => a.localeCompare(b));
+  const shown = names.slice(0, UNIT_CHANGE_BOMS_SHOWN);
   const label = item.revision
     ? `${item.number} rev ${item.revision}`
     : item.number;
-  const stuck = uses.filter(
-    (use) =>
-      isFrozen(use) ||
-      (use.conversionFactor !== null && use.unitId !== newUnitId),
-  );
-  if (stuck.length > 0) {
-    return [
-      {
-        code: "item_unit_converted",
-        severity: "block",
-        message: `${stuck.length} BOM lines convert to the current unit of ${label}, or are in review. Change or remove those lines first.`,
-        values: valuesOf(item, stuck),
-        target,
-      },
-    ];
-  }
   return [
     {
-      code: "item_unit_in_use",
-      severity: "warn",
-      message: `${label} is in ${uses.length} BOM lines. Their quantities stay as typed and will count in the new unit.`,
-      values: valuesOf(item, uses),
-      target,
+      code: "item_unit_in_boms",
+      severity: "block",
+      message: `${label} is in the BOMs of ${shown.join(", ")}${names.length > shown.length ? ` and ${names.length - shown.length} more` : ""}. Remove it from those BOMs before changing its unit.`,
+      values: {
+        ...valuesOf(item, uses),
+        boms: shown.join(", "),
+        more: names.length - shown.length,
+      },
+      target: { type: ITEM_RECORD_TYPE, id: item.id },
     },
   ];
 }
@@ -143,26 +152,6 @@ export async function stillUsedProblems(
       target: { type: ITEM_RECORD_TYPE, id: item.id },
     },
   ];
-}
-
-/** Puts the lines of a used item in its new unit (after the checks above). */
-export async function moveLinesToUnit(
-  tx: Transaction,
-  itemId: string,
-  unitId: string,
-): Promise<string[]> {
-  const uses = await liveUsesOf(tx, itemId);
-  if (uses.length === 0) return [];
-  await tx
-    .update(itemMethodLineTable)
-    .set({ unitId, conversionFactor: null, updatedAt: sql`now()` })
-    .where(
-      inArray(
-        itemMethodLineTable.id,
-        uses.map((use) => use.lineId),
-      ),
-    );
-  return [...new Set(uses.map((use) => use.methodId))];
 }
 
 /**

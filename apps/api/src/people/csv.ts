@@ -430,6 +430,7 @@ export async function importPeople(input: {
     ...fields.map((field) => ({
       key: `field_${field.id}` as const,
       aliases: [fieldHeader(field)],
+      yesNo: field.type === "boolean",
     })),
     ...COLUMNS.map((key) => ({ key, aliases: ALIASES[key] })),
   ];

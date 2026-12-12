@@ -70,7 +70,7 @@ async function runViewer(c: Context, workspaceId: string): Promise<RunViewer> {
     rights: {
       run: can({ work_instruction: ["run"] }),
       manage: can({ work_instruction: ["manage"] }),
-      override: can({ work_order: ["update"] }),
+      override: can({ work_order: ["supervise"] }),
     },
   };
 }
@@ -340,7 +340,7 @@ const workInstruction = apiRouter<Variables>()
       overrideReason,
       occurredAt,
       mayOverride: await hasWorkspacePermission(c, {
-        work_order: ["update"],
+        work_order: ["supervise"],
       }),
     });
     return c.json(await currentRun(c, workspaceId, runId), 200);

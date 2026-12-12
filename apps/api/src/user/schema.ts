@@ -200,6 +200,17 @@ export const userPreferencesShape = {
       description:
         "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again.",
     }),
+  seenTips: z
+    .array(z.string().regex(/^[a-z][a-zA-Z0-9_.-]{0,79}$/))
+    .max(400)
+    .openapi({
+      description:
+        "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again.",
+    }),
+  tipsOff: z.boolean().openapi({
+    description:
+      "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one.",
+  }),
 };
 
 export type UserPreferenceKey = keyof typeof userPreferencesShape;

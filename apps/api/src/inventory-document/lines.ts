@@ -16,7 +16,7 @@ import {
   inventorySiteSettingsTable,
   lotTable,
 } from "../database/schema";
-import { isAvailable } from "../inventory/balances";
+import { isAvailableOn } from "../inventory/balances";
 import {
   type Executor,
   loadBins,
@@ -27,6 +27,7 @@ import {
 } from "../inventory/catalog";
 import type { LotQuantity } from "../lot/service";
 import type { Transaction } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import {
   type LineLotRow,
   loadLineLots,
@@ -186,7 +187,7 @@ export async function usualBins(
             ...new Set(out.map((pair) => pair.itemId)),
           ]),
           sql`${inventoryBalanceTable.onHand} > 0`,
-          isAvailable,
+          isAvailableOn(await workspaceToday(workspaceId, executor)),
         ),
       )
       .groupBy(

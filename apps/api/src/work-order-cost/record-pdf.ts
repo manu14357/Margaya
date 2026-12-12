@@ -404,7 +404,7 @@ export async function renderProductionRecordPdf(input: {
     locale: input.locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,
-    paper: input.paper ?? defaultPaper(input.locale),
+    paper: input.paper ?? workspace.paper ?? defaultPaper(input.locale),
   });
   return { bytes, fileName: pdfFileName(spec.fileName) };
 }

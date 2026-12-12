@@ -293,6 +293,7 @@ export const settingsSchema = z
     requireTrackedScan: z.boolean(),
     requireRecordReview: z.boolean(),
     requireStopReason: z.boolean(),
+    backflushScrap: z.boolean(),
   })
   .openapi("ProductionSettings");
 

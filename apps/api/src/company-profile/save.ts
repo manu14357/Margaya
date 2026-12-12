@@ -14,7 +14,7 @@ import { type CompanyProfile, loadCompanyProfile } from "./service";
 const MAX_LINE = 200;
 
 export type CompanyProfileInput = Partial<
-  Omit<CompanyProfile, "displayName" | "updatedAt">
+  Omit<CompanyProfile, "displayName" | "updatedAt" | "paperSizeAuto">
 >;
 
 const LINES = [
@@ -42,6 +42,12 @@ function clean(input: CompanyProfileInput): CompanyProfileInput {
   }
   if (input.currency !== undefined) {
     out.currency = cleanCurrency(input.currency);
+  }
+  if (input.paperSize !== undefined) {
+    out.paperSize =
+      input.paperSize === "letter" || input.paperSize === "a4"
+        ? input.paperSize
+        : null;
   }
   return out;
 }

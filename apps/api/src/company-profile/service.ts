@@ -5,6 +5,11 @@ import {
   workspaceCompanyProfileTable,
   workspaceTable,
 } from "../database/schema";
+import {
+  type PaperSize,
+  paperForTimeZone,
+  workspacePaperSize,
+} from "../pdf/paper";
 
 // How the company signs its documents: name, address, contact details, tax
 // ID and the currency new documents start with. No row means nobody filled
@@ -27,6 +32,10 @@ export type CompanyProfile = {
   website: string | null;
   taxId: string | null;
   currency: string;
+  /** The paper every PDF prints on; null follows the time zone. */
+  paperSize: PaperSize | null;
+  /** What "automatic" prints on now; null: each reader's language. */
+  paperSizeAuto: PaperSize | null;
   updatedAt: Date | null;
 };
 
@@ -38,6 +47,7 @@ export async function loadCompanyProfile(
   const [row] = await executor
     .select({
       workspaceName: workspaceTable.name,
+      timeZone: workspaceTable.timezone,
       profile: workspaceCompanyProfileTable,
     })
     .from(workspaceTable)
@@ -63,6 +73,11 @@ export async function loadCompanyProfile(
     website: profile?.website ?? null,
     taxId: profile?.taxId ?? null,
     currency: profile?.currency ?? DEFAULT_CURRENCY,
+    paperSize: workspacePaperSize({
+      paperSize: profile?.paperSize,
+      timeZone: null,
+    }),
+    paperSizeAuto: paperForTimeZone(row.timeZone),
     updatedAt: profile?.updatedAt ?? null,
   };
 }

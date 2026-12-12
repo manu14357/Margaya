@@ -159,6 +159,12 @@ import {
   isGuestNarrowedPath,
   narrowOrganizationReadForGuest,
 } from "./workspace/guest-organization-reads";
+import {
+  applyStartingApps,
+  assertKindOnCreate,
+  assertKindOnUpdate,
+  takeRequestedKind,
+} from "./workspace/kind";
 import { publishMembersChanged } from "./workspace/members-realtime";
 import {
   isWorkspacePendingDeletion,
@@ -166,6 +172,7 @@ import {
 } from "./workspace-deletion/lock";
 import { isWorkspaceDeletionDue } from "./workspace-deletion/service";
 import { publishSessionsEnded } from "./ws/credentials";
+import { afterRoleWrite } from "./ws/settings-hints";
 import { publishProfileChanged } from "./ws/workspace-hints";
 
 config();
@@ -658,6 +665,7 @@ function createAuthInstance(
             if (!check.ok) {
               throw new APIError("BAD_REQUEST", { message: check.reason });
             }
+            assertKindOnCreate(organization.kind, organization.slug);
           },
           afterCreateOrganization: async ({ organization, user }) => {
             // Seed the editable default roles for this workspace. Each
@@ -701,6 +709,14 @@ function createAuthInstance(
               ownerEmail: user.name,
               ownerId: user.id,
             });
+            // The type's starting apps (workspace/kind.ts); best effort.
+            await applyStartingApps({
+              workspaceId: organization.id,
+              userId: user.id,
+              kind: takeRequestedKind(organization.slug),
+            }).catch((error) => {
+              console.error("Failed to switch on the starting apps", error);
+            });
           },
           beforeDeleteOrganization: async ({ organization }) => {
             const billable = await findBillableWorkspaces([organization.id]);
@@ -728,8 +744,12 @@ function createAuthInstance(
           },
           // A workspace pending deletion is read-only.
           // (The update hook's `organization` is the patch, without an id.)
-          beforeUpdateOrganization: async ({ member }) => {
+          beforeUpdateOrganization: async ({ member, organization }) => {
             await assertOrganizationWritable(member?.organizationId);
+            await assertKindOnUpdate(
+              member?.organizationId,
+              organization?.kind,
+            );
           },
           // Name, slug and logo show in every member's switcher and header.
           afterUpdateOrganization: async ({ organization, member }) => {
@@ -1351,6 +1371,14 @@ function createAuthInstance(
           },
         );
         await afterSignInLockout(ctx);
+        // A custom role's rights changed: members' screens refetch them.
+        await afterRoleWrite({
+          path: ctx.path,
+          body: ctx.body,
+          returned: ctx.context.returned,
+          activeWorkspaceId: ctx.context.session?.session.activeOrganizationId,
+          userId: ctx.context.session?.user.id,
+        }).catch((error) => console.error("Role change hint failed:", error));
 
         // Leaving runs the same follow-up as an admin removing the member;
         // Better Auth calls afterRemoveMember only for the latter.

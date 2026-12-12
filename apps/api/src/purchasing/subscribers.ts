@@ -1,7 +1,5 @@
 import { subscribeToEvent } from "../events";
-import { usersWhoCanSeeProject } from "../project/visibility";
-import { memberIdsWith } from "../utils/member-ids-with";
-import { broadcastToUser } from "../ws";
+import { hintRecordReaders, type Need } from "../ws/record-hints";
 import {
   PURCHASING_CHANGED_EVENT,
   type PurchasingChangedEvent,
@@ -12,10 +10,7 @@ import {
 // type and id, never a price, to members who may read that kind of record and
 // see the project of the order.
 
-const READ_PERMISSION: Record<
-  PurchasingRecordType,
-  Record<string, readonly string[]>
-> = {
+const READ_PERMISSION: Record<PurchasingRecordType, Need> = {
   supplier: { supplier: ["read"] },
   purchase_order: { purchase_order: ["read"] },
   rfq: { rfq: ["read"] },
@@ -27,17 +22,15 @@ void subscribeToEvent<PurchasingChangedEvent>(
   async (data) => {
     const needed = data && READ_PERMISSION[data.recordType];
     if (!needed) return;
-    const hint = {
-      type: "PURCHASING_CHANGED",
-      workspaceId: data.workspaceId,
-      recordType: data.recordType,
-      recordId: data.recordId,
-    };
-    const readers = await memberIdsWith(data.workspaceId, needed);
-    for (const userId of data.projectId
-      ? await usersWhoCanSeeProject(data.projectId, readers)
-      : readers) {
-      broadcastToUser(userId, hint);
-    }
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "PURCHASING_CHANGED",
+        recordType: data.recordType,
+        recordId: data.recordId,
+        projectId: data.projectId,
+      },
+      needed,
+    );
   },
 );

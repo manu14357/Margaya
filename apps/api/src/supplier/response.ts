@@ -270,6 +270,10 @@ export const purchasingSettingsSchema = z
     approvalProjectId: z.string().nullable(),
     defaultTerms: z.string().nullable(),
     shareLinkDays: z.number().int(),
+    requestDoneOnOrder: z.boolean().openapi({
+      description:
+        "Ordering a request moves its task to the project's first done column.",
+    }),
     requestProject: projectRef.openapi({
       description: "Null when unset, gone, or not visible to the caller.",
     }),

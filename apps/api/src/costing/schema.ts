@@ -23,6 +23,22 @@ export const rateParam = z.object({
   rateId: z.string().min(1),
 });
 export const expenseParam = z.object({ id: z.string().min(1) });
+export const exchangeRateParam = z.object({
+  workspaceId: z.string().min(1),
+  exchangeRateId: z.string().min(1),
+});
+
+export const createExchangeRateBody = z
+  .object({
+    currency: z.string().length(3).openapi({ example: "USD" }),
+    rate: z.string().max(40).openapi({
+      example: "0.92",
+      description:
+        "What one unit of the currency is worth in the company currency.",
+    }),
+    validFrom: z.string().openapi({ example: "2027-01-01" }),
+  })
+  .openapi("CreateExchangeRateRequest");
 
 export const costingSettingsBody = z.object({
   currency: z

@@ -263,6 +263,10 @@ export const receiveBody = z
       .min(1)
       .max(MAX_LINES),
     acknowledgedWarnings: acknowledgedWarningsField,
+    savePrices: z.boolean().optional().openapi({
+      description:
+        "Also keep the received lines' prices in the supplier's price list. Off when left out. Needs purchase_order:update and supplier:update.",
+    }),
     idempotencyKey: idempotencyKey.optional(),
   })
   .openapi("ReceivePurchaseOrderInput");

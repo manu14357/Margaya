@@ -382,6 +382,10 @@ export const updateSettingsBody = z
       description:
         "Whoever stops work is asked why. The stop itself never waits for it.",
     }),
+    backflushScrap: z.boolean().optional().openapi({
+      description:
+        "Backflushed material leaves stock for every piece made, scrapped pieces included (on by default). Off: only for the good pieces received.",
+    }),
   })
   .openapi("UpdateProductionSettingsInput");
 

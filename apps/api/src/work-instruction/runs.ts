@@ -224,7 +224,7 @@ async function answersOf(executor: Executor, runId: string) {
 export type RunRights = {
   /** work_instruction:run. */
   run: boolean;
-  /** work_order:update: may finish with required steps open. */
+  /** work_order:supervise: may finish with required steps open. */
   override: boolean;
   /** work_instruction:manage: may discard someone else's run. */
   manage: boolean;
@@ -698,7 +698,8 @@ export async function answerStep(input: {
 
 /**
  * Finishes a run. Required steps still open block it, unless the caller may
- * update work orders and says why. Finishing a finished run does nothing.
+ * supervise work orders and says why; the reason stays on the run and in the
+ * order's history. Finishing a finished run does nothing.
  */
 export async function finishRun(input: {
   workspaceId: string;
@@ -728,7 +729,7 @@ export async function finishRun(input: {
         if (overrideReason && !input.mayOverride) {
           throw new HTTPException(403, {
             message:
-              "Finishing with required steps open needs work_order:update",
+              "Finishing with required steps open needs work_order:supervise",
           });
         }
         if (!overrideReason) {

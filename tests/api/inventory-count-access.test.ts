@@ -39,16 +39,15 @@ describe("who sees what the books expect", () => {
     }
   });
 
-  it("hides a blind count from everyone while people count", () => {
-    expect(maySeeExpected({ blind: true, status: "counting" }, manager)).toBe(
-      false,
-    );
-    expect(maySeeExpected({ blind: true, status: "draft" }, manager)).toBe(
-      false,
-    );
+  it("hides a blind count from the people counting, never from managers", () => {
+    for (const status of ["draft", "counting"] as const) {
+      expect(maySeeExpected({ blind: true, status }, member)).toBe(false);
+      expect(maySeeExpected({ blind: true, status }, counter)).toBe(false);
+      expect(maySeeExpected({ blind: true, status }, manager)).toBe(true);
+    }
   });
 
-  it("shows a finished blind count to people who may post it, then to all readers", () => {
+  it("shows a blind count to people with stock:adjust, and to all readers once posted", () => {
     for (const status of ["confirmed", "in_approval", "cancelled"] as const) {
       expect(maySeeExpected({ blind: true, status }, manager)).toBe(true);
       expect(maySeeExpected({ blind: true, status }, member)).toBe(false);

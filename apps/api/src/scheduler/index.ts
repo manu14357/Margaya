@@ -35,6 +35,7 @@ import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
 import { runOrderWatch } from "../purchase-order/jobs";
 import { runGaugeDueAlerts } from "../quality/jobs";
+import { runInvoiceOverdue } from "../sales-invoice/overdue";
 import { runSalesOrderWatch } from "../sales-order/jobs";
 import { runQuoteExpiry } from "../sales-quote/jobs";
 import { runNightlyPlans, runPlanWatch } from "../schedule/jobs";
@@ -298,6 +299,14 @@ export function initializeScheduler(): void {
     new Cron(
       "7 * * * *",
       withCheckIn("sales-quote-expiry", () => runQuoteExpiry()),
+    ),
+  );
+  // Invoices past their due day tell their maker and invoice updaters once.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "9 * * * *",
+      withCheckIn("sales-invoice-overdue", () => runInvoiceOverdue()),
     ),
   );
   // Order lines promised for a day that passed tell the owner once per day

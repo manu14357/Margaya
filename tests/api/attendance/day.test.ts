@@ -131,8 +131,29 @@ describe("hours of a day", () => {
     ).toMatchObject({
       seconds: 8 * HOUR + 187 - 1800,
       breakSeconds: 1800,
-      overtimeSeconds: 187,
+      overtimeSeconds: 0,
     });
+  });
+
+  it("show a day's overtime only when it counts per day", () => {
+    const long: [string, string][] = [
+      ["2026-03-02T05:58:13", "2026-03-02T14:01:20"],
+    ];
+    expect(
+      oneDay("2026-03-02", long, { overtimePer: "day" }).overtimeSeconds,
+    ).toBe(187);
+    expect(
+      oneDay("2026-03-02", long, { overtimePer: "week" }).overtimeSeconds,
+    ).toBe(0);
+    // Without a shift, per day goes past the week spread over its days.
+    const none = { shift: null, overtimePer: "day" as const };
+    expect(
+      oneDay(
+        "2026-03-02",
+        [["2026-03-02T08:00:00", "2026-03-02T18:00:00"]],
+        none,
+      ).overtimeSeconds,
+    ).toBe(2 * HOUR);
   });
 
   it("take off only what is left of a break somebody clocked out for", () => {
@@ -157,10 +178,11 @@ describe("hours of a day", () => {
     expect(oneDay("2026-03-06", open, {}, true).seconds).toBe(0);
   });
 
-  it("are all overtime on a day off", () => {
+  it("are all overtime on a day off, per day", () => {
     expect(
-      oneDay("2026-03-07", [["2026-03-07T08:00:00", "2026-03-07T10:00:00"]])
-        .overtimeSeconds,
+      oneDay("2026-03-07", [["2026-03-07T08:00:00", "2026-03-07T10:00:00"]], {
+        overtimePer: "day",
+      }).overtimeSeconds,
     ).toBe(2 * HOUR);
   });
 
@@ -189,13 +211,18 @@ describe("overtime of a week", () => {
       away: null,
     }));
 
-  it("adds up day by day on a shift", () => {
-    expect(weekOvertime(days([10, 6, 8], 8), { shift: EARLY })).toBe(2 * HOUR);
+  it("adds up day by day when it counts per day", () => {
+    expect(weekOvertime(days([10, 6, 8], 8), { overtimePer: "day" })).toBe(
+      2 * HOUR,
+    );
   });
 
-  it("compares the whole week without one", () => {
-    expect(weekOvertime(days([10, 6, 8], 8), { shift: null })).toBe(0);
-    expect(weekOvertime(days([10, 8, 8], 8), { shift: null })).toBe(2 * HOUR);
+  it("compares the whole week by default (P5-8)", () => {
+    expect(weekOvertime(days([10, 6, 8], 8), {})).toBe(0);
+    expect(weekOvertime(days([10, 6, 8], 8), { overtimePer: "week" })).toBe(0);
+    expect(weekOvertime(days([10, 8, 8], 8), { overtimePer: "week" })).toBe(
+      2 * HOUR,
+    );
   });
 });
 

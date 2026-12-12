@@ -165,7 +165,8 @@ export async function syncTimeCosts(
       );
       // With Costing off only what was priced before stays up to date.
       if (pricing === "costing_off" && old.length === 0) return;
-      const rate = (await rates(entry.day, entry))[kind];
+      const dayRates = await rates(entry.day, entry);
+      const rate = dayRates[kind];
       const done = await replaceCost(tx, {
         order,
         currency,
@@ -180,6 +181,7 @@ export async function syncTimeCosts(
                 amount: timeAmount(seconds, rate),
                 quantity: hoursOf(seconds),
                 unitCost: rate,
+                exchangeRate: dayRates.exchangeRate ?? null,
                 sourceType: "time_entry",
                 sourceId: entry.id,
                 createdBy: input.userId,

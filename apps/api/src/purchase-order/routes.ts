@@ -565,13 +565,15 @@ export const receiveRoute = createRoute({
   tags: TAGS,
   summary: "Receive an order",
   description:
-    "Books what arrived, all or in part, as a posted inventory receipt. With the Inventory app on it also moves stock, which needs stock:move. More than was ordered is refused above the workspace's tolerance (422) and, by setting, warned about within it (409). Needs purchase_order:receive.",
+    "Books what arrived, all or in part, as a posted inventory receipt. With the Inventory app on it also moves stock, which needs stock:move. More than was ordered is refused above the workspace's tolerance (422) and, by setting, warned about within it (409). With savePrices the received lines' prices go to the supplier's price list too, which needs purchase_order:update and supplier:update. Needs purchase_order:receive.",
   middleware: orderAccess({ purchase_order: ["receive"] }),
   request: { params: orderParam, body: json(receiveBody) },
   responses: {
     200: jsonResponse("The receipt", receiptResultSchema),
     400: invalid,
-    403: denied("purchase_order:receive, or stock:move"),
+    403: denied(
+      "purchase_order:receive, stock:move, or for savePrices purchase_order:update and supplier:update",
+    ),
     404: lineGone,
     ...preflightResponses,
   },

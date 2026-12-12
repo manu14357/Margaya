@@ -363,7 +363,9 @@ type LevelScope = {
 };
 
 /**
- * What the card's location holds; a lot on hold or rejected fills nothing.
+ * What the card's location holds; a lot on hold, rejected or expired fills
+ * nothing (expired by the database's day: a card is refilled a little early
+ * or late at most).
  * The card's columns are written out, as a select from one table drops their
  * table name.
  */
@@ -374,6 +376,7 @@ const heldInBin = sql<string>`(
     and b.site_id = inventory_kanban.site_id
     and b.bin_key = inventory_kanban.bin_id
     and coalesce(l.status, 'available') = 'available'
+    and (l.expires_on is null or l.expires_on >= current_date)
 )`;
 
 /** Active cards whose location holds less than their level, by id. */

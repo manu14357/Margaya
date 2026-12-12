@@ -5,8 +5,8 @@ import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToUser } from "../ws";
 
 // The realtime hint of the shared record services (files, fields, tags,
-// comments): RECORD_CHANGED with the workspace, record type, record id and
-// which part changed. It goes only to members whose role grants the record
+// comments, linked tasks): RECORD_CHANGED with the workspace, record type,
+// record id and which part changed. It goes only to members whose role grants the record
 // type's read permission and, for a record tied to a project, who can see
 // that project; clients refetch through the record routes, which check
 // again (app switch, visibility, file restriction roles). Ids only.
@@ -21,6 +21,10 @@ export const RECORD_PART_EVENTS = {
   "record.comment_added": "comments",
   "record.comment_updated": "comments",
   "record.comment_deleted": "comments",
+  // Linked tasks: the record's panel. The task's own panel refetches on the
+  // web without a task id here, which another project might hide.
+  "record.task_linked": "tasks",
+  "record.task_unlinked": "tasks",
 } as const;
 
 type RecordEvent = {

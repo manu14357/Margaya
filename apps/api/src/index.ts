@@ -266,6 +266,7 @@ import {
 } from "./slack-app/socket";
 import slackIntegration from "./slack-integration";
 import sticky from "./sticky";
+import { storageReadError } from "./storage/read-errors";
 import { getPrivateObject } from "./storage/s3";
 import storageUpload from "./storage/upload-route";
 import subscription from "./subscription";
@@ -953,7 +954,7 @@ export function createApp() {
         });
       } catch (error) {
         console.error("Failed to stream asset:", error);
-        throw new HTTPException(404, { message: "Asset object not found" });
+        throw storageReadError(error, "Asset object not found");
       }
     },
   );
@@ -1039,7 +1040,7 @@ export function createApp() {
         });
       } catch (error) {
         console.error("Failed to stream asset:", error);
-        throw new HTTPException(404, { message: "Asset object not found" });
+        throw storageReadError(error, "Asset object not found");
       }
     },
   );

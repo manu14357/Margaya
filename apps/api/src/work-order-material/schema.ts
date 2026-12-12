@@ -187,3 +187,15 @@ export const demandQuery = z.object({
       description: "Item ids, separated by commas; at most 250.",
     }),
 });
+
+export const issueDocumentParam = orderParam.extend({ documentId: z.string() });
+
+export const undoIssueBody = z
+  .object({
+    reason: z.string().trim().max(500).nullable().optional().openapi({
+      description:
+        "Why, for the document's history. Left out: a standard text.",
+    }),
+    idempotencyKey: idempotencyKey.optional(),
+  })
+  .openapi("UndoWorkOrderIssue");

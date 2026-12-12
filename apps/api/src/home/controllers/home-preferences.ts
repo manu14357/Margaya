@@ -4,9 +4,9 @@ import db from "../../database";
 import { homePreferenceTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
+  completeWidgetList,
   DEFAULT_HOME_WIDGETS,
   type HomeWidget,
-  listsEveryWidgetOnce,
   normalizeHomeWidgets,
   sameWidgetList,
 } from "../widgets";
@@ -37,21 +37,28 @@ export async function getHomePreferences(userId: string, workspaceId: string) {
   };
 }
 
-/** Saves the full ordered list; an unchanged list writes nothing. */
+/**
+ * Saves the ordered list; a widget it leaves out keeps its saved or default
+ * entry. An unchanged list writes nothing.
+ */
 export async function updateHomePreferences(
   userId: string,
   workspaceId: string,
   widgets: HomeWidget[],
 ) {
-  if (!listsEveryWidgetOnce(widgets)) {
+  const current = await storedPreference(userId, workspaceId);
+  const stored = current
+    ? normalizeHomeWidgets(current.widgets)
+    : [...DEFAULT_HOME_WIDGETS];
+  const complete = completeWidgetList(widgets, stored);
+  if (!complete) {
     throw new HTTPException(400, {
-      message: "List every home widget exactly once",
+      message: "List each home widget at most once",
     });
   }
-  const next = normalizeHomeWidgets(widgets);
+  const next = normalizeHomeWidgets(complete);
 
-  const current = await storedPreference(userId, workspaceId);
-  if (current && sameWidgetList(normalizeHomeWidgets(current.widgets), next)) {
+  if (current && sameWidgetList(stored, next)) {
     return { workspaceId, widgets: next, updatedAt: current.updatedAt };
   }
 

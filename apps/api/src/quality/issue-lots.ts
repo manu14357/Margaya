@@ -1,20 +1,29 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   lotHoldTable,
   lotTable,
   qualityIssueLineTable,
+  qualityIssueTable,
+  recordEventTable,
 } from "../database/schema";
-import { holdLots, rejectLots, releaseHoldsOf } from "../lot/holds";
+import { acceptLots, holdLots, rejectLots, releaseHoldsOf } from "../lot/holds";
 import { isLotsAppOn } from "../lot/platform";
 import { lotAmounts } from "../lot/queries";
+import { LOT_RECORD_TYPE } from "../lot/types";
 import type { PostingContext } from "../utils/posting";
 import type { Disposition } from "./types";
 
 // The lots an NCR names. While nothing is decided about the material its lot
-// is on hold; the decision releases it or rejects it. This goes for whoever
-// may write the NCR: it is the NCR that holds the lot, not the person.
+// is on hold; the decision releases it or rejects it.
+//
+// - Holding needs lot:hold. Without it the NCR only suggests the hold, and
+//   somebody with the right applies it (holdSuggestedLots).
+// - The lot follows the latest decision: a rejection this NCR made is taken
+//   back when the decision changes, unless another NCR still rejects the
+//   whole lot or someone else rejected it. Releasing the NCR's own hold
+//   never frees a lot another hold still holds (holds.ts counts them).
 
 type NamesLot = {
   lotId?: string | null;
@@ -71,6 +80,8 @@ export async function settleIssueLots(
     userId: string;
     /** The lots the changed line names, now and before. */
     lotIds: readonly (string | null | undefined)[];
+    /** lot:hold. Without it a hold is only suggested. Default: may. */
+    mayHold?: boolean;
   },
 ): Promise<void> {
   const { tx } = context;
@@ -110,6 +121,8 @@ export async function settleIssueLots(
     ).map((row) => row.lotId),
   );
   const amounts = await lotAmounts(tx, lotIds);
+  const ours = await rejectedByQuality(tx, issue.workspaceId, lotIds);
+  const elsewhere = await rejectedElsewhere(tx, issue, lotIds);
   for (const lotId of [...lotIds].sort()) {
     const own = lines.filter((line) => line.lotId === lotId);
     const refused = own.find((line) => REJECTS.has(line.disposition));
@@ -125,9 +138,16 @@ export async function settleIssueLots(
         lotIds: [lotId],
         source: "quality",
       });
+    } else if (ours.has(lotId) && !elsewhere.has(lotId)) {
+      // The decision changed: the rejection an NCR made goes with it.
+      await acceptLots(context, {
+        ...who,
+        lotIds: [lotId],
+        reason: issue.number,
+      });
     }
     const holds = pending || (refused && !whole);
-    if (holds && !held.has(lotId)) {
+    if (holds && !held.has(lotId) && input.mayHold !== false) {
       await holdLots(context, {
         ...who,
         lotIds: [lotId],
@@ -144,4 +164,154 @@ export async function settleIssueLots(
       });
     }
   }
+}
+
+/** Rejected lots whose last rejection an NCR made, not a person or a check. */
+async function rejectedByQuality(
+  tx: PostingContext["tx"],
+  workspaceId: string,
+  lotIds: readonly string[],
+): Promise<Set<string>> {
+  const rejected = await tx
+    .select({ id: lotTable.id })
+    .from(lotTable)
+    .where(
+      and(inArray(lotTable.id, [...lotIds]), eq(lotTable.status, "rejected")),
+    );
+  const ours = new Set<string>();
+  for (const { id } of rejected) {
+    const [last] = await tx
+      .select({ changes: recordEventTable.changes })
+      .from(recordEventTable)
+      .where(
+        and(
+          eq(recordEventTable.workspaceId, workspaceId),
+          eq(recordEventTable.recordType, LOT_RECORD_TYPE),
+          eq(recordEventTable.recordId, id),
+          eq(recordEventTable.action, "rejected"),
+        ),
+      )
+      .orderBy(desc(recordEventTable.createdAt))
+      .limit(1);
+    if (last?.changes.source === "quality") ours.add(id);
+  }
+  return ours;
+}
+
+/** Lots another open NCR rejects as a whole. */
+async function rejectedElsewhere(
+  tx: PostingContext["tx"],
+  issue: { id: string; workspaceId: string },
+  lotIds: readonly string[],
+): Promise<Set<string>> {
+  const rows = await tx
+    .select({
+      lotId: qualityIssueLineTable.lotId,
+      quantity: qualityIssueLineTable.quantity,
+    })
+    .from(qualityIssueLineTable)
+    .innerJoin(
+      qualityIssueTable,
+      eq(qualityIssueTable.id, qualityIssueLineTable.issueId),
+    )
+    .where(
+      and(
+        eq(qualityIssueLineTable.workspaceId, issue.workspaceId),
+        ne(qualityIssueLineTable.issueId, issue.id),
+        inArray(qualityIssueLineTable.lotId, [...lotIds]),
+        inArray(qualityIssueLineTable.disposition, [...REJECTS]),
+      ),
+    );
+  if (rows.length === 0) return new Set();
+  const amounts = await lotAmounts(
+    tx,
+    rows.flatMap((row) => row.lotId ?? []),
+  );
+  return new Set(
+    rows
+      .filter(
+        (row) =>
+          row.quantity === null ||
+          row.quantity >= Number(amounts.get(row.lotId ?? "")?.onHand ?? "0"),
+      )
+      .flatMap((row) => row.lotId ?? []),
+  );
+}
+
+/**
+ * The lines whose lot the NCR would hold but nobody has: written by someone
+ * without lot:hold. Only for an NCR still open, with the Lots app on.
+ */
+export async function suggestedHoldLines(
+  reader: Pick<PostingContext["tx"], "select">,
+  issue: { id: string; workspaceId: string; closedAt: Date | null },
+  lines: readonly {
+    id: string;
+    lotId: string | null;
+    disposition: Disposition;
+    quantity: number | null;
+  }[],
+): Promise<Set<string>> {
+  const named = lines.filter((line) => line.lotId);
+  if (named.length === 0 || issue.closedAt) return new Set();
+  if (!(await isLotsAppOn(issue.workspaceId))) return new Set();
+  const lotIds = [...new Set(named.flatMap((line) => line.lotId ?? []))];
+  const [held, lots] = await Promise.all([
+    reader
+      .select({ lotId: lotHoldTable.lotId })
+      .from(lotHoldTable)
+      .where(
+        and(
+          eq(lotHoldTable.source, "quality"),
+          eq(lotHoldTable.sourceId, issue.id),
+          inArray(lotHoldTable.lotId, lotIds),
+          isNull(lotHoldTable.releasedAt),
+        ),
+      ),
+    reader
+      .select({ id: lotTable.id, status: lotTable.status })
+      .from(lotTable)
+      .where(inArray(lotTable.id, lotIds)),
+  ]);
+  const heldIds = new Set(held.map((row) => row.lotId));
+  const rejected = new Set(
+    lots.filter((lot) => lot.status === "rejected").map((lot) => lot.id),
+  );
+  const out = new Set<string>();
+  for (const lotId of lotIds) {
+    if (heldIds.has(lotId) || rejected.has(lotId)) continue;
+    const own = named.filter((line) => line.lotId === lotId);
+    const holds = own.some(
+      (line) => line.disposition === "pending" || REJECTS.has(line.disposition),
+    );
+    if (holds) for (const line of own) out.add(line.id);
+  }
+  return out;
+}
+
+/** Applies the holds the NCR suggests. The route checked lot:hold. */
+export async function holdSuggestedLots(
+  context: PostingContext,
+  input: {
+    issue: { id: string; workspaceId: string; number: string };
+    userId: string;
+  },
+): Promise<void> {
+  const lines = await context.tx
+    .select({ lotId: qualityIssueLineTable.lotId })
+    .from(qualityIssueLineTable)
+    .where(
+      and(
+        eq(qualityIssueLineTable.issueId, input.issue.id),
+        or(
+          eq(qualityIssueLineTable.disposition, "pending"),
+          inArray(qualityIssueLineTable.disposition, [...REJECTS]),
+        ),
+      ),
+    );
+  await settleIssueLots(context, {
+    ...input,
+    lotIds: lines.map((line) => line.lotId),
+    mayHold: true,
+  });
 }

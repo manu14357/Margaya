@@ -73,6 +73,9 @@ export const API_KEY_AREAS = [
   "skill",
   "attendance",
   "schedule",
+  // What machines do now and did (P5-13). Read only: machine sources and
+  // their keys are managed in the app.
+  "machine_signal",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 
@@ -88,10 +91,15 @@ const areaActions = statement as unknown as Record<
   readonly string[]
 >;
 
+// Areas a key may only read, whatever level is asked for.
+const READ_ONLY_AREAS: ReadonlySet<ApiKeyArea> = new Set(["machine_signal"]);
+
 /** Every action of an area at a level ("write" is all of them). */
 export function actionsFor(area: ApiKeyArea, level: AreaLevel): string[] {
   const all = [...(areaActions[area] ?? [])];
-  return level === "write" ? all : all.filter((action) => action === "read");
+  return level === "write" && !READ_ONLY_AREAS.has(area)
+    ? all
+    : all.filter((action) => action === "read");
 }
 
 /** The stored permissions of a scope, or null for full, unlimited access. */

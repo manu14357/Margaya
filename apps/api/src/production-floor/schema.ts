@@ -30,6 +30,19 @@ const write = { acknowledgedWarnings: acknowledgedWarningsField, occurredAt };
 export const MAX_UNITS_PER_REPORT = 200;
 
 export const workspaceParam = z.object({ workspaceId: z.string() });
+export const workCenterParam = workspaceParam.extend({
+  workCenterId: z.string(),
+});
+export const machineDownBody = z
+  .object({
+    note: z.string().trim().min(1).max(500).openapi({
+      description: "What is wrong, in a few words.",
+    }),
+    failureModeId: z.string().min(1).nullable().optional().openapi({
+      description: "A failure mode from the Maintenance list, when known.",
+    }),
+  })
+  .openapi("MarkMachineDownInput");
 export const operationParam = workspaceParam.extend({
   operationId: z.string(),
 });
@@ -135,7 +148,7 @@ export const finishBody = z
     }),
     overrideReason: text(500).openapi({
       description:
-        "Finishes although pieces, a required step, an inspection or the instruction is missing. Needs work_order:update.",
+        "Finishes although pieces, a required step, an inspection or the instruction is missing. Needs work_order:update, and work_order:supervise when a required instruction is not finished.",
     }),
     ...write,
   })

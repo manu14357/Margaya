@@ -14,3 +14,14 @@ export const loadSampleDataBody = z
     }),
   })
   .openapi("LoadModuleSampleData");
+
+export const workspaceParam = z.object({ workspaceId: z.string() });
+
+export const loadSamplePlantBody = z
+  .object({
+    locale: z.string().max(20).optional().openapi({
+      description:
+        "Language of the sample names (a supported locale such as de-DE); the account's language when left out.",
+    }),
+  })
+  .openapi("LoadSamplePlant");

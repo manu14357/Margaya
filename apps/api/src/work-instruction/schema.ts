@@ -196,7 +196,7 @@ export const finishRunBody = z
       .optional()
       .openapi({
         description:
-          "Why it is finished with required steps open; needs work_order:update.",
+          "Why it is finished with required steps open; needs work_order:supervise.",
       }),
     occurredAt,
   })

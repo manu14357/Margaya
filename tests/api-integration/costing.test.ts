@@ -428,6 +428,95 @@ describe("time priced at the rate of its own day (00 rule 13)", () => {
     });
   });
 
+  it('keeps billable time without a cost rate as "No rate", then prices it once a rate covers the day', async () => {
+    const s = await scene();
+    await s.addRate(s.owner, {
+      kind: "bill",
+      subjectType: "default",
+      rateMinor: 10000,
+      validFrom: "2026-01-01",
+    });
+    // Allowed: logging billable time is never refused for a missing rate.
+    const billable = await s.logTime(
+      s.member,
+      "2026-03-05T09:00:00Z",
+      "2026-03-05T10:00:00Z",
+      { billable: true },
+    );
+    expect(billable.status).toBe(200);
+    // Plain time with no rate at all still posts nothing.
+    await s.logTime(s.member, "2026-03-06T09:00:00Z", "2026-03-06T10:00:00Z", {
+      billable: false,
+    });
+    const [row, ...rest] = await s.ledger();
+    expect(rest).toHaveLength(0);
+    expect(row).toMatchObject({
+      billable: true,
+      billAmountMinor: 10000,
+      amountMinor: 0,
+      rateId: null,
+      rateMinor: null,
+    });
+    const summaryPath = `/costing/project/${s.project.id}/summary`;
+    const summary = await (await s.call(s.owner, "GET", summaryPath)).json();
+    expect(summary).toMatchObject({
+      totalMinor: 0,
+      billableMinor: 10000,
+      unpricedSeconds: 7200,
+    });
+    const page = await (
+      await s.call(s.owner, "GET", `/costing/project/${s.project.id}/entries`)
+    ).json();
+    expect(page.entries).toMatchObject([{ noRate: true, amountMinor: 0 }]);
+    // Members never see costs, rate or not.
+    expect(
+      (
+        await s.call(
+          s.member,
+          "GET",
+          `/costing/project/${s.project.id}/entries`,
+        )
+      ).status,
+    ).toBe(403);
+
+    await s.addRate(s.owner, {
+      kind: "labour",
+      subjectType: "default",
+      rateMinor: 3000,
+      validFrom: "2026-01-01",
+    });
+    const priced = await s.call(
+      s.owner,
+      "POST",
+      `/costing/project/${s.project.id}/price-time`,
+    );
+    expect(priced.status).toBe(200);
+    expect(await priced.json()).toMatchObject({
+      totalMinor: 6000,
+      billableMinor: 10000,
+      unpricedSeconds: 0,
+    });
+    const after = await (
+      await s.call(s.owner, "GET", `/costing/project/${s.project.id}/entries`)
+    ).json();
+    // The no-rate row is reversed (it had no cost), the priced one replaces it.
+    expect(
+      after.entries.filter(
+        (entry: { reversedBy: string | null; reversesId: string | null }) =>
+          !entry.reversedBy && !entry.reversesId,
+      ),
+    ).toHaveLength(2);
+    expect(
+      after.entries.some(
+        (entry: {
+          noRate: boolean;
+          reversesId: string | null;
+          reversedBy: string | null;
+        }) => entry.noRate && !entry.reversesId && !entry.reversedBy,
+      ),
+    ).toBe(false);
+  });
+
   it("uses the workspace billable default when the logger doesn't say", async () => {
     const s = await scene();
     expect(

@@ -37,3 +37,31 @@ export const removedSampleDataSchema = z
     setup: moduleSetupSchema,
   })
   .openapi("RemovedModuleSampleData");
+
+export const samplePlantSchema = z
+  .object({
+    loaded: z.boolean(),
+    loadedAt: nullableResponseTimestamp,
+    recordCount: z.number().int().openapi({
+      description: "Records the load created that are still tracked",
+    }),
+    workOrderId: z.string().nullable().openapi({
+      description:
+        "The sample work order while it still exists (Production on at load)",
+    }),
+    itemId: z.string().nullable().openapi({
+      description: "The sample finished product while it still exists",
+    }),
+  })
+  .openapi("SamplePlant");
+
+export const removedSamplePlantSchema = z
+  .object({
+    removed: z.number().int(),
+    kept: z.number().int().openapi({
+      description:
+        "Sample records kept because people's own work uses them now; they stay as ordinary records",
+    }),
+    state: samplePlantSchema,
+  })
+  .openapi("RemovedSamplePlant");

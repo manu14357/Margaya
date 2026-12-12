@@ -923,6 +923,135 @@ describe("the lots an NCR names", () => {
     expect(open).toHaveLength(1);
   });
 
+  it("holds a lot only for someone with lot:hold, and else suggests it (P4-3)", async () => {
+    const s = await scene();
+    const itemId = await s.item("STEEL");
+    const a = await s.receive(itemId, "A", "10");
+    const b = await s.receive(itemId, "B", "10");
+    const member = await addWorkspaceMember(s.workspaceId, "member");
+    const viewer = await addWorkspaceMember(s.workspaceId, "viewer");
+    const created = await ok(
+      await s.at(member, "POST", issuePath(s), {
+        projectId: s.project.id,
+        title: "Cracks",
+        severity: "major",
+        source: "internal",
+        lines: [{ description: "Cracked", lotId: a }],
+      }),
+    );
+    const issue = (created.issue ?? created) as Json;
+    // A member writes NCRs but may not hold lots: the hold is only suggested.
+    expect(await statusOf(a)).toBe("available");
+    expect(await db.$count(lotHoldTable)).toBe(0);
+    expect(issue.lineItems[0]).toMatchObject({ holdSuggested: true });
+    const holdPath = `/quality/issue/${issue.id}/hold-lots`;
+    expect((await s.at(member, "POST", holdPath)).status).toBe(403);
+    expect((await s.at(viewer, "POST", holdPath)).status).toBe(403);
+    // Another line by the member: suggested too.
+    const added = await ok(
+      await s.at(member, "POST", `/quality/issue/${issue.id}/lines`, {
+        description: "Also cracked",
+        lotId: b,
+      }),
+    );
+    expect(
+      (added.lineItems as Json[]).map((line) => line.holdSuggested),
+    ).toEqual([true, true]);
+    expect(await statusOf(b)).toBe("available");
+
+    // Someone who may hold lots applies it, once however often asked.
+    const held = await ok(await s.at(s.owner, "POST", holdPath));
+    expect(
+      (held.lineItems as Json[]).every((line) => !line.holdSuggested),
+    ).toBe(true);
+    await ok(await s.at(s.owner, "POST", holdPath));
+    expect([await statusOf(a), await statusOf(b)]).toEqual([
+      "on_hold",
+      "on_hold",
+    ]);
+    expect(await db.$count(lotHoldTable)).toBe(2);
+    expect((await s.get(`/lots/${a}`)).holds).toMatchObject([
+      { source: "quality", sourceNumber: issue.number },
+    ]);
+    // The owner names a lot: held at once, nothing to suggest.
+    const c = await s.receive(itemId, "C", "10");
+    const third = await ok(
+      await s.at(s.owner, "POST", `/quality/issue/${issue.id}/lines`, {
+        description: "Owner's find",
+        lotId: c,
+      }),
+    );
+    expect(await statusOf(c)).toBe("on_hold");
+    expect(
+      (third.lineItems as Json[]).find((line) => line.lotId === c)
+        ?.holdSuggested,
+    ).toBe(false);
+  });
+
+  it("lets the lot follow the latest decision, but never frees what something else holds (P4-4)", async () => {
+    const s = await scene();
+    const itemId = await s.item("STEEL");
+    const a = await s.receive(itemId, "A", "10");
+    const make = async (title: string, lotId: string) => {
+      const made = await ok(
+        await s.at(s.owner, "POST", issuePath(s), {
+          projectId: s.project.id,
+          title,
+          severity: "major",
+          source: "internal",
+          lines: [{ description: title, lotId }],
+        }),
+      );
+      const issue = (made.issue ?? made) as Json;
+      const lineId = issue.lineItems[0].id as string;
+      return async (disposition: string) =>
+        ok(
+          await s.at(
+            s.owner,
+            "PUT",
+            `/quality/issue/${issue.id}/lines/${lineId}/disposition`,
+            { disposition },
+          ),
+        );
+    };
+    const first = await make("Cracks", a);
+    expect(await statusOf(a)).toBe("on_hold");
+    await first("scrap");
+    expect(await statusOf(a)).toBe("rejected");
+    // The board changed its mind: the lot follows.
+    await first("use_as_is");
+    expect(await statusOf(a)).toBe("available");
+    await first("return_to_supplier");
+    expect(await statusOf(a)).toBe("rejected");
+    await first("pending");
+    expect(await statusOf(a)).toBe("on_hold");
+    await first("scrap");
+    expect(await statusOf(a)).toBe("rejected");
+
+    // A second NCR rejects the same lot: the first changing its mind leaves
+    // it rejected; when the second changes too, the lot is free.
+    const second = await make("Porosity", a);
+    await second("scrap");
+    await first("rework");
+    expect(await statusOf(a)).toBe("rejected");
+    await second("use_as_is");
+    expect(await statusOf(a)).toBe("available");
+
+    // A hold of its own keeps the lot on hold when the NCR lets go.
+    await s.send(`/lots/${a}/hold`, { reason: "Certificate missing" });
+    await second("scrap");
+    expect(await statusOf(a)).toBe("rejected");
+    await second("concession");
+    expect(await statusOf(a)).toBe("on_hold");
+
+    // A lot a person rejected stays rejected whatever an NCR decides.
+    const b = await s.receive(itemId, "B", "10");
+    await s.send(`/lots/${b}/reject`, { reason: "Wrong alloy" });
+    const third = await make("Check", b);
+    await third("use_as_is");
+    expect(await statusOf(b)).toBe("rejected");
+  });
+
   it("tells what an NCR says only to people who may open it", async () => {
     const s = await scene();
     const itemId = await s.item("STEEL");

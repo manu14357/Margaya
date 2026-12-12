@@ -131,8 +131,9 @@ export type LabourPosting = {
   userId: string | null;
   entryDate: string;
   seconds: number;
-  rateMinor: number;
-  rateId: string;
+  /** Null: billable time with no cost rate that day ("No rate", cost 0). */
+  rateMinor: number | null;
+  rateId: string | null;
   amountMinor: number;
   billable: boolean;
   billRateMinor: number | null;

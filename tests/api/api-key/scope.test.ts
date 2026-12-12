@@ -124,4 +124,20 @@ describe("API key scopes", () => {
       expect(projectScopedWorkspaceRouteAllowed(method, path)).toBe(false);
     }
   });
+
+  it("offers items and machines as areas, machines read only", () => {
+    const stored = encodeScope({
+      access: "custom",
+      areas: { item: "write", machine_signal: "write" },
+    });
+    expect(stored?.item).toEqual(["create", "read", "update", "delete"]);
+    expect(stored?.machine_signal).toEqual(["read"]);
+    expect(areasOf(decodeScope(stored).permissions)).toEqual({
+      item: "write",
+      machine_signal: "read",
+    });
+    const reader = encodeScope({ access: "read" });
+    expect(reader?.machine_signal).toEqual(["read"]);
+    expect(reader?.item).toEqual(["read"]);
+  });
 });

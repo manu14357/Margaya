@@ -9,7 +9,7 @@ import {
   type WorkWindow,
 } from "../calendar/windows";
 import db from "../database";
-import { absencesBetween } from "../people/service";
+import { absencesBetween, workProfiles } from "../people/service";
 import { loadClosures } from "./closures";
 import { group } from "./group";
 import { loadScheduleSettings } from "./load";
@@ -43,8 +43,8 @@ export async function readCapacity(
     from,
     to,
   });
-  const [settings, closures, booked, assignments, absences] = await Promise.all(
-    [
+  const [settings, closures, booked, assignments, absences, profiles] =
+    await Promise.all([
       loadScheduleSettings(db, workspaceId),
       loadClosures(db, {
         workspaceId,
@@ -62,8 +62,8 @@ export async function readCapacity(
         from: addDays(first, -1),
         to: addDays(end, 1),
       }),
-    ],
-  );
+      workProfiles(db, workspaceId),
+    ]);
   const bars = group(booked, ({ workCenterId }) => workCenterId);
   const staffed = group(assignments, ({ workCenterId }) => workCenterId);
   const away = group(absences, ({ userId }) => userId);
@@ -85,6 +85,7 @@ export async function readCapacity(
           center,
           places.calendars,
           away.get(assignment.userId) ?? [],
+          profiles.get(assignment.userId)?.shiftId ?? null,
         ),
       ),
     }));

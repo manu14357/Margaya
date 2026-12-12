@@ -27,6 +27,10 @@ export const workspaceIdParam = z.object({
   workspaceId: id("The workspace's id."),
 });
 export const issueIdParam = z.object({ issueId: id("The NCR's id.") });
+export const issueTemplateIdParam = z.object({
+  workspaceId: id("The workspace's id."),
+  templateId: id("The NCR template's id."),
+});
 export const issueTypeIdParam = z.object({
   typeId: id("The NCR type's id."),
 });
@@ -91,6 +95,40 @@ export const updateIssueTypeBody = z
   })
   .openapi("UpdateQualityIssueType");
 
+// --- Templates -------------------------------------------------------------
+
+const templateFields = {
+  title: z.string().trim().max(TITLE_MAX).nullable().optional().openapi({
+    description: "The title a new NCR task gets.",
+  }),
+  description: z.string().max(TEXT_MAX).nullable().optional(),
+  source: z.enum(ISSUE_SOURCES).nullable().optional(),
+  severity: z.enum(ISSUE_SEVERITIES).nullable().optional(),
+  issueTypeId: z.string().min(1).nullable().optional().openapi({
+    description: "A live NCR type of the workspace.",
+  }),
+  lineDescription: z
+    .string()
+    .trim()
+    .max(SHORT_MAX)
+    .nullable()
+    .optional()
+    .openapi({
+      description: "The affected material line a new NCR starts with.",
+    }),
+};
+
+export const createIssueTemplateBody = z
+  .object({ name: z.string().trim().min(1).max(NAME_MAX), ...templateFields })
+  .openapi("CreateQualityIssueTemplate");
+
+export const updateIssueTemplateBody = z
+  .object({
+    name: z.string().trim().min(1).max(NAME_MAX).optional(),
+    ...templateFields,
+  })
+  .openapi("UpdateQualityIssueTemplate");
+
 // --- Issues ----------------------------------------------------------------
 
 // Owner and due date go on the task: the NCR's own, or an action's sub-task.
@@ -120,6 +158,10 @@ const issueFields = {
 
 export const createIssueBody = z
   .object({
+    templateId: z.string().min(1).optional().openapi({
+      description:
+        "An NCR template of the workspace: what the body leaves out (title, description, source, severity, type, the first material line) comes from it.",
+    }),
     taskId: z.string().min(1).optional().openapi({
       description:
         "Attach the NCR to this existing task (one NCR per task). Leave it out to open a new task in projectId.",

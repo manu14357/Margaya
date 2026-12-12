@@ -204,5 +204,6 @@ export const peopleSettingsSchema = z
     forgotClockOutHours: z.number().int(),
     weekSignOff: z.boolean(),
     skillNoticeDays: z.number().int(),
+    overtimePer: z.enum(["week", "day"]),
   })
   .openapi("PeopleSettings");

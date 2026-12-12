@@ -4,6 +4,7 @@ import { purchaseOrderLineTable } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
 import { isValidDateString } from "../utils/calendar-date";
 import type { PostingContext } from "../utils/posting";
+import { publishOrderEvent } from "./action";
 import {
   announceOrder,
   lastRevision,
@@ -215,6 +216,14 @@ export async function acknowledgeOrder(
     ...(note ? { note } : {}),
   });
   announceOrder(context, order);
+  // The supplier's name stays out: only that it was confirmed, and when.
+  publishOrderEvent(
+    context,
+    "purchase_order.confirmed",
+    order,
+    input.userId ?? null,
+    { revision: order.revision },
+  );
   if (!input.userId) {
     context.afterCommit(() => notifyOrderConfirmed(order, name));
   }

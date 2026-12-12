@@ -24,8 +24,14 @@ import {
   siteTable,
   unitTable,
 } from "../database/schema";
-import { availableSum, onHandSum, stockLevels } from "../inventory/balances";
+import {
+  availableSumOn,
+  expiredSumOn,
+  onHandSum,
+  stockLevels,
+} from "../inventory/balances";
 import type { CellValue } from "../task-export/encoders/cell";
+import { workspaceToday } from "../utils/timezone";
 import { decodeCursor, encodeCursor } from "./cursor";
 import { binPathSql } from "./locations";
 import { numberCell } from "./movements";
@@ -191,6 +197,10 @@ export async function listStock(
         onHand: own.reduce((sum, level) => addDecimal(sum, level.onHand), "0"),
         available: own.reduce(
           (sum, level) => addDecimal(sum, level.available),
+          "0",
+        ),
+        expired: own.reduce(
+          (sum, level) => addDecimal(sum, level.expired),
           "0",
         ),
         minQuantity:
@@ -451,12 +461,14 @@ export async function itemStock(input: {
     )
     .limit(1);
   if (!item) throw new HTTPException(404, { message: STOCK_ITEM_NOT_FOUND });
+  const today = await workspaceToday(workspaceId);
   const [totals, bins, settings] = await Promise.all([
     db
       .select({
         siteId: inventoryBalanceTable.siteId,
         onHand: onHandSum,
-        available: availableSum,
+        available: availableSumOn(today),
+        expired: expiredSumOn(today),
       })
       .from(inventoryBalanceTable)
       .leftJoin(
@@ -470,7 +482,8 @@ export async function itemStock(input: {
       .select({
         siteId: inventoryBalanceTable.siteId,
         onHand: onHandSum,
-        available: availableSum,
+        available: availableSumOn(today),
+        expired: expiredSumOn(today),
         binId: registerItemTable.id,
         code: registerItemTable.code,
         name: registerItemTable.name,
@@ -525,6 +538,7 @@ export async function itemStock(input: {
     return {
       onHand: addDecimal(row?.onHand ?? "0", "0"),
       available: addDecimal(row?.available ?? "0", "0"),
+      expired: addDecimal(row?.expired ?? "0", "0"),
     };
   };
   return {
@@ -540,6 +554,7 @@ export async function itemStock(input: {
     },
     onHand: totals.reduce((sum, row) => addDecimal(sum, row.onHand), "0"),
     available: totals.reduce((sum, row) => addDecimal(sum, row.available), "0"),
+    expired: totals.reduce((sum, row) => addDecimal(sum, row.expired), "0"),
     sites: sites
       // An archived site matters only while something is left there.
       .filter(
@@ -570,6 +585,7 @@ export async function itemStock(input: {
               : null,
             onHand: addDecimal(row.onHand, "0"),
             available: addDecimal(row.available, "0"),
+            expired: addDecimal(row.expired, "0"),
           })),
         settings: settings.get(site.id) ?? null,
       })),

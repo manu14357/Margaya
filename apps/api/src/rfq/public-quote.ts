@@ -6,6 +6,7 @@ import {
   supplierQuoteLineTable,
   supplierQuoteTable,
   supplierTable,
+  userTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
 import { currencyAmount, currencyDigits } from "../purchase-order/money";
@@ -39,8 +40,9 @@ import { SUPPLIER_MAY_ANSWER } from "./status";
 
 // The supplier's side of a quote, reached with a link and no account. It
 // reads and writes one quote: never the request's other suppliers, the
-// internal notes, what was chosen, or who works here. A cancelled quote
-// answers the same 404 as an unknown link.
+// internal notes or what was chosen. Of the people here it names only the
+// buyer, as the order page does, so the supplier knows whom to ask. A
+// cancelled quote answers the same 404 as an unknown link.
 
 type QuoteState = {
   quote: QuoteRow;
@@ -74,6 +76,13 @@ async function viewOf(executor: Executor, state: QuoteState) {
     .select({ name: supplierTable.name })
     .from(supplierTable)
     .where(eq(supplierTable.id, quote.supplierId));
+  const buyerId = rfq?.createdBy ?? quote.createdBy;
+  const [buyer] = buyerId
+    ? await executor
+        .select({ name: userTable.name })
+        .from(userTable)
+        .where(eq(userTable.id, buyerId))
+    : [];
   const { items, units } = await lineNames(executor, lines);
   const asked = rfq ? await loadRfqLines(executor, rfq.id) : [];
   const notes = new Map(asked.map((line) => [line.id, line.note]));
@@ -81,6 +90,7 @@ async function viewOf(executor: Executor, state: QuoteState) {
   return {
     company,
     supplierName: supplier?.name ?? "",
+    buyerName: buyer?.name ?? null,
     number: rfq?.number ?? quote.number,
     title: rfq?.title ?? null,
     note: rfq?.supplierNotes ?? null,

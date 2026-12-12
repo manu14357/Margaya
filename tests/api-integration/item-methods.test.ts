@@ -638,7 +638,7 @@ describe("components that change under a BOM", () => {
     });
   });
 
-  it("asks before a unit change on a used item, then carries the lines; blocks converted lines", async () => {
+  it("refuses a unit change while BOMs use the item, and names them", async () => {
     const s = await scene();
     const steel = await s.item("Steel", { supply: "buy" });
     const top = await s.item("Top");
@@ -649,31 +649,28 @@ describe("components that change under a BOM", () => {
         unitId: s.units.kilogram.id,
         acknowledgedWarnings,
       });
-    const asked = await toKg();
-    expect(asked.status).toBe(409);
-    expect((await asked.json()).problems[0]).toMatchObject({
-      code: "item_unit_in_use",
-      values: { lines: 1, parents: 1 },
-    });
-    await s.ok(toKg(["item_unit_in_use"]));
-    expect(await lineOf(draft)).toMatchObject({
-      unitId: s.units.kilogram.id,
-      conversionFactor: null,
-    });
+    // Acknowledging changes nothing: it is a refusal, not a warning.
+    for (const ack of [undefined, ["item_unit_in_boms"]]) {
+      const refused = await toKg(ack);
+      expect(refused.status).toBe(422);
+      expect((await refused.json()).problems[0]).toMatchObject({
+        code: "item_unit_in_boms",
+        severity: "block",
+        values: { lines: 1, parents: 1, boms: top.number, more: 0 },
+      });
+    }
+    expect(await lineOf(draft)).toMatchObject({ conversionFactor: null });
+    const [unchanged] = await db
+      .select({ unitId: itemTable.unitId })
+      .from(itemTable)
+      .where(eq(itemTable.id, steel.id));
+    expect(unchanged.unitId).not.toBe(s.units.kilogram.id);
 
-    await s.ok(
-      s.addLine(draft, steel.id, {
-        quantity: "500",
-        unitId: s.units.gram.id,
-        conversionFactor: "0.001",
-      }),
-    );
-    const blocked = await s.call(s.owner, "PATCH", `/item/${steel.id}`, {
-      unitId: s.units.each.id,
-      acknowledgedWarnings: ["item_unit_in_use"],
-    });
-    expect(blocked.status).toBe(422);
-    expect((await blocked.json()).problems[0].code).toBe("item_unit_converted");
+    // Out of every BOM, the unit may change.
+    await db
+      .delete(itemMethodLineTable)
+      .where(eq(itemMethodLineTable.methodId, draft));
+    await s.ok(toKg());
   });
 
   it("warns for an obsolete component, and before retiring one still in use", async () => {
@@ -760,6 +757,52 @@ describe("components that change under a BOM", () => {
     expect(
       (await s.ok(s.call(s.owner, "GET", `/item/${revA.id}`))).outdatedBomLines,
     ).toBe(0);
+  });
+
+  it("releases and uses the revision in BOMs in one step when asked, and only then", async () => {
+    const s = await scene();
+    const plate = await s.item("Plate", {
+      supply: "buy",
+      revisionStatus: "released",
+    });
+    const top = await s.item("Top");
+    const topV1 = await s.draft(top.id);
+    await s.ok(s.addLine(topV1, plate.id));
+    await s.ok(s.activate(topV1));
+    const revise = async () =>
+      (await s.ok(s.call(s.owner, "POST", `/item/${plate.id}/revisions`, {})))
+        .item;
+    const revA = await revise();
+    // The draft counts what the release dialog's box would move.
+    expect(
+      (await s.ok(s.call(s.owner, "GET", `/item/${revA.id}`))).outdatedBomLines,
+    ).toBe(1);
+    // A member can't release, box or no box; nothing moved.
+    expect(
+      (
+        await s.call(s.member, "POST", `/item/${revA.id}/release`, {
+          useInBoms: true,
+        })
+      ).status,
+    ).toBe(403);
+    expect((await lineOf(topV1))?.componentItemId).toBe(plate.id);
+
+    // Box off: released, the BOM keeps the older revision.
+    await s.ok(
+      s.call(s.owner, "POST", `/item/${revA.id}/release`, { useInBoms: false }),
+    );
+    expect((await lineOf(topV1))?.componentItemId).toBe(plate.id);
+
+    // Box on: released and moved together, with no second question.
+    const revB = await revise();
+    const released = await s.ok(
+      s.call(s.owner, "POST", `/item/${revB.id}/release`, { useInBoms: true }),
+    );
+    expect(released).toMatchObject({
+      revisionStatus: "released",
+      outdatedBomLines: 0,
+    });
+    expect((await lineOf(topV1))?.componentItemId).toBe(revB.id);
   });
 });
 

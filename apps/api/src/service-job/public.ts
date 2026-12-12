@@ -3,6 +3,7 @@ import type { MiddlewareHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { sharedFiles } from "../customer/shared-files";
 import { openPortalFile } from "../customer-portal/files";
+import { makerStillMay } from "../customer-portal/scope";
 import db from "../database";
 import { customerTable, serviceUnitTable } from "../database/schema";
 import {
@@ -301,6 +302,19 @@ async function jobOf(link: ShareLinkRow): Promise<ServiceJobRow> {
   return job;
 }
 
+/**
+ * What making each link needed: sharing the status page, or sending the
+ * estimate. Its maker must still have it, and still see the job's project,
+ * each time the link opens; else the neutral 404.
+ */
+const MAKER_RIGHTS: Record<
+  "service_status" | "service_estimate",
+  Record<string, string[]>
+> = {
+  service_status: { service_job: ["read", "update"] },
+  service_estimate: { service_job: ["read", "bill"], sales_price: ["read"] },
+};
+
 async function openLink(
   token: string | undefined,
   kind: "service_status" | "service_estimate",
@@ -308,7 +322,11 @@ async function openLink(
 ) {
   const link = await resolveShareLink(token, kind);
   await enforceRateLimits([[limit, link.id]]);
-  return { link, job: await jobOf(link) };
+  const job = await jobOf(link);
+  if (!(await makerStillMay(link, MAKER_RIGHTS[kind], job.projectId))) {
+    throw shareLinkUnavailable();
+  }
+  return { link, job };
 }
 
 const filesOf = (job: ServiceJobRow) =>

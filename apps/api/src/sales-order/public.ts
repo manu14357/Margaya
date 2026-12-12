@@ -2,6 +2,7 @@ import { roundDecimal } from "@margaya/apps";
 import { and, desc, eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import { openPortalFile, portalFiles } from "../customer-portal/files";
+import { makerShowsPrices, makerStillMay } from "../customer-portal/scope";
 import db from "../database";
 import { customerTable, inventoryDocumentTable } from "../database/schema";
 import {
@@ -176,6 +177,9 @@ const getFileRoute = createRoute({
   },
 });
 
+/** What making the link needed; its maker must still have it at each open. */
+const SHARE_RIGHTS = { sales_order: ["read", "confirm"] };
+
 /** The order behind a link; the same 404 when it is not for showing. */
 async function sharedOrder(link: ShareLinkRow): Promise<OrderRow> {
   const order = await loadOrder(db, link.workspaceId, link.recordId).catch(
@@ -184,6 +188,7 @@ async function sharedOrder(link: ShareLinkRow): Promise<OrderRow> {
   if (!order?.confirmedAt || order.status === "cancelled") {
     throw shareLinkUnavailable();
   }
+  if (!(await makerStillMay(link, SHARE_RIGHTS))) throw shareLinkUnavailable();
   return order;
 }
 
@@ -206,7 +211,8 @@ async function filesOf(link: ShareLinkRow, order: OrderRow) {
 
 async function orderPage(link: ShareLinkRow) {
   const order = await sharedOrder(link);
-  const prices = link.showPrices;
+  // Prices go as soon as the link's maker may no longer see them.
+  const prices = await makerShowsPrices(link);
   const lines = await loadOrderLines(db, order.id);
   const [company, described, [customer], shipments, files] = await Promise.all([
     publicCompany(db, link.workspaceId),

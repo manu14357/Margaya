@@ -5,7 +5,12 @@ import {
   recordPdfDocuments,
 } from "../app-record/registry";
 import db from "../database";
-import { userTable, workspaceTable } from "../database/schema";
+import {
+  userTable,
+  workspaceCompanyProfileTable,
+  workspaceTable,
+} from "../database/schema";
+import { toPdfPaper, workspacePaperSize } from "./paper";
 import { defaultPaper, pdfFileName, renderPdf } from "./render";
 import type { PdfPaper } from "./spec";
 import { pdfLocale } from "./text";
@@ -25,14 +30,33 @@ export function findRecordPdfDocument(
   );
 }
 
-/** The workspace's name and time zone, printed in footers. */
+/**
+ * The workspace's name and time zone, printed in footers, and the paper its
+ * documents print on (Settings → General; null while it has no locale, then
+ * the reader's language decides).
+ */
 export async function workspacePrintInfo(workspaceId: string) {
   const [row] = await db
-    .select({ name: workspaceTable.name, timeZone: workspaceTable.timezone })
+    .select({
+      name: workspaceTable.name,
+      timeZone: workspaceTable.timezone,
+      paperSize: workspaceCompanyProfileTable.paperSize,
+    })
     .from(workspaceTable)
+    .leftJoin(
+      workspaceCompanyProfileTable,
+      eq(workspaceCompanyProfileTable.workspaceId, workspaceTable.id),
+    )
     .where(eq(workspaceTable.id, workspaceId))
     .limit(1);
-  return { name: row?.name ?? "", timeZone: row?.timeZone || "UTC" };
+  const timeZone = row?.timeZone || "UTC";
+  return {
+    name: row?.name ?? "",
+    timeZone,
+    paper: toPdfPaper(
+      workspacePaperSize({ paperSize: row?.paperSize, timeZone }),
+    ),
+  };
 }
 
 /** A person's saved interface language, for PDFs made outside a request. */
@@ -60,7 +84,7 @@ export async function renderRecordPdf(input: {
     locale: input.locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,
-    paper: input.paper ?? defaultPaper(input.locale),
+    paper: input.paper ?? workspace.paper ?? defaultPaper(input.locale),
   });
   return { bytes, fileName: pdfFileName(spec.fileName) };
 }

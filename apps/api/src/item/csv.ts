@@ -100,7 +100,7 @@ const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "tracking", aliases: ["tracking_type"] },
   { key: "category", aliases: ["group", "item_group"] },
   { key: "status", aliases: ["revision_status"] },
-  { key: "active" },
+  { key: "active", yesNo: true },
   { key: "external_ref", aliases: ["external_id", "external_reference"] },
   { key: "external_url", aliases: ["external_link", "link", "url"] },
 ];

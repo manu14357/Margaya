@@ -348,6 +348,57 @@ async function scene() {
     status: "submitted",
     userId: user,
   };
+  const onPurchaseOrder = {
+    workspaceId: s.workspaceId,
+    purchaseOrderId: "po-1",
+    number: "PO-00001",
+    projectId: null,
+    userId: user,
+  };
+  const onSupplier = {
+    workspaceId: s.workspaceId,
+    supplierId: "sup-1",
+    number: "SU-00001",
+    userId: user,
+  };
+  const onItem = {
+    workspaceId: s.workspaceId,
+    itemId: "item-1",
+    number: "IT-00001",
+    revision: "A",
+    userId: user,
+  };
+  const onStockDocument = {
+    workspaceId: s.workspaceId,
+    documentId: "doc-1",
+    number: "SD-00001",
+    kind: "receipt",
+    status: "posted",
+    siteId: "site-1",
+    toSiteId: null,
+    itemIds: ["item-1"],
+    userId: user,
+  };
+  const onCount = {
+    workspaceId: s.workspaceId,
+    countId: "count-1",
+    number: "SC-00001",
+    siteId: "site-1",
+    userId: user,
+  };
+  const onRecord = {
+    workspaceId: s.workspaceId,
+    recordType: "purchase_order",
+    recordId: "po-1",
+    userId: user,
+  };
+  const onMaintenance = {
+    workspaceId: s.workspaceId,
+    orderId: "mo-1",
+    taskId: task.id,
+    projectId,
+    userId: user,
+  };
   const payloads: Record<string, Record<string, unknown>> = {
     "project.features_updated": {
       projectId,
@@ -803,6 +854,94 @@ async function scene() {
       since: "2026-12-04T08:30:00.000Z",
       userId: null,
     },
+    // Manufacturing records (P3-9, E-10). A money field put in on purpose
+    // must never come out.
+    "purchase_order.created": {
+      ...onPurchaseOrder,
+      supplierId: "sup-1",
+      total: "1250.00",
+    },
+    "purchase_order.status_changed": {
+      ...onPurchaseOrder,
+      from: "draft",
+      to: "released",
+    },
+    "purchase_order.sent": { ...onPurchaseOrder, revision: 1 },
+    "purchase_order.confirmed": {
+      ...onPurchaseOrder,
+      revision: 1,
+      userId: null,
+    },
+    "purchase_order.deleted": onPurchaseOrder,
+    "supplier.created": onSupplier,
+    "supplier.updated": { ...onSupplier, changed: ["name"] },
+    "supplier.status_changed": {
+      ...onSupplier,
+      from: "active",
+      to: "pending",
+      action: "submit",
+    },
+    "supplier.deleted": onSupplier,
+    "item.created": { ...onItem, kind: "part" },
+    "item.updated": { ...onItem, changed: ["name"], standardCost: "9.5" },
+    "item.deleted": onItem,
+    "item.revision_created": { ...onItem, fromItemId: "item-0" },
+    "item.status_changed": { ...onItem, from: "draft", to: "released" },
+    "item_method.activated": {
+      workspaceId: s.workspaceId,
+      itemId: "item-1",
+      methodId: "method-1",
+      version: 2,
+      archivedMethodId: "method-0",
+      userId: user,
+    },
+    "item_method.updated": {
+      workspaceId: s.workspaceId,
+      itemId: "item-1",
+      methodId: "method-1",
+      userId: user,
+    },
+    "inventory.document_posted": onStockDocument,
+    "inventory.document_voided": { ...onStockDocument, status: "voided" },
+    "inventory.document_corrected": onStockDocument,
+    "inventory.transfer_shipped": {
+      ...onStockDocument,
+      kind: "transfer",
+      toSiteId: "site-2",
+    },
+    "inventory.count_posted": { ...onCount, lines: 4, changed: 1 },
+    "inventory.count_cancelled": onCount,
+    "record.task_linked": { ...onRecord, taskId: task.id, projectId },
+    "record.task_unlinked": { ...onRecord, taskId: task.id, projectId },
+    "record.file_added": { ...onRecord, fileId: "file-1", kind: "drawing" },
+    "record.file_removed": { ...onRecord, fileId: "file-1" },
+    "record.comment_added": { ...onRecord, commentId: "rc-1" },
+    "record.comment_updated": { ...onRecord, commentId: "rc-1" },
+    "record.comment_deleted": { ...onRecord, commentId: "rc-1" },
+    "maintenance.order_created": {
+      ...onMaintenance,
+      source: "manual",
+      impact: "down",
+      fromFloor: true,
+    },
+    "maintenance.order_updated": { ...onMaintenance, changed: ["dueDate"] },
+    "maintenance.order_status_changed": {
+      ...onMaintenance,
+      from: "open",
+      to: "completed",
+    },
+    "maintenance.order_completed": onMaintenance,
+    "maintenance.order_deleted": { ...onMaintenance, number: "MO-0001" },
+    "maintenance.work_center_down": {
+      workspaceId: s.workspaceId,
+      workCenterId: "wc-1",
+      userId: user,
+    },
+    "maintenance.work_center_up": {
+      workspaceId: s.workspaceId,
+      workCenterId: "wc-1",
+      userId: null,
+    },
   };
   return { s, webhook, projectId, payloads, task, page, quality };
 }
@@ -1018,6 +1157,14 @@ describe("every mapped internal event", () => {
         "sales_invoice",
         "service_unit",
         "service_return",
+        "purchase_order",
+        "supplier",
+        "item",
+        "item_method",
+        "stock_document",
+        "stock_count",
+        "record",
+        "work_center",
       ];
       expect(body.project?.id ?? null, internal).toBe(
         shared.includes(source?.entity ?? "") ? null : projectId,
@@ -1269,6 +1416,33 @@ describe("every mapped internal event", () => {
       data: { id: "wc-1", state: "down" },
       changes: { state: { old: "running", new: "down" } },
     });
+    // Manufacturing records carry ids, numbers and statuses, never money.
+    expect(results.get("purchase_order.created")).toMatchObject({
+      event: "purchase_order.created",
+      data: { id: "po-1", number: "PO-00001", supplierId: "sup-1" },
+    });
+    expect(results.get("purchase_order.status_changed")?.data).toMatchObject({
+      from: "draft",
+      to: "released",
+    });
+    expect(results.get("item.updated")?.data).toMatchObject({
+      id: "item-1",
+      changed: ["name"],
+    });
+    expect(results.get("purchase_order.confirmed")?.actor).toBeNull();
+    expect(results.get("maintenance.order_created")?.data).toMatchObject({
+      id: "mo-1",
+      impact: "down",
+    });
+    for (const name of [
+      "purchase_order.created",
+      "item.updated",
+      "inventory.document_posted",
+    ]) {
+      const text = JSON.stringify(results.get(name));
+      expect(text, name).not.toMatch(/total|cost|price|1250|9\.5/i);
+    }
+
     expect(results.get("lot.recall_opened")?.data).toEqual({
       id: "recall-1",
       number: "RC-00001",

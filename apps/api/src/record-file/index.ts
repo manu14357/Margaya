@@ -16,6 +16,7 @@ import {
   jsonResponse,
 } from "../openapi";
 import { deviceOpensFilesOf } from "../shared-device/scope";
+import { storageReadError } from "../storage/read-errors";
 import { getPrivateObject } from "../storage/s3";
 import {
   assetResponseType,
@@ -207,6 +208,9 @@ const downloadRoute = createRoute({
       content: { "*/*": { schema: { type: "string", format: "binary" } } },
     },
     ...ERRORS,
+    503: errorResponse(
+      "File storage can't be reached; try again after Retry-After seconds",
+    ),
   },
 });
 
@@ -547,8 +551,8 @@ const recordFile = apiRouter<Variables>()
     let object: Awaited<ReturnType<typeof getPrivateObject>>;
     try {
       object = await getPrivateObject(row.modelWebKey);
-    } catch {
-      throw new HTTPException(404, { message: NO_WEB_MODEL });
+    } catch (error) {
+      throw storageReadError(error, NO_WEB_MODEL);
     }
     // Stored gzipped; unpacked for a download or a client without gzip.
     const download = c.req.valid("query").download;
@@ -593,8 +597,8 @@ const recordFile = apiRouter<Variables>()
     if (!row.modelPosterKey) throw missing();
     const { fresh, headers } = madeFileHeaders(c, row);
     if (fresh) return c.body(null, 304, headers);
-    const object = await getPrivateObject(row.modelPosterKey).catch(() => {
-      throw missing();
+    const object = await getPrivateObject(row.modelPosterKey).catch((error) => {
+      throw storageReadError(error, missing().message);
     });
     return new Response(object.body as BodyInit, {
       headers: { ...headers, "Content-Type": "image/png" },
@@ -606,8 +610,8 @@ const recordFile = apiRouter<Variables>()
     let object: Awaited<ReturnType<typeof getPrivateObject>>;
     try {
       object = await getPrivateObject(row.objectKey);
-    } catch {
-      throw new HTTPException(404, { message: "File object not found" });
+    } catch (error) {
+      throw storageReadError(error, "File object not found");
     }
     const stored =
       (object.contentType || row.mimeType)

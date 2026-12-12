@@ -112,3 +112,36 @@ export async function portalScope(link: ShareLinkRow): Promise<PortalScope> {
     maker: { reads: maker.reads, projectsOut: maker.projectsOut },
   };
 }
+
+/**
+ * A link to one order or one job, opened again: may the person who made it
+ * still do what making it needed? Their rights are read now, every time, so
+ * a link stops (the neutral 404) as soon as they leave, lose the right, or
+ * the job's project goes out of their sight. A link nobody made opens
+ * nothing.
+ */
+export async function makerStillMay(
+  link: Pick<ShareLinkRow, "workspaceId" | "createdBy">,
+  needed: PermissionMap,
+  projectId?: string | null,
+): Promise<boolean> {
+  const { workspaceId, createdBy } = link;
+  if (!createdBy) return false;
+  const statements = await memberStatements(workspaceId, createdBy);
+  if (!statements || !satisfies(statements, needed)) return false;
+  if (!projectId) return true;
+  const [hidden, capped] = await Promise.all([
+    hiddenProjectIds(createdBy, workspaceId),
+    projectsCappedForUser(createdBy, workspaceId, [needed]),
+  ]);
+  return !hidden.includes(projectId) && !capped.includes(projectId);
+}
+
+/** Prices on a single record's link: the link says so, and its maker still sees them. */
+export async function makerShowsPrices(
+  link: Pick<ShareLinkRow, "workspaceId" | "createdBy" | "showPrices">,
+): Promise<boolean> {
+  return (
+    link.showPrices && (await makerStillMay(link, { sales_price: ["read"] }))
+  );
+}

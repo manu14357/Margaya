@@ -1,4 +1,5 @@
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { workspaceKindSchema } from "./kind-schema";
 import { MEMBER_EMAIL_VISIBILITIES } from "./member-emails";
 
 export const workspaceMemberSchema = z
@@ -75,6 +76,7 @@ export const workspaceSettingsSchema = z
       description:
         "Who sees other members' email addresses: everyone in the workspace (the default), or admins only (those whose role grants member:update). Everyone always sees their own.",
     }),
+    kind: workspaceKindSchema,
   })
   .openapi("WorkspaceSettings");
 

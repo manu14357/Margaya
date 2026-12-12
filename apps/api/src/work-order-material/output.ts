@@ -24,6 +24,7 @@ import { assertQuantityFitsUnit } from "../unit/service";
 import type { PostingContext, PostingProblem } from "../utils/posting";
 import { materialFor, plannedPieces } from "../work-order/quantities";
 import type { WorkOrderRow } from "../work-order/service";
+import { loadProductionSettings } from "../work-order/settings";
 import { postOutputCost } from "../work-order-cost/ledger";
 import { remaining, smaller } from "./allocation";
 import {
@@ -78,6 +79,76 @@ export function backflushLines(
       ? [{ materialId: material.id, quantity }]
       : [];
   });
+}
+
+/**
+ * The pieces automatic material is taken for: the good ones received and,
+ * unless the settings say otherwise, the scrapped ones. A scrapped piece used
+ * its material as much as a good one did.
+ */
+export async function backflushBasis(
+  context: Pick<PostingContext, "tx">,
+  order: Pick<WorkOrderRow, "workspaceId">,
+  counters: { received: string; scrapped: string },
+): Promise<string> {
+  const settings = await loadProductionSettings(context.tx, order.workspaceId);
+  return settings.backflushScrap
+    ? addDecimal(counters.received, counters.scrapped)
+    : counters.received;
+}
+
+/**
+ * Takes the automatic material of pieces scrapped since: what the basis now
+ * needs minus what is on the order already, so a repeat or a replay takes
+ * nothing twice. Stock that refuses (none in the bin) never refuses the
+ * scrap report: the next receipt takes it with its own checks.
+ */
+export async function backflushScrapped(
+  context: PostingContext,
+  input: { order: WorkOrderRow; userId: string; postingDate: string },
+): Promise<void> {
+  const { order, userId } = input;
+  const settings = await loadProductionSettings(context.tx, order.workspaceId);
+  if (!settings.backflushScrap) return;
+  const steps: (() => unknown)[] = [];
+  try {
+    await context.tx.transaction(async (tx) => {
+      const inner: PostingContext = {
+        tx,
+        afterCommit: (step) => void steps.push(step),
+      };
+      const counters = await currentQuantities(tx, order.id);
+      const materials = await loadMaterials(tx, order.id);
+      if (!materials.some((material) => material.consume === "backflush")) {
+        return;
+      }
+      const postStock = await writesStock(order);
+      const items = await loadStockItems(
+        tx,
+        order.workspaceId,
+        materials.map((material) => material.itemId),
+      );
+      await moveMaterial(inner, {
+        order,
+        userId,
+        direction: "out",
+        postingDate: input.postingDate,
+        lines: backflushLines(
+          materials.filter(
+            (material) => !postStock || !isTracked(items.get(material.itemId)),
+          ),
+          items,
+          addDecimal(counters.received, counters.scrapped),
+        ),
+        automatic: true,
+        history: "material_backflushed",
+      });
+    });
+  } catch (error) {
+    if (error instanceof HTTPException && error.status < 500) return;
+    throw error;
+  }
+  for (const step of steps) context.afterCommit(step);
 }
 
 /** Batch and serial material nobody issued for these pieces yet. */
@@ -158,6 +229,10 @@ export async function postOutput(
   });
 
   const total = addDecimal(counters.received, quantity);
+  const basis = await backflushBasis(context, order, {
+    received: total,
+    scrapped: counters.scrapped,
+  });
   const problems: PostingProblem[] = [];
   if (compareDecimal(quantity, waiting) > 0) {
     problems.push({
@@ -168,7 +243,7 @@ export async function postOutput(
       target: { type: WORK_ORDER_RECORD_TYPE, id: order.id },
     });
   }
-  if (postStock) problems.push(...untracedProblems(materials, items, total));
+  if (postStock) problems.push(...untracedProblems(materials, items, basis));
 
   const lots =
     postStock && isTracked(item) && problems.every((p) => p.severity === "warn")
@@ -224,7 +299,7 @@ export async function postOutput(
         (material) => !postStock || !isTracked(items.get(material.itemId)),
       ),
       items,
-      total,
+      basis,
     ),
     reference: receipt.number,
     automatic: true,
@@ -263,8 +338,13 @@ export async function takeBackOutput(
 ): Promise<void> {
   const { order, userId, quantity } = input;
   const { tx } = context;
-  const { received } = await currentQuantities(tx, order.id);
+  const { received, scrapped } = await currentQuantities(tx, order.id);
   const after = remaining(received, quantity);
+  // What scrapped pieces used stays used: only the received ones give back.
+  const keeps = await backflushBasis(context, order, {
+    received: after,
+    scrapped,
+  });
   await tx
     .update(workOrderTable)
     .set({ receivedQuantity: after, updatedAt: new Date() })
@@ -291,7 +371,7 @@ export async function takeBackOutput(
     // Never below what the pieces still received took.
     const surplus = remaining(
       material.issuedQuantity,
-      materialFor(material, after, decimalsOf(items, material)),
+      materialFor(material, keeps, decimalsOf(items, material)),
     );
     const back = smaller(smaller(net, surplus), material.issuedQuantity);
     if (compareDecimal(back, "0") > 0)

@@ -40,6 +40,8 @@ export type BackupManifest = {
     workingDays: number[];
     holidays: string[];
     memberEmailVisibility: string;
+    // Missing in backups made before workspace types existed.
+    kind?: string;
   };
   requestedBy: string;
   includeFiles: boolean;

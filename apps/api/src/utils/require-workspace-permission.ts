@@ -298,8 +298,14 @@ export async function workspacePermissionChecker(
     ceilings.every((ceiling) => satisfies(ceiling, permissions));
 }
 
+// Marks every guard this file makes, so the route inventory test
+// (tests/api/authz/route-inventory.test.ts) can tell guarded routes apart.
+export const WORKSPACE_PERMISSION_GUARD = Symbol.for(
+  "margaya.workspacePermissionGuard",
+);
+
 export function requireWorkspacePermission(permissions: PermissionMap) {
-  return async (c: Context, next: Next) => {
+  const guard = async (c: Context, next: Next) => {
     if (!c.get("workspaceId")) {
       throw new HTTPException(500, {
         message: "workspaceId not set in context",
@@ -322,4 +328,5 @@ export function requireWorkspacePermission(permissions: PermissionMap) {
 
     return next();
   };
+  return Object.assign(guard, { [WORKSPACE_PERMISSION_GUARD]: permissions });
 }

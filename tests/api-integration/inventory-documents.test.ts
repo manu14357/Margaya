@@ -13,6 +13,8 @@ import {
   inventorySettingsTable,
   inventorySiteSettingsTable,
   itemTable,
+  notificationTable,
+  recordEventTable,
   registerItemTable,
   siteTable,
   unitConversionTable,
@@ -21,6 +23,7 @@ import {
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { repairBalances } from "../../apps/api/src/inventory/balances";
+import { postApproved } from "../../apps/api/src/inventory-document/approval";
 import { checkBalancesOnce } from "../../apps/api/src/inventory-document/jobs";
 import {
   postSourceDocument,
@@ -990,6 +993,14 @@ describe("transfers between sites", () => {
       (await lost.act("/close-transit", { outcome: "lost", note: "Fell off" }))
         .status,
     ).toBe(403);
+    // P3-6: nothing was written off by the member who may only move stock.
+    expect(
+      (
+        await ok(
+          await lost.call(lost.member, "GET", `/documents/${lost.draft.id}`),
+        )
+      ).status,
+    ).toBe("in_transit");
     expect(
       (
         await refused(
@@ -1237,7 +1248,7 @@ describe("approval of adjustments", () => {
     expect(await onHand(s.itemId, s.shelf)).toBe("10");
   });
 
-  it("locks while it waits, posts only after approval, and only once", async () => {
+  it("locks while it waits, and posts by itself once approved, only once", async () => {
     const s = await governed();
     let document = await ok(await s.act("/submit"));
     expect(document).toMatchObject({
@@ -1259,13 +1270,33 @@ describe("approval of adjustments", () => {
       ).status,
     ).toBe(409);
     await s.decide("approved");
-    document = await s.until((row) => row.approval?.status === "approved");
-    expect(document.status).toBe("in_approval");
-    expect(document.allowedActions).toContain("post");
-    expect(await onHand(s.itemId, s.shelf)).toBe("10");
-    document = await ok(await s.act("/post"));
+    // P3-4: the approval posts it, as the approver.
+    document = await s.until((row) => row.status === "posted");
     expect(document.status).toBe("posted");
     expect(await onHand(s.itemId, s.shelf)).toBe("7");
+    const [posted] = await db
+      .select({
+        postedBy: inventoryDocumentTable.postedBy,
+        requestId: inventoryDocumentTable.approvalRequestId,
+      })
+      .from(inventoryDocumentTable)
+      .where(eq(inventoryDocumentTable.id, s.draft.id));
+    expect(posted?.postedBy).toBe(s.approver.id);
+    // Handling the same decision again, or pressing Post, writes nothing.
+    await postApproved({
+      workspaceId: s.workspaceId,
+      documentId: s.draft.id,
+      requestId: posted?.requestId ?? "none",
+      approverId: s.approver.id,
+    });
+    expect((await s.act("/post")).status).toBe(409);
+    expect(await onHand(s.itemId, s.shelf)).toBe("7");
+    expect(
+      await db.$count(
+        inventoryLedgerTable,
+        eq(inventoryLedgerTable.documentId, s.draft.id),
+      ),
+    ).toBe(1);
     // Nobody widens an approved adjustment afterwards.
     expect(
       (
@@ -1294,8 +1325,69 @@ describe("approval of adjustments", () => {
     expect(document).toMatchObject({ status: "draft", approval: null });
 
     await ok(await s.act("/submit"));
+    // Stock moved on meanwhile: the approval can't post it by itself.
+    const other = await s.bin("OTHER");
+    await ok(
+      await s.call(s.owner, "POST", "/moves", {
+        itemId: s.itemId,
+        siteId: s.main,
+        fromBinId: s.shelf,
+        toBinId: other,
+        quantity: "9",
+      }),
+    );
     await s.decide("approved");
-    await s.until((row) => row.approval?.status === "approved");
+    document = await s.until((row) => row.approval?.status === "approved");
+    expect(document.status).toBe("in_approval");
+    expect(document.allowedActions).toContain("post");
+    expect(await onHand(s.itemId, s.shelf)).toBe("1");
+    // The approval's end reaches the document through an event subscriber,
+    // which runs after the decision answers: wait for what it writes.
+    const eventually = async <T>(read: () => Promise<T[]>) => {
+      let rows = await read();
+      for (let tries = 0; rows.length === 0 && tries < 100; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        rows = await read();
+      }
+      return rows;
+    };
+    const history = await eventually(() =>
+      db
+        .select({
+          action: recordEventTable.action,
+          changes: recordEventTable.changes,
+        })
+        .from(recordEventTable)
+        .where(
+          and(
+            eq(recordEventTable.recordId, s.draft.id),
+            eq(recordEventTable.action, "auto_post_refused"),
+          ),
+        ),
+    );
+    expect(history).toEqual([
+      { action: "auto_post_refused", changes: { codes: ["negative_stock"] } },
+    ]);
+    // The submitter is told, without any number.
+    const notices = await eventually(() =>
+      db
+        .select()
+        .from(notificationTable)
+        .where(eq(notificationTable.type, "stock_adjustment_not_posted")),
+    );
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.userId).toBe(s.owner.id);
+    expect(JSON.stringify(notices[0])).not.toMatch(/"(10|9|3|1)"/);
+    // The stock comes back to the shelf for the rest.
+    await ok(
+      await s.call(s.owner, "POST", "/moves", {
+        itemId: s.itemId,
+        siteId: s.main,
+        fromBinId: other,
+        toBinId: s.shelf,
+        quantity: "9",
+      }),
+    );
     // Taken back after approval: changed content needs its own approval.
     document = await ok(await s.act("/withdraw"));
     expect(document).toMatchObject({ status: "draft", approval: null });

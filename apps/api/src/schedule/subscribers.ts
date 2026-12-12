@@ -1,10 +1,9 @@
 import { subscribeToEvent } from "../events";
-import { usersWhoCanSeeProject } from "../project/visibility";
-import { memberIdsWith } from "../utils/member-ids-with";
-import { broadcastToUser } from "../ws";
+import { hintRecordReaders, type Need } from "../ws/record-hints";
 import "./triggers";
 import {
   SCHEDULE_CHANGED_EVENT,
+  SCHEDULE_PUBLISHED_EVENT,
   type ScheduleChangedEvent,
   type ScheduleRecordType,
 } from "./types";
@@ -13,10 +12,7 @@ import {
 // person's details, to members who may read that kind of record and see its
 // project, when it has one.
 
-const READ_PERMISSION: Record<
-  ScheduleRecordType,
-  Record<string, readonly string[]>
-> = {
+const READ_PERMISSION: Record<ScheduleRecordType, Need> = {
   schedule: { schedule: ["read"] },
   calendar: { schedule: ["read"] },
   staffing: { schedule: ["read"] },
@@ -27,17 +23,32 @@ void subscribeToEvent<ScheduleChangedEvent>(
   async (data) => {
     const needed = data && READ_PERMISSION[data.recordType];
     if (!needed) return;
-    const hint = {
-      type: "SCHEDULE_CHANGED",
-      workspaceId: data.workspaceId,
-      recordType: data.recordType,
-      recordId: data.recordId,
-    };
-    const readers = await memberIdsWith(data.workspaceId, needed);
-    for (const userId of data.projectId
-      ? await usersWhoCanSeeProject(data.projectId, readers)
-      : readers) {
-      broadcastToUser(userId, hint);
-    }
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "SCHEDULE_CHANGED",
+        recordType: data.recordType,
+        recordId: data.recordId,
+        projectId: data.projectId,
+      },
+      needed,
+    );
+  },
+);
+
+// Publishing hints each changed order through Production; the plan's own
+// "published" state is on the Scheduling screens.
+void subscribeToEvent<{ workspaceId?: string }>(
+  SCHEDULE_PUBLISHED_EVENT,
+  async (data) => {
+    if (!data?.workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "SCHEDULE_CHANGED",
+        recordType: "schedule",
+      },
+      READ_PERMISSION.schedule,
+    );
   },
 );

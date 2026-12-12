@@ -64,8 +64,9 @@ import {
 import "./subscribers";
 
 // Mounted at /machine-signals (tag "Maintenance: machines"). What machines
-// do needs work_center:read; their keys, settings and running time need
-// machine_signal:manage. push.ts takes the signals themselves.
+// do needs machine_signal:read (also an API key area); their keys, settings
+// and running time need machine_signal:manage. push.ts takes the signals
+// themselves.
 
 const TAGS = ["Maintenance: machines"];
 const APP_OFF = "the Maintenance app is off";
@@ -75,7 +76,7 @@ const NO_TIME = "The running time is not in this workspace";
 const app = requireWorkspaceApp(MAINTENANCE_APP_KEY);
 const readers: MiddlewareHandler[] = [
   workspaceAccess.fromParam(),
-  requireWorkspacePermission({ work_center: ["read"] }),
+  requireWorkspacePermission({ machine_signal: ["read"] }),
   app,
 ];
 const managers: MiddlewareHandler[] = [
@@ -111,12 +112,12 @@ const listRoute = createRoute({
   tags: TAGS,
   summary: "List machines",
   description:
-    "The machines that send signals, with what each does now. Needs work_center:read.",
+    "The machines that send signals, with what each does now. Needs machine_signal:read.",
   middleware: readers,
   request: { params: workspaceParam },
   responses: {
     200: jsonResponse("The machines", sourceListSchema),
-    403: errorResponse(`Missing work_center:read, or ${APP_OFF}`),
+    403: errorResponse(`Missing machine_signal:read, or ${APP_OFF}`),
   },
 });
 
@@ -127,12 +128,12 @@ const historyRoute = createRoute({
   tags: TAGS,
   summary: "What a machine did",
   description:
-    "Running, idle, down and offline time of a work center's machine per day, with its faults. History is kept for 180 days. Needs work_center:read.",
+    "Running, idle, down and offline time of a work center's machine per day, with its faults. History is kept for 180 days. Needs machine_signal:read.",
   middleware: readers,
   request: { params: machineParam, query: historyQuery },
   responses: {
     200: jsonResponse("The history", historySchema),
-    403: errorResponse(`Missing work_center:read, or ${APP_OFF}`),
+    403: errorResponse(`Missing machine_signal:read, or ${APP_OFF}`),
     404: errorResponse(WORK_CENTER_NOT_FOUND),
   },
 });

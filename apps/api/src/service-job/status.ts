@@ -75,6 +75,9 @@ export function jobActions(
   const open = isOpenJob(job.status);
   const update = can({ service_job: ["update"] });
   const bill = can({ service_job: ["bill"] });
+  // The estimate and invoice routes also need sales_price:read, so the
+  // buttons stay hidden from someone who could only be refused.
+  const prices = can({ sales_price: ["read"] });
   const actions: (ServiceJobAction | ServiceJobExtra)[] = update
     ? allowedActions(serviceJobMachine, job.status).filter(
         (action) => action !== "reopen" || !job.invoiced,
@@ -82,11 +85,12 @@ export function jobActions(
     : [];
   if (update && open) actions.push("update");
   if (open && can({ service_job: ["dispatch"] })) actions.push("assign");
-  if (update && open && !isEstimateFixed(job.estimateStatus)) {
+  if (update && prices && open && !isEstimateFixed(job.estimateStatus)) {
     actions.push("change_estimate");
   }
   if (
     bill &&
+    prices &&
     open &&
     job.estimateLines > 0 &&
     !isEstimateFixed(job.estimateStatus)
@@ -101,6 +105,7 @@ export function jobActions(
   }
   if (
     bill &&
+    prices &&
     job.status === "completed" &&
     job.coverage === "billable" &&
     !job.invoiced

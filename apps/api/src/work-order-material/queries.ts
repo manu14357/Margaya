@@ -27,6 +27,7 @@ import { remaining } from "./allocation";
 import { writesStock } from "./common";
 import { isDemand, materialCoverage, openDemand } from "./shortage";
 import { orderMovements } from "./stock";
+import { undoDeadline } from "./undo";
 
 // What the order page's Materials and Finished goods sections read, and the
 // open demand of released orders. No costs anywhere in here.
@@ -38,6 +39,8 @@ async function orderDocuments(
   executor: Executor,
   order: WorkOrderRow,
   kinds: readonly InventoryDocumentKind[],
+  /** Who reads: their own issues of the last hour may be undone. */
+  userId: string | null = null,
 ) {
   const line = inventoryDocumentLineTable;
   const rows = await executor
@@ -54,6 +57,8 @@ async function orderDocuments(
       quantity: sql<string>`coalesce(sum(coalesce(${line.correctedQuantity}, ${line.quantity})), 0)::text`,
       lines: count(line.id),
       createdAt: inventoryDocumentTable.createdAt,
+      postedBy: inventoryDocumentTable.postedBy,
+      postedAt: inventoryDocumentTable.postedAt,
     })
     .from(inventoryDocumentTable)
     .leftJoin(line, eq(line.documentId, inventoryDocumentTable.id))
@@ -68,9 +73,19 @@ async function orderDocuments(
     .groupBy(inventoryDocumentTable.id)
     .orderBy(desc(inventoryDocumentTable.createdAt))
     .limit(MAX_DOCUMENTS);
-  return rows.map((row) => ({
+  const now = new Date();
+  return rows.map(({ postedBy, postedAt, ...row }) => ({
     ...row,
     quantity: addDecimal(row.quantity, "0"),
+    undoUntil:
+      userId === null || row.direction === null
+        ? null
+        : (undoDeadline(
+            { ...row, postedBy, postedAt },
+            [{ direction: row.direction }],
+            userId,
+            now,
+          )?.toISOString() ?? null),
   }));
 }
 
@@ -100,6 +115,7 @@ export async function orderMaterials(
   executor: Executor,
   order: WorkOrderRow,
   mayReadStock: boolean,
+  userId: string | null = null,
 ) {
   const [rows, inventory, settings] = await Promise.all([
     executor
@@ -201,7 +217,7 @@ export async function orderMaterials(
           })),
       };
     }),
-    documents: await orderDocuments(executor, order, ["issue"]),
+    documents: await orderDocuments(executor, order, ["issue"], userId),
     pickingLists: await pickingLists(executor, order),
   };
 }

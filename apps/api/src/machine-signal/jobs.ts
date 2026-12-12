@@ -15,7 +15,8 @@ import { settleMachineTime } from "./settle";
 import { HISTORY_DAYS, REVIEW_DAYS, SIGNAL_WINDOW_MS } from "./types";
 
 // Every minute: machines that went quiet, running time that has waited, and
-// faults that last too long. Once a day: what is too old to keep. One
+// faults that last too long. A fault outlasts silence: a machine that went
+// down stays down until it reports running or idle again. Once a day: what is too old to keep. One
 // instance at a time, by lease; each source is checked again under its lock,
 // so a second run changes nothing.
 
@@ -32,7 +33,7 @@ export async function watchMachines(now = new Date()) {
   const sources = await db
     .select({
       id: machineSourceTable.id,
-      quiet: sql<boolean>`${machineSourceTable.state} <> 'offline' and ${machineSourceTable.lastSignalAt} <= ${now.toISOString()}::timestamp - make_interval(mins => ${machineSourceTable.offlineAfterMinutes})`,
+      quiet: sql<boolean>`${machineSourceTable.state} not in ('offline', 'down') and ${machineSourceTable.lastSignalAt} <= ${now.toISOString()}::timestamp - make_interval(mins => ${machineSourceTable.offlineAfterMinutes})`,
       settles: sql<boolean>`(${machineSourceTable.attributeTime} and (${machineSourceTable.state} <> 'offline' or ${machineSourceTable.timeSettledAt} is null or ${machineSourceTable.timeSettledAt} < ${machineSourceTable.stateSince})) or ${machineSourceTable.loadedEntryId} is not null`,
       faulty: sql<boolean>`${machineSourceTable.state} = 'down' and ${machineSourceTable.requestAfterMinutes} is not null and ${workspaceAppEnabledCondition(MAINTENANCE_APP_KEY, machineSourceTable.workspaceId)}`,
     })

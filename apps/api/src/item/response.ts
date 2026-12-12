@@ -94,7 +94,7 @@ export const itemDetailSchema = itemSummarySchema
     taskCount: z.number().int(),
     outdatedBomLines: z.number().int().openapi({
       description:
-        "On the current, released revision: BOM lines that still use another revision of this number and that use-in-boms would move here. 0 otherwise.",
+        "On the current, released revision: BOM lines that still use another revision of this number and that use-in-boms would move here. On a draft or obsolete revision: the lines that releasing it with useInBoms would move. 0 otherwise.",
     }),
     releaseControl: z.enum(RELEASE_CONTROLS),
     engineeringLocked: z.boolean().openapi({

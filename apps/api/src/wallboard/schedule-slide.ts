@@ -29,24 +29,27 @@ export async function scheduleSlide(reader: Reader) {
   const { plannedAt, workCenters } = await floorSchedule(
     await readerOfProject(reader),
   );
-  // A wall has no room for work centers with nothing to say.
-  const busy = workCenters.filter(
-    ({ running, waitingCount, down }) =>
-      running.length > 0 || waitingCount > 0 || down,
-  );
+  // Work centers with nothing planned come last, shown as idle.
+  const isIdle = ({ running, waitingCount, down }: (typeof workCenters)[0]) =>
+    running.length === 0 && waitingCount === 0 && !down;
+  const shown = [
+    ...workCenters.filter((center) => !isIdle(center)),
+    ...workCenters.filter(isIdle),
+  ];
   return {
-    total: busy.reduce(
+    total: shown.reduce(
       (sum, { running, waitingCount }) => sum + running.length + waitingCount,
       0,
     ),
     schedule: {
       plannedAt,
-      hiddenCount: Math.max(0, busy.length - MAX_CENTERS),
-      workCenters: busy.slice(0, MAX_CENTERS).map((center) => ({
+      hiddenCount: Math.max(0, shown.length - MAX_CENTERS),
+      workCenters: shown.slice(0, MAX_CENTERS).map((center) => ({
         name: center.name,
         timeZone: center.timeZone,
         down: center.down,
         maintained: center.maintained,
+        idle: isIdle(center),
         running: center.running.slice(0, MAX_RUNNING).map(shownCard),
         next: center.next.slice(0, MAX_NEXT).map((card) => ({
           ...shownCard(card),
