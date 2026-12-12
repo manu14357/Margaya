@@ -133,7 +133,7 @@ On the list, **Add item** puts an item on it. Each item has breaks: a price **Fr
 
 Prices, discounts and totals show only to people with **View sales prices** (`sales_price:read`). Everyone else sees **Hidden**, and their screens show quantities only. The **Prices** tab doesn't show for them. Margins on a quote also need **View costs** (`cost:read`).
 
-Price lists need **View sales prices** to open, and **Edit customers** (`customer:update`) as well to change.
+Price lists need **View sales prices** to open. Changing a price list, its prices or an item's own sale price needs **Edit price lists** (`sales_price:update`), which only owners and admins have by default. A list that a customer has as its own **Price list** is that customer's data too, so changing it also needs **Edit customers** (`customer:update`).
 
 ## The sales pipeline
 
@@ -177,17 +177,18 @@ Under **Sales** > **Settings**:
 
 - **Customer fields** adds your own fields to every customer.
 - **Reasons a deal is lost** are offered when a deal or a quote is lost. A reason that was used can't be deleted; turn it off instead.
-- **Company details** are printed on every document.
+- **Company details** are printed on every document. They are kept in **Settings** > **Workspace** > **General**; **Open company details** takes you there. See [Company details and documents](/core/functional/settings-overview#company-details-and-documents).
 
 ## Permissions
 
 | Permission | Viewer | Member | Admin and owner |
 | --- | --- | --- | --- |
 | **View customers** (`customer:read`) | Yes | Yes | Yes |
-| **Create customers** (`customer:create`) and **Edit customers** (`customer:update`): contacts, addresses, part numbers, status and price lists | No | Yes | Yes |
+| **Create customers** (`customer:create`) and **Edit customers** (`customer:update`): contacts, addresses, part numbers and status | No | Yes | Yes |
 | **Delete customers** (`customer:delete`): only customers no document names | No | No | Yes |
 | **Share with customers** (`customer:share`): portal links and shared files | No | No | Yes |
 | **View sales prices** (`sales_price:read`) | No | Yes | Yes |
+| **Edit price lists** (`sales_price:update`): price lists, their prices and items' own sale prices | No | No | Yes |
 | **View quotes** (`sales_quote:read`): also the pipeline | Yes | Yes | Yes |
 | **Create quotes** (`sales_quote:create`): also deals | No | Yes | Yes |
 

@@ -5,7 +5,7 @@ description: Keep track of the products your customers have and their warranty, 
 
 The **Service** app is for the work you do on products after they are sold: repairs in your shop, visits at the customer, and goods that come back. It knows which **units** each customer has and whether they are still in warranty, so a job starts with the right facts.
 
-Service is one of the workspace [modules](/core/manufacturing/apps). It needs no other module. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Service under **Modules** and chooses **Turn on for the workspace**. Then open **Service** from the main navigation. Its tabs are **Jobs**, **Dispatch**, **Units**, **Returns**, **Customers** and **Settings**; with [Sales](/core/manufacturing/sales) off there is an **Invoices** tab too. You see the ones your role allows. The **My jobs** page for technicians is in the side panel.
+Service is one of the workspace [modules](/core/manufacturing/apps). It needs no other module. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Service under **Modules** and chooses **Turn on for the workspace**. Then open **Service** from the main navigation. Its tabs are **Jobs**, **Dispatch**, **Units**, **Returns**, **Customers** and **Settings**; with [Sales](/core/manufacturing/sales) off there is an **Invoices** tab too. You see the ones your role allows. The **My jobs** page for technicians is in the side panel.
 
 Customers are shared with Sales. See [Customers](/core/manufacturing/customers) for their contacts, addresses, files and portal.
 
@@ -238,7 +238,7 @@ Two kinds of link, both without signing in:
 - **Status page**: under **Status page links** on the job's **Customer** tab. It shows how far the job is (**Received**, **Being worked on**, **Waiting** or **Done**), when it was received, started and done, the **Message for the customer** and the files you [shared](/core/manufacturing/customers#share-files-with-the-customer). Never prices, names of your team or why the job waits.
 - **Estimate**: made by sending the [estimate](#estimates).
 
-Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Jobs also show on the customer's [portal](/core/manufacturing/sales#the-customer-portal).
+Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Each time a link is opened, Margaya checks that the person who made it still may share the job and can still see its project; when they leave the workspace or lose that right, the link stops working. Jobs also show on the customer's [portal](/core/manufacturing/sales#the-customer-portal).
 
 With **Email customers** on in the settings, the job's contact gets a short email when work starts, waits and is done, each once, with a link to the status page. The email names no price and never says why the job waits.
 

@@ -5,7 +5,7 @@ description: Quote your customers with several quantities at once, turn a yes in
 
 The **Sales** app covers selling from the first quote to the paid invoice: quotes the customer can accept online, sales orders with approval, shipments with packing slips, and invoices. Customers, their prices and the sales pipeline are described in [Customers](/core/manufacturing/customers).
 
-Sales is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Sales under **Modules** and chooses **Turn on for the workspace**. Then open **Sales** from the main navigation. Its tabs are **Orders**, **Quotes**, **Invoices**, **Customers**, **Pipeline**, **Prices**, **Dashboard** and **Settings**. You see the ones your role allows.
+Sales is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Sales under **Modules** and chooses **Turn on for the workspace**. Then open **Sales** from the main navigation. Its tabs are **Orders**, **Quotes**, **Invoices**, **Customers**, **Pipeline**, **Prices**, **Dashboard** and **Settings**. You see the ones your role allows.
 
 Sales does more with other modules on:
 
@@ -19,7 +19,7 @@ Sales does more with other modules on:
 
 ## First steps
 
-1. Open **Settings** and fill in **Company details**. They are printed on every quote, order and invoice.
+1. Fill in your **Company details** in **Settings** > **Workspace** > **General** (**Open company details** in the Sales settings takes you there). They are printed on every quote, order and invoice.
 2. [Add a customer](/core/manufacturing/customers#add-a-customer), with a contact who has an email address and an address.
 3. Give your items a [sale price](/core/manufacturing/customers#sale-prices-of-an-item).
 4. Create a quote and send it, or create an order straight away.
@@ -44,7 +44,7 @@ A line is an **Item**, **Other goods or work** with your own description, or a *
 - **Our cost for one** is used only for the margin. Empty, the item's own cost counts. Costs and margins show only to people who may see costs, and never to the customer.
 - **Note to the customer** is printed under the line. **Internal note** is never printed or shared.
 
-**Update prices** looks up the price lists again, for example after you changed the currency. Prices you typed stay. When lines have several quantities, the total shows **Total from**, which counts the smallest quantity of each line.
+**Update prices** looks up the price lists again, for example after you changed the currency. Prices you typed stay. When lines have several quantities, the total shows **Total from**, which counts the quantity with the lowest total of each line, so the quote list and the customer's page say "from" the lowest amount the customer could pay.
 
 ### Send it
 
@@ -164,7 +164,7 @@ Set **Needed by** and select **Start**. The work and the line are linked both wa
 4. With Inventory on, choose the location, or leave **Usual location**, and the batches or serial numbers that leave.
 5. Add **Notes**, which are printed on the packing slip, and select **Ship**.
 
-You can ship in as many parts as you like. With Inventory on, the goods leave stock right away, which also needs **Move stock** (`stock:move`). Shipping is stopped for a customer on hold, for more than is in stock when the site doesn't allow stock below zero, for more than was ordered, and for a line that was closed short.
+You can ship in as many parts as you like. With Inventory on, the goods leave stock right away, which also needs **Move stock** (`stock:move`). Shipping is stopped for a customer on hold, for more than is in stock when the site doesn't allow stock below zero, for more than was ordered plus the **Over-shipment tolerance**, and for a line that was closed short.
 
 The **Shipments** tab lists every shipment with its **Packing slip**, a PDF without prices. **Take back** cancels a shipment that was wrong: the goods go back into stock where they were, and count as not shipped. Then ship again with the right quantities. Taking back needs **Adjust stock** (`stock:adjust`).
 
@@ -212,7 +212,7 @@ The **Due date** comes from the customer's **Days to pay**, else from the settin
 
 A sent invoice is never edited. Void it and make it again. A draft can be deleted with **Delete draft**.
 
-An invoice is **Overdue** when it is sent, not paid, and its due date has passed. The list filters by **Overdue**, and **What customers owe** shows the open and overdue invoices. **Export CSV** gives one row per line. Its price columns stay empty for people who may not see prices.
+An invoice is **Overdue** when it is sent, not paid, and its due date has passed. Margaya checks every hour, so within an hour after midnight in the workspace's time zone, the person who made the invoice and everyone with **Edit invoices** get one notification per invoice, such as "INV-00042 is overdue". It names the invoice and the customer, never an amount. The list filters by **Overdue**, and **What customers owe** shows the open and overdue invoices. **Export CSV** gives one row per line. Its price columns stay empty for people who may not see prices.
 
 Finished [service jobs](/core/manufacturing/service#bill-the-customer) are invoiced the same way. With Sales off, Service has its own **Invoices** tab.
 
@@ -234,6 +234,8 @@ Customers never sign in. They get private links, and each link shows only what i
 
 An order's link shows its status (**In progress**, **Partly shipped**, **Shipped** or **Done**), the lines with how much has shipped and when each is promised, the shipments with their carrier and tracking number, and the order's [shared files](/core/manufacturing/customers#share-files-with-the-customer). Prices show only when the link was made with **Show prices on this page**. Cancelling the order turns its links off.
 
+Each time a link to an order or a [service job](/core/manufacturing/service) is opened, Margaya checks that the person who made it still may share it. The link stops working as soon as they leave the workspace, lose the right or can no longer see the job's project, and its prices go as soon as they may no longer see prices. Make a new link from someone who still has the rights.
+
 ### The customer portal
 
 The portal is one page per customer with everything in one place:
@@ -242,6 +244,7 @@ The portal is one page per customer with everything in one place:
 - **Quotes waiting for your answer**. To answer, the customer uses the link in the quote's email
 - service jobs and their status, with an estimate waiting for an answer, when [Service](/core/manufacturing/service) is on
 - the files you shared with the customer
+- **Invoices to pay**: invoices sent and not paid yet, overdue ones marked, each with its date, due date, order and **Total with tax**. Only on a portal link made with **Show prices on this page**, because an invoice is nothing but money
 
 <Screenshot src="sales/portal" alt="A customer's portal with its open orders and shipments, a quote waiting for an answer and its service jobs" caption="The customer portal" />
 
@@ -265,7 +268,7 @@ A rule covers **Every item**, **One item** or a **Category**, and every customer
 
 ## Settings
 
-The **Settings** tab needs **workspace:manage_settings**. Besides **Company details**, the [pipeline](/core/manufacturing/customers#the-sales-pipeline), the reasons, the rules and **Customer fields**, it has:
+The **Settings** tab needs **workspace:manage_settings**; the same settings are under **Settings** as **Sales settings**, read-only for everyone else. Company details are in **Settings** > **Workspace** > **General**. Besides the [pipeline](/core/manufacturing/customers#the-sales-pipeline), the reasons, the rules and **Customer fields**, it has:
 
 | Setting | What it does |
 | --- | --- |
@@ -279,6 +282,7 @@ The **Settings** tab needs **workspace:manage_settings**. Besides **Company deta
 | **Project for approvals** | Where the approval tasks of orders go. Without one, approval can't be asked for |
 | **Customer links valid for** | How long customer links work. 30 days unless you change it |
 | **Days to pay** | When invoices are due, unless the customer has its own. 30 days unless you change it |
+| **Over-shipment tolerance** | How much more than ordered may be shipped on a line, in percent. 0 means never more than ordered. It is the same value as the tolerance in the Inventory settings, and shows only while Inventory is on |
 | **Invoice more than ordered** | How much more, in percent. 0 means never more than ordered |
 | **Within the limit** | **Warn** or **Say nothing** when an invoice is above the order but within the limit |
 
@@ -297,6 +301,7 @@ The **Settings** tab needs **workspace:manage_settings**. Besides **Company deta
 | **View invoices** (`sales_invoice:read`), **Create invoices** (`sales_invoice:create`) and **Edit invoices** (`sales_invoice:update`) | No | No | Yes |
 | **Send invoices** (`sales_invoice:send`): send, mark paid and void | No | No | Yes |
 | **View sales prices** (`sales_price:read`) | No | Yes | Yes |
+| **Edit price lists** (`sales_price:update`): price lists and default sale prices | No | No | Yes |
 
 Sending a quote also needs **View sales prices**. Without it, quotes, orders, invoices and the dashboard show quantities only, and their exports leave prices out. Shipping with Inventory on also needs **Move stock**. For customers and price lists, see [Customers](/core/manufacturing/customers#permissions). Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
 
@@ -306,4 +311,4 @@ The [audit log](/core/functional/audit-log) records under **Quotes**, **Sales or
 
 [Webhooks](/core/functional/webhooks#events) send `sales_quote.*`, `sales_order.*` and `sales_invoice.*` events, such as `sales_quote.answered`, `sales_order.confirmed`, `sales_order.late` and `sales_invoice.paid`, with the number, status and customer, never a price. [Workspace automation](/core/functional/workspace-automation) can react when a quote is sent, accepted, lost or ends, and when an order is confirmed, fully shipped, cancelled or late.
 
-Everything here is in the API reference under [quotes, invoices and settings](/api-reference/endpoints/sales/listSalesQuotes), [orders](/api-reference/endpoints/sales-orders/listSalesOrders) and [customer pages](/api-reference/endpoints/public-customer-pages/getPublicCustomerPortal). [API keys](/core/functional/account-security#api-keys) can be limited to the **Sales quotes**, **Sales orders** and **Invoices** areas. Assistants connected through [MCP](/core/integrations/mcp) can search and read quotes and orders. They never see prices, and they can't send, confirm or ship anything.
+Everything here is in the API reference under [quotes, invoices and settings](/api-reference/endpoints/sales/listSalesQuotes), [orders](/api-reference/endpoints/sales-orders/listSalesOrders) and [customer pages](/api-reference/endpoints/public-customer-pages/getPublicCustomerPortal). The public quote page never shows internal ids: lines are named by their place on the sent quote (`L1`, `L2`) and their quantities by line and place (`L1-1`, `L1-2`), and an answer names the lines and quantities it takes with these keys. [API keys](/core/functional/account-security#api-keys) can be limited to the **Sales quotes**, **Sales orders** and **Invoices** areas. Assistants connected through [MCP](/core/integrations/mcp) can search and read quotes and orders. They never see prices, and they can't send, confirm or ship anything.

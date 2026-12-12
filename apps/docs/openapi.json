@@ -2075,6 +2075,12 @@
           "supplierName": {
             "type": "string"
           },
+          "buyerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "number": {
             "type": "string"
           },
@@ -2261,6 +2267,7 @@
         "required": [
           "company",
           "supplierName",
+          "buyerName",
           "number",
           "title",
           "note",
@@ -2877,8 +2884,9 @@
             "items": {
               "type": "object",
               "properties": {
-                "id": {
-                  "type": "string"
+                "key": {
+                  "type": "string",
+                  "description": "The line's place on the quote: L1, L2 …"
                 },
                 "kind": {
                   "type": "string",
@@ -2917,7 +2925,7 @@
                     "null"
                   ]
                 },
-                "acceptedBreakId": {
+                "acceptedBreakKey": {
                   "type": [
                     "string",
                     "null"
@@ -2928,8 +2936,9 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "string"
+                      "key": {
+                        "type": "string",
+                        "description": "The line and the quantity's place: L1-1, L1-2 …"
                       },
                       "quantity": {
                         "type": "string"
@@ -2951,7 +2960,7 @@
                       }
                     },
                     "required": [
-                      "id",
+                      "key",
                       "quantity",
                       "unitPrice",
                       "discountPercent",
@@ -2962,7 +2971,7 @@
                 }
               },
               "required": [
-                "id",
+                "key",
                 "kind",
                 "itemNumber",
                 "description",
@@ -2970,7 +2979,7 @@
                 "unitCode",
                 "noQuote",
                 "note",
-                "acceptedBreakId",
+                "acceptedBreakKey",
                 "breaks"
               ]
             }
@@ -3086,25 +3095,27 @@
             "items": {
               "type": "object",
               "properties": {
-                "lineId": {
+                "lineKey": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 64
+                  "maxLength": 16,
+                  "example": "L1"
                 },
-                "breakId": {
+                "breakKey": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 64
+                  "maxLength": 16,
+                  "example": "L1-2"
                 }
               },
               "required": [
-                "lineId",
-                "breakId"
+                "lineKey",
+                "breakKey"
               ],
               "additionalProperties": false
             },
             "maxItems": 300,
-            "description": "The lines you take, each with one of its quantities. Charges are always included."
+            "description": "The lines you take by their keys, each with the key of one of its quantities. Charges are always included."
           }
         },
         "required": [
@@ -4238,6 +4249,55 @@
             },
             "description": "Service jobs, open or recently completed."
           },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "string"
+                },
+                "invoiceDate": {
+                  "type": "string"
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "customerPo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "orderNumber": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "number",
+                "invoiceDate",
+                "dueDate",
+                "overdue",
+                "customerPo",
+                "orderNumber",
+                "currency",
+                "total"
+              ]
+            },
+            "description": "Invoices sent and not paid, overdue ones included. Always empty unless the link shows prices."
+          },
           "files": {
             "type": "array",
             "items": {
@@ -4289,6 +4349,7 @@
           "orders",
           "quotes",
           "jobs",
+          "invoices",
           "files"
         ]
       },
@@ -5162,7 +5223,7 @@
           },
           "hiddenCount": {
             "type": "integer",
-            "description": "Work centers with work that have no room on the slide."
+            "description": "Work centers that have no room on the slide."
           },
           "workCenters": {
             "type": "array",
@@ -5180,6 +5241,10 @@
                 },
                 "maintained": {
                   "type": "boolean"
+                },
+                "idle": {
+                  "type": "boolean",
+                  "description": "Nothing runs, waits or holds it down; idle ones come last."
                 },
                 "running": {
                   "type": "array",
@@ -5322,6 +5387,7 @@
                 "timeZone",
                 "down",
                 "maintained",
+                "idle",
                 "running",
                 "next",
                 "moreCount"
@@ -13534,6 +13600,174 @@
         ],
         "additionalProperties": false
       },
+      "WorkspaceKind": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "manufacturing",
+              "both"
+            ],
+            "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+            "example": "both"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "WorkspaceKindPreview": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "manufacturing",
+              "both"
+            ],
+            "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+            "example": "both"
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "manufacturing",
+              "both"
+            ],
+            "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+            "example": "both"
+          },
+          "turnOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "quality",
+                "maintenance",
+                "costing",
+                "items",
+                "inventory",
+                "purchasing",
+                "lots",
+                "production",
+                "sales",
+                "service",
+                "scheduling",
+                "people"
+              ]
+            },
+            "description": "Apps the switch turns on, requirements first."
+          },
+          "turnOff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "quality",
+                "maintenance",
+                "costing",
+                "items",
+                "inventory",
+                "purchasing",
+                "lots",
+                "production",
+                "sales",
+                "service",
+                "scheduling",
+                "people"
+              ]
+            },
+            "description": "Apps the switch turns off. They are hidden and their routes refuse; every record stays and comes back when the app is on again."
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "quality",
+                    "maintenance",
+                    "costing",
+                    "items",
+                    "inventory",
+                    "purchasing",
+                    "lots",
+                    "production",
+                    "sales",
+                    "service",
+                    "scheduling",
+                    "people"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "The app's own reason to stay on, for example stock tracked by batch still on hand."
+                },
+                "neededBy": {
+                  "type": "string",
+                  "enum": [
+                    "quality",
+                    "maintenance",
+                    "costing",
+                    "items",
+                    "inventory",
+                    "purchasing",
+                    "lots",
+                    "production",
+                    "sales",
+                    "service",
+                    "scheduling",
+                    "people"
+                  ],
+                  "description": "Set instead of reason when the app stays on only because this kept app needs it."
+                }
+              },
+              "required": [
+                "key"
+              ]
+            },
+            "description": "Apps the switch would turn off but leaves on: each with its own reason, or with the kept app that needs it."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "turnOn",
+          "turnOff",
+          "kept"
+        ]
+      },
+      "WorkspaceKindResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WorkspaceKindPreview"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "projects",
+                  "manufacturing",
+                  "both"
+                ],
+                "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+                "example": "both"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      },
       "WorkspaceSettings": {
         "type": "object",
         "properties": {
@@ -13581,6 +13815,16 @@
               "admins"
             ],
             "description": "Who sees other members' email addresses: everyone in the workspace (the default), or admins only (those whose role grants member:update). Everyone always sees their own."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "manufacturing",
+              "both"
+            ],
+            "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+            "example": "both"
           }
         },
         "required": [
@@ -13589,7 +13833,8 @@
           "allowA2a",
           "workingDays",
           "holidays",
-          "memberEmailVisibility"
+          "memberEmailVisibility",
+          "kind"
         ]
       },
       "WorkspaceDeletion": {
@@ -14365,6 +14610,19 @@
                 },
                 "maxItems": 40,
                 "description": "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again."
+              },
+              "seenTips": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+                },
+                "maxItems": 400,
+                "description": "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again."
+              },
+              "tipsOff": {
+                "type": "boolean",
+                "description": "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one."
               }
             },
             "description": "The stored preferences, or null when the user never saved any. Missing keys use the client's defaults."
@@ -14732,6 +14990,19 @@
             },
             "maxItems": 40,
             "description": "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again."
+          },
+          "seenTips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
+            },
+            "maxItems": 400,
+            "description": "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again."
+          },
+          "tipsOff": {
+            "type": "boolean",
+            "description": "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one."
           }
         },
         "additionalProperties": false,
@@ -20688,6 +20959,133 @@
           "removed"
         ]
       },
+      "PlantSummary": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "description": "Today in the workspace's time zone, YYYY-MM-DD.",
+            "example": "2026-12-12"
+          },
+          "workOrders": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "dueToday": {
+                "type": "integer",
+                "description": "Due today."
+              },
+              "late": {
+                "type": "integer",
+                "description": "Due before today."
+              }
+            },
+            "required": [
+              "dueToday",
+              "late"
+            ],
+            "description": "Open work orders due today and late. Null while Production is off or without work_order:read."
+          },
+          "machinesDown": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "description": "Active work centers down now: held by an open down maintenance order or a machine signal. Null while Maintenance is off or without maintenance:read."
+          },
+          "stockBelow": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "description": "Items below their minimum at some site. Null while Inventory is off or without stock:read."
+          },
+          "openNcrs": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "description": "Open NCRs. Null while Quality is off or without quality_issue:read."
+          },
+          "salesToShip": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "dueToday": {
+                "type": "integer",
+                "description": "Due today."
+              },
+              "late": {
+                "type": "integer",
+                "description": "Due before today."
+              }
+            },
+            "required": [
+              "dueToday",
+              "late"
+            ],
+            "description": "Sales orders with goods still to send, by their first promised day. Null while Sales is off or without sales_order:read."
+          },
+          "deliveriesDue": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "dueToday": {
+                "type": "integer",
+                "description": "Due today."
+              },
+              "late": {
+                "type": "integer",
+                "description": "Due before today."
+              }
+            },
+            "required": [
+              "dueToday",
+              "late"
+            ],
+            "description": "Purchase orders with goods still to come, by their first due day. Null while Purchasing is off or without purchase_order:read."
+          }
+        },
+        "required": [
+          "today",
+          "workOrders",
+          "machinesDown",
+          "stockBelow",
+          "openNcrs",
+          "salesToShip",
+          "deliveriesDue"
+        ]
+      },
       "HomePreferences": {
         "type": "object",
         "properties": {
@@ -20728,9 +21126,10 @@
               "risks",
               "my-brief",
               "pinned-reports",
-              "project-updates"
+              "project-updates",
+              "plant"
             ],
-            "description": "A Home widget: quick-links, recents, stickies, risks (the top risks of your current cycles; shown to people with analytics:read) my-brief (your daily brief; opt-in, off until you turn it on) or pinned-reports (saved analytics reports you pinned; opt-in, shown to people with analytics:read)."
+            "description": "A Home widget: quick-links, recents, stickies, risks (the top risks of your current cycles; shown to people with analytics:read) my-brief (your daily brief; opt-in, off until you turn it on) pinned-reports (saved analytics reports you pinned; opt-in, shown to people with analytics:read), project-updates or plant (the plant dashboard's tiles; shown while a plant app you may read is on)."
           },
           "enabled": {
             "type": "boolean"
@@ -29484,6 +29883,87 @@
           "updatedAt"
         ]
       },
+      "ExchangeRateList": {
+        "type": "object",
+        "properties": {
+          "companyCurrency": {
+            "type": "string"
+          },
+          "rates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "rate": {
+                  "type": "string",
+                  "description": "What one unit of the currency is worth in the company currency, from validFrom until the next rate of that currency."
+                },
+                "validFrom": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "currency",
+                "rate",
+                "validFrom",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "companyCurrency",
+          "rates"
+        ]
+      },
+      "CreateExchangeRateRequest": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "example": "USD"
+          },
+          "rate": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "0.92",
+            "description": "What one unit of the currency is worth in the company currency."
+          },
+          "validFrom": {
+            "type": "string",
+            "example": "2027-01-01"
+          }
+        },
+        "required": [
+          "currency",
+          "rate",
+          "validFrom"
+        ]
+      },
+      "DeletedExchangeRate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "DeletedCostRate": {
         "type": "object",
         "properties": {
@@ -29577,7 +30057,11 @@
           },
           "totalMinor": {
             "type": "number",
-            "description": "Actual cost: the sum of every ledger row, reversals included."
+            "description": "Actual cost: the sum of every ledger row, reversals included, plus productionMinor."
+          },
+          "productionMinor": {
+            "type": "number",
+            "description": "Production time on the work orders of these tasks (setup, labour, machine time, overhead), read from each order's own cost ledger, which alone prices it. Rows in another currency count by the exchange rate they kept, or not at all. Included in totalMinor."
           },
           "billableMinor": {
             "type": "number",
@@ -29589,7 +30073,7 @@
           },
           "unpricedSeconds": {
             "type": "number",
-            "description": "Finished time with no cost row: logged while Costing was off, with no rate in force, or stopped on a locked day."
+            "description": "Finished time with no cost: logged while Costing was off, with no cost rate in force (billable time then shows \"No rate\"), or stopped on a locked day."
           },
           "budgets": {
             "type": "array",
@@ -29746,6 +30230,7 @@
           "projectId",
           "currency",
           "totalMinor",
+          "productionMinor",
           "billableMinor",
           "seconds",
           "unpricedSeconds",
@@ -29894,6 +30379,10 @@
           "amountMinor": {
             "type": "number"
           },
+          "noRate": {
+            "type": "boolean",
+            "description": "Labour with no cost rate that day: billable time kept for what it is worth, its cost shown as \"No rate\" (amountMinor 0). Pricing the project's time fills it in once a rate covers the day."
+          },
           "billable": {
             "type": "boolean"
           },
@@ -29942,6 +30431,7 @@
           "entryDate",
           "seconds",
           "amountMinor",
+          "noRate",
           "billable",
           "billAmountMinor",
           "description",
@@ -29960,7 +30450,12 @@
             "type": "string"
           },
           "totalMinor": {
-            "type": "number"
+            "type": "number",
+            "description": "Every ledger row of the task and its subtasks, plus productionMinor."
+          },
+          "productionMinor": {
+            "type": "number",
+            "description": "Production time on the work orders of these tasks (setup, labour, machine time, overhead), read from each order's own cost ledger, which alone prices it. Rows in another currency count by the exchange rate they kept, or not at all. Included in totalMinor."
           },
           "ownMinor": {
             "type": "number",
@@ -30011,6 +30506,7 @@
           "taskId",
           "currency",
           "totalMinor",
+          "productionMinor",
           "ownMinor",
           "billableMinor",
           "seconds",
@@ -32164,6 +32660,76 @@
           "setup"
         ]
       },
+      "SamplePlant": {
+        "type": "object",
+        "properties": {
+          "loaded": {
+            "type": "boolean"
+          },
+          "loadedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "recordCount": {
+            "type": "integer",
+            "description": "Records the load created that are still tracked"
+          },
+          "workOrderId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The sample work order while it still exists (Production on at load)"
+          },
+          "itemId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The sample finished product while it still exists"
+          }
+        },
+        "required": [
+          "loaded",
+          "loadedAt",
+          "recordCount",
+          "workOrderId",
+          "itemId"
+        ]
+      },
+      "LoadSamplePlant": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Language of the sample names (a supported locale such as de-DE); the account's language when left out."
+          }
+        }
+      },
+      "RemovedSamplePlant": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "integer"
+          },
+          "kept": {
+            "type": "integer",
+            "description": "Sample records kept because people's own work uses them now; they stay as ordinary records"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SamplePlant"
+          }
+        },
+        "required": [
+          "removed",
+          "kept",
+          "state"
+        ]
+      },
       "ScanResult": {
         "type": "object",
         "properties": {
@@ -32344,6 +32910,238 @@
             "description": "Archive (true) or restore (false). Archived types stay on their NCRs but are not offered for new ones."
           }
         }
+      },
+      "QualityIssueTemplateList": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualityIssueTemplate"
+            }
+          }
+        },
+        "required": [
+          "templates"
+        ]
+      },
+      "QualityIssueTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "internal",
+              "supplier",
+              "customer",
+              null
+            ]
+          },
+          "severity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "minor",
+              "major",
+              "critical",
+              null
+            ]
+          },
+          "issueTypeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineDescription": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "title",
+          "description",
+          "source",
+          "severity",
+          "issueTypeId",
+          "lineDescription",
+          "updatedAt"
+        ]
+      },
+      "CreateQualityIssueTemplate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The title a new NCR task gets."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "internal",
+              "supplier",
+              "customer",
+              null
+            ]
+          },
+          "severity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "minor",
+              "major",
+              "critical",
+              null
+            ]
+          },
+          "issueTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "A live NCR type of the workspace."
+          },
+          "lineDescription": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The affected material line a new NCR starts with."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateQualityIssueTemplate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The title a new NCR task gets."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "internal",
+              "supplier",
+              "customer",
+              null
+            ]
+          },
+          "severity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "minor",
+              "major",
+              "critical",
+              null
+            ]
+          },
+          "issueTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "A live NCR type of the workspace."
+          },
+          "lineDescription": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The affected material line a new NCR starts with."
+          }
+        }
+      },
+      "QualityDeleted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
       },
       "QualityIssueList": {
         "type": "object",
@@ -32677,6 +33475,10 @@
               "null"
             ]
           },
+          "holdSuggested": {
+            "type": "boolean",
+            "description": "The NCR would hold this line's lot, but whoever wrote it may not hold lots (lot:hold). Someone who may holds it with POST …/hold-lots."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -32693,6 +33495,7 @@
           "decidedBy",
           "decidedAt",
           "note",
+          "holdSuggested",
           "createdAt"
         ]
       },
@@ -32888,6 +33691,11 @@
       "CreateQualityIssue": {
         "type": "object",
         "properties": {
+          "templateId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An NCR template of the workspace: what the body leaves out (title, description, source, severity, type, the first material line) comes from it."
+          },
           "taskId": {
             "type": "string",
             "minLength": 1,
@@ -33337,17 +34145,6 @@
             "description": "Total quantity affected, when known."
           }
         }
-      },
-      "QualityDeleted": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id"
-        ]
       },
       "CloseQualityIssue": {
         "type": "object",
@@ -36811,7 +37608,7 @@
               },
               "outdatedBomLines": {
                 "type": "integer",
-                "description": "On the current, released revision: BOM lines that still use another revision of this number and that use-in-boms would move here. 0 otherwise."
+                "description": "On the current, released revision: BOM lines that still use another revision of this number and that use-in-boms would move here. On a draft or obsolete revision: the lines that releasing it with useInBoms would move. 0 otherwise."
               },
               "releaseControl": {
                 "type": "string",
@@ -37558,6 +38355,10 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "useInBoms": {
+            "type": "boolean",
+            "description": "Also move the bills of materials that use an older revision of this number to this one, in the same step (as POST /item/{itemId}/use-in-boms, without asking again). Off when left out."
           }
         }
       },
@@ -43498,6 +44299,11 @@
                   "type": "string",
                   "example": "12.5"
                 },
+                "expired": {
+                  "type": "string",
+                  "example": "12.5",
+                  "description": "In lots past their expiry date: not available, shown apart."
+                },
                 "minQuantity": {
                   "type": [
                     "string",
@@ -43547,6 +44353,7 @@
                 "category",
                 "onHand",
                 "available",
+                "expired",
                 "minQuantity",
                 "belowSites",
                 "siteCount",
@@ -43990,6 +44797,11 @@
             "type": "string",
             "example": "12.5"
           },
+          "expired": {
+            "type": "string",
+            "example": "12.5",
+            "description": "In lots past their expiry date: not available, shown apart."
+          },
           "sites": {
             "type": "array",
             "items": {
@@ -44023,6 +44835,10 @@
                   "example": "12.5"
                 },
                 "available": {
+                  "type": "string",
+                  "example": "12.5"
+                },
+                "expired": {
                   "type": "string",
                   "example": "12.5"
                 },
@@ -44076,12 +44892,17 @@
                       "available": {
                         "type": "string",
                         "example": "12.5"
+                      },
+                      "expired": {
+                        "type": "string",
+                        "example": "12.5"
                       }
                     },
                     "required": [
                       "bin",
                       "onHand",
-                      "available"
+                      "available",
+                      "expired"
                     ]
                   }
                 },
@@ -44093,6 +44914,7 @@
                 "site",
                 "onHand",
                 "available",
+                "expired",
                 "bins",
                 "settings"
               ]
@@ -44107,6 +44929,7 @@
           "item",
           "onHand",
           "available",
+          "expired",
           "sites",
           "moreBins"
         ]
@@ -45710,7 +46533,7 @@
           },
           "expectedVisible": {
             "type": "boolean",
-            "description": "Whether you see what the books expect. Always false while people count a blind count."
+            "description": "Whether you see what the books expect. In a blind count only people with stock:adjust see it before it is posted."
           },
           "allowedActions": {
             "type": "array",
@@ -48252,6 +49075,10 @@
           "shareLinkDays": {
             "type": "integer"
           },
+          "requestDoneOnOrder": {
+            "type": "boolean",
+            "description": "Ordering a request moves its task to the project's first done column."
+          },
           "requestProject": {
             "type": [
               "object",
@@ -48323,6 +49150,7 @@
           "approvalProjectId",
           "defaultTerms",
           "shareLinkDays",
+          "requestDoneOnOrder",
           "requestProject",
           "approvalProject"
         ]
@@ -48394,6 +49222,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 365
+          },
+          "requestDoneOnOrder": {
+            "type": "boolean",
+            "description": "Move a request's task to the project's first done column once it is ordered. Off by default."
           }
         }
       },
@@ -51117,6 +51949,10 @@
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
           },
+          "savePrices": {
+            "type": "boolean",
+            "description": "Also keep the received lines' prices in the supplier's price list. Off when left out. Needs purchase_order:update and supplier:update."
+          },
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
@@ -53229,6 +54065,30 @@
             "type": "string",
             "description": "The currency new suppliers and documents start with."
           },
+          "paperSize": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "a4",
+              "letter",
+              null
+            ],
+            "description": "The paper every PDF of the workspace prints on. Null is automatic: see paperSizeAuto."
+          },
+          "paperSizeAuto": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "a4",
+              "letter",
+              null
+            ],
+            "description": "What automatic prints on, from the workspace time zone. Null while the zone is UTC: each document then follows the language of the person it is made for."
+          },
           "updatedAt": {
             "type": [
               "string",
@@ -53251,6 +54111,8 @@
           "website",
           "taxId",
           "currency",
+          "paperSize",
+          "paperSizeAuto",
           "updatedAt"
         ]
       },
@@ -53338,6 +54200,18 @@
             "type": "string",
             "maxLength": 10,
             "description": "An ISO 4217 code, for example EUR."
+          },
+          "paperSize": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "a4",
+              "letter",
+              null
+            ],
+            "description": "A4 or Letter for every PDF; null goes back to automatic (from the time zone)."
           }
         }
       },
@@ -58113,6 +58987,9 @@
           },
           "requireStopReason": {
             "type": "boolean"
+          },
+          "backflushScrap": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -58127,7 +59004,8 @@
           "autoFinish",
           "requireTrackedScan",
           "requireRecordReview",
-          "requireStopReason"
+          "requireStopReason",
+          "backflushScrap"
         ]
       },
       "UpdateProductionSettingsInput": {
@@ -58197,6 +59075,10 @@
           "requireStopReason": {
             "type": "boolean",
             "description": "Whoever stops work is asked why. The stop itself never waits for it."
+          },
+          "backflushScrap": {
+            "type": "boolean",
+            "description": "Backflushed material leaves stock for every piece made, scrapped pieces included (on by default). Off: only for the good pieces received."
           }
         }
       },
@@ -58724,6 +59606,13 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "undoUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Until when you may undo this issue yourself: your own, by hand, within an hour. Null otherwise."
           }
         },
         "required": [
@@ -58737,7 +59626,8 @@
           "direction",
           "quantity",
           "lines",
-          "createdAt"
+          "createdAt",
+          "undoUntil"
         ]
       },
       "WorkOrderMaterialRef": {
@@ -59473,6 +60363,25 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200,
+            "description": "A key of your own per submission: sending the same one again does nothing new and answers with the first result."
+          }
+        }
+      },
+      "UndoWorkOrderIssue": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Why, for the document's history. Left out: a standard text."
           },
           "idempotencyKey": {
             "type": "string",
@@ -61659,7 +62568,7 @@
               "null"
             ],
             "maxLength": 500,
-            "description": "Finishes although pieces, a required step, an inspection or the instruction is missing. Needs work_order:update."
+            "description": "Finishes although pieces, a required step, an inspection or the instruction is missing. Needs work_order:update, and work_order:supervise when a required instruction is not finished."
           },
           "acknowledgedWarnings": {
             "type": "array",
@@ -61794,6 +62703,51 @@
           }
         }
       },
+      "MachineMarkedDown": {
+        "type": "object",
+        "properties": {
+          "workCenterId": {
+            "type": "string"
+          },
+          "down": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "alreadyDown": {
+            "type": "boolean",
+            "description": "It was down already; nothing new was raised."
+          }
+        },
+        "required": [
+          "workCenterId",
+          "down",
+          "alreadyDown"
+        ]
+      },
+      "MarkMachineDownInput": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "What is wrong, in a few words."
+          },
+          "failureModeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "A failure mode from the Maintenance list, when known."
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
       "DispatchOperationInput": {
         "type": "object",
         "properties": {
@@ -61860,7 +62814,7 @@
         "properties": {
           "currency": {
             "type": "string",
-            "description": "The currency of every amount here. Nothing is converted."
+            "description": "The currency of every amount here. Time priced with rates in another currency was converted with the exchange rate of its day, which each cost row keeps."
           },
           "timePricing": {
             "type": "string",
@@ -61869,7 +62823,7 @@
               "costing_off",
               "other_currency"
             ],
-            "description": "Whether new time gets a cost: the Costing app must be on and its rates in the order's currency."
+            "description": "Whether new time gets a cost: the Costing app must be on, and its rates in the order's currency or convertible with an exchange rate (other_currency: no exchange rate for the pair at all)."
           },
           "ratesCurrency": {
             "type": [
@@ -65123,7 +66077,7 @@
               "null"
             ],
             "maxLength": 500,
-            "description": "Why it is finished with required steps open; needs work_order:update."
+            "description": "Why it is finished with required steps open; needs work_order:supervise."
           },
           "occurredAt": {
             "type": "string",
@@ -65684,7 +66638,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "The customer's own price list, in its currency. Needs sales_price:read."
+            "description": "The customer's own price list, in its currency. Needs sales_price:read, and sales_price:update to change it."
           },
           "email": {
             "type": [
@@ -66034,7 +66988,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "The customer's own price list, in its currency. Needs sales_price:read."
+            "description": "The customer's own price list, in its currency. Needs sales_price:read, and sales_price:update to change it."
           },
           "email": {
             "type": [
@@ -77898,7 +78852,7 @@
                 "customer"
               ]
             },
-            "description": "Where its goods can go when it is decided; empty while none are on hold."
+            "description": "Where its goods can go when it is decided; empty while none are on hold. Scrap needs stock:adjust while Inventory is on."
           }
         },
         "required": [
@@ -79665,6 +80619,13 @@
           },
           "skillNoticeDays": {
             "type": "integer"
+          },
+          "overtimePer": {
+            "type": "string",
+            "enum": [
+              "week",
+              "day"
+            ]
           }
         },
         "required": [
@@ -79672,7 +80633,8 @@
           "attendance",
           "forgotClockOutHours",
           "weekSignOff",
-          "skillNoticeDays"
+          "skillNoticeDays",
+          "overtimePer"
         ]
       },
       "UpdatePeopleSettingsRequest": {
@@ -79700,6 +80662,14 @@
             "minimum": 0,
             "maximum": 365,
             "description": "Days before its last day in which a skill is running out."
+          },
+          "overtimePer": {
+            "type": "string",
+            "enum": [
+              "week",
+              "day"
+            ],
+            "description": "week: overtime is what a week went past its hours, so a long day evens out a short one. day: what each day went past its own."
           }
         }
       },
@@ -82193,7 +83163,7 @@
                               "id",
                               "number"
                             ],
-                            "description": "The maintenance order; null when the caller can't see it."
+                            "description": "The maintenance order; null when the caller can't see it, or when the machine's own signal closed it."
                           },
                           "openEnded": {
                             "type": "boolean",
@@ -82208,7 +83178,7 @@
                           "openEnded"
                         ]
                       },
-                      "description": "Maintenance that takes it out of use."
+                      "description": "Maintenance, or a machine that reports down, that takes it out of use."
                     },
                     "busy": {
                       "type": "array",
@@ -87287,7 +88257,16 @@
                           "time_week",
                           "person",
                           "member_absence",
-                          "member_skill"
+                          "member_skill",
+                          "purchase_order",
+                          "supplier",
+                          "item",
+                          "item_method",
+                          "stock_document",
+                          "stock_count",
+                          "record",
+                          "maintenance_order",
+                          "work_center"
                         ]
                       }
                     },
@@ -87644,7 +88623,16 @@
               "time_week",
               "person",
               "member_absence",
-              "member_skill"
+              "member_skill",
+              "purchase_order",
+              "supplier",
+              "item",
+              "item_method",
+              "stock_document",
+              "stock_count",
+              "record",
+              "maintenance_order",
+              "work_center"
             ]
           },
           "entityId": {
@@ -90831,6 +91819,13 @@
                 ]
               },
               "schedule": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "machine_signal": {
                 "type": "string",
                 "enum": [
                   "read",
@@ -125069,7 +126064,7 @@
           "Slack app"
         ],
         "summary": "List my Slack links",
-        "description": "The caller's linked Slack accounts, one per workspace and Slack user. Slack actions by a linked Slack user run as the caller.",
+        "description": "The caller's linked Slack accounts, one per workspace and Slack user. Slack actions by a linked Slack user run as the caller. Needs a signed-in session (not an API key).",
         "responses": {
           "200": {
             "description": "The caller's links",
@@ -125086,6 +126081,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "An API key",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -125227,7 +126232,7 @@
           "Slack app"
         ],
         "summary": "Unlink a Slack account",
-        "description": "Remove one of the caller's own Slack links.",
+        "description": "Remove one of the caller's own Slack links. Needs a signed-in session (not an API key).",
         "parameters": [
           {
             "schema": {
@@ -125260,6 +126265,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "An API key",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "description": "No such link of the caller's",
@@ -129508,6 +130523,230 @@
           },
           "409": {
             "description": "The invitation is no longer pending",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/kind": {
+      "get": {
+        "operationId": "getWorkspaceKind",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Get the workspace type",
+        "description": "Whether the workspace is for projects, manufacturing or both. Any member can read it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspace type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceKind"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No access to the workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "switchWorkspaceKind",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Switch the workspace type",
+        "description": "Sets the type and turns apps on or off as the preview says, in one step, through each app's own setup and guards. Nothing is deleted: an app turned off keeps its records and gets them back when it is on again. Switching to the current type changes nothing. Every member's screens follow at once. Needs workspace:update and workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "projects",
+                      "manufacturing",
+                      "both"
+                    ],
+                    "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+                    "example": "both"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the switch did",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceKindResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or unknown type",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing workspace:update or workspace:manage_settings",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/kind/preview": {
+      "get": {
+        "operationId": "previewWorkspaceKind",
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Preview a workspace type switch",
+        "description": "What switching to the given type would do, changing nothing: the apps it turns on, the apps it turns off (hidden, never deleted) and the apps it must leave on, with why. Going to projects turns the plant apps off; coming from projects turns the type's apps on; between manufacturing and both the apps stay. Needs workspace:update and workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "projects",
+                "manufacturing",
+                "both"
+              ],
+              "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+              "example": "both"
+            },
+            "required": true,
+            "description": "What the workspace is for: projects (work tools only), manufacturing (the plant apps, and the plant dashboard as home) or both. It picks the starting apps and what is shown; permissions still decide what is allowed. Workspaces made before the type existed are both.",
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the switch would do",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceKindPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown type",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing workspace:update or workspace:manage_settings",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -141776,6 +143015,61 @@
         }
       }
     },
+    "/home/plant": {
+      "get": {
+        "operationId": "getPlantSummary",
+        "tags": [
+          "Home"
+        ],
+        "summary": "Get the plant dashboard",
+        "description": "Counts for the plant dashboard: work orders due and late, work centers down, items below their minimum, open NCRs, sales orders to ship and purchase orders due. Counts only, never an amount. A tile is null while its app is off or the caller may not read it; restricted projects the caller can't see are left out.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plant dashboard counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Workspace ID could not be determined",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, or missing workspace:read permission",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/home/preferences": {
       "get": {
         "operationId": "getHomePreferences",
@@ -141836,7 +143130,7 @@
           "Home"
         ],
         "summary": "Save Home preferences",
-        "description": "Save the caller's Home widget order and visibility, and which saved reports are pinned. The list must name every widget exactly once; turning every widget off is allowed.",
+        "description": "Save the caller's Home widget order and visibility, and which saved reports are pinned. Each widget appears at most once; one left out keeps its saved or default setting (after the listed ones), so older clients keep working. Turning every widget off is allowed.",
         "requestBody": {
           "required": true,
           "content": {
@@ -141852,7 +143146,7 @@
                     "items": {
                       "$ref": "#/components/schemas/HomeWidget"
                     },
-                    "description": "Every Home widget exactly once, in display order, each shown or hidden."
+                    "description": "Home widgets in display order, each shown or hidden, each at most once. A widget left out keeps its saved (or default) place and visibility after the listed ones, so clients that predate a widget keep working."
                   }
                 },
                 "required": [
@@ -150399,6 +151693,201 @@
         }
       }
     },
+    "/costing/workspace/{workspaceId}/exchange-rates": {
+      "get": {
+        "operationId": "listExchangeRates",
+        "tags": [
+          "Costing"
+        ],
+        "summary": "List exchange rates",
+        "description": "What one unit of each currency is worth in the company currency, from a day on. Used where Costing rates price a work order kept in another currency; each cost keeps the rate it used. Needs cost:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rates, newest first per currency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeRateList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, missing cost:read, or while the Costing app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createExchangeRate",
+        "tags": [
+          "Costing"
+        ],
+        "summary": "Add an exchange rate",
+        "description": "Adds what one unit of a currency is worth in the company currency from a day on. Costs already written keep the rate they used. Needs cost_rate:manage.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExchangeRateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeRateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, missing cost_rate:manage, or while the Costing app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The currency has a rate from that day already",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not a currency, a rate above 0 or a date, or the company currency itself",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/costing/workspace/{workspaceId}/exchange-rates/{exchangeRateId}": {
+      "delete": {
+        "operationId": "deleteExchangeRate",
+        "tags": [
+          "Costing"
+        ],
+        "summary": "Remove an exchange rate",
+        "description": "Removes a rate. Costs priced with it keep it. Needs cost_rate:manage.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "exchangeRateId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The removed rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedExchangeRate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, missing cost_rate:manage, or while the Costing app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such rate in this workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/costing/workspace/{workspaceId}/projects": {
       "get": {
         "operationId": "listCostingProjects",
@@ -154818,6 +156307,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "File storage can't be reached; try again after Retry-After seconds",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -156634,6 +158133,167 @@
         }
       }
     },
+    "/workspace/{workspaceId}/sample-plant": {
+      "get": {
+        "operationId": "getSamplePlant",
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Get the sample plant's state",
+        "description": "Whether the sample plant is loaded, how many of its records are still tracked, and the sample work order and finished product while they exist. Needs workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sample plant's state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplePlant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, a missing permission, or Items is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "loadSamplePlant",
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Load the sample plant",
+        "description": "Creates one clearly named small factory through each module's own rules and remembers every record so it can be removed. Items must be on: a finished product made from three bought parts, its BOM and two-step routing on two work centers, and a site when the workspace has none. Only where the app is on: a stock location with opening stock of the parts (Inventory), a customer (Sales or Service), a supplier of the parts (Purchasing), a draft work order in the production project or a new sample project (Production), and a machine that sends signals on the first work center (Maintenance; its key is never shown). No prices, rates or costs are written. Needs workspace:manage_settings, item:create, item_method:update and release, work_center:manage, and for each part whose app is on: stock:read and adjust, customer:create, supplier:create and update, work_order:create and task:create (plus project:create when no usable production project is set), machine_signal:manage. A missing right refuses the whole load before anything is written. Refused while it is already loaded.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoadSamplePlant"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sample plant's state after loading",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplePlant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, a missing permission, or Items is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The sample plant is already loaded",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeSamplePlant",
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Remove the sample plant",
+        "description": "Deletes what the sample plant load created, users of a record before the record: the machine, the draft work order (its task goes to the trash), a sample project (to the trash), the customer, the supplier, the opening stock with its movements, the stock location, the items with their method, the work centers and a sample site. A record people's own work uses now is kept and counted (a released work order, an item or work center on someone's order, stock that moved on, which is voided instead). Needs workspace:manage_settings and the rights to delete what is still tracked: machine_signal:manage, work_order:update and task:delete, project:delete, customer:delete, supplier:delete, stock:adjust, item:delete, work_center:manage.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was removed and kept, and the state after",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedSamplePlant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "No workspace access, a missing permission, or Items is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No sample plant is loaded",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/workspace/{workspaceId}/scan/{code}": {
       "get": {
         "operationId": "resolveScan",
@@ -157018,6 +158678,296 @@
           },
           "409": {
             "description": "The name is taken",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quality/workspace/{workspaceId}/issue-templates": {
+      "get": {
+        "operationId": "listQualityIssueTemplates",
+        "tags": [
+          "Quality"
+        ],
+        "summary": "List NCR templates",
+        "description": "Presets that fill a new NCR, by name. Needs quality_issue:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace's id."
+            },
+            "required": true,
+            "description": "The workspace's id.",
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityIssueTemplateList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing quality_issue:read, or the Quality app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createQualityIssueTemplate",
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Create an NCR template",
+        "description": "Names are unique in the workspace, ignoring case. Needs workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace's id."
+            },
+            "required": true,
+            "description": "The workspace's id.",
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQualityIssueTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityIssueTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown or archived NCR type",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing workspace:manage_settings, or the Quality app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quality/workspace/{workspaceId}/issue-templates/{templateId}": {
+      "patch": {
+        "operationId": "updateQualityIssueTemplate",
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Change an NCR template",
+        "description": "NCRs made from it keep their own values. Needs workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace's id."
+            },
+            "required": true,
+            "description": "The workspace's id.",
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The NCR template's id."
+            },
+            "required": true,
+            "description": "The NCR template's id.",
+            "name": "templateId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQualityIssueTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityIssueTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown or archived NCR type",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing workspace:manage_settings, or the Quality app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteQualityIssueTemplate",
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Delete an NCR template",
+        "description": "NCRs made from it keep their own values. Needs workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace's id."
+            },
+            "required": true,
+            "description": "The workspace's id.",
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The NCR template's id."
+            },
+            "required": true,
+            "description": "The NCR template's id.",
+            "name": "templateId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deleted template's id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityDeleted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing workspace:manage_settings, or the Quality app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -158300,6 +160250,74 @@
           },
           "404": {
             "description": "NCR or line not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The NCR is closed or its task is locked",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quality/issue/{issueId}/hold-lots": {
+      "post": {
+        "operationId": "holdQualityIssueLots",
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Hold the suggested lots",
+        "description": "Holds the lots the NCR's lines name while nothing is decided about them, where whoever named them could not hold lots (holdSuggested on the line). Holding twice holds once. Needs quality_issue:read and lot:hold.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The NCR's id."
+            },
+            "required": true,
+            "description": "The NCR's id.",
+            "name": "issueId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The NCR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityIssue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing lot:hold, or the Quality app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NCR not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -162491,7 +164509,7 @@
           "Items"
         ],
         "summary": "Update an item",
-        "description": "Changes the fields sent. Number and kind never change. On a released or obsolete revision, unit, supply and tracking follow release control: off allows, warn answers 409 until acknowledged, enforce answers 422. A new supply moves the lines of draft bills of materials to the matching line type; a new unit, or turning the item off, warns while live bills of materials use it, and lines with their own conversion block a new unit. Needs item:update.",
+        "description": "Changes the fields sent. Number and kind never change. On a released or obsolete revision, unit, supply and tracking follow release control: off allows, warn answers 409 until acknowledged, enforce answers 422. A new supply moves the lines of draft bills of materials to the matching line type; a new unit is refused (422, naming them) while active or draft bills of materials use the item, and turning the item off warns while they do. Needs item:update.",
         "parameters": [
           {
             "schema": {
@@ -162787,7 +164805,7 @@
           "Items"
         ],
         "summary": "Release a revision",
-        "description": "Releases a draft (or brings back an obsolete) revision: it becomes active and the current revision of its number. A made item without an active method warns first. Parts drafted by a change request are released by that change. Needs item_method:release.",
+        "description": "Releases a draft (or brings back an obsolete) revision: it becomes active and the current revision of its number. With useInBoms, bills of materials that use an older revision move to it in the same step. A made item without an active method warns first. Parts drafted by a change request are released by that change. Needs item_method:release.",
         "parameters": [
           {
             "schema": {
@@ -169550,7 +171568,7 @@
           "Inventory"
         ],
         "summary": "Send an adjustment for approval",
-        "description": "Opens an approval task in the project the Inventory settings name. 422 with code approval_project_missing while none is set. Needs stock:adjust.",
+        "description": "Opens an approval task in the project the Inventory settings name. Once approved it posts by itself; if the stock changed so it can no longer post, it stays approved and the submitter is told. 422 with code approval_project_missing while none is set. Needs stock:adjust.",
         "parameters": [
           {
             "schema": {
@@ -174727,7 +176745,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Differences of a blind count, no workspace access, missing stock:read and stock:count, or the Inventory app is off in this workspace",
+            "description": "Differences of a blind count without stock:adjust, no workspace access, missing stock:read and stock:count, or the Inventory app is off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -179970,7 +181988,7 @@
           "Purchasing"
         ],
         "summary": "Receive an order",
-        "description": "Books what arrived, all or in part, as a posted inventory receipt. With the Inventory app on it also moves stock, which needs stock:move. More than was ordered is refused above the workspace's tolerance (422) and, by setting, warned about within it (409). Needs purchase_order:receive.",
+        "description": "Books what arrived, all or in part, as a posted inventory receipt. With the Inventory app on it also moves stock, which needs stock:move. More than was ordered is refused above the workspace's tolerance (422) and, by setting, warned about within it (409). With savePrices the received lines' prices go to the supplier's price list too, which needs purchase_order:update and supplier:update. Needs purchase_order:receive.",
         "parameters": [
           {
             "schema": {
@@ -180024,7 +182042,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing purchase_order:receive, or stock:move, or the Purchasing app is off in this workspace",
+            "description": "Missing purchase_order:receive, stock:move, or for savePrices purchase_order:update and supplier:update, or the Purchasing app is off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -183024,7 +185042,7 @@
           "Workspaces"
         ],
         "summary": "Get the company profile",
-        "description": "The company name, address, contact details, tax ID and currency that purchase orders and other documents are printed with. Needs workspace:read.",
+        "description": "The company name, address, contact details, tax ID, currency and paper size that every PDF (purchase orders, quotes, invoices and the rest) is printed with. Needs workspace:read.",
         "parameters": [
           {
             "schema": {
@@ -189861,6 +191879,117 @@
         }
       }
     },
+    "/production/{workspaceId}/orders/{orderId}/materials/issues/{documentId}/undo": {
+      "post": {
+        "operationId": "undoWorkOrderIssue",
+        "tags": [
+          "Production"
+        ],
+        "summary": "Undo your own material issue",
+        "description": "Takes back an issue you posted by hand, within an hour, as a void of its stock document: the stock, lots, the order's quantities and costs come back. A backflush, a return, someone else's issue or one older than an hour answers 403; those are voided by someone with stock:adjust. Needs work_order:report.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "orderId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "documentId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoWorkOrderIssue"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The voided stock document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderMaterialDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An invalid field",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing work_order:report, the Production app is off, or it isn't your own issue of the last hour",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown work order, or one in a project you can't see, or no such issue on it",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Voided already, or the order is closed or cancelled; or warnings to acknowledge: resend with every code in acknowledgedWarnings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A rule blocks the write; nothing was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/production/{workspaceId}/demand": {
       "get": {
         "operationId": "listProductionDemand",
@@ -191260,6 +193389,99 @@
           },
           "403": {
             "description": "Missing work_order:report, or the Production app is off in this workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/production/{workspaceId}/floor/work-centers/{workCenterId}/down": {
+      "post": {
+        "operationId": "markMachineDown",
+        "tags": [
+          "Production"
+        ],
+        "summary": "Mark a machine down",
+        "description": "Raises a \"down\" maintenance order for the work center in the project the Maintenance settings name for floor requests: the floor refuses new work there and the plan leaves it out until that order is completed or cancelled. Down already: nothing new. Needs the Maintenance app. Send an Idempotency-Key header to make a repeat safe. Needs work_order:report.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workCenterId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkMachineDownInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "It is down",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineMarkedDown"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An invalid field",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing work_order:report, or the Production app is off in this workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown work center",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The Maintenance app is off, or no project is set for floor requests",
             "content": {
               "text/plain": {
                 "schema": {
@@ -194712,7 +196934,7 @@
           "Work instructions"
         ],
         "summary": "Finish a run",
-        "description": "Closes the run; its answers can't change afterwards. With required steps still open it is refused with the code instruction_steps_open, unless you may update work orders and give a reason. Needs work_instruction:run.",
+        "description": "Closes the run; its answers can't change afterwards. With required steps still open it is refused with the code instruction_steps_open, unless you may supervise work orders (work_order:supervise) and give a reason. Needs work_instruction:run.",
         "parameters": [
           {
             "schema": {
@@ -195179,7 +197401,7 @@
           "Customers"
         ],
         "summary": "Update a customer",
-        "description": "Changes the fields sent. Documents already made keep what they have. Needs customer:update, and sales_price:read to choose a price list.",
+        "description": "Changes the fields sent. Documents already made keep what they have. Needs customer:update, and sales_price:update to give the customer another price list.",
         "parameters": [
           {
             "schema": {
@@ -196355,7 +198577,7 @@
           "Customers"
         ],
         "summary": "Create a price list",
-        "description": "Empty, or with the prices of copyFromId in the same currency. Needs customer:update and sales_price:read.",
+        "description": "Empty, or with the prices of copyFromId in the same currency. Needs sales_price:update.",
         "parameters": [
           {
             "schema": {
@@ -196401,7 +198623,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing customer:update or sales_price:read, or both Sales and Service are off in this workspace",
+            "description": "Missing sales_price:update (and customer:update for a customer's own list), or both Sales and Service are off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -196501,7 +198723,7 @@
           "Customers"
         ],
         "summary": "Update a price list",
-        "description": "Changes the name, the customer type, the dates or whether it is in use; never the currency. A default list keeps no dates or type and stays in use. Needs customer:update and sales_price:read.",
+        "description": "Changes the name, the customer type, the dates or whether it is in use; never the currency. A default list keeps no dates or type and stays in use. Needs sales_price:update, and customer:update when a customer has the list as its own.",
         "parameters": [
           {
             "schema": {
@@ -196555,7 +198777,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing customer:update or sales_price:read, or both Sales and Service are off in this workspace",
+            "description": "Missing sales_price:update (and customer:update for a customer's own list), or both Sales and Service are off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -196592,7 +198814,7 @@
           "Customers"
         ],
         "summary": "Delete a price list",
-        "description": "Deletes the list with its prices. Its customers fall back to the list of their type, else the default one; documents keep their prices. Needs customer:update and sales_price:read.",
+        "description": "Deletes the list with its prices. Its customers fall back to the list of their type, else the default one; documents keep their prices. Needs sales_price:update, and customer:update when a customer has the list as its own.",
         "parameters": [
           {
             "schema": {
@@ -196626,7 +198848,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing customer:update or sales_price:read, or both Sales and Service are off in this workspace",
+            "description": "Missing sales_price:update (and customer:update for a customer's own list), or both Sales and Service are off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -196752,7 +198974,7 @@
           "Customers"
         ],
         "summary": "Set an item's prices on a list",
-        "description": "Replaces every quantity break of the item; an empty list takes the item off. Needs customer:update and sales_price:read.",
+        "description": "Replaces every quantity break of the item; an empty list takes the item off. Needs sales_price:update, and customer:update when a customer has the list as its own.",
         "parameters": [
           {
             "schema": {
@@ -196814,7 +199036,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing customer:update or sales_price:read, or both Sales and Service are off in this workspace",
+            "description": "Missing sales_price:update (and customer:update for a customer's own list), or both Sales and Service are off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -196904,7 +199126,7 @@
           "Customers"
         ],
         "summary": "Set an item's own sale price",
-        "description": "Writes to the default list of the currency (the company's when left out) and makes that list the first time. No breaks clears the price. Needs customer:update and sales_price:read.",
+        "description": "Writes to the default list of the currency (the company's when left out) and makes that list the first time. No breaks clears the price. Needs sales_price:update.",
         "parameters": [
           {
             "schema": {
@@ -196958,7 +199180,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing customer:update or sales_price:read, or both Sales and Service are off in this workspace",
+            "description": "Missing sales_price:update (and customer:update for a customer's own list), or both Sales and Service are off in this workspace",
             "content": {
               "text/plain": {
                 "schema": {
@@ -217175,7 +219397,7 @@
           "Maintenance: machines"
         ],
         "summary": "List machines",
-        "description": "The machines that send signals, with what each does now. Needs work_center:read.",
+        "description": "The machines that send signals, with what each does now. Needs machine_signal:read.",
         "parameters": [
           {
             "schema": {
@@ -217201,7 +219423,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing work_center:read, or the Maintenance app is off",
+            "description": "Missing machine_signal:read, or the Maintenance app is off",
             "content": {
               "text/plain": {
                 "schema": {
@@ -217220,7 +219442,7 @@
           "Maintenance: machines"
         ],
         "summary": "What a machine did",
-        "description": "Running, idle, down and offline time of a work center's machine per day, with its faults. History is kept for 180 days. Needs work_center:read.",
+        "description": "Running, idle, down and offline time of a work center's machine per day, with its faults. History is kept for 180 days. Needs machine_signal:read.",
         "parameters": [
           {
             "schema": {
@@ -217267,7 +219489,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "Missing work_center:read, or the Maintenance app is off",
+            "description": "Missing machine_signal:read, or the Maintenance app is off",
             "content": {
               "text/plain": {
                 "schema": {
@@ -230975,6 +233197,13 @@
                         ]
                       },
                       "schedule": {
+                        "type": "string",
+                        "enum": [
+                          "read",
+                          "write"
+                        ]
+                      },
+                      "machine_signal": {
                         "type": "string",
                         "enum": [
                           "read",

@@ -44,6 +44,21 @@ Owners and admins (and custom roles with **workspace:manage_settings** that can 
 
 Loading and removing sample data are recorded in the [audit log](/core/functional/audit-log) under **Workspace**.
 
+## A sample plant
+
+A sample plant is one small factory across the apps that are on, so you can try the whole flow at once. The [manufacturing first run](/core/functional/templates/create-a-workspace#the-manufacturing-first-run) offers it as **Load a sample plant**. It needs Items on, and loads:
+
+- a finished product (**Sample: Bracket assembly**) made from three bought parts, with its bill of materials and a two-step routing on two work centers, and a site when the workspace has none;
+- only where the app is on: a stock location with opening stock of the parts (Inventory), a customer (Sales or Service), a supplier of the parts (Purchasing), a draft work order (Production) and a machine that sends signals on the first work center (Maintenance).
+
+No prices, rates or costs are loaded. Loading needs **workspace:manage_settings** and the rights to create each of these records; a missing right stops the whole load before anything is made.
+
+While it is loaded, admins see **This workspace has a sample plant** at the top of [Home](/core/functional/home#plant-today). **Remove sample data** there, after **Remove the sample plant?**, deletes the example records; your own records stay. A sample record your own work now uses, such as a released work order or stock that moved on, is kept, and Margaya says how many were kept.
+
+## Page tips
+
+Besides the intro card, many pages show a few tips the first time you open them. **Help** → **Show tips for this page** brings them back. See [Page tips](/core/functional/home#page-tips).
+
 ## API
 
-The intro card's data comes from [Get a module's setup checklist](/api-reference/endpoints/apps/getModuleSetup), which needs the module's read permission. [Load](/api-reference/endpoints/apps/loadModuleSampleData) and [remove](/api-reference/endpoints/apps/removeModuleSampleData) sample data need **workspace:manage_settings**; loading also needs **project:create** and **task:create**. A second load while sample data is loaded answers `409`.
+The intro card's data comes from [Get a module's setup checklist](/api-reference/endpoints/apps/getModuleSetup), which needs the module's read permission. [Load](/api-reference/endpoints/apps/loadModuleSampleData) and [remove](/api-reference/endpoints/apps/removeModuleSampleData) sample data need **workspace:manage_settings**; loading also needs **project:create** and **task:create**. A second load while sample data is loaded answers `409`. The sample plant has its own routes: [state](/api-reference/endpoints/apps/getSamplePlant), [load](/api-reference/endpoints/apps/loadSamplePlant) and [remove](/api-reference/endpoints/apps/removeSamplePlant).

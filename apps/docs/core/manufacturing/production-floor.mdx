@@ -27,6 +27,8 @@ Without any planning, cards are sorted by the order's priority and then its due 
 
 You can also move a card with the keyboard. Press Space to pick it up, use the arrow keys, press Space to drop it, or Escape to cancel.
 
+With **Columns by** set to **Status**, dragging a card to another status does what the floor's buttons do: dropping it on the running column starts the work, and on the paused column pauses it. Other moves are refused with a message that says where to drag it instead. The order within a status column doesn't matter. Status moves need the right to report work (`work_order:report`).
+
 A card can't move while someone is working on it. Pause the work first. You can only assign people who can see the order.
 
 Planning needs **Edit work orders** (`work_order:update`). Everyone with **View work orders** can look at the queue. It shows up to 500 operations, so narrow the list when there are more.
@@ -131,7 +133,7 @@ When something is missing, you see **Not quite done** with the list. Depending o
 
 - Select **Report … good and finish**, when you only forgot to report the pieces.
 - Select **Finish short** and give a reason, when fewer pieces are enough and an admin [allowed it](/core/manufacturing/production#on-the-floor).
-- Select **Finish anyway** and give a reason. This needs **Edit work orders**.
+- Select **Finish anyway** and give a reason. This needs **Edit work orders**. When a [work instruction](/core/manufacturing/work-instructions#finish-with-steps-open) still has required steps open, it also needs **Supervise work orders** (`work_order:supervise`).
 
 An admin can let an operation finish by itself as soon as all its pieces are reported.
 
@@ -155,6 +157,8 @@ Report what is wrong, so someone can act on it. On the **Details** tab, under **
 
 - **Report a machine problem** raises a [maintenance order](/core/manufacturing/maintenance) for the work center. It shows when Maintenance is on and you may report problems.
 - **Report a quality issue** raises an [NCR](/core/manufacturing/quality) about the order. It shows when Quality is on.
+
+On the **Station** view, **Machine down** says the whole work center can't work. Write **What is wrong?** and select **Mark as down**. Maintenance is told at once through a maintenance order in the **Project for floor reports**, no new work starts there, and the [plan](/core/manufacturing/scheduling) leaves the work center out until that order is completed or cancelled. It shows when Maintenance is on, and needs only the right to report work, so operators can use it without seeing the maintenance project. If the work center is down already, nothing new is raised. Until an admin picks a project for floor reports, the button says maintenance can't be told yet.
 
 Pause your timer while you wait. Your time then says how long you really worked.
 
@@ -193,6 +197,7 @@ Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time
 | Look at the queue and the shop floor | **View work orders** (`work_order:read`) | Yes | Yes | Yes | Yes |
 | Start, pause, report, answer steps, finish, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
 | Plan the queue, finish anyway, open again, take back other people's reports, explain other people's stops | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Finish with a work instruction's required steps open | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
 | Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 
 You see only the operations of orders whose project you can see.

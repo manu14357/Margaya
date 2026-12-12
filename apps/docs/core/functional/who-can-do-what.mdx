@@ -1,13 +1,54 @@
 ---
 title: Who can do what
-description: Pick a permission and see which members have it, and through which role
+description: Edit roles by area, start a custom role from a template, compare every role in the permission matrix, and see which members have a permission
 ---
+
+Roles decide what each member may do. Owners and admins manage them under **Settings** > **Workspace** > **Roles**: the page needs the **Edit roles** permission (`ac:update`). This page covers editing roles, role templates, the permission matrix and the **Who can do what** report.
+
+## Edit a role
+
+Open a role under **Workspace roles**, or select **New role** for an empty one. The permissions are grouped by area: **Work**, **Make**, **Stock**, **Buy**, **Sell**, **Quality**, **Maintenance**, **People** and **Admin**. Each permission has a line that says what it allows, and each group says how many of its permissions are on.
+
+- Type in **Search permissions** to find one by its name, its description, the resource it belongs to or its code, such as `task:delete`.
+- **All in this group** turns every permission of a group on or off at once.
+- Permissions of [apps](/core/manufacturing/apps) that are off are hidden. Tick **Show all apps** to set them anyway, for example before you turn an app on.
+
+Select **Create role** or **Save changes**. Members keep their role across edits, and everyone sees the change straight away, without reloading.
+
+## Start from a role template
+
+**From template** offers roles that fit common jobs in a plant. Picking one opens a new custom role with its permissions already ticked. Change the name and the permissions as you like, then select **Create role**. The template itself never changes, and editing the role later doesn't touch other roles.
+
+| Template | For |
+| --- | --- |
+| **Planner** | Plans work orders, the schedule and working hours. |
+| **Operator** | Runs work on the floor, follows instructions and moves stock. |
+| **Warehouse** | Receives, moves, counts and ships stock. |
+| **Buyer** | Works with suppliers, requests for quote and purchase orders. |
+| **Sales** | Handles customers, price lists, quotes and orders. |
+| **Technician** | Does service jobs, returns and maintenance. |
+| **Quality inspector** | Opens and decides NCRs, holds lots and calibrates gauges. |
+| **Plant manager** | Runs the plant, without members, roles or workspace settings. |
+
+## Permission matrix
+
+**Permission matrix** shows every role side by side: one row per permission, with its **Area** and **Resource**, and **Yes** or **No** under each role. It is read-only; change a role above it. **Download CSV** saves the matrix as a spreadsheet file, for example for an access review.
+
+## Permissions added for manufacturing
+
+| Permission | What it allows | Built-in roles that have it |
+| --- | --- | --- |
+| **Edit price lists** (`sales_price:update`) | Change price lists and their prices, and an item's default sale price. See [Price lists](/core/manufacturing/customers#price-lists) | Owner and Admin |
+| **Supervise work orders** (`work_order:supervise`) | Finish a work instruction while required steps are still open, giving a reason that is kept. See [Finish with steps open](/core/manufacturing/work-instructions#finish-with-steps-open) | Owner and Admin |
+| **View machines** (`machine_signal:read`) | See what each machine does now and what it did. It is also an [API key](/core/functional/account-security#api-keys) area. See [Machines](/core/manufacturing/maintenance#machines) | Owner, Admin, Member and Viewer |
+
+## The Who can do what report
 
 The **Who can do what** report answers questions such as "who can delete tasks?" or "who can release make methods?" without opening every role.
 
-## Open the report
+### Open the report
 
-Open **Settings** > **Workspace** > **Roles** and scroll to **Who can do what**. Workspace **Owners** and **Admins** can use it: it needs the **Edit roles** permission (`ac:update`), like the rest of the roles page.
+On the **Roles** page, scroll to **Who can do what**. Workspace **Owners** and **Admins** can use it: it needs the **Edit roles** permission (`ac:update`), like the rest of the roles page.
 
 1. Find the permission in the list, or search for it by name, such as "Delete tasks", or by its code, such as `task:delete`.
 2. Click it.
@@ -17,15 +58,16 @@ The report shows:
 - **Roles**: every role in the workspace, whether it grants the permission, and how many members hold it.
 - **Members**: everyone whose role grants it, with the role it comes through. Guests are marked **Only in projects they were added to**, and AI agents are marked **AI agent**. Email addresses show when you can see them (see [Who sees member emails](/core/functional/collaborate-with-team#who-sees-member-emails)).
 
-## Permissions of the modules
+### Permissions of the modules
 
 The [modules](/core/manufacturing/apps) add their own permissions, and you find them in the same report. The guide of each module has a table that shows what each built-in role may do:
 
 - [Inventory](/core/manufacturing/inventory#permissions) and [Purchasing](/core/manufacturing/purchasing#permissions)
 - [Production](/core/manufacturing/production#permissions), [the shop floor](/core/manufacturing/production-floor#permissions) and [work instructions](/core/manufacturing/work-instructions#permissions)
 - [Lots and serial numbers](/core/manufacturing/lots#permissions)
+- [Customers](/core/manufacturing/customers#permissions), [Sales](/core/manufacturing/sales#permissions) and [Maintenance](/core/manufacturing/maintenance#permissions)
 
-## What the report does not show
+### What the report does not show
 
 - Inside a [restricted project](/core/functional/restricted-projects), a project role can narrow what a member may do there.
 - Instance administrators can do everything and aren't listed.

@@ -5,7 +5,7 @@ description: Plan work orders from your items, give them material, follow them o
 
 The **Production** app turns "make 50 of these by Friday" into a work order. The order knows how the item is made, what material it needs and where each step is done. People report their work on the floor, finished goods go into stock, and you see what it cost.
 
-Production is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
+Production is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
 
 Two parts have their own guide:
 
@@ -174,6 +174,10 @@ With a scanner, select **Scan** and scan the label of a batch, a serial number o
 
 You can issue material until the order is closed or cancelled. Taking more than planned is stopped unless an admin allows some extra in [Settings](#more-than-planned).
 
+### Undo your own issue
+
+Took the wrong quantity or batch? For an hour after you issue material by hand, **Undo** next to your issue on the order takes it back; hover over it to see until when. The material comes back into stock and off the order, with its batches, the order's quantities and its costs. A reason is optional. It needs only **Report work**, not **Adjust stock**. After the hour, and for someone else's issue, a return or material taken automatically, use **Take back**, which needs **Adjust stock** (`stock:adjust`).
+
 ### Return material
 
 **Return material** in the menu puts back what wasn't used. It goes to the place it came from, unless you choose another.
@@ -182,7 +186,7 @@ You can issue material until the order is closed or cancelled. Taking more than 
 
 For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/manufacturing/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
 
-The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first.
+The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first. By default scrapped pieces count too, because they used material; turn off **Take material for scrapped pieces** in the [settings](#on-the-floor) to take material only for the good pieces received.
 
 <Warning>
 Material tracked by batch or serial number is never taken automatically, because nobody said which number was used. Issue it by hand or with a scan. Margaya warns you on receiving when it is missing.
@@ -213,7 +217,7 @@ When the last operation is finished on the floor, the rest is received by itself
 
 ### Take back a mistake
 
-**Take back** next to an issue, a return or a receipt undoes it in stock and on the order. It stays in the list, marked as taken back. Taking back a receipt also puts back the material it took automatically. You need **Adjust stock** (`stock:adjust`) and a reason. Once an order is closed or cancelled, nothing can be taken back.
+**Take back** next to an issue, a return or a receipt undoes it in stock and on the order. It stays in the list, marked as taken back. Taking back a receipt also puts back the material it took automatically. You need **Adjust stock** (`stock:adjust`) and a reason, unless you [undo your own issue](#undo-your-own-issue) within an hour. Once an order is closed or cancelled, nothing can be taken back.
 
 ## Costs
 
@@ -240,10 +244,10 @@ Receiving finished goods moves cost from the order into stock. It also updates t
 Someone can [keep an item's cost fixed](/core/manufacturing/costing#what-an-item-costs). Then orders leave it alone.
 
 <Info>
-The order prices hours at the work center's rates. A [project's costs](/core/manufacturing/costing#project-budgets-and-actual-cost) price the same hours at each person's rate. They answer two different questions, so never add them together.
+The order prices its hours once, at the work center's rates. A [project's costs](/core/manufacturing/costing#project-budgets-and-actual-cost) read that cost from the order and show it as production time, so the same hours are never priced twice.
 </Info>
 
-Costs are kept in the company currency and nothing is converted. If Costing uses another currency, time on orders gets no cost.
+Costs are kept in the company currency. If Costing uses another currency, add an exchange rate under **Costing** > **Rates**; without one, time on orders gets no cost. See [Work orders in Costing](/core/manufacturing/costing#work-orders).
 
 ## Production record
 
@@ -298,6 +302,7 @@ Choose the **Project** and the **Site** a new order starts with, or leave **Ask 
 | **Lots and serial numbers must be scanned** | Choosing a number from a list is not enough. Shows when Lots is on |
 | **Confirm the production record before closing** | An order can't close without a confirmed, current record |
 | **Always ask why work stopped** | When someone pauses work, the operation page asks for a reason before they go on. Stopping a timer is never blocked. See [When work stops](/core/manufacturing/production-floor#when-work-stops) |
+| **Take material for scrapped pieces** | Material that is [taken automatically](#let-material-be-taken-automatically) leaves stock for every piece made, scrap included. On by default. Off: only for the good pieces received |
 
 ### More than planned
 
@@ -326,7 +331,7 @@ Add the reasons people pick for **Scrap** and **Rework**, such as *Wrong size*, 
 | See costs | **View costs** (`cost:read`) | No | No | Yes | Yes |
 | Change the settings and reasons | **workspace:manage_settings** | No | No | Yes | Yes |
 
-A picking list needs **View work orders** and **Move stock** (`stock:move`). Taking back an issue or a receipt needs **Adjust stock** (`stock:adjust`). Change roles under **Settings** → **Workspace** → **Roles**.
+A picking list needs **View work orders** and **Move stock** (`stock:move`). Taking back an issue or a receipt needs **Adjust stock** (`stock:adjust`), except [your own issue within an hour](#undo-your-own-issue). Change roles under **Settings** → **Workspace** → **Roles**.
 
 An order follows its project. In a [restricted project](/core/functional/restricted-projects), only its people see the order. When other orders need a material, the item's page counts the ones you can't see and doesn't name them. Guests don't see Production.
 

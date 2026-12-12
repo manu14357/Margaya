@@ -399,6 +399,10 @@
 				"tab": "Administration",
 				"groups": [
 					{
+						"group": "Settings",
+						"pages": ["core/functional/settings-overview"]
+					},
+					{
 						"group": "Members and access",
 						"pages": [
 							"core/functional/who-can-do-what",
@@ -511,7 +515,7 @@
 					},
 					{
 						"group": "Licensing",
-						"pages": ["platform/licensing"]
+						"pages": ["platform/licensing", "platform/third-party-notices"]
 					}
 				]
 			},
@@ -1067,7 +1071,10 @@
 							"api-reference/endpoints/apps/updateWorkspaceAppSettings",
 							"api-reference/endpoints/apps/getModuleSetup",
 							"api-reference/endpoints/apps/loadModuleSampleData",
-							"api-reference/endpoints/apps/removeModuleSampleData"
+							"api-reference/endpoints/apps/removeModuleSampleData",
+							"api-reference/endpoints/apps/getSamplePlant",
+							"api-reference/endpoints/apps/loadSamplePlant",
+							"api-reference/endpoints/apps/removeSamplePlant"
 						]
 					},
 					{
@@ -1279,6 +1286,11 @@
 							"api-reference/endpoints/quality/getGauge",
 							"api-reference/endpoints/quality/upsertGauge",
 							"api-reference/endpoints/quality/importGauges",
+							"api-reference/endpoints/quality/holdQualityIssueLots",
+							"api-reference/endpoints/quality/deleteQualityIssueTemplate",
+							"api-reference/endpoints/quality/updateQualityIssueTemplate",
+							"api-reference/endpoints/quality/createQualityIssueTemplate",
+							"api-reference/endpoints/quality/listQualityIssueTemplates",
 							"api-reference/endpoints/quality/removeGauge",
 							"api-reference/endpoints/quality/listCalibrations",
 							"api-reference/endpoints/quality/recordCalibration"
@@ -1359,6 +1371,9 @@
 							"api-reference/endpoints/costing/getCostingSettings",
 							"api-reference/endpoints/costing/updateCostingSettings",
 							"api-reference/endpoints/costing/previewCostingLock",
+							"api-reference/endpoints/costing/listExchangeRates",
+							"api-reference/endpoints/costing/createExchangeRate",
+							"api-reference/endpoints/costing/deleteExchangeRate",
 							"api-reference/endpoints/costing/listCostRates",
 							"api-reference/endpoints/costing/createCostRate",
 							"api-reference/endpoints/costing/updateCostRate",
@@ -1672,7 +1687,9 @@
 							"api-reference/endpoints/production-costs-and-records/getProductionRecordPdf",
 							"api-reference/endpoints/production-costs-and-records/getProductionDashboard",
 							"api-reference/endpoints/production-costs-and-records/exportWorkInProgress",
-							"api-reference/endpoints/production-costs-and-records/listWorkInProgress"
+							"api-reference/endpoints/production-costs-and-records/listWorkInProgress",
+							"api-reference/endpoints/production-costs-and-records/markMachineDown",
+							"api-reference/endpoints/production-costs-and-records/undoWorkOrderIssue"
 						]
 					},
 					{
@@ -2255,7 +2272,8 @@
 						"group": "Home",
 						"pages": [
 							"api-reference/endpoints/home/getHomePreferences",
-							"api-reference/endpoints/home/updateHomePreferences"
+							"api-reference/endpoints/home/updateHomePreferences",
+							"api-reference/endpoints/home/getPlantSummary"
 						]
 					},
 					{
@@ -2577,7 +2595,10 @@
 							"api-reference/endpoints/workspaces/cancelWorkspaceDeletion",
 							"api-reference/endpoints/workspaces/applyWorkspaceStarter",
 							"api-reference/endpoints/workspaces/getCompanyProfile",
-							"api-reference/endpoints/workspaces/updateCompanyProfile"
+							"api-reference/endpoints/workspaces/updateCompanyProfile",
+							"api-reference/endpoints/workspaces/previewWorkspaceKind",
+							"api-reference/endpoints/workspaces/switchWorkspaceKind",
+							"api-reference/endpoints/workspaces/getWorkspaceKind"
 						]
 					},
 					{

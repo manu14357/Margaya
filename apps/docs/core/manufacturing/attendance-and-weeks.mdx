@@ -60,7 +60,10 @@ What was planned comes from the person's [shift](/core/manufacturing/people#shif
 
 The break of a shift is taken off when nobody clocked out for it. Stored times are never rounded.
 
-**Overtime** is what each day went past the shift. For people without a shift, it is what the week went past their hours.
+**Overtime** follows **Count overtime per** in the People settings:
+
+- **Week** (the default): the hours past the week's planned hours, so a long day evens out a short one.
+- **Day**: the hours past each day's planned hours, added up. A short day doesn't make up for a long one.
 
 ### Look at entries
 
@@ -101,7 +104,7 @@ A week runs from Monday to Sunday in the workspace's time zone. Time counts on t
 
 The week is then **Waiting for approval**. Your manager gets a notice, or, without a manager, the people who may approve weeks. While it waits, select **Take back** to change something. A week that hasn't started yet can't be handed in.
 
-Once a week, from 08:00 on Monday in the workspace's time zone, people who logged time in the week before and haven't handed it in get a reminder.
+Once a week, from 08:00 on Monday in the workspace's time zone, people who logged time in the week before and haven't handed it in get a reminder. In the same weekly pass, each approver who still has handed-in weeks to decide gets one notice, **Weeks wait for your approval**, saying how many.
 
 ### Approve a week
 

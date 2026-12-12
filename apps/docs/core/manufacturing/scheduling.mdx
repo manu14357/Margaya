@@ -59,6 +59,7 @@ An operation that began is never interrupted by another one. It pauses where the
 Besides working hours and holidays, the plan respects:
 
 - maintenance: while a [down](/core/manufacturing/maintenance#down-work-centers) order holds a work center, and the planned time of preventive work that takes it offline;
+- [machine signals](/core/manufacturing/maintenance#machines): a machine that reports **Fault** closes its work center from that moment until it reports that it is up again, even without a maintenance order. Operators can also [mark a machine down](/core/manufacturing/production-floor#when-something-is-wrong) from the floor;
 - parts made by other orders, which come first;
 - the settings below.
 

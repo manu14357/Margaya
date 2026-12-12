@@ -7,7 +7,7 @@ The **Lots** app puts a number on your stock, so you know not just how much you 
 
 A **lot** is either a **batch**, which is many pieces with one number, or a **serial number**, which is one single piece.
 
-Lots is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs [Inventory](/core/manufacturing/inventory), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Lots** from the main navigation. Its tabs are **Lots**, **Recalls** and **Settings**. You see the ones your role allows.
+Lots is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs [Inventory](/core/manufacturing/inventory), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Lots** from the main navigation. Its tabs are **Lots**, **Recalls** and **Settings**. You see the ones your role allows.
 
 ## First steps
 
@@ -143,7 +143,7 @@ A lot can have more than one hold, for example from an NCR and from a recall. It
 
 - **Put on hold by hand**: anyone who can hold lots releases it.
 - **Inspection**: goods that are [inspected on receipt](/core/manufacturing/inventory#inspection-on-receipt). The result decides. Passed releases the lot and failed rejects it.
-- **NCR**: a [quality issue](/core/manufacturing/quality) names this lot. It holds the lot until someone decides what to do with the material. Scrapping it or sending it back rejects the lot. Other decisions release it.
+- **NCR**: a [quality issue](/core/manufacturing/quality) names this lot. It holds the lot until someone decides what to do with the material. Scrapping it or sending it back rejects the lot. Other decisions release it, and a changed decision takes the NCR's own rejection back. When the person who named the lot may not hold lots, the NCR only suggests the hold (**Hold suggested**) until someone who may selects **Hold lots**. See [Affected material](/core/manufacturing/quality#affected-material).
 - **Recall**: see below.
 
 Rejecting a lot doesn't remove it. Select **Scrap or adjust** next to the place where it lies. To send it back, post a shipment with the purpose **Return to a supplier**, or a return on the purchase order.

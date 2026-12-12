@@ -5,7 +5,7 @@ description: Raise maintenance orders, let people report problems from the floor
 
 The **Maintenance** app keeps machines running: orders for repairs, preventive plans that raise orders on a schedule, the work centers and processes your shop runs on, and the figures that show what fails most.
 
-Maintenance is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
+Maintenance is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs** and **Settings**.
 
 ## Maintenance orders
 
@@ -57,6 +57,8 @@ The **Orders** tab shows the open orders, newest first, with their priority when
 Floor reports go to one project, chosen in the Maintenance **Settings** tab under **Project for floor reports**. Until a project is picked, the form says **Floor reports are off**. Sending a report needs **Request maintenance** (`maintenance:create`).
 
 To tell people when a problem is reported, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
+
+Operators who can't see the maintenance project can still say a machine is down: **Machine down** on the shop floor's **Station** view raises the same kind of **Down** order in the **Project for floor reports**, with only the right to report work on orders. See [When something is wrong](/core/manufacturing/production-floor#when-something-is-wrong).
 
 On a [shared device](/core/manufacturing/shared-devices), people can report a problem, see the orders and the scoreboard, and work an order.
 
@@ -190,7 +192,7 @@ Time nobody decides on leaves the list after 30 days, marked **Nobody decided in
 
 Failure modes record why something broke, so the KPIs can show what fails most. Add them under **Failure modes** with a name and a **Type** (**Maintenance**, **Quality**, **Operations** or **Other**). An order records a suspected and an actual failure mode. A failure mode that an order records can't be deleted; deactivate it instead.
 
-**Import CSV** on the **Failure modes** tab adds many at once. The columns are **name**, **type** (`maintenance`, `quality`, `operations` or `other`) and **active** (`yes` or `no`). A new name adds a failure mode; a name you already have (in any case) updates its type and active flag, and blank cells keep what is stored. **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
+**Import CSV** on the **Failure modes** tab adds many at once. The columns are **name**, **type** (`maintenance`, `quality`, `operations` or `other`) and **active** (`yes` or `no`, or the words for them in your language). A new name adds a failure mode; a name you already have (in any case) updates its type and active flag, and blank cells keep what is stored. **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
 
 ## KPIs and the scoreboard
 
@@ -214,7 +216,7 @@ Repair time runs from when work started (or the order was raised) to completion.
 | Delete orders and plans; manage failure modes; change the Maintenance settings | **Delete maintenance** (`maintenance:delete`) | No | No | Yes | Yes |
 | See work centers and processes | **View work centers** (`work_center:read`) | Yes | Yes | Yes | Yes |
 | Add, edit, import, deactivate and delete work centers and processes | **Manage work centers** (`work_center:manage`) | No | No | Yes | Yes |
-| See machines and their history | **View work centers** (`work_center:read`) | Yes | Yes | Yes | Yes |
+| See machines, what they do now and their history | **View machines** (`machine_signal:read`) | Yes | Yes | Yes | Yes |
 | Add machines, replace their keys, decide about running time | **Manage machine signals** (`machine_signal:manage`) | No | No | Yes | Yes |
 
 Custom roles can mix these. Orders and plans in [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project.
@@ -225,4 +227,6 @@ Custom roles can mix these. Orders and plans in [restricted projects](/core/func
 - The [audit log](/core/functional/audit-log) records under **Maintenance** when an order is raised, changed, changes status or is deleted. An entry names the order by its number and lists which fields changed, never their contents. Entries of an order in a restricted project stay hidden from people who can't see the project.
 - Under **Machines**, it records when a machine is added, changed, gets a new key or is deleted, and decisions about running time. It never holds a key.
 
-Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters), [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans) and [Maintenance: machines](/api-reference/endpoints/maintenance-machines/listMachines). API keys can be limited to the Maintenance and work center areas like any other area; see [API keys](/core/functional/account-security#api-keys).
+Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters), [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans) and [Maintenance: machines](/api-reference/endpoints/maintenance-machines/listMachines). API keys can be limited to the Maintenance and work center areas like any other area, and to **Machines**, which a key can only read; see [API keys](/core/functional/account-security#api-keys). Assistants connected through [MCP](/core/integrations/mcp) can read machines with `list_machines` and `get_machine_state`; they need **View machines** and never see a machine's key.
+
+[Webhooks](/core/functional/webhooks#events) send `maintenance.order_created`, `maintenance.order_updated`, `maintenance.order_status_changed`, `maintenance.order_completed`, `maintenance.order_deleted`, and `maintenance.work_center_down` and `maintenance.work_center_up` when a work center goes down or comes back up. They never hold costs.

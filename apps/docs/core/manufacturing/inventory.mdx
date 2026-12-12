@@ -5,7 +5,7 @@ description: Keep stock per site and storage place, receive, ship, move and adju
 
 The **Inventory** app tells you how much of each item you have, where it is, and how it got there. Every change is a movement that stays on record, so you can always see why a number is what it is.
 
-Inventory is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off, and it needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
+Inventory is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
 
 Counting and the **Scan** page have their own guide: [Stock counts and scanning](/core/manufacturing/inventory-counts-and-scanning).
 
@@ -165,6 +165,8 @@ Opening stock is never inspected.
 
 The **Stock** tab shows the items in stock. Search by number or name, pick a site or a category, or choose **Below minimum**, **Below zero** or **All items**.
 
+Stock in [lots](/core/manufacturing/lots) past their expiry date is shown apart, for example **12 pcs expired**, on the **Stock** tab, an item's stock and each location. It is not counted as available, so nothing plans on it, even where your [shelf-life rule](/core/manufacturing/lots#shelf-life-and-expiry) still lets someone use it with a reason. "Past" is counted in the workspace's time zone.
+
 The **Movements** tab lists every change, newest first. Besides receipts, shipments, moves, adjustments, counts and scrap, it shows what was **Issued to work**, what was **Made**, and batches that were **Split or merged**. Filter it by item, kind, site, location and dates. **Export CSV** saves the filtered list, up to 10,000 rows. The **Stock**, **Documents** and **Counts** tabs have an export too.
 
 The export of the **Stock** tab has one row per item and site, with what is on hand, what is available and the minimum. With **Below minimum** or **Below zero** chosen, it lists only the sites where that is the case. It never holds costs.
@@ -212,6 +214,8 @@ The **Settings** tab needs **workspace:manage_settings**.
 
 ### Stock rules
 
+**Over-shipment tolerance** is how much more than ordered may be shipped on one line, in percent; 0 means never more than ordered. **Within the tolerance** decides whether people are warned. The same value shows in the [Sales settings](/core/manufacturing/sales#settings).
+
 **Stock below zero** decides what happens when a shipment takes more than there is: **Don't allow** (the default), **Warn first** or **Allow**. Each site can have its own choice. This only applies to shipments. Moves, adjustments, counts, scrap and material for work orders can never take stock below zero, and neither can anything tracked by batch or serial number.
 
 Under **Sites**, choose each site's **Receiving location** and **Inspection location**.
@@ -228,7 +232,7 @@ A storage rule says where goods belong, such as "chemicals only in `hazmat`". Se
 
 To have someone approve adjustments or counts, set a **Project for approvals** here and add a policy for **Stock adjustments** or **Stock counts** in **Settings** > **Workspace** > **Approvals**. See [Approval policies](/core/functional/approval-policies).
 
-An adjustment then has **Send for approval** instead of a post button. Once it is approved, someone still posts it. A count corrects the stock by itself once it is approved.
+An adjustment then has **Send for approval** instead of a post button. Once it is approved, it posts by itself, through the same checks as **Post** and with the warnings the sender accepted. If the stock changed in the meantime and the checks refuse it, it stays approved and waiting: its history says it could not post by itself, the sender gets a notification ("was approved but not posted"), and someone with **Adjust stock** opens it and posts it. A count corrects the stock by itself once it is approved.
 
 ## Permissions
 

@@ -5,7 +5,7 @@ description: Keep one list of the parts, materials, tools, consumables and servi
 
 The **Items** app is the workspace's item master: one list of everything your work makes, buys or uses. Each item has a number, a kind, a unit and a revision history, and tasks can say which items they use or make.
 
-Items is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Items** from the main navigation. Its tabs are **Items**, **Categories**, **Changes** and **Settings**; each shows only to people whose role allows it.
+Items is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Items** from the main navigation. Its tabs are **Items**, **Categories**, **Changes** and **Settings**; each shows only to people whose role allows it.
 
 What an item costs is on its **Cost** tab, which only people with **View costs** (`cost:read`) see.
 
@@ -41,7 +41,7 @@ Select rows with their checkboxes (or the checkbox above the list for every show
 - **Export** in the list's toolbar downloads the list as CSV, with the filters you set.
 - **Import from CSV** (in the top bar's more menu) reads a CSV file with the columns `number`, `revision`, `kind`, `name`, `description`, `unit`, `supply`, `tracking`, `category`, `status`, `active`, `external_ref` and `external_url`. Number and name are needed. A row for an item that already exists can leave `kind` empty.
 
-An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
+An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
 ### Print labels
 
@@ -88,7 +88,9 @@ A revision is a version of an item. The first revision has no label; the next on
 
 ### Use a new revision in bills of materials
 
-Releasing a revision doesn't change the bills of materials that use an older one; those lines are marked **Older revision**. The item's page says how many there are, and **Use this revision** moves them in one step, after showing how many lines and items will change. It needs **Release make methods**. These lines are left as they are and counted:
+When bills of materials use an older revision of the number, **Release** asks first, with **Use this revision in the BOM lines that use an older one** ticked. Leave it ticked to release and move those lines in one step; untick it to keep them on the older revision for now.
+
+Lines that still use an older revision are marked **Older revision**. The item's page says how many there are, and **Use this revision** moves them in one step, after showing how many lines and items will change. It needs **Release make methods**. These lines are left as they are and counted:
 
 - drafts that belong to an engineering change;
 - released parents, when **Changes to released items** is **Refuse**;
@@ -96,7 +98,7 @@ Releasing a revision doesn't change the bills of materials that use an older one
 
 ### Changes to items used in bills of materials
 
-- **Unit**: the lines keep their quantities, which then count in the new unit, so you are asked to confirm. Lines with a conversion factor to the old unit, and drafts in review, block the change until you change or remove them.
+- **Unit**: refused while an active or draft bill of materials uses the item, because its quantities were typed in the old unit. The message names those bills of materials; remove the item from them first.
 - **Supply**: draft methods that use the item get the line type that fits (a bought part is no longer a sub-assembly). Active methods stay as they were released.
 - **Inactive**: you are warned when bills of materials still use the item.
 

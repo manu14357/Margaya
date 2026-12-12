@@ -5,7 +5,7 @@ description: Record nonconformances (NCRs) with their affected material, disposi
 
 The **Quality** app records what went wrong with a part, a product or a process, what was decided about it and what was done so it doesn't happen again. It also keeps the measuring instruments on your [asset register](/core/functional/assets-and-locations) in calibration.
 
-Quality is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Quality** from the main navigation. Its tabs are **NCRs**, **Actions**, **Gauges**, **Dashboard** and **Settings**.
+Quality is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Quality** from the main navigation. Its tabs are **NCRs**, **Actions**, **Gauges**, **Dashboard** and **Settings**.
 
 ## NCRs
 
@@ -14,10 +14,11 @@ A nonconformance report (NCR) is a record attached to a task. The task carries t
 ### Open an NCR
 
 1. Open **Quality** and select **New NCR**.
-2. Choose a **Project**. A task opens there and the NCR is attached to it.
-3. Describe **What is wrong** and add **Details** if you like.
-4. Optionally set the **Owner** and **Due date**, add a first line of **Affected material**, and tick the **Required actions**. Each ticked action opens as a sub-task.
-5. Select **Open NCR**.
+2. For a problem that comes back, pick a **Template**. It fills the form, and you can still change every field. Leave **No template** to start empty.
+3. Choose a **Project**. A task opens there and the NCR is attached to it.
+4. Describe **What is wrong** and add **Details** if you like.
+5. Optionally set the **Owner** and **Due date**, add a first line of **Affected material**, and tick the **Required actions**. Each ticked action opens as a sub-task.
+6. Select **Open NCR**.
 
 To attach an NCR to a task you already have, open the task and select **Open an NCR** in its **NCR** panel. A task holds at most one NCR.
 
@@ -50,6 +51,10 @@ With the [Lots](/core/manufacturing/lots#hold-release-and-reject) app on, pick t
 
 - **Use as is**, **Rework**, **Repair** and **Concession** release it.
 - **Scrap**, **Return to supplier** and **Return to customer** reject it. If the line covers only a part of a batch, the batch stays on hold instead.
+
+The lot follows the latest decision. When a line's decision changes, for example from **Scrap** to **Rework**, the rejection that this NCR made is taken back, unless another NCR still rejects the whole lot or someone rejected it by hand. Releasing this NCR's hold never frees a lot that another hold still holds.
+
+Holding a lot needs **Hold lots** (`lot:hold`). When the person who names a lot doesn't have it, the lot is not held: the line shows **Hold suggested**. Someone who may hold lots sees "Material here should be on hold" on the NCR and selects **Hold lots** to hold the named lots; everyone else is asked to find someone who may. Holding is recorded in the NCR's history.
 
 A decided line keeps what it covers until its disposition goes back to **Not decided**; only its note can still change. Only a line that is not decided can be removed.
 
@@ -159,6 +164,8 @@ The **Settings** tab holds the **Quality settings**. Changing them needs **works
 | **Due soon (days before)** | How many days before its due date a gauge shows as due soon and gets its calibration task, from 0 to 365. 14 by default |
 | **Calibration tasks go to** | The project calibration tasks open in, or **No calibration tasks** |
 | **Require verification before closing** | An NCR closes only once it has a done verification action |
+
+**NCR templates** are presets for problems that come back, such as *Scratched surface*. Select **New template**, give it a **Template name**, and fill in only what is always the same: the title, details, source, severity, NCR type and the **First affected material**. Choosing a template in **New NCR** fills those fields; the NCR keeps its own values after that, so changing or deleting a template never changes existing NCRs. Templates need **workspace:manage_settings** to change, and anyone who can see NCRs can use them.
 
 **NCR types** group NCRs on the dashboard, for example Dimensional, Cosmetic or Documentation. Add a type with **Add type**; **Archive** takes it out of the pickers and NCRs that use it keep it. **Restore** brings it back.
 

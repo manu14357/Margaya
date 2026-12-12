@@ -5,13 +5,13 @@ description: Keep your suppliers and their prices, turn requests into purchase o
 
 The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/manufacturing/supplier-quotes).
 
-Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
+Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
 
 It works with or without [Inventory](/core/manufacturing/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
 
 ## First steps
 
-1. Open the **Settings** tab and fill in **Company details**. They are printed on every order. Set the **Currency** here too; it is `USD` until you change it.
+1. Fill in your **Company details** in **Settings** > **Workspace** > **General** (**Open company details** in the Purchasing settings takes you there). They are printed on every order. Set the **Currency** there too; it is `USD` until you change it.
 2. Add a supplier, with a contact who has an email address.
 3. Add an item the supplier sells, with its price.
 4. Create a purchase order, release it and send it.
@@ -39,7 +39,7 @@ A supplier's page has these tabs:
 | **Turned off** | New orders can't be released. Orders already sent carry on |
 | **Rejected** | The supplier was refused. New orders can't be released |
 
-**Approve** and **Reject** need **Approve suppliers**. If an [approval policy](/core/functional/approval-policies#purchase-orders-and-suppliers) covers suppliers, use **Ask for approval** instead, and the policy's approvers decide on a task.
+**Approve** and **Reject** need **Approve suppliers**. If an [approval policy](/core/functional/approval-policies#purchase-orders-and-suppliers) covers suppliers, use **Ask for approval** instead, and the policy's approvers decide on a task. Without a policy, everyone who may approve suppliers gets a notification ("Approve supplier SU-00012 ...", with **Open supplier**) when a supplier is sent for approval, except the person who sent it.
 
 Approval covers the name and the tax ID. Changing either one takes the approval away, and so does turning the supplier off. A supplier that is on an order or a quote can't be deleted; turn it off instead.
 
@@ -94,6 +94,8 @@ A purchase request is an ordinary task in one project, so people can discuss and
 4. Select **Send request**.
 
 The buyer then selects **Create purchase order**. Margaya suggests the supplier and makes a draft with the request's items. The request and the order stay linked, and the request moves from **To order** to **Ordered**. If the order is cancelled, the request can be ordered again.
+
+With **Mark requests done when ordered** on in the settings, the request's task also moves to the project's first done column once its purchase order is made. The order stays linked. A column that asks for an approval is never entered this way.
 
 A request that is waiting for [approval](/core/functional/approvals), was rejected or is closed can't be ordered.
 
@@ -164,11 +166,12 @@ The buyer, the project, the internal notes, the supplier's reference and the pro
 1. Select **Receive** and choose the **Site**. You need at least one under **Settings → Sites**.
 2. Enter the **Packing slip number** and what arrived on each line. **Everything** fills in all that is still to come.
 3. With Inventory on, pick a location per line, or leave **Usual location**.
-4. Select **Receive**.
+4. To keep the prices of these lines for the next order, tick **Save these prices to the supplier's price list**. It needs **Edit purchase orders** and **Edit suppliers**.
+5. Select **Receive**.
 
 Each delivery is listed on the **Receipts** tab. More than was ordered is refused, unless an admin allows a little extra in **Settings** under **Receiving**.
 
-To correct a mistake, void the receipt in [Inventory](/core/manufacturing/inventory); the quantities then come off the order again. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
+To correct a mistake, void the receipt in [Inventory](/core/manufacturing/inventory); the quantities then come off the order again, and the item's average cost is worked out again as if that receipt had never arrived. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
 
 ### Finish an order
 
@@ -189,13 +192,13 @@ The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 d
 
 ## What an item costs
 
-Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it.
+Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
 
 With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought or made at another cost** so that deliveries leave it alone.
 
 ## Settings
 
-The **Settings** tab needs **workspace:manage_settings**. Besides the company details and the project for requests, it has:
+The **Settings** tab needs **workspace:manage_settings**; the same settings are under **Settings** as **Purchasing settings**. Company details are in **Settings** > **Workspace** > **General**. Besides the project for requests, it has:
 
 | Setting | What it does |
 | --- | --- |
@@ -207,11 +210,12 @@ The **Settings** tab needs **workspace:manage_settings**. Besides the company de
 | **Supplier links work for** | 1 to 365 days |
 | **Terms printed on every order** | Filled in on new orders. You can change them on each one |
 | **Allow this much extra** | How much more than ordered may arrive, in percent |
+| **Mark requests done when ordered** | Moves a purchase request's task to the project's first done column once its purchase order is made |
 | **Custom fields for suppliers** | Extra fields on every supplier |
 
 ## Who can see prices
 
-Prices show only to people with **Edit purchase orders** or **View costs**. Everyone else sees **Hidden**, and their PDFs and exports leave prices out. The history, the audit log and webhooks never hold a price.
+Prices show only to people with **Edit purchase orders** or **View costs**. Everyone else sees **Hidden**, and their PDFs and exports leave prices out. The history, the audit log and webhooks never hold a price. The [webhook](/core/functional/webhooks#events) events of purchase orders (`purchase_order.created`, `purchase_order.status_changed`, `purchase_order.sent`, `purchase_order.confirmed`, `purchase_order.deleted`) and suppliers (`supplier.created`, `supplier.updated`, `supplier.status_changed`, `supplier.deleted`) carry ids, numbers and statuses only.
 
 ## Permissions
 

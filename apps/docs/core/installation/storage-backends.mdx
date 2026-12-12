@@ -263,3 +263,5 @@ If uploads fail:
 - check that `S3_ENDPOINT` is public and browser-reachable
 - check CORS on your storage backend
 - check that the access key can `PutObject` and `GetObject`
+
+When the storage doesn't answer at all (network, credentials, throttling, or a full or unmounted disk), files shared on a [customer portal](/core/manufacturing/sales#the-customer-portal) answer `503` with `Retry-After: 30` instead of `404`, so a client tries again rather than treating the file as deleted. A file that is really gone still answers `404`.

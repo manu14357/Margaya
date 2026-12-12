@@ -5,7 +5,7 @@ description: Price logged time with hourly rates, set project budgets, approve e
 
 The **Costing** app turns logged time and approved expenses into a project's actual cost, and sets it against the project's budget. Money stays with the people allowed to see it: by default only owners and admins see costs and rates.
 
-Costing is one of the workspace [modules](/core/manufacturing/apps). Like every module it starts off: an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates** and **Exports**; you see the ones your role allows.
+Costing is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates** and **Exports**; you see the ones your role allows.
 
 ## Settings
 
@@ -34,6 +34,7 @@ A rate that has costed work is **In use**: its amount and start stay as they are
 While Costing is on, each finished time entry is priced when it ends, or when someone edits it, at the rate of the entry's own day (its start, in the workspace time zone). A billable entry also gets a billable value from the bill rate.
 
 - With Costing on, [logging time](/core/functional/time-tracking) shows a **Billable** option, preset from **New time is billable**.
+- Billable time with no cost rate that day still gets its billable value; its cost shows **No rate** until a rate covers the day.
 - Time logged while Costing was off, with no rate in force, or stopped on a locked day, keeps its hours but has no cost. A project's cost page says how many hours that is. Once a rate covers those days, select **Cost this time** there (needs **Manage cost rates**): each entry is costed at the rate of its own day. Costs already recorded, and time on locked days, stay as they are.
 - Turning Costing off later leaves the costs already recorded as they are.
 
@@ -82,6 +83,8 @@ The cost of an item is kept on the item, not in this app. It shows on the item's
 - Receiving finished goods of a [work order](/core/manufacturing/production#where-the-cost-goes) sets it to the average of what you had and what you made. The tab then shows **From work order** and the order's number.
 - Someone with **Set item costs** types it in.
 
+A voided or taken-back receipt is left out again: the average is worked out from the item's history as if that delivery never arrived.
+
 Turn on **Keep this cost when the item is bought or made at another cost** to keep a cost you typed. Buying or making the item then leaves it alone.
 
 ## Work orders
@@ -96,11 +99,9 @@ Time on an order is priced at the work center's rates of that day:
 
 An operation without a work center uses the average of the work centers that can do its process. If there is no rate for them, the workspace default is used.
 
-<Warning>
-The hours people work on an order also count in the project's costs, there at each person's rate. The two answer different questions. Never add them together. Machine time is only in the order's costs.
-</Warning>
+Time on an order is priced once, in the order's own costs. The project's costs read it from there: its cost page and the task's cost show it as **production time** and include it in the actual cost. It is never priced again at each person's rate.
 
-Order costs use the company currency. If Costing uses another currency, time on orders gets no cost.
+Order costs use the company currency. When Costing uses another currency, add **Exchange rates** at the bottom of the **Rates** tab: what one unit of a currency is worth in the company currency, from a day on. Time on an order is then priced with the rate of its own day, and each cost keeps the exchange rate it used, so a later rate never changes it. Without an exchange rate, time on orders gets no cost. Adding and removing exchange rates needs **Manage cost rates**; seeing them needs **View costs**.
 
 ## Lock a period
 

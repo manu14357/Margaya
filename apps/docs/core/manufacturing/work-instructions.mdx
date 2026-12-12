@@ -121,7 +121,7 @@ Following an instruction needs **Follow work instructions** (`work_instruction:r
 
 ### Finish with steps open
 
-Sometimes a required step can't be done. People with **Edit work orders** see **Finish with steps open** on the review page. They give a reason, and their name and the reason stay with the run.
+Sometimes a required step can't be done. People with **Supervise work orders** (`work_order:supervise`) see **Finish with steps open** on the review page. They give a reason, and their name and the reason stay with the run. Only owners and admins have this right by default; give it to a supervisor's custom role when needed.
 
 **Discard this run** deletes an unfinished run with its answers and photos. The person who started it can do this, and so can people with **Manage work instructions**.
 
@@ -140,7 +140,7 @@ You only see uses and runs in projects you can see.
 | See published instructions and their results | **View work instructions** (`work_instruction:read`) | Yes | Yes | Yes | Yes |
 | Follow instructions | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 | Write, publish, archive and delete them, and see drafts | **Manage work instructions** (`work_instruction:manage`) | No | No | Yes | Yes |
-| Finish with required steps open | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Finish with required steps open | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
 
 Guests don't see work instructions. While Production is off, instructions are hidden and don't hold back any task.
 

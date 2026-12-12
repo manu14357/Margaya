@@ -29,7 +29,7 @@ Give it a title, and optionally a reason and a category. It starts as a **Draft*
 The change request's task moves to the matching column of the project (Classifying, Change board, Implementing, Released, Rejected) when the stage changes, if the column still exists.
 
 - **Send for review** moves a draft with at least one item to **In review** and asks for approval. When an [approval policy](/core/functional/approval-policies) covers change requests, it picks the approvers. Otherwise you name them.
-- **Approved** is reached only when that approval is approved. Approvers who ask for changes send it back to **Draft**. After a rejection it stays in review until someone cancels it or sends it back to draft.
+- **Approved** is reached only when that approval is approved. Approvers who ask for changes or reject it send it back to **Draft**, where it can be changed and sent again, or cancelled.
 - The change request shows who has to approve, what each person decided and their comment. An approver whose turn it is selects **Approve or reject** right there. Back in draft, the last refused review stays visible, and sending it again starts with the same approvers.
 - **Back to draft** and **Cancel change** withdraw an open approval request.
 - Every move says which stage you saw. If someone else moved the change request first, your move is refused and nothing changes.
