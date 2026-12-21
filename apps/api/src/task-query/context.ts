@@ -13,7 +13,11 @@ import {
   workspaceZoneAndHiddenProjects,
 } from "../project/visibility";
 import type { TaskReadDatabase } from "../task/bounded-read";
-import { resolveTimezone, todayInTimezone } from "../utils/timezone";
+import {
+  normalizeTimezone,
+  resolveTimezone,
+  todayInTimezone,
+} from "../utils/timezone";
 import { isValidTimeZone, type WeekStart, zonedDay } from "./dates";
 
 // Everything a query needs to know before it compiles: the caller, "today"
@@ -244,7 +248,7 @@ export function resolveTimeZone(timeZone: string | undefined): string {
   if (!isValidTimeZone(zone)) {
     throw new HTTPException(400, { message: UNKNOWN_TIME_ZONE });
   }
-  return zone;
+  return normalizeTimezone(zone);
 }
 
 export async function buildQueryContext(

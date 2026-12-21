@@ -1,4 +1,5 @@
 import { HttpError } from "@/lib/http-error";
+import { supportedZones } from "@/lib/timezone-names";
 
 // Agent schedules in the UI: the cron presets the editor offers, how a
 // schedule reads in the list, time zones, and the API's error codes as
@@ -105,16 +106,7 @@ export function defaultTimeZone(): string {
 
 /** Every IANA time zone the browser knows, with `current` included. */
 export function timeZones(current?: string): string[] {
-  let zones: string[] = [];
-  try {
-    zones =
-      (
-        Intl as unknown as { supportedValuesOf?: (key: string) => string[] }
-      ).supportedValuesOf?.("timeZone") ?? [];
-  } catch {
-    zones = [];
-  }
-  const all = new Set(["UTC", ...zones]);
+  const all = new Set(["UTC", ...supportedZones()]);
   if (current) all.add(current);
   return [...all].sort((a, b) => a.localeCompare(b));
 }

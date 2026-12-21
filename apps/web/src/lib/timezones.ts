@@ -1,4 +1,5 @@
 import { browserTimeZone } from "@/lib/task-query/request";
+import { supportedZones } from "@/lib/timezone-names";
 
 export { browserTimeZone };
 
@@ -7,12 +8,7 @@ let cachedZones: string[] | null = null;
 /** Every IANA zone the browser knows, UTC first. */
 export function listTimeZones(): string[] {
   if (cachedZones) return cachedZones;
-  let zones: string[] = [];
-  try {
-    zones = Intl.supportedValuesOf("timeZone");
-  } catch {
-    zones = [];
-  }
+  const zones = supportedZones();
   cachedZones = ["UTC", ...zones.filter((zone) => zone !== "UTC")];
   return cachedZones;
 }

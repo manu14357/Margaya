@@ -20,6 +20,7 @@ import {
   storageDriver,
 } from "../../storage/s3";
 import { splitRoles } from "../../utils/role-ceiling";
+import { resolveTimezone } from "../../utils/zoned-date";
 import { entrySegment } from "../../workspace-export/build";
 import { backupShapes, isDeferred, type TableShape } from "../structure";
 import {
@@ -506,16 +507,6 @@ function totalRows(archive: BackupArchive, plan: Plan) {
   return total;
 }
 
-function safeTimeZone(zone: string | undefined): string {
-  if (!zone) return "UTC";
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: zone });
-    return zone;
-  } catch {
-    return "UTC";
-  }
-}
-
 function slugBase(name: string): string {
   return (
     name
@@ -542,7 +533,7 @@ async function createWorkspaceRow(
     name,
     slug,
     description: source.description ?? null,
-    timezone: safeTimeZone(source.timezone),
+    timezone: resolveTimezone(source.timezone),
     workingDays: source.workingDays ?? [1, 2, 3, 4, 5],
     holidays: source.holidays ?? [],
     // Public pages and A2A start off: the owner turns them on again.

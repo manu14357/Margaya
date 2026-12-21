@@ -7,7 +7,7 @@ import {
   workspaceTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
-import { todayInTimezone } from "../utils/zoned-date";
+import { resolveTimezone, todayInTimezone } from "../utils/zoned-date";
 import { COSTING_SETTINGS_LOCK, type Executor } from "./db";
 import { isKnownCurrency } from "./money";
 
@@ -62,7 +62,7 @@ export async function workspaceTimezone(
     .from(workspaceTable)
     .where(eq(workspaceTable.id, workspaceId))
     .limit(1);
-  return row?.timezone ?? "UTC";
+  return resolveTimezone(row?.timezone);
 }
 
 export async function getSettingsView(workspaceId: string) {

@@ -13,6 +13,7 @@ import {
 } from "../database/schema";
 import { jsonHttpError } from "../estimate/write";
 import { canSeeProject } from "../project/visibility";
+import { normalizeTimezone } from "../utils/zoned-date";
 import { CronError, nextRunAfter, validateSchedule } from "./cron";
 import { getAgent } from "./identity";
 import { memberStatements, satisfies } from "./rights";
@@ -242,7 +243,7 @@ export async function createSchedule(input: {
       projectId: schedule.projectId,
       taskId,
       cron: checked.cron,
-      timezone: schedule.timezone,
+      timezone: normalizeTimezone(schedule.timezone),
       prompt: schedule.prompt.trim(),
       enabled,
       createdBy: input.userId,
@@ -300,7 +301,7 @@ export async function updateSchedule(input: {
       projectId,
       taskId,
       cron: checked.cron,
-      timezone,
+      timezone: normalizeTimezone(timezone),
       prompt: patch.prompt?.trim() ?? current.prompt,
       enabled,
       // Whoever saves it vouches for it: the runs act for them from now on.

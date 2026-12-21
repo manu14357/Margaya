@@ -56,17 +56,10 @@ import { useSites } from "@/hooks/queries/site/use-sites";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
+import { supportedZones } from "@/lib/timezone-names";
 import { toast } from "@/lib/toast";
 
 const NO_LOCATION = "__none__";
-
-function timeZones(): string[] {
-  try {
-    return Intl.supportedValuesOf("timeZone");
-  } catch {
-    return [];
-  }
-}
 
 /** Settings → Sites: the plants, warehouses and offices work happens at. */
 export function SitesSettings({
@@ -361,7 +354,7 @@ function SiteDialog({
     location: useId(),
     error: useId(),
   };
-  const zones = useMemo(timeZones, []);
+  const zones = useMemo(supportedZones, []);
   const pending = create.isPending || update.isPending;
   const locationName =
     locationId === NO_LOCATION

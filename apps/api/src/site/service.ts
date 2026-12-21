@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { registerItemTable, siteTable } from "../database/schema";
 import { publishEvent } from "../events";
-import { isValidTimezone } from "../utils/timezone";
+import { isValidTimezone, normalizeTimezone } from "../utils/timezone";
 
 export type SiteRow = typeof siteTable.$inferSelect;
 
@@ -140,7 +140,7 @@ export async function createSite(input: {
       workspaceId: input.workspaceId,
       code: input.code,
       name: input.name,
-      timezone: input.timezone || null,
+      timezone: input.timezone ? normalizeTimezone(input.timezone) : null,
       registerItemId: input.registerItemId || null,
       createdBy: input.userId,
     })
@@ -177,7 +177,9 @@ export async function updateSite(
   const set: Partial<typeof siteTable.$inferInsert> = {};
   if (patch.code !== undefined) set.code = patch.code;
   if (patch.name !== undefined) set.name = patch.name;
-  if (patch.timezone !== undefined) set.timezone = patch.timezone || null;
+  if (patch.timezone !== undefined) {
+    set.timezone = patch.timezone ? normalizeTimezone(patch.timezone) : null;
+  }
   if (patch.registerItemId !== undefined) {
     set.registerItemId = patch.registerItemId || null;
   }
