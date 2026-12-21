@@ -696,6 +696,13 @@ describe("sales, service, people and scheduling permissions", () => {
 });
 
 describe("areas for the roles editor", () => {
+  it("shows the People area only with one of its apps on", () => {
+    const ungated = Object.entries(resourceAreas)
+      .filter(([, { area, apps }]) => area === "people" && apps.length === 0)
+      .map(([resource]) => resource);
+    expect(ungated).toEqual([]);
+  });
+
   it("puts every resource in a known area", () => {
     for (const resource of Object.keys(statement))
       expect(PERMISSION_AREAS).toContain(
@@ -763,6 +770,13 @@ describe("role templates", () => {
       )
       .map((template) => template.key);
     expect(editors).toEqual(["sales"]);
+  });
+
+  it("sees and sets budgets only as a plant manager", () => {
+    const holders = roleTemplates
+      .filter((template) => template.permissions.budget)
+      .map((template) => [template.key, template.permissions.budget]);
+    expect(holders).toEqual([["plant_manager", ["read", "update"]]]);
   });
 
   it("never shares arrays with the vocabulary", () => {

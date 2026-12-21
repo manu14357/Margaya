@@ -17,6 +17,8 @@ export const APP_KEYS = [
   "service",
   "scheduling",
   "people",
+  "planning",
+  "training",
 ] as const;
 
 export type AppKey = (typeof APP_KEYS)[number];
@@ -186,6 +188,28 @@ export const APP_DEFINITIONS: Record<AppKey, AppDefinition> = {
     icon: "users",
     path: "people",
     readPermission: { resource: "people", action: "read" },
+  },
+  planning: {
+    key: "planning",
+    requires: ["items"],
+    phase: 8,
+    available: true,
+    nameKey: "apps:planning.name",
+    descriptionKey: "apps:planning.description",
+    icon: "list-checks",
+    path: "planning",
+    readPermission: { resource: "planning", action: "read" },
+  },
+  training: {
+    key: "training",
+    requires: [],
+    phase: 8,
+    available: true,
+    nameKey: "apps:training.name",
+    descriptionKey: "apps:training.description",
+    icon: "graduation-cap",
+    path: "training",
+    readPermission: { resource: "training", action: "read" },
   },
 };
 

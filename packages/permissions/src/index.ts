@@ -175,6 +175,36 @@ export const statement = {
   // on work centers, MCP and API keys); manage: machine sources, their keys,
   // and time no one has claimed.
   machine_signal: ["read", "manage"],
+  // Material planning. update: expected demand and planning settings; run:
+  // start a planning run; apply: turn suggestions into orders or dismiss them.
+  planning: ["read", "update", "run", "apply"],
+  // Supplier bills and the three-way match. Money: owners and admins only by
+  // default. approve: approve a bill for payment; void: void or reopen one.
+  supplier_bill: ["create", "read", "update", "approve", "void"],
+  // Pricing rules on quotes and orders, and project budgets. Money: owners and
+  // admins only by default.
+  pricing_rule: ["read", "update"],
+  budget: ["read", "update"],
+  // Controlled documents. approve: release a revision and retire the last.
+  controlled_document: ["create", "read", "update", "approve", "delete"],
+  // The quality risk register.
+  risk: ["create", "read", "update", "delete"],
+  // Inspection plans, sampling rules and control plans.
+  inspection_plan: ["read", "update"],
+  // Configurable products: their options, rules and the results they give.
+  configurator: ["read", "update"],
+  // Label and document templates, printers and the print queue. manage: set
+  // up printers and templates; read: print with them.
+  printing: ["read", "manage"],
+  // Training: courses, quizzes and assignments. assign: assign courses to
+  // people and grant the skills a course teaches.
+  training: ["create", "read", "update", "delete", "assign"],
+  // Tool crib. issue: hand tools out and take them back.
+  tool: ["read", "update", "issue"],
+  // Suggestion box. manage: review, answer and close ideas.
+  suggestion: ["create", "read", "manage"],
+  // Service contracts and what they entitle a customer to.
+  service_contract: ["create", "read", "update", "delete"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -215,6 +245,15 @@ export const viewer = ac.newRole({
   skill: ["read"],
   schedule: ["read"],
   machine_signal: ["read"],
+  planning: ["read"],
+  controlled_document: ["read"],
+  risk: ["read"],
+  inspection_plan: ["read"],
+  configurator: ["read"],
+  printing: ["read"],
+  training: ["read"],
+  tool: ["read"],
+  service_contract: ["read"],
 });
 
 export const member = ac.newRole({
@@ -257,6 +296,16 @@ export const member = ac.newRole({
   skill: ["read"],
   schedule: ["read"],
   machine_signal: ["read"],
+  planning: ["read"],
+  controlled_document: ["create", "read", "update"],
+  risk: ["create", "read", "update"],
+  inspection_plan: ["read"],
+  configurator: ["read"],
+  printing: ["read"],
+  training: ["read"],
+  tool: ["read", "issue"],
+  suggestion: ["create", "read"],
+  service_contract: ["read"],
 });
 
 export const admin = ac.newRole({
@@ -329,6 +378,19 @@ export const admin = ac.newRole({
   calendar: ["manage"],
   schedule: ["read", "update"],
   machine_signal: ["read", "manage"],
+  planning: ["read", "update", "run", "apply"],
+  supplier_bill: ["create", "read", "update", "approve", "void"],
+  pricing_rule: ["read", "update"],
+  budget: ["read", "update"],
+  controlled_document: ["create", "read", "update", "approve", "delete"],
+  risk: ["create", "read", "update", "delete"],
+  inspection_plan: ["read", "update"],
+  configurator: ["read", "update"],
+  printing: ["read", "manage"],
+  training: ["create", "read", "update", "delete", "assign"],
+  tool: ["read", "update", "issue"],
+  suggestion: ["create", "read", "manage"],
+  service_contract: ["create", "read", "update", "delete"],
 });
 
 export const owner = ac.newRole({
@@ -401,6 +463,19 @@ export const owner = ac.newRole({
   calendar: ["manage"],
   schedule: ["read", "update"],
   machine_signal: ["read", "manage"],
+  planning: ["read", "update", "run", "apply"],
+  supplier_bill: ["create", "read", "update", "approve", "void"],
+  pricing_rule: ["read", "update"],
+  budget: ["read", "update"],
+  controlled_document: ["create", "read", "update", "approve", "delete"],
+  risk: ["create", "read", "update", "delete"],
+  inspection_plan: ["read", "update"],
+  configurator: ["read", "update"],
+  printing: ["read", "manage"],
+  training: ["create", "read", "update", "delete", "assign"],
+  tool: ["read", "update", "issue"],
+  suggestion: ["create", "read", "manage"],
+  service_contract: ["create", "read", "update", "delete"],
 });
 
 // A guest reaches only the projects they are added to, and nothing else in
@@ -586,6 +661,19 @@ export const resourceAreas: Record<keyof typeof statement, ResourceArea> = {
   skill: area("people", "people"),
   attendance: area("people", "people"),
   time_week: area("people", "people"),
+  planning: area("make", "planning"),
+  supplier_bill: area("buy", "purchasing"),
+  pricing_rule: area("sell", "sales"),
+  budget: area("work", "costing"),
+  controlled_document: area("quality", "quality"),
+  risk: area("quality", "quality"),
+  inspection_plan: area("quality", "quality"),
+  configurator: area("make", "items"),
+  printing: area("admin"),
+  training: area("people", "training"),
+  tool: area("maintenance", "maintenance"),
+  suggestion: area("people", "people"),
+  service_contract: area("sell", "service"),
 };
 
 /** A resource's area; one the vocabulary doesn't know is admin. */
@@ -628,6 +716,8 @@ const TEMPLATE_WORK = {
   page: ["read"],
   whiteboard: ["read"],
   asset: ["read"],
+  // Approved procedures are for everyone who works by them.
+  controlled_document: ["read"],
 } satisfies PermissionStatements;
 
 /** Every action of the resource, as the vocabulary lists them. */
@@ -656,6 +746,7 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     machine_signal: ["read"],
     people: ["read"],
     skill: ["read"],
+    planning: all("planning"),
   },
   // Runs work on the floor.
   operator: {
@@ -672,6 +763,9 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     maintenance: ["create", "read"],
     machine_signal: ["read"],
     skill: ["read"],
+    tool: ["read", "issue"],
+    training: ["read"],
+    suggestion: ["create", "read"],
   },
   // Receives, moves, counts and ships stock.
   warehouse: {
@@ -695,6 +789,7 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     supplier: ["create", "read", "update"],
     purchase_order: all("purchase_order"),
     rfq: all("rfq"),
+    planning: ["read", "apply"],
   },
   // Sells: customers, price lists, quotes and orders.
   sales: {
@@ -719,6 +814,8 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     service_job: ["create", "read", "update"],
     service_unit: ["create", "read", "update"],
     service_return: ["create", "read", "update"],
+    service_contract: ["read"],
+    tool: ["read", "issue"],
     maintenance: ["create", "read", "update"],
     work_center: ["read"],
     machine_signal: ["read"],
@@ -738,6 +835,9 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     purchase_order: ["read"],
     quality_issue: all("quality_issue"),
     gauge: all("gauge"),
+    inspection_plan: all("inspection_plan"),
+    controlled_document: ["create", "read", "update"],
+    risk: ["create", "read", "update"],
   },
   // Runs the plant: every plant right, but not the workspace's members,
   // roles, settings, rates or invoices.
@@ -747,6 +847,7 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     analytics: ["read"],
     wallboard: ["manage"],
     cost: ["read"],
+    budget: all("budget"),
     item: all("item"),
     item_cost: all("item_cost"),
     item_method: all("item_method"),
@@ -772,6 +873,15 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     skill: all("skill"),
     attendance: ["read"],
     time_week: all("time_week"),
+    planning: all("planning"),
+    controlled_document: all("controlled_document"),
+    risk: all("risk"),
+    inspection_plan: all("inspection_plan"),
+    configurator: all("configurator"),
+    printing: ["read"],
+    training: all("training"),
+    tool: all("tool"),
+    suggestion: all("suggestion"),
   },
 };
 

@@ -57,6 +57,8 @@ export const APP_GROUP_OF: Record<AppKey, AppGroup> = {
   quality: "quality",
   maintenance: "maintenance",
   people: "people",
+  planning: "make",
+  training: "people",
 };
 
 /**
@@ -77,6 +79,8 @@ export const MANUFACTURING_APP_KEYS = [
   "service",
   "scheduling",
   "people",
+  "planning",
+  "training",
 ] as const satisfies readonly AppKey[];
 
 export function isManufacturingApp(key: AppKey): boolean {
