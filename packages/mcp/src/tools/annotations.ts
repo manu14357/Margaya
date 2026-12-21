@@ -108,6 +108,8 @@ const READ_ONLY = new Set([
   // Service jobs (Service app).
   "search_service_jobs",
   "get_service_job",
+  // Searches this server's own tool list; reads no workspace data.
+  "search_tools",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage

@@ -67,6 +67,17 @@ const OUTPUT_SCHEMAS: Record<string, z.ZodObject> = {
   }),
   list_projects: z.object({ items: z.array(project) }),
   list_project_columns: z.object({ items: z.array(column) }),
+  search_tools: z.looseObject({
+    query: z.string(),
+    tools: z.array(
+      z.looseObject({
+        name: z.string(),
+        summary: z.string(),
+        readOnly: z.boolean(),
+        destructive: z.boolean(),
+      }),
+    ),
+  }),
 };
 
 /** The declared output schema of a tool, when its shape is stable. */

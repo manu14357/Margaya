@@ -1,6 +1,6 @@
 {
-	"version": "1.7.0",
-	"sha256": "54b03038a8c6080a7070bb6dd2fada7976dcd38ba29f343ddd13a725088174ce",
+	"version": "1.8.0",
+	"sha256": "caf10d31a62046e116a020839795aff08754cde73b5d78a483c2ac53f3bb901a",
 	"tools": {
 		"add_module_link": "530f7f39c3d4e056",
 		"add_whiteboard_sticky": "77f80a40064c74a6",
@@ -113,6 +113,7 @@
 		"search_sales_orders": "0f073d26699aab4c",
 		"search_service_jobs": "a3ecfbf8f5011327",
 		"search_service_units": "5fdf16a45678318a",
+		"search_tools": "b1a230fa33787768",
 		"search_work_orders": "6cda819897631efe",
 		"set_automation_rule_enabled": "141b9141e8714484",
 		"set_custom_field_value": "86724973b0345b88",

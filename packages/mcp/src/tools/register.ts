@@ -16,6 +16,7 @@ import { registerSalesOrderTools } from "./sales-order-tools.js";
 import { registerSalesQuoteTools } from "./sales-quote-tools.js";
 import { registerServiceJobTools } from "./service-job-tools.js";
 import { registerServiceUnitTools } from "./service-unit-tools.js";
+import { registerToolSearch, type ToolEntry } from "./tool-search-tools.js";
 import { registerWorkInstructionTools } from "./work-instruction-tools.js";
 import { registerWorkOrderTools } from "./work-order-tools.js";
 
@@ -190,7 +191,10 @@ function run(fn: () => Promise<unknown>): Promise<CallToolResult> {
 }
 
 /** The server with each registration's annotations (and output schema) filled in by name. */
-function withToolAnnotations(server: McpServer): McpServer {
+function withToolAnnotations(
+  server: McpServer,
+  catalog: ToolEntry[],
+): McpServer {
   const register = server.registerTool.bind(server) as (
     name: string,
     config: Record<string, unknown>,
@@ -205,8 +209,14 @@ function withToolAnnotations(server: McpServer): McpServer {
         name: string,
         config: Record<string, unknown>,
         callback: unknown,
-      ) =>
-        register(
+      ) => {
+        // Every registered tool, for search_tools (tool-search-tools.ts).
+        catalog.push({
+          name,
+          description:
+            typeof config.description === "string" ? config.description : "",
+        });
+        return register(
           name,
           {
             ...config,
@@ -218,6 +228,7 @@ function withToolAnnotations(server: McpServer): McpServer {
           },
           callback,
         );
+      };
     },
   });
 }
@@ -245,7 +256,8 @@ export function registerTools(
 ): void {
   const { client } = ctx;
   // Every tool carries readOnlyHint / destructiveHint (annotations.ts).
-  const server = withToolAnnotations(mcpServer);
+  const catalog: ToolEntry[] = [];
+  const server = withToolAnnotations(mcpServer, catalog);
 
   server.registerTool(
     "whoami",
@@ -1915,5 +1927,14 @@ export function registerTools(
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,
     run,
+  });
+
+  // Last, so it searches every tool above: the same file as the API server's.
+  registerToolSearch<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    run,
+    tools: () => catalog,
+    hints: mcpToolAnnotations,
   });
 }
