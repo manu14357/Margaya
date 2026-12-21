@@ -903,7 +903,8 @@
 			"signInTitle": "続けるにはサインインしてください",
 			"subtitle": "Margaya アカウントへのアクセスを許可する前に、このリクエストを確認してください。",
 			"title": "MCP クライアントを認可",
-			"warning": "このアプリは、あなたがワークスペースで見られるものを見られるようになり、変更を許可した場合は変更もできます。ご自身で開始した接続の場合のみ続行してください。"
+			"warning": "このアプリは、あなたがワークスペースで見られるものを見られるようになり、変更を許可した場合は変更もできます。ご自身で開始した接続の場合のみ続行してください。",
+			"endpointApp": "このワークスペースのアプリ（{{workspace}} 内のみ）"
 		},
 		"forgotPassword": {
 			"backToSignIn": "サインインに戻る",
@@ -981,6 +982,10 @@
 			"disabled": "このサーバーではデスクトップアプリのサインインがオフになっています。インスタンス管理者に問い合わせてください。",
 			"rateLimited": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
 			"failed": "デスクトップアプリにサインインできませんでした。もう一度お試しください。"
+		},
+		"passkey": {
+			"signIn": "パスキーでサインイン",
+			"failed": "そのパスキーは使えませんでした。もう一度試すか、パスワードを使ってください。"
 		}
 	},
 	"settings": {
@@ -1709,7 +1714,20 @@
 				"sales_price": "販売価格",
 				"time_week": "週次の承認",
 				"calendar": "稼働時間",
-				"machine_signal": "機械"
+				"machine_signal": "機械",
+				"planning": "資材計画",
+				"supplier_bill": "仕入請求書",
+				"pricing_rule": "価格ルール",
+				"budget": "予算",
+				"controlled_document": "管理文書",
+				"risk": "リスク",
+				"inspection_plan": "検査計画",
+				"configurator": "コンフィギュレーター",
+				"printing": "印刷",
+				"training": "教育",
+				"tool": "工具",
+				"suggestion": "改善提案",
+				"service_contract": "サービス契約"
 			},
 			"permissions": {
 				"project": {
@@ -2538,6 +2556,204 @@
 					"manage": {
 						"label": "機械の信号を管理",
 						"description": "機械を接続し、そのキーを再発行して、誰も申告していない時間を整理できます。"
+					}
+				},
+				"planning": {
+					"read": {
+						"label": "計画を表示",
+						"description": "計画の実行結果、提案、予想需要を確認できます。"
+					},
+					"update": {
+						"label": "予想需要を編集",
+						"description": "予想需要を入力し、計画の設定を変更できます。"
+					},
+					"run": {
+						"label": "計画を実行",
+						"description": "何を製造し、何を購入するかを提案する計画を実行できます。"
+					},
+					"apply": {
+						"label": "提案を適用",
+						"description": "提案をオーダーに変換したり、却下したりできます。"
+					}
+				},
+				"supplier_bill": {
+					"create": {
+						"label": "請求書を入力",
+						"description": "仕入請求書を入力し、発注や入荷と照合できます。"
+					},
+					"read": {
+						"label": "請求書を表示",
+						"description": "仕入請求書とその金額、照合の状況を確認できます。"
+					},
+					"update": {
+						"label": "請求書を編集",
+						"description": "まだ承認されていない請求書を変更できます。"
+					},
+					"approve": {
+						"label": "請求書を承認",
+						"description": "照合が一致しない場合も含め、請求書の支払いを承認できます。"
+					},
+					"void": {
+						"label": "請求書を無効化",
+						"description": "請求書を無効にしたり、再開したりできます。"
+					}
+				},
+				"pricing_rule": {
+					"read": {
+						"label": "価格ルールを表示",
+						"description": "見積書と受注の価格を決めるルールを確認できます。"
+					},
+					"update": {
+						"label": "価格ルールを編集",
+						"description": "価格ルールを追加、変更、削除できます。"
+					}
+				},
+				"budget": {
+					"read": {
+						"label": "予算を表示",
+						"description": "プロジェクトの予算と、予算に対する支出を確認できます。"
+					},
+					"update": {
+						"label": "予算を編集",
+						"description": "プロジェクトの予算と警告レベルを設定できます。"
+					}
+				},
+				"controlled_document": {
+					"create": {
+						"label": "文書を作成",
+						"description": "管理文書を新しく作り、新しいリビジョンの下書きを作成できます。"
+					},
+					"read": {
+						"label": "文書を表示",
+						"description": "リリース済みの文書とその履歴を閲覧できます。"
+					},
+					"update": {
+						"label": "文書を編集",
+						"description": "リリース前の下書きを変更できます。"
+					},
+					"approve": {
+						"label": "文書をリリース",
+						"description": "リビジョンをリリースし、以前のリビジョンを廃止できます。"
+					},
+					"delete": {
+						"label": "文書を削除",
+						"description": "下書きと、一度もリリースされていない文書を削除できます。"
+					}
+				},
+				"risk": {
+					"create": {
+						"label": "リスクを追加",
+						"description": "リスク登録簿にリスクを追加できます。"
+					},
+					"read": {
+						"label": "リスクを表示",
+						"description": "リスク登録簿を確認できます。"
+					},
+					"update": {
+						"label": "リスクを編集",
+						"description": "リスクを評価し、その対応を記録できます。"
+					},
+					"delete": {
+						"label": "リスクを削除",
+						"description": "リスク登録簿からリスクを削除できます。"
+					}
+				},
+				"inspection_plan": {
+					"read": {
+						"label": "検査計画を表示",
+						"description": "検査計画、抜取ルール、コントロールプランを確認できます。"
+					},
+					"update": {
+						"label": "検査計画を編集",
+						"description": "検査計画、抜取ルール、コントロールプランを変更できます。"
+					}
+				},
+				"configurator": {
+					"read": {
+						"label": "構成可能な製品を表示",
+						"description": "構成可能な製品のオプションとルールを確認できます。"
+					},
+					"update": {
+						"label": "構成可能な製品を編集",
+						"description": "オプション、ルール、その結果を変更できます。"
+					}
+				},
+				"printing": {
+					"read": {
+						"label": "印刷",
+						"description": "ワークスペースのテンプレートとプリンターで、ラベルや書類を印刷できます。"
+					},
+					"manage": {
+						"label": "印刷を管理",
+						"description": "プリンター、ラベルと書類のテンプレート、印刷キューを設定できます。"
+					}
+				},
+				"training": {
+					"create": {
+						"label": "コースを作成",
+						"description": "コースと小テストを作成できます。"
+					},
+					"read": {
+						"label": "教育を表示",
+						"description": "コースを受講し、自分への割り当てを確認できます。"
+					},
+					"update": {
+						"label": "コースを編集",
+						"description": "コースと小テストを変更できます。"
+					},
+					"delete": {
+						"label": "コースを削除",
+						"description": "コースとその小テストを削除できます。"
+					},
+					"assign": {
+						"label": "教育を割り当て",
+						"description": "コースをメンバーに割り当て、全員の結果を確認し、スキルを付与できます。"
+					}
+				},
+				"tool": {
+					"read": {
+						"label": "工具を表示",
+						"description": "工具と、その場所や使用者を確認できます。"
+					},
+					"update": {
+						"label": "工具を編集",
+						"description": "工具を追加、変更、廃止できます。"
+					},
+					"issue": {
+						"label": "工具を貸し出し",
+						"description": "工具の貸し出しと返却の受け付けを行えます。"
+					}
+				},
+				"suggestion": {
+					"create": {
+						"label": "改善提案を送信",
+						"description": "提案箱にアイデアを送信できます。"
+					},
+					"read": {
+						"label": "改善提案を表示",
+						"description": "提案箱のアイデアを確認できます。"
+					},
+					"manage": {
+						"label": "改善提案を管理",
+						"description": "アイデアを検討し、回答し、クローズできます。"
+					}
+				},
+				"service_contract": {
+					"create": {
+						"label": "契約を作成",
+						"description": "顧客とのサービス契約を作成できます。"
+					},
+					"read": {
+						"label": "契約を表示",
+						"description": "サービス契約とその対象範囲を確認できます。"
+					},
+					"update": {
+						"label": "契約を編集",
+						"description": "契約とその対象範囲を変更できます。"
+					},
+					"delete": {
+						"label": "契約を削除",
+						"description": "どの案件にも使われていない契約を削除できます。"
 					}
 				}
 			},
@@ -4459,7 +4675,8 @@
 				"disconnect": "接続解除",
 				"disconnectAria": "{{app}} の接続を解除",
 				"disconnected": "アプリの接続を解除しました",
-				"error": "アプリの接続解除に失敗しました"
+				"error": "アプリの接続解除に失敗しました",
+				"viaApp": "ワークスペースアプリ経由"
 			},
 			"subtitle": "パスワード、メールアドレスの確認、アカウントにサインインしているデバイスを管理します。",
 			"title": "セキュリティ"
@@ -4654,7 +4871,9 @@
 				"siteCreated": "拠点を作成しました",
 				"siteDeleted": "拠点を削除しました",
 				"siteUpdated": "拠点を変更しました",
-				"unitChanged": "単位を変更しました"
+				"unitChanged": "単位を変更しました",
+				"automationRuleTurnedOff": "失敗が続いた自動化をオフにしました",
+				"automationRunRetried": "自動化を再実行しました"
 			},
 			"actor": {
 				"apiKey": "API キー",
@@ -5531,7 +5750,7 @@
 				"sites": "工場, 倉庫, 事務所, 拠点",
 				"units": "単位, 換算, メートル法, ヤード・ポンド法",
 				"items": "部品, リリース, リビジョン, カスタムフィールド, 採番方法",
-				"production": "製造オーダー, 現場, 作業, 停止, 理由, バックフラッシュ",
+				"production": "製造オーダー, 現場, 作業, 停止, 理由, バックフラッシュ, シリアル番号",
 				"scheduling": "計画, カレンダー, 稼働時間, 休日, 能力",
 				"inventory": "在庫, 過剰出庫, 許容範囲, 棚卸, 保管場所, 在庫移動, 使用期限",
 				"lots": "ロット, シリアル, トレーサビリティ, リコール",
@@ -5556,8 +5775,368 @@
 				"security": "パスワード, 2要素認証, セッション, PIN, パスキー",
 				"developer": "APIキー, トークン, 開発者",
 				"accountSlack": "Slack, 個人",
-				"instance": "サーバー, サインイン, メール, ユーザー, 管理者, 稼働状況, ワークスペース"
+				"instance": "サーバー, サインイン, メール, ユーザー, 管理者, 稼働状況, ワークスペース",
+				"groups": "グループ, チーム, 班, シフト, 割り当て, 人, まとめて",
+				"getStarted": "はじめに, 初期設定, チェックリスト, 導入, 立ち上げ, 本稼働, 進捗",
+				"extensions": "拡張機能, アプリ, 埋め込み, フレーム, iframe, タブ, ボタン, 連携, トークン",
+				"planning": "MRP, 資材所要量, 再発注, リードタイム, 予測, 予想需要, 作業リスト"
 			}
+		},
+		"groups": {
+			"title": "グループ",
+			"description": "シフトや班など、人の集まりに名前を付けて、まとめてタスクに割り当てます。",
+			"listTitle": "グループ",
+			"listDescription": "グループは担当者の選択リストの一番上に表示されます。グループに入れられるのはワークスペースのメンバーだけです。",
+			"add": "グループを追加",
+			"addTitle": "グループを追加",
+			"editTitle": "グループを編集",
+			"dialogDescription": "グループに名前を付け、メンバーを選んでください。",
+			"name": "名前",
+			"namePlaceholder": "例: 夜勤",
+			"people": "メンバー",
+			"selectedCount_other": "{{count}} 人を選択中",
+			"searchPeople": "メンバーを検索",
+			"noMatches": "一致する人はいません。",
+			"create": "グループを追加",
+			"save": "保存",
+			"cancel": "キャンセル",
+			"created": "グループを追加しました",
+			"saved": "グループを保存しました",
+			"saveFailed": "グループを保存できませんでした。もう一度お試しください。",
+			"taken": "この名前のグループはすでにあります。",
+			"invalid": "名前を確認し、ワークスペースのメンバーだけを選んでください。",
+			"peopleCount_other": "{{count}} 人",
+			"noPeople": "まだ誰もいません",
+			"unknownPerson": "不明な人",
+			"namesAndMore_other": "{{names}} 他 {{count}} 人",
+			"editAria": "{{name}} を編集",
+			"deleteAria": "{{name}} を削除",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"deleteDescription": "グループはなくなります。すでにタスクに割り当てられている人はそのまま残ります。",
+			"delete": "削除",
+			"deleted": "グループを削除しました",
+			"deleteFailed": "グループを削除できませんでした。もう一度お試しください。",
+			"emptyTitle": "グループはまだありません",
+			"emptyDescription": "グループを追加すると、シフトや班をワンクリックでタスクに割り当てられます。",
+			"loadError": "グループを読み込めませんでした。",
+			"noAccess": "このワークスペースのグループを表示する権限がありません。",
+			"retry": "もう一度試す",
+			"readOnly": "グループを変更できるのは管理者のみです。",
+			"audit": {
+				"created": "グループを追加しました",
+				"renamed": "グループの名前を変更しました",
+				"membersChanged": "グループのメンバーを変更しました",
+				"deleted": "グループを削除しました"
+			},
+			"tooMany": "このワークスペースのグループは上限に達しています。"
+		},
+		"implementation": {
+			"title": "はじめに",
+			"description": "このワークスペースを設定するためのチェックリストです。各ステップを行う画面へのリンクが付いています。",
+			"progress": "{{total}} ステップ中 {{done}} 完了",
+			"allDone": "すべてのステップが完了しました",
+			"percent": "{{percent}}%",
+			"progressLabel": "初期設定の進捗",
+			"sectionProgress": "{{done}} / {{total}}",
+			"readOnly": "ワークスペースの設定が進むと、ステップに自動でチェックが付きます。それ以外のステップにチェックを付けられるのは管理者のみです。",
+			"done": "完了",
+			"notDone": "未完了",
+			"openStep": "開く: {{step}}",
+			"saveFailed": "ステップを保存できませんでした。もう一度お試しください。",
+			"loadError": "チェックリストを読み込めませんでした。",
+			"noAccess": "このワークスペースのチェックリストを表示する権限がありません。",
+			"retry": "もう一度試す",
+			"sections": {
+				"workspace": "ワークスペース",
+				"work": "プロジェクトとタスク",
+				"plant": "工場",
+				"golive": "本稼働"
+			},
+			"steps": {
+				"companyProfile": "会社情報を入力する",
+				"invitePeople": "メンバーを招待する",
+				"reviewRoles": "誰が何をできるかを確認する",
+				"firstProject": "プロジェクトを作成する",
+				"firstTask": "タスクを追加する",
+				"firstPage": "ページを書く",
+				"site": "拠点を追加する",
+				"apps": "必要なアプリをオンにする",
+				"trainPeople": "メンバーを教育する",
+				"goLive": "本稼働を開始する"
+			}
+		},
+		"extensions": {
+			"title": "拡張機能",
+			"description": "自作の小さなアプリを、プロジェクトのタブやタスクのボタンとして Margaya の中に表示します。",
+			"listTitle": "拡張機能",
+			"listDescription": "拡張機能は、サンドボックス化されたフレームであなたのページを開き、誰がどこで見ているかを示す署名付きトークンを渡します。",
+			"add": "拡張機能を追加",
+			"addTitle": "拡張機能を追加",
+			"editTitle": "拡張機能を編集",
+			"dialogDescription": "ページは https を使い（http はこのコンピューター上のみ）、Margaya とは別のアドレスに置く必要があります。",
+			"name": "名前",
+			"namePlaceholder": "例: シフトの引き継ぎ",
+			"url": "ページのアドレス",
+			"urlHint": "フレームで開くアドレスです。トークンがここに含まれることはありません。",
+			"where": "表示する場所",
+			"placement": {
+				"projectTab": "プロジェクトのタブ（アプリ）",
+				"taskButton": "タスクのボタン"
+			},
+			"who": "表示する相手",
+			"whoEveryone": "ワークスペースの全員",
+			"whoPermission": "特定の権限を持つ人",
+			"permission": "権限",
+			"permissionHint": "「領域:操作」の形式で入力します（例: task:update）。ゲストには拡張機能は表示されません。",
+			"unknownPermission": "task:update のように、リストから権限を選んでください。",
+			"create": "拡張機能を追加",
+			"save": "保存",
+			"cancel": "キャンセル",
+			"saved": "拡張機能を保存しました",
+			"saveFailed": "拡張機能を保存できませんでした。もう一度お試しください。",
+			"invalid": "アドレスを確認してください。https を使い、ユーザー名やパスワードを含めず、Margaya 自身のアドレス以外を指定してください。",
+			"tooMany": "このワークスペースの拡張機能は上限に達しています。",
+			"turnedOn": "拡張機能をオンにしました",
+			"turnedOff": "拡張機能をオフにしました",
+			"seenByEveryone": "全員",
+			"seenWith": "{{permission}} の権限を持つ人",
+			"enabledAria": "{{name}} をオン",
+			"editAria": "{{name}} を編集",
+			"rotateAria": "{{name}} の新しいシークレット",
+			"deleteAria": "{{name}} を削除",
+			"secretEnding": "シークレットの末尾: {{last4}}",
+			"rotateTitle": "{{name}} の新しいシークレットを作成しますか？",
+			"rotateDescription": "古いシークレットはすぐに使えなくなります。誰かがもう一度開く前に、新しいシークレットをアプリに設定してください。",
+			"rotate": "新しいシークレットを作成",
+			"deleteTitle": "{{name}} を削除しますか？",
+			"deleteDescription": "タブまたはボタンが全員の画面から消えます。",
+			"delete": "削除",
+			"deleted": "拡張機能を削除しました",
+			"deleteFailed": "拡張機能を削除できませんでした。もう一度お試しください。",
+			"emptyTitle": "拡張機能はまだありません",
+			"emptyDescription": "追加すると、自分のページをプロジェクトのタブやタスクから開けます。",
+			"loadError": "拡張機能を読み込めませんでした。",
+			"retry": "もう一度試す",
+			"adminsOnly": "拡張機能を管理できるのは管理者のみです。",
+			"howTitle": "ページがコンテキストを受け取る仕組み",
+			"howDescription": "ページを作る前にお読みください。",
+			"howStep1": "フレームが読み込まれると、Margaya はページのオリジンにメッセージ { type: \"margaya:context\", token } を送信します。新しいトークンを取得するには、親に { type: \"margaya:token-request\" } を送信してください。",
+			"howStep2": "トークンは、拡張機能のシークレットを使って HS256 で署名された JWT です。署名、aud が margaya-extension:<extension id> であること、有効期限（5 分）が切れていないことを確認してください。",
+			"howStep3": "クレームには、見ている人（sub）、ワークスペース、プロジェクトとタスク、表示場所が含まれます。名前、メールアドレス、シークレットは含まれません。",
+			"secretTitle": "署名シークレットをコピー",
+			"secretDescription": "{{name}} のシークレットが表示されるのは今回だけです。アプリはこれを使って各トークンを検証します。",
+			"secret": "署名シークレット",
+			"copySecret": "シークレットをコピー",
+			"secretCopied": "シークレットをコピーしました",
+			"copyFailed": "コピーできませんでした。シークレットを選択して手動でコピーしてください。",
+			"done": "完了",
+			"audit": {
+				"created": "拡張機能を追加しました",
+				"updated": "拡張機能を変更しました",
+				"secretRotated": "拡張機能のシークレットを置き換えました",
+				"deleted": "拡張機能を削除しました"
+			},
+			"frame": {
+				"title": "{{name}}（拡張機能）",
+				"documentTitle": "アプリ · {{project}}",
+				"taskDescription": "このタスクをコンテキストとして開いた拡張機能です。",
+				"loadError": "拡張機能を開けませんでした。",
+				"unavailable": "この拡張機能はオフになっているか、削除されたか、利用する権限がありません。",
+				"retry": "もう一度試す",
+				"listError": "拡張機能を読み込めませんでした。",
+				"noneTitle": "ここにはアプリがありません",
+				"noneDescription": "管理者は「設定 → 拡張機能」で拡張機能を追加できます。",
+				"blocked": "このサーバーでは、{{origin}} のページをここで開くことがまだ許可されていません。サーバーの管理者に、このアドレスを MARGAYA_EXTENSION_ORIGINS に追加するよう依頼してください。"
+			}
+		},
+		"passkeys": {
+			"title": "パスキー",
+			"description": "パスワードの代わりに、指紋、顔、デバイスの PIN でサインインできます。パスキーはデバイスまたはパスワードマネージャーに保存されます。",
+			"add": "パスキーを追加",
+			"addTitle": "パスキーを追加",
+			"addDescription": "見分けやすい名前を付けてから、ブラウザーの案内に従ってください。",
+			"renameTitle": "パスキーの名前を変更",
+			"renameDescription": "名前は、パスキーを見分けるためだけに使われます。",
+			"name": "名前",
+			"namePlaceholder": "仕事用ノートパソコン",
+			"continue": "続ける",
+			"save": "保存",
+			"cancel": "キャンセル",
+			"rename": "名前を変更",
+			"renameAria": "パスキー {{name}} の名前を変更",
+			"remove": "削除",
+			"removeAria": "パスキー {{name}} を削除",
+			"removeTitle": "このパスキーを削除しますか？",
+			"removeDescription": "{{name}} ではサインインできなくなります。他のサインイン方法はそのまま使えます。",
+			"added": "パスキーを追加しました",
+			"renamed": "パスキーの名前を変更しました",
+			"removed": "パスキーを削除しました",
+			"error": "うまくいきませんでした。もう一度お試しください。",
+			"signInAgain": "安全のため、パスキーを追加する前に一度サインアウトし、もう一度サインインしてください。",
+			"loadError": "パスキーを読み込めませんでした。",
+			"empty": "パスキーはまだありません。",
+			"unsupported": "このブラウザーではパスキーを使えません。",
+			"unnamed": "パスキー",
+			"synced": "同期済み",
+			"addedOn": "{{date}} に追加"
+		},
+		"signInSecurity": {
+			"title": "サインインのセキュリティ",
+			"description": "使われていない画面をロックし、会社のメールドメインの人が自分で参加できるようにします。",
+			"keywords": "無操作, ロック, 画面ロック, タイムアウト, メール, ドメイン, DNS, TXT, 確認, 自動参加, シングルサインオン, SSO",
+			"readOnly": "サインインのセキュリティを変更できるのは管理者のみです。",
+			"loadError": "設定を読み込めませんでした。",
+			"error": "うまくいきませんでした。もう一度お試しください。",
+			"tooMany": "試行回数が多すぎます。1 分ほど待ってからもう一度お試しください。",
+			"cancel": "キャンセル",
+			"copyAria": "{{label}} をコピー",
+			"copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
+			"idleLock": {
+				"title": "無操作ロック",
+				"description": "しばらく操作がないと、このワークスペースのすべてのタブで画面を隠し、パスワードまたはパスキーを求めます。",
+				"label": "ロックするまでの時間",
+				"hint": "同じブラウザーのどのタブでの操作も対象になります。ロック画面でもサインアウトできます。",
+				"off": "ロックしない",
+				"minutes_other": "{{count}} 分",
+				"hours_other": "{{count}} 時間",
+				"saved": "無操作ロックを保存しました"
+			},
+			"lock": {
+				"title": "画面はロックされています",
+				"description": "{{name}} さん、このワークスペースはしばらく操作がないとロックされます。続けるにはパスワードを入力してください。",
+				"unlock": "ロックを解除",
+				"usePasskey": "パスキーを使う",
+				"signOut": "サインアウト",
+				"wrongPassword": "パスワードが正しくありません。",
+				"passkeyFailed": "そのパスキーは使えませんでした。もう一度試すか、パスワードを使ってください。",
+				"descriptionOffline": "しばらく操作がなかったため、画面がロックされました。続けるにはパスワードを入力してください。",
+				"failed": "うまくいきませんでした。接続を確認して、もう一度お試しください。",
+				"descriptionNoPassword": "{{name}} さん、このワークスペースはしばらく操作がないとロックされます。アカウントにパスワードがないため、パスキーを使うか、もう一度サインインしてこのページに戻ってください。",
+				"signInAgain": "もう一度サインイン",
+				"passkeyFailedNoPassword": "そのパスキーは使えませんでした。もう一度試すか、サインインし直してください。"
+			},
+			"domains": {
+				"title": "メールドメイン",
+				"description": "DNS レコードでドメインの所有を証明します。すると、そのドメインの確認済みメールアドレスを持つ人が、サインイン時にこのワークスペースに参加できます。",
+				"add": "ドメインを追加",
+				"addTitle": "メールドメインを追加",
+				"addDescription": "@ より後ろの部分を入力します（例: example.com）。次に追加する DNS レコードが表示されます。",
+				"domain": "ドメイン",
+				"domainPlaceholder": "example.com",
+				"added": "ドメインを追加しました。DNS レコードを追加してから確認してください。",
+				"alreadyAdded": "このドメインはすでにリストにあります。",
+				"invalid": "ドメインの形式ではないようです。",
+				"removed": "ドメインを削除しました",
+				"saved": "保存しました",
+				"remove": "削除",
+				"removeAria": "{{domain}} を削除",
+				"removeTitle": "このドメインを削除しますか？",
+				"removeDescription": "{{domain}} の人は自分で参加できなくなります。すでに参加している人はそのまま残ります。",
+				"emptyTitle": "メールドメインはありません",
+				"emptyDescription": "会社のドメインを追加すると、新しい同僚が招待を待たずに参加できます。",
+				"statusVerified": "確認済み",
+				"statusPending": "DNS の反映待ち",
+				"singleSignOn": "シングルサインオン",
+				"check": "今すぐ確認",
+				"verified": "ドメインを確認しました",
+				"notYet": "レコードがまだ見つかりません。DNS の変更には時間がかかることがあります。",
+				"takenElsewhere": "別のワークスペースがすでにこのドメインを確認しています。",
+				"instructions": "この TXT レコードを DNS プロバイダーで追加してから、「今すぐ確認」を選んでください。",
+				"recordName": "名前",
+				"recordValue": "値",
+				"checkedAt": "{{date}} に確認",
+				"autoJoin": "自動で参加",
+				"autoJoinHint": "確認済みの @{{domain}} アドレスを持つ人は、サインイン時に一度だけ参加します。後で削除した人が再び追加されることはありません。",
+				"joinAs": "参加時のロール",
+				"errors": {
+					"notFound": "その名前の TXT レコードは見つかりませんでした。",
+					"mismatch": "TXT レコードはありますが、値が異なります。",
+					"dnsError": "DNS の検索に失敗しました。しばらくしてからもう一度お試しください。"
+				},
+				"limit": "このワークスペースのドメインは上限に達しています。"
+			},
+			"audit": {
+				"idleLockChanged": "無操作ロックを変更しました",
+				"domainAdded": "メールドメインを追加しました",
+				"domainVerified": "メールドメインを確認しました",
+				"domainSettingsChanged": "メールドメイン経由で参加できる人を変更しました",
+				"domainRemoved": "メールドメインを削除しました",
+				"memberDomainJoined": "確認済みのメールドメイン経由で参加しました"
+			}
+		},
+		"oauthApps": {
+			"title": "OAuth アプリ",
+			"description": "自社のアプリやツールに Margaya アカウントでサインインできるようにします。アプリはこのワークスペース内でのみ、各ユーザーの権限で動作します。",
+			"keywords": "OAuth, アプリ, クライアント ID, シークレット, Margaya でサインイン, リダイレクト URI, 公開クライアント",
+			"noAccess": "OAuth アプリを管理できるのは管理者のみです。",
+			"listTitle": "アプリ",
+			"listDescription": "各アプリにはクライアント ID とシークレットが発行されます。接続に同意する画面には、アプリの名前が表示されます。",
+			"register": "アプリを登録",
+			"registerTitle": "アプリを登録",
+			"editTitle": "アプリを編集",
+			"registerDescription": "同意した後、ユーザーはこれらのアドレスのいずれかに戻ります。",
+			"name": "名前",
+			"namePlaceholder": "現場ダッシュボード",
+			"redirectUris": "リダイレクトアドレス",
+			"redirectUrisHint": "1 行に 1 つ、最大 10 件。https のみ使えます。ただし、開発中は http://localhost も使えます。",
+			"allowWrite": "変更を許可",
+			"allowWriteHint": "オフ: すべての接続が読み取り専用です。オン: 接続時に各ユーザーが自分で選びます。",
+			"allowWriteOffHint": "オフにするとアプリの接続は終了し、ユーザーは読み取り専用で接続し直すことになります。",
+			"save": "保存",
+			"cancel": "キャンセル",
+			"done": "完了",
+			"saved": "アプリを保存しました",
+			"error": "うまくいきませんでした。もう一度お試しください。",
+			"invalidRedirect": "リダイレクトアドレスを確認してください。https のみ（localhost は http も可）で、# 以降の部分は使えません。",
+			"tooMany": "変更が多すぎます。1 分ほど待ってからもう一度お試しください。",
+			"loadError": "アプリを読み込めませんでした。",
+			"emptyTitle": "アプリはまだありません",
+			"emptyDescription": "アプリを登録すると、Margaya でそのアプリにサインインできるようになります。",
+			"off": "オフ",
+			"canChange": "変更可能",
+			"readOnly": "読み取り専用",
+			"connections_other": "{{count}} 人が接続中",
+			"lastUsed": "最終使用: {{date}}",
+			"neverUsed": "未使用",
+			"secretEnds": "シークレットの末尾: {{preview}}",
+			"edit": "編集",
+			"more": "その他",
+			"moreAria": "{{name}} のその他の操作",
+			"turnOff": "オフにする",
+			"turnOn": "オンにする",
+			"turnedOff": "アプリをオフにしました。接続は終了しました。",
+			"turnedOn": "アプリをオンにしました",
+			"rotate": "新しいシークレット",
+			"rotateTitle": "新しいシークレットを作成しますか？",
+			"rotateDescription": "{{name}} は、新しいシークレットを使うまで動作しなくなります。ユーザーの接続は維持されます。",
+			"delete": "削除",
+			"deleteTitle": "このアプリを削除しますか？",
+			"deleteDescription": "{{name}} ではサインインできなくなり、すべての接続が終了します。",
+			"deleted": "アプリを削除しました",
+			"createdTitle": "アプリを登録しました",
+			"rotatedTitle": "新しいシークレットの準備ができました",
+			"secretDescription": "これらを {{name}} の設定に入力してください。",
+			"clientId": "クライアント ID",
+			"clientSecret": "クライアントシークレット",
+			"secretOnce": "今すぐシークレットをコピーしてください。再表示はされませんが、いつでも新しく作成できます。",
+			"endpointsTitle": "アプリで使うアドレス",
+			"endpointsDescription": "PKCE（S256）とクライアントシークレットを使う標準の OAuth 2.1 認可コードフローです。アクセストークンは、このワークスペース内の API で使えます。",
+			"authorizeUrl": "認可アドレス",
+			"tokenUrl": "トークンアドレス",
+			"sessionUrl": "サインインしたユーザー",
+			"apiUrl": "API",
+			"audit": {
+				"created": "OAuth アプリを登録しました",
+				"updated": "OAuth アプリを変更しました",
+				"enabled": "OAuth アプリをオンにしました",
+				"disabled": "OAuth アプリをオフにしました",
+				"secretRotated": "OAuth アプリの新しいシークレットを作成しました",
+				"deleted": "OAuth アプリを削除しました",
+				"authorized": "OAuth アプリを接続しました"
+			},
+			"limit": "このワークスペースのアプリは上限に達しています。",
+			"turnOffTitle": "このアプリをオフにしますか？",
+			"turnOffDescription": "{{name}} ではサインインできなくなり、すべての接続が終了します。もう一度オンにした後は、各ユーザーが接続し直す必要があります。"
 		}
 	},
 	"navigation": {
@@ -5786,7 +6365,8 @@
 			"sections": "セクション",
 			"tasks": "タスク",
 			"views": "ビュー",
-			"analytics": "アナリティクス"
+			"analytics": "アナリティクス",
+			"apps": "アプリ"
 		},
 		"project": {
 			"publicBadge": "公開",
@@ -6025,6 +6605,23 @@
 			"supplier_approval_requested": {
 				"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
 				"content": "仕入先の承認が依頼されました。承認または却下してください。"
+			},
+			"tool_overdue": {
+				"title": "工具が未返却です: {{toolNumber}} {{toolName}}",
+				"content": "工具室への返却期限を過ぎていますが、まだ貸出中です。",
+				"open": "工具を開く"
+			},
+			"document_to_read": {
+				"title": "お読みください: {{number}} {{title}}（リビジョン {{revision}}）",
+				"content": "文書を開いて読み、「読みました」を押してください。"
+			},
+			"risk_review_due": {
+				"title": "リスクの見直し期限です: {{number}} {{title}}",
+				"content": "リスクの評価と対応を見直し、次の見直し日を設定してください。"
+			},
+			"scar_answered": {
+				"title": "{{supplierName}} が {{scarNumber}} に回答しました",
+				"content": "回答を読み、承認するか差し戻してください。"
 			}
 		},
 		"inbox": {
@@ -6162,14 +6759,18 @@
 				"task_approval_approved": "があなたの依頼を承認しました",
 				"task_approval_rejected": "があなたの依頼を却下しました",
 				"task_approval_changes_requested": "が修正を依頼しました",
-				"gauge_due": "校正の期限です",
-				"gauge_failed": "校正で不合格になりました",
+				"gauge_due": "校正期限のゲージがあります",
+				"gauge_failed": "校正で不合格になったゲージがあります",
 				"purchase_order_confirmed": "仕入先から発注の受注確認が届きました",
 				"purchase_order_late": "発注が納期遅れです",
 				"supplier_quote_declined": "仕入先が見積を辞退しました",
 				"supplier_quote_submitted": "仕入先から価格が届きました",
 				"operation_assigned": "があなたに作業を割り当てました",
-				"supplier_approval_requested": "仕入先の承認依頼が届きました"
+				"supplier_approval_requested": "仕入先の承認依頼が届きました",
+				"tool_overdue": "まだ返却されていない工具があります",
+				"document_to_read": "読む必要のある文書があります",
+				"risk_review_due": "見直し期限のリスクがあります",
+				"scar_answered": "仕入先が是正処置要求に回答しました"
 			},
 			"viewing": {
 				"archived": "アーカイブ済みの通知を表示しています",
@@ -6198,7 +6799,11 @@
 				"generating": "要約しています…"
 			},
 			"openOrder": "発注を開く",
-			"openSupplier": "仕入先を開く"
+			"openSupplier": "仕入先を開く",
+			"openGauge": "ゲージを開く",
+			"openDocument": "文書を開く",
+			"openRisk": "リスクを開く",
+			"openRequest": "要求を開く"
 		}
 	},
 	"activity": {
@@ -7246,7 +7851,11 @@
 			"updateError": "担当者の更新に失敗しました",
 			"unknownPerson": "不明なユーザー",
 			"noAccess": "このプロジェクトへのアクセス権なし",
-			"noAccessSuffix": "{{name}}（このプロジェクトへのアクセス権なし）"
+			"noAccessSuffix": "{{name}}（このプロジェクトへのアクセス権なし）",
+			"groups": "グループ",
+			"addGroupAria": "{{name}}（{{count}} 人）を追加",
+			"addGroupCount_other": "{{count}} 人を追加",
+			"groupAllAdded": "全員追加済み"
 		},
 		"dueDate": {
 			"label": "期限",
@@ -10511,7 +11120,269 @@
 			"searchPlaceholder": "キーまたはタイトルでタスクを検索",
 			"submit_other": "{{count}} 件のタスクを追加"
 		},
-		"retry": "再試行"
+		"retry": "再試行",
+		"title": "資材計画",
+		"tabs": {
+			"worklist": "作業リスト",
+			"planned": "計画オーダー",
+			"grids": "週別計画表",
+			"forecast": "予想需要",
+			"outbound": "出荷予定",
+			"runs": "実行履歴",
+			"settings": "設定"
+		},
+		"noAccess": {
+			"title": "ここで表示できる計画はありません",
+			"description": "計画を表示する権限をワークスペースの管理者に依頼してください。"
+		},
+		"common": {
+			"more": "最初の 500 件のみ表示しています。検索またはフィルターで絞り込んでください。",
+			"quantityProblem": "1000 や 1.5 のような数値を入力してください",
+			"wholeProblem": "{{min}} から {{max}} までの整数を入力してください"
+		},
+		"audit": {
+			"settingsChanged": "資材計画の設定を変更しました",
+			"actionsDecided": "資材計画の提案を処理しました"
+		},
+		"kinds": {
+			"order": "発注",
+			"make": "製造",
+			"expedite": "前倒し",
+			"defer": "後ろ倒し",
+			"cancel": "キャンセル"
+		},
+		"sources": {
+			"forecast": "予想需要",
+			"safetyStock": "安全在庫",
+			"stock": "在庫",
+			"hidden": "表示する権限のないオーダー",
+			"hiddenOrder": "表示する権限のないオーダー",
+			"salesOrder": "受注 {{label}}",
+			"workOrder": "製造オーダー {{label}}",
+			"plannedOrder": "{{label}} 用の部品",
+			"purchaseOrder": "発注 {{label}}"
+		},
+		"reasons": {
+			"short": "第 {{week}} 週に {{quantity}} 不足: {{source}}",
+			"late_other": "（{{count}} 日前に発注しておく必要がありました）",
+			"fence": "（タイムフェンスの外に移動）",
+			"notNeeded": "不要になりました: {{order}}",
+			"neededEarlier": "{{source}} のため第 {{week}} 週に必要です。前倒し: {{order}}",
+			"neededLater": "第 {{week}} 週までは不要です。後ろ倒し: {{order}}",
+			"firm": "第 {{week}} 週の確定済み計画オーダーです。オーダーに変換してください",
+			"fenced": "タイムフェンス内（第 {{week}} 週）です。オーダーに変換してください",
+			"more_other": "他 {{count}} 件"
+		},
+		"runs": {
+			"run": "計画を実行",
+			"running": "計画中…",
+			"runningNow": "計画を実行しています…",
+			"lastRun": "前回の実行: {{ago}}",
+			"never": "計画はまだ実行されていません。「計画を実行」を選ぶと提案が表示されます。",
+			"done": "計画が完了しました: 計画オーダー {{orders}} 件、提案 {{actions}} 件",
+			"failed": "計画を実行できませんでした",
+			"emptyTitle": "実行履歴はまだありません",
+			"emptyDescription": "「計画を実行」を選ぶと、需要と在庫・未完了オーダーを差し引き計算します。",
+			"statusRunning": "実行中",
+			"statusDone": "完了",
+			"statusFailed": "失敗",
+			"statusSuperseded": "置き換え済み",
+			"nightly": "夜間実行",
+			"by": "実行者: {{name}}",
+			"items_other": "品目 {{count}} 件",
+			"orders_other": "計画オーダー {{count}} 件",
+			"actions_other": "提案 {{count}} 件",
+			"took_other": "{{count}} 秒"
+		},
+		"worklist": {
+			"search": "品目を検索",
+			"status": "ステータス",
+			"statusOpen": "未処理（{{count}}）",
+			"statusDismissed": "却下済み（{{count}}）",
+			"statusApplied": "適用済み",
+			"kind": "種類",
+			"anyKind": "すべての種類",
+			"selectAll": "すべて選択",
+			"select": "{{item}} を選択",
+			"applySelected_other": "{{count}} 件を適用",
+			"dismissSelected_other": "{{count}} 件を却下",
+			"reopenSelected_other": "{{count}} 件を未処理に戻す",
+			"apply": "適用",
+			"convert": "オーダーを作成",
+			"dismiss": "却下",
+			"reopen": "未処理に戻す",
+			"applied_other": "提案 {{count}} 件を適用しました",
+			"refused_other": "提案 {{count}} 件は適用されませんでした",
+			"refusedWhy_other": "提案 {{count}} 件は適用されませんでした。最初の理由: {{message}}",
+			"dismissed_other": "提案 {{count}} 件を却下しました",
+			"reopened_other": "提案 {{count}} 件を未処理に戻しました",
+			"applyFailed": "うまくいきませんでした。もう一度お試しください。",
+			"dueOn": "期限 {{day}}",
+			"move": "{{from}} → {{to}}",
+			"orderBy": "{{day}} までに発注",
+			"startBy": "{{day}} までに開始",
+			"noSupplier": "仕入先が未設定",
+			"onOrder": "オーダー側で変更してください",
+			"emptyTitle": "対応が必要なものはありません",
+			"emptyOther": "ここには提案がありません",
+			"emptyDescription": "計画の実行後、不足、早すぎ、遅れ、不要になったものがあると、提案が表示されます。"
+		},
+		"planned": {
+			"viewOpen": "計画と確定",
+			"viewFirm": "確定",
+			"viewPlanned": "計画",
+			"viewConverted": "オーダーに変換済み",
+			"anyKind": "製造と購入",
+			"make": "製造",
+			"buy": "購入",
+			"statusPlanned": "計画",
+			"statusFirm": "確定",
+			"statusConverted": "オーダー済み",
+			"firm": "確定する: 計画を実行しても維持されます",
+			"unfirm": "確定を解除: 次の実行で変わることがあります",
+			"edit": "変更",
+			"delete": "削除",
+			"deleted": "計画オーダーを削除しました",
+			"convertSelected_other": "{{count}} 件のオーダーを作成",
+			"converted_other": "オーダー {{count}} 件を作成しました",
+			"saveFailed": "計画オーダーを保存できませんでした",
+			"editTitle": "{{item}} の計画オーダーを変更",
+			"editDescription": "変更した計画オーダーは確定扱いになり、計画を実行してもそのまま維持されます。",
+			"quantity": "数量（{{unit}}）",
+			"due": "期日",
+			"supplier": "仕入先",
+			"noSupplier": "仕入先なし",
+			"save": "保存",
+			"emptyTitle": "計画オーダーはありません",
+			"emptyDescription": "計画を実行すると、不足分の計画オーダーが提案されます。確定したものは、オーダーに変換するまで残ります。"
+		},
+		"grids": {
+			"kind": "計画表",
+			"production": "製造",
+			"purchasing": "購買",
+			"weeks": "週数",
+			"weeksCount_other": "{{count}} 週間",
+			"attention": "要対応",
+			"item": "品目",
+			"week": "第 {{number}} 週",
+			"onHand": "手持在庫 {{quantity}} {{unit}}",
+			"cellLabel": "{{item}}、{{week}} の週: 予定在庫 {{projected}}。内訳を表示",
+			"legend": "上段: 週末時点の予定在庫。− は必要数、+ は入庫予定、◇ は計画。赤は不足、黄は安全在庫割れです。",
+			"emptyTitle": "ここで計画するものはありません",
+			"emptyDescription": "需要、在庫、未完了オーダー、発注点のある品目が週ごとに表示されます。",
+			"projectedEnd": "週末時点の予定在庫: {{quantity}} {{unit}}",
+			"needed": "必要数",
+			"coming": "入庫予定",
+			"plannedOrders": "計画オーダー",
+			"none": "この週は何もありません"
+		},
+		"forecast": {
+			"add": "品目を追加",
+			"import": "CSV をインポート",
+			"earlier": "前の週",
+			"later": "次の週",
+			"thisWeek": "今週",
+			"cellLabel": "{{week}} の週の {{item}} の予想需要",
+			"consumed": "受注済み {{quantity}}",
+			"consumedHint": "その週に納品を約束した受注は、その週の予想需要から差し引かれ、残りだけが需要として扱われます。",
+			"clear": "{{item}} の予想需要をクリア",
+			"saveFailed": "予想需要を保存できませんでした",
+			"emptyTitle": "予想需要はありません",
+			"emptyDescription": "週ごとの販売見込みを入力するか、CSV ファイルからインポートしてください。",
+			"addTitle": "予想需要を追加",
+			"addDescription": "品目と拠点を選び、表に週ごとの数量を入力してください。",
+			"addSubmit": "追加",
+			"item": "品目",
+			"site": "拠点",
+			"importTitle": "予想需要をインポート",
+			"importDescription": "item、week、quantity の列と、必要に応じて site の列がある CSV ファイルです。week には、その週のいずれかの日付、または 2026-W51 のような週を使います。問題のある行が残っている間は何も保存されません。",
+			"importSubmit": "インポート",
+			"importFailed": "ファイルをインポートできませんでした",
+			"chooseFile": "ファイルを選択",
+			"imported_other": "{{count}} 週分をインポートしました",
+			"problems_other": "{{count}} 行に修正が必要です。何も保存されていません。",
+			"problemLine": "{{line}} 行目: {{problem}}（{{value}}）",
+			"problemItem": "不明な品目",
+			"problemSite": "不明な拠点",
+			"problemWeek": "週として認識できません",
+			"problemQuantity": "数量として認識できません",
+			"problemThousands": "カンマが桁区切りか小数点か判断できません。1000 または 1.5 のように入力してください",
+			"clearTitle": "{{item}} の予想需要をクリアしますか？",
+			"clearDescription": "{{site}} でこの品目に入力したすべての週の需要が、過去の週も含めて削除されます。この操作は元に戻せません。",
+			"clearConfirm": "クリア"
+		},
+		"outbound": {
+			"within": "対象期間",
+			"days_other": "今後 {{count}} 日間",
+			"ready": "準備完了",
+			"short": "不足",
+			"making": "製造中",
+			"available": "利用可能 {{quantity}}",
+			"lateSince": "納期遅れ（{{day}}）",
+			"emptyTitle": "近日中に出荷するものはありません",
+			"emptyDescription": "今後数日以内に納期を迎える未完了の受注明細が、納期遅れのものから順に表示されます。"
+		},
+		"settings": {
+			"title": "計画の実行",
+			"description": "どこまで先を計画するか、何を変更しないか、毎晩実行するかを設定します。",
+			"readOnly": "これらを変更できるのは、計画の設定を変更する権限を持つ人のみです。",
+			"horizon": "計画期間（週）",
+			"horizonHint": "何週間先まで計画するかを指定します。",
+			"leadTime": "既定のリードタイム（日）",
+			"leadTimeHint": "在庫アプリにも仕入先にもリードタイムが設定されていない品目に使います。",
+			"timeFence": "タイムフェンス（日）",
+			"timeFenceHint": "この日数以内に期日を迎える計画オーダーはそのまま維持され、新しいものはその後に入ります。",
+			"tolerance": "日程変更の許容範囲（日）",
+			"toleranceHint": "必要日との差がこの日数以内の未完了オーダーは、前倒しも後ろ倒しも提案されません。",
+			"nightly": "毎晩実行",
+			"nightlyHint": "ワークスペースのタイムゾーンで、毎晩 1 回計画を実行します。",
+			"saved": "保存しました",
+			"saveFailed": "保存できませんでした"
+		},
+		"item": {
+			"title": "資材計画",
+			"site": "拠点",
+			"buildable": "現在の在庫で製造可能な数",
+			"limitedBy": "制約となっている部品: {{parts}}",
+			"noParts": "製造に使える有効な部品表がありません。",
+			"buildOrder": "製造順序",
+			"quantity": "数量",
+			"due": "必要な期日",
+			"nothingToMake": "サブアセンブリと部品はすべて在庫にあります。",
+			"startDue": "開始 {{start}}、完成 {{due}}",
+			"policyTitle": "この拠点での計画方法",
+			"policy": "再発注方針",
+			"policyLotForLot": "不足分ちょうど",
+			"policyReorderPoint": "発注点",
+			"policyFixed": "固定数量",
+			"policyPeriod": "数週間分をまとめる",
+			"policyManual": "手動（提案なし）",
+			"safetyStock": "安全在庫",
+			"minOrder": "最小発注数量",
+			"multiple": "発注単位",
+			"periodWeeks": "まとめる週数",
+			"fromInventory": "在庫アプリの設定: 発注点 {{reorderPoint}}、最大 {{max}}、発注数量 {{reorderQuantity}}、リードタイム {{lead}}。",
+			"days_other": "{{count}} 日"
+		},
+		"delivery": {
+			"title": "納期の確認",
+			"check": "納期を確認",
+			"wanted": "希望納期",
+			"hint": "数量を入力すると、出荷できる最短の日が表示されます。",
+			"earliest": "最短: {{day}}",
+			"fromStock": "在庫と未完了オーダーから",
+			"fromLeadTime_other": "製造または購入に {{count}} 日",
+			"fromCapacity": "作業区に空きができ次第",
+			"unknown": "まだ日付を示せません",
+			"fits": "希望納期（{{day}}）に間に合います",
+			"late": "希望納期（{{day}}）より遅くなります",
+			"suggestedLead_other": "推奨リードタイム: {{count}} 日",
+			"useLead_other": "{{count}} 日を使う",
+			"chartTitle": "週別の納期回答可能数",
+			"chartBar": "第 {{week}} 週: 利用可能 {{quantity}}",
+			"failed": "納期を確認できませんでした",
+			"nothingFree": "これらの週に、納期を約束できる数量はありません。"
+		}
 	},
 	"myWork": {
 		"byProject": {
@@ -13097,7 +13968,9 @@
 			"signInAgain": "もう一度サインイン",
 			"wrongPassword": "パスワードが正しくありません。",
 			"cancelled": "保存されませんでした: 本人確認が完了していません。",
-			"error": "パスワードを確認できませんでした。"
+			"error": "パスワードを確認できませんでした。",
+			"accountDescription": "パスキーを追加または削除するには、最近のサインインが必要です。続けるにはパスワードを入力してください。",
+			"accountNoPassword": "パスキーを追加または削除するには、最近のサインインが必要です。アカウントにパスワードがないため、もう一度サインインして続行してください。"
 		},
 		"auditTrail": {
 			"title": "監査証跡",
@@ -16059,7 +16932,8 @@
 			"verifyEmailSubject": "Margaya メールアドレスの確認",
 			"passwordResetSubject": "Margaya パスワードのリセット",
 			"changeEmailSubject": "Margaya 新しいメールアドレスの確認",
-			"emailChangedSubject": "Margaya のメールアドレスが変更されました"
+			"emailChangedSubject": "Margaya のメールアドレスが変更されました",
+			"passkeyAddedSubject": "Margaya アカウントにパスキーが追加されました"
 		},
 		"notification": {
 			"preview": "Margaya の新しい通知",
@@ -16168,6 +17042,24 @@
 			"notesLabel": "購買担当者からの連絡事項",
 			"preview": "{{company}} よりお見積りのご依頼",
 			"subject": "見積依頼 {{number}}（{{company}}）"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} から仕入先ポータルへの招待が届いています",
+			"preview": "{{company}} の仕入先ポータルのパスワードを設定してください",
+			"title": "{{company}} の仕入先ポータル",
+			"greeting": "{{name}} 様",
+			"body": "{{company}} から仕入先ポータルに招待されました。ポータルでは、発注書と見積依頼の確認、注文の確認、価格の送信、書類のダウンロードができます。",
+			"signInAs": "サインインには {{email}} を使います。",
+			"cta": "パスワードを設定",
+			"expires": "リンクの有効期限は {{date}} で、1 回だけ使えます。期限が切れた場合は、{{company}} の担当者に新しいリンクを依頼してください。",
+			"footer": "このメールは、{{company}} が仕入先の担当者としてあなたを登録しているため送信されました。お心当たりがない場合は、無視していただいてかまいません。"
+		},
+		"passkeyAdded": {
+			"preview": "Margaya アカウントにパスキーが追加されました",
+			"title": "パスキーが追加されました",
+			"body": "新しいパスキーを使って、パスワードなしで Margaya アカウントにサインインできるようになりました。",
+			"warning": "追加した覚えがない場合は、アカウントのセキュリティ設定でそのパスキーを削除し、パスワードを変更して、Margaya の管理者に連絡してください。",
+			"footer": "Margaya セキュリティメール"
 		}
 	},
 	"download": {
@@ -22514,7 +23406,8 @@
 					"nearMiss": "ヒヤリハット",
 					"seriousPotential": "重大な可能性",
 					"contractor": "協力会社",
-					"reportToRegulator": "規制当局に報告"
+					"reportToRegulator": "規制当局に報告",
+					"inspection": "点検"
 				},
 				"fields": {
 					"eventType": "事象の種類",
@@ -22565,6 +23458,21 @@
 						"name": "是正処置",
 						"titlePattern": "対策: {title}",
 						"description": "何を変えるのか、だれがいつまでに行うのか。対象のインシデントをリンクしてください。"
+					},
+					"incident": {
+						"name": "インシデント報告",
+						"titlePattern": "インシデント: {title}",
+						"description": "**何が起きたか:** \n**場所と日時:** \n**その場にいた人:** \n**直ちに行った対応:** \n\n責任追及ではなく、事実を記録してください。医療に関する詳細はこのタスクに書かないでください。"
+					},
+					"nearMiss": {
+						"name": "ヒヤリハット",
+						"titlePattern": "ヒヤリハット: {title}",
+						"description": "**何が起きそうになったか:** \n**場所と日時:** \n**何によって防げたか:** \n\nヒヤリハットは貴重な教訓です。けが人がいなくても報告してください。"
+					},
+					"inspection": {
+						"name": "安全点検",
+						"titlePattern": "点検: {title}",
+						"description": "**エリア:** \n**点検者:** \n\nエリアを巡回して気づいたことを記録し、危険箇所ごとにタスクを追加してください。"
 					}
 				},
 				"subtasks": {
@@ -22574,7 +23482,10 @@
 					"actions": "担当者と期日を決めて是正処置を合意する",
 					"verify": "対策が効果を上げたか確認する",
 					"checkDeadline": "法定の報告期限を確認し、必要なら報告する",
-					"shareLesson": "次回のツールボックスミーティングで教訓を共有する"
+					"shareLesson": "次回のツールボックスミーティングで教訓を共有する",
+					"inspectWalk": "チェックリストを持ってエリアを巡回する",
+					"inspectRecord": "見つけたことを写真付きで記録する",
+					"inspectFollowUp": "見つけた危険箇所ごとにタスクを追加する"
 				},
 				"rules": {
 					"fromForm": "フォームから報告: 1日以内に受領",
@@ -22633,7 +23544,7 @@
 				},
 				"recurring": {
 					"safetyWalk": "週次の安全巡視",
-					"safetyWalkDescription": "現場を巡回し、見つけた危険源ごとにタスクを追加してください。",
+					"safetyWalkDescription": "拠点を巡回して拠点安全チェックリストに記入し、見つけた危険箇所ごとにタスクを追加します。",
 					"walkAisles": "通路と歩行路に障害物がない",
 					"walkExits": "非常口と消火器の前に障害物がない",
 					"walkDocks": "ドックプレート、車両固定装置、輪止め",
@@ -22656,6 +23567,23 @@
 					"areaCharging": "充電ステーション",
 					"hazard": "12番通路の床板がゆるんでいる",
 					"areaAisle": "12番通路"
+				},
+				"checklists": {
+					"siteSafety": {
+						"name": "拠点の安全点検",
+						"description": "非常口、非常用設備、安全作業を確認する短い週次点検です。不合格の項目があると、フォローアップのタスクが作成されます。",
+						"ways": "出口と通路",
+						"exits": "非常口がふさがれておらず、表示がある",
+						"walkways": "通路に障害物がなく、区画表示がある",
+						"lighting": "人が通る場所の照明がすべて点灯する",
+						"emergency": "非常用設備",
+						"extinguishers": "消火器が所定の場所にあり、有効期限内である",
+						"firstAid": "救急箱の中身が補充されている",
+						"work": "安全作業",
+						"guards": "機械の安全カバーが取り付けられている",
+						"ppe": "エリアで必要な保護具を着用している",
+						"chemicals": "化学物質にラベルが貼られ、安全に保管されている"
+					}
 				}
 			},
 			"sales-pipeline": {
@@ -25958,7 +26886,12 @@
 				"floorStopReason": "停止の理由",
 				"instructionAnswer": "作業指示書への回答",
 				"instructionFinish": "作業指示書の完了",
-				"instructionPhoto": "作業指示書の写真"
+				"instructionPhoto": "作業指示書の写真",
+				"serviceMove": "サービス案件を次の段階へ移動",
+				"serviceWork": "サービス案件のメモ",
+				"servicePart": "サービス案件に部品を追加",
+				"serviceTime": "サービス案件に作業時間を記録",
+				"serviceComplete": "サービス案件を完了"
 			},
 			"sendAnyway": "それでも送信"
 		},
@@ -26276,6 +27209,14 @@
 			"settingsTitle": "{{app}} の設定",
 			"title": "モジュール",
 			"turnOn": "ワークスペースでオンにする"
+		},
+		"planning": {
+			"name": "資材計画",
+			"description": "需要、在庫、リードタイムをもとに、何を製造し何を購入するかを計画します。"
+		},
+		"training": {
+			"name": "教育",
+			"description": "スキルを最新に保つためのコース、小テスト、割り当て。"
 		}
 	},
 	"costing": {
@@ -26462,7 +27403,10 @@
 			"emptyDescription": "表示できるプロジェクトがコストとともにここに表示されます。",
 			"emptyTitle": "プロジェクトはまだありません",
 			"project": "プロジェクト",
-			"used": "消化率"
+			"used": "消化率",
+			"committed": "発注済み",
+			"purchases": "発注: 発注済み {{committed}}、うち入荷済み {{received}}。",
+			"purchasesUnconverted_other": "発注 {{count}} 件は、通貨の為替レートがないため含まれていません。"
 		},
 		"rateForm": {
 			"add": "レートを追加",
@@ -26537,7 +27481,23 @@
 			"saved": "原価管理の設定を保存しました",
 			"saveError": "原価管理の設定を保存できませんでした",
 			"title": "原価管理",
-			"turnOnFirst": "設定を変更するには、原価管理をオンにしてください。"
+			"turnOnFirst": "設定を変更するには、原価管理をオンにしてください。",
+			"valuation": {
+				"title": "在庫金額と予算",
+				"description": "在庫の評価方法と、プロジェクトが予算を超えたときの動作を設定します。",
+				"method": "原価計算方法",
+				"averageHint": "入庫のたびに、品目ごとに 1 つの平均原価が更新されます。",
+				"fifoHint": "入庫ごとに原価を保持し、古い在庫から先に使います。",
+				"newOnly": "切り替えは今後の入出庫にのみ適用されます。それ以前に計上したものの原価は変わりません。",
+				"since": "{{date}} から使用中です。切り替えはそれ以降の入出庫にのみ適用され、それ以前に計上したものの原価は変わりません。"
+			},
+			"budgetControl": {
+				"label": "予算超過時",
+				"hint": "発注または経費によってプロジェクトが予算を超える場合の動作です。",
+				"off": "オフ",
+				"warn": "警告したうえで許可",
+				"block": "ブロック"
+			}
 		},
 		"states": {
 			"loadError": "読み込めませんでした。",
@@ -26551,7 +27511,9 @@
 			"projects": "プロジェクト",
 			"rates": "レート",
 			"label": "原価管理のセクション",
-			"settings": "設定"
+			"settings": "設定",
+			"variance": "価格差異",
+			"valuation": "在庫評価"
 		},
 		"task": {
 			"aria": "コスト: {{total}}",
@@ -26574,6 +27536,70 @@
 			"deleted": "為替レートを削除しました",
 			"delete": "{{currency}} のレートを削除",
 			"saveError": "為替レートを保存できませんでした。"
+		},
+		"variance": {
+			"description": "承認済みの仕入請求書について、請求価格と入荷時の価格を比較します。プラスは、請求額が入荷時の価格より高かったことを示します。在庫は入荷時の価格のまま変わりません。",
+			"from": "請求日の開始",
+			"to": "終了",
+			"total": "差異の合計（{{currency}}）",
+			"unconverted_other": "{{count}} 行は請求日の為替レートがないため、合計に含まれていません。",
+			"line": "品目",
+			"quantity": "数量",
+			"prices": "請求 / 入荷",
+			"priceAgainst": "{{bill}} / {{receipt}}",
+			"variance": "差異",
+			"inCompany": "{{currency}} 換算",
+			"noRate": "レートなし",
+			"emptyTitle": "価格差異はありません",
+			"emptyDescription": "この期間の承認済み請求書は、入荷時の価格どおりに請求されています。",
+			"truncated": "最初の 500 行を表示しています。"
+		},
+		"method": {
+			"average": "平均原価",
+			"fifo": "先入先出"
+		},
+		"valuation": {
+			"inventoryOffTitle": "在庫アプリがオフです",
+			"inventoryOffDescription": "在庫アプリをオンにすると、在庫の金額が表示されます。",
+			"csv": {
+				"itemNumber": "品目番号",
+				"revision": "リビジョン",
+				"itemName": "品目名",
+				"site": "拠点"
+			},
+			"onHand": "手持在庫",
+			"unitCost": "単価",
+			"value": "金額",
+			"export": "CSV をエクスポート",
+			"date": "日付",
+			"item": "品目",
+			"itemAll": "すべての品目",
+			"site": "拠点",
+			"noAccessTitle": "コストを表示する権限がありません",
+			"noAccessDescription": "コストを表示できるロールを管理者に依頼してください。",
+			"total": "{{date}} 時点の在庫金額",
+			"method": "原価計算方法",
+			"missingCost_other": "{{count}} 行はまだ原価がないため、合計に含まれていません。",
+			"noMatchTitle": "一致するものがありません",
+			"noMatchDescription": "この条件では、その日の在庫はありません。",
+			"emptyTitle": "評価する在庫がありません",
+			"emptyDescription": "入庫または製造すると、その金額がここに表示されます。",
+			"truncated": "最初の行のみ表示しています。残りを見るには、拠点または品目で絞り込んでください。",
+			"noCost": "原価なし"
+		},
+		"budgetProblems": {
+			"total": "これにより {{project}} の総予算を超えます。",
+			"totalBlocked": "これにより {{project}} の総予算を超えるため、実行できません。先に予算を増やしてください。",
+			"expense": "これにより {{project}} の経費予算を超えます。",
+			"expenseBlocked": "これにより {{project}} の経費予算を超えるため、実行できません。先に予算を増やしてください。",
+			"material": "これにより {{project}} の材料予算を超えます。",
+			"materialBlocked": "これにより {{project}} の材料予算を超えるため、実行できません。先に予算を増やしてください。",
+			"accepted": "プロジェクトの予算を超えて確定しました"
+		},
+		"audit": {
+			"category": "財務",
+			"settingsChanged": "在庫金額と予算の設定を変更しました",
+			"taxCodesChanged": "税コードを変更しました"
 		}
 	},
 	"floorOperators": {
@@ -26786,7 +27812,6 @@
 			"dueToday": "今日期限",
 			"failureModes": "故障モード",
 			"failures": "故障",
-			"footnote": "停止時間は、影響が「停止」のオーダーによって作業区が止まっていた時間です。重複するオーダーは1回だけ数えます。修理時間は、作業の開始（またはオーダーの起票）から完了までの時間です。平均故障間隔の算出には生産時間が必要なため、まだ表示されません。",
 			"from": "開始日",
 			"mttr": "平均修理時間（MTTR）",
 			"noFailureModes": "この期間に記録された故障モードはありません。",
@@ -26804,7 +27829,13 @@
 			"allWorkCenters": "すべての作業区",
 			"downtime": "停止時間",
 			"noDowntime": "この期間に停止時間はありません。",
-			"worstDowntime": "停止時間の長い作業区"
+			"worstDowntime": "停止時間の長い作業区",
+			"mtbf": "平均故障間隔",
+			"mtbfByWorkCenter": "故障間隔の短い作業区",
+			"noMtbf": "この期間に、稼働時間のある故障はありません。",
+			"periodTooLong": "期間は最長 2 年までです。",
+			"periodYear": "2000 年から 2100 年までの日付を選んでください。",
+			"footnoteHeard": "停止時間は、「停止」と記録されたオーダーによって作業区が止まっていた時間です。重なっているオーダーは 1 回だけ数えます。修理時間は、作業の開始（またはオーダーの登録）から完了までの時間です。故障間隔は、稼働時間を登録された修理オーダーの件数で割ったものです。稼働時間には、機械の信号を受信していた間は作業区の機械信号を使い、それ以外の時間は稼働予定時間から停止時間を引いたものを使います。"
 		},
 		"orderForm": {
 			"asset": "資産",
@@ -27032,7 +28063,9 @@
 			"settings": "設定",
 			"workCenters": "作業区",
 			"label": "保全のセクション",
-			"machines": "機械"
+			"machines": "機械",
+			"oee": "OEE",
+			"tools": "工具"
 		},
 		"timeUnit": {
 			"hours": "時間",
@@ -27242,6 +28275,207 @@
 		"webhookFamily": {
 			"label": "保全",
 			"description": "保全オーダーと、作業区の停止・復旧。コストは含みません。"
+		},
+		"oee": {
+			"oee": "OEE",
+			"availability": "時間稼働率",
+			"performance": "性能稼働率",
+			"quality": "良品率",
+			"byWorkCenter": "作業区別",
+			"running": "稼働",
+			"runningOf": "{{planned}} 中 {{running}}",
+			"source": "稼働時間の取得元",
+			"sourceMachine": "機械信号",
+			"sourceCalendar": "稼働予定時間",
+			"capped": "{{value}}（上限適用）",
+			"productionOff": "生産アプリがオフのため、報告された数量がありません。性能稼働率と良品率はデータなしとなり、その両方が必要な OEE も計算できません。",
+			"emptyTitle": "作業区はありません",
+			"emptyDescription": "稼働時間を設定した作業区を追加すると、計画時間のうちどれだけ稼働し、良品を作ったかを確認できます。",
+			"sourceMixed": "信号と稼働予定時間",
+			"footnoteHeard": "時間稼働率は、稼働予定時間のうち作業区が稼働した割合です。機械の信号を受信していた間は機械信号から、それ以外の時間は稼働予定時間から停止時間と記録された停止を引いて求めます。性能稼働率は、報告された数量に必要な加工時間（作業の設定に基づく）と実際の稼働時間を比べたものです。良品率は、良品と仕損の合計に占める良品の割合です。OEE はこの 3 つを掛けた値です。"
+		},
+		"tools": {
+			"add": "工具を追加",
+			"addTitle": "工具を追加",
+			"editTitle": "工具を編集",
+			"formDescription": "工具室が貸し出す工具です。保存すると番号が付きます。",
+			"added": "工具を追加しました",
+			"saved": "工具を保存しました",
+			"saveError": "工具を保存できませんでした",
+			"name": "名前",
+			"serial": "シリアル番号",
+			"item": "品目",
+			"itemHint": "この工具に対応する、種類が「工具」の品目があれば指定します。",
+			"noItem": "品目なし",
+			"gauge": "ゲージ",
+			"gaugeHint": "この工具がゲージの場合、校正の期限切れまたは不合格の間は貸し出せません。",
+			"noGauge": "ゲージなし",
+			"site": "拠点",
+			"noSite": "拠点なし",
+			"location": "棚または保管場所",
+			"notes": "メモ",
+			"note": "メモ",
+			"statusLabel": "ステータス",
+			"status": {
+				"active": "使用中",
+				"lost": "紛失",
+				"retired": "廃止"
+			},
+			"state": {
+				"in": "在室",
+				"out": "貸出中",
+				"overdue": "返却遅れ"
+			},
+			"holderKind": {
+				"member": "メンバー",
+				"contractor": "外部作業者",
+				"workOrder": "製造オーダー"
+			},
+			"pickers": {
+				"item": "品目を選択",
+				"itemSearch": "品目を検索",
+				"itemEmpty": "種類が「工具」の品目はまだありません",
+				"gauge": "ゲージを選択",
+				"gaugeSearch": "ゲージを検索",
+				"gaugeEmpty": "ゲージはまだありません",
+				"contractor": "外部作業者を選択",
+				"contractorSearch": "外部作業者を検索",
+				"contractorEmpty": "外部作業者はまだありません",
+				"noMatch": "一致するものがありません"
+			},
+			"gaugeStatus": {
+				"pending": "未校正",
+				"inCalibration": "校正中",
+				"dueSoon": "まもなく校正期限",
+				"overdue": "校正期限切れ",
+				"failed": "校正不合格"
+			},
+			"calibrationDue": "期限 {{when}}",
+			"search": "工具を検索",
+			"stateFilter": "所在",
+			"statusFilter": "ステータス",
+			"filterAnywhere": "すべての所在",
+			"filterIn": "工具室",
+			"filterOut": "貸出中",
+			"filterOverdue": "返却遅れ",
+			"filterActive": "使用中",
+			"filterLost": "紛失",
+			"filterRetired": "廃止",
+			"filterAllStatuses": "すべてのステータス",
+			"emptyTitle": "工具はまだありません",
+			"emptyDescription": "工具室が貸し出す工具を追加し、メンバー、外部作業者、製造オーダーに貸し出しましょう。",
+			"noMatchTitle": "一致する工具がありません",
+			"noMatchDescription": "別の検索語またはフィルターをお試しください。",
+			"outEmptyTitle": "すべての工具が返却されています",
+			"outEmptyDescription": "現在、貸出中の工具はありません。",
+			"truncated": "最初の 500 件の工具を表示しています。検索して絞り込んでください。",
+			"heldBy": "{{name}} が使用中",
+			"hiddenHolder": "表示する権限がありません",
+			"backBy": "返却予定 {{when}}",
+			"overdueSince": "返却期限 {{when}}",
+			"noDueBack": "返却期限なし",
+			"checkOut": "貸し出す",
+			"checkOutTitle": "{{name}} を貸し出す",
+			"checkOutDescription": "誰に貸し出し、いつ返却してもらうかを指定します。",
+			"holderKindLabel": "貸出先の種類",
+			"holder": "貸出先",
+			"needHolder": "貸出先を選択してください。",
+			"dueBack": "返却期限",
+			"dueBackHint": "返却期限がない場合は空のままにしてください。",
+			"checkedOut": "{{number}} を貸し出しました",
+			"checkOutError": "工具を貸し出せませんでした",
+			"checkIn": "返却する",
+			"checkInTitle": "{{name}} を返却する",
+			"checkInDescription": "工具が工具室に戻りました。不具合がある場合はメモを追加してください。",
+			"checkedIn": "{{number}} が返却されました",
+			"checkInError": "工具を返却できませんでした",
+			"markLost": "紛失にする",
+			"markFound": "発見済みにする",
+			"retire": "廃止する",
+			"reactivate": "使用を再開",
+			"markedLost": "{{number}} を紛失にしました",
+			"markedRetired": "{{number}} を廃止しました",
+			"markedActive": "{{number}} の使用を再開しました",
+			"statusError": "ステータスを変更できませんでした",
+			"deleteDescription": "工具を削除します。一度でも貸し出した工具は削除できないため、代わりに廃止してください。",
+			"deleted": "{{number}} を削除しました",
+			"deleteError": "工具を削除できませんでした",
+			"backToTools": "工具",
+			"missingTitle": "工具が見つかりません",
+			"missingDescription": "削除されたか、開く権限のないワークスペースにある可能性があります。",
+			"whoHasIt": "使用者",
+			"history": "履歴",
+			"historyEmpty": "この工具は一度も貸し出されていません。",
+			"outAt": "貸出 {{when}}",
+			"outBy": "貸出 {{when}}、担当 {{name}}",
+			"backAt": "返却 {{when}}",
+			"backAtBy": "返却 {{when}}、受付 {{name}}",
+			"stillOut": "貸出中",
+			"returnNote": "返却時: {{note}}",
+			"audit": {
+				"created": "工具を追加しました",
+				"updated": "工具を編集しました",
+				"statusChanged": "工具のステータスを変更しました",
+				"deleted": "工具を削除しました"
+			}
+		},
+		"spareParts": {
+			"title": "予備部品",
+			"add": "部品を追加",
+			"noAccess": "ここの予備部品を表示する権限がありません。",
+			"emptyOrder": "このオーダーにはまだ予備部品がありません。",
+			"emptyPlan": "予備部品はまだありません。ここに追加した部品は、計画から作成される各オーダーにコピーされます。",
+			"documents": "在庫伝票:",
+			"issuedValue": "払い出した部品の原価",
+			"issueHint": "在庫から部品を払い出すには、在庫アプリと在庫を移動する権限が必要です。",
+			"removeTitle": "この部品を削除しますか？",
+			"remove": "削除",
+			"removeDescription": "{{name}} をリストから外します。払い出しはしていないため、在庫は変わりません。",
+			"failed": "うまくいきませんでした。もう一度お試しください。",
+			"issued": "{{quantity}} 払い出し済み",
+			"reserved": "{{quantity}} 引当済み",
+			"notStocked": "在庫管理なし",
+			"issue": "払い出す",
+			"bringBack": "戻し入れる",
+			"edit": "編集",
+			"actionsFor": "{{name}} の操作",
+			"addTitle": "予備部品を追加",
+			"addDescription": "作業に必要なものです。払い出すまでは、この作業用に引き当てられます。",
+			"item": "品目",
+			"quantity": "数量",
+			"site": "拠点",
+			"siteHint": "通常の払い出し元です。",
+			"anySite": "すべての拠点",
+			"note": "メモ",
+			"editTitle": "予備部品を編集",
+			"atLeastIssued": "払い出し済みの数量以上にしてください。",
+			"issueTitle": "在庫から払い出す",
+			"issueDescription": "このオーダー用に {{name}} を在庫から払い出します。",
+			"returnTitle": "在庫に戻し入れる",
+			"returnDescription": "未使用の {{name}} を在庫に戻します。",
+			"onlySite": "唯一の拠点",
+			"bin": "保管場所",
+			"binBackHint": "空のままにすると、元の保管場所に戻ります。",
+			"anyBin": "すべての保管場所",
+			"reservedTitle": "保全用に引当済み",
+			"reservedMore_other": "他 {{count}} 件のオーダー。",
+			"sourceOrder": "保全オーダー",
+			"toast": {
+				"added": "部品を追加しました",
+				"saved": "部品を保存しました",
+				"removed": "部品を削除しました",
+				"issued": "在庫から払い出しました",
+				"returned": "在庫に戻し入れました"
+			},
+			"actions": {
+				"added": "が {{part}} を {{quantity}} 追加しました",
+				"changed": "が {{part}} を変更しました",
+				"changedQuantity": "が {{part}} を {{from}} から {{to}} に変更しました",
+				"removed": "が {{part}} を削除しました",
+				"issued": "が {{document}} で {{part}} を {{quantity}} 払い出しました",
+				"returned": "が {{document}} で {{part}} を {{quantity}} 戻し入れました",
+				"documentVoided": "が在庫伝票 {{document}} を無効化しました"
+			}
 		}
 	},
 	"quality": {
@@ -27291,11 +28525,30 @@
 				"issueCreated": "NCRを起票しました",
 				"issueDeleted": "NCRを削除しました",
 				"issueReopened": "NCRを再オープンしました",
-				"settingsChanged": "品質の設定を変更しました"
+				"settingsChanged": "品質の設定を変更しました",
+				"inspectionPlanChanged": "検査計画を変更しました",
+				"inspectionLotDecided": "検査ロットの合否を判定しました",
+				"inspectionLotReviewed": "検査ロットを審査しました",
+				"inspectionLotCancelled": "検査ロットをキャンセルしました",
+				"scarSent": "仕入先に SCAR を送信しました",
+				"scarAccepted": "仕入先の SCAR 回答を承認しました",
+				"scarRejected": "SCAR の回答を仕入先に差し戻しました",
+				"scarClosed": "SCAR をクローズしました",
+				"scarDeleted": "SCAR の下書きを削除しました",
+				"documentRevisionApproved": "文書のリビジョンを承認しました",
+				"documentRetired": "管理文書を廃止しました",
+				"documentDeleted": "管理文書を削除しました",
+				"riskDeleted": "リスクを削除しました",
+				"fmeaDeleted": "FMEA を削除しました"
 			},
 			"categories": {
 				"inspection": "検査",
 				"quality": "品質"
+			},
+			"targets": {
+				"inspectionPlan": "検査計画",
+				"inspectionLot": "検査ロット",
+				"scar": "SCAR"
 			}
 		},
 		"calibration": {
@@ -27615,7 +28868,11 @@
 			"calibrationSection": "ゲージと校正",
 			"calibrationSectionDescription": "ゲージが校正期限とみなされる時期、校正タスクの作成先、校正されていないゲージを点検で使った場合の扱いを設定します。",
 			"ncrSection": "NCR",
-			"ncrSectionDescription": "NCRをクローズする前に必要な条件です。"
+			"ncrSectionDescription": "NCRをクローズする前に必要な条件です。",
+			"inspectionSection": "検査",
+			"inspectionSectionDescription": "検査ロットでのサンプルの取り方です。",
+			"allowReducedInspection": "ゆるい検査を許可",
+			"allowReducedInspectionHint": "合格ロットが続くと、AQL の計画ではサンプル数が少なくなります。オフの場合: なみ検査ときつい検査のみ。"
 		},
 		"severity": {
 			"critical": "重大",
@@ -27638,7 +28895,12 @@
 			"dashboard": "ダッシュボード",
 			"gauges": "ゲージ",
 			"issues": "NCR",
-			"settings": "設定"
+			"settings": "設定",
+			"inspections": "検査",
+			"documents": "文書",
+			"risks": "リスク",
+			"suppliers": "仕入先",
+			"spc": "SPC"
 		},
 		"task": {
 			"closedIssue": "{{number}}（クローズ済み）",
@@ -27680,7 +28942,7 @@
 				"label": "検査"
 			},
 			"quality": {
-				"description": "NCR、処置、ゲージの校正",
+				"description": "NCR、処置、校正、検査ロット、SCAR、管理文書、リスク、FMEA",
 				"label": "品質"
 			}
 		},
@@ -27741,6 +29003,833 @@
 			"deleteNamed": "{{name}} を削除",
 			"use": "テンプレート",
 			"none": "テンプレートなし"
+		},
+		"inspection": {
+			"view": "表示",
+			"lots": "ロット",
+			"plans": "計画"
+		},
+		"controlPlan": {
+			"title": "コントロールプラン",
+			"back": "検査",
+			"open": "コントロールプラン",
+			"description": "受け入れから最終検査まで、この品目の有効な検査計画をすべて表示します。",
+			"emptyTitle": "有効な計画はありません",
+			"emptyDescription": "この品目の検査計画を有効化すると、ここに表示されます。",
+			"noCharacteristics": "この計画には、まだ検査項目がありません。",
+			"notFoundTitle": "品目が見つかりません",
+			"notFoundDescription": "品目が削除されたか、表示する権限がありません。"
+		},
+		"plans": {
+			"back": "検査",
+			"new": "新しい計画",
+			"newTitle": "新しい検査計画",
+			"newDescription": "検査の対象を指定します。受け入れ時、特定の作業、最終段階の品目、または仕入先からの納入品です。",
+			"create": "計画を作成",
+			"search": "計画を検索",
+			"statusFilter": "ステータス",
+			"usageFilter": "段階",
+			"filter": {
+				"current": "有効と下書き",
+				"allUsages": "すべての段階"
+			},
+			"emptyTitle": "検査計画はまだありません",
+			"emptyDescription": "計画には、検査する特性と抜き取るサンプル数を設定します。",
+			"emptyFilteredTitle": "一致する計画はありません",
+			"emptyFilteredDescription": "別の検索語やフィルターをお試しください。",
+			"notFoundTitle": "計画が見つかりません",
+			"notFoundDescription": "計画が削除されたか、表示する権限がありません。",
+			"characteristicCount_other": "特性 {{count}} 件",
+			"revisionShort": "リビジョン {{revision}}",
+			"readOnly": "この下書きは閲覧できますが、変更はできません。",
+			"lockedHint": "有効なリビジョンとアーカイブ済みのリビジョンは変更できません。新しいリビジョンを作成してください。",
+			"save": "保存",
+			"activate": "有効化",
+			"revise": "新しいリビジョン",
+			"archive": "アーカイブ",
+			"delete": "計画を削除",
+			"status": {
+				"draft": "下書き",
+				"active": "有効",
+				"archived": "アーカイブ済み"
+			},
+			"usage": {
+				"receipt": "受け入れ",
+				"operation": "作業",
+				"final": "最終"
+			},
+			"sampling": {
+				"all": "全数",
+				"first_n": "最初の数個",
+				"percent": "割合",
+				"aql": "AQL"
+			},
+			"kind": {
+				"number": "数値",
+				"pass_fail": "合否",
+				"choice": "選択肢"
+			},
+			"frequency": {
+				"every_lot": "毎ロット",
+				"every_nth_lot": "数ロットごと",
+				"first_piece": "初品のみ"
+			},
+			"everyNth_other": "{{count}} ロットごと",
+			"samplingAql": "AQL {{aql}}、検査水準 {{level}}",
+			"samplingFirstN_other": "最初の {{count}} 個",
+			"samplingPercent": "ロットの {{percent}}%",
+			"reviewOn": "すべての判定を別の人が審査します。",
+			"reviewOff": "判定はすぐに有効になります。",
+			"previewFor": "このサイズのロットのサンプルサイズ",
+			"preview": {
+				"severity": "検査の厳しさ",
+				"letter": "サンプル文字",
+				"sample": "サンプル",
+				"acceptReject": "合格 / 不合格の判定数"
+			},
+			"accepts": "合格とする値: {{choices}}",
+			"nominalValue": "公称値 {{value}}",
+			"noLimits": "限界値なし",
+			"characteristicN": "特性 {{n}}",
+			"addCharacteristic": "特性を追加",
+			"removeCharacteristic": "特性を削除",
+			"moveUp": "上へ移動",
+			"moveDown": "下へ移動",
+			"noCharacteristics": "特性はまだありません。この計画で検査する内容を追加してください。",
+			"choicesFirst": "先に選択肢を入力してください。",
+			"anyGauge": "任意のゲージ",
+			"sections": {
+				"details": "詳細",
+				"sampling": "サンプリング",
+				"characteristics": "特性",
+				"properties": "プロパティ",
+				"revisions": "リビジョン"
+			},
+			"history": {
+				"activated": "がこのリビジョンを有効化しました",
+				"archived": "がこのリビジョンをアーカイブしました",
+				"revised": "が前のリビジョンからこのリビジョンを作成しました"
+			},
+			"fields": {
+				"name": "名前",
+				"description": "説明",
+				"usage": "段階",
+				"item": "品目",
+				"itemOptional": "品目（任意）",
+				"operation": "作業",
+				"supplierOptional": "仕入先（任意）",
+				"samplingRule": "サンプリング",
+				"sampleCount": "個数",
+				"samplePercent": "ロットに対する割合（%）",
+				"aqlLevel": "検査水準",
+				"aqlValue": "AQL",
+				"reviewRequired": "別の人による審査",
+				"characteristic": "特性",
+				"kind": "種類",
+				"nominal": "公称値",
+				"lowerLimit": "下限",
+				"upperLimit": "上限",
+				"unit": "単位",
+				"limits": "限界値",
+				"choices": "選択肢",
+				"acceptedChoices": "合格とする選択肢",
+				"method": "方法",
+				"gauge": "ゲージ",
+				"gaugeKind": "ゲージの種類",
+				"frequency": "頻度",
+				"frequencyN": "何ロットごとか",
+				"critical": "重要特性",
+				"reactionPlan": "異常時の対応計画",
+				"lots": "ロット",
+				"activatedAt": "有効化日"
+			},
+			"target": {
+				"needItem": "品目を選んでください。",
+				"needItemOrSupplier": "品目、仕入先、またはその両方を選んでください。",
+				"needOperation": "品目の製造方法にある作業を選んでください。",
+				"noOperations": "この品目の製造方法には作業がありません",
+				"chooseOperation": "作業を選択",
+				"anySupplier": "すべての仕入先"
+			},
+			"problems": {
+				"planName": "計画に名前を付けてください。",
+				"name": "すべての特性に名前を付けてください。",
+				"number": "限界値と公称値は数値で入力してください。",
+				"limits": "下限は上限より小さくしてください。",
+				"choices": "選択肢タイプの特性には、選択肢と、合格とする選択肢が 1 つ以上必要です。",
+				"frequency": "何ロットごとに検査するかを入力してください（2 以上）。",
+				"count": "1 個以上抜き取ってください。",
+				"percent": "割合は 0 より大きく 100 以下にしてください。"
+			},
+			"toast": {
+				"created": "計画を作成しました",
+				"saved": "計画を保存しました",
+				"activate": "計画を有効化しました",
+				"revise": "新しいリビジョンの下書きを作成しました",
+				"archive": "計画をアーカイブしました",
+				"deleted": "計画を削除しました"
+			},
+			"deleteDescription": "下書きとその検査項目が全員の画面から削除されます。この操作は元に戻せません。"
+		},
+		"lots": {
+			"back": "検査",
+			"open": "ロットを作成",
+			"openTitle": "検査ロットを作成",
+			"openDescription": "バッチを手動で検査します。入荷と生産では、検査ロットが自動的に作成されます。",
+			"choosePlan": "計画を選択",
+			"noActivePlans": "有効な計画がありません。先に計画を有効化してください。",
+			"search": "ロットを検索",
+			"statusFilter": "ステータス",
+			"sourceFilter": "発生元",
+			"filter": {
+				"open": "未判定",
+				"decided": "判定済み",
+				"all": "すべて",
+				"allSources": "すべての発生元"
+			},
+			"emptyTitle": "検査ロットはまだありません",
+			"emptyDescription": "有効な計画がある入荷、作業、完成オーダーから自動的に、または手動でロットが作成されます。",
+			"emptyFilteredTitle": "一致するロットはありません",
+			"emptyFilteredDescription": "別の検索語やフィルターをお試しください。",
+			"notFoundTitle": "ロットが見つかりません",
+			"notFoundDescription": "ロットが削除されたか、表示する権限がありません。",
+			"sampleOf": "{{lot}} 中 {{sample}}",
+			"status": {
+				"pending": "検査待ち",
+				"in_progress": "進行中",
+				"in_review": "審査中",
+				"accepted": "合格",
+				"rejected": "不合格",
+				"cancelled": "キャンセル済み"
+			},
+			"source": {
+				"receipt": "受け入れ",
+				"operation": "作業",
+				"final": "完成オーダー",
+				"manual": "手動"
+			},
+			"severity": {
+				"normal": "なみ",
+				"tightened": "きつい",
+				"reduced": "ゆるい"
+			},
+			"codeLetter": "文字 {{letter}}",
+			"acRe": "合格 {{ac}} · 不合格 {{re}}",
+			"reviewRequired": "別の人が審査します",
+			"reviewNotRequired": "審査なし",
+			"openIssueLink": "NCRを開く",
+			"sample": "サンプル",
+			"pass": "合格",
+			"fail": "不合格",
+			"passFail": "合否",
+			"accepted": "合格とする値: {{choices}}",
+			"tally": "{{recorded}}/{{samples}} · 不合格 {{failed}}",
+			"gaugeFor": "{{name}} のゲージ",
+			"noGauge": "ゲージなし",
+			"cellLabel": "{{name}}、サンプル {{sample}}",
+			"gridHint": "Enter で下へ、Shift+Enter で上へ移動し、Ctrl+Enter で保存します。列の上のゲージは、その列に保存する測定値と一緒に記録されます。",
+			"saveReadings": "測定値を保存",
+			"showMoreSamples_other": "さらに {{count}} 個のサンプルを表示",
+			"nothingDue": "このロットには検査する項目がありません。",
+			"saveFirst": "判定する前に測定値を保存してください。",
+			"rejectNeedsNote": "測定値がすべてそろう前に不合格とする場合は、理由をメモに入力してください。",
+			"decideReviewHint": "判定は、別の人が審査してから有効になります。",
+			"accept": "合格にする",
+			"reject": "不合格にする",
+			"approve": "承認",
+			"sendBack": "差し戻す",
+			"sendBackNeedsNote": "差し戻すには、理由をメモに入力してください。",
+			"anotherReviewer": "このロットの測定値の記録または判定をあなたが行ったため、別の人が審査します。",
+			"reviewNoAccess": "審査者を待っています。",
+			"proposedBy": "{{name}} の提案: {{result}}（{{date}}）",
+			"decidedBy": "{{name}} が {{date}} に判定",
+			"reviewedBy": "{{name}} が {{date}} に審査",
+			"raiseIssue": "NCRを起票",
+			"raiseHint": "この不合格を不適合として記録します。",
+			"raiseDescription": "NCR には、このロットとその品目、数量が記載されます。",
+			"orderProject": "製造オーダーのプロジェクト",
+			"chooseProject": "プロジェクトを選択",
+			"cancel": "ロットをキャンセル",
+			"cancelTitle": "このロットをキャンセルしますか？",
+			"cancelDescription": "測定値は記録として残ります。キャンセルしたロットは判定できません。",
+			"sections": {
+				"readings": "測定値",
+				"decision": "判定",
+				"review": "審査",
+				"outcome": "結果"
+			},
+			"verdict": {
+				"progress": "測定値 {{total}} 件中 {{recorded}} 件を記録しました。",
+				"passing": "すべての測定値が入力され、限界値内に収まっています。このロットは合格にできます。",
+				"failing": "不合格が多すぎる特性: {{names}}。このロットは不合格にしてください。",
+				"reviewAccept": "合格が提案されました。別の人の審査を待っています。",
+				"reviewReject": "不合格が提案されました。別の人の審査を待っています。",
+				"accepted": "合格です。",
+				"rejected": "不合格です。",
+				"cancelled": "キャンセルされました。",
+				"unsaved": "保存していない測定値があります。"
+			},
+			"fields": {
+				"plan": "計画",
+				"item": "品目",
+				"supplier": "仕入先",
+				"source": "発生元",
+				"receipt": "入荷",
+				"workOrder": "製造オーダー",
+				"lotSize": "ロットサイズ",
+				"sample": "サンプル",
+				"sampleSize": "サンプルサイズ",
+				"acceptReject": "合格 / 不合格の判定数",
+				"severity": "検査の厳しさ",
+				"review": "審査",
+				"issue": "NCR",
+				"created": "作成日",
+				"reference": "参照",
+				"status": "ステータス",
+				"decisionNote": "メモ",
+				"reviewNote": "審査メモ",
+				"cancelReason": "理由",
+				"project": "プロジェクト",
+				"decidedBy": "判定者",
+				"decidedAt": "判定日",
+				"reviewedBy": "審査者",
+				"reviewedAt": "審査日"
+			},
+			"report": {
+				"title": "検査報告書",
+				"characteristics": "特性",
+				"readings": "測定値",
+				"samples": "サンプル",
+				"failed": "不合格",
+				"outcome": "結果",
+				"sampleNo": "サンプル",
+				"value": "値",
+				"gauge": "ゲージ",
+				"recordedBy": "記録者",
+				"pass": "合格",
+				"fail": "不合格",
+				"noCharacteristics": "このロットには検査する項目がありません。",
+				"noReadings": "測定値は記録されていません。"
+			},
+			"toast": {
+				"opened": "ロット {{number}} を作成しました",
+				"accepted": "ロットを合格にしました",
+				"rejected": "ロットを不合格にしました",
+				"movedToReject": "ロットを不合格にしました。品物を不合格品の保管場所に移動しました（{{number}}）。",
+				"sentToReview": "審査に提出しました",
+				"sentBack": "測定値の追加のため差し戻しました",
+				"cancelled": "ロットをキャンセルしました",
+				"issueOpened": "NCRを起票しました"
+			},
+			"history": {
+				"proposed": "が提案しました: {{result}}",
+				"decided": "が判定しました: {{result}}",
+				"approved": "が判定を承認しました",
+				"sentBack": "が測定値の追加のため差し戻しました",
+				"cancelled": "がロットをキャンセルしました",
+				"issueOpened": "がNCRを起票しました"
+			}
+		},
+		"scar": {
+			"pdf": {
+				"title": "仕入先是正処置要求書",
+				"noAnswer": "まだ回答がありません"
+			},
+			"fields": {
+				"status": "ステータス",
+				"supplier": "仕入先",
+				"ncr": "NCR",
+				"request": "要求内容",
+				"dueDate": "回答期限",
+				"sent": "送信日",
+				"answered": "回答日",
+				"answeredBy": "回答者",
+				"decided": "決定日",
+				"decidedBy": "決定者"
+			},
+			"sections": {
+				"containment": "封じ込め",
+				"root_cause": "根本原因",
+				"corrective_action": "是正処置",
+				"preventive_action": "予防処置",
+				"verification": "効果確認"
+			},
+			"status": {
+				"draft": "下書き",
+				"sent": "仕入先の回答待ち",
+				"responded": "回答済み",
+				"accepted": "承認済み",
+				"rejected": "差し戻し",
+				"closed": "クローズ済み"
+			},
+			"heading": "{{supplier}} への是正処置要求",
+			"asks": "回答が必要な項目",
+			"noRequest": "まだ何も書かれていません。",
+			"requestPlaceholder": "何が問題だったか、仕入先に何を求めるかを書いてください",
+			"answer": "仕入先の回答",
+			"answerCount_other": "{{count}} 回回答済み",
+			"answeredBy": "{{name}} が {{date}} に回答",
+			"acceptedBy": "{{name}} が {{date}} に承認",
+			"sentBackBy": "{{name}} が {{date}} に差し戻し",
+			"notSent": "まだ送信していません。仕入先にリンクを送信するか、送信済みにしてください。",
+			"closeTitle": "{{number}} をクローズしますか？",
+			"closeDescription": "回答は承認されました。クローズしても、要求は記録として残ります。",
+			"withdrawDescription": "仕入先は回答できなくなります。要求は記録として残ります。",
+			"deleteDescription": "下書きは全員に対して削除されます。この操作は元に戻せません。",
+			"sendBackTitle": "回答を差し戻しますか？",
+			"sendBackNote": "不足している内容",
+			"sendBackHint": "仕入先はリンクのページでこのメモを確認し、もう一度回答できます。",
+			"sentToast": "送信済みにしました",
+			"acceptedToast": "回答を承認しました",
+			"actions": {
+				"sendLink": "リンクを送信",
+				"markSent": "送信済みにする",
+				"pdf": "PDFをダウンロード",
+				"accept": "回答を承認",
+				"sendBack": "差し戻す",
+				"close": "要求をクローズ",
+				"withdraw": "要求を取り下げる",
+				"delete": "下書きを削除",
+				"links": "仕入先用リンク"
+			},
+			"links": {
+				"title": "仕入先用リンク",
+				"description": "リンクを知っている人は誰でも、この要求を読んで回答できます。ワークスペースの他の内容は表示されません。",
+				"answered": "リンクを作成できるのは、要求が回答待ちの間だけです。以前に作成したリンクは、期限が切れるかオフにするまで、引き続きこの要求を開けます。"
+			},
+			"history": {
+				"sent": "が要求を送信しました",
+				"answered": "が仕入先の回答を受け取りました",
+				"closed": "が要求をクローズしました"
+			}
+		},
+		"coc": {
+			"title": "適合証明書",
+			"statementTitle": "証明文",
+			"statement": "本証明書に記載の品物は、注文の要求事項に従って製造および検査され、これに適合していることを証明します。",
+			"goods": "品物",
+			"item": "品目",
+			"quantity": "数量",
+			"lots": "ロットまたはシリアル番号",
+			"noGoods": "この書類にはまだ品物がありません。",
+			"inspections": "検査",
+			"inspectionLot": "検査ロット",
+			"accepted": "合格",
+			"customer": "顧客",
+			"salesOrder": "受注",
+			"shipment": "出荷",
+			"workOrder": "製造オーダー",
+			"date": "日付",
+			"signedBy": "会社代表署名",
+			"download": "適合証明書をダウンロード",
+			"issuedBy": "発行者"
+		},
+		"record": {
+			"details": "詳細",
+			"owner": "担当者",
+			"noOwner": "担当者なし",
+			"save": "保存",
+			"operation": "作業",
+			"operationOptional": "作業（任意）",
+			"wholeItem": "品目全体",
+			"missingTitle": "見つかりません",
+			"missingDescription": "削除されたか、表示する権限がありません。"
+		},
+		"documents": {
+			"search": "文書を検索",
+			"stateFilter": "状態",
+			"kindFilter": "種類",
+			"readFilter": "閲覧",
+			"filter": {
+				"allStates": "すべての状態",
+				"allKinds": "すべての種類",
+				"everyone": "すべての文書",
+				"toRead": "自分が読む文書"
+			},
+			"new": "新しい文書",
+			"newTitle": "新しい文書",
+			"newDescription": "最初は下書きです。本文を追加してレビューに提出し、誰かが承認すると有効になります。",
+			"create": "文書を作成",
+			"cancel": "キャンセル",
+			"fields": {
+				"title": "タイトル",
+				"kind": "種類",
+				"changeSummary": "変更内容",
+				"effectiveFrom": "発効日",
+				"sendBackNote": "変更が必要な内容"
+			},
+			"kinds": {
+				"procedure": "手順書",
+				"workInstruction": "作業指示書",
+				"form": "様式",
+				"specification": "仕様書",
+				"policy": "方針",
+				"other": "その他"
+			},
+			"states": {
+				"draft": "未発効",
+				"effective": "発効中",
+				"retired": "廃止"
+			},
+			"statuses": {
+				"draft": "下書き",
+				"inReview": "レビュー中",
+				"approved": "承認済み",
+				"effective": "発効中",
+				"retired": "廃止"
+			},
+			"emptyTitle": "管理文書はまだありません",
+			"emptyDescription": "手順書、指示書、仕様書をここで管理します。リビジョン、承認、閲覧記録も残ります。",
+			"emptyFilteredTitle": "一致する文書はありません",
+			"emptyFilteredDescription": "検索語またはフィルターを変更してください。",
+			"revisionShort": "リビジョン {{revision}}",
+			"readCount": "{{total}} 人中 {{read}} 人が既読",
+			"toRead": "未読",
+			"newRevision": "新しいリビジョン",
+			"revisions": "リビジョン",
+			"revisionTitle": "リビジョン {{revision}}",
+			"inForce": "発効中",
+			"inForceSince": "発効日",
+			"changeSummaryPlaceholder": "例: 手順 4 のトルク値を変更",
+			"submit": "レビューに提出",
+			"submitted": "レビューに提出しました",
+			"submittedBy": "{{name}} がレビューに提出（{{date}}）",
+			"takesEffect": "{{date}} に発効",
+			"waitsForApproval": "文書を承認できる人を待っています。",
+			"approve": "承認",
+			"approved": "リビジョンを承認しました",
+			"approvedBy": "{{name}} が承認（{{date}}）",
+			"from": "{{date}} から発効",
+			"retiredOn": "{{date}} に廃止",
+			"approveTitle": "リビジョン {{revision}} を承認",
+			"approveDescription": "選んだ日に発効中のリビジョンと置き換わり、閲覧対象者に閲覧を依頼します。",
+			"sendBack": "差し戻す",
+			"sendBackTitle": "下書きに差し戻す",
+			"sentBackTitle": "差し戻し",
+			"deleteRevision": "下書きを削除",
+			"deleteRevisionDescription": "下書きを削除します。発効中のリビジョンはそのまま残ります。",
+			"delete": "文書を削除",
+			"deleteDescription": "文書とその下書きを削除します。この操作は元に戻せません。",
+			"retire": "廃止する",
+			"retired": "文書を廃止しました",
+			"retireTitle": "{{number}} を廃止しますか？",
+			"retireDescription": "この文書は無効になり、代わりの文書もありません。履歴は残ります。新しいリビジョンを作成すると、再び使えるようになります。",
+			"mustReadTitle": "この文書をお読みください",
+			"mustReadDescription": "発効中のリビジョン {{revision}} を読むよう依頼されています。",
+			"markRead": "読みました",
+			"readSaved": "既読にしました",
+			"readers": "閲覧対象者",
+			"chooseReaders": "閲覧対象者を選択",
+			"readersLabel": "読む必要がある人",
+			"noReaders": "閲覧を依頼されている人はいません。",
+			"readOn": "{{date}} に既読",
+			"notRead": "未読",
+			"readMark": "既読",
+			"links": "使用先",
+			"addLink": "リンクを追加",
+			"linkTo": "リンク先",
+			"noLinks": "品目、作業、作業指示書のいずれにもリンクされていません。",
+			"removeLink": "{{name}} へのリンクを削除",
+			"linkTypes": {
+				"item": "品目",
+				"operation": "作業",
+				"workInstruction": "作業指示書",
+				"itemOrOperation": "品目または作業"
+			},
+			"body": {
+				"title": "本文",
+				"none": "本文はまだありません",
+				"hidden": "このページを表示する権限がないか、ページが存在しません。",
+				"file": "{{name}}（「ファイル」内）",
+				"choosePage": "ページを選択",
+				"choosePageDescription": "本文が書かれている Margaya のページを選びます。読むには、そのプロジェクトへのアクセス権が必要です。非公開のページは表示されません。",
+				"hint": "ページを選ぶか、下でファイルを追加して、そのメニューから「本文として使う」を選んでください。",
+				"useFile": "本文として使う",
+				"fileSet": "このファイルを下書きの本文にしました",
+				"untitled": "無題",
+				"project": "プロジェクト",
+				"projectPlaceholder": "プロジェクトを選択",
+				"searchProject": "プロジェクトを検索",
+				"noProject": "一致するプロジェクトはありません",
+				"page": "ページ",
+				"pagePlaceholder": "ページを選択",
+				"searchPage": "ページを検索",
+				"noPage": "一致するページはありません",
+				"use": "このページを使う",
+				"approvedCopy": "承認時点の本文です。その後ページを変更しても、この内容は変わりません。",
+				"copyEmpty": "本文が空です。"
+			},
+			"history": {
+				"revisionStarted": "が新しいリビジョンの作成を開始しました",
+				"revisionSubmitted": "がリビジョンをレビューに提出しました",
+				"revisionSentBack": "がリビジョンを差し戻しました",
+				"revisionApproved": "がリビジョンを承認しました",
+				"revisionEffective": "がリビジョンを発効しました",
+				"revisionDeleted": "がリビジョンの下書きを削除しました",
+				"retired": "がこの文書を廃止しました",
+				"readersChanged": "が閲覧対象者を変更しました"
+			},
+			"ownRevision": "このリビジョンの作成、変更、またはレビューへの提出をあなたが行ったため、別の人が承認する必要があります。",
+			"audit": {
+				"target": "管理文書"
+			},
+			"formerReader": "現在は閲覧の対象外"
+		},
+		"risks": {
+			"search": "リスクを検索",
+			"show": "表示",
+			"statusFilter": "ステータス",
+			"bandFilter": "レベル",
+			"filter": {
+				"active": "未クローズ",
+				"overdue": "見直し期限超過",
+				"allStatuses": "すべてのステータス",
+				"allBands": "すべてのレベル"
+			},
+			"new": "新しいリスク",
+			"create": "リスクを作成",
+			"titlePlaceholder": "例: 主軸受の仕入先が 1 社しかない",
+			"fields": {
+				"title": "リスク",
+				"description": "説明",
+				"likelihood": "発生可能性",
+				"severity": "影響度",
+				"status": "ステータス",
+				"reviewDate": "見直し日",
+				"about": "対象"
+			},
+			"statuses": {
+				"open": "未対応",
+				"mitigating": "低減中",
+				"accepted": "受容済み",
+				"closed": "クローズ済み"
+			},
+			"bands": {
+				"low": "低",
+				"medium": "中",
+				"high": "高"
+			},
+			"targets": {
+				"none": "特定の対象なし",
+				"item": "品目",
+				"supplier": "仕入先",
+				"workCenter": "作業区",
+				"project": "プロジェクト"
+			},
+			"likelihoods": {
+				"one": "まれ",
+				"two": "可能性は低い",
+				"three": "可能性がある",
+				"four": "可能性が高い",
+				"five": "ほぼ確実"
+			},
+			"severities": {
+				"one": "ごくわずか",
+				"two": "軽微",
+				"three": "中程度",
+				"four": "重大",
+				"five": "極めて重大"
+			},
+			"reviewOn": "見直し {{date}}",
+			"reviewOverdue": "見直し期限は {{date}} でした",
+			"overdue": "見直し期限超過",
+			"emptyTitle": "未クローズのリスクはありません",
+			"emptyDescription": "起こりうる問題を書き出して評価し、リスクを減らすタスクを追跡します。",
+			"emptyFilteredTitle": "一致するリスクはありません",
+			"emptyFilteredDescription": "検索語またはフィルターを変更してください。",
+			"descriptionPlaceholder": "何が起こりうるか、その場合どのような影響があるか",
+			"noDescription": "説明はありません。",
+			"delete": "リスクを削除",
+			"deleteDescription": "リスクを削除します。タスクは残ります。この操作は元に戻せません。",
+			"audit": {
+				"target": "リスク"
+			}
+		},
+		"fmea": {
+			"plural": "故障モード影響解析（FMEA）",
+			"search": "故障モード影響解析を検索",
+			"new": "新しい FMEA",
+			"create": "FMEA を作成",
+			"newDescription": "部品や作業で起こりうる故障を書き出してそれぞれ評価し、最も深刻なものから対応します。",
+			"fields": {
+				"title": "タイトル",
+				"kind": "種類",
+				"item": "品目",
+				"itemOptional": "品目（任意）",
+				"failureMode": "故障の起こり方",
+				"effect": "影響",
+				"cause": "原因",
+				"controls": "現在の管理方法",
+				"action": "実施する対策",
+				"severity": "影響度",
+				"occurrence": "発生度",
+				"detection": "検出度"
+			},
+			"kinds": {
+				"design": "設計 FMEA",
+				"process": "工程 FMEA"
+			},
+			"rowCount_other": "故障モード {{count}} 件",
+			"topRpn": "最高 RPN {{value}}",
+			"highest": "最高 RPN",
+			"emptyTitle": "故障モード影響解析はまだありません",
+			"emptyDescription": "FMEA は、品目や作業で起こりうる故障を一覧にし、影響度、発生度、検出度を評価します。",
+			"emptyFilteredTitle": "一致する故障モード影響解析はありません",
+			"emptyFilteredDescription": "検索語を変更してください。",
+			"rows": "故障モード",
+			"addRow": "故障モードを追加",
+			"editRowTitle": "故障モードを変更",
+			"editRow": "{{name}} を変更",
+			"deleteRow": "{{name}} を削除",
+			"deleteRowDescription": "故障モードとその評価点を削除します。",
+			"noRows": "故障モードはまだありません。",
+			"rpn": "RPN {{value}}",
+			"needsAction": "最優先で対応",
+			"scores": "S {{severity}} · O {{occurrence}} · D {{detection}}",
+			"before": "以前は {{value}}",
+			"scoresNow": "現在の評価点",
+			"scoresHint": "1（最良）から 10（最悪）までです。RPN は影響度 × 発生度 × 検出度です。",
+			"scoresAfter": "対策後の評価点",
+			"scoresAfterHint": "対策が完了したら入力してください。",
+			"changeItem": "品目を変更",
+			"delete": "FMEA を削除",
+			"deleteDescription": "FMEA とその故障モードを削除します。この操作は元に戻せません。",
+			"history": {
+				"rowAdded": "が故障モードを追加しました",
+				"rowUpdated": "が故障モードを変更しました",
+				"rowRemoved": "が故障モードを削除しました"
+			},
+			"audit": {
+				"target": "FMEA"
+			}
+		},
+		"suppliers": {
+			"requests": "是正処置要求",
+			"noSupplier": "仕入先なし",
+			"ask": "是正処置を要求",
+			"noRequests": "要求はまだありません。原因と対策を仕入先に確認してください。",
+			"due": "回答期限 {{date}}",
+			"late": "遅延（期限 {{date}}）",
+			"more": "さらに表示",
+			"noAccess": "スコアを見るには、仕入先へのアクセス権が必要です。",
+			"purchasingOffTitle": "購買アプリがオフになっています",
+			"purchasingOffDescription": "仕入先品質では、購買アプリの仕入先と入荷を使用します。オンにするよう管理者に依頼してください。",
+			"emptyTitle": "未完了の要求はありません",
+			"emptyFilteredTitle": "一致する要求はありません",
+			"emptyDescription": "NCR を起票して仕入先を指定し、そこから是正処置を要求してください。",
+			"filter": {
+				"open": "未完了",
+				"waiting": "仕入先の回答待ち",
+				"all": "すべてのステータス",
+				"everySupplier": "すべての仕入先"
+			}
+		},
+		"scorecard": {
+			"title": "スコアカード",
+			"period": "期間",
+			"perMonth": "月別",
+			"perQuarter": "四半期別",
+			"previous": "前の期間",
+			"next": "次の期間",
+			"how": "スコアは、不合格にならなかった品物の割合、期限内に入荷した明細の割合、期限内に回答された要求の割合の平均です。データのない割合は除きます。",
+			"emptyTitle": "この期間のスコアはありません",
+			"emptyDescription": "スコアは、期間中の入荷、その検査、是正処置要求から算出されます。",
+			"score": "スコア",
+			"rejected": "不合格",
+			"onTime": "納期内",
+			"answered": "期限内の回答",
+			"ncrs": "NCR",
+			"trend": "過去 6 期間",
+			"ofInspected": "{{inspected}} 中 {{rejected}}",
+			"ofLines": "明細 {{total}} 件中 {{onTime}} 件",
+			"ofRequests": "{{total}} 件中 {{onTime}} 件"
+		},
+		"publicScar": {
+			"eyebrow": "是正処置要求",
+			"to": "{{supplier}} 御中",
+			"about": "{{number}} について",
+			"due": "回答期限 {{date}}",
+			"sentBackTitle": "ご回答が差し戻されました",
+			"answeredTitle": "ご回答を送信しました",
+			"answeredBy": "{{name}} が送信（{{date}}）",
+			"closedTitle": "この要求はクローズされました",
+			"formTitle": "ご回答",
+			"formDescription": "すべての項目にご記入ください。送信後は回答を変更できません。",
+			"sectionRequired": "この項目にご記入ください。",
+			"failed": "回答を送信できませんでした。もう一度お試しください。",
+			"send": "回答を送信",
+			"hints": {
+				"containment": "不良品がこれ以上当社に届かないよう、直ちに行ったこと。",
+				"rootCause": "なぜ発生したか、なぜ気付けなかったか。",
+				"correctiveAction": "原因を取り除くために変更した内容と、その時期。",
+				"preventiveAction": "今回の作業や類似の作業で再発を防ぐ方法。",
+				"verification": "変更の効果をどのように確認したか。"
+			},
+			"changed": "このページを開いた後に要求が変更されました。新しい内容を読んでから、もう一度回答を送信してください。入力した内容はそのまま残っています。"
+		},
+		"spc": {
+			"search": "特性を検索",
+			"emptyTitle": "測定値はまだありません",
+			"emptyDescription": "検査計画で数値を測定し、測定値が 2 件以上になると管理図が表示されます。",
+			"emptyFilteredTitle": "一致する特性はありません",
+			"emptyFilteredDescription": "別の名前、計画、品目をお試しください。",
+			"readingCount_other": "測定値 {{count}} 件",
+			"lotCount_other": "ロット {{count}} 件",
+			"back": "すべての特性",
+			"lots": "表示するロット",
+			"newestLots_other": "最新の {{count}} ロット",
+			"goneTitle": "特性が見つかりません",
+			"goneDescription": "計画から削除されたか、表示する権限がありません。",
+			"tooFew": "管理図には 2 件以上の測定値が必要です。",
+			"fewTitle": "測定値がまだ少数です",
+			"fewDescription_other": "現在の測定値は {{count}} 件です。25 件未満では、管理限界と Cpk は目安にすぎません。",
+			"cpkHint": "中心からのずれも考慮して、工程が計画の限界値にどの程度収まっているかを示します。通常の目標は 1.33 以上です。",
+			"cpHint": "工程が中心にあると仮定した場合に、ばらつきが計画の限界値の間にどの程度収まるかを示します。",
+			"mean": "平均",
+			"sigma": "ばらつき（シグマ）",
+			"planLimits": "計画の限界値",
+			"noLimit": "なし",
+			"readings": "測定値",
+			"reading": "測定値",
+			"lotMean": "ロットの平均",
+			"range": "範囲",
+			"upperLimit": "上限",
+			"lowerLimit": "下限",
+			"meansChart": "ロットの平均（X-bar）",
+			"rangesChart": "ロット内の範囲（R）",
+			"individualsChart": "個々の測定値（I）",
+			"movingRangeChart": "測定値間の変化（MR）",
+			"valuesLabel": "{{name}} の管理図です。矢印キーで各点を読み取れます。",
+			"rangesLabel": "{{name}} の範囲の管理図です。矢印キーで各点を読み取れます。",
+			"signal": {
+				"outside": "管理限界の外",
+				"run": "平均の片側に連続する 8 点目以降の点",
+				"range": "範囲が管理限界の外"
+			},
+			"signalsTitle": "確認が必要な点",
+			"signalColumn": "シグナル",
+			"inControl": "シグナルはありません。工程は安定しています。",
+			"numbers": "数値を表示",
+			"lot": "ロット",
+			"measured": "測定日",
+			"capability": {
+				"capable": "能力十分",
+				"marginal": "かろうじて収まる",
+				"poor": "能力不足"
+			}
+		},
+		"calibrationImpact": {
+			"title": "疑わしい結果",
+			"failedOn": "このゲージは {{date}} の校正で不合格になりました",
+			"since": "{{date}} に最後に合格してから、このゲージで測定された結果です。",
+			"sinceEver": "このゲージは一度も校正に合格していません。このゲージで測定されたすべての結果です。",
+			"none": "この期間に、このゲージで測定された結果はありません。",
+			"openNcr": "NCRを起票",
+			"showAll_other": "{{count}} 件の結果をすべて表示",
+			"showLess": "表示を減らす",
+			"more_other": "最新の {{count}} 件の結果を表示しています。他にもあります。",
+			"ncrTitle": "{{gauge}} の校正不合格",
+			"ncrDescription_other": "{{gauge}} が {{date}} の校正で不合格になりました。このゲージで測定された {{count}} 件の結果が疑わしい状態です: {{records}}"
 		}
 	},
 	"records": {
@@ -27836,7 +29925,12 @@
 				"sales_order": "受注",
 				"sales_quote": "見積書",
 				"service_job": "サービス案件",
-				"service_return": "返品"
+				"service_return": "返品",
+				"operation_batch": "作業バッチ",
+				"material_request": "資材依頼",
+				"inspection_plan": "検査計画",
+				"inspection_lot": "検査ロット",
+				"service_contract": "サービス契約"
 			},
 			"suffix": "接尾辞",
 			"title": "採番",
@@ -29021,6 +31115,31 @@
 			"open": "製造方法を開く",
 			"operations_other": "作業（{{count}}）",
 			"title": "製造方法"
+		},
+		"reworks": {
+			"title": "手直し工程順序",
+			"add": "手直し工程順序を追加",
+			"addTitle": "手直し工程順序を追加",
+			"editTitle": "手直し工程順序を変更",
+			"description": "作業や検査で不合格になったときにオーダーで行う修正手順です。時間とコストはオーダーに計上されます。",
+			"empty": "手直し工程順序はありません。追加すると、手直しに戻すときに選べるようになります。",
+			"for": "対象: {{operation}}",
+			"anyOperation": "すべての作業",
+			"edit": "{{name}} を変更",
+			"remove": "{{name}} を削除",
+			"name": "名前",
+			"operation": "修正対象の作業",
+			"steps": "手順",
+			"stepName": "手順 {{number}} の名前",
+			"stepMinutes": "手順 {{number}} の 1 個あたりの分数",
+			"stepPlaceholder": "行う内容",
+			"minutesPlaceholder": "分/個",
+			"removeStep": "手順 {{number}} を削除",
+			"addStep": "手順を追加",
+			"save": "保存",
+			"removeTitle": "{{name}} を削除しますか？",
+			"removeDescription": "品物を手直しに戻すときに選べなくなります。",
+			"removeAction": "削除"
 		}
 	},
 	"items": {
@@ -29538,6 +31657,24 @@
 			"error": "PDFを作成できませんでした。もう一度お試しください。",
 			"forbidden": "この文書へのアクセス権がありません。",
 			"preparing": "PDFを準備中…"
+		},
+		"signatures": {
+			"title": "電子署名",
+			"hash": "内容のフィンガープリント（SHA-256）{{hash}}…",
+			"meanings": {
+				"approved": "承認",
+				"reviewed": "確認",
+				"released": "リリース"
+			}
+		},
+		"sample": {
+			"defaultTitle": "サンプル文書",
+			"date": "日付",
+			"reference": "参照番号",
+			"section": "詳細",
+			"text": "このレイアウトで文書がどのように見えるかを示すサンプルです。レコードがある場合、プレビューには最新のレコードが使われます。",
+			"item": "品目",
+			"quantity": "数量"
 		}
 	},
 	"recordFiles": {
@@ -29992,7 +32129,8 @@
 			"notify": "メンバーに通知",
 			"set_task_due_date": "レコードのタスクの期限を設定",
 			"set_task_priority": "レコードのタスクの優先度を設定",
-			"set_task_status": "レコードのタスクをカラムに移動"
+			"set_task_status": "レコードのタスクをカラムに移動",
+			"assign_task": "レコードのタスクを割り当て"
 		},
 		"delete": "{{name}} を削除",
 		"deleteDescription": "「{{name}}」とその実行履歴が削除されます。ルールが作成したタスクは残ります。",
@@ -30027,7 +32165,8 @@
 			"then": "実行内容",
 			"trigger": "トリガー",
 			"variables": "タイトルとメッセージには {{variables}} を使用できます。",
-			"when": "条件"
+			"when": "条件",
+			"assignees": "割り当て先"
 		},
 		"empty": "ワークスペースのルールはまだありません",
 		"emptyHint": "ルールを作成すると、アプリのレコードが変更されたときに、タスクの作成、メンバーへの通知、タスクの更新を行えます。",
@@ -30043,7 +32182,13 @@
 			"PROJECT_NOT_FOUND": "プロジェクトが削除されたか、アーカイブされています。",
 			"RATE_LIMITED": "スキップ: 1分間の実行回数が多すぎます。",
 			"RECORD_HIDDEN": "スキップ: ルールを保存したメンバーは、このレコードを閲覧できません。",
-			"REJECTED": "変更は拒否されました。ルールの設定を確認してください。"
+			"REJECTED": "変更は拒否されました。ルールの設定を確認してください。",
+			"RECORD_GONE": "実行が続行される前にレコードが削除されました。",
+			"RULE_OFF": "実行の待機中にルールがオフになりました。",
+			"RULE_UNREADABLE": "ルールが現在の仕様に合わなくなりました。開いてステップを設定し直し、保存してください。",
+			"FLOW_CHANGED": "実行の待機中にルールのステップが変更されました。",
+			"APP_OFF": "レコードのアプリがオフになっています。",
+			"CONDITION_FAILED": "条件を確認できなかったため、「いいえ」の経路を実行しました。"
 		},
 		"history": {
 			"description": "直近30日間の最新の実行です。安全チェックでスキップされた実行も含まれます。",
@@ -30052,7 +32197,27 @@
 			"hiddenRecord": "閲覧できないか、削除されたレコード",
 			"hide": "実行履歴を隠す",
 			"show": "実行履歴を表示",
-			"title": "実行履歴"
+			"title": "実行履歴",
+			"steps": {
+				"applied": "完了",
+				"unchanged": "変更なし",
+				"failed": "失敗",
+				"yes": "はい",
+				"no": "いいえ",
+				"waiting": "待機中"
+			},
+			"retried": "失敗した実行の再試行です。",
+			"showSteps_other": "{{count}} ステップを表示",
+			"retry": "再試行",
+			"retryDone": "ルールをもう一度実行しました",
+			"turnOff": "ルールをオフにする",
+			"turnedOff": "ルールをオフにしました",
+			"retryTitle": "このルールをもう一度実行しますか？",
+			"retryDescription": "ルールは最初から実行されるため、すでに成功した操作も再度行われます: {{actions}}。",
+			"retryWaiting": "もう一度開始しました。ルールは現在待機中です。",
+			"retryPartial": "もう一度実行しましたが、一部のステップが失敗しました。実行履歴を確認してください。",
+			"retryFailed": "また失敗しました。理由は実行履歴を確認してください。",
+			"retrySkipped": "安全チェックで止められたため、ルールは実行されませんでした。実行履歴を確認してください。"
 		},
 		"lastRun_other": "{{count}} 回実行、最終実行 {{time}}",
 		"list": {
@@ -30066,7 +32231,8 @@
 			"failed": "失敗",
 			"partial": "一部完了",
 			"skipped": "スキップ",
-			"success": "完了"
+			"success": "完了",
+			"waiting": "待機中"
 		},
 		"pageTitle": "ワークスペースの自動化",
 		"priorities": {
@@ -30095,6 +32261,101 @@
 			"quality_issue_created": "NCRの起票",
 			"maintenance_order_created": "保全オーダーの起票",
 			"maintenance_request_created": "現場からの問題報告"
+		},
+		"canvasSummary_other": "{{trigger}} のとき · キャンバス上に {{count}} ステップ",
+		"turnedOffFailing": "5 回連続で失敗したためオフになりました。実行履歴を確認して修正し、オンに戻してください。",
+		"canvas": {
+			"useCanvas": "キャンバスで開く",
+			"useList": "リストに戻す",
+			"listUnavailable": "リストに戻せるのは、アクションが 5 個以下で、条件や待機のないキャンバスだけです。",
+			"label": "ルールのステップ",
+			"stepPanel": "選択中のステップ",
+			"selectHint": "ステップを選択して変更するか、矢印上の + を押して追加してください。",
+			"addStep": "ここにステップを追加",
+			"addAction": "アクション",
+			"addCondition": "条件",
+			"addWait": "待機",
+			"kinds": {
+				"trigger": "きっかけ",
+				"action": "実行",
+				"condition": "条件",
+				"wait": "待機"
+			},
+			"needsDetails": "詳細の入力が必要",
+			"yes": "はい",
+			"no": "いいえ",
+			"end": "終了",
+			"actionType": "アクション",
+			"conditionType": "条件",
+			"conditionHint": "「はい」は左の経路、「いいえ」は右の経路に進みます。",
+			"conditions": {
+				"project_in": "レコードが次のいずれかのプロジェクトにある",
+				"title_contains": "タイトルに次を含む",
+				"has_task": "レコードにタスクがある",
+				"task_priority_is": "タスクの優先度が次のとおり",
+				"weekday_is": "今日が次のいずれかの曜日"
+			},
+			"titleText": "検索するテキスト",
+			"hasTaskHint": "NCR、保全オーダー、変更依頼、サービス案件には専用のタスクがあります。",
+			"weekdays": "曜日（ワークスペースのタイムゾーン）",
+			"waitFor": "待機時間",
+			"unit": "単位",
+			"units": {
+				"minutes": "分",
+				"hours": "時間",
+				"days": "日"
+			},
+			"waitMinutes_other": "{{count}} 分待機",
+			"waitHours_other": "{{count}} 時間待機",
+			"waitDays_other": "{{count}} 日待機",
+			"waitHint": "最長 30 日です。再起動後も実行は続き、続行の前にレコードをもう一度確認します。",
+			"removeStep": "ステップを削除",
+			"removeCondition": "条件と「いいえ」の経路を削除"
+		},
+		"templates": {
+			"title": "すぐに使える自動化",
+			"description": "1〜2 個の質問に答えるだけでオンにできる、よく使われるルールです。それぞれ、編集できる通常のルールになります。",
+			"empty": "お使いのアプリ向けのすぐに使える自動化はありません",
+			"emptyHint": "品質、保全、販売、サービス、人材のいずれかのアプリをオンにすると表示されます。",
+			"people": "メンバー",
+			"project": "新しいタスクのプロジェクト",
+			"actsForYou": "自分で作ったルールと同じように、あなたの代わりに、あなたの権限で動作します。",
+			"switchOn": "オンにする",
+			"switchOnAgain": "もう 1 つ追加",
+			"switchedOn": "自動化をオンにしました",
+			"on": "オン",
+			"ncr_assign_lead": {
+				"name": "NCR が起票されたら、品質責任者を割り当てる",
+				"description": "NCR のタスクを選んだメンバーに割り当て、通知します。"
+			},
+			"machine_down_urgent": {
+				"name": "機械が停止したら、オーダーを緊急にする",
+				"description": "保全オーダーのタスクを緊急にし、保全担当に通知します。"
+			},
+			"inspection_failed_fix": {
+				"name": "重要な検査が不合格になったら、対策を計画する",
+				"description": "明日を期限とする優先度の高いタスクを作成し、検査にリンクします。"
+			},
+			"work_order_late_tell": {
+				"name": "製造オーダーが遅れそうなとき、計画担当に知らせる",
+				"description": "スケジュール上、製造オーダーの完了が遅れる見込みになると通知します。"
+			},
+			"sales_order_late_tell": {
+				"name": "受注が遅れたら、営業に知らせる",
+				"description": "受注が約束納期を過ぎると通知します。"
+			},
+			"quote_accepted_tell": {
+				"name": "見積もりが承諾されたら、営業に知らせる",
+				"description": "顧客が見積もりを承諾すると通知します（一部承諾も含む）。"
+			},
+			"service_follow_up": {
+				"name": "サービス案件の 3 日後に、フォローアップの電話を予定する",
+				"description": "案件の完了から 3 日待って、フォローアップのタスクを作成します。"
+			},
+			"skill_expiring_tell": {
+				"name": "スキルの期限が近づいたら、教育責任者に知らせる",
+				"description": "メンバーのスキルの期限が切れそうになると通知します。"
+			}
 		}
 	},
 	"companyProfile": {
@@ -30792,9 +33053,9 @@
 			"card": "かんばんカード",
 			"cardDescription": "1枚のカードで1回の補充を依頼します。",
 			"delete": "カードを削除",
-			"deleteDescription": "印刷したカードは使えなくなります。このカードで依頼済みのタスクや移動は残ります。",
+			"deleteDescription": "印刷したカードは使えなくなります。依頼済みの補充はそのまま残ります。",
 			"edit": "カードを編集",
-			"emptyDescription": "カードを印刷して棚に掲示し、棚の在庫が少なくなったらスキャンしてください。タスクまたは移動で補充を依頼します。",
+			"emptyDescription": "カードを印刷して棚に掲示し、残りが少なくなったらスキャンします。タスク、在庫移動、製造オーダー、発注のいずれかで補充を依頼します。",
 			"emptyTitle": "かんばんカードはまだありません",
 			"filterView": "表示",
 			"form": {
@@ -30825,7 +33086,12 @@
 				"sameBin": "使用場所とは別の保管場所を補充元に選択してください。",
 				"save": "保存",
 				"saved": "カードを保存しました",
-				"title": "新しいかんばんカード"
+				"title": "新しいかんばんカード",
+				"actionMake": "製造オーダーを開始",
+				"actionPurchase": "仕入先に発注",
+				"supplier": "仕入先",
+				"supplierMissing": "発注先の仕入先を選択してください。",
+				"makeProjectHint": "製造オーダーはこのプロジェクトに入ります。指定しない場合は、生産アプリの既定のプロジェクトを使います。"
 			},
 			"hiddenRefill": "表示権限のないプロジェクトのタスク",
 			"lastAsked": "前回の補充",
@@ -30856,7 +33122,10 @@
 				"inactive": "使用停止",
 				"open": "補充手配中"
 			},
-			"waitingFor": "補充手配中:"
+			"waitingFor": "補充手配中:",
+			"workOrderCreated": "補充用に製造オーダーの下書きを作成しました",
+			"purchaseOrderCreated": "補充用に発注の下書きを作成しました",
+			"purchaseFrom": "{{supplier}} に発注"
 		},
 		"locations": {
 			"addInside": "この中に保管場所を追加",
@@ -31199,7 +33468,9 @@
 			},
 			"withinTolerance": "許容範囲内の場合",
 			"withinToleranceHint": "これを超える出庫は一切できません。",
-			"workspaceRule": "ワークスペースと同じ"
+			"workspaceRule": "ワークスペースと同じ",
+			"rejectBin": "不合格品の保管場所",
+			"rejectBinHint": "検査ロットが不合格になった品物の移動先です。利用可能な在庫として数えない保管場所にしてください。"
 		},
 		"stock": {
 			"available": "利用可能",
@@ -31321,12 +33592,135 @@
 			"locations": "保管場所",
 			"movements": "入出庫",
 			"settings": "設定",
-			"stock": "在庫"
+			"stock": "在庫",
+			"units": "ハンドリングユニット"
 		},
 		"title": "在庫",
 		"webhookFamily": {
 			"label": "在庫",
 			"description": "在庫伝票の計上・無効化・訂正、在庫移動の出荷、棚卸の計上。数量や金額は含みません。"
+		},
+		"units": {
+			"new": "新しいユニット",
+			"search": "ユニット番号を検索",
+			"filterView": "表示",
+			"views": {
+				"packing": "梱包中",
+				"closed": "締め済み",
+				"shipped": "出庫済み",
+				"all": "すべてのユニット"
+			},
+			"emptyTitle": "ハンドリングユニットはまだありません",
+			"emptyDescription": "在庫を箱やパレットに梱包すると、まとめて移動・出庫でき、それぞれにラベルが付きます。",
+			"back": "ハンドリングユニット",
+			"missingTitle": "ハンドリングユニットが見つかりません",
+			"missingDescription": "削除されたか、リンクが間違っている可能性があります。",
+			"failed": "ユニットを変更できませんでした",
+			"kinds": {
+				"box": "箱",
+				"pallet": "パレット",
+				"other": "ユニット"
+			},
+			"status": {
+				"open": "梱包中",
+				"closed": "締め済み",
+				"shipped": "出庫済み"
+			},
+			"lineCount_other": "明細 {{count}} 行",
+			"childCount_other": "中に {{count}} ユニット",
+			"insideOf": "{{number}} の中",
+			"kind": "種類",
+			"site": "拠点",
+			"bin": "保管場所",
+			"toBin": "移動先の保管場所",
+			"note": "メモ",
+			"item": "品目",
+			"lot": "ロットまたはシリアル",
+			"quantity": "数量",
+			"number": "番号（SSCC）",
+			"outer": "外側のユニット",
+			"shipment": "出庫",
+			"closedAt": "締め日時",
+			"properties": "ユニットの詳細",
+			"tabs": {
+				"contents": "内容",
+				"units": "中のユニット",
+				"history": "履歴"
+			},
+			"emptyContents": "まだ何も梱包されていません。このユニットの保管場所にある在庫を梱包してください。",
+			"noUnitsInside": "このユニットの中に他のユニットはありません。",
+			"unpack": "取り出す",
+			"addInside": "中にユニットを追加",
+			"takeOut": "外側のユニットから取り出す",
+			"close": "ユニットを締める",
+			"closeHint": "梱包が終わったらユニットを締めてください。締めたユニットは出庫に追加できます。",
+			"closedToast": "{{number}} を締めました",
+			"reopen": "再開",
+			"reopenedToast": "{{number}} を再開しました",
+			"takeOffShipment": "出庫から外す",
+			"delete": "ユニットを削除",
+			"deleteDescription": "内容物は今の保管場所の在庫として残ります。中のユニットは外に出されます。",
+			"create": {
+				"title": "新しいハンドリングユニット",
+				"insideTitle": "{{number}} の中に新しいユニット",
+				"description": "次の SSCC 番号が付きます。作成後に在庫を梱包してください。",
+				"submit": "ユニットを作成",
+				"done": "{{number}} を作成しました"
+			},
+			"pack": {
+				"action": "梱包",
+				"title": "{{number}} に梱包",
+				"description": "{{bin}} にあり、他のユニットに入っていない在庫です。在庫は移動しません。",
+				"submit": "梱包",
+				"done": "梱包しました"
+			},
+			"move": {
+				"action": "ユニットを移動",
+				"title": "{{number}} を移動",
+				"description": "このユニットと中のユニットの内容物がすべて、1 つの在庫移動としてまとめて移動します。",
+				"submit": "移動",
+				"done": "ユニットを移動しました",
+				"doneWith": "{{number}} でユニットを移動しました"
+			},
+			"nest": {
+				"action": "別のユニットに入れる",
+				"title": "{{number}} を中に入れる",
+				"description": "同じ保管場所にある梱包中のユニットです。",
+				"outer": "外側のユニット",
+				"none": "この保管場所に梱包中のユニットがありません。先に作成してください。",
+				"submit": "中に入れる",
+				"done": "ユニットを中に入れました"
+			},
+			"onShipment": "ハンドリングユニット",
+			"addToShipment": "ハンドリングユニットを追加",
+			"noneOnShipment": "この出庫にはハンドリングユニットがありません。",
+			"noneReady": "この拠点には、出庫できる締め済みのユニットがありません。",
+			"add": "追加",
+			"takeOff": "{{number}} を出庫から外す",
+			"settings": {
+				"title": "ハンドリングユニットの番号",
+				"description": "箱とパレットには 18 桁の SSCC 番号が付きます。",
+				"prefix": "GS1 事業者コード",
+				"prefixHint": "GS1 から付与された 6〜12 桁の番号です。社内でのみ使う番号を付ける場合は、空のままにしてください。",
+				"invalid": "6〜12 桁で入力してください"
+			},
+			"audit": {
+				"category": "ハンドリングユニット",
+				"moved": "ハンドリングユニットを移動しました",
+				"settingsChanged": "ハンドリングユニットの番号を変更しました"
+			},
+			"historyFields": "変更",
+			"actions": {
+				"packed": "が {{item}} を梱包しました",
+				"unpacked": "が明細を取り出しました",
+				"closed": "がユニットを締めました",
+				"reopened": "がユニットを再開しました",
+				"nested": "が別のユニットに入れました",
+				"unnested": "が外側のユニットから取り出しました",
+				"moved": "が {{bin}} に移動しました",
+				"putOnShipment": "が出庫に追加しました",
+				"takenOffShipment": "が出庫から外しました"
+			}
 		}
 	},
 	"itemCost": {
@@ -32377,6 +34771,16 @@
 				"contact": "担当者を必須にする",
 				"contactHint": "仕入先に担当者が登録されていないと、発注を確定できません。",
 				"description": "どの仕入先に発注できるかを設定します。"
+			},
+			"billMatch": {
+				"title": "請求書の照合",
+				"description": "仕入請求書と発注・入荷との差が、どこまでなら不一致とみなさないかを設定します。不一致があると、誰かが理由を付けて承認しない限り、承認は止まります。",
+				"price": "価格の許容範囲",
+				"priceHint": "請求書の価格が、入荷時の価格をどこまで上回っても、または下回ってもよいか。",
+				"quantity": "数量の許容範囲",
+				"quantityHint": "請求書の数量が、入荷数量をどこまで超えてもよいか。",
+				"range": "0〜100 のパーセントを入力してください（例: 2.5）。",
+				"adminsOnly": "管理者のみが変更できます。"
 			}
 		},
 		"suppliers": {
@@ -32442,13 +34846,14 @@
 				"removeNamed": "{{name}} を削除",
 				"role": "役割",
 				"roleExample": "営業",
-				"title": "担当者"
+				"title": "担当者",
+				"portalEmailHint": "この担当者は仕入先ポータルにサインインできます。メールアドレスを変更すると、サインインできなくなります。"
 			},
 			"delete": {
 				"description": "担当者、住所、品目、価格も削除されます。この操作は元に戻せません。",
 				"done": "{{name}} を削除しました",
 				"title": "{{name}} を削除しますか？",
-				"usedDescription": "発注または見積で使用されているため、記録として残ります。代わりに使用停止にすると、新しく発注できなくなります。",
+				"usedDescription": "発注、見積、返品、請求書などの記録で使用されているため、記録として残ります。代わりに使用停止にすると、新しく発注できなくなります。",
 				"usedTitle": "{{name}} は削除できません"
 			},
 			"fields": {
@@ -32691,9 +35096,433 @@
 			"quotes": "見積",
 			"requests": "依頼",
 			"settings": "設定",
-			"suppliers": "仕入先"
+			"suppliers": "仕入先",
+			"bills": "仕入請求書",
+			"returns": "返品"
 		},
-		"title": "購買"
+		"title": "購買",
+		"portal": {
+			"section": {
+				"title": "ポータルへのアクセス",
+				"invite": "ポータルに招待",
+				"off": "仕入先ポータルはオフです。管理者が購買の設定でオンにするまで、これらのアカウントはサインインできません。",
+				"empty": "この仕入先には、ポータルにサインインできる人がまだいません。",
+				"loadError": "ポータルへのアクセスを読み込めませんでした。",
+				"retry": "もう一度試す",
+				"menu": "{{name}} のポータルへのアクセス"
+			},
+			"status": {
+				"invited": "招待済み",
+				"inviteExpired": "招待の期限切れ",
+				"active": "有効",
+				"locked": "ロック中",
+				"disabled": "オフ"
+			},
+			"line": {
+				"lastSignIn": "最終サインイン: {{date}}",
+				"inviteUntil": "招待の有効期限: {{date}}",
+				"neverSignedIn": "サインイン履歴なし",
+				"disabled": "{{date}} にオフ",
+				"sessions_other": "{{count}} 台のデバイスでサインイン中"
+			},
+			"actions": {
+				"resend": "招待を再送信",
+				"resetPassword": "パスワードのリセットを送信",
+				"signOut": "すべてのデバイスからサインアウト",
+				"disable": "オフにする",
+				"enable": "オンにする"
+			},
+			"invite": {
+				"title": "仕入先ポータルに招待",
+				"description": "担当者には、パスワードを設定するためのメールが届きます。設定後は、この仕入先に送った発注書、見積依頼、書類を確認し、注文の確認や価格の送信ができます。",
+				"contact": "担当者",
+				"noContacts": "メールアドレスのある担当者は全員、すでにポータルにアクセスできます。先にメールアドレスのある担当者を追加してください。",
+				"cancel": "キャンセル",
+				"send": "招待を送信"
+			},
+			"sent": {
+				"title": "招待の準備ができました",
+				"emailed": "{{email}} に招待メールを送信しました。このリンクを自分で共有することもできます。",
+				"notEmailed": "このサーバーではメールが設定されていないため、何も送信されませんでした。このリンクを自分で担当者に共有してください。",
+				"link": "招待リンク（表示は 1 回のみ）",
+				"expires": "リンクは {{date}} まで、1 回だけ使えます。",
+				"done": "完了"
+			},
+			"toast": {
+				"disabled": "{{name}} のポータルへのアクセスをオフにしました",
+				"enabled": "{{name}} のポータルへのアクセスをオンにしました",
+				"signedOut": "{{name}} をすべてのデバイスからサインアウトしました"
+			},
+			"errors": {
+				"denied": "ポータルへのアクセスを変更する権限がありません。",
+				"tooMany": "試行回数が多すぎます。1 分ほど待ってからもう一度お試しください。",
+				"portalOff": "先に購買の設定で仕入先ポータルをオンにしてください。",
+				"noEmail": "先にこの担当者のメールアドレスを登録してください。",
+				"blocked": "この仕入先は無効または不承認のため、ポータルを使えません。",
+				"taken": "この担当者またはメールアドレスは、すでにポータルにアクセスできます。",
+				"generic": "うまくいきませんでした。もう一度お試しください。"
+			},
+			"settings": {
+				"title": "仕入先ポータル",
+				"description": "仕入先の担当者がサインインして、発注書と見積依頼の確認、注文の確認、価格の送信、書類のダウンロードをできるようにします。担当者は仕入先のページから招待します。",
+				"label": "仕入先ポータル",
+				"hint": "オフ: 誰もサインインできません。アカウントは残り、オンに戻すとまた使えます。",
+				"counts": "有効 {{active}} 件、招待済み {{invited}} 件",
+				"turnedOn": "仕入先ポータルをオンにしました",
+				"turnedOff": "仕入先ポータルをオフにしました。すべての仕入先がサインアウトされました。",
+				"loadError": "仕入先ポータルの設定を読み込めませんでした。",
+				"onlyAdmins": "管理者のみが変更できます"
+			},
+			"audit": {
+				"invited": "仕入先ポータルの招待を送信しました",
+				"activated": "仕入先ポータルのアカウントを有効にしました",
+				"disabled": "仕入先ポータルのアカウントをオフにしました",
+				"enabled": "仕入先ポータルのアカウントをオンにしました",
+				"signedOut": "仕入先ポータルのアカウントをサインアウトしました",
+				"settingsChanged": "仕入先ポータルの設定を変更しました",
+				"category": "仕入先ポータル"
+			}
+		},
+		"supplierProcesses": {
+			"title": "外注工程",
+			"add": "工程を追加",
+			"addTitle": "外注工程を追加",
+			"editTitle": "{{name}} を変更",
+			"description": "この仕入先が自社のオーダーのために行う作業と、その価格・リードタイムです。",
+			"empty": "外注工程はありません。この仕入先が行う外注作業を追加してください。",
+			"price": "1 個あたり {{price}}",
+			"minimum": "最低 {{price}}",
+			"lead_other": "{{count}} 日",
+			"edit": "{{name}} を変更",
+			"remove": "{{name}} を削除",
+			"process": "工程",
+			"chooseProcess": "工程を選択",
+			"noProcesses": "追加できる外注工程がありません。先に「保全」の「工程」で、種類が「外注（仕入先）」の工程を追加してください。",
+			"unitPrice": "1 個あたりの価格",
+			"minimumPrice": "最低料金",
+			"leadDays": "リードタイム（日）",
+			"save": "保存",
+			"removeTitle": "{{name}} を削除しますか？",
+			"removeDescription": "この作業の依頼先として、この仕入先を選べなくなります。作成済みの発注はそのまま残ります。",
+			"removeAction": "削除"
+		},
+		"bills": {
+			"title": "仕入請求書",
+			"new": "新しい請求書",
+			"back": "仕入請求書",
+			"details": "詳細",
+			"mismatch": "不一致",
+			"paid": "支払済み",
+			"createdBy": "{{date}} に {{name}} が入力",
+			"noAccessTitle": "仕入請求書を表示する権限がありません",
+			"noAccessDescription": "仕入請求書へのアクセス権を管理者に依頼してください。",
+			"notFoundTitle": "請求書が見つかりません",
+			"notFoundDescription": "別のワークスペースで入力されたか、表示権限のないプロジェクトの発注に対する請求書の可能性があります。",
+			"status": {
+				"draft": "下書き",
+				"matched": "照合済み",
+				"approved": "承認済み",
+				"void": "無効"
+			},
+			"view": {
+				"label": "表示",
+				"list": "請求書",
+				"tieOut": "残高照合"
+			},
+			"views": {
+				"bill": "請求書",
+				"files": "ファイル",
+				"history": "履歴"
+			},
+			"fields": {
+				"status": "ステータス",
+				"supplier": "仕入先",
+				"supplierReference": "仕入先の請求書番号",
+				"supplierReferenceHint": "仕入先の請求書に印字されているとおりに入力します。",
+				"billDate": "請求日",
+				"dueDate": "支払期日",
+				"currency": "通貨",
+				"exchangeRate": "為替レート",
+				"rateValue": "1 {{currency}} = {{rate}} {{company}}",
+				"noRate": "請求日のレートがありません",
+				"total": "合計",
+				"matched": "照合",
+				"approved": "承認",
+				"paidOn": "支払日",
+				"byOn": "{{name}}、{{date}}",
+				"notes": "メモ"
+			},
+			"list": {
+				"search": "請求書を検索",
+				"anyStatus": "すべてのステータス",
+				"anySupplier": "すべての仕入先",
+				"unpaid": "承認済み・未払い",
+				"reference": "請求書番号 {{reference}}",
+				"due": "支払期日 {{date}}",
+				"emptyTitle": "仕入請求書はまだありません",
+				"emptyDescription": "仕入先からの請求書を発注に対して入力し、入荷内容と照合してから承認します。",
+				"noMatchTitle": "一致する請求書がありません",
+				"noMatchDescription": "別のフィルターをお試しください。",
+				"clear": "フィルターをクリア"
+			},
+			"create": {
+				"title": "新しい請求書",
+				"description": "仕入先と、請求対象の発注を選んでください。入荷済みで未請求のものから明細が入力されます。",
+				"submit": "請求書を作成",
+				"dateHint": "空のままにすると今日の日付になります。",
+				"orders": "発注",
+				"ordersHint": "この仕入先の確定済みおよび入荷済みの発注です。",
+				"noOrders": "この仕入先には請求対象の発注がありません。請求書を作成して、明細を手動で追加することもできます。",
+				"linesToBill_other": "請求対象の明細 {{count}} 行: {{quantity}}",
+				"nothingReceived": "まだ入荷していません",
+				"mixed": "1 つの請求書で使える通貨は 1 つです。同じ通貨の発注を選んでください。"
+			},
+			"edit": {
+				"title": "{{number}} を編集",
+				"submit": "保存"
+			},
+			"lines": {
+				"title": "明細",
+				"empty": "明細はまだありません。発注の入荷分を追加するか、手動で明細を追加してください。",
+				"line": "明細",
+				"quantity": "数量",
+				"unitPrice": "単価",
+				"unitPriceIn": "単価（{{currency}}）",
+				"amount": "金額",
+				"tax": "税 {{code}} {{rate}}%",
+				"taxCode": "税コード",
+				"noTax": "税なし",
+				"receipt": "入荷",
+				"receiptHint": "請求書に入荷が明記されている場合、この明細が対象とする入荷です。",
+				"anyReceipt": "発注のすべての入荷",
+				"receiptPrice": "入荷時の価格",
+				"variance": "価格差異",
+				"add": "明細を追加",
+				"addTitle": "明細を追加",
+				"editTitle": "明細を編集",
+				"editHint": "明細と発注明細の紐づけは維持されます。",
+				"save": "明細を保存",
+				"edit": "編集",
+				"delete": "削除",
+				"editLine": "{{line}} を編集",
+				"deleteLine": "{{line}} を削除",
+				"fromOrders": "発注から追加",
+				"fromOrdersTitle": "発注から追加",
+				"fromOrdersHint": "選択した発注の入荷分のうち、まだどの請求書にも含まれていないものを、発注明細ごとに 1 行ずつ追加します。",
+				"fromOrdersSubmit": "明細を追加",
+				"nothingToAdd": "この仕入先のこの通貨の発注には、入荷済みで未請求のものがありません。"
+			},
+			"totals": {
+				"subtotal": "小計",
+				"tax": "税 {{code}} {{rate}}%",
+				"total": "合計",
+				"variance": "価格差異"
+			},
+			"problems": {
+				"receiptVoided": "この入荷は無効化されています。",
+				"receiptOtherOrder": "この入荷は別の発注のものです。",
+				"notReceived": "この発注明細はまだ入荷していません。",
+				"overReceived": "請求数量は {{billed}} ですが、入荷済みで未請求なのは {{received}} だけです。",
+				"priceAbove": "請求価格は {{billPrice}}、入荷時の価格は {{receiptPrice}} です。",
+				"priceBelow": "請求価格 {{billPrice}} は、入荷時の価格 {{receiptPrice}} を下回っています。",
+				"other": "この明細は発注と一致しません。"
+			},
+			"actions": {
+				"edit": "詳細を編集",
+				"match": "照合",
+				"matchAgain": "もう一度照合",
+				"approve": "承認",
+				"approveAnyway": "不一致のまま承認",
+				"markPaid": "支払済みにする",
+				"changePaid": "支払日を変更",
+				"clearPaid": "支払日をクリア",
+				"void": "請求書を無効化"
+			},
+			"approve": {
+				"title": "{{number}} を承認しますか？",
+				"description": "請求書は発注および入荷と一致しています。承認すると変更はできず、無効化のみ可能になります。",
+				"anywayTitle": "{{number}} を不一致のまま承認しますか？",
+				"anywayDescription": "請求書が発注および入荷と一致していません。承認してよい理由を入力してください。理由は請求書に残ります。",
+				"mismatchTitle": "この請求書は一致していません",
+				"mismatchProblems_other": "明細に {{count}} 件の問題があります。",
+				"reason": "理由",
+				"passwordHint": "このワークスペースでは、請求書の承認に電子署名が必要です。"
+			},
+			"paidDialog": {
+				"title": "{{number}} を支払済みにする",
+				"description": "Margaya は日付を記録するだけで、支払いは行いません。",
+				"submit": "支払済みにする"
+			},
+			"void": {
+				"title": "{{number}} を無効化しますか？",
+				"description": "無効にした請求書は、発注に対する請求として数えられなくなります。理由を入力してください。",
+				"submit": "請求書を無効化",
+				"keep": "無効化しない"
+			},
+			"banner": {
+				"draftDescription": "請求書を照合して、発注および入荷と一致するか確認してください。",
+				"mismatchTitle": "この請求書は一致していません",
+				"mismatchDescription": "明細を修正してもう一度照合するか、理由を付けて不一致のまま承認してください。",
+				"overrideTitle": "不一致のまま承認されました",
+				"overrideDescription": "{{name}}: {{reason}}",
+				"voidTitle": "この請求書は無効です",
+				"voidDescription": "{{name}}: {{reason}}",
+				"ownDescription": "この請求書はあなたが入力または変更したため、別の人が承認する必要があります。",
+				"mismatchOwnDescription": "明細を修正してもう一度照合するか、不一致のまま承認するよう別の人に依頼してください。自分が入力または変更した請求書は承認できません。"
+			},
+			"history": {
+				"created": "が請求書を入力しました",
+				"updated": "が請求書の詳細を変更しました",
+				"linesAdded_other": "が明細を {{count}} 行追加しました",
+				"lineUpdated": "が明細 {{line}} を変更しました",
+				"lineRemoved": "が明細 {{line}} を削除しました",
+				"matched": "が請求書を照合しました: 一致",
+				"matchedMismatch": "が請求書を照合しました: 不一致",
+				"approved": "が請求書を承認しました",
+				"approvedOverride": "が請求書を不一致のまま承認しました（{{reason}}）",
+				"markedPaid": "が請求書を {{date}} 付で支払済みにしました",
+				"paidCleared": "が支払日をクリアしました",
+				"voided": "が請求書を無効化しました（{{reason}}）"
+			},
+			"toast": {
+				"failed": "うまくいきませんでした。もう一度お試しください。",
+				"matched": "請求書は発注および入荷と一致しています",
+				"mismatch": "請求書が一致していません。明細を確認してください。",
+				"approved": "請求書を承認しました",
+				"paid": "支払日を保存しました",
+				"paidCleared": "支払日をクリアしました",
+				"voided": "請求書を無効化しました"
+			},
+			"tieOut": {
+				"explain": "発注明細ごとに、入荷時の価格で集計します。未請求入荷は入荷済みで未請求のもの、先行請求は請求済みで未入荷のものです。照合済みと承認済みの請求書が対象です。",
+				"totals": "通貨別の合計",
+				"lines": "発注明細",
+				"line": "発注明細",
+				"received": "入荷済み",
+				"billed": "請求済み",
+				"receiptPrice": "入荷時の価格",
+				"openReceipts": "未請求入荷",
+				"billsAhead": "先行請求",
+				"receivedValue": "入荷金額",
+				"billedValue": "請求金額",
+				"emptyTitle": "すべて一致しています",
+				"emptyDescription": "入荷済みの発注明細はすべて請求済みで、入荷より先行している請求書もありません。",
+				"truncated": "最初の 500 行を表示しています。合計にはすべての行が含まれます。"
+			},
+			"audit": {
+				"category": "仕入請求書",
+				"approved": "仕入請求書を承認しました",
+				"overrideApproved": "仕入請求書を不一致のまま承認しました",
+				"paid": "仕入請求書の支払日を変更しました",
+				"voided": "仕入請求書を無効化しました"
+			},
+			"webhookFamily": {
+				"label": "仕入請求書",
+				"description": "請求書が入力、変更、照合、承認、支払済み、無効化されたとき。送信されるのは ID とステータスのみで、金額は含まれません。"
+			}
+		},
+		"priceUpdates": {
+			"title": "価格を仕入先に保存",
+			"description": "仕入先の品目で、次の価格とリードタイムが変わります。確認してから適用してください。",
+			"apply": "変更を適用",
+			"none": "変更はありません。仕入先の品目には、すでにこれらの価格とリードタイムが設定されています。",
+			"newItem": "新しい品目",
+			"newBreak": "新規",
+			"fromQuantity": "{{quantity}} から",
+			"leadTime": "リードタイム {{from}} → {{to}} 日",
+			"unset": "なし",
+			"priceChange": "{{quantity}} から: {{from}} → {{to}}"
+		},
+		"dropShip": {
+			"title": "顧客へ直送",
+			"record": "直送を記録",
+			"explain": "仕入先がこれらの明細を顧客に直接出荷します。納品を記録すると、在庫を動かさずに、ここで入荷処理し、受注側で出荷処理します。",
+			"salesOrderHidden": "受注を表示する権限がありません",
+			"received": "{{ordered}} 中 {{received}} 納品済み",
+			"recorded": "入庫 {{receipt}} と出庫 {{shipment}} を計上しました",
+			"failed": "直送を記録できませんでした。もう一度お試しください。",
+			"dialogTitle": "直送を記録",
+			"dialogDescription": "仕入先が顧客に納品した内容です。後でどちらかの伝票を無効化すると、両方が無効になります。",
+			"quantityFor": "{{name}} の数量",
+			"reference": "納品書",
+			"carrier": "運送会社",
+			"trackingNumber": "追跡番号",
+			"bookedWith": "計上した伝票"
+		},
+		"returns": {
+			"newTitle": "仕入先に返品",
+			"newDescription": "入荷ごとに返品する数量を入力してください。在庫は返品を出荷したときに減ります。",
+			"start": "返品を開始",
+			"linesTitle": "{{number}} の明細",
+			"saveLines": "明細を保存",
+			"reason": "理由",
+			"reasonPlaceholder": "返品の理由（すべての明細に適用）",
+			"lineReasonPlaceholder": "この明細だけの別の理由",
+			"nothingReceived": "この発注には、返品できる入荷品がありません。",
+			"receivedLine": "{{document}} · 入荷 {{received}} {{unit}}、返品可能 {{left}}",
+			"quantityFor": "{{item}} の返品数量",
+			"reasonFor": "{{item}} の理由",
+			"created": "{{number}} を開始しました",
+			"detailsTitle": "{{number}} の詳細",
+			"editDetails": "詳細を編集",
+			"changeLines": "明細を変更",
+			"save": "保存",
+			"rma": "仕入先の RMA 番号",
+			"carrier": "運送会社",
+			"tracking": "追跡番号",
+			"notes": "メモ",
+			"status": {
+				"draft": "下書き",
+				"shipped": "出荷済み",
+				"cancelled": "キャンセル"
+			},
+			"search": "返品を検索",
+			"filterStatus": "ステータス",
+			"allStatuses": "すべてのステータス",
+			"emptyTitle": "返品はまだありません",
+			"emptyDescription": "品物を返品するには、発注を開いて「仕入先に返品」を選んでください。",
+			"lineCount_other": "明細 {{count}} 行",
+			"back": "返品",
+			"missingTitle": "返品が見つかりません",
+			"missingDescription": "表示権限のないプロジェクトのものか、リンクが間違っている可能性があります。",
+			"createdOn": "{{date}} に開始",
+			"ship": "返品を出荷",
+			"shippedToast": "{{number}} で出荷しました",
+			"cancel": "返品をキャンセル",
+			"reopen": "再開",
+			"views": {
+				"lines": "明細",
+				"files": "ファイル",
+				"history": "履歴"
+			},
+			"noLines": "明細がありません。「明細を変更」を選んで、返品するものを追加してください。",
+			"properties": "返品の詳細",
+			"supplier": "仕入先",
+			"order": "発注",
+			"site": "出荷元",
+			"ncr": "NCR",
+			"scar": "SCAR",
+			"shipment": "出庫",
+			"shippedAt": "出荷日",
+			"audit": {
+				"category": "仕入先への返品",
+				"shipped": "仕入先への返品を出荷しました",
+				"unshipped": "仕入先への返品の出荷を取り消しました",
+				"cancelled": "仕入先への返品をキャンセルしました",
+				"reopened": "仕入先への返品を再開しました"
+			},
+			"historyFields": "変更",
+			"actions": {
+				"shipped": "が {{document}} で出荷しました",
+				"unshipped": "が出庫を無効化し、返品が下書きに戻りました",
+				"cancelled": "が返品をキャンセルしました",
+				"reopened": "が返品を再開しました",
+				"linesChanged": "が明細を変更しました"
+			}
+		},
+		"taxes": {
+			"pdfRow": "{{code}}（{{rate}}%）"
+		}
 	},
 	"lots": {
 		"fields": {
@@ -32779,7 +35608,9 @@
 				"none": "使用期限なし",
 				"onReceipt": "入荷時に入力"
 			},
-			"showAll": "すべて表示"
+			"showAll": "すべて表示",
+			"expiryFromComponents": "構成品の使用期限に従う",
+			"expiryFromComponentsHint": "製造オーダーで作られたロットの使用期限は、製造に使ったロットのうち最も早い期限を超えません。"
 		},
 		"list": {
 			"anyItem": "すべての品目",
@@ -32896,7 +35727,9 @@
 				"why": "{{said}}（{{reason}}）",
 				"splitNoQuantity": "がこのロットの一部を {{lot}} として分割しました",
 				"splitFromNoQuantity": "が {{lot}} からこのロットを分割しました",
-				"mergedIntoNoQuantity": "がこのロットを {{lot}} に統合しました"
+				"mergedIntoNoQuantity": "がこのロットを {{lot}} に統合しました",
+				"expiryCalculated": "が製造日から使用期限を計算しました",
+				"expiryFromComponents": "が最も早く期限が切れる構成品に合わせて使用期限を設定しました"
 			},
 			"hold": {
 				"description": "在庫には残りますが、保留が解除されるまで誰も使用も出庫もできません。",
@@ -33144,6 +35977,24 @@
 				"merge": "統合",
 				"split": "分割"
 			}
+		},
+		"graph": {
+			"shape": "トレースの表示形式",
+			"lists": "リスト",
+			"graph": "グラフ",
+			"title": "ロットの系統",
+			"description": "材料は左から右へ流れます。ボックスをクリックすると、ロットまたは製造オーダーが開きます。",
+			"empty": "このロットから作られたものも、このロットの元になった追跡対象もありません。",
+			"order": "製造オーダー {{number}}"
+		},
+		"convert": {
+			"action": "別の品目に変換",
+			"title": "{{number}} を変換",
+			"description": "この個体は、同じ番号のまま、シリアル番号で管理する別の品目の個体になります。在庫調整は 1 件で、系統図で両者がつながります。",
+			"item": "新しい品目",
+			"note": "メモ",
+			"submit": "変換",
+			"done": "{{number}} で変換しました"
 		}
 	},
 	"production": {
@@ -33381,7 +36232,10 @@
 				"unitRequired": "報告するシリアル番号を選択してください。",
 				"unitScrapped": "{{number}} は仕損になっています。",
 				"unitUnknown": "このシリアル番号は、このオーダーのものではありません。",
-				"waiting": "先に行う作業が終わっていません: {{operations}}。"
+				"waiting": "先に行う作業が終わっていません: {{operations}}。",
+				"inspectionLotOpen": "先に検査ロット {{number}} の合否を判定する必要があります。",
+				"inspectionLotRejected": "検査ロット {{number}} は不合格になりました。",
+				"outside": "この作業は {{supplier}} が行います。発注の入荷処理をすると、数量が報告されます。"
 			},
 			"progressSpoken": "{{target}} 中、良品 {{good}}",
 			"readOnly": "この作業は閲覧のみです。あなたのロールでは報告できません。",
@@ -33514,6 +36368,12 @@
 				"already": "{{name}} はすでに停止中になっています。",
 				"noProject": "まだ保全に通知できません。保全の設定で現場からの依頼用のプロジェクトを選ぶよう、管理者に依頼してください。",
 				"failed": "機械を停止中にできませんでした。もう一度お試しください。"
+			},
+			"inspectionLot": {
+				"title": "検査ロット {{number}}",
+				"samples_other": "検査するサンプル {{count}} 個",
+				"inReview": "審査中",
+				"record": "測定値を記録"
 			}
 		},
 		"instructions": {
@@ -33949,7 +36809,9 @@
 				"submit": "リストを作成",
 				"title": "ピッキングリスト",
 				"to": "運び先",
-				"workCenter": "作業区の保管場所"
+				"workCenter": "作業区の保管場所",
+				"operation": "対象",
+				"allOperations": "オーダー全体"
 			},
 			"problems": {
 				"lotNotIssued": "{{item}}: このロットまたはシリアル番号で、オーダーに払い出されているのは {{issued}} だけです。",
@@ -34009,7 +36871,8 @@
 				"category": "製造オーダー",
 				"created": "製造オーダーを作成しました",
 				"deleted": "製造オーダーを削除しました",
-				"statusChanged": "製造オーダーのステータスを変更しました"
+				"statusChanged": "製造オーダーのステータスを変更しました",
+				"outsideOrdered": "作業を仕入先に外注しました"
 			},
 			"back": "製造オーダー",
 			"bulk": {
@@ -34127,7 +36990,13 @@
 				"outputReceived": "が {{document}} で完成品を入庫しました",
 				"pickingList": "がピッキングリスト {{document}} を作成しました",
 				"sentBack_other": "が作業「{{operation}}」の {{quantity}} を手直しに戻しました",
-				"takenBack": "が {{document}} を取り消しました"
+				"takenBack": "が {{document}} を取り消しました",
+				"reworkRouting": "が「{{operation}}」の {{quantity}} を手直し工程順序「{{routing}}」に回しました",
+				"instructionUpdated": "が「{{operation}}」の {{instruction}} をバージョン {{version}} に切り替えました",
+				"outsideOrdered": "が「{{operation}}」を {{number}} で {{supplier}} に外注しました",
+				"outsideCancelled": "が「{{operation}}」を社内作業に戻しました",
+				"partsScrapped": "が「{{operation}}」で {{item}} {{quantity}} を仕損にしました",
+				"partsScrapReversed": "が部品の仕損 {{quantity}} を取り消しました"
 			},
 			"itemPicker": {
 				"none": "品目が見つかりません",
@@ -34273,7 +37142,9 @@
 				"reason": "理由",
 				"submit": "手直しに戻す",
 				"title": "「{{name}}」の数量を手直しに戻す",
-				"upTo": "良品にも仕損にも報告されていない {{quantity}} まで"
+				"upTo": "良品にも仕損にも報告されていない {{quantity}} まで",
+				"routing": "手直し工程順序",
+				"oneOperation": "手直し作業 1 つ"
 			},
 			"someone": "誰か",
 			"taskPanel": {
@@ -34618,7 +37489,14 @@
 			"requireStopReason": "作業が止まった理由を必ず尋ねる",
 			"requireStopReasonHint": "作業を一時停止すると、作業ページで先に理由が求められます。タイマーの停止が妨げられることはありません。",
 			"backflushScrap": "廃棄品の材料も引き落とす",
-			"backflushScrapHint": "自動払い出しの材料は、廃棄品を含め製造したすべての個数分が在庫から引き落とされます。オフの場合は、受け入れた良品の分だけです。"
+			"backflushScrapHint": "自動払い出しの材料は、廃棄品を含め製造したすべての個数分が在庫から引き落とされます。オフの場合は、受け入れた良品の分だけです。",
+			"serialTiming": "シリアル番号の作成",
+			"serialTimingHint": "シリアル番号で管理する品目のオーダーに、いつシリアル番号を付けるかを設定します。",
+			"serialTimings": {
+				"release": "確定時",
+				"start": "作業開始時",
+				"finish": "完成品の入庫時"
+			}
 		},
 		"status": {
 			"cancelled": "中止",
@@ -34645,9 +37523,152 @@
 			"instructions": "作業指示書",
 			"orders": "製造オーダー",
 			"queue": "作業待ち",
-			"settings": "設定"
+			"settings": "設定",
+			"batches": "バッチ",
+			"requests": "資材依頼",
+			"analysis": "時間分析"
 		},
-		"title": "生産"
+		"title": "生産",
+		"flow": {
+			"tab": "フロー",
+			"title": "作業フロー",
+			"description": "各列は前の列が終わるまで待ちます。破線のボックスは手直しです。作業をクリックすると開きます。",
+			"empty": {
+				"title": "作業はありません",
+				"description": "作業を追加すると、仕事の流れが表示されます。"
+			}
+		},
+		"extras": {
+			"label": "この作業のその他の操作",
+			"inBatch": "バッチ {{number}} で実施",
+			"quantity": "数量",
+			"item": "品目",
+			"chooseItem": "品目を選択",
+			"note": "メモ",
+			"instruction": {
+				"title": "{{name}} の新しいバージョンがあります",
+				"description": "この作業はバージョン {{current}} を使用しています。バージョン {{version}} が公開されましたが、切り替えるまでは古いバージョンのままです。",
+				"accept": "バージョン {{version}} を使う",
+				"done": "作業で新しいバージョンを使うようになりました"
+			},
+			"outside": {
+				"section": "外注作業",
+				"at": "{{supplier}} で作業中",
+				"back": "{{quantity}} 中 {{received}} 戻り済み",
+				"none": "この作業は仕入先が行います。品物の準備ができたら送ってください。",
+				"send": "仕入先に送る",
+				"cancel": "取り戻す",
+				"title": "仕入先に送る",
+				"description": "この作業の発注の下書きを、オーダーのタスクに作成します。入荷処理をすると、数量が報告され、作業が終了します。",
+				"submit": "発注を作成",
+				"supplier": "仕入先",
+				"chooseSupplier": "仕入先を選択",
+				"supplierOption": "{{name}}（{{days}} 日）",
+				"noSuppliers": "この工程を行う仕入先がまだありません。仕入先を開き、「外注工程」で追加してください。",
+				"quantityHint": "空のままの場合: {{quantity}}",
+				"done": "発注 {{number}} を作成しました",
+				"status": {
+					"ordered": "外注中",
+					"received": "戻り済み",
+					"cancelled": "キャンセル"
+				},
+				"cancelTitle": "この作業を取り戻しますか？",
+				"cancelDescription": "作業は現場の作業待ちに戻ります。発注は残るため、不要な場合は「購買」で取り消してください。"
+			},
+			"request": {
+				"open": "資材を依頼",
+				"title": "資材を依頼",
+				"description": "倉庫側の作業待ちに依頼が表示され、この作業区に資材が届けられます。",
+				"submit": "依頼を送信",
+				"done": "依頼 {{number}} を送信しました"
+			},
+			"scrap": {
+				"open": "部品を仕損にする",
+				"title": "部品を仕損にする",
+				"description": "この作業で不良になった部品です。その分、オーダーに必要な部品の数量が増えます。",
+				"submit": "仕損にする",
+				"reason": "理由",
+				"noReason": "理由なし",
+				"noteHint": "理由またはメモを入力してください。",
+				"done": "部品を仕損にしました",
+				"list": "仕損にした部品",
+				"reverse": "取り消す"
+			}
+		},
+		"batches": {
+			"new": "新しいバッチ",
+			"newTitle": "バッチを計画",
+			"newDescription": "複数のオーダーの同じ作業をまとめて行います。時間と数量は各オーダーに振り分けられます。",
+			"create": "バッチを計画",
+			"created": "バッチ {{number}} を計画しました",
+			"operation": "作業",
+			"chooseOperation": "作業を選択",
+			"groupOption": "{{name}}（オーダー {{count}} 件）",
+			"noGroups": "2 件以上のオーダーで未完了になっている作業がありません。",
+			"pickOrders": "バッチに含めるオーダー",
+			"filterStatus": "ステータス",
+			"statusAll": "すべてのバッチ",
+			"status": {
+				"planned": "計画済み",
+				"running": "実施中",
+				"done": "完了",
+				"cancelled": "キャンセル"
+			},
+			"emptyTitle": "バッチはありません",
+			"emptyDescription": "バッチを計画すると、複数のオーダーの作業をまとめて行えます。",
+			"orders_other": "オーダー {{count}} 件",
+			"start": "開始",
+			"finish": "終了",
+			"cancel": "バッチをキャンセル",
+			"finishTitle": "{{number}} を終了",
+			"finishDescription": "各オーダーで製造した良品数です。バッチの時間は、この数量に応じて各オーダーに配分されます。",
+			"finished": "バッチ {{number}} を終了しました",
+			"confirmWarnings": "このまま続ける場合は、もう一度ボタンを押してください。",
+			"startAnyway": "このまま開始",
+			"shortReason": "製造数が少なかった理由",
+			"cancelTitle": "バッチ {{number}} をキャンセルしますか？",
+			"cancelPlanned": "その後は、バッチ内の作業を 1 件ずつ行えます。",
+			"cancelRunning": "開始してからの時間は、どのオーダーにも計上されません。その後は、バッチ内の作業を 1 件ずつ行えます。"
+		},
+		"requests": {
+			"filterStatus": "ステータス",
+			"statusAll": "すべての依頼",
+			"status": {
+				"open": "未対応",
+				"delivered": "配達済み",
+				"cancelled": "キャンセル"
+			},
+			"emptyTitle": "資材依頼はありません",
+			"emptyDescription": "現場からの依頼がここに表示され、倉庫が届けます。",
+			"to": "届け先 {{bin}}",
+			"deliver": "届ける",
+			"cancel": "キャンセル",
+			"deliverTitle": "{{number}} を届ける",
+			"deliverDescription": "1 件の在庫移動で資材をラインに移します。",
+			"delivered": "{{number}} で届けました",
+			"from": "取り出し元",
+			"toLabel": "届け先",
+			"quantityHint": "空のままの場合: {{quantity}}",
+			"cancelTitle": "依頼 {{number}} をキャンセルしますか？",
+			"cancelDescription": "倉庫の対応待ちから外れ、資材は届けられません。",
+			"cancelAction": "依頼をキャンセル"
+		},
+		"analysis": {
+			"title": "作業別・オーダーあたりの実績時間（分）",
+			"period": "期間",
+			"lastDays_other": "過去 {{count}} 日間",
+			"actual": "実績",
+			"planned": "計画",
+			"scale": "目盛り: 0〜{{minutes}}。箱はオーダーの中央 50% の範囲、線は計画の平均を示します。",
+			"minutes_other": "{{count}} 分",
+			"orders_other": "オーダー {{count}} 件",
+			"median": "中央値 {{minutes}}",
+			"boxLabel": "{{name}}: 最小 {{min}}、第1四分位 {{q1}}、中央値 {{median}}、第3四分位 {{q3}}、最大 {{max}}、計画 {{planned}}",
+			"tableCaption": "オーダーごとの {{name}} の計画時間と実績時間（分）",
+			"order": "オーダー",
+			"emptyTitle": "終了した作業はありません",
+			"emptyDescription": "タイマーで計測して終了した作業が、計画と実績の比較で表示されます。"
+		}
 	},
 	"customerPortal": {
 		"eyebrow": "顧客ポータル",
@@ -35576,7 +38597,9 @@
 			"people": "人材",
 			"settings": "設定",
 			"skills": "スキル",
-			"weeks": "週次"
+			"weeks": "週次",
+			"contractors": "外部作業者",
+			"suggestions": "改善提案"
 		},
 		"title": "人材",
 		"weeks": {
@@ -35705,6 +38728,193 @@
 			},
 			"waitingCount_other": "{{count}} 週分が承認待ちです",
 			"withdrawn": "週を取り下げました"
+		},
+		"contractors": {
+			"one": "外部作業者",
+			"back": "外部作業者に戻る",
+			"add": "新しい外部作業者",
+			"edit": "外部作業者を編集",
+			"editAction": "詳細を編集",
+			"save": "保存",
+			"saved": "外部作業者を保存しました",
+			"created": "外部作業者を追加しました",
+			"failed": "うまくいきませんでした。もう一度お試しください。",
+			"search": "名前または会社で検索",
+			"about": "基本情報",
+			"inactive": "無効",
+			"onSiteToday": "本日入場可",
+			"noSite": "拠点なし",
+			"activate": "有効にする",
+			"deactivate": "無効にする",
+			"activated": "外部作業者を再び有効にしました",
+			"deactivated": "外部作業者を無効にしました",
+			"skillCount_other": "スキル {{count}} 件",
+			"emptyTitle": "外部作業者はまだありません",
+			"emptyDescription": "拠点で働く外部作業者やパートナーを、スキルと入場できる日とともに追加してください。",
+			"noMatchTitle": "一致する外部作業者がいません",
+			"noMatchDescription": "別の名前で検索するか、すべての外部作業者を表示してください。",
+			"nobodyOnSiteTitle": "本日入場できる人はいません",
+			"nobodyOnSiteDescription": "入場期間に今日を含む有効な外部作業者はいません。",
+			"notFoundTitle": "外部作業者が見つかりません",
+			"notFoundDescription": "削除されたか、人材の記録を表示する権限がありません。",
+			"views": {
+				"label": "表示する外部作業者",
+				"active": "有効",
+				"onSite": "本日入場可",
+				"all": "すべて"
+			},
+			"kinds": {
+				"contractor": "外部作業者",
+				"partner": "パートナー"
+			},
+			"fields": {
+				"name": "名前",
+				"kind": "種類",
+				"company": "会社",
+				"email": "メールアドレス",
+				"phone": "電話番号",
+				"site": "拠点",
+				"access": "入場",
+				"accessFrom": "入場期間の開始",
+				"accessUntil": "入場期間の終了",
+				"notes": "メモ"
+			},
+			"access": {
+				"always": "いつでも可",
+				"from": "{{from}} から",
+				"until": "{{until}} まで",
+				"between": "{{from}}〜{{until}}",
+				"hint": "いつでも入場できるようにするには、両方とも空のままにしてください。",
+				"backwards": "入場期間の終了が開始より前になっています。"
+			},
+			"warnings": {
+				"inactive": "無効",
+				"noAccessToday": "本日は入場不可",
+				"noAccessPlanned": "予定日は入場不可"
+			},
+			"skills": {
+				"title": "スキル",
+				"add": "スキルを追加",
+				"editTitle": "{{skill}} を変更",
+				"skill": "スキル",
+				"lastDay": "最終日",
+				"emptyForGood": "期限がない場合は、空のままにしてください。",
+				"note": "メモ",
+				"saved": "スキルを保存しました",
+				"none": "スキルはまだありません。この外部作業者が持つスキルを、最終日とともに追加してください。",
+				"change": "最終日を変更",
+				"remove": "スキルを削除",
+				"removeTitle": "{{skill}} を削除しますか？",
+				"removeDescription": "この外部作業者からスキルが外れます。後でもう一度追加できます。",
+				"removed": "スキルを削除しました",
+				"actionsFor": "{{skill}} の操作"
+			},
+			"tasks": {
+				"title": "オーダーと案件",
+				"none": "保全オーダーにもサービス案件にも入っていません。",
+				"order": "保全オーダー",
+				"job": "サービス案件"
+			},
+			"delete": {
+				"action": "外部作業者を削除",
+				"description": "外部作業者とそのスキルを削除します。オーダー、案件、工具の貸し出しに登録されている外部作業者は削除できないため、代わりに無効にしてください。",
+				"done": "外部作業者を削除しました",
+				"inUse": "この外部作業者は、オーダー、案件、または工具の貸し出しに登録されています。代わりに無効にしてください。"
+			},
+			"onTask": {
+				"title": "外部作業者",
+				"add": "外部作業者を追加",
+				"addTitle": "外部作業者を追加",
+				"addDescription": "この作業を行う人です。入場期間がその日を含まない場合は警告が表示されます。",
+				"contractor": "外部作業者",
+				"none": "外部作業者はいません。",
+				"noneToAdd": "有効な外部作業者は他にいません。人材アプリの「外部作業者」で追加してください。",
+				"added": "外部作業者を追加しました",
+				"removed": "外部作業者を外しました",
+				"remove": "{{name}} を外す"
+			},
+			"audit": {
+				"created": "外部作業者を追加しました",
+				"updated": "外部作業者を変更しました",
+				"deleted": "外部作業者を削除しました",
+				"skillChanged": "外部作業者のスキルを変更しました"
+			}
+		},
+		"suggestions": {
+			"new": "新しいアイデア",
+			"newDescription": "仕事をより良くするアイデアを共有しましょう。審査担当者が回答します。",
+			"send": "アイデアを送信",
+			"sent": "アイデアを送信しました",
+			"failed": "うまくいきませんでした。もう一度お試しください。",
+			"fields": {
+				"title": "あなたのアイデア",
+				"titlePlaceholder": "1 行で",
+				"body": "詳細",
+				"anonymous": "匿名で送信",
+				"anonymousHint": "審査担当者に送信者は表示されません。自分では「自分のアイデア」で、回答とともに確認できます。"
+			},
+			"scopes": {
+				"label": "表示するアイデア",
+				"mine": "自分のアイデア",
+				"all": "すべてのアイデア"
+			},
+			"status": {
+				"label": "ステータス",
+				"open": "未対応",
+				"closed": "クローズ",
+				"any": "すべて"
+			},
+			"statusCount": {
+				"open_other": "未対応 {{count}}",
+				"closed_other": "クローズ {{count}}"
+			},
+			"anonymous": "匿名",
+			"anonymousAuthor": "匿名の送信者",
+			"byYou": "あなた",
+			"byYouAnonymous": "あなた（匿名で送信）",
+			"from": "送信者",
+			"answered": "回答済み",
+			"answeredBy": "{{name}} からの回答",
+			"becameTask": "タスクになりました",
+			"taskLabel": "タスク:",
+			"answerLabel": "回答",
+			"answerHint": "アイデアを送信した人に通知されます。",
+			"sendAnswer": "回答を送信",
+			"answerAndClose": "回答してクローズ",
+			"answerSent": "回答を送信しました",
+			"close": "クローズ",
+			"closed": "アイデアをクローズしました",
+			"reopen": "再オープン",
+			"reopened": "アイデアを再オープンしました",
+			"withdraw": "取り下げる",
+			"withdrawn": "アイデアを取り下げました",
+			"converted": "アイデアからタスクを作成しました",
+			"emptyMineTitle": "あなたのアイデアはまだありません",
+			"emptyMineDescription": "「新しいアイデア」をクリックして共有しましょう。匿名でも送信できます。",
+			"emptyAllTitle": "未対応のアイデアはありません",
+			"emptyAllDescription": "新しいアイデアがここに表示され、回答できます。",
+			"noMatchTitle": "ここにはアイデアがありません",
+			"noMatchDescription": "別のステータスをお試しください。",
+			"toTask": {
+				"action": "タスクにする",
+				"title": "アイデアをタスクにする",
+				"description": "アイデアの詳細がタスクに引き継がれます。アイデアはクローズされ、送信した人に通知されます。",
+				"project": "プロジェクト",
+				"taskTitle": "タスクのタイトル",
+				"noProjects": "タスクを追加できるプロジェクトがありません。"
+			},
+			"notice": {
+				"receivedTitle": "提案箱に新しいアイデアが届きました",
+				"receivedVerb": "提案箱に新しいアイデアが届きました",
+				"answeredTitle": "あなたのアイデアに動きがありました",
+				"answeredVerb": "あなたのアイデアに動きがありました",
+				"answered": "あなたのアイデア「{{title}}」に回答がありました。",
+				"closed": "あなたのアイデア「{{title}}」はクローズされました。",
+				"becameTask": "あなたのアイデア「{{title}}」がタスクになりました。",
+				"open": "改善提案を開く"
+			},
+			"withdrawTitle": "このアイデアを取り下げますか？",
+			"withdrawDescription": "完全に削除されます。新しいアイデアはいつでも送信できます。"
 		}
 	},
 	"publicOrder": {
@@ -35787,7 +38997,8 @@
 		"validUntil": "有効期限 {{date}}",
 		"yourOrder": "貴社注文番号: {{number}}",
 		"yourOrderNumber": "貴社注文番号",
-		"yourPart": "貴社品番 {{number}}"
+		"yourPart": "貴社品番 {{number}}",
+		"taxAll": "税"
 	},
 	"publicService": {
 		"download": "ダウンロード",
@@ -35850,7 +39061,18 @@
 			"title": "案件 {{number}}"
 		},
 		"unit": "納入機器",
-		"yourReference": "貴社参照番号"
+		"yourReference": "貴社参照番号",
+		"signature": {
+			"title": "作業完了の署名",
+			"description": "作業が完了したことを確認するため、名前を入力して下に署名してください。",
+			"name": "お名前",
+			"submit": "署名する",
+			"thanks": "ありがとうございます。署名を保存しました。",
+			"already": "この案件はすでに署名済みです。",
+			"error": "署名を保存できませんでした。もう一度お試しください。",
+			"doneTitle": "署名済み",
+			"done": "{{date}} に {{name}} がこの作業に署名しました。"
+		}
 	},
 	"sales": {
 		"dashboard": {
@@ -35882,7 +39104,9 @@
 			"sold": "売上",
 			"toInvoice": "出荷済み・未請求",
 			"toSend": "未出荷 {{quantity}}",
-			"toShip": "出荷待ちの受注"
+			"toShip": "出荷待ちの受注",
+			"allIn": "すべて（{{currency}} 換算）",
+			"noRate": "為替レートのない書類があるため、次の通貨は含まれていません: {{currencies}}。"
 		},
 		"invoices": {
 			"actions": {
@@ -36061,7 +39285,8 @@
 				"notes": "備考",
 				"ourTaxId": "当社の税番号",
 				"title": "請求書",
-				"voidNote": "無効。この請求書にお支払いいただく金額はありません。"
+				"voidNote": "無効。この請求書にお支払いいただく金額はありません。",
+				"creditNoteTitle": "返金伝票"
 			},
 			"problems": {
 				"emailOff": "このサーバーはメールを送信できません。PDFをダウンロードして、自分で送付してください。",
@@ -36138,7 +39363,9 @@
 				"overdueVerb": "請求書の支払期限が過ぎました",
 				"overdueContent": "{{customerName}} が支払期限までに支払っていません。",
 				"open": "請求書を開く"
-			}
+			},
+			"creditNote": "返金伝票",
+			"creditNoteTitle": "{{name}} · 返金伝票"
 		},
 		"noAccess": {
 			"description": "あなたのロールでは見積書、受注、顧客を閲覧できません。ワークスペース管理者にアクセス権を依頼してください。",
@@ -36436,7 +39663,9 @@
 				"recentlySent": "先ほど {{to}} に送付されました。",
 				"shortStock": "{{item}}: 必要数 {{wanted}}、在庫 {{available}}。",
 				"workOpen_other": "この明細のタスクまたは製造オーダーが {{count}} 件未完了です。それらはそのまま残ります。",
-				"workOverOrder": "{{item}}: 注文数 {{ordered}} に対し、{{total}} が製造または購入されます。"
+				"workOverOrder": "{{item}}: 注文数 {{ordered}} に対し、{{total}} が製造または購入されます。",
+				"optionsNotChosen": "{{item}}: この明細ではオプションが選ばれていないため、製造オーダーにはすべての部品と手順が含まれます。リリースする前に、製造オーダーでオプションを選んでください。",
+				"optionsOnRequest": "{{item}}: 購買依頼では、オプションなしの品目が依頼されます。選んだオプションは説明に記載されるだけです。"
 			},
 			"promisedFor": "約束納期 {{date}}",
 			"quoteStatus": {
@@ -36574,7 +39803,9 @@
 				"recentlySent": "直前に送付済みでした。",
 				"shortStock": "在庫が不足していました。",
 				"workOpen": "関連する作業がまだ未完了でした。",
-				"workOverOrder": "注文数を超えて製造または購入されました。"
+				"workOverOrder": "注文数を超えて製造または購入されました。",
+				"optionsNotChosen": "受注生産の品目でオプションが選ばれていませんでした。",
+				"optionsOnRequest": "オプションが選ばれていましたが、購買依頼ではオプションなしの品目が依頼されました。"
 			},
 			"webhookFamily": {
 				"description": "受注が作成、確定、出荷、完了された、または納期遅れになったとき。価格は含みません。",
@@ -36583,6 +39814,24 @@
 			"withdraw": {
 				"description": "下書きに戻り、変更できるようになります。",
 				"title": "受注の承認依頼を取り下げますか？"
+			},
+			"dropShip": {
+				"title": "仕入先からの直送",
+				"action": "仕入先から直送",
+				"empty": "仕入先から直送する明細はまだありません。",
+				"outstanding": "未出荷 {{quantity}}",
+				"done": "出荷済み",
+				"created": "発注 {{number}} の下書きを作成しました",
+				"failed": "発注の下書きを作成できませんでした。もう一度お試しください。",
+				"dialogTitle": "仕入先から直送",
+				"dialogDescription": "仕入先が {{customer}} に直接出荷する発注の下書きを作成します。納品を記録すると、これらの明細が出荷済みになります。",
+				"submit": "発注の下書きを作成",
+				"supplier": "仕入先",
+				"lines": "明細",
+				"left": "未出荷 {{quantity}}",
+				"quantityFor": "{{name}} の数量",
+				"hint": "ロットまたはシリアル番号で管理する品目は、在庫から出荷します。",
+				"orderHidden": "発注は非表示です"
 			}
 		},
 		"pipeline": {
@@ -36907,11 +40156,13 @@
 			"from": "から",
 			"history": {
 				"accepted": "が顧客の承諾を記録しました",
-				"acceptedBy": "{{name}} が見積書を承諾しました",
+				"acceptedBy": "が見積書の承諾を記録しました（回答者: {{name}}）",
+				"partlyAccepted": "が見積書の一部に対する顧客の承諾を記録しました",
+				"partlyAcceptedBy": "が見積書の一部の承諾を記録しました（回答者: {{name}}）",
 				"cancelled": "が見積書をキャンセルしました",
 				"changed": "変更",
 				"converted": "が受注 {{order}} を作成しました",
-				"declinedBy": "{{name}} が見積書を辞退しました",
+				"declinedBy": "が見積書の辞退を記録しました（回答者: {{name}}）",
 				"emailed": "が見積書を {{to}} にメールで再送付しました",
 				"expired": "回答がないまま見積書の期限が切れました",
 				"lineAdded": "が明細 {{line}} を追加しました",
@@ -37153,6 +40404,28 @@
 			"webhookFamily": {
 				"description": "見積書が送付された、回答された、または期限切れになったとき。価格は含みません。",
 				"label": "見積書"
+			},
+			"costRollup": {
+				"action": "原価を積み上げ",
+				"again": "もう一度積み上げ",
+				"close": "閉じる",
+				"title": "この見積書の原価を積み上げる",
+				"titleLine": "{{name}} の原価を積み上げる",
+				"hint": "数量ごとに 1 個あたりの原価（材料、作業、外注作業）を計算します。段取り費は数量で割って配分されます。顧客には表示されません。",
+				"priceFromCost": "原価から価格を設定する",
+				"markup": "上乗せ率",
+				"markupHint": "原価に上乗せします。手入力した価格も含め、これらの明細の価格が置き換わります。",
+				"done_other": "{{count}} 件の数量について原価を計算しました",
+				"nothing": "まだ計算できるものがありません。",
+				"missingCosts": "原価が未設定",
+				"missingRates": "レートまたは仕入先価格が未設定",
+				"unitCost": "1 個あたりの原価",
+				"material": "材料",
+				"operations": "作業",
+				"outside": "外注作業",
+				"markupOf": "上乗せ {{percent}}%",
+				"history": "が原価を積み上げました",
+				"historyPriced": "が原価を積み上げ、それをもとに価格を設定しました"
 			}
 		},
 		"rules": {
@@ -37298,7 +40571,116 @@
 			"quotes": "見積書",
 			"settings": "設定"
 		},
-		"title": "販売"
+		"title": "販売",
+		"pricingRules": {
+			"title": "価格ルール",
+			"description": "選んだ顧客と品目に対して、価格を指定するか、価格表から一定の割合を値引きするルールです。手入力した価格は常に維持されます。",
+			"add": "ルールを追加",
+			"empty": "価格ルールはまだありません。価格は価格表から取得されます。",
+			"actionsFor": "{{name}} の操作",
+			"forEveryone": "すべての顧客",
+			"forType": "{{type}} の顧客",
+			"allItems": "すべての品目",
+			"fromQuantity": "{{quantity}} から",
+			"priorityOf": "優先度 {{priority}}",
+			"percentOff": "−{{percent}}%",
+			"saved": "価格ルールを保存しました",
+			"saveError": "価格ルールを保存できませんでした。もう一度お試しください。",
+			"deleted": "価格ルールを削除しました",
+			"deleteHint": "このルールで価格を決めた見積書と受注の価格は変わりません。新しい明細には使われなくなります。",
+			"form": {
+				"newTitle": "新しい価格ルール",
+				"editTitle": "価格ルールを編集",
+				"hint": "1 つの明細に複数のルールが当てはまる場合は、優先度の最も高いもの、次に条件の最も細かいものが使われます。すでに価格のある明細は変わりません。",
+				"create": "ルールを追加",
+				"save": "ルールを保存",
+				"name": "名前",
+				"nameExample": "代理店値引き",
+				"for": "対象の顧客",
+				"everyone": "すべての顧客",
+				"oneCustomer": "1 社の顧客",
+				"ofType": "顧客の種類",
+				"customer": "顧客",
+				"customerType": "顧客の種類",
+				"on": "品目",
+				"allItems": "すべての品目",
+				"oneItem": "1 つの品目",
+				"itemGroup": "カテゴリ",
+				"item": "品目",
+				"group": "カテゴリ",
+				"chooseGroup": "カテゴリを選択",
+				"noGroups": "品目のカテゴリはまだありません。",
+				"gives": "ルールの内容",
+				"discount": "値引き",
+				"price": "固定価格",
+				"unitPrice": "単価",
+				"currency": "通貨",
+				"percent": "値引き",
+				"percentHint": "価格表の価格から値引きします。価格表に価格のない品目は対象外です。",
+				"minQuantity": "最小数量",
+				"minQuantityHint": "空の場合: すべての数量。",
+				"priority": "優先度",
+				"priorityHint": "数字が大きいほど優先されます。",
+				"validFrom": "有効期間の開始",
+				"validTo": "有効期間の終了",
+				"active": "このルールを使う"
+			},
+			"trace": {
+				"discount": "{{rule}}、−{{percent}}%",
+				"offList": "{{list}} の価格から値引き",
+				"byRule": "価格ルールで設定"
+			},
+			"audit": {
+				"category": "価格ルール",
+				"created": "価格ルールを追加しました",
+				"updated": "価格ルールを変更しました",
+				"deleted": "価格ルールを削除しました"
+			}
+		},
+		"taxes": {
+			"row": "{{code}}（{{rate}}%）",
+			"otherRow": "その他の明細（{{rate}}%）",
+			"pdfRow": "{{code}}（{{rate}}%）",
+			"pdfOther": "その他の税（{{rate}}%）",
+			"pdfByCode": "税は明細ごとに、それぞれの税率で加算されます。",
+			"inCompany": "{{currency}} 換算",
+			"noRate": "{{currency}} の為替レートがありません",
+			"rateUsed": "1 {{currency}} = {{rate}} {{company}}"
+		},
+		"taxCodes": {
+			"title": "税コード",
+			"description": "明細でコードを選ぶと、そのコードの税率で課税されます。販売と購買で同じリストを使います。",
+			"add": "税コードを追加",
+			"newTitle": "新しい税コード",
+			"editTitle": "税コードを編集",
+			"save": "税コードを保存",
+			"saved": "税コードを保存しました",
+			"saveError": "税コードを保存できませんでした。もう一度お試しください。",
+			"emptyTitle": "税コードはまだありません",
+			"emptyDescription": "コードがない場合、書類には単一の税率が適用されます。",
+			"adminsOnly": "税コードを変更できるのは、ワークスペースの管理者のみです。",
+			"code": "コード",
+			"codeHint": "書類に印刷される短いコードです（例: VAT20）。",
+			"name": "名前",
+			"ratePercent": "税率（%）",
+			"rateHint": "作成済みの明細には、作成時の税率がそのまま残ります。",
+			"usedOn": "使用先",
+			"appliesTo": {
+				"both": "販売と購買",
+				"sales": "販売のみ",
+				"purchase": "購買のみ"
+			},
+			"off": "オフ",
+			"rate": "{{rate}}%",
+			"actionsFor": "{{code}} の操作",
+			"deleteDescription": "削除できるのは、どの書類にも使われていないコードだけです。新しい明細で使わないようにするには、代わりにオフにしてください。",
+			"field": "税コード",
+			"option": "{{code}}（{{rate}}%）",
+			"documentTax": "書類自体の税率",
+			"noCode": "税コードなし",
+			"salesNoneHint": "コードがない場合は、書類の税率が適用されます。",
+			"fromCodesHint": "明細の税コードから計算されます。"
+		}
 	},
 	"scheduling": {
 		"board": {
@@ -37775,7 +41157,18 @@
 			"scanHint": "案件を開くか、新しい案件を開始します。",
 			"started": "作業を開始しました",
 			"visit": "訪問 {{date}}",
-			"waiting": "待機中: {{reason}}"
+			"waiting": "待機中: {{reason}}",
+			"logTime": "時間を記録",
+			"time": {
+				"title": "時間を記録",
+				"description": "この案件で作業した時間です。",
+				"minutes": "分",
+				"note": "メモ",
+				"save": "時間を記録",
+				"saved": "時間を記録しました",
+				"queued": "時間をこのデバイスに保存しました。オンラインに戻ると送信されます。"
+			},
+			"queued": "このデバイスに保存しました。オンラインに戻ると送信されます。"
 		},
 		"history": {
 			"why": "{{said}}（{{reason}}）"
@@ -37811,7 +41204,8 @@
 				"created": "サービス案件を作成しました",
 				"deleted": "サービス案件を削除しました",
 				"estimateAnswered": "サービスの概算見積に回答がありました",
-				"statusChanged": "サービス案件のステータスを変更しました"
+				"statusChanged": "サービス案件のステータスを変更しました",
+				"signed": "サービス案件に署名しました"
 			},
 			"billing": {
 				"fixed": "固定価格",
@@ -38018,7 +41412,8 @@
 				"technician": "技術者",
 				"title": "タイトル",
 				"unit": "納入機器",
-				"workSite": "作業場所"
+				"workSite": "作業場所",
+				"contract": "契約"
 			},
 			"history": {
 				"customerEmailed": "が顧客にメールを送信しました（{{to}}）",
@@ -38041,7 +41436,13 @@
 				"pricesChanged": "が変更しました",
 				"visitChanged": "が {{person}} の訪問を {{day}}、{{hours}} h に変更しました",
 				"visitPlanned": "が {{person}} を {{day}} に {{hours}} h で予定しました",
-				"visitRemoved": "が {{day}} の {{person}} の訪問を削除しました"
+				"visitRemoved": "が {{day}} の {{person}} の訪問を削除しました",
+				"overContract": "が請求対象にしました: 契約 {{contract}} に含まれる範囲を超えています",
+				"partsIssued": "が在庫から部品を払い出しました（{{document}}）",
+				"partsReturned": "が部品を在庫に戻しました（{{document}}）",
+				"signed": "が画面上で {{name}} の署名をもらいました",
+				"signedByLink": "が顧客用リンクから {{name}} として署名しました",
+				"signatureRemoved": "が {{name}} の署名を削除しました"
 			},
 			"hold": {
 				"description": "部品や顧客を待つため、案件を待機させます。理由はチーム内にだけ表示されます。",
@@ -38149,7 +41550,8 @@
 				"site": "拠点",
 				"stocked": "在庫から",
 				"take": "在庫から使う",
-				"title": "部品と料金"
+				"title": "部品と料金",
+				"atFinish": "終了時に在庫から払い出し"
 			},
 			"problems": {
 				"emailOff": "このサーバーではメールがオフです",
@@ -38158,13 +41560,16 @@
 				"partsOnJob": "まだ案件に部品があります。",
 				"recentlySent": "先ほど送付されました。",
 				"timeLogged": "この案件には時間が記録されています。",
-				"timerRunning_other": "この案件で {{count}} 個のタイマーがまだ動いています。"
+				"timerRunning_other": "この案件で {{count}} 個のタイマーがまだ動いています。",
+				"pastContractHours": "契約 {{contract}} に含まれるのは {{included}} 時間ですが、この案件で {{hours}} 時間になります。完了すると、この案件は請求対象になります。",
+				"pastContractVisits": "契約 {{contract}} に含まれる訪問は {{included}} 回ですが、これは {{visit}} 回目の訪問です。完了すると、この案件は請求対象になります。"
 			},
 			"properties": {
 				"labourUntil": "作業費 {{date}} まで",
 				"notSet": "未設定",
 				"partsUntil": "部品 {{date}} まで",
-				"suggested": "保証によると {{coverage}}"
+				"suggested": "保証によると {{coverage}}",
+				"respondBy": "{{time}} までに対応"
 			},
 			"report": {
 				"from": "発行元",
@@ -38173,7 +41578,8 @@
 				"signature": "署名",
 				"signedBy": "受領者",
 				"title": "サービス報告書",
-				"used": "使用部品"
+				"used": "使用部品",
+				"signatureOutOfDate": "署名後に、作業または部品が変更されました。"
 			},
 			"rules": {
 				"completed": "サービス案件の完了",
@@ -38239,6 +41645,10 @@
 			"workSite": {
 				"customerSite": "顧客先",
 				"depot": "自社工場"
+			},
+			"reopen": {
+				"title": "{{number}} を再オープンしますか？",
+				"signed": "{{name}} がこの案件に署名しています。再オープンすると署名が削除されるため、作業の完了後に顧客がもう一度署名する必要があります。"
 			}
 		},
 		"noAccess": {
@@ -38262,7 +41672,9 @@
 				"revise": "下書きに戻す",
 				"sendBack": "返送",
 				"slip": "返品票をダウンロード",
-				"undo": "処置を取り消す"
+				"undo": "処置を取り消す",
+				"creditNote": "返金伝票を作成",
+				"replacementOrder": "交換品の受注を作成"
 			},
 			"audit": {
 				"category": "顧客からの返品",
@@ -38352,7 +41764,9 @@
 				"onHoldAgain": "が返品物を再び保留にしました",
 				"receiptTakenBack": "が受領を取り消しました",
 				"received": "が {{receipt}} で返品物を受領しました",
-				"sentBack": "が明細 {{line}} を顧客に返送しました"
+				"sentBack": "が明細 {{line}} を顧客に返送しました",
+				"creditNoteMade": "が返金伝票 {{invoice}} を作成しました",
+				"replacementOrderMade": "が交換品の受注 {{order}} を作成しました"
 			},
 			"list": {
 				"anyCustomer": "すべての顧客",
@@ -38387,7 +41801,9 @@
 					"files": "ファイル",
 					"history": "履歴",
 					"return": "返品"
-				}
+				},
+				"creditNote": "返金伝票 {{number}}",
+				"replacementOrder": "交換品の受注 {{number}}"
 			},
 			"pdf": {
 				"cancelled": "キャンセル済み",
@@ -38412,7 +41828,9 @@
 				"binMissing": "{{item}} には保管場所が必要です。選択するか、拠点に検査用の保管場所を設定してください。",
 				"lineDecided": "明細 {{line}} はすでに処置が決定しています。変更するには処置を取り消してください。",
 				"overAuthorized": "明細 {{line}}: 返品が承認されているのは {{authorized}} ですが、{{received}} が入力されています。",
-				"overShipped": "{{item}}: 受注で出荷されたのは {{shipped}} ですが、{{asked}} が返品されることになります。"
+				"overShipped": "{{item}}: 受注で出荷されたのは {{shipped}} ですが、{{asked}} が返品されることになります。",
+				"tooLate": "{{line}} は {{days}} 日後の返品です。返品を受け付けるのは {{limit}} 日以内です。",
+				"tooMany": "{{item}} の返品数量は {{asked}} ですが、受け付けられるのは {{limit}} までです。"
 			},
 			"receive": {
 				"date": "受領日",
@@ -38464,7 +41882,9 @@
 				"revised": "返品を下書きに戻しました",
 				"saved": "返品を保存しました",
 				"sentBack": "顧客に返送しました",
-				"undone": "処置を取り消しました"
+				"undone": "処置を取り消しました",
+				"creditNoteMade": "返金伝票 {{number}} を作成しました",
+				"replacementOrderMade": "交換品の受注 {{number}} を作成しました"
 			},
 			"webhookFamily": {
 				"description": "顧客からの返品が承認、受領、完了、またはキャンセルされたとき。",
@@ -38508,7 +41928,58 @@
 				"partsWarranty": "部品の保証",
 				"title": "納入機器"
 			},
-			"warrantyHint": "新しい納入機器に付く保証。"
+			"warrantyHint": "新しい納入機器に付く保証。",
+			"saveError": "設定を保存できませんでした。",
+			"parts": {
+				"title": "案件で使う部品",
+				"description": "案件で使った部品を、いつ在庫から払い出すかを設定します。",
+				"issueOn": "部品を在庫から払い出すタイミング",
+				"issueOnHint": "案件の完了時: 案件が完了すると、技術者のバンまたは拠点から部品がまとめて払い出され、再オープンすると戻されます。",
+				"onUse": "追加したとき",
+				"onFinish": "案件が完了したとき"
+			},
+			"vans": {
+				"title": "バン",
+				"description": "完了時に部品を払い出す場合に、各技術者の部品をどこから取り出すかを設定します。",
+				"add": "バンを追加",
+				"addTitle": "バンを追加",
+				"editTitle": "バンを編集",
+				"dialogDescription": "この技術者の部品を取り出す拠点と保管場所です。",
+				"person": "技術者",
+				"site": "拠点",
+				"bin": "保管場所",
+				"anyBin": "すべての保管場所",
+				"save": "保存",
+				"empty": "バンはまだありません。部品は案件の拠点から取り出されます。",
+				"inventoryOff": "バンから部品を取り出すには、在庫アプリをオンにしてください。",
+				"editFor": "{{name}} のバンを編集",
+				"removeFor": "{{name}} のバンを削除",
+				"remove": "削除",
+				"removeTitle": "バンを削除しますか？",
+				"removeDescription": "今後、この技術者の部品は案件の拠点から取り出されます。"
+			},
+			"limits": {
+				"title": "返品の制限",
+				"description": "顧客がいつまでに、どれだけ返品できるかを設定します。条件の最も細かい制限が適用されます。",
+				"add": "制限を追加",
+				"addTitle": "返品の制限を追加",
+				"editTitle": "返品の制限を編集",
+				"dialogDescription": "すべてを対象にするには、顧客または品目を空のままにしてください。日数、最大数量、またはその両方を設定します。",
+				"customer": "顧客",
+				"item": "品目",
+				"anyCustomer": "すべての顧客",
+				"anyItem": "すべての品目",
+				"days": "出荷からの日数",
+				"quantity": "最大数量",
+				"save": "保存",
+				"empty": "制限なし: すべての返品を承認できます。",
+				"everyone": "すべての顧客と品目",
+				"withinDays_other": "{{count}} 日以内",
+				"atMost": "最大 {{quantity}}",
+				"editFor": "{{name}} の制限を編集",
+				"removeFor": "{{name}} の制限を削除",
+				"removeDescription": "今後、返品はこの制限で確認されなくなります。"
+			}
 		},
 		"tabs": {
 			"customers": "顧客",
@@ -38516,7 +41987,9 @@
 			"jobs": "案件",
 			"returns": "返品",
 			"settings": "設定",
-			"units": "納入機器"
+			"units": "納入機器",
+			"contracts": "契約",
+			"plans": "計画"
 		},
 		"title": "サービス",
 		"units": {
@@ -38686,6 +42159,250 @@
 				"description": "納入機器が追加、変更、移動、出荷、または廃止されたとき。",
 				"label": "納入機器"
 			}
+		},
+		"contracts": {
+			"actions": {
+				"create": "新しい契約",
+				"edit": "編集",
+				"renew": "更新",
+				"cancel": "契約を解約",
+				"restart": "再開",
+				"delete": "削除"
+			},
+			"state": {
+				"upcoming": "開始前",
+				"active": "有効",
+				"expired": "期限切れ",
+				"cancelled": "解約済み"
+			},
+			"billing": {
+				"included": "契約に含む（請求なし）",
+				"contractRate": "契約レートで請求"
+			},
+			"fields": {
+				"customer": "顧客",
+				"name": "名前",
+				"startsOn": "開始日",
+				"endsOn": "終了日",
+				"responseHours": "対応時間",
+				"includedVisits": "含まれる訪問回数",
+				"includedHours": "含まれる時間",
+				"billing": "対象作業",
+				"contractRate": "契約レート",
+				"renewalNoticeDays": "更新の通知",
+				"project": "プロジェクト",
+				"notes": "メモ",
+				"cancelReason": "解約の理由"
+			},
+			"form": {
+				"title": "新しい契約",
+				"editTitle": "契約を編集",
+				"description": "顧客とのサービス契約の対象範囲と期限、対象作業の請求方法を設定します。",
+				"submit": "契約を作成",
+				"save": "保存",
+				"namePlaceholder": "ゴールドサポート 2027",
+				"endsHint": "終了日のない契約の場合は、空のままにしてください。",
+				"responseHint": "案件の受付から対応するまでの時間です。空の場合: 約束なし。",
+				"allowanceHint": "空の場合: 制限なし。",
+				"noticeHint": "終了の何日前に、更新を促す通知を管理者に送るか。",
+				"projectHint": "このプロジェクトのタスクの作業時間も、契約に含まれる時間から差し引かれます。",
+				"noProject": "プロジェクトなし",
+				"covers": "対象範囲",
+				"coversHint": "納入機器または住所を選んでください。何も選ばない場合は、この顧客のすべての納入機器が対象です。",
+				"nothingToCover": "この顧客には、納入機器も住所もまだありません。",
+				"addressOption": "住所: {{name}}",
+				"searchUnits": "名前またはシリアル番号で納入機器を検索",
+				"noUnitMatch": "一致する納入機器はありません。"
+			},
+			"list": {
+				"search": "契約を検索",
+				"stateLabel": "状態",
+				"current": "有効と開始前",
+				"all": "すべて",
+				"anyCustomer": "すべての顧客",
+				"until": "{{date}} まで",
+				"noEnd": "終了日なし",
+				"endingSoon": "まもなく終了",
+				"pastAllowance": "契約に含まれる範囲を超過",
+				"emptyTitle": "契約はまだありません",
+				"emptyDescription": "契約は、顧客へのサービスの対象範囲を定めます。対象の納入機器の案件は、請求されないか、契約レートで請求されます。",
+				"noMatchTitle": "一致する契約がありません",
+				"noMatchDescription": "別の言葉で検索するか、フィルターをクリアしてください。",
+				"clear": "フィルターをクリア"
+			},
+			"page": {
+				"back": "契約",
+				"notFoundTitle": "契約が見つかりません",
+				"notFoundDescription": "削除されたか、アクセスする権限がありません。",
+				"details": "詳細",
+				"views": {
+					"contract": "契約",
+					"history": "履歴"
+				},
+				"use": "使用状況",
+				"useHint": "現在の契約期間に、この契約の対象となった案件（未完了と完了済み）とその作業時間を集計します。キャンセルした案件は含まれません。",
+				"noAllowance": "訪問回数も時間も設定されていないため、対象作業に制限はありません。",
+				"covers": "対象",
+				"coversAll": "この顧客のすべての納入機器。",
+				"address": "住所",
+				"noJobs": "この契約の案件はまだありません。",
+				"none": "なし",
+				"withinHours_other": "{{count}} 時間以内",
+				"noticeDays_other": "終了の {{count}} 日前",
+				"deleteDescription": "削除できるのは、案件で一度も使われていない契約だけです。履歴を残すには、代わりに解約してください。",
+				"nextTerm": "次の契約期間の開始",
+				"moved": "現在は別の顧客のもとにあります"
+			},
+			"use": {
+				"visits_other": "訪問 {{count}} 回中 {{used}} 回",
+				"hours": "{{included}} 時間中 {{used}} 時間"
+			},
+			"renew": {
+				"title": "{{number}} を更新",
+				"description": "次の契約期間は、現在の終了日の翌日から始まります。使用した訪問回数と時間はゼロに戻ります。",
+				"endsOn": "新しい終了日"
+			},
+			"cancel": {
+				"title": "{{number}} を解約",
+				"description": "新しい案件は対象外になります。完了済みの案件には影響しません。",
+				"reason": "理由"
+			},
+			"history": {
+				"renewed": "が {{date}} まで更新しました",
+				"cancelled": "が解約しました",
+				"restarted": "が再開しました"
+			},
+			"toast": {
+				"created": "契約 {{number}} を作成しました",
+				"saved": "契約を保存しました",
+				"renewed": "契約を更新しました",
+				"cancelled": "契約を解約しました",
+				"restarted": "契約を再開しました"
+			},
+			"notice": {
+				"renewalTitle": "{{contractNumber}} がまもなく終了します",
+				"renewalVerb": "サービス契約がまもなく終了します",
+				"renewalContent": "{{customerName}} の契約は {{endsOn}} に終了します。",
+				"open": "契約を開く"
+			},
+			"saveError": "契約を保存できませんでした。",
+			"audit": {
+				"created": "サービス契約を作成しました",
+				"changed": "サービス契約を変更しました",
+				"category": "サービス契約"
+			}
+		},
+		"plans": {
+			"actions": {
+				"create": "新しい計画",
+				"edit": "編集",
+				"run": "今すぐ案件を作成",
+				"pause": "一時停止",
+				"resume": "再開",
+				"delete": "削除",
+				"readHours": "稼働時間を読み取る"
+			},
+			"fields": {
+				"unit": "納入機器",
+				"name": "名前",
+				"everyMonths": "間隔（月）",
+				"everyHours": "間隔（稼働時間）",
+				"nextDueOn": "次回期日",
+				"leadDays": "期日の何日前に案件を作成するか",
+				"instructions": "作業の指示",
+				"active": "有効"
+			},
+			"form": {
+				"createTitle": "新しいサービス計画",
+				"editTitle": "サービス計画を編集",
+				"description": "納入機器の定期サービスです。期日になると案件が作成されます。",
+				"save": "保存",
+				"namePlaceholder": "年次点検",
+				"needUnit": "納入機器を選択してください。",
+				"needInterval": "月数、稼働時間、またはその両方を設定してください。",
+				"hint": "両方を設定した場合は、先に到達したほうが適用されます。稼働時間は、納入機器の読み取り値から計算します。"
+			},
+			"every": {
+				"months_other": "{{count}} か月ごと",
+				"hours_other": "稼働 {{count}} 時間ごと",
+				"either": "{{months}}または{{hours}}",
+				"onlyHours_other": "稼働 {{count}} 時間ごと"
+			},
+			"list": {
+				"search": "計画を検索",
+				"nextDue": "次回期日 {{date}}",
+				"hoursLeft": "残り {{hours}} 時間",
+				"due": "期日到来",
+				"paused": "一時停止中",
+				"actionsFor": "{{name}} の操作",
+				"emptyTitle": "サービス計画はまだありません",
+				"emptyDescription": "納入機器のサービスを、数か月ごとまたは一定の稼働時間ごとに計画します。期日になると案件が作成されます。",
+				"noMatchTitle": "一致する計画がありません",
+				"noMatchDescription": "別の言葉で検索してください。",
+				"clear": "検索をクリア"
+			},
+			"unit": {
+				"title": "サービス計画",
+				"hours": "稼働時間: {{hours}}（{{date}} に読み取り）",
+				"noHours": "稼働時間はまだ読み取られていません。",
+				"empty": "この納入機器の計画はありません。"
+			},
+			"meter": {
+				"title": "稼働時間を読み取る",
+				"description": "納入機器のカウンターに現在表示されている時間です。稼働時間に基づく計画は、期日になると案件を作成します。",
+				"hours": "稼働時間",
+				"last": "前回の読み取り値: {{hours}}",
+				"lower": "前回の読み取り値（{{hours}}）より小さい値です。",
+				"save": "読み取り値を保存"
+			},
+			"history": {
+				"created": "が計画「{{plan}}」を追加しました",
+				"changed": "が計画「{{plan}}」を変更しました",
+				"deleted": "が計画「{{plan}}」を削除しました",
+				"jobCreated": "が計画「{{plan}}」から案件 {{job}} を作成しました",
+				"meterRead": "が {{date}} に稼働時間 {{hours}} 時間を読み取りました"
+			},
+			"toast": {
+				"saved": "計画を保存しました",
+				"jobMade": "案件 {{number}} を作成しました",
+				"jobOpen": "この計画から作成された案件がまだ完了していません。",
+				"read": "読み取り値を保存しました",
+				"readMadeJobs_other": "読み取り値を保存しました。案件 {{numbers}} を作成しました。"
+			},
+			"deleteDescription": "この計画から作成された案件は残ります。",
+			"saveError": "計画を保存できませんでした。"
+		},
+		"signature": {
+			"title": "顧客の署名",
+			"sign": "署名をもらう",
+			"again": "もう一度署名",
+			"remove": "署名を削除",
+			"empty": "まだ署名されていません。顧客はここで、または完了後に案件のリンクから署名できます。",
+			"emptyCompleted": "まだ署名されていません。顧客に案件のリンクを送るか、ここで署名をもらってください。",
+			"onScreen": "画面上で署名（{{time}}）",
+			"byLink": "リンクから署名（{{time}}）",
+			"imageAlt": "{{name}} の署名",
+			"removeTitle": "署名を削除しますか？",
+			"removeDescription": "案件とその報告書から、署名と名前が削除されます。顧客はもう一度署名できます。",
+			"error": "署名を保存できませんでした。",
+			"dialog": {
+				"title": "{{number}} の署名",
+				"description": "顧客が名前を入力して署名します。署名は作業報告書に記載されます。",
+				"name": "名前",
+				"save": "署名を保存"
+			},
+			"pad": {
+				"hint": "指、ペン、またはマウスで署名してください。",
+				"useName": "入力した名前を使う",
+				"clear": "クリア",
+				"empty": "署名欄（未記入）",
+				"signed": "署名欄（署名済み）"
+			},
+			"toast": {
+				"signed": "署名を保存しました",
+				"removed": "署名を削除しました"
+			},
+			"outOfDate": "最新ではありません: 署名後に、作業または部品が変更されました。"
 		}
 	},
 	"workspaceKind": {
@@ -38897,7 +42614,8 @@
 			},
 			"itemsItem": {
 				"sections": "部品表、工程順序、在庫、ファイル、履歴はこれらのセクションにあります。",
-				"release": "設計が製造できる状態になったら <b>リリース</b> をクリックします。"
+				"release": "設計が製造できる状態になったら <b>リリース</b> をクリックします。",
+				"engineering": "<b>設計</b> で、材料の設定、設計部品表の管理、コンプライアンスの確認を行います。"
 			},
 			"inventoryStock": {
 				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
@@ -38972,7 +42690,8 @@
 				"tab": "機械の故障の仕方に名前を付けると、修理を原因別に集計できます。"
 			},
 			"maintenanceKpis": {
-				"tab": "機械ごとの稼働率、修理時間、故障間隔。"
+				"tab": "機械ごとの稼働率、修理時間、故障間隔。",
+				"mtbf": "<b>平均故障間隔</b>: 機械が修理を必要とするまでに平均でどれだけ稼働するかを示します。長いほど良好です。"
 			},
 			"maintenanceSettings": {
 				"tab": "保全のプロジェクト、重大度、通知はここで設定します。"
@@ -39013,7 +42732,8 @@
 			},
 			"productionOrder": {
 				"sections": "このオーダーの作業、材料、出来高、原価。",
-				"release": "<b>リリース</b> をクリックして、オーダーを現場に渡します。"
+				"release": "<b>リリース</b> をクリックして、オーダーを現場に渡します。",
+				"flow": "<b>フロー</b> を開くと、作業が図で表示されます。"
 			},
 			"productionFloor": {
 				"list": "作業をタップして開始します。手袋をしたままでも押せる大きなボタンです。"
@@ -39060,7 +42780,8 @@
 				"sections": "依頼した品目、依頼先の仕入先、その回答。"
 			},
 			"purchasingSupplier": {
-				"sections": "仕入先の担当者、品目、発注、ファイル。"
+				"sections": "仕入先の担当者、品目、発注、ファイル。",
+				"portal": "<b>ポータルに招待</b> を使うと、担当者がサインインして、この仕入先の発注書と見積依頼の確認、注文の確認、価格の送信をできるようになります。"
 			},
 			"qualityIssues": {
 				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
@@ -39121,7 +42842,8 @@
 				"new": "<b>新しい商談</b> をクリックして、受注になる前の商談を追跡します。"
 			},
 			"salesPrices": {
-				"new": "顧客別や通貨別の価格には <b>新しい価格表</b> をクリックします。"
+				"new": "顧客別や通貨別の価格には <b>新しい価格表</b> をクリックします。",
+				"rules": "<b>価格ルール</b> を追加すると、顧客、品目、数量ごとに値引きや固定価格を設定できます。新しい見積書と受注の明細に適用されます。"
 			},
 			"salesDashboard": {
 				"tab": "未完了の受注、遅れている明細、今月の出荷。"
@@ -39227,6 +42949,200 @@
 			},
 			"schedulingSettings": {
 				"tab": "稼働時間、休日、計画のルールはここで設定します。"
+			},
+			"maintenanceOee": {
+				"tab": "各作業区が計画時間のうちどれだけ、どの速度で稼働し、良品をいくつ作ったかを示します。",
+				"period": "<b>開始日</b> と <b>終了日</b> で測定する期間を選びます。既定では過去 30 日間が表示されます。",
+				"table": "作業区ごとの <b>時間稼働率</b>、<b>性能稼働率</b>、<b>良品率</b> です。<b>OEE</b> はこの 3 つを掛けた値です。"
+			},
+			"maintenanceTools": {
+				"tab": "工具室が貸し出す工具と、それぞれの現在の所在です。",
+				"new": "<b>工具を追加</b> で工具を工具室に登録します。TL- で始まる番号が付きます。",
+				"where": "<b>所在</b> を <b>貸出中</b> にすると、貸し出しているすべての工具と使用者が表示されます。"
+			},
+			"maintenanceTool": {
+				"lend": "<b>貸し出す</b> で工具をメンバー、外部作業者、製造オーダーに渡します。<b>返却する</b> で受け取ります。",
+				"history": "工具の貸し出しと返却のすべての記録です。新しい順に表示されます。"
+			},
+			"peopleContractors": {
+				"new": "<b>新しい外部作業者</b> をクリックして、拠点で働く人を追加します。",
+				"onSite": "<b>本日入場可</b> を選ぶと、今日入場できる人が表示されます。"
+			},
+			"peopleSuggestions": {
+				"new": "<b>新しいアイデア</b> をクリックしてアイデアを共有します。匿名でも送信できます。",
+				"review": "<b>すべてのアイデア</b> に切り替えると、回答、クローズ、タスクへの変換ができます。"
+			},
+			"peopleContractor": {
+				"page": "スキルとその最終日、入場期間、担当するオーダーと案件です。"
+			},
+			"projectApps": {
+				"frame": "ワークスペース独自のアプリが、このプロジェクトをコンテキストとしてここで開きます。管理者が「設定 → 拡張機能」で追加します。"
+			},
+			"settingsGroups": {
+				"add": "「グループを追加」で、シフトや班など、人の集まりに名前を付けます。",
+				"assign": "タスクの担当者の選択リストでは、グループが一番上に表示されます。ワンクリックで、まだ割り当てられていないグループの全員を追加できます。"
+			},
+			"settingsGetStarted": {
+				"progress": "ほとんどのステップは、ワークスペースの設定を進めると自動でチェックが付きます。最後のステップ（ロールの確認、メンバーの教育、本稼働）は管理者が手動でチェックを付けます。"
+			},
+			"settingsExtensions": {
+				"add": "「拡張機能を追加」で、自分のページをプロジェクトのタブまたはタスクのボタンとして表示します。",
+				"token": "ページは署名付きトークンを、アドレスではなくメッセージで受け取ります。拡張機能を追加したときに表示されるシークレットで検証してください。"
+			},
+			"productionBatches": {
+				"tab": "複数のオーダーの 1 つの作業をまとめて行います。時間は各オーダーに配分されます。",
+				"new": "<b>新しいバッチ</b> をクリックして作業とオーダーを選び、<b>開始</b> と <b>終了</b> をまとめて行います。"
+			},
+			"productionRequests": {
+				"tab": "現場が依頼した資材です。<b>届ける</b> をクリックすると、ラインに移動します。"
+			},
+			"productionAnalysis": {
+				"tab": "オーダー全体で各作業にかかった時間を、計画と比較します。行を開くと、元になったオーダーが表示されます。"
+			},
+			"settingsSignIn": {
+				"idleLock": "画面が使われないまま何分経つと <b>無操作ロック</b> で隠すかを選びます。",
+				"domains": "<b>メールドメイン</b> で会社のドメインを追加し、DNS レコードで所有を証明してから、自動参加をオンにします。"
+			},
+			"settingsOAuthApps": {
+				"register": "<b>アプリを登録</b> すると、ツール用のクライアント ID とシークレットが発行されます。",
+				"endpoints": "これらのアドレスを、アプリの OAuth 設定にコピーします。"
+			},
+			"purchasingBills": {
+				"tab": "仕入請求書はここにあります。「残高照合」に切り替えると、入荷済みで未請求のものと、入荷前に請求されたものを確認できます。",
+				"new": "仕入先からの請求書を発注に対して入力します。入荷済みで未請求のものから明細が入力されます。"
+			},
+			"purchasingBill": {
+				"match": "「照合」は、すべての明細を発注および入荷と照合します。一致した請求書は承認でき、一致しない場合は修正または理由が必要です。",
+				"sections": "仕入先の PDF は「ファイル」に添付します。「履歴」には、請求書を照合、承認、支払済み、無効化した人が表示されます。"
+			},
+			"costingVariance": {
+				"tab": "承認済みの仕入請求書が、入荷時の価格よりどれだけ高かったか、または低かったかを、会社の通貨で示します。"
+			},
+			"planningWorklist": {
+				"tab": "作業リストには、発注、製造、前倒し、後ろ倒し、キャンセルすべきものとその理由が表示されます。1 行または複数行をまとめて適用または却下できます。",
+				"run": "「計画を実行」は、需要と在庫・未完了オーダーを差し引き計算し、提案を更新します。"
+			},
+			"planningPlanned": {
+				"tab": "計画オーダーを確定すると、計画を実行しても維持されます。変更したり、「オーダーを作成」を選んだりすることもできます。"
+			},
+			"planningGrids": {
+				"tab": "品目ごとに、必要数、入庫予定、計画、予定在庫を週単位で示します。セルを選ぶと、数字の内訳が表示されます。"
+			},
+			"planningForecast": {
+				"tab": "週ごとの予想需要を入力するか、「CSV をインポート」を使います。同じ週の受注が予想需要から差し引かれます。",
+				"add": "「品目を追加」で、表に新しい行を追加します。"
+			},
+			"planningOutbound": {
+				"tab": "今後数日間に出荷が必要なものを、使える在庫とともに納期遅れの明細から順に表示します。"
+			},
+			"planningRuns": {
+				"tab": "すべての実行について、日時、実行者、提案の件数を表示します。"
+			},
+			"planningSettings": {
+				"tab": "計画期間、既定のリードタイム、タイムフェンス、夜間実行の設定です。"
+			},
+			"settingsPrinting": {
+				"tabs": "<b>PDF レイアウト</b>、<b>ラベル</b>、<b>プリンター</b>、<b>印刷キュー</b> は、それぞれ別のタブにあります。",
+				"document": "<b>すべての書類（既定）</b> を選ぶと全 PDF の見た目を設定でき、個別の書類を選ぶとその書類だけを変更できます。"
+			},
+			"labelDesigner": {
+				"toolbar": "ラベルに <b>テキスト</b>、<b>フィールド</b>、<b>バーコード</b>、<b>QR コード</b>、<b>線</b>、<b>枠</b> を追加します。",
+				"canvas": "キャンバス上で要素をドラッグします。<b>スナップ</b> がオンの場合は、グリッドや他の要素に揃います。",
+				"preview": "<b>プレビュー</b> で、サンプル値を入れたラベルを PDF で表示します。"
+			},
+			"settingsSignatures": {
+				"kinds": "署名が必要なステップをオンにします。署名のたびに本人のパスワードが求められます。",
+				"image": "署名の画像を <b>アップロード</b> すると、自分が署名する PDF に印刷されます。"
+			},
+			"settingsAutomation": {
+				"new": "<b>新しいルール</b> をクリックすると、NCR、オーダー、案件などに反応するルールを作れます。ルールの <b>キャンバスで開く</b> では、条件、分岐、待機を追加できます。",
+				"templates": "すぐに使える自動化を選び、<b>オンにする</b> をクリックします。",
+				"history": "このメニューを開いて <b>実行履歴を表示</b> を選ぶと、各ステップの確認、失敗した実行の再試行、ルールのオフができます。"
+			},
+			"configurator": {
+				"families": "<b>構成可能な品目</b> は、注文時に質問を表示します。質問とルールは、品目の <b>構成</b> タブで追加します。",
+				"materials": "<b>材料</b> で材質、形状、等級、仕上げ、寸法を追加してから、<b>新しい材料品目</b> をクリックします。",
+				"reviews": "<b>部品表の見直し</b> には、製造部品表の作成後に設計部品表が変更された品目が表示されます。"
+			},
+			"qualityInspections": {
+				"tab": "検査計画は何を検査するかを定めます。検査ロットには、入荷、作業、完成オーダーごとの測定値が記録されます。"
+			},
+			"qualityInspectionsPlan": {
+				"activate": "<b>有効化</b> をクリックすると、このリビジョンの使用を開始します。変更できるのは下書きだけです。"
+			},
+			"qualityInspectionsLot": {
+				"page": "表に測定値を入力して保存し、ロットを合格または不合格にします。"
+			},
+			"serviceContracts": {
+				"new": "新しい契約: 顧客へのサービスの対象範囲、期限、含まれる訪問回数や時間を設定します。",
+				"search": "番号、名前、顧客で契約を検索します。"
+			},
+			"servicePlans": {
+				"new": "新しい計画: 納入機器のサービスを、数か月ごとまたは一定の稼働時間ごとに行います。期日になると案件が作成されます。"
+			},
+			"serviceContract": {
+				"renew": "「更新」で次の契約期間を開始します。この契約の案件は下に一覧表示されます。",
+				"sections": "契約の条件とその履歴です。"
+			},
+			"inventoryUnits": {
+				"new": "<b>新しいユニット</b> をクリックして、保管場所で箱またはパレットの梱包を始めます。専用の番号とラベルが付きます。",
+				"views": "梱包中、締め済み、出庫済みのユニットを切り替えて表示します。"
+			},
+			"inventoryUnit": {
+				"pack": "<b>梱包</b> をクリックしてこの保管場所の在庫をユニットに入れ、<b>ユニットを締める</b> と出庫できるようになります。",
+				"more": "ここから、ユニットの移動、別のユニットへの格納、ラベルの印刷ができます。"
+			},
+			"purchasingReturns": {
+				"tab": "仕入先に返品した品物です。発注で <b>仕入先に返品</b> を選ぶと開始できます。"
+			},
+			"purchasingReturn": {
+				"ship": "<b>返品を出荷</b> をクリックすると、品物が在庫から払い出されます。"
+			},
+			"costingValuation": {
+				"tab": "任意の日の品目別・拠点別の在庫金額です。日付を選ぶか、会計用に「CSV をエクスポート」を使います。"
+			},
+			"trainingMy": {
+				"tab": "受講が必要なコースと、修了したコースです。"
+			},
+			"trainingCourses": {
+				"new": "<b>新しいコース</b> をクリックして、自分たちのページからコースを作成します。",
+				"search": "名前でコースを検索します。"
+			},
+			"trainingCourse": {
+				"tabs": "<b>内容</b> にはページと小テストがあります。<b>割り当て</b> には、受講が必要な人と修了した人が表示されます。"
+			},
+			"trainingLearn": {
+				"page": "ページを読んでから小テストに答え、<b>提出</b> をクリックします。"
+			},
+			"qualityControlPlan": {
+				"page": "受け入れから最終検査まで、この品目のすべての検査を 1 か所で確認できます。"
+			},
+			"qualityDocuments": {
+				"tab": "手順書、指示書、仕様書です。それぞれにリビジョン、承認、閲覧記録があります。",
+				"new": "<b>新しい文書</b> をクリックして文書を書くか、既存のファイルやページを追加します。"
+			},
+			"qualityDocument": {
+				"revision": "ここで下書きを作成し、<b>レビューに提出</b> をクリックします。誰かが承認すると有効になります。"
+			},
+			"qualityRisks": {
+				"tab": "リスク登録簿です。<b>表示</b> を <b>故障モード影響解析（FMEA）</b> にすると、製品や作業で起こりうる故障が表示されます。"
+			},
+			"qualityRisk": {
+				"actions": "各対応はタスクなので、他の仕事と同じように担当者と期限があります。"
+			},
+			"qualityFmea": {
+				"rows": "起こりうる故障ごとに 1 行です。影響度、発生度、検出度を掛けた値が <b>RPN</b> です。高いものから対応してください。"
+			},
+			"qualitySuppliers": {
+				"tab": "仕入先への是正処置要求です。<b>表示</b> を <b>スコアカード</b> にすると、仕入先を比較できます。"
+			},
+			"qualityScar": {
+				"request": "何が問題だったかを説明し、仕入先に回答してもらう項目を選びます。",
+				"link": "<b>リンクを送信</b> で、仕入先がアカウントなしで回答できるページを作成します。",
+				"decide": "回答を承認するか、メモを付けて差し戻し、もう一度回答してもらいます。"
+			},
+			"qualitySpc": {
+				"tab": "検査計画で測定するすべての項目の管理図です。確認が必要な点には印が付きます。"
 			}
 		}
 	},
@@ -39305,6 +43221,1073 @@
 				"open": "工場ダッシュボードを開く",
 				"hint": "各ページでは、初めて開いたときにいくつかのヒントが表示されます。「ヘルプ → このページのヒントを表示」でもう一度表示できます。"
 			}
+		}
+	},
+	"supplierPortal": {
+		"title": "仕入先ポータル",
+		"nav": {
+			"label": "仕入先ポータル",
+			"back": "すべての書類",
+			"signOut": "サインアウト"
+		},
+		"signIn": {
+			"title": "サインイン",
+			"description": "お客様から招待を受けたメールアドレスと、ご自身で設定したパスワードを使ってください。",
+			"email": "メールアドレス",
+			"password": "パスワード",
+			"submit": "サインイン",
+			"refused": "メールアドレスまたはパスワードが正しくないか、アカウントが一時的にロックされています。",
+			"forgot": "パスワードをお忘れの場合は、お取引先の担当者に新しい招待の送信を依頼してください。",
+			"chooseTitle": "会社を選択",
+			"chooseDescription": "このメールアドレスでは、複数の会社のポータルにアクセスできます。どの会社を開きますか？",
+			"back": "戻る"
+		},
+		"accept": {
+			"title": "パスワードを設定",
+			"resetTitle": "新しいパスワードを設定",
+			"description": "{{company}} の仕入先ポータル用です（仕入先名: {{supplier}}）。",
+			"password": "パスワード",
+			"again": "パスワード（確認）",
+			"hint_other": "{{count}} 文字以上。",
+			"tooShort_other": "{{count}} 文字以上で入力してください。",
+			"mismatch": "パスワードが一致しません。",
+			"submit": "保存してポータルを開く",
+			"gone": "この招待リンクは使えなくなりました。新しいリンクを依頼してください。"
+		},
+		"home": {
+			"signedInAs": "{{name}} としてサインイン中",
+			"intro": "{{company}} からの書類"
+		},
+		"tabs": {
+			"orders": "注文",
+			"quotes": "見積依頼",
+			"correctiveActions": "是正処置",
+			"documents": "書類"
+		},
+		"orders": {
+			"empty": "発注書はまだありません。",
+			"toConfirm": "要確認",
+			"ordered": "発注日 {{date}}",
+			"promised": "回答納期 {{date}}",
+			"required": "希望納期 {{date}}",
+			"status": {
+				"open": "未完了",
+				"partlyReceived": "一部受領済み",
+				"received": "受領済み",
+				"closed": "完了"
+			}
+		},
+		"quotes": {
+			"empty": "見積依頼はまだありません。",
+			"due": "回答期限 {{date}}",
+			"status": {
+				"open": "価格の回答待ち",
+				"submitted": "送信済み",
+				"declined": "辞退",
+				"closed": "締め切り済み"
+			}
+		},
+		"correctiveActions": {
+			"empty": "是正処置はありません。",
+			"due": "期限 {{date}}",
+			"status": {
+				"open": "未回答",
+				"answered": "回答済み",
+				"closed": "完了"
+			}
+		},
+		"documents": {
+			"empty": "書類はまだありません。",
+			"order": "発注書",
+			"quote": "見積依頼",
+			"revision": "リビジョン {{revision}}",
+			"download": "PDF をダウンロード",
+			"downloadNamed": "{{name}} をダウンロード",
+			"downloadError": "PDF をダウンロードできませんでした。もう一度お試しください。"
+		},
+		"errors": {
+			"tooMany": "試行回数が多すぎます。1 分ほど待ってからもう一度お試しください。",
+			"generic": "うまくいきませんでした。もう一度お試しください。",
+			"list": "リストを読み込めませんでした。",
+			"retry": "もう一度試す"
+		}
+	},
+	"printing": {
+		"title": "印刷",
+		"description": "PDF レイアウト、ラベルデザイン、ネットワーク上のラベルプリンター。",
+		"keywords": "PDF, レイアウト, ロゴ, ヘッダー, フッター, ラベル, バーコード, QR コード, ZPL, プリンター, 印刷キュー",
+		"readOnly": "印刷の設定を変更できるのは管理者のみです。",
+		"noAccess": "印刷の設定にアクセスする権限がありません。",
+		"loading": "読み込み中…",
+		"loadFailed": "読み込めませんでした。もう一度お試しください。",
+		"saveFailed": "保存できませんでした。もう一度お試しください。",
+		"save": "保存",
+		"cancel": "キャンセル",
+		"tabs": {
+			"pdf": "PDF レイアウト",
+			"labels": "ラベル",
+			"printers": "プリンター",
+			"queue": "印刷キュー"
+		},
+		"audit": {
+			"printerCreated": "プリンターを追加しました",
+			"printerUpdated": "プリンターを変更しました",
+			"printerDeleted": "プリンターを削除しました",
+			"settingsChanged": "プリンターの許可リストを変更しました",
+			"labelTemplateChanged": "ラベルデザインを変更しました",
+			"pdfTemplateChanged": "PDF レイアウトを変更しました"
+		},
+		"kinds": {
+			"item": "品目",
+			"lot": "ロット",
+			"serial": "シリアル番号",
+			"bin": "保管場所",
+			"handling_unit": "ハンドリングユニット",
+			"shipping": "出庫"
+		},
+		"fields": {
+			"number": "番号",
+			"revision": "リビジョン",
+			"name": "名前",
+			"description": "説明",
+			"unit": "単位",
+			"today": "今日の日付",
+			"item_number": "品目番号",
+			"item_name": "品目名",
+			"manufactured_on": "製造日",
+			"expires_on": "使用期限",
+			"supplier_lot": "仕入先ロット",
+			"code": "コード",
+			"site": "拠点",
+			"type": "種類",
+			"contents": "内容",
+			"destination": "送り先",
+			"partner": "顧客または仕入先",
+			"reference": "参照番号",
+			"carrier": "運送会社",
+			"tracking": "追跡番号",
+			"date": "日付"
+		},
+		"pdf": {
+			"title": "PDF レイアウト",
+			"description": "見積書、発注書、工程管理票などの PDF の見た目です。すべての書類の見た目を設定してから、必要に応じて個別の書類を変更します。",
+			"document": "書類",
+			"allDocuments": "すべての書類（既定）",
+			"own": "専用レイアウト",
+			"defaultHint": "専用レイアウトのない書類には、このレイアウトが使われます。",
+			"ownHint": "この書類には専用レイアウトがあります。",
+			"inheritsHint": "ここで変更を保存するまで、この書類には既定のレイアウトが使われます。",
+			"previewTitle": "PDF プレビュー",
+			"previewOf": "{{record}} でプレビュー",
+			"previewSample": "サンプルデータでプレビュー",
+			"previewAdmins": "レイアウトをプレビューできるのは管理者です。",
+			"previewFailed": "プレビューを作成できませんでした。",
+			"refresh": "プレビューを更新",
+			"logo": "ロゴ",
+			"logoAlt": "PDF のロゴ",
+			"noLogo": "ロゴなし",
+			"addLogo": "ロゴを追加",
+			"replaceLogo": "置き換える",
+			"removeLogo": "ロゴを削除",
+			"logoHint": "PNG または JPEG、512 KB まで。既定のレイアウトで設定すると、すべての書類に使われます。",
+			"logoSaved": "ロゴを保存しました",
+			"logoType": "PNG または JPEG の画像を選んでください。",
+			"logoTooBig": "画像が 512 KB を超えています。",
+			"showLogo": "ロゴを表示",
+			"accent": "色",
+			"accents": {
+				"slate": "スレート",
+				"green": "緑",
+				"blue": "青",
+				"teal": "ティール",
+				"purple": "紫",
+				"red": "赤",
+				"amber": "アンバー"
+			},
+			"font": "書体",
+			"fonts": {
+				"sans": "サンセリフ",
+				"serif": "セリフ",
+				"mono": "等幅"
+			},
+			"fontHint": "セリフと等幅はラテン文字のテキストに適用されます。その他の文字は専用の書体のままです。",
+			"header": "ヘッダーの文字",
+			"headerPlaceholder": "会社名、住所、電話番号",
+			"footer": "フッターの文字",
+			"footerPlaceholder": "本社所在地、税務番号",
+			"sections": "セクション",
+			"columns": "表の列",
+			"reset": "既定のレイアウトを使う",
+			"resetDone": "この書類は既定のレイアウトに戻りました",
+			"saved": "レイアウトを保存しました",
+			"open": "プレビューを開く",
+			"discardTitle": "変更を破棄しますか？",
+			"discardDescription": "このレイアウトには、まだ保存されていない変更があります。別の書類を開くと失われます。",
+			"discard": "変更を破棄",
+			"keepEditing": "編集を続ける"
+		},
+		"labels": {
+			"title": "ラベルデザイン",
+			"description": "品目、ロット、シリアル番号、保管場所、ハンドリングユニット、出庫のラベルです。種類ごとに既定のデザインで印刷され、自分で作るまでは標準のデザインが使われます。",
+			"new": "新しいデザイン",
+			"newTitle": "新しいラベルデザイン",
+			"newDescription": "種類に応じた標準レイアウトから始めて、キャンバス上で変更します。",
+			"create": "作成して開く",
+			"kind": "ラベルの対象",
+			"name": "名前",
+			"stock": "ラベルのサイズ",
+			"stockHint": "サイズはデザイナーで変更できます。",
+			"size": "{{w}} × {{h}} mm",
+			"default": "既定",
+			"empty": "ラベルデザインはまだありません",
+			"emptyHint": "独自のデザインを作るまでは、標準レイアウトでラベルが印刷されます。"
+		},
+		"designer": {
+			"title": "ラベルデザイン",
+			"description": "{{kind}}のラベルです。キャンバス上で要素をドラッグすると、グリッドや他の要素に揃います。",
+			"back": "印刷",
+			"notFound": "このラベルデザインは存在しないか、削除されました。",
+			"loadFailed": "ラベルデザインを読み込めませんでした。",
+			"toolbar": "ラベルに追加",
+			"add": {
+				"text": "テキスト",
+				"field": "フィールド",
+				"barcode": "バーコード",
+				"qr": "QR コード",
+				"line": "線",
+				"box": "枠"
+			},
+			"types": {
+				"text": "テキスト",
+				"field": "フィールド",
+				"barcode": "バーコード",
+				"qr": "QR コード",
+				"line": "線",
+				"box": "枠"
+			},
+			"snap": "スナップ",
+			"canvas": "ラベルのキャンバス",
+			"canvasHint": "要素を選択して変更します。矢印キーで 1 mm（Shift を押しながらで 5 mm）移動し、Delete キーで削除します。",
+			"properties": "プロパティ",
+			"labelProperties": "ラベル",
+			"name": "名前",
+			"kind": "ラベルの対象",
+			"width": "幅（mm）",
+			"height": "高さ（mm）",
+			"isDefault": "この種類の既定のデザイン",
+			"selectHint": "変更するには、キャンバス上の要素を選択してください。",
+			"x": "左（mm）",
+			"y": "上（mm）",
+			"w": "幅（mm）",
+			"h": "高さ（mm）",
+			"field": "表示内容",
+			"text": "テキスト",
+			"textHint": "フィールド名を波括弧で囲むと、その値が印刷されます（例: {number}）。",
+			"size": "サイズ（pt）",
+			"align": "配置",
+			"alignLeft": "左",
+			"alignCenter": "中央",
+			"alignRight": "右",
+			"bold": "太字",
+			"thickness": "太さ（mm）",
+			"removeElement": "要素を削除",
+			"tooMany": "1 枚のラベルに配置できる要素は最大 60 個です。",
+			"preview": "プレビュー",
+			"previewTitle": "ラベルのプレビュー",
+			"previewFailed": "プレビューを作成できませんでした。",
+			"save": "保存",
+			"saved": "ラベルデザインを保存しました",
+			"saveFailed": "ラベルデザインを保存できませんでした。",
+			"delete": "デザインを削除",
+			"deleteTitle": "このラベルデザインを削除しますか？",
+			"deleteDescription": "{{name}} を削除します。この種類のラベルは、別の既定のデザインまたは標準レイアウトで印刷されます。",
+			"deleted": "ラベルデザインを削除しました",
+			"deleteFailed": "ラベルデザインを削除できませんでした。"
+		},
+		"printers": {
+			"title": "プリンター",
+			"description": "ZPL に対応した、ネットワーク上のラベルプリンターです。Margaya がラベルを直接送信するため、何もインストールする必要はありません。",
+			"add": "プリンターを追加",
+			"addTitle": "プリンターを追加",
+			"editTitle": "プリンターを変更",
+			"formDescription": "プリンターの場所と、印刷するラベルを設定します。アドレスは下の許可リストに含まれている必要があります。",
+			"name": "名前",
+			"host": "アドレス",
+			"port": "ポート",
+			"dpi": "解像度（dpi）",
+			"site": "拠点",
+			"anySite": "すべての拠点",
+			"workCenter": "作業区",
+			"anyWorkCenter": "すべての作業区",
+			"kinds": "印刷するラベル",
+			"kindsHint": "何もチェックしない場合: すべての種類。",
+			"active": "オン",
+			"badPort": "ポートは 1〜65535 の数字で入力してください。",
+			"saved": "プリンターを保存しました",
+			"test": "テスト",
+			"testSent": "テストラベルを送信しました",
+			"testFailed": "テストラベルを送信できませんでした。",
+			"edit": "{{name}} を変更",
+			"remove": "{{name}} を削除",
+			"removeTitle": "このプリンターを削除しますか？",
+			"removeDescription": "{{name}} を削除します。過去の印刷ジョブは印刷キューに残ります。",
+			"removeConfirm": "プリンターを削除",
+			"removed": "プリンターを削除しました",
+			"off": "オフ",
+			"notAllowed": "許可されていないアドレス",
+			"wholeWorkspace": "ワークスペース全体",
+			"allLabels": "すべてのラベル",
+			"empty": "プリンターはまだありません",
+			"emptyHint": "プリンターがない場合、ラベルは PDF ファイルとしてダウンロードされ、自分で印刷できます。",
+			"hostRefused": "このサーバーは、このアドレスには印刷しません。ネットワーク上のプリンター自体のアドレスを使ってください。",
+			"portRefused": "このサーバーは、このポートには印刷しません。9100〜9109 のポートを使うか、サーバーの管理者に問い合わせてください。"
+		},
+		"allowList": {
+			"title": "許可するプリンターのアドレス",
+			"description": "Margaya はこれらのアドレスにのみ接続します。そのため、プリンターの設定からネットワーク上の他の機器に接続されることはありません。",
+			"label": "アドレス",
+			"hint": "1 行に 1 つ: ホスト名または IP アドレス（ポート 9100）、または host:port の形式（ポートは 9100〜9109）。サーバーの管理者は、他のポートも許可できます。",
+			"saved": "許可リストを保存しました",
+			"invalid": "ホスト名でも IP アドレスでもないアドレスが含まれています。",
+			"hostRefused": "このサーバーは、これらのアドレスのいずれかには印刷しません。ネットワーク上のプリンター自体のアドレスを使ってください。",
+			"portRefused": "このサーバーは、これらのポートのいずれかには印刷しません。9100〜9109 のポートを使うか、サーバーの管理者に問い合わせてください。"
+		},
+		"queue": {
+			"title": "印刷キュー",
+			"description": "過去 30 日間にプリンターへ送信したラベルです。失敗したものは、プリンターが復旧したらもう一度送信してください。",
+			"empty": "まだ何も印刷されていません",
+			"emptyHint": "プリンターに送信したラベルがここに表示されます。",
+			"copies_other": "{{count}} 部",
+			"retry": "もう一度送信",
+			"resent": "ラベルを送信しました",
+			"retryFailed": "ラベルをもう一度送信できませんでした。",
+			"status": {
+				"queued": "待機中",
+				"sending": "送信中",
+				"printed": "印刷済み",
+				"failed": "失敗"
+			},
+			"ownDescription": "過去 30 日間にあなたがプリンターへ送信したラベルです。失敗したものは、プリンターが復旧したらもう一度送信してください。",
+			"ownEmptyHint": "あなたがプリンターに送信したラベルがここに表示されます。"
+		},
+		"print": {
+			"button": "ラベルを印刷",
+			"title": "ラベルを印刷",
+			"description": "ラベルをプリンターに送信するか、PDF としてダウンロードします。",
+			"noPrinterHint": "このラベル用のプリンターが設定されていません。PDF としてダウンロードし、自分で印刷してください。",
+			"design": "デザイン",
+			"standardDesign": "標準レイアウト",
+			"printer": "プリンター",
+			"downloadPdf": "PDF をダウンロード",
+			"copies": "部数",
+			"print": "印刷",
+			"sent": "{{printer}} にラベルを送信しました",
+			"downloadFailed": "ラベルをダウンロードできませんでした。"
+		},
+		"errors": {
+			"HOST_NOT_ALLOWED": "このアドレスはプリンターの許可リストにありません。",
+			"PRINTER_UNAVAILABLE": "プリンターがオフになっているか、削除されました。",
+			"NO_PRINTER": "このラベル用のプリンターが設定されていません。代わりに PDF としてダウンロードしてください。",
+			"other": "ラベルをプリンターに送信できませんでした。",
+			"PRINTER_UNREACHABLE": "プリンターに接続できませんでした。アドレスと、プリンターの電源と接続を確認してください。"
+		},
+		"changedElsewhere": "編集中に、他の人がこれを変更しました。保存すると、その変更は上書きされます。"
+	},
+	"signatures": {
+		"title": "電子署名",
+		"keywords": "電子署名, 署名, サイン, 承認, リリース, パスワード, 監査証跡",
+		"audit": {
+			"signed": "レコードに署名しました",
+			"settingsChanged": "署名が必要な場所を変更しました"
+		},
+		"meanings": {
+			"approved": "承認",
+			"reviewed": "確認",
+			"released": "リリース"
+		},
+		"kinds": {
+			"change_request": "変更依頼のリリース",
+			"change_requestHint": "変更依頼のリリースには、リリースする人の署名が必要になります。",
+			"work_instruction": "作業指示書の公開",
+			"work_instructionHint": "新しいバージョンの公開には署名が必要になります。",
+			"controlled_document": "管理文書の承認",
+			"controlled_documentHint": "文書のバージョンの承認には署名が必要になります。",
+			"inspection_review": "検査の審査",
+			"inspection_reviewHint": "検査結果の審査には署名が必要になります。",
+			"supplier_bill": "仕入請求書の承認",
+			"supplier_billHint": "仕入請求書の支払い承認には署名が必要になります。"
+		},
+		"settings": {
+			"title": "電子署名",
+			"description": "重要なステップの前に、パスワードの再入力と署名の意味の選択を求めます。各署名には、署名者、日時、理由、レコードのフィンガープリントが記録されます。",
+			"whereTitle": "署名が必要な場所",
+			"whereDescription": "最初はすべてオフです。オンにすると、そのステップで本人のパスワードと署名の意味が求められ、署名はレコードとその PDF に表示されます。",
+			"readOnly": "署名が必要な場所を変更できるのは管理者のみです。",
+			"loading": "読み込み中…",
+			"loadFailed": "署名の設定を読み込めませんでした。",
+			"saveFailed": "保存できませんでした。もう一度お試しください。",
+			"turnedOn": "署名をオンにしました",
+			"turnedOff": "署名をオフにしました",
+			"noKinds": "署名の対象はまだありません",
+			"noKindsHint": "変更依頼、作業指示書、品質文書、仕入請求書のアプリをオンにすると、それぞれで署名を使えるようになります。"
+		},
+		"image": {
+			"title": "あなたの署名画像",
+			"description": "手書きの署名の画像です。署名した PDF で名前の横に印刷されます。変更できるのは自分だけです。",
+			"label": "署名画像",
+			"hint": "PNG または JPEG、256 KB まで。白い背景に濃い色の署名が最もきれいに印刷されます。",
+			"none": "画像なし",
+			"alt": "あなたの署名",
+			"upload": "アップロード",
+			"replace": "置き換える",
+			"remove": "画像を削除",
+			"saved": "署名画像を保存しました",
+			"removed": "署名画像を削除しました",
+			"saveFailed": "保存できませんでした。もう一度お試しください。",
+			"loadFailed": "署名画像を読み込めませんでした。",
+			"wrongType": "PNG または JPEG の画像を選んでください。",
+			"tooBig": "画像が 256 KB を超えています。"
+		},
+		"dialog": {
+			"title": "電子署名",
+			"description": "{{name}} として署名します。確認のためパスワードを入力してください。名前、日時、署名の意味、レコードのフィンガープリントが記録されます。",
+			"meaning": "署名の意味",
+			"meaningIs": "署名の意味: {{meaning}}",
+			"password": "パスワード",
+			"comment": "コメント（任意）",
+			"sign": "署名する",
+			"cancel": "キャンセル"
+		},
+		"list": {
+			"title": "署名",
+			"loadFailed": "署名を読み込めませんでした。",
+			"hashHint": "署名した内容のフィンガープリント: {{hash}}"
+		},
+		"errors": {
+			"invalid": "パスワードが正しくありません。署名は行われませんでした。",
+			"required": "このステップには電子署名が必要です。",
+			"meaning": "署名の意味を選んでください。",
+			"noPassword": "アカウントにパスワードがありません。署名するには「アカウント → セキュリティ」で設定してください。",
+			"sessionRequired": "署名するにはサインインしてください。API キーや接続済みのツールでは署名できません。",
+			"tooMany": "試行回数が多すぎます。1 分ほど待ってからもう一度お試しください。",
+			"settingsFailed": "署名が必要かどうかを確認できませんでした。",
+			"retry": "もう一度試す"
+		}
+	},
+	"configurator": {
+		"title": "コンフィギュレーター",
+		"tabs": {
+			"configure": "構成",
+			"engineering": "設計"
+		},
+		"actions": {
+			"cancel": "キャンセル",
+			"save": "保存",
+			"edit": "編集",
+			"delete": "削除",
+			"editNamed": "{{name}} を編集",
+			"deleteNamed": "{{name}} を削除"
+		},
+		"errors": {
+			"generic": "うまくいきませんでした。もう一度お試しください。",
+			"load": "読み込めませんでした。もう一度お試しください。"
+		},
+		"answers": {
+			"noQuestions": "この品目にはまだ質問がありません。",
+			"between": "{{min}}〜{{max}}",
+			"atLeast": "{{min}} 以上",
+			"atMost": "{{max}} 以下",
+			"choose": "選択…"
+		},
+		"groups": {
+			"title": "グループ",
+			"other": "その他の質問",
+			"new": "新しいグループ",
+			"add": "グループを追加",
+			"deleteDescription": "グループ内の質問は、グループなしで残ります。"
+		},
+		"result": {
+			"bom": "材料",
+			"noLines": "材料はありません。",
+			"leftOut": "除外: {{names}}",
+			"routing": "作業",
+			"noSteps": "作業はありません。",
+			"minutes": "段取り {{setup}} 分、加工 {{run}} 分",
+			"stepsLeftOut": "除外された作業: {{names}}",
+			"price": "価格の変更: {{amount}} {{currency}}"
+		},
+		"configure": {
+			"notConfigurable": "この品目は構成できなくなりました。",
+			"noMethod": "この品目には有効な製造方法がないため、まだ構成できるものがありません。",
+			"result": "この回答による結果",
+			"apply": "適用"
+		},
+		"family": {
+			"emptyTitle": "まだ構成可能ではありません",
+			"emptyDescription": "この品目を構成可能にすると、注文時に質問が表示されます。回答に応じて、ルールが材料、作業、価格を決めます。",
+			"onlyMade": "構成可能にできるのは、製造する品目だけです。",
+			"enabled": "品目を構成可能にしました。",
+			"enable": "構成可能にする",
+			"noMethod": "先に品目の製造方法を設定してください。ルールはその明細と作業から選びます。",
+			"stop": "構成をやめる",
+			"stopTitle": "この品目の構成をやめますか？",
+			"stopDescription": "質問とルールが削除されます。すでに構成した製造オーダーと見積明細は、そのまま残ります。"
+		},
+		"parameters": {
+			"title": "質問",
+			"add": "質問を追加",
+			"empty": "質問はまだありません。「長さ」や「材質」など、最初の質問を追加してください。",
+			"deleteDescription": "この質問を使うルールは、変更するまで動作しなくなります。",
+			"editTitle": "質問を編集",
+			"addTitle": "質問を追加",
+			"description": "品目の注文時に尋ねる内容です。",
+			"label": "質問",
+			"labelPlaceholder": "長さ（mm）",
+			"key": "キー",
+			"keyHint": "ルールで回答を参照するときの名前です（例: length_mm）。",
+			"type": "回答の種類",
+			"group": "グループ",
+			"noGroup": "グループなし",
+			"options": "選択肢",
+			"optionsHint": "1 行に 1 つの選択肢を入力します。",
+			"min": "最小",
+			"max": "最大",
+			"unit": "単位",
+			"defaultValue": "既定の回答",
+			"yesNo": "はい / いいえ",
+			"required": "回答を必須にする",
+			"types": {
+				"number": "数値",
+				"choice": "選択",
+				"boolean": "はい / いいえ"
+			},
+			"help": "ヘルプテキスト",
+			"helpHint": "質問の下に表示されます。"
+		},
+		"rules": {
+			"title": "ルール",
+			"add": "ルールを追加",
+			"empty": "ルールはまだありません。ルールで材料、作業、価格、許可する回答を決めます。",
+			"deleteDescription": "すでに作成した構成はそのまま残ります。",
+			"editTitle": "ルールを編集",
+			"addTitle": "ルールを追加",
+			"description": "ルールは回答に対して実行されます。条件のあるルールは、条件を満たす場合にのみ適用されます。",
+			"kind": "ルールで決める内容",
+			"label": "名前",
+			"component": "材料明細",
+			"chooseComponent": "明細を選択",
+			"noLines": "製造方法に明細がありません。",
+			"operation": "作業",
+			"chooseOperation": "作業を選択",
+			"noSteps": "製造方法に作業がありません。",
+			"parameter": "質問",
+			"chooseParameter": "質問を選択",
+			"whenPlaceholder": "material = \"鋼\"",
+			"valuePlaceholder": "length_mm / 1000",
+			"options": "許可する選択肢",
+			"message": "許可されない回答のときのメッセージ",
+			"help": "質問のキーを使います: {{keys}}。例: length_mm >= 500 and material = \"鋼\"。",
+			"kinds": {
+				"line": "材料明細と数量",
+				"operation": "作業とその時間",
+				"price": "価格の変更",
+				"allowed": "許可する回答"
+			},
+			"fields": {
+				"when": "適用条件",
+				"quantity": "数量",
+				"amount": "金額",
+				"setup": "段取り時間（分）",
+				"run": "加工時間（分）",
+				"min": "最小",
+				"max": "最大"
+			},
+			"priceHidden": "このルールは、販売価格を閲覧できる人にだけ表示されます。"
+		},
+		"test": {
+			"title": "テスト",
+			"reset": "リセット",
+			"empty": "質問に答えると、結果が表示されます。"
+		},
+		"materials": {
+			"itemTitle": "材料",
+			"noProperties": "材料の属性はまだありません。管理者が「コンフィギュレーター → 材料」で追加します。",
+			"none": "なし",
+			"saved": "材料を保存しました。",
+			"suggested": "パターンによる推奨番号: {{number}}",
+			"add": "属性を追加",
+			"addTitle": "材料の属性を追加",
+			"editTitle": "{{name}} を編集",
+			"dialogDescription": "材質、形状、等級、仕上げ、寸法で材料品目を表します。コードは材料番号に使われます。",
+			"kind": "属性",
+			"anyParent": "すべて",
+			"name": "名前",
+			"code": "コード",
+			"codeHint": "10 文字までの短いコードです。材料番号に使われます。",
+			"archive": "アーカイブ（既存の品目には残り、新しい品目では選べません）",
+			"archived": "アーカイブ済み",
+			"deleteDescription": "品目で使われている属性は削除できません。代わりにアーカイブしてください。",
+			"intro": "材質、形状、等級、仕上げ、寸法で材料品目を表します。等級と仕上げは材質に、寸法は形状に属します。",
+			"emptyTitle": "材料の属性はまだありません",
+			"emptyDescription": "まず「鋼」などの材質を追加し、次に形状、等級、寸法を追加してください。",
+			"noneOfKind": "まだありません。",
+			"newItem": "新しい材料品目",
+			"newItemTitle": "新しい材料品目",
+			"newItemDescription": "属性を選んでください。番号は、品目の設定にある材料番号のパターンに従います。",
+			"itemName": "名前",
+			"itemNamePlaceholder": "空のままにすると、属性から作成されます",
+			"createItem": "品目を作成",
+			"itemCreated": "{{number}} を作成しました。",
+			"kinds": {
+				"substance": "材質",
+				"form": "形状",
+				"grade": "等級",
+				"finish": "仕上げ",
+				"dimension": "寸法"
+			}
+		},
+		"settings": {
+			"title": "材料番号",
+			"description": "新しい材料品目の番号の付け方です。",
+			"pattern": "材料番号のパターン",
+			"patternHint": "{substance}、{form}、{grade}、{finish}、{dimension} と、その間に入れる文字を使います。空の場合: 材料品目には次の品目番号が付きます。",
+			"saved": "パターンを保存しました。"
+		},
+		"ebom": {
+			"title": "設計部品表",
+			"add": "明細を追加",
+			"addTitle": "設計部品表の明細を追加",
+			"editTitle": "{{name}} を編集",
+			"dialogDescription": "設計側の部品表です。製造部品表はここから作成されます。",
+			"component": "部品",
+			"quantity": "数量",
+			"reference": "参照番号",
+			"note": "メモ",
+			"action": "製造部品表での扱い",
+			"actionHelp": "ファントム: 部品の代わりに、その部品の設計部品表の明細が入ります。除外: 部品は製造部品表に入りません。",
+			"lineType": "明細の種類",
+			"empty": "設計部品表はまだありません。明細を追加するか、製造方法から始めてください。",
+			"startFromMethod": "製造方法から始める",
+			"started": "製造方法から明細をコピーしました。",
+			"build": "製造部品表を作成",
+			"built": "製造部品表を、新しい製造方法の下書きとして作成しました。",
+			"reviewNeeded": "製造部品表の作成後に設計部品表が変更されました。下の比較を確認してください。",
+			"markReviewed": "確認済みにする",
+			"reviewedDone": "確認済みにしました。",
+			"deleteDescription": "設計部品表から明細を削除します。",
+			"actions": {
+				"keep": "そのまま",
+				"phantom": "ファントム",
+				"leave_out": "除外"
+			},
+			"lineTypes": {
+				"none": "通常",
+				"sub_assembly": "サブアセンブリ",
+				"kit": "キット",
+				"bought": "購入品",
+				"stock": "在庫から"
+			},
+			"compare": {
+				"title": "設計部品表と製造部品表（バージョン {{version}}）の比較",
+				"component": "部品",
+				"ebom": "設計",
+				"mbom": "製造",
+				"status": "違い",
+				"same": "同じ",
+				"quantity": "数量が異なる",
+				"onlyEbom": "設計のみ",
+				"onlyMbom": "製造のみ"
+			}
+		},
+		"formula": {
+			"title": "配合",
+			"empty": "この品目を配合にすると、バッチに応じて原料の量を計算し、連産品と副産物を追加できます。",
+			"emptyReadOnly": "この品目は配合ではありません。",
+			"batchSize": "バッチサイズ",
+			"batchInvalid": "0 より大きいバッチサイズを入力してください。",
+			"make": "配合にする",
+			"stop": "配合をやめる",
+			"stopTitle": "配合の使用をやめますか？",
+			"stopDescription": "バッチサイズと、連産品・副産物が削除されます。製造方法は残ります。",
+			"scaleTo": "換算する数量",
+			"methodVersion": "製造方法バージョン {{version}}",
+			"ingredients": "原料",
+			"noIngredients": "製造方法にはまだ明細がありません。",
+			"outputs": "連産品と副産物",
+			"noOutputs": "なし。",
+			"perBatch": "1 バッチあたり {{quantity}}",
+			"addOutput": "連産品または副産物を追加",
+			"addOutputTitle": "連産品または副産物を追加",
+			"addOutputDescription": "この品目のほかに、各バッチからできるものです。製造オーダーで入庫します。",
+			"outputItem": "品目",
+			"kind": "種類",
+			"quantityPerBatch": "1 バッチあたりの数量",
+			"kinds": {
+				"co_product": "連産品",
+				"by_product": "副産物"
+			},
+			"batches_other": "{{count}} バッチ",
+			"deleteOutputDescription": "新しい製造オーダーでは、これが産出予定に含まれなくなります。すでに含まれている製造オーダーにはそのまま残ります。"
+		},
+		"compliance": {
+			"title": "コンプライアンス",
+			"export": "CSV をエクスポート",
+			"declare": "申告を追加",
+			"declareTitle": "申告を追加",
+			"editTitle": "申告を編集",
+			"declareDescription": "この品目について、自社または仕入先が規制に対して申告した内容を記録します。",
+			"regulation": "規制",
+			"status": "ステータス",
+			"supplier": "申告者",
+			"ownDeclaration": "自社の申告",
+			"exemption": "適用除外",
+			"validUntilLabel": "有効期限",
+			"validUntil": "{{date}} まで有効",
+			"documentUrl": "文書のリンク",
+			"note": "メモ",
+			"substances": "含有物質",
+			"part": "部品",
+			"source": "申告元",
+			"declarations": "申告",
+			"noDeclarations": "この品目の申告はまだありません。",
+			"deleteDescription": "申告を削除します。集計では、この部品は再び「不明」として扱われます。",
+			"truncated": "部品表が大きいため、最初の数階層のみ表示しています。",
+			"regulations": {
+				"rohs": "RoHS",
+				"reach": "REACH",
+				"conflict_minerals": "紛争鉱物"
+			},
+			"statuses": {
+				"compliant": "適合",
+				"exempt": "適用除外",
+				"not_compliant": "不適合",
+				"unknown": "不明"
+			},
+			"sources": {
+				"item": "品目の申告",
+				"supplier_item": "この品目の仕入先",
+				"supplier": "仕入先",
+				"components": "構成部品",
+				"none": "申告なし"
+			},
+			"alreadyDeclared": "この品目には、すでにこの申告があります。この画面を閉じて、一覧から編集してください。",
+			"ppm": "ppm",
+			"ppmOf": "{{name}}、含有量（ppm）",
+			"ppmInvalid": "各含有量は、0 から {{max}} ppm までの数値（小数点以下 3 桁まで）で入力してください。"
+		},
+		"substances": {
+			"add": "物質を追加",
+			"addTitle": "物質を追加",
+			"editTitle": "{{name}} を編集",
+			"dialogDescription": "RoHS の鉛など、規制で制限されている物質です。",
+			"name": "名前",
+			"casNumber": "CAS 番号",
+			"deleteDescription": "申告で使われている物質は削除できません。代わりにアーカイブしてください。",
+			"intro": "申告で指定できる規制対象の物質を、規制ごとに管理します。",
+			"emptyTitle": "物質はまだありません",
+			"emptyDescription": "鉛やカドミウムなど、顧客から問い合わせのある物質を追加してください。"
+		},
+		"order": {
+			"title": "構成内容",
+			"configure": "構成",
+			"change": "回答を変更",
+			"clear": "構成をクリア",
+			"clearTitle": "構成をクリアしますか？",
+			"clearDescription": "下書きは、品目の有効な製造方法に戻ります。",
+			"empty": "構成されていません。オーダーを構成すると、回答に応じて材料と作業が設定されます。",
+			"applied": "回答に応じて材料と作業を設定しました。",
+			"dialogTitle": "{{name}} を構成",
+			"dialogDescription": "回答に応じて、このオーダーの材料と作業が設定されます。同じ回答には同じ結果が再利用されます。"
+		},
+		"outputs": {
+			"title": "連産品と副産物",
+			"received": "{{expected}} {{unit}} 中 {{received}} 入庫済み",
+			"receive": "入庫",
+			"receiveTitle": "{{name}} を入庫",
+			"receiveDescription": "この製造オーダーから、数量を在庫に計上します。",
+			"quantity": "数量（{{unit}}）",
+			"quantityInvalid": "0 より大きい数量を入力してください。",
+			"receivedDone": "在庫に入庫しました。"
+		},
+		"quote": {
+			"title": "構成済みの明細",
+			"configure": "構成",
+			"change": "回答を変更",
+			"notConfigured": "まだ構成されていません。",
+			"applied": "構成を保存しました。価格は変更されていません。",
+			"appliedPriced": "構成を保存し、明細の価格を設定しました。",
+			"dialogTitle": "{{name}} を構成",
+			"dialogDescription": "回答に応じて、この明細の内容と価格の変更が決まります。同じ回答には同じ結果が再利用されます。"
+		},
+		"page": {
+			"tabs": {
+				"families": "構成可能な品目",
+				"materials": "材料",
+				"substances": "規制物質",
+				"reviews": "部品表の見直し"
+			},
+			"noAccess": {
+				"title": "表示できるものがありません",
+				"description": "あなたのロールには、コンフィギュレーターと品目の権限が含まれていません。ワークスペースの管理者に依頼してください。"
+			},
+			"families": {
+				"emptyTitle": "構成可能な品目はまだありません",
+				"emptyDescription": "製造する品目を開き、「構成」タブで「構成可能にする」をクリックしてください。",
+				"questions_other": "質問 {{count}} 件",
+				"rules_other": "ルール {{count}} 件"
+			},
+			"reviews": {
+				"badge": "要確認",
+				"emptyTitle": "確認が必要なものはありません",
+				"emptyDescription": "製造部品表の作成後に設計部品表が変更されると、その品目がここに表示されます。"
+			}
+		},
+		"audit": {
+			"settingsChanged": "材料番号のパターンを変更しました",
+			"dataImported": "品目と部品表をインポートしました",
+			"declarationChanged": "コンプライアンスの申告を変更しました"
+		}
+	},
+	"training": {
+		"title": "教育",
+		"save": "保存",
+		"cancel": "キャンセル",
+		"failed": "うまくいきませんでした。もう一度お試しください。",
+		"minutes_other": "{{count}} 分",
+		"tabs": {
+			"my": "自分の教育",
+			"courses": "コース"
+		},
+		"noAccess": {
+			"title": "教育にアクセスする権限がありません",
+			"description": "教育を表示する権限を管理者に依頼してください。"
+		},
+		"status": {
+			"draft": "下書き",
+			"active": "公開済み",
+			"archived": "アーカイブ済み",
+			"any": "すべて"
+		},
+		"state": {
+			"done": "修了",
+			"doneOn": "修了 {{date}}",
+			"overdue": "期限切れ（期限 {{date}}）",
+			"dueSoon": "まもなく期限（{{date}}）",
+			"dueOn": "期限 {{date}}",
+			"noDue": "期限なし"
+		},
+		"tries": {
+			"unlimited": "受験回数の制限なし",
+			"left_other": "残り {{count}} 回（全 {{max}} 回）",
+			"max_other": "受験 {{count}} 回まで"
+		},
+		"my": {
+			"toDo": "未修了",
+			"done": "修了",
+			"emptyTitle": "受講する教育はまだありません",
+			"emptyDescription": "あなた、あなたの部署、または保有スキルに割り当てられたコースがここに表示されます。",
+			"quiz_other": "{{count}} 問の小テスト",
+			"readOnly": "閲覧のみ"
+		},
+		"courses": {
+			"new": "新しいコース",
+			"search": "コースを検索",
+			"statusLabel": "表示するコース",
+			"pages_other": "{{count}} ページ",
+			"questions_other": "{{count}} 問",
+			"assignments_other": "割り当て {{count}} 件",
+			"grants": "スキル {{name}} を付与",
+			"emptyTitle": "公開済みのコースはまだありません",
+			"emptyDescription": "コースは、1 つ以上の読むページと、必要に応じて短い小テストで構成されます。",
+			"noMatchTitle": "コースが見つかりません",
+			"noMatchDescription": "検索語またはフィルターを変更してください。"
+		},
+		"course": {
+			"one": "コース",
+			"back": "コースに戻る",
+			"about": "このコースについて",
+			"create": "コースを作成",
+			"newDescription": "次にページと小テストを追加します。公開して割り当てるまで、誰にも表示されません。",
+			"edit": "詳細を編集",
+			"publish": "公開",
+			"toDraft": "下書きに戻す",
+			"archive": "アーカイブ",
+			"restore": "もう一度公開",
+			"delete": "削除",
+			"deleteDescription": "コースとその小テストが完全に削除されます。割り当てたことのあるコースは、アーカイブのみ可能です。",
+			"created": "コースを作成しました",
+			"saved": "コースを保存しました",
+			"published": "コースを公開しました",
+			"drafted": "コースを下書きに戻しました",
+			"archived": "コースをアーカイブしました",
+			"restored": "コースをもう一度公開しました",
+			"deleted": "コースを削除しました",
+			"notFoundTitle": "コースが見つかりません",
+			"notFoundDescription": "削除されたか、アクセスする権限がない可能性があります。",
+			"skillRule": "スキルの設定に従う",
+			"noSkill": "なし",
+			"tabs": {
+				"content": "内容",
+				"assignments": "割り当て"
+			}
+		},
+		"fields": {
+			"title": "タイトル",
+			"titlePlaceholder": "例: フォークリフトの基礎",
+			"description": "説明",
+			"passMark": "合格点（%）",
+			"maxAttempts": "受験できる回数",
+			"maxAttemptsHint": "空の場合: 制限なし",
+			"minutes": "所要時間（分）",
+			"grantSkill": "付与するスキル",
+			"grantSkillHint": "コースを修了すると、人材アプリでこのスキルが付与されます。",
+			"noSkill": "スキルなし",
+			"validDays": "スキルの有効期間（日）",
+			"validDaysHint": "空の場合: スキルの設定に従う",
+			"dueOn": "期限",
+			"note": "メモ",
+			"completedOn": "修了日",
+			"passMarkHint": "小テスト用"
+		},
+		"pages": {
+			"title": "読むページ",
+			"add": "ページを追加",
+			"project": "プロジェクト",
+			"page": "ページ",
+			"none": "ページはまだありません。読むページを 1 つ以上追加してください。",
+			"noneShared": "このプロジェクトには、追加できる共有ページが残っていません。非公開のページはコースに含められません。",
+			"untitled": "無題のページ",
+			"added": "ページを追加しました",
+			"remove": "コースからページを外す",
+			"removed": "ページを外しました",
+			"restrictedHint": "制限付きプロジェクトのページ: プロジェクトを開ける人だけが読めます",
+			"addHint": "プロジェクトの共有ページを選びます。プロジェクトを開けない人は、コース内でもこのページを読めません。",
+			"unavailable": "ページを利用できません",
+			"unavailableHint": "削除されたか、非公開になったか、開けないプロジェクトにあります"
+		},
+		"quiz": {
+			"title": "小テスト",
+			"add": "小テストを追加",
+			"edit": "小テストを編集",
+			"save": "小テストを保存",
+			"saved": "小テストを保存しました",
+			"none": "小テストはありません。読み終わったら、受講者が自分でコースを既読にします。",
+			"addQuestion": "問題を追加",
+			"removeQuestion": "問題を削除",
+			"moveUp": "上に移動",
+			"moveDown": "下に移動",
+			"questionNumber": "問題 {{number}}",
+			"kindLabel": "問題の種類",
+			"prompt": "問題文",
+			"rightAnswer": "正解",
+			"markOne": "正解を 1 つ選んでください。",
+			"markAll": "正解をすべて選んでください。受講者は、これらを過不足なく選ぶ必要があります。",
+			"optionNumber": "選択肢 {{number}}",
+			"markRight": "{{label}} を正解にする",
+			"removeOption": "{{label}} を削除",
+			"addOption": "選択肢を追加",
+			"true": "正しい",
+			"false": "誤り",
+			"right": "正解",
+			"kinds": {
+				"single": "正解が 1 つ",
+				"multiple": "正解が複数",
+				"trueFalse": "正誤問題"
+			},
+			"problems": {
+				"prompt": "問題文を入力してください。",
+				"options": "選択肢を 2 つ以上入力してください。",
+				"optionText": "空の選択肢があります。",
+				"answer": "正解を選んでください。"
+			}
+		},
+		"assign": {
+			"action": "割り当て",
+			"title": "このコースを割り当て",
+			"description": "割り当て直後、期限の 3 日前、期限を過ぎたときに、対象者に通知されます。",
+			"kindLabel": "割り当て先の種類",
+			"chosen": "割り当て先",
+			"kinds": {
+				"person": "個人",
+				"department": "部署",
+				"skill": "スキルの保有者"
+			},
+			"removeTarget": "{{name}} を外す",
+			"dueHint": "期限がない場合は、空のままにしてください。",
+			"done_other": "割り当てを {{count}} 件追加しました",
+			"doneSkipped": "割り当て: {{created}}。すでに割り当て済み: {{skipped}}。"
+		},
+		"assignments": {
+			"emptyTitle": "まだ割り当てられていません",
+			"emptyDescription": "個人、部署、またはスキルの保有者全員にコースを割り当ててください。",
+			"publishFirst": "先にコースを公開してから割り当ててください。",
+			"results": "結果",
+			"open": "{{name}} の結果",
+			"gone": "削除済み",
+			"progress": "{{people}} 人中 {{done}} 人が修了",
+			"overdue_other": "期限切れ {{count}} 人",
+			"edit": "期限を変更",
+			"saved": "割り当てを保存しました",
+			"remove": "取り消す",
+			"removeTitle": "{{name}} へのコースの割り当てを取り消しますか？",
+			"removeDescription": "受講リストからコースが消えます。修了した人の記録は残ります。",
+			"removed": "割り当てを取り消しました"
+		},
+		"roster": {
+			"none": "現在、このグループには誰もいません。",
+			"score": "得点 {{value}}%",
+			"attempts_other": "受験 {{count}} 回",
+			"manual": "手動で記録",
+			"read": "既読",
+			"left": "このグループから外れています",
+			"complete": "修了にする",
+			"completeTitle": "{{name}} を修了にする",
+			"completeDescription": "対面で行った教育に使います。合格と同じ扱いになり、スキルも付与されます。",
+			"todayHint": "空の場合: 今日",
+			"completed": "{{name}} を修了にしました",
+			"uncomplete": "未修了にする",
+			"uncompleteTitle": "{{name}} を未修了にしますか？",
+			"uncompleteDescription": "コースが受講リストに戻ります。付与されたスキルは取り消されます。",
+			"uncompleted": "コースを受講リストに戻しました",
+			"uncompletedSkill": "コースを受講リストに戻し、スキルを取り消しました"
+		},
+		"learn": {
+			"back": "自分の教育に戻る",
+			"notFoundTitle": "コースが見つかりません",
+			"notFoundDescription": "割り当てが取り消されたか、あなたに割り当てられていない可能性があります。",
+			"passMark": "合格点 {{value}}%",
+			"yourScore": "あなたの得点 {{value}}%",
+			"pageEmpty": "このページは空です。",
+			"noTries": "受験できる回数が残っていません。コースを割り当てた人に相談してください。",
+			"pickAll": "正解をすべて選んでください。",
+			"handIn": "提出",
+			"answerAll": "先にすべての問題に答えてください。",
+			"passed": "{{value}}% で合格",
+			"notPassed": "不合格: {{value}}%（合格点 {{mark}}%）",
+			"right_other": "{{count}} 問中 {{right}} 問正解",
+			"markRead": "既読にする",
+			"markReadHint": "上の内容をすべて読み終えたら押してください。",
+			"readDone": "既読にしました",
+			"pageClosed": "このページは、削除されたか、非公開になったか、あなたが開けないプロジェクトにあります。コースの担当者に知らせてください。"
+		},
+		"person": {
+			"title": "教育"
+		},
+		"notice": {
+			"assignedTitle": "新しい教育: {{courseTitle}}",
+			"dueSoonTitle": "教育の期限間近: {{courseTitle}}",
+			"overdueTitle": "教育の期限切れ: {{courseTitle}}",
+			"due": "期限 {{day}}。",
+			"noDue": "期限なし。",
+			"open": "コースを開く"
+		},
+		"audit": {
+			"courseCreated": "コースを追加しました",
+			"courseStatusChanged": "コースのステータスを変更しました",
+			"courseDeleted": "コースを削除しました",
+			"assigned": "コースを割り当てました",
+			"unassigned": "コースの割り当てを取り消しました",
+			"completionRemoved": "コースの修了を取り消しました"
 		}
 	}
 }
