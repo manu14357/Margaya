@@ -134,6 +134,18 @@ export function useDescribeReturnProblem() {
           shipped: text("shipped"),
           asked: text("asked"),
         });
+      case "return_too_late":
+        return t("service:returns.problems.tooLate", {
+          line: text("line"),
+          days: text("days"),
+          limit: text("limit"),
+        });
+      case "return_too_many":
+        return t("service:returns.problems.tooMany", {
+          item: text("item"),
+          asked: text("asked"),
+          limit: text("limit"),
+        });
       case "return_bin_missing":
         return t("service:returns.problems.binMissing", {
           item: text("item"),

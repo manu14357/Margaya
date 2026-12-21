@@ -82,9 +82,11 @@ function DestinationBody({
     case "lots":
     case "production":
     case "scheduling":
+    case "planning":
     case "sales":
     case "service":
     case "people":
+    case "training":
       return <ModulePanel module={destination} workspaceId={workspaceId} />;
     case "settings":
       return <SettingsPanel workspaceId={workspaceId} />;

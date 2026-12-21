@@ -135,6 +135,8 @@ const card = (id: string, values: Partial<FloorCard> = {}): FloorCard =>
     rework: false,
     workCenter: { id: "saw", name: "Saw" },
     workCenterText: null,
+    process: null,
+    inBatch: false,
     ranked: false,
     assignee: null,
     order: {
@@ -174,6 +176,7 @@ const operation = (values: Partial<FloorOperation> = {}): FloorOperation =>
     reasons: { scrap: [{ id: "r1", name: "Burr" }], rework: [], stop: [] },
     stop: null,
     stopReasonRequired: false,
+    documents: [],
     startProblems: [],
     finishProblems: [],
     canReport: true,

@@ -12,6 +12,7 @@ import {
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -226,6 +227,13 @@ export function ChangeRequestPanel({
             date: formatDateTime(changeRequest.releasedAt),
           })}
         </p>
+      )}
+      {changeRequest.stage === "released" && (
+        <RecordSignatures
+          workspaceId={workspaceId}
+          recordType="change_request"
+          recordId={changeRequest.id}
+        />
       )}
       <CategoryAndReason
         changeRequest={changeRequest}

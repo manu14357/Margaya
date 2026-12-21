@@ -25,6 +25,21 @@ export type WorkspaceRuleRunList = InferResponseType<
 export type WorkspaceRuleRun = WorkspaceRuleRunList["runs"][number];
 export type WorkspaceRuleTrigger = WorkspaceRule["trigger"];
 export type WorkspaceRuleAction = WorkspaceRule["actions"][number];
+/** A canvas rule's steps. */
+export type WorkspaceRuleFlow = NonNullable<WorkspaceRule["flow"]>;
+export type WorkspaceRuleStep = WorkspaceRuleFlow["nodes"][number];
+export type WorkspaceRuleCondition = Extract<
+  WorkspaceRuleStep,
+  { kind: "condition" }
+>["condition"];
+export type AutomationTemplateList = InferResponseType<
+  Rules[":workspaceId"]["templates"]["$get"],
+  200
+>;
+export type AutomationTemplate = AutomationTemplateList["templates"][number];
+export type SwitchOnTemplateInput = InferRequestType<
+  Rules[":workspaceId"]["templates"][":templateKey"]["$post"]
+>["json"];
 
 async function fail(response: Response): Promise<never> {
   throw new HttpError(response.status, await response.text());
@@ -78,6 +93,43 @@ export async function deleteWorkspaceRule(workspaceId: string, ruleId: string) {
   const response = await client["workspace-automation"][":workspaceId"][
     ":ruleId"
   ].$delete({ param: { workspaceId, ruleId } });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+/** Runs a failed run's rule again for its record; answers the new run. */
+export async function retryWorkspaceRuleRun(
+  workspaceId: string,
+  runId: string,
+): Promise<WorkspaceRuleRun> {
+  const response = await client["workspace-automation"][":workspaceId"].runs[
+    ":runId"
+  ].retry.$post({ param: { workspaceId, runId } });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+export async function getAutomationTemplates(
+  workspaceId: string,
+): Promise<AutomationTemplateList> {
+  const response = await client["workspace-automation"][
+    ":workspaceId"
+  ].templates.$get({ param: { workspaceId } });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+export async function switchOnAutomationTemplate(
+  workspaceId: string,
+  templateKey: string,
+  json: SwitchOnTemplateInput,
+): Promise<WorkspaceRule> {
+  const response = await client["workspace-automation"][
+    ":workspaceId"
+  ].templates[":templateKey"].$post({
+    param: { workspaceId, templateKey },
+    json,
+  });
   if (!response.ok) return fail(response);
   return response.json();
 }

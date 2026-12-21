@@ -267,13 +267,18 @@ export async function decideExpense(
   id: string,
   decision: ExpenseDecision,
   note?: string,
+  /** Budget warnings accepted; only approving meets them. */
+  acknowledgedWarnings?: string[],
 ) {
   const json = note ? { note } : {};
   const routes = api().expense[":id"];
   const param = { id };
   const response =
     decision === "approve"
-      ? await routes.approve.$post({ param, json })
+      ? await routes.approve.$post({
+          param,
+          json: { ...json, acknowledgedWarnings },
+        })
       : decision === "reject"
         ? await routes.reject.$post({ param, json })
         : decision === "void"

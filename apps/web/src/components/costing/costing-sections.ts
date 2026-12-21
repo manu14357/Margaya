@@ -4,7 +4,9 @@ import {
   FolderKanban,
   type LucideIcon,
   Receipt,
+  Scale,
   Settings2,
+  Warehouse,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -13,6 +15,8 @@ export const COSTING_TABS = [
   "projects",
   "expenses",
   "rates",
+  "variance",
+  "valuation",
   "exports",
   "settings",
 ] as const;
@@ -22,6 +26,8 @@ const TAB_ICONS: Record<CostingTab, LucideIcon> = {
   projects: FolderKanban,
   expenses: Receipt,
   rates: BadgeDollarSign,
+  variance: Scale,
+  valuation: Warehouse,
   exports: FileDown,
   settings: Settings2,
 };
@@ -47,6 +53,10 @@ export function useCostingSections() {
     projects: canReadCosts(),
     expenses: canCreateExpenses() || canReadExpenses() || canApproveExpenses(),
     rates: canReadCostRates(),
+    // The purchase price variance of approved supplier bills.
+    variance: canReadCosts(),
+    // Stock value by item and site (the Inventory app must be on).
+    valuation: canReadCosts(),
     exports: canReadCosts(),
     // workspace:manage_settings, as on the app's settings page.
     settings: canManageWebhooks(),
@@ -55,6 +65,8 @@ export function useCostingSections() {
     projects: t("costing:tabs.projects"),
     expenses: t("costing:tabs.expenses"),
     rates: t("costing:tabs.rates"),
+    variance: t("costing:tabs.variance"),
+    valuation: t("costing:tabs.valuation"),
     exports: t("costing:tabs.exports"),
     settings: t("costing:tabs.settings"),
   };

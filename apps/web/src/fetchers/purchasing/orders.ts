@@ -2,6 +2,7 @@ import { client, windowId } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
 import { HttpError } from "@/lib/http-error";
 import { fileNameFromDisposition } from "@/lib/task-export/file-name";
+import type { SupplierPriceChanges } from "./rfqs";
 import { json } from "./suppliers";
 
 // Purchase orders and the purchasing dashboard. Amounts are decimal text and
@@ -170,6 +171,11 @@ export async function reopenOrder(param: Ref) {
 
 export async function confirmOrder(param: Ref, input: ConfirmInput) {
   return json<Order>(await one().confirm.$post({ param, json: input }));
+}
+
+/** What saving the order's prices would change, old and new. */
+export async function previewOrderPrices(param: Ref) {
+  return json<SupplierPriceChanges>(await one()["save-prices"].$get({ param }));
 }
 
 export async function saveOrderPrices(param: Ref) {

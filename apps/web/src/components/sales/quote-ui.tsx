@@ -191,6 +191,10 @@ export function useQuoteHistory() {
         return t("sales:quotes.history.repriced", {
           count: Number(changes.changed) || 0,
         });
+      case "cost_rolled_up":
+        return changes.markup === true
+          ? t("sales:quotes.costRollup.historyPriced")
+          : t("sales:quotes.costRollup.history");
       case "sent":
         return changes.to
           ? t("sales:quotes.history.sentTo", { to: text(changes.to) })
@@ -200,10 +204,13 @@ export function useQuoteHistory() {
       case "send_failed":
         return t("sales:quotes.history.sendFailed");
       case "accepted":
-      case "partly_accepted":
         return by
           ? t("sales:quotes.history.acceptedBy", { name: by })
           : t("sales:quotes.history.accepted");
+      case "partly_accepted":
+        return by
+          ? t("sales:quotes.history.partlyAcceptedBy", { name: by })
+          : t("sales:quotes.history.partlyAccepted");
       case "lost":
         return by
           ? t("sales:quotes.history.declinedBy", { name: by })

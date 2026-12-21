@@ -46,6 +46,7 @@ import {
   type VersionRef,
 } from "@/fetchers/production/instructions";
 import { uploadRecordFile } from "@/fetchers/record-file/record-files";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { floorKeys } from "@/hooks/queries/production/use-floor";
 import {
@@ -228,8 +229,16 @@ export function useInstructionMutations(ref: InstructionRef) {
       onSettled,
     }),
     publish: useMutation({
-      mutationFn: (input: { versionId: string; note: string | null }) =>
-        publishVersion({ ...ref, versionId: input.versionId }, input.note),
+      mutationFn: (input: {
+        versionId: string;
+        note: string | null;
+        signature?: SignatureInput;
+      }) =>
+        publishVersion(
+          { ...ref, versionId: input.versionId },
+          input.note,
+          input.signature,
+        ),
       onSettled,
     }),
     discardDraft: useMutation({

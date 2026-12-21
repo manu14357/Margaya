@@ -12,7 +12,9 @@ import type {
   WorkOrder,
   WorkOrderOperation,
 } from "@/fetchers/production/work-orders";
+import { useApplyRework } from "@/hooks/mutations/production/use-extras-mutations";
 import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-order-mutations";
+import { useOperationExtras } from "@/hooks/queries/production/use-extras";
 import { useProductionReasons } from "@/hooks/queries/production/use-work-orders";
 import { toast } from "@/lib/toast";
 import { orNull, plain, useOrderError } from "./order-ui";
@@ -76,6 +78,18 @@ export function SendBackDialog({
     orderId: order.id,
   });
   const reasons = useProductionReasons(workspaceId, "rework", !!operation);
+  // The method's rework routings for this operation, when it has any.
+  const extras = useOperationExtras(
+    workspaceId,
+    operation?.id ?? "",
+    !!operation,
+  );
+  const routings = extras.data?.reworks ?? [];
+  const [routingId, setRoutingId] = useState<string | null>(null);
+  const apply = useApplyRework({
+    workspaceId,
+    operationId: operation?.id ?? "",
+  });
   const [quantity, setQuantity] = useState("");
   const [name, setName] = useState("");
   const [reasonId, setReasonId] = useState<string | null>(null);
@@ -93,6 +107,7 @@ export function SendBackDialog({
     setReasonId(null);
     setNote("");
     setError(null);
+    setRoutingId(null);
   }, [operation, t]);
 
   const active = (reasons.data ?? []).filter((reason) => reason.active);
@@ -102,7 +117,7 @@ export function SendBackDialog({
   const ready =
     isQuantity(quantity) &&
     compareDecimal(quantity, left) <= 0 &&
-    !!name.trim();
+    (!!routingId || !!name.trim());
 
   return (
     <FormDialog
@@ -114,11 +129,41 @@ export function SendBackDialog({
       description={t("production:orders.sendBack.description")}
       submitLabel={t("production:orders.sendBack.submit")}
       submitDisabled={!ready}
-      pending={sendBack.isPending}
+      pending={sendBack.isPending || apply.isPending}
       error={error}
       onSubmit={() => {
         if (!operation) return;
         setError(null);
+        if (routingId) {
+          const input = {
+            reworkId: routingId,
+            quantity,
+            reasonId,
+            note: orNull(note),
+          };
+          apply.mutate(
+            {
+              ...input,
+              key: submission.keyFor(JSON.stringify([operation.id, input])),
+            },
+            {
+              onSuccess: () => {
+                submission.settle();
+                toast.success(
+                  t("production:orders.sendBack.done", {
+                    quantity: format(quantity, order.item.unit),
+                  }),
+                );
+                onClose();
+              },
+              onError: (caught) => {
+                submission.settle(caught);
+                setError(explain(caught));
+              },
+            },
+          );
+          return;
+        }
         const input = {
           quantity,
           name: name.trim(),
@@ -166,14 +211,43 @@ export function SendBackDialog({
           decimals={order.item.decimals}
         />
       </FormField>
-      <FormField id={`${id}-name`} label={t("production:orders.sendBack.name")}>
-        <Input
+      {routings.length > 0 && (
+        <FormField
+          id={`${id}-routing`}
+          label={t("production:orders.sendBack.routing")}
+          hint={
+            routingId
+              ? routings
+                  .find((one) => one.id === routingId)
+                  ?.operations.join(" → ")
+              : undefined
+          }
+        >
+          <OptionSelect
+            id={`${id}-routing`}
+            value={routingId}
+            onChange={setRoutingId}
+            noneLabel={t("production:orders.sendBack.oneOperation")}
+            options={routings.map((one) => ({
+              value: one.id,
+              label: one.name,
+            }))}
+          />
+        </FormField>
+      )}
+      {!routingId && (
+        <FormField
           id={`${id}-name`}
-          maxLength={200}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </FormField>
+          label={t("production:orders.sendBack.name")}
+        >
+          <Input
+            id={`${id}-name`}
+            maxLength={200}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </FormField>
+      )}
       {active.length > 0 && (
         <FormField
           id={`${id}-reason`}

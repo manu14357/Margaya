@@ -18,6 +18,7 @@ import { usePriceLists } from "@/hooks/queries/customers/use-price-lists";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { PriceListDialog, PriceListMarks, useValidity } from "./price-list-ui";
+import { PricingRulesSection } from "./pricing-rules-section";
 
 /** Sales → Prices: the standard list of each currency first, then the rest. */
 export function PricesTab({ workspaceId }: ModuleTabProps) {
@@ -76,6 +77,7 @@ export function PricesTab({ workspaceId }: ModuleTabProps) {
           ))}
         </ListRows>
       )}
+      <PricingRulesSection workspaceId={workspaceId} />
       {canEdit && (
         <PriceListDialog
           workspaceId={workspaceId}

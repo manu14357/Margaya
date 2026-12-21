@@ -25,6 +25,7 @@ import {
   PropertyRow,
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import {
   type RecordPageAction,
   RecordPageShell,
@@ -143,6 +144,14 @@ function LocationView({
   const toggle = (name: Dialogs) => (open: boolean) =>
     setDialog(open ? name : null);
   const view: View = VIEWS.find((known) => known === search.view) ?? "stock";
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "bin",
+    recordId: location.id,
+    fileName: location.code,
+    siteId: location.site.id,
+    workCenterId: location.workCenter?.id ?? null,
+  });
   const onSearchChange = (patch: ModuleSearch) =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/inventory/locations/$binId",
@@ -177,7 +186,8 @@ function LocationView({
           },
         ]
       : []),
-    {
+    // One way to print: the workspace's own labels once it has any.
+    labelPrinting.action ?? {
       id: "labels",
       label: t("inventory:locations.printLabel"),
       icon: QrCode,
@@ -335,6 +345,7 @@ function LocationView({
           setActive(false);
         }}
       />
+      {labelPrinting.dialog}
     </>
   );
 }

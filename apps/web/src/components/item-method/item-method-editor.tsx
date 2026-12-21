@@ -11,6 +11,7 @@ import {
   useMethodWriter,
 } from "./item-method-ui";
 import { OperationsSection } from "./operations-section";
+import { ReworkRoutingsSection } from "./rework-routings-section";
 
 /**
  * One method version: its BOM grid and its routing. "edit" is the item's
@@ -88,6 +89,11 @@ export function ItemMethodEditor({
         detail={data}
         editable={editable}
         writer={writer}
+      />
+      <ReworkRoutingsSection
+        workspaceId={workspaceId}
+        detail={data}
+        editable={editable}
       />
       {writer.dialog}
     </div>

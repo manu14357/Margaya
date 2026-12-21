@@ -90,6 +90,7 @@ function SettingsForm({
     dueSoon: useId(),
     project: useId(),
     verification: useId(),
+    reduced: useId(),
   };
   const update = useUpdateQualitySettings(workspaceId);
   const { data: projects } = useGetProjects({ workspaceId });
@@ -136,6 +137,28 @@ function SettingsForm({
               disabled={update.isPending}
               onCheckedChange={(checked) =>
                 save({ closeRequiresVerification: checked === true })
+              }
+            />
+          </SettingsRow>
+        </SettingsGroup>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("quality:settings.inspectionSection")}
+        description={t("quality:settings.inspectionSectionDescription")}
+      >
+        <SettingsGroup>
+          <SettingsRow
+            label={t("quality:settings.allowReducedInspection")}
+            htmlFor={ids.reduced}
+            description={t("quality:settings.allowReducedInspectionHint")}
+          >
+            <Switch
+              id={ids.reduced}
+              checked={settings.allowReducedInspection}
+              disabled={update.isPending}
+              onCheckedChange={(checked) =>
+                save({ allowReducedInspection: checked === true })
               }
             />
           </SettingsRow>

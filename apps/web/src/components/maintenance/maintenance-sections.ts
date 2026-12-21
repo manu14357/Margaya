@@ -3,6 +3,7 @@ import {
   ChartColumn,
   ClipboardList,
   Factory,
+  Gauge,
   type LucideIcon,
   Megaphone,
   MonitorPlay,
@@ -10,6 +11,7 @@ import {
   Settings,
   TriangleAlert,
   Workflow,
+  Wrench,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -22,7 +24,9 @@ export const MAINTENANCE_TABS = [
   "machines",
   "processes",
   "failureModes",
+  "tools",
   "kpis",
+  "oee",
   "settings",
 ] as const;
 export type MaintenanceTab = (typeof MAINTENANCE_TABS)[number];
@@ -38,7 +42,9 @@ const TAB_ICONS: Record<MaintenanceTab, LucideIcon> = {
   machines: RadioTower,
   processes: Workflow,
   failureModes: TriangleAlert,
+  tools: Wrench,
   kpis: ChartColumn,
+  oee: Gauge,
   settings: Settings,
 };
 
@@ -63,6 +69,7 @@ export function useMaintenanceSections() {
     canCreateMaintenance,
     canReadWorkCenters,
     canReadMachines,
+    canReadTools,
     canDeleteMaintenance,
     isCheckingPermissions,
   } = useWorkspacePermission();
@@ -74,7 +81,9 @@ export function useMaintenanceSections() {
     machines: t("maintenance:tabs.machines"),
     processes: t("maintenance:tabs.processes"),
     failureModes: t("maintenance:tabs.failureModes"),
+    tools: t("maintenance:tabs.tools"),
     kpis: t("maintenance:tabs.kpis"),
+    oee: t("maintenance:tabs.oee"),
     settings: t("maintenance:tabs.settings"),
   };
   // Work-center lists need work_center:read, machines machine_signal:read;
@@ -83,8 +92,10 @@ export function useMaintenanceSections() {
   const allowed = (item: MaintenanceTab) => {
     if (onDevice) return item === "orders" && canReadMaintenance();
     if (item === "machines") return canReadMachines();
+    if (item === "tools") return canReadTools();
     if (item === "workCenters" || item === "processes")
       return canReadWorkCenters();
+    if (item === "oee") return canReadMaintenance() && canReadWorkCenters();
     if (item === "settings") return canDeleteMaintenance();
     return canReadMaintenance();
   };

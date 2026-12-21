@@ -51,12 +51,16 @@ import {
   getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getQualityRecordTarget,
   getSalesInvoiceTarget,
   getSalesOrderTarget,
   getSalesQuoteTarget,
+  getServiceContractTarget,
   getServiceJobTarget,
   getSupplierApprovalTarget,
   getSupplierQuoteTarget,
+  getToolNotificationTarget,
+  getTrainingNotificationTarget,
   getWhiteboardNotificationTarget,
   markdownToPlainText,
   pageNotificationSearch,
@@ -179,6 +183,46 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           });
           return;
         }
+        const tool = getToolNotificationTarget(notification);
+        if (tool && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/maintenance/tools/$toolId",
+            params: { workspaceId: taskWorkspaceId, toolId: tool.toolId },
+          });
+          return;
+        }
+        const training = getTrainingNotificationTarget(notification);
+        if (training && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/training/learn/$assignmentId",
+            params: {
+              workspaceId: taskWorkspaceId,
+              assignmentId: training.assignmentId,
+            },
+          });
+          return;
+        }
+        const qualityRecord = getQualityRecordTarget(notification);
+        if (qualityRecord && taskWorkspaceId && !onDevice) {
+          const params = { workspaceId: taskWorkspaceId };
+          if (qualityRecord.kind === "document") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/documents/$documentId",
+              params: { ...params, documentId: qualityRecord.id },
+            });
+          } else if (qualityRecord.kind === "risk") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/risks/$riskId",
+              params: { ...params, riskId: qualityRecord.id },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/scars/$scarId",
+              params: { ...params, scarId: qualityRecord.id },
+            });
+          }
+          return;
+        }
         const supplier = getSupplierApprovalTarget(notification);
         if (supplier && taskWorkspaceId && !onDevice) {
           navigate({
@@ -237,6 +281,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             });
             return;
           }
+        }
+        const serviceContract = getServiceContractTarget(notification);
+        if (serviceContract && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/service/contracts/$contractId",
+            params: { workspaceId: taskWorkspaceId, ...serviceContract },
+          });
+          return;
         }
         const serviceJob = getServiceJobTarget(notification);
         if (serviceJob && taskWorkspaceId && !onDevice) {

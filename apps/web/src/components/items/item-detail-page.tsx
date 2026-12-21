@@ -27,8 +27,13 @@ import RecordFavoriteButton from "@/components/app-record/record-favorite-button
 import RecordHistory from "@/components/app-record/record-history";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
+import {
+  ItemConfiguratorView,
+  useConfiguratorItemViews,
+} from "@/components/configurator/item-engineering-tab";
 import { useDescribePlanning } from "@/components/inventory/item-planning-dialog";
 import { ItemStockView } from "@/components/inventory/item-stock-view";
+import { ItemReservedPartsSection } from "@/components/maintenance/item-reserved-parts";
 import {
   EmptyState,
   HeaderAction,
@@ -40,10 +45,12 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import { ItemDemandSection } from "@/components/production/item-demand";
 import { ItemInstructionsSection } from "@/components/production/item-instructions";
 import { ItemOrdersSection } from "@/components/production/item-orders";
 import { ItemSuppliersSection } from "@/components/purchasing/item-suppliers-section";
+import { LinkedDocumentsSection } from "@/components/quality/documents/documents-in-force";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -107,6 +114,8 @@ export const ITEM_VIEWS = [
   "files",
   "history",
   "cost",
+  "configure",
+  "engineering",
 ] as const;
 export type ItemView = (typeof ITEM_VIEWS)[number];
 
@@ -261,6 +270,12 @@ function ItemView({
   const errorText = useItemErrorText();
   const [deleting, setDeleting] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "item",
+    recordId: item.id,
+    fileName: item.number,
+  });
   const pdfRef = { workspaceId, recordType: ITEM_RECORD, recordId: item.id };
   const sheetPdf = useRecordPdfDownload({ ...pdfRef, document: "sheet" });
   const bomPdf = useRecordPdfDownload({ ...pdfRef, document: "bom" });
@@ -269,14 +284,23 @@ function ItemView({
     ? `${item.number} · ${revLabel(item.revision)}`
     : item.number;
 
+  // What customers and open maintenance orders still need of the item.
   const salesDemand = (
-    <SalesDemandSection
-      workspaceId={workspaceId}
-      itemId={item.id}
-      unitCode={item.unit.code}
-    />
+    <>
+      <SalesDemandSection
+        workspaceId={workspaceId}
+        itemId={item.id}
+        unitCode={item.unit.code}
+      />
+      <ItemReservedPartsSection
+        workspaceId={workspaceId}
+        itemId={item.id}
+        unitCode={item.unit.code}
+      />
+    </>
   );
 
+  const configuratorViews = useConfiguratorItemViews(item);
   // The tabs this person may open; Cost only with cost:read.
   const views: { value: ItemView; label: string; icon: LucideIcon }[] = [
     { value: "overview", label: t("items:views.overview"), icon: LayoutList },
@@ -319,6 +343,7 @@ function ItemView({
       : []),
     { value: "files", label: t("items:views.files"), icon: Paperclip },
     { value: "history", label: t("items:views.history"), icon: History },
+    ...configuratorViews,
     ...(canReadCosts() && getItemPagePart("cost")
       ? [{ value: "cost" as const, label: t("items:views.cost"), icon: Coins }]
       : []),
@@ -432,7 +457,8 @@ function ItemView({
           },
         ]
       : []),
-    {
+    // One way to print: the workspace's own labels once it has any.
+    labelPrinting.action ?? {
       id: "labels",
       label: t("items:labels.open"),
       icon: Printer,
@@ -608,6 +634,10 @@ function ItemView({
                 }}
               />
             )}
+            <Part
+              part="planning"
+              props={{ workspaceId, itemId: item.id, supply: item.supply }}
+            />
             <ItemDescription
               key={item.id}
               workspaceId={workspaceId}
@@ -637,6 +667,10 @@ function ItemView({
             <ItemInstructionsSection
               workspaceId={workspaceId}
               itemId={item.id}
+            />
+            <LinkedDocumentsSection
+              workspaceId={workspaceId}
+              query={{ itemId: item.id }}
             />
             <ItemTasksSection workspaceId={workspaceId} item={item} />
             <Part
@@ -868,6 +902,13 @@ function ItemView({
             <Part part="cost" props={{ workspaceId, itemId: item.id }} />
           </div>
         )}
+        {(current === "configure" || current === "engineering") && (
+          <ItemConfiguratorView
+            view={current}
+            workspaceId={workspaceId}
+            item={item}
+          />
+        )}
       </RecordPageShell>
 
       <ItemLabelsDialog
@@ -876,6 +917,7 @@ function ItemView({
         open={printing}
         onOpenChange={setPrinting}
       />
+      {labelPrinting.dialog}
       <ItemsConfirmDelete
         name={code}
         description={t("items:item.deleteDescription")}

@@ -104,11 +104,48 @@ describe("buildSettingsCatalog", () => {
     expect(entry?.to).toBe("/dashboard/settings/workspace/production");
   });
 
+  it("lists printing and signatures only while a plant app is on", () => {
+    const off = ids({ canReadPrinting: true }).flatMap((group) => group.pages);
+    expect(off).not.toContain("printing");
+    expect(off).not.toContain("signatures");
+    const on = ids({
+      enabledApps: ["items"],
+      modules: { items: all },
+      canReadPrinting: true,
+    });
+    expect(
+      on.find((group) => group.group === "manufacturing")?.pages,
+    ).toContain("printing");
+    expect(on.find((group) => group.group === "security")?.pages).toContain(
+      "signatures",
+    );
+    // Without printing:read the page stays out.
+    const reader = ids({ enabledApps: ["items"], modules: { items: all } });
+    expect(reader.flatMap((group) => group.pages)).not.toContain("printing");
+  });
+
+  it("lists sign-in security and OAuth apps for admins", () => {
+    const groups = ids({});
+    expect(groups.find((group) => group.group === "security")?.pages).toContain(
+      "sign-in-security",
+    );
+    expect(
+      groups.find((group) => group.group === "integrations")?.pages,
+    ).toContain("oauth-apps");
+  });
+
   it("keeps admin-only pages from people without the right", () => {
     const pages = ids({ canManageSettings: false }).flatMap(
       (group) => group.pages,
     );
-    for (const id of ["webhooks", "slack", "approvals", "automation"]) {
+    for (const id of [
+      "webhooks",
+      "slack",
+      "approvals",
+      "automation",
+      "sign-in-security",
+      "oauth-apps",
+    ]) {
       expect(pages).not.toContain(id);
     }
     expect(pages).toContain("roles");

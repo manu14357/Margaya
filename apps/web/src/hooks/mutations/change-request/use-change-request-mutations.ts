@@ -147,10 +147,8 @@ export function useRemoveChangeItem(workspaceId: string) {
 export function useReleaseChangeRequest(workspaceId: string, id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      acknowledgedWarnings: string[];
-      idempotencyKey: string;
-    }) => releaseChangeRequest(id, input),
+    mutationFn: (input: Parameters<typeof releaseChangeRequest>[1]) =>
+      releaseChangeRequest(id, input),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["tasks"] });
       void queryClient.invalidateQueries({

@@ -47,7 +47,12 @@ const BUILT_IN_ROLES = ["owner", "admin", "member", "viewer"] as const;
 export type Editing = { ruleId: string | null; draft: RuleDraft };
 
 function toDraft(rule: WorkspaceRule): RuleDraft {
-  return { name: rule.name, trigger: rule.trigger, actions: rule.actions };
+  return {
+    name: rule.name,
+    trigger: rule.trigger,
+    actions: rule.flow ? [] : rule.actions,
+    flow: rule.flow,
+  };
 }
 
 function errorMessage(error: unknown, fallback: string) {
@@ -111,10 +116,15 @@ function RuleRow({
           {rule.name}
         </label>
         <p className="truncate text-muted-foreground text-xs">
-          {t("workspaceRules:summary", {
-            trigger: t(TRIGGER_LABEL_KEYS[rule.trigger.type]),
-            count: rule.actions.length,
-          })}
+          {rule.flow
+            ? t("workspaceRules:canvasSummary", {
+                trigger: t(TRIGGER_LABEL_KEYS[rule.trigger.type]),
+                count: rule.flow.nodes.length,
+              })
+            : t("workspaceRules:summary", {
+                trigger: t(TRIGGER_LABEL_KEYS[rule.trigger.type]),
+                count: rule.actions.length,
+              })}
           {" · "}
           {rule.lastRunAt
             ? t("workspaceRules:lastRun", {
@@ -126,6 +136,11 @@ function RuleRow({
               })
             : t("workspaceRules:neverRan")}
         </p>
+        {rule.turnedOffReason === "failing" && !rule.enabled && (
+          <p className="text-warning-foreground text-xs">
+            {t("workspaceRules:turnedOffFailing")}
+          </p>
+        )}
       </div>
       <span className="flex items-center gap-1">
         <Button

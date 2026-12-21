@@ -5,6 +5,7 @@ import {
   PreflightDialog,
   usePreflight,
 } from "@/components/app-record/preflight-dialog";
+import { useInlineSignature } from "@/components/signatures/signature-fields";
 import ApprovalRequestForm from "@/components/task-approval/approval-request-form";
 import { askAgain } from "@/components/task-approval/task-approval-dialog";
 import {
@@ -319,6 +320,9 @@ function ReleaseDialog({
   const describe = useReleaseProblemText();
   const check = useReleaseCheck(workspaceId, changeRequest.id, open);
   const release = useReleaseChangeRequest(workspaceId, changeRequest.id);
+  const signing = useInlineSignature(workspaceId, "change_request", [
+    "released",
+  ]);
   const preflight = usePreflight<ReleaseResult>();
   const key = useRef<string | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
@@ -330,6 +334,7 @@ function ReleaseDialog({
     if (!next) {
       setAcknowledged(false);
       key.current = null;
+      signing.reset();
     }
     onOpenChange(next);
   };
@@ -343,6 +348,7 @@ function ReleaseDialog({
             ...new Set([...codes, ...warnings.map((problem) => problem.code)]),
           ],
           idempotencyKey,
+          signature: signing.signature,
         }),
       )
       .then((result) => {
@@ -355,11 +361,13 @@ function ReleaseDialog({
         }
         close(false);
       })
-      .catch((caught: unknown) =>
+      .catch((caught: unknown) => {
+        // A wrong password shows in the signing fields; nothing was released.
+        if (signing.showError(caught)) return;
         toast.error(
           errorMessage(caught, t("changeRequests:toast.releaseError")),
-        ),
-      );
+        );
+      });
   };
 
   return (
@@ -427,6 +435,7 @@ function ReleaseDialog({
                 />
               </section>
             )}
+            {signing.fields}
           </DialogPanel>
           <DialogFooter>
             <Button variant="outline" onClick={() => close(false)}>
@@ -438,7 +447,8 @@ function ReleaseDialog({
                 check.isPending ||
                 check.isError ||
                 blocked ||
-                (warnings.length > 0 && !acknowledged)
+                (warnings.length > 0 && !acknowledged) ||
+                !signing.ready
               }
               onClick={run}
             >

@@ -18,6 +18,7 @@ import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ReturnDetail, ReturnLine } from "@/fetchers/service/returns";
+import { cn } from "@/lib/cn";
 import { formatDateMedium } from "@/lib/format";
 import { useDispositionLabels } from "./return-ui";
 import { ServiceJobStatusBadge } from "./status";
@@ -152,6 +153,28 @@ function LineFacts({
             {jobLink(workspaceId, line.job.id, line.job.number, TEXT_LINK)}
             <ServiceJobStatusBadge status={line.job.status} />
           </span>
+        )}
+        {line.creditNote && (
+          <Link
+            to="/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId"
+            params={{ workspaceId, invoiceId: line.creditNote.id }}
+            className={cn(TEXT_LINK, "text-sm")}
+          >
+            {t("service:returns.page.creditNote", {
+              number: line.creditNote.number,
+            })}
+          </Link>
+        )}
+        {line.replacementOrder && (
+          <Link
+            to="/dashboard/workspace/$workspaceId/sales/orders/$orderId"
+            params={{ workspaceId, orderId: line.replacementOrder.id }}
+            className={cn(TEXT_LINK, "text-sm")}
+          >
+            {t("service:returns.page.replacementOrder", {
+              number: line.replacementOrder.number,
+            })}
+          </Link>
         )}
         {line.dispositionNote && (
           <span className="min-w-0 break-words text-muted-foreground text-sm">

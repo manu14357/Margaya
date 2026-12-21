@@ -13,12 +13,14 @@ import {
   Mail,
   PackageCheck,
   PackageOpen,
+  PackageX,
   Paperclip,
   Pencil,
   PencilLine,
   RotateCcw,
   Tags,
   Trash2,
+  Truck,
   Undo2,
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -47,7 +49,11 @@ import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { downloadOrderPdf, type Order } from "@/fetchers/purchasing/orders";
 import { useOrderMutations } from "@/hooks/mutations/purchasing/use-order-mutations";
-import { useOrder } from "@/hooks/queries/purchasing/use-orders";
+import {
+  useOrder,
+  useOrderPriceChanges,
+} from "@/hooks/queries/purchasing/use-orders";
+import { usePurchaseOrderDropShips } from "@/hooks/queries/use-drop-ships";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
@@ -56,6 +62,7 @@ import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
 import { OrderBanner } from "./order-banner";
 import { OrderDialogs, type OrderStep } from "./order-dialogs";
+import { PurchaseOrderDropShipSection } from "./order-drop-ship";
 import { useOrderHistory } from "./order-history";
 import { OrderLinesSection } from "./order-lines";
 import { OrderProperties } from "./order-properties";
@@ -67,6 +74,8 @@ import {
   OrderStatusBadge,
   useOrderError,
 } from "./order-ui";
+import { PriceChangesDialog } from "./price-changes-dialog";
+import { ReturnLinesDialog } from "./return-dialogs";
 
 const VIEWS = ["order", "receipts", "revisions", "files", "history"] as const;
 type View = (typeof VIEWS)[number];
@@ -182,6 +191,24 @@ function OrderView({
   const explain = useOrderError();
   const history = useOrderHistory();
   const [step, setStep] = useState<OrderStep | null>(null);
+  // Drop-ship lines are received with "Record drop shipment" instead.
+  const dropShips = usePurchaseOrderDropShips(workspaceId, order.id).data;
+  const [dropShipOpen, setDropShipOpen] = useState(false);
+  const dropShipLineIds = new Set(
+    dropShips?.lines.map((entry) => entry.lineId) ?? [],
+  );
+  const onlyDropShip =
+    dropShipLineIds.size > 0 &&
+    order.lines.every(
+      (line) =>
+        dropShipLineIds.has(line.id) ||
+        line.shortClosedAt ||
+        Number(line.outstandingQuantity) <= 0,
+    );
+  const [returnOpen, setReturnOpen] = useState(false);
+  const [pricesOpen, setPricesOpen] = useState(false);
+  const [pricesError, setPricesError] = useState<string | null>(null);
+  const priceChanges = useOrderPriceChanges(workspaceId, order.id, pricesOpen);
   const [downloading, setDownloading] = useState(false);
   // One key until a copy was made: a double click copies once.
   const copyKey = useRef(submissionKey());
@@ -223,13 +250,19 @@ function OrderView({
       },
       onError: failed,
     });
-  const savePrices = () =>
+  const savePrices = () => {
+    setPricesError(null);
+    setPricesOpen(true);
+  };
+  const applyPrices = () =>
     mutations.savePrices.mutate(undefined, {
-      onSuccess: ({ saved }) =>
+      onSuccess: ({ saved }) => {
+        setPricesOpen(false);
         toast.success(
           t("purchasing:orders.toast.pricesSaved", { count: saved }),
-        ),
-      onError: failed,
+        );
+      },
+      onError: (caught) => setPricesError(explain(caught)),
     });
 
   // With Inventory on the receipt moves stock, which also needs stock:move.
@@ -299,6 +332,15 @@ function OrderView({
         disabled: mutations.savePrices.isPending,
         onSelect: savePrices,
       },
+    mayUpdate &&
+      order.receipts.some(
+        (receipt) => receipt.status === "posted" && receipt.siteName,
+      ) && {
+        id: "return",
+        label: t("purchasing:returns.newTitle"),
+        icon: PackageX,
+        onSelect: () => setReturnOpen(true),
+      },
     permissions.canCreatePurchaseOrders() && {
       id: "copy",
       label: t("purchasing:orders.actions.copy"),
@@ -336,6 +378,14 @@ function OrderView({
         label={t("purchasing:orders.actions.release")}
         disabled={order.lines.length === 0}
         onClick={() => setStep("release")}
+      />
+    );
+  } else if (canReceive && onlyDropShip && dropShips?.canReceive) {
+    primary = (
+      <RecordPrimaryAction
+        icon={Truck}
+        label={t("purchasing:dropShip.record")}
+        onClick={() => setDropShipOpen(true)}
       />
     );
   } else if (canReceive) {
@@ -483,6 +533,13 @@ function OrderView({
               order={order}
               mutations={mutations}
             />
+            <PurchaseOrderDropShipSection
+              workspaceId={workspaceId}
+              order={order}
+              dropShips={dropShips}
+              receiveOpen={dropShipOpen}
+              onReceiveOpenChange={setDropShipOpen}
+            />
             {note(
               "order-confirmation-heading",
               t("purchasing:orders.confirmationNote"),
@@ -554,6 +611,20 @@ function OrderView({
           </div>
         )}
       </RecordPageShell>
+      <ReturnLinesDialog
+        workspaceId={workspaceId}
+        orderId={order.id}
+        open={returnOpen}
+        onOpenChange={setReturnOpen}
+      />
+      <PriceChangesDialog
+        open={pricesOpen}
+        onOpenChange={setPricesOpen}
+        preview={priceChanges}
+        pending={mutations.savePrices.isPending}
+        error={pricesError}
+        onApply={applyPrices}
+      />
       <OrderDialogs
         workspaceId={workspaceId}
         order={order}

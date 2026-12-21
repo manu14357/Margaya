@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
@@ -36,6 +37,7 @@ type Draft = {
   partNumber: string;
   requiredDate: string;
   note: string;
+  taxCodeId: string | null;
 };
 
 function draftOf(line: OrderLine | null): Draft {
@@ -62,6 +64,7 @@ function draftOf(line: OrderLine | null): Draft {
     partNumber: line?.supplierPartNumber ?? "",
     requiredDate: line?.requiredDate ?? "",
     note: line?.note ?? "",
+    taxCodeId: line?.taxCodeId ?? null,
   };
 }
 
@@ -166,6 +169,10 @@ export function OrderLineDialog({
       setupPrice: typedDecimal(draft.setupPrice) || "0",
       requiredDate: draft.requiredDate || null,
       note: orNull(draft.note),
+      // Only when picked anew: a saved line keeps the rate it was given.
+      ...(draft.taxCodeId !== (line?.taxCodeId ?? null)
+        ? { taxCodeId: draft.taxCodeId }
+        : {}),
     };
     const done = {
       onSuccess: () => {
@@ -395,6 +402,14 @@ export function OrderLineDialog({
             onChange={(value) => set("setupPrice", value)}
           />
         </FormField>
+        <TaxCodeField
+          id={id("tax")}
+          workspaceId={workspaceId}
+          side="purchase"
+          enabled={open}
+          value={draft.taxCodeId}
+          onChange={(value) => set("taxCodeId", value)}
+        />
         <FormField
           id={id("part")}
           label={t("purchasing:orders.lineForm.partNumber")}

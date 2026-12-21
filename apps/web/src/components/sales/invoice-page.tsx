@@ -359,6 +359,11 @@ function InvoiceView({
         status={<InvoiceStatusBadge status={invoice.status} />}
         meta={
           <>
+            {invoice.kind === "credit_note" && (
+              <span className="font-medium">
+                {t("sales:invoices.creditNote")}
+              </span>
+            )}
             <span>
               {t("sales:invoices.createdBy", {
                 name: invoice.createdBy?.name ?? t("sales:invoices.someone"),

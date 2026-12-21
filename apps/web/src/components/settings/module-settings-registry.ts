@@ -17,6 +17,7 @@ const tab = (load: () => Promise<{ SettingsTab: unknown }>) =>
 export const MODULE_TABS: Partial<Record<AppKey, TabComponent>> = {
   production: tab(() => import("@/components/production/settings-tab")),
   scheduling: tab(() => import("@/components/scheduling/settings-tab")),
+  planning: tab(() => import("@/components/material-planning/settings-tab")),
   inventory: tab(() => import("@/components/inventory/settings-tab")),
   lots: tab(() => import("@/components/lots/settings-tab")),
   purchasing: tab(() => import("@/components/purchasing/settings-tab")),

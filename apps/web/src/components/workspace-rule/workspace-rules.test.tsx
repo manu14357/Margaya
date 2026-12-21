@@ -61,6 +61,10 @@ const rule = {
   enabled: true,
   trigger: { type: "quality_issue_created" },
   actions: [{ type: "create_task", projectId: "p1", title: "Fix" }],
+  flow: null,
+  templateKey: null,
+  turnedOffReason: null,
+  failureStreak: 0,
   createdBy: "u1",
   updatedBy: "u1",
   runCount: 0,
@@ -162,6 +166,7 @@ describe("WorkspaceRules", () => {
             name: "Plan a fix",
             trigger: { type: "quality_issue_created" },
             actions: [{ type: "create_task", projectId: "p1", title: "Fix" }],
+            flow: null,
           },
         }}
         onEditingChange={onEditingChange}

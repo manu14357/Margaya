@@ -337,6 +337,20 @@ function RuleRows({
               onSave={(nearExpiryDays) => save({ nearExpiryDays })}
             />
           </SettingsRow>
+          <SettingsRow
+            label={t("lots:item.expiryFromComponents")}
+            htmlFor={`${base}-components`}
+            description={t("lots:item.expiryFromComponentsHint")}
+          >
+            <Switch
+              id={`${base}-components`}
+              disabled={fixed || update.isPending}
+              checked={settings.expiryFromComponents}
+              onCheckedChange={(expiryFromComponents) =>
+                save({ expiryFromComponents })
+              }
+            />
+          </SettingsRow>
         </>
       )}
       <SettingsRow

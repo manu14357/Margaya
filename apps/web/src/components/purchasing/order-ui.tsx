@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { budgetProblemText } from "@/components/costing/budget-problem-text";
 import { useDescribeStockProblem } from "@/components/inventory/document-labels";
 import { formatQuantity } from "@/components/inventory/quantity";
 import { errorText } from "@/components/maintenance/maintenance-common";
@@ -190,6 +191,9 @@ export function useOrderProblem() {
         });
       case "email_off":
         return t("purchasing:orders.problems.emailOff");
+      case "budget_total_exceeded":
+      case "budget_material_exceeded":
+        return budgetProblemText(t, problem);
       default:
         return describeStock(problem);
     }
@@ -231,6 +235,9 @@ export function useOrderWarning() {
         return t("purchasing:orders.warnings.linesOutstanding");
       case "recently_sent":
         return t("purchasing:orders.warnings.recentlySent");
+      case "budget_total_exceeded":
+      case "budget_material_exceeded":
+        return t("costing:budgetProblems.accepted");
       default:
         return null;
     }

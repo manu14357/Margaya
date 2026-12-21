@@ -3,6 +3,8 @@ set -eu
 
 # Values are read through awk's ENVIRON, never interpolated into shell, sed,
 # JavaScript, or nginx source. Do not print public or private environment values.
+# One setting does reach nginx: MARGAYA_EXTENSION_ORIGINS, and only as origins
+# env.awk has checked character by character.
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 asset_root=/usr/share/nginx/html
 export MARGAYA_ENV_RENDERER="$script_dir/env.awk"
@@ -14,6 +16,21 @@ export MARGAYA_ASSET_ROOT="$asset_root"
 # in, so a restarted container (its files already filled) adds none and an
 # interrupted start never lists a name twice.
 export MARGAYA_RUNTIME_ASSETS_MAP=/etc/nginx/conf.d/margaya-runtime-assets.map
+
+# The addresses extensions may be framed from. Written afresh at each start, so
+# taking one out of the setting closes it again. If it can't be written, the
+# page policy simply stays at its default.
+extension_map=/etc/nginx/conf.d/margaya-extension-origins.map
+if extension_temporary=$(mktemp "$extension_map.XXXXXX" 2>/dev/null) &&
+  LC_ALL=C awk -v mode=frames -f "$MARGAYA_ENV_RENDERER" > "$extension_temporary" &&
+  chmod 644 "$extension_temporary" && mv "$extension_temporary" "$extension_map"; then
+  :
+else
+  rm -f "${extension_temporary:-}" "$extension_map" 2>/dev/null || true
+  if [ -n "${MARGAYA_EXTENSION_ORIGINS:-}" ]; then
+    echo "WARNING: MARGAYA_EXTENSION_ORIGINS could not be applied; extension pages will not open." >&2
+  fi
+fi
 
 if [ -z "${MARGAYA_API_URL:-}" ]; then
   echo "WARNING: MARGAYA_API_URL is not set. API calls may fail." >&2

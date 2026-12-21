@@ -16,6 +16,8 @@ import { type CostingTab, useCostingSections } from "./costing-sections";
 import { CostingSettingsSection } from "./costing-settings-section";
 import { CostingEmpty, CostingRowsSkeleton } from "./costing-states";
 import { ExpensesTab } from "./expenses-tab";
+import { PriceVarianceTab } from "./price-variance-tab";
+import { ValuationTab } from "./valuation-tab";
 
 export {
   COSTING_TABS,
@@ -120,6 +122,10 @@ function CostingScreen({
             onAddingChange={(open) => setAdding(open ? "rate" : null)}
           />
         )}
+        {current === "variance" && (
+          <PriceVarianceTab workspaceId={workspaceId} />
+        )}
+        {current === "valuation" && <ValuationTab workspaceId={workspaceId} />}
         {current === "exports" && (
           <CostingExportsTab workspaceId={workspaceId} />
         )}

@@ -118,7 +118,14 @@ export function useDecideExpense(workspaceId: string) {
       id: string;
       decision: ExpenseDecision;
       note?: string;
-    }) => decideExpense(input.id, input.decision, input.note),
+      acknowledgedWarnings?: string[];
+    }) =>
+      decideExpense(
+        input.id,
+        input.decision,
+        input.note,
+        input.acknowledgedWarnings,
+      ),
     onSuccess: refresh,
   });
 }

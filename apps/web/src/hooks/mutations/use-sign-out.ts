@@ -4,6 +4,7 @@ import { getIdToken } from "@/fetchers/oauth/get-id-token";
 import { releasePushOnSignOut } from "@/hooks/mutations/notification-preferences/use-push-subscription";
 import { AUTH_BASE_URL, authClient } from "@/lib/auth-client";
 import { notifyDesktopSignedOut } from "@/lib/desktop";
+import { forgetIdleLock } from "@/lib/idle-lock";
 import { clearOfflineDocs } from "@/lib/offline-docs/offline-doc";
 import {
   clearOfflineTasks,
@@ -137,6 +138,7 @@ function useSignOut(idpLogoutUrl?: string | null) {
               !PUBLIC_QUERY_ROOTS.has(String(query.queryKey[0])),
           });
           authClient.$store.notify("$sessionSignal");
+          forgetIdleLock();
           // Offline copies of pages, boards and tasks stay with the person.
           void clearOfflineDocs();
           void clearOfflineTasks();

@@ -2,6 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createWorkspaceRule,
   deleteWorkspaceRule,
+  retryWorkspaceRuleRun,
+  type SwitchOnTemplateInput,
+  switchOnAutomationTemplate,
   updateWorkspaceRule,
   type WorkspaceRuleInput,
   type WorkspaceRuleList,
@@ -64,6 +67,28 @@ export function useDeleteWorkspaceRule(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (ruleId: string) => deleteWorkspaceRule(workspaceId, ruleId),
+    onSettled: invalidate,
+  });
+}
+
+export function useRetryWorkspaceRuleRun(workspaceId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (runId: string) => retryWorkspaceRuleRun(workspaceId, runId),
+    onSettled: invalidate,
+  });
+}
+
+export function useSwitchOnAutomationTemplate(workspaceId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: ({
+      templateKey,
+      input,
+    }: {
+      templateKey: string;
+      input: SwitchOnTemplateInput;
+    }) => switchOnAutomationTemplate(workspaceId, templateKey, input),
     onSettled: invalidate,
   });
 }

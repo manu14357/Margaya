@@ -24,6 +24,7 @@ import { getTurnstileSiteKey } from "@/lib/turnstile-site-key";
 import { AuthDivider } from "../../components/auth/divider";
 import { AuthLayout } from "../../components/auth/layout";
 import { OtpSignInForm } from "../../components/auth/otp-sign-in-form";
+import { PasskeySignInButton } from "../../components/auth/passkey-sign-in-button";
 import { SamlSignIn } from "../../components/auth/saml-sign-in";
 import { SignInForm } from "../../components/auth/sign-in-form";
 import { SignInFormSkeleton } from "../../components/auth/sign-in-form-skeleton";
@@ -665,6 +666,13 @@ function SignIn() {
                 showForgotPassword={config?.passwordResetEnabled}
               />
             ))}
+          {/* Passkeys are this server's own sign-in, so they follow the
+              password form; the desktop app signs in through the browser. */}
+          {!config?.disableLoginForm &&
+            !config?.requiredSignInProvider &&
+            !desktopSignIn && (
+              <PasskeySignInButton onSuccess={handleSignInSuccess} />
+            )}
           {/* Required two-factor turns email codes off, and someone who only
               used those has no password: say what to do instead. */}
           {config?.requireTwoFactor &&

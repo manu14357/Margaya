@@ -13,6 +13,9 @@ const saved: QuoteLine = {
   noQuote: false,
   noQuoteReason: null,
   unitCost: "3.100000",
+  taxCodeId: null,
+  taxCode: null,
+  taxRate: null,
   note: null,
   internalNote: null,
   acceptedBreakId: null,
@@ -26,6 +29,10 @@ const saved: QuoteLine = {
       priceSource: "List A",
       priced: true,
       leadTimeDays: null,
+      priceTrace: null,
+      unitCost: null,
+      costBreakdown: null,
+      markupPercent: null,
       marginPercent: "38",
     },
     {
@@ -37,6 +44,10 @@ const saved: QuoteLine = {
       priceSource: "manual",
       priced: true,
       leadTimeDays: 14,
+      priceTrace: null,
+      unitCost: null,
+      costBreakdown: null,
+      markupPercent: null,
       marginPercent: "29",
     },
   ],
@@ -72,6 +83,29 @@ describe("a quote line's form", () => {
           leadTimeDays: 14,
         },
       ],
+    });
+  });
+
+  it("leaves a price made from the cost alone until one is typed", () => {
+    const [entry] = saved.breaks;
+    if (!entry) throw new Error("no quantity");
+    const draft = quoteLineDraft({
+      ...saved,
+      breaks: [{ ...entry, priceSource: "markup", unitPrice: "27.600000" }],
+    });
+    expect(draft.breaks[0]).toMatchObject({
+      unitPrice: null,
+      fromCost: "27.6",
+    });
+    expect(quoteLineInput(draft, draft, all).breaks?.[0]).not.toHaveProperty(
+      "unitPrice",
+    );
+    const typed = {
+      ...draft,
+      breaks: draft.breaks.map((row) => ({ ...row, unitPrice: "30" })),
+    };
+    expect(quoteLineInput(typed, draft, all).breaks?.[0]).toMatchObject({
+      unitPrice: "30",
     });
   });
 

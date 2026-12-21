@@ -13,12 +13,17 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { ActionsTab } from "./actions-tab";
 import { AddGaugeDialog } from "./add-gauge-dialog";
 import { DashboardTab } from "./dashboard-tab";
+import { DocumentsTab } from "./documents/documents-tab";
 import { GaugesTab } from "./gauges-tab";
+import { InspectionsTab } from "./inspection/inspections-tab";
 import { IssueFormDialog } from "./issue-form-dialog";
 import { IssuesTab } from "./issues-tab";
 import { type QualityTab, useQualitySections } from "./quality-sections";
 import { QualityEmpty, QualityRowsSkeleton } from "./quality-states";
+import { RisksTab } from "./risks/risks-tab";
 import { SettingsTab } from "./settings-tab";
+import { SpcTab } from "./spc/spc-tab";
+import { SuppliersTab } from "./suppliers/suppliers-tab";
 
 export {
   isQualityTab,
@@ -35,11 +40,14 @@ export default function QualityPage({
   workspaceId,
   tab,
   containment,
+  chart,
 }: {
   workspaceId: string;
   tab?: QualityTab;
   /** Opens the NCR list filtered, from a dashboard figure. */
   containment?: "uncontained";
+  /** The control chart open in the SPC tab. */
+  chart?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -49,6 +57,7 @@ export default function QualityPage({
         workspaceId={workspaceId}
         tab={tab}
         containment={containment}
+        chart={chart}
       />
     </AppGate>
   );
@@ -62,10 +71,12 @@ function QualityFrame({
   workspaceId,
   tab,
   containment,
+  chart,
 }: {
   workspaceId: string;
   tab?: QualityTab;
   containment?: "uncontained";
+  chart?: string;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -164,6 +175,15 @@ function QualityFrame({
           />
         )}
         {current === "actions" && <ActionsTab workspaceId={workspaceId} />}
+        {current === "inspections" && (
+          <InspectionsTab workspaceId={workspaceId} />
+        )}
+        {current === "documents" && <DocumentsTab workspaceId={workspaceId} />}
+        {current === "risks" && <RisksTab workspaceId={workspaceId} />}
+        {current === "suppliers" && <SuppliersTab workspaceId={workspaceId} />}
+        {current === "spc" && (
+          <SpcTab workspaceId={workspaceId} chart={chart} />
+        )}
         {current === "gauges" && (
           <GaugesTab
             workspaceId={workspaceId}

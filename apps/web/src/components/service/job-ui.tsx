@@ -218,6 +218,18 @@ export function useJobProblem() {
           return t("service:jobs.problems.recentlySent");
         case "email_off":
           return t("service:jobs.problems.emailOff");
+        case "past_contract":
+          return problem.values?.kind === "hours"
+            ? t("service:jobs.problems.pastContractHours", {
+                contract: String(problem.values?.contract ?? ""),
+                hours: String(problem.values?.hours ?? ""),
+                included: String(problem.values?.includedHours ?? ""),
+              })
+            : t("service:jobs.problems.pastContractVisits", {
+                contract: String(problem.values?.contract ?? ""),
+                visit: String(problem.values?.visits ?? ""),
+                included: String(problem.values?.includedVisits ?? ""),
+              });
         default:
           return customer(problem) ?? stock(problem);
       }

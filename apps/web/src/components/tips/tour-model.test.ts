@@ -141,6 +141,8 @@ describe("the tip sets", () => {
         "absences",
         "attendance",
         "weeks",
+        "contractors",
+        "suggestions",
         "settings",
       ],
       scheduling: ["timeline", "board", "staffing", "capacity", "settings"],

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stockItemCode } from "@/components/inventory/pickers";
 import { useFormatQuantity } from "@/components/inventory/quantity";
@@ -15,6 +15,7 @@ import { useDay } from "@/components/purchasing/quote-ui";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   exportTrace,
   type TraceDirection,
@@ -26,6 +27,7 @@ import {
 import { useLotTrace } from "@/hooks/queries/lots/use-lots";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { CsvButton } from "./csv-button";
+import { GenealogyGraph } from "./genealogy-graph";
 import { LotLink, LotStatusBadge } from "./lot-status";
 import { ExpiryMark } from "./lot-ui";
 
@@ -40,7 +42,10 @@ export function LotTraceView({
   workspaceId: string;
   lot: { id: string; number: string };
 }) {
+  const { t } = useTranslation();
   const trace = useLotTrace(workspaceId, lot.id);
+  // The same trace as lists or as one graph.
+  const [shape, setShape] = useState<"lists" | "graph">("lists");
   if (trace.isError && !trace.data) {
     return <LoadError onRetry={() => void trace.refetch()} />;
   }
@@ -55,20 +60,42 @@ export function LotTraceView({
   }
   return (
     <div className="flex min-w-0 flex-col gap-8">
-      {(["down", "up"] as const).map((direction) => {
-        const traced = trace.data[direction];
-        return (
-          traced && (
-            <TraceSection
-              key={direction}
-              workspaceId={workspaceId}
-              lot={lot}
-              direction={direction}
-              traced={traced}
-            />
-          )
-        );
-      })}
+      <ToggleGroup
+        size="sm"
+        variant="outline"
+        aria-label={t("lots:graph.shape")}
+        className="self-start"
+        value={[shape]}
+        onValueChange={(values) => {
+          const next = values[0];
+          if (next === "lists" || next === "graph") setShape(next);
+        }}
+      >
+        <ToggleGroupItem value="lists">{t("lots:graph.lists")}</ToggleGroupItem>
+        <ToggleGroupItem value="graph">{t("lots:graph.graph")}</ToggleGroupItem>
+      </ToggleGroup>
+      {shape === "graph" && (
+        <GenealogyGraph
+          workspaceId={workspaceId}
+          trace={trace.data}
+          lotId={lot.id}
+        />
+      )}
+      {shape === "lists" &&
+        (["down", "up"] as const).map((direction) => {
+          const traced = trace.data[direction];
+          return (
+            traced && (
+              <TraceSection
+                key={direction}
+                workspaceId={workspaceId}
+                lot={lot}
+                direction={direction}
+                traced={traced}
+              />
+            )
+          );
+        })}
     </div>
   );
 }

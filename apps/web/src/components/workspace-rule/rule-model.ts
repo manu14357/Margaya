@@ -1,8 +1,10 @@
 import type {
   WorkspaceRuleAction,
+  WorkspaceRuleFlow,
   WorkspaceRuleInput,
   WorkspaceRuleTrigger,
 } from "@/fetchers/workspace-rule/workspace-rules";
+import { conditionComplete, flowActions, flowShapeIssues } from "./flow-model";
 
 // The workspace rule builder's draft and its checks, kept apart from the
 // components so they can be tested without rendering.
@@ -53,6 +55,7 @@ export const TRIGGER_TYPES = [
 export const ACTION_TYPES = [
   "create_task",
   "notify",
+  "assign_task",
   "set_task_priority",
   "set_task_due_date",
   "set_task_status",
@@ -105,6 +108,7 @@ export const TRIGGER_LABEL_KEYS = {
 export const ACTION_LABEL_KEYS = {
   create_task: "workspaceRules:actions.create_task",
   notify: "workspaceRules:actions.notify",
+  assign_task: "workspaceRules:actions.assign_task",
   set_task_priority: "workspaceRules:actions.set_task_priority",
   set_task_due_date: "workspaceRules:actions.set_task_due_date",
   set_task_status: "workspaceRules:actions.set_task_status",
@@ -112,6 +116,7 @@ export const ACTION_LABEL_KEYS = {
 
 /** The actions that change the record's own task. */
 export const TASK_ACTIONS = new Set<ActionType>([
+  "assign_task",
   "set_task_priority",
   "set_task_due_date",
   "set_task_status",
@@ -162,7 +167,10 @@ export function takesProjects(type: TriggerType): boolean {
 export type RuleDraft = {
   name: string;
   trigger: WorkspaceRuleTrigger;
+  /** A list rule's actions; ignored while flow is set. */
   actions: WorkspaceRuleAction[];
+  /** The canvas; null for a list rule. */
+  flow: WorkspaceRuleFlow | null;
 };
 
 export function emptyDraft(): RuleDraft {
@@ -170,6 +178,7 @@ export function emptyDraft(): RuleDraft {
     name: "",
     trigger: { type: "quality_issue_created" },
     actions: [],
+    flow: null,
   };
 }
 
@@ -213,6 +222,8 @@ export function newAction(
       };
     case "notify":
       return { type, userIds: [], workspaceRoles: [] };
+    case "assign_task":
+      return { type, userIds: [] };
     case "set_task_priority":
       return { type, priority: "high" };
     case "set_task_due_date":
@@ -228,14 +239,32 @@ export type DraftIssue =
   | "project"
   | "title"
   | "recipients"
-  | "column";
+  | "assignees"
+  | "column"
+  | "condition"
+  | "flow";
 
 /** What still blocks saving; empty when the draft can be sent. */
 export function draftIssues(draft: RuleDraft): DraftIssue[] {
   const issues = new Set<DraftIssue>();
   if (!draft.name.trim()) issues.add("name");
-  if (draft.actions.length === 0) issues.add("actions");
-  for (const action of draft.actions) {
+  const actions = draft.flow ? flowActions(draft.flow) : draft.actions;
+  if (actions.length === 0) issues.add("actions");
+  if (draft.flow) {
+    const shape = flowShapeIssues(draft.flow).filter(
+      (issue) => issue !== "empty",
+    );
+    if (shape.length > 0) issues.add("flow");
+    for (const node of draft.flow.nodes) {
+      if (node.kind === "condition" && !conditionComplete(node.condition)) {
+        issues.add("condition");
+      }
+    }
+  }
+  for (const action of actions) {
+    if (action.type === "assign_task" && action.userIds.length === 0) {
+      issues.add("assignees");
+    }
     if (action.type === "create_task") {
       if (!action.projectId) issues.add("project");
       if (!action.title.trim()) issues.add("title");
@@ -253,9 +282,41 @@ export function draftIssues(draft: RuleDraft): DraftIssue[] {
   return [...issues];
 }
 
-/** The request body: empty optional texts and lists left out. */
+/** One action as the API wants it: empty optional texts and lists left out. */
+export function cleanAction(action: WorkspaceRuleAction): WorkspaceRuleAction {
+  return cleanActions([action])[0] ?? action;
+}
+
+/** The request body: a canvas rule sends its flow, a list rule its actions. */
 export function draftToInput(draft: RuleDraft): WorkspaceRuleInput {
-  const actions = draft.actions.map((action): WorkspaceRuleAction => {
+  if (draft.flow) {
+    return {
+      name: draft.name.trim(),
+      enabled: true,
+      trigger: draft.trigger,
+      flow: {
+        ...draft.flow,
+        nodes: draft.flow.nodes.map((node) =>
+          node.kind === "action"
+            ? { ...node, action: cleanAction(node.action) }
+            : node,
+        ),
+      },
+    };
+  }
+  return {
+    name: draft.name.trim(),
+    enabled: true,
+    trigger: draft.trigger,
+    actions: cleanActions(draft.actions),
+    flow: null,
+  };
+}
+
+function cleanActions(
+  list: readonly WorkspaceRuleAction[],
+): WorkspaceRuleAction[] {
+  return list.map((action): WorkspaceRuleAction => {
     if (action.type === "create_task") {
       const { description, ...rest } = action;
       return description?.trim() ? { ...rest, description } : rest;
@@ -272,10 +333,4 @@ export function draftToInput(draft: RuleDraft): WorkspaceRuleInput {
     }
     return action;
   });
-  return {
-    name: draft.name.trim(),
-    enabled: true,
-    trigger: draft.trigger,
-    actions,
-  };
 }

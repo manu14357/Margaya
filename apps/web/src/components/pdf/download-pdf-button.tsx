@@ -24,6 +24,7 @@ const DOCUMENT_LABELS: Record<string, string> = {
   traveler: "production:orders.traveler.print",
   request: "purchasing:quotes.actions.pdf",
   "return-slip": "service:returns.actions.slip",
+  certificate: "quality:coc.download",
 };
 
 type Props = {

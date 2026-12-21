@@ -15,6 +15,8 @@ import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
+import { AnalysisTab } from "./analysis-tab";
+import { BatchesTab } from "./batches-tab";
 import { DashboardTab } from "./dashboard-tab";
 import { InstructionsTab } from "./instructions-tab";
 import { OrdersTab } from "./orders-tab";
@@ -23,6 +25,7 @@ import {
   useProductionSections,
 } from "./production-sections";
 import { QueueTab } from "./queue-tab";
+import { RequestsTab } from "./requests-tab";
 import { SettingsTab } from "./settings-tab";
 
 /**
@@ -113,8 +116,11 @@ function ProductionFrame({
         )}
         {current === "orders" && <OrdersTab {...tabProps} />}
         {current === "queue" && <QueueTab {...tabProps} />}
+        {current === "batches" && <BatchesTab {...tabProps} />}
+        {current === "requests" && <RequestsTab {...tabProps} />}
         {current === "instructions" && <InstructionsTab {...tabProps} />}
         {current === "dashboard" && <DashboardTab {...tabProps} />}
+        {current === "analysis" && <AnalysisTab {...tabProps} />}
         {current === "settings" && <SettingsTab {...tabProps} />}
       </>
     );

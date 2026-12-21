@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { ImportSupplierItemsReport } from "@/fetchers/purchasing/suppliers";
 import { useImportSupplierItems } from "@/hooks/mutations/purchasing/use-supplier-mutations";
 import { ImportCsvDialog, ReportList } from "./import-csv-dialog";
+import { formatAmount } from "./price";
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const SUPPLIER_ITEMS_CSV_HEADER =
@@ -49,19 +50,38 @@ export function ImportSupplierItemsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const run = useImportSupplierItems(workspaceId, supplier.id);
   const fieldLabel = useSupplierItemFieldLabel();
   const differenceText = (
     row: ImportSupplierItemsReport["differences"][number],
   ) =>
     `${[row.number, row.revision, row.name].filter(Boolean).join(" ")}: ${[
-      ...row.fields.map(fieldLabel),
-      row.newPrices > 0 &&
+      ...row.fields
+        .filter((field) => !(row.leadTime && field === "leadTimeDays"))
+        .map(fieldLabel),
+      row.leadTime &&
+        t("purchasing:priceUpdates.leadTime", {
+          from: row.leadTime.from ?? t("purchasing:priceUpdates.unset"),
+          to: row.leadTime.to ?? t("purchasing:priceUpdates.unset"),
+        }),
+      ...row.priceChanges.map((change) =>
+        t("purchasing:priceUpdates.priceChange", {
+          quantity: change.minQuantity,
+          from:
+            change.from === null
+              ? t("purchasing:priceUpdates.newBreak")
+              : formatAmount(change.from, change.currency, i18n.language, 6),
+          to: formatAmount(change.to, change.currency, i18n.language, 6),
+        }),
+      ),
+      row.newPrices + row.changedPrices > row.priceChanges.length &&
+        row.newPrices > 0 &&
         t("purchasing:suppliers.items.import.newPrices", {
           count: row.newPrices,
         }),
-      row.changedPrices > 0 &&
+      row.newPrices + row.changedPrices > row.priceChanges.length &&
+        row.changedPrices > 0 &&
         t("purchasing:suppliers.items.import.changedPrices", {
           count: row.changedPrices,
         }),

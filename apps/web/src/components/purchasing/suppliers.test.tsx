@@ -657,6 +657,10 @@ describe("the price list import", () => {
         fields: ["supplierPartNumber"],
         newPrices: 2,
         changedPrices: 1,
+        leadTime: { from: 5, to: 9 },
+        priceChanges: [
+          { minQuantity: "10", currency: "USD", from: "2", to: "2.5" },
+        ],
       },
     ],
     keptPrices: 3,
@@ -715,7 +719,7 @@ describe("the price list import", () => {
     await screen.findByText(`${key}.differs {"count":1}`);
     expect(
       screen.getByText(
-        `IT-1 B Bolt: purchasing:suppliers.items.partNumber, ${key}.newPrices {"count":2}, ${key}.changedPrices {"count":1}`,
+        `IT-1 B Bolt: purchasing:suppliers.items.partNumber, purchasing:priceUpdates.leadTime {"from":5,"to":9}, purchasing:priceUpdates.priceChange {"quantity":"10","from":"$2.00","to":"$2.50"}, ${key}.newPrices {"count":2}, ${key}.changedPrices {"count":1}`,
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/keptPrices/)).toBeNull();

@@ -130,41 +130,59 @@ export function PreflightDialog({
  *   );
  *   <PreflightDialog {...preflight.dialogProps} />
  *
- * Errors that are not a preflight answer are thrown back to the caller.
+ * The promise settles once, when the whole exchange is over: with the result
+ * (also after the warnings were acknowledged), with undefined when the person
+ * closed the dialog, or rejected with an error that is not a preflight
+ * answer. So what a caller does after `run` happens on every path.
  */
 export function usePreflight<T = unknown>() {
   const [preflight, setPreflight] = useState<Preflight | null>(null);
   const [pending, setPending] = useState(false);
   const sendRef = useRef<((codes: string[]) => Promise<T>) | null>(null);
+  const settleRef = useRef<{
+    resolve: (result: T | undefined) => void;
+    reject: (error: unknown) => void;
+  } | null>(null);
+  const busyRef = useRef(false);
 
   const attempt = useCallback(async (codes: string[]) => {
     const send = sendRef.current;
-    if (!send) return undefined;
+    const settle = settleRef.current;
+    if (!send || !settle) return;
+    busyRef.current = true;
     setPending(true);
     try {
       const result = await send(codes);
       setPreflight(null);
-      return result;
+      settle.resolve(result);
     } catch (error) {
       const answer = readPreflight(error);
-      if (!answer) throw error;
       setPreflight(answer);
-      return undefined;
+      if (!answer) settle.reject(error);
     } finally {
+      busyRef.current = false;
       setPending(false);
     }
   }, []);
 
   const run = useCallback(
     (send: (acknowledgedWarnings: string[]) => Promise<T>) => {
+      settleRef.current?.resolve(undefined);
       sendRef.current = send;
-      return attempt([]);
+      return new Promise<T | undefined>((resolve, reject) => {
+        settleRef.current = { resolve, reject };
+        void attempt([]);
+      });
     },
     [attempt],
   );
 
   const close = useCallback(() => {
     setPreflight(null);
+    // Sent already: its answer still settles the promise.
+    if (busyRef.current) return;
+    settleRef.current?.resolve(undefined);
+    settleRef.current = null;
     sendRef.current = null;
   }, []);
 
@@ -176,11 +194,7 @@ export function usePreflight<T = unknown>() {
       preflight,
       pending,
       onClose: close,
-      onAcknowledge: (codes: string[]) => {
-        // A failure other than a new preflight answer stays with the caller's
-        // own error handling (toast in the mutation's onError).
-        void attempt(codes).catch(() => undefined);
-      },
+      onAcknowledge: (codes: string[]) => void attempt(codes),
     },
   };
 }

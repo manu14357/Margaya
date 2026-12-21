@@ -75,6 +75,10 @@ function useSequenceLabel() {
         return t("inventory:documents.numbering.issue");
       case "work_order":
         return t("records:numbering.sequences.work_order");
+      case "operation_batch":
+        return t("records:numbering.sequences.operation_batch");
+      case "material_request":
+        return t("records:numbering.sequences.material_request");
       case "work_instruction":
         return t("records:numbering.sequences.work_instruction");
       case "lot_batch":
@@ -95,8 +99,14 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.service_job");
       case "service_return":
         return t("records:numbering.sequences.service_return");
+      case "service_contract":
+        return t("records:numbering.sequences.service_contract");
       case "inventory_adjustment":
         return t("inventory:documents.numbering.adjustment");
+      case "inspection_plan":
+        return t("records:numbering.sequences.inspection_plan");
+      case "inspection_lot":
+        return t("records:numbering.sequences.inspection_lot");
       default:
         return key;
     }

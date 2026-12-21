@@ -81,7 +81,7 @@ export function PublicQuotePage({ token }: { token: string }) {
   );
 }
 
-function QuoteDocument({
+export function QuoteDocument({
   token,
   quote,
   reload,

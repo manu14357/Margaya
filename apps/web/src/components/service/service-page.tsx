@@ -16,9 +16,11 @@ import PageTitle from "@/components/page-title";
 import { InvoicesTab } from "@/components/sales/invoices-tab";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
+import { ContractsTab } from "./contracts-tab";
 import { CustomersTab } from "./customers-tab";
 import { DispatchTab } from "./dispatch-tab";
 import { JobsTab } from "./jobs-tab";
+import { PlansTab } from "./plans-tab";
 import { ReturnsTab } from "./returns-tab";
 import { type ServiceTab, useServiceSections } from "./service-sections";
 import { SettingsTab } from "./settings-tab";
@@ -113,6 +115,8 @@ function ServiceFrame({
         {current === "jobs" && <JobsTab {...tabProps} />}
         {current === "dispatch" && <DispatchTab {...tabProps} />}
         {current === "units" && <UnitsTab {...tabProps} />}
+        {current === "contracts" && <ContractsTab {...tabProps} />}
+        {current === "plans" && <PlansTab {...tabProps} />}
         {current === "returns" && <ReturnsTab {...tabProps} />}
         {current === "customers" && <CustomersTab {...tabProps} />}
         {current === "invoices" && <InvoicesTab {...tabProps} />}

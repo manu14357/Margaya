@@ -131,6 +131,13 @@ vi.mock("@/components/record-page/record-page-shell", () => ({
     </button>
   ),
 }));
+vi.mock("@/components/configurator/order-configurator-sections", () => ({
+  OrderByProductsSection: () => null,
+  OrderConfigurationSection: () => null,
+}));
+vi.mock("./order-extras-section", () => ({
+  OrderOutsideSection: () => null,
+}));
 vi.mock("./order-cost-section", () => ({ OrderCostSection: named("costs") }));
 vi.mock("./order-record-section", () => ({
   OrderRecordSection: named("record"),

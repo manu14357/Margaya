@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompanyTotal } from "@/components/finance/company-total";
+import { useTaxRows } from "@/components/finance/tax-totals";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   MetaLine,
@@ -194,6 +196,11 @@ function LineRow({
               t("sales:invoices.lines.part", {
                 number: line.customerPartNumber,
               }),
+            line.taxCode &&
+              t("sales:taxes.row", {
+                code: line.taxCode,
+                rate: trimZeros(line.taxRate),
+              }),
             line.orderLine &&
               t("sales:invoices.lines.ofOrder", {
                 billed: quantity(line.orderLine.invoicedQuantity, null),
@@ -267,6 +274,7 @@ function LineRow({
 /** The lines, the tax, then the total, as the API adds them up. */
 function InvoiceTotals({ invoice }: { invoice: Invoice }) {
   const { t } = useTranslation();
+  const perCode = useTaxRows(invoice.taxes);
   const row = (label: string, value: string | null, strong = false) => (
     <div className="flex items-baseline justify-between gap-6">
       <dt className={strong ? "font-medium" : "text-muted-foreground"}>
@@ -279,18 +287,25 @@ function InvoiceTotals({ invoice }: { invoice: Invoice }) {
   );
   return (
     <dl className="ms-auto w-full max-w-xs space-y-1 border-border/60 border-t px-3 py-2.5 text-sm @2xl/lines:pe-[3.75rem]">
-      {!invoice.pricesHidden && Number(invoice.taxPercent) > 0 && (
+      {!invoice.pricesHidden && (perCode || Number(invoice.taxPercent) > 0) && (
         <>
           {row(t("sales:invoices.totals.subtotal"), invoice.subtotal)}
-          {row(
-            t("sales:invoices.totals.tax", {
-              percent: trimZeros(invoice.taxPercent),
-            }),
-            invoice.tax,
-          )}
+          {perCode
+            ? perCode.map((entry) => (
+                <Fragment key={entry.key}>
+                  {row(entry.label, entry.tax)}
+                </Fragment>
+              ))
+            : row(
+                t("sales:invoices.totals.tax", {
+                  percent: trimZeros(invoice.taxPercent),
+                }),
+                invoice.tax,
+              )}
         </>
       )}
       {row(t("sales:invoices.totals.total"), invoice.total, true)}
+      <CompanyTotal document={invoice} />
     </dl>
   );
 }

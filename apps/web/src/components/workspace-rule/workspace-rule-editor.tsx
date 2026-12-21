@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { List, Plus, Trash2, Workflow } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,6 +13,7 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { WorkspaceRuleAction } from "@/fetchers/workspace-rule/workspace-rules";
+import { asList, linearFlow } from "./flow-model";
 import {
   ACTION_LABEL_KEYS,
   ACTION_TYPES,
@@ -26,6 +27,7 @@ import {
   takesProjects,
   triggerOf,
 } from "./rule-model";
+import { WorkspaceRuleCanvas } from "./workspace-rule-canvas";
 
 // The workspace rule builder: a name, one trigger (with its filters) and up
 // to five actions. Follows the project rules editor's layout.
@@ -36,8 +38,14 @@ export type WorkspaceRuleOptions = {
   workspaceRoles: string[];
 };
 
-const PRIORITIES = ["no-priority", "low", "medium", "high", "urgent"] as const;
-const PRIORITY_LABEL_KEYS = {
+export const PRIORITIES = [
+  "no-priority",
+  "low",
+  "medium",
+  "high",
+  "urgent",
+] as const;
+export const PRIORITY_LABEL_KEYS = {
   "no-priority": "workspaceRules:priorities.no-priority",
   low: "workspaceRules:priorities.low",
   medium: "workspaceRules:priorities.medium",
@@ -51,7 +59,7 @@ export const MAX_ACTIONS = 5;
 const TEMPLATE_VARIABLES =
   "{{record.number}}, {{record.title}}, {{rule.name}}, {{today}}";
 
-function ActionFields({
+export function ActionFields({
   action,
   options,
   disabled,
@@ -183,6 +191,17 @@ function ActionFields({
             {t("workspaceRules:editor.notifyHint")}
           </p>
         </div>
+      );
+    case "assign_task":
+      return (
+        <MultiPicker
+          values={action.userIds}
+          options={options.people}
+          label={t("workspaceRules:editor.assignees")}
+          showLabel
+          disabled={disabled}
+          onChange={(userIds) => onChange({ ...action, userIds })}
+        />
       );
     case "set_task_priority":
       return (
@@ -351,77 +370,126 @@ export function WorkspaceRuleEditor({
         )}
       </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-1 font-medium text-sm">
-          {t("workspaceRules:editor.then")}
-        </legend>
-        {draft.actions.length === 0 && (
-          <p className="text-muted-foreground text-xs">
-            {t("workspaceRules:editor.noActions")}
-          </p>
-        )}
-        <ol className="space-y-2">
-          {draft.actions.map((action, index) => (
-            <li
-              // Actions have no id; their place is their identity here.
-              // biome-ignore lint/suspicious/noArrayIndexKey: ordered list
-              key={index}
-              className="space-y-2 rounded-md border bg-card p-3"
+      {draft.flow ? (
+        <section className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-medium text-sm">
+              {t("workspaceRules:editor.then")}
+            </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={disabled || asList(draft.flow) === null}
+              title={
+                asList(draft.flow) === null
+                  ? t("workspaceRules:canvas.listUnavailable")
+                  : undefined
+              }
+              onClick={() => {
+                const actions = draft.flow ? asList(draft.flow) : null;
+                if (actions) onChange({ ...draft, actions, flow: null });
+              }}
             >
-              <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-medium text-sm">
-                  {t(ACTION_LABEL_KEYS[action.type])}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={disabled}
-                  aria-label={t("workspaceRules:editor.removeAction")}
-                  title={t("workspaceRules:editor.removeAction")}
-                  onClick={() =>
-                    onChange({
-                      ...draft,
-                      actions: draft.actions.filter((_, at) => at !== index),
-                    })
-                  }
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-              <ActionFields
-                action={action}
-                options={options}
-                disabled={disabled}
-                onChange={(next) => setAction(index, next)}
-              />
-              {taskless && TASK_ACTIONS.has(action.type) && (
-                <p className="text-warning-foreground text-xs">
-                  {t("workspaceRules:editor.noTaskWarning")}
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
-        {draft.actions.length < MAX_ACTIONS && (
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button variant="outline" size="sm" disabled={disabled} />
+              <List />
+              {t("workspaceRules:canvas.useList")}
+            </Button>
+          </div>
+          <WorkspaceRuleCanvas
+            flow={draft.flow}
+            triggerLabel={t(TRIGGER_LABEL_KEYS[trigger.type])}
+            taskless={taskless}
+            options={options}
+            disabled={disabled}
+            onChange={(flow) => onChange({ ...draft, flow })}
+          />
+        </section>
+      ) : (
+        <section className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-medium text-sm">
+              {t("workspaceRules:editor.then")}
+            </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              data-tip="automation.canvas"
+              onClick={() =>
+                onChange({ ...draft, flow: linearFlow(draft.actions) })
               }
             >
-              <Plus />
-              {t("workspaceRules:editor.addAction")}
-            </MenuTrigger>
-            <MenuPopup align="start">
-              {ACTION_TYPES.map((type) => (
-                <MenuItem key={type} onClick={() => addAction(type)}>
-                  {t(ACTION_LABEL_KEYS[type])}
-                </MenuItem>
-              ))}
-            </MenuPopup>
-          </Menu>
-        )}
-      </fieldset>
+              <Workflow />
+              {t("workspaceRules:canvas.useCanvas")}
+            </Button>
+          </div>
+          {draft.actions.length === 0 && (
+            <p className="text-muted-foreground text-xs">
+              {t("workspaceRules:editor.noActions")}
+            </p>
+          )}
+          <ol className="space-y-2">
+            {draft.actions.map((action, index) => (
+              <li
+                // Actions have no id; their place is their identity here.
+                // biome-ignore lint/suspicious/noArrayIndexKey: ordered list
+                key={index}
+                className="space-y-2 rounded-md border bg-card p-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate font-medium text-sm">
+                    {t(ACTION_LABEL_KEYS[action.type])}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={disabled}
+                    aria-label={t("workspaceRules:editor.removeAction")}
+                    title={t("workspaceRules:editor.removeAction")}
+                    onClick={() =>
+                      onChange({
+                        ...draft,
+                        actions: draft.actions.filter((_, at) => at !== index),
+                      })
+                    }
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+                <ActionFields
+                  action={action}
+                  options={options}
+                  disabled={disabled}
+                  onChange={(next) => setAction(index, next)}
+                />
+                {taskless && TASK_ACTIONS.has(action.type) && (
+                  <p className="text-warning-foreground text-xs">
+                    {t("workspaceRules:editor.noTaskWarning")}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+          {draft.actions.length < MAX_ACTIONS && (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button variant="outline" size="sm" disabled={disabled} />
+                }
+              >
+                <Plus />
+                {t("workspaceRules:editor.addAction")}
+              </MenuTrigger>
+              <MenuPopup align="start">
+                {ACTION_TYPES.map((type) => (
+                  <MenuItem key={type} onClick={() => addAction(type)}>
+                    {t(ACTION_LABEL_KEYS[type])}
+                  </MenuItem>
+                ))}
+              </MenuPopup>
+            </Menu>
+          )}
+        </section>
+      )}
       <p className="text-muted-foreground text-xs">
         {t("workspaceRules:editor.variables", {
           variables: TEMPLATE_VARIABLES,

@@ -154,3 +154,9 @@ export function shortDate(
     ? formatDateShort(date, locale)
     : formatDateMedium(date, locale);
 }
+
+/** Today (or `now`) as the calendar day the person is in: YYYY-MM-DD. */
+export function localDay(now: Date = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

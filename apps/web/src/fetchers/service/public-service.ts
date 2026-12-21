@@ -66,3 +66,18 @@ export const answerPublicEstimate = async (
   json<PublicEstimate>(
     await api().estimate.answer.$post({ header: {}, json: answer }, as(token)),
   );
+
+export type PublicSignature = InferRequestType<
+  Api["service-job"]["signature"]["$post"]
+>["json"];
+
+export const signPublicServiceJob = async (
+  token: string,
+  signature: PublicSignature,
+) =>
+  json<PublicServiceJob>(
+    await api()["service-job"].signature.$post(
+      { header: {}, json: signature },
+      as(token),
+    ),
+  );

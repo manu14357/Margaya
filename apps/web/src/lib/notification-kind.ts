@@ -17,15 +17,20 @@ import {
   FileCheck2,
   FileX2,
   Gauge,
+  GraduationCap,
   HardHat,
+  Lightbulb,
   Megaphone,
   MessageSquare,
   PackageX,
   Pencil,
   Redo2,
+  ShieldAlert,
   ShieldCheck,
   Timer,
+  Truck,
   UserRoundPlus,
+  Wrench,
 } from "lucide-react";
 
 export type NotificationKind = {
@@ -74,6 +79,10 @@ const KINDS: Record<string, NotificationKind> = {
   },
   gauge_due: { icon: Gauge, color: "var(--status-started-fg)" },
   gauge_failed: { icon: Gauge, color: "var(--destructive)" },
+  tool_overdue: { icon: Wrench, color: "var(--priority-high)" },
+  document_to_read: { icon: FileCheck2, color: "var(--status-started-fg)" },
+  risk_review_due: { icon: ShieldAlert, color: "var(--priority-high)" },
+  scar_answered: { icon: Truck, color: "var(--status-started-fg)" },
   supplier_quote_submitted: {
     icon: FileCheck2,
     color: "var(--status-completed-fg)",
@@ -101,6 +110,7 @@ const KINDS: Record<string, NotificationKind> = {
   sales_invoice_overdue: { icon: CalendarX, color: "var(--destructive)" },
   service_job_assigned: { icon: CalendarClock, color: "var(--area-work)" },
   service_estimate_answered: { icon: FileCheck2, color: "var(--area-work)" },
+  service_contract_renewal: { icon: CalendarClock, color: "var(--area-work)" },
   operation_assigned: { icon: HardHat, color: "var(--area-work)" },
   work_orders_late: { icon: CalendarX, color: "var(--destructive)" },
   work_orders_back_on_time: {
@@ -121,6 +131,11 @@ const KINDS: Record<string, NotificationKind> = {
   },
   time_week_waiting: { icon: CalendarCheck, color: "var(--area-work)" },
   attendance_forgotten: { icon: Timer, color: "var(--status-started-fg)" },
+  suggestion_received: { icon: Lightbulb, color: "var(--area-work)" },
+  suggestion_answered: { icon: Lightbulb, color: "var(--status-completed-fg)" },
+  training_assigned: { icon: GraduationCap, color: "var(--area-work)" },
+  training_due_soon: { icon: GraduationCap, color: "var(--status-started-fg)" },
+  training_overdue: { icon: GraduationCap, color: "var(--priority-high)" },
 };
 
 const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };

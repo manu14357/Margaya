@@ -1,5 +1,5 @@
 import { SearchX } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   EmptyState,
@@ -23,10 +23,18 @@ export function useSearchText(
   onChange: (q: string) => void,
 ) {
   const [text, setText] = useState(q ?? "");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only the text starts the timer
+  // The address as it is when the pause ends: a filter changed or cleared
+  // meanwhile must not come back with the search.
+  const latest = useRef({ q, onChange });
   useEffect(() => {
-    if (text.trim() === (q ?? "")) return;
-    const timer = setTimeout(() => onChange(text.trim()), SEARCH_DEBOUNCE_MS);
+    latest.current = { q, onChange };
+  });
+  useEffect(() => {
+    if (text.trim() === (latest.current.q ?? "")) return;
+    const timer = setTimeout(() => {
+      if (text.trim() === (latest.current.q ?? "")) return;
+      latest.current.onChange(text.trim());
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [text]);
   return [text, setText] as const;

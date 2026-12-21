@@ -26,6 +26,7 @@ describe("resolveDestination", () => {
     [`${ws}/costing/project/p1`, "costing"],
     [`${ws}/items/item/it1`, "items"],
     [`${ws}/files`, "items"],
+    [`${ws}/configurator`, "items"],
     [`${ws}/project/p1/board`, "projects"],
     [`${ws}/project/p1/cycles/c1`, "projects"],
     [`${ws}/project/p1/pages`, "pages"],

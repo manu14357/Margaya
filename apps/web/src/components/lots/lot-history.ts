@@ -24,6 +24,11 @@ export function useLotHistory() {
     switch (action) {
       case "expiry_changed":
         return why(t("lots:page.history.expiryChanged"), text(changes.reason));
+      // Worked out when the order took the lot in.
+      case "expiry_calculated":
+        return changes.fromComponents
+          ? t("lots:page.history.expiryFromComponents")
+          : t("lots:page.history.expiryCalculated");
       case "held":
         return why(
           byHand

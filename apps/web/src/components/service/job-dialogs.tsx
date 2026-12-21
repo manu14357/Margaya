@@ -94,7 +94,10 @@ function HoldDialog({ job, mutations, open, onOpenChange }: DialogProps) {
         move.mutate(
           { action: "hold", input: { reason: orNull(reason) } },
           {
-            onSuccess: () => onOpenChange(false),
+            onSuccess: (saved) => {
+              if (!saved) toast.success(t("service:floor.queued"));
+              onOpenChange(false);
+            },
             onError: (caught) => setError(explain(caught)),
           },
         );
@@ -141,13 +144,20 @@ export function CompleteDialog({
     const what = {
       findings: orNull(findings),
       resolution: orNull(resolution),
-      signedByName: orNull(signedByName),
+      // A signed job keeps the name the customer signed with.
+      ...(job.signature ? {} : { signedByName: orNull(signedByName) }),
     };
     void call.run(
       what,
       async (extra) => {
-        await mutations.complete.mutateAsync({ ...what, ...extra });
-        toast.success(t("service:jobs.toast.completed"));
+        const saved = await mutations.complete.mutateAsync({
+          ...what,
+          ...extra,
+        });
+        // Nothing came back: it waits on this device for a connection.
+        toast.success(
+          saved ? t("service:jobs.toast.completed") : t("service:floor.queued"),
+        );
         onOpenChange(false);
       },
       setError,
@@ -193,19 +203,21 @@ export function CompleteDialog({
             onChange={(event) => setResolution(event.target.value)}
           />
         </FormField>
-        <FormField
-          id={`${id}-signed`}
-          label={t("service:jobs.fields.signedByName")}
-          hint={t("service:jobs.complete.signedHint")}
-        >
-          <Input
+        {!job.signature && (
+          <FormField
             id={`${id}-signed`}
-            maxLength={200}
-            autoComplete="off"
-            value={signedByName}
-            onChange={(event) => setSignedByName(event.target.value)}
-          />
-        </FormField>
+            label={t("service:jobs.fields.signedByName")}
+            hint={t("service:jobs.complete.signedHint")}
+          >
+            <Input
+              id={`${id}-signed`}
+              maxLength={200}
+              autoComplete="off"
+              value={signedByName}
+              onChange={(event) => setSignedByName(event.target.value)}
+            />
+          </FormField>
+        )}
       </FormDialog>
       {call.dialog}
     </>

@@ -2,8 +2,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   CircleCheck,
   FileDown,
+  FileMinus,
   History,
   PackageOpen,
+  PackagePlus,
   Paperclip,
   Pencil,
   RotateCcw,
@@ -39,6 +41,7 @@ import {
 } from "@/components/record-page/record-page-shell";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type { ReturnDetail, ReturnLine } from "@/fetchers/service/returns";
+import { useReturnDocument } from "@/hooks/mutations/service/use-contract-mutations";
 import { useReturnMutations } from "@/hooks/mutations/service/use-return-mutations";
 import { useReturn } from "@/hooks/queries/service/use-returns";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -159,6 +162,7 @@ function ReturnView({
   const { canUpdateServiceReturns, canCreateServiceJobs, canMoveStock } =
     useWorkspacePermission();
   const mutations = useReturnMutations(workspaceId, row.id);
+  const salesDocument = useReturnDocument(workspaceId, row.id);
   const history = useReturnHistory();
   const describe = useDescribeReturnProblem();
   const explain = useReturnError();
@@ -195,6 +199,18 @@ function ReturnView({
       onError: failed,
     });
   const close = () => go("close", t("service:returns.toast.closed"));
+  const makeDocument = (kind: "credit-note" | "replacement-order") =>
+    salesDocument.mutate(kind, {
+      onSuccess: (made) =>
+        toast.success(
+          kind === "credit-note"
+            ? t("service:returns.toast.creditNoteMade", { number: made.number })
+            : t("service:returns.toast.replacementOrderMade", {
+                number: made.number,
+              }),
+        ),
+      onError: failed,
+    });
   const receiveAction = {
     id: "receive",
     label: t("service:returns.actions.receive"),
@@ -240,6 +256,20 @@ function ReturnView({
 
   const actions: (RecordPageAction | false)[] = [
     canClose && canReceive && receiveAction,
+    row.salesActions.includes("credit_note") && {
+      id: "credit-note",
+      label: t("service:returns.actions.creditNote"),
+      icon: FileMinus,
+      disabled: salesDocument.isPending,
+      onSelect: () => makeDocument("credit-note"),
+    },
+    row.salesActions.includes("replacement_order") && {
+      id: "replacement-order",
+      label: t("service:returns.actions.replacementOrder"),
+      icon: PackagePlus,
+      disabled: salesDocument.isPending,
+      onSelect: () => makeDocument("replacement-order"),
+    },
     returnAllows(row, "update") && {
       id: "edit",
       label: t("service:returns.actions.edit"),

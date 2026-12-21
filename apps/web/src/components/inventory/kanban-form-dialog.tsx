@@ -4,6 +4,7 @@ import {
   errorText,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
+import { SupplierPicker } from "@/components/purchasing/supplier-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +18,8 @@ import {
 import type { KanbanCard } from "@/fetchers/inventory/stock";
 import { useSaveKanban } from "@/hooks/mutations/inventory/use-stock-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { FormField, useChosenItem, useFormSite } from "./document-fields";
 import {
@@ -34,9 +37,18 @@ type Form = {
   fromBinId: string | null;
   quantity: string;
   level: string;
-  action: "task" | "transfer";
+  action: KanbanAction;
   projectId: string | null;
+  supplierId: string | null;
 };
+
+type KanbanAction = KanbanCard["action"];
+const KANBAN_ACTIONS: readonly KanbanAction[] = [
+  "task",
+  "transfer",
+  "make",
+  "purchase",
+];
 
 /** Creates a kanban card, or edits one; a card keeps its item and site. */
 export function KanbanFormDialog({
@@ -64,8 +76,9 @@ export function KanbanFormDialog({
     fromBinId: card?.fromBin?.id ?? null,
     quantity: card?.quantity ?? "",
     level: card?.levelQuantity ?? "",
-    action: card?.action === "transfer" ? "transfer" : "task",
+    action: card?.action ?? "task",
     projectId: card?.project?.id ?? null,
+    supplierId: card?.supplier?.id ?? null,
   });
   const [form, setForm] = useState<Form>(initial);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +97,27 @@ export function KanbanFormDialog({
   const { siteId } = useFormSite(workspaceId, form.siteId);
   const item = useChosenItem(workspaceId, form.itemId);
   const transfer = form.action === "transfer";
+  const make = form.action === "make";
+  const purchase = form.action === "purchase";
+  const { isEnabled } = useWorkspaceApps(workspaceId);
+  const { canCreateWorkOrders, canCreatePurchaseOrders } =
+    useWorkspacePermission();
+  // A card starts orders only for someone who may create them.
+  const offered = KANBAN_ACTIONS.filter(
+    (action) =>
+      action === form.action ||
+      (action === "make"
+        ? isEnabled("production") && canCreateWorkOrders()
+        : action === "purchase"
+          ? isEnabled("purchasing") && canCreatePurchaseOrders()
+          : true),
+  );
+  const actionLabel: Record<KanbanAction, string> = {
+    task: t("inventory:kanban.form.actionTask"),
+    transfer: t("inventory:kanban.form.actionTransfer"),
+    make: t("inventory:kanban.form.actionMake"),
+    purchase: t("inventory:kanban.form.actionPurchase"),
+  };
 
   const problem = (): string | null => {
     if (!form.itemId) return t("inventory:kanban.form.itemMissing");
@@ -94,8 +128,10 @@ export function KanbanFormDialog({
       return t("inventory:kanban.form.binsMissing");
     if (transfer && form.binId === form.fromBinId)
       return t("inventory:kanban.form.sameBin");
-    if (!transfer && !form.projectId && !card?.hiddenProject)
+    if (form.action === "task" && !form.projectId && !card?.hiddenProject)
       return t("inventory:kanban.form.projectMissing");
+    if (purchase && !form.supplierId)
+      return t("inventory:kanban.form.supplierMissing");
     if (form.level !== "" && !isQuantity(form.level))
       return t("inventory:kanban.form.levelInvalid");
     if (form.level !== "" && !form.binId)
@@ -113,10 +149,11 @@ export function KanbanFormDialog({
       quantity: form.quantity,
       levelQuantity: form.level || null,
       action: form.action,
+      supplierId: purchase ? form.supplierId : null,
       // A project this person can't see stays unless they choose another.
-      ...(card?.hiddenProject && !form.projectId && !transfer
+      ...(card?.hiddenProject && !form.projectId && !transfer && !purchase
         ? {}
-        : { projectId: transfer ? null : form.projectId }),
+        : { projectId: transfer || purchase ? null : form.projectId }),
     };
     save.mutate(
       card
@@ -221,22 +258,32 @@ export function KanbanFormDialog({
               <OptionSelect
                 id={id("action")}
                 value={form.action}
-                options={[
-                  {
-                    value: "task",
-                    label: t("inventory:kanban.form.actionTask"),
-                  },
-                  {
-                    value: "transfer",
-                    label: t("inventory:kanban.form.actionTransfer"),
-                  },
-                ]}
+                options={offered.map((action) => ({
+                  value: action,
+                  label: actionLabel[action],
+                }))}
                 onChange={(next) =>
-                  set({ action: next === "transfer" ? "transfer" : "task" })
+                  set({
+                    action:
+                      KANBAN_ACTIONS.find((action) => action === next) ??
+                      "task",
+                  })
                 }
               />
             </FormField>
-            {transfer ? (
+            {purchase ? (
+              <FormField
+                id={id("supplier")}
+                label={t("inventory:kanban.form.supplier")}
+              >
+                <SupplierPicker
+                  id={id("supplier")}
+                  workspaceId={workspaceId}
+                  value={form.supplierId}
+                  onChange={(supplierId) => set({ supplierId })}
+                />
+              </FormField>
+            ) : transfer ? (
               <FormField
                 id={id("from")}
                 label={t("inventory:kanban.form.fromBin")}
@@ -258,7 +305,9 @@ export function KanbanFormDialog({
                 hint={
                   card?.hiddenProject
                     ? t("inventory:stock.planning.projectHidden")
-                    : undefined
+                    : make
+                      ? t("inventory:kanban.form.makeProjectHint")
+                      : undefined
                 }
               >
                 <OptionSelect

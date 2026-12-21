@@ -141,6 +141,10 @@ const FAMILY_LABEL_KEYS = {
     label: "maintenance:webhookFamily.label",
     description: "maintenance:webhookFamily.description",
   },
+  supplier_bill: {
+    label: "purchasing:bills.webhookFamily.label",
+    description: "purchasing:bills.webhookFamily.description",
+  },
 } as const;
 
 type FamilyKey = keyof typeof FAMILY_LABEL_KEYS;

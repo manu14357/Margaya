@@ -3,9 +3,11 @@ import { useDeferredValue, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
+import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
+import { DeliveryCheckButton } from "@/components/material-planning/delivery-check";
 import { formatAmount, PriceInput } from "@/components/purchasing/price";
 import { PurchaseItemPicker } from "@/components/purchasing/purchase-item-picker";
 import { FormDialog } from "@/components/purchasing/quote-forms";
@@ -202,6 +204,7 @@ export function QuoteLineDialog({
                     breaks: current.breaks.map((entry) => ({
                       ...entry,
                       unitPrice: null,
+                      fromCost: null,
                     })),
                   }))
                 }
@@ -350,6 +353,14 @@ export function QuoteLineDialog({
               />
             </FormField>
           )}
+          <TaxCodeField
+            id={id("tax")}
+            workspaceId={workspaceId}
+            side="sales"
+            enabled={open}
+            value={draft.taxCodeId}
+            onChange={(value) => set("taxCodeId", value)}
+          />
           {sees.costs && (
             <FormField
               id={id("cost")}
@@ -485,7 +496,7 @@ function BreakFields({
               id={`${id}-price`}
               value={value.unitPrice ?? ""}
               currency={quote.currency}
-              placeholder={listPrice ?? undefined}
+              placeholder={value.fromCost ?? listPrice ?? undefined}
               onChange={(next) => onChange({ unitPrice: next || null })}
             />
           </div>
@@ -509,15 +520,23 @@ function BreakFields({
         <Label htmlFor={`${id}-days`} className={label}>
           {t("sales:quotes.lineForm.leadTime")}
         </Label>
-        <Input
-          id={`${id}-days`}
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={4}
-          value={value.leadTime}
-          aria-invalid={readDays(value.leadTime) === undefined || undefined}
-          onChange={(event) => onChange({ leadTime: event.target.value })}
-        />
+        <div className="flex items-center gap-1">
+          <Input
+            id={`${id}-days`}
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={value.leadTime}
+            aria-invalid={readDays(value.leadTime) === undefined || undefined}
+            onChange={(event) => onChange({ leadTime: event.target.value })}
+          />
+          {/* A suggested lead time from Planning's delivery check. */}
+          <DeliveryCheckButton
+            workspaceId={workspaceId}
+            query={itemId && isQuantity(quantity) ? { itemId, quantity } : null}
+            onUseLeadDays={(days) => onChange({ leadTime: String(days) })}
+          />
+        </div>
       </div>
       {!only && (
         <Button

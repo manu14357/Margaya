@@ -7,10 +7,12 @@ import {
   Factory,
   FileText,
   FolderKanban,
+  GraduationCap,
   Handshake,
   Headset,
   House,
   Inbox,
+  ListChecks,
   Package,
   PenTool,
   Settings,
@@ -43,9 +45,11 @@ export const SHELL_DESTINATIONS = [
   "lots",
   "production",
   "scheduling",
+  "planning",
   "sales",
   "service",
   "people",
+  "training",
   "settings",
 ] as const;
 
@@ -66,9 +70,11 @@ export const MODULE_DESTINATIONS = [
   "lots",
   "production",
   "scheduling",
+  "planning",
   "sales",
   "service",
   "people",
+  "training",
 ] as const satisfies readonly ShellDestination[];
 export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
 
@@ -185,6 +191,12 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: CalendarRange,
       color: "var(--area-scheduling)",
     },
+    planning: {
+      id: "planning",
+      labelKey: "apps:planning.name",
+      icon: ListChecks,
+      color: "var(--area-planning)",
+    },
     sales: {
       id: "sales",
       labelKey: "apps:sales.name",
@@ -201,6 +213,12 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       id: "people",
       labelKey: "apps:people.name",
       icon: Users,
+      color: "var(--area-people)",
+    },
+    training: {
+      id: "training",
+      labelKey: "apps:training.name",
+      icon: GraduationCap,
       color: "var(--area-people)",
     },
     settings: {
@@ -257,6 +275,7 @@ export function resolveDestination(pathname: string): ShellDestination {
     case "items":
     // The workspace file library holds items' drawings and models.
     case "files":
+    case "configurator": // Configurator and engineering, under Items.
       return "items";
     case "inventory":
       return "inventory";
@@ -268,12 +287,16 @@ export function resolveDestination(pathname: string): ShellDestination {
       return "production";
     case "scheduling":
       return "scheduling";
+    case "planning":
+      return "planning";
     case "sales":
       return "sales";
     case "service":
       return "service";
     case "people":
       return "people";
+    case "training":
+      return "training";
     default:
       return "home";
   }
@@ -307,9 +330,11 @@ export function destinationPath(
     case "lots":
     case "production":
     case "scheduling":
+    case "planning":
     case "sales":
     case "service":
     case "people":
+    case "training":
       return `${base}/${destination}`;
     case "settings":
       return "/dashboard/settings";

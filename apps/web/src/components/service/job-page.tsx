@@ -25,12 +25,14 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import { CustomerFiles } from "@/components/customers/customer-files";
 import {
+  ConfirmDelete,
   EmptyState,
   LoadError,
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { TaskContractors } from "@/components/people/task-contractors";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -61,6 +63,7 @@ import {
   JobWorkSection,
   TimerButton,
 } from "./job-sections";
+import { JobSignatureSection } from "./job-signature";
 import {
   allows,
   isOpen,
@@ -175,11 +178,15 @@ function JobView({
     document: "report",
   });
   const [step, setStep] = useState<JobStep | null>(null);
+  const [reopening, setReopening] = useState(false);
   const { move } = mutations;
   const moveTo = (action: "start" | "resume" | "reopen") =>
     move.mutate(
       { action, input: {} },
-      { onError: (caught) => toast.error(explain(caught)) },
+      {
+        onSuccess: () => setReopening(false),
+        onError: (caught) => toast.error(explain(caught)),
+      },
     );
 
   // What most people do next is the button; the rest is in the menu.
@@ -238,7 +245,8 @@ function JobView({
       label: t("service:jobs.actions.reopen"),
       icon: RotateCcw,
       disabled: move.isPending,
-      onSelect: () => moveTo("reopen"),
+      // Reopening takes the customer's signature off, so it asks first.
+      onSelect: () => (job.signature ? setReopening(true) : moveTo("reopen")),
     },
     job.status !== "cancelled" && {
       id: "report",
@@ -375,6 +383,12 @@ function JobView({
               mutations={mutations}
             />
             <JobVisitsSection workspaceId={workspaceId} job={job} />
+            <JobSignatureSection workspaceId={workspaceId} job={job} />
+            <TaskContractors
+              workspaceId={workspaceId}
+              taskId={job.task.id}
+              kind="service"
+            />
           </div>
         )}
         {view === "estimate" && (
@@ -433,6 +447,18 @@ function JobView({
         mutations={mutations}
         step={step}
         onStepChange={setStep}
+      />
+      <ConfirmDelete
+        name={job.number}
+        title={t("service:jobs.reopen.title", { number: job.number })}
+        action={t("service:jobs.actions.reopen")}
+        description={t("service:jobs.reopen.signed", {
+          name: job.signature?.name ?? "",
+        })}
+        pending={move.isPending}
+        open={reopening}
+        onOpenChange={setReopening}
+        onConfirm={() => moveTo("reopen")}
       />
     </>
   );

@@ -34,6 +34,7 @@ import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-ap
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "./count-errors";
+import { HandlingUnitNumbering } from "./handling-unit-settings";
 import { BinPicker } from "./pickers";
 import { StorageRuleDialog } from "./storage-rule-dialog";
 
@@ -91,6 +92,7 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
       <Sites workspaceId={workspaceId} />
       <Reasons workspaceId={workspaceId} />
       <StorageRules workspaceId={workspaceId} />
+      <HandlingUnitNumbering workspaceId={workspaceId} />
     </div>
   );
 }
@@ -318,6 +320,23 @@ function SiteRows({
             noneLabel={t("inventory:settings.noBin")}
             onChange={(inspectionBinId) =>
               updateSite.mutate({ siteId: site.id, inspectionBinId }, saved)
+            }
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t("inventory:settings.rejectBin")}
+          htmlFor={`${base}-reject`}
+          description={t("inventory:settings.rejectBinHint")}
+        >
+          <BinPicker
+            id={`${base}-reject`}
+            className={ROW_SELECT}
+            workspaceId={workspaceId}
+            siteId={site.id}
+            value={site.rejectBin?.id ?? null}
+            noneLabel={t("inventory:settings.noBin")}
+            onChange={(rejectBinId) =>
+              updateSite.mutate({ siteId: site.id, rejectBinId }, saved)
             }
           />
         </SettingsRow>

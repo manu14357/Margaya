@@ -25,6 +25,9 @@ vi.mock("@/hooks/queries/home/use-get-home-preferences", () => ({
 }));
 vi.mock("./home-greeting", () => ({ default: () => <h1>greeting</h1> }));
 vi.mock("./get-started", () => ({ default: () => null }));
+vi.mock("@/components/onboarding/sample-plant-notice", () => ({
+  SamplePlantNotice: () => null,
+}));
 vi.mock("./due-today-section", () => ({
   default: () => <section>due-today</section>,
 }));

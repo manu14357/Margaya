@@ -424,7 +424,11 @@ export function JobPartsSection({ workspaceId, job, mutations }: SectionProps) {
               job={job}
               line={line}
               mark={
-                line.fromStock ? (
+                line.stockPending ? (
+                  <span className="text-muted-foreground text-xs">
+                    {t("service:jobs.parts.atFinish")}
+                  </span>
+                ) : line.fromStock ? (
                   <span className="text-muted-foreground text-xs">
                     {t("service:jobs.parts.stocked")}
                   </span>

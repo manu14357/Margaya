@@ -38,6 +38,7 @@ import {
   chosenTotals,
   firstChoices,
   isGoods,
+  taxPerLine,
   undecided,
 } from "./public-quote-choice";
 
@@ -617,11 +618,13 @@ function Totals({
       aria-live="polite"
       className="ms-auto w-full max-w-xs space-y-1 px-4 text-sm"
     >
-      {Number(quote.taxPercent) !== 0 && (
+      {(taxPerLine(quote) || Number(quote.taxPercent) !== 0) && (
         <>
           {row(t("publicQuote:subtotal"), totals.subtotal)}
           {row(
-            t("publicQuote:tax", { percent: trimZeros(quote.taxPercent) }),
+            taxPerLine(quote)
+              ? t("publicQuote:taxAll")
+              : t("publicQuote:tax", { percent: trimZeros(quote.taxPercent) }),
             totals.taxAmount,
           )}
         </>

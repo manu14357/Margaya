@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, FileText, Image, Mail } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CircleCheck, Download, FileText, Image, Mail } from "lucide-react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   StateNote,
@@ -9,16 +9,20 @@ import {
 } from "@/components/purchasing/public-supplier-frame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   getPublicServiceFile,
   getPublicServiceJob,
   type PublicServiceFile,
   type PublicServiceJob,
+  signPublicServiceJob,
 } from "@/fetchers/service/public-service";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
+import { SignaturePad, type SignaturePadHandle } from "./signature-pad";
 
 /**
  * Where a customer sees how far their repair is, from a link: the status,
@@ -116,6 +120,19 @@ function JobStatus({ token, job }: { token: string; job: PublicServiceJob }) {
           </p>
         </Section>
       )}
+      {job.signedBy && job.signedAt ? (
+        <StateNote
+          icon={<CircleCheck />}
+          title={t("publicService:signature.doneTitle")}
+        >
+          {t("publicService:signature.done", {
+            name: job.signedBy,
+            date: date(job.signedAt),
+          })}
+        </StateNote>
+      ) : (
+        job.canSign && <SignForJob token={token} />
+      )}
       {job.files.length > 0 && (
         <Section title={t("publicService:files")}>
           <div className="flex flex-col gap-2">
@@ -178,5 +195,70 @@ function FileRow({ token, file }: { token: string; file: PublicServiceFile }) {
         <span className="max-sm:sr-only">{t("publicService:download")}</span>
       </Button>
     </div>
+  );
+}
+
+/** The customer signs for the finished work, once. */
+function SignForJob({ token }: { token: string }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const queryClient = useQueryClient();
+  const pad = useRef<SignaturePadHandle | null>(null);
+  const [name, setName] = useState("");
+  const [drawn, setDrawn] = useState(false);
+  const sign = useMutation({
+    mutationFn: (data: string) =>
+      signPublicServiceJob(token, { name: name.trim(), data }),
+    onSuccess: (job) => {
+      queryClient.setQueryData(["public-service-job"], job);
+      toast.success(t("publicService:signature.thanks"));
+    },
+    onError: (caught) =>
+      toast.error(
+        caught instanceof HttpError && caught.status === 409
+          ? t("publicService:signature.already")
+          : t("publicService:signature.error"),
+      ),
+  });
+  return (
+    <Section title={t("publicService:signature.title")}>
+      <form
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = pad.current?.toDataUrl();
+          if (data && name.trim()) sign.mutate(data);
+        }}
+      >
+        <p className="text-muted-foreground text-sm">
+          {t("publicService:signature.description")}
+        </p>
+        <div className="space-y-1.5">
+          <Label htmlFor={id}>{t("publicService:signature.name")}</Label>
+          <Input
+            id={id}
+            maxLength={200}
+            autoComplete="name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <SignaturePad
+          name={name}
+          padRef={pad}
+          onChange={setDrawn}
+          disabled={sign.isPending}
+        />
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            loading={sign.isPending}
+            disabled={!drawn || !name.trim()}
+          >
+            {t("publicService:signature.submit")}
+          </Button>
+        </div>
+      </form>
+    </Section>
   );
 }

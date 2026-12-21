@@ -25,6 +25,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { OperationSkillPanel } from "@/components/people/operation-skills";
+import { FloorDocuments } from "@/components/quality/documents/documents-in-force";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,7 @@ import { DueText, PriorityChip, useFloorPosting } from "./floor-ui";
 import { OperationInstruction } from "./instruction-player";
 import { OperationControls } from "./operation-controls";
 import { OperationDetails, OperationReports } from "./operation-details";
+import { OperationExtrasPanel } from "./operation-extras";
 import {
   OPERATION_RECORD,
   OperationSteps,
@@ -150,12 +152,16 @@ export function OperationScreen({
     });
   const openTab = (view: string) =>
     show({ view, ...(lotId && { unit: lotId }) });
-  const hasSteps = operation.steps.length > 0 || operation.inspection !== null;
+  const hasSteps =
+    operation.steps.length > 0 ||
+    operation.inspection !== null ||
+    Boolean(operation.inspectionLot);
   const hasInstruction =
     Boolean(operation.instruction) ||
     operation.workInstruction !== null ||
     operation.tools.length > 0 ||
-    operation.parameters.length > 0;
+    operation.parameters.length > 0 ||
+    operation.documents.length > 0;
   const stepsOpen = openStepCount(operation.steps);
   const tab = (
     value: string,
@@ -274,6 +280,11 @@ export function OperationScreen({
       <OperationSkillPanel
         workspaceId={workspaceId}
         operationId={operation.id}
+      />
+      <OperationExtrasPanel
+        workspaceId={workspaceId}
+        operation={operation}
+        working={working}
       />
       <div className="flex min-w-0 flex-col gap-4">
         <ViewTabs
@@ -441,6 +452,10 @@ function InstructionTab({
           {operation.instruction}
         </p>
       )}
+      <FloorDocuments
+        workspaceId={workspaceId}
+        documents={operation.documents}
+      />
       {operation.parameters.length > 0 && (
         <section className="flex min-w-0 flex-col gap-2">
           <h2 className="font-medium text-base">

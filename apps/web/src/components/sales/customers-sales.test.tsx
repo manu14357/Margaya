@@ -310,6 +310,7 @@ describe("ItemSalesSection", () => {
     m.can = {
       canReadCustomers: true,
       canReadSalesPrices: true,
+      canUpdateSalesPrices: true,
       canUpdateCustomers: true,
     };
     const list = (

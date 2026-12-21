@@ -66,6 +66,8 @@ const line = (patch: Partial<ReturnLine> = {}): ReturnLine => ({
   disposition: null,
   dispositionNote: null,
   job: null,
+  creditNote: null,
+  replacementOrder: null,
   onHold: "0",
   allowedActions: ["decide"],
   goodsChoices: [],

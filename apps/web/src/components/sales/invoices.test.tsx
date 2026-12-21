@@ -183,12 +183,16 @@ const line = (over: Partial<InvoiceLine> = {}): InvoiceLine => ({
   discountPercent: null,
   amount: "10",
   orderLine: null,
+  taxCodeId: null,
+  taxCode: null,
+  taxRate: null,
   ...over,
 });
 
 const invoice = (over: Partial<Invoice> = {}): Invoice => ({
   id: "inv1",
   number: "INV-00001",
+  kind: "invoice",
   status: "draft",
   overdue: false,
   customer: { id: "c1", name: "Globex", number: "C-1", status: "active" },
@@ -206,7 +210,11 @@ const invoice = (over: Partial<Invoice> = {}): Invoice => ({
   customerNotes: null,
   subtotal: "10",
   tax: "0",
+  taxes: [],
   total: "10",
+  exchangeRate: null,
+  companyCurrency: "USD",
+  companyTotal: "10",
   pricesHidden: false,
   createdBy: { id: "u1", name: "Ana" },
   createdAt: "2026-12-01T00:00:00.000Z",
@@ -228,6 +236,7 @@ const invoice = (over: Partial<Invoice> = {}): Invoice => ({
 const summary = (over: Partial<InvoiceSummary> = {}): InvoiceSummary => ({
   id: "inv1",
   number: "INV-00001",
+  kind: "invoice",
   status: "sent",
   overdue: true,
   customer: { id: "c1", name: "Globex" },

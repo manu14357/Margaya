@@ -8,6 +8,7 @@ import {
   listOrderRevisions,
   listOrders,
   type OrderListQuery,
+  previewOrderPrices,
 } from "@/fetchers/purchasing/orders";
 
 // Keys start with ["purchasing", workspaceId], so the PURCHASING_CHANGED
@@ -62,6 +63,19 @@ export function useReleaseCheck(
   return useQuery({
     queryKey: [...orderKeys.one(workspaceId, orderId), "release"],
     queryFn: () => checkRelease({ workspaceId, orderId }),
+    enabled,
+    gcTime: 0,
+  });
+}
+
+export function useOrderPriceChanges(
+  workspaceId: string,
+  orderId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...orderKeys.one(workspaceId, orderId), "price-changes"],
+    queryFn: () => previewOrderPrices({ workspaceId, orderId }),
     enabled,
     gcTime: 0,
   });

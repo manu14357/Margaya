@@ -55,6 +55,7 @@ import { formatNumber } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 import { CalibrationDialog } from "./calibration-dialog";
+import { CalibrationImpactSection } from "./calibration-impact";
 import { readingRows } from "./gauge-readings";
 import { type GaugeRole, useQualityLabels } from "./quality-labels";
 import {
@@ -318,6 +319,10 @@ function GaugeView({
                   </AlertDescription>
                 </Alert>
               )}
+              <CalibrationImpactSection
+                workspaceId={workspaceId}
+                gauge={gauge}
+              />
               <QualitySection
                 id="quality-records-heading"
                 title={t("quality:gauge.records")}

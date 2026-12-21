@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowUp,
+  Calculator,
   Check,
   MoreHorizontal,
   Pencil,
@@ -9,8 +10,10 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompanyTotal } from "@/components/finance/company-total";
+import { useTaxRows } from "@/components/finance/tax-totals";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   MetaLine,
@@ -34,6 +37,13 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { SalesMoney } from "./money";
+import { PriceTraceNote } from "./price-trace";
+import {
+  BreakCost,
+  canRollUp,
+  hasRollUp,
+  QuoteCostDialog,
+} from "./quote-cost-rollup";
 import { QuoteLineDialog } from "./quote-line-dialog";
 import { can, isWon, lineName, useQuoteError } from "./quote-ui";
 
@@ -66,6 +76,10 @@ export function QuoteLinesSection({
   const editable = can(quote, "edit");
   const [form, setForm] = useState<{ line: QuoteLine | null } | null>(null);
   const [removing, setRemoving] = useState<QuoteLine | null>(null);
+  const [costing, setCosting] = useState<{ line: QuoteLine | null } | null>(
+    null,
+  );
+  const costs = canRollUp(quote);
   const failed = (caught: unknown) => toast.error(explain(caught));
 
   const move = (index: number, by: -1 | 1) => {
@@ -94,6 +108,13 @@ export function QuoteLinesSection({
         label: t("sales:quotes.lines.edit"),
         onSelect: () => setForm({ line }),
       },
+      costs &&
+        hasRollUp(line) && {
+          id: "cost",
+          icon: Calculator,
+          label: t("sales:quotes.costRollup.action"),
+          onSelect: () => setCosting({ line }),
+        },
       index > 0 && {
         id: "up",
         icon: ArrowUp,
@@ -135,6 +156,17 @@ export function QuoteLinesSection({
               >
                 <RefreshCw aria-hidden />
                 {t("sales:quotes.lines.reprice")}
+              </Button>
+            )}
+            {listed && costs && (
+              <Button
+                size="xs"
+                variant="ghost"
+                title={t("sales:quotes.costRollup.hint")}
+                onClick={() => setCosting({ line: null })}
+              >
+                <Calculator aria-hidden />
+                {t("sales:quotes.costRollup.action")}
               </Button>
             )}
             <Button
@@ -196,6 +228,16 @@ export function QuoteLinesSection({
           mutations={mutations}
           open
           onOpenChange={(open) => !open && setForm(null)}
+        />
+      )}
+      {costing && (
+        <QuoteCostDialog
+          key={costing.line?.id ?? "all"}
+          workspaceId={workspaceId}
+          quote={quote}
+          line={costing.line}
+          open
+          onOpenChange={(open) => !open && setCosting(null)}
         />
       )}
       <ConfirmStep
@@ -286,6 +328,12 @@ function LineRow({
             line.customerPartNumber
               ? t("sales:quotes.lines.part", {
                   number: line.customerPartNumber,
+                })
+              : null,
+            line.taxCode
+              ? t("sales:taxes.row", {
+                  code: line.taxCode,
+                  rate: trimZeros(line.taxRate),
                 })
               : null,
           ]}
@@ -453,6 +501,15 @@ function BreakRow({
           )}
         </div>
       </div>
+      <PriceTraceNote
+        trace={entry.priceTrace}
+        className="block break-words text-muted-foreground text-xs @2xl/lines:text-end"
+      />
+      <BreakCost
+        quote={quote}
+        entry={entry}
+        className="@2xl/lines:justify-end"
+      />
     </li>
   );
 }
@@ -460,7 +517,8 @@ function BreakRow({
 /** Subtotal, tax and total as the API adds them up; cost and margin for us. */
 function QuoteTotals({ quote }: { quote: Quote }) {
   const { t } = useTranslation();
-  const taxed = Number(quote.taxPercent) !== 0;
+  const perCode = useTaxRows(quote.taxes);
+  const taxed = perCode !== null || Number(quote.taxPercent) !== 0;
   const row = (label: string, value: string | null, strong = false) => (
     <div className="flex items-baseline justify-between gap-6">
       <dt className={strong ? "font-medium" : "text-muted-foreground"}>
@@ -477,12 +535,18 @@ function QuoteTotals({ quote }: { quote: Quote }) {
         {taxed && !quote.pricesHidden && (
           <>
             {row(t("sales:quotes.totals.subtotal"), quote.subtotal)}
-            {row(
-              t("sales:quotes.totals.tax", {
-                percent: trimZeros(quote.taxPercent),
-              }),
-              quote.taxAmount,
-            )}
+            {perCode
+              ? perCode.map((entry) => (
+                  <Fragment key={entry.key}>
+                    {row(entry.label, entry.tax)}
+                  </Fragment>
+                ))
+              : row(
+                  t("sales:quotes.totals.tax", {
+                    percent: trimZeros(quote.taxPercent),
+                  }),
+                  quote.taxAmount,
+                )}
           </>
         )}
         {row(
@@ -492,6 +556,7 @@ function QuoteTotals({ quote }: { quote: Quote }) {
           quote.total,
           true,
         )}
+        <CompanyTotal document={quote} />
       </dl>
       {quote.totalFrom && (
         <p className="ms-auto max-w-xs text-muted-foreground text-xs">

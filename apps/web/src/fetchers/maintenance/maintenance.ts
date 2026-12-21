@@ -87,6 +87,8 @@ export type GenerateResult = InferResponseType<
 >;
 export type MaintenanceKpis = InferResponseType<W["kpis"]["$get"], 200>;
 export type KpiQuery = InferRequestType<W["kpis"]["$get"]>["query"];
+export type MaintenanceOee = InferResponseType<W["oee"]["$get"], 200>;
+export type OeeQuery = InferRequestType<W["oee"]["$get"]>["query"];
 export type Scoreboard = InferResponseType<W["scoreboard"]["$get"], 200>;
 export type ScoreboardQuery = InferRequestType<
   W["scoreboard"]["$get"]
@@ -356,6 +358,12 @@ export async function generatePlanNow(id: string) {
 export async function getMaintenanceKpis(workspaceId: string, query: KpiQuery) {
   return json<MaintenanceKpis>(
     await ws().kpis.$get({ ...wsParam(workspaceId), query }),
+  );
+}
+
+export async function getMaintenanceOee(workspaceId: string, query: OeeQuery) {
+  return json<MaintenanceOee>(
+    await ws().oee.$get({ ...wsParam(workspaceId), query }),
   );
 }
 

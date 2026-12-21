@@ -49,11 +49,21 @@ export const API_KEY_AREAS = [
   "service_job",
   "service_unit",
   "service_return",
+  "service_contract",
   "people",
   "skill",
   "attendance",
   "schedule",
   "machine_signal",
+  "planning",
+  "controlled_document",
+  "risk",
+  "inspection_plan",
+  "configurator",
+  "printing",
+  "training",
+  "tool",
+  "suggestion",
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 export type AreaLevel = "read" | "write";
@@ -97,11 +107,21 @@ const AREA_KEYS: Record<ApiKeyArea, string> = {
   service_job: "settings:workspaceRoles.resources.service_job",
   service_unit: "settings:workspaceRoles.resources.service_unit",
   service_return: "settings:workspaceRoles.resources.service_return",
+  service_contract: "settings:workspaceRoles.resources.service_contract",
   people: "settings:workspaceRoles.resources.people",
   skill: "settings:workspaceRoles.resources.skill",
   attendance: "settings:workspaceRoles.resources.attendance",
   schedule: "settings:workspaceRoles.resources.schedule",
   machine_signal: "settings:workspaceRoles.resources.machine_signal",
+  planning: "settings:workspaceRoles.resources.planning",
+  controlled_document: "settings:workspaceRoles.resources.controlled_document",
+  risk: "settings:workspaceRoles.resources.risk",
+  inspection_plan: "settings:workspaceRoles.resources.inspection_plan",
+  configurator: "settings:workspaceRoles.resources.configurator",
+  printing: "settings:workspaceRoles.resources.printing",
+  training: "settings:workspaceRoles.resources.training",
+  tool: "settings:workspaceRoles.resources.tool",
+  suggestion: "settings:workspaceRoles.resources.suggestion",
 };
 
 // Areas a key may only read: their only action is reading, or (machine

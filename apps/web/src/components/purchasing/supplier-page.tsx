@@ -73,6 +73,8 @@ import {
   useSupplierFieldName,
   useSupplierHistoryAction,
 } from "./supplier-labels";
+import { SupplierPortalSection } from "./supplier-portal-section";
+import { SupplierProcessesSection } from "./supplier-processes-section";
 import {
   SUPPLIER_RECORD,
   SupplierApprovalMark,
@@ -414,6 +416,11 @@ function SupplierView({
               canEdit={canEdit}
               contacts={supplier.contacts}
             />
+            <SupplierPortalSection
+              workspaceId={workspaceId}
+              supplierId={supplier.id}
+              contacts={supplier.contacts}
+            />
             <SupplierLocationsSection
               workspaceId={workspaceId}
               supplierId={supplier.id}
@@ -457,11 +464,18 @@ function SupplierView({
           </div>
         )}
         {view === "items" && (
-          <SupplierItemsSection
-            workspaceId={workspaceId}
-            supplier={supplier}
-            canEdit={canEdit}
-          />
+          <div className="flex min-w-0 flex-col gap-8">
+            <SupplierItemsSection
+              workspaceId={workspaceId}
+              supplier={supplier}
+              canEdit={canEdit}
+            />
+            <SupplierProcessesSection
+              workspaceId={workspaceId}
+              supplierId={supplier.id}
+              canEdit={canEdit}
+            />
+          </div>
         )}
         {view === "files" && (
           <RecordFiles

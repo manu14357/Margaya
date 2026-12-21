@@ -80,6 +80,10 @@ const TITLE_KEYS: Record<string, string> = {
   task_approval_requested: "notifications:events.task_approval_requested.title",
   gauge_due: "notifications:events.gauge_due.title",
   gauge_failed: "notifications:events.gauge_failed.title",
+  tool_overdue: "notifications:events.tool_overdue.title",
+  document_to_read: "notifications:events.document_to_read.title",
+  risk_review_due: "notifications:events.risk_review_due.title",
+  scar_answered: "notifications:events.scar_answered.title",
   supplier_quote_submitted:
     "notifications:events.supplier_quote_submitted.title",
   supplier_quote_declined: "notifications:events.supplier_quote_declined.title",
@@ -96,6 +100,7 @@ const TITLE_KEYS: Record<string, string> = {
   sales_invoice_overdue: "sales:invoices.notice.overdueTitle",
   service_job_assigned: "service:jobs.notice.assignedTitle",
   service_estimate_answered: "service:jobs.notice.answeredTitle",
+  service_contract_renewal: "service:contracts.notice.renewalTitle",
   lots_expiring: "lots:list.notice.title",
   skills_expiring: "people:skills.notice.title",
   work_orders_late: "scheduling:settings.notice.lateTitle",
@@ -106,6 +111,11 @@ const TITLE_KEYS: Record<string, string> = {
   time_week_reminder: "people:weeks.notice.reminderTitle",
   time_week_waiting: "people:weeks.notice.waitingTitle",
   attendance_forgotten: "people:attendance.notice.title",
+  suggestion_received: "people:suggestions.notice.receivedTitle",
+  suggestion_answered: "people:suggestions.notice.answeredTitle",
+  training_assigned: "training:notice.assignedTitle",
+  training_due_soon: "training:notice.dueSoonTitle",
+  training_overdue: "training:notice.overdueTitle",
 };
 
 /** Approval record outcomes, for the requester's notification. */
@@ -156,6 +166,10 @@ const CONTENT_KEYS: Record<string, string> = {
   task_overdue: "notifications:events.task_overdue.content",
   gauge_due: "notifications:events.gauge_due.content",
   gauge_failed: "notifications:events.gauge_failed.content",
+  tool_overdue: "notifications:events.tool_overdue.content",
+  document_to_read: "notifications:events.document_to_read.content",
+  risk_review_due: "notifications:events.risk_review_due.content",
+  scar_answered: "notifications:events.scar_answered.content",
   supplier_quote_submitted:
     "notifications:events.supplier_quote_submitted.content",
   supplier_quote_declined:
@@ -177,6 +191,10 @@ const CONTENT_KEYS: Record<string, string> = {
 const VERB_KEYS: Record<string, string> = {
   gauge_due: "notifications:inbox.verbs.gauge_due",
   gauge_failed: "notifications:inbox.verbs.gauge_failed",
+  tool_overdue: "notifications:inbox.verbs.tool_overdue",
+  document_to_read: "notifications:inbox.verbs.document_to_read",
+  risk_review_due: "notifications:inbox.verbs.risk_review_due",
+  scar_answered: "notifications:inbox.verbs.scar_answered",
   supplier_quote_submitted:
     "notifications:inbox.verbs.supplier_quote_submitted",
   supplier_quote_declined: "notifications:inbox.verbs.supplier_quote_declined",
@@ -193,8 +211,11 @@ const VERB_KEYS: Record<string, string> = {
   sales_invoice_overdue: "sales:invoices.notice.overdueVerb",
   service_job_assigned: "service:jobs.notice.assignedVerb",
   service_estimate_answered: "service:jobs.notice.answeredVerb",
+  service_contract_renewal: "service:contracts.notice.renewalVerb",
   lots_expiring: "lots:list.notice.verb",
   skills_expiring: "people:skills.notice.verb",
+  suggestion_received: "people:suggestions.notice.receivedVerb",
+  suggestion_answered: "people:suggestions.notice.answeredVerb",
   work_orders_late: "scheduling:settings.notice.lateVerb",
   work_orders_back_on_time: "scheduling:settings.notice.onTimeVerb",
   task_created: "notifications:inbox.verbs.task_created",
@@ -366,6 +387,11 @@ export function getNotificationContent(
       return eventData.answer === "approved"
         ? t("service:jobs.notice.approved", options)
         : t("service:jobs.notice.declined", options);
+    case "service_contract_renewal":
+      return t("service:contracts.notice.renewalContent", {
+        ...options,
+        endsOn: formatCalendarDate(stringField(eventData, "endsOn") ?? ""),
+      });
     case "skills_expiring":
       return t("people:skills.notice.content", {
         ...options,
@@ -389,6 +415,23 @@ export function getNotificationContent(
         ...options,
         day: formatCalendarDate(stringField(eventData, "weekStart") ?? ""),
       });
+    case "suggestion_answered":
+      return eventData.outcome === "task"
+        ? t("people:suggestions.notice.becameTask", options)
+        : eventData.outcome === "closed"
+          ? t("people:suggestions.notice.closed", options)
+          : t("people:suggestions.notice.answered", options);
+    case "training_assigned":
+    case "training_due_soon":
+    case "training_overdue": {
+      const dueOn = stringField(eventData, "dueOn");
+      return dueOn
+        ? t("training:notice.due", {
+            ...options,
+            day: formatCalendarDate(dueOn),
+          })
+        : t("training:notice.noDue", options);
+    }
     case "attendance_forgotten":
       return isOwnForgotten(notification.type, eventData)
         ? t("people:attendance.notice.ownContent", options)
@@ -543,6 +586,57 @@ export function getGaugeNotificationTarget(
   return gaugeId ? { gaugeId } : null;
 }
 
+/**
+ * Quality II notices open their record: a document to read, a risk due for
+ * review, or a SCAR the supplier answered.
+ */
+export function getQualityRecordTarget(
+  notification: NotificationTextSource,
+):
+  | { kind: "document"; id: string }
+  | { kind: "risk"; id: string }
+  | { kind: "scar"; id: string }
+  | null {
+  const data = getEventDataRecord(notification.eventData);
+  if (notification.type === "document_to_read") {
+    const id = stringField(data, "documentId");
+    return id ? { kind: "document", id } : null;
+  }
+  if (notification.type === "risk_review_due") {
+    const id = stringField(data, "riskId");
+    return id ? { kind: "risk", id } : null;
+  }
+  if (notification.type === "scar_answered") {
+    const id = stringField(data, "scarId");
+    return id ? { kind: "scar", id } : null;
+  }
+  return null;
+}
+
+/** A training notice opens the course to take. */
+export function getTrainingNotificationTarget(
+  notification: NotificationTextSource,
+): { assignmentId: string } | null {
+  if (!notification.type?.startsWith("training_")) return null;
+  const assignmentId = stringField(
+    getEventDataRecord(notification.eventData),
+    "assignmentId",
+  );
+  return assignmentId ? { assignmentId } : null;
+}
+
+/** A "tool not back yet" notice opens the tool. */
+export function getToolNotificationTarget(
+  notification: NotificationTextSource,
+): { toolId: string } | null {
+  if (notification.type !== "tool_overdue") return null;
+  const toolId = stringField(
+    getEventDataRecord(notification.eventData),
+    "toolId",
+  );
+  return toolId ? { toolId } : null;
+}
+
 /** A late or confirmed purchase order opens its page. */
 export function getPurchaseOrderTarget(
   notification: NotificationTextSource,
@@ -611,6 +705,18 @@ export function getSalesInvoiceTarget(
   return invoiceId ? { invoiceId } : null;
 }
 
+/** A contract's renewal notice opens the contract. */
+export function getServiceContractTarget(
+  notification: NotificationTextSource,
+): { contractId: string } | null {
+  if (notification.type !== "service_contract_renewal") return null;
+  const contractId = stringField(
+    getEventDataRecord(notification.eventData),
+    "serviceContractId",
+  );
+  return contractId ? { contractId } : null;
+}
+
 /** A planned visit or an answered estimate opens its service job. */
 export function getServiceJobTarget(
   notification: NotificationTextSource,
@@ -677,6 +783,9 @@ export function getHoursTarget(notification: NotificationTextSource):
   const data = getEventDataRecord(notification.eventData);
   if (type === "skills_expiring") {
     return { page: "tab", search: { tab: "skills", view: "expiring" } };
+  }
+  if (type === "suggestion_received" || type === "suggestion_answered") {
+    return { page: "tab", search: { tab: "suggestions" } };
   }
   if (type === "attendance_forgotten") {
     if (isOwnForgotten(type, data)) return { page: "clock" };

@@ -45,6 +45,57 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   inspections: [{ anchor: "page.primary", text: "tips:sets.inspections.new" }],
   inspection: [{ anchor: "page.title", text: "tips:sets.inspection.page" }],
+  apps: [{ anchor: "page.apps", text: "tips:sets.projectApps.frame" }],
+  "settings.groups": [
+    { anchor: "groups.add", text: "tips:sets.settingsGroups.add" },
+    { anchor: "groups.list", text: "tips:sets.settingsGroups.assign" },
+  ],
+  "settings.getStarted": [
+    { anchor: "hub.progress", text: "tips:sets.settingsGetStarted.progress" },
+  ],
+  "settings.extensions": [
+    { anchor: "extensions.add", text: "tips:sets.settingsExtensions.add" },
+    { anchor: "extensions.how", text: "tips:sets.settingsExtensions.token" },
+  ],
+  "settings.automation": [
+    { anchor: "automation.newRule", text: "tips:sets.settingsAutomation.new" },
+    {
+      anchor: "automation.switchOn",
+      text: "tips:sets.settingsAutomation.templates",
+    },
+    {
+      anchor: "automation.history",
+      text: "tips:sets.settingsAutomation.history",
+    },
+  ],
+  "settings.signInSecurity": [
+    { anchor: "security.idleLock", text: "tips:sets.settingsSignIn.idleLock" },
+    { anchor: "security.domains", text: "tips:sets.settingsSignIn.domains" },
+  ],
+  // Printing and electronic signatures.
+  "settings.printing": [
+    { anchor: "printing.tabs", text: "tips:sets.settingsPrinting.tabs" },
+    {
+      anchor: "printing.document",
+      text: "tips:sets.settingsPrinting.document",
+    },
+  ],
+  "settings.labelDesigner": [
+    { anchor: "designer.toolbar", text: "tips:sets.labelDesigner.toolbar" },
+    { anchor: "designer.canvas", text: "tips:sets.labelDesigner.canvas" },
+    { anchor: "designer.preview", text: "tips:sets.labelDesigner.preview" },
+  ],
+  "settings.signatures": [
+    { anchor: "signatures.kinds", text: "tips:sets.settingsSignatures.kinds" },
+    { anchor: "signatures.image", text: "tips:sets.settingsSignatures.image" },
+  ],
+  "settings.oauthApps": [
+    { anchor: "oauthApps.list", text: "tips:sets.settingsOAuthApps.register" },
+    {
+      anchor: "oauthApps.endpoints",
+      text: "tips:sets.settingsOAuthApps.endpoints",
+    },
+  ],
   assets: [
     { anchor: "page.primary", text: "tips:sets.assets.new" },
     { anchor: "page.search", text: "tips:sets.assets.search" },
@@ -72,6 +123,13 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "items.item": [
     { anchor: "page.tabs", text: "tips:sets.itemsItem.sections" },
     { anchor: "page.primary", text: "tips:sets.itemsItem.release" },
+    { anchor: "page.tab.engineering", text: "tips:sets.itemsItem.engineering" },
+  ],
+  // Configurator and engineering.
+  configurator: [
+    { anchor: "page.tab.families", text: "tips:sets.configurator.families" },
+    { anchor: "page.tab.materials", text: "tips:sets.configurator.materials" },
+    { anchor: "page.tab.reviews", text: "tips:sets.configurator.reviews" },
   ],
   "inventory.stock": [
     { anchor: "page.intro", text: "tips:sets.inventoryStock.intro" },
@@ -95,6 +153,15 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   "inventory.settings": [
     { anchor: "page.tab.settings", text: "tips:sets.inventorySettings.tab" },
+  ],
+  // Handling units.
+  "inventory.units": [
+    { anchor: "page.primary", text: "tips:sets.inventoryUnits.new" },
+    { anchor: "page.search", text: "tips:sets.inventoryUnits.views" },
+  ],
+  "inventory.unit": [
+    { anchor: "page.primary", text: "tips:sets.inventoryUnit.pack" },
+    { anchor: "page.more", text: "tips:sets.inventoryUnit.more" },
   ],
   "inventory.count": [
     { anchor: "page.title", text: "tips:sets.inventoryCount.page" },
@@ -144,8 +211,26 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
       text: "tips:sets.maintenanceFailureModes.tab",
     },
   ],
+  "maintenance.tools": [
+    { anchor: "page.tab.tools", text: "tips:sets.maintenanceTools.tab" },
+    { anchor: "page.primary", text: "tips:sets.maintenanceTools.new" },
+    { anchor: "tools.where", text: "tips:sets.maintenanceTools.where" },
+  ],
+  "maintenance.tool": [
+    { anchor: "page.primary", text: "tips:sets.maintenanceTool.lend" },
+    { anchor: "tool.history", text: "tips:sets.maintenanceTool.history" },
+  ],
   "maintenance.kpis": [
     { anchor: "page.tab.kpis", text: "tips:sets.maintenanceKpis.tab" },
+    { anchor: "maintenance.mtbf", text: "tips:sets.maintenanceKpis.mtbf" },
+  ],
+  "maintenance.oee": [
+    { anchor: "page.tab.oee", text: "tips:sets.maintenanceOee.tab" },
+    {
+      anchor: "maintenance.oee.period",
+      text: "tips:sets.maintenanceOee.period",
+    },
+    { anchor: "maintenance.oee.table", text: "tips:sets.maintenanceOee.table" },
   ],
   "maintenance.settings": [
     { anchor: "page.tab.settings", text: "tips:sets.maintenanceSettings.tab" },
@@ -184,9 +269,20 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "production.settings": [
     { anchor: "page.tab.settings", text: "tips:sets.productionSettings.tab" },
   ],
+  "production.batches": [
+    { anchor: "page.tab.batches", text: "tips:sets.productionBatches.tab" },
+    { anchor: "page.primary", text: "tips:sets.productionBatches.new" },
+  ],
+  "production.requests": [
+    { anchor: "page.tab.requests", text: "tips:sets.productionRequests.tab" },
+  ],
+  "production.analysis": [
+    { anchor: "page.tab.analysis", text: "tips:sets.productionAnalysis.tab" },
+  ],
   "production.order": [
     { anchor: "page.tabs", text: "tips:sets.productionOrder.sections" },
     { anchor: "page.primary", text: "tips:sets.productionOrder.release" },
+    { anchor: "page.tab.flow", text: "tips:sets.productionOrder.flow" },
   ],
   "production.floor": [
     { anchor: "page.title", text: "tips:sets.productionFloor.list" },
@@ -211,6 +307,13 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "purchasing.requests": [
     { anchor: "page.primary", text: "tips:sets.purchasingRequests.new" },
   ],
+  // Supplier returns.
+  "purchasing.returns": [
+    { anchor: "page.tab.returns", text: "tips:sets.purchasingReturns.tab" },
+  ],
+  "purchasing.return": [
+    { anchor: "page.primary", text: "tips:sets.purchasingReturn.ship" },
+  ],
   "purchasing.suppliers": [
     { anchor: "page.primary", text: "tips:sets.purchasingSuppliers.new" },
   ],
@@ -232,8 +335,27 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "purchasing.rfq": [
     { anchor: "page.tabs", text: "tips:sets.purchasingRfq.sections" },
   ],
+  // Supplier bills and the price variance.
+  "purchasing.bills": [
+    { anchor: "page.tab.bills", text: "tips:sets.purchasingBills.tab" },
+    { anchor: "page.primary", text: "tips:sets.purchasingBills.new" },
+  ],
+  "purchasing.bill": [
+    { anchor: "page.primary", text: "tips:sets.purchasingBill.match" },
+    { anchor: "page.tabs", text: "tips:sets.purchasingBill.sections" },
+  ],
+  "costing.variance": [
+    { anchor: "page.tab.variance", text: "tips:sets.costingVariance.tab" },
+  ],
+  "costing.valuation": [
+    { anchor: "page.tab.valuation", text: "tips:sets.costingValuation.tab" },
+  ],
   "purchasing.supplier": [
     { anchor: "page.tabs", text: "tips:sets.purchasingSupplier.sections" },
+    {
+      anchor: "supplier.portalInvite",
+      text: "tips:sets.purchasingSupplier.portal",
+    },
   ],
   "quality.issues": [
     { anchor: "page.intro", text: "tips:sets.qualityIssues.intro" },
@@ -257,6 +379,55 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "quality.gauge": [
     { anchor: "page.title", text: "tips:sets.qualityGauge.page" },
   ],
+  "quality.inspections": [
+    {
+      anchor: "page.tab.inspections",
+      text: "tips:sets.qualityInspections.tab",
+    },
+  ],
+  "quality.plan": [
+    {
+      anchor: "page.primary",
+      text: "tips:sets.qualityInspectionsPlan.activate",
+    },
+  ],
+  "quality.lot": [
+    { anchor: "page.title", text: "tips:sets.qualityInspectionsLot.page" },
+  ],
+  "quality.controlPlan": [
+    { anchor: "page.title", text: "tips:sets.qualityControlPlan.page" },
+  ],
+  "quality.documents": [
+    { anchor: "page.tab.documents", text: "tips:sets.qualityDocuments.tab" },
+    {
+      anchor: "quality.documents.new",
+      text: "tips:sets.qualityDocuments.new",
+    },
+  ],
+  "quality.document": [
+    {
+      anchor: "quality.document.revision",
+      text: "tips:sets.qualityDocument.revision",
+    },
+  ],
+  "quality.risks": [
+    { anchor: "page.tab.risks", text: "tips:sets.qualityRisks.tab" },
+  ],
+  "quality.risk": [
+    { anchor: "quality.risk.actions", text: "tips:sets.qualityRisk.actions" },
+  ],
+  "quality.fmea": [
+    { anchor: "quality.fmea.rows", text: "tips:sets.qualityFmea.rows" },
+  ],
+  "quality.suppliers": [
+    { anchor: "page.tab.suppliers", text: "tips:sets.qualitySuppliers.tab" },
+  ],
+  "quality.scar": [
+    { anchor: "quality.scar.request", text: "tips:sets.qualityScar.request" },
+    { anchor: "page.primary", text: "tips:sets.qualityScar.link" },
+    { anchor: "quality.scar.decide", text: "tips:sets.qualityScar.decide" },
+  ],
+  "quality.spc": [{ anchor: "page.tab.spc", text: "tips:sets.qualitySpc.tab" }],
   "costing.projects": [
     { anchor: "page.intro", text: "tips:sets.costingProjects.intro" },
     { anchor: "page.tab.projects", text: "tips:sets.costingProjects.tab" },
@@ -295,6 +466,7 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   "sales.prices": [
     { anchor: "page.primary", text: "tips:sets.salesPrices.new" },
+    { anchor: "sales.pricingRules", text: "tips:sets.salesPrices.rules" },
   ],
   "sales.dashboard": [
     { anchor: "page.tab.dashboard", text: "tips:sets.salesDashboard.tab" },
@@ -355,6 +527,17 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   "service.floorJob": [
     { anchor: "page.title", text: "tips:sets.serviceFloorJob.page" },
   ],
+  "service.contracts": [
+    { anchor: "page.primary", text: "tips:sets.serviceContracts.new" },
+    { anchor: "page.search", text: "tips:sets.serviceContracts.search" },
+  ],
+  "service.plans": [
+    { anchor: "page.primary", text: "tips:sets.servicePlans.new" },
+  ],
+  "service.contract": [
+    { anchor: "page.title", text: "tips:sets.serviceContract.renew" },
+    { anchor: "page.tabs", text: "tips:sets.serviceContract.sections" },
+  ],
   "people.people": [
     { anchor: "page.intro", text: "tips:sets.peoplePeople.intro" },
     { anchor: "page.primary", text: "tips:sets.peoplePeople.profile" },
@@ -371,6 +554,35 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   "people.weeks": [
     { anchor: "page.tab.weeks", text: "tips:sets.peopleWeeks.tab" },
+  ],
+  "people.contractors": [
+    { anchor: "page.primary", text: "tips:sets.peopleContractors.new" },
+    {
+      anchor: "people.contractors.onSite",
+      text: "tips:sets.peopleContractors.onSite",
+    },
+  ],
+  "people.suggestions": [
+    { anchor: "page.primary", text: "tips:sets.peopleSuggestions.new" },
+    {
+      anchor: "people.suggestions.scope",
+      text: "tips:sets.peopleSuggestions.review",
+    },
+  ],
+  "people.contractor": [
+    { anchor: "page.title", text: "tips:sets.peopleContractor.page" },
+  ],
+  // The Training app.
+  "training.my": [{ anchor: "page.tab.my", text: "tips:sets.trainingMy.tab" }],
+  "training.courses": [
+    { anchor: "page.primary", text: "tips:sets.trainingCourses.new" },
+    { anchor: "page.search", text: "tips:sets.trainingCourses.search" },
+  ],
+  "training.course": [
+    { anchor: "page.tabs", text: "tips:sets.trainingCourse.tabs" },
+  ],
+  "training.learn": [
+    { anchor: "page.title", text: "tips:sets.trainingLearn.page" },
   ],
   "people.settings": [
     { anchor: "page.tab.settings", text: "tips:sets.peopleSettings.tab" },
@@ -400,5 +612,28 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   "scheduling.settings": [
     { anchor: "page.tab.settings", text: "tips:sets.schedulingSettings.tab" },
+  ],
+  "planning.worklist": [
+    { anchor: "page.tab.worklist", text: "tips:sets.planningWorklist.tab" },
+    { anchor: "page.primary", text: "tips:sets.planningWorklist.run" },
+  ],
+  "planning.planned": [
+    { anchor: "page.tab.planned", text: "tips:sets.planningPlanned.tab" },
+  ],
+  "planning.grids": [
+    { anchor: "page.tab.grids", text: "tips:sets.planningGrids.tab" },
+  ],
+  "planning.forecast": [
+    { anchor: "page.tab.forecast", text: "tips:sets.planningForecast.tab" },
+    { anchor: "page.primary", text: "tips:sets.planningForecast.add" },
+  ],
+  "planning.outbound": [
+    { anchor: "page.tab.outbound", text: "tips:sets.planningOutbound.tab" },
+  ],
+  "planning.runs": [
+    { anchor: "page.tab.runs", text: "tips:sets.planningRuns.tab" },
+  ],
+  "planning.settings": [
+    { anchor: "page.tab.settings", text: "tips:sets.planningSettings.tab" },
   ],
 };

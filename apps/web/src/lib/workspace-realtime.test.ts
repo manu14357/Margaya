@@ -13,11 +13,13 @@ function handle(message: Record<string, unknown>) {
   });
 }
 
-// The plant dashboard's own keys are tested with it (plant-realtime).
+// The plant dashboard's and the Get started checklist's own keys are tested
+// with them (plant-realtime, implementation-realtime).
+const OWN_TESTS = ["plant-summary", "implementation"];
 const keys = () =>
   invalidateQueries.mock.calls
     .map(([arg]) => (arg as { queryKey?: unknown }).queryKey ?? "predicate")
-    .filter((key) => !(Array.isArray(key) && key[0] === "plant-summary"));
+    .filter((key) => !(Array.isArray(key) && OWN_TESTS.includes(key[0])));
 
 beforeEach(() => {
   invalidateQueries.mockClear();
@@ -89,6 +91,17 @@ describe("handleWorkspaceUserMessage", () => {
     ]);
   });
 
+  it("refreshes the idle lock, email domains and OAuth apps", () => {
+    handle({ type: "WORKSPACE_SECURITY_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "WORKSPACE_DOMAINS_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "OAUTH_APPS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([
+      ["workspace-security", "ws-1", "settings"],
+      ["workspace-security", "ws-1", "domains"],
+      ["workspace-security", "ws-1", "oauth-apps"],
+    ]);
+  });
+
   it("refreshes the workspace's Quality screens", () => {
     expect(handle({ type: "QUALITY_CHANGED", workspaceId: "ws-1" })).toBe(true);
     expect(keys()).toEqual([["quality", "ws-1"]]);
@@ -152,8 +165,20 @@ describe("handleWorkspaceUserMessage", () => {
       ],
     ],
     ["LOTS_CHANGED", [["lots", "ws-1"]]],
-    ["PURCHASING_CHANGED", [["purchasing", "ws-1"]]],
-    ["PRODUCTION_CHANGED", [["production", "ws-1"]]],
+    [
+      "PURCHASING_CHANGED",
+      [
+        ["purchasing", "ws-1"],
+        ["costing", "ws-1"],
+      ],
+    ],
+    [
+      "PRODUCTION_CHANGED",
+      [
+        ["production", "ws-1"],
+        ["maintenance", "oee", "ws-1"],
+      ],
+    ],
     ["CHANGE_REQUESTS_CHANGED", [["change-requests", "ws-1"]]],
     ["SALES_CHANGED", [["sales", "ws-1"]]],
     ["SERVICE_CHANGED", [["service", "ws-1"]]],
@@ -172,6 +197,8 @@ describe("handleWorkspaceUserMessage", () => {
       [
         ["maintenance", "machines", "ws-1"],
         ["maintenance", "scoreboard", "ws-1"],
+        ["maintenance", "kpis", "ws-1"],
+        ["maintenance", "oee", "ws-1"],
         ["production", "ws-1", "floor"],
       ],
     ],

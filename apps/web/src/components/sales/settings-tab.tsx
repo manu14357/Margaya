@@ -4,6 +4,7 @@ import {
   CUSTOMER_RECORD,
   useCustomerError,
 } from "@/components/customers/customer-ui";
+import { TaxCodesSection } from "@/components/finance/tax-codes-section";
 import {
   LoadError,
   OptionSelect,
@@ -60,6 +61,7 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
           </SettingsRow>
         </SettingsGroup>
       </SettingsSection>
+      <TaxCodesSection workspaceId={workspaceId} />
       <CompanyDetailsLink />
       <RecordFieldSettings
         workspaceId={workspaceId}

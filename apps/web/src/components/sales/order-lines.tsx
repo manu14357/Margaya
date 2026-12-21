@@ -10,8 +10,10 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompanyTotal } from "@/components/finance/company-total";
+import { useTaxRows } from "@/components/finance/tax-totals";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   MetaLine,
@@ -48,6 +50,7 @@ import { SalesMoney } from "./money";
 import { SalesOrderLineDialog } from "./order-line-dialog";
 import { SalesOrderMakeDialog } from "./order-make-dialog";
 import { can, lineName, PromisedDay, useSalesOrderError } from "./order-ui";
+import { PriceTraceNote } from "./price-trace";
 
 // Lines and their amounts line up in columns when the section has room, and
 // stack under the line's name when it doesn't.
@@ -377,6 +380,7 @@ function LineRow({
       <div className="min-w-0 space-y-0.5">
         <p className="break-words font-medium text-sm">{lineName(line)}</p>
         <MetaLine
+          className="flex"
           parts={[
             line.item &&
               (canReadItems() ? (
@@ -395,6 +399,11 @@ function LineRow({
               )),
             line.customerPartNumber &&
               t("sales:orders.lines.part", { number: line.customerPartNumber }),
+            line.taxCode &&
+              t("sales:taxes.row", {
+                code: line.taxCode,
+                rate: trimZeros(line.taxRate),
+              }),
             line.kind === "charge"
               ? t("sales:orders.lines.charge")
               : fulfilments[line.fulfilment],
@@ -406,12 +415,16 @@ function LineRow({
               t("sales:orders.promisedFor", { date: day(line.promisedDate) }),
           ]}
         />
-        {progress.length > 0 && <MetaLine parts={progress} />}
+        {progress.length > 0 && <MetaLine parts={progress} className="flex" />}
         {line.note && (
           <p className="whitespace-pre-line break-words text-muted-foreground text-xs">
             {line.note}
           </p>
         )}
+        <PriceTraceNote
+          trace={line.priceTrace}
+          className="block break-words text-muted-foreground text-xs"
+        />
         {line.work.map((work) => (
           <WorkLine
             key={work.id}
@@ -546,6 +559,7 @@ function WorkLine({
 /** The lines, the tax, then the total, as the API adds them up. */
 function OrderTotals({ order }: { order: SalesOrder }) {
   const { t } = useTranslation();
+  const perCode = useTaxRows(order.taxes);
   const row = (label: string, value: string | null, strong = false) => (
     <div className="flex items-baseline justify-between gap-6">
       <dt className={strong ? "font-medium" : "text-muted-foreground"}>
@@ -558,18 +572,25 @@ function OrderTotals({ order }: { order: SalesOrder }) {
   );
   return (
     <dl className="ms-auto w-full max-w-xs space-y-1 border-border/60 border-t px-3 py-2.5 text-sm @2xl/lines:pe-[3.75rem]">
-      {!order.pricesHidden && Number(order.taxPercent) > 0 && (
+      {!order.pricesHidden && (perCode || Number(order.taxPercent) > 0) && (
         <>
           {row(t("sales:orders.totals.subtotal"), order.subtotal)}
-          {row(
-            t("sales:orders.totals.tax", {
-              percent: trimZeros(order.taxPercent),
-            }),
-            order.tax,
-          )}
+          {perCode
+            ? perCode.map((entry) => (
+                <Fragment key={entry.key}>
+                  {row(entry.label, entry.tax)}
+                </Fragment>
+              ))
+            : row(
+                t("sales:orders.totals.tax", {
+                  percent: trimZeros(order.taxPercent),
+                }),
+                order.tax,
+              )}
         </>
       )}
       {row(t("sales:orders.totals.total"), order.total, true)}
+      <CompanyTotal document={order} />
     </dl>
   );
 }

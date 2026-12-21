@@ -365,7 +365,7 @@ describe("document page", () => {
     page();
     await screen.findByText("Bolt");
     expect(screen.queryByTestId("primary")).toBeNull();
-    expect(more()).toEqual(["packing-slip", "void"]);
+    expect(more()).toEqual(["packing-slip", "certificate", "void"]);
   });
 
   it("names the batches of a line", async () => {

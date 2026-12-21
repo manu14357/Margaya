@@ -28,6 +28,19 @@ export function useRfqs(
   });
 }
 
+export function useQuotePriceChanges(
+  workspaceId: string,
+  quoteId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...quoteKey(workspaceId, quoteId), "price-changes"],
+    queryFn: () => api.previewQuotePrices(workspaceId, quoteId),
+    enabled,
+    gcTime: 0,
+  });
+}
+
 export function useRfq(workspaceId: string, rfqId: string) {
   return useQuery({
     queryKey: rfqKey(workspaceId, rfqId),

@@ -2,10 +2,12 @@ import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
+import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { submissionKey } from "@/components/inventory/count-errors";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
+import { DeliveryCheckButton } from "@/components/material-planning/delivery-check";
 import { formatAmount, PriceInput } from "@/components/purchasing/price";
 import {
   type PurchaseItem,
@@ -50,6 +52,7 @@ type Draft = {
   promisedDate: string;
   fulfilment: "stock" | "make" | "buy";
   note: string;
+  taxCodeId: string | null;
 };
 
 const draftOf = (line: SalesOrderLine | null, items: boolean): Draft => ({
@@ -83,6 +86,7 @@ const draftOf = (line: SalesOrderLine | null, items: boolean): Draft => ({
   promisedDate: line?.promisedDate ?? "",
   fulfilment: line?.fulfilment ?? "stock",
   note: line?.note ?? "",
+  taxCodeId: line?.taxCodeId ?? null,
 });
 
 /**
@@ -192,6 +196,10 @@ export function SalesOrderLineDialog({
           ...(itemId ? {} : { unitId: draft.unitId }),
           ...(draft.kind === "charge" ? {} : { fulfilment: draft.fulfilment }),
           ...prices,
+          // Only when picked anew: a saved line keeps the rate it was given.
+          ...(draft.taxCodeId !== (line?.taxCodeId ?? null)
+            ? { taxCodeId: draft.taxCodeId }
+            : {}),
         };
     void asked.save(async (acknowledgedWarnings) => {
       const saved = line
@@ -224,12 +232,34 @@ export function SalesOrderLineDialog({
             : undefined
         }
       >
-        <Input
-          id={id("promised")}
-          type="date"
-          value={draft.promisedDate}
-          onChange={(event) => set("promisedDate", event.target.value)}
-        />
+        <div className="flex items-center gap-1">
+          <Input
+            id={id("promised")}
+            type="date"
+            value={draft.promisedDate}
+            onChange={(event) => set("promisedDate", event.target.value)}
+          />
+          {/* When it could leave, from Planning. */}
+          <DeliveryCheckButton
+            workspaceId={workspaceId}
+            query={
+              itemId && isQuantity(quantity)
+                ? {
+                    itemId,
+                    quantity,
+                    salesOrderId: order.id,
+                    ...(order.site ? { siteId: order.site.id } : {}),
+                    ...(draft.promisedDate || order.promisedDate
+                      ? {
+                          date:
+                            draft.promisedDate || (order.promisedDate ?? ""),
+                        }
+                      : {}),
+                  }
+                : null
+            }
+          />
+        </div>
       </FormField>
       <FormField
         id={id("note")}
@@ -440,6 +470,14 @@ export function SalesOrderLineDialog({
                   </FormField>
                 </>
               )}
+              <TaxCodeField
+                id={id("tax")}
+                workspaceId={workspaceId}
+                side="sales"
+                enabled={open}
+                value={draft.taxCodeId}
+                onChange={(value) => set("taxCodeId", value)}
+              />
               {draft.kind !== "charge" && (
                 <FormField
                   id={id("fulfilment")}

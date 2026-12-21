@@ -9,8 +9,9 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useTaxRows } from "@/components/finance/tax-totals";
 import {
   MetaLine,
   RecordSection,
@@ -40,7 +41,7 @@ import {
   useOrderError,
 } from "./order-ui";
 import { Money } from "./price";
-import { ConfirmStep } from "./quote-ui";
+import { ConfirmStep, trimZeros } from "./quote-ui";
 import { TEXT_LINK } from "./supplier-ui";
 
 // Lines and their amounts line up in columns when the section has room, and
@@ -335,6 +336,12 @@ function LineRow({
                   number: line.supplierPartNumber,
                 })
               : null,
+            line.taxCode
+              ? t("sales:taxes.row", {
+                  code: line.taxCode,
+                  rate: trimZeros(line.taxRate),
+                })
+              : null,
             line.item &&
             line.unitCode &&
             line.unitCode !== line.item.unitCode ? (
@@ -449,6 +456,7 @@ function LineRow({
 /** Lines, shipping and tax, then the total, as the API adds them up. */
 function OrderTotals({ order }: { order: Order }) {
   const { t } = useTranslation();
+  const perCode = useTaxRows(order.taxes);
   const some = (value: string | null) => value === null || Number(value) !== 0;
   const extra = some(order.shippingCost) || some(order.taxAmount);
   const row = (label: string, value: string | null, strong = false) => (
@@ -468,8 +476,14 @@ function OrderTotals({ order }: { order: Order }) {
           {row(t("purchasing:orders.totals.subtotal"), order.subtotal)}
           {some(order.shippingCost) &&
             row(t("purchasing:orders.totals.shipping"), order.shippingCost)}
-          {some(order.taxAmount) &&
-            row(t("purchasing:orders.totals.tax"), order.taxAmount)}
+          {perCode
+            ? perCode.map((entry) => (
+                <Fragment key={entry.key}>
+                  {row(entry.label, entry.tax)}
+                </Fragment>
+              ))
+            : some(order.taxAmount) &&
+              row(t("purchasing:orders.totals.tax"), order.taxAmount)}
         </>
       )}
       {row(t("purchasing:orders.totals.total"), order.total, true)}

@@ -26,11 +26,13 @@ import {
   type MaintenanceTab,
   useMaintenanceSections,
 } from "./maintenance-sections";
+import { OeeTab } from "./oee-tab";
 import { OrderFormDialog } from "./order-form-dialog";
 import { OrdersTab } from "./orders-tab";
 import { PlansTab } from "./plans-tab";
 import { ProcessesTab } from "./processes-tab";
 import { SettingsTab } from "./settings-tab";
+import { ToolsTab } from "./tools-tab";
 import { type WorkCenterDialog, WorkCentersTab } from "./work-centers-tab";
 
 export {
@@ -69,6 +71,7 @@ function MaintenanceHome({
     canUpdateMaintenance,
     canManageWorkCenters,
     canManageMachineSignals,
+    canUpdateTools,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const { sections, pages, labels: tabLabel } = useMaintenanceSections();
@@ -79,6 +82,7 @@ function MaintenanceHome({
     useState<WorkCenterDialog>(null);
   const [addingMachine, setAddingMachine] = useState(false);
   const [addingProcess, setAddingProcess] = useState(false);
+  const [addingTool, setAddingTool] = useState(false);
   const exportCsv = useExportWorkCenters();
 
   const visible = sections.map((section) => section.key);
@@ -128,6 +132,15 @@ function MaintenanceHome({
           icon={Plus}
           label={t("maintenance:processes.add")}
           onClick={() => setAddingProcess(true)}
+        />
+      );
+  } else if (current === "tools") {
+    if (canUpdateTools())
+      primary = (
+        <HeaderAction
+          icon={Plus}
+          label={t("maintenance:tools.add")}
+          onClick={() => setAddingTool(true)}
         />
       );
   } else if (canCreateMaintenance() && canCreateTasks() && !onDevice) {
@@ -253,7 +266,15 @@ function MaintenanceHome({
         {current === "failureModes" && (
           <FailureModesTab workspaceId={workspaceId} />
         )}
+        {current === "tools" && (
+          <ToolsTab
+            workspaceId={workspaceId}
+            adding={addingTool}
+            onAddingChange={setAddingTool}
+          />
+        )}
         {current === "kpis" && <KpisTab workspaceId={workspaceId} />}
+        {current === "oee" && <OeeTab workspaceId={workspaceId} />}
         {current === "settings" && <SettingsTab workspaceId={workspaceId} />}
       </>
     );

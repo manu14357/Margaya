@@ -302,10 +302,15 @@ export function OrderEditDialog({
             <FormField
               id={id("tax")}
               label={t("purchasing:orders.totals.tax")}
-              hint={t("purchasing:orders.form.taxHint")}
+              hint={
+                order?.taxFromCodes
+                  ? t("sales:taxCodes.fromCodesHint")
+                  : t("purchasing:orders.form.taxHint")
+              }
             >
               <PriceInput
                 id={id("tax")}
+                disabled={order?.taxFromCodes}
                 value={draft.taxAmount}
                 currency={draft.currency}
                 onChange={(value) => set("taxAmount", value)}

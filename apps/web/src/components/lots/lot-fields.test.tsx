@@ -114,6 +114,7 @@ const itemSettings = (
   },
   shelfLifeMode: "none",
   shelfLifeDays: null,
+  expiryFromComponents: false,
   expiredPolicy: null,
   nearExpiryDays: null,
   ownNumbers: false,

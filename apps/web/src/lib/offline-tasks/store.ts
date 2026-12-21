@@ -24,7 +24,12 @@ export type OutboxKind =
   | "floor.end_shift"
   | "instruction.photo"
   | "instruction.answer"
-  | "instruction.finish";
+  | "instruction.finish"
+  | "service.move"
+  | "service.work"
+  | "service.part"
+  | "service.time"
+  | "service.complete";
 
 export type OutboxError = {
   /** The server's HTTP status; null when the request never got an answer. */

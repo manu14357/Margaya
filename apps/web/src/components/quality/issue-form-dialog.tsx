@@ -55,11 +55,11 @@ type Props = {
   taskId?: string;
   /** What the opener knows already; the person can change all of it. */
   defaults?: {
-    projectId: string;
+    projectId?: string;
     title: string;
     description: string;
-    itemId: string;
-    itemName: string;
+    itemId?: string;
+    itemName?: string;
   };
 };
 
@@ -103,8 +103,12 @@ export function IssueFormDialog({
   const [quantity, setQuantity] = useState("");
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [dueDay, setDueDay] = useState("");
-  const firstLine: LineDraft = defaults
-    ? { ...EMPTY_LINE, itemId: defaults.itemId, description: defaults.itemName }
+  const firstLine: LineDraft = defaults?.itemId
+    ? {
+        ...EMPTY_LINE,
+        itemId: defaults.itemId,
+        description: defaults.itemName ?? "",
+      }
     : EMPTY_LINE;
   const [line, setLine] = useState<LineDraft>(firstLine);
   const [kinds, setKinds] = useState<readonly ActionKind[]>([]);

@@ -2,6 +2,7 @@ import { type AppKey, isManufacturingApp } from "@margaya/apps";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
 import {
+  AppWindow,
   ArchiveRestore,
   BadgeCheck,
   Bell,
@@ -14,10 +15,15 @@ import {
   FolderKanban,
   Hash,
   KeyRound,
+  LockKeyhole,
   MapPin,
   MonitorSmartphone,
   NotebookPen,
+  PenLine,
   Plug,
+  Printer,
+  Puzzle,
+  Rocket,
   Ruler,
   Scale,
   ScrollText,
@@ -32,6 +38,7 @@ import {
   User,
   UserRound,
   Users,
+  UsersRound,
   Wand2,
   Webhook,
   Zap,
@@ -94,6 +101,7 @@ export const MODULE_SETTINGS_ORDER = [
   "items",
   "production",
   "scheduling",
+  "planning",
   "inventory",
   "lots",
   "purchasing",
@@ -125,6 +133,8 @@ export type SettingsCatalogContext = {
   enabledApps: readonly AppKey[];
   /** Per module: may read its settings, may change them. */
   modules: Partial<Record<AppKey, ModuleAccess>>;
+  /** Printing:read (PDF layouts, labels, printers). */
+  canReadPrinting?: boolean;
 };
 
 const MODULE_KEYWORD_KEYS: Record<
@@ -134,6 +144,7 @@ const MODULE_KEYWORD_KEYS: Record<
   items: "settings:hub.keywords.items",
   production: "settings:hub.keywords.production",
   scheduling: "settings:hub.keywords.scheduling",
+  planning: "settings:hub.keywords.planning",
   inventory: "settings:hub.keywords.inventory",
   lots: "settings:hub.keywords.lots",
   purchasing: "settings:hub.keywords.purchasing",
@@ -226,12 +237,28 @@ export function buildSettingsCatalog(
     to: `${ws}/general`,
   });
   add(inWorkspace, {
+    id: "get-started",
+    group: "workspace",
+    label: t("settings:implementation.title"),
+    keywords: t("settings:hub.keywords.getStarted"),
+    icon: Rocket,
+    to: `${ws}/get-started`,
+  });
+  add(inWorkspace, {
     id: "members",
     group: "workspace",
     label: t("navigation:sidebar.members"),
     keywords: t("settings:hub.keywords.members"),
     icon: Users,
     to: `/dashboard/workspace/${ctx.workspaceId}/members`,
+  });
+  add(inWorkspace, {
+    id: "groups",
+    group: "workspace",
+    label: t("settings:groups.title"),
+    keywords: t("settings:hub.keywords.groups"),
+    icon: UsersRound,
+    to: `${ws}/groups`,
   });
   add(inWorkspace && anyApp, {
     id: "numbering",
@@ -344,6 +371,15 @@ export function buildSettingsCatalog(
     icon: Ruler,
     to: `${ws}/units`,
   });
+  // PDF layouts, label designs, printers and the print queue.
+  add(inWorkspace && plantApp && Boolean(ctx.canReadPrinting), {
+    id: "printing",
+    group: "manufacturing",
+    label: t("printing:title"),
+    keywords: t("printing:keywords"),
+    icon: Printer,
+    to: `${ws}/printing`,
+  });
   for (const key of MODULE_SETTINGS_ORDER) {
     add(
       inWorkspace &&
@@ -369,6 +405,15 @@ export function buildSettingsCatalog(
     icon: Shield,
     to: `${ws}/roles`,
   });
+  // Idle lock and proven email domains.
+  add(manage, {
+    id: "sign-in-security",
+    group: "security",
+    label: t("settings:signInSecurity.title"),
+    keywords: t("settings:signInSecurity.keywords"),
+    icon: LockKeyhole,
+    to: `${ws}/sign-in-security`,
+  });
   add(manage && plantApp, {
     id: "shared-devices",
     group: "security",
@@ -376,6 +421,15 @@ export function buildSettingsCatalog(
     keywords: t("settings:hub.keywords.sharedDevices"),
     icon: MonitorSmartphone,
     to: `${ws}/shared-devices`,
+  });
+  // Where electronic signatures are asked, and my signature picture.
+  add(inWorkspace && plantApp, {
+    id: "signatures",
+    group: "security",
+    label: t("signatures:settings.title"),
+    keywords: t("signatures:keywords"),
+    icon: PenLine,
+    to: `${ws}/signatures`,
   });
   add(inWorkspace && ctx.aiManage, {
     id: "ai-governance",
@@ -403,6 +457,15 @@ export function buildSettingsCatalog(
     icon: Webhook,
     to: `${ws}/webhooks`,
   });
+  // Apps people sign in to with their account.
+  add(manage, {
+    id: "oauth-apps",
+    group: "integrations",
+    label: t("settings:oauthApps.title"),
+    keywords: t("settings:oauthApps.keywords"),
+    icon: AppWindow,
+    to: `${ws}/oauth-apps`,
+  });
   add(manage, {
     id: "slack",
     group: "integrations",
@@ -410,6 +473,14 @@ export function buildSettingsCatalog(
     keywords: t("settings:hub.keywords.slack"),
     icon: Plug,
     to: `${ws}/slack`,
+  });
+  add(manage, {
+    id: "extensions",
+    group: "integrations",
+    label: t("settings:extensions.title"),
+    keywords: t("settings:hub.keywords.extensions"),
+    icon: Puzzle,
+    to: `${ws}/extensions`,
   });
   add(inWorkspace && ctx.aiManage, {
     id: "ai",

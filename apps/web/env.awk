@@ -9,7 +9,49 @@ function json(value,    result, i, ch) {
     return result "\""
 }
 
+# A bare origin in lower case, or "" for anything else. Only letters, digits,
+# dots, dashes and a port get through, so the result can't carry page policy or
+# nginx syntax, a wildcard or a path. http is for a page on this computer only.
+function frame_origin(value,    host, port, scheme) {
+    value = tolower(value)
+    sub(/\/$/, "", value)
+    if (substr(value, 1, 8) == "https://") scheme = "https://"
+    else if (substr(value, 1, 7) == "http://") scheme = "http://"
+    else return ""
+    host = substr(value, length(scheme) + 1)
+    port = ""
+    if (index(host, ":")) {
+        port = substr(host, index(host, ":") + 1)
+        host = substr(host, 1, index(host, ":") - 1)
+        if (port !~ /^[0-9]+$/ || length(port) > 5 || port + 0 < 1 || port + 0 > 65535) return ""
+        port = ":" port
+    }
+    if (length(host) > 253 || host !~ /^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$/ || index(host, "..")) return ""
+    if (scheme == "http://" && host != "localhost" && host != "127.0.0.1") return ""
+    return scheme host port
+}
+
 BEGIN {
+    if (mode == "frames") {
+        # One line for the nginx map of the same name. nginx reads words of
+        # under 4096 characters, so what does not fit is left out.
+        line = ""
+        count = split(ENVIRON["MARGAYA_EXTENSION_ORIGINS"], entries, /[ \t\r\n,]+/)
+        for (i = 1; i <= count; i++) {
+            if (entries[i] == "") continue
+            number++
+            origin = frame_origin(entries[i])
+            if (origin == "" || length(line) + length(origin) > 3000) {
+                print "WARNING: entry " number " of MARGAYA_EXTENSION_ORIGINS was left out. Use https origins such as https://apps.example.com, without a path." | "cat 1>&2"
+                continue
+            }
+            if (!(origin in listed)) line = line " " origin
+            listed[origin] = 1
+        }
+        if (line != "") print "on \"" line "\";"
+        exit
+    }
+
     escape["\\"] = "\\\\"
     escape["\""] = "\\\""
     for (i = 1; i < 32; i++) escape[sprintf("%c", i)] = sprintf("\\u%04x", i)

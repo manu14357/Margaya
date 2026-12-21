@@ -54,6 +54,7 @@ import {
 } from "./maintenance-common";
 import { PlanFormDialog } from "./plan-form-dialog";
 import { usePlanRhythm } from "./plans-tab";
+import { SparePartsSection } from "./spare-parts-section";
 
 export default function PlanDetailPage({
   workspaceId,
@@ -356,6 +357,10 @@ function PlanView({
               </SectionList>
             </RecordSection>
           )}
+          <SparePartsSection
+            workspaceId={workspaceId}
+            owner={{ kind: "plan", id: plan.id }}
+          />
           <RecordSection
             id="plan-orders"
             title={t("maintenance:plans.recentOrders")}

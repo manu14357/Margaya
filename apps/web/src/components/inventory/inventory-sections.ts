@@ -5,6 +5,7 @@ import {
   ListChecks,
   type LucideIcon,
   MapPin,
+  Package,
   RefreshCw,
   ScanLine,
   Settings2,
@@ -19,6 +20,7 @@ export const INVENTORY_TABS = [
   "movements",
   "counts",
   "locations",
+  "units",
   "kanban",
   "settings",
 ] as const;
@@ -37,6 +39,7 @@ const TAB_ICONS: Record<InventoryTab, LucideIcon> = {
   movements: ArrowLeftRight,
   counts: ListChecks,
   locations: MapPin,
+  units: Package,
   kanban: RefreshCw,
   settings: Settings2,
 };
@@ -68,6 +71,7 @@ export function useInventorySections() {
     movements: canReadStock(),
     counts: canReadStock() || canCountStock(),
     locations: canReadStock(),
+    units: canReadStock(),
     kanban: canReadStock(),
     settings: canReadStock() && canManageWorkspace(),
   };
@@ -77,6 +81,7 @@ export function useInventorySections() {
     movements: t("inventory:tabs.movements"),
     counts: t("inventory:tabs.counts"),
     locations: t("inventory:tabs.locations"),
+    units: t("inventory:tabs.units"),
     kanban: t("inventory:tabs.kanban"),
     settings: t("inventory:tabs.settings"),
   };

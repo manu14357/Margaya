@@ -103,6 +103,10 @@ import {
   QualitySection,
   SeverityMark,
 } from "./quality-ui";
+import {
+  IssueScarsSection,
+  IssueSupplierRow,
+} from "./suppliers/issue-supplier";
 
 const ISSUE_RECORD = "quality_issue";
 const NO_TYPE = "none";
@@ -475,6 +479,11 @@ function IssueView({
                 issue={issue}
                 canEdit={canEdit}
               />
+              <IssueScarsSection
+                workspaceId={workspaceId}
+                issue={issue}
+                canEdit={canEdit}
+              />
               <IssueLinksSection
                 workspaceId={workspaceId}
                 issue={issue}
@@ -696,6 +705,11 @@ function IssueProperties({
           </SelectContent>
         </Select>
       </PropertyRow>
+      <IssueSupplierRow
+        workspaceId={workspaceId}
+        issue={issue}
+        canEdit={canEdit}
+      />
       <PropertyRow label={t("quality:fields.quantity")} htmlFor={ids.quantity}>
         <Input
           ref={quantityInput}

@@ -35,6 +35,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import {
   RecordComments,
   RecordFiles,
@@ -74,6 +75,7 @@ import {
 } from "./document-labels";
 import { DocumentLines } from "./document-lines";
 import { DocumentMovements } from "./document-movements";
+import { ShipmentUnits } from "./handling-unit-dialogs";
 import { useStockPosting } from "./use-stock-posting";
 
 const RECORD_TYPE = "inventory_document";
@@ -194,6 +196,13 @@ function DocumentView({
   const slip = useRecordPdfDownload({ ...pdf, document: "packing-slip" });
   const receipt = useRecordPdfDownload({ ...pdf, document: "receipt" });
   const issue = useRecordPdfDownload({ ...pdf, document: "issue-slip" });
+  const certificate = useRecordPdfDownload({ ...pdf, document: "certificate" });
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "shipping",
+    recordId: document.id,
+    fileName: document.number,
+  });
 
   const can = (action: string) => document.allowedActions.includes(action);
   const section: Section =
@@ -310,6 +319,20 @@ function DocumentView({
             onSelect: () => void slip.download(),
           },
         ]
+      : []),
+    ...(kind === "shipment" && document.status === "posted"
+      ? [
+          {
+            id: "certificate",
+            label: certificate.label,
+            icon: FileDown,
+            disabled: certificate.busy,
+            onSelect: () => void certificate.download(),
+          },
+        ]
+      : []),
+    ...(kind === "shipment" && labelPrinting.action
+      ? [labelPrinting.action]
       : []),
     ...(kind === "receipt"
       ? [
@@ -455,6 +478,16 @@ function DocumentView({
             onAddingChange={setAdding}
           />
         )}
+        {section === "lines" && kind === "shipment" && (
+          <div className="mt-4 empty:hidden">
+            <ShipmentUnits
+              workspaceId={workspaceId}
+              documentId={document.id}
+              siteId={document.site?.id ?? null}
+              status={document.status}
+            />
+          </div>
+        )}
         {section === "movements" &&
           (document.movements.length === 0 ? (
             <SectionEmpty>
@@ -532,6 +565,7 @@ function DocumentView({
           })
         }
       />
+      {labelPrinting.dialog}
     </>
   );
 }
@@ -663,6 +697,16 @@ function SourceLink({
           {label(t("inventory:documents.sourceServiceJob"))}
         </Link>
       );
+    case "maintenance_order":
+      return (
+        <Link
+          to="/dashboard/workspace/$workspaceId/maintenance/orders/$orderId"
+          params={{ workspaceId, orderId: source.id }}
+          className={className}
+        >
+          {label(t("maintenance:spareParts.sourceOrder"))}
+        </Link>
+      );
     default:
       return (
         <Link
@@ -712,6 +756,18 @@ function DocumentProperties({
         t("inventory:documents.source"),
         document.source && (
           <SourceLink workspaceId={workspaceId} source={document.source} />
+        ),
+      )}
+      {row(
+        t("purchasing:dropShip.bookedWith"),
+        document.linkedDocument && (
+          <Link
+            to="/dashboard/workspace/$workspaceId/inventory/documents/$documentId"
+            params={{ workspaceId, documentId: document.linkedDocument.id }}
+            className="font-mono underline-offset-2 hover:underline"
+          >
+            {document.linkedDocument.number}
+          </Link>
         ),
       )}
       {row(

@@ -23,6 +23,7 @@ import type { AppSettingsSectionProps } from "@/lib/app-settings-registry";
 import { todayIso } from "@/lib/costing/money";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
+import { FinanceSettingsSection } from "./finance-settings-section";
 import { lockWarningText } from "./lock-warning-text";
 import { useCostDate } from "./use-cost-date";
 
@@ -145,120 +146,123 @@ export function CostingSettingsSection({
       .catch(() => undefined);
 
   return (
-    <SettingsSection
-      title={heading}
-      description={t("costing:settings.description")}
-    >
-      <SettingsGroup>
-        <SettingsRow
-          label={t("costing:settings.currency")}
-          htmlFor="costing-currency"
-          description={
-            data.currencyLocked
-              ? t("costing:settings.currencyLocked")
-              : t("costing:settings.currencyHint")
-          }
-        >
-          <form onSubmit={saveCurrency} className="flex items-center gap-2">
-            <Input
-              id="costing-currency"
-              value={currency ?? data.currency}
-              maxLength={3}
-              disabled={!canManage || data.currencyLocked}
-              onChange={(event) =>
-                setCurrency(event.target.value.toUpperCase())
+    <div className="flex flex-col gap-8">
+      <SettingsSection
+        title={heading}
+        description={t("costing:settings.description")}
+      >
+        <SettingsGroup>
+          <SettingsRow
+            label={t("costing:settings.currency")}
+            htmlFor="costing-currency"
+            description={
+              data.currencyLocked
+                ? t("costing:settings.currencyLocked")
+                : t("costing:settings.currencyHint")
+            }
+          >
+            <form onSubmit={saveCurrency} className="flex items-center gap-2">
+              <Input
+                id="costing-currency"
+                value={currency ?? data.currency}
+                maxLength={3}
+                disabled={!canManage || data.currencyLocked}
+                onChange={(event) =>
+                  setCurrency(event.target.value.toUpperCase())
+                }
+                className="w-20 font-mono uppercase"
+                autoComplete="off"
+                pattern="[A-Za-z]{3}"
+              />
+              {canManage &&
+                !data.currencyLocked &&
+                currency !== null &&
+                currency !== data.currency && (
+                  <Button type="submit" size="sm" loading={save.isPending}>
+                    {t("costing:settings.save")}
+                  </Button>
+                )}
+            </form>
+          </SettingsRow>
+          <SettingsRow
+            label={t("costing:settings.defaultBillable")}
+            htmlFor="costing-default-billable"
+            description={t("costing:settings.defaultBillableHint")}
+          >
+            <Switch
+              id="costing-default-billable"
+              checked={data.defaultBillable}
+              disabled={!canManage || save.isPending}
+              onCheckedChange={(next) =>
+                save.mutate(
+                  { defaultBillable: next },
+                  {
+                    onSuccess: () => toast.success(t("costing:settings.saved")),
+                    onError: failed,
+                  },
+                )
               }
-              className="w-20 font-mono uppercase"
-              autoComplete="off"
-              pattern="[A-Za-z]{3}"
             />
-            {canManage &&
-              !data.currencyLocked &&
-              currency !== null &&
-              currency !== data.currency && (
-                <Button type="submit" size="sm" loading={save.isPending}>
-                  {t("costing:settings.save")}
+          </SettingsRow>
+          <SettingsRow
+            label={t("costing:settings.lockDate")}
+            htmlFor="costing-lock-date"
+            stacked
+            description={
+              data.lockDate
+                ? t("costing:settings.lockDateCurrent", {
+                    date: day(data.lockDate),
+                  })
+                : t("costing:settings.lockDateNone")
+            }
+            note={t("costing:settings.lockDateHint")}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="costing-lock-date"
+                type="date"
+                value={nextLock}
+                max={todayIso()}
+                disabled={!canManage}
+                onChange={(event) => setLockDate(event.target.value)}
+                className="w-44"
+              />
+              {canManage && nextLock !== currentLock && nextLock && (
+                <Button
+                  size="sm"
+                  loading={save.isPending || preflight.pending}
+                  onClick={() => saveLock(nextLock)}
+                >
+                  {t("costing:settings.lockSave")}
                 </Button>
               )}
-          </form>
-        </SettingsRow>
-        <SettingsRow
-          label={t("costing:settings.defaultBillable")}
-          htmlFor="costing-default-billable"
-          description={t("costing:settings.defaultBillableHint")}
-        >
-          <Switch
-            id="costing-default-billable"
-            checked={data.defaultBillable}
-            disabled={!canManage || save.isPending}
-            onCheckedChange={(next) =>
-              save.mutate(
-                { defaultBillable: next },
-                {
-                  onSuccess: () => toast.success(t("costing:settings.saved")),
-                  onError: failed,
-                },
-              )
-            }
-          />
-        </SettingsRow>
-        <SettingsRow
-          label={t("costing:settings.lockDate")}
-          htmlFor="costing-lock-date"
-          stacked
-          description={
-            data.lockDate
-              ? t("costing:settings.lockDateCurrent", {
-                  date: day(data.lockDate),
-                })
-              : t("costing:settings.lockDateNone")
-          }
-          note={t("costing:settings.lockDateHint")}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              id="costing-lock-date"
-              type="date"
-              value={nextLock}
-              max={todayIso()}
-              disabled={!canManage}
-              onChange={(event) => setLockDate(event.target.value)}
-              className="w-44"
-            />
-            {canManage && nextLock !== currentLock && nextLock && (
-              <Button
-                size="sm"
-                loading={save.isPending || preflight.pending}
-                onClick={() => saveLock(nextLock)}
-              >
-                {t("costing:settings.lockSave")}
-              </Button>
+              {canManage && data.lockDate && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={save.isPending}
+                  onClick={() => saveLock(null)}
+                >
+                  {t("costing:settings.lockClear")}
+                </Button>
+              )}
+            </div>
+            {movesForward && preview.data && (
+              <p className="text-muted-foreground text-xs" aria-live="polite">
+                {t("costing:settings.lockPreview", {
+                  count: preview.data.costEntries,
+                  date: day(nextLock),
+                })}
+              </p>
             )}
-            {canManage && data.lockDate && (
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={save.isPending}
-                onClick={() => saveLock(null)}
-              >
-                {t("costing:settings.lockClear")}
-              </Button>
-            )}
-          </div>
-          {movesForward && preview.data && (
-            <p className="text-muted-foreground text-xs" aria-live="polite">
-              {t("costing:settings.lockPreview", {
-                count: preview.data.costEntries,
-                date: day(nextLock),
-              })}
-            </p>
-          )}
-        </SettingsRow>
-      </SettingsGroup>
-      <PreflightDialog
-        {...preflight.dialogProps}
-        describe={(problem) => lockWarningText(t, problem)}
-      />
-    </SettingsSection>
+          </SettingsRow>
+        </SettingsGroup>
+        <PreflightDialog
+          {...preflight.dialogProps}
+          describe={(problem) => lockWarningText(t, problem)}
+        />
+      </SettingsSection>
+      <FinanceSettingsSection workspaceId={workspaceId} canManage={canManage} />
+    </div>
   );
 }

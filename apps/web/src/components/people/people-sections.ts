@@ -3,6 +3,8 @@ import {
   CalendarOff,
   Clock,
   GraduationCap,
+  HardHat,
+  Lightbulb,
   type LucideIcon,
   Settings2,
   Users,
@@ -17,6 +19,8 @@ export const PEOPLE_TABS = [
   "absences",
   "attendance",
   "weeks",
+  "contractors",
+  "suggestions",
   "settings",
 ] as const;
 export type PeopleTab = (typeof PEOPLE_TABS)[number];
@@ -34,6 +38,8 @@ const TAB_ICONS: Record<PeopleTab, LucideIcon> = {
   absences: CalendarOff,
   attendance: Clock,
   weeks: CalendarCheck,
+  contractors: HardHat,
+  suggestions: Lightbulb,
   settings: Settings2,
 };
 
@@ -52,6 +58,7 @@ export function usePeopleSections() {
   const {
     canReadPeople,
     canReadSkills,
+    canReadSuggestions,
     canUpdatePeople,
     isCheckingPermissions,
   } = useWorkspacePermission();
@@ -63,6 +70,8 @@ export function usePeopleSections() {
     absences: canReadPeople(),
     attendance: canReadPeople(),
     weeks: canReadPeople(),
+    contractors: canReadPeople(),
+    suggestions: canReadSuggestions(),
     settings: canUpdatePeople(),
   };
   const labels: Record<PeopleTab, string> = {
@@ -71,6 +80,8 @@ export function usePeopleSections() {
     absences: t("people:tabs.absences"),
     attendance: t("people:tabs.attendance"),
     weeks: t("people:tabs.weeks"),
+    contractors: t("people:tabs.contractors"),
+    suggestions: t("people:tabs.suggestions"),
     settings: t("people:tabs.settings"),
   };
   // A shared device has the floor pages only; the API refuses the rest there.

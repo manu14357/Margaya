@@ -70,6 +70,7 @@ import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useHasProjectExtensions } from "@/hooks/queries/workspace-extension/use-extensions";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import {
@@ -250,12 +251,17 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
     canShareProjects,
     canReadAnalytics,
     isCheckingPermissions,
+    isGuest,
   } = useWorkspacePermission();
   const canCreate = canCreateProjects();
   const canDeleteProject = canDeleteProjects();
   // Hidden until the server check answers, so it never flashes.
   const canPublish = !isCheckingPermissions && canShareProjects();
   const canReadAnalyticsNow = !isCheckingPermissions && canReadAnalytics();
+  const hasProjectExtensions = useHasProjectExtensions(
+    workspace?.id,
+    !isCheckingPermissions && !isGuest,
+  );
   // Matches the API, which gates /project/reorder on `project: ["update"]`
   // alone — not the create+update+delete bundle.
   const canReorder = canUpdateProjects() && !filter;
@@ -409,7 +415,10 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
                     (feature) => isProjectFeatureEnabled(project, feature),
                     undefined,
                     (capability) =>
-                      capability === "readAnalytics" && canReadAnalyticsNow,
+                      capability === "readAnalytics"
+                        ? canReadAnalyticsNow
+                        : capability === "projectExtensions" &&
+                          hasProjectExtensions,
                   );
                   return (
                     <SortableProjectItem

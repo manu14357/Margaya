@@ -59,6 +59,12 @@ export function OperationSteps({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      {operation.inspectionLot && (
+        <InspectionLotStep
+          workspaceId={workspaceId}
+          lot={operation.inspectionLot}
+        />
+      )}
       {operation.inspection && (
         <InspectionStep
           workspaceId={workspaceId}
@@ -335,6 +341,72 @@ function StepCard({
         </>
       )}
     </li>
+  );
+}
+
+/**
+ * The quality inspection lot the operation opened: readings go in on the
+ * lot's page, and the operation finishes once the lot is decided.
+ */
+function InspectionLotStep({
+  workspaceId,
+  lot,
+}: {
+  workspaceId: string;
+  lot: NonNullable<FloorOperation["inspectionLot"]>;
+}) {
+  const { t } = useTranslation();
+  const decided = lot.status === "accepted" || lot.status === "rejected";
+  const rejected = lot.status === "rejected";
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex items-start gap-2 font-medium text-base">
+            <ClipboardCheck
+              aria-hidden
+              className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+            />
+            <span className="min-w-0 break-words">
+              {t("production:floor.inspectionLot.title", {
+                number: lot.number,
+              })}
+            </span>
+          </span>
+          <span className="ps-7 text-muted-foreground text-sm">
+            {t("production:floor.inspectionLot.samples", {
+              count: lot.sampleSize,
+            })}
+          </span>
+        </p>
+        <Badge
+          variant={!decided ? "info" : rejected ? "error" : "success"}
+          className="shrink-0 text-sm sm:text-sm"
+        >
+          {lot.status === "in_review"
+            ? t("production:floor.inspectionLot.inReview")
+            : !decided
+              ? t("production:floor.inspection.open")
+              : rejected
+                ? t("production:floor.inspection.failed")
+                : t("production:floor.inspection.passed")}
+        </Badge>
+      </div>
+      <Button
+        variant={decided ? "outline" : "default"}
+        className={BIG_BUTTON}
+        render={
+          <Link
+            to="/dashboard/workspace/$workspaceId/quality/lots/$lotId"
+            params={{ workspaceId, lotId: lot.id }}
+          />
+        }
+      >
+        {decided
+          ? t("production:floor.inspection.view")
+          : t("production:floor.inspectionLot.record")}
+      </Button>
+    </section>
   );
 }
 

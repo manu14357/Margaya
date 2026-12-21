@@ -314,11 +314,16 @@ function InvoiceRow({
   invoice: InvoiceSummary;
   link: ReturnType<typeof invoiceLink>;
 }) {
+  const { t } = useTranslation();
   return (
     <ListRowLink
       link={link}
       number={invoice.number}
-      title={invoice.customer.name}
+      title={
+        invoice.kind === "credit_note"
+          ? t("sales:invoices.creditNoteTitle", { name: invoice.customer.name })
+          : invoice.customer.name
+      }
       muted={invoice.status === "paid" || invoice.status === "voided"}
       meta={
         <>

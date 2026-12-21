@@ -134,7 +134,11 @@ function CardBody({
             created
               ? transfer
                 ? t("inventory:kanban.transferCreated")
-                : t("inventory:kanban.taskCreated")
+                : card.action === "make"
+                  ? t("inventory:kanban.workOrderCreated")
+                  : card.action === "purchase"
+                    ? t("inventory:kanban.purchaseOrderCreated")
+                    : t("inventory:kanban.taskCreated")
               : t("inventory:kanban.alreadyAsked"),
           );
         },
@@ -183,9 +187,19 @@ function CardBody({
           <PropertyRow label={t("inventory:kanban.form.action")}>
             {transfer
               ? t("inventory:kanban.form.actionTransfer")
-              : card.project
-                ? t("inventory:kanban.taskIn", { project: card.project.name })
-                : t("inventory:kanban.form.actionTask")}
+              : card.action === "make"
+                ? t("inventory:kanban.form.actionMake")
+                : card.action === "purchase"
+                  ? card.supplier
+                    ? t("inventory:kanban.purchaseFrom", {
+                        supplier: card.supplier.name,
+                      })
+                    : t("inventory:kanban.form.actionPurchase")
+                  : card.project
+                    ? t("inventory:kanban.taskIn", {
+                        project: card.project.name,
+                      })
+                    : t("inventory:kanban.form.actionTask")}
           </PropertyRow>
           {card.levelQuantity !== null && (
             <PropertyRow label={t("inventory:kanban.form.level")}>
@@ -218,6 +232,22 @@ function CardBody({
                   projectId: refill.projectId ?? "",
                   taskId: refill.id,
                 }}
+                className={LINK}
+              >
+                {refill.label}
+              </Link>
+            ) : refill.type === "work_order" ? (
+              <Link
+                to="/dashboard/workspace/$workspaceId/production/orders/$orderId"
+                params={{ workspaceId, orderId: refill.id }}
+                className={LINK}
+              >
+                {refill.label}
+              </Link>
+            ) : refill.type === "purchase_order" ? (
+              <Link
+                to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+                params={{ workspaceId, orderId: refill.id }}
                 className={LINK}
               >
                 {refill.label}

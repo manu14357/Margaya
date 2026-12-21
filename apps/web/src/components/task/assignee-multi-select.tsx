@@ -10,6 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { AgentBadgeFor } from "@/components/ai/agents/agent-badge";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { AssigneeGroupRows } from "@/components/task/assignee-group-rows";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,8 @@ type AssigneeMultiSelectProps = {
   /** The task's own assignee data, for people the member list lacks. */
   embedded?: readonly TaskAssignee[];
   onToggle: (userId: string, nextChecked: boolean) => void;
+  /** Adds a group's people at once; without it each is toggled on. */
+  onAddMany?: (userIds: string[]) => void;
   /** Shown as "Clear assignees" while anyone is assigned. */
   onClear?: () => void;
   disabled?: boolean;
@@ -79,6 +82,7 @@ export default function AssigneeMultiSelect({
   pendingIds,
   embedded,
   onToggle,
+  onAddMany,
   onClear,
   disabled = false,
   limit = MAX_TASK_ASSIGNEES,
@@ -306,6 +310,18 @@ export default function AssigneeMultiSelect({
         onKeyDown={handleListKeyDown}
         tabIndex={-1}
       >
+        <AssigneeGroupRows
+          workspaceId={workspaceId}
+          people={people}
+          selectedIds={selectedIds}
+          room={limit - (assignedCount ?? selectedIds.length)}
+          needle={needle}
+          disabled={disabled}
+          onAdd={(userIds) => {
+            if (onAddMany) onAddMany(userIds);
+            else for (const id of userIds) onToggle(id, true);
+          }}
+        />
         {visible.map(renderRow)}
         {isLoading &&
           ["first", "second", "third"].map((key) => (

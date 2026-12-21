@@ -19,6 +19,7 @@ import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { CountsTab } from "./counts-tab";
 import { DocumentsTab } from "./documents-tab";
+import { HandlingUnitsTab } from "./handling-units-tab";
 import { type InventoryTab, useInventorySections } from "./inventory-sections";
 import { KanbanTab } from "./kanban-tab";
 import { LocationsTab } from "./locations-tab";
@@ -129,6 +130,7 @@ function InventoryFrame({
         {current === "movements" && <MovementsTab {...tabProps} />}
         {current === "counts" && <CountsTab {...tabProps} />}
         {current === "locations" && <LocationsTab {...tabProps} />}
+        {current === "units" && <HandlingUnitsTab {...tabProps} />}
         {current === "kanban" && <KanbanTab {...tabProps} />}
         {current === "settings" && <SettingsTab {...tabProps} />}
       </>

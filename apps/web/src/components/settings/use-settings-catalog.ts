@@ -47,6 +47,8 @@ export function moduleSettingsAccess(
     people: { read: p.canReadPeople(), edit: p.canUpdatePeople() },
     // Anyone in the workspace reads the currency and lock date.
     costing: { read: true, edit: settings },
+    planning: { read: p.canReadPlanning(), edit: p.canUpdatePlanning() },
+    training: { read: p.canReadTraining(), edit: settings },
   };
 }
 
@@ -77,6 +79,7 @@ export function useSettingsCatalog() {
     aiUse: Boolean(ai.data?.instanceEnabled && ai.canUse),
     enabledApps: apps.enabledKeys,
     modules: checking ? {} : moduleSettingsAccess(permissions),
+    canReadPrinting: !checking && permissions.canReadPrinting(),
   };
   const key = JSON.stringify(ctx);
   // biome-ignore lint/correctness/useExhaustiveDependencies: ctx is rebuilt each render; its JSON is the real dependency

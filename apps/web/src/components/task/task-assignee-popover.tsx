@@ -75,6 +75,9 @@ export default function TaskAssigneePopover({
       }),
     );
 
+  const handleAddMany = (userIds: string[]) =>
+    void run(userIds, () => updateAssignees({ ...target, add: userIds }));
+
   const handleClear = () =>
     void run(selectedIds, () => setAssignees({ ...target, assigneeIds: [] }));
 
@@ -91,6 +94,7 @@ export default function TaskAssigneePopover({
           pendingIds={pendingIds}
           embedded={embeddedAssignees(task)}
           onToggle={handleToggle}
+          onAddMany={handleAddMany}
           onClear={handleClear}
         />
       </PopoverContent>

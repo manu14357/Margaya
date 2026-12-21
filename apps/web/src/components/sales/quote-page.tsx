@@ -24,6 +24,7 @@ import RecordHistory from "@/components/app-record/record-history";
 import RecordTasksPanel from "@/components/app-record/record-tasks-panel";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
+import { QuoteConfiguredLines } from "@/components/configurator/quote-configured-lines";
 import { CustomerFiles } from "@/components/customers/customer-files";
 import { submissionKey } from "@/components/inventory/count-errors";
 import {
@@ -396,6 +397,7 @@ function QuoteView({
               quote={quote}
               mutations={mutations}
             />
+            <QuoteConfiguredLines workspaceId={workspaceId} quote={quote} />
             {note(
               "quote-terms-heading",
               t("sales:quotes.fields.terms"),

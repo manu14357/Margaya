@@ -52,6 +52,7 @@ import type {
 } from "@/fetchers/purchasing/rfqs";
 import {
   useQuoteMutations,
+  useQuotePriceChanges,
   useSendQuote,
   useSupplierQuote,
 } from "@/hooks/queries/purchasing/use-rfqs";
@@ -60,6 +61,7 @@ import { formatDateTime } from "@/lib/format";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { Money } from "./price";
+import { PriceChangesDialog } from "./price-changes-dialog";
 import { QuoteFormDialog } from "./quote-forms";
 import { QuoteLineDialog } from "./quote-line-dialog";
 import { QuoteOrderDialog } from "./quote-order-dialog";
@@ -149,6 +151,9 @@ function QuoteView({
     "edit" | "send" | "links" | "order" | null
   >(null);
   const [question, setQuestion] = useState<Question>(null);
+  const [pricesOpen, setPricesOpen] = useState(false);
+  const [pricesError, setPricesError] = useState<string | null>(null);
+  const priceChanges = useQuotePriceChanges(workspaceId, quote.id, pricesOpen);
   const [reason, setReason] = useState("");
   const may = (action: string) => quote.allowedActions.includes(action);
   const tab: Tab = TABS.find((value) => value === search.view) ?? "quote";
@@ -172,13 +177,19 @@ function QuoteView({
       },
       onError: fail,
     });
-  const savePrices = () =>
+  const savePrices = () => {
+    setPricesError(null);
+    setPricesOpen(true);
+  };
+  const applyPrices = () =>
     actions.savePrices.mutate(undefined, {
-      onSuccess: ({ saved }) =>
+      onSuccess: ({ saved }) => {
+        setPricesOpen(false);
         toast.success(
           t("purchasing:quotes.toast.pricesSaved", { count: saved }),
-        ),
-      onError: fail,
+        );
+      },
+      onError: (caught) => setPricesError(explain(caught)),
     });
   const remove = () =>
     actions.remove.mutate(undefined, {
@@ -415,6 +426,14 @@ function QuoteView({
         quote={quote}
         open={dialog === "edit"}
         onOpenChange={show("edit")}
+      />
+      <PriceChangesDialog
+        open={pricesOpen}
+        onOpenChange={setPricesOpen}
+        preview={priceChanges}
+        pending={actions.savePrices.isPending}
+        error={pricesError}
+        onApply={applyPrices}
       />
       <SendQuoteDialog
         number={quote.number}

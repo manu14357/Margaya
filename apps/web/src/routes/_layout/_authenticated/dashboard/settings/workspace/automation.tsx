@@ -6,6 +6,7 @@ import { SettingsPage, SettingsSection } from "@/components/settings-layout";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AutomationTemplates } from "@/components/workspace-rule/automation-templates";
 import { emptyDraft } from "@/components/workspace-rule/rule-model";
 import { WorkspaceRuleRuns } from "@/components/workspace-rule/workspace-rule-runs";
 import {
@@ -50,6 +51,7 @@ function RouteComponent() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    data-tip="automation.history"
                     aria-label={t("common:actions.moreActions")}
                     title={t("common:actions.moreActions")}
                   />
@@ -68,6 +70,7 @@ function RouteComponent() {
             </Menu>
             <Button
               size="sm"
+              data-tip="automation.newRule"
               disabled={Boolean(editing)}
               onClick={() => setEditing({ ruleId: null, draft: emptyDraft() })}
               aria-label={t("workspaceRules:newRule")}
@@ -107,6 +110,12 @@ function RouteComponent() {
               <WorkspaceRuleRuns workspaceId={workspaceId} />
             </SettingsSection>
           )}
+          <SettingsSection
+            title={t("workspaceRules:templates.title")}
+            description={t("workspaceRules:templates.description")}
+          >
+            <AutomationTemplates workspaceId={workspaceId} />
+          </SettingsSection>
         </>
       ) : (
         <SettingsSection title={t("workspaceRules:list.title")}>

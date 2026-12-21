@@ -12,6 +12,7 @@ import {
   Pencil,
   Printer,
   SearchX,
+  Shuffle,
   Split,
   Undo2,
   XCircle,
@@ -32,6 +33,7 @@ import {
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
@@ -44,9 +46,11 @@ import type { LotDetail, LotHold } from "@/fetchers/lots/lots";
 import { useLotMutations } from "@/hooks/mutations/lots/use-lot-mutations";
 import { useMovements } from "@/hooks/queries/inventory/use-stock";
 import { useLot } from "@/hooks/queries/lots/use-lots";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
+import { ConvertUnitDialog } from "./convert-unit-dialog";
 import {
   LotEditDialog,
   LotReasonDialog,
@@ -133,7 +137,14 @@ function LotLoader({ workspaceId, lotId, search }: LotPageProps) {
   );
 }
 
-type Step = "edit" | "split" | "merge" | "recall" | "labels" | ReasonStep;
+type Step =
+  | "edit"
+  | "split"
+  | "merge"
+  | "recall"
+  | "labels"
+  | "convert"
+  | ReasonStep;
 const isReasonStep = (step: Step | null): step is ReasonStep =>
   step === "hold" || step === "reject" || step === "accept";
 
@@ -150,12 +161,28 @@ function LotView({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { canReadStock, canUpdateLots } = useWorkspacePermission();
+  const { canReadStock, canUpdateLots, canUpdateWorkOrders, canAdjustStock } =
+    useWorkspacePermission();
+  const apps = useWorkspaceApps(workspaceId);
+  // A serial unit in stock can become a unit of another item.
+  const mayConvert =
+    lot.kind === "serial" &&
+    apps.isEnabled("production") &&
+    apps.isEnabled("inventory") &&
+    canUpdateWorkOrders() &&
+    canAdjustStock() &&
+    Number(lot.onHand ?? 0) > 0;
   const mutations = useLotMutations(workspaceId, lot.id);
   const history = useLotHistory();
   const kinds = useLotKindLabels();
   const [step, setStep] = useState<Step | null>(null);
   const [releasing, setReleasing] = useState<LotHold | null>(null);
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: lot.kind === "serial" ? "serial" : "lot",
+    recordId: lot.id,
+    fileName: lot.number,
+  });
 
   const stock = canReadStock();
   const shown = VIEWS.filter((value) => value !== "movements" || stock);
@@ -175,7 +202,8 @@ function LotView({
       icon: Pencil,
       onSelect: () => setStep("edit"),
     },
-    {
+    // One way to print: the workspace's own labels once it has any.
+    labelPrinting.action ?? {
       id: "label",
       label: t("lots:page.actions.label"),
       icon: Printer,
@@ -200,6 +228,12 @@ function LotView({
         icon: Hand,
         onSelect: () => setStep("hold"),
       },
+    mayConvert && {
+      id: "convert",
+      label: t("lots:convert.action"),
+      icon: Shuffle,
+      onSelect: () => setStep("convert"),
+    },
     allows(lot, "reject") && {
       id: "reject",
       label: t("lots:page.actions.reject"),
@@ -359,6 +393,13 @@ function LotView({
       </RecordPageShell>
 
       <LotEditDialog lot={lot} update={mutations.update} {...dialog("edit")} />
+      {mayConvert && (
+        <ConvertUnitDialog
+          workspaceId={workspaceId}
+          lot={lot}
+          {...dialog("convert")}
+        />
+      )}
       <LotReasonDialog
         step={isReasonStep(step) ? step : null}
         lot={lot}
@@ -398,6 +439,7 @@ function LotView({
         lots={[lot]}
         {...dialog("labels")}
       />
+      {labelPrinting.dialog}
     </>
   );
 }

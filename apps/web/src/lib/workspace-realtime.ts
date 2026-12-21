@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidatePlantOnHint } from "@/components/home/plant-realtime";
+import { invalidateImplementationOnHint } from "@/components/implementation/implementation-realtime";
 import { invalidateUserProfileQueries } from "@/hooks/mutations/invalidate-user-profile-queries";
 import { invalidateProjectListQueries } from "@/hooks/mutations/project/invalidate-project-list-queries";
 import { pageQueryKeys } from "@/hooks/queries/page/page-query-keys";
@@ -44,7 +45,28 @@ export function handleWorkspaceUserMessage(
   }: { currentUserId: string; refresh: AuthStoreRefresh },
 ): boolean {
   invalidatePlantOnHint(queryClient, message);
+  invalidateImplementationOnHint(queryClient, message);
+  // Groups list only current members, so a member leaving changes them.
+  if (message.type === "WORKSPACE_MEMBERS_UPDATED") {
+    void queryClient.invalidateQueries({
+      queryKey: ws("groups", message.workspaceId),
+    });
+  }
   switch (message.type) {
+    // Workspace groups and extensions (settings, pickers, the
+    // project Apps tab and task buttons).
+    case "GROUPS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("groups", message.workspaceId),
+      });
+      return true;
+    }
+    case "EXTENSIONS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("extensions", message.workspaceId),
+      });
+      return true;
+    }
     // A person's name, avatar, email, locale or time zone changed; it shows
     // on tasks, comments, member lists and pickers. My own change also
     // reloads my session (header, locale) and time zone on my other devices.
@@ -155,6 +177,32 @@ export function handleWorkspaceUserMessage(
       });
       return true;
     }
+    // The idle lock (every member), email domains and OAuth apps
+    // (admins) of a workspace (workspace-security/events.ts in the API).
+    case "WORKSPACE_SECURITY_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [
+          ...ws("workspace-security", message.workspaceId),
+          "settings",
+        ],
+      });
+      return true;
+    }
+    case "WORKSPACE_DOMAINS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("workspace-security", message.workspaceId), "domains"],
+      });
+      return true;
+    }
+    case "OAUTH_APPS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [
+          ...ws("workspace-security", message.workspaceId),
+          "oauth-apps",
+        ],
+      });
+      return true;
+    }
     // An NCR, NCR type, gauge, calibration or Quality setting
     // changed: every Quality screen of the workspace refetches.
     // wave2-J: a change request, its items, stage, approval or categories
@@ -198,6 +246,24 @@ export function handleWorkspaceUserMessage(
       });
       return true;
     }
+    // Configurator questions and rules, materials, an engineering
+    // BOM, compliance or a formula changed, or a quote line was configured.
+    case "ENGINEERING_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("items", message.workspaceId), "engineering"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("sales", message.workspaceId), "configurator"],
+      });
+      return true;
+    }
+    // A box or pallet was packed, closed, moved or shipped.
+    case "HANDLING_UNITS_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("inventory", message.workspaceId), "units"],
+      });
+      return true;
+    }
     // Stock moved, or a stock document, count, bin or setting changed: every
     // Inventory screen of the workspace refetches, and an order's receipts.
     case "STOCK_CHANGED": {
@@ -208,6 +274,38 @@ export function handleWorkspaceUserMessage(
       void queryClient.invalidateQueries({
         queryKey: ws("lots", message.workspaceId),
       });
+      // Stock value follows the stock.
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("costing", message.workspaceId), "valuation"],
+      });
+      return true;
+    }
+    // Finance settings (costing method, bill tolerances, budget
+    // control) and tax codes; no amounts in either.
+    case "FINANCE_SETTINGS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("finance", message.workspaceId), "settings"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("costing", message.workspaceId), "valuation"],
+      });
+      return true;
+    }
+    case "TAX_CODES_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("finance", message.workspaceId), "tax-codes"],
+      });
+      return true;
+    }
+    // A pricing rule changed (id only). The price looked up for a
+    // customer on a sales line follows the rules.
+    case "PRICING_RULES_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("finance", message.workspaceId), "pricing-rules"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("customers", message.workspaceId), "prices"],
+      });
       return true;
     }
     // A supplier, order, request for quote or supplier quote changed (ids
@@ -215,6 +313,21 @@ export function handleWorkspaceUserMessage(
     case "PURCHASING_CHANGED": {
       void queryClient.invalidateQueries({
         queryKey: ws("purchasing", message.workspaceId),
+      });
+      // Orders count as committed cost on their projects.
+      void queryClient.invalidateQueries({
+        queryKey: ws("costing", message.workspaceId),
+      });
+      return true;
+    }
+    // A supplier bill changed (ids only; amounts come back through
+    // the bill routes). The price variance in Costing reads approved bills.
+    case "SUPPLIER_BILLS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("purchasing", message.workspaceId), "bills"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...ws("costing", message.workspaceId), "variance"],
       });
       return true;
     }
@@ -231,11 +344,16 @@ export function handleWorkspaceUserMessage(
       void queryClient.invalidateQueries({
         queryKey: ws("production", message.workspaceId),
       });
+      // OEE counts the pieces reported and the stops recorded.
+      void queryClient.invalidateQueries({
+        queryKey: ["maintenance", ...ws("oee", message.workspaceId)],
+      });
       return true;
     }
     // A machine's state, setup or unclaimed running time changed (ids only).
     case "MACHINES_CHANGED": {
-      for (const list of ["machines", "scoreboard"]) {
+      // MTBF (kpis) and OEE read machine running time too.
+      for (const list of ["machines", "scoreboard", "kpis", "oee"]) {
         void queryClient.invalidateQueries({
           queryKey: ["maintenance", ...ws(list, message.workspaceId)],
         });
@@ -289,6 +407,46 @@ export function handleWorkspaceUserMessage(
       }[message.type];
       void queryClient.invalidateQueries({
         queryKey: ws(module, message.workspaceId),
+      });
+      return true;
+    }
+    // A course, assignment or completion changed (ids only). A pass can
+    // grant a skill; People hears that through its own message.
+    case "TRAINING_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("training", message.workspaceId),
+      });
+      return true;
+    }
+    // A planning run, planned order, suggestion, expected demand or
+    // setting changed (ids only). Item pages and sales lines read planning
+    // too, under the same root.
+    // A workspace automation rule changed, ran, or turned itself off
+    // (rule id only): Settings → Automation refetches its lists and runs.
+    case "AUTOMATION_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("workspace-rules", message.workspaceId),
+      });
+      return true;
+    }
+    case "PLANNING_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("mrp", message.workspaceId),
+      });
+      return true;
+    }
+    // Printers, label designs, PDF layouts, the allow-list or a print
+    // job changed; a record was signed or the signature settings changed.
+    case "PRINTING_CHANGED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("printing", message.workspaceId),
+      });
+      return true;
+    }
+    case "SIGNATURES_CHANGED":
+    case "SIGNATURE_SETTINGS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("signatures", message.workspaceId),
       });
       return true;
     }

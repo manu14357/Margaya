@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Trash2,
   Waypoints,
+  Workflow,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +28,10 @@ import RecordFavoriteButton from "@/components/app-record/record-favorite-button
 import RecordHistory from "@/components/app-record/record-history";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
+import {
+  OrderByProductsSection,
+  OrderConfigurationSection,
+} from "@/components/configurator/order-configurator-sections";
 import {
   EmptyState,
   LoadError,
@@ -62,6 +67,8 @@ import type { PostingProblem } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
 import { OrderCostSection } from "./order-cost-section";
 import { OrderDialogs, type OrderStep, useOrderMove } from "./order-dialogs";
+import { OrderOutsideSection } from "./order-extras-section";
+import { OrderFlow } from "./order-flow";
 import { useWorkOrderHistory } from "./order-history";
 import { OrderMaterialsSection } from "./order-materials-section";
 import { OrderOperationsSection } from "./order-operations";
@@ -84,6 +91,7 @@ import { QuantityProgress, WorkOrderStatusBadge } from "./status";
 
 const VIEWS = [
   "order",
+  "flow",
   "materials",
   "costs",
   "record",
@@ -192,6 +200,12 @@ function OrderView({
     recordId: order.id,
     document: "traveler",
   });
+  const certificate = useRecordPdfDownload({
+    workspaceId,
+    recordType: WORK_ORDER_RECORD,
+    recordId: order.id,
+    document: "certificate",
+  });
   const [step, setStep] = useState<OrderStep | null>(null);
   const draft = order.status === "draft";
   const done = order.status === "closed" || order.status === "cancelled";
@@ -271,6 +285,13 @@ function OrderView({
       disabled: traveler.busy,
       onSelect: () => void traveler.download(),
     },
+    Number(order.completedQuantity) > 0 && {
+      id: "certificate",
+      label: certificate.label,
+      icon: FileDown,
+      disabled: certificate.busy,
+      onSelect: () => void certificate.download(),
+    },
     can(order, "copy_method") &&
       order.newerMethodVersion === null && {
         id: "method",
@@ -308,6 +329,11 @@ function OrderView({
       value: "order",
       label: t("production:orders.operations.title"),
       icon: Waypoints,
+    },
+    {
+      value: "flow",
+      label: t("production:flow.tab"),
+      icon: Workflow,
     },
     {
       value: "materials",
@@ -430,8 +456,13 @@ function OrderView({
         {view === "order" && (
           <div className="flex min-w-0 flex-col gap-8">
             <OrderOperationsSection workspaceId={workspaceId} order={order} />
+            <OrderConfigurationSection
+              workspaceId={workspaceId}
+              order={order}
+            />
             <OrderSkillPasses workspaceId={workspaceId} order={order} />
             <OrderPartsSection workspaceId={workspaceId} order={order} />
+            <OrderOutsideSection workspaceId={workspaceId} order={order} />
             <OrderStopsSection workspaceId={workspaceId} orderId={order.id} />
             {order.notes && (
               <RecordSection
@@ -445,10 +476,14 @@ function OrderView({
             )}
           </div>
         )}
+        {view === "flow" && (
+          <OrderFlow workspaceId={workspaceId} order={order} />
+        )}
         {view === "materials" && (
           <div className="flex min-w-0 flex-col gap-8">
             <OrderMaterialsSection workspaceId={workspaceId} order={order} />
             <OrderOutputSection workspaceId={workspaceId} order={order} />
+            <OrderByProductsSection workspaceId={workspaceId} order={order} />
           </div>
         )}
         {view === "costs" && (

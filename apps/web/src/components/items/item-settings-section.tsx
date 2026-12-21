@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChangeRequestCategoriesEditor } from "@/components/change-request/change-request-dialogs";
+import { EngineeringSettingsSection } from "@/components/configurator/engineering-settings-section";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
 import { RecordFieldSettings } from "@/components/record-page/record-field-settings";
 import {
@@ -50,6 +51,7 @@ export function ItemSettingsSection({
     <div className="flex flex-col gap-8">
       {main}
       <RecordFieldSettings workspaceId={workspaceId} recordType="item" />
+      {canManage && <EngineeringSettingsSection workspaceId={workspaceId} />}
       {canManage && canReadChangeRequests() && (
         <SettingsSection
           title={t("changeRequests:categories.title")}

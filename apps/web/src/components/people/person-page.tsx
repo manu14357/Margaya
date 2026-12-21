@@ -36,6 +36,7 @@ import {
   RecordPageShell,
   RecordPrimaryAction,
 } from "@/components/record-page/record-page-shell";
+import { PersonTrainingSection } from "@/components/training/person-training";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
@@ -228,7 +229,13 @@ function PersonView({
           <Profile workspaceId={workspaceId} person={person} />
         )}
         {view === "skills" && (
-          <PersonSkills workspaceId={workspaceId} person={person} />
+          <div className="flex min-w-0 flex-col gap-8">
+            <PersonSkills workspaceId={workspaceId} person={person} />
+            <PersonTrainingSection
+              workspaceId={workspaceId}
+              userId={person.id}
+            />
+          </div>
         )}
         {view === "absences" && (
           <PersonAbsences workspaceId={workspaceId} person={person} />

@@ -31,12 +31,15 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { LinkedDocumentsSection } from "@/components/quality/documents/documents-in-force";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
   type RecordPageAction,
   RecordPageShell,
   RecordPrimaryAction,
 } from "@/components/record-page/record-page-shell";
+import { RecordSignatures } from "@/components/signatures/record-signatures";
+import { useInlineSignature } from "@/components/signatures/signature-fields";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -60,6 +63,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type { Instruction } from "@/fetchers/production/instructions";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import {
   useInstruction,
   useInstructionMutations,
@@ -77,6 +81,7 @@ import {
   InstructionUseLists,
 } from "./instruction-use-lists";
 import { InstructionVersions } from "./instruction-versions";
+import { useWhen } from "./use-when";
 
 type InstructionPageProps = {
   workspaceId: string;
@@ -475,6 +480,10 @@ function InstructionView({
               versionId={shown?.id ?? null}
               editable={canWrite && shown?.status === "draft"}
             />
+            <LinkedDocumentsSection
+              workspaceId={workspaceId}
+              query={{ workInstructionId: instruction.id }}
+            />
           </div>
         )}
         {tab === "use" && (
@@ -482,6 +491,14 @@ function InstructionView({
             <InstructionUseLists {...ref} />
             <InstructionRunList {...ref} />
           </div>
+        )}
+        {tab === "versions" && (
+          <RecordSignatures
+            workspaceId={workspaceId}
+            recordType="work_instruction"
+            recordId={instruction.id}
+            className="mb-4"
+          />
         )}
         {tab === "versions" && (
           <InstructionVersions
@@ -522,13 +539,14 @@ function InstructionView({
       />
       {draft && (
         <PublishDialog
+          workspaceId={workspaceId}
           version={draft.version}
           open={dialog === "publish"}
           onOpenChange={(open) => setDialog(open ? "publish" : null)}
           pending={mutate.publish.isPending}
-          onPublish={(note) =>
+          onPublish={(note, signature, signatureError) =>
             mutate.publish.mutate(
-              { versionId: draft.id, note },
+              { versionId: draft.id, note, signature },
               {
                 onSuccess: () => {
                   setDialog(null);
@@ -539,7 +557,9 @@ function InstructionView({
                     }),
                   );
                 },
-                onError,
+                onError: (caught) => {
+                  if (!signatureError(caught)) onError(caught);
+                },
               },
             )
           }
@@ -675,22 +695,38 @@ function VersionNotice({
   ) : null;
 }
 
-function PublishDialog({
+export function PublishDialog({
+  workspaceId,
   version,
   open,
   onOpenChange,
   pending,
   onPublish,
 }: {
+  workspaceId: string;
   version: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pending: boolean;
-  onPublish: (note: string | null) => void;
+  onPublish: (
+    note: string | null,
+    signature: SignatureInput | undefined,
+    /** Shows a signature refusal in the dialog; false: another error. */
+    signatureError: (error: unknown) => boolean,
+  ) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const [note, setNote] = useState("");
+  const signing = useInlineSignature(workspaceId, "work_instruction", [
+    "approved",
+    "released",
+  ]);
+  // Closed in any way, it keeps neither the password nor the note.
+  useWhen(!open, () => {
+    setNote("");
+    signing.reset();
+  });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -698,7 +734,11 @@ function PublishDialog({
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
-            onPublish(note.trim() || null);
+            onPublish(
+              note.trim() || null,
+              signing.signature,
+              signing.showError,
+            );
           }}
         >
           <DialogHeader>
@@ -722,6 +762,7 @@ function PublishDialog({
             <p className="text-muted-foreground text-xs">
               {t("production:instructions.publishDialog.noteHint")}
             </p>
+            {signing.fields && <div className="pt-3">{signing.fields}</div>}
           </DialogPanel>
           <DialogFooter>
             <Button
@@ -731,7 +772,7 @@ function PublishDialog({
             >
               {t("production:instructions.form.cancel")}
             </Button>
-            <Button type="submit" loading={pending}>
+            <Button type="submit" loading={pending} disabled={!signing.ready}>
               {t("production:instructions.publishDialog.confirm")}
             </Button>
           </DialogFooter>

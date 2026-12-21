@@ -22,6 +22,7 @@ import {
   MAINTENANCE_PAGE_ROUTES,
   useMaintenanceSections,
 } from "@/components/maintenance/maintenance-sections";
+import { usePlanningSections } from "@/components/material-planning/planning-sections";
 import {
   PEOPLE_PAGE_ROUTES,
   usePeopleSections,
@@ -38,6 +39,7 @@ import {
   SERVICE_PAGE_ROUTES,
   useServiceSections,
 } from "@/components/service/service-sections";
+import { useTrainingSections } from "@/components/training/training-ui";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { APP_DESCRIPTION_KEYS } from "@/lib/workspace-apps";
 
@@ -84,9 +86,11 @@ export function ModulePanel({
       {module === "scheduling" && (
         <SchedulingSections workspaceId={workspaceId} />
       )}
+      {module === "planning" && <PlanningSections workspaceId={workspaceId} />}
       {module === "sales" && <SalesSections workspaceId={workspaceId} />}
       {module === "service" && <ServiceSections workspaceId={workspaceId} />}
       {module === "people" && <PeopleSections workspaceId={workspaceId} />}
+      {module === "training" && <TrainingSections workspaceId={workspaceId} />}
       <PanelSection>
         <PanelHint>{t(APP_DESCRIPTION_KEYS[module])}</PanelHint>
         {onDevice ? null : (
@@ -150,6 +154,30 @@ function SectionLinks<Key extends string>({
         />
       ))}
     </PanelSection>
+  );
+}
+
+function TrainingSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = useTrainingSections();
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/training`,
+    sections,
+    { learn: "my", courses: "courses" },
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/training",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
   );
 }
 
@@ -456,6 +484,30 @@ function SchedulingSections({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+function PlanningSections({ workspaceId }: { workspaceId: string }) {
+  const navigate = useNavigate();
+  const { sections, isLoading } = usePlanningSections(workspaceId);
+  const active = useActiveSection(
+    `/dashboard/workspace/${workspaceId}/planning`,
+    sections,
+    {},
+  );
+  if (isLoading || sections.length === 0) return null;
+  return (
+    <SectionLinks
+      sections={sections}
+      active={active}
+      onSelect={(tab) =>
+        void navigate({
+          to: "/dashboard/workspace/$workspaceId/planning",
+          params: { workspaceId },
+          search: { tab },
+        })
+      }
+    />
+  );
+}
+
 function SalesSections({ workspaceId }: { workspaceId: string }) {
   const navigate = useNavigate();
   const { sections, isLoading } = useSalesSections();
@@ -496,6 +548,7 @@ function ServiceSections({ workspaceId }: { workspaceId: string }) {
     {
       jobs: "jobs",
       units: "units",
+      contracts: "contracts",
       returns: "returns",
       customers: "customers",
       invoices: "invoices",

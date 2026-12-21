@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCostingProjects } from "@/hooks/queries/costing/use-costing";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { BudgetMeter } from "./budget-meter";
 import {
@@ -31,6 +32,8 @@ export function CostingProjectsTab({ workspaceId }: { workspaceId: string }) {
   const navigate = useNavigate();
   const list = useCostingProjects(workspaceId);
   const { money } = useMoney(list.data?.currency);
+  // Budgets need budget:read; the API leaves them out otherwise.
+  const seesBudget = useWorkspacePermission().canReadBudgets();
 
   if (list.isPending) return <CostingRowsSkeleton />;
   if (list.isError) return <CostingLoadError onRetry={() => list.refetch()} />;
@@ -59,15 +62,22 @@ export function CostingProjectsTab({ workspaceId }: { workspaceId: string }) {
           <TableHead className={cn(STICKY, "h-9 ps-3 text-xs sm:ps-4")}>
             {t("costing:projects.project")}
           </TableHead>
-          <TableHead className="h-9 text-right text-xs">
-            {t("costing:projects.budget")}
-          </TableHead>
+          {seesBudget && (
+            <TableHead className="h-9 text-right text-xs">
+              {t("costing:projects.budget")}
+            </TableHead>
+          )}
           <TableHead className="h-9 text-right text-xs">
             {t("costing:projects.actual")}
           </TableHead>
-          <TableHead className="h-9 text-xs">
-            {t("costing:projects.used")}
+          <TableHead className="h-9 text-right text-xs">
+            {t("costing:projects.committed")}
           </TableHead>
+          {seesBudget && (
+            <TableHead className="h-9 text-xs">
+              {t("costing:projects.used")}
+            </TableHead>
+          )}
           <TableHead className="h-9 pe-3 text-right text-xs sm:pe-4">
             {t("costing:projects.billable")}
           </TableHead>
@@ -114,22 +124,33 @@ export function CostingProjectsTab({ workspaceId }: { workspaceId: string }) {
                 )}
               </span>
             </TableHead>
-            <TableCell className="text-right text-[13px] tabular-nums">
-              {project.budgetMinor === null ? (
-                <span className="text-muted-foreground">—</span>
-              ) : (
-                money(project.budgetMinor)
-              )}
-            </TableCell>
+            {seesBudget && (
+              <TableCell className="text-right text-[13px] tabular-nums">
+                {project.budgetMinor === null ? (
+                  <span className="text-muted-foreground">—</span>
+                ) : (
+                  money(project.budgetMinor)
+                )}
+              </TableCell>
+            )}
             <TableCell className="text-right text-[13px] tabular-nums">
               {money(project.actualMinor)}
             </TableCell>
-            <TableCell className="min-w-40">
-              <BudgetMeter
-                actualMinor={project.actualMinor}
-                budgetMinor={project.budgetMinor}
-              />
+            <TableCell className="text-right text-[13px] tabular-nums">
+              {project.committedMinor === 0 ? (
+                <span className="text-muted-foreground">—</span>
+              ) : (
+                money(project.committedMinor)
+              )}
             </TableCell>
+            {seesBudget && (
+              <TableCell className="min-w-40">
+                <BudgetMeter
+                  actualMinor={project.actualMinor}
+                  budgetMinor={project.budgetMinor}
+                />
+              </TableCell>
+            )}
             <TableCell className="pe-3 text-right text-[13px] text-muted-foreground tabular-nums sm:pe-4">
               {money(project.billableMinor)}
             </TableCell>

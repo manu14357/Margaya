@@ -40,19 +40,38 @@ export function chosenLines(
   });
 }
 
-/** The chosen lines with every charge, and tax on the sum. */
+/** Whether a line has a tax rate of its own, so no one percent is right. */
+export const taxPerLine = (quote: PublicQuote) =>
+  quote.lines.some((line) => line.taxRate !== null);
+
+/** The chosen lines with every charge, and tax once per rate on their sum. */
 export function chosenTotals(quote: PublicQuote, choices: Choices) {
-  const subtotal = quote.lines.reduce((sum, line) => {
-    if (line.noQuote) return sum;
+  let subtotal = "0";
+  const bases = new Map<string, { rate: string; base: string }>();
+  for (const line of quote.lines) {
+    if (line.noQuote) continue;
     const taken =
       line.kind === "charge"
         ? line.breaks[0]
         : line.breaks.find((entry) => entry.key === choices[line.key]);
-    return taken ? addDecimal(sum, taken.amount) : sum;
-  }, "0");
-  const taxAmount = roundDecimal(
-    multiplyDecimal(multiplyDecimal(subtotal, quote.taxPercent), "0.01"),
-    quote.currencyDigits,
+    if (!taken) continue;
+    subtotal = addDecimal(subtotal, taken.amount);
+    const rate = line.taxRate ?? quote.taxPercent;
+    const key =
+      line.taxRate === null ? "quote" : `${line.taxCode ?? ""}|${rate}`;
+    const base = addDecimal(bases.get(key)?.base ?? "0", taken.amount);
+    bases.set(key, { rate, base });
+  }
+  const taxAmount = [...bases.values()].reduce(
+    (sum, { rate, base }) =>
+      addDecimal(
+        sum,
+        roundDecimal(
+          multiplyDecimal(multiplyDecimal(base, rate), "0.01"),
+          quote.currencyDigits,
+        ),
+      ),
+    "0",
   );
   return { subtotal, taxAmount, total: addDecimal(subtotal, taxAmount) };
 }

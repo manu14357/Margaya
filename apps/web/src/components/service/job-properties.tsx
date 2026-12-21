@@ -11,7 +11,8 @@ import { useDay } from "@/components/purchasing/quote-ui";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
 import { InvoiceLink } from "@/components/sales/invoice-ui";
 import type { ServiceJob } from "@/fetchers/service/jobs";
-import { formatDateMedium } from "@/lib/format";
+import { formatDateMedium, formatDateTime } from "@/lib/format";
+import { contractLink, isPastAllowance, useUseText } from "./contract-ui";
 import { peopleText, useJobLabels } from "./job-ui";
 import { unitLink } from "./unit-ui";
 
@@ -108,7 +109,7 @@ export function JobProperties({
         t("service:jobs.fields.coverage"),
         <span className="min-w-0">
           {labels.coverage[job.coverage]}
-          {job.suggestedCoverage !== job.coverage && (
+          {job.suggestedCoverage !== job.coverage && !job.contract && (
             <span className="block break-words text-muted-foreground text-xs">
               {t("service:jobs.properties.suggested", {
                 coverage: labels.coverage[job.suggestedCoverage],
@@ -116,6 +117,10 @@ export function JobProperties({
             </span>
           )}
         </span>,
+      )}
+      {row(
+        t("service:jobs.fields.contract"),
+        job.contract && <JobContract workspaceId={workspaceId} job={job} />,
       )}
       {row(t("service:jobs.fields.workSite"), labels.workSite[job.workSite])}
       {row(
@@ -204,5 +209,49 @@ export function JobProperties({
       {row(t("service:jobs.fields.signedBy"), job.signedByName)}
       {moment(t("service:jobs.fields.cancelledAt"), job.cancelledAt)}
     </PropertyPanel>
+  );
+}
+
+/** The contract that covers the job: what is used and when to respond by. */
+function JobContract({
+  workspaceId,
+  job,
+}: {
+  workspaceId: string;
+  job: ServiceJob;
+}) {
+  const { t, i18n } = useTranslation();
+  const describeUse = useUseText();
+  const contract = job.contract;
+  if (!contract) return null;
+  const used = describeUse(contract);
+  return (
+    <span className="min-w-0">
+      {contractLink(
+        workspaceId,
+        contract.id,
+        `${contract.number} · ${contract.name}`,
+        TEXT_LINK,
+      )}
+      {(used.length > 0 || contract.respondBy) && (
+        <span
+          className={
+            isPastAllowance(contract)
+              ? "block break-words text-destructive-foreground text-xs"
+              : "block break-words text-muted-foreground text-xs"
+          }
+        >
+          {[
+            ...used,
+            contract.respondBy &&
+              t("service:jobs.properties.respondBy", {
+                time: formatDateTime(contract.respondBy, i18n.language),
+              }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      )}
+    </span>
   );
 }

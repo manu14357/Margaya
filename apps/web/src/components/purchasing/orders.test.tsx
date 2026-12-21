@@ -240,6 +240,9 @@ const line = (over: Partial<OrderLine> = {}): OrderLine =>
     lastReceivedAt: null,
     task: null,
     note: null,
+    taxCodeId: null,
+    taxCode: null,
+    taxRate: null,
     ...over,
   }) as OrderLine;
 
@@ -267,6 +270,8 @@ const order = (over: Partial<Order> = {}): Order =>
     subtotal: "25",
     shippingCost: "0",
     taxAmount: "0",
+    taxFromCodes: false,
+    taxes: [],
     total: "25",
     approvedTotal: "25",
     pricesHidden: false,
@@ -524,6 +529,15 @@ describe("the order page", () => {
     expect(page.primary()).toBe("");
     expect(page.more()).toBe("pdf");
     expect(document.body.textContent).not.toContain("$");
+  });
+
+  it("shows the tax code of a line", async () => {
+    await open(
+      order({
+        lines: [line({ taxCodeId: "t1", taxCode: "VAT", taxRate: "20.000" })],
+      }),
+    );
+    expect(document.body.textContent).toContain("sales:taxes.row");
   });
 
   it("has receipts and revisions only after a release", async () => {

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  getAutomationTemplates,
   getWorkspaceRuleRuns,
   getWorkspaceRules,
 } from "@/fetchers/workspace-rule/workspace-rules";
@@ -10,7 +11,18 @@ export const workspaceRuleQueryKeys = {
     ["workspace-rules", workspaceId, "list"] as const,
   runs: (workspaceId: string) =>
     ["workspace-rules", workspaceId, "runs"] as const,
+  templates: (workspaceId: string) =>
+    ["workspace-rules", workspaceId, "templates"] as const,
 };
+
+/** The ready-made automations and which are switched on. */
+export function useAutomationTemplates(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: workspaceRuleQueryKeys.templates(workspaceId ?? ""),
+    queryFn: () => getAutomationTemplates(workspaceId ?? ""),
+    enabled: Boolean(workspaceId),
+  });
+}
 
 export function useWorkspaceRules(workspaceId: string | undefined) {
   return useQuery({

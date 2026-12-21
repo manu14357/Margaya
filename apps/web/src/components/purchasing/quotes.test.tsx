@@ -138,6 +138,7 @@ vi.mock("@/hooks/queries/purchasing/use-rfqs", () => {
     useSupplierQuotes: () => list(m.quotes),
     useRfq: () => list(m.rfq),
     useSupplierQuote: () => list(m.quote),
+    useQuotePriceChanges: () => list([]),
     useRfqComparison: () => list(m.comparison),
     useCreateRfq: () => idle,
     useCreateQuote: () => idle,

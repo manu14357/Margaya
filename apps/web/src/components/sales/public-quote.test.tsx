@@ -56,6 +56,8 @@ const line = (
   noQuote: false,
   note: null,
   acceptedBreakKey: null,
+  taxCode: null,
+  taxRate: null,
   breaks: [offer(`${id}-1`, "1", "10")],
   ...over,
 });

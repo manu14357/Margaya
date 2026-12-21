@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
+import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
@@ -34,6 +35,7 @@ type Draft = {
   unitPrice: string | null;
   discount: string;
   partNumber: string;
+  taxCodeId: string | null;
 };
 
 const draftOf = (line: InvoiceLine | null, items: boolean): Draft => ({
@@ -54,6 +56,7 @@ const draftOf = (line: InvoiceLine | null, items: boolean): Draft => ({
       ? trimZeros(line.discountPercent)
       : "",
   partNumber: line?.customerPartNumber ?? "",
+  taxCodeId: line?.taxCodeId ?? null,
 });
 
 /**
@@ -145,6 +148,10 @@ export function InvoiceLineDialog({
         (line ? null : (offered?.customerPartNumber ?? null)),
       ...(unitId ? { unitId } : {}),
       ...prices,
+      // Only when picked anew: a saved line keeps the rate it was given.
+      ...(draft.taxCodeId !== (line?.taxCodeId ?? null)
+        ? { taxCodeId: draft.taxCodeId }
+        : {}),
     };
     void asked.save(async (acknowledgedWarnings) => {
       const saved = line
@@ -333,6 +340,14 @@ export function InvoiceLineDialog({
               </FormField>
             </>
           )}
+          <TaxCodeField
+            id={id("tax")}
+            workspaceId={workspaceId}
+            side="sales"
+            enabled={open}
+            value={draft.taxCodeId}
+            onChange={(value) => set("taxCodeId", value)}
+          />
           <FormField
             id={id("part")}
             label={t("sales:invoices.lines.customerPart")}

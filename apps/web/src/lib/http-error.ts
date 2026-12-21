@@ -25,6 +25,8 @@ export function handleUnauthorized(): void {
   if (isSigningOut()) return;
   const { pathname, search, hash } = window.location;
   if (pathname.startsWith("/auth/")) return;
+  // Suppliers sign in on the portal's own page, never on the members' one.
+  if (/^\/supplier-portal(\/|$)/.test(pathname)) return;
   // The lock and setup screens expect 401s. A shared device goes back to
   // its lock screen, never to the sign-in page.
   if (pathname.startsWith(SHARED_DEVICE_PATH)) return;

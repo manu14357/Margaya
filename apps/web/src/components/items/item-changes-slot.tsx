@@ -60,6 +60,8 @@ export type ItemPagePartProps = {
     canEdit: boolean;
   };
   cost: { workspaceId: string; itemId: string };
+  /** Planning on the Overview: buildable now, build order, reorder policy. */
+  planning: { workspaceId: string; itemId: string; supply: string };
 };
 
 export type ItemPagePart = keyof ItemPagePartProps;

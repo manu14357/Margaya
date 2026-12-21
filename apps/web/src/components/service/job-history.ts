@@ -112,6 +112,26 @@ export function useJobHistory() {
         return t("service:jobs.history.linkCreated");
       case "link_revoked":
         return t("service:jobs.history.linkRevoked");
+      case "over_contract":
+        return t("service:jobs.history.overContract", {
+          contract: text(changes.contract),
+        });
+      case "parts_issued":
+        return t("service:jobs.history.partsIssued", {
+          document: text(changes.document),
+        });
+      case "parts_returned":
+        return t("service:jobs.history.partsReturned", {
+          document: text(changes.document),
+        });
+      case "signed":
+        return changes.via === "link"
+          ? t("service:jobs.history.signedByLink", { name: text(changes.name) })
+          : t("service:jobs.history.signed", { name: text(changes.name) });
+      case "signature_removed":
+        return t("service:jobs.history.signatureRemoved", {
+          name: text(changes.name),
+        });
       default:
         return null;
     }

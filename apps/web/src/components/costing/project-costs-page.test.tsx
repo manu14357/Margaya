@@ -53,7 +53,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadCosts: () => true,
     canManageCostRates: () => m.canManageRates,
-    canInProject: () => m.canBudget,
+    canUpdateBudgets: () => m.canBudget,
+    canReadBudgets: () => true,
     isCheckingPermissions: false,
   }),
 }));
@@ -87,6 +88,7 @@ beforeEach(() => {
     billableMinor: 13500,
     seconds: 5400,
     unpricedSeconds: 0,
+    purchases: { committedMinor: 0, receivedMinor: 0, unconverted: 0 },
     budgets: [],
     byKind: [],
     byPerson: [],

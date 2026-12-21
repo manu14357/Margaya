@@ -17,10 +17,12 @@ import { AppGate } from "@/components/workspace-apps/app-gate";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { AbsencesTab } from "./absences-tab";
 import { AttendanceTab } from "./attendance-tab";
+import { ContractorsTab } from "./contractors-tab";
 import { type PeopleTab, usePeopleSections } from "./people-sections";
 import { PeopleTab as PeopleListTab } from "./people-tab";
 import { SettingsTab } from "./settings-tab";
 import { SkillsTab } from "./skills-tab";
+import { SuggestionsTab } from "./suggestions-tab";
 import { WeeksTab } from "./weeks-tab";
 
 /**
@@ -114,6 +116,8 @@ function PeopleFrame({
         {current === "absences" && <AbsencesTab {...tabProps} />}
         {current === "attendance" && <AttendanceTab {...tabProps} />}
         {current === "weeks" && <WeeksTab {...tabProps} />}
+        {current === "contractors" && <ContractorsTab {...tabProps} />}
+        {current === "suggestions" && <SuggestionsTab {...tabProps} />}
         {current === "settings" && <SettingsTab {...tabProps} />}
       </>
     );

@@ -14,6 +14,8 @@ export type BreakDraft = {
   quantity: string;
   /** Null until typed: the customer's price list then counts. */
   unitPrice: string | null;
+  /** The price a markup on the cost made; it stays until one is typed. */
+  fromCost: string | null;
   discount: string;
   leadTime: string;
 };
@@ -28,6 +30,7 @@ export type LineDraft = {
   unitCost: string;
   note: string;
   internalNote: string;
+  taxCodeId: string | null;
   breaks: BreakDraft[];
 };
 
@@ -41,6 +44,7 @@ export const newBreak = (quantity = ""): BreakDraft => {
     id: null,
     quantity,
     unitPrice: null,
+    fromCost: null,
     discount: "",
     leadTime: "",
   };
@@ -57,6 +61,10 @@ export function quoteLineDraft(
       quantity: trimZeros(entry.quantity),
       unitPrice:
         entry.priceSource === "manual" && entry.unitPrice !== null
+          ? trimZeros(entry.unitPrice)
+          : null,
+      fromCost:
+        entry.priceSource === "markup" && entry.unitPrice !== null
           ? trimZeros(entry.unitPrice)
           : null,
       discount:
@@ -87,6 +95,7 @@ export function quoteLineDraft(
     unitCost: trimZeros(line?.unitCost ?? null),
     note: line?.note ?? "",
     internalNote: line?.internalNote ?? "",
+    taxCodeId: line?.taxCodeId ?? null,
     breaks: breaks.length > 0 ? breaks : [newBreak("1")],
   };
 }
@@ -121,6 +130,10 @@ export function quoteLineInput(
       : {}),
     note: orNull(draft.note),
     internalNote: orNull(draft.internalNote),
+    // Only when picked anew: a saved line keeps the rate it was given.
+    ...(draft.taxCodeId !== before.taxCodeId
+      ? { taxCodeId: draft.taxCodeId }
+      : {}),
     // A line we don't quote keeps the quantities it had.
     ...(noQuote
       ? {}
@@ -131,9 +144,12 @@ export function quoteLineInput(
               quantity: charge ? "1" : typedDecimal(entry.quantity),
               ...(sees.prices
                 ? {
-                    unitPrice: entry.unitPrice?.trim()
-                      ? typedDecimal(entry.unitPrice)
-                      : null,
+                    // Left out, a price made from the cost stays.
+                    ...(entry.unitPrice?.trim()
+                      ? { unitPrice: typedDecimal(entry.unitPrice) }
+                      : entry.fromCost === null
+                        ? { unitPrice: null }
+                        : {}),
                     discountPercent: typedDecimal(entry.discount) || "0",
                   }
                 : {}),

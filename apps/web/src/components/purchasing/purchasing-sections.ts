@@ -4,6 +4,8 @@ import {
   Inbox,
   LayoutDashboard,
   type LucideIcon,
+  PackageX,
+  ReceiptText,
   Settings2,
   ShoppingCart,
 } from "lucide-react";
@@ -12,9 +14,11 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export const PURCHASING_TABS = [
   "orders",
+  "returns",
   "requests",
   "suppliers",
   "quotes",
+  "bills",
   "dashboard",
   "settings",
 ] as const;
@@ -29,9 +33,11 @@ export function isPurchasingTab(value: unknown): value is PurchasingTab {
 
 const TAB_ICONS: Record<PurchasingTab, LucideIcon> = {
   orders: ShoppingCart,
+  returns: PackageX,
   requests: Inbox,
   suppliers: Building2,
   quotes: FileQuestion,
+  bills: ReceiptText,
   dashboard: LayoutDashboard,
   settings: Settings2,
 };
@@ -46,23 +52,28 @@ export function usePurchasingSections() {
     canReadPurchaseOrders,
     canReadSuppliers,
     canReadRfqs,
+    canReadSupplierBills,
     canManageWorkspace,
     isCheckingPermissions,
   } = useWorkspacePermission();
 
   const allowed: Record<PurchasingTab, boolean> = {
     orders: canReadPurchaseOrders(),
+    returns: canReadPurchaseOrders(),
     requests: canReadPurchaseOrders(),
     suppliers: canReadSuppliers(),
     quotes: canReadRfqs(),
+    bills: canReadSupplierBills(),
     dashboard: canReadPurchaseOrders(),
     settings: canManageWorkspace(),
   };
   const labels: Record<PurchasingTab, string> = {
     orders: t("purchasing:tabs.orders"),
+    returns: t("purchasing:tabs.returns"),
     requests: t("purchasing:tabs.requests"),
     suppliers: t("purchasing:tabs.suppliers"),
     quotes: t("purchasing:tabs.quotes"),
+    bills: t("purchasing:tabs.bills"),
     dashboard: t("purchasing:tabs.dashboard"),
     settings: t("purchasing:tabs.settings"),
   };

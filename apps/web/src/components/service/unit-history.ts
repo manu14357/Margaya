@@ -61,6 +61,22 @@ export function useUnitHistory() {
         return t("service:units.history.assetUnlinked", {
           asset: text(changes.asset),
         });
+      case "plan_created":
+        return t("service:plans.history.created", { plan: text(changes.plan) });
+      case "plan_changed":
+        return t("service:plans.history.changed", { plan: text(changes.plan) });
+      case "plan_deleted":
+        return t("service:plans.history.deleted", { plan: text(changes.plan) });
+      case "plan_job_created":
+        return t("service:plans.history.jobCreated", {
+          plan: text(changes.plan),
+          job: text(changes.job),
+        });
+      case "meter_read":
+        return t("service:plans.history.meterRead", {
+          hours: text(changes.hours),
+          date: changes.day ? day(text(changes.day)) : "",
+        });
       default:
         return null;
     }

@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMaintenanceKpis } from "@/hooks/queries/maintenance/use-maintenance";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDay } from "@/lib/maintenance/datetime";
+import { reportPeriodProblem } from "@/lib/maintenance/report-period";
 import {
   FILTER_DATE,
   ListToolbar,
@@ -20,14 +21,20 @@ function Tile({
   label,
   value,
   previous,
+  tip,
 }: {
   label: string;
   value: string;
   previous?: string;
+  /** A page tip anchor (data-tip). */
+  tip?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-3">
+    <div
+      className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-3"
+      data-tip={tip}
+    >
       <span className="line-clamp-2 text-muted-foreground text-xs">
         {label}
       </span>
@@ -80,21 +87,29 @@ function RankList({
   );
 }
 
-/** Maintenance KPIs: counts and times only, never costs. No MTBF yet. */
+/** Maintenance KPIs: counts and times only, never costs. */
 export function KpisTab({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation();
   // Days come as YYYY-MM-DD; anything else (a week or month key) as is.
   const day = (value: string) =>
     DAY.test(value) ? formatDay(value, i18n.language) : value;
   const minutes = useFormatMinutes();
+  const sources = {
+    machine: t("maintenance:oee.sourceMachine"),
+    calendar: t("maintenance:oee.sourceCalendar"),
+    mixed: t("maintenance:oee.sourceMixed"),
+  };
   const { canReadWorkCenters } = useWorkspacePermission();
   const base = useId();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  // What was asked last: a period the API refuses never is, so the figures
+  // of the last good one stay on screen while a date is being typed.
+  const [asked, setAsked] = useState({ from: "", to: "" });
   const [workCenterId, setWorkCenterId] = useState<string | null>(null);
   const kpis = useMaintenanceKpis(workspaceId, {
-    ...(from ? { from } : {}),
-    ...(to ? { to } : {}),
+    ...(asked.from ? { from: asked.from } : {}),
+    ...(asked.to ? { to: asked.to } : {}),
     ...(workCenterId ? { workCenterId } : {}),
   });
   const filtered = Boolean(from || to || workCenterId);
@@ -103,11 +118,22 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
     ...new Set([
       ...(kpis.data?.failureSeries ?? []).map((item) => item.period),
       ...(kpis.data?.mttrSeries ?? []).map((item) => item.period),
+      ...(kpis.data?.mtbfSeries ?? []).map((item) => item.period),
     ]),
   ].sort();
   // Empty inputs mean the API's default period; show it rather than a blank.
   const shownFrom = from || (kpis.data?.current.from ?? "").slice(0, 10);
   const shownTo = to || (kpis.data?.current.to ?? "").slice(0, 10);
+  const problem = reportPeriodProblem(shownFrom, shownTo);
+  const change = (next: { from: string; to: string }) => {
+    setFrom(next.from);
+    setTo(next.to);
+    const wrong = reportPeriodProblem(
+      next.from || shownFrom,
+      next.to || shownTo,
+    );
+    if (!wrong) setAsked(next);
+  };
 
   return (
     <div className="flex min-h-full flex-col">
@@ -120,6 +146,7 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
               onClick={() => {
                 setFrom("");
                 setTo("");
+                setAsked({ from: "", to: "" });
                 setWorkCenterId(null);
               }}
             >
@@ -138,7 +165,9 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
             type="date"
             value={shownFrom}
             max={shownTo || undefined}
-            onChange={(event) => setFrom(event.target.value)}
+            onChange={(event) => change({ from: event.target.value, to })}
+            aria-invalid={problem !== null || undefined}
+            aria-describedby={problem ? `${base}-problem` : undefined}
             className={FILTER_DATE}
           />
         </label>
@@ -152,7 +181,9 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
             type="date"
             value={shownTo}
             min={shownFrom || undefined}
-            onChange={(event) => setTo(event.target.value)}
+            onChange={(event) => change({ from, to: event.target.value })}
+            aria-invalid={problem !== null || undefined}
+            aria-describedby={problem ? `${base}-problem` : undefined}
             className={FILTER_DATE}
           />
         </label>
@@ -169,14 +200,25 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
       </ListToolbar>
 
       <div className="space-y-4 p-3 sm:p-4">
+        {problem && (
+          <p
+            id={`${base}-problem`}
+            role="alert"
+            className="text-destructive-foreground text-sm"
+          >
+            {problem === "long"
+              ? t("maintenance:kpis.periodTooLong")
+              : t("maintenance:kpis.periodYear")}
+          </p>
+        )}
         {kpis.isPending ? (
           <div
             role="status"
             aria-busy="true"
             aria-label={t("maintenance:common.loading")}
-            className="grid grid-cols-2 gap-2 md:grid-cols-3"
+            className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5"
           >
-            {["a", "b", "c", "d", "e", "f", "g", "h", "i"].map((key) => (
+            {["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].map((key) => (
               <Skeleton key={key} className="h-20 rounded-xl" />
             ))}
           </div>
@@ -190,11 +232,17 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                 to: day(kpis.data.current.to),
               })}
             </p>
-            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
               <Tile
                 label={t("maintenance:kpis.mttr")}
                 value={minutes(kpis.data.current.mttrMinutes)}
                 previous={minutes(kpis.data.previous.mttrMinutes)}
+              />
+              <Tile
+                label={t("maintenance:kpis.mtbf")}
+                value={minutes(kpis.data.current.mtbfMinutes)}
+                previous={minutes(kpis.data.previous.mtbfMinutes)}
+                tip="maintenance.mtbf"
               />
               <Tile
                 label={t("maintenance:kpis.downtime")}
@@ -232,7 +280,7 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                 value={String(kpis.data.backlog.dueSoon)}
               />
             </div>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               <RankList
                 title={t("maintenance:kpis.worstDowntime")}
                 empty={t("maintenance:kpis.noDowntime")}
@@ -270,6 +318,20 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                   count: row.count,
                 }))}
               />
+              {canReadWorkCenters() && (
+                <RankList
+                  title={t("maintenance:kpis.mtbfByWorkCenter")}
+                  empty={t("maintenance:kpis.noMtbf")}
+                  rows={kpis.data.mtbfByWorkCenter
+                    .filter((row) => row.mtbfMinutes !== null)
+                    .map((row) => ({
+                      id: row.id,
+                      label: `${row.name} · ${sources[row.source]}`,
+                      count: row.mtbfMinutes ?? 0,
+                      shown: minutes(row.mtbfMinutes),
+                    }))}
+                />
+              )}
             </div>
             <section className="min-w-0 space-y-2 rounded-xl border bg-card p-3">
               <h3 className="font-semibold text-sm">
@@ -292,6 +354,9 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                       <th scope="col" className="py-1.5 text-end font-normal">
                         {t("maintenance:kpis.mttr")}
                       </th>
+                      <th scope="col" className="py-1.5 text-end font-normal">
+                        {t("maintenance:kpis.mtbf")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/50">
@@ -310,6 +375,13 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                             )?.value ?? null,
                           )}
                         </td>
+                        <td className="py-1.5 text-end tabular-nums">
+                          {minutes(
+                            kpis.data.mtbfSeries.find(
+                              (item) => item.period === period,
+                            )?.value ?? null,
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -317,7 +389,7 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
               )}
             </section>
             <p className="text-muted-foreground text-xs">
-              {t("maintenance:kpis.footnote")}
+              {t("maintenance:kpis.footnoteHeard")}
             </p>
           </>
         )}

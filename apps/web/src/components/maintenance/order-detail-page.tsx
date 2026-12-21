@@ -18,6 +18,7 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import { timeRefusalMessage } from "@/components/costing/time-refusal";
 import PageTitle from "@/components/page-title";
+import { TaskContractors } from "@/components/people/task-contractors";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import TaskTimer from "@/components/time-entry/task-timer";
 import {
@@ -111,6 +112,7 @@ import {
   OrderProperties,
 } from "./order-properties";
 import { OrderHistory, OrderWorkSections } from "./order-work-sections";
+import { SparePartsSection } from "./spare-parts-section";
 
 export default function OrderDetailPage({
   workspaceId,
@@ -386,6 +388,15 @@ function OrderView({
                 </PropertyRow>
               </dl>
             </RecordSection>
+            <TaskContractors
+              workspaceId={workspaceId}
+              taskId={order.task.id}
+              kind="maintenance"
+            />
+            <SparePartsSection
+              workspaceId={workspaceId}
+              owner={{ kind: "order", id: order.id }}
+            />
           </OrderWorkSections>
           <OrderHistory workspaceId={workspaceId} orderId={order.id} />
         </RecordLayout>

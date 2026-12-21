@@ -28,9 +28,11 @@ export const RAIL_ITEMS = [
   "lots",
   "production",
   "scheduling",
+  "planning",
   "sales",
   "service",
   "people",
+  "training",
 ] as const satisfies readonly ShellDestination[];
 export type RailItem = (typeof RAIL_ITEMS)[number];
 

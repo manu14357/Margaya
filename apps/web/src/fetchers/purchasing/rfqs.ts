@@ -311,6 +311,31 @@ export const orderQuote = async (
     }),
   );
 
+/** What saving a quote's prices would change, old and new; writes nothing. */
+export const previewQuotePrices = async (
+  workspaceId: string,
+  quoteId: string,
+) =>
+  json<SupplierPriceChanges>(
+    await quotesApi()[":quoteId"].prices.$get({
+      param: { workspaceId, quoteId },
+    }),
+  );
+export type SupplierPriceChanges = {
+  changes: {
+    itemId: string;
+    itemNumber: string;
+    itemName: string;
+    minQuantity: string;
+    currency: string;
+    currentPrice: string | null;
+    newPrice: string;
+    currentLeadTimeDays: number | null;
+    newLeadTimeDays: number | null;
+    newItem: boolean;
+  }[];
+};
+
 export const saveQuotePrices = async (workspaceId: string, quoteId: string) =>
   json<{ saved: number }>(
     await quotesApi()[":quoteId"].prices.$post({

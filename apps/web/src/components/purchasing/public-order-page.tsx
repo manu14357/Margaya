@@ -56,7 +56,7 @@ export function PublicOrderPage({ token }: { token: string }) {
   );
 }
 
-function OrderDocument({
+export function OrderDocument({
   token,
   order,
   reload,

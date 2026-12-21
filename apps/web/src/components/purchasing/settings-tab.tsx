@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TaxCodesSection } from "@/components/finance/tax-codes-section";
 import {
   LoadError,
   OptionSelect,
@@ -31,6 +32,8 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
+import { BillMatchSettings } from "./bills/bill-match-settings";
+import { SupplierPortalSettings } from "./supplier-portal-settings";
 import { SupplierStagesEditor } from "./supplier-stages-editor";
 import { SUPPLIER_RECORD, usePurchasingError } from "./supplier-ui";
 
@@ -45,6 +48,9 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 pb-12 sm:p-6">
       <SettingsSections workspaceId={workspaceId} settings={settings.data} />
+      <BillMatchSettings workspaceId={workspaceId} />
+      <TaxCodesSection workspaceId={workspaceId} />
+      <SupplierPortalSettings workspaceId={workspaceId} />
       <CompanyDetailsLink />
       <RecordFieldSettings
         workspaceId={workspaceId}

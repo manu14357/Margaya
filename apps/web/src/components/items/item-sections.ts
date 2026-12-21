@@ -5,6 +5,7 @@ import {
   Package,
   Settings2,
   Shapes,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -37,6 +38,7 @@ const TAB_ICONS: Record<ItemsTab, LucideIcon> = {
  */
 export const ITEMS_PAGE_ROUTES = {
   files: "/dashboard/workspace/$workspaceId/files",
+  configurator: "/dashboard/workspace/$workspaceId/configurator",
 } as const;
 export type ItemsExtraPage = keyof typeof ITEMS_PAGE_ROUTES;
 
@@ -75,7 +77,14 @@ export function useItemsSections() {
   }));
   const pages: { key: ItemsExtraPage; label: string; icon: LucideIcon }[] =
     canReadItems()
-      ? [{ key: "files", label: t("fileLibrary:title"), icon: Files }]
+      ? [
+          { key: "files", label: t("fileLibrary:title"), icon: Files },
+          {
+            key: "configurator",
+            label: t("configurator:title"),
+            icon: SlidersHorizontal,
+          },
+        ]
       : [];
   return { sections, pages, isLoading: isCheckingPermissions };
 }

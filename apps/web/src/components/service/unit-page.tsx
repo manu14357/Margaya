@@ -48,6 +48,7 @@ import { MoveUnitDialog, RetireUnitDialog } from "./unit-dialogs";
 import { UnitFormDialog } from "./unit-form-dialog";
 import { useUnitHistory } from "./unit-history";
 import { unitLabel } from "./unit-picker";
+import { UnitPlans } from "./unit-plans";
 import {
   UnitJobs,
   UnitLabel,
@@ -282,6 +283,7 @@ function UnitView({
         {view === "unit" && (
           <div className="flex min-w-0 flex-col gap-8">
             <UnitJobs workspaceId={workspaceId} unit={unit} />
+            <UnitPlans workspaceId={workspaceId} unit={unit} />
             <UnitReturns workspaceId={workspaceId} unit={unit} />
             <UnitShipments workspaceId={workspaceId} unit={unit} />
             <UnitLabel

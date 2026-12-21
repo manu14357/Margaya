@@ -21,6 +21,7 @@ import {
   ConfirmDelete,
   LoadError,
   MetaLine,
+  OptionSelect,
   RecordSection,
   SectionEmpty,
   SectionList,
@@ -293,6 +294,7 @@ export function OrderMaterialsSection({
         <PickingDialog
           workspaceId={workspaceId}
           order={order}
+          operations={pickOperations(materials)}
           open={isOpen("pick")}
           onOpenChange={setOpen}
         />
@@ -510,15 +512,28 @@ function PickingLists({
   );
 }
 
+/** The operations the order's material is planned at, once each. */
+export function pickOperations(
+  materials: readonly { operation: { id: string; name: string } | null }[],
+) {
+  const seen = new Map<string, { id: string; name: string }>();
+  for (const { operation } of materials) {
+    if (operation && !seen.has(operation.id)) seen.set(operation.id, operation);
+  }
+  return [...seen.values()];
+}
+
 /** Makes a picking list: a transfer draft that brings the rest to the line. */
 function PickingDialog({
   workspaceId,
   order,
+  operations,
   open,
   onOpenChange,
 }: {
   workspaceId: string;
   order: MaterialOrder;
+  operations: { id: string; name: string }[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -526,6 +541,8 @@ function PickingDialog({
   const { pick } = useMaterialMutations(workspaceId, order.id);
   const submission = useSubmissionKey();
   const [binId, setBinId] = useState<string | null>(null);
+  // One operation's material only, or the whole order's.
+  const [operationId, setOperationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
@@ -534,7 +551,10 @@ function PickingDialog({
     try {
       const made = await pick.mutateAsync({
         toBinId: binId,
-        idempotencyKey: submission.keyFor(binId ?? "line"),
+        ...(operationId ? { operationId } : {}),
+        idempotencyKey: submission.keyFor(
+          `${binId ?? "line"}:${operationId ?? "all"}`,
+        ),
       });
       submission.settle();
       onOpenChange(false);
@@ -574,6 +594,23 @@ function PickingDialog({
           onChange={setBinId}
         />
       </FormField>
+      {operations.length > 0 && (
+        <FormField
+          id="picking-operation"
+          label={t("production:materials.picking.operation")}
+        >
+          <OptionSelect
+            id="picking-operation"
+            value={operationId}
+            onChange={setOperationId}
+            noneLabel={t("production:materials.picking.allOperations")}
+            options={operations.map((one) => ({
+              value: one.id,
+              label: one.name,
+            }))}
+          />
+        </FormField>
+      )}
     </FormDialog>
   );
 }

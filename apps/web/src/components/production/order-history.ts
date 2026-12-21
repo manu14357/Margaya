@@ -85,6 +85,36 @@ export function useWorkOrderHistory() {
           quantity: text(changes.quantity),
           count: Number(changes.quantity) || 0,
         });
+      case "rework_routing_applied":
+        return t("production:orders.history.reworkRouting", {
+          operation,
+          routing: text(changes.routing),
+          quantity: text(changes.quantity),
+        });
+      case "instruction_updated":
+        return t("production:orders.history.instructionUpdated", {
+          operation,
+          instruction: text(changes.instruction),
+          version: text(changes.to),
+        });
+      case "outside_ordered":
+        return t("production:orders.history.outsideOrdered", {
+          operation,
+          supplier: text(changes.supplier),
+          number: text(changes.purchaseOrder),
+        });
+      case "outside_cancelled":
+        return t("production:orders.history.outsideCancelled", { operation });
+      case "parts_scrapped":
+        return t("production:orders.history.partsScrapped", {
+          operation,
+          item,
+          quantity: text(changes.quantity),
+        });
+      case "parts_scrap_reversed":
+        return t("production:orders.history.partsScrapReversed", {
+          quantity: text(changes.quantity),
+        });
       case "material_issued":
         return t("production:orders.history.materialIssued", { document });
       case "material_returned":

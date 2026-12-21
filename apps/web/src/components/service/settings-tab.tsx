@@ -21,10 +21,13 @@ import type {
 import { useSaveServiceSettings } from "@/hooks/mutations/service/use-job-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useServiceSettings } from "@/hooks/queries/service/use-jobs";
+import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { useJobError } from "./job-ui";
+import { ReturnLimitsSection, VansSection } from "./settings-field";
 
 const months = (text: string) => /^\d{1,3}$/.test(text) && Number(text) <= 600;
 const days = (text: string) =>
@@ -60,6 +63,9 @@ function Sections({
   const { canReadSalesPrices } = useWorkspacePermission();
   const { data: projects } = useGetProjects({ workspaceId });
   const update = useSaveServiceSettings(workspaceId);
+  const { data: workspace } = useActiveWorkspace();
+  const apps = useWorkspaceApps(workspace?.id);
+  const inventoryOn = apps.isEnabled("inventory");
   const save = (input: ServiceSettingsPatch) =>
     update.mutate(input, {
       onSuccess: () => toast.success(t("service:settings.saved")),
@@ -209,6 +215,41 @@ function Sections({
           </SettingsRow>
         </SettingsGroup>
       </SettingsSection>
+
+      <SettingsSection
+        title={t("service:settings.parts.title")}
+        description={t("service:settings.parts.description")}
+      >
+        <SettingsGroup>
+          <SettingsRow
+            label={t("service:settings.parts.issueOn")}
+            description={t("service:settings.parts.issueOnHint")}
+            htmlFor={id("issue")}
+          >
+            <OptionSelect
+              id={id("issue")}
+              className="w-full sm:w-56"
+              value={settings.issuePartsOn}
+              disabled={update.isPending}
+              options={[
+                { value: "use", label: t("service:settings.parts.onUse") },
+                {
+                  value: "complete",
+                  label: t("service:settings.parts.onFinish"),
+                },
+              ]}
+              onChange={(value) =>
+                value === "use" || value === "complete"
+                  ? save({ issuePartsOn: value })
+                  : undefined
+              }
+            />
+          </SettingsRow>
+        </SettingsGroup>
+      </SettingsSection>
+
+      <VansSection workspaceId={workspaceId} inventoryOn={inventoryOn} />
+      <ReturnLimitsSection workspaceId={workspaceId} />
     </>
   );
 }

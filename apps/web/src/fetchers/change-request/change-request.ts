@@ -1,5 +1,6 @@
 import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import { HttpError } from "@/lib/http-error";
 
 // Engineering change requests (change_request:*), part of the Items app. A
@@ -172,7 +173,12 @@ export async function checkRelease(changeRequestId: string) {
 
 export async function releaseChangeRequest(
   changeRequestId: string,
-  input: { acknowledgedWarnings: string[]; idempotencyKey: string },
+  input: {
+    acknowledgedWarnings: string[];
+    idempotencyKey: string;
+    /** When the workspace asks for a signature on releases. */
+    signature?: SignatureInput;
+  },
 ) {
   return json<ReleaseResult>(
     await api()[":changeRequestId"].release.$post({

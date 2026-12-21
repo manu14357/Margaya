@@ -61,6 +61,14 @@ export function useReturnHistory() {
           line,
           decision,
         });
+      case "credit_note_made":
+        return t("service:returns.history.creditNoteMade", {
+          invoice: text(changes.invoice),
+        });
+      case "replacement_order_made":
+        return t("service:returns.history.replacementOrderMade", {
+          order: text(changes.order),
+        });
       default:
         return null;
     }

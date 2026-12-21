@@ -40,13 +40,17 @@ export const PROJECT_SECTION_ORDER = [
   "intake",
   "updates",
   "inspections",
+  "apps",
   "analytics",
 ] as const;
 
 export type ProjectSectionId = (typeof PROJECT_SECTION_ORDER)[number];
 
-/** Workspace capabilities a section can require (use-workspace-permission). */
-export type ProjectSectionCapability = "readAnalytics";
+/**
+ * What a section can require: a workspace capability (use-workspace-permission),
+ * or, for the extensions' Apps tab, project-tab extensions the viewer may open.
+ */
+export type ProjectSectionCapability = "readAnalytics" | "projectExtensions";
 
 export type ProjectSection = {
   id: ProjectSectionId;

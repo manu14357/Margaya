@@ -299,7 +299,12 @@ describe("realtime", () => {
         refresh: { session: () => undefined, workspaces: () => undefined },
       },
     );
-    const prefix = spy.mock.calls[0]?.[0]?.queryKey ?? [];
+    // The Get started checklist is refreshed as well.
+    const prefix =
+      spy.mock.calls
+        .map(([filters]) => filters?.queryKey ?? [])
+        .find(([root]) => root === "items") ?? [];
+    expect(prefix).toEqual(["items", "w1"]);
     for (const key of [
       itemMethodKeys.detail("w1", "m1"),
       itemMethodKeys.list("w1", "i1"),

@@ -1,5 +1,6 @@
 import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import { HttpError } from "@/lib/http-error";
 
 // Work instructions: writing them, their versions, and following one for an
@@ -138,8 +139,15 @@ export async function deleteVersion(param: VersionRef) {
   await checked(await version().$delete({ param }));
 }
 
-export const publishVersion = async (param: VersionRef, note: string | null) =>
-  json<Instruction>(await version().publish.$post({ param, json: { note } }));
+export const publishVersion = async (
+  param: VersionRef,
+  note: string | null,
+  // When the workspace asks for a signature on work instructions.
+  signature?: SignatureInput,
+) =>
+  json<Instruction>(
+    await version().publish.$post({ param, json: { note, signature } }),
+  );
 
 export const addStep = async (param: VersionRef, input: InstructionStepInput) =>
   json<InstructionVersion>(await version().steps.$post({ param, json: input }));

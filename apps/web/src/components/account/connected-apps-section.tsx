@@ -69,7 +69,9 @@ export function ConnectedAppsSection({
                 : null,
               connection.resource === "a2a"
                 ? t("settings:securityPage.connections.viaA2a")
-                : t("settings:securityPage.connections.viaMcp"),
+                : connection.resource === "app"
+                  ? t("settings:securityPage.connections.viaApp")
+                  : t("settings:securityPage.connections.viaMcp"),
               connection.lastUsedAt
                 ? t("settings:securityPage.connections.lastUsed", {
                     date: formatRelativeTime(connection.lastUsedAt),
@@ -105,7 +107,9 @@ export function ConnectedAppsSection({
                         ? t("settings:securityPage.connections.readWrite")
                         : t("settings:securityPage.connections.readOnly")}
                     </Badge>
-                    {connection.clientHost ? null : (
+                    {/* A workspace's own app was registered by its admins. */}
+                    {connection.clientHost ||
+                    connection.resource === "app" ? null : (
                       <Badge variant="outline" size="sm">
                         {t("settings:securityPage.connections.unverified")}
                       </Badge>

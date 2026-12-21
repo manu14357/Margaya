@@ -17,6 +17,16 @@ import {
   finalizeRecordFile,
   startRecordFileUpload,
 } from "@/fetchers/record-file/record-files";
+import { type LogTimeInput, logJobTime } from "@/fetchers/service/field";
+import {
+  type AddPartInput,
+  addJobPart,
+  type CompleteJobInput,
+  completeJob,
+  type JobWorkInput,
+  moveJob,
+  saveJobWork,
+} from "@/fetchers/service/jobs";
 import createTaskAttachmentUpload from "@/fetchers/task-attachment/create-task-attachment-upload";
 import { HttpError } from "@/lib/http-error";
 import { StorageUploadError } from "@/lib/upload-task-attachment";
@@ -124,6 +134,52 @@ async function ok<T>(response: {
 
 function headers(key: string) {
   return key ? { headers: { [IDEMPOTENCY_HEADER]: key } } : undefined;
+}
+
+/** One technician's change to a service job, as its route takes it. */
+export type ServiceJobPayload = {
+  workspaceId: string;
+  jobId: string;
+  /** For service.move: start, hold or resume. */
+  action?: "start" | "hold" | "resume";
+  input: Record<string, unknown>;
+  /** Set when a person sends it again after reading its warnings. */
+  acknowledgedWarnings?: string[];
+};
+
+// The job routes take the key in the body (they post stock); logging time
+// takes it as a header.
+function sendServiceJobChange(item: OutboxItem) {
+  const payload = item.payload as ServiceJobPayload;
+  const ref = { workspaceId: payload.workspaceId, jobId: payload.jobId };
+  const key = item.idempotencyKey;
+  const input = {
+    ...payload.input,
+    ...(payload.acknowledgedWarnings && {
+      acknowledgedWarnings: payload.acknowledgedWarnings,
+    }),
+  };
+  switch (item.kind) {
+    case "service.move":
+      return moveJob(ref, payload.action ?? "start", {
+        ...input,
+        idempotencyKey: key,
+      });
+    case "service.work":
+      return saveJobWork(ref, input as JobWorkInput);
+    case "service.part":
+      return addJobPart(ref, {
+        ...(input as AddPartInput),
+        idempotencyKey: key,
+      });
+    case "service.time":
+      return logJobTime(ref, input as LogTimeInput, key);
+    default:
+      return completeJob(ref, {
+        ...(input as CompleteJobInput),
+        idempotencyKey: key,
+      });
+  }
 }
 
 async function createTask(item: OutboxItem, context: SendContext) {
@@ -397,5 +453,11 @@ export async function sendOutboxItem(
       // Finishing a finished run does nothing, so it needs no key.
       return finishRun({ workspaceId, runId }, { overrideReason, occurredAt });
     }
+    case "service.move":
+    case "service.work":
+    case "service.part":
+    case "service.time":
+    case "service.complete":
+      return sendServiceJobChange(item);
   }
 }

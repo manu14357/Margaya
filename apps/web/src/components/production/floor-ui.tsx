@@ -86,6 +86,10 @@ export function useDescribeFloorProblem(unit?: string) {
           });
         case "work_center_missing":
           return t("production:floor.problems.noWorkCenter");
+        case "operation_outside":
+          return t("production:floor.problems.outside", {
+            supplier: text("supplier"),
+          });
         case "machine_busy":
           return values.number
             ? t("production:floor.problems.machineBusy", {
@@ -146,6 +150,14 @@ export function useDescribeFloorProblem(unit?: string) {
         case "inspection_failed":
           return t("production:floor.problems.inspectionFailed", {
             name: text("name"),
+          });
+        case "inspection_lot_open":
+          return t("production:floor.problems.inspectionLotOpen", {
+            number: text("number"),
+          });
+        case "inspection_lot_rejected":
+          return t("production:floor.problems.inspectionLotRejected", {
+            number: text("number"),
           });
         case "instruction_not_started":
         case "instruction_not_finished":

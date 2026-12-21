@@ -1,3 +1,4 @@
+import { addDecimal } from "@margaya/apps";
 import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -52,6 +53,57 @@ export function salesCurrencies(
   return [...months]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([currency]) => currency);
+}
+
+/** The choice that adds every currency up in the company's own. */
+export const IN_COMPANY = "company";
+
+/**
+ * The same figures in the company currency, at the rate each document
+ * kept. A currency without a rate is left out and named, never guessed.
+ */
+export function companyFigures(
+  data: Pick<
+    SalesDashboard,
+    "companyCurrency" | "openValue" | "shippedByMonth" | "invoicedByMonth"
+  >,
+) {
+  const currency = data.companyCurrency;
+  const noRate = new Set<string>();
+  const known = <Row extends { currency: string; companyTotal: string | null }>(
+    rows: readonly Row[],
+  ) =>
+    rows.flatMap((row) => {
+      if (row.companyTotal !== null) return [{ ...row, sum: row.companyTotal }];
+      noRate.add(row.currency);
+      return [];
+    });
+  const monthly = (rows: SalesDashboard["shippedByMonth"]) => {
+    if (!rows) return null;
+    const months = new Map<string, string>();
+    for (const row of known(rows)) {
+      months.set(row.month, addDecimal(months.get(row.month) ?? "0", row.sum));
+    }
+    return [...months].map(([month, total]) => ({
+      month,
+      currency,
+      total,
+      companyTotal: total,
+    }));
+  };
+  const open = data.openValue && known(data.openValue);
+  const total = (open ?? []).reduce(
+    (sum, row) => addDecimal(sum, row.sum),
+    "0",
+  );
+  return {
+    openValue: open?.length
+      ? { currency, total, companyTotal: total }
+      : undefined,
+    shippedByMonth: monthly(data.shippedByMonth),
+    invoicedByMonth: monthly(data.invoicedByMonth),
+    noRate: [...noRate].sort(),
+  };
 }
 
 /** What has to leave, what is late, then what was sold and billed. */
@@ -113,8 +165,13 @@ function Dashboard({
   const { t, i18n } = useTranslation();
   const { counts, funnel } = data;
   const currencies = salesCurrencies(data);
-  const currency =
-    currencies.find((value) => value === chosen) ?? currencies[0];
+  // Offered as soon as something was sold in another currency.
+  const foreign = currencies.some((value) => value !== data.companyCurrency);
+  const company =
+    foreign && chosen === IN_COMPANY ? companyFigures(data) : null;
+  const currency = company
+    ? data.companyCurrency
+    : (currencies.find((value) => value === chosen) ?? currencies[0]);
   const number = (value: number) =>
     formatNumber(value, undefined, i18n.language);
 
@@ -153,7 +210,9 @@ function Dashboard({
       {number(value)}
     </Link>
   );
-  const openValue = data.openValue?.find((row) => row.currency === currency);
+  const openValue = company
+    ? company.openValue
+    : data.openValue?.find((row) => row.currency === currency);
 
   return (
     <div className="flex flex-col gap-4">
@@ -206,14 +265,26 @@ function Dashboard({
             {t("sales:dashboard.sold")}
           </h2>
           <div className="flex flex-wrap items-center gap-1.5">
-            {currencies.length > 1 && (
+            {(currencies.length > 1 || foreign) && (
               <OptionSelect
                 size="sm"
                 className={FILTER_SELECT}
                 label={t("sales:dashboard.currency")}
-                value={currency ?? null}
+                value={company ? IN_COMPANY : (currency ?? null)}
                 onChange={(value) => value && onCurrency(value)}
-                options={currencies.map((value) => ({ value, label: value }))}
+                options={[
+                  ...currencies.map((value) => ({ value, label: value })),
+                  ...(foreign
+                    ? [
+                        {
+                          value: IN_COMPANY,
+                          label: t("sales:dashboard.allIn", {
+                            currency: data.companyCurrency,
+                          }),
+                        },
+                      ]
+                    : []),
+                ]}
               />
             )}
             <OptionSelect
@@ -248,13 +319,20 @@ function Dashboard({
                 })}
               </p>
             )}
+            {company && company.noRate.length > 0 && (
+              <p className="text-muted-foreground text-sm">
+                {t("sales:dashboard.noRate", {
+                  currencies: company.noRate.join(", "),
+                })}
+              </p>
+            )}
             <div className="grid gap-4 lg:grid-cols-2">
               <MonthChart
                 title={t("sales:dashboard.shipped")}
                 note={t("sales:dashboard.beforeTax")}
                 empty={t("sales:dashboard.nothingShipped")}
                 months={data.months}
-                rows={data.shippedByMonth}
+                rows={company ? company.shippedByMonth : data.shippedByMonth}
                 currency={currency}
               />
               {/* Null also when only invoices may not be seen. */}
@@ -264,7 +342,9 @@ function Dashboard({
                   note={t("sales:dashboard.beforeTax")}
                   empty={t("sales:dashboard.nothingInvoiced")}
                   months={data.months}
-                  rows={data.invoicedByMonth}
+                  rows={
+                    company ? company.invoicedByMonth : data.invoicedByMonth
+                  }
                   currency={currency}
                 />
               )}

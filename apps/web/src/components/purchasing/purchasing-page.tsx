@@ -15,6 +15,7 @@ import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
+import { BillsTab } from "./bills/bills-tab";
 import { DashboardTab } from "./dashboard-tab";
 import { OrdersTab } from "./orders-tab";
 import {
@@ -23,6 +24,7 @@ import {
 } from "./purchasing-sections";
 import { QuotesTab } from "./quotes-tab";
 import { RequestsTab } from "./requests-tab";
+import { ReturnsTab } from "./returns-tab";
 import { SettingsTab } from "./settings-tab";
 import { SuppliersTab } from "./suppliers-tab";
 
@@ -102,9 +104,11 @@ function PurchasingFrame({
           />
         )}
         {current === "orders" && <OrdersTab {...tabProps} />}
+        {current === "returns" && <ReturnsTab {...tabProps} />}
         {current === "requests" && <RequestsTab {...tabProps} />}
         {current === "suppliers" && <SuppliersTab {...tabProps} />}
         {current === "quotes" && <QuotesTab {...tabProps} />}
+        {current === "bills" && <BillsTab {...tabProps} />}
         {current === "dashboard" && <DashboardTab {...tabProps} />}
         {current === "settings" && <SettingsTab {...tabProps} />}
       </>

@@ -259,6 +259,10 @@ const line = (over: Partial<SalesOrderLine> = {}): SalesOrderLine =>
     closedShortAt: null,
     closedShortReason: null,
     note: null,
+    taxCodeId: null,
+    taxCode: null,
+    taxRate: null,
+    priceTrace: null,
     work: [],
     ...over,
   }) as SalesOrderLine;
@@ -285,7 +289,11 @@ const order = (over: Partial<SalesOrder> = {}): SalesOrder =>
     taxPercent: "0",
     subtotal: "20",
     tax: "0",
+    taxes: [],
     total: "20",
+    exchangeRate: null,
+    companyCurrency: "USD",
+    companyTotal: "20",
     pricesHidden: false,
     needsApproval: false,
     approval: null,
@@ -445,10 +453,10 @@ describe("small rules", () => {
   it("puts the currency with the most months first", () => {
     expect(
       salesCurrencies({
-        openValue: [{ currency: "EUR", total: "5" }],
+        openValue: [{ currency: "EUR", total: "5", companyTotal: null }],
         shippedByMonth: [
-          { month: "2026-11", currency: "USD", total: "1" },
-          { month: "2026-12", currency: "USD", total: "1" },
+          { month: "2026-11", currency: "USD", total: "1", companyTotal: "1" },
+          { month: "2026-12", currency: "USD", total: "1", companyTotal: "1" },
         ],
         invoicedByMonth: null,
       }),
@@ -804,9 +812,12 @@ describe("the dashboard", () => {
         orders: 5,
       },
       pricesHidden: false,
-      openValue: [{ currency: "USD", total: "120" }],
+      companyCurrency: "USD",
+      openValue: [{ currency: "USD", total: "120", companyTotal: "120" }],
       months: ["2026-11", "2026-12"],
-      shippedByMonth: [{ month: "2026-12", currency: "USD", total: "80" }],
+      shippedByMonth: [
+        { month: "2026-12", currency: "USD", total: "80", companyTotal: "80" },
+      ],
       invoicedByMonth: [],
       lateLines: [
         {

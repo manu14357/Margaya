@@ -23,6 +23,8 @@ import "@/components/items/items-registrations";
 // The Maintenance app.
 import "@/components/maintenance/maintenance-registrations";
 import "@/components/page/page-registrations";
+// The Planning app (its section on the item page).
+import "@/components/material-planning/planning-registrations";
 // The Production app.
 import "@/components/production/production-registrations";
 // Work instructions (the Production app).
@@ -42,3 +44,5 @@ import "@/components/task-approval/task-approval-registrations";
 import "@/components/time-entry/time-entry-registrations";
 import "@/components/view/view-registrations";
 import "@/components/whiteboard/whiteboard-registrations";
+// Extensions: the project Apps tab and task sidebar buttons.
+import "@/components/workspace-extension/extension-registrations";

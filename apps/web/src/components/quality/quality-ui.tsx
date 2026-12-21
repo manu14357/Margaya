@@ -1,7 +1,8 @@
 import { CalendarX, CircleCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
 import { getPriorityIcon } from "@/lib/priority";
 import {
@@ -274,6 +275,53 @@ export function PropertyRow({
         {children}
       </dd>
     </div>
+  );
+}
+
+/**
+ * A date saved when the field is left. A date box reports every key typed in
+ * it, so saving each change would store years like 0002.
+ */
+export function SavedDateInput({
+  id,
+  value,
+  onSave,
+}: {
+  id: string;
+  value: string | null;
+  onSave: (value: string | null) => void;
+}) {
+  const saved = value ?? "";
+  const [draft, setDraft] = useState(saved);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (document.activeElement !== input.current) setDraft(saved);
+  }, [saved]);
+  return (
+    <Input
+      ref={input}
+      id={id}
+      type="date"
+      size="sm"
+      className="w-full"
+      min="2000-01-01"
+      max="9999-12-31"
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      onBlur={(event) => {
+        const field = event.currentTarget;
+        if (!field.validity.valid) {
+          // Half a date reads as "", which would clear the saved one.
+          field.value = saved;
+          setDraft(saved);
+        } else if (field.value !== saved) {
+          onSave(field.value || null);
+        }
+      }}
+    />
   );
 }
 

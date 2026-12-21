@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   getAssetMaintenanceSummary,
   getMaintenanceKpis,
+  getMaintenanceOee,
   getMaintenanceScoreboard,
   getMaintenanceSettings,
   getOrder,
@@ -15,6 +16,7 @@ import {
   listPlans,
   listProcesses,
   listWorkCenters,
+  type OeeQuery,
   type OrderQuery,
   type PlanQuery,
   type ScoreboardQuery,
@@ -48,6 +50,8 @@ export const maintenanceKeys = {
   plan: (id: string) => ["maintenance", "plan", id] as const,
   kpis: (workspaceId: string, query: KpiQuery) =>
     ["maintenance", "kpis", workspaceId, query] as const,
+  oee: (workspaceId: string, query: OeeQuery) =>
+    ["maintenance", "oee", workspaceId, query] as const,
   scoreboard: (workspaceId: string, query: ScoreboardQuery) =>
     ["maintenance", "scoreboard", workspaceId, query] as const,
 };
@@ -175,6 +179,16 @@ export function useMaintenanceKpis(workspaceId: string, query: KpiQuery = {}) {
   return useQuery({
     queryKey: maintenanceKeys.kpis(workspaceId, query),
     queryFn: () => getMaintenanceKpis(workspaceId, query),
+    enabled: Boolean(workspaceId),
+    placeholderData: keepPreviousData,
+    refetchOnMount: "always",
+  });
+}
+
+export function useMaintenanceOee(workspaceId: string, query: OeeQuery = {}) {
+  return useQuery({
+    queryKey: maintenanceKeys.oee(workspaceId, query),
+    queryFn: () => getMaintenanceOee(workspaceId, query),
     enabled: Boolean(workspaceId),
     placeholderData: keepPreviousData,
     refetchOnMount: "always",

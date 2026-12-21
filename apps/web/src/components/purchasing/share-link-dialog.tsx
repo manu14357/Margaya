@@ -54,7 +54,13 @@ export function ShareLinkDialog({
   /** What the link opens; it decides the wording. */
   kind: ShareLink["kind"];
   /** For a customer's page: its own words, and who may make a link. */
-  wording?: { title: string; description: string; canCreate: boolean };
+  wording?: {
+    title: string;
+    description: string;
+    canCreate: boolean;
+    /** Why no new link can be made. */
+    cannotCreate?: string;
+  };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -133,7 +139,7 @@ export function ShareLinkDialog({
             </div>
           ) : !canCreate ? (
             <p className="text-muted-foreground text-sm">
-              {t("purchasing:links.needsPrices")}
+              {wording?.cannotCreate ?? t("purchasing:links.needsPrices")}
             </p>
           ) : (
             <div className="flex flex-wrap items-end gap-2">

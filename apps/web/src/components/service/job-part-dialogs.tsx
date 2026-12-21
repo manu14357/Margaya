@@ -113,11 +113,16 @@ export function AddPartDialog({
     void call.run(
       what,
       async (extra) => {
-        await mutations.addPart.mutateAsync({ ...what, ...extra });
+        const saved = await mutations.addPart.mutateAsync({
+          ...what,
+          ...extra,
+        });
         toast.success(
-          part
-            ? t("service:jobs.toast.partAdded")
-            : t("service:jobs.toast.chargeAdded"),
+          !saved
+            ? t("service:floor.queued")
+            : part
+              ? t("service:jobs.toast.partAdded")
+              : t("service:jobs.toast.chargeAdded"),
         );
         onOpenChange(false);
       },

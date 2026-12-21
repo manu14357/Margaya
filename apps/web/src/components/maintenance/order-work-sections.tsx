@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import RecordHistory from "@/components/app-record/record-history";
 import { TaskInspections } from "@/components/inspection/task-inspections";
 import TaskActivityFeed from "@/components/intake/intake-activity-feed";
+import { useFormatQuantity } from "@/components/inventory/quantity";
 import TaskAttachments, {
   type TaskAttachmentsHandle,
 } from "@/components/task/task-attachments";
@@ -15,6 +16,7 @@ import type {
   OrderStatus,
 } from "@/fetchers/maintenance/maintenance";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { displayValue } from "@/lib/app-record/history";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { RecordSection, useMaintenanceLabels } from "./maintenance-common";
 
@@ -111,6 +113,7 @@ export function OrderHistory({
 }) {
   const { t } = useTranslation();
   const labels = useMaintenanceLabels();
+  const format = useFormatQuantity();
   // Record history is not among a shared device's reads.
   if (useSharedDeviceMode()) return null;
 
@@ -143,11 +146,59 @@ export function OrderHistory({
         return null;
     }
   };
+  // The spare parts of the order; `unit` is the unit's code.
+  const describe = (
+    action: string,
+    changes: Record<string, unknown>,
+  ): string | null => {
+    const part = displayValue(changes.part) || t("records:history.none");
+    const document = displayValue(changes.document);
+    const amount = (value: unknown) =>
+      format(displayValue(value) || "0", displayValue(changes.unit));
+    switch (action) {
+      case "part_added":
+        return t("maintenance:spareParts.actions.added", {
+          part,
+          quantity: amount(changes.quantity),
+        });
+      case "part_changed": {
+        const quantity = changes.quantity as
+          | { from: unknown; to: unknown }
+          | undefined;
+        return quantity
+          ? t("maintenance:spareParts.actions.changedQuantity", {
+              part,
+              from: amount(quantity.from),
+              to: amount(quantity.to),
+            })
+          : t("maintenance:spareParts.actions.changed", { part });
+      }
+      case "part_removed":
+        return t("maintenance:spareParts.actions.removed", { part });
+      case "part_issued":
+        return t("maintenance:spareParts.actions.issued", {
+          part,
+          document,
+          quantity: amount(changes.quantity),
+        });
+      case "part_returned":
+        return t("maintenance:spareParts.actions.returned", {
+          part,
+          document,
+          quantity: amount(changes.quantity),
+        });
+      case "part_document_voided":
+        return t("maintenance:spareParts.actions.documentVoided", { document });
+      default:
+        return null;
+    }
+  };
   return (
     <RecordHistory
       workspaceId={workspaceId}
       recordType="maintenance_order"
       recordId={orderId}
+      describeAction={describe}
       describeField={(field) => fields[field] ?? null}
       describeValue={values}
     />

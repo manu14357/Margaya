@@ -24,6 +24,7 @@ import type {
   SupplierLocation,
 } from "@/fetchers/purchasing/suppliers";
 import { useSupplierParts } from "@/hooks/mutations/purchasing/use-supplier-mutations";
+import { usePortalAccounts } from "@/hooks/queries/purchasing/use-supplier-portal";
 import { toast } from "@/lib/toast";
 import {
   FormError,
@@ -214,6 +215,15 @@ function ContactDialog({
   const id = useId();
   const { saveContact } = useSupplierParts(workspaceId, supplierId);
   const explain = usePurchasingError();
+  const portal = usePortalAccounts(
+    workspaceId,
+    supplierId,
+    open && contact !== null,
+  );
+  const signsIn = portal.data?.accounts.some(
+    (account) =>
+      account.contactId === contact?.id && account.status !== "disabled",
+  );
   const [draft, setDraft] = useState({
     name: "",
     email: "",
@@ -284,6 +294,9 @@ function ContactDialog({
               <FormField
                 id={`${id}-email`}
                 label={t("purchasing:suppliers.fields.email")}
+                hint={
+                  signsIn && t("purchasing:suppliers.contacts.portalEmailHint")
+                }
               >
                 <Input
                   id={`${id}-email`}

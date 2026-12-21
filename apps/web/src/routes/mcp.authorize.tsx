@@ -143,7 +143,11 @@ function McpAuthorizePage() {
               <dd className="text-sm text-foreground">
                 {request.data?.resource === "a2a"
                   ? t("auth:mcp.endpointA2a")
-                  : t("auth:mcp.endpointMcp")}
+                  : request.data?.resource === "app"
+                    ? t("auth:mcp.endpointApp", {
+                        workspace: request.data.workspaceName ?? "",
+                      })
+                    : t("auth:mcp.endpointMcp")}
               </dd>
             </div>
             <div className="space-y-1 p-3">
@@ -155,7 +159,8 @@ function McpAuthorizePage() {
               </dd>
             </div>
           </dl>
-          {!request.data?.metadataHost && (
+          {/* A workspace's own app was registered by its admins. */}
+          {!request.data?.metadataHost && request.data?.resource !== "app" && (
             <Alert variant="warning">
               <AlertDescription>{t("auth:mcp.unverified")}</AlertDescription>
             </Alert>
@@ -164,25 +169,32 @@ function McpAuthorizePage() {
             <p className="text-sm text-foreground">
               {t("auth:mcp.readAccess")}
             </p>
-            <label htmlFor={allowChangesId} className="flex items-start gap-3">
-              <Checkbox
-                id={allowChangesId}
-                checked={allowChanges}
-                onCheckedChange={(value) => setAllowChanges(Boolean(value))}
-                disabled={decision.isPending}
-                className="mt-0.5"
-              />
-              <span className="space-y-0.5">
-                <span className="block text-sm font-medium">
-                  {t("auth:mcp.allowChanges")}
+            {/* A workspace app its admins keep read-only can't make changes. */}
+            {request.data?.resource === "app" &&
+            !request.data.writeRequested ? null : (
+              <label
+                htmlFor={allowChangesId}
+                className="flex items-start gap-3"
+              >
+                <Checkbox
+                  id={allowChangesId}
+                  checked={allowChanges}
+                  onCheckedChange={(value) => setAllowChanges(Boolean(value))}
+                  disabled={decision.isPending}
+                  className="mt-0.5"
+                />
+                <span className="space-y-0.5">
+                  <span className="block text-sm font-medium">
+                    {t("auth:mcp.allowChanges")}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {request.data?.writeRequested
+                      ? t("auth:mcp.allowChangesRequested")
+                      : t("auth:mcp.allowChangesHint")}
+                  </span>
                 </span>
-                <span className="block text-xs text-muted-foreground">
-                  {request.data?.writeRequested
-                    ? t("auth:mcp.allowChangesRequested")
-                    : t("auth:mcp.allowChangesHint")}
-                </span>
-              </span>
-            </label>
+              </label>
+            )}
           </div>
           <Alert variant="warning">
             <AlertDescription>{t("auth:mcp.warning")}</AlertDescription>

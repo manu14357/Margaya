@@ -26,7 +26,17 @@ vi.mock("@/hooks/mutations/task/use-set-task-assignees", () => ({
 }));
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canAssignTasks: mocks.canAssign }),
+  useWorkspacePermission: () => ({
+    canAssignTasks: mocks.canAssign,
+    isGuest: false,
+    isCheckingPermissions: false,
+  }),
+}));
+
+vi.mock("@/hooks/queries/workspace-group/use-groups", () => ({
+  useGroups: () => ({
+    data: [{ id: "g1", name: "XN Crew", memberIds: ["ana", "cy"] }],
+  }),
 }));
 
 vi.mock(
@@ -175,6 +185,22 @@ describe("TaskAssigneePopover", () => {
     );
     expect(row(/Ana Silva/)).toBeEnabled();
     expect(row(/Ana Silva/)).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("adds a group's missing people in one request", async () => {
+    renderPopover(makeTask(["cy"]));
+    await openPicker();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: /XN Crew/ }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledWith({
+        taskId: "task-1",
+        projectId: "project-1",
+        workspaceId: "ws",
+        add: ["ana"],
+      }),
+    );
+    expect(mocks.update).toHaveBeenCalledTimes(1);
   });
 
   it("clears everyone in one request", async () => {

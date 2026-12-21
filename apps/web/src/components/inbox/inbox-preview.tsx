@@ -42,6 +42,7 @@ import { ProjectScope } from "@/hooks/use-project-scope";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { formatDateTime } from "@/lib/format";
 import {
+  getGaugeNotificationTarget,
   getHoursTarget,
   getLotsExpiringTarget,
   getNotificationCommentId,
@@ -53,12 +54,16 @@ import {
   getPlannedOrdersTarget,
   getProjectUpdateTarget,
   getPurchaseOrderTarget,
+  getQualityRecordTarget,
   getSalesInvoiceTarget,
   getSalesOrderTarget,
   getSalesQuoteTarget,
+  getServiceContractTarget,
   getServiceJobTarget,
   getSupplierApprovalTarget,
   getSupplierQuoteTarget,
+  getToolNotificationTarget,
+  getTrainingNotificationTarget,
   getWhiteboardNotificationTarget,
   pageNotificationSearch,
 } from "@/lib/notification-text";
@@ -424,9 +429,14 @@ function NoticePreview({
   const salesQuote = getSalesQuoteTarget(notification);
   const salesOrder = getSalesOrderTarget(notification);
   const salesInvoice = getSalesInvoiceTarget(notification);
+  const serviceContract = getServiceContractTarget(notification);
   const lots = getLotsExpiringTarget(notification);
   const planned = getPlannedOrdersTarget(notification);
   const hours = getHoursTarget(notification);
+  const training = getTrainingNotificationTarget(notification);
+  const tool = getToolNotificationTarget(notification);
+  const gauge = getGaugeNotificationTarget(notification);
+  const quality = getQualityRecordTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -495,7 +505,9 @@ function NoticePreview({
                   ? t("people:weeks.notice.open")
                   : hours.search.tab === "skills"
                     ? t("people:skills.notice.open")
-                    : t("people:weeks.notes.openAttendance")}
+                    : hours.search.tab === "suggestions"
+                      ? t("people:suggestions.notice.open")
+                      : t("people:weeks.notes.openAttendance")}
             </Button>
           )}
           {page && (
@@ -662,6 +674,95 @@ function NoticePreview({
               }
             >
               {t("sales:invoices.notice.open")}
+            </Button>
+          )}
+          {serviceContract && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/service/contracts/$contractId",
+                  params: { workspaceId, ...serviceContract },
+                })
+              }
+            >
+              {t("service:contracts.notice.open")}
+            </Button>
+          )}
+          {training && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/training/learn/$assignmentId",
+                  params: { workspaceId, ...training },
+                })
+              }
+            >
+              {t("training:notice.open")}
+            </Button>
+          )}
+          {tool && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/maintenance/tools/$toolId",
+                  params: { workspaceId, ...tool },
+                })
+              }
+            >
+              {t("notifications:events.tool_overdue.open")}
+            </Button>
+          )}
+          {gauge && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId",
+                  params: { workspaceId, ...gauge },
+                })
+              }
+            >
+              {t("notifications:inbox.openGauge")}
+            </Button>
+          )}
+          {quality && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                quality.kind === "document"
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/quality/documents/$documentId",
+                      params: { workspaceId, documentId: quality.id },
+                    })
+                  : quality.kind === "risk"
+                    ? navigate({
+                        to: "/dashboard/workspace/$workspaceId/quality/risks/$riskId",
+                        params: { workspaceId, riskId: quality.id },
+                      })
+                    : navigate({
+                        to: "/dashboard/workspace/$workspaceId/quality/scars/$scarId",
+                        params: { workspaceId, scarId: quality.id },
+                      })
+              }
+            >
+              {quality.kind === "document"
+                ? t("notifications:inbox.openDocument")
+                : quality.kind === "risk"
+                  ? t("notifications:inbox.openRisk")
+                  : t("notifications:inbox.openRequest")}
             </Button>
           )}
           {quote && (

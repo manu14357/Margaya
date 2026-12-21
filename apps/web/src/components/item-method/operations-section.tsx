@@ -16,6 +16,10 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import { OperationSkillField } from "@/components/people/person-picker";
 import { InstructionPicker } from "@/components/production/instruction-picker";
+import {
+  OperationDocuments,
+  useLinkedDocuments,
+} from "@/components/quality/documents/documents-in-force";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,6 +59,7 @@ import {
   updateItemMethodOperation,
   updateItemOperationStep,
 } from "@/fetchers/item-method/item-method";
+import type { DocumentInForce } from "@/fetchers/quality/documents";
 import { useItemMethodOptions } from "@/hooks/queries/item-method/use-item-methods";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -93,6 +98,9 @@ export function OperationsSection({
   >(null);
   const [deleting, setDeleting] = useState<ItemMethodOperation | null>(null);
   const ids = detail.operations.map((operation) => operation.id);
+  const documents = useLinkedDocuments(workspaceId, {
+    methodId: detail.method.id,
+  });
 
   const move = (operation: ItemMethodOperation, step: -1 | 1) => {
     const next = moveId(ids, operation.id, step);
@@ -133,6 +141,7 @@ export function OperationsSection({
               workspaceId={workspaceId}
               changeId={detail.changeRequest?.id}
               operation={operation}
+              documents={documents}
               number={(index + 1) * 10}
               editable={editable}
               writer={writer}
@@ -177,6 +186,7 @@ function OperationCard({
   workspaceId,
   changeId,
   operation,
+  documents,
   number,
   editable,
   writer,
@@ -189,6 +199,7 @@ function OperationCard({
   workspaceId: string;
   changeId?: string;
   operation: ItemMethodOperation;
+  documents: readonly DocumentInForce[];
   number: number;
   editable: boolean;
   writer: Writer;
@@ -265,6 +276,11 @@ function OperationCard({
               {operation.instruction}
             </p>
           )}
+          <OperationDocuments
+            workspaceId={workspaceId}
+            operationId={operation.id}
+            documents={documents}
+          />
         </div>
         {editable && (
           <Menu>

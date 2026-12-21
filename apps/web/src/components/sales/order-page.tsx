@@ -26,6 +26,7 @@ import RecordHistory from "@/components/app-record/record-history";
 import RecordTasksPanel from "@/components/app-record/record-tasks-panel";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
+import { SalesOrderConfiguredLines } from "@/components/configurator/sales-order-configured-lines";
 import { CustomerFiles } from "@/components/customers/customer-files";
 import { useAskedSave } from "@/components/customers/customer-ui";
 import { submissionKey } from "@/components/inventory/count-errors";
@@ -71,6 +72,7 @@ import { InvoiceDay, InvoiceLink } from "./invoice-ui";
 import { SalesMoney } from "./money";
 import { SalesOrderBanner } from "./order-banner";
 import { SalesOrderConfirmDialog } from "./order-confirm-dialog";
+import { SalesOrderDropShipSection } from "./order-drop-ship";
 import { SalesOrderEditDialog } from "./order-edit-dialog";
 import { SalesOrderEmailDialog } from "./order-email-dialog";
 import { SalesOrderLinesSection } from "./order-lines";
@@ -458,6 +460,14 @@ function OrderView({
               workspaceId={workspaceId}
               order={order}
               mutations={mutations}
+            />
+            <SalesOrderConfiguredLines
+              workspaceId={workspaceId}
+              order={order}
+            />
+            <SalesOrderDropShipSection
+              workspaceId={workspaceId}
+              order={order}
             />
             <OrderInvoices workspaceId={workspaceId} orderId={order.id} />
             {note(

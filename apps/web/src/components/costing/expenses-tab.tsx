@@ -1,6 +1,10 @@
 import { Plus, Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  PreflightDialog,
+  usePreflight,
+} from "@/components/app-record/preflight-dialog";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +25,9 @@ import { useExpenses } from "@/hooks/queries/costing/use-costing";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
+import { readPreflight } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
+import { budgetProblemText } from "./budget-problem-text";
 import {
   CostingEmpty,
   CostingLoadError,
@@ -84,32 +90,45 @@ export function ExpensesTab({
   );
   const list = useExpenses(workspaceId, query);
   const decide = useDecideExpense(workspaceId);
+  const preflight = usePreflight();
   const { money } = useMoney(list.data?.currency);
 
   const run = (expense: Expense, decision: ExpenseDecision, note?: string) =>
-    decide.mutate(
-      { id: expense.id, decision, note: note || undefined },
-      {
-        onSuccess: () => {
-          setDeciding(null);
-          toast.success(
-            decision === "approve"
-              ? t("costing:expenses.approved")
-              : decision === "reject"
-                ? t("costing:expenses.rejected")
-                : decision === "void"
-                  ? t("costing:expenses.voided")
-                  : t("costing:expenses.withdrawn"),
-          );
-        },
-        onError: (failure) =>
-          toast.error(
-            failure instanceof HttpError && failure.message
-              ? failure.message
-              : t("costing:expenses.decideError"),
-          ),
-      },
-    );
+    void preflight
+      .run((acknowledgedWarnings) =>
+        decide.mutateAsync(
+          {
+            id: expense.id,
+            decision,
+            note: note || undefined,
+            acknowledgedWarnings,
+          },
+          {
+            onSuccess: () => {
+              setDeciding(null);
+              toast.success(
+                decision === "approve"
+                  ? t("costing:expenses.approved")
+                  : decision === "reject"
+                    ? t("costing:expenses.rejected")
+                    : decision === "void"
+                      ? t("costing:expenses.voided")
+                      : t("costing:expenses.withdrawn"),
+              );
+            },
+            onError: (failure) => {
+              // Over budget: the dialog says it.
+              if (readPreflight(failure)) return;
+              toast.error(
+                failure instanceof HttpError && failure.message
+                  ? failure.message
+                  : t("costing:expenses.decideError"),
+              );
+            },
+          },
+        ),
+      )
+      .catch(() => undefined);
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-1.5 border-border/60 border-b px-3 py-2 sm:px-4">
@@ -322,6 +341,10 @@ export function ExpensesTab({
         onConfirm={(note) =>
           deciding && run(deciding.expense, deciding.decision, note)
         }
+      />
+      <PreflightDialog
+        {...preflight.dialogProps}
+        describe={(problem) => budgetProblemText(t, problem)}
       />
     </div>
   );

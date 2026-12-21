@@ -140,6 +140,10 @@ export function useSalesOrderProblem() {
           total: amount("total"),
           ordered: amount("ordered"),
         });
+      case "options_not_chosen":
+        return t("sales:orders.problems.optionsNotChosen", { item });
+      case "options_on_request":
+        return t("sales:orders.problems.optionsOnRequest", { item });
       case "recently_sent":
         return t("sales:orders.problems.recentlySent", { to: value("to") });
       case "email_off":
@@ -312,6 +316,10 @@ export function useSalesOrderHistory() {
         return t("sales:orders.warnings.workOpen");
       case "work_over_order":
         return t("sales:orders.warnings.workOverOrder");
+      case "options_not_chosen":
+        return t("sales:orders.warnings.optionsNotChosen");
+      case "options_on_request":
+        return t("sales:orders.warnings.optionsOnRequest");
       case "recently_sent":
         return t("sales:orders.warnings.recentlySent");
       default:

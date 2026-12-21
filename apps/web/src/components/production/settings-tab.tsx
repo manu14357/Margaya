@@ -195,6 +195,27 @@ function Rules({
               onChange={(defaultSiteId) => save({ defaultSiteId })}
             />
           </SettingsRow>
+          <SettingsRow
+            label={t("production:settings.serialTiming")}
+            htmlFor={`${base}-serial`}
+            description={t("production:settings.serialTimingHint")}
+          >
+            <OptionSelect
+              id={`${base}-serial`}
+              className={ROW_SELECT}
+              value={settings.serialTiming}
+              options={(["release", "start", "finish"] as const).map(
+                (value) => ({
+                  value,
+                  label: t(`production:settings.serialTimings.${value}`),
+                }),
+              )}
+              onChange={(next) =>
+                next &&
+                save({ serialTiming: next as "release" | "start" | "finish" })
+              }
+            />
+          </SettingsRow>
         </SettingsGroup>
       </SettingsSection>
       <SettingsSection

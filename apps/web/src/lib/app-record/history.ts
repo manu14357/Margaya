@@ -126,6 +126,20 @@ export function humanizeField(field: string): string {
   return words ? words[0].toUpperCase() + words.slice(1) : field;
 }
 
+/**
+ * A `describeValue` for records whose "updated" entries save only which
+ * fields changed ({ fields: ["kind", "note"] }): names them by `labels`.
+ */
+export function namedFields(labels: Record<string, string>) {
+  return (field: string, value: string): string | null =>
+    field === "fields"
+      ? value
+          .split(", ")
+          .map((name) => labels[name] ?? humanizeField(name))
+          .join(", ")
+      : null;
+}
+
 /** A saved ISO date or timestamp, which reads better formatted. */
 export function isIsoDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/.test(

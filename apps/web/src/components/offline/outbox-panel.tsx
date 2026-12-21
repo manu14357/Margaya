@@ -69,6 +69,11 @@ const KIND_ICON: Record<OutboxKind, ReactNode> = {
   "instruction.photo": <Camera aria-hidden className="size-4" />,
   "instruction.answer": <ClipboardCheck aria-hidden className="size-4" />,
   "instruction.finish": <CheckCheck aria-hidden className="size-4" />,
+  "service.move": <MoveRight aria-hidden className="size-4" />,
+  "service.work": <MessageSquare aria-hidden className="size-4" />,
+  "service.part": <Package aria-hidden className="size-4" />,
+  "service.time": <Timer aria-hidden className="size-4" />,
+  "service.complete": <CheckCheck aria-hidden className="size-4" />,
 };
 
 export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
@@ -108,6 +113,16 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.instructionAnswer")}</>;
     case "instruction.finish":
       return <>{t("offline:outbox.kinds.instructionFinish")}</>;
+    case "service.move":
+      return <>{t("offline:outbox.kinds.serviceMove")}</>;
+    case "service.work":
+      return <>{t("offline:outbox.kinds.serviceWork")}</>;
+    case "service.part":
+      return <>{t("offline:outbox.kinds.servicePart")}</>;
+    case "service.time":
+      return <>{t("offline:outbox.kinds.serviceTime")}</>;
+    case "service.complete":
+      return <>{t("offline:outbox.kinds.serviceComplete")}</>;
   }
 }
 

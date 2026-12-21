@@ -10,8 +10,10 @@ import {
   CalendarRange,
   Coins,
   Factory,
+  GraduationCap,
   Handshake,
   Headset,
+  ListChecks,
   type LucideIcon,
   Package,
   ShieldCheck,
@@ -39,6 +41,8 @@ export const APP_NAME_KEYS: Record<AppKey, string> = {
   service: "apps:service.name",
   scheduling: "apps:scheduling.name",
   people: "apps:people.name",
+  planning: "apps:planning.name",
+  training: "apps:training.name",
 };
 
 export const APP_DESCRIPTION_KEYS: Record<AppKey, string> = {
@@ -54,6 +58,8 @@ export const APP_DESCRIPTION_KEYS: Record<AppKey, string> = {
   service: "apps:service.description",
   scheduling: "apps:scheduling.description",
   people: "apps:people.description",
+  planning: "apps:planning.description",
+  training: "apps:training.description",
 };
 
 /** What the off-app preview lists under "What you get". */
@@ -133,6 +139,8 @@ export const APP_ICONS: Record<AppKey, LucideIcon> = {
   service: Headset,
   scheduling: CalendarRange,
   people: Users,
+  planning: ListChecks,
+  training: GraduationCap,
 };
 
 export const STANDARD_UNIT_NAME_KEYS: Record<string, string> = {

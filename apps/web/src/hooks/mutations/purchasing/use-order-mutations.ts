@@ -35,17 +35,26 @@ import {
   withdrawOrder,
 } from "@/fetchers/purchasing/orders";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { costingKeys } from "@/hooks/queries/costing/costing-query-keys";
 import { orderKeys } from "@/hooks/queries/purchasing/use-orders";
 import { saveFile } from "@/lib/save-file";
 
 /** The record type the shared history and files know orders by. */
 const ORDER_RECORD = "purchase_order";
 
-/** Lists, the dashboard and the supplier's page all follow an order. */
+/**
+ * Lists, the dashboard and the supplier's page all follow an order, and so
+ * does the committed cost of its project.
+ */
 function useChanged(workspaceId: string) {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.invalidateQueries({ queryKey: ["purchasing", workspaceId] });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["purchasing", workspaceId] }),
+      queryClient.invalidateQueries({
+        queryKey: costingKeys.workspace(workspaceId),
+      }),
+    ]);
 }
 
 export function useCreateOrder(workspaceId: string) {

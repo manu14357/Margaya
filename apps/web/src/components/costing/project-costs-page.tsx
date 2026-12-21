@@ -41,13 +41,12 @@ export default function ProjectCostsPage({
 }) {
   const { t } = useTranslation();
   const { data: project } = useGetProject({ id: projectId, workspaceId });
-  const { canReadCosts, canInProject, isCheckingPermissions } =
+  const { canReadCosts, canUpdateBudgets, isCheckingPermissions } =
     useWorkspacePermission();
   const [editing, setEditing] = useState(false);
+  // budget:update, as the API checks; budgets are workspace money.
   const canBudget =
-    !isCheckingPermissions &&
-    canReadCosts() &&
-    canInProject(projectId, "updateProjects");
+    !isCheckingPermissions && canReadCosts() && canUpdateBudgets();
   const title = project?.name
     ? t("costing:project.title", { name: project.name })
     : t("costing:title");
@@ -172,7 +171,8 @@ function Overview({
   summary: ProjectCostSummary;
 }) {
   const { t } = useTranslation();
-  const { canManageCostRates } = useWorkspacePermission();
+  const { canManageCostRates, canReadBudgets } = useWorkspacePermission();
+  const seesBudget = canReadBudgets();
   const price = usePriceProjectTime(workspaceId, projectId);
   const priceTime = () =>
     price.mutate(undefined, {
@@ -187,12 +187,19 @@ function Overview({
   const budgetMinor = total?.amountMinor ?? null;
   const stats = [
     { label: t("costing:project.actual"), value: money(summary.totalMinor) },
-    {
-      label: t("costing:project.budget"),
-      value:
-        budgetMinor === null ? t("costing:budget.none") : money(budgetMinor),
-      muted: budgetMinor === null,
-    },
+    seesBudget
+      ? {
+          label: t("costing:project.budget"),
+          value:
+            budgetMinor === null
+              ? t("costing:budget.none")
+              : money(budgetMinor),
+          muted: budgetMinor === null,
+        }
+      : {
+          label: t("costing:projects.committed"),
+          value: money(summary.purchases.committedMinor),
+        },
     {
       label: t("costing:project.billable"),
       value: money(summary.billableMinor),
@@ -238,7 +245,27 @@ function Overview({
           })}
         </p>
       )}
-      <BudgetMeter actualMinor={summary.totalMinor} budgetMinor={budgetMinor} />
+      {summary.purchases.committedMinor > 0 && (
+        <p className="text-muted-foreground text-xs">
+          {t("costing:projects.purchases", {
+            committed: money(summary.purchases.committedMinor),
+            received: money(summary.purchases.receivedMinor),
+          })}
+        </p>
+      )}
+      {summary.purchases.unconverted > 0 && (
+        <p className="text-muted-foreground text-xs">
+          {t("costing:projects.purchasesUnconverted", {
+            count: summary.purchases.unconverted,
+          })}
+        </p>
+      )}
+      {seesBudget && (
+        <BudgetMeter
+          actualMinor={summary.totalMinor}
+          budgetMinor={budgetMinor}
+        />
+      )}
       {summary.unpricedSeconds > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="min-w-0 text-muted-foreground text-xs">

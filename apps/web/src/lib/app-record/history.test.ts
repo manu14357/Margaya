@@ -6,6 +6,7 @@ import {
   fieldUpdates,
   humanizeField,
   isIsoDate,
+  namedFields,
 } from "./history";
 
 describe("record history text", () => {
@@ -70,6 +71,12 @@ describe("record history text", () => {
       "Calibration interval days",
     );
     expect(humanizeField("due_date")).toBe("Due date");
+  });
+
+  it("names the changed fields an entry lists", () => {
+    const describeValue = namedFields({ note: "Notiz" });
+    expect(describeValue("fields", "note, dueOn")).toBe("Notiz, Due on");
+    expect(describeValue("status", "note")).toBeNull();
   });
 
   it("spots saved dates", () => {
