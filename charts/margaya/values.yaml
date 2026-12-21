@@ -301,6 +301,9 @@ margaya:
   #   # Public website and docs (<url>/docs) the app links to; default https://manu14357.github.io/Margaya
   #   - name: MARGAYA_PUBLIC_SITE_URL
   #     value: "https://www.example.com"
+  #   # Origins that extension pages may load from, comma-separated
+  #   - name: MARGAYA_EXTENSION_ORIGINS
+  #     value: "https://apps.example.com"
   #   - name: CUSTOM_OAUTH_DISCOVERY_URL
   #     value: "https://idp.example.com/.well-known/openid-configuration"
   #   - name: CUSTOM_OAUTH_CLIENT_ID
@@ -413,6 +416,11 @@ margaya:
   #   # connectors and cloud AI endpoints may connect to, comma-separated.
   #   - name: MARGAYA_OUTBOUND_ALLOWED_PORTS
   #     value: "8443"
+  #   # Hosts and ports labels may be sent to, comma-separated: host,
+  #   # host:port or host:from-to, with a name, address, range or * as the
+  #   # host (default *:9100-9109).
+  #   - name: MARGAYA_PRINTER_ALLOWED_HOSTS
+  #     value: "10.0.20.0/24"
   extraEnvFrom: []
   # extraEnvFrom:
   #   - secretRef:
