@@ -14,8 +14,10 @@ export {
   sendNotificationDigestEmail,
   sendNotificationEmail,
   sendOtpEmail,
+  sendPasskeyAddedEmail,
   sendPasswordResetEmail,
   sendSupplierOrderEmail,
+  sendSupplierPortalInviteEmail,
   sendSupplierQuoteRequestEmail,
   sendTrialReminderEmail,
   sendWorkspaceInvitationEmail,
@@ -57,6 +59,10 @@ export {
   resolveEmailLocale,
 } from "./templates/resolve-locale";
 export type { SupplierOrderEmailProps } from "./templates/supplier-order";
+export {
+  type SupplierPortalInviteEmailProps,
+  supplierPortalInviteSubject,
+} from "./templates/supplier-portal-invite";
 export {
   type SupplierQuoteRequestEmailProps,
   supplierQuoteRequestSubject,

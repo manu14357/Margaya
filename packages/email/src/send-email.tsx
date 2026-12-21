@@ -22,12 +22,18 @@ import NotificationDigestEmail, {
 } from "./templates/notification-digest";
 import type { OtpEmailProps } from "./templates/otp";
 import OtpEmail from "./templates/otp";
+import PasskeyAddedEmail, {
+  type PasskeyAddedEmailProps,
+} from "./templates/passkey-added";
 import PasswordResetEmail, {
   type PasswordResetEmailProps,
 } from "./templates/password-reset";
 import SupplierOrderEmail, {
   type SupplierOrderEmailProps,
 } from "./templates/supplier-order";
+import SupplierPortalInviteEmail, {
+  type SupplierPortalInviteEmailProps,
+} from "./templates/supplier-portal-invite";
 import SupplierQuoteRequestEmail, {
   type SupplierQuoteRequestEmailProps,
 } from "./templates/supplier-quote-request";
@@ -115,6 +121,26 @@ export const sendEmailChangedEmail = async (
     });
   } catch (error) {
     console.error("Error sending email-changed notice", error);
+  }
+};
+
+/** Tells an account that a passkey was added to it. */
+export const sendPasskeyAddedEmail = async (
+  to: string,
+  subject: string,
+  data: PasskeyAddedEmailProps,
+) => {
+  if (!isSmtpConfigured()) return;
+  const emailTemplate = await render(PasskeyAddedEmail(data));
+  try {
+    await getSmtpTransport().sendMail({
+      from: getSmtpFrom(),
+      to,
+      subject,
+      html: emailTemplate,
+    });
+  } catch (error) {
+    console.error("Error sending passkey-added notice", error);
   }
 };
 
@@ -258,6 +284,18 @@ export const sendSupplierQuoteRequestEmail = (
   } = {},
 ): Promise<EmailResult> =>
   sendHtmlAndText(to, subject, SupplierQuoteRequestEmail(data), options);
+
+/**
+ * Invites a supplier contact to the supplier portal, with the link where
+ * they choose a password. Replies go to the inviter. Throws on SMTP failure.
+ */
+export const sendSupplierPortalInviteEmail = (
+  to: string,
+  subject: string,
+  data: SupplierPortalInviteEmailProps,
+  options: { replyTo?: string } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierPortalInviteEmail(data), options);
 
 /**
  * Sends a purchase order to the supplier with its PDF attached. Replies go to

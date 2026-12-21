@@ -68,7 +68,8 @@ const messages = {
 			"verifyEmailSubject": "Verify your email for Margaya",
 			"passwordResetSubject": "Reset your Margaya password",
 			"changeEmailSubject": "Confirm your new email for Margaya",
-			"emailChangedSubject": "Your Margaya email address was changed"
+			"emailChangedSubject": "Your Margaya email address was changed",
+			"passkeyAddedSubject": "A passkey was added to your Margaya account"
 		},
 		"notification": {
 			"preview": "You have a new Margaya notification",
@@ -187,6 +188,24 @@ const messages = {
 			"howTo": "The link opens a page where you can fill in your prices, or say that you can't quote. You don't need an account.",
 			"expires": "The link works until {{date}}. It's meant for you only: anyone who has it can answer for your company.",
 			"footer": "You get this email because {{company}} has you as a supplier contact. If that isn't right, you can ignore it."
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} invites you to its supplier portal",
+			"preview": "Choose a password for the {{company}} supplier portal",
+			"title": "Your supplier portal at {{company}}",
+			"greeting": "Hello {{name}},",
+			"body": "{{company}} invites you to its supplier portal. There you see your purchase orders and requests for quote, confirm orders, send prices and download documents.",
+			"signInAs": "You sign in with {{email}}.",
+			"cta": "Choose your password",
+			"expires": "The link works until {{date}} and only once. If it ran out, ask your contact at {{company}} for a new one.",
+			"footer": "You get this email because {{company}} has you as a supplier contact. If that isn't right, you can ignore it."
+		},
+		"passkeyAdded": {
+			"preview": "A passkey was added to your Margaya account",
+			"title": "A passkey was added",
+			"body": "A new passkey can now sign in to your Margaya account without your password.",
+			"warning": "If you didn't add it, remove it in your account's security settings, change your password and tell your Margaya administrator.",
+			"footer": "Margaya security email"
 		}
 	},
 	az: {
@@ -253,7 +272,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya üçün e-poçt ünvanınızı təsdiqləyin",
 			"passwordResetSubject": "Margaya parolunuzu sıfırlayın",
 			"changeEmailSubject": "Margaya üçün yeni e-poçt ünvanınızı təsdiqləyin",
-			"emailChangedSubject": "Margaya e-poçt ünvanınız dəyişdirildi"
+			"emailChangedSubject": "Margaya e-poçt ünvanınız dəyişdirildi",
+			"passkeyAddedSubject": "Margaya hesabınıza giriş açarı əlavə edildi"
 		},
 		"notification": {
 			"preview": "Yeni Margaya bildirişiniz var",
@@ -372,6 +392,24 @@ const messages = {
 			"notesLabel": "Alıcının qeydi",
 			"preview": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir",
 			"subject": "{{company}}: {{number}} nömrəli qiymət sorğusu"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} sizi təchizatçı portalına dəvət edir",
+			"preview": "{{company}} təchizatçı portalı üçün parol seçin",
+			"title": "{{company}} şirkətində təchizatçı portalınız",
+			"greeting": "Salam, {{name}},",
+			"body": "{{company}} sizi təchizatçı portalına dəvət edir. Orada satınalma sifarişlərinizi və qiymət sorğularınızı görür, sifarişləri təsdiqləyir, qiymətləri göndərir və sənədləri endirirsiniz.",
+			"signInAs": "{{email}} ünvanı ilə daxil olursunuz.",
+			"cta": "Parolunuzu seçin",
+			"expires": "Keçid {{date}} tarixinə qədər və yalnız bir dəfə işləyir. Müddəti bitibsə, {{company}} şirkətindəki əlaqə şəxsinizdən yenisini istəyin.",
+			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya hesabınıza giriş açarı əlavə edildi",
+			"title": "Giriş açarı əlavə edildi",
+			"body": "İndi yeni giriş açarı ilə Margaya hesabınıza parolsuz daxil olmaq mümkündür.",
+			"warning": "Onu siz əlavə etməmisinizsə, hesabınızın təhlükəsizlik parametrlərindən silin, parolunuzu dəyişin və Margaya inzibatçınıza xəbər verin.",
+			"footer": "Margaya təhlükəsizlik məktubu"
 		}
 	},
 	de: {
@@ -438,7 +476,8 @@ const messages = {
 			"verifyEmailSubject": "Bestätige deine E-Mail-Adresse für Margaya",
 			"passwordResetSubject": "Setze dein Margaya-Passwort zurück",
 			"changeEmailSubject": "Bestätige deine neue E-Mail-Adresse für Margaya",
-			"emailChangedSubject": "Deine Margaya-E-Mail-Adresse wurde geändert"
+			"emailChangedSubject": "Deine Margaya-E-Mail-Adresse wurde geändert",
+			"passkeyAddedSubject": "Deinem Margaya-Konto wurde ein Passkey hinzugefügt"
 		},
 		"notification": {
 			"preview": "Du hast eine neue Margaya-Benachrichtigung",
@@ -557,6 +596,24 @@ const messages = {
 			"notesLabel": "Hinweis vom Einkauf",
 			"preview": "{{company}} bittet Sie um ein Angebot",
 			"subject": "Angebotsanfrage {{number}} von {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} lädt Sie zum Lieferantenportal ein",
+			"preview": "Legen Sie ein Passwort für das Lieferantenportal von {{company}} fest",
+			"title": "Ihr Lieferantenportal bei {{company}}",
+			"greeting": "Guten Tag {{name}},",
+			"body": "{{company}} lädt Sie zum Lieferantenportal ein. Dort sehen Sie Ihre Bestellungen und Angebotsanfragen, bestätigen Bestellungen, senden Preise und laden Dokumente herunter.",
+			"signInAs": "Sie melden sich mit {{email}} an.",
+			"cta": "Passwort festlegen",
+			"expires": "Der Link ist bis zum {{date}} und nur einmal gültig. Falls er abgelaufen ist, bitten Sie Ihre Kontaktperson bei {{company}} um einen neuen.",
+			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie sie ignorieren."
+		},
+		"passkeyAdded": {
+			"preview": "Deinem Margaya-Konto wurde ein Passkey hinzugefügt",
+			"title": "Ein Passkey wurde hinzugefügt",
+			"body": "Mit einem neuen Passkey kann man sich jetzt ohne dein Passwort bei deinem Margaya-Konto anmelden.",
+			"warning": "Wenn du ihn nicht hinzugefügt hast, entferne ihn in den Sicherheitseinstellungen deines Kontos, ändere dein Passwort und informiere deinen Margaya-Administrator.",
+			"footer": "Sicherheits-E-Mail von Margaya"
 		}
 	},
 	el: {
@@ -623,7 +680,8 @@ const messages = {
 			"verifyEmailSubject": "Επαληθεύστε το email σας για το Margaya",
 			"passwordResetSubject": "Επαναφορά του κωδικού πρόσβασης Margaya",
 			"changeEmailSubject": "Επιβεβαιώστε το νέο σας email για το Margaya",
-			"emailChangedSubject": "Η διεύθυνση email σας στο Margaya άλλαξε"
+			"emailChangedSubject": "Η διεύθυνση email σας στο Margaya άλλαξε",
+			"passkeyAddedSubject": "Προστέθηκε κλειδί πρόσβασης στον λογαριασμό σας Margaya"
 		},
 		"notification": {
 			"preview": "Έχετε μια νέα ειδοποίηση από το Margaya",
@@ -742,6 +800,24 @@ const messages = {
 			"notesLabel": "Σημείωση του αγοραστή",
 			"preview": "Η εταιρεία {{company}} σας ζητά προσφορά",
 			"subject": "Αίτημα προσφοράς {{number}} από {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "Η εταιρεία {{company}} σας προσκαλεί στην πύλη προμηθευτών της",
+			"preview": "Επιλέξτε κωδικό πρόσβασης για την πύλη προμηθευτών της εταιρείας {{company}}",
+			"title": "Η πύλη προμηθευτών σας στην εταιρεία {{company}}",
+			"greeting": "Γεια σας {{name}},",
+			"body": "Η εταιρεία {{company}} σας προσκαλεί στην πύλη προμηθευτών της. Εκεί βλέπετε τις παραγγελίες αγοράς και τα αιτήματα προσφοράς σας, επιβεβαιώνετε παραγγελίες, στέλνετε τιμές και κατεβάζετε έγγραφα.",
+			"signInAs": "Συνδέεστε με το {{email}}.",
+			"cta": "Επιλέξτε τον κωδικό πρόσβασής σας",
+			"expires": "Ο σύνδεσμος λειτουργεί έως {{date}} και μόνο μία φορά. Αν έληξε, ζητήστε νέο από την επαφή σας στην εταιρεία {{company}}.",
+			"footer": "Λαμβάνετε αυτό το email επειδή η εταιρεία {{company}} σας έχει ως επαφή προμηθευτή. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε."
+		},
+		"passkeyAdded": {
+			"preview": "Προστέθηκε κλειδί πρόσβασης στον λογαριασμό σας Margaya",
+			"title": "Προστέθηκε κλειδί πρόσβασης",
+			"body": "Ένα νέο κλειδί πρόσβασης μπορεί πλέον να συνδέεται στον λογαριασμό σας Margaya χωρίς τον κωδικό πρόσβασής σας.",
+			"warning": "Αν δεν το προσθέσατε εσείς, αφαιρέστε το από τις ρυθμίσεις ασφαλείας του λογαριασμού σας, αλλάξτε τον κωδικό πρόσβασής σας και ενημερώστε τον διαχειριστή του Margaya.",
+			"footer": "Email ασφαλείας του Margaya"
 		}
 	},
 	es: {
@@ -808,7 +884,8 @@ const messages = {
 			"verifyEmailSubject": "Verifica tu correo electrónico para Margaya",
 			"passwordResetSubject": "Restablece tu contraseña de Margaya",
 			"changeEmailSubject": "Confirma tu nuevo correo electrónico para Margaya",
-			"emailChangedSubject": "Se ha cambiado tu dirección de correo electrónico de Margaya"
+			"emailChangedSubject": "Se ha cambiado tu dirección de correo electrónico de Margaya",
+			"passkeyAddedSubject": "Se ha añadido una clave de acceso a tu cuenta de Margaya"
 		},
 		"notification": {
 			"preview": "Tienes una nueva notificación de Margaya",
@@ -937,6 +1014,24 @@ const messages = {
 			"notesLabel": "Nota del comprador",
 			"preview": "{{company}} le solicita una oferta",
 			"subject": "Solicitud de oferta {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} le invita a su portal de proveedores",
+			"preview": "Elija una contraseña para el portal de proveedores de {{company}}",
+			"title": "Su portal de proveedores en {{company}}",
+			"greeting": "Hola, {{name}}:",
+			"body": "{{company}} le invita a su portal de proveedores. En él puede ver sus pedidos de compra y solicitudes de oferta, confirmar pedidos, enviar precios y descargar documentos.",
+			"signInAs": "Inicie sesión con {{email}}.",
+			"cta": "Elegir su contraseña",
+			"expires": "El enlace funciona hasta el {{date}} y solo una vez. Si ha caducado, pida uno nuevo a su contacto en {{company}}.",
+			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo."
+		},
+		"passkeyAdded": {
+			"preview": "Se ha añadido una clave de acceso a tu cuenta de Margaya",
+			"title": "Se ha añadido una clave de acceso",
+			"body": "Una nueva clave de acceso ya puede iniciar sesión en tu cuenta de Margaya sin tu contraseña.",
+			"warning": "Si no la has añadido tú, quítala en los ajustes de seguridad de tu cuenta, cambia la contraseña y avisa al administrador de Margaya.",
+			"footer": "Correo de seguridad de Margaya"
 		}
 	},
 	fr: {
@@ -1003,7 +1098,8 @@ const messages = {
 			"verifyEmailSubject": "Vérifiez votre adresse e-mail pour Margaya",
 			"passwordResetSubject": "Réinitialisez votre mot de passe Margaya",
 			"changeEmailSubject": "Confirmez votre nouvelle adresse e-mail pour Margaya",
-			"emailChangedSubject": "Votre adresse e-mail Margaya a été modifiée"
+			"emailChangedSubject": "Votre adresse e-mail Margaya a été modifiée",
+			"passkeyAddedSubject": "Une clé d'accès a été ajoutée à votre compte Margaya"
 		},
 		"notification": {
 			"preview": "Vous avez une nouvelle notification Margaya",
@@ -1132,6 +1228,24 @@ const messages = {
 			"notesLabel": "Note de l'acheteur",
 			"preview": "{{company}} vous demande un devis",
 			"subject": "Demande de devis {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} vous invite sur son portail fournisseurs",
+			"preview": "Choisissez un mot de passe pour le portail fournisseurs de {{company}}",
+			"title": "Votre portail fournisseurs chez {{company}}",
+			"greeting": "Bonjour {{name}},",
+			"body": "{{company}} vous invite sur son portail fournisseurs. Vous y voyez vos commandes d'achat et vos demandes de devis, confirmez des commandes, envoyez des prix et téléchargez des documents.",
+			"signInAs": "Vous vous connectez avec {{email}}.",
+			"cta": "Choisir votre mot de passe",
+			"expires": "Le lien fonctionne jusqu'au {{date}} et une seule fois. S'il a expiré, demandez-en un nouveau à votre contact chez {{company}}.",
+			"footer": "Vous recevez cet e-mail parce que {{company}} vous a enregistré comme contact fournisseur. Si c'est une erreur, vous pouvez l'ignorer."
+		},
+		"passkeyAdded": {
+			"preview": "Une clé d'accès a été ajoutée à votre compte Margaya",
+			"title": "Une clé d'accès a été ajoutée",
+			"body": "Une nouvelle clé d'accès permet désormais de se connecter à votre compte Margaya sans votre mot de passe.",
+			"warning": "Si vous ne l'avez pas ajoutée, retirez-la dans les paramètres de sécurité de votre compte, changez votre mot de passe et prévenez votre administrateur Margaya.",
+			"footer": "E-mail de sécurité Margaya"
 		}
 	},
 	hi: {
@@ -1198,7 +1312,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya के लिए अपना ईमेल सत्यापित करें",
 			"passwordResetSubject": "अपना Margaya पासवर्ड रीसेट करें",
 			"changeEmailSubject": "Margaya के लिए अपने नए ईमेल की पुष्टि करें",
-			"emailChangedSubject": "आपका Margaya ईमेल पता बदल दिया गया है"
+			"emailChangedSubject": "आपका Margaya ईमेल पता बदल दिया गया है",
+			"passkeyAddedSubject": "आपके Margaya अकाउंट में एक पासकी जोड़ी गई"
 		},
 		"notification": {
 			"preview": "आपके लिए Margaya की एक नई सूचना है",
@@ -1317,6 +1432,24 @@ const messages = {
 			"notesLabel": "खरीदार की ओर से नोट",
 			"preview": "{{company}} की ओर से कोटेशन का अनुरोध",
 			"subject": "{{company}} की ओर से कोटेशन अनुरोध {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} आपको अपने सप्लायर पोर्टल पर आमंत्रित करता है",
+			"preview": "{{company}} के सप्लायर पोर्टल के लिए पासवर्ड चुनें",
+			"title": "{{company}} में आपका सप्लायर पोर्टल",
+			"greeting": "नमस्ते {{name}},",
+			"body": "{{company}} आपको अपने सप्लायर पोर्टल पर आमंत्रित करता है। वहाँ आप अपने खरीद ऑर्डर और कोटेशन अनुरोध देख सकते हैं, ऑर्डर की पुष्टि कर सकते हैं, कीमतें भेज सकते हैं और दस्तावेज़ डाउनलोड कर सकते हैं।",
+			"signInAs": "आप {{email}} से साइन इन करते हैं।",
+			"cta": "अपना पासवर्ड चुनें",
+			"expires": "यह लिंक {{date}} तक और केवल एक बार काम करता है। अगर इसकी अवधि समाप्त हो गई हो, तो {{company}} में अपने संपर्क से नया लिंक माँगें।",
+			"footer": "आपको यह ईमेल इसलिए मिला है क्योंकि {{company}} में आप सप्लायर संपर्क के रूप में दर्ज हैं। अगर यह सही नहीं है, तो आप इसे अनदेखा कर सकते हैं।"
+		},
+		"passkeyAdded": {
+			"preview": "आपके Margaya अकाउंट में एक पासकी जोड़ी गई",
+			"title": "एक पासकी जोड़ी गई",
+			"body": "अब एक नई पासकी से, आपके पासवर्ड के बिना, आपके Margaya अकाउंट में साइन इन किया जा सकता है।",
+			"warning": "अगर इसे आपने नहीं जोड़ा, तो इसे अपने अकाउंट की सुरक्षा सेटिंग्स में हटाएँ, अपना पासवर्ड बदलें और अपने Margaya एडमिन को बताएँ।",
+			"footer": "Margaya सुरक्षा ईमेल"
 		}
 	},
 	id: {
@@ -1383,7 +1516,8 @@ const messages = {
 			"verifyEmailSubject": "Verifikasi email Anda untuk Margaya",
 			"passwordResetSubject": "Reset kata sandi Margaya Anda",
 			"changeEmailSubject": "Konfirmasi email baru Anda untuk Margaya",
-			"emailChangedSubject": "Alamat email Margaya Anda telah diubah"
+			"emailChangedSubject": "Alamat email Margaya Anda telah diubah",
+			"passkeyAddedSubject": "Kunci sandi ditambahkan ke akun Margaya Anda"
 		},
 		"notification": {
 			"preview": "Anda punya notifikasi Margaya baru",
@@ -1492,6 +1626,24 @@ const messages = {
 			"notesLabel": "Catatan dari pembeli",
 			"preview": "{{company}} meminta penawaran harga dari Anda",
 			"subject": "Permintaan penawaran {{number}} dari {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} mengundang Anda ke portal pemasoknya",
+			"preview": "Pilih kata sandi untuk portal pemasok {{company}}",
+			"title": "Portal pemasok Anda di {{company}}",
+			"greeting": "Halo {{name}},",
+			"body": "{{company}} mengundang Anda ke portal pemasoknya. Di sana Anda dapat melihat pesanan pembelian dan permintaan penawaran, mengonfirmasi pesanan, mengirim harga, dan mengunduh dokumen.",
+			"signInAs": "Anda masuk dengan {{email}}.",
+			"cta": "Pilih kata sandi Anda",
+			"expires": "Tautan ini berlaku sampai {{date}} dan hanya sekali pakai. Jika sudah tidak berlaku, minta yang baru kepada kontak Anda di {{company}}.",
+			"footer": "Anda menerima email ini karena {{company}} mencatat Anda sebagai kontak pemasok. Jika itu tidak benar, abaikan saja email ini."
+		},
+		"passkeyAdded": {
+			"preview": "Kunci sandi ditambahkan ke akun Margaya Anda",
+			"title": "Kunci sandi ditambahkan",
+			"body": "Sebuah kunci sandi baru kini dapat digunakan untuk masuk ke akun Margaya Anda tanpa kata sandi.",
+			"warning": "Jika bukan Anda yang menambahkannya, hapus kunci sandi itu di pengaturan keamanan akun Anda, ubah kata sandi, dan beri tahu administrator Margaya Anda.",
+			"footer": "Email keamanan Margaya"
 		}
 	},
 	it: {
@@ -1558,7 +1710,8 @@ const messages = {
 			"verifyEmailSubject": "Verifica la tua email per Margaya",
 			"passwordResetSubject": "Reimposta la tua password Margaya",
 			"changeEmailSubject": "Conferma il tuo nuovo indirizzo email per Margaya",
-			"emailChangedSubject": "L'indirizzo email del tuo account Margaya è stato modificato"
+			"emailChangedSubject": "L'indirizzo email del tuo account Margaya è stato modificato",
+			"passkeyAddedSubject": "Una passkey è stata aggiunta al tuo account Margaya"
 		},
 		"notification": {
 			"preview": "Hai una nuova notifica da Margaya",
@@ -1687,6 +1840,24 @@ const messages = {
 			"notesLabel": "Nota dell'acquirente",
 			"preview": "{{company}} vi chiede un'offerta",
 			"subject": "Richiesta di offerta {{number}} da {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} vi invita al suo portale fornitori",
+			"preview": "Scegliete una password per il portale fornitori di {{company}}",
+			"title": "Il vostro portale fornitori di {{company}}",
+			"greeting": "Buongiorno {{name}},",
+			"body": "{{company}} vi invita al suo portale fornitori. Lì potete vedere gli ordini d'acquisto e le richieste di offerta, confermare gli ordini, inviare i prezzi e scaricare i documenti.",
+			"signInAs": "L'accesso avviene con {{email}}.",
+			"cta": "Scegliete la password",
+			"expires": "Il link è valido fino al {{date}} e può essere usato una sola volta. Se è scaduto, chiedetene uno nuovo al vostro contatto presso {{company}}.",
+			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla."
+		},
+		"passkeyAdded": {
+			"preview": "Una passkey è stata aggiunta al tuo account Margaya",
+			"title": "È stata aggiunta una passkey",
+			"body": "Ora una nuova passkey può accedere al tuo account Margaya senza la password.",
+			"warning": "Se non l'hai aggiunta tu, rimuovila nelle impostazioni di sicurezza del tuo account, cambia la password e avvisa l'amministratore di Margaya.",
+			"footer": "Email di sicurezza Margaya"
 		}
 	},
 	ja: {
@@ -1753,7 +1924,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya メールアドレスの確認",
 			"passwordResetSubject": "Margaya パスワードのリセット",
 			"changeEmailSubject": "Margaya 新しいメールアドレスの確認",
-			"emailChangedSubject": "Margaya のメールアドレスが変更されました"
+			"emailChangedSubject": "Margaya のメールアドレスが変更されました",
+			"passkeyAddedSubject": "Margaya アカウントにパスキーが追加されました"
 		},
 		"notification": {
 			"preview": "Margaya の新しい通知",
@@ -1862,6 +2034,24 @@ const messages = {
 			"notesLabel": "購買担当者からの連絡事項",
 			"preview": "{{company}} よりお見積りのご依頼",
 			"subject": "見積依頼 {{number}}（{{company}}）"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} から仕入先ポータルへの招待が届いています",
+			"preview": "{{company}} の仕入先ポータルのパスワードを設定してください",
+			"title": "{{company}} の仕入先ポータル",
+			"greeting": "{{name}} 様",
+			"body": "{{company}} から仕入先ポータルに招待されました。ポータルでは、発注書と見積依頼の確認、注文の確認、価格の送信、書類のダウンロードができます。",
+			"signInAs": "サインインには {{email}} を使います。",
+			"cta": "パスワードを設定",
+			"expires": "リンクの有効期限は {{date}} で、1 回だけ使えます。期限が切れた場合は、{{company}} の担当者に新しいリンクを依頼してください。",
+			"footer": "このメールは、{{company}} が仕入先の担当者としてあなたを登録しているため送信されました。お心当たりがない場合は、無視していただいてかまいません。"
+		},
+		"passkeyAdded": {
+			"preview": "Margaya アカウントにパスキーが追加されました",
+			"title": "パスキーが追加されました",
+			"body": "新しいパスキーを使って、パスワードなしで Margaya アカウントにサインインできるようになりました。",
+			"warning": "追加した覚えがない場合は、アカウントのセキュリティ設定でそのパスキーを削除し、パスワードを変更して、Margaya の管理者に連絡してください。",
+			"footer": "Margaya セキュリティメール"
 		}
 	},
 	ko: {
@@ -1928,7 +2118,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya 이메일 주소 인증",
 			"passwordResetSubject": "Margaya 비밀번호 재설정",
 			"changeEmailSubject": "Margaya 새 이메일 주소 확인",
-			"emailChangedSubject": "Margaya 이메일 주소가 변경되었습니다"
+			"emailChangedSubject": "Margaya 이메일 주소가 변경되었습니다",
+			"passkeyAddedSubject": "Margaya 계정에 패스키가 추가되었습니다"
 		},
 		"notification": {
 			"preview": "새 Margaya 알림이 있습니다",
@@ -2037,6 +2228,24 @@ const messages = {
 			"notesLabel": "구매 담당자의 메모",
 			"preview": "{{company}}에서 견적을 요청드립니다",
 			"subject": "[{{company}}] 견적 요청 {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}}에서 공급업체 포털에 초대합니다",
+			"preview": "{{company}} 공급업체 포털의 비밀번호를 설정하세요",
+			"title": "{{company}} 공급업체 포털",
+			"greeting": "안녕하세요, {{name}} 님.",
+			"body": "{{company}}에서 공급업체 포털에 초대합니다. 포털에서 발주서와 견적 요청을 보고, 발주를 확인하고, 가격을 보내고, 문서를 다운로드할 수 있습니다.",
+			"signInAs": "{{email}}(으)로 로그인합니다.",
+			"cta": "비밀번호 설정",
+			"expires": "링크는 {{date}}까지 한 번만 사용할 수 있습니다. 만료되었다면 {{company}} 담당자에게 새 링크를 요청하세요.",
+			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 받았습니다. 해당 사항이 없다면 무시하셔도 됩니다."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya 계정에 패스키가 추가되었습니다",
+			"title": "패스키가 추가되었습니다",
+			"body": "이제 새 패스키로 비밀번호 없이 Margaya 계정에 로그인할 수 있습니다.",
+			"warning": "직접 추가하지 않으셨다면 계정의 보안 설정에서 해당 패스키를 제거하고, 비밀번호를 변경한 다음 Margaya 관리자에게 알리세요.",
+			"footer": "Margaya 보안 이메일"
 		}
 	},
 	mk: {
@@ -2103,7 +2312,8 @@ const messages = {
 			"verifyEmailSubject": "Потврди ја својата е-пошта за Margaya",
 			"passwordResetSubject": "Ресетирај ја лозинката за Margaya",
 			"changeEmailSubject": "Потврди ја новата е-пошта за Margaya",
-			"emailChangedSubject": "Твојата адреса на е-пошта во Margaya е променета"
+			"emailChangedSubject": "Твојата адреса на е-пошта во Margaya е променета",
+			"passkeyAddedSubject": "На твојата сметка во Margaya е додаден клуч за пристап"
 		},
 		"notification": {
 			"preview": "Имаш ново известување од Margaya",
@@ -2222,6 +2432,24 @@ const messages = {
 			"notesLabel": "Забелешка од купувачот",
 			"preview": "{{company}} бара понуда од Вас",
 			"subject": "Барање за понуда {{number}} од {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} Ве кани на својот портал за добавувачи",
+			"preview": "Изберете лозинка за порталот за добавувачи на {{company}}",
+			"title": "Вашиот портал за добавувачи кај {{company}}",
+			"greeting": "Здраво {{name}},",
+			"body": "{{company}} Ве кани на својот портал за добавувачи. Таму ги гледате Вашите нарачки за набавка и барања за понуда, потврдувате нарачки, испраќате цени и преземате документи.",
+			"signInAs": "Се најавувате со {{email}}.",
+			"cta": "Изберете ја Вашата лозинка",
+			"expires": "Врската важи до {{date}} и може да се користи само еднаш. Ако е истечена, побарајте нова од Вашиот контакт во {{company}}.",
+			"footer": "Ја добивате оваа порака затоа што {{company}} Ве има како контакт кај добавувач. Ако тоа не е точно, можете да ја игнорирате."
+		},
+		"passkeyAdded": {
+			"preview": "На твојата сметка во Margaya е додаден клуч за пристап",
+			"title": "Додаден е клуч за пристап",
+			"body": "Отсега со нов клуч за пристап може да се најави на твојата сметка во Margaya без лозинка.",
+			"warning": "Ако не го додаде ти, отстрани го во безбедносните поставки на сметката, смени ја лозинката и извести го администраторот на Margaya.",
+			"footer": "Безбедносна е-порака од Margaya"
 		}
 	},
 	nl: {
@@ -2288,7 +2516,8 @@ const messages = {
 			"verifyEmailSubject": "Verifieer je e-mailadres voor Margaya",
 			"passwordResetSubject": "Stel je Margaya-wachtwoord opnieuw in",
 			"changeEmailSubject": "Bevestig je nieuwe e-mailadres voor Margaya",
-			"emailChangedSubject": "Je Margaya-e-mailadres is gewijzigd"
+			"emailChangedSubject": "Je Margaya-e-mailadres is gewijzigd",
+			"passkeyAddedSubject": "Er is een passkey toegevoegd aan je Margaya-account"
 		},
 		"notification": {
 			"preview": "Je hebt een nieuwe melding van Margaya",
@@ -2407,6 +2636,24 @@ const messages = {
 			"notesLabel": "Opmerking van de inkoper",
 			"preview": "{{company}} vraagt u om een offerte",
 			"subject": "Offerteaanvraag {{number}} van {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} nodigt u uit voor het leveranciersportaal",
+			"preview": "Kies een wachtwoord voor het leveranciersportaal van {{company}}",
+			"title": "Uw leveranciersportaal bij {{company}}",
+			"greeting": "Beste {{name}},",
+			"body": "{{company}} nodigt u uit voor het leveranciersportaal. Daar ziet u uw inkooporders en offerteaanvragen, bevestigt u orders, stuurt u prijzen en downloadt u documenten.",
+			"signInAs": "U logt in met {{email}}.",
+			"cta": "Kies uw wachtwoord",
+			"expires": "De link werkt tot {{date}} en maar één keer. Is hij verlopen, vraag dan uw contactpersoon bij {{company}} om een nieuwe.",
+			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren."
+		},
+		"passkeyAdded": {
+			"preview": "Er is een passkey toegevoegd aan je Margaya-account",
+			"title": "Er is een passkey toegevoegd",
+			"body": "Met een nieuwe passkey kan nu zonder je wachtwoord worden ingelogd op je Margaya-account.",
+			"warning": "Heb je deze passkey niet zelf toegevoegd? Verwijder hem dan in de beveiligingsinstellingen van je account, wijzig je wachtwoord en laat het je Margaya-beheerder weten.",
+			"footer": "Beveiligingsmail van Margaya"
 		}
 	},
 	pl: {
@@ -2473,7 +2720,8 @@ const messages = {
 			"verifyEmailSubject": "Zweryfikuj swój adres e-mail w Margaya",
 			"passwordResetSubject": "Zresetuj hasło do Margaya",
 			"changeEmailSubject": "Potwierdź nowy adres e-mail w Margaya",
-			"emailChangedSubject": "Adres e-mail Twojego konta Margaya został zmieniony"
+			"emailChangedSubject": "Adres e-mail Twojego konta Margaya został zmieniony",
+			"passkeyAddedSubject": "Do Twojego konta Margaya dodano klucz dostępu"
 		},
 		"notification": {
 			"preview": "Masz nowe powiadomienie w aplikacji Margaya",
@@ -2612,6 +2860,24 @@ const messages = {
 			"notesLabel": "Uwaga od zamawiającego",
 			"preview": "Firma {{company}} prosi Państwa o ofertę",
 			"subject": "Zapytanie ofertowe {{number}} od firmy {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "Firma {{company}} zaprasza Państwa do swojego portalu dostawcy",
+			"preview": "Prosimy wybrać hasło do portalu dostawcy firmy {{company}}",
+			"title": "Państwa portal dostawcy w firmie {{company}}",
+			"greeting": "Dzień dobry, {{name}},",
+			"body": "Firma {{company}} zaprasza Państwa do swojego portalu dostawcy. Widać w nim Państwa zamówienia zakupu i zapytania ofertowe; można tam potwierdzać zamówienia, wysyłać ceny i pobierać dokumenty.",
+			"signInAs": "Logowanie odbywa się adresem {{email}}.",
+			"cta": "Wybierz hasło",
+			"expires": "Link działa do {{date}} i tylko raz. Jeśli wygasł, prosimy poprosić osobę kontaktową w firmie {{company}} o nowy.",
+			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować."
+		},
+		"passkeyAdded": {
+			"preview": "Do Twojego konta Margaya dodano klucz dostępu",
+			"title": "Dodano klucz dostępu",
+			"body": "Nowym kluczem dostępu można się teraz zalogować na Twoje konto Margaya bez hasła.",
+			"warning": "Jeśli to nie Ty go dodałeś lub dodałaś, usuń go w ustawieniach zabezpieczeń konta, zmień hasło i powiadom administratora Margaya.",
+			"footer": "E-mail dotyczący bezpieczeństwa Margaya"
 		}
 	},
 	pt: {
@@ -2678,7 +2944,8 @@ const messages = {
 			"verifyEmailSubject": "Verifique seu e-mail para o Margaya",
 			"passwordResetSubject": "Redefina sua senha do Margaya",
 			"changeEmailSubject": "Confirme seu novo e-mail para o Margaya",
-			"emailChangedSubject": "Seu endereço de e-mail do Margaya foi alterado"
+			"emailChangedSubject": "Seu endereço de e-mail do Margaya foi alterado",
+			"passkeyAddedSubject": "Uma chave de acesso foi adicionada à sua conta do Margaya"
 		},
 		"notification": {
 			"preview": "Você tem uma nova notificação do Margaya",
@@ -2807,6 +3074,24 @@ const messages = {
 			"notesLabel": "Observação do comprador",
 			"preview": "{{company}} solicita uma cotação à sua empresa",
 			"subject": "Solicitação de cotação {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} convida você para o portal do fornecedor",
+			"preview": "Escolha uma senha para o portal do fornecedor de {{company}}",
+			"title": "Seu portal do fornecedor em {{company}}",
+			"greeting": "Olá, {{name}},",
+			"body": "{{company}} convida você para o portal do fornecedor. Nele você vê seus pedidos de compra e solicitações de cotação, confirma pedidos, envia preços e baixa documentos.",
+			"signInAs": "Você entra com {{email}}.",
+			"cta": "Escolher sua senha",
+			"expires": "O link funciona até {{date}} e só uma vez. Se ele expirou, peça um novo ao seu contato em {{company}}.",
+			"footer": "Você recebeu este e-mail porque {{company}} tem você como contato de fornecedor. Se isso não estiver certo, pode ignorá-lo."
+		},
+		"passkeyAdded": {
+			"preview": "Uma chave de acesso foi adicionada à sua conta do Margaya",
+			"title": "Uma chave de acesso foi adicionada",
+			"body": "Uma nova chave de acesso agora pode entrar na sua conta do Margaya sem a sua senha.",
+			"warning": "Se não foi você que a adicionou, remova-a nas configurações de segurança da sua conta, troque sua senha e avise o administrador do Margaya.",
+			"footer": "E-mail de segurança do Margaya"
 		}
 	},
 	ru: {
@@ -2873,7 +3158,8 @@ const messages = {
 			"verifyEmailSubject": "Подтвердите адрес электронной почты для Margaya",
 			"passwordResetSubject": "Сброс пароля Margaya",
 			"changeEmailSubject": "Подтвердите новый адрес электронной почты для Margaya",
-			"emailChangedSubject": "Адрес электронной почты в Margaya изменён"
+			"emailChangedSubject": "Адрес электронной почты в Margaya изменён",
+			"passkeyAddedSubject": "В ваш аккаунт Margaya добавлен ключ доступа"
 		},
 		"notification": {
 			"preview": "У вас новое уведомление Margaya",
@@ -3012,6 +3298,24 @@ const messages = {
 			"notesLabel": "Примечание от покупателя",
 			"preview": "Компания {{company}} просит вас прислать коммерческое предложение",
 			"subject": "Запрос цен {{number}} от компании {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} приглашает вас на свой портал поставщика",
+			"preview": "Придумайте пароль для портала поставщика {{company}}",
+			"title": "Ваш портал поставщика {{company}}",
+			"greeting": "Здравствуйте, {{name}}!",
+			"body": "{{company}} приглашает вас на свой портал поставщика. Там вы видите заказы и запросы цен, подтверждаете заказы, отправляете цены и скачиваете документы.",
+			"signInAs": "Для входа используйте {{email}}.",
+			"cta": "Придумать пароль",
+			"expires": "Ссылка действует до {{date}} и срабатывает только один раз. Если срок истёк, попросите новую у своего контактного лица в {{company}}.",
+			"footer": "Вы получили это письмо, потому что указаны в {{company}} как контакт поставщика. Если это ошибка, просто проигнорируйте письмо."
+		},
+		"passkeyAdded": {
+			"preview": "В ваш аккаунт Margaya добавлен ключ доступа",
+			"title": "Добавлен ключ доступа",
+			"body": "Теперь в ваш аккаунт Margaya можно войти с новым ключом доступа, без пароля.",
+			"warning": "Если вы его не добавляли, удалите его в настройках безопасности аккаунта, смените пароль и сообщите администратору Margaya.",
+			"footer": "Уведомление безопасности Margaya"
 		}
 	},
 	tr: {
@@ -3078,7 +3382,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya için e-posta adresinizi doğrulayın",
 			"passwordResetSubject": "Margaya parolanızı sıfırlayın",
 			"changeEmailSubject": "Margaya için yeni e-posta adresinizi onaylayın",
-			"emailChangedSubject": "Margaya e-posta adresiniz değiştirildi"
+			"emailChangedSubject": "Margaya e-posta adresiniz değiştirildi",
+			"passkeyAddedSubject": "Margaya hesabınıza bir geçiş anahtarı eklendi"
 		},
 		"notification": {
 			"preview": "Yeni bir Margaya bildiriminiz var",
@@ -3197,6 +3502,24 @@ const messages = {
 			"notesLabel": "Satın almacının notu",
 			"preview": "{{company}} sizden teklif rica ediyor",
 			"subject": "Teklif talebi {{number}} – {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} sizi tedarikçi portalına davet ediyor",
+			"preview": "{{company}} tedarikçi portalı için bir parola seçin",
+			"title": "{{company}} tedarikçi portalınız",
+			"greeting": "Merhaba {{name}},",
+			"body": "{{company}} sizi tedarikçi portalına davet ediyor. Orada satın alma siparişlerinizi ve teklif taleplerinizi görür, siparişleri teyit eder, fiyat gönderir ve belge indirirsiniz.",
+			"signInAs": "{{email}} adresiyle giriş yaparsınız.",
+			"cta": "Parolanızı seçin",
+			"expires": "Bağlantı {{date}} tarihine kadar ve yalnızca bir kez çalışır. Süresi dolduysa {{company}} şirketindeki ilgili kişiden yenisini isteyin.",
+			"footer": "Bu e-postayı, {{company}} sizi tedarikçi ilgili kişisi olarak kaydettiği için alıyorsunuz. Bu doğru değilse e-postayı yok sayabilirsiniz."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya hesabınıza bir geçiş anahtarı eklendi",
+			"title": "Bir geçiş anahtarı eklendi",
+			"body": "Yeni bir geçiş anahtarıyla artık Margaya hesabınıza parolanız olmadan giriş yapılabilir.",
+			"warning": "Bunu siz eklemediyseniz geçiş anahtarını hesabınızın güvenlik ayarlarından kaldırın, parolanızı değiştirin ve Margaya yöneticinize haber verin.",
+			"footer": "Margaya güvenlik e-postası"
 		}
 	},
 	uk: {
@@ -3263,7 +3586,8 @@ const messages = {
 			"verifyEmailSubject": "Підтвердьте адресу електронної пошти для Margaya",
 			"passwordResetSubject": "Скидання пароля Margaya",
 			"changeEmailSubject": "Підтвердьте нову адресу електронної пошти для Margaya",
-			"emailChangedSubject": "Адресу електронної пошти в Margaya змінено"
+			"emailChangedSubject": "Адресу електронної пошти в Margaya змінено",
+			"passkeyAddedSubject": "До вашого облікового запису Margaya додано ключ доступу"
 		},
 		"notification": {
 			"preview": "У вас нове сповіщення Margaya",
@@ -3402,6 +3726,24 @@ const messages = {
 			"notesLabel": "Примітка від покупця",
 			"preview": "Компанія {{company}} просить вас надати комерційну пропозицію",
 			"subject": "Запит комерційної пропозиції {{number}} від {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} запрошує вас на свій портал постачальників",
+			"preview": "Виберіть пароль для порталу постачальників {{company}}",
+			"title": "Ваш портал постачальника в {{company}}",
+			"greeting": "Вітаємо, {{name}}!",
+			"body": "{{company}} запрошує вас на свій портал постачальників. Там ви бачите свої замовлення на закупівлю й запити пропозицій, підтверджуєте замовлення, надсилаєте ціни й завантажуєте документи.",
+			"signInAs": "Для входу використовуйте {{email}}.",
+			"cta": "Вибрати пароль",
+			"expires": "Посилання діє до {{date}} і лише один раз. Якщо термін минув, попросіть нове у своєї контактної особи в {{company}}.",
+			"footer": "Ви отримали цей лист, бо {{company}} має вас серед контактів постачальника. Якщо це помилка, просто проігноруйте його."
+		},
+		"passkeyAdded": {
+			"preview": "До вашого облікового запису Margaya додано ключ доступу",
+			"title": "Додано ключ доступу",
+			"body": "Відтепер у ваш обліковий запис Margaya можна ввійти з новим ключем доступу, без пароля.",
+			"warning": "Якщо ви його не додавали, видаліть його в налаштуваннях безпеки облікового запису, змініть пароль і повідомте адміністратора Margaya.",
+			"footer": "Сповіщення безпеки Margaya"
 		}
 	},
 	vi: {
@@ -3468,7 +3810,8 @@ const messages = {
 			"verifyEmailSubject": "Xác minh email của bạn cho Margaya",
 			"passwordResetSubject": "Đặt lại mật khẩu Margaya của bạn",
 			"changeEmailSubject": "Xác nhận địa chỉ email mới cho Margaya",
-			"emailChangedSubject": "Địa chỉ email Margaya của bạn đã được thay đổi"
+			"emailChangedSubject": "Địa chỉ email Margaya của bạn đã được thay đổi",
+			"passkeyAddedSubject": "Một khóa truy cập đã được thêm vào tài khoản Margaya của bạn"
 		},
 		"notification": {
 			"preview": "Bạn có thông báo mới từ Margaya",
@@ -3577,6 +3920,24 @@ const messages = {
 			"notesLabel": "Ghi chú của bên mua",
 			"preview": "{{company}} kính đề nghị Quý công ty báo giá",
 			"subject": "Yêu cầu báo giá {{number}} từ {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} mời bạn vào cổng nhà cung cấp",
+			"preview": "Chọn mật khẩu cho cổng nhà cung cấp của {{company}}",
+			"title": "Cổng nhà cung cấp của bạn tại {{company}}",
+			"greeting": "Xin chào {{name}},",
+			"body": "{{company}} mời bạn vào cổng nhà cung cấp. Tại đó bạn có thể xem đơn mua hàng và yêu cầu báo giá, xác nhận đơn hàng, gửi giá và tải tài liệu.",
+			"signInAs": "Bạn đăng nhập bằng {{email}}.",
+			"cta": "Chọn mật khẩu",
+			"expires": "Liên kết có hiệu lực đến {{date}} và chỉ dùng được một lần. Nếu liên kết đã hết hạn, hãy xin người liên hệ của bạn tại {{company}} một liên kết mới.",
+			"footer": "Bạn nhận được email này vì {{company}} ghi nhận bạn là người liên hệ của nhà cung cấp. Nếu không đúng, bạn có thể bỏ qua."
+		},
+		"passkeyAdded": {
+			"preview": "Một khóa truy cập đã được thêm vào tài khoản Margaya của bạn",
+			"title": "Đã thêm một khóa truy cập",
+			"body": "Giờ đây có thể dùng một khóa truy cập mới để đăng nhập vào tài khoản Margaya của bạn mà không cần mật khẩu.",
+			"warning": "Nếu bạn không thêm khóa này, hãy gỡ nó trong cài đặt bảo mật của tài khoản, đổi mật khẩu và báo cho quản trị viên Margaya của bạn.",
+			"footer": "Email bảo mật Margaya"
 		}
 	},
 	zh: {
@@ -3643,7 +4004,8 @@ const messages = {
 			"verifyEmailSubject": "验证你的 Margaya 邮箱地址",
 			"passwordResetSubject": "重置你的 Margaya 密码",
 			"changeEmailSubject": "确认你的 Margaya 新邮箱地址",
-			"emailChangedSubject": "你的 Margaya 邮箱地址已更改"
+			"emailChangedSubject": "你的 Margaya 邮箱地址已更改",
+			"passkeyAddedSubject": "你的 Margaya 账户已添加通行密钥"
 		},
 		"notification": {
 			"preview": "你有一条新的 Margaya 通知",
@@ -3752,6 +4114,24 @@ const messages = {
 			"notesLabel": "采购方备注",
 			"preview": "{{company}} 诚邀贵公司报价",
 			"subject": "来自 {{company}} 的询价单 {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} 邀请你使用其供应商门户",
+			"preview": "为 {{company}} 供应商门户设置密码",
+			"title": "你在 {{company}} 的供应商门户",
+			"greeting": "{{name}}，你好！",
+			"body": "{{company}} 邀请你使用其供应商门户。你可以在门户中查看采购订单和询价单、确认订单、提交报价以及下载文件。",
+			"signInAs": "你的登录邮箱为 {{email}}。",
+			"cta": "设置密码",
+			"expires": "此链接在 {{date}} 之前有效，且只能使用一次。如果链接已失效，请向你在 {{company}} 的联系人索取新链接。",
+			"footer": "你收到此邮件，是因为 {{company}} 将你登记为供应商联系人。如果信息有误，可以忽略此邮件。"
+		},
+		"passkeyAdded": {
+			"preview": "你的 Margaya 账户已添加通行密钥",
+			"title": "已添加通行密钥",
+			"body": "现在可以使用一个新的通行密钥登录你的 Margaya 账户，无需密码。",
+			"warning": "如果不是你添加的，请在账户的安全设置中将其移除，更改密码，并告知你的 Margaya 管理员。",
+			"footer": "Margaya 安全邮件"
 		}
 	},
 } satisfies Record<EmailLocale, object>;
@@ -3904,6 +4284,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Approve supplier {{supplierNumber}} {{supplierName}}",
 					"content": "A supplier was sent for approval. Approve or reject it."
+				},
+				"tool_overdue": {
+					"title": "Tool not back yet: {{toolNumber}} {{toolName}}",
+					"content": "It was due back at the crib and is still checked out.",
+					"open": "Open the tool"
+				},
+				"document_to_read": {
+					"title": "Please read: {{number}} {{title}} (revision {{revision}})",
+					"content": "Open the document, read it, then press “I have read it”."
+				},
+				"risk_review_due": {
+					"title": "Risk review due: {{number}} {{title}}",
+					"content": "Review the risk's scores and actions, then set the next review date."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} answered {{scarNumber}}",
+					"content": "Read the answer, then accept it or send it back."
 				}
 			},
 			"reminderLeadTime": {
@@ -4100,6 +4497,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "{{supplierNumber}} {{supplierName}} təchizatçısını təsdiqləyin",
 					"content": "Təchizatçı təsdiqə göndərildi. Onu təsdiqləyin və ya rədd edin."
+				},
+				"tool_overdue": {
+					"title": "Alət hələ qaytarılmayıb: {{toolNumber}} {{toolName}}",
+					"content": "Alət anbarına qaytarılma vaxtı çatıb, lakin hələ də götürülmüş sayılır.",
+					"open": "Aləti aç"
+				},
+				"document_to_read": {
+					"title": "Oxuyun: {{number}} {{title}} ({{revision}} reviziyası)",
+					"content": "Sənədi açın, oxuyun, sonra “Oxudum” düyməsini basın."
+				},
+				"risk_review_due": {
+					"title": "Riski nəzərdən keçirmə vaxtıdır: {{number}} {{title}}",
+					"content": "Riskin qiymətlərini və tədbirlərini nəzərdən keçirin, sonra növbəti baxış tarixini təyin edin."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} cavab verdi: {{scarNumber}}",
+					"content": "Cavabı oxuyun, sonra qəbul edin və ya geri göndərin."
 				}
 			},
 			"reminderLeadTime": {
@@ -4296,6 +4710,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Lieferant {{supplierNumber}} {{supplierName}} genehmigen",
 					"content": "Ein Lieferant wurde zur Genehmigung eingereicht. Genehmige oder lehne ihn ab."
+				},
+				"tool_overdue": {
+					"title": "Werkzeug noch nicht zurück: {{toolNumber}} {{toolName}}",
+					"content": "Es sollte zurück in der Werkzeugausgabe sein und ist noch ausgegeben.",
+					"open": "Werkzeug öffnen"
+				},
+				"document_to_read": {
+					"title": "Bitte lesen: {{number}} {{title}} (Revision {{revision}})",
+					"content": "Öffne das Dokument, lies es und klicke dann auf „Ich habe es gelesen“."
+				},
+				"risk_review_due": {
+					"title": "Risikoüberprüfung fällig: {{number}} {{title}}",
+					"content": "Überprüfe die Bewertungen und Maßnahmen des Risikos und lege dann das nächste Überprüfungsdatum fest."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} hat {{scarNumber}} beantwortet",
+					"content": "Lies die Antwort und nimm sie an oder schicke sie zurück."
 				}
 			},
 			"reminderLeadTime": {
@@ -4492,6 +4923,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Εγκρίνετε τον προμηθευτή {{supplierNumber}} {{supplierName}}",
 					"content": "Ένας προμηθευτής στάλθηκε για έγκριση. Εγκρίνετε ή απορρίψτε τον."
+				},
+				"tool_overdue": {
+					"title": "Εργαλείο που δεν επιστράφηκε ακόμη: {{toolNumber}} {{toolName}}",
+					"content": "Έπρεπε να έχει επιστραφεί στην εργαλειοθήκη και είναι ακόμη χορηγημένο.",
+					"open": "Άνοιγμα του εργαλείου"
+				},
+				"document_to_read": {
+					"title": "Διαβάστε: {{number}} {{title}} (αναθεώρηση {{revision}})",
+					"content": "Ανοίξτε το έγγραφο, διαβάστε το και μετά πατήστε «Επισήμανση ως αναγνωσμένου»."
+				},
+				"risk_review_due": {
+					"title": "Κίνδυνος προς επανεξέταση: {{number}} {{title}}",
+					"content": "Επανεξετάστε τις βαθμολογίες και τις ενέργειες του κινδύνου και μετά ορίστε την επόμενη ημερομηνία επανεξέτασης."
+				},
+				"scar_answered": {
+					"title": "Ο προμηθευτής {{supplierName}} απάντησε στο {{scarNumber}}",
+					"content": "Διαβάστε την απάντηση και μετά αποδεχτείτε την ή επιστρέψτε την."
 				}
 			},
 			"reminderLeadTime": {
@@ -4691,6 +5139,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Aprobar el proveedor {{supplierNumber}} {{supplierName}}",
 					"content": "Se ha enviado un proveedor para su aprobación. Apruébalo o recházalo."
+				},
+				"tool_overdue": {
+					"title": "Herramienta sin devolver: {{toolNumber}} {{toolName}}",
+					"content": "Tenía que volver al almacén de herramientas y sigue prestada.",
+					"open": "Abrir la herramienta"
+				},
+				"document_to_read": {
+					"title": "Lectura pendiente: {{number}} {{title}} (revisión {{revision}})",
+					"content": "Abre el documento, léelo y luego pulsa «Lo he leído»."
+				},
+				"risk_review_due": {
+					"title": "Revisión de riesgo pendiente: {{number}} {{title}}",
+					"content": "Revisa las puntuaciones y acciones del riesgo y fija la fecha de la próxima revisión."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ha respondido a {{scarNumber}}",
+					"content": "Lee la respuesta y acéptala o devuélvela."
 				}
 			},
 			"reminderLeadTime": {
@@ -4893,6 +5358,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Approuver le fournisseur {{supplierNumber}} {{supplierName}}",
 					"content": "Un fournisseur a été soumis à approbation. Approuvez-le ou refusez-le."
+				},
+				"tool_overdue": {
+					"title": "Outil pas encore rendu : {{toolNumber}} {{toolName}}",
+					"content": "Il devait revenir au magasin d'outils et est toujours sorti.",
+					"open": "Ouvrir l'outil"
+				},
+				"document_to_read": {
+					"title": "À lire : {{number}} {{title}} (révision {{revision}})",
+					"content": "Ouvrez le document, lisez-le, puis appuyez sur « Je l'ai lu »."
+				},
+				"risk_review_due": {
+					"title": "Revue de risque à faire : {{number}} {{title}}",
+					"content": "Revoyez l'évaluation et les actions du risque, puis fixez la date de la prochaine revue."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} a répondu à {{scarNumber}}",
+					"content": "Lisez la réponse, puis acceptez-la ou renvoyez-la."
 				}
 			},
 			"reminderLeadTime": {
@@ -5092,6 +5574,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "सप्लायर {{supplierNumber}} {{supplierName}} को स्वीकृत करें",
 					"content": "एक सप्लायर स्वीकृति के लिए भेजा गया। उसे स्वीकृत या अस्वीकार करें।"
+				},
+				"tool_overdue": {
+					"title": "टूल अभी वापस नहीं आया: {{toolNumber}} {{toolName}}",
+					"content": "इसे टूल क्रिब में वापस आना था और यह अब भी जारी है।",
+					"open": "टूल खोलें"
+				},
+				"document_to_read": {
+					"title": "कृपया पढ़ें: {{number}} {{title}} (संशोधन {{revision}})",
+					"content": "दस्तावेज़ खोलें, उसे पढ़ें, फिर “मैंने पढ़ लिया” दबाएँ।"
+				},
+				"risk_review_due": {
+					"title": "जोखिम की समीक्षा का समय: {{number}} {{title}}",
+					"content": "जोखिम के स्कोर और कार्रवाइयों की समीक्षा करें, फिर अगली समीक्षा की तारीख तय करें।"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ने {{scarNumber}} का जवाब दिया",
+					"content": "जवाब पढ़ें, फिर उसे स्वीकार करें या वापस भेजें।"
 				}
 			},
 			"reminderLeadTime": {
@@ -5285,6 +5784,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Setujui pemasok {{supplierNumber}} {{supplierName}}",
 					"content": "Seorang pemasok telah diajukan untuk disetujui. Setujui atau tolak."
+				},
+				"tool_overdue": {
+					"title": "Perkakas belum kembali: {{toolNumber}} {{toolName}}",
+					"content": "Perkakas ini sudah waktunya kembali ke gudang perkakas, tetapi masih dipinjam.",
+					"open": "Buka perkakas"
+				},
+				"document_to_read": {
+					"title": "Harap dibaca: {{number}} {{title}} (revisi {{revision}})",
+					"content": "Buka dokumennya, baca, lalu tekan “Saya sudah membacanya”."
+				},
+				"risk_review_due": {
+					"title": "Saatnya meninjau risiko: {{number}} {{title}}",
+					"content": "Tinjau nilai dan tindakan risiko, lalu tetapkan tanggal tinjauan berikutnya."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} menjawab {{scarNumber}}",
+					"content": "Baca jawabannya, lalu terima atau kirim kembali."
 				}
 			},
 			"reminderLeadTime": {
@@ -5481,6 +5997,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Approva il fornitore {{supplierNumber}} {{supplierName}}",
 					"content": "Un fornitore è stato inviato per l'approvazione. Approvalo o rifiutalo."
+				},
+				"tool_overdue": {
+					"title": "Attrezzatura non ancora restituita: {{toolNumber}} {{toolName}}",
+					"content": "Doveva tornare in attrezzeria e risulta ancora in prestito.",
+					"open": "Apri l'attrezzatura"
+				},
+				"document_to_read": {
+					"title": "Da leggere: {{number}} {{title}} (revisione {{revision}})",
+					"content": "Apri il documento, leggilo, poi premi «L'ho letto»."
+				},
+				"risk_review_due": {
+					"title": "Riesame del rischio in scadenza: {{number}} {{title}}",
+					"content": "Riesamina i punteggi e le azioni del rischio, poi imposta la data del prossimo riesame."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ha risposto a {{scarNumber}}",
+					"content": "Leggi la risposta, poi accettala o rimandala indietro."
 				}
 			},
 			"reminderLeadTime": {
@@ -5677,6 +6210,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
 					"content": "仕入先の承認が依頼されました。承認または却下してください。"
+				},
+				"tool_overdue": {
+					"title": "工具が未返却です: {{toolNumber}} {{toolName}}",
+					"content": "工具室への返却期限を過ぎていますが、まだ貸出中です。",
+					"open": "工具を開く"
+				},
+				"document_to_read": {
+					"title": "お読みください: {{number}} {{title}}（リビジョン {{revision}}）",
+					"content": "文書を開いて読み、「読みました」を押してください。"
+				},
+				"risk_review_due": {
+					"title": "リスクの見直し期限です: {{number}} {{title}}",
+					"content": "リスクの評価と対応を見直し、次の見直し日を設定してください。"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} が {{scarNumber}} に回答しました",
+					"content": "回答を読み、承認するか差し戻してください。"
 				}
 			},
 			"reminderLeadTime": {
@@ -5867,6 +6417,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "공급업체 승인 요청: {{supplierNumber}} {{supplierName}}",
 					"content": "공급업체 승인이 요청되었습니다. 승인하거나 반려하세요."
+				},
+				"tool_overdue": {
+					"title": "아직 반납되지 않은 공구: {{toolNumber}} {{toolName}}",
+					"content": "공구실 반납 기한이 지났지만 아직 대여 중입니다.",
+					"open": "공구 열기"
+				},
+				"document_to_read": {
+					"title": "읽어 주세요: {{number}} {{title}}(리비전 {{revision}})",
+					"content": "문서를 열어 읽은 다음 ‘읽었습니다’를 누르세요."
+				},
+				"risk_review_due": {
+					"title": "리스크 검토 예정: {{number}} {{title}}",
+					"content": "리스크의 점수와 조치를 검토한 다음, 다음 검토일을 설정하세요."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}이(가) {{scarNumber}}에 답변했습니다",
+					"content": "답변을 읽은 다음 수락하거나 돌려보내세요."
 				}
 			},
 			"reminderLeadTime": {
@@ -6060,6 +6627,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Одобри го добавувачот {{supplierNumber}} {{supplierName}}",
 					"content": "Добавувач е испратен на одобрување. Одобри го или одбиј го."
+				},
+				"tool_overdue": {
+					"title": "Алатот сè уште не е вратен: {{toolNumber}} {{toolName}}",
+					"content": "Требаше да се врати во алатницата, а сè уште е издаден.",
+					"open": "Отвори го алатот"
+				},
+				"document_to_read": {
+					"title": "Те молиме прочитај: {{number}} {{title}} (ревизија {{revision}})",
+					"content": "Отвори го документот, прочитај го, а потоа притисни „Го прочитав“."
+				},
+				"risk_review_due": {
+					"title": "Ризик за преглед: {{number}} {{title}}",
+					"content": "Прегледај ги оценките и мерките за ризикот, а потоа постави го следниот датум за преглед."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} одговори на {{scarNumber}}",
+					"content": "Прочитај го одговорот, а потоа прифати го или врати го."
 				}
 			},
 			"reminderLeadTime": {
@@ -6256,6 +6840,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Leverancier {{supplierNumber}} {{supplierName}} goedkeuren",
 					"content": "Een leverancier is ter goedkeuring aangeboden. Keur hem goed of wijs hem af."
+				},
+				"tool_overdue": {
+					"title": "Gereedschap nog niet terug: {{toolNumber}} {{toolName}}",
+					"content": "Het had terug moeten zijn bij de gereedschapsuitgifte en is nog uitgeleend.",
+					"open": "Gereedschap openen"
+				},
+				"document_to_read": {
+					"title": "Lees dit document: {{number}} {{title}} (revisie {{revision}})",
+					"content": "Open het document, lees het en klik daarna op ‘Ik heb het gelezen’."
+				},
+				"risk_review_due": {
+					"title": "Risicobeoordeling nodig: {{number}} {{title}}",
+					"content": "Beoordeel de scores en maatregelen van het risico en stel daarna de volgende beoordelingsdatum in."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} heeft {{scarNumber}} beantwoord",
+					"content": "Lees het antwoord en accepteer het of stuur het terug."
 				}
 			},
 			"reminderLeadTime": {
@@ -6458,6 +7059,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Zatwierdź dostawcę {{supplierNumber}} {{supplierName}}",
 					"content": "Dostawca został wysłany do zatwierdzenia. Zatwierdź go lub odrzuć."
+				},
+				"tool_overdue": {
+					"title": "Narzędzie jeszcze nie wróciło: {{toolNumber}} {{toolName}}",
+					"content": "Termin zwrotu do narzędziowni minął, a narzędzie jest nadal wydane.",
+					"open": "Otwórz narzędzie"
+				},
+				"document_to_read": {
+					"title": "Do przeczytania: {{number}} {{title}} (rewizja {{revision}})",
+					"content": "Otwórz dokument, przeczytaj go, a potem naciśnij „Oznacz jako przeczytane”."
+				},
+				"risk_review_due": {
+					"title": "Termin przeglądu ryzyka: {{number}} {{title}}",
+					"content": "Przejrzyj oceny i działania dla tego ryzyka, a potem ustaw datę następnego przeglądu."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}: odpowiedź na {{scarNumber}}",
+					"content": "Przeczytaj odpowiedź, a potem ją przyjmij lub odeślij do poprawy."
 				}
 			},
 			"reminderLeadTime": {
@@ -6663,6 +7281,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Aprovar o fornecedor {{supplierNumber}} {{supplierName}}",
 					"content": "Um fornecedor foi enviado para aprovação. Aprove-o ou rejeite-o."
+				},
+				"tool_overdue": {
+					"title": "Ferramenta ainda não devolvida: {{toolNumber}} {{toolName}}",
+					"content": "Ela já deveria ter voltado ao almoxarifado de ferramentas e continua emprestada.",
+					"open": "Abrir a ferramenta"
+				},
+				"document_to_read": {
+					"title": "Leia: {{number}} {{title}} (revisão {{revision}})",
+					"content": "Abra o documento, leia-o e depois clique em \"Já li\"."
+				},
+				"risk_review_due": {
+					"title": "Revisão de risco pendente: {{number}} {{title}}",
+					"content": "Revise a pontuação e as ações do risco e depois defina a próxima data de revisão."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} respondeu a {{scarNumber}}",
+					"content": "Leia a resposta e depois aceite-a ou devolva-a."
 				}
 			},
 			"reminderLeadTime": {
@@ -6868,6 +7503,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Утвердите поставщика {{supplierNumber}} {{supplierName}}",
 					"content": "Поставщик отправлен на утверждение. Утвердите или отклоните его."
+				},
+				"tool_overdue": {
+					"title": "Инструмент ещё не возвращён: {{toolNumber}} {{toolName}}",
+					"content": "Его должны были вернуть в кладовую, но он всё ещё выдан.",
+					"open": "Открыть инструмент"
+				},
+				"document_to_read": {
+					"title": "Прочитайте: {{number}} {{title}} (ревизия {{revision}})",
+					"content": "Откройте документ, прочитайте его, затем нажмите «Подтвердить прочтение»."
+				},
+				"risk_review_due": {
+					"title": "Пора пересмотреть риск: {{number}} {{title}}",
+					"content": "Проверьте оценки риска и меры по нему, затем укажите дату следующего пересмотра."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ответил на {{scarNumber}}",
+					"content": "Прочитайте ответ, затем примите его или верните на доработку."
 				}
 			},
 			"reminderLeadTime": {
@@ -7070,6 +7722,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "{{supplierNumber}} {{supplierName}} tedarikçisini onaylayın",
 					"content": "Bir tedarikçi onaya gönderildi. Onaylayın veya reddedin."
+				},
+				"tool_overdue": {
+					"title": "Takım henüz geri gelmedi: {{toolNumber}} {{toolName}}",
+					"content": "Takımhaneye dönmesi gereken süre geçti ve takım hâlâ zimmetli.",
+					"open": "Takımı aç"
+				},
+				"document_to_read": {
+					"title": "Lütfen okuyun: {{number}} {{title}} (revizyon {{revision}})",
+					"content": "Belgeyi açın, okuyun, ardından “Okudum” düğmesine basın."
+				},
+				"risk_review_due": {
+					"title": "Risk gözden geçirme zamanı: {{number}} {{title}}",
+					"content": "Riskin puanlarını ve eylemlerini gözden geçirin, ardından bir sonraki gözden geçirme tarihini belirleyin."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}, {{scarNumber}} talebini yanıtladı",
+					"content": "Yanıtı okuyun, ardından kabul edin veya geri gönderin."
 				}
 			},
 			"reminderLeadTime": {
@@ -7272,6 +7941,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Погодьте постачальника {{supplierNumber}} {{supplierName}}",
 					"content": "Постачальника надіслано на погодження. Погодьте або відхиліть його."
+				},
+				"tool_overdue": {
+					"title": "Інструмент ще не повернуто: {{toolNumber}} {{toolName}}",
+					"content": "Його мали повернути до інструментальної комори, але він досі виданий.",
+					"open": "Відкрити інструмент"
+				},
+				"document_to_read": {
+					"title": "Прочитайте, будь ласка: {{number}} {{title}} (ревізія {{revision}})",
+					"content": "Відкрийте документ, прочитайте його, потім натисніть «Підтвердити прочитання»."
+				},
+				"risk_review_due": {
+					"title": "Час переглянути ризик: {{number}} {{title}}",
+					"content": "Перегляньте оцінки ризику й дії щодо нього, потім задайте дату наступного перегляду."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}: отримано відповідь на {{scarNumber}}",
+					"content": "Прочитайте відповідь, потім прийміть її або поверніть."
 				}
 			},
 			"reminderLeadTime": {
@@ -7471,6 +8157,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "Phê duyệt nhà cung cấp {{supplierNumber}} {{supplierName}}",
 					"content": "Một nhà cung cấp đã được gửi để phê duyệt. Hãy phê duyệt hoặc từ chối."
+				},
+				"tool_overdue": {
+					"title": "Dụng cụ chưa được trả: {{toolNumber}} {{toolName}}",
+					"content": "Dụng cụ đã đến hạn trả về kho dụng cụ nhưng vẫn đang được mượn.",
+					"open": "Mở dụng cụ"
+				},
+				"document_to_read": {
+					"title": "Vui lòng đọc: {{number}} {{title}} (bản sửa đổi {{revision}})",
+					"content": "Mở tài liệu, đọc, rồi nhấn “Tôi đã đọc”."
+				},
+				"risk_review_due": {
+					"title": "Đến hạn xem xét rủi ro: {{number}} {{title}}",
+					"content": "Xem lại điểm và hành động của rủi ro, rồi đặt ngày xem xét tiếp theo."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} đã trả lời {{scarNumber}}",
+					"content": "Đọc câu trả lời, rồi chấp nhận hoặc gửi trả lại."
 				}
 			},
 			"reminderLeadTime": {
@@ -7661,6 +8364,23 @@ const notificationTexts = {
 				"supplier_approval_requested": {
 					"title": "审批供应商 {{supplierNumber}} {{supplierName}}",
 					"content": "有供应商已提交审批。请批准或驳回。"
+				},
+				"tool_overdue": {
+					"title": "工具尚未归还：{{toolNumber}} {{toolName}}",
+					"content": "该工具应已归还工具库，但仍处于领用状态。",
+					"open": "打开工具"
+				},
+				"document_to_read": {
+					"title": "请阅读：{{number}} {{title}}（修订版 {{revision}}）",
+					"content": "打开文件并阅读，然后点击“我已阅读”。"
+				},
+				"risk_review_due": {
+					"title": "风险评审到期：{{number}} {{title}}",
+					"content": "请检查该风险的评分和措施，然后设置下次评审日期。"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} 已答复 {{scarNumber}}",
+					"content": "请阅读答复，然后接受或退回。"
 				}
 			},
 			"reminderLeadTime": {
