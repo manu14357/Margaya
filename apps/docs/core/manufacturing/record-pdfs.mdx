@@ -33,6 +33,19 @@ A [production record](/core/manufacturing/production#production-record) has its 
 
 Every PDF prints on the **Paper size** chosen in **Settings** > **Workspace** > **General**, under **Documents**: **A4**, **Letter** or **Automatic**, which follows the workspace time zone (and, with no time zone set, the reader's language: Letter for US English, A4 for the others). The company details printed on documents are kept there too. See [Company details and documents](/core/functional/settings-overview#company-details-and-documents).
 
+## Change how PDFs look
+
+Admins can change the look of every PDF in **Settings** > **Workspace** > **Printing** > **PDF layouts**. Choose **Every document (default)** to set the look for all documents, or choose one document to give it its own layout. The preview on the left uses your newest record of that document when there is one, and sample data when there isn't.
+
+- **Logo**: a PNG or JPEG up to 512 KB, printed in the header of every document. Turn off **Show the logo** to leave it out of one document.
+- **Colour** and **Type**: a colour from a fixed list, and sans serif, serif or monospace. Serif and monospace apply to text in Latin letters; other scripts keep their own type.
+- **Header text** and **Footer text**: a short line, such as your address or tax number.
+- **Sections** and **Table columns**: untick the ones the document should leave out.
+
+**Use the default layout** removes a document's own layout. Layouts can't run code or HTML. Anyone in the workspace can see them (`printing:read`); changing and previewing them needs `printing:manage`.
+
+A signed record's PDF ends with its [electronic signatures](/core/manufacturing/electronic-signatures#see-who-signed).
+
 ## Languages and fonts
 
 PDFs print every language Margaya offers. Latin, Greek, Cyrillic, Vietnamese and Devanagari text use fonts that come with Margaya. Chinese, Japanese and Korean text use a larger font that the Docker images include. If you run Margaya from source, download it once with `pnpm --filter @margaya/api pdf:fonts`; without it, PDFs still download but those characters are left out, and the server logs a warning once.

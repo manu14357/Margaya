@@ -36,9 +36,11 @@ Plants have a lot of short words. This page explains the ones you meet in Margay
 
 - **Schedule**: a plan of when each operation runs on each work center, worked out from the hours the work centers have. In Margaya it only suggests: it never changes your orders' own dates. [Scheduling](/core/manufacturing/scheduling)
 - **Capacity**: how many hours a work center can work in a period, against how many are booked. [Capacity](/core/manufacturing/scheduling#capacity)
+- **Planned order**: a suggestion to make or buy something by a date. It becomes a real order only when someone creates one from it; a **firm** one stays as it is when planning runs again. [Planned orders](/core/manufacturing/planning#planned-orders)
+- **Available to promise**: the stock and coming orders nobody else has been promised yet. [Delivery date check](/core/manufacturing/planning#delivery-date-check)
 - **Lead time**: how long something takes from order to arrival, or from start to finish.
 - **Minimum (reorder point)**: the stock level below which you order more. Margaya can create a reorder task when stock falls below it. [Minimums and reorder tasks](/core/manufacturing/inventory#minimums-and-reorder-tasks)
-- **MRP (material requirements planning)**: working out what to buy and make, and when, from what customers ordered, what the BOMs need and what is already in stock. Margaya does this in smaller steps you can see: minimums create reorder tasks, a sales order line can start a work order or a purchase request, and the schedule says when material holds an order up.
+- **MRP (material requirements planning)**: working out what to buy and make, and when, from what customers ordered, what the BOMs need and what is already in stock. The Planning app does this, and only suggests: people create the orders. Without it, minimums still create reorder tasks, and a sales order line can start a work order or a purchase request. [Planning](/core/manufacturing/planning)
 - **Kanban card**: a card that sits with a bin of parts. When the bin is empty, the card says what to order again. [Kanban cards](/core/manufacturing/inventory#kanban-cards)
 
 ## Stock
@@ -84,6 +86,12 @@ Plants have a lot of short words. This page explains the ones you meet in Margay
 - **Corrective action**: what you do so the problem doesn't happen again.
 - **Inspection**: a checklist with pass or fail answers and measured values, filled in on a task or when goods arrive. [Inspections](/core/functional/inspections)
 - **Gauge**: a measuring tool, such as a caliper. **Calibration** checks that it still measures right, every so often. [Gauges](/core/manufacturing/quality#gauges)
+- **Inspection plan**: what to check on an item, with the limits and how many pieces to take. A **lot** is one batch checked with it. [Inspection plans and lots](/core/manufacturing/quality#inspection-plans-and-lots)
+- **AQL (acceptance quality limit)**: a standard way to choose how many pieces to check in a lot, and how many may fail.
+- **Controlled document**: a procedure or instruction with revisions, approval and a list of who must read it. [Controlled documents](/core/manufacturing/quality#controlled-documents)
+- **FMEA (failure mode and effects analysis)**: a list of the ways something can fail, scored so you work on the worst first. [FMEA](/core/manufacturing/quality#fmea)
+- **SCAR (supplier corrective action request)**: asks a supplier why something went wrong and what they changed. [Supplier quality](/core/manufacturing/quality#supplier-quality)
+- **SPC (statistical process control)**: charts that show whether a process is steady. **Cpk** says how well it stays within the limits. [Control charts](/core/manufacturing/quality#control-charts-spc)
 
 ## Maintenance
 

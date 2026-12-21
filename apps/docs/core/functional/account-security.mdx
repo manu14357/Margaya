@@ -135,13 +135,28 @@ While it's required, **Turn off** isn't offered, and sign-in links and codes by 
 
 Sign in with a recovery code. If you've lost those too, ask an instance admin to select **Reset two-factor** for your account under **Settings** > **Instance** > **Users**. You're signed out everywhere, and you can then sign in with just your password and set two-factor up again. See [Require two-factor](/core/installation/instance-admin#require-two-factor) for what to do if you're the only instance admin.
 
+## Passkeys
+
+A passkey signs you in with your fingerprint, face or device PIN instead of a password. It lives on your device or in your password manager, and only works on this Margaya.
+
+1. Go to **Settings -> Account -> Security** and select **Add a passkey** under **Passkeys**.
+2. Give it a name you'll recognise, such as **Work laptop**, and select **Continue**.
+3. Follow your browser's prompt.
+
+On the sign-in screen, select **Sign in with a passkey**. Your device must check it's you (PIN, fingerprint or face), so a passkey counts as both steps: it skips the two-factor code. Select **Rename** or **Remove** next to a passkey to change it; a removed passkey can no longer sign you in.
+
+- Adding or removing a passkey asks for your password, unless you signed in or confirmed it in the last 10 minutes. If you have no password, sign out and in again first.
+- Margaya emails you when a passkey is added to your account. If it wasn't you, remove the passkey and change your password.
+- Passkeys follow your server's sign-in rules: when password sign-in is off, or a sign-in provider is required (except for instance admins), passkeys don't sign you in either.
+- In the desktop app you sign in through your browser, so use the passkey there.
+
 ## API keys
 
 Create keys under **Settings -> Account -> API keys** with **Create API key**, to use the REST API, the CLI or MCP. Give the key a name and an **Expiration** (1, 7, 30 or 90 days, a custom date or **Never**), then choose its **Access**:
 
 - **Full access**: everything you can do, in every workspace you belong to. Keys made before scoping work this way.
 - **Read-only**: it can read, and every request that would change something is refused (403).
-- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI, wallboards, assets and locations, locked tasks, and the Quality: NCRs, Quality: gauges, Maintenance and Maintenance: work centers areas of the [Quality](/core/manufacturing/quality) and [Maintenance](/core/manufacturing/maintenance) apps, Stock for [Inventory](/core/manufacturing/inventory), Work orders and Work instructions for [Production](/core/manufacturing/production), Lots for [Lots](/core/manufacturing/lots), Customers for [customers](/core/manufacturing/customers), Sales quotes, Sales orders and Invoices for [Sales](/core/manufacturing/sales), and Service jobs, Customer units and Returns for [Service](/core/manufacturing/service)). Areas you leave at **None** are refused. **Wallboards** is write-only: it lets a script send [wallboard](/core/functional/wallboards#send-values-from-a-script) tile values. **Locked tasks** is write-only too: it lets the key [reopen locked tasks](/core/functional/approvals#reopen-a-locked-task), when its owner may. **Machines** is read-only: it lets the key see what each [machine](/core/manufacturing/maintenance#machines) does now and did, for example for the MCP tools `list_machines` and `get_machine_state`. Adding machines and replacing their keys stays in the app.
+- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI, wallboards, assets and locations, locked tasks, and the Quality: NCRs, Quality: gauges, Maintenance and Maintenance: work centers areas of the [Quality](/core/manufacturing/quality) and [Maintenance](/core/manufacturing/maintenance) apps, Stock for [Inventory](/core/manufacturing/inventory), Work orders and Work instructions for [Production](/core/manufacturing/production), Lots for [Lots](/core/manufacturing/lots), Customers for [customers](/core/manufacturing/customers), Sales quotes, Sales orders and Invoices for [Sales](/core/manufacturing/sales), and Service jobs, Customer units, Returns and Service contracts for [Service](/core/manufacturing/service), and Planning, Controlled documents, Risks, Inspection plans, Configurator, Printing, Training, Tools and Suggestions). Areas you leave at **None** are refused. **Wallboards** is write-only: it lets a script send [wallboard](/core/functional/wallboards#send-values-from-a-script) tile values. **Locked tasks** is write-only too: it lets the key [reopen locked tasks](/core/functional/approvals#reopen-a-locked-task), when its owner may. **Machines** is read-only: it lets the key see what each [machine](/core/manufacturing/maintenance#machines) does now and did, for example for the MCP tools `list_machines` and `get_machine_state`. Adding machines and replacing their keys stays in the app. Costs, rates, expenses, sales prices, pricing rules, budgets and supplier bills are never offered: only a **Full access** key reaches them. With a read-only or custom key, sales quotes, sales orders and invoices come without prices; purchase orders show theirs only to a custom key that may write them.
 
 <Screenshot src="account/api-key-create" alt="The Create API key dialog with a name, the expiration, Custom access with None, Read or Write for each area from Projects to AI, and the Limit to specific projects option" caption="A custom key gets only the areas you choose." />
 

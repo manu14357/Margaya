@@ -16,7 +16,7 @@ The version menu above the method lets you switch versions and act on the one yo
 - **Make active again** restores an archived version the same way.
 - **Copy to another item** copies the version as the next version of another item, as a draft or, with the release permission, straight to active.
 - **Export BOM as CSV** downloads the exploded bill of materials.
-- **Delete draft** deletes a draft and its lines and operations, after you confirm.
+- **Delete draft** deletes a draft and its lines and operations, after you confirm. It is refused while an [inspection plan](/core/manufacturing/quality) checks one of its operations.
 
 A draft that belongs to an [engineering change](/core/manufacturing/engineering-changes) shows the change's number. It can be edited while the change is a draft, is frozen while the change is in review or approved, and becomes active when the change is released, not from the version menu.
 
@@ -28,7 +28,7 @@ Each line names a component (a part, material or consumable) and how much one un
 | --- | --- |
 | **Quantity per unit** | How many of the component one unit of the item needs. Must be above zero. |
 | **Unit** | The component's own unit, or another one. A different unit needs a **conversion factor**: how many of the component's units one line unit holds (500 g of a sheet sold in kg has a factor of 0.001). |
-| **Scrap %** | Extra to allow for waste, from 0 up to (not including) 100. |
+| **Scrap %** | The share of the material that is lost, from 0 up to (not including) 100. With 10%, 10 of every 100 are lost, so 100 good ones need 111.1. Work orders, planning and the cost roll-up all count it this way. |
 | **Line type** | **Sub-assembly** or **Kit** for a component you make; **Bought** or **From stock** for one you buy or keep. **Follow the component** picks it from the component's supply. |
 | **Used at operation** | The routing operation that consumes it, if any. |
 | **Take from stock by itself** | A work order takes this part out of stock without anyone issuing it. See [below](#material-that-is-taken-by-itself). |

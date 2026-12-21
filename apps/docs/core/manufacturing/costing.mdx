@@ -5,7 +5,7 @@ description: Price logged time with hourly rates, set project budgets, approve e
 
 The **Costing** app turns logged time and approved expenses into a project's actual cost, and sets it against the project's budget. Money stays with the people allowed to see it: by default only owners and admins see costs and rates.
 
-Costing is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates** and **Exports**; you see the ones your role allows.
+Costing is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates**, **Price variance**, **Valuation** and **Exports**; you see the ones your role allows.
 
 ## Settings
 
@@ -16,6 +16,8 @@ Open **Customize sidebar** and select **Settings** on the Costing row under **Mo
 | **Currency** | A three-letter code such as `USD` or `EUR`. `USD` until you change it. It can't change once a cost is recorded |
 | **New time is billable** | Whether new time entries start billable. People can still change it on each entry. Off by default |
 | **Lock date** | Time and expenses on or before this day can no longer change. See [Lock a period](#lock-a-period) |
+| **Costing method** | How stock is valued: **Average cost** or **First in, first out**. See [What the stock is worth](#what-the-stock-is-worth) |
+| **Over budget** | **Off**, **Warn, then allow** or **Block**. Off until an admin changes it. See [Going over budget](#going-over-budget) |
 
 ## Rates
 
@@ -40,15 +42,21 @@ While Costing is on, each finished time entry is priced when it ends, or when so
 
 ## Project budgets and actual cost
 
-The **Projects** tab lists every project you can see with its **Budget**, **Actual**, how much of the budget is **Used**, and its **Billable** value. Select a project to open its costs:
+The **Projects** tab lists every project you can see with its **Budget**, **Actual**, what is **On order**, how much of the budget is **Used**, and its **Billable** value. **On order** is what the project's released [purchase orders](/core/manufacturing/purchasing#purchase-orders) come to. It stands beside the actual cost and isn't added to it. Select a project to open its costs:
 
 - **Budget and actual**, with **Hours** against the hours budget;
 - the cost **By kind** (**Labour**, **Expense** and **Material**), **By person**, **By month** and **By task**;
 - the **Cost ledger**.
 
-Select **Edit budget** to set a **Total** and, if you like, one budget per kind and an **Hours budget**. Leave a field empty to clear it. Setting budgets also needs permission to edit the project.
+Select **Edit budget** to set a **Total** and, if you like, one budget per kind and an **Hours budget**. Leave a field empty to clear it. Seeing and setting budgets are rights of their own, beside **View costs**. See [Permissions](#permissions).
 
 A task shows its cost, with its subtasks, under the **Cost** property, for people who can see costs.
+
+### Going over budget
+
+Nothing is checked until an admin turns this on. With **Over budget** set to **Warn, then allow** or **Block**, Margaya checks the project's budget when someone releases a purchase order for it, and when an expense is submitted or approved. It counts the cost ledger, production time on the project's work orders and its released purchase orders. Purchase orders and materials also count against the **Material** budget, and expenses against the **Expense** budget.
+
+A warning names the project and the budget, never an amount, so people who can't see costs can read it. Projects without a budget are never checked.
 
 ### The cost ledger
 
@@ -86,6 +94,21 @@ The cost of an item is kept on the item, not in this app. It shows on the item's
 A voided or taken-back receipt is left out again: the average is worked out from the item's history as if that delivery never arrived.
 
 Turn on **Keep this cost when the item is bought or made at another cost** to keep a cost you typed. Buying or making the item then leaves it alone.
+
+## What the stock is worth
+
+The **Valuation** tab shows what the stock on hand is worth, per item and site, on any day. Filter by **Item** or **Site**, and use **Export CSV** to take the rows with you. It needs [Inventory](/core/manufacturing/inventory) to be on and the **View costs** permission. Items without a cost are listed and left out of the total.
+
+The **Costing method** in the [settings](#settings) decides how stock is valued:
+
+- **Average cost**: every receipt moves one average cost per item.
+- **First in, first out**: each receipt keeps its own cost, and what leaves takes the cost of the oldest stock first. Material that comes back from a work order, a service job or a maintenance order returns at the cost it left with. Where stock went below zero, the next receipt covers that first. Stock of an item without a cost has no value until you enter one; it then counts at that cost.
+
+Switching counts only for movements from then on. What was posted before keeps its cost.
+
+## Purchase price variance
+
+The **Price variance** tab lists the lines of approved [supplier bills](/core/manufacturing/purchasing#supplier-bills) whose price differs from the price the goods were received at, with the variance per line and the total in the company currency, converted at the bill's exchange rate. A positive variance means the bill cost more than received. Lines of a bill with no exchange rate for its date are left out of the total. Stock keeps the value it was received at. The tab needs **View costs**.
 
 ## Work orders
 
@@ -130,13 +153,15 @@ Holding and resuming need the **Hold** project permission (`project:hold`). It d
 
 | Action | Permission | Viewer | Member | Admin | Owner |
 | --- | --- | --- | --- | --- | --- |
-| See costs, budgets, the ledger and exports | **View costs** (`cost:read`) | No | No | Yes | Yes |
+| See costs, the ledger, stock value, price variance and exports | **View costs** (`cost:read`) | No | No | Yes | Yes |
+| See project budgets | `budget:read`, with **View costs** | No | No | Yes | Yes |
+| Set project budgets | `budget:update`, with **View costs** | No | No | Yes | Yes |
 | See rates | **View cost rates** (`cost_rate:read`) | No | No | Yes | Yes |
 | Add, change, end and delete rates | **Manage cost rates** (`cost_rate:manage`) | No | No | Yes | Yes |
 | Submit, see and withdraw your own expenses | **Submit expenses** (`expense:create`) | No | No | Yes | Yes |
 | See everyone's expenses | **View expenses** (`expense:read`) | No | No | Yes | Yes |
 | Approve, reject and void other people's expenses | **Approve expenses** (`expense:approve`) | No | No | Yes | Yes |
-| Change the Costing settings and lock date | **workspace:manage_settings** | No | No | Yes | Yes |
+| Change the Costing settings, lock date, costing method and budget control | **workspace:manage_settings** | No | No | Yes | Yes |
 | Put projects on hold and resume them | **Hold** (`project:hold`) | No | No | Yes | Yes |
 
 To let members claim expenses, give their role **Submit expenses** under **Settings** → **Workspace** → **Roles**. In a [restricted project](/core/functional/restricted-projects), a project role that doesn't include **View costs** keeps that project's costs hidden.

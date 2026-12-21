@@ -46,6 +46,18 @@ A line is an **Item**, **Other goods or work** with your own description, or a *
 
 **Update prices** looks up the price lists again, for example after you changed the currency. Prices you typed stay. When lines have several quantities, the total shows **Total from**, which counts the quantity with the lowest total of each line, so the quote list and the customer's page say "from" the lowest amount the customer could pay.
 
+### Cost roll-up and markups
+
+People who may see costs (`cost:read`) can work out what a draft's lines cost. Select **Roll up cost** above the lines for every item, or in a line's menu for one. Margaya takes the item's default [method](/core/manufacturing/item-methods), or only the parts and steps its answers chose for a configured item, and adds up, for one piece at each quantity:
+
+- **Material**: the parts in the method at their item costs. An item without a method costs its own item cost.
+- **Operations**: people, machines and overhead at the rates in [Costing](/core/manufacturing/costing). Setup is spread over the quantity, so a larger quantity costs less.
+- **Outside work**: the lowest supplier price for the process, or the supplier's minimum spread over the quantity when that is more.
+
+To price from the cost, tick **Set the prices from the cost** and give a **Markup**. At 35%, a cost of 10.00 becomes a price of 13.50. This replaces the prices on those lines, typed ones too. Rolling up again without a markup keeps the markup each price was made with and moves the price to the new cost.
+
+Margaya lists items without a cost and operations without a rate, because the result is too low until they have one. Costs in another currency use today's exchange rate; without one, the roll-up stops and says so. Changing a line's quantity or item, typing your own cost, or changing the quote's currency clears the rolled cost of that line or quote. The customer never sees costs or markups, and the history says only that the cost was rolled up.
+
 ### Send it
 
 Select **Send** and choose **How does it go out?**
@@ -185,6 +197,17 @@ Margaya checks every hour for lines that haven't left by their promised date. Th
 
 An item's page lists **For sales orders**: what open orders still have to send of it.
 
+### Ship from supplier
+
+When a supplier sends goods straight to your customer, select **Ship from supplier** under **Shipped from supplier** on a confirmed order. Choose the **Supplier** and the lines and quantities, then select **Draft purchase order**. Margaya drafts a purchase order to that supplier with the customer's ship-to address, linked to the lines.
+
+- Release the purchase order as usual. When the supplier has delivered, select **Record drop shipment** on the purchase order: that receives the purchase order and ships the sales order lines together, in one step. No stock moves through your locations.
+- Voiding either stock document, the receipt or the shipment, voids both.
+- Items with batches or serial numbers ship from stock instead.
+- What is on a drop shipment can't also ship from stock.
+
+It needs the Purchasing app, and the rights to update sales orders and create purchase orders.
+
 ## Invoices
 
 Each invoice gets a number from the `INV-` sequence. By default only owners and admins see invoices.
@@ -224,7 +247,7 @@ The **Dashboard** tab shows:
 
 - **Orders to ship**, **Late lines**, **Shipped, not invoiced**, **Drafts** and **Waiting for approval**, and the late orders
 - the funnel: **Open opportunities**, **Quotes waiting**, **Quotes won**, **Quotes lost** and **Orders confirmed**
-- with **View sales prices**: what goods still to ship are worth, and **Shipped by month** and **Invoiced by month**, before tax, for one **Currency** and **Period** at a time
+- with **View sales prices**: what goods still to ship are worth, and **Shipped by month** and **Invoiced by month**, before tax, for one **Currency** and **Period** at a time. With documents in several currencies, **Currency** also offers all of them together, in the company currency
 
 ## What customers see
 
@@ -252,6 +275,37 @@ To make one, open the customer's page. Under **Portal link**, choose how long it
 
 The portal is read-only. A customer that is turned off has no portal: its links stop opening, and you can't make a new one. Making portal links needs **Share with customers** (`customer:share`), and a link with prices needs **View sales prices** too.
 
+## Pricing rules
+
+A pricing rule changes what the [price lists](/core/manufacturing/customers#price-lists) give. Add one on the **Prices** tab under **Pricing rules** with **Add rule**.
+
+| Field | What it does |
+| --- | --- |
+| **For** | Every customer, one customer, or a customer type |
+| **Items** | Every item, one item, or a category |
+| **The rule gives** | **A discount** off the price list's price, or **A fixed price** in one currency |
+| **From quantity** | The rule counts from this quantity on. Empty means any quantity |
+| **Valid from** and **Valid until** | Both days count |
+| **Priority** | A higher number goes first |
+
+When several rules fit a line, the highest priority wins. Among equals it is the rule for the customer before one for its type, then the rule for the item before one for its category, then the larger quantity. Only one rule counts: discounts don't add up. A discount skips items without a list price, and a fixed price skips documents in another currency.
+
+Rules price new quote and order lines, and the **Update prices** button on a draft quote. The line names the rule under its price, for example **Distributor rule, −8%**. A price you type always stays. Changing, turning off or deleting a rule leaves lines that already have a price as they are.
+
+## Tax codes
+
+Without tax codes, a quote, order or invoice is taxed at one rate, its own. To tax lines at different rates, add **Tax codes** in the **Settings** tab with **Add tax code**. Each has a short **Code** printed on documents, such as `VAT20`, a **Name**, a **Rate (%)** and what it is **Used on**: **Sales and purchasing**, **Sales only** or **Purchasing only**. Sales and [Purchasing](/core/manufacturing/purchasing) share the list.
+
+Then choose the **Tax code** on a quote, order or invoice line. Lines without one keep the document's own tax. The totals, the PDF and the customer's page show the tax per code, and the tax is rounded once per code. Codes go along from quote to order to invoice.
+
+A line keeps the rate it was given. When a rate changes, change it on the code: new lines get the new rate, and lines already written stay as they are. Only a code no document uses can be deleted; turn the others **Off** to keep them from new lines.
+
+## Other currencies
+
+A quote, order or invoice is in the customer's currency. When that isn't the company's, Margaya keeps the exchange rate of the day it was made and shows the total in the company currency beside it, to people who can see prices. The rate goes along from quote to order to invoice, so a later rate never changes it. Customers don't see it.
+
+The rates come from **Exchange rates** on the **Rates** tab of [Costing](/core/manufacturing/costing#work-orders). Without a rate for the day, the document works as usual and only the total in the company currency is missing.
+
 ## Sales rules
 
 Rules check every quote and order line they cover. Add them in **Settings** under **Sales rules** with **Add rule**.
@@ -278,6 +332,7 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Quote terms**, **Order terms** and **Invoice terms** | Printed at the end of every document of that kind |
 | **Customer order number** | An order can't be confirmed without the customer's own order number |
 | **Promised date** | An order can't be confirmed without a promised date on every line |
+| **Tax codes** | Tax rates for single lines. See [Tax codes](#tax-codes) |
 | **Project for order work** | Where tasks made from order lines go |
 | **Project for approvals** | Where the approval tasks of orders go. Without one, approval can't be asked for |
 | **Customer links valid for** | How long customer links work. 30 days unless you change it |
@@ -302,6 +357,7 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Send invoices** (`sales_invoice:send`): send, mark paid and void | No | No | Yes |
 | **View sales prices** (`sales_price:read`) | No | Yes | Yes |
 | **Edit price lists** (`sales_price:update`): price lists and default sale prices | No | No | Yes |
+| **View pricing rules** (`pricing_rule:read`) and **Edit pricing rules** (`pricing_rule:update`) | No | No | Yes |
 
 Sending a quote also needs **View sales prices**. Without it, quotes, orders, invoices and the dashboard show quantities only, and their exports leave prices out. Shipping with Inventory on also needs **Move stock**. For customers and price lists, see [Customers](/core/manufacturing/customers#permissions). Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
 

@@ -5,7 +5,7 @@ description: Keep stock per site and storage place, receive, ship, move and adju
 
 The **Inventory** app tells you how much of each item you have, where it is, and how it got there. Every change is a movement that stays on record, so you can always see why a number is what it is.
 
-Inventory is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
+Inventory is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Inventory** from the main navigation. Its tabs are **Stock**, **Documents**, **Movements**, **Counts**, **Locations**, **Handling units**, **Kanban cards** and **Settings**. The **Scan** page for the floor is in the side panel.
 
 Counting and the **Scan** page have their own guide: [Stock counts and scanning](/core/manufacturing/inventory-counts-and-scanning).
 
@@ -194,15 +194,30 @@ A kanban card hangs where goods are used. Someone scans it when the bin is nearl
 
 1. Open **Kanban cards** and select **New card**.
 2. Choose the **Item**, the **Site**, the **Refill quantity** and **Where it is used**.
-3. Under **What a refill does**, choose **Create a task** and a **Project**, or **Prepare a transfer** and the location to **Take it from**.
+3. Under **What a refill does**, choose **Create a task** and a **Project**, **Prepare a transfer** and the location to **Take it from**, **Start a work order** for an item you make, or **Order from a supplier** and the **Supplier**. A make card's work orders go to its **Project**, or to Production's default project. Make cards need [Production](/core/manufacturing/production) and the right to create work orders. Supplier cards need [Purchasing](/core/manufacturing/purchasing) and the right to create purchase orders.
 4. If you like, set **Ask by itself below**. The card then asks without a scan when its location holds less than that.
 5. Print the card and hang it up.
 
-Scanning the code opens the card. **Ask for refill** then creates the task or a draft transfer. While one is under way, the card shows that one instead of asking twice. Scanning never changes stock.
+Scanning the code opens the card. **Ask for refill** then creates the task, a draft transfer, a draft work order or a draft purchase order. While one is under way, the card shows that one instead of asking twice: a work order until it is completed or cancelled, a purchase order until everything has arrived. Scanning never changes stock.
 
 <Screenshot src="inventory/kanban-card" alt="A kanban card with its item, refill quantity, the place it is used and the Ask for refill button" caption="A kanban card" />
 
 Asking for a refill needs **Move stock** (`stock:move`). Adding and changing cards needs **Adjust stock** (`stock:adjust`).
+
+## Handling units
+
+A handling unit is a box or a pallet with goods in it. It has its own 18-digit number (SSCC) and label, and it moves and ships as one.
+
+1. On the **Handling units** tab, select **New unit**. Choose the **Type**, the **Site** and the **Location** where you pack.
+2. Select **Pack** and choose the item, its batch or serial number if it has one, and the quantity. You can pack stock that is at the unit's location and in no other unit. Packing moves no stock; it records what is in the unit.
+3. To pack boxes on a pallet, open the pallet and select **Add a unit inside**, or open the box and select **Put inside another unit**. Units nest up to 5 deep.
+4. Select **Close unit** when it is full.
+
+**Move unit** takes an outer unit, with everything inside it, to another location of its site with one transfer. To undo a move, move the unit back; its transfer can't be voided.
+
+On a shipment, select **Add handling units** and add closed units of that site. The shipment lists them, and they show as **Shipped** while it is posted. Adding units doesn't fill in the shipment's lines. **Take off shipment** works until the shipment is posted.
+
+**Delete unit** leaves its contents in stock and takes out the units inside. Print a label from the unit's more menu with [label printing](/core/manufacturing/labels-and-printers). Scanning a unit's number finds it.
 
 ## Labels
 
@@ -219,6 +234,10 @@ The **Settings** tab needs **workspace:manage_settings**.
 **Stock below zero** decides what happens when a shipment takes more than there is: **Don't allow** (the default), **Warn first** or **Allow**. Each site can have its own choice. This only applies to shipments. Moves, adjustments, counts, scrap and material for work orders can never take stock below zero, and neither can anything tracked by batch or serial number.
 
 Under **Sites**, choose each site's **Receiving location** and **Inspection location**.
+
+### Handling unit numbers
+
+Enter your **GS1 company prefix** (6 to 12 digits) to number new handling units for use outside your company. Left empty, units are numbered for in-house use only. Units you already have keep their number.
 
 ### Reasons
 
@@ -238,8 +257,8 @@ An adjustment then has **Send for approval** instead of a post button. Once it i
 
 | Action | Permission | Viewer | Member | Admin | Owner |
 | --- | --- | --- | --- | --- | --- |
-| See stock, documents, movements, locations, counts and kanban cards | **View stock** (`stock:read`) | Yes | Yes | Yes | Yes |
-| Create and post receipts, shipments and transfers; record inspections; put away; ask for a refill | **Move stock** (`stock:move`) | No | Yes | Yes | Yes |
+| See stock, documents, movements, locations, counts, handling units and kanban cards | **View stock** (`stock:read`) | Yes | Yes | Yes | Yes |
+| Create and post receipts, shipments and transfers; record inspections; put away; pack, move and ship handling units; ask for a refill | **Move stock** (`stock:move`) | No | Yes | Yes | Yes |
 | Create counts and enter results | **Count stock** (`stock:count`) | No | Yes | Yes | Yes |
 | Adjust, correct and void; import opening stock; correct the stock with a count; set minimums; manage kanban cards | **Adjust stock** (`stock:adjust`) | No | No | Yes | Yes |
 | Add and change locations; change the Inventory settings | **workspace:manage_settings** | No | No | Yes | Yes |

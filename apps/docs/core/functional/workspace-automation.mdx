@@ -52,8 +52,23 @@ A rule runs one to five actions, in order:
 - **Create a task** in a project of the workspace, with a title, an optional description, priority and due date. The new task is linked to the record, so it shows under the record's tasks.
 - **Notify people**: chosen people and everyone with chosen workspace roles, with an optional message. Only people who can see the record are told.
 - **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders, change requests, work orders and service jobs have a task of their own; items, lots, recalls, quotes, sales orders and customer returns do not, so these actions do nothing for their triggers.
+- **Assign the record's task** to up to ten people. People who can't see the task's project are skipped, and people already on the task stay.
 
 Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
+
+## Conditions, branches and waits
+
+A list of actions runs top to bottom. For more, click **Open in canvas** in a rule. The canvas shows the rule as steps under its trigger: press **+** on any arrow to add an **Action**, a **Condition** or a **Wait**, and select a step to change it in the **Selected step** panel.
+
+- A **Condition** splits the rule in two: **Yes** goes down the left path, **No** down the right one. It can check that the record is in one of some projects, that its title contains a text, that it has a task, its task's priority, or that today is one of some days in the workspace's time zone. When a condition can't be checked, the **No** path runs.
+- A **Wait** pauses the run for minutes, hours or days, at most 30 days. The run goes on even after a restart. Before it goes on, it checks again that the rule is still on and unchanged and that its owner can still see the record; if not, the run ends and the run history says why.
+- A canvas rule can have up to 20 actions. When one action fails, the next ones still run.
+
+**Back to list** turns the canvas back into a plain list when it has up to five actions and no conditions or waits.
+
+## Ready-made automations
+
+Under **Ready-made automations** on the same page, pick a common rule, such as **When an NCR is opened, assign the quality lead** or **Three days after a service job, plan a follow-up call**, and click **Switch on**. Some ask for people or a project first. Each becomes a normal rule you can open and edit, acting for you like a rule you build yourself. Only automations for apps that are on are shown.
 
 ## Whose rights a rule uses
 
@@ -61,6 +76,7 @@ A rule acts as **Automation**, with the rights of whoever last saved its trigger
 
 - They need permission to create tasks in the project of a **Create a task** action, when they save the rule and on every run.
 - They need permission to edit tasks for the **Set the record's task** actions, when they save the rule and, in the task's project, on every run.
+- They need permission to assign tasks for **Assign the record's task**, when they save the rule and on every run.
 - When they can no longer manage workspace settings, or leave the workspace, the rule stops running until someone saves it again.
 - A rule never acts on, or tells anyone about, a record its owner can't see, for example an NCR of a restricted project they are not a member of.
 
@@ -68,11 +84,18 @@ Renaming a rule or switching it off keeps it acting for the same person.
 
 ## Run history
 
-Select **More actions** > **Show run history** to see the latest runs of the last 30 days: the rule, the record, whether it worked, and why a run was skipped. A record you can't see shows as hidden.
+Select **More actions** > **Show run history** to see the latest runs of the last 30 days: the rule, the record, whether it worked, and why a run was skipped. A record you can't see shows as hidden. Open **Show steps** on a run to see each step's result, including which path a condition took and whether the run is **Waiting**.
+
+For a run that failed or partly failed:
+
+- **Retry** runs the rule again on the same record, as the rule is now, with the same checks as a new run. It starts from the top, so steps that already worked happen again; Margaya asks first when there are any.
+- **Turn off rule** stops the rule until you turn it on again.
+
+A rule that fails five times in a row is turned off on its own, and its owner gets a notification. Fix it, then turn it on again.
 
 ## Limits and safety
 
-- At most 100 workspace rules per workspace, and five actions per rule.
+- At most 100 workspace rules per workspace, five actions per list rule, and 20 actions and 40 steps per canvas rule.
 - A rule never triggers itself through its own actions. Chains of rules, project and workspace rules together, stop after three.
 - A rule runs at most 30 times a minute.
 - Costs are never part of a rule's texts or run history.

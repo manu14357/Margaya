@@ -5,7 +5,7 @@ description: Keep your suppliers and their prices, turn requests into purchase o
 
 The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/manufacturing/supplier-quotes).
 
-Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
+Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Returns**, **Bills**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
 
 It works with or without [Inventory](/core/manufacturing/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
 
@@ -67,7 +67,7 @@ Suppliers you already have stay as they are unless you choose **Update them from
 
 ### Import a price list
 
-On a supplier's **Items and prices** tab, **Import** reads that supplier's items and prices from a CSV file of up to 20,000 rows. Select **Check the file** first: it lists every problem, in your language, and what would change, and saves nothing. Then either every row is imported or none.
+On a supplier's **Items and prices** tab, **Import** reads that supplier's items and prices from a CSV file of up to 20,000 rows. Select **Check the file** first: it lists every problem, in your language, and every price and lead time that would change, old and new, and saves nothing. Then either every row is imported or none.
 
 There is one row for each price. The rows of one item belong together. Fill in the other columns on its first row, and leave them empty or repeat them on the rest.
 
@@ -108,6 +108,8 @@ A request that is waiting for [approval](/core/functional/approvals), was reject
 3. Select **Create order**, then **Add line** for each thing you buy: an **Item**, or **Something else** with your own description.
 
 Each line has a quantity, a price and an optional **Setup charge**, which is added once. The contact, address, currency and payment terms come from the supplier. You become the **Buyer**, who is told when the order is late or confirmed. Use **Edit details** to change any of this, or to add shipping and tax.
+
+To tax lines at different rates, choose a **Tax code** on each line. The codes come from the **Settings** tab and are shared with [Sales](/core/manufacturing/sales#tax-codes). Once a line has a code, the order's tax is worked out from the lines, and the totals and the PDF show it per code.
 
 There are two notes. **Note to the supplier** is printed on the order. **Internal notes** are never printed or shared.
 
@@ -180,7 +182,41 @@ To correct a mistake, void the receipt in [Inventory](/core/manufacturing/invent
 - **Cancel order**: only while nothing has arrived. Margaya doesn't tell the supplier, so do that yourself. If the order was made from a [supplier quote](/core/manufacturing/supplier-quotes), the quote can be ordered again.
 - **Reopen**: a closed order can be received again. A cancelled one becomes a draft and must be released again. It takes its supplier quote back if nobody has ordered or cancelled that quote since. Otherwise the order reopens without the quote, and its history says why.
 
-In the more menu, **Copy to a new order** starts a new draft with the same lines, and **Save prices to supplier** puts the order's prices in the supplier's price list.
+In the more menu, **Copy to a new order** starts a new draft with the same lines, and **Save prices to supplier** puts the order's prices in the supplier's price list. It first shows every price and lead time that changes, old and new; **Apply changes** saves them.
+
+### Return goods to a supplier
+
+On an order with receipts, open the more menu and select **Return to supplier**. It lists each receipt line and how much of it can still go back.
+
+1. Give a **Reason** for every line, or another one beside a line, type the quantities and select **Start return**.
+2. The return is a draft with its own number, such as `RTS-00001`. **Edit details** takes the supplier's RMA number, the carrier, the tracking number and notes. **Change lines** changes what goes back.
+3. Select **Ship return**. With Inventory on, the goods leave stock with one shipment document, also when they were held for inspection.
+
+A receipt line never gives back more than it received, counting every return that isn't cancelled. Batches and serial numbers come from the receipt. Drop-shipped goods aren't in your stock, so they can't go back this way. When the receipt has a nonconformance (NCR), the return links to it, and to its open corrective action request (SCAR).
+
+**Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill.
+
+### Drop shipments
+
+A purchase order made with **Ship from supplier** on a [sales order](/core/manufacturing/sales) lists its lines under **Shipped to the customer**, each with its sales order. Those lines can't be received the usual way: select **Record drop shipment**, enter what the supplier delivered and, if you like, the **Delivery note**, **Carrier** and **Tracking number**. Margaya books this order's receipt and the sales order's shipment together, without stock moving; each stock document shows the other under **Booked with**. Voiding one voids both. Recording needs the rights to receive purchase orders and confirm sales orders.
+
+## Supplier bills
+
+The **Bills** tab keeps the supplier's invoices and checks them against what you ordered and what arrived. Margaya doesn't pay bills: it keeps the day you paid.
+
+1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. All orders of one bill share its currency.
+2. Change a line's quantity, price, tax code or receipt to match the invoice, or use **Add line** for a charge that isn't on an order, such as freight. **Add from orders** adds what more orders received.
+3. Select **Match**. Each line is checked against its order line and receipts: more billed than received, a price away from the price received, a voided receipt. The problems show under the line, and the bill is **Matched** or shows **Mismatch**.
+4. Someone else selects **Approve**. You can't approve a bill you entered or changed, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password.
+5. Select **Mark paid** and the day it was paid. **Clear paid date** takes it off again.
+
+An approved bill can't be changed. **Void bill** takes it out with a reason; a paid bill needs its paid date cleared first. Attach the supplier's PDF under **Files**; **History** shows who matched, approved, paid or voided the bill.
+
+How far a bill may differ before it is a mismatch is set under **Settings** → **Bill matching**: **Price tolerance** and **Quantity tolerance**, in percent. Only admins can change them.
+
+Each line shows the price the goods were **Received at**, kept when the receipt was posted, and the **price variance**: what the received units are billed above or below that price. The price variance of approved bills is also in [Costing](/core/manufacturing/costing#purchase-price-variance).
+
+**Tie-out** beside the bill list shows, per order line and at the price received, the **Open receipts** (received and not billed) and the **Bills ahead** (billed and not received), with totals per currency. Matched and approved bills count.
 
 ## Late orders and the dashboard
 
@@ -195,6 +231,47 @@ The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 d
 Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
 
 With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought or made at another cost** so that deliveries leave it alone.
+
+## Supplier portal
+
+Links work for one order or one quote request. The supplier portal gives a supplier's contacts one place to sign in instead: they see every purchase order you sent them, every quote request, and their PDFs. Portal accounts are separate from workspace members. A supplier contact never becomes a member, and never sees anything else in your workspace.
+
+The portal starts off. An admin turns on **Supplier portal** in **Purchasing settings**. Turning it off later signs every supplier out at once. Their accounts stay, so turning it on again lets them back in.
+
+### Invite a contact
+
+On a supplier's page, **Portal access** lists who can sign in, their status (**Invited**, **Active**, **Locked** or **Off**) and when they last signed in. To add someone:
+
+1. Give the contact an email under **Contacts**.
+2. In **Portal access**, select **Invite to portal**, choose the contact and select **Send invite**.
+3. The contact gets an email with a link to choose a password. The link is also shown once, so you can send it yourself if the server has no email set up. It works once, for 7 days.
+
+The menu next to each account has:
+
+- **Send invite again**: a new link, and the old one stops working. For an active account it says **Send password reset**, because the contact chooses a new password with it.
+- **Sign out everywhere**: ends the contact's open sessions.
+- **Turn off** and **Turn on**: a turned-off account can't sign in. Turning it on again also clears a lock.
+
+Inviting and changing accounts needs **Approve suppliers**. Anyone who can view suppliers sees the list. Inactive and rejected suppliers can't use the portal, and deleting a contact deletes its account. Changing a contact's email signs them out and turns their account off, because it may be another person now. Turn it on and send an invite to let the new address in.
+
+While your workspace is waiting to be deleted, the portal and supplier links still open, but nobody can confirm an order or answer a quote.
+
+### What the contact sees
+
+The contact signs in at `/supplier-portal` on your Margaya address. The portal has four tabs:
+
+- **Orders**: sent and released purchase orders. Opening one shows the same page as the order link, with **Confirm order** and **Download PDF**.
+- **Quote requests**: your requests for quote. Opening one lets the contact send prices or decline, as on the quote link.
+- **Corrective actions**: corrective action requests your quality team sent this supplier, with their status and due date. The contact answers each one from the link in its email.
+- **Documents**: the PDFs of those orders and requests.
+
+The portal shows only that supplier's records in your workspace. One email can have accounts at several companies on the same server. After signing in, the contact chooses which one to open.
+
+After 50 wrong passwords within 15 minutes, the account locks for 15 minutes. Before that, one address can try an email only 10 times in 15 minutes, so a stranger who guesses does not keep your supplier out. A session ends after 12 idle hours or 7 days. Contacts who forget their password ask you for a new invite.
+
+<Note>
+Invites, activations, sign-outs, accounts turned off and on, and the portal setting go to the [audit log](/core/functional/audit-log). Supplier portal events never go to webhooks.
+</Note>
 
 ## Settings
 
@@ -211,6 +288,8 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Terms printed on every order** | Filled in on new orders. You can change them on each one |
 | **Allow this much extra** | How much more than ordered may arrive, in percent |
 | **Mark requests done when ordered** | Moves a purchase request's task to the project's first done column once its purchase order is made |
+| **Tax codes** | Tax rates for single lines, shared with [Sales](/core/manufacturing/sales#tax-codes) |
+| **Supplier portal** | Lets invited supplier contacts sign in. Off at first. See [Supplier portal](#supplier-portal) |
 | **Custom fields for suppliers** | Extra fields on every supplier |
 
 ## Who can see prices
@@ -225,13 +304,15 @@ Prices show only to people with **Edit purchase orders** or **View costs**. Ever
 | **Add suppliers** (`supplier:create`) and **Edit suppliers** (`supplier:update`) | No | Yes | Yes |
 | **Approve suppliers** (`supplier:approve`) and **Delete suppliers** (`supplier:delete`) | No | No | Yes |
 | **View purchase orders** (`purchase_order:read`) | Yes | Yes | Yes |
-| **Create purchase orders** (`purchase_order:create`), **Edit purchase orders** (`purchase_order:update`) and **Receive purchase orders** (`purchase_order:receive`) | No | Yes | Yes |
+| **Create purchase orders** (`purchase_order:create`), **Edit purchase orders** (`purchase_order:update`): also start, change and cancel returns; and **Receive purchase orders** (`purchase_order:receive`): also ship returns | No | Yes | Yes |
 | **Release purchase orders** (`purchase_order:release`): release and send | No | No | Yes |
 | **Close purchase orders** (`purchase_order:close`): close, close short, cancel and reopen | No | No | Yes |
 | **Delete purchase orders** (`purchase_order:delete`): only drafts that were never released | No | No | Yes |
 | **Set item costs** (`item_cost:update`) | No | No | Yes |
+| **View bills** (`supplier_bill:read`), **Enter bills** (`supplier_bill:create`) and **Edit bills** (`supplier_bill:update`): also match bills and set the paid date | No | No | Yes |
+| **Approve bills** (`supplier_bill:approve`) that someone else entered, also over a mismatch, and **Void bills** (`supplier_bill:void`) | No | No | Yes |
 
-With Inventory on, receiving also needs the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/manufacturing/supplier-quotes#permissions).
+With Inventory on, receiving and shipping a return also need the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/manufacturing/supplier-quotes#permissions).
 
 ## API and MCP
 

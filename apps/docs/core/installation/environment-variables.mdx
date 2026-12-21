@@ -43,9 +43,9 @@ The web container embeds only `MARGAYA_API_URL`, `MARGAYA_CLIENT_URL`,
 `MARGAYA_TURNSTILE_SITE_KEY`, `MARGAYA_PUBLIC_SITE_URL` and `MARGAYA_SENTRY_DSN` into browser assets at startup. These values are public;
 other `MARGAYA_*` variables are not substituted into frontend files. Values are
 encoded as JavaScript strings. The standalone web image serves its generated MCP
-discovery documents as JSON files, and no value ever enters the nginx
+discovery documents as JSON files, and none of these values enters the nginx
 configuration. nginx only gets the names of the build files that carry these
-values: browsers check those on every load, while other build files are cached
+values, and the checked origins in `MARGAYA_EXTENSION_ORIGINS`: browsers check those on every load, while other build files are cached
 for a year. Configure actual public service URLs; escaping a value does not make
 an invalid URL usable. Recreate the container when changing its environment.
 
@@ -84,6 +84,7 @@ Name | Description |
 Name | Description | Default |
 --- | --- | --- |
 | `MARGAYA_PUBLIC_SITE_URL` | The public website the web app links to, such as its landing links, the Help menu and the webhook signature guide. The documentation is expected at this URL plus `/docs`. Set it on the web container (or the combined Margaya container) when you host the site yourself, for example with the `site` service in `compose.local.yml`. Unset, invalid or non-HTTP(S) values use the default, the project's website on GitHub Pages. | `https://manu14357.github.io/Margaya` |
+| `MARGAYA_EXTENSION_ORIGINS` | The origins [extension](/core/functional/extensions) pages may load from, separated by commas or spaces, such as `https://apps.example.com`. Set it on the web container (or the combined Margaya container). It adds only these origins to `frame-src` in the page's `Content-Security-Policy`. Each must be `https` (`http` only for `localhost` and `127.0.0.1`), without a path or wildcard; the container's log says which entry was left out. | Unset: no extension page can open |
 
 When you build the website yourself (`apps/site`, or the `site` image), `MARGAYA_SITE_URL` sets the address it will be published at; its links, sitemap and page metadata use it. A path is allowed, such as `https://example.github.io/Margaya`, and every link then starts with that path. The `site` service in `compose.local.yml` passes `MARGAYA_PUBLIC_SITE_URL` to it, so the app and the site agree. The default is the project's GitHub Pages address, and `next dev` uses `http://localhost:3001`.
 
@@ -283,6 +284,7 @@ Name | Description | Default |
 | `MARGAYA_LINK_TITLE_FETCH` | Look up the page title of a task link added without one, and read link previews for bookmark cards in pages. The server fetches only public `http`/`https` pages on the standard ports (private, loopback, link-local and metadata addresses are refused after DNS resolution, on every redirect), reads at most 256 KB of HTML for 3 seconds for a task link title (8 seconds for a bookmark card preview, which someone is waiting for), and never follows more than 3 redirects. Each person may start 20 task link title lookups a minute (bookmark previews: 30 a minute); past that a link is still added, just without a fetched title. Set to `false` on air-gapped installs or where outbound requests are not allowed. This setting is not affected by `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS`. | `true` |
 | `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS` | Allow outbound notification destinations (ntfy, Gotify, generic webhooks) that resolve to private or non-routable addresses. Off by default to prevent SSRF: only public unicast addresses are reached, so private, loopback, link-local, shared, benchmarking, documentation, reserved and multicast ranges are refused, as are IPv6 forms (IPv4-mapped, NAT64, 6to4) that carry such an address. The `http`/`https` requirement still applies. Turning it on also lifts the port rule of `MARGAYA_OUTBOUND_ALLOWED_PORTS`. Only enable on a trusted, isolated deployment. | `false` |
 | `MARGAYA_OUTBOUND_ALLOWED_PORTS` | Extra ports, comma-separated (for example `8443,3000`), that outbound webhooks, integrations (generic webhook, Mattermost, Gitea), ntfy and Gotify receivers, A2A push URLs, AI connectors, the web search provider and cloud AI or speech endpoints may use. Without it they connect only to ports 80 and 443, also after a redirect, and a URL on another port is refused with a message naming the port. A local AI or speech endpoint on your own network is not limited by it. | unset |
+| `MARGAYA_PRINTER_ALLOWED_HOSTS` | Where [label printers](/core/manufacturing/labels-and-printers) may be: the hosts and ports this server sends labels to, for every workspace. Comma-separated entries written as `host`, `host:port` or `host:from-to`, where the host is a name, an IP address, a range such as `10.0.20.0/24`, or `*` for any host. An entry without ports means 9100 to 9109, and IPv6 addresses with a port go in brackets (`[fd12::25]:9100`). Once set, only these destinations are used, and entries that can't be read allow nothing. Loopback, link-local, metadata, unspecified and multicast addresses are always refused, also when a name resolves to one. Workspace admins still list their own printer addresses within these limits. Example: `10.0.20.0/24,labels.example.com:6101`. | `*:9100-9109` |
 
 ### Web push
 

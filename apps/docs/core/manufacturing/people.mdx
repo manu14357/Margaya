@@ -5,7 +5,7 @@ description: Keep a directory of your people with their managers, departments an
 
 The **People** app records who works with you: their profile, who they report to, their department and shift, when they are away, and which skills they have. The skill check on the shop floor and the [schedule](/core/manufacturing/scheduling) both read it.
 
-People is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **People** from the main navigation. Its tabs are **People**, **Skills**, **Absences**, **Attendance**, **Weeks** and **Settings**. You see the ones your role allows. The **Clock in and out** page is in the side panel.
+People is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **People** from the main navigation. Its tabs are **People**, **Skills**, **Absences**, **Attendance**, **Weeks**, **Contractors**, **Suggestions** and **Settings**. You see the ones your role allows. The **Clock in and out** page is in the side panel.
 
 Two parts have their own guide:
 
@@ -187,6 +187,47 @@ A supervisor with **Edit skills** can select **Allow without the skill** on the 
 
 A supervisor can also give the pass before anyone stands at the machine: the work order's page has a **Skills** section that lists the open operations needing a skill, each with its passes. It shows only to people with **Edit skills**, and only when an operation of the order needs a skill.
 
+## Contractors and partners
+
+The **Contractors** tab lists the people from outside who work on site: contractors and partners. Everyone who can see people sees the list. Only people with **Edit people** add and change contractors, and only they see a contractor's **Email**, **Phone** and **Notes**.
+
+Search by name or company, and choose **Active**, **On site today** or **All**. **On site today** shows the active contractors whose access dates cover today, in the workspace's time zone.
+
+### Add a contractor
+
+1. Select **New contractor**.
+2. Enter the **Name**, and choose the **Type**: **Contractor** or **Partner**.
+3. Add the **Company**, **Email**, **Phone** and **Site** if you want.
+4. Enter **Access from** and **Access until**: the days they may come in. Leave both empty to let them in any day.
+5. Select **Save**.
+
+On the contractor's page, select **Add skill** to record a skill they hold and its **Last day**. A skill shows **Expires on** in the weeks before its last day, and **Expired on** after it. **Change last day** renews it and **Remove skill** takes it away.
+
+**Make inactive** keeps a contractor and their history but takes them off the list and off new orders; **Make active** brings them back. **Delete contractor** works only while they are on no order, job or tool hand-out. Otherwise make them inactive instead.
+
+### Contractors on orders and jobs
+
+Maintenance orders and service jobs have a **Contractors** section. Select **Add contractor** to say who works on it, and the **X** next to a name to take them off. You need to be able to change the order or the job, and to see people.
+
+When a contractor isn't let in today, or on the day the order or job is planned, the section shows **Not let in today** or **Not let in on the planned day**. It's a warning: the contractor stays on.
+
+## Suggestion box
+
+The **Suggestions** tab collects ideas to make work better.
+
+1. Select **New idea**.
+2. Write **Your idea** in one line and add the **Details**.
+3. Turn on **Send anonymously** if reviewers shouldn't know it was you.
+4. Select **Send idea**.
+
+**My ideas** shows the ideas you sent, with their answers. You can **Withdraw** an idea until it has an answer. You get a notification when a reviewer answers your idea, closes it or turns it into a task.
+
+Reviewers see **All ideas**, filtered by **Open**, **Closed** or **All**, and get a notification for each new idea. Select an idea to open it on the right. There a reviewer can **Send answer**, **Answer and close**, **Close**, **Reopen**, or **Turn into task**: choose a **Project** you can add tasks to, and the idea closes with a link to its task.
+
+<Note>
+An anonymous idea never says who sent it: not to reviewers, and not in notifications, the audit log, webhooks, workspace backups or the task it becomes. Only the person who sent it sees it as theirs.
+</Note>
+
 ## Settings
 
 The **Settings** tab needs **Edit people**. Under **General**:
@@ -225,12 +266,17 @@ On the **Skills** tab, everyone who can see skills can use **Export CSV**, and p
 | Edit profiles, departments, shifts, absences, profile fields and the settings; import and export | **Edit people** (`people:update`) | No | No | Yes | Yes |
 | See skills, who has them and until when | **View skills** (`skill:read`) | Yes | Yes | Yes | Yes |
 | Add skills, give them, say where they are needed, allow work without a skill | **Edit skills** (`skill:update`) | No | No | Yes | Yes |
+| Send ideas to the suggestion box | `suggestion:create` | No | Yes | Yes | Yes |
+| See your own ideas and their answers | `suggestion:read` | No | Yes | Yes | Yes |
+| See every idea, answer, close, reopen and turn ideas into tasks | `suggestion:manage` | No | No | Yes | Yes |
+
+Contractors use **View people** and **Edit people**.
 
 Everyone always sees their own profile, and managers see their own people as described above. Change roles under **Settings** → **Workspace** → **Roles**.
 
 ## Audit log, API and AI assistants
 
-The [audit log](/core/functional/audit-log) records changes to profiles, departments, shifts, absences, skills and the settings, and each pass to work without a skill. Entries name the person, never a private value.
+The [audit log](/core/functional/audit-log) records changes to profiles, departments, shifts, absences, skills, contractors and the settings, and each pass to work without a skill. Entries name the person, never a private value. The suggestion box is not in the audit log or in webhooks, so anonymous ideas stay anonymous.
 
 [Webhooks](/core/functional/webhooks#events) have the families **Profiles**, **Absences** and **Skills of people**. They say whose profile or skill changed and which days someone is away, never why or what a note says. A [workspace automation](/core/functional/workspace-automation) rule can react when **A person's skill runs out soon**.
 

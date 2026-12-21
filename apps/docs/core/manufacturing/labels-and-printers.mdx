@@ -1,0 +1,76 @@
+---
+title: Labels and printers
+description: Design labels for items, batches, serial numbers, storage locations, handling units and shipments, and send them straight to label printers on your network or download them as PDF
+---
+
+Margaya prints labels for items, batches, serial numbers, storage locations, handling units and shipments. Each kind of label has a standard layout, so **Print label** works before you set anything up. Design your own labels, add the label printers on your network, and Margaya sends labels straight to them. Without a printer, labels download as PDF files that you print yourself.
+
+Everything is under **Settings** > **Workspace** > **Printing**, which is listed once a manufacturing app is on. It has four tabs: **PDF layouts** (see [Print records as PDF](/core/manufacturing/record-pdfs#change-how-pdfs-look)), **Labels**, **Printers** and **Print queue**.
+
+Anyone in the workspace can see these tabs (`printing:read`), without the printers' addresses and with only their own labels in the print queue. Changing designs, printers and the allow-list needs `printing:manage`, which admins and owners have; they also see the addresses and everyone's labels. Each change is kept in the [audit log](/core/functional/audit-log).
+
+## Print a label
+
+1. Open the record: an item, a batch or serial number, a storage location, a handling unit or a shipment.
+2. Choose **Print label** from the record's menu. It appears once the workspace has a design for that kind of label or a printer; until then the menu offers the QR label instead.
+3. Choose the **Design**, the **Printer** and the number of **Copies**. The printer set up for the record's site and work center is picked for you. To print the label yourself, choose **Download PDF** as the printer.
+4. Click **Print** (or **Download PDF**).
+
+Anyone who can see the record can print its label. The label never shows costs or prices.
+
+To print a whole sheet of QR labels, use **Print labels** in the items, lots or locations list. See [QR codes and labels](/core/functional/qr-codes-and-labels).
+
+## Design a label
+
+1. On the **Labels** tab, click **New design**.
+2. Choose what the label is for, give it a name and pick a **Label size**. The design starts from the standard layout for that kind.
+3. Click **Create and open**.
+
+In the designer:
+
+- **Add to the label** adds **Text**, a **Field** (a value from the record, such as its number), a **Barcode** (Code 128), a **QR code**, a **Line** or a **Box**.
+- Drag elements on the canvas to move them and drag their corners to resize them. They snap to a 1 mm grid and to each other's edges and centers, and guides show where they line up. Turn **Snap** off to place them freely.
+- Select an element to change it under **Properties** on the right: position, size, what it shows, type size, alignment and bold. In text, put a field in braces to print its value, for example `{number}`.
+- With the keyboard, <Kbd>Tab</Kbd> goes from element to element and selects it. Arrow keys move the selected element by 1 mm (5 mm with <Kbd>Shift</Kbd>), and <Kbd>Delete</Kbd> removes it.
+- **Preview** shows the label filled with sample values.
+- Tick **Default design for this kind** to print this design unless someone picks another one.
+
+A label holds up to 60 elements. Each design prints the same way as a PDF and on a label printer.
+
+| Label for | Fields |
+| --- | --- |
+| Item | Number, revision, name, description, unit |
+| Batch or serial number | Number, item number, item name, made on, expires on, supplier batch |
+| Storage location | Code, name, site |
+| Handling unit | Number, type, contents, destination |
+| Shipment | Number, customer or supplier, reference, carrier, tracking number, site, date |
+
+Every label can also print today's date.
+
+## Add a printer
+
+Margaya sends labels in ZPL straight to network label printers, over a raw TCP connection on port 9100 by default. There are no drivers to install and no cloud print services.
+
+1. On the **Printers** tab, under **Allowed printer addresses**, enter each printer's address, one per line: a host name or IP address (port 9100), or `host:port` with a port from 9100 to 9109. Margaya connects only to these addresses.
+2. Click **Add printer**, then fill in its **Name**, **Address**, **Port** and **Resolution (dpi)**.
+3. Choose its **Site** and **Work center**, and tick the **Labels it prints**. With none ticked, it prints every kind.
+4. Click **Test** on the printer to send a test label.
+
+When you print, Margaya picks a turned-on printer for the label's kind, preferring the record's work center, then its site, then a printer for the whole workspace. A printer whose address is no longer on the allow-list shows **Address not allowed** and gets no labels.
+
+<Note>
+Printers can be on your private network, but Margaya never sends labels to the server itself (such as `localhost`) or to link-local, metadata and multicast addresses. Only ports 9100 to 9109 are used. If a printer uses another port, whoever runs the server can allow it, or limit printing to certain hosts, with [`MARGAYA_PRINTER_ALLOWED_HOSTS`](/core/installation/environment-variables).
+</Note>
+
+## Print queue
+
+The **Print queue** tab lists the labels sent to printers in the last 30 days, with their status: **Sending**, **Printed** or **Failed**. You see the labels you sent; admins see everyone's. If a label failed with **Could not reach the printer**, check the printer's address and that it's on and connected, then click **Send again**.
+
+## API
+
+All routes are under `/api/printing/workspace/{workspaceId}`:
+
+- `GET /labels/{kind}/{recordId}` downloads a label as a PDF, or as ZPL with `?format=zpl`. Add `copies` and `templateId` if you need them.
+- `POST /print` with `{"kind": "item", "recordId": "…"}` sends a label to the routed printer, or to `printerId`, and returns the print job.
+- `GET /jobs` lists the print jobs you sent (everyone's with `printing:manage`), and `POST /jobs/{jobId}/retry` sends a failed job again.
+- `GET /label-templates` and `/printers` read designs and printers. A printer's `host` and `port` are null without `printing:manage`, which `GET /settings` (the allow-list) also needs.

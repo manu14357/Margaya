@@ -1,0 +1,60 @@
+---
+title: Electronic signatures
+description: Ask for a password and a meaning before a change request is released or a work instruction is published, and keep who signed, when and a fingerprint of the record
+---
+
+An electronic signature is an important step that asks for your password again. When you sign, Margaya keeps your name, the time, what the signature means and a fingerprint of the record as it was at that moment. The signature then shows on the record and on its PDF.
+
+Signatures are off until an admin turns them on, one kind of step at a time. While a step is off, nothing extra is asked.
+
+## Turn signatures on
+
+1. Open **Settings** > **Workspace** > **Electronic signatures**. It is listed once a manufacturing app is on.
+2. Under **Where signatures are needed**, turn on the steps that need a signature.
+
+| Step | App it needs | Meaning asked |
+| --- | --- | --- |
+| **Change request releases** | Items | Released |
+| **Publishing work instructions** | Production | Approved or released |
+| **Controlled document approvals** | Quality | Approved |
+| **Inspection reviews** | Quality | Approved or reviewed |
+| **Supplier bill approvals** | Purchasing | Approved |
+
+A step is listed only while its app is on. Anyone in the workspace can see which steps need a signature, but changing them needs **workspace:manage_settings**, which admins and owners have. Each change is kept in the [audit log](/core/functional/audit-log).
+
+## Sign a step
+
+When a step needs a signature, its dialog asks for:
+
+- **Meaning**: what your signature means, such as **Released**. If the step has only one meaning, it is filled in for you.
+- **Password**: your Margaya password.
+- **Comment (optional)**: a short note kept with the signature.
+
+The step and the signature are saved together. If the password is wrong, nothing is saved, the record stays where it was, and the dialog says so. After five tries in a minute, Margaya asks you to wait a minute.
+
+You need a password to sign. If you sign in only with a single sign-on provider or a passkey, first set a password under **Account** > **Security**. API keys, connected tools and MCP clients can't sign. A step that needs a signature can't be done through them while it is on.
+
+## See who signed
+
+A signed record shows a **Signatures** list with each signer's name, the meaning, the time and any comment. Hover over a fingerprint to see it in full. The list is hidden while a record has no signatures.
+
+- A change request shows its signatures on its task once it is released.
+- A work instruction shows them on its **Versions** tab.
+
+Anyone who can see the record can see its signatures. Restricted projects stay hidden, and a record you can't see stays hidden too.
+
+Every [record PDF](/core/manufacturing/record-pdfs) of a signed record ends with an **Electronic signatures** section. It lists each signature with its meaning, time and fingerprint, plus the signer's signature picture if they uploaded one.
+
+## The fingerprint
+
+The fingerprint is a SHA-256 hash of the record's content when it was signed. For a change request, that is the request and its items. For a work instruction, it is the version and its steps. If the record changes later, a new fingerprint no longer matches the signed one, so you can tell what was signed from what came after. Signatures are never edited or removed.
+
+## Your signature picture
+
+To print your handwritten signature next to your name on signed PDFs, open **Settings** > **Workspace** > **Electronic signatures** and upload a picture under **Your signature picture**. Use a PNG or JPEG up to 256 KB; a dark signature on a white background prints best. Only you can change or remove your picture.
+
+## API
+
+- `GET /api/signatures/workspace/{workspaceId}/settings` lists every step and whether it needs a signature. `PUT` the same path with `{"kinds": ["change_request"]}` sets them.
+- `GET /api/signatures/workspace/{workspaceId}/records/{recordType}/{recordId}` lists a record's signatures.
+- A step that needs a signature takes `"signature": {"password": "…", "meaning": "released", "comment": "…"}` in its request body. Without one, it answers `400` with the code `SIGNATURE_REQUIRED`. A wrong password answers `403` with the code `SIGNATURE_INVALID`. An API key answers `403` with the code `SIGNATURE_SESSION_REQUIRED`.
