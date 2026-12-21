@@ -97,6 +97,11 @@ export async function validateWorkspaceAccess(
   if (device && device.workspaceId !== workspaceId) {
     throw new HTTPException(404, { message: "Not found" });
   }
+  // A workspace OAuth app's token likewise (workspace-security/app-token.ts).
+  const appWorkspaceId = currentRequestApiKey()?.appWorkspaceId;
+  if (appWorkspaceId && appWorkspaceId !== workspaceId) {
+    throw new HTTPException(404, { message: "Not found" });
+  }
 
   await assertApiKeyProjectScope(workspaceId, projectId);
 

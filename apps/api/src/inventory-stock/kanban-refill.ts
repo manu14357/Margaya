@@ -8,6 +8,9 @@ import {
   inventoryKanbanTable,
   inventoryLedgerTable,
   itemTable,
+  purchaseOrderTable,
+  taskTable,
+  workOrderTable,
   workspaceAppTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
@@ -26,12 +29,14 @@ import {
 } from "../inventory/types";
 import { createDraftIn } from "../inventory-document/drafts";
 import { isTracked, suggestLots } from "../lot/service";
+import { createPurchaseOrder } from "../purchase-order/create";
 import type { PreparedTaskCreate } from "../task/controllers/create-task";
 import {
   type PostingContext,
   type Transaction,
   withSafePosting,
 } from "../utils/posting";
+import { createWorkOrder } from "../work-order/service";
 import {
   insertRefillTask,
   prepareRefillTask,
@@ -89,13 +94,60 @@ export async function loadCard(
   return row;
 }
 
-type Refill = { type: "task" | "transfer"; id: string };
+type Refill = {
+  type: "task" | "transfer" | "work_order" | "purchase_order";
+  id: string;
+};
+
+/** A make card's work order is under way until it is done or cancelled. */
+export const OPEN_CARD_WORK_ORDER_STATUSES = [
+  "draft",
+  "released",
+  "in_progress",
+  "paused",
+] as const;
+/** A purchase card's order is under way until everything has arrived. */
+export const OPEN_CARD_PURCHASE_STATUSES = [
+  "draft",
+  "in_approval",
+  "released",
+  "partially_received",
+] as const;
 
 /** The card's refill while it is still under way. */
 async function openRefill(
   executor: Executor,
-  card: Pick<KanbanRow, "openTaskId" | "openDocumentId">,
+  card: Pick<
+    KanbanRow,
+    "openTaskId" | "openDocumentId" | "openWorkOrderId" | "openPurchaseOrderId"
+  >,
 ): Promise<Refill | null> {
+  if (card.openWorkOrderId) {
+    const [order] = await executor
+      .select({ id: workOrderTable.id })
+      .from(workOrderTable)
+      .where(
+        and(
+          eq(workOrderTable.id, card.openWorkOrderId),
+          inArray(workOrderTable.status, [...OPEN_CARD_WORK_ORDER_STATUSES]),
+        ),
+      )
+      .limit(1);
+    if (order) return { type: "work_order", id: order.id };
+  }
+  if (card.openPurchaseOrderId) {
+    const [order] = await executor
+      .select({ id: purchaseOrderTable.id })
+      .from(purchaseOrderTable)
+      .where(
+        and(
+          eq(purchaseOrderTable.id, card.openPurchaseOrderId),
+          inArray(purchaseOrderTable.status, [...OPEN_CARD_PURCHASE_STATUSES]),
+        ),
+      )
+      .limit(1);
+    if (order) return { type: "purchase_order", id: order.id };
+  }
   if (card.openTaskId) {
     const state = (await taskStates(executor, [card.openTaskId])).get(
       card.openTaskId,
@@ -217,6 +269,50 @@ async function createRefill(
       ],
     });
     refill = { type: "transfer", id: document.id };
+  } else if (card.action === "make" || card.action === "purchase") {
+    // A level check has nobody behind it: the card's maker asks.
+    const userId = input.userId ?? card.createdBy;
+    if (!userId) {
+      throw new HTTPException(409, {
+        message: "This card has nobody to order for it. Edit the card first.",
+      });
+    }
+    if (card.action === "make") {
+      const order = await createWorkOrder(context, {
+        workspaceId,
+        userId,
+        itemId,
+        quantity: input.quantity,
+        siteId: card.siteId,
+        ...(card.binId ? { outputBinId: card.binId } : {}),
+        ...(card.projectId ? { projectId: card.projectId } : {}),
+        reference: card.number,
+      });
+      refill = { type: "work_order", id: order.id };
+    } else {
+      if (!card.supplierId) {
+        throw new HTTPException(409, {
+          message: "This card has no supplier. Edit the card first.",
+        });
+      }
+      // The card counts in the item's own unit, not the supplier's.
+      const [unit] = await tx
+        .select({ unitId: itemTable.unitId })
+        .from(itemTable)
+        .where(eq(itemTable.id, itemId))
+        .limit(1);
+      const order = await createPurchaseOrder(context, {
+        workspaceId,
+        userId,
+        supplierId: card.supplierId,
+        shipToSiteId: card.siteId,
+        internalNotes: card.number,
+        lines: [
+          { itemId, quantity: input.quantity, unitId: unit?.unitId ?? null },
+        ],
+      });
+      refill = { type: "purchase_order", id: order.id };
+    }
   } else {
     if (!input.prepared) throw new Error("the card's task was not prepared");
     const task = await insertRefillTask(context, input.prepared, {
@@ -229,6 +325,8 @@ async function createRefill(
   const links = {
     openTaskId: refill.type === "task" ? refill.id : null,
     openDocumentId: refill.type === "transfer" ? refill.id : null,
+    openWorkOrderId: refill.type === "work_order" ? refill.id : null,
+    openPurchaseOrderId: refill.type === "purchase_order" ? refill.id : null,
   };
   await tx
     .update(inventoryKanbanTable)
@@ -340,6 +438,13 @@ async function presentRefill(
       hiddenProjectIds,
     );
   }
+  if (refill.type === "work_order" || refill.type === "purchase_order") {
+    const orders = await cardOrders(
+      refill.type === "work_order" ? [refill.id] : [],
+      refill.type === "purchase_order" ? [refill.id] : [],
+    );
+    return orderRefill(refill.type, refill.id, orders, hiddenProjectIds);
+  }
   const [document] = await db
     .select({ number: inventoryDocumentTable.number })
     .from(inventoryDocumentTable)
@@ -351,6 +456,78 @@ async function presentRefill(
     label: document?.number ?? "",
     projectId: null,
     state: "open" as const,
+  };
+}
+
+type CardOrder = { number: string; projectId: string | null; open: boolean };
+
+/** The numbers, projects and states of the orders make and purchase cards started. */
+export async function cardOrders(
+  workOrderIds: readonly string[],
+  purchaseOrderIds: readonly string[],
+): Promise<Map<string, CardOrder>> {
+  const found = new Map<string, CardOrder>();
+  if (workOrderIds.length > 0) {
+    const rows = await db
+      .select({
+        id: workOrderTable.id,
+        number: workOrderTable.number,
+        projectId: taskTable.projectId,
+        status: workOrderTable.status,
+      })
+      .from(workOrderTable)
+      .leftJoin(taskTable, eq(taskTable.id, workOrderTable.taskId))
+      .where(inArray(workOrderTable.id, [...workOrderIds]));
+    for (const row of rows) {
+      found.set(row.id, {
+        number: row.number,
+        projectId: row.projectId,
+        open: (OPEN_CARD_WORK_ORDER_STATUSES as readonly string[]).includes(
+          row.status,
+        ),
+      });
+    }
+  }
+  if (purchaseOrderIds.length > 0) {
+    const rows = await db
+      .select({
+        id: purchaseOrderTable.id,
+        number: purchaseOrderTable.number,
+        projectId: purchaseOrderTable.projectId,
+        status: purchaseOrderTable.status,
+      })
+      .from(purchaseOrderTable)
+      .where(inArray(purchaseOrderTable.id, [...purchaseOrderIds]));
+    for (const row of rows) {
+      found.set(row.id, {
+        number: row.number,
+        projectId: row.projectId,
+        open: (OPEN_CARD_PURCHASE_STATUSES as readonly string[]).includes(
+          row.status,
+        ),
+      });
+    }
+  }
+  return found;
+}
+
+/** An order in a project the reader can't see shows only that it exists. */
+export function orderRefill(
+  type: "work_order" | "purchase_order",
+  id: string,
+  orders: ReadonlyMap<string, CardOrder>,
+  hiddenProjectIds: readonly string[],
+) {
+  const order = orders.get(id);
+  const hidden = order?.projectId
+    ? hiddenProjectIds.includes(order.projectId)
+    : false;
+  return {
+    type,
+    id: hidden ? "" : id,
+    label: hidden ? "" : (order?.number ?? ""),
+    projectId: hidden ? null : (order?.projectId ?? null),
+    state: hidden ? ("hidden" as const) : ("open" as const),
   };
 }
 

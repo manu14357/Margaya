@@ -1,6 +1,7 @@
 import { type AppKey, getAppDefinition } from "@margaya/apps";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import implementation from "../implementation";
 import {
   apiRouter,
   type BaseVariables,
@@ -16,6 +17,7 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { appDisabledError, isWorkspaceAppEnabled } from "../workspace-app/gate";
+import workspaceExtensions from "../workspace-extension";
 import "./providers";
 import { moduleHelpProvider } from "./registry";
 import {
@@ -320,6 +322,9 @@ const moduleHelp = apiRouter<Variables>()
       await removeSamplePlant({ workspaceId, userId: c.get("userId") }),
       200,
     );
-  });
+  })
+  // The implementation hub and extensions, under /workspace too.
+  .route("/", implementation)
+  .route("/", workspaceExtensions);
 
 export default moduleHelp;

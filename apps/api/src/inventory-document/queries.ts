@@ -495,6 +495,25 @@ export async function adjustmentsNeedApproval(workspaceId: string) {
   );
 }
 
+/** A drop shipment's other half: booked, and voided, together with it. */
+async function linkedDocumentRef(workspaceId: string, id: string | null) {
+  if (!id) return null;
+  const [row] = await db
+    .select({
+      id: inventoryDocumentTable.id,
+      number: inventoryDocumentTable.number,
+      kind: inventoryDocumentTable.kind,
+    })
+    .from(inventoryDocumentTable)
+    .where(
+      and(
+        eq(inventoryDocumentTable.id, id),
+        eq(inventoryDocumentTable.workspaceId, workspaceId),
+      ),
+    );
+  return row ?? null;
+}
+
 export async function getDocument(
   workspaceId: string,
   documentId: string,
@@ -617,6 +636,10 @@ export async function getDocument(
     voidedAt: document.voidedAt,
     voidedBy: head.voidedBy,
     voidReason: document.voidReason,
+    linkedDocument: await linkedDocumentRef(
+      workspaceId,
+      document.linkedDocumentId,
+    ),
     task,
     needsApproval,
     approval,

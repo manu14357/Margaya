@@ -111,13 +111,20 @@ function satisfies(
   return true;
 }
 
-/** A shared device's session reaches its own workspace only. */
+/**
+ * A shared device's session, and a workspace OAuth app's token, reach their
+ * own workspace only.
+ */
 function outsideSharedDevice(c: Context, workspaceId: string): boolean {
   const apiKey = c.get("apiKey") as
-    | { sharedDevice?: { workspaceId: string } | null }
+    | {
+        sharedDevice?: { workspaceId: string } | null;
+        appWorkspaceId?: string | null;
+      }
     | undefined;
   return Boolean(
-    apiKey?.sharedDevice && apiKey.sharedDevice.workspaceId !== workspaceId,
+    (apiKey?.sharedDevice && apiKey.sharedDevice.workspaceId !== workspaceId) ||
+      (apiKey?.appWorkspaceId && apiKey.appWorkspaceId !== workspaceId),
   );
 }
 

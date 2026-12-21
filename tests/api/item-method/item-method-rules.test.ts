@@ -620,15 +620,15 @@ describe("buildExplosion", () => {
     expect(sub).toMatchObject({
       quantityPer: "2",
       extendedQuantity: "2",
-      extendedWithScrap: "2.2",
+      extendedWithScrap: "2.222222",
       hasChildren: true,
       method: methods.sub,
     });
-    // 500 g at 0.001 kg/g = 0.5 per sub; 2 subs -> 1; with scrap 2.2 * 0.5 * 1.05.
+    // 500 g at 0.001 kg/g = 0.5 per sub; 2 subs -> 1; with scrap 2 / 0.9 * 0.5 / 0.95.
     expect(sheet).toMatchObject({
       quantityPer: "0.5",
       extendedQuantity: "1",
-      extendedWithScrap: "1.155",
+      extendedWithScrap: "1.169591",
       parentKey: sub?.key,
     });
     expect(bolt?.hasChildren).toBe(false);
@@ -872,14 +872,14 @@ describe("cost roll-up", () => {
         ["sheet", 100],
       ]),
     });
-    // sub = 100 per unit, needed 2 × 1.5 = 3 -> 300; bolts 4 × 10 = 40.
-    expect(result.perUnit.material).toBeCloseTo(340);
+    // sub = 100 per unit, needed 2 / 0.5 = 4 -> 400; bolts 4 × 10 = 40.
+    expect(result.perUnit.material).toBeCloseTo(440);
     expect(result.perUnit.labour).toBeCloseTo(6000);
     expect(result.perUnit.overhead).toBeCloseTo(1200);
-    expect(result.perUnit.total).toBeCloseTo(340 + 6000 + 3000 + 1200);
+    expect(result.perUnit.total).toBeCloseTo(440 + 6000 + 3000 + 1200);
     expect(result.missingCosts).toEqual([{ itemId: "paint", number: "PAINT" }]);
     const sheet = result.nodes.find((node) => node.itemId === "sheet");
-    expect(sheet).toMatchObject({ source: "assumed", extendedQuantity: 3 });
+    expect(sheet).toMatchObject({ source: "assumed", extendedQuantity: 4 });
     expect(result.nodes.find((n) => n.itemId === "sub")?.source).toBe("rolled");
   });
 

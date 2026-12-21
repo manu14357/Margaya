@@ -1,0 +1,199 @@
+import { describe, expect, it } from "vitest";
+import {
+  aqlPlan,
+  codeLetter,
+  samplePlan,
+  switchingSeverity,
+} from "../../../apps/api/src/inspection-plan/sampling";
+
+const plan = (
+  lotSize: number,
+  aql: number,
+  severity: "normal" | "tightened" | "reduced" = "normal",
+  level: "I" | "II" | "III" | "S1" | "S2" | "S3" | "S4" = "II",
+) => {
+  const { sampleSize, accept, reject } = aqlPlan({
+    lotSize,
+    level,
+    aql,
+    severity,
+  });
+  return [sampleSize, accept, reject];
+};
+
+describe("codeLetter", () => {
+  it.each([
+    [2, "A"],
+    [8, "A"],
+    [9, "B"],
+    [15, "B"],
+    [16, "C"],
+    [50, "D"],
+    [51, "E"],
+    [150, "F"],
+    [280, "G"],
+    [500, "H"],
+    [501, "J"],
+    [1200, "J"],
+    [1201, "K"],
+    [3200, "K"],
+    [10_000, "L"],
+    [35_000, "M"],
+    [150_000, "N"],
+    [500_000, "P"],
+    [500_001, "Q"],
+  ] as const)("general level II: lot %i is %s", (lot, letter) => {
+    expect(codeLetter(lot, "II")).toBe(letter);
+  });
+
+  it("levels I and III sit one band lower and higher", () => {
+    expect(codeLetter(1000, "I")).toBe("G");
+    expect(codeLetter(1000, "II")).toBe("J");
+    expect(codeLetter(1000, "III")).toBe("K");
+    expect(codeLetter(600_000, "III")).toBe("R");
+  });
+
+  it("special levels sample small", () => {
+    expect(codeLetter(1000, "S1")).toBe("C");
+    expect(codeLetter(1000, "S2")).toBe("C");
+    expect(codeLetter(1000, "S3")).toBe("E");
+    expect(codeLetter(1000, "S4")).toBe("F");
+    expect(codeLetter(2000, "S4")).toBe("G");
+    expect(codeLetter(600_000, "S1")).toBe("D");
+  });
+});
+
+describe("aqlPlan, normal inspection", () => {
+  it.each([
+    [2000, 1.0, [125, 3, 4]],
+    [1000, 1.0, [80, 2, 3]],
+    [400, 1.0, [50, 1, 2]],
+    [3000, 2.5, [125, 7, 8]],
+    [3000, 0.65, [125, 2, 3]],
+    [5000, 4.0, [200, 14, 15]],
+    [1000, 6.5, [80, 10, 11]],
+    [100, 0.65, [20, 0, 1]],
+  ] as const)("lot %i at AQL %f samples %j", (lot, aql, expected) => {
+    expect(plan(lot, aql)).toEqual(expected);
+  });
+
+  it("follows an up arrow to the plan above", () => {
+    // F at 1.0 points up to E: 13 pieces, accept on none.
+    expect(plan(120, 1.0)).toEqual([13, 0, 1]);
+  });
+
+  it("follows a down arrow to the plan below", () => {
+    // G at 1.0 points down to H: 50 pieces, accept on one.
+    expect(plan(200, 1.0)).toEqual([50, 1, 2]);
+  });
+
+  it("inspects the whole lot when the sample would be bigger", () => {
+    // A tight AQL on a small lot points far down; never more than the lot.
+    const [size, accept, reject] = plan(10, 0.065);
+    expect(size).toBe(10);
+    expect(accept).toBe(0);
+    expect(reject).toBe(1);
+  });
+});
+
+describe("aqlPlan, tightened and reduced", () => {
+  it("tightened keeps the sample and accepts fewer", () => {
+    expect(plan(2000, 1.0, "tightened")).toEqual([125, 2, 3]);
+    expect(plan(1000, 1.0, "tightened")).toEqual([80, 1, 2]);
+    expect(plan(3000, 2.5, "tightened")).toEqual([125, 5, 6]);
+  });
+
+  it("reduced samples about 40% with the next-smaller plan", () => {
+    expect(plan(2000, 1.0, "reduced")).toEqual([50, 1, 2]);
+    // J reduced uses the 32-piece plan, whose cell at 1.0 points down to 50.
+    expect(plan(1000, 1.0, "reduced")).toEqual([50, 1, 2]);
+    expect(plan(3000, 2.5, "reduced")).toEqual([50, 3, 4]);
+  });
+
+  it("tightened never accepts more than normal, reduced never samples more", () => {
+    for (const lot of [10, 60, 300, 900, 2500, 20_000, 300_000]) {
+      for (const aql of [0.065, 0.25, 1.0, 2.5, 6.5, 10]) {
+        const [n, ac] = plan(lot, aql);
+        const [tn, tac] = plan(lot, aql, "tightened");
+        const [rn] = plan(lot, aql, "reduced");
+        expect(tac / tn).toBeLessThanOrEqual(ac / n + 1e-9);
+        expect(rn).toBeLessThanOrEqual(n);
+      }
+    }
+  });
+});
+
+describe("samplePlan", () => {
+  it("all inspects every piece, zero defects", () => {
+    expect(samplePlan({ rule: "all" }, 40)).toMatchObject({
+      sampleSize: 40,
+      accept: 0,
+      reject: 1,
+      codeLetter: null,
+      severity: null,
+    });
+  });
+
+  it("first N is capped at the lot", () => {
+    expect(samplePlan({ rule: "first_n", count: 5 }, 40).sampleSize).toBe(5);
+    expect(samplePlan({ rule: "first_n", count: 50 }, 40).sampleSize).toBe(40);
+  });
+
+  it("percent rounds up, at least one", () => {
+    expect(samplePlan({ rule: "percent", percent: 10 }, 45).sampleSize).toBe(5);
+    expect(samplePlan({ rule: "percent", percent: 1 }, 3).sampleSize).toBe(1);
+  });
+
+  it("a fractional lot counts as whole pieces", () => {
+    expect(samplePlan({ rule: "all" }, 2.4).sampleSize).toBe(3);
+  });
+
+  it("AQL carries its letter and severity", () => {
+    expect(
+      samplePlan({ rule: "aql", level: "II", aql: 1.0 }, 2000, "tightened"),
+    ).toMatchObject({
+      codeLetter: "K",
+      sampleSize: 125,
+      accept: 2,
+      reject: 3,
+      severity: "tightened",
+    });
+  });
+});
+
+describe("switchingSeverity", () => {
+  const A = "accepted" as const;
+  const R = "rejected" as const;
+
+  it("starts at normal", () => {
+    expect(switchingSeverity([], true)).toBe("normal");
+  });
+
+  it("goes tightened on 2 rejects within 5 lots", () => {
+    expect(switchingSeverity([A, R, A, A, R], false)).toBe("tightened");
+    expect(switchingSeverity([R, A, A, A, A, R], false)).toBe("normal");
+  });
+
+  it("goes back to normal after 5 accepted lots in a row", () => {
+    expect(switchingSeverity([R, R, A, A, A, A], false)).toBe("tightened");
+    expect(switchingSeverity([R, R, A, A, A, A, A], false)).toBe("normal");
+  });
+
+  it("a reject while tightened starts the count again", () => {
+    expect(switchingSeverity([R, R, A, A, A, R, A, A, A, A], false)).toBe(
+      "tightened",
+    );
+  });
+
+  it("reduces after 10 accepted lots only when allowed", () => {
+    const ten = Array.from({ length: 10 }, () => A);
+    expect(switchingSeverity(ten, true)).toBe("reduced");
+    expect(switchingSeverity(ten, false)).toBe("normal");
+    expect(switchingSeverity(ten.slice(1), true)).toBe("normal");
+  });
+
+  it("a reject while reduced goes back to normal", () => {
+    const ten = Array.from({ length: 10 }, () => A);
+    expect(switchingSeverity([...ten, R], true)).toBe("normal");
+  });
+});

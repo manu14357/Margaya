@@ -160,6 +160,8 @@ export async function acknowledgeOrder(
     lines?: readonly { lineId: string; promisedDate: string | null }[];
     /** The member writing it down; null for the supplier on the link. */
     userId?: string | null;
+    /** The supplier portal account that confirmed; kept in the history. */
+    portalAccountId?: string;
   },
 ): Promise<{ acknowledgedAt: Date }> {
   const { tx } = context;
@@ -214,6 +216,9 @@ export async function acknowledgeOrder(
     by: name,
     promisedDate: promisedDate ?? order.promisedDate,
     ...(note ? { note } : {}),
+    ...(input.portalAccountId
+      ? { portalAccountId: input.portalAccountId }
+      : {}),
   });
   announceOrder(context, order);
   // The supplier's name stays out: only that it was confirmed, and when.

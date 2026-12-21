@@ -249,6 +249,19 @@ const periodKpiSchema = z.object({
     description:
       "Minutes work centers were held down by orders with impact down in the period, summed over work centers; overlapping orders on one work center count once, cancelled orders count nothing.",
   }),
+  mtbfMinutes: z.number().nullable().openapi({
+    description:
+      "Mean time between failures: operating minutes of the active work centers over the reactive orders raised on them. Null without a failure.",
+  }),
+  operatingMinutes: z.number().openapi({
+    description:
+      "Running time the machines reported where they sent signals, else working hours less maintenance downtime.",
+  }),
+});
+
+const uptimeSourceSchema = z.enum(["machine", "calendar", "mixed"]).openapi({
+  description:
+    "machine: measured by the machine's own signals; calendar: working hours of the work center less downtime (and, for OEE, recorded stops); mixed: signals while the machine was heard, the calendar for the rest.",
 });
 
 export const kpiSchema = z
@@ -257,6 +270,17 @@ export const kpiSchema = z
     previous: periodKpiSchema.openapi({
       description: "The period of the same length just before, to compare.",
     }),
+    mtbfSeries: z.array(bucketSchema).openapi({
+      description: "MTBF in minutes per day or month that had failures.",
+    }),
+    mtbfByWorkCenter: z.array(
+      refSchema.extend({
+        source: uptimeSourceSchema,
+        operatingMinutes: z.number(),
+        failures: z.number(),
+        mtbfMinutes: z.number().nullable(),
+      }),
+    ),
     mttrSeries: z.array(bucketSchema),
     failureSeries: z.array(bucketSchema),
     worstWorkCenters: z.array(refSchema.extend({ failures: z.number() })),
@@ -323,3 +347,50 @@ export const assetSummarySchema = z
     }),
   })
   .openapi("MaintenanceAssetSummary");
+
+const ratioSchema = z.number().nullable().openapi({
+  description:
+    "0 to 1; null when it can't be worked out from what was recorded.",
+});
+const oeeFiguresSchema = z.object({
+  plannedMinutes: z.number().openapi({
+    description: "Working minutes in the period by the work center's hours.",
+  }),
+  runningMinutes: z.number().openapi({
+    description:
+      "Of those, the minutes it ran: from its machine's signals while it was heard, else working minutes less downtime and recorded stops.",
+  }),
+  good: z.number().nullable().openapi({
+    description: "Good pieces reported; null while Production is off.",
+  }),
+  scrap: z.number().nullable(),
+  availability: ratioSchema,
+  performance: ratioSchema,
+  quality: ratioSchema,
+  oee: ratioSchema,
+  performanceCapped: z.boolean().openapi({
+    description:
+      "The pieces took less time than their operations' run time: performance is shown as 100%.",
+  }),
+});
+
+export const oeeSchema = z
+  .object({
+    from: z.string(),
+    to: z.string(),
+    productionOn: z.boolean().openapi({
+      description:
+        "Without Production there are no reported pieces, so performance and quality are null.",
+    }),
+    total: oeeFiguresSchema,
+    workCenters: z.array(
+      oeeFiguresSchema.extend({
+        id: z.string(),
+        name: z.string(),
+        source: uptimeSourceSchema,
+        downMinutes: z.number(),
+        stopMinutes: z.number(),
+      }),
+    ),
+  })
+  .openapi("MaintenanceOee");

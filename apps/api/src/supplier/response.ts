@@ -236,6 +236,26 @@ export const supplierItemImportReportSchema = recordImportReportSchema
           fields: z.array(z.string()),
           newPrices: itemCount,
           changedPrices: itemCount,
+          leadTime: z
+            .object({
+              from: z.number().int().nullable(),
+              to: z.number().int().nullable(),
+            })
+            .nullable()
+            .openapi({ description: "The lead time before and after" }),
+          priceChanges: z
+            .array(
+              z.object({
+                minQuantity: z.string(),
+                currency: z.string(),
+                from: z.string().nullable(),
+                to: z.string(),
+              }),
+            )
+            .openapi({
+              description:
+                "Old and new prices, at most 20 per item; null from: a new price break",
+            }),
         }),
       )
       .openapi({
@@ -356,3 +376,30 @@ export const purchaseRequestDetailSchema = purchaseRequestSchema
 export const createdOrderSchema = z
   .object({ id: z.string(), number: z.string() })
   .openapi("OrderFromRequest");
+
+export const supplierPriceChangesSchema = z
+  .object({
+    changes: z.array(
+      z.object({
+        itemId: z.string(),
+        itemNumber: z.string(),
+        itemName: z.string(),
+        minQuantity: z.string().openapi({
+          description: "The price break, in the supplier item's purchase unit",
+        }),
+        currency: z.string(),
+        currentPrice: z.string().nullable().openapi({
+          description: "Null: a new price break",
+        }),
+        newPrice: z.string(),
+        currentLeadTimeDays: z.number().int().nullable(),
+        newLeadTimeDays: z.number().int().nullable().openapi({
+          description: "Null: the lead time stays as it is",
+        }),
+        newItem: z.boolean().openapi({
+          description: "The item is not on the supplier's list yet",
+        }),
+      }),
+    ),
+  })
+  .openapi("SupplierPriceChanges");

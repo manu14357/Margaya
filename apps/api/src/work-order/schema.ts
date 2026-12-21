@@ -386,6 +386,10 @@ export const updateSettingsBody = z
       description:
         "Backflushed material leaves stock for every piece made, scrapped pieces included (on by default). Off: only for the good pieces received.",
     }),
+    serialTiming: z.enum(["release", "start", "finish"]).optional().openapi({
+      description:
+        "When an order of a serial item gets its serial numbers: at release (the default), when work on it starts, or when its pieces are received.",
+    }),
   })
   .openapi("UpdateProductionSettingsInput");
 

@@ -98,6 +98,16 @@ describe("API key scopes", () => {
   it("lets read-only keys read and query, nothing else", () => {
     expect(readOnlyKeyAllows("GET", "/api/project")).toBe(true);
     expect(readOnlyKeyAllows("POST", "/api/task-query")).toBe(true);
+    expect(
+      readOnlyKeyAllows("POST", "/api/configurator/item/abc/preview"),
+    ).toBe(true);
+    expect(readOnlyKeyAllows("POST", "/api/configurator/item/abc")).toBe(false);
+    expect(
+      readOnlyKeyAllows("POST", "/api/configurator/item/abc/preview/x"),
+    ).toBe(false);
+    expect(readOnlyKeyAllows("PUT", "/api/configurator/item/abc/preview")).toBe(
+      false,
+    );
     expect(readOnlyKeyAllows("POST", "/api/task/abc")).toBe(false);
     expect(readOnlyKeyAllows("DELETE", "/api/project/abc")).toBe(false);
   });

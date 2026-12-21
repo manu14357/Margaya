@@ -206,6 +206,13 @@ export const workspaceActionSchema = z
       }),
     }),
     z.strictObject({
+      type: z.literal("assign_task"),
+      userIds: z.array(id).min(1).max(10).openapi({
+        description:
+          "Members to add to the record's task; people who cannot see its project are left out.",
+      }),
+    }),
+    z.strictObject({
       type: z.literal("set_task_status"),
       columnName: z.string().trim().min(1).max(80).openapi({
         description:
@@ -215,14 +222,16 @@ export const workspaceActionSchema = z
   ])
   .openapi("WorkspaceRuleAction", {
     description:
-      "create_task makes a task in a project; notify tells people who can see the record; set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; items, lots and recalls do not).",
+      "create_task makes a task in a project; notify tells people who can see the record; assign_task, set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; items, lots and recalls do not).",
   });
 export type WorkspaceAction = z.infer<typeof workspaceActionSchema>;
 
+// A list rule has at most 5 actions (schema.ts); a canvas rule stores its
+// action steps here too (flow.ts), up to MAX_FLOW_ACTIONS.
 export const workspaceRuleDefinitionSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   trigger: workspaceTriggerSchema,
-  actions: z.array(workspaceActionSchema).min(1).max(5),
+  actions: z.array(workspaceActionSchema).min(1).max(20),
 });
 export type WorkspaceRuleDefinition = z.infer<
   typeof workspaceRuleDefinitionSchema

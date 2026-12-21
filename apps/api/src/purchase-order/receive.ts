@@ -19,6 +19,7 @@ import {
   supplierTable,
   unitTable,
 } from "../database/schema";
+import { recordReceiptPrices } from "../finance/bills/receipt-prices";
 import {
   type Executor,
   loadStockItems,
@@ -31,6 +32,10 @@ import {
 } from "../inventory-document/post-source";
 import { recordPurchaseCost, takeBackReceiptCost } from "../item-cost/service";
 import type { LotQuantity } from "../lot/service";
+import {
+  receiveOutsideWork,
+  recountOutsideWork,
+} from "../outside-work/service";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
 import { inItemOrder, recordSupplierPrice } from "../supplier/lookup";
 import { assertQuantityFitsUnit } from "../unit/service";
@@ -235,6 +240,12 @@ export async function receiveOrder(
       for (const entry of call.lines) {
         const line = byId.get(entry.lineId);
         if (!line) throw new HTTPException(404, { message: LINE_NOT_FOUND });
+        // It goes straight to the customer; drop-ship/service.ts books it.
+        if (line.dropShipSalesOrderLineId) {
+          bad(
+            `${line.description}: the supplier ships this line to the customer. Use "Record drop shipment".`,
+          );
+        }
         const quantity = checkedQuantity(entry.quantity);
         const total = addDecimal(arriving.get(line.id) ?? "0", quantity);
         arriving.set(line.id, total);
@@ -312,6 +323,11 @@ export async function receiveOrder(
         problems,
         acknowledgedWarnings: call.acknowledgedWarnings,
       });
+      await recordReceiptPrices(tx, {
+        workspaceId,
+        documentId: receipt.documentId,
+        currency: order.currency,
+      });
 
       const now = new Date();
       for (const [lineId, receiving] of arriving) {
@@ -326,6 +342,12 @@ export async function receiveOrder(
           })
           .where(eq(purchaseOrderLineTable.id, lineId));
       }
+      // Work sent to the supplier comes back to its order.
+      await receiveOutsideWork(context, {
+        workspaceId,
+        userId,
+        lineIds: [...arriving.keys()],
+      });
       const { order: saved } = await saveOrder(tx, order, {
         updatedBy: userId,
       });
@@ -433,6 +455,10 @@ registerDocumentSource(PURCHASE_ORDER_RECORD_TYPE, {
         })
         .where(eq(purchaseOrderLineTable.id, line.id));
     }
+    await recountOutsideWork(context, {
+      workspaceId: input.workspaceId,
+      lineIds: [...touched].map((line) => line.id),
+    });
     const { order: saved } = await saveOrder(tx, order, {
       updatedBy: input.userId,
     });

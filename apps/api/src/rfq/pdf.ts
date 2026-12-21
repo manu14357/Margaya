@@ -264,6 +264,7 @@ export async function renderRequestPdf(input: {
     workspacePrintInfo(workspaceId),
   ]);
   const bytes = await renderPdf(spec, {
+    workspaceId: workspaceId,
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

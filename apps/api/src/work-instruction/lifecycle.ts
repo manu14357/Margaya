@@ -21,6 +21,7 @@ import { copyRecordFiles } from "../record-file/carry";
 import { deleteRecordFile } from "../record-file/service";
 import type { Transaction } from "../utils/posting";
 import { announce } from "./steps";
+import { announceSyncedWork, syncInstructionToWork } from "./sync";
 import {
   WORK_INSTRUCTION_EVENTS,
   WORK_INSTRUCTION_RECORD_TYPE,
@@ -383,8 +384,13 @@ export async function discardDraft(
 export async function publishVersion(
   ref: InstructionRef & { versionId: string },
   input: { note?: string | null },
+  /** Stores the electronic signature with the publish (signature/). */
+  sign?: (
+    tx: Transaction,
+    steps: Awaited<ReturnType<typeof loadSteps>>,
+  ) => Promise<unknown>,
 ) {
-  const { instruction, version } = await db.transaction(async (tx) => {
+  const { instruction, version, synced } = await db.transaction(async (tx) => {
     const { instruction, version } = await lockDraft(
       tx,
       ref.workspaceId,
@@ -404,6 +410,7 @@ export async function publishVersion(
         message: "A step names a file that was deleted. Remove it first.",
       });
     }
+    await sign?.(tx, steps);
     // The old one goes first: only one version is published at a time.
     await tx
       .update(workInstructionVersionTable)
@@ -426,8 +433,14 @@ export async function publishVersion(
     await history(tx, instruction, ref.userId, "version_published", {
       version: version.version,
     });
-    return { instruction, version };
+    // Work nobody started takes the new version.
+    const synced = await syncInstructionToWork(tx, {
+      instructionId: instruction.id,
+      versionId: version.id,
+    });
+    return { instruction, version, synced };
   });
+  await announceSyncedWork(synced);
   await tell(
     WORK_INSTRUCTION_EVENTS.published,
     instruction,

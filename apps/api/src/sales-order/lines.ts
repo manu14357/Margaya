@@ -7,6 +7,11 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  changesPrice,
+  configurationsById,
+  configuredPrice,
+} from "../configurator/uses";
+import {
   type CustomerRow,
   customerPartNumbers,
   pricesFor,
@@ -16,6 +21,7 @@ import {
   type SalesLineKind,
   unitTable,
 } from "../database/schema";
+import { taxForLine } from "../finance/tax-codes";
 import { type Executor, loadStockItems } from "../inventory/catalog";
 import { assertQuantityFitsUnit } from "../unit/service";
 
@@ -35,10 +41,19 @@ export type OrderLineInput = {
   unitPrice?: string | null;
   discountPercent?: string | null;
   priceSource?: string | null;
+  // Carried from a quote; never taken from a client.
+  pricingRuleId?: string | null;
+  priceTrace?: string | null;
   promisedDate?: string | null;
   fulfilment?: SalesFulfilment;
   quoteLineId?: string | null;
   note?: string | null;
+  /** A sales tax code; null clears it, left out keeps it. */
+  taxCodeId?: string | null;
+  /** The rate a quote line kept, carried as it is; never from a client. */
+  taxRate?: string | null;
+  /** The options the line carries; never from a client. */
+  configurationId?: string | null;
 };
 
 export type PreparedLine = {
@@ -51,10 +66,16 @@ export type PreparedLine = {
   unitPrice: string;
   discountPercent: string;
   priceSource: string | null;
+  // The pricing rule that set the price, and its trace.
+  pricingRuleId?: string | null;
+  priceTrace?: string | null;
   promisedDate: string | null;
   fulfilment: SalesFulfilment;
   quoteLineId: string | null;
   note: string | null;
+  // Only when the input named a code (or carried a quote's).
+  taxCodeId?: string | null;
+  taxRate?: string | null;
 };
 
 export const MANUAL_PRICE = "manual";
@@ -136,7 +157,21 @@ export async function prepareLines(
     ),
   ];
 
-  const lines = inputs.map((input): PreparedLine => {
+  // A quote's line brings the code and the rate it kept; a code
+  // picked here copies its rate today.
+  const taxes: ({ taxCodeId: string | null; taxRate: string | null } | null)[] =
+    [];
+  for (const input of inputs) {
+    taxes.push(
+      input.taxRate !== undefined
+        ? { taxCodeId: input.taxCodeId ?? null, taxRate: input.taxRate }
+        : input.taxCodeId !== undefined
+          ? await taxForLine(executor, workspaceId, input.taxCodeId, "sales")
+          : null,
+    );
+  }
+
+  const lines = inputs.map((input, inputIndex): PreparedLine => {
     const kind = input.kind ?? "item";
     const itemId = input.itemId ?? null;
     const description = input.description?.trim() ?? "";
@@ -148,8 +183,15 @@ export async function prepareLines(
         "discountPercent",
       ),
       priceSource: input.priceSource ?? (input.unitPrice ? MANUAL_PRICE : null),
+      ...(input.priceTrace !== undefined
+        ? {
+            pricingRuleId: input.pricingRuleId ?? null,
+            priceTrace: input.priceTrace,
+          }
+        : {}),
       quoteLineId: input.quoteLineId ?? null,
       note: input.note?.trim() || null,
+      ...(taxes[inputIndex] ?? {}),
     };
     if (kind === "charge") {
       if (itemId) bad("itemId: a charge names no item");
@@ -226,10 +268,49 @@ export async function prepareLines(
     onDate: order.onDate,
     lines: unpriced,
   });
+  // Chosen options change the list price by their price rules. Where
+  // that can't be worked out the line has no price, never the plain one.
+  const configurations = await configurationsById(
+    executor,
+    workspaceId,
+    unpriced.flatMap(({ key }) => inputs[Number(key)]?.configurationId ?? []),
+  );
   return lines.map((line, index) => {
     const found = prices.get(String(index));
-    return found
-      ? { ...line, unitPrice: found.unitPrice, priceSource: found.source }
+    const configuration = configurations.get(
+      inputs[index]?.configurationId ?? "",
+    );
+    if (
+      found &&
+      configuration &&
+      configuration.itemId === line.itemId &&
+      changesPrice(configuration)
+    ) {
+      const price = configuredPrice(
+        configuration,
+        order.currency,
+        found.unitPrice,
+      );
+      return {
+        ...line,
+        unitPrice: price ?? "0",
+        priceSource: price === null ? null : MANUAL_PRICE,
+        pricingRuleId: null,
+        priceTrace: null,
+      };
+    }
+    if (found) {
+      return {
+        ...line,
+        unitPrice: found.unitPrice,
+        priceSource: found.source,
+        pricingRuleId: found.pricingRuleId ?? null,
+        priceTrace: found.priceTrace ?? null,
+      };
+    }
+    // A typed price, or none found, names no pricing rule.
+    return prices.has(String(index)) || line.priceSource === MANUAL_PRICE
+      ? { ...line, pricingRuleId: null, priceTrace: null }
       : line;
   });
 }

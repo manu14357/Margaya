@@ -30,6 +30,7 @@ import {
   announceOrder,
   lastRevision,
   type OrderLineRow,
+  type OrderRow,
   orderHistory,
   saveOrder,
 } from "./core";
@@ -451,6 +452,27 @@ export async function duplicateOrder(
   return result;
 }
 
+/** What saving an order's prices writes: lines with an item and a price. */
+export function orderPriceInputs(
+  order: Pick<OrderRow, "workspaceId" | "supplierId" | "currency">,
+  lines: readonly OrderLineRow[],
+) {
+  const priced = lines.filter(
+    (line) => line.itemId && compareDecimal(line.unitPrice, "0") > 0,
+  );
+  return inItemOrder(priced).map((line) => ({
+    workspaceId: order.workspaceId,
+    supplierId: order.supplierId,
+    itemId: line.itemId ?? "",
+    quantity: roundDecimal(line.quantity),
+    unitPrice: roundDecimal(line.unitPrice),
+    currency: order.currency,
+    purchaseUnitId: line.unitId,
+    conversionFactor: line.conversionFactor,
+    supplierPartNumber: line.supplierPartNumber,
+  }));
+}
+
 /**
  * Keeps the prices of a released order in the supplier's price list, so the
  * next order starts from them. Lines without an item or a price are skipped.
@@ -467,29 +489,19 @@ export async function saveOrderPrices(
           message: "Release the order first, then save its prices",
         });
       }
-      const priced = lines.filter(
-        (line) => line.itemId && compareDecimal(line.unitPrice, "0") > 0,
-      );
-      for (const line of inItemOrder(priced)) {
+      const inputs = orderPriceInputs(order, lines);
+      for (const input of inputs) {
         await recordSupplierPrice(context, {
-          workspaceId: order.workspaceId,
+          ...input,
           userId: call.userId,
-          supplierId: order.supplierId,
-          itemId: line.itemId ?? "",
-          quantity: roundDecimal(line.quantity),
-          unitPrice: roundDecimal(line.unitPrice),
-          currency: order.currency,
           source: "order",
           sourceId: order.id,
-          purchaseUnitId: line.unitId,
-          conversionFactor: line.conversionFactor,
-          supplierPartNumber: line.supplierPartNumber,
         });
       }
       await orderHistory(context.tx, order, "prices_saved", call.userId, {
-        lines: priced.length,
+        lines: inputs.length,
       });
-      return { saved: priced.length };
+      return { saved: inputs.length };
     },
   );
   return result;

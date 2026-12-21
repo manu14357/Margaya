@@ -1,0 +1,291 @@
+import {
+  addDecimal,
+  compareDecimal,
+  divideDecimal,
+  multiplyDecimal,
+  roundDecimal,
+} from "@margaya/apps";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
+import { configurationsOf } from "../configurator/uses";
+import { loadCustomer, pricesFor } from "../customer/service";
+import {
+  salesInvoiceTable,
+  salesOrderLineTable,
+  salesOrderTable,
+} from "../database/schema";
+import { insertInvoice } from "../sales-invoice/service";
+import { createSalesOrder } from "../sales-order/service";
+import type { PostingContext } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
+import {
+  announceReturn,
+  onReturn,
+  type ReturnCall,
+  type ReturnLineRow,
+  type ReturnRow,
+  returnHistory,
+  saveLine,
+} from "./core";
+
+// What a return's decisions make in Sales: a credit note for the lines
+// decided "Credit", a replacement order (at no charge) for those decided
+// "Replace". Each through Sales' own create functions, one per return at a
+// time; asking again while one stands answers the one there is.
+
+type Made = { id: string; number: string };
+
+/** A credit note's lines give money back. */
+const negative = (price: string) =>
+  compareDecimal(price, "0") === 0
+    ? "0"
+    : price.startsWith("-")
+      ? price.slice(1)
+      : `-${price}`;
+
+const quantityOf = (line: ReturnLineRow) =>
+  compareDecimal(line.receivedQuantity, "0") > 0
+    ? line.receivedQuantity
+    : line.quantity;
+
+function assertDecidable(row: ReturnRow) {
+  if (row.status !== "received" && row.status !== "closed") {
+    throw new HTTPException(409, {
+      message: `The return is ${row.status}, so this isn't possible now.`,
+    });
+  }
+}
+
+/** The price a line is credited at: its order's, else the customer's. */
+async function creditPrices(
+  context: PostingContext,
+  row: ReturnRow,
+  lines: readonly ReturnLineRow[],
+  currency: string,
+): Promise<Map<string, string>> {
+  const { tx } = context;
+  const out = new Map<string, string>();
+  const items = lines.filter((line) => line.itemId);
+  if (row.orderId && items.length > 0) {
+    const ordered = await tx
+      .select({
+        itemId: salesOrderLineTable.itemId,
+        unitPrice: salesOrderLineTable.unitPrice,
+        discountPercent: salesOrderLineTable.discountPercent,
+      })
+      .from(salesOrderLineTable)
+      .where(
+        and(
+          eq(salesOrderLineTable.orderId, row.orderId),
+          inArray(
+            salesOrderLineTable.itemId,
+            items.map((line) => line.itemId as string),
+          ),
+        ),
+      )
+      .orderBy(asc(salesOrderLineTable.position));
+    for (const line of items) {
+      const hit = ordered.find((entry) => entry.itemId === line.itemId);
+      if (hit) {
+        const share = addDecimal("100", `-${hit.discountPercent}`);
+        const net = divideDecimal(multiplyDecimal(hit.unitPrice, share), "100");
+        out.set(line.id, roundDecimal(net));
+      }
+    }
+  }
+  const rest = items.filter((line) => !out.has(line.id));
+  if (rest.length > 0) {
+    const prices = await pricesFor(tx, {
+      workspaceId: row.workspaceId,
+      customer: await loadCustomer(tx, row.workspaceId, row.customerId),
+      currency,
+      onDate: await workspaceToday(row.workspaceId, tx),
+      lines: rest.map((line) => ({
+        key: line.id,
+        itemId: line.itemId as string,
+        quantity: quantityOf(line),
+      })),
+    });
+    for (const line of rest) {
+      out.set(line.id, prices.get(line.id)?.unitPrice ?? "0");
+    }
+  }
+  return out;
+}
+
+async function currencyOf(context: PostingContext, row: ReturnRow) {
+  if (row.orderId) {
+    const [order] = await context.tx
+      .select({ currency: salesOrderTable.currency })
+      .from(salesOrderTable)
+      .where(eq(salesOrderTable.id, row.orderId));
+    if (order) return order.currency;
+  }
+  return (await loadCustomer(context.tx, row.workspaceId, row.customerId))
+    .currency;
+}
+
+/** A draft credit note for the lines decided "Credit" that have none. */
+export function creditNoteForReturn(call: ReturnCall): Promise<Made> {
+  return onReturn(call, "credit_note", async (row, lines, context) => {
+    assertDecidable(row);
+    const { tx } = context;
+    const open = lines.filter(
+      (line) => line.disposition === "credit" && !line.creditInvoiceId,
+    );
+    if (open.length === 0) {
+      const made = lines.find((line) => line.creditInvoiceId);
+      if (made?.creditInvoiceId) {
+        const [invoice] = await tx
+          .select({
+            id: salesInvoiceTable.id,
+            number: salesInvoiceTable.number,
+          })
+          .from(salesInvoiceTable)
+          .where(eq(salesInvoiceTable.id, made.creditInvoiceId));
+        if (invoice) return invoice;
+      }
+      throw new HTTPException(422, {
+        message: "No line of this return is decided Credit",
+      });
+    }
+    const currency = await currencyOf(context, row);
+    const prices = await creditPrices(context, row, open, currency);
+    const customer = await loadCustomer(tx, row.workspaceId, row.customerId);
+    const invoice = await insertInvoice(context, {
+      workspaceId: row.workspaceId,
+      userId: call.userId,
+      customer,
+      contactId: row.contactId ?? undefined,
+      orderId: row.orderId,
+      customerPo: row.reference ?? row.number,
+      currency,
+      kind: "credit_note",
+      lines: open.map((line) => ({
+        itemId: line.itemId,
+        description: line.description,
+        quantity: quantityOf(line),
+        unitPrice: negative(prices.get(line.id) ?? "0"),
+      })),
+    });
+    for (const line of open) {
+      await saveLine(tx, line.id, { creditInvoiceId: invoice.id });
+    }
+    await returnHistory(tx, row, "credit_note_made", call.userId, {
+      invoice: invoice.number,
+      lines: open.length,
+    });
+    announceReturn(context, row);
+    return invoice;
+  });
+}
+
+/**
+ * The options the returned order sold each item with, when it sold it
+ * with one set only. With several nobody can tell which came back, so the
+ * new line has none, and making it asks for them.
+ */
+async function orderedOptions({ tx }: PostingContext, row: ReturnRow) {
+  const options = new Map<string, string | null>();
+  if (!row.orderId) return options;
+  const ordered = await tx
+    .select({
+      id: salesOrderLineTable.id,
+      itemId: salesOrderLineTable.itemId,
+    })
+    .from(salesOrderLineTable)
+    .where(eq(salesOrderLineTable.orderId, row.orderId));
+  const configurations = await configurationsOf(
+    tx,
+    "sales_order_line",
+    ordered.map((line) => line.id),
+  );
+  for (const { id, itemId } of ordered) {
+    if (!itemId) continue;
+    const found = configurations.get(id)?.id ?? null;
+    const known = options.get(itemId);
+    options.set(itemId, known === undefined || known === found ? found : null);
+  }
+  return options;
+}
+
+/** A sales order at no charge for the lines decided "Replace". */
+export function replacementForReturn(call: ReturnCall): Promise<Made> {
+  return onReturn(call, "replacement_order", async (row, lines, context) => {
+    assertDecidable(row);
+    const { tx } = context;
+    const open = lines.filter(
+      (line) => line.disposition === "replace" && !line.replacementOrderId,
+    );
+    if (open.length === 0) {
+      const made = lines.find((line) => line.replacementOrderId);
+      if (made?.replacementOrderId) {
+        const [order] = await tx
+          .select({ id: salesOrderTable.id, number: salesOrderTable.number })
+          .from(salesOrderTable)
+          .where(eq(salesOrderTable.id, made.replacementOrderId));
+        if (order) return order;
+      }
+      throw new HTTPException(422, {
+        message: "No line of this return is decided Replace",
+      });
+    }
+    const options = await orderedOptions(context, row);
+    const order = await createSalesOrder(context, {
+      workspaceId: row.workspaceId,
+      userId: call.userId,
+      customerId: row.customerId,
+      contactId: row.contactId,
+      customerPo: row.reference ?? row.number,
+      currency: await currencyOf(context, row),
+      lines: open.map((line) => ({
+        kind: line.itemId ? ("item" as const) : ("charge" as const),
+        itemId: line.itemId,
+        description: line.description,
+        quantity: quantityOf(line),
+        unitPrice: "0",
+        configurationId: options.get(line.itemId ?? "") ?? null,
+      })),
+    });
+    for (const line of open) {
+      await saveLine(tx, line.id, { replacementOrderId: order.id });
+    }
+    await returnHistory(tx, row, "replacement_order_made", call.userId, {
+      order: order.number,
+      lines: open.length,
+    });
+    announceReturn(context, row);
+    return order;
+  });
+}
+
+/**
+ * A decision is not taken back while its credit note or replacement order
+ * stands; a voided note or a cancelled order lets it go.
+ */
+export async function standingDocument(
+  { tx }: Pick<PostingContext, "tx">,
+  line: ReturnLineRow,
+): Promise<string | null> {
+  if (line.creditInvoiceId) {
+    const [invoice] = await tx
+      .select({
+        number: salesInvoiceTable.number,
+        status: salesInvoiceTable.status,
+      })
+      .from(salesInvoiceTable)
+      .where(eq(salesInvoiceTable.id, line.creditInvoiceId));
+    if (invoice && invoice.status !== "voided") return invoice.number;
+  }
+  if (line.replacementOrderId) {
+    const [order] = await tx
+      .select({
+        number: salesOrderTable.number,
+        status: salesOrderTable.status,
+      })
+      .from(salesOrderTable)
+      .where(eq(salesOrderTable.id, line.replacementOrderId));
+    if (order && order.status !== "cancelled") return order.number;
+  }
+  return null;
+}

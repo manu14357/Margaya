@@ -112,6 +112,8 @@ import {
 } from "./types";
 import "./records";
 import "./subscribers";
+import supplierProcesses from "../outside-work/routes";
+import supplierPortal from "../supplier-portal";
 
 // Suppliers, their items and prices, purchase requests and the Purchasing
 // settings. Mounted under /purchasing. Every route needs the Purchasing app
@@ -953,6 +955,10 @@ const supplier = apiRouter<Variables>()
       }),
       200,
     );
-  });
+  })
+  // Supplier portal accounts and the portal switch (supplier-portal/).
+  .route("/", supplierPortal)
+  // The processes a supplier does (outside-work/).
+  .route("/", supplierProcesses);
 
 export default supplier;

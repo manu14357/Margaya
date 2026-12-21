@@ -95,6 +95,8 @@ import {
 import { MAX_IMPORT_BYTES, PERSON_NOT_FOUND } from "./types";
 import "./audit";
 import "./records";
+import contractorRoutes from "../contractor";
+import suggestionRoutes from "../suggestion";
 
 // The directory, profiles, departments, custom fields, shifts, days away and
 // the settings of the People app. Mounted under /people. Every route needs
@@ -799,6 +801,9 @@ const router = apiRouter<Variables>()
   )
   .openapi(updateSettingsRoute, async (c) =>
     c.json(await updatePeopleSettings(callerOf(c), c.req.valid("json")), 200),
-  );
+  )
+  // Contractors and partners, and the suggestion box.
+  .route("/", contractorRoutes)
+  .route("/", suggestionRoutes);
 
 export default router;

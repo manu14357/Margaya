@@ -18,10 +18,21 @@ import {
   workspaceRoleTable,
   workspaceUserTable,
 } from "../database/schema";
+import { publishEvent } from "../events";
 import type { ApiKey, z } from "../openapi";
 import { canSeeProject } from "../project/visibility";
 import { enabledWorkspaceApps } from "../workspace-app/gate";
-import { forgetWorkspaceRules } from "./engine";
+import {
+  forgetWorkspaceRules,
+  RetryRefusedError,
+  retryWorkspaceRun,
+} from "./engine";
+import {
+  flowActions,
+  flowIssues,
+  type WorkspaceFlow,
+  workspaceFlowSchema,
+} from "./flow";
 import type {
   createWorkspaceRuleBody,
   updateWorkspaceRuleBody,
@@ -55,7 +66,13 @@ function storedDefinition(row: Row) {
   const trigger = workspaceTriggerSchema.safeParse(row.trigger);
   const actions = workspaceActionSchema.array().safeParse(row.actions);
   if (!trigger.success || !actions.success) return null;
-  return { trigger: trigger.data, actions: actions.data };
+  let flow: WorkspaceFlow | null = null;
+  if (row.flow) {
+    const parsed = workspaceFlowSchema.safeParse(row.flow);
+    if (!parsed.success) return null;
+    flow = parsed.data;
+  }
+  return { trigger: trigger.data, actions: actions.data, flow };
 }
 
 function toRule(row: Row) {
@@ -68,6 +85,10 @@ function toRule(row: Row) {
     enabled: row.enabled,
     trigger: definition.trigger,
     actions: definition.actions,
+    flow: definition.flow,
+    templateKey: row.templateKey,
+    turnedOffReason: (row.turnedOffReason ?? null) as "failing" | null,
+    failureStreak: row.failureStreak,
     createdBy: row.createdBy,
     updatedBy: row.updatedBy,
     runCount: row.runCount,
@@ -78,6 +99,7 @@ function toRule(row: Row) {
       | "partial"
       | "failed"
       | "skipped"
+      | "waiting"
       | null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -163,6 +185,12 @@ async function referenceIssues(
         issues.push(`${at}.projectId: project not found`);
       }
     }
+    if (action.type === "assign_task") {
+      for (const [userIndex, userId] of action.userIds.entries()) {
+        if (!userIds.has(userId))
+          userIds.set(userId, `${at}.userIds.${userIndex}`);
+      }
+    }
     if (action.type === "notify") {
       texts.push([`${at}.message`, action.message]);
       for (const [userIndex, userId] of (action.userIds ?? []).entries()) {
@@ -223,24 +251,38 @@ async function referenceIssues(
 
 /**
  * A rule acts for whoever saves it: "create task" needs task:create in the
- * target project for them and their API key, and the set-task actions need
- * task:update (checked again per project when the rule runs).
+ * target project for them and their API key, the set-task actions need
+ * task:update and "assign" needs task:assign (checked again per project when
+ * the rule runs).
  */
 async function assertMayCreateTasks(
   workspaceId: string,
   rule: WorkspaceRuleDefinition,
   saver: Saver,
 ) {
-  if (rule.actions.some((action) => action.type.startsWith("set_task_"))) {
-    const keyAllows =
-      !saver.key?.permissions ||
-      (saver.key.permissions.task ?? []).includes("update");
+  const needed = [
+    {
+      right: "update",
+      used: rule.actions.some((action) => action.type.startsWith("set_task_")),
+      message:
+        "Changing the record's task acts for you, so you need permission to edit tasks",
+    },
+    {
+      right: "assign",
+      used: rule.actions.some((action) => action.type === "assign_task"),
+      message:
+        "Assigning the record's task acts for you, so you need permission to assign tasks",
+    },
+  ].filter((entry) => entry.used);
+  if (needed.length > 0) {
     const rights = await memberStatements(workspaceId, saver.userId);
-    if (!keyAllows || !rights || !satisfies(rights, { task: ["update"] })) {
-      throw new HTTPException(403, {
-        message:
-          "Changing the record's task acts for you, so you need permission to edit tasks",
-      });
+    for (const { right, message } of needed) {
+      const keyAllows =
+        !saver.key?.permissions ||
+        (saver.key.permissions.task ?? []).includes(right);
+      if (!keyAllows || !rights || !satisfies(rights, { task: [right] })) {
+        throw new HTTPException(403, { message });
+      }
     }
   }
   for (const action of rule.actions) {
@@ -289,6 +331,14 @@ function audit(
   });
 }
 
+/** Ids only: open Automation screens refetch (subscribers.ts hints them). */
+function announceRule(workspaceId: string, ruleId: string) {
+  void publishEvent("workspace_automation.rule_changed", {
+    workspaceId,
+    ruleId,
+  }).catch(() => undefined);
+}
+
 export async function listWorkspaceRules(workspaceId: string) {
   const rows = await db
     .select()
@@ -305,14 +355,51 @@ export async function listWorkspaceRules(workspaceId: string) {
   };
 }
 
+/**
+ * The actions a rule stores: a canvas rule's come from its steps (after the
+ * canvas's shape is checked), a list rule's are sent as they are.
+ */
+function actionsOf(
+  actions: WorkspaceRuleDefinition["actions"] | undefined,
+  flow: WorkspaceFlow | null | undefined,
+): WorkspaceRuleDefinition["actions"] {
+  if (flow) {
+    const issues = flowIssues(flow);
+    if (issues.length > 0) {
+      throw new HTTPException(400, { message: issues.join("; ") });
+    }
+    return flowActions(flow);
+  }
+  if (!actions?.length) {
+    throw new HTTPException(400, { message: "actions: add at least one" });
+  }
+  if (actions.length > 5) {
+    throw new HTTPException(400, {
+      message: "actions: a list rule has at most 5; use the canvas for more",
+    });
+  }
+  return actions;
+}
+
 export async function createWorkspaceRule(input: {
   workspaceId: string;
   userId: string;
   body: z.infer<typeof createWorkspaceRuleBody>;
   key?: SaverKey;
+  /** The ready-made automation it comes from (templates.ts). */
+  templateKey?: string | null;
 }) {
   const { workspaceId, userId, body } = input;
-  await assertValid(workspaceId, body, { userId, key: input.key ?? null });
+  const flow = body.flow ?? null;
+  const definition: WorkspaceRuleDefinition = {
+    name: body.name,
+    trigger: body.trigger,
+    actions: actionsOf(body.actions, flow),
+  };
+  await assertValid(workspaceId, definition, {
+    userId,
+    key: input.key ?? null,
+  });
   const existing = await db
     .select({ id: workspaceAutomationRuleTable.id })
     .from(workspaceAutomationRuleTable)
@@ -331,7 +418,9 @@ export async function createWorkspaceRule(input: {
       enabled: body.enabled,
       triggerType: body.trigger.type,
       trigger: body.trigger,
-      actions: body.actions,
+      actions: definition.actions,
+      flow,
+      templateKey: input.templateKey ?? null,
       createdBy: userId,
       updatedBy: userId,
     })
@@ -341,7 +430,10 @@ export async function createWorkspaceRule(input: {
   await audit(workspaceId, "automation.rule_created", row, {
     trigger: row.triggerType,
     enabled: row.enabled,
+    canvas: flow !== null,
+    ...(row.templateKey ? { template: row.templateKey } : {}),
   });
+  announceRule(workspaceId, row.id);
   return savedRule(row);
 }
 
@@ -356,16 +448,25 @@ export async function updateWorkspaceRule(input: {
   const stored = await loadRule(workspaceId, ruleId);
   const current = storedDefinition(stored);
   const trigger = patch.trigger ?? current?.trigger;
-  const actions = patch.actions ?? current?.actions;
-  if (!trigger || !actions) {
+  // Actions alone, or flow: null, make it a list rule; a flow makes it a
+  // canvas rule; neither keeps what it is.
+  const flow =
+    patch.flow !== undefined
+      ? patch.flow
+      : patch.actions !== undefined
+        ? null
+        : (current?.flow ?? null);
+  const listActions = patch.actions ?? current?.actions;
+  if (!trigger || (!flow && !listActions)) {
     throw new HTTPException(400, {
       message: "This rule no longer fits: set its trigger and actions again",
     });
   }
+  const shapeChanged = patch.flow !== undefined || patch.actions !== undefined;
   const next: WorkspaceRuleDefinition = {
     name: patch.name ?? stored.name,
     trigger,
-    actions,
+    actions: shapeChanged ? actionsOf(listActions, flow) : (listActions ?? []),
   };
   // Turning a rule off always works, even when what it names is gone. Only
   // a checked save (new trigger or actions, or turning it on) takes the
@@ -374,6 +475,7 @@ export async function updateWorkspaceRule(input: {
   const checked =
     patch.trigger !== undefined ||
     patch.actions !== undefined ||
+    patch.flow !== undefined ||
     patch.enabled === true;
   if (checked) {
     await assertValid(workspaceId, next, { userId, key: input.key ?? null });
@@ -386,7 +488,12 @@ export async function updateWorkspaceRule(input: {
       triggerType: next.trigger.type,
       trigger: next.trigger,
       actions: next.actions,
+      flow,
       updatedBy: checked ? userId : stored.updatedBy,
+      // A checked save starts the failure count again; turning it on clears
+      // why it turned itself off.
+      ...(checked ? { failureStreak: 0 } : {}),
+      ...(patch.enabled === true ? { turnedOffReason: null } : {}),
     })
     .where(eq(workspaceAutomationRuleTable.id, ruleId))
     .returning();
@@ -396,6 +503,7 @@ export async function updateWorkspaceRule(input: {
     changed: Object.keys(patch),
     ...(patch.enabled !== undefined ? { enabled: patch.enabled } : {}),
   });
+  announceRule(workspaceId, row.id);
   return savedRule(row);
 }
 
@@ -409,6 +517,7 @@ export async function deleteWorkspaceRule(input: {
     .where(eq(workspaceAutomationRuleTable.id, row.id));
   forgetWorkspaceRules(input.workspaceId);
   await audit(input.workspaceId, "automation.rule_deleted", row);
+  announceRule(input.workspaceId, row.id);
   return { id: row.id, deleted: true as const };
 }
 
@@ -418,10 +527,20 @@ type RunActions = {
   error?: string;
 }[];
 
+type RunSteps = {
+  node: string;
+  kind: "action" | "condition" | "wait";
+  type: string;
+  status: "applied" | "unchanged" | "failed" | "yes" | "no" | "waiting";
+  error?: string;
+}[];
+
 export async function listWorkspaceRuleRuns(input: {
   workspaceId: string;
   userId: string;
   ruleId?: string;
+  /** One run only (after a retry). */
+  runId?: string;
   limit: number;
 }) {
   const rows = await db
@@ -435,6 +554,8 @@ export async function listWorkspaceRuleRuns(input: {
       outcome: workspaceAutomationRunTable.outcome,
       error: workspaceAutomationRunTable.error,
       actions: workspaceAutomationRunTable.actions,
+      steps: workspaceAutomationRunTable.steps,
+      retryOf: workspaceAutomationRunTable.retryOf,
       createdAt: workspaceAutomationRunTable.createdAt,
     })
     .from(workspaceAutomationRunTable)
@@ -447,6 +568,9 @@ export async function listWorkspaceRuleRuns(input: {
         eq(workspaceAutomationRunTable.workspaceId, input.workspaceId),
         input.ruleId
           ? eq(workspaceAutomationRunTable.ruleId, input.ruleId)
+          : undefined,
+        input.runId
+          ? eq(workspaceAutomationRunTable.id, input.runId)
           : undefined,
       ),
     )
@@ -506,7 +630,68 @@ export async function listWorkspaceRuleRuns(input: {
       outcome: row.outcome,
       error: row.error,
       actions: (row.actions ?? []) as RunActions,
+      steps: (row.steps ?? []) as RunSteps,
+      retryOf: row.retryOf,
       createdAt: row.createdAt,
     })),
   };
+}
+
+const RETRY_MESSAGES: Record<string, [number, string]> = {
+  RUN_NOT_FOUND: [404, "Run not found"],
+  NOT_FAILED: [409, "Only a failed run can be retried"],
+  RULE_UNREADABLE: [
+    409,
+    "This rule no longer fits: open it, set its steps again and save",
+  ],
+  APP_OFF: [409, "The record's app is off"],
+};
+
+/** Retries a failed run; answers the new run as the history shows it. */
+export async function retryWorkspaceRuleRun(input: {
+  workspaceId: string;
+  runId: string;
+  userId: string;
+}) {
+  let newRunId: string;
+  try {
+    newRunId = await retryWorkspaceRun({
+      workspaceId: input.workspaceId,
+      runId: input.runId,
+    });
+  } catch (error) {
+    if (error instanceof RetryRefusedError) {
+      const [status, message] = RETRY_MESSAGES[error.message] ?? [
+        409,
+        "This run cannot be retried",
+      ];
+      throw new HTTPException(status as 404 | 409, { message });
+    }
+    throw error;
+  }
+  const [run] = (
+    await listWorkspaceRuleRuns({
+      workspaceId: input.workspaceId,
+      userId: input.userId,
+      runId: newRunId,
+      limit: 1,
+    })
+  ).runs;
+  if (!run) throw new HTTPException(500, { message: "Retry was not logged" });
+  await recordAudit({
+    workspaceId: input.workspaceId,
+    action: "automation.run_retried",
+    target: {
+      type: "workspace_automation_rule",
+      id: run.ruleId,
+      label: run.ruleName,
+    },
+    metadata: {
+      scope: "workspace",
+      runId: input.runId,
+      newRunId,
+      outcome: run.outcome,
+    },
+  });
+  return run;
 }

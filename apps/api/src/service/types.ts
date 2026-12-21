@@ -7,10 +7,15 @@ export const SERVICE_APP_KEY = "service" as const;
 export const SERVICE_JOB_RECORD_TYPE = "service_job" as const;
 export const SERVICE_UNIT_RECORD_TYPE = "service_unit" as const;
 export const SERVICE_RETURN_RECORD_TYPE = "service_return" as const;
+/** Contracts are a numbering sequence too; plans are not. */
+export const SERVICE_CONTRACT_RECORD_TYPE = "service_contract" as const;
+export const SERVICE_PLAN_RECORD_TYPE = "service_plan" as const;
 export type ServiceRecordType =
   | typeof SERVICE_JOB_RECORD_TYPE
   | typeof SERVICE_UNIT_RECORD_TYPE
-  | typeof SERVICE_RETURN_RECORD_TYPE;
+  | typeof SERVICE_RETURN_RECORD_TYPE
+  | typeof SERVICE_CONTRACT_RECORD_TYPE
+  | typeof SERVICE_PLAN_RECORD_TYPE;
 
 export const SERVICE_CHANGED_EVENT = "service.changed" as const;
 
@@ -40,6 +45,13 @@ export const SERVICE_EVENTS = {
   /** Goods came in; the status moves as well the first time. */
   returnReceived: "service_return.received",
   returnStatusChanged: "service_return.status_changed",
+  contractCreated: "service_contract.created",
+  /** Changed, renewed, cancelled or started again. */
+  contractChanged: "service_contract.changed",
+  /** A plan made a job because it was due. */
+  planJobCreated: "service_plan.job_created",
+  /** The customer signed a job, on screen or by link. */
+  jobSigned: "service_job.signed",
 } as const;
 export type ServiceEventName =
   (typeof SERVICE_EVENTS)[keyof typeof SERVICE_EVENTS];

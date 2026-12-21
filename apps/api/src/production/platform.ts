@@ -8,6 +8,8 @@ import {
   requireWorkspaceApp,
 } from "../workspace-app/gate";
 import {
+  MATERIAL_REQUEST_RECORD_TYPE,
+  OPERATION_BATCH_RECORD_TYPE,
   PRODUCTION_APP_KEY,
   PRODUCTION_CHANGED_EVENT,
   type ProductionChangedEvent,
@@ -24,6 +26,8 @@ export { removeRecordData } from "../record-link/service";
 for (const [key, prefix] of [
   [WORK_ORDER_RECORD_TYPE, "WO-"],
   [WORK_INSTRUCTION_RECORD_TYPE, "WI-"],
+  [OPERATION_BATCH_RECORD_TYPE, "OB-"],
+  [MATERIAL_REQUEST_RECORD_TYPE, "MR-"],
 ] as const) {
   registerSequence({ key, appKey: PRODUCTION_APP_KEY, prefix, padding: 5 });
 }

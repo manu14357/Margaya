@@ -87,6 +87,13 @@ export const orderLineSchema = z
     lastReceivedAt: nullableResponseTimestamp,
     task: task.nullable(),
     note: z.string().nullable(),
+    taxCodeId: z.string().nullable(),
+    taxCode: z.string().nullable().openapi({
+      description: "The tax code's label; null without a code.",
+    }),
+    taxRate: z.string().nullable().openapi({
+      description: "The copy of the code's rate the line keeps, in percent.",
+    }),
   })
   .openapi("PurchaseOrderLine");
 
@@ -122,6 +129,21 @@ export const orderSchema = z
     taxAmount: money,
     total: money,
     approvedTotal: money,
+    taxFromCodes: z.boolean().openapi({
+      description:
+        "True when a line has a tax code: the tax is worked out from the codes, not typed.",
+    }),
+    taxes: z
+      .array(
+        z.object({
+          taxCodeId: z.string().nullable(),
+          code: z.string().nullable(),
+          rate: z.string(),
+          base: money,
+          tax: money,
+        }),
+      )
+      .openapi({ description: "The tax per code, when lines carry codes." }),
     pricesHidden: z.boolean(),
     project: named.nullable(),
     buyer: named.nullable(),
@@ -159,7 +181,9 @@ export const orderSchema = z
         status: z.string(),
         postingDate: day,
         reference: z.string().nullable(),
-        siteName: z.string(),
+        siteName: z.string().nullable().openapi({
+          description: "Null for a drop shipment to the customer.",
+        }),
         receivedBy: z.string().nullable(),
       }),
     ),

@@ -333,7 +333,7 @@ export const deletedSchema = z
 // --- kanban -----------------------------------------------------------------
 
 const refill = z.object({
-  type: z.enum(["task", "transfer"]),
+  type: z.enum(["task", "transfer", "work_order", "purchase_order"]),
   id: z.string(),
   label: z.string(),
   projectId: z.string().nullable(),
@@ -349,7 +349,10 @@ export const kanbanCardSchema = z
     fromBin: binRef.nullable(),
     quantity: amount,
     levelQuantity: amount.nullable(),
-    action: z.enum([...OFFERED_KANBAN_ACTIONS, "purchase"]),
+    action: z.enum(OFFERED_KANBAN_ACTIONS),
+    supplier: namedRef.nullable().openapi({
+      description: "Who a purchase card orders from.",
+    }),
     project: namedRef.nullable(),
     hiddenProject: z.boolean(),
     active: z.boolean(),

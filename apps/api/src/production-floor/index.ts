@@ -2,12 +2,15 @@ import { roundDecimal } from "@margaya/apps";
 import { eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { viewerOf } from "../controlled-document";
 import db from "../database";
 import { workOrderOperationTable, workOrderTable } from "../database/schema";
 import { hidingStock } from "../inventory/hidden-stock";
 import { apiRouter, type BaseVariables } from "../openapi";
 import { WORK_ORDER_RECORD_TYPE } from "../production/types";
+import productionExtras from "../production-extras";
 import { requestHiddenProjectIds } from "../project/visibility";
+import { isQualityAppOn } from "../quality/platform";
 import { allowedOrigins } from "../scan/resolve";
 import { type PostingContext, withSafePosting } from "../utils/posting";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
@@ -67,6 +70,14 @@ async function readerOf(c: Context, workspaceId: string): Promise<FloorReader> {
     userId: c.get("userId") as string,
     hiddenProjectIds: await requestHiddenProjectIds(c),
   };
+}
+
+/** The caller, when they may read controlled documents and Quality is on. */
+async function documentReader(c: Context, workspaceId: string) {
+  const reads = await hasWorkspacePermission(c, {
+    controlled_document: ["read"],
+  });
+  return reads && (await isQualityAppOn(workspaceId)) ? viewerOf(c) : null;
 }
 
 /** When it was done. A clock that runs ahead counts as now. */
@@ -182,13 +193,14 @@ const router = apiRouter<BaseVariables>()
   })
   .openapi(operationRoute, async (c) => {
     const { workspaceId, operationId } = c.req.valid("param");
-    const [reader, report, update] = await Promise.all([
+    const [reader, report, update, documents] = await Promise.all([
       readerOf(c, workspaceId),
       hasWorkspacePermission(c, { work_order: ["report"] }),
       mayUpdate(c),
+      documentReader(c, workspaceId),
     ]);
     return c.json(
-      await floorOperation(reader, operationId, { report, update }),
+      await floorOperation(reader, operationId, { report, update }, documents),
       200,
     );
   })
@@ -365,4 +377,5 @@ const router = apiRouter<BaseVariables>()
     return c.json({ status: operation.status }, 200);
   });
 
-export default router;
+// Rework, outside work, batches, material requests and analysis.
+export default router.route("/", productionExtras);

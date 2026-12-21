@@ -48,6 +48,7 @@ export async function storeRecordPdf(
       const workspace = await workspacePrintInfo(input.workspaceId);
       rendered = {
         bytes: await renderPdf(input.spec, {
+          workspaceId: input.workspaceId,
           locale,
           workspaceName: workspace.name,
           timeZone: workspace.timeZone,
@@ -75,6 +76,7 @@ export async function storeRecordPdf(
           )?.get(input.recordId)?.projectId ?? null,
         ),
         recordId: input.recordId,
+        recordType: input.recordType,
         locale,
       });
     }

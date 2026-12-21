@@ -4,6 +4,7 @@ import db from "../database";
 import type { PdfBlock, PdfKeyValue, PdfSpec } from "../pdf/spec";
 import { companyText, unitText } from "./estimate-pdf";
 import { jobDetail } from "./queries";
+import { printableSignature } from "./signature";
 import { hoursOf } from "./work";
 
 // The service report: what was wrong, what was done and with what, for the
@@ -26,6 +27,8 @@ export async function buildReport(
     ),
     loadCompanyProfile(db, workspaceId),
   ]);
+  // A picture that can't be drawn is left out; the rest still prints.
+  const signature = job.signature ? await printableSignature(db, job.id) : null;
   const facts: PdfKeyValue[] = [
     {
       label: { t: "service:jobs.report.from" },
@@ -110,11 +113,32 @@ export async function buildReport(
         rows: [
           {
             label: { t: "service:jobs.report.signedBy" },
-            value: job.signedByName ?? "",
+            value: job.signature?.name ?? job.signedByName ?? "",
           },
-          { label: { t: "service:jobs.report.signature" }, value: "" },
+          {
+            label: { t: "service:jobs.report.signature" },
+            value: job.signature ? { date: job.signature.signedAt } : "",
+          },
         ],
       },
+      ...(job.signature?.outOfDate
+        ? [
+            {
+              type: "text" as const,
+              text: { t: "service:jobs.report.signatureOutOfDate" } as const,
+            },
+          ]
+        : []),
+      ...(signature
+        ? [
+            {
+              type: "image" as const,
+              data: signature,
+              width: 180,
+              caption: { t: "service:jobs.report.signature" } as const,
+            },
+          ]
+        : []),
     ],
     fileName: `${job.number}-report`,
   };

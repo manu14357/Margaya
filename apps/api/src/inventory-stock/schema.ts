@@ -251,10 +251,16 @@ const kanbanFields = {
       "Below this much in the bin the card asks by itself. Null waits for a scan.",
   }),
   action: z.enum(OFFERED_KANBAN_ACTIONS).openapi({
-    description: "Create a task, or prepare a transfer between two bins.",
+    description:
+      "Create a task, prepare a transfer between two bins, start a draft work order (make, needs work_order:create) or a draft purchase order (purchase, needs purchase_order:create).",
+  }),
+  supplierId: id.nullable().openapi({
+    description:
+      "Who a purchase card orders from; needed for the purchase action.",
   }),
   projectId: id.nullable().openapi({
-    description: "Where the card's tasks go; needed for the task action.",
+    description:
+      "Where the card's tasks go; needed for the task action. A make card's work orders go here too, else to Production's default project.",
   }),
 };
 export const createKanbanBody = z
@@ -264,6 +270,7 @@ export const createKanbanBody = z
     fromBinId: kanbanFields.fromBinId.optional(),
     levelQuantity: kanbanFields.levelQuantity.optional(),
     projectId: kanbanFields.projectId.optional(),
+    supplierId: kanbanFields.supplierId.optional(),
   })
   .openapi("CreateKanbanCardRequest");
 export const updateKanbanBody = z

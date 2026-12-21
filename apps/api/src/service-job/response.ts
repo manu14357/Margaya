@@ -8,6 +8,7 @@ import {
   SERVICE_WORK_SITES,
 } from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { jobContractSchema } from "../service-contract/response";
 import { allowedActionsField } from "../utils/posting";
 
 const day = z.string().nullable();
@@ -73,6 +74,20 @@ export const taskJobSchema = z
   })
   .openapi("TaskServiceJob");
 
+export const jobSignatureSchema = z
+  .object({
+    name: z.string(),
+    via: z.enum(["screen", "link"]).openapi({
+      description: "Drawn on our screen, or by the customer on the job's link.",
+    }),
+    signedAt: responseTimestamp,
+    outOfDate: z.boolean().openapi({
+      description:
+        "The findings, the resolution or the parts used changed after it.",
+    }),
+  })
+  .openapi("ServiceJobSignature");
+
 const lineSchema = z.object({
   id: z.string(),
   kind: z.enum(SERVICE_LINE_KINDS),
@@ -92,6 +107,10 @@ const lineSchema = z.object({
   unitPrice: price,
   amount: price,
   fromStock: z.boolean(),
+  stockPending: z.boolean().openapi({
+    description:
+      "From stock, but it leaves stock when the job is finished (the Service setting).",
+  }),
   lots: z
     .array(z.object({ id: z.string(), number: z.string(), quantity }))
     .openapi({ description: "Batches or serial numbers it was." }),
@@ -141,6 +160,13 @@ export const jobSchema = jobSummarySchema
       description: "The one text the customer's status page shows.",
     }),
     signedByName: z.string().nullable(),
+    contract: jobContractSchema.nullable().openapi({
+      description:
+        "The contract that covers it, while its coverage is contract.",
+    }),
+    signature: jobSignatureSchema.nullable().openapi({
+      description: "The customer's signature; the picture is at /signature.",
+    }),
     estimate: z.object({
       status: z.enum(SERVICE_ESTIMATE_STATUSES),
       lines: z.array(lineSchema),

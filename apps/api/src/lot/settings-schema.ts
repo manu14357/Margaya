@@ -79,6 +79,10 @@ export const itemLotSettingsSchema = z
     nearExpiryDays: z.number().int().nullable(),
     workspace: z.object({ expiredPolicy, nearExpiryDays: z.number().int() }),
     ownNumbers: z.boolean(),
+    expiryFromComponents: z.boolean().openapi({
+      description:
+        "A lot a work order makes never expires after the earliest expiry of the lots that went into it.",
+    }),
     numbering: z
       .object({
         prefix: z.string(),
@@ -102,6 +106,7 @@ export const updateItemLotSettingsBody = z
     expiredPolicy: expiredPolicy.nullable(),
     nearExpiryDays: days.nullable(),
     ownNumbers: z.boolean(),
+    expiryFromComponents: z.boolean(),
     numbering: updateSequenceBody,
   })
   .partial()

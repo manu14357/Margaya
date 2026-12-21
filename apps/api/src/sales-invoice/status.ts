@@ -35,10 +35,14 @@ export function invoiceActions(
   return allowedActions(invoiceMachine, status, can);
 }
 
-/** Sent, not paid, and its day has passed in the workspace. */
+/** Sent, not paid, and its day has passed in the workspace. A credit note is never late. */
 export function isOverdue(
-  invoice: { status: SalesInvoiceStatus; dueDate: string },
+  invoice: { status: SalesInvoiceStatus; dueDate: string; kind?: string },
   today: string,
 ): boolean {
-  return invoice.status === "sent" && invoice.dueDate < today;
+  return (
+    invoice.kind !== "credit_note" &&
+    invoice.status === "sent" &&
+    invoice.dueDate < today
+  );
 }

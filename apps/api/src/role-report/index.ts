@@ -9,6 +9,7 @@ import {
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { canSeeMemberEmails } from "../workspace/member-emails";
+import workspaceGroups from "../workspace-group";
 import { whoCan } from "./who-can";
 
 // The "who can do X" report on the roles settings page. Mounted under
@@ -74,9 +75,8 @@ const whoCanRoute = createRoute({
   },
 });
 
-const roleReport = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
-  whoCanRoute,
-  async (c) =>
+const roleReport = apiRouter<BaseVariables & { workspaceId: string }>()
+  .openapi(whoCanRoute, async (c) =>
     c.json(
       await whoCan({
         workspaceId: c.get("workspaceId"),
@@ -86,6 +86,8 @@ const roleReport = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       }),
       200,
     ),
-);
+  )
+  // Groups: /workspace/{workspaceId}/groups.
+  .route("/", workspaceGroups);
 
 export default roleReport;

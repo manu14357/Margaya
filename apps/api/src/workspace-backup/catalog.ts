@@ -35,6 +35,8 @@ export type BackupTableEntry = {
   where?: (table: PgTable, ctx: ScopeContext) => SQL | undefined;
   /** Columns never written to the archive: secrets, links, run state. */
   drop?: readonly string[];
+  /** Columns written empty on rows where the named yes/no column is true. */
+  emptyWhen?: Readonly<Record<string, string>>;
   /** Values every restored row gets, whatever the archive says. */
   reset?: Readonly<Record<string, unknown>>;
   /**
@@ -306,7 +308,11 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   // Records shared by the modules.
   { name: "record_task_link", strictIds: ["record_id"] },
   { name: "record_event", strictIds: ["record_id"] },
-  { name: "workspace_automation_rule", reset: RULE_RESET },
+  {
+    name: "workspace_automation_rule",
+    // The failure streak and why it turned off are run state too.
+    reset: { ...RULE_RESET, failure_streak: 0, turned_off_reason: null },
+  },
 
   // Items, methods and engineering changes (wave 2).
   { name: "change_request_category", optional: true },
@@ -364,7 +370,11 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   { name: "inventory_site_settings", optional: true },
   { name: "inventory_item_settings", optional: true },
   { name: "inventory_reason", optional: true },
+  // Before the order, quote and invoice lines that name a tax code.
+  { name: "finance_settings", optional: true },
+  { name: "tax_code", optional: true },
   { name: "purchasing_settings", optional: true },
+  { name: "supplier_portal_settings", optional: true },
   { name: "supplier", optional: true },
   { name: "supplier_contact", optional: true },
   { name: "supplier_location", optional: true },
@@ -441,6 +451,8 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
     optional: true,
     strictIds: ["record_id", "file_id"],
   },
+  // After customers and items, before the quote lines it priced.
+  { name: "pricing_rule", optional: true },
   { name: "sales_settings", optional: true },
   { name: "sales_reason", optional: true },
   { name: "sales_opportunity", optional: true },
@@ -453,13 +465,22 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   { name: "service_settings", optional: true },
   // What its last shipment replaced: only for taking that shipment back.
   { name: "service_unit", optional: true, drop: ["before_shipment"] },
+  // Contracts before the jobs that name them.
+  { name: "service_contract", optional: true },
+  { name: "service_contract_cover", optional: true },
   { name: "service_job", optional: true },
   { name: "service_job_line", optional: true },
   { name: "service_assignment", optional: true },
-  { name: "service_return", optional: true },
-  { name: "service_return_line", optional: true },
   { name: "sales_invoice", optional: true },
   { name: "sales_invoice_line", optional: true },
+  // After the invoices: a decided line names its credit note.
+  { name: "service_return", optional: true },
+  { name: "service_return_line", optional: true },
+  { name: "service_plan", optional: true },
+  { name: "service_return_limit", optional: true },
+  { name: "service_van", optional: true },
+  // service_job_signature stays out, as record signatures do: it is evidence,
+  // and its hash covers the job's ids. "Received by" is restored on the job.
   { name: "people_settings", optional: true },
   { name: "department", optional: true },
   { name: "shift", optional: true },
@@ -482,6 +503,118 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   { name: "schedule_operation", optional: true },
   { name: "schedule_reservation", optional: true },
   { name: "work_order_stop", optional: true },
+  // Production II, parents first.
+  { name: "item_method_rework", optional: true },
+  { name: "supplier_process", optional: true },
+  { name: "work_order_outside", optional: true },
+  { name: "operation_batch", optional: true },
+  // The time entry is a link into time tracking: history only.
+  { name: "operation_batch_member", optional: true, drop: ["time_entry_id"] },
+  { name: "material_request", optional: true },
+  { name: "work_order_part_scrap", optional: true },
+  // Training, contractors, suggestions and the tool crib, parents
+  // first. Training notices are run state and stay out.
+  { name: "training_course", optional: true },
+  { name: "training_question", optional: true },
+  { name: "training_assignment", optional: true },
+  { name: "training_attempt", optional: true, needsPerson: ["user_id"] },
+  { name: "training_completion", optional: true, needsPerson: ["user_id"] },
+  { name: "contractor", optional: true },
+  { name: "contractor_skill", optional: true },
+  { name: "contractor_task", optional: true },
+  // Who sent an anonymous idea stays between them and the database.
+  {
+    name: "suggestion",
+    optional: true,
+    emptyWhen: { created_by: "anonymous" },
+  },
+  { name: "tool", optional: true },
+  { name: "tool_checkout", optional: true },
+  // Spare parts of maintenance plans and orders.
+  { name: "maintenance_part", optional: true },
+  // Set-up steps ticked by hand on the implementation hub.
+  { name: "implementation_step_check", optional: true },
+  // The idle lock minutes.
+  { name: "workspace_security_setting", optional: true },
+  // Supplier bills, receipt price snapshots, cost layers and pricing
+  // rules, parents first.
+  { name: "supplier_bill", optional: true },
+  { name: "supplier_bill_line", optional: true },
+  { name: "purchase_receipt_price", optional: true },
+  { name: "cost_layer", optional: true },
+  { name: "cost_layer_use", optional: true },
+  // Inspection plans and lots with their readings, parents first.
+  // A family is named by its first revision's id.
+  { name: "inspection_plan", optional: true, strictIds: ["family_id"] },
+  { name: "inspection_plan_characteristic", optional: true },
+  { name: "inspection_lot", optional: true, strictIds: ["family_id"] },
+  { name: "inspection_measurement", optional: true },
+  // Controlled documents (revisions, readers and their reads, links),
+  // the risk register and FMEA, parents first.
+  { name: "controlled_document", optional: true },
+  { name: "controlled_document_revision", optional: true },
+  {
+    name: "controlled_document_assignee",
+    optional: true,
+    needsPerson: ["user_id"],
+  },
+  // A read keeps its person's name when they aren't in the new workspace.
+  { name: "controlled_document_ack", optional: true },
+  { name: "controlled_document_link", optional: true },
+  { name: "risk", optional: true },
+  { name: "fmea", optional: true },
+  { name: "fmea_row", optional: true },
+  // Corrective action requests sent to suppliers (after quality_issue
+  // and supplier).
+  { name: "supplier_car", optional: true },
+  // Supplier returns (after supplier, orders, receipts, NCRs and
+  // SCARs) and handling units (after stock documents and lots), parents
+  // first; a unit's parent is a unit, so units restore in creation order.
+  { name: "supplier_return", optional: true },
+  { name: "supplier_return_line", optional: true },
+  { name: "handling_unit_settings", optional: true },
+  { name: "handling_unit", optional: true },
+  { name: "handling_unit_content", optional: true },
+  // Signature settings, PDF layouts, label designs and printers.
+  // Signatures stay out: they are evidence of the original records and
+  // their hashes cover ids a restore changes. Print jobs are run state.
+  { name: "workspace_signature_settings", optional: true },
+  { name: "pdf_template", optional: true },
+  { name: "label_template", optional: true },
+  { name: "printing_settings", optional: true },
+  { name: "printer", optional: true },
+  // Configurator questions and rules, material properties, the
+  // engineering BOM, compliance and formulas, parents first. A saved
+  // configuration's frozen JSON gets the new ids like any other; its hash
+  // was made from the old ones, so the same answers are saved once more.
+  { name: "configurator_family", optional: true },
+  { name: "configurator_group", optional: true },
+  { name: "configurator_parameter", optional: true },
+  { name: "configurator_rule", optional: true },
+  { name: "item_configuration", optional: true },
+  {
+    name: "item_configuration_use",
+    optional: true,
+    strictIds: ["record_id"],
+  },
+  { name: "material_property", optional: true },
+  { name: "item_material", optional: true },
+  { name: "engineering_settings", optional: true },
+  { name: "engineering_bom", optional: true },
+  { name: "engineering_bom_line", optional: true },
+  { name: "compliance_substance", optional: true },
+  { name: "compliance_declaration", optional: true },
+  { name: "compliance_declaration_substance", optional: true },
+  { name: "item_formula", optional: true },
+  { name: "item_formula_output", optional: true },
+  { name: "work_order_output", optional: true },
+  // Planning settings, item policies, expected demand and planned
+  // orders (firm ones are people's decisions). Runs and the worklist are
+  // run state: the next run makes them again.
+  { name: "planning_settings", optional: true },
+  { name: "item_planning", optional: true },
+  { name: "demand_forecast", optional: true },
+  { name: "planned_order", optional: true, drop: ["run_id"] },
 ];
 
 /**
@@ -530,12 +663,26 @@ export const NEVER_BACKED_UP = new Set([
   "project_publication",
   // Links for suppliers: each holds the hash of a working token.
   "share_link",
+  // Supplier portal sign-ins: password and token hashes; a restored
+  // workspace invites its suppliers again.
+  "supplier_portal_account",
+  "supplier_portal_session",
   // A machine source holds the hash of its key; a restored workspace makes
   // new ones. Its raw history stays here: what counted is in time_entry.
   "machine_source",
   "machine_signal",
   "machine_state_log",
   "machine_time",
+  // An extension holds its sealed signing secret; a restored workspace adds
+  // its extensions again.
+  "workspace_extension",
+  // A proven email domain belongs to one workspace at a time, so
+  // a restored workspace proves its domains again; OAuth apps hold a secret
+  // hash and are registered again; passkeys belong to the person.
+  "workspace_domain",
+  "workspace_domain_join",
+  "oauth_app",
+  "passkey",
   "push_subscription",
   "invitation",
   "workspace_member",
@@ -546,6 +693,9 @@ export const NEVER_BACKED_UP = new Set([
   "notification",
   // Made from the record files; a restored workspace makes its own.
   "record_file_model",
+  // A paused automation run; runs are not backed up and a restored
+  // rule starts off, so nothing would resume it.
+  "workspace_automation_wait",
 ]);
 
 export type ResolvedEntry = BackupTableEntry & {

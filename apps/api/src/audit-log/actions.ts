@@ -107,6 +107,9 @@ export const AUDIT_ACTIONS = [
   "automation.rule_updated",
   "automation.rule_deleted",
   "automation.rule_ran",
+  // A rule turned itself off after failing; an admin retried a run.
+  "automation.rule_turned_off",
+  "automation.run_retried",
   // Inspections and the Quality app (quality/subscribers.ts).
   "inspection.completed",
   "inspection.amended",
@@ -117,6 +120,23 @@ export const AUDIT_ACTIONS = [
   "quality.disposition_set",
   "quality.calibration_recorded",
   "quality.settings_changed",
+  // Inspection plans and lots (inspection-lot/subscribers.ts).
+  "quality.inspection_plan_changed",
+  "quality.inspection_lot_decided",
+  "quality.inspection_lot_reviewed",
+  "quality.inspection_lot_cancelled",
+  // Supplier corrective action requests (supplier-quality/subscribers.ts).
+  "quality.scar_sent",
+  "quality.scar_accepted",
+  "quality.scar_rejected",
+  "quality.scar_closed",
+  "quality.scar_deleted",
+  // Controlled documents, risks and FMEAs.
+  "quality.document_revision_approved",
+  "quality.document_retired",
+  "quality.document_deleted",
+  "quality.risk_deleted",
+  "quality.fmea_deleted",
   // Platform frame: sites, units, numbering and app record lists.
   "site.created",
   "site.updated",
@@ -129,6 +149,9 @@ export const AUDIT_ACTIONS = [
   "costing.rate_updated",
   "costing.rate_deleted",
   "costing.settings_changed",
+  // Costing method, bill tolerances and budget control.
+  "finance.settings_changed",
+  "finance.tax_codes_changed",
   "costing.exported",
   "costing.expense_approved",
   "costing.expense_rejected",
@@ -174,6 +197,14 @@ export const AUDIT_ACTIONS = [
   "supplier.deleted",
   "supplier.imported",
   "purchasing.settings_changed",
+  // Supplier portal accounts: ids and the supplier's number, never an
+  // email, a password or a token; and the portal switch.
+  "supplier_portal.invited",
+  "supplier_portal.activated",
+  "supplier_portal.disabled",
+  "supplier_portal.enabled",
+  "supplier_portal.signed_out",
+  "supplier_portal.settings_changed",
   // Work instructions: ids, numbers and versions, never text or answers.
   "work_instruction.created",
   "work_instruction.published",
@@ -221,6 +252,11 @@ export const AUDIT_ACTIONS = [
   "service_job.estimate_answered",
   "service_job.deleted",
   "service.settings_changed",
+  // The customer's signature (who, by screen or link) and contracts: numbers
+  // and which fields changed, never the rate.
+  "service_job.signed",
+  "service_contract.created",
+  "service_contract.changed",
   // Hours: whose and which, never a note or a reason.
   "attendance.corrected",
   "attendance.exported",
@@ -245,10 +281,95 @@ export const AUDIT_ACTIONS = [
   "member_skill.updated",
   "member_skill.removed",
   "skill_pass.granted",
+  // Contractors (which fields and skills, never contact details).
+  // Suggestions are not audited: an anonymous idea's author would show.
+  "contractor.created",
+  "contractor.updated",
+  "contractor.deleted",
+  "contractor.skill_changed",
   // Scheduling: which hours or settings, and who gave the floor its sequence.
   "schedule.settings_changed",
   "schedule.calendar_changed",
   "schedule.published",
+  // Electronic signatures: the record, the kind and the meaning; never the
+  // password. Printing: printers, label designs, PDF layouts and the
+  // printer allow-list (names, never what was printed).
+  "signature.signed",
+  "signature.settings_changed",
+  "printing.printer_created",
+  "printing.printer_updated",
+  "printing.printer_deleted",
+  "printing.settings_changed",
+  "printing.label_template_changed",
+  "printing.pdf_template_changed",
+  // The tool crib: tools added, changed (field names), status and deleted.
+  "tool.created",
+  "tool.updated",
+  "tool.status_changed",
+  "tool.deleted",
+  // Training: courses (title, status), assignments (to whom, due day) and
+  // completions recorded or removed by hand. Never a score.
+  "training_course.created",
+  "training_course.status_changed",
+  "training_course.deleted",
+  "training.assigned",
+  "training.unassigned",
+  "training.completion_removed",
+  // Groups (names and member ids) and extensions (name, placement and the
+  // address's origin only; never the secret).
+  "group.created",
+  "group.renamed",
+  "group.members_changed",
+  "group.deleted",
+  "extension.created",
+  "extension.updated",
+  "extension.secret_rotated",
+  "extension.deleted",
+  // Idle lock minutes, proven email domains (the domain only, never its
+  // proof token) and OAuth apps (name, client id and redirect addresses;
+  // never the secret).
+  "workspace.idle_lock_changed",
+  "workspace.domain_added",
+  "workspace.domain_verified",
+  "workspace.domain_settings_changed",
+  "workspace.domain_removed",
+  "member.domain_joined",
+  "oauth_app.created",
+  "oauth_app.updated",
+  "oauth_app.enabled",
+  "oauth_app.disabled",
+  "oauth_app.secret_rotated",
+  "oauth_app.deleted",
+  "oauth_app.authorized",
+  // Supplier bills: ids, numbers and statuses, never amounts. An approval
+  // over a mismatch is its own action, so admins can find the overrides.
+  "supplier_bill.approved",
+  "supplier_bill.override_approved",
+  "supplier_bill.paid",
+  "supplier_bill.voided",
+  // Pricing rules: the rule's id and name, never its price or percent.
+  "pricing_rule.created",
+  "pricing_rule.updated",
+  "pricing_rule.deleted",
+  // An operation sent to a supplier: who, the order and the pieces.
+  "work_order.outside_ordered",
+  // Goods sent back to a supplier: ids, number and status only.
+  "supplier_return.shipped",
+  "supplier_return.unshipped",
+  "supplier_return.cancelled",
+  "supplier_return.reopened",
+  // Handling units: moves and the SSCC prefix setting.
+  "handling_unit.moved",
+  "handling_unit.settings_changed",
+  // Engineering: the material number pattern, a bulk import (counts only)
+  // and compliance declarations (subject and status).
+  "engineering.settings_changed",
+  "engineering.data_imported",
+  "compliance.declaration_changed",
+  // Planning: which settings changed, and suggestions applied or dismissed
+  // (counts only). Runs themselves are on the Runs tab.
+  "planning.settings_changed",
+  "planning.actions_decided",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

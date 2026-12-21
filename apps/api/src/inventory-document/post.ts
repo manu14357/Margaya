@@ -12,6 +12,7 @@ import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
 } from "../database/schema";
+import { cancelReceiptLots, openReceiptLots } from "../inspection-lot/receipt";
 import {
   type Executor,
   loadBins,
@@ -358,6 +359,9 @@ export async function postLines(
     acknowledgedWarnings: input.acknowledgedWarnings,
   });
   await holdInspectedLots(context, document, lines, userId);
+  if (input.writeStock && document.kind === "receipt") {
+    await openReceiptLots(context, document, lines, userId);
+  }
   if (document.kind === "receipt") {
     await settleReturnHolds(context, document, lines, userId, "post");
   }
@@ -448,7 +452,11 @@ function sourcePurpose({
       return "customer";
     case "service_return":
       return kind === "shipment" ? "customer" : "customer_return";
+    case "supplier_return":
+      return "supplier_return";
+    case "handling_unit":
     case "service_job":
+    case "maintenance_order":
       return null;
   }
 }
@@ -776,51 +784,79 @@ export function voidDocument(
     call,
     "inventory.document_void",
     async (document, lines, context) => {
-      assertTransition(documentMachine, document.status, "void");
       call.allow?.(document, lines);
-      const { tx } = context;
-      const { workspaceId, userId } = call;
-      await tellSource(
-        context,
-        document,
-        userId,
-        lines.flatMap((line) => {
-          const quantity = effectiveQuantity(line);
-          return line.sourceLineId && compareDecimal(quantity, "0") > 0
-            ? [
-                {
-                  lineId: line.id,
-                  sourceLineId: line.sourceLineId,
-                  quantity,
-                  lots: lotsTakenBack(line.lots),
-                },
-              ]
-            : [];
-        }),
-      );
-      await reverseStock(context, {
-        workspaceId,
-        userId,
-        postingDate: await workspaceToday(workspaceId, tx),
-        source: { documentId: document.id },
-        comment: call.reason,
-        problems: await putAwayProblems(tx, document, lines),
-      });
-      await undoInspection(context, document, lines, userId);
-      await settleReturnHolds(context, document, lines, userId, "void");
-      const voided = await setDocument(tx, document, {
-        status: "voided",
-        voidedBy: userId,
-        voidedAt: new Date(),
-        voidReason: call.reason,
-      });
-      await writeHistory(tx, voided, userId, "voided", {
-        reason: call.reason,
-      });
-      announce(context, DOCUMENT_VOIDED_EVENT, voided, lines, userId);
-      return refOf(document);
+      const ref = await voidLocked(context, document, lines, call);
+      // The other half of a pair booked together (a drop shipment's
+      // receipt and shipment) goes with it, in the same transaction.
+      if (document.linkedDocumentId) {
+        const twin = await lockDocument(
+          document.workspaceId,
+          document.linkedDocumentId,
+        )(context.tx);
+        if (twin && twin.status !== "voided") {
+          await voidLocked(
+            context,
+            twin,
+            await loadLines(context.tx, twin.id, true),
+            call,
+          );
+        }
+      }
+      return ref;
     },
   );
+}
+
+/** `voidDocument` on a document whose row and lines are locked already. */
+async function voidLocked(
+  context: PostingContext,
+  document: DocumentRow,
+  lines: LineRow[],
+  call: Pick<DocumentCall, "workspaceId" | "userId"> & { reason: string },
+): Promise<DocumentRef> {
+  assertTransition(documentMachine, document.status, "void");
+  const { tx } = context;
+  const { workspaceId, userId } = call;
+  await tellSource(
+    context,
+    document,
+    userId,
+    lines.flatMap((line) => {
+      const quantity = effectiveQuantity(line);
+      return line.sourceLineId && compareDecimal(quantity, "0") > 0
+        ? [
+            {
+              lineId: line.id,
+              sourceLineId: line.sourceLineId,
+              quantity,
+              lots: lotsTakenBack(line.lots),
+            },
+          ]
+        : [];
+    }),
+  );
+  await reverseStock(context, {
+    workspaceId,
+    userId,
+    postingDate: await workspaceToday(workspaceId, tx),
+    source: { documentId: document.id },
+    comment: call.reason,
+    problems: await putAwayProblems(tx, document, lines),
+  });
+  await undoInspection(context, document, lines, userId);
+  await cancelReceiptLots(context, document, userId);
+  await settleReturnHolds(context, document, lines, userId, "void");
+  const voided = await setDocument(tx, document, {
+    status: "voided",
+    voidedBy: userId,
+    voidedAt: new Date(),
+    voidReason: call.reason,
+  });
+  await writeHistory(tx, voided, userId, "voided", {
+    reason: call.reason,
+  });
+  announce(context, DOCUMENT_VOIDED_EVENT, voided, lines, userId);
+  return refOf(document);
 }
 
 /** The lots of a tracked line as they should have been. */
@@ -909,6 +945,13 @@ export function correctLine(
       if (document.kind === "transfer") {
         throw new HTTPException(400, {
           message: "A transfer is not corrected: take the move back instead",
+        });
+      }
+      // One half of a pair (a drop shipment) would leave the other wrong.
+      if (document.linkedDocumentId) {
+        throw new HTTPException(400, {
+          message:
+            "This document was booked together with another one: void it instead, which voids both",
         });
       }
       const line = lineOf(lines, call.lineId);

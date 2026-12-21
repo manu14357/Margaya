@@ -17,6 +17,7 @@ import {
   serviceJobLineTable,
   siteTable,
 } from "../database/schema";
+import { issuedCostOfSource } from "../finance/fifo";
 import {
   type Executor,
   loadStockItems,
@@ -25,12 +26,15 @@ import {
 import { isInventoryAppOn } from "../inventory/platform";
 import { postSourceDocument } from "../inventory-document/post-source";
 import type { LotQuantity } from "../lot/service";
+import { loadServiceSettings } from "../service/settings";
 import { SERVICE_JOB_RECORD_TYPE } from "../service/types";
+import { vanOf } from "../service/vans";
 import type { PostingContext } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import { takeFromBins } from "../work-order-material/allocation";
 import { stockByBin } from "../work-order-material/stock";
 import { assertOpen, type JobCall, jobHistory, onJob } from "./action";
+import { pendingLots, takeBackPending } from "./close-stock";
 import {
   checkedQuantity,
   itemDescription,
@@ -109,7 +113,7 @@ export async function stockOnJob(
 }
 
 /** The site parts come from: the one named, else the only one. */
-async function siteOf(
+export async function siteOf(
   executor: Executor,
   workspaceId: string,
   siteId: string | null | undefined,
@@ -143,8 +147,25 @@ type Part = {
   lots?: LotQuantity[];
 };
 
-/** Which bins a part leaves when nobody named one; each lot from its own. */
-async function placesOf(
+/** 422 unless the lots named for a tracked part add up to its quantity. */
+export function assertLotsAddUp(
+  item: Pick<StockItem, "tracking">,
+  quantity: string,
+  lots: readonly LotQuantity[] | null | undefined,
+) {
+  if (!isTracked(item) || !lots?.length) return;
+  const given = lots.reduce((sum, lot) => addDecimal(sum, lot.quantity), "0");
+  if (compareDecimal(given, quantity) === 0) return;
+  throw new HTTPException(422, {
+    message: `The ${item.tracking === "serial" ? "serial numbers" : "batches"} add up to ${roundDecimal(given)}, not ${roundDecimal(quantity)}`,
+  });
+}
+
+/**
+ * Which bins a part leaves when nobody named one; each lot from its own.
+ * Maintenance spare parts use it too.
+ */
+export async function placesOf(
   executor: Executor,
   input: {
     workspaceId: string;
@@ -157,6 +178,7 @@ async function placesOf(
 ): Promise<Part[]> {
   const { item, quantity } = input;
   const lots = [...(input.lots ?? [])];
+  assertLotsAddUp(item, quantity, lots);
   if (input.binId || (isTracked(item) && lots.length === 0)) {
     return [{ quantity, binId: input.binId ?? null, lots }];
   }
@@ -186,7 +208,7 @@ async function placesOf(
   return [...byBin.values()];
 }
 
-async function postMove(
+export async function postMove(
   context: PostingContext,
   job: ServiceJobRow,
   input: {
@@ -215,7 +237,34 @@ async function postMove(
     postStock: true,
     acknowledgedWarnings: input.acknowledgedWarnings,
   });
+  await costFromLayers(context, job, {
+    id: input.lineId,
+    itemId: input.item.id,
+  });
   return posted.number;
+}
+
+/**
+ * While stock is valued first in, first out, a part from stock costs
+ * the job what its layers did, so it returns at the cost it left with.
+ */
+export async function costFromLayers(
+  { tx }: Pick<PostingContext, "tx">,
+  job: Pick<ServiceJobRow, "id">,
+  line: Pick<JobLineRow, "id" | "itemId">,
+) {
+  if (!line.itemId) return;
+  const unitCost = await issuedCostOfSource(tx, {
+    sourceType: SERVICE_JOB_RECORD_TYPE,
+    sourceId: job.id,
+    sourceLineId: line.id,
+    itemId: line.itemId,
+  });
+  if (unitCost === null) return;
+  await tx
+    .update(serviceJobLineTable)
+    .set({ unitCost })
+    .where(eq(serviceJobLineTable.id, line.id));
 }
 
 /** What one costs now, in the item's own unit; null when nobody knows. */
@@ -290,6 +339,19 @@ export function addUsed(
         message: "This part can't come from stock",
       });
     }
+    // With "issue parts when the job is finished", a stocked part is
+    // only written down now; it leaves the van (or the site) at the finish.
+    const pending =
+      fromStock &&
+      (await loadServiceSettings(tx, workspaceId)).issuePartsOn === "complete";
+    const van = pending ? await vanOf(tx, workspaceId, userId) : null;
+    // Said now, or the mistake would only show when the job is finished.
+    if (pending && item) assertLotsAddUp(item, quantity, call.lots);
+    const pendingSite = !pending
+      ? null
+      : call.siteId || !van
+        ? await siteOf(tx, workspaceId, call.siteId)
+        : van.siteId;
     const unitPrice =
       call.unitPrice ??
       (item
@@ -323,8 +385,13 @@ export function addUsed(
     );
     const same = sameItem.find(
       (line) =>
-        (stocked.has(line.id) === fromStock ||
+        ((stocked.has(line.id) || line.stockPending) === fromStock ||
           compareDecimal(line.quantity, "0") === 0) &&
+        line.stockPending === pending &&
+        (!pending ||
+          (line.stockSiteId === pendingSite &&
+            !call.lots?.length &&
+            !line.stockLots?.length)) &&
         line.description === description &&
         (call.unitPrice === undefined ||
           compareDecimal(line.unitPrice, call.unitPrice) === 0),
@@ -353,6 +420,16 @@ export function addUsed(
           quantity,
           unitPrice,
           unitCost,
+          ...(pending
+            ? {
+                stockPending: true,
+                stockSiteId: pendingSite,
+                stockBinId:
+                  call.binId ??
+                  (van && van.siteId === pendingSite ? van.binId : null),
+                stockLots: call.lots?.length ? pendingLots(call.lots) : null,
+              }
+            : {}),
           createdBy: userId,
         })
         .returning({ id: serviceJobLineTable.id });
@@ -360,7 +437,7 @@ export function addUsed(
       lineId = line.id;
     }
     let document: string | null = null;
-    if (fromStock && item) {
+    if (fromStock && item && !pending) {
       const siteId = await siteOf(tx, workspaceId, call.siteId);
       document = await postMove(context, job, {
         userId,
@@ -486,6 +563,10 @@ export function takeBackUsed(
       throw new HTTPException(422, {
         message: `Only ${roundDecimal(line.quantity)} is on the job`,
       });
+    }
+    if (line.stockPending) {
+      // Written down to leave stock at the finish; nothing moved yet.
+      await takeBackPending(context, line, quantity, item, call.lots);
     }
     const here = (await stockOnJob(tx, workspaceId, job.id)).filter(
       (row) => row.lineId === line.id,

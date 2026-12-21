@@ -38,6 +38,11 @@ import {
   userTable,
   workOrderTable,
 } from "../database/schema";
+import {
+  companyTotalOf,
+  salesTaxRows,
+  withTaxLabels,
+} from "../finance/sales-tax";
 import { stockLevels } from "../inventory/balances";
 import type { Executor } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
@@ -592,7 +597,9 @@ export async function orderDetail(
   const available = await availableOf(order, [
     ...new Set(toPick.flatMap(({ item }) => item?.id ?? [])),
   ]);
-  const totals = orderTotals(order, orderLines);
+  const labelled = await withTaxLabels(db, order.workspaceId, orderLines);
+  const taxCodeOf = new Map(labelled.map((line) => [line.id, line.taxCode]));
+  const totals = orderTotals(order, labelled);
   const money = (value: string, scale = 6) =>
     prices ? roundDecimal(value, scale) : null;
 
@@ -619,6 +626,9 @@ export async function orderDetail(
     subtotal: money(totals.subtotal, 4),
     tax: money(totals.tax, 4),
     total: money(totals.total, 4),
+    taxes: salesTaxRows(totals.taxes, prices),
+    exchangeRate: order.exchangeRate,
+    ...(await companyTotalOf(db, order, totals.total, prices)),
     pricesHidden: !prices,
     needsApproval,
     approval,
@@ -667,6 +677,10 @@ export async function orderDetail(
         unitPrice: money(line.unitPrice),
         discountPercent: money(line.discountPercent, 3),
         priceSource: prices ? line.priceSource : null,
+        priceTrace: prices ? line.priceTrace : null,
+        taxCodeId: line.taxCodeId,
+        taxCode: taxCodeOf.get(line.id) ?? null,
+        taxRate: line.taxRate === null ? null : roundDecimal(line.taxRate, 3),
         amount: prices
           ? salesLineAmount(
               { ...line, quantity: billableQuantity(line) },

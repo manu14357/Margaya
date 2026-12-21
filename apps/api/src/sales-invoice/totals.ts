@@ -22,5 +22,10 @@ export const lineAmountSql: SQL<string> = sql`round(round(round(round(${salesInv
 
 const subtotal = sql`(select coalesce(sum(${lineAmountSql}), 0) from ${salesInvoiceLineTable} where ${salesInvoiceLineTable.invoiceId} = ${salesInvoiceTable.id})`;
 
+// Tax is rounded once per group, as salesTaxBreakdown groups: lines
+// with a kept rate by code and rate, the rest at the invoice's own percent.
+const rate = sql`coalesce(${salesInvoiceLineTable.taxRate}, ${salesInvoiceTable.taxPercent})`;
+const tax = sql`(select coalesce(sum(round(round(round(g.base * g.rate, 6) * 0.01, 6), ${digits})), 0) from (select ${rate} as rate, sum(${lineAmountSql}) as base from ${salesInvoiceLineTable} where ${salesInvoiceLineTable.invoiceId} = ${salesInvoiceTable.id} group by (${salesInvoiceLineTable.taxRate} is null), (case when ${salesInvoiceLineTable.taxRate} is null then null else ${salesInvoiceLineTable.taxCodeId} end), ${rate}) g)`;
+
 /** Subtotal and tax of an invoice; needs sales_invoice in scope. */
-export const invoiceTotalSql: SQL<string> = sql<string>`(select s.amount + round(round(round(s.amount * ${salesInvoiceTable.taxPercent}, 6) * 0.01, 6), ${digits}) from (select ${subtotal} as amount) s)`;
+export const invoiceTotalSql: SQL<string> = sql<string>`(${subtotal} + ${tax})`;

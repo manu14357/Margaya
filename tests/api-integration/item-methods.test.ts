@@ -127,6 +127,7 @@ async function scene({ appOn = true } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   };
+  // biome-ignore lint/suspicious/noExplicitAny: response bodies are read loosely here
   const ok = async <T = Record<string, any>>(
     response: Response | Promise<Response>,
   ): Promise<T> => {
@@ -266,7 +267,7 @@ describe("BOM lines", () => {
     const bom = await s.ok(s.call(s.owner, "GET", `/item/${top.id}/bom`));
     expect(bom.nodes[0]).toMatchObject({
       quantityPer: "0.5",
-      extendedWithScrap: "0.525",
+      extendedWithScrap: "0.526316",
     });
   });
 

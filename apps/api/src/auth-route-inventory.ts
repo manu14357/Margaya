@@ -876,6 +876,68 @@ export const AUTH_ROUTES: AuthRoute[] = [
     tag: "Shared devices",
     open: true,
   },
+
+  // Passkeys (utils/passkey-options.ts)
+  {
+    method: "get",
+    path: "/auth/passkey/generate-authenticate-options",
+    operationId: "authPasskeySignInOptions",
+    summary: "Start passkey sign-in",
+    description:
+      "Get a WebAuthn challenge for signing in with a passkey. Off when local sign-in is off.",
+    tag: "Passkeys",
+    open: true,
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/verify-authentication",
+    operationId: "authPasskeySignIn",
+    summary: "Sign in with a passkey",
+    description:
+      "Check the browser's signed passkey answer and start a session. The device must have confirmed the person (PIN, fingerprint or face).",
+    tag: "Passkeys",
+    open: true,
+  },
+  {
+    method: "get",
+    path: "/auth/passkey/generate-register-options",
+    operationId: "authPasskeyRegisterOptions",
+    summary: "Start adding a passkey",
+    description: `Get a WebAuthn challenge for adding a passkey to your account. Needs a sign-in or a password confirmed (POST /user/security/confirm-password) in the last 10 minutes; otherwise 403 with code REAUTH_REQUIRED. Never an impersonated session.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/verify-registration",
+    operationId: "authPasskeyRegister",
+    summary: "Add a passkey",
+    description: `Save the passkey the browser created, and email the account about it. Needs the same recent sign-in.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "get",
+    path: "/auth/passkey/list-user-passkeys",
+    operationId: "authListPasskeys",
+    summary: "List your passkeys",
+    description: `The passkeys on your account.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/update-passkey",
+    operationId: "authRenamePasskey",
+    summary: "Rename a passkey",
+    description: `Change one of your passkeys' names.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/delete-passkey",
+    operationId: "authDeletePasskey",
+    summary: "Remove a passkey",
+    description: `Remove one of your passkeys; it can no longer sign in. Needs the same recent sign-in as adding one.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
 ];
 
 /** Registers AUTH_ROUTES on the OpenAPI document; no request handling. */

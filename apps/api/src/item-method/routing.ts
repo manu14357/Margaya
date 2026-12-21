@@ -18,6 +18,7 @@ import {
   workCenterTable,
   workInstructionTable,
 } from "../database/schema";
+import { releaseOperations } from "../inspection-plan/method-operations";
 import { loadSkill } from "../skill/skills";
 import { assertSameSet, positiveDecimal, unreleasedUseProblem } from "./lines";
 import {
@@ -325,6 +326,7 @@ export async function deleteOperation(input: {
       acknowledgedWarnings: input.acknowledgedWarnings,
     },
     async (tx, { method }) => {
+      await releaseOperations(tx, { operationId: operation.id });
       // BOM lines consumed at it keep their place, linked to no operation.
       await tx
         .delete(itemMethodOperationTable)

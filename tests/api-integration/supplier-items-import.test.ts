@@ -473,7 +473,7 @@ describe("a supplier's price list as CSV", () => {
     expect(messages(report)[0][2]).toBe("No item has the number THEIRS");
   });
 
-  it("puts no price in the history, events, hints or the report", async () => {
+  it("shows prices in the report only, not in the history, events or hints", async () => {
     const s = await scene();
     await s.add(s.bolt, {}, [eur("1", "3")]);
     vi.mocked(publishEvent).mockClear();
@@ -491,8 +491,11 @@ describe("a supplier's price list as CSV", () => {
     await expect
       .poll(() => vi.mocked(broadcastToUser).mock.calls.length)
       .toBeGreaterThan(0);
+    // Only people who may see prices can import, so the report names them.
+    expect(report.differences[0].priceChanges).toEqual([
+      { minQuantity: "1", currency: "EUR", from: "3", to: "77.1234" },
+    ]);
     const told = JSON.stringify([
-      report,
       history,
       vi.mocked(publishEvent).mock.calls,
       vi.mocked(broadcastToUser).mock.calls,

@@ -16,7 +16,9 @@ export type PurchasingRecordType =
   | typeof SUPPLIER_RECORD_TYPE
   | typeof PURCHASE_ORDER_RECORD_TYPE
   | typeof RFQ_RECORD_TYPE
-  | typeof SUPPLIER_QUOTE_RECORD_TYPE;
+  | typeof SUPPLIER_QUOTE_RECORD_TYPE
+  // Goods sent back to a supplier (supplier-return/).
+  | "supplier_return";
 
 /** Published after any purchasing change; ids only, never prices. */
 export const PURCHASING_CHANGED_EVENT = "purchasing.changed" as const;

@@ -197,7 +197,7 @@ export function computeRollup(input: {
         break;
       }
       const item = input.items.get(line.componentItemId);
-      const withScrap = line.quantityPer * (1 + line.scrapPercent / 100);
+      const withScrap = line.quantityPer / (1 - line.scrapPercent / 100);
       const key = parentKey ? `${parentKey}/${line.id}` : line.id;
       const node: RollupNode = {
         key,

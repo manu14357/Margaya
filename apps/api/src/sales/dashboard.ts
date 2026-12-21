@@ -11,6 +11,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import db from "../database";
 import {
   customerTable,
@@ -28,6 +29,7 @@ import {
   unitTable,
   userTable,
 } from "../database/schema";
+import { companyCurrency } from "../item-cost/service";
 import { notHiddenProject } from "../project/visibility";
 import { monthsBack } from "../purchase-order/dashboard";
 import { currencyDigits } from "../purchase-order/money";
@@ -67,12 +69,36 @@ export type DashboardReader = {
 const net = (quantity: SQL, price: SQL, discount: SQL) =>
   sql<string>`coalesce(sum(${quantity} * ${price} * (100 - ${discount}) / 100), 0)::text`;
 
-const inCurrency = <Row extends { currency: string; total: string }>(
+/**
+ * The same sum in the company currency, at the rate each document
+ * kept. Null when one of them kept no rate ("No rate").
+ */
+const netInCompany = (
+  quantity: SQL,
+  price: SQL,
+  discount: SQL,
+  document: { currency: PgColumn; exchangeRate: PgColumn },
+  company: string,
+) => {
+  const rate = sql`case when ${document.currency} = ${company} then 1 else ${document.exchangeRate} end`;
+  return sql<
+    string | null
+  >`case when bool_or((${rate}) is null) then null else coalesce(sum(${quantity} * ${price} * (100 - ${discount}) / 100 * (${rate})), 0)::text end`;
+};
+
+const inCurrency = <
+  Row extends { currency: string; total: string; companyTotal: string | null },
+>(
   rows: Row[],
+  company: string,
 ): Row[] =>
   rows.map((row) => ({
     ...row,
     total: roundDecimal(row.total, currencyDigits(row.currency)),
+    companyTotal:
+      row.companyTotal === null
+        ? null
+        : roundDecimal(row.companyTotal, currencyDigits(company)),
   }));
 
 async function funnelOf(
@@ -134,7 +160,7 @@ async function funnelOf(
 }
 
 /** What left by month, at the prices of the order lines it left for. */
-function shippedByMonth(workspaceId: string, from: string) {
+function shippedByMonth(workspaceId: string, from: string, company: string) {
   const month = sql<string>`to_char(${documents.postingDate}, 'YYYY-MM')`;
   return db
     .select({
@@ -144,6 +170,13 @@ function shippedByMonth(workspaceId: string, from: string) {
         sql`coalesce(${documentLines.correctedQuantity}, ${documentLines.quantity})`,
         sql`${lines.unitPrice}`,
         sql`${lines.discountPercent}`,
+      ),
+      companyTotal: netInCompany(
+        sql`coalesce(${documentLines.correctedQuantity}, ${documentLines.quantity})`,
+        sql`${lines.unitPrice}`,
+        sql`${lines.discountPercent}`,
+        orders,
+        company,
       ),
     })
     .from(documentLines)
@@ -164,7 +197,7 @@ function shippedByMonth(workspaceId: string, from: string) {
     .orderBy(asc(month), asc(orders.currency));
 }
 
-function invoicedByMonth(workspaceId: string, from: string) {
+function invoicedByMonth(workspaceId: string, from: string, company: string) {
   const month = sql<string>`to_char(${invoices.invoiceDate}, 'YYYY-MM')`;
   return db
     .select({
@@ -174,6 +207,13 @@ function invoicedByMonth(workspaceId: string, from: string) {
         sql`${invoiceLines.quantity}`,
         sql`${invoiceLines.unitPrice}`,
         sql`${invoiceLines.discountPercent}`,
+      ),
+      companyTotal: netInCompany(
+        sql`${invoiceLines.quantity}`,
+        sql`${invoiceLines.unitPrice}`,
+        sql`${invoiceLines.discountPercent}`,
+        invoices,
+        company,
       ),
     })
     .from(invoiceLines)
@@ -194,7 +234,10 @@ export async function salesDashboard(
   input: { months: number },
 ) {
   const { workspaceId, prices } = reader;
-  const today = await workspaceToday(workspaceId);
+  const [today, company] = await Promise.all([
+    workspaceToday(workspaceId),
+    companyCurrency(db, workspaceId),
+  ]);
   const from = monthsBack(today, input.months - 1);
   const mine = eq(orders.workspaceId, workspaceId);
   const readInvoices = reader.can({ sales_invoice: ["read"] });
@@ -253,6 +296,13 @@ export async function salesDashboard(
               sql`${lines.unitPrice}`,
               sql`${lines.discountPercent}`,
             ),
+            companyTotal: netInCompany(
+              sql`(${lines.quantity} - ${lines.shippedQuantity})`,
+              sql`${lines.unitPrice}`,
+              sql`${lines.discountPercent}`,
+              orders,
+              company,
+            ),
           })
           .from(lines)
           .innerJoin(orders, eq(orders.id, lines.orderId))
@@ -260,8 +310,8 @@ export async function salesDashboard(
           .groupBy(orders.currency)
           .orderBy(asc(orders.currency))
       : null,
-    prices ? shippedByMonth(workspaceId, from) : null,
-    prices && readInvoices ? invoicedByMonth(workspaceId, from) : null,
+    prices ? shippedByMonth(workspaceId, from, company) : null,
+    prices && readInvoices ? invoicedByMonth(workspaceId, from, company) : null,
   ]);
 
   const statusCount = (...wanted: string[]) =>
@@ -284,10 +334,11 @@ export async function salesDashboard(
     },
     funnel,
     pricesHidden: !prices,
-    openValue: openValue && inCurrency(openValue),
+    companyCurrency: company,
+    openValue: openValue && inCurrency(openValue, company),
     months,
-    shippedByMonth: shipped && inCurrency(shipped),
-    invoicedByMonth: invoiced && inCurrency(invoiced),
+    shippedByMonth: shipped && inCurrency(shipped, company),
+    invoicedByMonth: invoiced && inCurrency(invoiced, company),
     lateLines: lateLines.slice(0, LATE_LINES).map((row) => ({
       id: row.line.id,
       order: { id: row.orderId, number: row.orderNumber },

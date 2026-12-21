@@ -29,6 +29,7 @@ import {
   saveLine,
   text,
 } from "./core";
+import { standingDocument } from "./documents";
 import { makeRepairJob, type RepairProject } from "./repair";
 import { type HeldPart, heldQuantity, heldStock, movedBy } from "./stock";
 import type { GoodsTo } from "./types";
@@ -366,6 +367,12 @@ export async function undoDecision(call: LineCall): Promise<void> {
         });
       }
     }
+    const document = await standingDocument(context, line);
+    if (document) {
+      throw new HTTPException(409, {
+        message: `${document} was made from this decision. Void or cancel it first.`,
+      });
+    }
     const moved = stockOn ? await movedBy(tx, row.id, line.id) : [];
     if (moved.length > 0) {
       throw new HTTPException(409, {
@@ -376,6 +383,8 @@ export async function undoDecision(call: LineCall): Promise<void> {
       disposition: null,
       dispositionNote: null,
       jobId: null,
+      creditInvoiceId: null,
+      replacementOrderId: null,
     });
     if (line.unitId) {
       await setUnitStatus(context, {

@@ -22,12 +22,17 @@ import {
   resolveSharedDeviceSession,
 } from "../shared-device/session";
 import { isDeviceSessionToken } from "../shared-device/tokens";
+import {
+  appRouteAllowed,
+  verifyAppAccessToken,
+} from "../workspace-security/app-token";
 import { enforceApiKeyRateLimit } from "./api-key-rate-limit";
 import { touchApiKeyLastUsed } from "./api-key-usage";
 import {
   isMcpCallToken,
   isMcpClientToken,
   isMcpOAuthToken,
+  MCP_ACCESS_TOKEN_PREFIX,
 } from "./mcp-oauth-token";
 import {
   keyOwnerMustSetUpTwoFactor,
@@ -212,6 +217,40 @@ async function useMcpCallToken(c: Context, token: string) {
 }
 
 /**
+ * A workspace OAuth app acting for the person who connected it
+ * (workspace-security/app-token.ts): a scoped key of theirs, limited to the
+ * app's workspace and to the routes that resolve one. Never a session.
+ */
+async function useAppAccessToken(c: Context, token: string) {
+  const access =
+    c.req.header("upgrade")?.toLowerCase() === "websocket" ||
+    !token.startsWith(MCP_ACCESS_TOKEN_PREFIX)
+      ? null
+      : await verifyAppAccessToken(token);
+  if (!access) throw new HTTPException(401, { message: "Unauthorized" });
+  if (await keyOwnerMustSetUpTwoFactor(access.userId)) {
+    throw twoFactorRequiredError();
+  }
+  c.set("userId", access.userId);
+  c.set("userEmail", "");
+  c.set("user", null);
+  c.set("session", null);
+  c.set("apiKey", {
+    ...mcpConnectionKey(access),
+    appWorkspaceId: access.workspaceId,
+  });
+  attachUserToScope(access.userId);
+  if (!appRouteAllowed(c.req.path, c.req.method)) {
+    throw new HTTPException(403, {
+      message: "OAuth apps can't use this route",
+    });
+  }
+  if (!access.write && !readOnlyKeyAllows(c.req.method, c.req.path)) {
+    throw new HTTPException(403, { message: "This connection is read-only" });
+  }
+}
+
+/**
  * The session of a Bearer token. A legacy connection token is read without
  * Better Auth, which would renew it on use.
  */
@@ -230,9 +269,11 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
     await useMcpCallToken(c, token as string);
     return;
   }
-  // An access or refresh token is for its own endpoint, not for the API.
+  // An access or refresh token is for its own endpoint, not for the API;
+  // only a workspace OAuth app's access token works here.
   if (isMcpClientToken(token)) {
-    throw new HTTPException(401, { message: "Unauthorized" });
+    await useAppAccessToken(c, token as string);
+    return;
   }
 
   const apiKeyHeader = c.req.header("x-api-key")?.trim();

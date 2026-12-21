@@ -37,6 +37,7 @@ import {
 import { loadProductionSettings } from "../work-order/settings";
 import { backflushScrapped } from "../work-order-material/output";
 import { receiveOutput } from "../work-order-material/service";
+import { ensureUnits } from "../work-order-material/units";
 import { checkProblems } from "./checks";
 import {
   type Place,
@@ -103,6 +104,11 @@ export async function beginWork(
   input: { userId: string | null; at: Date; running: boolean },
 ): Promise<Place> {
   const { order, operation } = place;
+  // The first work on the order makes its serial numbers when the
+  // settings say so.
+  if (!order.startedAt) {
+    await ensureUnits(context, order, input.userId, { starting: true });
+  }
   const [begun] = await context.tx
     .update(workOrderOperationTable)
     .set({

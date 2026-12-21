@@ -29,6 +29,7 @@ import {
 import {
   DEFAULT_EXPLODE_DEPTH,
   DEFAULT_EXPLODE_NODES,
+  type Executor,
   ITEM_NOT_FOUND,
   METHOD_NOT_FOUND,
   ROLLUP_NOT_FOUND,
@@ -44,7 +45,14 @@ const MAX_MINOR = 1e13;
 
 export type AssumedCost = { itemId: string; unitCostMinor: number };
 
-async function loadTree(rootMethodId: string, changeId: string | null) {
+// Exported for the quote cost roll-up (finance/quote-cost.ts).
+// `executor` is the caller's transaction, so it never waits for a second
+// connection while it holds one; its queries run one after the other.
+export async function loadTree(
+  rootMethodId: string,
+  changeId: string | null,
+  executor: Executor = db,
+) {
   const methods = new Map<string, RollupMethod>();
   const itemIds = new Set<string>();
   let frontier = [rootMethodId];
@@ -55,43 +63,44 @@ async function loadTree(rootMethodId: string, changeId: string | null) {
   ) {
     const fresh = frontier.filter((id) => !methods.has(id));
     if (fresh.length === 0) break;
-    const [heads, lines, operations] = await Promise.all([
-      db
-        .select({
-          id: itemMethodTable.id,
-          itemId: itemMethodTable.itemId,
-          version: itemMethodTable.version,
-        })
-        .from(itemMethodTable)
-        .where(inArray(itemMethodTable.id, fresh)),
-      db
-        .select()
-        .from(itemMethodLineTable)
-        .where(inArray(itemMethodLineTable.methodId, fresh)),
-      db
-        .select()
-        .from(itemMethodOperationTable)
-        .where(inArray(itemMethodOperationTable.methodId, fresh)),
-    ]);
+    const heads = await executor
+      .select({
+        id: itemMethodTable.id,
+        itemId: itemMethodTable.itemId,
+        version: itemMethodTable.version,
+      })
+      .from(itemMethodTable)
+      .where(inArray(itemMethodTable.id, fresh));
+    const lines = await executor
+      .select()
+      .from(itemMethodLineTable)
+      .where(inArray(itemMethodLineTable.methodId, fresh));
+    const operations = await executor
+      .select()
+      .from(itemMethodOperationTable)
+      .where(inArray(itemMethodOperationTable.methodId, fresh));
     // The same choice as the exploded BOM: this change request's drafts,
     // then the version the line points at, then the default method.
     const made = lines.filter(
       (line) => line.lineType === "sub_assembly" || line.lineType === "kit",
     );
-    const [defaults, preferred] = await Promise.all([
-      defaultMethodsOf([
+    const defaults = await defaultMethodsOf(
+      [
         ...new Set(
           made
             .filter((line) => line.componentMethodId === null)
             .map((line) => line.componentItemId),
         ),
-      ]),
-      changeId
-        ? changeDraftsOf(changeId, [
-            ...new Set(made.map((line) => line.componentItemId)),
-          ])
-        : Promise.resolve(new Map<string, { id: string }>()),
-    ]);
+      ],
+      executor,
+    );
+    const preferred = changeId
+      ? await changeDraftsOf(
+          changeId,
+          [...new Set(made.map((line) => line.componentItemId))],
+          executor,
+        )
+      : new Map<string, { id: string }>();
     const next: string[] = [];
     for (const head of heads) {
       itemIds.add(head.itemId);
@@ -146,7 +155,7 @@ async function loadTree(rootMethodId: string, changeId: string | null) {
   }
   const items = new Map<string, RollupItem>();
   if (itemIds.size > 0) {
-    const rows = await db
+    const rows = await executor
       .select({
         id: itemTable.id,
         number: itemTable.number,
@@ -160,8 +169,12 @@ async function loadTree(rootMethodId: string, changeId: string | null) {
   return { methods, items };
 }
 
-async function loadRates(workspaceId: string, date: string) {
-  const rows = await db
+export async function loadRates(
+  workspaceId: string,
+  date: string,
+  executor: Executor = db,
+) {
+  const rows = await executor
     .select({
       kind: costRateTable.kind,
       subjectType: costRateTable.subjectType,
@@ -205,7 +218,7 @@ async function loadRates(workspaceId: string, date: string) {
       byWorkCenter.set(subjectId, own);
     }
   }
-  const links = await db
+  const links = await executor
     .select({
       processId: processWorkCenterTable.processId,
       workCenterId: processWorkCenterTable.workCenterId,

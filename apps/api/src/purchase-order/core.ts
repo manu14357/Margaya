@@ -85,18 +85,22 @@ export async function saveOrder(
 ): Promise<{ order: OrderRow; lines: OrderLineRow[] }> {
   const lines = await loadOrderLines(tx, order.id);
   const next = { ...order, ...set };
-  const { total } = orderTotals({
+  const totals = orderTotals({
     currency: next.currency,
     lines,
     shippingCost: next.shippingCost,
     taxAmount: next.taxAmount,
   });
+  const { total } = totals;
+  // Lines with tax codes decide the tax; it is kept on the order.
+  const values =
+    totals.taxes.length > 0 ? { ...set, taxAmount: totals.taxAmount } : set;
   const status = isOpenStatus(next.status)
     ? receivingStatus(lines)
     : next.status;
   const [saved] = await tx
     .update(purchaseOrderTable)
-    .set({ ...set, total, status, updatedAt: new Date() })
+    .set({ ...values, total, status, updatedAt: new Date() })
     .where(eq(purchaseOrderTable.id, order.id))
     .returning();
   if (!saved) throw new HTTPException(404, { message: ORDER_NOT_FOUND });

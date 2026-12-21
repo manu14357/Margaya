@@ -190,6 +190,7 @@ export async function renderEstimatePdf(input: {
   ]);
   const spec = estimatePdfSpec({ estimate, company, draft: !sent, locale });
   const bytes = await renderPdf(spec, {
+    workspaceId: job.workspaceId,
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

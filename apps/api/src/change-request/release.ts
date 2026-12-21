@@ -55,7 +55,7 @@ import {
   publishChangeEvent,
 } from "./core";
 import { itemDiff } from "./diff";
-import { writeHistory } from "./platform";
+import { type Transaction, writeHistory } from "./platform";
 import { type AffectedItem, affectedItemsOf } from "./queries";
 import { changeRequestMachine } from "./stages";
 import { CHANGE_REQUEST_RECORD_TYPE, OPEN_STAGES } from "./types";
@@ -615,6 +615,11 @@ export async function releaseChangeRequest(input: {
   acknowledgedWarnings?: string[];
   idempotencyKey?: string | null;
   hiddenProjectIds?: readonly string[];
+  /** Stores the electronic signature with the release (signature/). */
+  sign?: (
+    tx: Transaction,
+    content: { changeRequest: LockedChangeRequest; items: unknown[] },
+  ) => Promise<unknown>;
 }): Promise<ReleaseOutcome & { replayed: boolean; pdfStored: boolean | null }> {
   const peek = await loadChangeRequest(input.changeRequestId);
   if (!peek)
@@ -647,6 +652,7 @@ export async function releaseChangeRequest(input: {
       assertExpectedStage(cr.stage, input.expectedStage);
       const to = assertTransition(changeRequestMachine, cr.stage, "release");
       const rows = releaseOrder(await itemsOfChange(tx, cr.id));
+      await input.sign?.(tx, { changeRequest: cr, items: rows });
       // Before any item row is locked, the order every method write uses.
       await lockBomStructure(tx, cr.workspaceId);
       for (const row of rows) {

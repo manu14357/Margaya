@@ -355,11 +355,16 @@ export const publishVersionRoute = createRoute({
   request: { params: versionParam, body: json(publishVersionBody) },
   responses: {
     200: jsonResponse("The work instruction", instructionSchema),
-    400: badField,
-    403: noManage,
+    400: errorResponse(
+      "An invalid field, or an electronic signature is needed (code SIGNATURE_REQUIRED, SIGNATURE_MEANING)",
+    ),
+    403: errorResponse(
+      `Missing work_instruction:manage, or ${APP_OFF}, or the signature's password is wrong (SIGNATURE_INVALID) or the caller signs with an API key (SIGNATURE_SESSION_REQUIRED)`,
+    ),
     404: notFound,
     409: notDraft,
     422: errorResponse("It has no steps, or a step names a deleted file"),
+    429: errorResponse("Too many signature attempts; wait a minute"),
   },
 });
 

@@ -49,6 +49,7 @@ export const qualitySettingsSchema = z
     dueSoonDays: z.number(),
     calibrationProjectId: z.string().nullable(),
     closeRequiresVerification: z.boolean(),
+    allowReducedInspection: z.boolean(),
   })
   .openapi("QualitySettings");
 
@@ -94,6 +95,10 @@ export const issueSummarySchema = z
     severity: z.enum(ISSUE_SEVERITIES),
     issueType: z.object({ id: z.string(), name: z.string() }).nullable(),
     quantity: z.number().nullable(),
+    supplierId: z.string().nullable().openapi({
+      description:
+        "The supplier the problem came from (a supplier NCR), or null. Read the supplier itself through the supplier routes.",
+    }),
     containment: z.enum(CONTAINMENT_STATES).openapi({
       description:
         "Derived from the containment actions: not_needed (none), uncontained (one is open) or contained (all done).",

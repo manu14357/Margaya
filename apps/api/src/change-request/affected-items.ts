@@ -7,6 +7,7 @@ import {
   itemMethodTable,
   itemTable,
 } from "../database/schema";
+import { releaseOperations } from "../inspection-plan/method-operations";
 import { createItemInTx, type ItemRow, publishItemEvent } from "../item/items";
 import { removeItemPlatformData, writeItemHistory } from "../item/platform";
 import { createRevision } from "../item/revisions";
@@ -405,6 +406,7 @@ export async function discardDrafts(
 ) {
   const { row, effects } = input;
   if (row.draftMethodId) {
+    await releaseOperations(tx, { methodId: row.draftMethodId });
     await tx
       .delete(itemMethodTable)
       .where(
@@ -464,14 +466,16 @@ export async function deleteDraftMethodsOf(
   tx: Transaction,
   changeRequestId: string,
 ) {
-  await tx
-    .delete(itemMethodTable)
-    .where(
-      and(
-        eq(itemMethodTable.changeId, changeRequestId),
-        eq(itemMethodTable.status, "draft"),
-      ),
-    );
+  const drafts = and(
+    eq(itemMethodTable.changeId, changeRequestId),
+    eq(itemMethodTable.status, "draft"),
+  );
+  const rows = await tx
+    .select({ id: itemMethodTable.id })
+    .from(itemMethodTable)
+    .where(drafts);
+  for (const row of rows) await releaseOperations(tx, { methodId: row.id });
+  await tx.delete(itemMethodTable).where(drafts);
 }
 
 /**
@@ -485,7 +489,16 @@ export async function discardChangeRequestDrafts(
   changeRequestIds: readonly string[],
 ) {
   for (const changeRequestId of changeRequestIds) {
-    await deleteDraftMethodsOf(tx, changeRequestId);
+    try {
+      await tx.transaction((savepoint) =>
+        deleteDraftMethodsOf(savepoint, changeRequestId),
+      );
+    } catch (error) {
+      // An inspection plan checks a draft: the drafts stay, the purge goes on.
+      if (!(error instanceof HTTPException && error.status === 409)) {
+        throw error;
+      }
+    }
     for (const row of await itemsOfChange(tx, changeRequestId)) {
       try {
         await tx.transaction((savepoint) =>

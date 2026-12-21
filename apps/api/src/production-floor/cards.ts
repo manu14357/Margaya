@@ -17,6 +17,8 @@ import {
 import db from "../database";
 import {
   itemTable,
+  operationBatchMemberTable,
+  processTable,
   projectTable,
   siteTable,
   taskTable,
@@ -114,6 +116,7 @@ const cardRows = () =>
       },
       project: { id: projectTable.id, name: projectTable.name },
       workCenter: { id: workCenterTable.id, name: workCenterTable.name },
+      process: { id: processTable.id, name: processTable.name },
       assignee: { id: assignee.id, name: assignee.name },
     })
     .from(operations)
@@ -123,6 +126,7 @@ const cardRows = () =>
     .innerJoin(taskTable, eq(taskTable.id, orders.taskId))
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .leftJoin(workCenterTable, eq(workCenterTable.id, operations.workCenterId))
+    .leftJoin(processTable, eq(processTable.id, operations.processId))
     .leftJoin(assignee, eq(assignee.id, operations.assigneeId));
 
 type CardRow = Awaited<ReturnType<typeof cardRows>>[number];
@@ -167,13 +171,18 @@ async function cardsOf(
   rows: readonly CardRow[],
   reader: FloorReader,
 ): Promise<FloorCard[]> {
-  const [today, timers] = await Promise.all([
+  const ids = rows.map(({ operation }) => operation.id);
+  const [today, timers, batched] = await Promise.all([
     workspaceToday(reader.workspaceId),
-    runningTimers(
-      rows.map(({ operation }) => operation.id),
-      reader.userId,
-    ),
+    runningTimers(ids, reader.userId),
+    ids.length > 0
+      ? db
+          .select({ id: operationBatchMemberTable.operationId })
+          .from(operationBatchMemberTable)
+          .where(inArray(operationBatchMemberTable.operationId, ids))
+      : [],
   ]);
+  const inBatch = new Set(batched.map(({ id }) => id));
   return rows.map(({ operation, order, ...row }) => ({
     id: operation.id,
     name: operation.name,
@@ -181,6 +190,8 @@ async function cardsOf(
     rework: operation.reworkOfId !== null,
     workCenter: row.workCenter,
     workCenterText: operation.workCenterText,
+    process: row.process,
+    inBatch: inBatch.has(operation.id),
     ranked: operation.dispatchRank !== null,
     assignee: row.assignee,
     order: {
@@ -233,6 +244,8 @@ export async function floorQueue(reader: FloorReader, filter: QueueFilter) {
     visibleOrder(reader),
     inArray(orders.status, ON_FLOOR),
     inArray(operations.status, [...(filter.status ?? OPEN)]),
+    // Work out at a supplier is not on the floor until it comes back.
+    sql`not exists (select 1 from work_order_outside where work_order_outside.operation_id = ${operations.id} and work_order_outside.status = 'ordered')`,
     filter.workCenterId === "none"
       ? isNull(operations.workCenterId)
       : filter.workCenterId

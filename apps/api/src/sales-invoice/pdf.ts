@@ -5,10 +5,12 @@ import {
   loadCompanyProfile,
 } from "../company-profile/service";
 import db from "../database";
+import { pdfTaxRows } from "../finance/sales-tax";
 import { defaultPaper, pdfFileName, renderPdf } from "../pdf/render";
 import { type RenderedPdf, workspacePrintInfo } from "../pdf/service";
 import type { PdfBlock, PdfKeyValue, PdfPaper, PdfSpec } from "../pdf/spec";
 import { printedAmount } from "../purchase-order/money";
+import { hasTaxCodes } from "../sales/money";
 import { loadInvoice, loadInvoiceLines } from "./core";
 import {
   buildSnapshot,
@@ -156,7 +158,8 @@ export function invoicePdfSpec(input: {
     },
   );
   if (prices) {
-    const taxed = compareDecimal(invoice.taxPercent, "0") > 0;
+    const taxed =
+      hasTaxCodes(invoice.taxes) || compareDecimal(invoice.taxPercent, "0") > 0;
     blocks.push({
       type: "keyValue",
       rows: [
@@ -166,13 +169,18 @@ export function invoicePdfSpec(input: {
                 label: { t: "sales:invoices.totals.subtotal" } as const,
                 value: amount(invoice.subtotal),
               },
-              {
-                label: {
-                  t: "sales:invoices.totals.tax" as const,
-                  values: { percent: number(invoice.taxPercent, locale, 3) },
+              ...pdfTaxRows(
+                invoice.taxes,
+                {
+                  label: {
+                    t: "sales:invoices.totals.tax" as const,
+                    values: { percent: number(invoice.taxPercent, locale, 3) },
+                  },
+                  value: amount(invoice.tax),
                 },
-                value: amount(invoice.tax),
-              },
+                amount,
+                (rate) => number(rate, locale, 3),
+              ),
             ]
           : []),
         {
@@ -196,7 +204,10 @@ export function invoicePdfSpec(input: {
     );
   }
   return {
-    title: { t: "sales:invoices.pdf.title" },
+    title:
+      invoice.kind === "credit_note"
+        ? { t: "sales:invoices.pdf.creditNoteTitle" }
+        : { t: "sales:invoices.pdf.title" },
     subtitle: `${invoice.number} · ${company.displayName}`,
     meta: [
       {
@@ -239,6 +250,7 @@ export async function renderInvoicePdf(input: {
     locale,
   });
   const bytes = await renderPdf(spec, {
+    workspaceId: workspaceId,
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

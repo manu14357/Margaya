@@ -68,6 +68,7 @@ export const API_KEY_AREAS = [
   "service_job",
   "service_unit",
   "service_return",
+  "service_contract",
   // The People and Scheduling apps.
   "people",
   "skill",
@@ -76,6 +77,23 @@ export const API_KEY_AREAS = [
   // What machines do now and did (P5-13). Read only: machine sources and
   // their keys are managed in the app.
   "machine_signal",
+  // Material planning, controlled documents, the risk register, inspection
+  // plans, configurable items, printing, training, the tool crib and the
+  // suggestion box.
+  "planning",
+  "controlled_document",
+  "risk",
+  "inspection_plan",
+  "configurator",
+  "printing",
+  "training",
+  "tool",
+  "suggestion",
+  // Left out on purpose, so no chosen or read-only key holds them: cost,
+  // cost_rate, expense, item_cost, sales_price, pricing_rule, budget and
+  // supplier_bill. They are money through and through. Sales quotes, orders
+  // and invoices are offered because they answer without amounts for such a
+  // key: the right to see sales prices is one of those left out.
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 
@@ -211,6 +229,11 @@ export type RequestApiKey = {
   readOnly?: boolean;
   /** Set for a person's session on a shared device (shared-device/scope.ts). */
   sharedDevice?: { id: string; name: string; workspaceId: string } | null;
+  /**
+   * Set for a workspace OAuth app's token (workspace-security/app-token.ts):
+   * the only workspace it reaches.
+   */
+  appWorkspaceId?: string | null;
 };
 
 /** The API key of the request in flight, read from the request store. */
@@ -222,13 +245,18 @@ export function currentRequestApiKey(): RequestApiKey | undefined {
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 // POST routes that only read, which read-only keys may call.
-const READ_ONLY_POSTS = new Set(["/api/task-query", "/api/task-query/"]);
+const READ_ONLY_POSTS = [
+  /^\/api\/task-query\/?$/,
+  // Runs the rules of a configurable item on the sent answers.
+  /^\/api\/configurator\/item\/[^/]+\/preview$/,
+];
 
 /** Whether a read-only key may make this request. */
 export function readOnlyKeyAllows(method: string, path: string): boolean {
   const upper = method.toUpperCase();
   return (
-    SAFE_METHODS.has(upper) || (upper === "POST" && READ_ONLY_POSTS.has(path))
+    SAFE_METHODS.has(upper) ||
+    (upper === "POST" && READ_ONLY_POSTS.some((route) => route.test(path)))
   );
 }
 

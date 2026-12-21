@@ -69,15 +69,18 @@ describe("workspace rule language", () => {
     ).toBe(false);
   });
 
-  it("allows at most five actions", () => {
+  // A list rule keeps five actions (its request body checks that); the stored
+  // definition also holds a canvas rule's actions, at most 20.
+  it("stores at most 20 actions", () => {
     const action = { type: "set_task_due_date", offsetDays: 1 };
-    expect(
+    const parse = (length: number) =>
       workspaceRuleDefinitionSchema.safeParse({
         name: "x",
         trigger: { type: "change_request_released" },
-        actions: Array.from({ length: 6 }, () => action),
-      }).success,
-    ).toBe(false);
+        actions: Array.from({ length }, () => action),
+      }).success;
+    expect(parse(20)).toBe(true);
+    expect(parse(21)).toBe(false);
   });
 
   it("finds unknown variables and fills known ones", () => {

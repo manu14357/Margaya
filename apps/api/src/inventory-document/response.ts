@@ -215,6 +215,13 @@ export const documentSchema = z
     voidedAt: nullableResponseTimestamp,
     voidedBy: person,
     voidReason: z.string().nullable(),
+    linkedDocument: z
+      .object({ id: z.string(), number: z.string(), kind: z.string() })
+      .nullable()
+      .openapi({
+        description:
+          "A drop shipment's other half (the receipt or the shipment), booked and voided together with this one.",
+      }),
     task: task.openapi({
       description: "The linked task, when you can see it.",
     }),
@@ -273,6 +280,7 @@ export const siteSettingsSchema = z
           }),
           receivingBin: bin.nullable(),
           inspectionBin: bin.nullable(),
+          rejectBin: bin.nullable(),
         })
         .openapi("InventorySiteSettings"),
     ),

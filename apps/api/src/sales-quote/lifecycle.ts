@@ -1,4 +1,5 @@
 import { and, desc, eq, lt } from "drizzle-orm";
+import { configurationsOf, linkConfiguration } from "../configurator/uses";
 import { customerProblems, loadCustomer } from "../customer/service";
 import {
   salesQuoteBreakTable,
@@ -58,6 +59,7 @@ async function copyQuote(
       reference: source.reference,
       ownerId: source.ownerId ?? userId,
       currency: source.currency,
+      exchangeRate: source.exchangeRate,
       taxPercent: source.taxPercent,
       terms: source.terms,
       customerNotes: source.customerNotes,
@@ -68,6 +70,12 @@ async function copyQuote(
     })
     .returning();
   if (!quote) throw new Error("The quote was not saved");
+  // The copy of a configured line keeps its chosen options.
+  const configurations = await configurationsOf(
+    tx,
+    "sales_quote_line",
+    lines.map((line) => line.id),
+  );
   for (const line of lines) {
     const {
       id: _id,
@@ -83,6 +91,16 @@ async function copyQuote(
       .values({ ...kept, quoteId: quote.id })
       .returning({ id: salesQuoteLineTable.id });
     if (!row) throw new Error("The quote line was not saved");
+    const configuration = configurations.get(line.id);
+    if (configuration && configuration.itemId === line.itemId) {
+      await linkConfiguration(tx, {
+        workspaceId: quote.workspaceId,
+        configurationId: configuration.id,
+        recordType: "sales_quote_line",
+        recordId: row.id,
+        userId,
+      });
+    }
     if (breaks.length === 0) continue;
     await tx.insert(salesQuoteBreakTable).values(
       breaks.map(({ id: _breakId, ...entry }) => ({

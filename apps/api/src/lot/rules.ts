@@ -52,6 +52,8 @@ export type ItemLotRules = {
   expiredPolicy: ExpiredPolicy;
   nearExpiryDays: number;
   ownNumbers: boolean;
+  /** Made lots never outlive the lots that went into them. */
+  expiryFromComponents: boolean;
 };
 
 /** The rules of each item, with the workspace's where it has none. */
@@ -79,6 +81,7 @@ export async function loadItemLotRules(
           expiredPolicy: row?.expiredPolicy ?? settings.expiredPolicy,
           nearExpiryDays: row?.nearExpiryDays ?? settings.nearExpiryDays,
           ownNumbers: row?.ownNumbers ?? false,
+          expiryFromComponents: row?.expiryFromComponents ?? false,
         },
       ];
     }),

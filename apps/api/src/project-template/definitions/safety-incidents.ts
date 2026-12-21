@@ -6,13 +6,15 @@ import type { ProjectTemplate } from "../types";
 // project starts restricted, the public form asks only where it happened,
 // and no view shows the Recordable field. Margaya never decides
 // recordability or files reports; a rule only reminds people to check.
+// Version 2: incident, near miss and safety inspection task templates, and a
+// short site safety checklist the weekly safety walk runs.
 
 const P = "projectTemplates:content.safety-incidents";
 const OPEN = ["unstarted", "started"] as const;
 
 const template: ProjectTemplate = {
   id: "safety-incidents",
-  version: 1,
+  version: 2,
   categories: ["manufacturing", "warehouse-logistics", "facilities"],
   icon: "HardHat",
   name: "projectTemplates:catalog.safety-incidents.name",
@@ -34,7 +36,7 @@ const template: ProjectTemplate = {
       timeTracking: false,
       ai: false,
       updates: false,
-      inspections: false,
+      inspections: true,
     },
     lead: "creator",
   },
@@ -69,6 +71,7 @@ const template: ProjectTemplate = {
     { key: "near-miss", name: `${P}.labels.nearMiss`, color: "yellow" },
     { key: "serious", name: `${P}.labels.seriousPotential`, color: "red" },
     { key: "contractor", name: `${P}.labels.contractor`, color: "gray" },
+    { key: "inspection", name: `${P}.labels.inspection`, color: "teal" },
     {
       key: "regulator",
       name: `${P}.labels.reportToRegulator`,
@@ -211,6 +214,36 @@ const template: ProjectTemplate = {
   ],
 
   taskTemplates: [
+    {
+      name: `${P}.taskTemplates.incident.name`,
+      titlePattern: `${P}.taskTemplates.incident.titlePattern`,
+      description: `${P}.taskTemplates.incident.description`,
+      column: "reported",
+      priority: "high",
+      customFields: { "event-type": "first-aid" },
+    },
+    {
+      name: `${P}.taskTemplates.nearMiss.name`,
+      titlePattern: `${P}.taskTemplates.nearMiss.titlePattern`,
+      description: `${P}.taskTemplates.nearMiss.description`,
+      column: "reported",
+      priority: "medium",
+      labels: ["near-miss"],
+      customFields: { "event-type": "near-miss" },
+    },
+    {
+      name: `${P}.taskTemplates.inspection.name`,
+      titlePattern: `${P}.taskTemplates.inspection.titlePattern`,
+      description: `${P}.taskTemplates.inspection.description`,
+      column: "acknowledged",
+      priority: "medium",
+      labels: ["inspection"],
+      subtasks: [
+        `${P}.subtasks.inspectWalk`,
+        `${P}.subtasks.inspectRecord`,
+        `${P}.subtasks.inspectFollowUp`,
+      ],
+    },
     {
       name: `${P}.taskTemplates.investigation.name`,
       titlePattern: `${P}.taskTemplates.investigation.titlePattern`,
@@ -402,6 +435,95 @@ const template: ProjectTemplate = {
     },
   ],
 
+  // A short check of the conditions most incidents start from. A failed
+  // item opens a follow-up task by itself.
+  inspectionChecklists: [
+    {
+      key: "site-safety",
+      name: `${P}.checklists.siteSafety.name`,
+      description: `${P}.checklists.siteSafety.description`,
+      passScore: 100,
+      followUpMode: "auto",
+      followUpDueDays: 2,
+      sections: [
+        {
+          key: "ways",
+          title: `${P}.checklists.siteSafety.ways`,
+          items: [
+            {
+              key: "exits",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.exits`,
+              required: true,
+              photoOnFail: true,
+              critical: true,
+            },
+            {
+              key: "walkways",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.walkways`,
+              required: true,
+              photoOnFail: true,
+            },
+            {
+              key: "lighting",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.lighting`,
+              required: true,
+            },
+          ],
+        },
+        {
+          key: "emergency",
+          title: `${P}.checklists.siteSafety.emergency`,
+          items: [
+            {
+              key: "extinguishers",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.extinguishers`,
+              required: true,
+              photoOnFail: true,
+              critical: true,
+            },
+            {
+              key: "first-aid",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.firstAid`,
+              required: true,
+            },
+          ],
+        },
+        {
+          key: "work",
+          title: `${P}.checklists.siteSafety.work`,
+          items: [
+            {
+              key: "guards",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.guards`,
+              required: true,
+              photoOnFail: true,
+              critical: true,
+            },
+            {
+              key: "ppe",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.ppe`,
+              required: true,
+            },
+            {
+              key: "chemicals",
+              kind: "pass_fail",
+              label: `${P}.checklists.siteSafety.chemicals`,
+              required: true,
+              photoOnFail: true,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+
   recurringTasks: [
     {
       key: "safety-walk",
@@ -417,6 +539,8 @@ const template: ProjectTemplate = {
         `${P}.recurring.walkDocks`,
         `${P}.recurring.walkRacks`,
       ],
+      labels: ["inspection"],
+      inspections: ["site-safety"],
       recurrence: {
         frequency: "weekly",
         trigger: "schedule",

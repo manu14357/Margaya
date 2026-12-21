@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { itemMethodTable } from "../database/schema";
+import { releaseOperations } from "../inspection-plan/method-operations";
 import { recordEvent } from "../record-event";
 import {
   acknowledgementChanges,
@@ -170,6 +171,7 @@ export async function deleteMethod(input: {
   return withMethodWrite(input, async (tx, { method }) => {
     // A change request removes its own drafts when an item leaves it.
     if (method.changeId) throw methodLocked("change_owned");
+    await releaseOperations(tx, { methodId: method.id });
     await tx.delete(itemMethodTable).where(eq(itemMethodTable.id, method.id));
     await recordEvent(tx, {
       workspaceId: method.workspaceId,

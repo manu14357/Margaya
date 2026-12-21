@@ -12,6 +12,7 @@ import type { PostingContext, PostingProblem } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import { plannedPieces } from "../work-order/quantities";
 import type { WorkOrderRow } from "../work-order/service";
+import { loadProductionSettings } from "../work-order/settings";
 import { unitsToReceive } from "./allocation";
 import { isTracked } from "./common";
 import { orderMovements } from "./stock";
@@ -112,9 +113,22 @@ export async function ensureUnits(
   context: PostingContext,
   order: WorkOrderRow,
   userId: string | null = null,
+  options: { starting?: boolean } = {},
 ): Promise<void> {
   const item = await trackedItem(context.tx, order);
   if (!item) return;
+  // Serial numbers can wait for the first work, or for the receipt
+  // (outputLots makes them there).
+  if (item.tracking === "serial") {
+    const { serialTiming } = await loadProductionSettings(
+      context.tx,
+      order.workspaceId,
+    );
+    if (serialTiming === "finish") return;
+    if (serialTiming === "start" && !options.starting && !order.startedAt) {
+      return;
+    }
+  }
   const units = (await loadUnits(context.tx, order.id)).filter(
     (unit) => unit.status !== "scrapped",
   );
@@ -123,6 +137,34 @@ export async function ensureUnits(
       ? Math.min(Math.ceil(Number(plannedPieces(order))), MAX_SERIAL_UNITS)
       : 1;
   await addUnits(context, order, wanted - units.length, userId);
+}
+
+/**
+ * Serials given at the receipt, for an order that posts no stock:
+ * without the Inventory app no lot line makes them.
+ */
+export async function ensureReceivedUnits(
+  context: PostingContext,
+  order: WorkOrderRow,
+  received: string,
+  userId: string,
+): Promise<void> {
+  const item = await trackedItem(context.tx, order);
+  if (item?.tracking !== "serial") return;
+  const { serialTiming } = await loadProductionSettings(
+    context.tx,
+    order.workspaceId,
+  );
+  if (serialTiming !== "finish") return;
+  const units = (await loadUnits(context.tx, order.id)).filter(
+    (unit) => unit.status !== "scrapped",
+  );
+  await addUnits(
+    context,
+    order,
+    Math.ceil(Number(received)) - units.length,
+    userId,
+  );
 }
 
 /** The lots a receipt of `quantity` takes when nobody named them. */

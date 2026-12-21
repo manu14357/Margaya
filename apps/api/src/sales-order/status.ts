@@ -13,7 +13,14 @@ export type CountedLine = {
   invoicedQuantity: string;
   closedShortAt: Date | null;
 };
-type PricedLine = CountedLine & { unitPrice: string; discountPercent: string };
+type PricedLine = CountedLine & {
+  unitPrice: string;
+  discountPercent: string;
+  // The line's tax code and the rate it kept; null: the order's.
+  taxRate?: string | null;
+  taxCodeId?: string | null;
+  taxCode?: string | null;
+};
 
 /** Confirmed and not closed: the statuses the line counters decide. */
 export const OPEN_STATUSES = [
@@ -82,6 +89,9 @@ export function orderTotals(
       quantity: billableQuantity(line),
       unitPrice: line.unitPrice,
       discountPercent: line.discountPercent,
+      taxRate: line.taxRate ?? null,
+      taxCodeId: line.taxCodeId ?? null,
+      taxCode: line.taxCode ?? null,
     })),
     order.taxPercent,
     order.currency,

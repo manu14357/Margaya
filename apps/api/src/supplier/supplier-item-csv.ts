@@ -1,4 +1,4 @@
-import { compareDecimal } from "@margaya/apps";
+import { compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import db from "../database";
 import {
@@ -144,7 +144,18 @@ type Group = {
   prices: Set<string>;
   newPrices: number;
   changedPrices: number;
+  /** Old and new values of the prices the file changes, for the preview. */
+  priceChanges: PriceChange[];
+  leadTime: { from: number | null; to: number | null } | null;
 };
+type PriceChange = {
+  minQuantity: string;
+  currency: string;
+  from: string | null;
+  to: string;
+};
+/** Price changes listed per item; the counts cover the rest. */
+const MAX_PRICE_CHANGES = 20;
 /** Only what is to be written: `fields` on the item's first row. */
 type Row = { group: Group; fields: Fields; price: Price | null };
 
@@ -177,6 +188,9 @@ export type SupplierItemImportReport = RecordImportReport & {
     fields: string[];
     newPrices: number;
     changedPrices: number;
+    /** The lead time before and after, when the file changes it. */
+    leadTime: { from: number | null; to: number | null } | null;
+    priceChanges: PriceChange[];
   }[];
   /** Saved price breaks the file leaves out, of the items it has. */
   keptPrices: number;
@@ -615,6 +629,11 @@ async function startGroup(
     prices: new Set(),
     newPrices: 0,
     changedPrices: 0,
+    priceChanges: [],
+    leadTime:
+      link && "leadTimeDays" in fields
+        ? { from: link.leadTimeDays, to: fields.leadTimeDays ?? null }
+        : null,
   };
   context.groups.set(item.id, group);
   refuseChanges(fields, group, context, problems);
@@ -691,6 +710,15 @@ async function checkRow(
   const { price, change } = priceToWrite(cells, group, context, problems);
   if (change === "new") group.newPrices += 1;
   if (change === "changed") group.changedPrices += 1;
+  if (price && change && group.priceChanges.length < MAX_PRICE_CHANGES) {
+    const from = group.link?.prices.get(priceKey(price))?.unitPrice;
+    group.priceChanges.push({
+      minQuantity: roundDecimal(price.minQuantity),
+      currency: price.currency,
+      from: from ? roundDecimal(from) : null,
+      to: roundDecimal(price.unitPrice),
+    });
+  }
 
   const value: Row = { group, fields, price };
   // Left alone, so its cells need not be valid either.
@@ -911,7 +939,8 @@ function summarize(groups: Iterable<Group>) {
   const differences: SupplierItemImportReport["differences"] = [];
   let keptPrices = 0;
   for (const group of groups) {
-    const { item, link, fields, newPrices, changedPrices } = group;
+    const { item, link, fields, newPrices, changedPrices, priceChanges } =
+      group;
     items[group.action] += 1;
     if (!link) continue;
     if (
@@ -926,6 +955,8 @@ function summarize(groups: Iterable<Group>) {
         fields,
         newPrices,
         changedPrices,
+        leadTime: group.leadTime,
+        priceChanges,
       });
     }
     if (group.prices.size > 0) {

@@ -69,9 +69,25 @@ const MAX_TOTAL = "100000000000";
 /** 400 for a total below zero or too large. Deductions are fine as lines. */
 export function assertTotal(
   lines: Parameters<typeof salesTotals>[0],
-  invoice: Pick<InvoiceRow, "taxPercent" | "currency">,
+  invoice: Pick<InvoiceRow, "taxPercent" | "currency"> & {
+    kind?: InvoiceRow["kind"];
+  },
 ) {
   const { total } = salesTotals(lines, invoice.taxPercent, invoice.currency);
+  // A credit note gives money back: its total is at or below zero.
+  if (invoice.kind === "credit_note") {
+    if (compareDecimal(total, "0") > 0) {
+      throw new HTTPException(400, {
+        message: "A credit note's total can't be above zero",
+      });
+    }
+    if (compareDecimal(total, `-${MAX_TOTAL}`) <= 0) {
+      throw new HTTPException(400, {
+        message: "The credit note's total is too large",
+      });
+    }
+    return;
+  }
   if (compareDecimal(total, "0") < 0) {
     throw new HTTPException(400, {
       message: "The invoice's total can't be below zero",

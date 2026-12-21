@@ -10,6 +10,7 @@ import {
 import {
   SERVICE_APP_KEY,
   SERVICE_CHANGED_EVENT,
+  SERVICE_CONTRACT_RECORD_TYPE,
   SERVICE_JOB_RECORD_TYPE,
   SERVICE_RETURN_RECORD_TYPE,
   type ServiceChangedEvent,
@@ -24,6 +25,7 @@ export { removeRecordData } from "../record-link/service";
 for (const [key, prefix] of [
   [SERVICE_JOB_RECORD_TYPE, "SJ-"],
   [SERVICE_RETURN_RECORD_TYPE, "RMA-"],
+  [SERVICE_CONTRACT_RECORD_TYPE, "SC-"],
 ] as const) {
   registerSequence({ key, appKey: SERVICE_APP_KEY, prefix, padding: 5 });
 }

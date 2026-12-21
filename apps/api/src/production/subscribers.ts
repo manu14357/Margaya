@@ -2,8 +2,11 @@ import { subscribeToEvent } from "../events";
 import { WORK_INSTRUCTION_EVENTS } from "../work-instruction/types";
 import { hintRecordReaders, type Need } from "../ws/record-hints";
 import {
+  MATERIAL_REQUEST_EVENTS,
+  OPERATION_BATCH_EVENTS,
   PRODUCTION_CHANGED_EVENT,
   type ProductionChangedEvent,
+  type ProductionRecordEvent,
   type ProductionRecordType,
   WORK_ORDER_EVENTS,
   type WorkOrderEvent,
@@ -16,6 +19,8 @@ import {
 const READ_PERMISSION: Record<ProductionRecordType, Need> = {
   work_order: { work_order: ["read"] },
   work_instruction: { work_instruction: ["read"] },
+  operation_batch: { work_order: ["read"] },
+  material_request: { work_order: ["read"] },
 };
 
 void subscribeToEvent<ProductionChangedEvent>(
@@ -23,6 +28,11 @@ void subscribeToEvent<ProductionChangedEvent>(
   async (data) => {
     const needed = data && READ_PERMISSION[data.recordType];
     if (!needed) return;
+    // The warehouse works the material requests too.
+    const needs =
+      data.recordType === "material_request"
+        ? [needed, { stock: ["read"] }]
+        : needed;
     await hintRecordReaders(
       {
         workspaceId: data.workspaceId,
@@ -31,10 +41,34 @@ void subscribeToEvent<ProductionChangedEvent>(
         recordId: data.recordId,
         projectId: data.projectId,
       },
-      needed,
+      needs,
     );
   },
 );
+
+// Batches and material requests by their named events.
+for (const [recordType, names] of [
+  ["operation_batch", Object.values(OPERATION_BATCH_EVENTS)],
+  ["material_request", Object.values(MATERIAL_REQUEST_EVENTS)],
+] as const) {
+  for (const name of names) {
+    void subscribeToEvent<ProductionRecordEvent>(name, async (data) => {
+      if (!data?.workspaceId || !data.recordId) return;
+      await hintRecordReaders(
+        {
+          workspaceId: data.workspaceId,
+          type: "PRODUCTION_CHANGED",
+          recordType,
+          recordId: data.recordId,
+          projectId: data.projectIds?.length === 1 ? data.projectIds[0] : null,
+        },
+        recordType === "material_request"
+          ? [READ_PERMISSION[recordType], { stock: ["read"] }]
+          : READ_PERMISSION[recordType],
+      );
+    });
+  }
+}
 
 // The named events reach the same screens even where a writer publishes no
 // production.changed; a pair for one record within the window is one hint.

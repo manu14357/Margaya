@@ -6,6 +6,7 @@ import {
   purchaseOrderRevisionTable,
   supplierItemTable,
 } from "../database/schema";
+import { purchaseBudgetProblems } from "../finance/budget";
 import {
   type Executor,
   loadStockItems,
@@ -170,6 +171,8 @@ export async function releaseProblems(
       }
     }
   }
+  // Over the project's budget warns or blocks, as the setting says.
+  problems.push(...(await purchaseBudgetProblems(executor, order)));
   return problems;
 }
 

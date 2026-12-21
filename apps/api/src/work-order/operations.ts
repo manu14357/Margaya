@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import {
   type ItemOperationType,
   itemTable,
+  type ReworkOperation,
   workInstructionVersionTable,
   workOrderDependencyTable,
   workOrderOperationTable,
@@ -31,6 +32,7 @@ import { type OrderCall, onOrder, orderHistory } from "./action";
 import { assertEdit } from "./edit";
 import { MAX_OPERATIONS } from "./limits";
 import { plannedPieces } from "./quantities";
+import { addReworkRouting } from "./rework-routing";
 import {
   announce,
   OPERATION_NOT_FOUND,
@@ -572,6 +574,11 @@ export async function sendBack(
     name?: string;
     reasonId?: string | null;
     note?: string | null;
+    /**
+     * A rework routing's operations, run one after the other. The
+     * last one finishes the pieces; the ones before it lead up to it.
+     */
+    routing?: { name: string; operations: readonly ReworkOperation[] };
   },
 ): Promise<{ id: string }> {
   return onOrder(call, "operation_rework", async (order, context) => {
@@ -620,6 +627,19 @@ export async function sendBack(
         note: call.note,
         keepOpen: true,
         forOthers: true,
+      });
+    }
+    const steps = call.routing?.operations ?? [];
+    if (steps.length > 0) {
+      return addReworkRouting(context, {
+        order,
+        operation,
+        quantity,
+        steps,
+        routingName: call.routing?.name ?? operation.name,
+        userId: call.userId,
+        note: call.note,
+        settle: () => settle(context, order, call.userId),
       });
     }
     // It stands right after the operation its pieces come from.

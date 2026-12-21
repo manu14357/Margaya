@@ -7,6 +7,7 @@ import { loadStockSettings } from "../inventory/catalog";
 import { isInventoryAppOn, requireInventoryApp } from "../inventory/platform";
 import { stockViewer } from "../inventory-count/access";
 import { refusedMove } from "../inventory-count/floor";
+import { isMaintenanceAppOn } from "../maintenance/app-on";
 import {
   apiRouter,
   type BaseVariables,
@@ -158,6 +159,11 @@ const SOURCE_APP_ON: Record<
   sales_order: isSalesAppOn,
   service_return: isServiceAppOn,
   service_job: isServiceAppOn,
+  // Parts are issued only with Inventory on; off, the app's switch decides.
+  maintenance_order: isMaintenanceAppOn,
+  supplier_return: isPurchasingAppOn,
+  // A unit is moved only in Inventory itself.
+  handling_unit: isInventoryAppOn,
 };
 
 async function requireInventoryOrOrderReceipt(

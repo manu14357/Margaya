@@ -112,6 +112,10 @@ const lineFields = {
       "For one unit, at most 6 decimals; below zero for a deduction. A new line takes the customer's price for the item when left out.",
   }),
   discountPercent: decimal.optional(),
+  taxCodeId: id.nullable().optional().openapi({
+    description:
+      "A sales tax code; the line keeps a copy of its rate. Null: the invoice's own tax percent.",
+  }),
 };
 
 export const invoiceLineBody = z

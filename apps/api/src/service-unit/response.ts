@@ -55,6 +55,10 @@ export const unitListSchema = z
 export const unitDetailSchema = unitSummarySchema
   .extend({
     notes: z.string().nullable(),
+    meterHours: z.string().nullable().openapi({
+      description: "Running hours at the last reading, for plans by hours.",
+    }),
+    meterReadOn: date,
     lot: z
       .object({ id: z.string(), number: z.string() })
       .nullable()

@@ -74,6 +74,7 @@ const pdf = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       document: definition,
       viewer,
       recordId,
+      recordType,
       locale: await requestLocale(c, query.locale),
       paper:
         query.paper === "letter" ? "LETTER" : query.paper ? "A4" : undefined,

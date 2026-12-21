@@ -169,7 +169,8 @@ export async function createPurchaseOrder(
       ),
     );
   }
-  const { total } = orderTotals({
+  // Lines with tax codes decide the tax.
+  const { total, taxAmount: orderTax } = orderTotals({
     currency,
     lines: lines.map((line) => ({
       ...line,
@@ -208,7 +209,7 @@ export async function createPurchaseOrder(
       internalNotes: input.internalNotes?.trim() || null,
       supplierNotes: input.supplierNotes?.trim() || null,
       shippingCost,
-      taxAmount,
+      taxAmount: orderTax,
       total,
       projectId: input.projectId ?? null,
       supplierQuoteId: input.supplierQuoteId ?? null,

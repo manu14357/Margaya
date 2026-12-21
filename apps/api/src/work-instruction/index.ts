@@ -2,8 +2,10 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { apiRouter, type BaseVariables } from "../openapi";
+import { WORK_INSTRUCTION_RECORD_TYPE } from "../production/types";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { memberRole } from "../record-file/service";
+import { checkSignature, saveSignature } from "../signature/service";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
   hasWorkspacePermission,
@@ -239,7 +241,29 @@ const workInstruction = apiRouter<Variables>()
   })
   .openapi(routes.publishVersionRoute, async (c) => {
     const ref = { ...c.req.valid("param"), userId: c.get("userId") };
-    await publishVersion(ref, c.req.valid("json"));
+    const { signature: signatureBody, ...body } = c.req.valid("json");
+    // Verified first, so a refusal changes nothing; stored in the publish's
+    // transaction with a hash of the steps it published.
+    const signed = {
+      instructionId: ref.instructionId,
+      versionId: ref.versionId,
+    };
+    const signature = await checkSignature(c, {
+      workspaceId: ref.workspaceId,
+      kind: "work_instruction",
+      recordType: WORK_INSTRUCTION_RECORD_TYPE,
+      recordId: ref.instructionId,
+      content: signed,
+      signature: signatureBody,
+      meanings: ["approved", "released"],
+    });
+    await publishVersion(
+      ref,
+      body,
+      signature
+        ? (tx, steps) => saveSignature(signature, tx, { ...signed, steps })
+        : undefined,
+    );
     return c.json(
       await instructionDetail(ref.workspaceId, ref.instructionId),
       200,

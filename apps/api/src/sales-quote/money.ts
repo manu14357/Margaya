@@ -22,6 +22,11 @@ export type PricedLine = {
   acceptedBreakId: string | null;
   /** Smallest quantity first. */
   breaks: readonly Break[];
+  /** The line's tax code and its kept rate; null: the quote's. */
+  taxCodeId?: string | null;
+  taxRate?: string | null;
+  /** The code's label for the breakdown. */
+  taxCode?: string | null;
 };
 
 export function quoteTotals(
@@ -34,12 +39,18 @@ export function quoteTotals(
   const quoted = lines.filter((line) => !line.noQuote);
   const taken = quoted.some((line) => line.acceptedBreakId !== null);
   const chosen = quoted.flatMap((line) => {
-    if (taken) {
-      return (
-        line.breaks.find((entry) => entry.id === line.acceptedBreakId) ?? []
-      );
-    }
-    return lowestBreak(line.breaks, quote.currency) ?? [];
+    const entry = taken
+      ? line.breaks.find((one) => one.id === line.acceptedBreakId)
+      : lowestBreak(line.breaks, quote.currency);
+    if (!entry) return [];
+    return [
+      {
+        ...entry,
+        taxCodeId: line.taxCodeId ?? null,
+        taxRate: line.taxRate ?? null,
+        taxCode: line.taxCode ?? null,
+      },
+    ];
   });
   return {
     ...salesTotals(chosen, quote.taxPercent, quote.currency),

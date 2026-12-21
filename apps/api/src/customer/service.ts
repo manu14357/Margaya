@@ -10,6 +10,7 @@ import {
   priceListItemTable,
   priceListTable,
 } from "../database/schema";
+import { applyPricingRules, type ListedPrice } from "../finance/pricing";
 import type { Executor } from "../inventory/catalog";
 import type { PostingProblem } from "../utils/posting";
 import { CUSTOMER_RECORD_TYPE } from "./types";
@@ -171,11 +172,8 @@ export async function pricesFor(
     onDate: string;
     lines: readonly { key: string; itemId: string; quantity: string }[];
   },
-): Promise<Map<string, { unitPrice: string; source: string } | null>> {
-  const prices = new Map<
-    string,
-    { unitPrice: string; source: string } | null
-  >();
+): Promise<Map<string, ListedPrice | null>> {
+  const prices = new Map<string, ListedPrice | null>();
   if (input.lines.length === 0) return prices;
   const { customer } = input;
   const own = customer.priceListId;
@@ -262,7 +260,8 @@ export async function pricesFor(
       break;
     }
   }
-  return prices;
+  // Pricing rules set or discount the list's price, on this one path.
+  return applyPricingRules(executor, input, prices);
 }
 
 /** The highest break `quantity` reaches, or null below the smallest. */

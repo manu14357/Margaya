@@ -14,6 +14,8 @@ export type QualitySettings = {
   dueSoonDays: number;
   calibrationProjectId: string | null;
   closeRequiresVerification: boolean;
+  /** Inspection lots may switch to reduced sampling after a good run. */
+  allowReducedInspection: boolean;
 };
 
 export const DEFAULT_QUALITY_SETTINGS: QualitySettings = {
@@ -21,6 +23,7 @@ export const DEFAULT_QUALITY_SETTINGS: QualitySettings = {
   dueSoonDays: 14,
   calibrationProjectId: null,
   closeRequiresVerification: false,
+  allowReducedInspection: false,
 };
 
 /** The workspace's Quality settings, or the defaults until someone saves them. */
@@ -34,6 +37,7 @@ export async function qualitySettings(
       dueSoonDays: qualitySettingsTable.dueSoonDays,
       calibrationProjectId: qualitySettingsTable.calibrationProjectId,
       closeRequiresVerification: qualitySettingsTable.closeRequiresVerification,
+      allowReducedInspection: qualitySettingsTable.allowReducedInspection,
     })
     .from(qualitySettingsTable)
     .where(eq(qualitySettingsTable.workspaceId, workspaceId))
@@ -83,6 +87,8 @@ export async function updateQualitySettings(
         : input.calibrationProjectId,
     closeRequiresVerification:
       input.closeRequiresVerification ?? current.closeRequiresVerification,
+    allowReducedInspection:
+      input.allowReducedInspection ?? current.allowReducedInspection,
   };
   await db
     .insert(qualitySettingsTable)

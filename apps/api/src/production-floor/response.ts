@@ -1,3 +1,4 @@
+import { documentInForceSchema } from "../controlled-document/response";
 import {
   LOT_STATUSES,
   TIME_ENTRY_WORK_KINDS,
@@ -43,6 +44,10 @@ export const floorCardSchema = z
     rework: z.boolean(),
     workCenter: named.nullable(),
     workCenterText: z.string().nullable(),
+    process: named.nullable(),
+    inBatch: z.boolean().openapi({
+      description: "Whether it is in a batch; it can't join another one.",
+    }),
     ranked: z.boolean().openapi({
       description: "Whether someone set its place in the queue.",
     }),
@@ -246,6 +251,23 @@ export const floorOperationSchema = floorCardSchema
       })
       .nullable()
       .openapi({ description: "Its checklist and newest inspection." }),
+    inspectionLot: z
+      .object({
+        id: z.string(),
+        number: z.string(),
+        status: z.string(),
+        sampleSize: z.number(),
+        proposedResult: z.string().nullable(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Its inspection lot from a Quality inspection plan, while it has one.",
+      }),
+    documents: z.array(documentInForceSchema).openapi({
+      description:
+        "The controlled documents in force for the operation, its item and its work instruction. Empty without controlled_document:read or while the Quality app is off.",
+    }),
     units: z.array(unitSchema),
     reports: z.array(
       z.object({

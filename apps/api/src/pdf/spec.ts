@@ -59,7 +59,23 @@ export type PdfBlock =
       caption?: PdfLabel;
     }
   | { type: "qr"; value: string; size?: number; caption?: PdfValue }
-  | { type: "spacer"; size?: number };
+  | { type: "spacer"; size?: number }
+  | {
+      /** A record's signature manifest (signature/pdf.ts). */
+      type: "signatures";
+      rows: PdfSignatureRow[];
+    };
+
+export type PdfSignatureRow = {
+  name: string;
+  meaning: PdfLabel;
+  signedAt: Date;
+  /** SHA-256 of what was signed, printed shortened. */
+  hash: string;
+  comment?: string | null;
+  /** The signer's own signature picture (PNG or JPEG). */
+  image?: Uint8Array | null;
+};
 
 export type PdfSpec = {
   /** The document's name, for example "Item sheet". */

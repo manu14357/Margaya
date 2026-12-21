@@ -2,6 +2,11 @@ import { compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  configurationOf,
+  configurationsOf,
+  unlinkConfiguration,
+} from "../configurator/uses";
+import {
   assertCustomerParts,
   type CustomerRow,
   customerProblems,
@@ -9,6 +14,7 @@ import {
 } from "../customer/service";
 import db from "../database";
 import { salesOrderLineTable, workspaceUserTable } from "../database/schema";
+import { documentExchangeRate } from "../finance/sales-tax";
 import { type Executor, loadStockItems } from "../inventory/catalog";
 import { assertPreflight, type PostingContext } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
@@ -150,11 +156,17 @@ async function priceAgain(
 ) {
   const { tx } = context;
   const listed = lines.filter(followsPriceList);
+  const configurations = await configurationsOf(
+    tx,
+    "sales_order_line",
+    listed.map((line) => line.id),
+  );
   const prepared = await prepareLines(
     tx,
     await pricingOf(tx, order, customer),
     listed.map((line) => ({
       ...asInput(line),
+      configurationId: configurations.get(line.id)?.id,
       unitPrice: null,
       priceSource: null,
     })),
@@ -164,7 +176,12 @@ async function priceAgain(
     if (!next) continue;
     await tx
       .update(salesOrderLineTable)
-      .set({ unitPrice: next.unitPrice, priceSource: next.priceSource })
+      .set({
+        unitPrice: next.unitPrice,
+        priceSource: next.priceSource,
+        pricingRuleId: next.pricingRuleId ?? null,
+        priceTrace: next.priceTrace ?? null,
+      })
       .where(eq(salesOrderLineTable.id, line.id));
   }
 }
@@ -260,6 +277,17 @@ export async function updateOrder(
         : {}),
       ...(addresses && next.billToId !== order.billToId
         ? { billTo: addresses.billTo }
+        : {}),
+      // A new currency keeps today's rate to the company currency.
+      ...(changed.includes("currency")
+        ? {
+            exchangeRate: await documentExchangeRate(
+              tx,
+              workspaceId,
+              next.currency,
+              await workspaceToday(workspaceId, tx),
+            ),
+          }
         : {}),
       updatedBy: userId,
     });
@@ -415,7 +443,12 @@ async function patchedLine(
               fulfilment: line.fulfilment,
               note: line.note,
             }
-          : asInput(line)),
+          : {
+              ...asInput(line),
+              configurationId: (
+                await configurationOf(executor, "sales_order_line", line.id)
+              )?.id,
+            }),
         ...(fromList ? { unitPrice: null, priceSource: null } : {}),
         ...Object.fromEntries(
           Object.entries(patch).filter(([, value]) => value !== undefined),
@@ -455,6 +488,10 @@ export async function updateLine(
       .update(salesOrderLineTable)
       .set({ ...next, updatedAt: new Date() })
       .where(eq(salesOrderLineTable.id, line.id));
+    // Another item has other options.
+    if ("itemId" in next && next.itemId !== line.itemId) {
+      await unlinkConfiguration(tx, "sales_order_line", line.id);
+    }
     await saveOrder(tx, order, { updatedBy: userId });
     await orderHistory(tx, order, "line_updated", userId, {
       line: line.description,

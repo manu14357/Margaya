@@ -1,9 +1,11 @@
 import { HTTPException } from "hono/http-exception";
+import { confirmOwnPassword } from "../instance-admin/reauth";
 import {
   apiRouter,
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { requireUserSession } from "../utils/require-user-session";
@@ -32,9 +34,15 @@ import {
   avatarDeletedSchema,
   avatarSchema,
   connectionRevokedSchema,
+  passwordConfirmedSchema,
   sessionRevokedSchema,
 } from "./response";
-import { connectionParam, sessionParam, uploadAvatarBody } from "./schema";
+import {
+  confirmPasswordBody,
+  connectionParam,
+  sessionParam,
+  uploadAvatarBody,
+} from "./schema";
 import {
   getUserTimezoneRoute,
   updateUserTimezoneRoute,
@@ -94,6 +102,40 @@ const getAccountSecurityRoute = createRoute({
       accountSecuritySchema,
     ),
     403: errorResponse("Called with an API key instead of a session"),
+  },
+});
+
+const confirmPasswordRoute = createRoute({
+  method: "post",
+  operationId: "confirmAccountPassword",
+  path: "/security/confirm-password",
+  tags: ["User"],
+  summary: "Confirm your password",
+  description:
+    "Confirm the signed-in user's password, so this session may add or remove passkeys for the next 10 minutes without signing in again. Accounts without a password sign in again instead. Five attempts a minute per person. Requires a signed-in session of their own; API keys, connected apps and impersonated sessions are refused.",
+  middleware: [requireUserSession] as const,
+  request: {
+    body: {
+      required: true,
+      content: { "application/json": { schema: confirmPasswordBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The confirmation window", passwordConfirmedSchema),
+    400: errorResponse("The account has no password"),
+    403: {
+      description:
+        "Not a signed-in session of the person, or a wrong password (JSON with code INVALID_PASSWORD)",
+      content: {
+        "text/plain": { schema: z.string() },
+        "application/json": {
+          schema: z.object({ code: z.string(), message: z.string() }),
+        },
+      },
+    },
+    429: errorResponse(
+      "Too many attempts; retry after the Retry-After seconds",
+    ),
   },
 });
 
@@ -181,6 +223,16 @@ const user = apiRouter()
         c.get("session")?.id ?? "",
         c.req.valid("param").id,
       ),
+      200,
+    ),
+  )
+  .openapi(confirmPasswordRoute, async (c) =>
+    c.json(
+      await confirmOwnPassword({
+        userId: c.get("userId"),
+        sessionId: c.get("session")?.id ?? "",
+        password: c.req.valid("json").password,
+      }),
       200,
     ),
   )

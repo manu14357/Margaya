@@ -1,6 +1,7 @@
 import type { AuditAction } from "../audit-log/actions";
 import type { AuditInput } from "../audit-log/record";
 import {
+  SERVICE_CONTRACT_RECORD_TYPE,
   SERVICE_EVENTS,
   SERVICE_JOB_RECORD_TYPE,
   SERVICE_SETTINGS_EVENT,
@@ -46,6 +47,33 @@ const entry =
     };
   };
 
+const contractEntry =
+  (action: AuditAction): Mapper =>
+  async (raw) => {
+    const data = raw as Partial<ServiceEvent>;
+    if (
+      !data.workspaceId ||
+      !data.record ||
+      data.record.type !== SERVICE_CONTRACT_RECORD_TYPE
+    ) {
+      return null;
+    }
+    return {
+      workspaceId: data.workspaceId,
+      action,
+      target: {
+        type: SERVICE_CONTRACT_RECORD_TYPE,
+        id: data.record.id,
+        label: data.record.number,
+      },
+      metadata: {
+        status: data.record.status,
+        changed: Object.keys(data.changes ?? {}),
+      },
+      actor: { userId: data.userId ?? null },
+    };
+  };
+
 export const SERVICE_JOB_AUDIT_EVENTS: Record<string, Mapper> = {
   [SERVICE_EVENTS.jobCreated]: entry("service_job.created"),
   [SERVICE_EVENTS.jobDeleted]: entry("service_job.deleted"),
@@ -57,6 +85,10 @@ export const SERVICE_JOB_AUDIT_EVENTS: Record<string, Mapper> = {
     "service_job.estimate_answered",
     "estimate",
   ),
+  [SERVICE_EVENTS.jobSigned]: entry("service_job.signed"),
+  // Contracts belong to no project; the fields that changed, by name.
+  [SERVICE_EVENTS.contractCreated]: contractEntry("service_contract.created"),
+  [SERVICE_EVENTS.contractChanged]: contractEntry("service_contract.changed"),
   [SERVICE_SETTINGS_EVENT]: async (data) => {
     const workspaceId =
       typeof data.workspaceId === "string" ? data.workspaceId : null;

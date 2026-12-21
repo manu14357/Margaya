@@ -6,6 +6,12 @@ import {
 } from "@margaya/apps";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  type ConfigurationRow,
+  changesPrice,
+  configurationOf,
+  configuredPrice,
+} from "../configurator/uses";
 import { currencyDecimals } from "../costing/money";
 import {
   type CustomerRow,
@@ -19,6 +25,8 @@ import {
   salesReasonTable,
   unitTable,
 } from "../database/schema";
+import { MARKUP_PRICE } from "../finance/pricing-math";
+import { taxForLine } from "../finance/tax-codes";
 import {
   type Executor,
   loadStockItems,
@@ -66,6 +74,8 @@ export type QuoteLineInput = {
   /** Printed for the customer. */
   note?: string | null;
   internalNote?: string | null;
+  /** A sales tax code; null clears it, left out keeps it. */
+  taxCodeId?: string | null;
   breaks?: readonly QuoteBreakInput[];
 };
 
@@ -76,6 +86,15 @@ export type PreparedBreak = {
   discountPercent: string;
   leadTimeDays: number | null;
   priceSource: string | null;
+  // Pricing rule trace; cost fields cleared when they no longer hold.
+  pricingRuleId?: string | null;
+  priceTrace?: string | null;
+  unitCost?: string | null;
+  costBreakdown?: {
+    material: string;
+    operations: string;
+    outside: string;
+  } | null;
 };
 export type PreparedQuoteLine = {
   kind: SalesLineKind;
@@ -88,6 +107,9 @@ export type PreparedQuoteLine = {
   unitCost: string | null;
   note: string | null;
   internalNote: string | null;
+  // Only when the input named a code; its rate is copied then.
+  taxCodeId?: string | null;
+  taxRate?: string | null;
   breaks: PreparedBreak[];
 };
 
@@ -201,6 +223,25 @@ async function loadUnit(
   return unit;
 }
 
+/**
+ * What a quantity of a configured line costs: the list price with the
+ * price rules added, kept like a typed price. Without a list price, or with
+ * rules in another currency, nobody priced it yet.
+ */
+export function configuredBreakPrice(
+  configuration: Pick<ConfigurationRow, "priceAdjustment" | "currency">,
+  currency: string,
+  listPrice: string | null | undefined,
+) {
+  const unitPrice = configuredPrice(configuration, currency, listPrice);
+  return {
+    unitPrice: unitPrice ?? "0",
+    priceSource: unitPrice === null ? null : MANUAL_PRICE,
+    pricingRuleId: null,
+    priceTrace: null,
+  };
+}
+
 /** The quantities of a line with their prices, smallest first. */
 async function prepareBreaks(
   executor: Executor,
@@ -212,6 +253,10 @@ async function prepareBreaks(
     known: readonly QuoteLineRow["breaks"][number][];
     /** The item changed: a kept price would be another item's. */
     freshItem: boolean;
+    /** The line's own cost was typed, or cleared. */
+    freshCost: boolean;
+    /** The options chosen on the line; their rules change the price. */
+    configuration: ConfigurationRow | null;
   },
 ): Promise<PreparedBreak[]> {
   if (input.breaks.length > MAX_BREAKS) {
@@ -222,14 +267,30 @@ async function prepareBreaks(
     const before = entry.id ? known.get(entry.id) : undefined;
     if (entry.id && !before) bad("breaks: not a quantity of this line");
     const quantity = checkedQuantity(entry.quantity, input.unit);
+    // A price made from cost and markup stays like a typed one.
+    const kept =
+      before?.priceSource === MANUAL_PRICE ||
+      before?.priceSource === MARKUP_PRICE;
     const typed =
       entry.unitPrice !== undefined
         ? entry.unitPrice
-        : before && !input.freshItem && before.priceSource === MANUAL_PRICE
+        : before && !input.freshItem && kept
           ? roundDecimal(before.unitPrice)
           : null;
+    const keptSource =
+      entry.unitPrice === undefined && before?.priceSource === MARKUP_PRICE
+        ? MARKUP_PRICE
+        : MANUAL_PRICE;
+    // The cost rolled up for another quantity, or item, no longer holds, and
+    // a cost typed on the line replaces it.
+    const staleCost =
+      input.freshItem ||
+      input.freshCost ||
+      (before !== undefined && compareDecimal(before.quantity, quantity) !== 0);
     return {
       id: before?.id,
+      keptSource,
+      ...(staleCost ? { unitCost: null, costBreakdown: null } : {}),
       quantity,
       typed: typed === null ? null : checkedPrice(typed, "unitPrice"),
       discountPercent: checkedDiscount(
@@ -259,13 +320,30 @@ async function prepareBreaks(
       })
     : new Map<string, null>();
   return rows
-    .map(({ typed, ...row }) => {
+    .map(({ typed, keptSource, ...row }) => {
       const price = listed.get(row.quantity) ?? null;
+      if (
+        typed === null &&
+        input.configuration &&
+        changesPrice(input.configuration)
+      ) {
+        return {
+          ...row,
+          ...configuredBreakPrice(
+            input.configuration,
+            pricing.currency,
+            price?.unitPrice,
+          ),
+        };
+      }
       return {
         ...row,
         unitPrice: typed ?? price?.unitPrice ?? "0",
         // Null: nobody gave it a price yet.
-        priceSource: typed !== null ? MANUAL_PRICE : (price?.source ?? null),
+        priceSource: typed !== null ? keptSource : (price?.source ?? null),
+        // The pricing rule that set it, if any.
+        pricingRuleId: typed !== null ? null : (price?.pricingRuleId ?? null),
+        priceTrace: typed !== null ? null : (price?.priceTrace ?? null),
       };
     })
     .sort((a, b) => compareDecimal(a.quantity, b.quantity));
@@ -382,12 +460,20 @@ export async function prepareQuoteLine(
         ? input.internalNote
         : current?.internalNote,
     ),
+    ...(input.taxCodeId !== undefined
+      ? await taxForLine(executor, workspaceId, input.taxCodeId, "sales")
+      : {}),
     breaks: await prepareBreaks(executor, pricing, {
       itemId,
       unit,
       breaks: wanted,
       known: current?.breaks ?? [],
       freshItem: current !== undefined && freshItem,
+      freshCost: input.unitCost !== undefined,
+      configuration:
+        current && itemId && !freshItem
+          ? await configurationOf(executor, "sales_quote_line", current.id)
+          : null,
     }),
   };
 }

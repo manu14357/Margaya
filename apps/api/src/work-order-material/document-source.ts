@@ -1,6 +1,7 @@
 import { addDecimal, compareDecimal, multiplyDecimal } from "@margaya/apps";
 import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { takeBackOrderOutput } from "../configurator/process";
 import db from "../database";
 import {
   inventoryDocumentLineTable,
@@ -53,6 +54,17 @@ registerDocumentSource(WORK_ORDER_RECORD_TYPE, {
     for (const entry of input.lines) {
       const line = lines.get(entry.lineId);
       if (!line) continue;
+      // A co-product or by-product receipt: only its own counter goes back.
+      if (
+        input.kind === "receipt" &&
+        (await takeBackOrderOutput(
+          context,
+          order,
+          entry.sourceLineId,
+          entry.quantity,
+        ))
+      )
+        continue;
       const before = effectiveQuantity(line);
       await reverseCosts(context, {
         workspaceId,
@@ -79,6 +91,7 @@ registerDocumentSource(WORK_ORDER_RECORD_TYPE, {
       }
     }
     if (input.kind === "receipt") {
+      if (compareDecimal(received, "0") === 0) return;
       await takeBackOutput(context, {
         order,
         userId,

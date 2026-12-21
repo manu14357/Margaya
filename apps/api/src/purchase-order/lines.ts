@@ -7,6 +7,7 @@ import {
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { supplierItemTable, unitTable } from "../database/schema";
+import { taxForLine } from "../finance/tax-codes";
 import {
   type Executor,
   loadStockItems,
@@ -45,6 +46,8 @@ export type OrderLineInput = {
   taskId?: string | null;
   /** Printed on the order, for the supplier. */
   note?: string | null;
+  /** A purchase tax code; null clears it, left out keeps it. */
+  taxCodeId?: string | null;
 };
 
 export type PreparedLine = {
@@ -61,6 +64,9 @@ export type PreparedLine = {
   promisedDate: string | null;
   taskId: string | null;
   note: string | null;
+  /** Only when the input named a tax code (or null to clear it). */
+  taxCodeId?: string | null;
+  taxRate?: string | null;
 };
 
 const FACTOR_SCALE = 12;
@@ -223,6 +229,10 @@ export async function prepareLine(
     promisedDate: input.promisedDate ?? null,
     taskId: input.taskId ?? null,
     note: input.note?.trim() || null,
+    // Picking a code (again) copies its rate today.
+    ...(input.taxCodeId !== undefined
+      ? await taxForLine(executor, workspaceId, input.taxCodeId, "purchase")
+      : {}),
   };
   const description = input.description?.trim() ?? "";
 

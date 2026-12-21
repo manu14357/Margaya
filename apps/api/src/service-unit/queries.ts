@@ -403,6 +403,8 @@ export async function unitDetail(reader: UnitReader, unitId: string) {
   return {
     ...summaryOf(row, today),
     notes: unit.notes,
+    meterHours: unit.meterHours,
+    meterReadOn: unit.meterReadOn,
     lot: lot ?? null,
     asset: asset ?? null,
     jobs,

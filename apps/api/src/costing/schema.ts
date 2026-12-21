@@ -131,6 +131,8 @@ export const createExpenseBody = z.object({
   }),
   entryDate: isoDate.openapi({ description: "The day the cost was incurred." }),
   billable: z.boolean().optional(),
+  // Budget control warnings the caller accepts.
+  acknowledgedWarnings: acknowledgedWarningsField,
 });
 
 export const listExpensesQuery = z.object({
@@ -145,6 +147,8 @@ export const listExpensesQuery = z.object({
 
 export const decideExpenseBody = z.object({
   note: z.string().max(500).optional(),
+  // Approving checks the budget again (approve only).
+  acknowledgedWarnings: acknowledgedWarningsField,
 });
 
 export const createExportBody = z.object({

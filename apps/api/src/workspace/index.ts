@@ -18,6 +18,7 @@ import {
   getWorkspaceDeletion,
   scheduleWorkspaceDeletion,
 } from "../workspace-deletion/service";
+import workspaceSecurity from "../workspace-security";
 import getMyWorkspacePermissionsCtrl from "./controllers/get-my-workspace-permissions";
 import getWorkspaceMemberCtrl from "./controllers/get-workspace-member";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
@@ -231,6 +232,8 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
       ),
       200,
     ),
-  );
+  )
+  // Idle lock, email domains and OAuth apps (workspace-security/).
+  .route("/", workspaceSecurity);
 
 export default workspace;

@@ -459,6 +459,7 @@ const kpiRoute = createRoute({
   request: { params: workspaceIdParam, query: kpiQuery },
   responses: {
     200: jsonResponse("The KPIs", kpiSchema),
+    400: errorResponse("A day out of range, or a period over 2 years"),
     403: errorResponse(`Missing maintenance:read, or ${APP_OFF}`),
   },
 });

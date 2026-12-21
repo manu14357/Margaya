@@ -218,6 +218,8 @@ describe("share links", () => {
     }
     expect(Object.keys(json).sort()).toEqual([
       "answer",
+      // Their name only, so the supplier knows whom to ask.
+      "buyerName",
       "canAnswer",
       "company",
       "currency",

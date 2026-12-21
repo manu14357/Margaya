@@ -31,6 +31,8 @@ import {
   taskTable,
   userTable,
 } from "../database/schema";
+import { companyTotalOf, salesTaxRows } from "../finance/sales-tax";
+import { loadTaxCodes } from "../finance/tax-codes";
 import { notHiddenProject } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { salesSettings } from "../sales/settings";
@@ -464,7 +466,18 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
   ]);
   if (!about) throw new Error("The quote's customer is missing");
   const status = effectiveStatus(quote, today);
-  const totals = quoteTotals(quote, quoteLines);
+  // Tax code labels for the lines and the breakdown.
+  const taxCodes = await loadTaxCodes(
+    db,
+    quote.workspaceId,
+    quoteLines.flatMap((line) => line.taxCodeId ?? []),
+  );
+  const taxLabel = (id: string | null) =>
+    id ? (taxCodes.get(id)?.code ?? null) : null;
+  const totals = quoteTotals(
+    quote,
+    quoteLines.map((line) => ({ ...line, taxCode: taxLabel(line.taxCodeId) })),
+  );
 
   return {
     id: quote.id,
@@ -489,6 +502,9 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
     subtotal: prices ? totals.subtotal : null,
     taxAmount: prices ? totals.tax : null,
     total: prices ? totals.total : null,
+    taxes: salesTaxRows(totals.taxes, prices),
+    exchangeRate: quote.exchangeRate,
+    ...(await companyTotalOf(db, quote, totals.total, prices)),
     totalFrom: totals.from,
     ...marginOf(quote, quoteLines, totals.subtotal, costs),
     pricesHidden: !prices,
@@ -543,6 +559,9 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
         noQuote: line.noQuote,
         noQuoteReason: reasons(line.noQuoteReasonId),
         unitCost: costs ? unitCost : null,
+        taxCodeId: line.taxCodeId,
+        taxCode: taxLabel(line.taxCodeId),
+        taxRate: line.taxRate === null ? null : roundDecimal(line.taxRate, 3),
         note: line.note,
         internalNote: line.internalNote,
         acceptedBreakId: line.acceptedBreakId,
@@ -561,11 +580,28 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
               ? breakAmount(entry, quote.currency)
               : null,
           priceSource: prices ? entry.priceSource : null,
+          // The pricing rule's trace, and the cost rolled up at this
+          // quantity with its markup.
+          priceTrace: prices ? entry.priceTrace : null,
+          unitCost:
+            costs && entry.unitCost !== null
+              ? roundDecimal(entry.unitCost)
+              : null,
+          costBreakdown: costs ? entry.costBreakdown : null,
+          markupPercent:
+            costs && entry.markupPercent !== null
+              ? roundDecimal(entry.markupPercent, 3)
+              : null,
           priced: entry.priceSource !== null,
           leadTimeDays: entry.leadTimeDays,
           marginPercent:
             costs && entry.priceSource !== null
-              ? marginPercent(entry, unitCost)
+              ? marginPercent(
+                  entry,
+                  entry.unitCost !== null
+                    ? roundDecimal(entry.unitCost)
+                    : unitCost,
+                )
               : null,
         })),
       };
@@ -593,11 +629,13 @@ function marginOf(
       ? line.breaks.find((entry) => entry.id === line.acceptedBreakId)
       : line.breaks[0];
     if (!chosen) continue;
-    if (line.unitCost === null) {
+    // The cost rolled up at the chosen quantity, else the line's.
+    const unitCost = chosen.unitCost ?? line.unitCost;
+    if (unitCost === null) {
       if (line.kind === "charge") continue;
       return none;
     }
-    cost = addDecimal(cost, multiplyDecimal(line.unitCost, chosen.quantity));
+    cost = addDecimal(cost, multiplyDecimal(unitCost, chosen.quantity));
   }
   return {
     cost: breakAmount({ quantity: "1", unitPrice: cost }, quote.currency),

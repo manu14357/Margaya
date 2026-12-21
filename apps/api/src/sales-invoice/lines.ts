@@ -8,6 +8,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { type CustomerRow, pricesFor } from "../customer/service";
 import { type salesInvoiceLineTable, unitTable } from "../database/schema";
+import { taxForLine } from "../finance/tax-codes";
 import { type Executor, loadStockItems } from "../inventory/catalog";
 import { workspaceToday } from "../utils/timezone";
 
@@ -24,12 +25,16 @@ export type InvoiceLineInput = {
   quantity: string;
   unitPrice: string;
   discountPercent?: string | null;
+  /** A sales tax code; null: the invoice's own percent. */
+  taxCodeId?: string | null;
+  /** The rate an order line kept, carried as it is; never from a client. */
+  taxRate?: string | null;
 };
 
 /** As a person sends it: without a price, the customer's price is taken. */
 export type TypedInvoiceLine = Omit<
   InvoiceLineInput,
-  "unitPrice" | "orderLineId"
+  "unitPrice" | "orderLineId" | "taxRate"
 > & { unitPrice?: string | null };
 
 export type PreparedInvoiceLine = Omit<
@@ -140,7 +145,22 @@ export async function prepareInvoiceLines(
             )
         ).map((unit) => unit.id),
   );
-  return inputs.map((line) => {
+  // An order line brings the code and the rate it kept; a code
+  // picked here copies its rate today.
+  const taxes: { taxCodeId: string | null; taxRate: string | null }[] = [];
+  for (const line of inputs) {
+    taxes.push(
+      line.taxRate !== undefined && line.taxRate !== null
+        ? { taxCodeId: line.taxCodeId ?? null, taxRate: line.taxRate }
+        : await taxForLine(
+            executor,
+            workspaceId,
+            line.taxCodeId ?? null,
+            "sales",
+          ),
+    );
+  }
+  return inputs.map((line, index) => {
     const item = line.itemId ? items.get(line.itemId) : undefined;
     if (line.itemId && !item) bad("itemId: item not found");
     if (line.unitId && !units.has(line.unitId)) bad("unitId: unit not found");
@@ -158,6 +178,7 @@ export async function prepareInvoiceLines(
         line.discountPercent ?? "0",
         "discountPercent",
       ),
+      ...taxes[index],
     };
   });
 }

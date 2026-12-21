@@ -25,6 +25,7 @@ import {
   clientSupportsTasks,
   createTaskResult,
 } from "./tasks";
+import { registerToolSearch, type ToolEntry } from "./tool-search-tools";
 import { registerWorkInstructionTools } from "./work-instruction-tools";
 import { registerWorkOrderTools } from "./work-order-tools";
 
@@ -354,6 +355,8 @@ export function registerMcpTools(
   token: string,
 ): void {
   const client = new ApiClient(baseUrl, token);
+  // Every registered tool, for search_tools (tool-search-tools.ts).
+  const catalog: ToolEntry[] = [];
   const registerTool = <InputSchema extends z.ZodObject>(
     name: string,
     config: { description: string; inputSchema: InputSchema },
@@ -361,14 +364,16 @@ export function registerMcpTools(
       args: z.output<InputSchema>,
       extra?: unknown,
     ) => Promise<McpToolResult>,
-  ) =>
-    server.registerTool(name, config, async (args, extra) => {
+  ) => {
+    catalog.push({ name, description: config.description });
+    return server.registerTool(name, config, async (args, extra) => {
       const parsed = config.inputSchema.safeParse(args);
       if (!parsed.success) {
         return errorResult(z.prettifyError(parsed.error));
       }
       return callback(parsed.data, extra);
     });
+  };
 
   registerTool(
     "whoami",
@@ -2090,4 +2095,12 @@ export function registerMcpTools(
 
   // Work orders: the same file as the package's.
   registerWorkOrderTools({ register: registerTool, client, run });
+
+  // Last, so it searches every tool above: the same file as the package's.
+  registerToolSearch({
+    register: registerTool,
+    run,
+    tools: () => catalog,
+    hints: mcpToolAnnotations,
+  });
 }

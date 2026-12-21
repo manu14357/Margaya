@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { isPrintablePng } from "../utils/png";
 import {
   bundledFont,
   cjkFaceFor,
@@ -16,6 +17,15 @@ import type {
   PdfSpec,
   PdfValue,
 } from "./spec";
+import {
+  applyPdfLayout,
+  DEFAULT_PDF_LAYOUT,
+  layoutFor,
+  outlineOf,
+  PDF_ACCENTS,
+  type PdfLayout,
+  reportOutline,
+} from "./template";
 import { type PdfTranslate, pdfLocale, pdfTranslator } from "./text";
 
 // The PDF engine: one fixed layout for every document, drawn with our own
@@ -36,6 +46,11 @@ export type RenderPdfOptions = {
   paper?: PdfPaper;
   /** The generated-at time; now when left out (tests pin it). */
   now?: Date;
+  /**
+   * The workspace whose PDF layout (pdf/template.ts) the document prints
+   * with; plain when left out.
+   */
+  workspaceId?: string;
 };
 
 const MARGIN = 48;
@@ -47,6 +62,15 @@ const COLORS = {
   header: "#f3f4f6",
 };
 const SIZES = { title: 18, subtitle: 11, heading: 12, body: 10, small: 8 };
+const FOOTER_TEXT_SPACE = 12;
+const STANDARD_FONTS: Partial<
+  Record<PdfLayout["font"], Record<FontWeight, string>>
+> = {
+  serif: { regular: "Times-Roman", bold: "Times-Bold" },
+  mono: { regular: "Courier", bold: "Courier-Bold" },
+};
+// What the standard PDF fonts encode (WinAnsi, roughly Latin-1).
+const WIN_ANSI = /^[\x20-\x7e\xa0-\xff]*$/;
 const LINE = 1.4;
 const NO_LINE_START = new Set([
   ..."、。，．・：；？！）」』】〕〉》〙〗ー々ゝゞヽヾ",
@@ -75,15 +99,28 @@ class Layout {
   readonly t: PdfTranslate;
   readonly locale: string;
   readonly timeZone: string;
+  readonly design: PdfLayout;
   private registered = new Set<string>();
   private hasCjk: boolean | null = null;
   y = MARGIN;
 
-  constructor(doc: Doc, t: PdfTranslate, locale: string, timeZone: string) {
+  constructor(
+    doc: Doc,
+    t: PdfTranslate,
+    locale: string,
+    timeZone: string,
+    design: PdfLayout = DEFAULT_PDF_LAYOUT,
+  ) {
     this.doc = doc;
     this.t = t;
     this.locale = locale;
     this.timeZone = timeZone;
+    this.design = design;
+  }
+
+  /** The layout's accent: titles and headings, and table header rows. */
+  get accent() {
+    return PDF_ACCENTS[this.design.accent] ?? PDF_ACCENTS.slate;
   }
 
   get left() {
@@ -93,17 +130,41 @@ class Layout {
     return this.doc.page.width - MARGIN * 2;
   }
   get bottom() {
-    return this.doc.page.height - MARGIN - FOOTER_SPACE;
+    return (
+      this.doc.page.height -
+      MARGIN -
+      FOOTER_SPACE -
+      (this.design.footerText ? FOOTER_TEXT_SPACE : 0)
+    );
   }
 
   text(value: PdfValue): string {
     return formatValue(value, this.t, this.locale, this.timeZone);
   }
 
-  /** Selects the font for a script run; true when bold must be faked. */
-  useFont(script: FontScript, weight: FontWeight, size: number): boolean {
+  /**
+   * Selects the font for a script run; true when bold must be faked. A
+   * layout's serif or mono font prints text the standard PDF fonts can
+   * encode; anything else keeps the bundled font, measured and drawn alike.
+   */
+  useFont(
+    script: FontScript,
+    weight: FontWeight,
+    size: number,
+    text?: string,
+  ): boolean {
     let name: string;
     let fakeBold = false;
+    const standard = STANDARD_FONTS[this.design.font];
+    if (
+      standard &&
+      script === "base" &&
+      text !== undefined &&
+      WIN_ANSI.test(text)
+    ) {
+      this.doc.font(standard[weight]).fontSize(size);
+      return false;
+    }
     if (script === "cjk" && this.cjkAvailable()) {
       name = "cjk";
       fakeBold = weight === "bold";
@@ -133,7 +194,7 @@ class Layout {
   }
 
   measure(text: string, script: FontScript, style: Style) {
-    this.useFont(script, style.weight, style.size);
+    this.useFont(script, style.weight, style.size, text);
     return this.doc.widthOfString(text);
   }
 
@@ -319,7 +380,12 @@ class Layout {
           : 0;
       const baseline = top + index * lineHeight + style.size * 1.05;
       for (const unit of line.units) {
-        const fakeBold = this.useFont(unit.script, style.weight, style.size);
+        const fakeBold = this.useFont(
+          unit.script,
+          style.weight,
+          style.size,
+          unit.text,
+        );
         this.doc.fillColor(style.color);
         if (fakeBold) {
           this.doc.lineWidth(style.size * 0.035).strokeColor(style.color);
@@ -371,6 +437,11 @@ const labelStyle: Style = {
   weight: "regular",
   color: COLORS.muted,
 };
+const strongStyle: Style = {
+  size: SIZES.body,
+  weight: "bold",
+  color: COLORS.text,
+};
 
 function imageSize(doc: Doc, data: Uint8Array) {
   if (!isRasterImage(data)) return null;
@@ -386,15 +457,22 @@ function imageSize(doc: Doc, data: Uint8Array) {
   }
 }
 
-/** PNG or JPEG, the formats PDFs embed without conversion. */
+// Checking a PNG unpacks it, and each picture is asked about more than once.
+const printable = new WeakMap<Uint8Array, boolean>();
+
+/**
+ * PNG or JPEG, the formats PDFs embed without conversion. A PNG is also read
+ * through: the writer trusts its header and unpacks it without a limit, so a
+ * small file could otherwise take gigabytes.
+ */
 export function isRasterImage(data: Uint8Array): boolean {
-  const png =
-    data[0] === 0x89 &&
-    data[1] === 0x50 &&
-    data[2] === 0x4e &&
-    data[3] === 0x47;
-  const jpeg = data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
-  return png || jpeg;
+  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return true;
+  let known = printable.get(data);
+  if (known === undefined) {
+    known = isPrintablePng(data);
+    printable.set(data, known);
+  }
+  return known;
 }
 
 async function drawQr(
@@ -544,7 +622,7 @@ function drawTable(
     block.columns.map((column) => layout.text(column.header)),
     headStyle,
   );
-  const drawHeader = () => drawRow(header, headStyle, COLORS.header);
+  const drawHeader = () => drawRow(header, headStyle, layout.accent.tint);
   layout.ensure(heightOf(header) + lineHeight + pad * 2);
   drawHeader();
   block.rows.forEach((row, rowIndex) => {
@@ -570,7 +648,7 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
       const style: Style = {
         size: SIZES.heading,
         weight: "bold",
-        color: COLORS.text,
+        color: layout.accent.text,
       };
       // Keep a heading with at least two lines of what follows.
       layout.ensure(
@@ -624,10 +702,99 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
     case "spacer":
       layout.y += block.size ?? 12;
       return;
+    case "signatures":
+      drawSignatures(layout, block.rows);
+      return;
   }
 }
 
+/** A record's signature manifest: picture, name, meaning, time and hash. */
+function drawSignatures(
+  layout: Layout,
+  rows: Extract<PdfBlock, { type: "signatures" }>["rows"],
+) {
+  const { doc } = layout;
+  const imageBox = { width: 96, height: 32 };
+  for (const row of rows) {
+    const textLeft = layout.left + imageBox.width + 12;
+    const textWidth = layout.width - imageBox.width - 12;
+    const lines = [
+      `${row.name} · ${layout.text(row.meaning)}`,
+      layout.text({ date: row.signedAt, time: true }),
+      layout.t("pdf:signatures.hash", { hash: row.hash.slice(0, 16) }),
+      ...(row.comment ? [row.comment] : []),
+    ];
+    const heights = lines.map((text, index) =>
+      layout.lines(text, textWidth, index === 0 ? strongStyle : labelStyle),
+    );
+    const textHeight = heights.reduce(
+      (sum, block, index) =>
+        sum +
+        block.length *
+          layout.lineHeight(index === 0 ? strongStyle : labelStyle),
+      0,
+    );
+    const height = Math.max(imageBox.height, textHeight) + 10;
+    layout.ensure(height);
+    const top = layout.y;
+    const size = row.image ? imageSize(doc, row.image) : null;
+    if (row.image && size) {
+      const scale = Math.min(
+        imageBox.width / size.width,
+        imageBox.height / size.height,
+      );
+      doc.image(Buffer.from(row.image), layout.left, top, {
+        width: size.width * scale,
+        height: size.height * scale,
+      });
+    }
+    let y = top;
+    heights.forEach((block, index) => {
+      const style = index === 0 ? strongStyle : labelStyle;
+      y += layout.drawLines(block, textLeft, y, style);
+    });
+    layout.y = top + height;
+    layout.rule(layout.y - 5);
+  }
+  layout.y += 4;
+}
+
+/** The layout's logo and header text, above the title. */
+function drawBrandBand(layout: Layout) {
+  const { doc, design } = layout;
+  if (!design.logo && !design.headerText) return;
+  const top = layout.y;
+  let logoHeight = 0;
+  let logoWidth = 0;
+  const size = design.logo ? imageSize(doc, design.logo) : null;
+  if (design.logo && size) {
+    const scale = Math.min(140 / size.width, 40 / size.height);
+    logoWidth = size.width * scale;
+    logoHeight = size.height * scale;
+    doc.image(Buffer.from(design.logo), layout.left, top, {
+      width: logoWidth,
+      height: logoHeight,
+    });
+  }
+  let textHeight = 0;
+  if (design.headerText) {
+    const width = layout.width - (logoWidth ? logoWidth + 16 : 0);
+    const lines = layout
+      .lines(design.headerText, width, labelStyle)
+      .slice(0, 5);
+    textHeight = layout.drawLines(
+      lines,
+      layout.left + layout.width - width,
+      top,
+      labelStyle,
+      { width, align: "right" },
+    );
+  }
+  layout.y = top + Math.max(logoHeight, textHeight) + 12;
+}
+
 async function drawHeader(layout: Layout, spec: PdfSpec) {
+  drawBrandBand(layout);
   const { doc } = layout;
   const qrSize = 64;
   const imageWidth = 72;
@@ -653,7 +820,7 @@ async function drawHeader(layout: Layout, spec: PdfSpec) {
   const titleStyle: Style = {
     size: SIZES.title,
     weight: "bold",
-    color: COLORS.text,
+    color: layout.accent.text,
   };
   let y = top;
   y += layout.drawLines(
@@ -707,6 +874,18 @@ function drawFooters(
     });
     const pageWidth = layout.lines(pageText, layout.width, labelStyle)[0]
       ?.width as number;
+    if (layout.design.footerText) {
+      const footer = layout
+        .lines(layout.design.footerText, layout.width, labelStyle)
+        .slice(0, 1);
+      const width = footer[0]?.width ?? 0;
+      layout.drawLines(
+        footer,
+        layout.left + Math.max(0, (layout.width - width) / 2),
+        y - 4 - FOOTER_TEXT_SPACE,
+        labelStyle,
+      );
+    }
     layout.rule(y - 4);
     const leftLines = layout.lines(
       `${left} · ${layout.text(spec.title)}`,
@@ -761,9 +940,14 @@ export function defaultPaper(locale: string): PdfPaper {
 
 /** Renders a document spec to PDF bytes in the requester's locale. */
 export async function renderPdf(
-  spec: PdfSpec,
+  fullSpec: PdfSpec,
   options: RenderPdfOptions,
 ): Promise<Buffer> {
+  // The workspace's layout for this document (named by its title key), or a
+  // preview's draft; the editor's preview hears what the document had.
+  const design = await layoutFor(options.workspaceId, fullSpec.title.t);
+  reportOutline(fullSpec.title.t, outlineOf(fullSpec));
+  const spec = applyPdfLayout(fullSpec, design);
   const locale = pdfLocale(options.locale);
   const t = pdfTranslator(locale);
   const doc = new PDFDocument({
@@ -787,7 +971,7 @@ export async function renderPdf(
     doc.on("error", reject);
   });
 
-  const layout = new Layout(doc, t, locale, options.timeZone || "UTC");
+  const layout = new Layout(doc, t, locale, options.timeZone || "UTC", design);
   await drawHeader(layout, spec);
   for (const block of spec.blocks) await drawBlock(layout, block);
   drawFooters(layout, spec, options, locale);

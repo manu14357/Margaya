@@ -13,6 +13,10 @@ import { publishEvent } from "../events";
 import { diffFields } from "../record-event";
 import { removeRecordData } from "../service/platform";
 import { SERVICE_EVENTS, SERVICE_JOB_RECORD_TYPE } from "../service/types";
+import {
+  pastContractProblem,
+  relinkedContract,
+} from "../service-contract/jobs";
 import { unitLabel } from "../service-unit/service";
 import { revokeShareLinks } from "../share-link/service";
 import { assertTaskUnlocked } from "../task-approval/guards";
@@ -22,6 +26,7 @@ import {
   canTransition,
   type PostingProblem,
 } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import {
   acknowledgeInHistory,
   assertOpen,
@@ -29,6 +34,7 @@ import {
   jobHistory,
   onJob,
 } from "./action";
+import { issuePendingParts, returnClosedParts } from "./close-stock";
 import {
   announceJob,
   dueDateOf,
@@ -37,6 +43,7 @@ import {
   moveServiceJob,
   type ServiceJobRow,
 } from "./service";
+import { assertSignedNameKept, clearSignature, signatureOf } from "./signature";
 import { isEstimateFixed, isOpenJob, serviceJobMachine } from "./status";
 import { stockOnJob } from "./used";
 import { isTouched, standingInvoice, workedTime } from "./work";
@@ -82,6 +89,12 @@ export function completeJob(
   return onJob(call, "job_complete", async (locked, context) => {
     assertAllowed("complete", locked);
     const { tx, afterCommit } = context;
+    // Left empty keeps the name the customer signed with.
+    const receivedBy = clean(call.signedByName);
+    if (receivedBy) {
+      await assertSignedNameKept(tx, locked, receivedBy, "complete");
+    }
+    const nameKept = !receivedBy && (await signatureOf(tx, locked.id)) !== null;
     const job = {
       ...locked,
       findings:
@@ -115,20 +128,41 @@ export function completeJob(
         message: "The customer has not answered the estimate yet",
       });
     }
+    const pastContract = await pastContractProblem(tx, job);
+    if (pastContract) problems.push(pastContract);
     const { acknowledged } = assertPreflight(
       problems,
       call.acknowledgedWarnings,
     );
+    // Past what the contract includes and accepted: the customer pays.
+    const overContract = pastContract !== null;
     await tx
       .update(serviceJobTable)
       .set({
         findings: job.findings,
         resolution: job.resolution,
-        ...(call.signedByName === undefined
+        ...(call.signedByName === undefined || nameKept
           ? {}
-          : { signedByName: clean(call.signedByName) }),
+          : { signedByName: receivedBy }),
+        ...(overContract ? { coverage: "billable", contractId: null } : {}),
       })
       .where(eq(serviceJobTable.id, job.id));
+    if (overContract) {
+      await jobHistory(context, job, call.userId, "over_contract", {
+        contract: pastContract.values?.contract ?? null,
+      });
+    }
+    const issued = await issuePendingParts(
+      context,
+      job,
+      call.userId,
+      call.acknowledgedWarnings,
+    );
+    if (issued.length > 0) {
+      await jobHistory(context, job, call.userId, "parts_issued", {
+        document: issued.join(", "),
+      });
+    }
     await moveServiceJob(context, {
       job,
       action: "complete",
@@ -149,6 +183,14 @@ export function reopenJob(
     assertAllowed("reopen", job);
     const invoice = await standingInvoice(context.tx, job);
     if (invoice) throw invoiced(job, "reopen", invoice.number);
+    // They signed for the finished work, which changes now.
+    await clearSignature(context, job, call.userId);
+    const returned = await returnClosedParts(context, job, call.userId);
+    if (returned.length > 0) {
+      await jobHistory(context, job, call.userId, "parts_returned", {
+        document: returned.join(", "),
+      });
+    }
     await moveServiceJob(context, {
       job,
       action: "reopen",
@@ -304,6 +346,9 @@ export function updateJob(call: JobCall & { patch: JobPatch }): Promise<null> {
       const invoice = late.length > 0 ? await standingInvoice(tx, job) : null;
       if (invoice) throw invoiced(job, "update", invoice.number);
     }
+    if (patch.signedByName !== undefined) {
+      await assertSignedNameKept(tx, job, clean(patch.signedByName), "update");
+    }
     if (isEstimateFixed(job.estimateStatus)) {
       const locked = AGREED.some(
         (key) =>
@@ -364,6 +409,20 @@ export function updateJob(call: JobCall & { patch: JobPatch }): Promise<null> {
         message: "coverageReason: say why the coverage changes",
       });
     }
+    // The contract follows the coverage, the unit and the address.
+    const relinked = await relinkedContract(
+      tx,
+      job,
+      next,
+      await workspaceToday(job.workspaceId, tx),
+    );
+    const contractPatch =
+      relinked !== undefined && (relinked?.id ?? null) !== job.contractId
+        ? { contractId: relinked?.id ?? null }
+        : {};
+    if ("contractId" in contractPatch) {
+      changes.contract = { from: null, to: relinked?.number ?? null };
+    }
     const amountsChanged = AMOUNTS.filter((key) => changes[key]);
     for (const key of amountsChanged) delete changes[key];
     // An address and a contact are ids: the history only says they changed.
@@ -373,7 +432,7 @@ export function updateJob(call: JobCall & { patch: JobPatch }): Promise<null> {
     if (Object.keys(changes).length > 0 || amountsChanged.length > 0) {
       await tx
         .update(serviceJobTable)
-        .set({ ...next, updatedBy: call.userId })
+        .set({ ...next, ...contractPatch, updatedBy: call.userId })
         .where(eq(serviceJobTable.id, job.id));
     }
     await updateCard(context, job, call.userId, { title, dueDate }, changes);

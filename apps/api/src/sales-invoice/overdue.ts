@@ -45,6 +45,7 @@ export async function flagOverdueInvoicesOf(
       and(
         eq(salesInvoiceTable.workspaceId, workspaceId),
         eq(salesInvoiceTable.status, "sent"),
+        eq(salesInvoiceTable.kind, "invoice"),
         lt(salesInvoiceTable.dueDate, today),
         isNull(salesInvoiceTable.overdueNoticedAt),
       ),
@@ -149,6 +150,7 @@ async function flagOverdueInvoices(now: Date): Promise<InvoiceOverdueOutcome> {
     .where(
       and(
         eq(salesInvoiceTable.status, "sent"),
+        eq(salesInvoiceTable.kind, "invoice"),
         isNull(salesInvoiceTable.overdueNoticedAt),
         // No time zone is more than a day ahead of UTC.
         sql`${salesInvoiceTable.dueDate} < (${now.toISOString()}::timestamptz at time zone 'UTC')::date + 1`,

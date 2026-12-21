@@ -42,6 +42,17 @@ export type AmountLine = {
   shortClosedAt: Date | null;
   unitPrice: string;
   setupPrice: string;
+  /** A copy of the line's tax code rate; null: no code. */
+  taxRate?: string | null;
+  taxCodeId?: string | null;
+};
+
+/** One row of the tax breakdown of an order whose lines carry codes. */
+export type OrderTaxLine = {
+  taxCodeId: string | null;
+  rate: string;
+  base: string;
+  tax: string;
 };
 
 /** What the line will be paid for: what arrived, once it is closed short. */
@@ -71,7 +82,20 @@ export type OrderTotals = {
   shippingCost: string;
   taxAmount: string;
   total: string;
+  /**
+   * Per tax code, when any line carries one. Then the tax is worked
+   * out from the codes (rounded once per code) and the typed tax is not
+   * used; lines without a code carry no tax.
+   */
+  taxes: OrderTaxLine[];
 };
+
+/** Whether the tax comes from the lines' codes rather than a typed amount. */
+export function taxFromCodes(lines: readonly AmountLine[]): boolean {
+  return lines.some(
+    (line) => line.taxRate !== null && line.taxRate !== undefined,
+  );
+}
 
 export function orderTotals(input: {
   currency: string;
@@ -87,7 +111,38 @@ export function orderTotals(input: {
     "0",
   );
   const shippingCost = roundDecimal(input.shippingCost, AMOUNT_SCALE);
-  const taxAmount = roundDecimal(input.taxAmount, AMOUNT_SCALE);
+  const taxes: OrderTaxLine[] = [];
+  if (taxFromCodes(input.lines)) {
+    const groups = new Map<string, OrderTaxLine>();
+    input.lines.forEach((line, index) => {
+      if (line.taxRate === null || line.taxRate === undefined) return;
+      const key = `${line.taxCodeId ?? ""}|${line.taxRate}`;
+      const group = groups.get(key);
+      const amount = lineAmounts[index] ?? "0";
+      if (group) group.base = addDecimal(group.base, amount, AMOUNT_SCALE);
+      else {
+        groups.set(key, {
+          taxCodeId: line.taxCodeId ?? null,
+          rate: line.taxRate,
+          base: amount,
+          tax: "0",
+        });
+      }
+    });
+    for (const group of groups.values()) {
+      taxes.push({
+        ...group,
+        tax: roundDecimal(
+          multiplyDecimal(multiplyDecimal(group.base, group.rate), "0.01"),
+          currencyDigits(input.currency),
+        ),
+      });
+    }
+  }
+  const taxAmount =
+    taxes.length > 0
+      ? taxes.reduce((sum, row) => addDecimal(sum, row.tax, AMOUNT_SCALE), "0")
+      : roundDecimal(input.taxAmount, AMOUNT_SCALE);
   const total = addDecimal(
     addDecimal(subtotal, shippingCost, AMOUNT_SCALE),
     taxAmount,
@@ -98,7 +153,7 @@ export function orderTotals(input: {
       message: "The order's total is too large",
     });
   }
-  return { lineAmounts, subtotal, shippingCost, taxAmount, total };
+  return { lineAmounts, subtotal, shippingCost, taxAmount, total, taxes };
 }
 
 /** A typed amount in the currency: refused, not rounded, when too precise. */

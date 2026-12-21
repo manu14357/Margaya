@@ -93,6 +93,7 @@ export async function itemLotSettings({ workspaceId, itemId }: Ref) {
       nearExpiryDays: settings.nearExpiryDays,
     },
     ownNumbers,
+    expiryFromComponents: own?.expiryFromComponents ?? false,
     numbering: { prefix, suffix, padding, next, preview },
     properties: (properties.get(itemId) ?? []).map(
       ({ id, label, type, options, required }) => ({
@@ -112,6 +113,7 @@ export type ItemLotSettingsPatch = {
   expiredPolicy?: ExpiredPolicy | null;
   nearExpiryDays?: number | null;
   ownNumbers?: boolean;
+  expiryFromComponents?: boolean;
   /** The item's own sequence; only while it keeps its own numbers. */
   numbering?: SequenceUpdate;
 };
@@ -122,6 +124,7 @@ const SETTING_FIELDS = [
   "expiredPolicy",
   "nearExpiryDays",
   "ownNumbers",
+  "expiryFromComponents",
 ] as const;
 
 async function writeItemHistory(
@@ -175,6 +178,8 @@ export async function updateItemLotSettings(
           ? before.nearExpiryDays
           : patch.nearExpiryDays,
       ownNumbers: patch.ownNumbers ?? before.ownNumbers,
+      expiryFromComponents:
+        patch.expiryFromComponents ?? before.expiryFromComponents,
     };
     if (after.shelfLifeMode === "fixed" && !after.shelfLifeDays) {
       throw bad("shelfLifeDays: how many days does a lot last?");

@@ -401,6 +401,7 @@ export async function renderProductionRecordPdf(input: {
   ]);
   const spec = recordPdfSpec(record);
   const bytes = await renderPdf(spec, {
+    workspaceId: input.order.workspaceId,
     locale: input.locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

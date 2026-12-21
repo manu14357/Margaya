@@ -57,6 +57,11 @@ export const SHARE_LINK_TARGETS: Record<
     recordType: "customer",
     apps: ["sales", "service"],
   },
+  scar: {
+    path: "/scar",
+    recordType: "supplier_car",
+    apps: ["quality"],
+  },
 };
 
 export const SHARED_RECORD_TYPES = [
@@ -66,6 +71,7 @@ export const SHARED_RECORD_TYPES = [
   "sales_order",
   "service_job",
   "customer",
+  "supplier_car",
 ] as const;
 export type SharedRecordType = (typeof SHARED_RECORD_TYPES)[number];
 
@@ -151,6 +157,7 @@ export const SHARED_RECORD_KINDS: Record<
   sales_order: ["order_status"],
   service_job: ["service_status", "service_estimate"],
   customer: ["portal"],
+  supplier_car: ["scar"],
 };
 
 /** The kinds whose page has prices only when the link says so. */

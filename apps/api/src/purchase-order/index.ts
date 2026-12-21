@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
+import { dropShipPurchaseRoutes } from "../drop-ship/routes";
 import { publishEvent } from "../events";
 import { isInventoryAppOn } from "../inventory/platform";
 import { apiRouter, type BaseVariables } from "../openapi";
@@ -12,6 +13,8 @@ import { requestLocale } from "../project-template/create";
 import { maySeePrices } from "../purchasing/platform";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
 import { loadWorkspaceTask } from "../record-link/service";
+import { previewSupplierPrices } from "../supplier/lookup";
+import supplierReturnRoutes from "../supplier-return/routes";
 import { withSafePosting } from "../utils/posting";
 import {
   hasWorkspacePermission,
@@ -21,6 +24,7 @@ import { workspaceToday } from "../utils/timezone";
 import { acknowledgeOrder } from "./acknowledge";
 import { onOrder } from "./action";
 import { withdrawOrder } from "./approval";
+import { loadOrder, loadOrderLines } from "./core";
 import { createPurchaseOrder } from "./create";
 import { purchasingDashboard } from "./dashboard";
 import {
@@ -40,6 +44,7 @@ import {
   deleteOrder,
   discardAmendment,
   duplicateOrder,
+  orderPriceInputs,
   reopenOrder,
   saveOrderPrices,
   setLineShortClosed,
@@ -72,6 +77,7 @@ import {
   lineDefaultsRoute,
   listRoute,
   pdfRoute,
+  previewPricesRoute,
   receiveRoute,
   releaseCheckRoute,
   releaseRoute,
@@ -339,6 +345,16 @@ const purchaseOrder = apiRouter<Variables>()
     );
     return c.json(await detailOf(c, orderId), 200);
   })
+  .openapi(previewPricesRoute, async (c) => {
+    const { workspaceId, orderId } = c.req.valid("param");
+    const order = await loadOrder(db, workspaceId, orderId);
+    const lines = await loadOrderLines(db, order.id);
+    const changes = await previewSupplierPrices(
+      db,
+      orderPriceInputs(order, lines),
+    );
+    return c.json({ changes }, 200);
+  })
   .openapi(savePricesRoute, async (c) => {
     const call = callOf(c, c.req.valid("param").orderId);
     return c.json(await saveOrderPrices(call), 200);
@@ -390,6 +406,9 @@ const purchaseOrder = apiRouter<Variables>()
       paper: paperOf(paper),
     });
     return c.json(sent, 200);
-  });
+  })
+  // "Record drop shipment".
+  .route("/", dropShipPurchaseRoutes)
+  .route("/", supplierReturnRoutes);
 
 export default purchaseOrder;

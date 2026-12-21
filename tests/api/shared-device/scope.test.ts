@@ -189,6 +189,9 @@ describe("what a shared device may call", () => {
   it("works at an operation, and plans nothing", () => {
     const floor = "/api/production/w1/floor";
     const order = "/api/production/w1/orders/o1";
+    const operation = "/api/production/w1/operations/op1";
+    const requests = "/api/production/w1/material-requests";
+    const batches = "/api/production/w1/batches";
     const guide = "/api/work-instructions/w1";
     for (const [method, path] of [
       ["GET", `${floor}/queue`],
@@ -204,6 +207,9 @@ describe("what a shared device may call", () => {
       ["POST", `${floor}/operations/op1/steps/s1/answers`],
       ["POST", `${floor}/operations/op1/finish`],
       ["POST", `${floor}/end-shift`],
+      ["GET", `${operation}/extras`],
+      ["POST", `${operation}/material-requests`],
+      ["POST", `${operation}/part-scrap`],
       ["GET", `${order}/materials`],
       ["GET", `${order}/materials/scan`],
       ["POST", `${order}/materials/issue`],
@@ -230,6 +236,26 @@ describe("what a shared device may call", () => {
       ["PATCH", "/api/production/w1/operations/op1"],
       ["POST", "/api/production/w1/operations/op1/send-back"],
       ["DELETE", "/api/production/w1/operations/op1"],
+      // What else applies to one: only its extras, asking and scrapping.
+      ["POST", `${operation}/extras`],
+      ["GET", `${operation}/material-requests`],
+      ["GET", `${operation}/part-scrap`],
+      ["POST", `${operation}/instruction/accept`],
+      ["POST", `${operation}/reworks/r1/apply`],
+      ["POST", `${operation}/outside`],
+      ["DELETE", `${operation}/outside`],
+      ["GET", batches],
+      ["POST", batches],
+      ["POST", `${batches}/b1/start`],
+      ["POST", `${batches}/b1/finish`],
+      ["POST", `${batches}/b1/cancel`],
+      ["GET", requests],
+      ["POST", `${requests}/r1/deliver`],
+      ["POST", `${requests}/r1/cancel`],
+      ["GET", `${order}/extras`],
+      ["POST", `${order}/part-scrap/s1/reverse`],
+      ["POST", "/api/production/w1/units/l1/convert"],
+      ["GET", "/api/production/w1/analysis/time"],
       // Orders: none of their own pages, statuses or figures.
       ["GET", "/api/production/w1/orders"],
       ["POST", "/api/production/w1/orders"],
@@ -291,6 +317,28 @@ describe("what a shared device may call", () => {
     ]) {
       expect(allowed("GET", `/api/scheduling/w1/${path}`), path).toBe(false);
       expect(allowed("POST", `/api/scheduling/w1/${path}`), path).toBe(false);
+    }
+  });
+
+  it("opens the text of a controlled document and nothing else of Quality", () => {
+    const document = "/api/quality/controlled-document/d1";
+    const text = `${document}/revisions/r1/text`;
+    expect(SHARED_DEVICE_PERMISSIONS.controlled_document).toEqual(["read"]);
+    expect(allowed("GET", text)).toBe(true);
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      expect(allowed(method, text), method).toBe(false);
+    }
+    for (const path of [
+      document,
+      `${document}/revisions/r1`,
+      `${document}/revisions/r1/approve`,
+      `${document}/acknowledge`,
+      "/api/quality/workspace/w1/controlled-documents",
+      "/api/quality/workspace/w1/documents-in-force",
+      "/api/workspace/w1/records/controlled_document/d1/files",
+    ]) {
+      expect(allowed("GET", path), path).toBe(false);
+      expect(allowed("POST", path), path).toBe(false);
     }
   });
 

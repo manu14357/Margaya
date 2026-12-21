@@ -67,8 +67,10 @@ export function lastOperations<Operation extends ProgressOperation>(
       walk(link.dependsOnId);
     }
   };
+  // Also back from redone work: the steps a rework routing runs
+  // before its last one lead up to it and are never last themselves.
   for (const operation of operations) {
-    if (counts(operation) && !operation.reworkOfId) walk(operation.id);
+    if (counts(operation)) walk(operation.id);
   }
   return [...byId.values()].filter(
     (one) => counts(one) && !one.reworkOfId && !followed.has(one.id),

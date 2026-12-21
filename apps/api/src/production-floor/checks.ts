@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import {
   inspectionChecklistTable,
+  inspectionLotTable,
   inspectionRunTable,
   projectTable,
   taskTable,
@@ -151,16 +152,64 @@ export async function operationInspection(
   return { id: checklist.id, name: checklist.name, run: run ?? null };
 }
 
+/** The operation's inspection lot (Quality inspection plans), if any. */
+export async function operationLot(executor: Executor, operationId: string) {
+  const [lot] = await executor
+    .select({
+      id: inspectionLotTable.id,
+      number: inspectionLotTable.number,
+      status: inspectionLotTable.status,
+      sampleSize: inspectionLotTable.sampleSize,
+      proposedResult: inspectionLotTable.proposedResult,
+    })
+    .from(inspectionLotTable)
+    .where(
+      and(
+        eq(inspectionLotTable.operationId, operationId),
+        eq(inspectionLotTable.source, "operation"),
+        ne(inspectionLotTable.status, "cancelled"),
+      ),
+    )
+    .limit(1);
+  return lot ?? null;
+}
+
+/**
+ * An open inspection lot keeps the operation open; a rejected one warns, so
+ * a person decides what happens to the work (an NCR, rework, scrap).
+ */
+async function lotProblems(
+  executor: Executor,
+  operation: WorkOrderOperationRow,
+): Promise<PostingProblem[]> {
+  const lot = await operationLot(executor, operation.id);
+  if (!lot || lot.status === "accepted") return [];
+  const rejected = lot.status === "rejected";
+  return [
+    {
+      code: rejected ? "inspection_lot_rejected" : "inspection_lot_open",
+      severity: rejected ? "warn" : "block",
+      message: rejected
+        ? `The inspection lot ${lot.number} was rejected.`
+        : `The inspection lot ${lot.number} has to be decided first.`,
+      values: { number: lot.number },
+      target: { type: "inspection_lot", id: lot.id },
+    },
+  ];
+}
+
 async function inspectionProblems(
   executor: Executor,
   operation: WorkOrderOperationRow,
 ): Promise<PostingProblem[]> {
+  const lots = await lotProblems(executor, operation);
   const inspection = await operationInspection(executor, operation);
-  if (!inspection) return [];
+  if (!inspection) return lots;
   const { run, name } = inspection;
   const over = run?.status === "completed";
-  if (over && run?.outcome !== "fail") return [];
+  if (over && run?.outcome !== "fail") return lots;
   return [
+    ...lots,
     {
       code: over ? "inspection_failed" : "inspection_open",
       severity: "block",

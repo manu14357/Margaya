@@ -13,6 +13,9 @@ import {
 } from "vitest";
 import db from "../../apps/api/src/database";
 import {
+  controlledDocumentLinkTable,
+  controlledDocumentRevisionTable,
+  controlledDocumentTable,
   inventoryDocumentTable,
   maintenanceOrderTable,
   maintenanceSettingsTable,
@@ -188,6 +191,9 @@ const FLOOR_SCREEN_ROUTES = [
   "POST /floor/operations/:operationId/finish",
   "POST /floor/end-shift",
   "POST /floor/work-centers/:workCenterId/down",
+  "GET /operations/:operationId/extras",
+  "POST /operations/:operationId/material-requests",
+  "POST /operations/:operationId/part-scrap",
   "GET /orders/:orderId/materials",
   "GET /orders/:orderId/materials/scan",
   "POST /orders/:orderId/materials/issue",
@@ -264,6 +270,15 @@ describe("production on a shared device", () => {
 
   it("refuses every other production route", async () => {
     const s = await deviceScene();
+    // On, so that a refusal is the device's and not the app switch's.
+    await db
+      .insert(workspaceAppTable)
+      .values({
+        workspaceId: s.workspaceId,
+        appKey: "inventory",
+        enabled: true,
+      })
+      .onConflictDoNothing();
     const routes = new Set(
       s.app.routes
         .filter(
@@ -413,6 +428,105 @@ describe("production on a shared device", () => {
     ]);
     expect(text).not.toContain(s.first.number);
     expect(text).not.toContain(s.first.cut);
+  });
+
+  it("reads the documents in force for the operation, and nothing else of them", async () => {
+    const s = await deviceScene();
+    const { workspaceId } = s;
+    await db
+      .insert(workspaceAppTable)
+      .values({ workspaceId, appKey: "quality", enabled: true })
+      .onConflictDoNothing();
+    const revisionOf = async (
+      documentId: string,
+      values: Partial<typeof controlledDocumentRevisionTable.$inferInsert>,
+    ) => {
+      const [row] = await db
+        .insert(controlledDocumentRevisionTable)
+        .values({ workspaceId, documentId, revision: 1, ...values })
+        .returning();
+      return row?.id ?? "";
+    };
+    const document = async (number: string) => {
+      const [row] = await db
+        .insert(controlledDocumentTable)
+        .values({ workspaceId, number, title: `${number} Sawing safely` })
+        .returning();
+      const id = row?.id ?? "";
+      await db.insert(controlledDocumentLinkTable).values({
+        workspaceId,
+        documentId: id,
+        targetType: "item",
+        itemId: s.itemId,
+      });
+      return id;
+    };
+    const page = await document("DOC-1");
+    const text = { bodyTitle: "Saw", bodyMarkdown: "Wear gloves" };
+    const inForce = await revisionOf(page, { status: "effective", ...text });
+    const old = await revisionOf(page, {
+      revision: 2,
+      status: "retired",
+      ...text,
+    });
+    const filed = await document("DOC-2");
+    const file = async (fileName: string) =>
+      (
+        await storeRecordFile({
+          workspaceId,
+          recordType: "controlled_document",
+          recordId: filed,
+          fileName,
+          mimeType: "image/png",
+          bytes: PNG,
+          actorId: s.userId,
+        })
+      ).fileId;
+    const shown = await file("shown.png");
+    const loose = await file("loose.png");
+    await revisionOf(filed, { status: "effective", bodyFileId: shown });
+    const draft = await document("DOC-3");
+    await revisionOf(draft, {});
+
+    const operation = await ok(
+      await s.tap("GET", `${s.api}/floor/operations/${s.first.cut}`),
+    );
+    expect(operation.documents).toMatchObject([
+      { id: page, number: "DOC-1", hasText: true, file: null },
+      { id: filed, hasText: false, file: { id: shown, name: "shown.png" } },
+    ]);
+    const quality = "/api/quality";
+    const read = (revisionId: string) =>
+      `${quality}/controlled-document/${page}/revisions/${revisionId}/text`;
+    const files = `/api/workspace/${workspaceId}/record-files`;
+    for (const [what, path, status] of [
+      ["text in force", read(inForce), 200],
+      ["retired text", read(old), 404],
+      ["file in force", `${files}/${shown}`, 200],
+      ["other file", `${files}/${loose}`, 404],
+      ["document", `${quality}/controlled-document/${page}`, 403],
+      ["list", `${quality}/workspace/${workspaceId}/controlled-documents`, 403],
+      [
+        "list in force",
+        `${quality}/workspace/${workspaceId}/documents-in-force?itemId=${s.itemId}`,
+        403,
+      ],
+      [
+        "files of a document",
+        `/api/workspace/${workspaceId}/records/controlled_document/${filed}/files`,
+        403,
+      ],
+    ] as const) {
+      expect([what, (await s.tap("GET", path)).status]).toEqual([what, status]);
+      // Anywhere else the same person opens them all.
+      expect([what, (await s.desk("GET", path)).status]).toEqual([what, 200]);
+    }
+    const found = await s.tap(
+      "GET",
+      `/api/search?q=Sawing&type=all&workspaceId=${workspaceId}`,
+    );
+    expect(found.status).toBe(200);
+    expect(await found.text()).not.toContain("DOC-");
   });
 
   it("opens the files of the floor's records and of steps in use, no others", async () => {

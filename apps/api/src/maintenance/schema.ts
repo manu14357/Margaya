@@ -1,4 +1,6 @@
 import { z } from "../openapi";
+import { isValidDateString } from "../utils/calendar-date";
+import { reportDay } from "./report-period";
 import {
   FAILURE_MODE_TYPES,
   MAX_DEPARTMENT,
@@ -25,6 +27,7 @@ const name = z.string().max(MAX_NAME * 2);
 const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isValidDateString, { message: "Not a calendar date" })
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const instant = z.iso.datetime({ offset: true });
 
@@ -284,14 +287,17 @@ export const listPlansQuery = z.object({
 // --- KPIs and scoreboard ----------------------------------------------------
 
 export const kpiQuery = z.object({
-  from: day.optional().openapi({
-    description: "First day of the period; 30 days before `to` by default.",
+  from: reportDay.optional().openapi({
+    description:
+      "First day of the period; 30 days up to `to` by default. The period can be at most 2 years long.",
   }),
-  to: day.optional().openapi({
+  to: reportDay.optional().openapi({
     description: "Last day of the period; today by default.",
   }),
   workCenterId: id.optional(),
 });
+
+export const oeeQuery = kpiQuery.extend({ siteId: id.optional() });
 
 export const scoreboardQuery = z.object({
   workCenterId: id.optional(),

@@ -9,6 +9,7 @@ import {
   inventoryReasonTable,
   inventorySiteSettingsTable,
 } from "../database/schema";
+import { plannedItemIds } from "../inspection-lot/receipt";
 import {
   type Executor,
   loadBins,
@@ -415,11 +416,16 @@ export async function inspectedOnArrival(
         inArray(inventoryItemSettingsTable.itemId, itemIds),
       ),
     );
-  if (inspected.length === 0) return none;
+  // Items an active inspection plan checks on arrival wait too.
+  const planned = await plannedItemIds(executor, document, itemIds);
+  const inspectedIds = [
+    ...new Set([...inspected.map((row) => row.itemId), ...planned]),
+  ];
+  if (inspectedIds.length === 0) return none;
   const items = await loadStockItems(
     executor,
     document.workspaceId,
-    inspected.map((row) => row.itemId),
+    inspectedIds,
   );
   const waiting = lines.filter(
     (line) => (items.get(line.itemId ?? "")?.tracking ?? "none") !== "none",

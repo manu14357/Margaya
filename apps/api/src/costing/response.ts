@@ -109,7 +109,23 @@ export const projectCostSummarySchema = z
       description:
         'Finished time with no cost: logged while Costing was off, with no cost rate in force (billable time then shows "No rate"), or stopped on a locked day.',
     }),
-    budgets: z.array(budgetSchema),
+    // Released purchase orders of the project, beside the actual cost.
+    purchases: z
+      .object({
+        committedMinor: minor(
+          "Totals of the project's released purchase orders (closed ones included), at today's workspace rate. Not in totalMinor.",
+        ),
+        receivedMinor: minor(
+          "What of those orders arrived: received quantity at the order price.",
+        ),
+        unconverted: z.number().openapi({
+          description: "Orders in a currency with no exchange rate, left out.",
+        }),
+      })
+      .openapi("ProjectPurchaseCosts"),
+    budgets: z.array(budgetSchema).openapi({
+      description: "Empty without budget:read.",
+    }),
     byKind: z.array(kindTotals),
     byPerson: z.array(
       z.object({
@@ -187,6 +203,8 @@ export const costingProjectListSchema = z
         budgetMinor: z.number().nullable(),
         actualMinor: z.number(),
         billableMinor: z.number(),
+        // Released purchase orders of the project.
+        committedMinor: z.number(),
       }),
     ),
   })

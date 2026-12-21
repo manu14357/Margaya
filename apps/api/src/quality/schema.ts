@@ -78,6 +78,10 @@ export const updateSettingsBody = z
       description:
         "Closing an NCR needs a done verification action (an effectiveness check).",
     }),
+    allowReducedInspection: z.boolean().optional().openapi({
+      description:
+        "AQL inspection lots may switch to reduced sampling after 10 accepted lots in a row (off by default).",
+    }),
   })
   .openapi("UpdateQualitySettings");
 
@@ -252,6 +256,9 @@ export const listIssuesQuery = z.object({
   projectId: z.string().min(1).optional(),
   itemId: z.string().min(1).optional().openapi({
     description: "Only NCRs with this item among their affected material.",
+  }),
+  supplierId: z.string().min(1).optional().openapi({
+    description: "Only NCRs naming this supplier.",
   }),
   containment: z.enum(CONTAINMENT_STATES).optional(),
   q: z.string().trim().max(SHORT_MAX).optional().openapi({

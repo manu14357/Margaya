@@ -7,6 +7,7 @@ import {
   customerTable,
   projectTable,
   type ServiceReturnStatus,
+  salesInvoiceTable,
   salesOrderTable,
   serviceJobTable,
   serviceReturnLineTable,
@@ -18,6 +19,7 @@ import { loadStockItems, loadStockSites } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
 import { decodeCursor, encodeCursor } from "../inventory-stock/cursor";
 import { notHiddenProject } from "../project/visibility";
+import { isSalesAppOn } from "../sales/platform";
 import { escapeLikePattern } from "../search/like-pattern";
 import { loadUnitSummaries, type UnitReader } from "../service-unit/queries";
 import { loadReturnLines } from "./core";
@@ -193,6 +195,74 @@ async function visibleJobs(reader: UnitReader, jobIds: string[]) {
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+/**
+ * The credit notes and replacement orders the lines made, each for callers
+ * who may read it, and which of the two the caller may make now.
+ */
+async function salesDocuments(
+  reader: UnitReader,
+  lines: readonly {
+    disposition: string | null;
+    creditInvoiceId: string | null;
+    replacementOrderId: string | null;
+  }[],
+) {
+  const { can } = reader;
+  const invoiceIds = lines.flatMap((line) => line.creditInvoiceId ?? []);
+  const orderIds = lines.flatMap((line) => line.replacementOrderId ?? []);
+  const salesOn = await isSalesAppOn(reader.workspaceId);
+  const [invoices, orders] = await Promise.all([
+    invoiceIds.length > 0 && can({ sales_invoice: ["read"] })
+      ? db
+          .select({
+            id: salesInvoiceTable.id,
+            number: salesInvoiceTable.number,
+            status: salesInvoiceTable.status,
+          })
+          .from(salesInvoiceTable)
+          .where(inArray(salesInvoiceTable.id, invoiceIds))
+      : [],
+    orderIds.length > 0 && can({ sales_order: ["read"] })
+      ? db
+          .select({
+            id: salesOrderTable.id,
+            number: salesOrderTable.number,
+            status: salesOrderTable.status,
+          })
+          .from(salesOrderTable)
+          .where(inArray(salesOrderTable.id, orderIds))
+      : [],
+  ]);
+  const waiting = (
+    disposition: string,
+    made: "creditInvoiceId" | "replacementOrderId",
+  ) => lines.some((line) => line.disposition === disposition && !line[made]);
+  return {
+    invoices: new Map(invoices.map((row) => [row.id, row])),
+    orders: new Map(orders.map((row) => [row.id, row])),
+    actions: (status: string) => {
+      const out: ("credit_note" | "replacement_order")[] = [];
+      if (!salesOn || (status !== "received" && status !== "closed")) {
+        return out;
+      }
+      if (!can({ service_return: ["update"] })) return out;
+      if (
+        waiting("credit", "creditInvoiceId") &&
+        can({ sales_invoice: ["create"], sales_price: ["read"] })
+      ) {
+        out.push("credit_note");
+      }
+      if (
+        waiting("replace", "replacementOrderId") &&
+        can({ sales_order: ["create"] })
+      ) {
+        out.push("replacement_order");
+      }
+      return out;
+    },
+  };
+}
+
 export async function returnDetail(reader: UnitReader, returnId: string) {
   const { workspaceId, can } = reader;
   const [found] = await selectReturns()
@@ -264,6 +334,7 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
   const person = (id: string | null) =>
     people.find((entry) => entry.id === id) ?? null;
   const zero = (value: string) => compareDecimal(value, "0") <= 0;
+  const sales = await salesDocuments(reader, lines);
   const site = row.siteId ? sites.get(row.siteId) : undefined;
   return {
     ...summaryOf(found),
@@ -314,6 +385,13 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
         disposition: line.disposition,
         dispositionNote: line.dispositionNote,
         job: (line.jobId && jobs.get(line.jobId)) || null,
+        creditNote:
+          (line.creditInvoiceId && sales.invoices.get(line.creditInvoiceId)) ||
+          null,
+        replacementOrder:
+          (line.replacementOrderId &&
+            sales.orders.get(line.replacementOrderId)) ||
+          null,
         onHold,
         allowedActions: lineActions(
           {
@@ -331,6 +409,7 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
           : GOODS_TO.filter((goods) => goods !== "scrap" || scraps),
       };
     }),
+    salesActions: sales.actions(row.status),
     documents: documents.map(({ status, ...document }) => ({
       ...document,
       voided: status === "voided",

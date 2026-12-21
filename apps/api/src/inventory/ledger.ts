@@ -10,6 +10,7 @@ import {
   type NegativeStockMode,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { fifoSince, recordCostLayers } from "../finance/fifo";
 import { isLotsAppOn } from "../lot/platform";
 import {
   isTracked,
@@ -515,7 +516,9 @@ const ROWS_PER_INSERT = 1_000;
 /**
  * Keeps each item's unit and tracking still until the commit: an item edit
  * locks the row for update, then refuses the change once stock has moved.
- * Postings share the lock, so they never wait for each other here.
+ * Postings share the lock, so they never wait for each other here. Except
+ * while stock is valued first in, first out: then postings of one item
+ * take turns, because each reads what the one before left in the layers.
  */
 async function lockItems(
   tx: PostingContext["tx"],
@@ -531,7 +534,7 @@ async function lockItems(
       and(eq(itemTable.workspaceId, workspaceId), inArray(itemTable.id, ids)),
     )
     .orderBy(itemTable.id)
-    .for("key share");
+    .for((await fifoSince(tx, workspaceId)) ? "no key update" : "key share");
 }
 
 /**
@@ -651,6 +654,12 @@ export async function postStock(
         ),
       );
   }
+  // First-in-first-out cost layers follow the rows (no-op on average).
+  await recordCostLayers(
+    tx,
+    input.workspaceId,
+    written.map((row) => row.id),
+  );
   if (entries.length > 0) {
     const changed: StockChangedEvent = {
       workspaceId: input.workspaceId,

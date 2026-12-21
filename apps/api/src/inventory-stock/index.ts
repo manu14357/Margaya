@@ -1,4 +1,6 @@
 import type { Context } from "hono";
+import db from "../database";
+import handlingUnitRoutes from "../handling-unit/routes";
 import { requireInventoryApp } from "../inventory/platform";
 import {
   apiRouter,
@@ -11,14 +13,22 @@ import { requestHiddenProjectIds } from "../project/visibility";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { preflightResponses } from "../utils/posting";
-import { assertProjectPermission } from "../utils/project-permission-probe";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  assertProjectPermission,
+  probeProjectPermission,
+} from "../utils/project-permission-probe";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { loadProductionSettings } from "../work-order/settings";
 import { updateItemSettings } from "./item-settings";
 import {
   createKanban,
   deleteKanban,
   getKanban,
+  type KanbanOrderRights,
   listKanban,
   updateKanban,
 } from "./kanban";
@@ -532,6 +542,27 @@ const scanKanbanRoute = createRoute({
   },
 });
 
+/**
+ * Make and purchase cards start orders: the writer must be able to as well.
+ * A work order also makes a task, so both rights count in its project: the
+ * card's own, or the one the Production settings name.
+ */
+async function kanbanOrderRights(c: Context): Promise<KanbanOrderRights> {
+  return {
+    purchase: await hasWorkspacePermission(c, { purchase_order: ["create"] }),
+    make: async (cardProjectId) => {
+      const needed = { work_order: ["create"], task: ["create"] };
+      const projectId =
+        cardProjectId ??
+        (await loadProductionSettings(db, c.get("workspaceId")))
+          .defaultProjectId;
+      return projectId
+        ? (await probeProjectPermission(c, projectId, needed)) === "ok"
+        : hasWorkspacePermission(c, needed);
+    },
+  };
+}
+
 /** Whoever makes stock create tasks in a project may create one there. */
 async function assertMayCreateTasks(
   c: Context,
@@ -663,6 +694,7 @@ const inventoryStock = apiRouter<Variables>()
       userId: c.get("userId"),
       hiddenProjectIds,
       card,
+      rights: await kanbanOrderRights(c),
     });
     return c.json(await getKanban(workspaceId, id, hiddenProjectIds), 200);
   })
@@ -691,6 +723,7 @@ const inventoryStock = apiRouter<Variables>()
       userId: c.get("userId"),
       hiddenProjectIds,
       patch,
+      rights: await kanbanOrderRights(c),
     });
     return c.json(await getKanban(workspaceId, id, hiddenProjectIds), 200);
   })
@@ -793,4 +826,4 @@ const inventoryStock = apiRouter<Variables>()
     );
   });
 
-export default inventoryStock;
+export default inventoryStock.route("/", handlingUnitRoutes);

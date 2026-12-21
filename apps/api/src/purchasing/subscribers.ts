@@ -15,6 +15,7 @@ const READ_PERMISSION: Record<PurchasingRecordType, Need> = {
   purchase_order: { purchase_order: ["read"] },
   rfq: { rfq: ["read"] },
   supplier_quote: { rfq: ["read"] },
+  supplier_return: { purchase_order: ["read"] },
 };
 
 void subscribeToEvent<PurchasingChangedEvent>(

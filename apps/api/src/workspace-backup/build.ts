@@ -138,7 +138,7 @@ export function exportedColumns(entry: ResolvedEntry): PgColumn[] {
   );
 }
 
-function toArchiveRow(
+export function toArchiveRow(
   record: Record<string, unknown>,
   entry: ResolvedEntry,
   columns: readonly PgColumn[],
@@ -147,6 +147,11 @@ function toArchiveRow(
   for (const column of columns) {
     const property = entry.properties.get(column.name) ?? column.name;
     out[column.name] = encodeValue(record[property] ?? null);
+  }
+  for (const [column, flag] of Object.entries(entry.emptyWhen ?? {})) {
+    const property = entry.properties.get(flag) ?? flag;
+    // Anything but a clear no counts as yes: this keeps a name out.
+    if (record[property] !== false) out[column] = null;
   }
   return out;
 }

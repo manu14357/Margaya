@@ -18,6 +18,9 @@ const READ_PERMISSION: Record<PeopleRecordType, Need> = {
   skill: { skill: ["read"] },
   attendance: { people: ["read"] },
   time_week: { people: ["read"] },
+  contractor: { people: ["read"] },
+  // Readers refetch and see only what the list route allows them.
+  suggestion: { suggestion: ["read"] },
 };
 
 void subscribeToEvent<PeopleChangedEvent>(

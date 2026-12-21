@@ -49,6 +49,8 @@ export const WORK_ORDER_AUDIT_EVENTS: Record<string, Mapper> = {
   [WORK_ORDER_EVENTS.completed]: moved,
   [WORK_ORDER_EVENTS.closed]: moved,
   [WORK_ORDER_EVENTS.cancelled]: moved,
+  // Work sent out commits the workspace to a supplier.
+  [WORK_ORDER_EVENTS.outsideOrdered]: entry("work_order.outside_ordered"),
   "production.settings_updated": async (data) => {
     const workspaceId = str(data.workspaceId);
     if (!workspaceId) return null;

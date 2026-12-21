@@ -6,6 +6,7 @@ import {
   itemTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { followActiveMethod } from "../inspection-plan/method-operations";
 import { recordEvent } from "../record-event";
 import { refreshLines } from "./component-change";
 import { findPath, liveBomEdges } from "./cycle";
@@ -126,6 +127,13 @@ export async function activateMethod(
     .where(eq(itemMethodTable.id, target.id))
     .returning();
   if (!method) throw new HTTPException(404, { message: METHOD_NOT_FOUND });
+
+  // Inspection plans, document links and FMEAs follow the version.
+  await followActiveMethod(tx, {
+    itemId: target.itemId,
+    methodId: target.id,
+    previousMethodId: previous?.id ?? null,
+  });
 
   // A version brought back may still point at versions of its components
   // that were archived since.

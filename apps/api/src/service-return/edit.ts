@@ -27,6 +27,7 @@ import {
   type PostingProblem,
   withSafePosting,
 } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import {
   announceReturn,
   bad,
@@ -39,6 +40,7 @@ import {
   returnHistory,
   text,
 } from "./core";
+import { returnLimitProblems } from "./limits";
 import { assertUnitsFree, prepareLines, type ReturnLineInput } from "./lines";
 import { isOpenReturn } from "./status";
 import { hasDocuments } from "./stock";
@@ -358,7 +360,11 @@ async function overShippedProblems(
 }
 
 export function authorizeReturn(
-  call: ReturnCall & { acknowledgedWarnings?: readonly string[] },
+  call: ReturnCall & {
+    acknowledgedWarnings?: readonly string[];
+    /** May accept going past a return limit (service_return:delete). */
+    mayOverride?: boolean;
+  },
 ): Promise<void> {
   return onReturn(call, "authorize", async (row, lines, context) => {
     const { tx } = context;
@@ -373,6 +379,10 @@ export function authorizeReturn(
         ? [
             ...customerProblems(customer, "commit"),
             ...(await overShippedProblems(tx, row, lines)),
+            ...(await returnLimitProblems(tx, row, lines, {
+              today: await workspaceToday(call.workspaceId, tx),
+              mayOverride: call.mayOverride === true,
+            })),
           ]
         : [],
       call.acknowledgedWarnings,

@@ -7,6 +7,7 @@ import {
   type SalesLineKind,
   userTable,
 } from "../database/schema";
+import { loadTaxCodes } from "../finance/tax-codes";
 import type { Executor } from "../inventory/catalog";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import type { QuoteLineRow, QuoteRow } from "./core";
@@ -25,6 +26,10 @@ export type SnapshotBreak = {
   unitPrice: string;
   discountPercent: string;
   priceSource: string | null;
+  // The pricing rule's trace, carried to the order (never shown to
+  // the customer). Older snapshots have none.
+  pricingRuleId?: string | null;
+  priceTrace?: string | null;
   /** Quantity x price less the discount, rounded to the currency. */
   amount: string;
   leadTimeDays: number | null;
@@ -42,6 +47,11 @@ export type SnapshotLine = {
   noQuote: boolean;
   note: string | null;
   breaks: SnapshotBreak[];
+  // The line's tax code, its label and the rate it kept, so the
+  // totals per code read from the snapshot. Older snapshots have none.
+  taxCodeId?: string | null;
+  taxCode?: string | null;
+  taxRate?: string | null;
 };
 
 export type QuoteSnapshot = {
@@ -62,7 +72,19 @@ export type QuoteSnapshot = {
   shipTo: PostalAddress | null;
   owner: { name: string; email: string } | null;
   lines: SnapshotLine[];
+  /** One unit of the currency in the company currency, as kept. */
+  exchangeRate?: string | null;
 };
+
+/** A line's quantities with its tax code and kept rate, to add up tax. */
+export function taxedBreaks(line: SnapshotLine) {
+  return line.breaks.map((entry) => ({
+    ...entry,
+    taxCodeId: line.taxCodeId ?? null,
+    taxCode: line.taxCode ?? null,
+    taxRate: line.taxRate ?? null,
+  }));
+}
 
 export async function buildQuoteSnapshot(
   executor: Executor,
@@ -96,8 +118,14 @@ export async function buildQuoteSnapshot(
     quote.shipToId,
   ]);
   const { items, units } = await lineNames(executor, lines);
+  const taxCodes = await loadTaxCodes(
+    executor,
+    quote.workspaceId,
+    lines.flatMap((line) => line.taxCodeId ?? []),
+  );
   return {
     version: 1,
+    exchangeRate: quote.exchangeRate,
     number: quote.number,
     revision: quote.revision,
     quoteDate,
@@ -129,6 +157,11 @@ export async function buildQuoteSnapshot(
         unitCode: line.unitId ? (units.get(line.unitId) ?? null) : null,
         noQuote: line.noQuote,
         note: line.note,
+        taxCodeId: line.taxCodeId,
+        taxCode: line.taxCodeId
+          ? (taxCodes.get(line.taxCodeId)?.code ?? null)
+          : null,
+        taxRate: line.taxRate === null ? null : roundDecimal(line.taxRate, 3),
         breaks: line.noQuote
           ? []
           : line.breaks.map((entry) => ({
@@ -137,6 +170,8 @@ export async function buildQuoteSnapshot(
               unitPrice: roundDecimal(entry.unitPrice),
               discountPercent: roundDecimal(entry.discountPercent, 3),
               priceSource: entry.priceSource,
+              pricingRuleId: entry.pricingRuleId,
+              priceTrace: entry.priceTrace,
               amount: breakAmount(entry, quote.currency),
               leadTimeDays: entry.leadTimeDays,
             })),

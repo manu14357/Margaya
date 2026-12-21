@@ -193,10 +193,21 @@ export function orderPdfSpec(input: {
           label: { t: "purchasing:orders.totals.shipping" },
           value: amount(order.shippingCost),
         },
-        {
-          label: { t: "purchasing:orders.totals.tax" },
-          value: amount(order.taxAmount),
-        },
+        // One row per tax code when lines carry codes.
+        ...(order.taxes && order.taxes.length > 0
+          ? order.taxes.map((row) => ({
+              label: {
+                t: "purchasing:taxes.pdfRow" as const,
+                values: { code: row.code, rate: row.rate },
+              },
+              value: amount(row.tax),
+            }))
+          : [
+              {
+                label: { t: "purchasing:orders.totals.tax" as const },
+                value: amount(order.taxAmount),
+              },
+            ]),
         {
           label: { t: "purchasing:orders.totals.total" },
           value: amount(order.total),
@@ -279,6 +290,7 @@ export async function renderOrderPdf(input: {
     locale,
   });
   const bytes = await renderPdf(spec, {
+    workspaceId: workspaceId,
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

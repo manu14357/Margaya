@@ -22,6 +22,7 @@ import { assertNoCycle } from "./cycle";
 import { methodLocked } from "./errors";
 import { resolveLineType } from "./line-type";
 import { lockBomStructure, lockItemMethods, type MethodRow } from "./lock";
+import { copyReworks } from "./rework";
 import {
   ITEM_NOT_FOUND,
   ITEM_RECORD_TYPE,
@@ -151,6 +152,7 @@ export async function copyMethod(
     const rows = sourceOperations.map(({ id, createdAt, updatedAt, ...op }) => {
       const newId = createId();
       operationIds.set(id, newId);
+      // `op` keeps its lineage: plans and document links follow by it.
       return { ...op, id: newId, methodId: method.id };
     });
     await tx.insert(itemMethodOperationTable).values(rows);
@@ -242,6 +244,8 @@ export async function copyMethod(
     );
     await refreshLines(tx, method);
   }
+  // The rework routings go with the new version.
+  await copyReworks(tx, source.id, method.id, operationIds);
 
   await recordEvent(tx, {
     workspaceId: source.workspaceId,

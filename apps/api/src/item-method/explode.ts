@@ -1,4 +1,4 @@
-import { addDecimal, multiplyDecimal } from "@margaya/apps";
+import { addDecimal, divideDecimal, multiplyDecimal } from "@margaya/apps";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
@@ -113,11 +113,15 @@ export function quantityPer(line: {
     : multiplyDecimal(line.quantity, "1");
 }
 
-/** `quantity` with `scrapPercent` added on top. */
+/**
+ * What must be issued so that `quantity` is left after `scrapPercent` is
+ * lost. Work orders and planning count the same way: 10% lost out of 111.1
+ * leaves 100.
+ */
 export function withScrap(quantity: string, scrapPercent: string): string {
-  return multiplyDecimal(
+  return divideDecimal(
     quantity,
-    addDecimal("1", multiplyDecimal(scrapPercent, "0.01", 9), 9),
+    addDecimal("1", multiplyDecimal(scrapPercent, "-0.01", 9), 9),
   );
 }
 

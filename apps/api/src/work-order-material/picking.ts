@@ -130,6 +130,8 @@ export function createPickingList(call: {
   userId: string;
   orderId: string;
   toBinId?: string | null;
+  /** Only this operation's material. */
+  operationId?: string | null;
   idempotencyKey?: string | null;
 }): Promise<PickingResult> {
   return onWorkOrder(call, "picking_list", async (order, context) => {
@@ -195,6 +197,9 @@ export function createPickingList(call: {
     const short: PickingResult["short"] = [];
     const brought = new Map<string, string[]>();
     for (const material of materials) {
+      if (call.operationId && material.operationId !== call.operationId) {
+        continue;
+      }
       const item = items.get(material.itemId);
       let needed = remaining(
         material.requiredQuantity,

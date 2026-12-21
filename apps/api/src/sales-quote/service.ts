@@ -12,6 +12,7 @@ import {
   salesQuoteTable,
   workspaceUserTable,
 } from "../database/schema";
+import { documentExchangeRate } from "../finance/sales-tax";
 import type { Executor } from "../inventory/catalog";
 import { linkRecordToTask } from "../record-link/service";
 import { takeNextNumber } from "../sales/platform";
@@ -227,6 +228,13 @@ export async function createSalesQuote(
       ownerId: input.ownerId ?? userId ?? customer.ownerId,
       expiresOn: input.expiresOn ?? null,
       currency,
+      // Today's rate to the company currency, kept with the quote.
+      exchangeRate: await documentExchangeRate(
+        tx,
+        workspaceId,
+        currency,
+        today,
+      ),
       taxPercent: input.taxPercent ?? customer.taxPercent,
       terms: text(
         input.terms === undefined ? settings.quoteTerms : input.terms,

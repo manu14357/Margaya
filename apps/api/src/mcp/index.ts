@@ -9,13 +9,19 @@ import { type Context, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../auth";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
+import { clientIp } from "../public-board/limits";
 import { isDeviceSessionToken } from "../shared-device/tokens";
 import {
   isMcpCredential,
   isMcpOAuthToken,
   MCP_ACCESS_TOKEN_PREFIX,
 } from "../utils/mcp-oauth-token";
+import { createRateLimiter } from "../utils/rate-limit";
 import { verifyApiKey } from "../utils/verify-api-key";
+import {
+  isOAuthAppClientId,
+  verifyOAuthAppSecret,
+} from "../workspace-security/oauth-apps";
 import { mcpToolAnnotations } from "./annotations";
 import {
   beginMcpAuthorization,
@@ -526,6 +532,67 @@ async function oauthParams(
   }
 }
 
+/**
+ * The request's parameters with the client's credentials from HTTP Basic
+ * (RFC 6749 section 2.3.1), when sent that way. Null when the header and the
+ * body name different clients.
+ */
+function withClientCredentials(
+  params: Record<string, unknown>,
+  authorization: string | undefined,
+): Record<string, unknown> | null {
+  const match = authorization?.match(/^Basic\s+([A-Za-z0-9+/=]+)$/i);
+  if (!match?.[1]) return params;
+  let id: string;
+  let secret: string;
+  try {
+    const decoded = Buffer.from(match[1], "base64").toString("utf8");
+    const colon = decoded.indexOf(":");
+    if (colon < 0) return null;
+    id = decodeURIComponent(decoded.slice(0, colon));
+    secret = decodeURIComponent(decoded.slice(colon + 1));
+  } catch {
+    return null;
+  }
+  if (params.client_id !== undefined && params.client_id !== id) return null;
+  return { ...params, client_id: id, client_secret: secret };
+}
+
+const appTokenRequests = createRateLimiter({
+  name: "oauth-app-token-ip",
+  windowSeconds: 60,
+  max: 60,
+});
+
+/**
+ * For a workspace OAuth app (workspace-security/oauth-apps.ts): a 401
+ * invalid_client unless the request carries the app's current secret, or a
+ * 429 past the per-address limit. Null for every other client.
+ */
+async function refuseAppClient(
+  c: Context,
+  clientId: string,
+  secret: unknown,
+): Promise<Response | null> {
+  if (!isOAuthAppClientId(clientId)) return null;
+  const decision = await appTokenRequests.consume(clientIp(c));
+  if (decision && !decision.allowed) {
+    return c.json({ error: "temporarily_unavailable" }, 429, {
+      ...NO_STORE,
+      "Retry-After": String(decision.retryAfter),
+    });
+  }
+  if (
+    !(await verifyOAuthAppSecret(
+      clientId,
+      typeof secret === "string" ? secret : undefined,
+    ))
+  ) {
+    return c.json({ error: "invalid_client" }, 401, NO_STORE);
+  }
+  return null;
+}
+
 function isText(value: unknown, max: number): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= max;
 }
@@ -544,7 +611,9 @@ function tokenResponse(tokens: IssuedTokens) {
 }
 
 mcp.post("/mcp/token", async (c) => {
-  const params = await oauthParams(c);
+  const body = await oauthParams(c);
+  if (!body) return c.json({ error: "invalid_request" }, 400, NO_STORE);
+  const params = withClientCredentials(body, c.req.header("authorization"));
   if (!params) return c.json({ error: "invalid_request" }, 400, NO_STORE);
 
   const { grant_type, client_id, resource } = params;
@@ -552,6 +621,9 @@ mcp.post("/mcp/token", async (c) => {
   if (!isText(client_id, 2048)) {
     return c.json({ error: "invalid_request" }, 400, NO_STORE);
   }
+  // A workspace's OAuth app is a confidential client: its secret, every time.
+  const appRefusal = await refuseAppClient(c, client_id, params.client_secret);
+  if (appRefusal) return appRefusal;
   // RFC 8707: a named resource must be one of Margaya's.
   if (
     resource !== undefined &&
@@ -604,7 +676,10 @@ mcp.post("/mcp/token", async (c) => {
 // RFC 7009. Revoking either token of a connection ends the connection. An
 // unknown token, or one of another client, answers 200 as well.
 mcp.post("/mcp/revoke", async (c) => {
-  const params = await oauthParams(c);
+  const body = await oauthParams(c);
+  const params = body
+    ? withClientCredentials(body, c.req.header("authorization"))
+    : null;
   if (
     !params ||
     !isText(params.token, 256) ||
@@ -612,6 +687,12 @@ mcp.post("/mcp/revoke", async (c) => {
   ) {
     return c.json({ error: "invalid_request" }, 400, NO_STORE);
   }
+  const appRefusal = await refuseAppClient(
+    c,
+    params.client_id,
+    params.client_secret,
+  );
+  if (appRefusal) return appRefusal;
   await revokeMcpToken(params.token, params.client_id);
   return c.body(null, 200, NO_STORE);
 });

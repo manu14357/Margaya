@@ -1,4 +1,5 @@
 import { subscribeToEvent } from "../events";
+import { hintRecordReaders } from "../ws/record-hints";
 import { enqueueWorkspaceTrigger } from "./engine";
 import { orderImpact, type TriggerHit } from "./triggers";
 
@@ -327,5 +328,28 @@ for (const [event, type] of [
 ] as const) {
   subscribeToEvent<Data>(event, async (data) => {
     queue(hit(data, { type, recordType: "time_week" }, "weekId"));
+  });
+}
+
+// The Automation screens stay live. Rule changes, runs and a rule
+// turning itself off tell the people who may manage rules; the hint names
+// the rule only, never a record or a step's result.
+for (const type of [
+  "workspace_automation.rule_changed",
+  "workspace_automation.run_logged",
+  "workspace_automation.rule_turned_off",
+]) {
+  subscribeToEvent<Data>(type, async (data) => {
+    const workspaceId = str(data.workspaceId);
+    if (!workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId,
+        type: "AUTOMATION_CHANGED",
+        recordType: "workspace_automation_rule",
+        recordId: str(data.ruleId),
+      },
+      { workspace: ["manage_settings"] },
+    );
   });
 }

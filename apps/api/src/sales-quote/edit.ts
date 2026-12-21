@@ -1,6 +1,11 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  changesPrice,
+  configurationsOf,
+  unlinkConfiguration,
+} from "../configurator/uses";
 import {
   assertCustomerParts,
   customerPartNumbers,
@@ -13,6 +18,8 @@ import {
   salesQuoteLineTable,
   salesQuoteTable,
 } from "../database/schema";
+import { MARKUP_PRICE } from "../finance/pricing-math";
+import { documentExchangeRate } from "../finance/sales-tax";
 import type { Executor } from "../inventory/catalog";
 import { isValidDateString } from "../utils/calendar-date";
 import { assertPreflight, type Transaction } from "../utils/posting";
@@ -29,6 +36,7 @@ import {
   quoteHistory,
 } from "./core";
 import {
+  configuredBreakPrice,
   costOfItems,
   type PreparedQuoteLine,
   prepareQuoteLine,
@@ -100,10 +108,22 @@ async function repriceListed(
   const listed = lines.flatMap((line) =>
     line.itemId
       ? line.breaks
-          .filter((entry) => entry.priceSource !== MANUAL_PRICE)
-          .map((entry) => ({ entry, itemId: line.itemId as string }))
+          .filter(
+            (entry) =>
+              entry.priceSource !== MANUAL_PRICE &&
+              entry.priceSource !== MARKUP_PRICE,
+          )
+          .map((entry) => ({
+            entry,
+            itemId: line.itemId as string,
+            lineId: line.id,
+          }))
       : [],
   );
+  // The options chosen on a line change its list price.
+  const configurations = await configurationsOf(tx, "sales_quote_line", [
+    ...new Set(listed.map(({ lineId }) => lineId)),
+  ]);
   const prices = await pricesFor(tx, {
     workspaceId: pricing.workspaceId,
     customer: pricing.customer,
@@ -116,20 +136,34 @@ async function repriceListed(
     })),
   });
   let changed = 0;
-  for (const { entry } of listed) {
+  for (const { entry, itemId, lineId } of listed) {
     const price = prices.get(entry.id) ?? null;
-    const unitPrice = price?.unitPrice ?? "0";
-    const priceSource = price?.source ?? null;
+    const configuration = configurations.get(lineId);
+    const { unitPrice, priceSource, pricingRuleId, priceTrace } =
+      configuration?.itemId === itemId && changesPrice(configuration)
+        ? configuredBreakPrice(
+            configuration,
+            pricing.currency,
+            price?.unitPrice,
+          )
+        : {
+            unitPrice: price?.unitPrice ?? "0",
+            priceSource: price?.source ?? null,
+            pricingRuleId: price?.pricingRuleId ?? null,
+            priceTrace: price?.priceTrace ?? null,
+          };
     if (
       compareDecimal(unitPrice, entry.unitPrice) === 0 &&
-      priceSource === entry.priceSource
+      priceSource === entry.priceSource &&
+      pricingRuleId === entry.pricingRuleId &&
+      priceTrace === entry.priceTrace
     ) {
       continue;
     }
     changed += 1;
     await tx
       .update(salesQuoteBreakTable)
-      .set({ unitPrice, priceSource })
+      .set({ unitPrice, priceSource, pricingRuleId, priceTrace })
       .where(eq(salesQuoteBreakTable.id, entry.id));
   }
   return changed;
@@ -150,6 +184,16 @@ async function refreshCosts(
     itemIds,
     pricing.currency,
   );
+  // A cost rolled up per quantity was in the old currency too.
+  const breakIds = always
+    ? lines.flatMap((line) => line.breaks.map((entry) => entry.id))
+    : [];
+  if (breakIds.length > 0) {
+    await tx
+      .update(salesQuoteBreakTable)
+      .set({ unitCost: null, costBreakdown: null })
+      .where(inArray(salesQuoteBreakTable.id, breakIds));
+  }
   for (const line of lines) {
     const unitCost = line.itemId ? (costs.get(line.itemId) ?? null) : null;
     if (!always && (unitCost === null || line.unitCost !== null)) continue;
@@ -234,6 +278,17 @@ export async function updateQuote(
       .update(salesQuoteTable)
       .set({
         ...Object.fromEntries(changed.map((field) => [field, set[field]])),
+        // A new currency keeps today's rate to the company currency.
+        ...(currency !== quote.currency
+          ? {
+              exchangeRate: await documentExchangeRate(
+                tx,
+                quote.workspaceId,
+                currency,
+                today,
+              ),
+            }
+          : {}),
         updatedBy: userId,
         updatedAt: new Date(),
       })
@@ -355,6 +410,10 @@ export async function updateQuoteLine(
       .update(salesQuoteLineTable)
       .set({ ...values, updatedAt: new Date() })
       .where(eq(salesQuoteLineTable.id, line.id));
+    // Another item has other options.
+    if (values.itemId !== line.itemId) {
+      await unlinkConfiguration(tx, "sales_quote_line", line.id);
+    }
     await writeBreaks(tx, line, breaks, line.breaks);
     await touch(tx, quote, call.userId);
     await quoteHistory(tx, quote, "line_updated", call.userId, {

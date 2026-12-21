@@ -205,7 +205,15 @@ describe("stock ledger", () => {
     expect(await balance(itemId, null)).toBe("1");
     expect(
       await stockLevels(db, { workspaceId: s.workspaceId, itemIds: [itemId] }),
-    ).toEqual([{ itemId, siteId: s.siteId, onHand: "15.5", available: "11" }]);
+    ).toEqual([
+      {
+        itemId,
+        siteId: s.siteId,
+        onHand: "15.5",
+        available: "11",
+        expired: "0",
+      },
+    ]);
     expect(await repairBalances()).toBe(0);
     await db
       .update(inventoryBalanceTable)

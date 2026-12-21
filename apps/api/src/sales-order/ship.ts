@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { customerProblems, loadCustomer } from "../customer/service";
 import db from "../database";
 import { salesOrderLineTable, salesOrderTable } from "../database/schema";
+import { dropShipOutstanding } from "../drop-ship/service";
 import { loadStockItems, stockItemLabel } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
 import {
@@ -84,6 +85,11 @@ export async function shipOrder(
       );
 
       const problems: PostingProblem[] = customerProblems(customer, "commit");
+      // What a supplier still ships straight to the customer.
+      const dropShipping = await dropShipOutstanding(
+        tx,
+        call.lines.map((entry) => entry.lineId),
+      );
       const leaving = new Map<string, string>();
       const posted = [];
       for (const [index, entry] of call.lines.entries()) {
@@ -120,7 +126,10 @@ export async function shipOrder(
           // Two entries of one line are counted together there.
           limit: {
             ordered: line.quantity,
-            alreadyPosted: line.shippedQuantity,
+            alreadyPosted: addDecimal(
+              line.shippedQuantity,
+              dropShipping.get(line.id) ?? "0",
+            ),
           },
         });
       }

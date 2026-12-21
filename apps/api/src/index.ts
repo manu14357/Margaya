@@ -68,6 +68,7 @@ import column from "./column";
 import comment from "./comment";
 import companyProfile from "./company-profile";
 import config from "./config";
+import configurator from "./configurator";
 import costing from "./costing";
 import customField from "./custom-field";
 import customer from "./customer";
@@ -87,6 +88,7 @@ import externalLink from "./external-link";
 import favorite from "./favorite";
 import feedback from "./feedback";
 import feedbackAdmin from "./feedback/admin";
+import finance from "./finance";
 import genericWebhookIntegration from "./generic-webhook-integration";
 import giteaIntegration, { handleGiteaWebhookRoute } from "./gitea-integration";
 import githubIntegration, {
@@ -172,8 +174,10 @@ import pageJournal from "./page-journal";
 import pageTag from "./page-tag";
 import recordPdf from "./pdf";
 import people from "./people";
+import planning from "./planning";
 import { initializePlugins } from "./plugins";
 import { migrateGitHubIntegration } from "./plugins/github/migration";
+import printing from "./printing";
 import productionFloor from "./production-floor";
 import project from "./project";
 import projectAutomation from "./project-automation";
@@ -218,10 +222,12 @@ import serviceReturn from "./service-return";
 import serviceUnit from "./service-unit";
 import shareLink from "./share-link";
 import publicSupplier from "./share-link/public";
+import signature from "./signature";
 import site from "./site";
 import skill from "./skill";
 import supplier from "./supplier";
 import timeWeek from "./time-week";
+import training from "./training";
 import trash from "./trash";
 import unit from "./unit";
 import wallboard, { wallboardScreen } from "./wallboard";
@@ -1447,6 +1453,12 @@ export function createApp() {
   const calendarApi = api.route("/scheduling", calendar);
   const scheduleApi = api.route("/scheduling", schedule);
   const machineSignalApi = api.route("/machine-signals", machineSignal);
+  const planningApi = api.route("/planning", planning);
+  const financeApi = api.route("/finance", finance);
+  const trainingApi = api.route("/training", training);
+  const configuratorApi = api.route("/configurator", configurator);
+  const printingApi = api.route("/printing", printing);
+  const signatureApi = api.route("/signatures", signature);
   const pageApi = api.route("/page", page);
   const pageTagApi = api.route("/page-tag", pageTag);
   const pageCollectionApi = api.route("/page-collection", pageCollection);
@@ -1776,6 +1788,12 @@ export function createApp() {
     calendarApi,
     scheduleApi,
     machineSignalApi,
+    planningApi,
+    financeApi,
+    trainingApi,
+    configuratorApi,
+    printingApi,
+    signatureApi,
     pageApi,
     pageTagApi,
     pageCollectionApi,
@@ -2103,6 +2121,12 @@ const {
   calendarApi,
   scheduleApi,
   machineSignalApi,
+  planningApi,
+  financeApi,
+  trainingApi,
+  configuratorApi,
+  printingApi,
+  signatureApi,
   pageApi,
   pageTagApi,
   pageCollectionApi,
@@ -2282,6 +2306,12 @@ export type AppType =
   | typeof calendarApi
   | typeof scheduleApi
   | typeof machineSignalApi
+  | typeof planningApi
+  | typeof financeApi
+  | typeof trainingApi
+  | typeof configuratorApi
+  | typeof printingApi
+  | typeof signatureApi
   | typeof pageApi
   | typeof pageTagApi
   | typeof pageCollectionApi

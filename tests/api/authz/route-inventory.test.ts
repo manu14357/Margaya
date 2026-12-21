@@ -117,6 +117,10 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   ],
   ["/api/slack-app/links*", "requireUserSession; the caller's own Slack links"],
   [
+    "/api/signatures/me/image*",
+    "requireUserSession; the caller's own signature picture",
+  ],
+  [
     "DELETE /api/calendar-feed/:id",
     "requireUserSession; the caller's own feed",
   ],
@@ -161,6 +165,10 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   ],
   ["GET /api/workspace/:workspaceId/sites", "Reference data"],
   ["GET /api/workspace/:workspaceId/units", "Reference data"],
+  [
+    "GET /api/signatures/workspace/:workspaceId/settings",
+    "Which steps ask for a signature, so every member's screen can ask",
+  ],
   ["GET /api/ai/availability", "Whether AI is on; no settings"],
   [
     "GET /api/ai/agents",
@@ -304,6 +312,10 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
 
   // --- App records: the record type decides the right (app-record/access.ts) -
   [
+    "GET /api/signatures/workspace/:workspaceId/records/:recordType/:recordId",
+    "assertRecordAccess: the record type's read permission, app on, project visible",
+  ],
+  [
     "/api/workspace/:workspaceId/records/*",
     "assertRecordAccess: the record type's read or update permission, app on, project visible",
   ],
@@ -374,6 +386,14 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
     "requireLotChoice (lot:read, stock:read/move/count or work_order:read)",
   ],
   [
+    "GET /api/production/:workspaceId/material-requests",
+    "work_order:read or stock:read in the handler; hidden projects left out",
+  ],
+  [
+    "POST /api/production/:workspaceId/material-requests/:requestId/cancel",
+    "stock:move, or work_order:report for the asker's own request (handler); hidden projects answer 404",
+  ],
+  [
     "GET /api/people/:workspaceId/people/:userId",
     "ownOrPeopleRead: the person, or people:read",
   ],
@@ -404,6 +424,26 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   [
     "PUT /api/people/:workspaceId/work-center-shifts/:workCenterId",
     "peopleOrCalendar (people:update or calendar:manage)",
+  ],
+  [
+    "GET /api/training/:workspaceId/my",
+    "keyMayTrain; a member's own assignments only (training/learner.ts)",
+  ],
+  [
+    "GET /api/training/:workspaceId/my/:assignmentId",
+    "keyMayTrain; the caller's own assignment, else 404 (training/learner.ts)",
+  ],
+  [
+    "POST /api/training/:workspaceId/my/:assignmentId/attempts",
+    "keyMayTrain; the caller's own assignment, else 404 (training/learner.ts)",
+  ],
+  [
+    "POST /api/training/:workspaceId/my/:assignmentId/read",
+    "keyMayTrain; the caller's own assignment, else 404 (training/learner.ts)",
+  ],
+  [
+    "GET /api/training/:workspaceId/people/:userId/completions",
+    "ownOrAssign: the person, or training:assign",
   ],
 ];
 

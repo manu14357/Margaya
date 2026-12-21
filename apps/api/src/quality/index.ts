@@ -2,7 +2,10 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { registerItemAccess } from "../asset-register/access";
 import type { ItemRow } from "../asset-register/service";
+import controlledDocuments from "../controlled-document";
 import { taskCreateProbe } from "../inspection";
+import inspectionLots from "../inspection-lot";
+import inspectionPlans from "../inspection-plan";
 import { assertItemsAppOn } from "../item/platform";
 import { LOTS_APP_KEY } from "../lot/types";
 import {
@@ -17,6 +20,8 @@ import {
   isWorkspaceGuest,
   requestHiddenProjectIds,
 } from "../project/visibility";
+import risks from "../risk";
+import supplierQuality from "../supplier-quality";
 import { lockedTaskIds } from "../task-approval/guards";
 import { preflightResponses } from "../utils/posting/preflight";
 import {
@@ -30,6 +35,7 @@ import {
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { assertWorkspaceAppEnabled } from "../workspace-app/gate";
 import { type IssueRow, issueAccess, issueTypeAccess } from "./access";
+import qualityAnalysis from "./analysis-routes";
 import { qualityDashboard } from "./dashboard";
 import {
   gaugeDetail,
@@ -1262,4 +1268,12 @@ async function assertTaskWritable(c: Context, taskId: string) {
   );
 }
 
-export default quality;
+// Quality II: each part keeps its own router; mounting them here
+// keeps every path under /api/quality and in the typed client.
+export default quality
+  .route("/", inspectionPlans)
+  .route("/", inspectionLots)
+  .route("/", controlledDocuments)
+  .route("/", risks)
+  .route("/", supplierQuality)
+  .route("/", qualityAnalysis);

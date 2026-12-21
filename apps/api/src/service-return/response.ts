@@ -88,6 +88,18 @@ const lineSchema = z
       .openapi({
         description: "The repair job, when the caller may see its project.",
       }),
+    creditNote: z
+      .object({ id: z.string(), number: z.string(), status: z.string() })
+      .nullable()
+      .openapi({
+        description: "The credit note it made. Needs sales_invoice:read.",
+      }),
+    replacementOrder: z
+      .object({ id: z.string(), number: z.string(), status: z.string() })
+      .nullable()
+      .openapi({
+        description: "The replacement order it made. Needs sales_order:read.",
+      }),
     onHold: z.string().openapi({
       description: "How much of it is on hold in stock; 0 with Inventory off.",
     }),
@@ -121,6 +133,12 @@ export const returnDetailSchema = returnSummarySchema
     receivedBy: person,
     closedBy: person,
     lines: z.array(lineSchema),
+    salesActions: z
+      .array(z.enum(["credit_note", "replacement_order"]))
+      .openapi({
+        description:
+          "What the caller may make in Sales now: a credit note for lines decided Credit, an order for lines decided Replace.",
+      }),
     documents: z
       .array(
         z.object({

@@ -37,6 +37,14 @@ export async function sendEmailChangedEmail(
   return undefined;
 }
 
+export async function sendPasskeyAddedEmail(
+  _to: string,
+  _subject: string,
+  _data: unknown,
+): Promise<void> {
+  return undefined;
+}
+
 export async function sendPasswordResetEmail(
   _to: string,
   _subject: string,
@@ -107,7 +115,25 @@ export async function sendIntakeReporterEmail(
   return { success: true };
 }
 
+export { supplierPortalInviteSubject } from "../../../packages/email/src/templates/supplier-portal-invite";
 export { supplierQuoteRequestSubject } from "../../../packages/email/src/templates/supplier-quote-request";
+
+/** Every supplier portal invite "sent" in this run, oldest first. */
+export const sentSupplierPortalInviteEmails: Array<{
+  to: string;
+  subject: string;
+  data: Record<string, unknown>;
+}> = [];
+
+export async function sendSupplierPortalInviteEmail(
+  to: string,
+  subject: string,
+  data: Record<string, unknown>,
+): Promise<EmailResult> {
+  if (!smtpConfigured) return { success: false, reason: "SMTP_NOT_CONFIGURED" };
+  sentSupplierPortalInviteEmails.push({ to, subject, data });
+  return { success: true };
+}
 
 /** Every quote request "sent" to a supplier in this run, oldest first. */
 export const sentSupplierQuoteRequestEmails: Array<{

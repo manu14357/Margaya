@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import db from "../database";
 import {
   apiRouter,
   type BaseVariables,
@@ -16,9 +17,17 @@ import {
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { loadQuoteLines, lockQuote } from "./core";
+import { loadQuote, loadQuoteLines, lockQuote } from "./core";
 import "./records";
-import { chooseWinners, orderQuote, orderRfq, saveQuotePrices } from "./orders";
+import { previewSupplierPrices } from "../supplier/lookup";
+import { supplierPriceChangesSchema } from "../supplier/response";
+import {
+  chooseWinners,
+  orderQuote,
+  orderRfq,
+  quotePriceInputs,
+  saveQuotePrices,
+} from "./orders";
 import "./pdf";
 import {
   addQuoteLine,
@@ -639,6 +648,22 @@ const savePricesRoute = createRoute({
   },
 });
 
+const previewPricesRoute = createRoute({
+  method: "get",
+  operationId: "previewSupplierQuotePrices",
+  path: "/{workspaceId}/quotes/{quoteId}/prices",
+  tags: TAGS,
+  summary: "Preview a quote's prices against the supplier's items",
+  description:
+    "What saving the quote's prices would change: each price break and lead time, old and new. Writes nothing. Needs supplier:update as well.",
+  middleware: needs({ rfq: ["update"], supplier: ["update"] }),
+  request: { params: quoteParam },
+  responses: {
+    200: jsonResponse("The changes", supplierPriceChangesSchema),
+    ...quoteRefusals,
+  },
+});
+
 const rfq = apiRouter<Variables>()
   .openapi(listRfqsRoute, async (c) =>
     c.json(await listRfqs(c.get("workspaceId"), c.req.valid("query")), 200),
@@ -852,6 +877,18 @@ const rfq = apiRouter<Variables>()
     if (body.savePrices) await assertSavesPrices(c);
     const { orders } = await orderQuote({ ...actorOf(c), quoteId, ...body });
     return c.json({ orders }, 200);
+  })
+  .openapi(previewPricesRoute, async (c) => {
+    const { quoteId } = c.req.valid("param");
+    await assertPrices(c);
+    const workspaceId = c.get("workspaceId");
+    const quote = await loadQuote(db, workspaceId, quoteId);
+    const lines = await loadQuoteLines(db, [quote.id]);
+    const changes = await previewSupplierPrices(
+      db,
+      quotePriceInputs(quote, lines),
+    );
+    return c.json({ changes }, 200);
   })
   .openapi(savePricesRoute, async (c) => {
     const { quoteId } = c.req.valid("param");

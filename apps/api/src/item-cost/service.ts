@@ -17,6 +17,7 @@ import {
   itemTable,
   workspaceCompanyProfileTable,
 } from "../database/schema";
+import { setReceiptLayerCost } from "../finance/fifo";
 import { publishItemEvent } from "../item/items";
 import { writeItemHistory } from "../item/platform";
 import type { PostingContext, Transaction } from "../utils/posting";
@@ -250,6 +251,8 @@ async function recordReceiptCost(
 ): Promise<void> {
   const { tx } = context;
   const unitCost = checkedCost(input.unitCost);
+  // The receipt's own price on its first-in-first-out layers.
+  await setReceiptLayerCost(tx, { ...input, unitCost, source });
   if (input.currency !== (await companyCurrency(tx, input.workspaceId))) return;
   const locked = await lockItem(tx, input.workspaceId, input.itemId);
   if (!locked || locked.cost?.locked) return;

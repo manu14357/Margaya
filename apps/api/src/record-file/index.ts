@@ -5,6 +5,8 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { assertRecordAccess } from "../app-record/access";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
+import { fileInForce } from "../controlled-document/body";
+import { CONTROLLED_DOCUMENT_RECORD_TYPE } from "../controlled-document/types";
 import { publishEvent } from "../events";
 import { requeueModel } from "../model-conversion/queue";
 import { convertsFile } from "../model-conversion/settings";
@@ -324,6 +326,10 @@ async function openOnDevice(c: Context, row: RecordFileRow) {
   if (!c.get("apiKey")?.sharedDevice) return true;
   if (row.recordType === WORK_INSTRUCTION_RECORD_TYPE) {
     return stepFileInWork(row.recordId, row.id);
+  }
+  // The floor's documents: the text in force, no draft and no other file.
+  if (row.recordType === CONTROLLED_DOCUMENT_RECORD_TYPE) {
+    return fileInForce(row.recordId, row.id);
   }
   return deviceOpensFilesOf(row.recordType);
 }

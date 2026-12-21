@@ -2,7 +2,11 @@ import { and, eq, gt } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
-import { accountTable, verificationTable } from "../database/schema";
+import {
+  accountTable,
+  sessionTable,
+  verificationTable,
+} from "../database/schema";
 import { enforceRateLimits } from "../utils/rate-limit";
 import { verifyPassword } from "../utils/verify-password";
 import { recordInstanceAudit } from "./audit";
@@ -12,7 +16,8 @@ import { reauthLimiter } from "./limits";
 // window, or a password confirmed within it. The confirmation is stored per
 // session in Better Auth's verification table, so it holds across API
 // instances and ends with the session. Admins without a password (social,
-// OIDC, email codes) confirm by signing in again.
+// OIDC, email codes) confirm by signing in again. Adding or removing a
+// passkey (utils/account-security-hooks.ts) asks everyone for the same.
 
 export const REAUTH_WINDOW_MS = 10 * 60 * 1000;
 export const REAUTH_REQUIRED = "REAUTH_REQUIRED";
@@ -71,9 +76,10 @@ export async function requireRecentAuth(c: Context, next: Next) {
 
 /**
  * Confirms the caller's password and opens the window for this session.
- * Five attempts a minute per admin.
+ * Five attempts a minute per person. Never for an impersonated session: the
+ * person behind it is someone else.
  */
-export async function confirmAdminPassword({
+export async function confirmOwnPassword({
   userId,
   sessionId,
   password,
@@ -83,6 +89,16 @@ export async function confirmAdminPassword({
   password: string;
 }) {
   await enforceRateLimits([[reauthLimiter, userId]]);
+  const [session] = await db
+    .select({ impersonatedBy: sessionTable.impersonatedBy })
+    .from(sessionTable)
+    .where(and(eq(sessionTable.id, sessionId), eq(sessionTable.userId, userId)))
+    .limit(1);
+  if (!session || session.impersonatedBy) {
+    throw new HTTPException(403, {
+      message: "Only the person who signed in can confirm their password",
+    });
+  }
   const [credential] = await db
     .select({ password: accountTable.password })
     .from(accountTable)
@@ -121,6 +137,16 @@ export async function confirmAdminPassword({
       expiresAt,
     });
   });
-  await recordInstanceAudit({ action: "instance.reauthenticated" });
   return { reauthenticatedUntil: expiresAt.toISOString() };
+}
+
+/** The same for an instance admin, with an entry in the audit trail. */
+export async function confirmAdminPassword(input: {
+  userId: string;
+  sessionId: string;
+  password: string;
+}) {
+  const result = await confirmOwnPassword(input);
+  await recordInstanceAudit({ action: "instance.reauthenticated" });
+  return result;
 }

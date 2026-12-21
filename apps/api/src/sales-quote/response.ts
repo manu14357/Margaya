@@ -1,4 +1,5 @@
 import { SALES_QUOTE_STATUSES } from "../database/schema";
+import { companyTotalFields, salesTaxRowsField } from "../finance/sales-tax";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField } from "../utils/posting";
 import { COMPARED_FIELDS, COMPARED_LINE_FIELDS } from "./compare";
@@ -75,6 +76,12 @@ export const quoteLineSchema = z
     noQuote: z.boolean(),
     noQuoteReason: named.nullable(),
     unitCost: cost,
+    taxCodeId: z.string().nullable(),
+    taxCode: z.string().nullable(),
+    taxRate: z.string().nullable().openapi({
+      description:
+        "The copy of the code's rate the line keeps; null: the quote's percent.",
+    }),
     note: z.string().nullable(),
     internalNote: z.string().nullable(),
     acceptedBreakId: z.string().nullable().openapi({
@@ -88,7 +95,26 @@ export const quoteLineSchema = z
         discountPercent: z.string().nullable(),
         amount: money,
         priceSource: z.string().nullable().openapi({
-          description: "manual, or the name of the price list.",
+          description:
+            "manual, markup, the name of the price list, or the name of the pricing rule.",
+        }),
+        priceTrace: z.string().nullable().openapi({
+          description:
+            'How a pricing rule made the price, as JSON: {"kind":"price","rule"} or {"kind":"discount","rule","percent","list"}. Null: no rule.',
+        }),
+        unitCost: cost.openapi({
+          description: "The cost rolled up at this quantity (cost:read).",
+        }),
+        costBreakdown: z
+          .object({
+            material: z.string(),
+            operations: z.string(),
+            outside: z.string(),
+          })
+          .nullable()
+          .openapi({ description: "Per unit, in the quote's currency." }),
+        markupPercent: cost.openapi({
+          description: "The markup that gave the price (cost:read).",
         }),
         priced: z.boolean().openapi({
           description: "False: nobody gave it a price yet.",
@@ -130,6 +156,12 @@ export const quoteSchema = z
     subtotal: money,
     taxAmount: money,
     total: money,
+    taxes: salesTaxRowsField,
+    ...companyTotalFields,
+    exchangeRate: z.string().nullable().openapi({
+      description:
+        "One unit of the quote's currency in the company currency, kept when the quote was made; null for the company currency or with no rate.",
+    }),
     totalFrom: z.boolean(),
     cost,
     marginPercent: cost,

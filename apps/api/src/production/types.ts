@@ -9,10 +9,15 @@ export const PRODUCTION_APP_KEY = "production" as const;
  */
 export const WORK_ORDER_RECORD_TYPE = "work_order" as const;
 export const WORK_INSTRUCTION_RECORD_TYPE = "work_instruction" as const;
+// Operation batches and the floor's material requests.
+export const OPERATION_BATCH_RECORD_TYPE = "operation_batch" as const;
+export const MATERIAL_REQUEST_RECORD_TYPE = "material_request" as const;
 
 export type ProductionRecordType =
   | typeof WORK_ORDER_RECORD_TYPE
-  | typeof WORK_INSTRUCTION_RECORD_TYPE;
+  | typeof WORK_INSTRUCTION_RECORD_TYPE
+  | typeof OPERATION_BATCH_RECORD_TYPE
+  | typeof MATERIAL_REQUEST_RECORD_TYPE;
 
 /**
  * Published after any change that open Production screens show; ids only,
@@ -43,6 +48,9 @@ export const WORK_ORDER_EVENTS = {
   operationPaused: "work_order.operation_paused",
   operationFinished: "work_order.operation_finished",
   operationReported: "work_order.operation_reported",
+  // Outside processing. The pieces and the supplier; never a price.
+  outsideOrdered: "work_order.outside_ordered",
+  outsideReceived: "work_order.outside_received",
 } as const;
 export type WorkOrderEventName =
   (typeof WORK_ORDER_EVENTS)[keyof typeof WORK_ORDER_EVENTS];
@@ -62,4 +70,38 @@ export type WorkOrderEvent = {
     quantity: string;
     reason: string | null;
   };
+  /** Outside processing; never a price. */
+  outside?: {
+    id: string;
+    supplier: string;
+    quantity: string;
+    receivedQuantity: string;
+    purchaseOrderNumber: string | null;
+  };
+};
+
+/**
+ * Operation batches and material requests. Ids, numbers and statuses;
+ * the webhook catalogue leaves them out (the orders' own events carry the
+ * work), the realtime hint and the audit trail take them.
+ */
+export const OPERATION_BATCH_EVENTS = {
+  created: "operation_batch.created",
+  started: "operation_batch.started",
+  finished: "operation_batch.finished",
+  cancelled: "operation_batch.cancelled",
+} as const;
+export const MATERIAL_REQUEST_EVENTS = {
+  created: "material_request.created",
+  delivered: "material_request.delivered",
+  cancelled: "material_request.cancelled",
+} as const;
+export type ProductionRecordEvent = {
+  workspaceId: string;
+  recordId: string;
+  number: string;
+  status: string;
+  userId: string | null;
+  /** The orders it touches: who can't see one hears nothing of it. */
+  projectIds: string[];
 };

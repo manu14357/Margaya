@@ -8,6 +8,11 @@ import {
 import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  configurationOf,
+  configureNewOrder,
+  reapplyConfiguredOrder,
+} from "../configurator/configure";
+import {
   itemTable,
   projectTable,
   taskTable,
@@ -285,6 +290,7 @@ export async function copyMethodAgain(call: OrderCall): Promise<void> {
         methodCopiedAt: method ? new Date() : null,
       })
       .where(eq(workOrderTable.id, order.id));
+    await reapplyConfiguredOrder(context, order);
     await orderHistory(context, order, call.userId, "method_copied", {
       version: method?.version ?? null,
     });
@@ -319,7 +325,10 @@ export async function creating<Result>(
   return result;
 }
 
-/** A new draft like this order, with the item's method as it is now. */
+/**
+ * A new draft like this order, with the item's method as it is now, or with
+ * the same chosen options when it has some.
+ */
 export function duplicateOrder(
   call: Omit<OrderCall, "orderId"> & {
     order: WorkOrderRow;
@@ -330,8 +339,8 @@ export function duplicateOrder(
   },
 ): Promise<Created> {
   const { order } = call;
-  return creating(call, "order_duplicate", (context) =>
-    createWorkOrder(context, {
+  return creating(call, "order_duplicate", async (context) => {
+    const created = await createWorkOrder(context, {
       workspaceId: call.workspaceId,
       userId: call.userId,
       itemId: order.itemId,
@@ -347,8 +356,21 @@ export function duplicateOrder(
       customerName: order.customerName,
       notes: order.notes,
       prepared: call.prepared,
-    }),
-  );
+    });
+    const configuration = await configurationOf(
+      context.tx,
+      "work_order",
+      order.id,
+    );
+    if (configuration) {
+      await configureNewOrder(context, {
+        orderId: created.id,
+        configuration,
+        userId: call.userId,
+      });
+    }
+    return created;
+  });
 }
 
 export type SeriesPlan = {

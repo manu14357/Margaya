@@ -10,6 +10,7 @@ import {
   unitTable,
   userTable,
 } from "../database/schema";
+import { loadTaxCodes } from "../finance/tax-codes";
 import type { Executor } from "../inventory/catalog";
 import type { OrderLineRow, OrderRow } from "./core";
 import { orderTotals } from "./money";
@@ -56,6 +57,8 @@ export type OrderSnapshot = {
   shipToText: string | null;
   buyer: { name: string; email: string } | null;
   lines: SnapshotLine[];
+  /** Tax per code; absent on revisions made before codes existed. */
+  taxes?: { code: string; rate: string; base: string; tax: string }[];
 };
 
 export type SnapshotLine = {
@@ -161,8 +164,19 @@ export async function buildSnapshot(
     : [];
   const { items, units } = await lineNames(executor, lines);
   const totals = orderTotals({ ...order, lines });
+  const taxCodes = await loadTaxCodes(
+    executor,
+    order.workspaceId,
+    totals.taxes.flatMap((row) => row.taxCodeId ?? []),
+  );
   return {
     version: 1,
+    taxes: totals.taxes.map((row) => ({
+      code: row.taxCodeId ? (taxCodes.get(row.taxCodeId)?.code ?? "") : "",
+      rate: roundDecimal(row.rate, 3),
+      base: row.base,
+      tax: row.tax,
+    })),
     number: order.number,
     revision: order.revision,
     currency: order.currency,

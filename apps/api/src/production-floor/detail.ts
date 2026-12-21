@@ -1,6 +1,8 @@
 import { roundDecimal } from "@margaya/apps";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { documentsInForce } from "../controlled-document/in-force";
+import type { Viewer } from "../controlled-document/service";
 import db from "../database";
 import {
   itemTable,
@@ -23,7 +25,7 @@ import { OPERATION_NOT_FOUND } from "../work-order/service";
 import { loadProductionSettings } from "../work-order/settings";
 import { isRunning } from "../work-order/status";
 import { entrySeconds, type FloorReader, operationCard } from "./cards";
-import { newestStepRecords, operationInspection } from "./checks";
+import { newestStepRecords, operationInspection, operationLot } from "./checks";
 import { startProblems } from "./gates";
 import { finishProblems } from "./operations";
 import { loadOrderOperations } from "./reports";
@@ -224,6 +226,8 @@ export async function floorOperation(
   reader: FloorReader,
   operationId: string,
   can: Abilities,
+  /** Who reads controlled documents; null when they may not. */
+  documentReader: Viewer | null,
 ) {
   const found = await operationCard(reader, operationId);
   if (!found) throw new HTTPException(404, { message: OPERATION_NOT_FOUND });
@@ -332,6 +336,14 @@ export async function floorOperation(
         })),
     })),
     inspection,
+    inspectionLot: await operationLot(db, operation.id),
+    documents: documentReader
+      ? await documentsInForce(reader.workspaceId, documentReader, {
+          itemId: order.itemId,
+          operationId: operation.methodOperationId,
+          workInstructionId: instruction?.id,
+        })
+      : [],
     units,
     reports: reports.map(({ lotId: _lot, recordedBy, ...row }) => ({
       ...row,

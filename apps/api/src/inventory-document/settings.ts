@@ -125,6 +125,7 @@ export async function listSiteSettings(workspaceId: string) {
       negativeStock: inventorySiteSettingsTable.negativeStock,
       receivingBinId: inventorySiteSettingsTable.defaultReceivingBinId,
       inspectionBinId: inventorySiteSettingsTable.inspectionBinId,
+      rejectBinId: inventorySiteSettingsTable.rejectBinId,
     })
     .from(siteTable)
     .leftJoin(
@@ -139,15 +140,22 @@ export async function listSiteSettings(workspaceId: string) {
     db,
     workspaceId,
     rows
-      .flatMap((row) => [row.receivingBinId, row.inspectionBinId])
+      .flatMap((row) => [
+        row.receivingBinId,
+        row.inspectionBinId,
+        row.rejectBinId,
+      ])
       .filter((id): id is string => Boolean(id)),
   );
   return {
-    sites: rows.map(({ receivingBinId, inspectionBinId, ...row }) => ({
-      ...row,
-      receivingBin: binRef(bins.get(receivingBinId ?? "")),
-      inspectionBin: binRef(bins.get(inspectionBinId ?? "")),
-    })),
+    sites: rows.map(
+      ({ receivingBinId, inspectionBinId, rejectBinId, ...row }) => ({
+        ...row,
+        receivingBin: binRef(bins.get(receivingBinId ?? "")),
+        inspectionBin: binRef(bins.get(inspectionBinId ?? "")),
+        rejectBin: binRef(bins.get(rejectBinId ?? "")),
+      }),
+    ),
   };
 }
 
@@ -155,6 +163,8 @@ export type SiteSettingsPatch = {
   negativeStock?: NegativeStockMode | null;
   receivingBinId?: string | null;
   inspectionBinId?: string | null;
+  /** Where an inspection lot's rejected goods are moved to. */
+  rejectBinId?: string | null;
 };
 
 export async function updateSiteSettings(
@@ -174,11 +184,15 @@ export async function updateSiteSettings(
   const bins = await loadBins(
     db,
     workspaceId,
-    [patch.receivingBinId, patch.inspectionBinId].filter((id): id is string =>
-      Boolean(id),
+    [patch.receivingBinId, patch.inspectionBinId, patch.rejectBinId].filter(
+      (id): id is string => Boolean(id),
     ),
   );
-  for (const id of [patch.receivingBinId, patch.inspectionBinId]) {
+  for (const id of [
+    patch.receivingBinId,
+    patch.inspectionBinId,
+    patch.rejectBinId,
+  ]) {
     if (!id) continue;
     const bin = bins.get(id);
     if (!bin) throw notFound("Stock location not found");
@@ -190,6 +204,11 @@ export async function updateSiteSettings(
       "Stock waiting for inspection must not count as available. Choose a location marked as not available.",
     );
   }
+  if (patch.rejectBinId && bins.get(patch.rejectBinId)?.nettable) {
+    throw bad(
+      "Rejected stock must not count as available. Choose a location marked as not available.",
+    );
+  }
   const values = {
     ...(patch.negativeStock !== undefined
       ? { negativeStock: patch.negativeStock }
@@ -199,6 +218,9 @@ export async function updateSiteSettings(
       : {}),
     ...(patch.inspectionBinId !== undefined
       ? { inspectionBinId: patch.inspectionBinId }
+      : {}),
+    ...(patch.rejectBinId !== undefined
+      ? { rejectBinId: patch.rejectBinId }
       : {}),
   };
   await db

@@ -38,11 +38,29 @@ import { clearChoices, type PriceInput, writePrices } from "./quotes";
 import { runWrite } from "./run";
 import { SUPPLIER_MAY_ANSWER } from "./status";
 
-// The supplier's side of a quote, reached with a link and no account. It
-// reads and writes one quote: never the request's other suppliers, the
-// internal notes or what was chosen. Of the people here it names only the
-// buyer, as the order page does, so the supplier knows whom to ask. A
-// cancelled quote answers the same 404 as an unknown link.
+// The supplier's side of a quote, reached with a link and no account, or
+// from a supplier portal account. It reads and writes one quote: never the
+// request's other suppliers, the internal notes or what was chosen. Of the
+// people here it names only the buyer, as the order page does, so the
+// supplier knows whom to ask. A cancelled quote answers the same 404 as an
+// unknown link.
+
+/**
+ * Which quote: a link's row, or a portal account's choice. `id` is the
+ * link, locked and marked answered; null from the portal. `supplierId`, from
+ * the portal, must be the quote's own supplier, else the neutral 404.
+ */
+export type QuoteRef = Pick<ShareLinkRow, "workspaceId" | "recordId"> & {
+  id?: string | null;
+  supplierId?: string;
+  /** The portal account that answers; kept in the history, shown nowhere. */
+  portalAccountId?: string;
+};
+
+const answeredBy = (link: QuoteRef, name: string) => ({
+  by: name,
+  ...(link.portalAccountId ? { portalAccountId: link.portalAccountId } : {}),
+});
 
 type QuoteState = {
   quote: QuoteRow;
@@ -51,7 +69,7 @@ type QuoteState = {
 };
 
 /** A quote that may be opened: asked for, and not taken back. */
-function isOpenable({ quote, rfq }: Pick<QuoteState, "quote" | "rfq">) {
+export function isOpenable({ quote, rfq }: Pick<QuoteState, "quote" | "rfq">) {
   return (
     quote.status !== "draft" &&
     quote.status !== "cancelled" &&
@@ -61,7 +79,7 @@ function isOpenable({ quote, rfq }: Pick<QuoteState, "quote" | "rfq">) {
 }
 
 /** Answers are taken until the quote is settled or the request closes. */
-function mayAnswer({ quote, rfq }: Pick<QuoteState, "quote" | "rfq">) {
+export function mayAnswer({ quote, rfq }: Pick<QuoteState, "quote" | "rfq">) {
   return (
     SUPPLIER_MAY_ANSWER.has(quote.status) &&
     (rfq === null || rfq.status === "sent")
@@ -147,9 +165,7 @@ function neutral(error: unknown): never {
 }
 
 /** The quote a resolved link opens, or the neutral 404. */
-export async function publicQuote(
-  link: Pick<ShareLinkRow, "workspaceId" | "recordId">,
-): Promise<PublicQuote> {
+export async function publicQuote(link: QuoteRef): Promise<PublicQuote> {
   return db.transaction(
     async (tx) => {
       const state = await readState(tx, link);
@@ -160,13 +176,13 @@ export async function publicQuote(
   );
 }
 
-async function readState(
-  tx: Transaction,
-  link: Pick<ShareLinkRow, "workspaceId" | "recordId">,
-): Promise<QuoteState> {
+async function readState(tx: Transaction, link: QuoteRef): Promise<QuoteState> {
   const row = await loadQuote(tx, link.workspaceId, link.recordId).catch(
     neutral,
   );
+  if (link.supplierId !== undefined && row.supplierId !== link.supplierId) {
+    throw shareLinkUnavailable();
+  }
   const rfq = row.rfqId ? await loadRfq(tx, link.workspaceId, row.rfqId) : null;
   if (!isOpenable({ quote: row, rfq })) throw shareLinkUnavailable();
   return { quote: row, rfq, lines: await loadQuoteLines(tx, [row.id]) };
@@ -176,15 +192,18 @@ async function readState(
  * Locks the request, the quote and then the link, and checks that an answer
  * is still welcome. 409 once the quote is settled or the request closed.
  */
-async function lockForAnswer(
-  context: PostingContext,
-  link: Pick<ShareLinkRow, "id" | "workspaceId" | "recordId">,
-) {
+async function lockForAnswer(context: PostingContext, link: QuoteRef) {
   const { tx } = context;
   const locked = await lockQuote(tx, link.workspaceId, link.recordId).catch(
     neutral,
   );
-  await lockShareLink(context, link.id);
+  if (
+    link.supplierId !== undefined &&
+    locked.quote.supplierId !== link.supplierId
+  ) {
+    throw shareLinkUnavailable();
+  }
+  if (link.id) await lockShareLink(context, link.id);
   if (!isOpenable(locked)) throw shareLinkUnavailable();
   if (!mayAnswer(locked)) {
     throw new HTTPException(409, {
@@ -242,7 +261,7 @@ function matchedPrices(
 
 /** Saves the supplier's whole answer; sending it again replaces it. */
 export async function submitPublicQuote(
-  link: Pick<ShareLinkRow, "id" | "workspaceId" | "recordId">,
+  link: QuoteRef,
   answer: QuoteAnswer,
 ): Promise<void> {
   await runWrite("Answering a quote", async (context) => {
@@ -309,9 +328,9 @@ export async function submitPublicQuote(
         submittedByName: name,
       })
       .where(eq(supplierQuoteTable.id, quote.id));
-    await markShareLinkAnswered(context, link.id);
+    if (link.id) await markShareLinkAnswered(context, link.id);
     await quoteHistory(tx, quote, "submitted", null, {
-      by: name,
+      ...answeredBy(link, name),
       ...(quote.submittedAt ? { again: true } : {}),
     });
     if (rfq) {
@@ -328,7 +347,7 @@ export async function submitPublicQuote(
 
 /** "We can't quote this time." Takes back an earlier answer. */
 export async function declinePublicQuote(
-  link: Pick<ShareLinkRow, "id" | "workspaceId" | "recordId">,
+  link: QuoteRef,
   input: { name: string; reason?: string | null },
 ): Promise<void> {
   await runWrite("Declining a quote", async (context) => {
@@ -345,8 +364,8 @@ export async function declinePublicQuote(
       })
       .where(eq(supplierQuoteTable.id, quote.id));
     await clearChoices(tx, [quote.id]);
-    await markShareLinkAnswered(context, link.id);
-    await quoteHistory(tx, quote, "declined", null, { by: name });
+    if (link.id) await markShareLinkAnswered(context, link.id);
+    await quoteHistory(tx, quote, "declined", null, answeredBy(link, name));
     if (rfq) {
       await rfqHistory(tx, rfq, "quote_declined", null, {
         supplier: supplierName,

@@ -8,7 +8,9 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
+import { isSalesAppOn } from "../sales/platform";
 import { requireServiceApp } from "../service/platform";
 import { unitReader } from "../service-unit/queries";
 import { preflightResponses } from "../utils/posting";
@@ -18,6 +20,7 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { closeReturn, decideLine, sendLineBack, undoDecision } from "./decide";
+import { creditNoteForReturn, replacementForReturn } from "./documents";
 import {
   authorizeReturn,
   cancelReturn,
@@ -268,6 +271,51 @@ const undoRoute = createRoute({
   },
 });
 
+const documentBody = z
+  .object({ idempotencyKey: z.string().min(8).max(200).optional() })
+  .openapi("ServiceReturnDocumentRequest");
+const madeSchema = z
+  .object({ id: z.string(), number: z.string() })
+  .openapi("ServiceReturnDocument");
+
+const creditNoteRoute = createRoute({
+  ...step({
+    operationId: "makeServiceReturnCreditNote",
+    summary: "Make a credit note from a return",
+    description:
+      "A draft credit note in Sales for the lines decided Credit, at the order's price (else the customer's). Asked again while it stands, it answers the same one. Also needs sales_invoice:create and sales_price:read.",
+  }),
+  path: "/{workspaceId}/returns/{returnId}/credit-note",
+  request: { params: returnParam, body: body(documentBody) },
+  responses: {
+    200: jsonResponse("The credit note", madeSchema),
+    403: denied(
+      "service_return:update, sales_invoice:create or sales_price:read",
+    ),
+    404: gone,
+    409: stateConflict,
+    422: errorResponse("No line is decided Credit"),
+  },
+});
+
+const replacementRoute = createRoute({
+  ...step({
+    operationId: "makeServiceReturnReplacementOrder",
+    summary: "Make a replacement order from a return",
+    description:
+      "A sales order at no charge for the lines decided Replace. Asked again while it stands, it answers the same one. Also needs sales_order:create.",
+  }),
+  path: "/{workspaceId}/returns/{returnId}/replacement-order",
+  request: { params: returnParam, body: body(documentBody) },
+  responses: {
+    200: jsonResponse("The replacement order", madeSchema),
+    403: denied("service_return:update or sales_order:create"),
+    404: gone,
+    409: stateConflict,
+    422: errorResponse("No line is decided Replace"),
+  },
+});
+
 const closeRoute = createRoute({
   ...step({
     operationId: "closeServiceReturn",
@@ -354,6 +402,15 @@ async function need(
   }
 }
 
+/** A credit note or an order is made in Sales, which must be on. */
+async function needSales(c: Context) {
+  if (!(await isSalesAppOn(who(c).workspaceId))) {
+    throw new HTTPException(403, {
+      message: "Turn on the Sales app to make credit notes and orders",
+    });
+  }
+}
+
 /** Goods that move in stock need the stock right, with Inventory on. */
 async function needStock(c: Context, action: "move" | "adjust") {
   if (!(await isInventoryAppOn(who(c).workspaceId))) return;
@@ -418,7 +475,14 @@ const returns = apiRouter<Variables>()
   })
   .openapi(authorizeRoute, async (c) => {
     const { returnId } = c.req.valid("param");
-    await authorizeReturn({ ...who(c), returnId, ...c.req.valid("json") });
+    await authorizeReturn({
+      ...who(c),
+      returnId,
+      ...c.req.valid("json"),
+      mayOverride: (await workspacePermissionChecker(c))({
+        service_return: ["delete"],
+      }),
+    });
     return c.json(await read(c, returnId), 200);
   })
   .openapi(reviseRoute, async (c) => {
@@ -486,6 +550,36 @@ const returns = apiRouter<Variables>()
     const { returnId } = c.req.valid("param");
     await deleteReturn({ ...who(c), returnId });
     return c.json({ id: returnId }, 200);
+  })
+  .openapi(creditNoteRoute, async (c) => {
+    const { returnId } = c.req.valid("param");
+    await needSales(c);
+    await need(
+      c,
+      { sales_invoice: ["create"], sales_price: ["read"] },
+      "Your role can't make invoices or see prices",
+    );
+    const made = await creditNoteForReturn({
+      ...who(c),
+      returnId,
+      ...c.req.valid("json"),
+    });
+    return c.json(made, 200);
+  })
+  .openapi(replacementRoute, async (c) => {
+    const { returnId } = c.req.valid("param");
+    await needSales(c);
+    await need(
+      c,
+      { sales_order: ["create"] },
+      "Your role can't make sales orders",
+    );
+    const made = await replacementForReturn({
+      ...who(c),
+      returnId,
+      ...c.req.valid("json"),
+    });
+    return c.json(made, 200);
   });
 
 export default returns;

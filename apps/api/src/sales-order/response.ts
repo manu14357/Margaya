@@ -4,6 +4,7 @@ import {
   SALES_LINE_KINDS,
   SALES_ORDER_STATUSES,
 } from "../database/schema";
+import { companyTotalFields, salesTaxRowsField } from "../finance/sales-tax";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField, postingProblemSchema } from "../utils/posting";
 
@@ -91,6 +92,16 @@ export const orderLineSchema = z
     unitPrice: money,
     discountPercent: money,
     priceSource: z.string().nullable(),
+    priceTrace: z.string().nullable().openapi({
+      description:
+        "How a pricing rule made the price (JSON, see SalesQuoteLine); null without sales_price:read or without a rule.",
+    }),
+    taxCodeId: z.string().nullable(),
+    taxCode: z.string().nullable(),
+    taxRate: z.string().nullable().openapi({
+      description:
+        "The rate the line kept from its tax code; null: the order's percent.",
+    }),
     amount: money,
     promisedDate: day.openapi({
       description: "Its own day; null: the order's.",
@@ -140,6 +151,12 @@ export const orderSchema = z
     subtotal: money,
     tax: money,
     total: money,
+    taxes: salesTaxRowsField,
+    ...companyTotalFields,
+    exchangeRate: z.string().nullable().openapi({
+      description:
+        "One unit of the order's currency in the company currency, kept when it was made; null for the company currency or no rate.",
+    }),
     pricesHidden: z.boolean(),
     needsApproval: z.boolean().openapi({
       description:
@@ -271,9 +288,18 @@ export const itemDemandSchema = z
   })
   .openapi("SalesItemDemand");
 
+const companyTotal = z.string().nullable().openapi({
+  description:
+    "The same sum in the company currency, at the rate each document kept; null when one of them has no rate.",
+});
 const monthly = z
   .array(
-    z.object({ month: z.string(), currency: z.string(), total: z.string() }),
+    z.object({
+      month: z.string(),
+      currency: z.string(),
+      total: z.string(),
+      companyTotal,
+    }),
   )
   .nullable();
 
@@ -308,8 +334,11 @@ export const salesDashboardSchema = z
       }),
     }),
     pricesHidden: z.boolean(),
+    companyCurrency: z.string(),
     openValue: z
-      .array(z.object({ currency: z.string(), total: z.string() }))
+      .array(
+        z.object({ currency: z.string(), total: z.string(), companyTotal }),
+      )
       .nullable()
       .openapi({
         description:

@@ -2,6 +2,9 @@ import { addDecimal, compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { configureNewOrder } from "../configurator/configure";
+import { loadFamily } from "../configurator/family";
+import { type ConfigurationRow, configurationOf } from "../configurator/uses";
 import { loadCustomer } from "../customer/service";
 import db from "../database";
 import {
@@ -136,6 +139,46 @@ async function coveredProblems(
         ordered: roundDecimal(line.quantity),
       },
       target: { type: ORDER_LINE_TARGET, id: line.id },
+    },
+  ];
+}
+
+/**
+ * An item made to order needs its options. Without them a work order
+ * would get every optional part and step; a purchase request always asks for
+ * the plain item and can only name them.
+ */
+async function optionProblems(
+  executor: Executor,
+  input: {
+    kind: WorkKind;
+    line: OrderLineRow;
+    label: string;
+    configuration: ConfigurationRow | null;
+  },
+): Promise<PostingProblem[]> {
+  const { kind, line, label, configuration } = input;
+  const target = { type: ORDER_LINE_TARGET, id: line.id };
+  if (kind === "purchase_request" && configuration) {
+    return [
+      {
+        code: "options_on_request",
+        severity: "warn",
+        message: `${label}: a purchase request asks for the plain item. The chosen options are only written in its description.`,
+        values: { item: label },
+        target,
+      },
+    ];
+  }
+  if (kind !== "work_order" || configuration || !line.itemId) return [];
+  if (!(await loadFamily(executor, line.itemId))) return [];
+  return [
+    {
+      code: "options_not_chosen",
+      severity: "warn",
+      message: `${label}: no options were chosen for this line, so the work order gets every part and step. Choose them on the work order before you release it.`,
+      values: { item: label },
+      target,
     },
   ];
 }
@@ -310,6 +353,8 @@ export async function createLineWork(
   const label = item
     ? stockItemLabel(item)
     : (line.description.split("\n")[0] ?? "");
+  // Fixed once the order is confirmed, and only then is work made.
+  const options = await configurationOf(db, "sales_order_line", line.id);
   const open = addDecimal(
     quantityToShip(line),
     `-${await quantityInWork(db, line.id)}`,
@@ -332,7 +377,15 @@ export async function createLineWork(
     await assertAllowed(context.tx, "make", locked, now);
     const current = workLine(now, line.id);
     const { acknowledged } = assertPreflight(
-      await coveredProblems(context.tx, current, label, quantity),
+      [
+        ...(await coveredProblems(context.tx, current, label, quantity)),
+        ...(await optionProblems(context.tx, {
+          kind: input.as,
+          line: current,
+          label,
+          configuration: options,
+        })),
+      ],
       input.acknowledgedWarnings,
     );
     await acknowledgeInHistory(context.tx, locked, userId, acknowledged);
@@ -345,6 +398,7 @@ export async function createLineWork(
       line,
       label,
       quantity,
+      options,
       dueDate,
       acknowledgedWarnings: input.acknowledgedWarnings,
       check,
@@ -384,6 +438,13 @@ export async function createLineWork(
           customerName: customer.name,
           prepared,
         });
+        if (options) {
+          await configureNewOrder(context, {
+            orderId: made.id,
+            configuration: options,
+            userId,
+          });
+        }
         const work = {
           taskId: made.taskId,
           workOrderId: made.id,
@@ -411,6 +472,14 @@ export async function createLineWork(
   });
   const prepared = await prepareTaskCreate({
     ...task,
+    // A plain task has no parts list, so it names the chosen options.
+    ...(options
+      ? {
+          description: [options.summary, task.description]
+            .filter(Boolean)
+            .join("\n\n"),
+        }
+      : {}),
     ...(dueDate
       ? {
           dueDate: startOfLocalDayUtc(
@@ -463,6 +532,7 @@ async function buyLine(
     line: OrderLineRow;
     label: string;
     quantity: string;
+    options: ConfigurationRow | null;
     dueDate: string | null;
     acknowledgedWarnings?: readonly string[];
     check: (
@@ -497,7 +567,9 @@ async function buyLine(
     { workspaceId, userId, hidden: await requestHiddenProjectIds(c) },
     {
       title: `${order.number}: ${input.label} x ${quantity}`,
-      description: line.itemId ? null : line.description,
+      description: line.itemId
+        ? (input.options?.summary ?? null)
+        : line.description,
       neededBy: input.dueDate,
       ...(line.itemId ? { items: [{ itemId: line.itemId, quantity }] } : {}),
       acknowledgedWarnings: [...(input.acknowledgedWarnings ?? [])],

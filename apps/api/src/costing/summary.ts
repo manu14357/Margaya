@@ -25,6 +25,10 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import {
+  projectPurchases,
+  purchasesByProject,
+} from "../finance/project-purchases";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { notMachineTime } from "../time-entry/machine-time";
 import type { BudgetKind, CostKind } from "./money";
@@ -101,6 +105,8 @@ async function unpricedSeconds(projectId: string): Promise<number> {
 export type CostView = {
   hiddenProjectIds: readonly string[];
   withRates: boolean;
+  /** Budget:read; budgets are left out without it. */
+  withBudgets?: boolean;
 };
 
 /**
@@ -138,6 +144,8 @@ export async function projectCostSummary(
   const { currency } = await getCostingSettings(workspaceId);
   const inProject = eq(costEntryTable.projectId, projectId);
   const production = await projectProductionMinor(projectId, currency);
+  // Released purchase orders of the project, beside the actual cost.
+  const purchases = await projectPurchases(workspaceId, projectId, currency);
 
   const [totals] = await db
     .select({
@@ -216,11 +224,14 @@ export async function projectCostSummary(
     billableMinor: toNumber(totals?.billable),
     seconds: toNumber(totals?.seconds),
     unpricedSeconds: await unpricedSeconds(projectId),
-    budgets: (await budgetsOf(projectId)).map((budget) => ({
-      ...budget,
-      amountMinor:
-        budget.amountMinor === null ? null : toNumber(budget.amountMinor),
-    })),
+    purchases,
+    budgets: (view.withBudgets === false ? [] : await budgetsOf(projectId)).map(
+      (budget) => ({
+        ...budget,
+        amountMinor:
+          budget.amountMinor === null ? null : toNumber(budget.amountMinor),
+      }),
+    ),
     byKind: byKind.map((row) => ({
       kind: row.kind,
       amountMinor: toNumber(row.amount),
@@ -313,6 +324,7 @@ export async function taskCostSummary(taskId: string, workspaceId: string) {
 export async function workspaceProjectCosts(
   workspaceId: string,
   excludedProjectIds: readonly string[],
+  withBudgets = true,
 ) {
   const { currency } = await getCostingSettings(workspaceId);
   const actual = db
@@ -356,6 +368,7 @@ export async function workspaceProjectCosts(
     )
     .orderBy(asc(projectTable.position), asc(projectTable.name));
   const production = await productionByProject(workspaceId, currency);
+  const purchases = await purchasesByProject(workspaceId, currency);
 
   return {
     currency,
@@ -365,9 +378,11 @@ export async function workspaceProjectCosts(
       slug: row.slug,
       icon: row.icon,
       heldAt: row.heldAt,
-      budgetMinor: row.budget === null ? null : toNumber(row.budget),
+      budgetMinor:
+        !withBudgets || row.budget === null ? null : toNumber(row.budget),
       actualMinor: toNumber(row.amount) + (production.get(row.projectId) ?? 0),
       billableMinor: toNumber(row.billable),
+      committedMinor: purchases.get(row.projectId)?.committedMinor ?? 0,
     })),
   };
 }

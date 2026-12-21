@@ -9,7 +9,9 @@ export type PeopleRecordType =
   | "absence"
   | "skill"
   | "attendance"
-  | "time_week";
+  | "time_week"
+  | "contractor"
+  | "suggestion";
 
 export const PEOPLE_CHANGED_EVENT = "people.changed" as const;
 

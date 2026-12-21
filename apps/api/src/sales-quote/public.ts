@@ -36,7 +36,12 @@ import { applyAcceptance, applyLoss } from "./answer";
 import { type LockedQuote, loadQuoteLines, lockQuote, stateOf } from "./core";
 import { renderQuotePdf } from "./pdf";
 import { breakKey, idsFromKeys, lineKey, takenKey } from "./public-keys";
-import { postalLines, type QuoteSnapshot, sentSnapshot } from "./snapshot";
+import {
+  postalLines,
+  type QuoteSnapshot,
+  sentSnapshot,
+  taxedBreaks,
+} from "./snapshot";
 import { effectiveStatus } from "./status";
 import { MAX_LINES, MAX_TEXT } from "./types";
 
@@ -172,6 +177,11 @@ const quoteSchema = z
         noQuote: z.boolean(),
         note: z.string().nullable(),
         acceptedBreakKey: z.string().nullable(),
+        taxCode: z.string().nullable(),
+        taxRate: z.string().nullable().openapi({
+          description:
+            "The line's own tax rate; null: the quote's tax percent applies.",
+        }),
         breaks: z.array(
           z.object({
             key: z.string().openapi({
@@ -374,15 +384,16 @@ function takenTotals(
   offer: QuoteSnapshot,
   taken: ReadonlyMap<string, string | null>,
 ) {
-  const { tax, ...totals } = salesTotals(
+  const { subtotal, tax, total } = salesTotals(
     offer.lines.flatMap(
       (line) =>
-        line.breaks.find((entry) => entry.id === taken.get(line.id)) ?? [],
+        taxedBreaks(line).find((entry) => entry.id === taken.get(line.id)) ??
+        [],
     ),
     offer.taxPercent,
     offer.currency,
   );
-  return { ...totals, taxAmount: tax };
+  return { subtotal, taxAmount: tax, total };
 }
 
 /** Names every field, so a new one in the snapshot never leaks by itself. */
@@ -417,6 +428,8 @@ function offerText(
       noQuote: line.noQuote,
       note: line.note,
       acceptedBreakKey: takenKey(offer, lineIndex, taken.get(line.id)),
+      taxCode: line.taxCode ?? null,
+      taxRate: line.taxRate ?? null,
       breaks: line.breaks.map((entry, breakIndex) => ({
         key: breakKey(lineIndex, breakIndex),
         quantity: entry.quantity,

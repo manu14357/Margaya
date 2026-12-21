@@ -136,6 +136,10 @@ export const pickingBody = z
       description:
         "Where to bring it. Left out: the stock location of each operation's work center.",
     }),
+    operationId: id.nullable().optional().openapi({
+      description:
+        "Only this operation's material. Left out: the whole order's.",
+    }),
     idempotencyKey: idempotencyKey.optional(),
   })
   .openapi("CreateWorkOrderPickingListInput");

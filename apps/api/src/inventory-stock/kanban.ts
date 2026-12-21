@@ -9,10 +9,13 @@ import {
   inventoryKanbanTable,
   itemTable,
   projectTable,
+  purchaseOrderTable,
   registerItemTable,
   siteTable,
+  supplierTable,
   taskTable,
   unitTable,
+  workOrderTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { loadBins, loadStockItems, loadStockSites } from "../inventory/catalog";
@@ -30,14 +33,19 @@ import {
 import { diffFields } from "../record-event";
 import { taskColumnJoin, taskGroupSql } from "../task/scope";
 import { assertQuantityFitsUnit } from "../unit/service";
+import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import { decodeCursor, encodeCursor, escapeLike } from "./cursor";
 import {
+  cardOrders,
   checkLevels,
   KANBAN_NOT_FOUND,
   type KanbanRow,
   loadCard,
   lockCard,
+  OPEN_CARD_PURCHASE_STATUSES,
+  OPEN_CARD_WORK_ORDER_STATUSES,
   OPEN_DOCUMENT_STATUSES,
+  orderRefill,
   taskRefill,
 } from "./kanban-refill";
 import { assertTaskProject, taskLabels, taskStates } from "./refill-tasks";
@@ -65,6 +73,10 @@ const selectCards = () =>
       active: inventoryKanbanTable.active,
       openTaskId: inventoryKanbanTable.openTaskId,
       openDocumentId: inventoryKanbanTable.openDocumentId,
+      openWorkOrderId: inventoryKanbanTable.openWorkOrderId,
+      openPurchaseOrderId: inventoryKanbanTable.openPurchaseOrderId,
+      supplierId: supplierTable.id,
+      supplierName: supplierTable.name,
       documentNumber: inventoryDocumentTable.number,
       documentStatus: inventoryDocumentTable.status,
       lastScannedAt: inventoryKanbanTable.lastScannedAt,
@@ -93,6 +105,10 @@ const selectCards = () =>
     .leftJoin(sourceBin, eq(sourceBin.id, inventoryKanbanTable.fromBinId))
     .leftJoin(projectTable, eq(projectTable.id, inventoryKanbanTable.projectId))
     .leftJoin(
+      supplierTable,
+      eq(supplierTable.id, inventoryKanbanTable.supplierId),
+    )
+    .leftJoin(
       inventoryDocumentTable,
       eq(inventoryDocumentTable.id, inventoryKanbanTable.openDocumentId),
     )
@@ -101,10 +117,33 @@ type CardRow = Awaited<ReturnType<typeof selectCards>>[number];
 
 async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
   const taskIds = rows.flatMap((row) => row.openTaskId ?? []);
-  const [states, labels] = await Promise.all([
+  const [states, labels, orders] = await Promise.all([
     taskStates(db, taskIds),
     taskLabels(taskIds),
+    cardOrders(
+      rows.flatMap((row) => row.openWorkOrderId ?? []),
+      rows.flatMap((row) => row.openPurchaseOrderId ?? []),
+    ),
   ]);
+  const orderOf = (row: CardRow) => {
+    if (row.openWorkOrderId && orders.get(row.openWorkOrderId)?.open) {
+      return orderRefill(
+        "work_order",
+        row.openWorkOrderId,
+        orders,
+        hiddenProjectIds,
+      );
+    }
+    if (row.openPurchaseOrderId && orders.get(row.openPurchaseOrderId)?.open) {
+      return orderRefill(
+        "purchase_order",
+        row.openPurchaseOrderId,
+        orders,
+        hiddenProjectIds,
+      );
+    }
+    return null;
+  };
   return rows.map((row) => {
     const hidden = row.projectId
       ? hiddenProjectIds.includes(row.projectId)
@@ -137,6 +176,9 @@ async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
       levelQuantity:
         row.levelQuantity === null ? null : addDecimal(row.levelQuantity, "0"),
       action: row.action,
+      supplier: row.supplierId
+        ? { id: row.supplierId, name: row.supplierName ?? "" }
+        : null,
       project:
         row.projectId && !row.projectDeletedAt && !hidden
           ? { id: row.projectId, name: row.projectName ?? "" }
@@ -153,7 +195,7 @@ async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
               projectId: null,
               state: "open" as const,
             }
-          : null,
+          : orderOf(row),
       lastScannedAt: row.lastScannedAt,
       createdAt: row.createdAt,
     };
@@ -164,6 +206,24 @@ async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
 function openCondition(): SQL {
   return or(
     inArray(inventoryDocumentTable.status, [...OPEN_DOCUMENT_STATUSES]),
+    inArray(
+      inventoryKanbanTable.openWorkOrderId,
+      db
+        .select({ id: workOrderTable.id })
+        .from(workOrderTable)
+        .where(
+          inArray(workOrderTable.status, [...OPEN_CARD_WORK_ORDER_STATUSES]),
+        ),
+    ),
+    inArray(
+      inventoryKanbanTable.openPurchaseOrderId,
+      db
+        .select({ id: purchaseOrderTable.id })
+        .from(purchaseOrderTable)
+        .where(
+          inArray(purchaseOrderTable.status, [...OPEN_CARD_PURCHASE_STATUSES]),
+        ),
+    ),
     inArray(
       inventoryKanbanTable.openTaskId,
       db
@@ -261,9 +321,17 @@ export type KanbanInput = {
   levelQuantity?: string | null;
   action: OfferedKanbanAction;
   projectId?: string | null;
+  supplierId?: string | null;
 };
 export type KanbanPatch = Partial<Omit<KanbanInput, "itemId" | "siteId">> & {
   active?: boolean;
+};
+
+/** Whether the writer may have a card start work orders or purchase orders. */
+export type KanbanOrderRights = {
+  /** In the card's project, or without one the project for new orders. */
+  make: (projectId: string | null) => Promise<boolean>;
+  purchase: boolean;
 };
 
 const bad = (message: string) => new HTTPException(400, { message });
@@ -276,6 +344,7 @@ type CheckedCard = Pick<
   | "fromBinId"
   | "quantity"
   | "levelQuantity"
+  | "supplierId"
   | "action"
   | "projectId"
 >;
@@ -285,6 +354,7 @@ async function checkCard(
   workspaceId: string,
   card: CheckedCard,
   hiddenProjectIds: readonly string[],
+  rights: KanbanOrderRights,
 ) {
   const item = (await loadStockItems(db, workspaceId, [card.itemId])).get(
     card.itemId,
@@ -336,12 +406,56 @@ async function checkCard(
     if (!card.projectId) throw bad("Choose the project its tasks go to");
     await assertTaskProject(workspaceId, card.projectId, hiddenProjectIds);
   }
+  if (card.action === "make") {
+    if (!(await rights.make(card.projectId))) {
+      throw new HTTPException(403, {
+        message:
+          "You can't create work orders in the project they go to, so a card can't start them for you",
+      });
+    }
+    if (!(await isWorkspaceAppEnabled(workspaceId, "production"))) {
+      throw bad("Turn on Production first");
+    }
+    const [made] = await db
+      .select({ supply: itemTable.supply })
+      .from(itemTable)
+      .where(eq(itemTable.id, card.itemId))
+      .limit(1);
+    if (made?.supply !== "make") throw bad("This item is not made here");
+    if (card.projectId) {
+      await assertTaskProject(workspaceId, card.projectId, hiddenProjectIds);
+    }
+  }
+  if (card.action === "purchase") {
+    if (!rights.purchase) {
+      throw new HTTPException(403, {
+        message:
+          "You can't create purchase orders, so a card can't start them for you",
+      });
+    }
+    if (!(await isWorkspaceAppEnabled(workspaceId, "purchasing"))) {
+      throw bad("Turn on Purchasing first");
+    }
+    if (!card.supplierId) throw bad("Choose the supplier it orders from");
+    const [supplier] = await db
+      .select({ id: supplierTable.id })
+      .from(supplierTable)
+      .where(
+        and(
+          eq(supplierTable.id, card.supplierId),
+          eq(supplierTable.workspaceId, workspaceId),
+        ),
+      )
+      .limit(1);
+    if (!supplier) throw bad("Supplier not found");
+  }
 }
 
 const HISTORY_FIELDS = [
   "quantity",
   "levelQuantity",
   "action",
+  "supplierId",
   "active",
 ] as const;
 
@@ -353,6 +467,7 @@ export async function createKanban(input: {
   userId: string;
   hiddenProjectIds: readonly string[];
   card: KanbanInput;
+  rights: KanbanOrderRights;
 }): Promise<string> {
   const { workspaceId, userId } = input;
   const card: CheckedCard = {
@@ -364,8 +479,11 @@ export async function createKanban(input: {
     levelQuantity: input.card.levelQuantity ?? null,
     action: input.card.action,
     projectId: input.card.projectId ?? null,
+    // Only a purchase card names a supplier.
+    supplierId:
+      input.card.action === "purchase" ? (input.card.supplierId ?? null) : null,
   };
-  await checkCard(workspaceId, card, input.hiddenProjectIds);
+  await checkCard(workspaceId, card, input.hiddenProjectIds, input.rights);
   const id = await db.transaction(async (tx) => {
     const number = await takeNextNumber(tx, {
       workspaceId,
@@ -397,22 +515,31 @@ export async function updateKanban(input: {
   userId: string;
   hiddenProjectIds: readonly string[];
   patch: KanbanPatch;
+  rights: KanbanOrderRights;
 }) {
   const { workspaceId, id, userId, patch } = input;
-  const merge = (card: KanbanRow): CheckedCard & { active: boolean } => ({
-    itemId: card.itemId,
-    siteId: card.siteId,
-    binId: patch.binId === undefined ? card.binId : patch.binId,
-    fromBinId: patch.fromBinId === undefined ? card.fromBinId : patch.fromBinId,
-    quantity: patch.quantity ?? card.quantity,
-    levelQuantity:
-      patch.levelQuantity === undefined
-        ? card.levelQuantity
-        : patch.levelQuantity,
-    action: patch.action ?? card.action,
-    projectId: patch.projectId === undefined ? card.projectId : patch.projectId,
-    active: patch.active ?? card.active,
-  });
+  const merge = (card: KanbanRow): CheckedCard & { active: boolean } => {
+    const action = patch.action ?? card.action;
+    const supplierId =
+      patch.supplierId === undefined ? card.supplierId : patch.supplierId;
+    return {
+      itemId: card.itemId,
+      siteId: card.siteId,
+      binId: patch.binId === undefined ? card.binId : patch.binId,
+      fromBinId:
+        patch.fromBinId === undefined ? card.fromBinId : patch.fromBinId,
+      quantity: patch.quantity ?? card.quantity,
+      levelQuantity:
+        patch.levelQuantity === undefined
+          ? card.levelQuantity
+          : patch.levelQuantity,
+      action,
+      projectId:
+        patch.projectId === undefined ? card.projectId : patch.projectId,
+      supplierId: action === "purchase" ? supplierId : null,
+      active: patch.active ?? card.active,
+    };
+  };
   const card = await loadCard(workspaceId, id);
   // Turning a card off must work even when what it names is gone.
   const onlyOff = patch.active === false && Object.keys(patch).length === 1;
@@ -424,6 +551,7 @@ export async function updateKanban(input: {
       workspaceId,
       merge(card),
       keepsProject ? [] : input.hiddenProjectIds,
+      input.rights,
     );
   }
   const shown = (row: CheckedCard & { active: boolean }) => ({

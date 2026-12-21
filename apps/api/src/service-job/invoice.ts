@@ -2,6 +2,7 @@ import { addDecimal, compareDecimal } from "@margaya/apps";
 import { HTTPException } from "hono/http-exception";
 import { pdfTranslator } from "../pdf/text";
 import { createDraftInvoice } from "../sales-invoice/service";
+import { contractBills } from "../service-contract/jobs";
 import { type JobCall, jobHistory, onJob } from "./action";
 import { loadJobLines } from "./lines";
 import { announceJob, jobConflict } from "./service";
@@ -25,7 +26,10 @@ export function invoiceJob(
     if (job.status !== "completed") {
       throw jobConflict(job, "invoice", "Finish the job before you bill it");
     }
-    if (job.coverage !== "billable") {
+    const billed =
+      job.coverage === "billable" ||
+      (job.coverage === "contract" && (await contractBills(tx, job)));
+    if (!billed) {
       throw new HTTPException(422, {
         message:
           "The customer doesn't pay for this job: it is covered. Change its coverage first.",

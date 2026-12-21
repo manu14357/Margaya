@@ -131,6 +131,7 @@ async function scene() {
       },
     );
   /** The first quantity of every line of goods. */
+  // As the customer's page names them.
   const firstOf = (quote: Json) =>
     quote.lines
       .filter((line: Json) => line.kind === "item" && !line.noQuote)
@@ -138,6 +139,11 @@ async function scene() {
         lineKey: line.key,
         breakKey: line.breaks[0].key,
       }));
+  /** The same, by id: a yes written down by hand. */
+  const firstIdsOf = (quote: Json) =>
+    quote.lines
+      .filter((line: Json) => line.kind === "item" && !line.noQuote)
+      .map((line: Json) => ({ lineId: line.id, breakId: line.breaks[0].id }));
   const today = await workspaceToday(workspaceId);
   return {
     ...s,
@@ -153,6 +159,7 @@ async function scene() {
     sent,
     page,
     firstOf,
+    firstIdsOf,
     today,
   };
 }
@@ -883,7 +890,8 @@ describe("expiry", () => {
     expect(notices).toHaveLength(1);
     // An expired quote can still be lost by hand, not accepted.
     expect(
-      (await s.act(id, "accept", { lines: s.firstOf(await s.get(id)) })).status,
+      (await s.act(id, "accept", { lines: s.firstIdsOf(await s.get(id)) }))
+        .status,
     ).toBe(409);
     expect((await s.act(id, "lose", {})).status).toBe(200);
   });
@@ -1265,7 +1273,10 @@ describe("who may do what", () => {
     const { id } = await s.sent([
       { itemId: s.boltId, breaks: [{ quantity: "10", unitPrice: "77.77" }] },
     ]);
-    await s.act(id, "accept", { lines: s.firstOf(await s.get(id)) });
+    const taken = await s.act(id, "accept", {
+      lines: s.firstIdsOf(await s.get(id)),
+    });
+    expect(taken.status, taken.text).toBe(200);
     const told = JSON.stringify([
       await db.select().from(recordEventTable),
       await db.select().from(auditLogTable),

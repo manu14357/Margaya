@@ -136,6 +136,9 @@ function toIssueSummary(row: SummaryRow, owners: Assignees) {
         ? { id: issue.issueTypeId, name: row.typeName }
         : null,
     quantity: issue.quantity,
+    // The id only; the supplier's name is read through the
+    // supplier routes (supplier:read).
+    supplierId: issue.supplierId ?? null,
     containment: row.containment ?? "not_needed",
     lines: { total: row.lineTotal ?? 0, pending: row.linePending ?? 0 },
     closedAt: issue.closedAt,
@@ -163,6 +166,7 @@ export type ListIssuesFilter = {
   severity?: string;
   source?: string;
   issueTypeId?: string;
+  supplierId?: string;
   projectId?: string;
   itemId?: string;
   containment?: ContainmentState;
@@ -208,6 +212,9 @@ export function issueListConditions(
       select 1 from ${qualityIssueLineTable} l
       where l.issue_id = ${qualityIssueTable.id} and l.item_id = ${filter.itemId}
     )`);
+  }
+  if (filter.supplierId) {
+    conditions.push(eq(qualityIssueTable.supplierId, filter.supplierId));
   }
   if (filter.containment) {
     conditions.push(sql`${containmentSql} = ${filter.containment}`);

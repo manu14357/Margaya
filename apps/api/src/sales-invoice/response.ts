@@ -1,4 +1,5 @@
 import { SALES_INVOICE_STATUSES } from "../database/schema";
+import { companyTotalFields, salesTaxRowsField } from "../finance/sales-tax";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField } from "../utils/posting";
 
@@ -12,6 +13,9 @@ const money = z.string().nullable().openapi({
 });
 const named = z.object({ id: z.string(), name: z.string() });
 const link = z.object({ id: z.string(), number: z.string() }).nullable();
+const kind = z.enum(["invoice", "credit_note"]).openapi({
+  description: "A credit note has negative lines and is never overdue.",
+});
 const overdue = z.boolean().openapi({
   description: "Sent, not paid, and past its due date in the workspace.",
 });
@@ -21,6 +25,7 @@ export const invoiceSummarySchema = z
     id: z.string(),
     number: z.string(),
     status,
+    kind,
     overdue,
     customer: named,
     order: link,
@@ -70,6 +75,12 @@ export const invoiceLineSchema = z
     unitPrice: money,
     discountPercent: z.string().nullable(),
     amount: money,
+    taxCodeId: z.string().nullable(),
+    taxCode: z.string().nullable(),
+    taxRate: z.string().nullable().openapi({
+      description:
+        "The rate the line kept from its tax code; null: the invoice's percent.",
+    }),
     orderLine: z
       .object({
         id: z.string(),
@@ -88,6 +99,7 @@ export const invoiceSchema = z
     id: z.string(),
     number: z.string(),
     status,
+    kind,
     overdue,
     customer: named.extend({ number: z.string(), status: z.string() }),
     contact: named.extend({ email: z.string().nullable() }).nullable(),
@@ -107,6 +119,12 @@ export const invoiceSchema = z
     subtotal: money,
     tax: money,
     total: money,
+    taxes: salesTaxRowsField,
+    ...companyTotalFields,
+    exchangeRate: z.string().nullable().openapi({
+      description:
+        "One unit of the invoice's currency in the company currency, kept when it was made; null for the company currency or when no rate existed.",
+    }),
     pricesHidden: z.boolean(),
     createdBy: named.nullable(),
     createdAt: responseTimestamp,

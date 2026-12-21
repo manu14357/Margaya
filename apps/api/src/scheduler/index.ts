@@ -30,16 +30,19 @@ import { sendNotificationDigests } from "../notification-email/digest-job";
 import { flushNotificationEmails } from "../notification-email/flush";
 import { releaseHeldDeliveries } from "../notification-preferences/quiet-release";
 import { jobFinished, jobStarted, registerJob } from "../observability/jobs";
+import { runNightlyPlanning } from "../planning/jobs";
 import { runCycleRollover } from "../project-automation/cycle-rollover";
 import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
 import { runOrderWatch } from "../purchase-order/jobs";
 import { runGaugeDueAlerts } from "../quality/jobs";
+import { runQualityDueJobs } from "../risk/jobs";
 import { runInvoiceOverdue } from "../sales-invoice/overdue";
 import { runSalesOrderWatch } from "../sales-order/jobs";
 import { runQuoteExpiry } from "../sales-quote/jobs";
 import { runNightlyPlans, runPlanWatch } from "../schedule/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
+import { runServiceWatch } from "../service-plan/watch";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
 import { runSkillNotices } from "../skill/notices";
 import { sweepAbandonedUploads } from "../storage/upload-sweep";
@@ -47,13 +50,19 @@ import { runExportCleanup } from "../task-export/cleanup";
 import { recoverExports } from "../task-export/runner";
 import { runTaskRecurrence } from "../task-recurrence/job";
 import { runWeekReminders } from "../time-week/notices";
+import { runToolOverdueNotices } from "../tool/jobs";
+import { runTrainingNotices } from "../training/notices";
 import { runTrashPurge } from "../trash/purge-job";
 import { sweepWebhookDeliveries } from "../webhook/dispatch/dispatcher";
 import { runWebhookRetention } from "../webhook/retention";
 // wave2-L: interrupted restores and old workspace rule runs.
 import { sweepWorkspaceRestores } from "../workspace-backup/restore/runs";
 import { runWorkspaceDeletionPurge } from "../workspace-deletion/purge-job";
-import { sweepWorkspaceRuleRuns } from "../workspace-rule/engine";
+import {
+  resumeWorkspaceWaits,
+  sweepWorkspaceRuleRuns,
+} from "../workspace-rule/engine";
+import { runDomainRecheck } from "../workspace-security/domain-recheck";
 import { checkDueDateReminders } from "./due-date-reminders";
 import { resurfaceSnoozedNotifications } from "./notification-unsnooze";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
@@ -285,6 +294,30 @@ export function initializeScheduler(): void {
       withCheckIn("quality-gauge-due", () => runGaugeDueAlerts()),
     ),
   );
+  // Approved document revisions take effect on their day; risks
+  // whose review day came tell their owner once. Leader-only via lease.
+  jobs.push(
+    new Cron(
+      "23 * * * *",
+      withCheckIn("quality-documents-risks", () => runQualityDueJobs()),
+    ),
+  );
+  // Tools past their due-back time tell the holder once per due time.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "23 * * * *",
+      withCheckIn("tool-overdue", () => runToolOverdueNotices()),
+    ),
+  );
+  // Training assigned, due soon and overdue notices, once each per person.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "41 * * * *",
+      withCheckIn("training-notices", () => runTrainingNotices()),
+    ),
+  );
   // Order lines past their day tell the buyer once per date, and approvals
   // whose end no instance heard are settled. Leader-only through its lease.
   jobs.push(
@@ -307,6 +340,14 @@ export function initializeScheduler(): void {
     new Cron(
       "9 * * * *",
       withCheckIn("sales-invoice-overdue", () => runInvoiceOverdue()),
+    ),
+  );
+  // Service plans that are due make their jobs, and contracts that end soon
+  // tell people once per end day. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "13 * * * *",
+      withCheckIn("service-watch", () => runServiceWatch()),
     ),
   );
   // Order lines promised for a day that passed tell the owner once per day
@@ -338,6 +379,14 @@ export function initializeScheduler(): void {
     new Cron(
       "9 * * * *",
       withCheckIn("schedule-nightly", () => runNightlyPlans()),
+    ),
+  );
+  // Material planning's nightly run, for workspaces that turned it on.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "17 * * * *",
+      withCheckIn("planning-nightly", () => runNightlyPlanning()),
     ),
   );
   // Skills that run out soon: the person and their manager, once per last
@@ -399,6 +448,22 @@ export function initializeScheduler(): void {
         await sweepWorkspaceRestores();
         await sweepWorkspaceRuleRuns();
       }),
+    ),
+  );
+  // Automation runs paused at a wait step walk on once it is over.
+  // Safe on every instance: each wait is claimed under a row lock.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("workspace-automation-waits", () => resumeWorkspaceWaits()),
+    ),
+  );
+  // Email domains people join through are looked up again every day;
+  // one whose DNS record is gone stops letting people in. One instance.
+  jobs.push(
+    new Cron(
+      "29 4 * * *",
+      withCheckIn("workspace-domain-recheck", () => runDomainRecheck()),
     ),
   );
   // Returns crashed webhook claims and sends retries that fell due; safe on

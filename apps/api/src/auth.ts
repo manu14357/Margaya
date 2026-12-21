@@ -1,4 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
+import { passkey } from "@better-auth/passkey";
 import { scim } from "@better-auth/scim";
 import { sso } from "@better-auth/sso";
 import {
@@ -7,6 +8,7 @@ import {
   sendEmailChangedEmail,
   sendMagicLinkEmail,
   sendOtpEmail,
+  sendPasskeyAddedEmail,
   sendPasswordResetEmail,
   sendWorkspaceInvitationEmail,
 } from "@margaya/email";
@@ -55,7 +57,11 @@ import {
 } from "./billing/controllers/find-billable-workspaces";
 import { syncWorkspaceSeats } from "./billing/controllers/sync-seats";
 import db, { schema } from "./database";
-import { scimProviderTable, ssoProviderTable } from "./database/schema";
+import {
+  passkeyTable,
+  scimProviderTable,
+  ssoProviderTable,
+} from "./database/schema";
 import { publishEvent } from "./events";
 import {
   refuseFloorOperatorInvitation,
@@ -129,6 +135,7 @@ import {
 import { isCloud } from "./utils/is-cloud";
 import { isDisposableEmail } from "./utils/is-disposable-email";
 import { isLocalSignInPath } from "./utils/is-local-sign-in-path";
+import { passkeyOptions } from "./utils/passkey-options";
 import { hashPassword } from "./utils/password-hash";
 import {
   PASSWORD_MAX_LENGTH,
@@ -171,6 +178,7 @@ import {
   WORKSPACE_LOCKED_MESSAGE,
 } from "./workspace-deletion/lock";
 import { isWorkspaceDeletionDue } from "./workspace-deletion/service";
+import { joinByVerifiedDomain } from "./workspace-security/domains";
 import { publishSessionsEnded } from "./ws/credentials";
 import { afterRoleWrite } from "./ws/settings-hints";
 import { publishProfileChanged } from "./ws/workspace-hints";
@@ -399,6 +407,7 @@ function createAuthInstance(
         twoFactor: schema.twoFactorTable,
         scimProvider: scimProviderTable,
         ssoProvider: ssoProviderTable,
+        passkey: passkeyTable,
       },
     }),
     user: {
@@ -951,6 +960,8 @@ function createAuthInstance(
       authHandoff(),
       desktopSignIn(),
       sharedDeviceAuth(),
+      // Sign in with a passkey (utils/passkey-options.ts).
+      passkey(passkeyOptions(clientUrl)),
       openAPI(),
     ],
     session: {
@@ -984,6 +995,12 @@ function createAuthInstance(
               ctx?.headers ?? ctx?.request?.headers,
             );
             if (ipAddress) return { data: { ...session, ipAddress } };
+          },
+          // A workspace that proved an email domain and turned on auto-join
+          // takes in people from it once, when they sign in
+          // (workspace-security/domains.ts). It never throws.
+          after: async (session) => {
+            if (session?.userId) await joinByVerifiedDomain(session.userId);
           },
         },
         // Sign-out, revoked sessions, a changed password, a deleted account:
@@ -1369,6 +1386,22 @@ function createAuthInstance(
               { newEmail, locale },
             );
           },
+          async ({ userId }) => {
+            const [row] = await db
+              .select({
+                email: schema.userTable.email,
+                locale: schema.userTable.locale,
+              })
+              .from(schema.userTable)
+              .where(eq(schema.userTable.id, userId))
+              .limit(1);
+            if (!row?.email) return;
+            await sendPasskeyAddedEmail(
+              row.email,
+              getAuthEmailCopy(row.locale).passkeyAddedSubject,
+              { locale: row.locale },
+            );
+          },
         );
         await afterSignInLockout(ctx);
         // A custom role's rights changed: members' screens refetch them.
@@ -1425,6 +1458,7 @@ function createAuthInstance(
         if (
           ctx.path.startsWith("/sign-up") ||
           ctx.path.startsWith("/sign-in") ||
+          ctx.path === "/passkey/verify-authentication" ||
           isSamlAcsPath(ctx.path)
         ) {
           const newSession = ctx.context.newSession;

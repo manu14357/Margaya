@@ -3,6 +3,7 @@ import { DEFAULT_ROLE_NAMES, defaultRolePayloads } from "@margaya/permissions";
 import { createId } from "@paralleldrive/cuid2";
 import { eq, inArray, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
+import { restorableConfiguration } from "../../configurator/backup";
 import db from "../../database";
 import {
   floorOperatorTable,
@@ -314,6 +315,11 @@ function refuse(shape: TableShape, row: ArchiveRow, plan: Plan): boolean {
       }
       return false;
     }
+    case "item_configuration":
+      return !restorableConfiguration(
+        row,
+        (id) => !plan.lost.has(id) && plan.ids.get("item")?.has(id) === true,
+      );
     default:
       return false;
   }

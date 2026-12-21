@@ -18,6 +18,14 @@ export const sessionParam = z.object({
   }),
 });
 
+export const confirmPasswordBody = z
+  .object({
+    password: z.string().min(1).max(256).openapi({
+      description: "Your current password.",
+    }),
+  })
+  .strict();
+
 export const connectionParam = z.object({
   id: z.string().min(1).max(255).openapi({
     description: "The connection id from GET /user/security.",
@@ -62,9 +70,11 @@ export const SIDEBAR_RAIL_ITEMS = [
   "lots",
   "production",
   "scheduling",
+  "planning",
   "sales",
   "service",
   "people",
+  "training",
 ] as const;
 
 /** Sections of the Projects panel a user may reorder or hide. */
@@ -182,8 +192,12 @@ export const userPreferencesShape = {
   ganttZoom: z.enum(["week", "month", "quarter"]),
   sidebarLayout: z
     .object({
-      railOrder: z.array(z.enum(SIDEBAR_RAIL_ITEMS)).max(20),
-      railHidden: z.array(z.enum(SIDEBAR_RAIL_ITEMS)).max(20),
+      railOrder: z
+        .array(z.enum(SIDEBAR_RAIL_ITEMS))
+        .max(SIDEBAR_RAIL_ITEMS.length),
+      railHidden: z
+        .array(z.enum(SIDEBAR_RAIL_ITEMS))
+        .max(SIDEBAR_RAIL_ITEMS.length),
       panelOrder: z.array(z.enum(SIDEBAR_PANEL_SECTIONS)).max(20),
       panelHidden: z.array(z.enum(SIDEBAR_PANEL_SECTIONS)).max(20),
     })

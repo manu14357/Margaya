@@ -114,6 +114,8 @@ export function billOrderLine(
     quantity,
     unitPrice: roundDecimal(line.unitPrice),
     discountPercent: line.discountPercent,
+    taxCodeId: line.taxCodeId ?? null,
+    taxRate: line.taxRate ?? null,
   };
 }
 
@@ -184,6 +186,7 @@ async function invoiceOrder(
     ...(order.billToId ? { billToId: order.billToId } : {}),
     customerPo: order.customerPo,
     currency: order.currency,
+    exchangeRate: order.exchangeRate,
     taxPercent: order.taxPercent,
     lines: chosen,
   });
@@ -273,6 +276,8 @@ export async function copyInvoice(
         quantity: roundDecimal(line.quantity),
         unitPrice: roundDecimal(line.unitPrice),
         discountPercent: line.discountPercent,
+        taxCodeId: line.taxCodeId ?? null,
+        taxRate: line.taxRate ?? null,
       }));
       await syncOrder(context, {
         order,

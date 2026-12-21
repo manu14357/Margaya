@@ -144,6 +144,10 @@ export const quoteLineBody = z
       description: "Printed for the customer.",
     }),
     internalNote: z.string().max(MAX_DESCRIPTION).nullable().optional(),
+    taxCodeId: id.nullable().optional().openapi({
+      description:
+        "A sales tax code. The line keeps a copy of its rate; null: the quote's own tax percent.",
+    }),
     breaks: z.array(breakBody).max(MAX_BREAKS).optional().openapi({
       description:
         "The quantities offered, each with its price. They replace the line's; send a known one with its id.",

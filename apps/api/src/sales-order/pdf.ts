@@ -16,11 +16,12 @@ import {
   siteTable,
   userTable,
 } from "../database/schema";
+import { pdfTaxRows, withTaxLabels } from "../finance/sales-tax";
 import { defaultPaper, pdfFileName, renderPdf } from "../pdf/render";
 import { type RenderedPdf, workspacePrintInfo } from "../pdf/service";
 import type { PdfBlock, PdfKeyValue, PdfPaper, PdfSpec } from "../pdf/spec";
 import { printedAmount } from "../purchase-order/money";
-import { salesLineAmount } from "../sales/money";
+import { hasTaxCodes, salesLineAmount } from "../sales/money";
 import { SALES_ORDER_RECORD_TYPE } from "../sales/types";
 import { postalLines } from "../sales-invoice/snapshot";
 import { copiedAddresses } from "./confirm";
@@ -106,6 +107,8 @@ const goodsName = (
 export function confirmationSpec(input: {
   order: OrderRow;
   lines: Awaited<ReturnType<typeof describedLines>>;
+  /** The labels of the lines' tax codes, by id. */
+  taxCodes?: ReadonlyMap<string, string>;
   parties: Parties;
   company: CompanyProfile;
   /** False leaves every price and total off the page. */
@@ -231,9 +234,15 @@ export function confirmationSpec(input: {
   if (prices) {
     const totals = orderTotals(
       order,
-      lines.map(({ line }) => line),
+      lines.map(({ line }) => ({
+        ...line,
+        taxCode: line.taxCodeId
+          ? (input.taxCodes?.get(line.taxCodeId) ?? null)
+          : null,
+      })),
     );
-    const taxed = compareDecimal(order.taxPercent, "0", 3) > 0;
+    const taxed =
+      hasTaxCodes(totals.taxes) || compareDecimal(order.taxPercent, "0", 3) > 0;
     blocks.push({
       type: "keyValue",
       rows: [
@@ -243,15 +252,20 @@ export function confirmationSpec(input: {
                 label: { t: "sales:orders.totals.subtotal" } as const,
                 value: amount(totals.subtotal),
               },
-              {
-                label: {
-                  t: "sales:orders.totals.tax" as const,
-                  values: {
-                    percent: printed(order.taxPercent, null, locale, 3),
+              ...pdfTaxRows(
+                totals.taxes,
+                {
+                  label: {
+                    t: "sales:orders.totals.tax" as const,
+                    values: {
+                      percent: printed(order.taxPercent, null, locale, 3),
+                    },
                   },
+                  value: amount(totals.tax),
                 },
-                value: amount(totals.tax),
-              },
+                amount,
+                (rate) => printed(rate, null, locale, 3),
+              ),
             ]
           : []),
         {
@@ -302,6 +316,7 @@ type PrintInput = {
 async function print(spec: PdfSpec, input: PrintInput): Promise<RenderedPdf> {
   const workspace = await workspacePrintInfo(input.workspaceId);
   const bytes = await renderPdf(spec, {
+    workspaceId: input.workspaceId,
     locale: input.locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,
@@ -319,10 +334,22 @@ export async function renderConfirmation(
     partiesOf(order),
     loadCompanyProfile(db, input.workspaceId),
   ]);
+  const labelled = await withTaxLabels(
+    db,
+    input.workspaceId,
+    lines.map(({ line }) => line),
+  );
   return print(
     confirmationSpec({
       order,
       lines,
+      taxCodes: new Map(
+        labelled.flatMap((line) =>
+          line.taxCodeId && line.taxCode
+            ? [[line.taxCodeId, line.taxCode]]
+            : [],
+        ),
+      ),
       parties,
       company,
       prices: input.prices,

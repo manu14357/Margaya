@@ -15,6 +15,7 @@ import {
   workOrderMaterialTable,
   workOrderTable,
 } from "../database/schema";
+import { fifoCostsOfLines, setReturnLayerCost } from "../finance/fifo";
 import type { Executor } from "../inventory/catalog";
 import {
   recordProductionCost,
@@ -169,11 +170,18 @@ export async function postMaterialCost(
     currency,
   );
   const charged = await chargedMaterial(tx, order.id);
+  // With first-in-first-out on, an issue costs the layers it took.
+  const fifo = await fifoCostsOfLines(
+    tx,
+    order.workspaceId,
+    input.lines.map((line) => line.documentLineId),
+    currency,
+  );
   const rows: NewCost[] = [];
   for (const line of input.lines) {
     const held = charged.get(line.itemId) ?? { quantity: "0", amount: "0" };
     let { quantity } = line;
-    let unitCost = costs.get(line.itemId);
+    let unitCost = fifo.get(line.documentLineId) ?? costs.get(line.itemId);
     let amount: string;
     if (compareDecimal(quantity, "0") < 0) {
       // Only what was priced on the way out can come back off the cost.
@@ -183,6 +191,16 @@ export async function postMaterialCost(
       amount = isZero(addDecimal(held.quantity, quantity), 6)
         ? negate(held.amount, AMOUNT_SCALE)
         : quantityAmount(quantity, unitCost);
+      // The stock gets back exactly what comes off the order.
+      await setReturnLayerCost(tx, {
+        workspaceId: order.workspaceId,
+        itemId: line.itemId,
+        documentLineId: line.documentLineId,
+        quantity: negate(line.quantity),
+        credited: negate(quantity),
+        unitCost,
+        currency,
+      });
     } else {
       if (unitCost === undefined) continue;
       amount = quantityAmount(quantity, unitCost);

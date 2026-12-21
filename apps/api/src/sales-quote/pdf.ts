@@ -5,6 +5,7 @@ import {
   loadCompanyProfile,
 } from "../company-profile/service";
 import db from "../database";
+import { pdfTaxRows } from "../finance/sales-tax";
 import { defaultPaper, pdfFileName, renderPdf } from "../pdf/render";
 import { type RenderedPdf, workspacePrintInfo } from "../pdf/service";
 import type {
@@ -15,7 +16,7 @@ import type {
   PdfValue,
 } from "../pdf/spec";
 import { printedAmount } from "../purchase-order/money";
-import { salesTotals } from "../sales/money";
+import { hasTaxCodes, salesTaxBreakdown, salesTotals } from "../sales/money";
 import { workspaceToday } from "../utils/timezone";
 import { loadQuoteLines, type QuoteRow, quoteLabel } from "./core";
 import {
@@ -23,6 +24,7 @@ import {
   postalLines,
   type QuoteSnapshot,
   sentSnapshot,
+  taxedBreaks,
 } from "./snapshot";
 
 // The quote as a PDF, for the customer. It prints what was sent, or a draft
@@ -187,7 +189,17 @@ export function quotePdfSpec(input: {
       type: "text",
       text: { t: "sales:quotes.pdf.chooseQuantity" },
     });
-    if (Number(quote.taxPercent) !== 0) {
+    const coded = hasTaxCodes(
+      salesTaxBreakdown(
+        quoted.flatMap(taxedBreaks),
+        quote.taxPercent,
+        quote.currency,
+      ),
+    );
+    if (coded) {
+      // The rates differ per line, so no one percent is right.
+      blocks.push({ type: "text", text: { t: "sales:taxes.pdfByCode" } });
+    } else if (Number(quote.taxPercent) !== 0) {
       blocks.push({
         type: "text",
         text: {
@@ -198,7 +210,7 @@ export function quotePdfSpec(input: {
     }
   } else if (prices) {
     const totals = salesTotals(
-      quoted.flatMap((line) => line.breaks),
+      quoted.flatMap(taxedBreaks),
       quote.taxPercent,
       quote.currency,
     );
@@ -209,13 +221,18 @@ export function quotePdfSpec(input: {
           label: { t: "sales:quotes.totals.subtotal" },
           value: amount(totals.subtotal),
         },
-        {
-          label: {
-            t: "sales:quotes.totals.tax",
-            values: { percent: printed(quote.taxPercent, 3) },
+        ...pdfTaxRows(
+          totals.taxes,
+          {
+            label: {
+              t: "sales:quotes.totals.tax",
+              values: { percent: printed(quote.taxPercent, 3) },
+            },
+            value: amount(totals.tax),
           },
-          value: amount(totals.tax),
-        },
+          amount,
+          (rate) => printed(rate, 3),
+        ),
         {
           label: { t: "sales:quotes.totals.total" },
           value: amount(totals.total),
@@ -279,6 +296,7 @@ export async function renderQuotePdf(input: {
     locale,
   });
   const bytes = await renderPdf(spec, {
+    workspaceId: row.workspaceId,
     locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

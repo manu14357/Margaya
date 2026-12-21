@@ -10,6 +10,7 @@ import {
   workspaceCompanyProfileTable,
   workspaceTable,
 } from "../database/schema";
+import { withSignatureManifest } from "../signature/pdf";
 import { toPdfPaper, workspacePaperSize } from "./paper";
 import { defaultPaper, pdfFileName, renderPdf } from "./render";
 import type { PdfPaper } from "./spec";
@@ -73,14 +74,24 @@ export async function renderRecordPdf(input: {
   document: RecordPdfDocument;
   viewer: RecordViewer;
   recordId: string;
+  /** The record type, so its signatures print with it. */
+  recordType?: string;
   locale: string;
   paper?: PdfPaper;
 }): Promise<RenderedPdf> {
-  const [spec, workspace] = await Promise.all([
+  const [built, workspace] = await Promise.all([
     input.document.build(input.viewer, input.recordId),
     workspacePrintInfo(input.viewer.workspaceId),
   ]);
+  const spec = input.recordType
+    ? await withSignatureManifest(built, {
+        workspaceId: input.viewer.workspaceId,
+        recordType: input.recordType,
+        recordId: input.recordId,
+      })
+    : built;
   const bytes = await renderPdf(spec, {
+    workspaceId: input.viewer.workspaceId,
     locale: input.locale,
     workspaceName: workspace.name,
     timeZone: workspace.timeZone,

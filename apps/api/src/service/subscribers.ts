@@ -17,6 +17,9 @@ const READ_PERMISSION: Record<ServiceRecordType, Need> = {
   service_job: { service_job: ["read"] },
   service_unit: { service_unit: ["read"] },
   service_return: { service_return: ["read"] },
+  service_contract: { service_contract: ["read"] },
+  // A plan is part of its unit.
+  service_plan: { service_unit: ["read"] },
 };
 
 void subscribeToEvent<ServiceChangedEvent>(

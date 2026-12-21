@@ -1,4 +1,11 @@
-const SECRET_HEADERS = new Set(["authorization", "x-api-key", "x-share-token"]);
+const SECRET_HEADERS = new Set([
+  "authorization",
+  "x-api-key",
+  "x-share-token",
+  // The supplier portal's session and invite tokens.
+  "x-supplier-session",
+  "x-portal-invite",
+]);
 
 /** Takes credentials out of the request an error report carries. */
 export function withoutSecretHeaders<

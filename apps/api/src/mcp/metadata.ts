@@ -120,9 +120,18 @@ export function authorizationServerMetadata(baseUrl: string) {
     response_modes_supported: ["query"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    // Public clients only: PKCE and single-use refresh tokens, no secrets.
-    token_endpoint_auth_methods_supported: ["none"],
-    revocation_endpoint_auth_methods_supported: ["none"],
+    // Public clients (MCP apps) use PKCE and single-use refresh tokens with
+    // no secret; a workspace's OAuth app also sends its client secret.
+    token_endpoint_auth_methods_supported: [
+      "none",
+      "client_secret_basic",
+      "client_secret_post",
+    ],
+    revocation_endpoint_auth_methods_supported: [
+      "none",
+      "client_secret_basic",
+      "client_secret_post",
+    ],
     service_documentation: docsUrl("/core/integrations/mcp"),
     // The authorization response carries `iss` (RFC 9207).
     authorization_response_iss_parameter_supported: true,

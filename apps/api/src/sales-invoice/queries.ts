@@ -28,6 +28,11 @@ import {
   taskTable,
   userTable,
 } from "../database/schema";
+import {
+  companyTotalOf,
+  salesTaxRows,
+  withTaxLabels,
+} from "../finance/sales-tax";
 import { notHiddenProject } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { salesLineAmount, salesTotals } from "../sales/money";
@@ -91,7 +96,11 @@ const visible = (reader: InvoiceReader) =>
   );
 
 const overdueSql = (today: string) =>
-  and(eq(invoices.status, "sent"), sql`${invoices.dueDate} < ${today}`) as SQL;
+  and(
+    eq(invoices.status, "sent"),
+    eq(invoices.kind, "invoice"),
+    sql`${invoices.dueDate} < ${today}`,
+  ) as SQL;
 
 function conditions(
   reader: InvoiceReader,
@@ -160,6 +169,7 @@ const summaryFields = {
     id: invoices.id,
     number: invoices.number,
     status: invoices.status,
+    kind: invoices.kind,
     invoiceDate: invoices.invoiceDate,
     dueDate: invoices.dueDate,
     paidOn: invoices.paidOn,
@@ -445,7 +455,9 @@ export async function invoiceDetail(
       : [],
   ]);
   if (!about) throw new Error("The invoice's customer is missing");
-  const totals = salesTotals(rows, invoice.taxPercent, invoice.currency);
+  const labelled = await withTaxLabels(db, invoice.workspaceId, rows);
+  const labels = new Map(labelled.map((line) => [line.id, line.taxCode]));
+  const totals = salesTotals(labelled, invoice.taxPercent, invoice.currency);
   const money = (value: string, scale = 4) =>
     prices ? roundDecimal(value, scale) : null;
   const ordered = new Map(orderLines.map((line) => [line.id, line]));
@@ -454,6 +466,7 @@ export async function invoiceDetail(
     id: invoice.id,
     number: invoice.number,
     status: invoice.status,
+    kind: invoice.kind,
     overdue: isOverdue(invoice, today),
     customer: about.customer,
     contact: about.contact,
@@ -471,6 +484,9 @@ export async function invoiceDetail(
     subtotal: money(totals.subtotal),
     tax: money(totals.tax),
     total: money(totals.total),
+    taxes: salesTaxRows(totals.taxes, prices),
+    exchangeRate: invoice.exchangeRate,
+    ...(await companyTotalOf(db, invoice, totals.total, prices)),
     pricesHidden: !prices,
     createdBy: person(invoice.createdBy),
     createdAt: invoice.createdAt,
@@ -508,6 +524,9 @@ export async function invoiceDetail(
         unitPrice: money(line.unitPrice, 6),
         discountPercent: money(line.discountPercent, 3),
         amount: prices ? salesLineAmount(line, invoice.currency) : null,
+        taxCodeId: line.taxCodeId,
+        taxCode: labels.get(line.id) ?? null,
+        taxRate: line.taxRate ? roundDecimal(line.taxRate, 3) : null,
         orderLine: onOrder
           ? {
               id: onOrder.id,

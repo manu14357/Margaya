@@ -4,6 +4,7 @@ import db from "../database";
 import { createRoute, errorResponse, jsonResponse } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { requirePurchasingApp } from "../purchasing/platform";
+import { supplierPriceChangesSchema } from "../supplier/response";
 import { preflightResponses } from "../utils/posting";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -553,6 +554,26 @@ export const savePricesRoute = createRoute({
     403: denied("purchase_order:update or supplier:update"),
     404: gone,
     409: errorResponse("The order was never released, or is being changed"),
+  },
+});
+
+export const previewPricesRoute = createRoute({
+  method: "get",
+  operationId: "previewPurchaseOrderPrices",
+  path: "/{workspaceId}/orders/{orderId}/save-prices",
+  tags: TAGS,
+  summary: "Preview an order's prices against the supplier's items",
+  description:
+    "What saving the order's prices would change: each price break, old and new. Writes nothing. Needs purchase_order:update and supplier:update.",
+  middleware: orderAccess({
+    purchase_order: ["update"],
+    supplier: ["update"],
+  }),
+  request: { params: orderParam },
+  responses: {
+    200: jsonResponse("The changes", supplierPriceChangesSchema),
+    403: denied("purchase_order:update or supplier:update"),
+    404: gone,
   },
 });
 

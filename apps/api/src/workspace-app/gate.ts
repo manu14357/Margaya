@@ -28,6 +28,8 @@ const APP_NAMES: Record<AppKey, string> = {
   service: "Service",
   scheduling: "Scheduling",
   people: "People",
+  planning: "Planning",
+  training: "Training",
 };
 
 export function appName(appKey: AppKey): string {

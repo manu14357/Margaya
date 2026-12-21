@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
+import { dropShipSalesRoutes } from "../drop-ship/routes";
 import { publishEvent } from "../events";
 import { isInventoryAppOn } from "../inventory/platform";
 import { apiRouter, type BaseVariables } from "../openapi";
@@ -354,6 +355,8 @@ const salesOrder = apiRouter<Variables>()
       paper: paperOf(paper),
     });
     return c.json(sent, 200);
-  });
+  })
+  // "Ship from supplier".
+  .route("/", dropShipSalesRoutes);
 
 export default salesOrder;

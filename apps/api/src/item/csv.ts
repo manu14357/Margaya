@@ -117,6 +117,8 @@ type Context = {
   categories: Map<string, string>;
   /** key: lower(number)|kind|revision */
   items: Map<string, Existing>;
+  /** lower(external_ref) -> the current revision that carries it. */
+  byRef: Map<string, Existing>;
   /** lower(number) -> the kinds that use it. */
   kinds: Map<string, Set<ItemKind>>;
   /** Items that active or draft bills of materials use. */
@@ -185,6 +187,19 @@ const familyKey = (number: string, kind: string) =>
   `${number.toLowerCase()}|${kind}`;
 const itemKey = (number: string, kind: string, revision: string) =>
   `${familyKey(number, kind)}|${revision.toLowerCase()}`;
+
+/** Current revisions by external reference; a reference two items share is left out. */
+export function externalRefIndex(items: readonly Existing[]) {
+  const index = new Map<string, Existing | null>();
+  for (const item of items) {
+    const ref = item.externalRef?.trim().toLowerCase();
+    if (!ref || !item.isCurrentRevision) continue;
+    index.set(ref, index.has(ref) ? null : item);
+  }
+  return new Map(
+    [...index].flatMap(([ref, item]) => (item ? [[ref, item] as const] : [])),
+  );
+}
 
 function definition(
   userId: string,
@@ -272,6 +287,7 @@ function definition(
             item,
           ]),
         ),
+        byRef: externalRefIndex(items),
         kinds,
         used: new Set(used.map((row) => row.id)),
         frozenChanges: new Set(frozen.map((row) => row.id)),
@@ -321,10 +337,15 @@ function definition(
       }
       const revision =
         attempt("revision", () => cleanRevision(cells.revision)) ?? "";
+      // No number: a known external reference names the item instead, so
+      // a file from another system imports again without duplicates.
       const existing =
         number && kind
           ? (context.items.get(itemKey(number, kind, revision)) ?? null)
-          : null;
+          : !number && present.has("external_ref") && cells.external_ref.trim()
+            ? (context.byRef.get(cells.external_ref.trim().toLowerCase()) ??
+              null)
+            : null;
       if (
         !existing &&
         number &&

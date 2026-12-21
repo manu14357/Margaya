@@ -1,6 +1,7 @@
 import { addDecimal, compareDecimal } from "@margaya/apps";
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { linkConfiguration } from "../configurator/uses";
 import {
   assertCustomerParts,
   customerProblems,
@@ -16,6 +17,7 @@ import {
   salesQuoteTable,
   siteTable,
 } from "../database/schema";
+import { documentExchangeRate } from "../finance/sales-tax";
 import type { Executor } from "../inventory/catalog";
 import { overQuantityProblem } from "../inventory-document/tolerance";
 import { takeNextNumber } from "../sales/platform";
@@ -73,10 +75,18 @@ export type NewSalesOrderLine = {
   unitPrice: string;
   discountPercent?: string;
   priceSource?: string | null;
+  // The quote's pricing rule and trace.
+  pricingRuleId?: string | null;
+  priceTrace?: string | null;
   promisedDate?: string | null;
   fulfilment?: SalesFulfilment;
   quoteLineId?: string | null;
   note?: string | null;
+  // The quote line's tax code and the rate it kept.
+  taxCodeId?: string | null;
+  taxRate?: string | null;
+  // The chosen options its source line carries.
+  configurationId?: string | null;
 };
 
 export type CreateOrderInput = {
@@ -92,6 +102,8 @@ export type CreateOrderInput = {
   ownerId?: string | null;
   /** Left out: the customer's. */
   currency?: string;
+  /** The quote's kept rate; left out: today's rate. */
+  exchangeRate?: string | null;
   taxPercent?: string;
   orderDate?: string | null;
   promisedDate?: string | null;
@@ -117,6 +129,7 @@ export async function createSalesOrder(
     quoteId?: string | null;
     ownerId?: string | null;
     currency: string;
+    exchangeRate?: string | null;
     taxPercent?: string;
     promisedDate?: string | null;
     terms?: string | null;
@@ -248,16 +261,17 @@ export async function createOrder(
   const defaults = await customerDefaults(tx, customer.id);
   const settings = await salesSettings(tx, workspaceId);
   const currency = (input.currency ?? customer.currency).toUpperCase();
+  const onDate = await workspaceToday(workspaceId, tx);
   const lines = await prepareLines(
     tx,
-    {
-      workspaceId,
-      customer,
-      currency,
-      onDate: await workspaceToday(workspaceId, tx),
-    },
+    { workspaceId, customer, currency, onDate },
     input.lines,
   );
+  // A quote's rate is carried; otherwise today's.
+  const exchangeRate =
+    input.exchangeRate !== undefined
+      ? input.exchangeRate
+      : await documentExchangeRate(tx, workspaceId, currency, onDate);
   const number = await takeNextNumber(tx, {
     workspaceId,
     sequenceKey: SALES_ORDER_RECORD_TYPE,
@@ -278,6 +292,7 @@ export async function createOrder(
       quoteId: input.quoteId ?? null,
       ownerId: input.ownerId ?? userId,
       currency,
+      exchangeRate,
       taxPercent: checkedPercent(
         input.taxPercent ?? customer.taxPercent,
         "taxPercent",
@@ -302,14 +317,32 @@ export async function createOrder(
     .returning();
   if (!order) throw new Error("The sales order was not saved");
   if (lines.length > 0) {
-    await tx.insert(salesOrderLineTable).values(
-      lines.map((line, position) => ({
-        ...line,
+    const saved = await tx
+      .insert(salesOrderLineTable)
+      .values(
+        lines.map((line, position) => ({
+          ...line,
+          workspaceId,
+          orderId: order.id,
+          position,
+        })),
+      )
+      .returning({
+        id: salesOrderLineTable.id,
+        position: salesOrderLineTable.position,
+      });
+    // The line keeps the options chosen on its quote or first order.
+    for (const row of saved) {
+      const configurationId = input.lines[row.position]?.configurationId;
+      if (!configurationId) continue;
+      await linkConfiguration(tx, {
         workspaceId,
-        orderId: order.id,
-        position,
-      })),
-    );
+        configurationId,
+        recordType: "sales_order_line",
+        recordId: row.id,
+        userId,
+      });
+    }
   }
   const ref = { id: order.id, workspaceId };
   await orderHistory(tx, ref, "created", userId, {

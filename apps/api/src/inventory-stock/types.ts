@@ -54,8 +54,13 @@ export const MAX_OPENING_BYTES = 2 * 1024 * 1024;
  */
 export const DEFAULT_REORDER_WAIT_DAYS = 7;
 
-/** Card actions offered today; "purchase" waits for a supplier on the card. */
-export const OFFERED_KANBAN_ACTIONS = ["task", "transfer"] as const;
+/** Card actions: a task, a transfer, a draft work order (make) or purchase order. */
+export const OFFERED_KANBAN_ACTIONS = [
+  "task",
+  "transfer",
+  "make",
+  "purchase",
+] as const;
 export type OfferedKanbanAction = (typeof OFFERED_KANBAN_ACTIONS)[number];
 export const KANBAN_VIEWS = ["active", "open", "inactive", "all"] as const;
 export type KanbanView = (typeof KANBAN_VIEWS)[number];

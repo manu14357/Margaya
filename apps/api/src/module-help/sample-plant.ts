@@ -4,6 +4,7 @@ import { createCustomer, deleteCustomer } from "../customer/customers";
 import { areCustomersOn } from "../customer/platform";
 import db from "../database";
 import {
+  costLayerTable,
   inventoryBalanceTable,
   inventoryDocumentTable,
   inventoryLedgerTable,
@@ -649,6 +650,18 @@ async function removeOpeningStock(
     );
   }
   await db.transaction(async (tx) => {
+    // First in, first out keeps the receipt's cost layers on these rows.
+    await tx
+      .delete(costLayerTable)
+      .where(
+        inArray(
+          costLayerTable.ledgerEntryId,
+          tx
+            .select({ id: inventoryLedgerTable.id })
+            .from(inventoryLedgerTable)
+            .where(eq(inventoryLedgerTable.documentId, document.id)),
+        ),
+      );
     await tx
       .delete(inventoryLedgerTable)
       .where(eq(inventoryLedgerTable.documentId, document.id));

@@ -35,6 +35,8 @@ export type ProductionSettings = {
   requireRecordReview: boolean;
   requireStopReason: boolean;
   backflushScrap: boolean;
+  /** When a serial item's order gets its serial numbers. */
+  serialTiming: "release" | "start" | "finish";
 };
 
 /** The workspace's production settings, or the defaults before anyone saved. */
@@ -64,6 +66,7 @@ export async function loadProductionSettings(
     requireRecordReview: row?.requireRecordReview ?? false,
     requireStopReason: row?.requireStopReason ?? false,
     backflushScrap: row?.backflushScrap ?? true,
+    serialTiming: row?.serialTiming ?? "release",
   };
 }
 

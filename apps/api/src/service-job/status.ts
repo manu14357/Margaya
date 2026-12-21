@@ -59,6 +59,8 @@ type JobFacts = {
   status: ServiceJobStatus;
   estimateStatus: ServiceEstimateStatus;
   coverage: string;
+  /** Covered by a contract that bills at its own rate. */
+  contractBills?: boolean;
   /** Estimate lines on it. */
   estimateLines: number;
   /** A draft, sent or paid invoice. */
@@ -107,7 +109,8 @@ export function jobActions(
     bill &&
     prices &&
     job.status === "completed" &&
-    job.coverage === "billable" &&
+    (job.coverage === "billable" ||
+      (job.coverage === "contract" && job.contractBills === true)) &&
     !job.invoiced
   ) {
     actions.push("invoice");

@@ -32,6 +32,9 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // releasing, completing or costing an order. The routes below name it.
   work_order: ["read", "report"],
   work_instruction: ["read", "run"],
+  // The controlled documents in force for an operation. The operation names
+  // them; the route below opens the text of one.
+  controlled_document: ["read"],
   // The schedule as the floor reads it: what comes next and when. The route
   // below names it; the plan itself, staffing and capacity stay off.
   schedule: ["read"],
@@ -231,6 +234,15 @@ const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
       floorRoute(`floor/operations/${FLOOR_ID}/steps/${FLOOR_ID}/answers`),
     ],
   },
+  // What else applies to it (a newer instruction, its part scrap), asking the
+  // warehouse for material and scrapping spoiled parts. Not taking scrap
+  // back, accepting an instruction, outside work, batches or delivering.
+  {
+    read: [floorRoute(`operations/${FLOOR_ID}/extras`)],
+    write: [
+      floorRoute(`operations/${FLOOR_ID}/(?:material-requests|part-scrap)`),
+    ],
+  },
   // Its material: what the order needs, what a scanned code names, issuing
   // and returning it. Not adding or changing a line, and no picking lists.
   {
@@ -294,6 +306,11 @@ function clockAllowed(
 
 // The floor's read-only schedule; nothing else of the Scheduling app.
 const FLOOR_SCHEDULE = /^\/api\/scheduling\/([^/]+)\/floor$/;
+
+// The text of a controlled document an operation names. The route answers on
+// a device for the revision in force only. Never the list or a document.
+const DOCUMENT_TEXT =
+  /^\/api\/quality\/controlled-document\/[^/]+\/revisions\/[^/]+\/text$/;
 
 // The instruction of an operation or a task, followed step by step. Never
 // writing one, or the list of them.
@@ -428,6 +445,7 @@ export function sharedDeviceRouteAllowed(
   }
   const schedule = FLOOR_SCHEDULE.exec(path);
   if (schedule) return safe && schedule[1] === device.workspaceId;
+  if (DOCUMENT_TEXT.test(path)) return safe;
   if (recordFileAllowed(upper, path, safe, device)) return true;
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
@@ -482,6 +500,8 @@ const PROJECT_LIMITED_WORKSPACE_READS = [
   LOT_CHOICE,
   // The unlocked person's own clock; attendance belongs to no project.
   CLOCK_READ,
+  // A text kept from another project's page is not found.
+  DOCUMENT_TEXT,
   // A record of another project, and so its files, is not found.
   RECORD_FILES,
   RECORD_FILE,

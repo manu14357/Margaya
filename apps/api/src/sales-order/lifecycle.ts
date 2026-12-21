@@ -1,6 +1,7 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { configurationsOf } from "../configurator/uses";
 import { customerProblems, loadCustomer } from "../customer/service";
 import {
   columnTable,
@@ -314,8 +315,14 @@ export async function duplicateOrder(
   const { result } = await onOrder(
     call,
     "order_duplicate",
-    async (order, lines, context) =>
-      createOrder(context, {
+    async (order, lines, context) => {
+      // A configured line is copied with its options.
+      const configurations = await configurationsOf(
+        context.tx,
+        "sales_order_line",
+        lines.map((line) => line.id),
+      );
+      return createOrder(context, {
         workspaceId: order.workspaceId,
         userId: call.userId,
         customerId: order.customerId,
@@ -339,8 +346,10 @@ export async function duplicateOrder(
           priceSource: line.priceSource,
           fulfilment: line.fulfilment,
           note: line.note,
+          configurationId: configurations.get(line.id)?.id,
         })),
-      }),
+      });
+    },
   );
   return result;
 }

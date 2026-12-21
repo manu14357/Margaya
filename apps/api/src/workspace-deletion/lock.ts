@@ -34,8 +34,9 @@ export function isLockExemptRequest(method: string, path: string): boolean {
 /** Whether a deletion is pending for the workspace. */
 export async function isWorkspacePendingDeletion(
   workspaceId: string,
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<boolean> {
-  const [row] = await db
+  const [row] = await executor
     .select({ dueAt: workspaceTable.deletionDueAt })
     .from(workspaceTable)
     .where(eq(workspaceTable.id, workspaceId))

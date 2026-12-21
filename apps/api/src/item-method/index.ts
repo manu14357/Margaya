@@ -48,6 +48,7 @@ import {
   itemMethodOptionsSchema,
   whereUsedSchema,
 } from "./response";
+import reworkRoutes from "./rework-routes";
 import { getRollup, listRollups, runRollup } from "./rollup";
 import {
   addOperation,
@@ -1050,4 +1051,5 @@ const itemMethod = apiRouter<Variables>()
     );
   });
 
-export default itemMethod;
+// Rework routings on a method.
+export default itemMethod.route("/", reworkRoutes);

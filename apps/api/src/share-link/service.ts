@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { type ShareLinkKind, shareLinkTable } from "../database/schema";
 import { recordEvent } from "../record-event";
+import { isWorkspacePendingDeletion } from "../workspace-deletion/lock";
 import {
   isLinkKindOn,
   isSharedRecordType,
@@ -218,7 +219,9 @@ export async function resolveShareLink(
 
 /**
  * Re-checks a resolved link under a lock, inside the transaction of an
- * answer, so a link revoked a moment ago writes nothing.
+ * answer, so a link revoked a moment ago writes nothing. Every answer calls
+ * it. Neither does a link of a workspace pending deletion: that is read-only
+ * for everyone, so the link still opens but can't be answered.
  */
 export async function lockShareLink(
   { tx }: LinkContext,
@@ -236,7 +239,9 @@ export async function lockShareLink(
     )
     .limit(1)
     .for("update");
-  if (!link) throw shareLinkUnavailable();
+  if (!link || (await isWorkspacePendingDeletion(link.workspaceId, tx))) {
+    throw shareLinkUnavailable();
+  }
   return link;
 }
 

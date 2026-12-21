@@ -7,6 +7,10 @@ import {
 } from "../database/schema";
 import { recordEvent } from "../purchasing/platform";
 import { SUPPLIER_RECORD_TYPE } from "../purchasing/types";
+import {
+  announceAccountDisabled,
+  closeContactAccount,
+} from "../supplier-portal/accounts";
 import type { Transaction } from "../utils/posting";
 import { bad, cleanEmail, cleanLine, requiredLine } from "./clean";
 import type { SupplierRow } from "./lookup";
@@ -207,12 +211,27 @@ export function addLocation(ref: Ref, input: LocationInput) {
   });
 }
 
-export function updateContact(
+const sameEmail = (a: string | null, b: string | null) =>
+  (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+
+/**
+ * Changes a contact. A new email (more than its letter case) may be another
+ * person, so it also ends the contact's supplier portal access.
+ */
+export async function updateContact(
   ref: Ref & { contactId: string },
   input: Partial<ContactInput>,
 ) {
-  return change(ref, async (tx, supplier) => {
+  const portal: {
+    closed: Awaited<ReturnType<typeof closeContactAccount>>;
+  } = { closed: null };
+  const contact = await change(ref, async (tx, supplier) => {
     await loadPart(tx, "contact", supplier.id, ref.contactId);
+    const [before] = await tx
+      .select({ email: supplierContactTable.email })
+      .from(supplierContactTable)
+      .where(eq(supplierContactTable.id, ref.contactId))
+      .limit(1);
     // The default only moves to another one; it is never just switched off.
     if (input.isDefault) await clearDefault(tx, "contact", supplier.id);
     const [row] = await tx
@@ -225,12 +244,22 @@ export function updateContact(
       .where(eq(supplierContactTable.id, ref.contactId))
       .returning();
     if (!row) throw new HTTPException(404, { message: NOT_FOUND.contact });
+    if (!sameEmail(before?.email ?? null, row.email)) {
+      portal.closed = await closeContactAccount(tx, {
+        workspaceId: ref.workspaceId,
+        contactId: row.id,
+        email: row.email,
+        userId: ref.userId,
+      });
+    }
     return {
       result: shapeContact(row),
       action: "contact_updated",
       name: row.name,
     };
   });
+  if (portal.closed) await announceAccountDisabled(portal.closed, ref.userId);
+  return contact;
 }
 
 export function updateLocation(

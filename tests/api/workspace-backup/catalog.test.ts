@@ -1,6 +1,10 @@
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import {
+  exportedColumns,
+  toArchiveRow,
+} from "../../../apps/api/src/workspace-backup/build";
+import {
   BACKUP_CATALOG,
   NEVER_BACKED_UP,
   resolvedCatalog,
@@ -26,6 +30,14 @@ const LOOKS_SECRET_BUT_IS_NOT = new Set([
   "member_field.is_private",
   // A manager's notes on a profile: workspace data, restored with it.
   "member_profile.private_notes",
+  // The percent of a course's quiz to get right.
+  "training_course.pass_mark",
+  // Whether a try at the quiz passed.
+  "training_attempt.passed",
+  // The hash of a configuration's answers, to find the same answers again.
+  "item_configuration.answers_hash",
+  // The checksum of an approved document's text, to prove it never changed.
+  "controlled_document_revision.body_hash",
 ]);
 const SECRET_LIKE =
   /pass|secret|token|api_?key|hash|session|credential|private|signing/i;
@@ -37,6 +49,19 @@ function exported(shape: ReturnType<typeof backupShapes>[number]) {
 
 describe("workspace backup catalog", () => {
   const shapes = backupShapes();
+
+  it("never writes down who sent an anonymous idea", () => {
+    const entry = shapes.find((shape) => shape.name === "suggestion")?.entry;
+    if (!entry) throw new Error("No suggestion table in the backup");
+    const row = (anonymous: boolean) =>
+      toArchiveRow(
+        { id: "s1", title: "Idea", anonymous, createdBy: "u1" },
+        entry,
+        exportedColumns(entry),
+      );
+    expect(row(true)).toMatchObject({ title: "Idea", created_by: null });
+    expect(row(false)).toMatchObject({ created_by: "u1" });
+  });
 
   it("covers the core tables and lists each table once", () => {
     const names = BACKUP_CATALOG.map((entry) => entry.name);

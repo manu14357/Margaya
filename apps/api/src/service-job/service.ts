@@ -32,6 +32,7 @@ import {
   SERVICE_JOB_RECORD_TYPE,
   type ServiceEventName,
 } from "../service/types";
+import { contractRateOf, coverageForJob } from "../service-contract/jobs";
 import { loadServiceUnit, warrantyOn } from "../service-unit/service";
 import {
   insertTaskInTransaction,
@@ -331,11 +332,17 @@ export async function createServiceJob(
     returnNumber = found.number;
   }
   const settings = await loadServiceSettings(tx, workspaceId);
-  const suggested = suggestedCoverage(
+  const today = await workspaceToday(workspaceId, tx);
+  // A unit or address under an active contract starts covered by it.
+  const { coverage, contract } = await coverageForJob(tx, {
+    workspaceId,
+    customerId: customer.id,
     unit,
-    await workspaceToday(workspaceId, tx),
-  );
-  const coverage = input.coverage ?? suggested;
+    customerSiteId: input.customerSiteId,
+    today,
+    asked: input.coverage,
+    inWarranty: suggestedCoverage(unit, today) === "warranty",
+  });
   const dueDate = await dueDateOf(tx, workspaceId, input.dueDate ?? null);
 
   let taskId: string;
@@ -390,10 +397,11 @@ export async function createServiceJob(
       customerSiteId: input.customerSiteId ?? null,
       unitId: unit?.id ?? null,
       coverage,
+      contractId: contract?.id ?? null,
       workSite: input.workSite ?? "depot",
       billing: input.billing ?? "time_materials",
       currency: customer.currency,
-      billRate: settings.defaultBillRate,
+      billRate: contractRateOf(contract) ?? settings.defaultBillRate,
       customerReference: input.customerReference?.trim() || null,
       problem: input.description?.trim() || null,
       createdBy: userId,
@@ -410,6 +418,7 @@ export async function createServiceJob(
       number,
       customer: customer.name,
       coverage,
+      ...(contract ? { contract: contract.number } : {}),
       ...(unit
         ? { unit: [unit.name, unit.serialNumber].filter(Boolean).join(" · ") }
         : {}),

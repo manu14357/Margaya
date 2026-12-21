@@ -471,7 +471,9 @@ describe("sending", () => {
       .select()
       .from(recordEventTable)
       .where(eq(recordEventTable.recordId, id));
-    expect(JSON.stringify(history)).not.toMatch(/43\.3|2\.5/);
+    // The entries' own words, not their times.
+    const told = history.map(({ action, changes }) => ({ action, changes }));
+    expect(JSON.stringify(told)).not.toMatch(/43\.3|2\.5/);
   });
 });
 

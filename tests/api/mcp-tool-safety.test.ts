@@ -177,12 +177,16 @@ const READ_POSTS: Record<string, RegExp> = {
   draft_project_update: /^\/api\/project-update\/project\/[^/]+\/draft$/,
 };
 
+// Tools that answer from the server's own tool list and call no route.
+const LOCAL_TOOLS = new Set(["search_tools"]);
+
 describe("every MCP tool", () => {
   it.each(tools.map((tool) => [tool.name, tool] as const))(
     "%s calls only the API, as the caller, on the route it names",
-    async (_name, tool) => {
+    async (name, tool) => {
       const seen = await requestsOf(tool);
-      expect(seen.length).toBeGreaterThan(0);
+      if (LOCAL_TOOLS.has(name)) expect(seen).toEqual([]);
+      else expect(seen.length).toBeGreaterThan(0);
       for (const request of seen) {
         expect(request.url.origin).toBe(API);
         expect(request.auth).toBe(`Bearer ${TOKEN}`);
@@ -307,6 +311,7 @@ describe("the MCP tool files", () => {
       "./service-job-tools",
       "./service-unit-tools",
       "./tasks",
+      "./tool-search-tools",
       "./work-instruction-tools",
       "./work-order-tools",
       "zod",
@@ -322,6 +327,7 @@ describe("the MCP tool files", () => {
     expect(imports(source("service-unit-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("work-instruction-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("work-order-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("tool-search-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("tasks.ts"))).toEqual([
       "@modelcontextprotocol/server",
     ]);

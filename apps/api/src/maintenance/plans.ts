@@ -52,6 +52,7 @@ import {
   cleanName,
   cleanText,
 } from "./refs";
+import { copyPlanParts } from "./spare-parts";
 import { MAX_PARTS, type PlanFrequency } from "./types";
 
 // Preventive plans: each due occurrence becomes one maintenance order (a
@@ -703,6 +704,12 @@ export async function generatePlan(
         suspectedFailureModeId: null,
         planId: plan.id,
         occurrenceDate: day,
+      });
+      await copyPlanParts(tx, {
+        workspaceId: plan.workspaceId,
+        planId: plan.id,
+        orderId: order.id,
+        userId: actorId,
       });
       if (checklist) {
         await tx.insert(inspectionRunTable).values({

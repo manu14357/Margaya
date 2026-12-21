@@ -9,9 +9,14 @@ import {
   salesOrderTable,
   serviceJobTable,
 } from "../database/schema";
+import { withTaxLabels } from "../finance/sales-tax";
 import type { Executor } from "../inventory/catalog";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
-import { salesLineAmount, salesTotals } from "../sales/money";
+import {
+  type SalesTaxLine,
+  salesLineAmount,
+  salesTotals,
+} from "../sales/money";
 import type { InvoiceLineRow, InvoiceRow } from "./core";
 
 // What an invoice says at one moment. Sending stores it, and from then on the
@@ -22,6 +27,8 @@ import type { InvoiceLineRow, InvoiceRow } from "./core";
 
 export type InvoiceSnapshot = {
   version: 1;
+  /** Left out in snapshots from before credit notes: an invoice. */
+  kind?: "invoice" | "credit_note";
   number: string;
   currency: string;
   invoiceDate: string;
@@ -38,6 +45,8 @@ export type InvoiceSnapshot = {
   subtotal: string;
   tax: string;
   total: string;
+  /** Tax per code; left out in snapshots from before tax codes. */
+  taxes?: SalesTaxLine[];
   lines: {
     id: string;
     itemNumber: string | null;
@@ -91,9 +100,14 @@ export async function buildSnapshot(
       ).get(invoice.billToId) ?? null)
     : null;
   const { items, units } = await lineNames(executor, lines);
-  const totals = salesTotals(lines, invoice.taxPercent, invoice.currency);
+  const totals = salesTotals(
+    await withTaxLabels(executor, invoice.workspaceId, lines),
+    invoice.taxPercent,
+    invoice.currency,
+  );
   return {
     version: 1,
+    kind: invoice.kind,
     number: invoice.number,
     currency: invoice.currency,
     invoiceDate: invoice.invoiceDate,

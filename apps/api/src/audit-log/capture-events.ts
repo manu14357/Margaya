@@ -1,9 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { CONFIGURATOR_AUDIT_EVENTS } from "../configurator/audit";
 import db from "../database";
 import { pageTable, projectTable, whiteboardTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import { MACHINE_AUDIT_EVENTS } from "../machine-signal/audit";
 import { MAINTENANCE_AUDIT_EVENTS } from "../maintenance/audit";
+import { PLANNING_AUDIT_EVENTS } from "../planning/audit";
 import { SCHEDULE_AUDIT_EVENTS } from "../schedule/audit";
 import { SERVICE_JOB_AUDIT_EVENTS } from "../service-job/audit";
 import { SERVICE_RETURN_AUDIT_EVENTS } from "../service-return/audit";
@@ -263,6 +265,8 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
   ...MAINTENANCE_AUDIT_EVENTS,
   // Machines that send signals (machine-signal/audit.ts).
   ...MACHINE_AUDIT_EVENTS,
+  // Engineering settings, imports and compliance (configurator/audit.ts).
+  ...CONFIGURATOR_AUDIT_EVENTS,
   // Service jobs and the Service settings (service-job/audit.ts).
   ...SERVICE_JOB_AUDIT_EVENTS,
   // Customer units and returns (service-return/audit.ts).
@@ -272,6 +276,8 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
   ...WORK_ORDER_AUDIT_EVENTS,
   // The plan's settings and hours (schedule/audit.ts).
   ...SCHEDULE_AUDIT_EVENTS,
+  // Planning settings and decided suggestions (planning/audit.ts).
+  ...PLANNING_AUDIT_EVENTS,
   "workspace.created": async (data) => {
     const workspaceId = str(data.workspaceId);
     if (!workspaceId) return null;
@@ -415,6 +421,19 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
       rows: typeof data.rows === "number" ? data.rows : null,
     }),
   "costing.rate_changed": costRateEntry,
+  // Finance settings name what changed, never an amount.
+  "finance.settings_changed": async (data) =>
+    workspaceEntry("finance.settings_changed", data, {
+      changed: list(data.changed),
+      methodChanged: data.methodChanged === true,
+    }),
+  "finance.tax_codes_changed": async (data) =>
+    workspaceEntry("finance.tax_codes_changed", data, {
+      taxCodeId: str(data.taxCodeId),
+      code: str(data.code),
+      change: str(data.change),
+      changed: list(data.changed),
+    }),
   "costing.settings_updated": async (data) =>
     workspaceEntry("costing.settings_changed", data, {
       changed: list(data.changed),

@@ -41,6 +41,7 @@ import { salesLineAmount, salesTotals } from "../sales/money";
 import { postalLines } from "../sales-invoice/snapshot";
 import { escapeLikePattern } from "../search/like-pattern";
 import { SERVICE_JOB_RECORD_TYPE } from "../service/types";
+import { jobContractView } from "../service-contract/jobs";
 import { loadUnitSummaries } from "../service-unit/queries";
 import { listShareLinks } from "../share-link/service";
 import { formatTaskKey } from "../task-activity/task-snapshot";
@@ -53,6 +54,7 @@ import { localDateString } from "../utils/zoned-date";
 import { estimateOf } from "./estimate";
 import { type JobLineRow, loadJobLines } from "./lines";
 import { loadServiceJob, suggestedCoverage } from "./service";
+import { signatureView } from "./signature";
 import { isOpenJob, jobActions } from "./status";
 import { type StockOnJob, stockOnJob } from "./used";
 import { isTouched, standingInvoice, workedTime } from "./work";
@@ -550,6 +552,10 @@ export async function jobDetail(
       : null,
   ]);
   if (!summary || !task) throw new Error("The job's task is missing");
+  const [contract, signature] = await Promise.all([
+    jobContractView(db, job),
+    signatureView(db, job),
+  ]);
   const items = await itemsOf(lines);
   const unit = job.unitId ? (units?.get(job.unitId) ?? null) : null;
   const showLine = (line: JobLineRow) => ({
@@ -560,7 +566,9 @@ export async function jobDetail(
     quantity: roundDecimal(line.quantity),
     unitPrice: prices ? roundDecimal(line.unitPrice) : null,
     amount: prices ? salesLineAmount(line, job.currency) : null,
-    fromStock: held.some((row) => row.lineId === line.id),
+    fromStock: line.stockPending || held.some((row) => row.lineId === line.id),
+    /** Leaves stock when the job is finished. */
+    stockPending: line.stockPending,
     lots: lotsOf(held.filter((row) => row.lineId === line.id)),
   });
   const place = job.customerSiteId
@@ -599,6 +607,8 @@ export async function jobDetail(
     resolution: job.resolution,
     customerMessage: job.customerMessage,
     signedByName: job.signedByName,
+    contract,
+    signature,
     estimate: {
       status: job.estimateStatus,
       lines: estimateLines.map(showLine),
@@ -646,6 +656,7 @@ export async function jobDetail(
         status: job.status,
         estimateStatus: job.estimateStatus,
         coverage: job.coverage,
+        contractBills: contract?.billing === "contract_rate",
         estimateLines: estimateLines.length,
         invoiced: invoice !== null,
         touched,

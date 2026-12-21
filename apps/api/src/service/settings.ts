@@ -30,6 +30,7 @@ export async function loadServiceSettings(
     estimateTerms: row?.estimateTerms ?? null,
     emailCustomers: row?.emailCustomers ?? false,
     shareLinkDays: row?.shareLinkDays ?? 90,
+    issuePartsOn: row?.issuePartsOn ?? "use",
   };
 }
 

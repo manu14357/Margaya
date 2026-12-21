@@ -942,8 +942,243 @@ async function scene() {
       workCenterId: "wc-1",
       userId: null,
     },
+    ...billAndServicePayloads({
+      workspaceId: s.workspaceId,
+      userId: user,
+      onOrder,
+      onServiceJob,
+      customer: buyer,
+    }),
+    ...qualityDeskPayloads({
+      workspaceId: s.workspaceId,
+      userId: user,
+      projectId,
+    }),
   };
   return { s, webhook, projectId, payloads, task, page, quality };
+}
+
+/** Planted in fields that must never leave: amounts, notes, texts. */
+const PRIVATE = "private-7431";
+
+/**
+ * Supplier bills and returns, handling units, outside processing, service
+ * contracts and signatures. Shapes as finance/bills/service.ts,
+ * supplier-return/service.ts, handling-unit/service.ts,
+ * outside-work/service.ts, service-contract/contracts.ts and
+ * service-job/signature.ts publish them.
+ */
+function billAndServicePayloads(on: {
+  workspaceId: string;
+  userId: string;
+  onOrder: Record<string, unknown>;
+  onServiceJob: Record<string, unknown>;
+  customer: Record<string, unknown>;
+}): Record<string, Record<string, unknown>> {
+  const { workspaceId, userId } = on;
+  const onBill = {
+    workspaceId,
+    userId,
+    billId: "bill-1",
+    number: "BILL-00001",
+    supplierId: "sup-1",
+    status: "draft",
+    total: PRIVATE,
+    overrideReason: PRIVATE,
+  };
+  const onSupplierReturn = {
+    workspaceId,
+    userId,
+    returnId: "return-1",
+    number: "SR-00001",
+    supplierId: "sup-1",
+    purchaseOrderId: "po-1",
+    status: "shipped",
+    reason: PRIVATE,
+  };
+  const onHandlingUnit = {
+    workspaceId,
+    userId,
+    unitId: "unit-1",
+    number: "00012345670000000018",
+    siteId: "site-1",
+    status: "open",
+    shipmentDocumentId: null,
+    note: PRIVATE,
+  };
+  const onContract = {
+    workspaceId,
+    userId,
+    record: {
+      type: "service_contract",
+      id: "contract-1",
+      number: "SC-00001",
+      status: "active",
+      rate: PRIVATE,
+    },
+    customer: on.customer,
+  };
+  const outside = {
+    id: "outside-1",
+    supplier: "Plating Ltd",
+    quantity: "10",
+    receivedQuantity: "0",
+    purchaseOrderNumber: "PO-00001",
+  };
+  const atOutside = {
+    ...on.onOrder,
+    operation: { id: "op-2", name: "Plate", workCenterId: null },
+    outside,
+    unitPrice: PRIVATE,
+  };
+  return {
+    "supplier_bill.created": onBill,
+    "supplier_bill.updated": onBill,
+    "supplier_bill.matched": { ...onBill, matchResult: "exception" },
+    "supplier_bill.approved": {
+      ...onBill,
+      status: "approved",
+      from: "matched",
+      overridden: true,
+    },
+    "supplier_bill.paid": { ...onBill, status: "paid", paid: true },
+    "supplier_bill.voided": { ...onBill, status: "voided", from: "approved" },
+    "supplier_return.created": { ...onSupplierReturn, status: "draft" },
+    "supplier_return.shipped": onSupplierReturn,
+    "supplier_return.unshipped": { ...onSupplierReturn, status: "draft" },
+    "supplier_return.cancelled": { ...onSupplierReturn, status: "cancelled" },
+    "supplier_return.reopened": { ...onSupplierReturn, status: "draft" },
+    "handling_unit.created": onHandlingUnit,
+    "handling_unit.closed": { ...onHandlingUnit, status: "closed" },
+    "handling_unit.reopened": onHandlingUnit,
+    "handling_unit.moved": { ...onHandlingUnit, siteId: "site-2" },
+    "handling_unit.shipment_changed": {
+      ...onHandlingUnit,
+      shipmentDocumentId: "shipment-1",
+    },
+    "handling_unit.deleted": { ...onHandlingUnit, status: "deleted" },
+    "work_order.outside_ordered": atOutside,
+    "work_order.outside_received": {
+      ...atOutside,
+      outside: { ...outside, receivedQuantity: "4" },
+    },
+    "service_contract.created": onContract,
+    "service_contract.changed": onContract,
+    "service_job.signed": { ...on.onServiceJob, signedName: PRIVATE },
+  };
+}
+
+/**
+ * Inspection lots, supplier corrective actions, controlled documents, risks
+ * and FMEAs. Shapes as inspection-plan/types.ts, supplier-quality/types.ts,
+ * controlled-document/types.ts and risk/types.ts name them.
+ */
+function qualityDeskPayloads(on: {
+  workspaceId: string;
+  userId: string;
+  projectId: string;
+}): Record<string, Record<string, unknown>> {
+  const { workspaceId, userId, projectId } = on;
+  const onInspectionLot = {
+    workspaceId,
+    userId,
+    lotId: "inspection-lot-1",
+    number: "IL-00001",
+    planId: "plan-1",
+    status: "open",
+    source: "receipt",
+    itemId: "item-1",
+    supplierId: "sup-1",
+    workOrderId: null,
+    operationId: null,
+    documentId: "receipt-1",
+    note: PRIVATE,
+  };
+  const onScar = {
+    workspaceId,
+    userId,
+    scarId: "scar-1",
+    number: "SCAR-00001",
+    issueId: "issue-1",
+    issueNumber: "NCR-0001",
+    supplierId: "sup-1",
+    status: "sent",
+    projectId,
+    request: PRIVATE,
+  };
+  const onDocument = {
+    workspaceId,
+    userId,
+    documentId: "document-1",
+    number: "DOC-00001",
+    revisionId: "revision-2",
+    revision: 2,
+    status: "in_review",
+    title: PRIVATE,
+  };
+  const onRisk = {
+    workspaceId,
+    userId,
+    riskId: "risk-1",
+    number: "RISK-00001",
+    status: "open",
+    score: 12,
+    projectId,
+    title: PRIVATE,
+  };
+  const onFmea = {
+    workspaceId,
+    userId,
+    fmeaId: "fmea-1",
+    number: "FMEA-00001",
+    title: PRIVATE,
+  };
+  return {
+    "quality.inspection_lot_opened": onInspectionLot,
+    "quality.inspection_lot_decided": {
+      ...onInspectionLot,
+      status: "rejected",
+      result: "rejected",
+    },
+    "quality.inspection_lot_reviewed": {
+      ...onInspectionLot,
+      status: "accepted",
+      result: "accepted",
+      review: "approved",
+    },
+    "quality.inspection_lot_cancelled": {
+      ...onInspectionLot,
+      status: "cancelled",
+    },
+    "quality.scar_created": { ...onScar, status: "draft" },
+    "quality.scar_sent": onScar,
+    // The supplier answers through the link, so nobody is named.
+    "quality.scar_responded": { ...onScar, status: "responded", userId: null },
+    "quality.scar_accepted": { ...onScar, status: "accepted" },
+    "quality.scar_rejected": { ...onScar, status: "rejected" },
+    "quality.scar_closed": { ...onScar, status: "closed" },
+    "quality.scar_deleted": onScar,
+    "quality.document_created": onDocument,
+    "quality.document_updated": { ...onDocument, changed: ["title"] },
+    "quality.document_deleted": onDocument,
+    "quality.document_revision_submitted": onDocument,
+    "quality.document_revision_sent_back": { ...onDocument, status: "draft" },
+    "quality.document_revision_approved": { ...onDocument, status: "approved" },
+    // The daily job puts a planned revision in force.
+    "quality.document_revision_effective": {
+      ...onDocument,
+      status: "effective",
+      userId: null,
+    },
+    "quality.document_retired": { ...onDocument, status: "retired" },
+    "quality.risk_created": onRisk,
+    "quality.risk_updated": { ...onRisk, changed: ["likelihood"] },
+    "quality.risk_deleted": onRisk,
+    "quality.risk_review_due": { ...onRisk, userId: null },
+    "quality.fmea_created": onFmea,
+    "quality.fmea_updated": { ...onFmea, changed: ["rows"] },
+    "quality.fmea_deleted": onFmea,
+  };
 }
 
 /**
@@ -1165,6 +1400,14 @@ describe("every mapped internal event", () => {
         "stock_count",
         "record",
         "work_center",
+        "supplier_bill",
+        "supplier_return",
+        "handling_unit",
+        "service_contract",
+        "inspection_lot",
+        "supplier_car",
+        "controlled_document",
+        "fmea",
       ];
       expect(body.project?.id ?? null, internal).toBe(
         shared.includes(source?.entity ?? "") ? null : projectId,
@@ -1441,6 +1684,32 @@ describe("every mapped internal event", () => {
     ]) {
       const text = JSON.stringify(results.get(name));
       expect(text, name).not.toMatch(/total|cost|price|1250|9\.5/i);
+    }
+
+    expect(results.get("supplier_bill.approved")?.data).toMatchObject({
+      id: "bill-1",
+      number: "BILL-00001",
+      status: "approved",
+      from: "matched",
+      overridden: true,
+    });
+    expect(results.get("work_order.outside_received")?.data).toMatchObject({
+      operation: { id: "op-2" },
+      outside: { supplier: "Plating Ltd", receivedQuantity: "4" },
+    });
+    expect(results.get("quality.inspection_lot_reviewed")?.data).toMatchObject({
+      id: "inspection-lot-1",
+      result: "accepted",
+      review: "approved",
+    });
+    expect(results.get("quality.risk_updated")?.changes).toEqual({
+      likelihood: null,
+    });
+    expect(results.get("quality.risk_review_due")?.actor).toBeNull();
+    expect(results.get("quality.scar_responded")?.actor).toBeNull();
+    // Amounts, rates, notes and texts planted in the events stay inside.
+    for (const [name, body] of results) {
+      expect(JSON.stringify(body), name).not.toContain(PRIVATE);
     }
 
     expect(results.get("lot.recall_opened")?.data).toEqual({

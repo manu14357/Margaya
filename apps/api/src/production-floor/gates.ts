@@ -3,10 +3,12 @@ import {
   lotTable,
   maintenanceOrderTable,
   maintenanceOrderWorkCenterTable,
+  supplierTable,
   taskTable,
   workCenterTable,
   workOrderDependencyTable,
   workOrderOperationTable,
+  workOrderOutsideTable,
   workOrderUnitTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
@@ -230,5 +232,40 @@ export async function startProblems(
       place.operation.workCenterId,
     )),
     ...(await heldUnitProblems(executor, place.order)),
+    ...(await outsideProblems(executor, place.operation)),
+  ];
+}
+
+/**
+ * Work a supplier has can't start in house; receiving its purchase
+ * order reports the pieces. Taking it back in house frees it.
+ */
+export async function outsideProblems(
+  executor: Executor,
+  operation: Pick<WorkOrderOperationRow, "id">,
+): Promise<PostingProblem[]> {
+  const [out] = await executor
+    .select({ supplier: supplierTable.name })
+    .from(workOrderOutsideTable)
+    .innerJoin(
+      supplierTable,
+      eq(supplierTable.id, workOrderOutsideTable.supplierId),
+    )
+    .where(
+      and(
+        eq(workOrderOutsideTable.operationId, operation.id),
+        eq(workOrderOutsideTable.status, "ordered"),
+      ),
+    )
+    .limit(1);
+  if (!out) return [];
+  return [
+    {
+      code: "operation_outside",
+      severity: "block",
+      message: `${out.supplier} does this work. Receiving the purchase order reports the pieces.`,
+      values: { supplier: out.supplier },
+      target: about(operation),
+    },
   ];
 }

@@ -1,5 +1,6 @@
 import { ITEM_OPERATION_STEP_KINDS } from "../database/schema";
 import { z } from "../openapi";
+import { signatureBodySchema } from "../signature/schema";
 import {
   DEFAULT_PAGE,
   MAX_CONTENT,
@@ -88,6 +89,10 @@ export const publishVersionBody = z
   .object({
     note: z.string().trim().max(MAX_NOTE).nullable().optional().openapi({
       description: "What changed, for the people who use it.",
+    }),
+    signature: signatureBodySchema.optional().openapi({
+      description:
+        "Needed when the workspace asks for electronic signatures on work instructions; meaning approved or released.",
     }),
   })
   .openapi("PublishWorkInstructionRequest");

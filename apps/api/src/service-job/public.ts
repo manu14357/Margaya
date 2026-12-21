@@ -37,6 +37,12 @@ import { estimateOf, writeAnswer } from "./estimate";
 import { renderEstimatePdf } from "./estimate-pdf";
 import { MAX_DESCRIPTION, MAX_TEXT } from "./limits";
 import { loadServiceJob, type ServiceJobRow } from "./service";
+import {
+  decodeSignature,
+  MAX_SIGNATURE_BYTES,
+  signatureOf,
+  writeSignature,
+} from "./signature";
 import { isOpenJob } from "./status";
 
 // The two pages a customer opens about a job: its status, and its estimate.
@@ -50,6 +56,8 @@ const TAGS = ["Public customer pages"];
 const LINK_404 =
   "The link is unknown, over, turned off, or its job is no longer open to you";
 const MAX_BODY_BYTES = 16 * 1024;
+// Base64 of the largest drawing, and a data URL prefix.
+const SIGNATURE_BODY_CHARS = Math.ceil((MAX_SIGNATURE_BYTES * 4) / 3) + 64;
 
 const LINK_READS = createRateLimiter({
   name: "service-link-read",
@@ -107,6 +115,12 @@ const statusSchema = z
       description:
         "An estimate waits for an answer; it has a link of its own, sent to the contact.",
     }),
+    canSign: z.boolean().openapi({
+      description:
+        "The job is finished and nobody signed for it yet: the customer may sign here, once.",
+    }),
+    signedBy: z.string().nullable(),
+    signedAt: nullableResponseTimestamp,
     openedAt: responseTimestamp,
     startedAt: nullableResponseTimestamp,
     completedAt: nullableResponseTimestamp,
@@ -185,6 +199,22 @@ const answerBody = z
     note: z.string().trim().max(MAX_DESCRIPTION).nullish(),
   })
   .openapi("AnswerPublicServiceEstimate");
+
+const signBody = z
+  .strictObject({
+    name: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/\s+/g, " "))
+      .pipe(z.string().min(1).max(MAX_TEXT))
+      .openapi({ type: "string", description: "Who signs, as they type it" }),
+    data: z
+      .string()
+      .min(1)
+      .max(SIGNATURE_BODY_CHARS)
+      .openapi({ description: "The drawing as a PNG, base64 encoded." }),
+  })
+  .openapi("SignPublicServiceJob");
 
 const refusals = {
   404: errorResponse(LINK_404),
@@ -290,6 +320,35 @@ const answerRoute = createRoute({
   },
 });
 
+const signRoute = createRoute({
+  method: "post",
+  operationId: "signPublicServiceJob",
+  path: "/service-job/signature",
+  tags: TAGS,
+  summary: "Sign for a finished service job by link",
+  description:
+    "The customer draws their signature and types their name. Only once the job is finished, and only once; a second one is refused (409).",
+  security: [],
+  middleware: [
+    perIpLimit(PUBLIC_LIMITS.write),
+    boundedRequestBody(SIGNATURE_BODY_CHARS + 2048),
+  ],
+  request: {
+    headers: tokenHeader,
+    body: {
+      required: true,
+      content: { "application/json": { schema: signBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The job", statusSchema),
+    ...refusals,
+    400: errorResponse("Not a PNG, or an invalid field"),
+    409: errorResponse("Signed already, or the job is not finished"),
+    413: errorResponse("The signature is too large"),
+  },
+});
+
 /** The job of a link; the one neutral 404 when it is cancelled or gone. */
 async function jobOf(link: ShareLinkRow): Promise<ServiceJobRow> {
   const job = await loadServiceJob(db, link.workspaceId, link.recordId).catch(
@@ -340,7 +399,7 @@ const filesOf = (job: ServiceJobRow) =>
 async function statusView(
   job: ServiceJobRow,
 ): Promise<z.input<typeof statusSchema>> {
-  const [from, [customer], [itsUnit], files] = await Promise.all([
+  const [from, [customer], [itsUnit], files, signature] = await Promise.all([
     publicCompany(db, job.workspaceId),
     db
       .select({ name: customerTable.name })
@@ -356,6 +415,7 @@ async function statusView(
           .where(eq(serviceUnitTable.id, job.unitId))
       : [],
     filesOf(job),
+    signatureOf(db, job.id),
   ]);
   return {
     company: from,
@@ -366,6 +426,9 @@ async function statusView(
     unit: itsUnit ?? null,
     message: job.customerMessage,
     estimateWaiting: job.estimateStatus === "sent" && isOpenJob(job.status),
+    canSign: job.status === "completed" && !signature,
+    signedBy: signature?.name ?? null,
+    signedAt: signature?.signedAt ?? null,
     openedAt: job.createdAt,
     startedAt: job.startedAt,
     completedAt: job.completedAt,
@@ -527,6 +590,38 @@ const publicServiceJob = router
       },
     );
     return c.json(await estimateView(await jobOf(link)), 200);
+  })
+  .openapi(signRoute, async (c) => {
+    const { link, job } = await openLink(
+      c.req.valid("header")["x-share-token"],
+      "service_status",
+      LINK_WRITES,
+    );
+    const body = c.req.valid("json");
+    const image = decodeSignature(body.data);
+    await onJob(
+      { workspaceId: job.workspaceId, jobId: job.id, userId: null },
+      "job_sign_link",
+      async (locked, context) => {
+        await lockShareLink(context, link.id);
+        if (locked.status !== "completed") {
+          throw new HTTPException(409, {
+            message: "The job is not finished yet",
+          });
+        }
+        if (await signatureOf(context.tx, locked.id)) {
+          throw new HTTPException(409, { message: "Signed already" });
+        }
+        await writeSignature(context, locked, {
+          name: body.name,
+          image,
+          via: "link",
+          userId: null,
+        });
+        return null;
+      },
+    );
+    return c.json(await statusView(await jobOf(link)), 200);
   });
 
 export default publicServiceJob;

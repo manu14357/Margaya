@@ -35,6 +35,7 @@ import {
   taskTable,
   userTable,
 } from "../database/schema";
+import { loadTaxCodes } from "../finance/tax-codes";
 import { isInventoryAppOn } from "../inventory/platform";
 import { notHiddenProject } from "../project/visibility";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
@@ -386,6 +387,7 @@ async function approvalOf(order: OrderRow) {
 }
 
 async function receiptsOf(order: OrderRow) {
+  // A drop shipment went straight to the customer: its receipt has no site.
   return db
     .select({
       id: inventoryDocumentTable.id,
@@ -397,7 +399,7 @@ async function receiptsOf(order: OrderRow) {
       receivedBy: userTable.name,
     })
     .from(inventoryDocumentTable)
-    .innerJoin(siteTable, eq(siteTable.id, inventoryDocumentTable.siteId))
+    .leftJoin(siteTable, eq(siteTable.id, inventoryDocumentTable.siteId))
     .leftJoin(userTable, eq(userTable.id, inventoryDocumentTable.postedBy))
     .where(
       and(
@@ -420,6 +422,11 @@ export async function orderDetail(
   const orderLines = await loadOrderLines(db, order.id);
   const today = await workspaceToday(workspaceId);
   const totals = orderTotals({ ...order, lines: orderLines });
+  const taxCodes = await loadTaxCodes(
+    db,
+    workspaceId,
+    orderLines.flatMap((line) => line.taxCodeId ?? []),
+  );
   const open = isOpenStatus(order.status);
   const [
     { items, units },
@@ -514,6 +521,11 @@ export async function orderDetail(
       unitPrice: money(line.unitPrice, 6),
       setupPrice: money(line.setupPrice),
       amount: prices ? (totals.lineAmounts[index] ?? "0") : null,
+      taxCodeId: line.taxCodeId,
+      taxCode: line.taxCodeId
+        ? (taxCodes.get(line.taxCodeId)?.code ?? null)
+        : null,
+      taxRate: line.taxRate === null ? null : roundDecimal(line.taxRate, 3),
       requiredDate: line.requiredDate,
       promisedDate: line.promisedDate,
       dueDate,
@@ -559,6 +571,14 @@ export async function orderDetail(
     shippingCost: money(order.shippingCost),
     taxAmount: money(order.taxAmount),
     total: money(totals.total),
+    taxFromCodes: totals.taxes.length > 0,
+    taxes: totals.taxes.map((row) => ({
+      taxCodeId: row.taxCodeId,
+      code: row.taxCodeId ? (taxCodes.get(row.taxCodeId)?.code ?? null) : null,
+      rate: roundDecimal(row.rate, 3),
+      base: prices ? row.base : null,
+      tax: prices ? row.tax : null,
+    })),
     approvedTotal:
       order.approvedTotal === null ? null : money(order.approvedTotal),
     pricesHidden: !prices,

@@ -12,22 +12,29 @@ import {
   deleteWorkspaceRule,
   listWorkspaceRuleRuns,
   listWorkspaceRules,
+  retryWorkspaceRuleRun,
   updateWorkspaceRule,
 } from "./controllers";
 import {
+  automationTemplateListSchema,
   deletedWorkspaceRuleSchema,
   workspaceRuleListSchema,
   workspaceRuleRunListSchema,
+  workspaceRuleRunSchema,
   workspaceRuleSchema,
 } from "./response";
 import {
   createWorkspaceRuleBody,
+  switchOnTemplateBody,
   updateWorkspaceRuleBody,
   workspaceRuleParam,
+  workspaceRuleRunParam,
   workspaceRuleRunsQuery,
+  workspaceRuleTemplateParam,
   workspaceRuleWorkspaceParam,
 } from "./schema";
 import "./subscribers";
+import { listAutomationTemplates, switchOnTemplate } from "./templates";
 
 // Workspace automation rules (owner decision D9): Settings → Workspace →
 // Automation. Every route needs workspace:manage_settings. Project rules
@@ -40,7 +47,7 @@ const manage = [
 ] as const;
 
 const RULE_DESCRIPTION =
-  "A workspace rule reacts to module records: an NCR raised or closed (Quality), an inspection failed (optionally only with a critical item failed), a maintenance order raised with impact down or set to down, or completed (Maintenance), an item's method activated or a change request released (Items). Quality and inspection triggers can be limited to projects. Its actions (create a task in a project, optionally linked to the record; notify people or workspace roles; set the priority, due date or status of the record's own task) go through the same code as a person's change and act as the system actor Automation. Every run uses the rights of whoever last saved the rule: it is skipped (NO_RULE_OWNER) once they lose workspace:manage_settings and (RECORD_HIDDEN) when they may not see the record; notify reaches only people who may see it. A trigger of a module that is off never fires. Project rules run first and are not changed; chains across both kinds of rules stop after 3 rules, a rule never re-triggers itself, and a rule runs at most 30 times a minute.";
+  "A workspace rule reacts to module records: an NCR raised or closed (Quality), an inspection failed (optionally only with a critical item failed), a maintenance order raised with impact down or set to down, or completed (Maintenance), an item's method activated or a change request released (Items). Quality and inspection triggers can be limited to projects. Its actions (create a task in a project, optionally linked to the record; notify people or workspace roles; set the priority, due date or status of the record's own task) go through the same code as a person's change and act as the system actor Automation. Every run uses the rights of whoever last saved the rule: it is skipped (NO_RULE_OWNER) once they lose workspace:manage_settings and (RECORD_HIDDEN) when they may not see the record; notify reaches only people who may see it. A rule is a list of actions run in order, or a canvas (flow): condition steps that split into yes and no paths (project, title, own task, task priority, weekday), wait steps that pause the run for minutes up to 30 days, and action steps (also assign the record's task). Each run keeps every step's result; a rule that fails 5 times in a row turns itself off and tells whoever last saved it. A trigger of a module that is off never fires. Project rules run first and are not changed; chains across both kinds of rules stop after 3 rules, a rule never re-triggers itself, and a rule runs at most 30 times a minute.";
 
 const listRoute = createRoute({
   method: "get",
@@ -152,6 +159,78 @@ const runsRoute = createRoute({
   },
 });
 
+const retryRoute = createRoute({
+  method: "post",
+  operationId: "retryWorkspaceRuleRun",
+  path: "/{workspaceId}/runs/{runId}/retry",
+  tags: TAGS,
+  summary: "Retry a failed automation run",
+  description:
+    "Runs the rule again for the record of a failed or partly failed run, with the rule as it is now (also while it is off), and answers the new run. Every guard applies again: the owner's rights, the record's visibility, the rate limit. A rule turns itself off after 5 failed runs in a row; fix it, retry, then turn it on.",
+  middleware: [...manage] as const,
+  request: { params: workspaceRuleRunParam },
+  responses: {
+    200: jsonResponse("The new run", workspaceRuleRunSchema),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+    404: errorResponse("Run not found"),
+    409: errorResponse(
+      "The run did not fail, the rule no longer fits, or the record's app is off",
+    ),
+  },
+});
+
+const templatesRoute = createRoute({
+  method: "get",
+  operationId: "listAutomationTemplates",
+  path: "/{workspaceId}/templates",
+  tags: TAGS,
+  summary: "List ready-made automations",
+  description:
+    "Ready-made automations a workspace can switch on with one or two answers (people to assign or tell, or a project for new tasks), whether their app is on, and the rules already switched on from each.",
+  middleware: [...manage] as const,
+  request: { params: workspaceRuleWorkspaceParam },
+  responses: {
+    200: jsonResponse(
+      "The ready-made automations",
+      automationTemplateListSchema,
+    ),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+  },
+});
+
+const switchOnRoute = createRoute({
+  method: "post",
+  operationId: "switchOnAutomationTemplate",
+  path: "/{workspaceId}/templates/{templateKey}",
+  tags: TAGS,
+  summary: "Switch on a ready-made automation",
+  description:
+    "Makes a normal workspace rule from the template, acting for you, with every check a rule you build yourself gets. Edit, turn off or delete it like any other rule.",
+  middleware: [...manage] as const,
+  request: {
+    params: workspaceRuleTemplateParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: switchOnTemplateBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The new rule", workspaceRuleSchema),
+    400: errorResponse(
+      "A needed answer is missing or names something outside the workspace",
+    ),
+    403: errorResponse(
+      "No workspace access, missing workspace:manage_settings, or a task action you may not take",
+    ),
+    404: errorResponse("Template not found"),
+    409: errorResponse("Its app is off"),
+  },
+});
+
 const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listRoute, async (c) =>
     c.json(await listWorkspaceRules(c.req.valid("param").workspaceId), 200),
@@ -165,6 +244,36 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         userId: c.get("userId"),
         ruleId,
         limit,
+      }),
+      200,
+    );
+  })
+  .openapi(retryRoute, async (c) => {
+    const { workspaceId, runId } = c.req.valid("param");
+    return c.json(
+      await retryWorkspaceRuleRun({
+        workspaceId,
+        runId,
+        userId: c.get("userId"),
+      }),
+      200,
+    );
+  })
+  .openapi(templatesRoute, async (c) =>
+    c.json(
+      await listAutomationTemplates(c.req.valid("param").workspaceId),
+      200,
+    ),
+  )
+  .openapi(switchOnRoute, async (c) => {
+    const { workspaceId, templateKey } = c.req.valid("param");
+    return c.json(
+      await switchOnTemplate({
+        workspaceId,
+        templateKey,
+        userId: c.get("userId"),
+        answers: c.req.valid("json"),
+        key: c.get("apiKey") ?? null,
       }),
       200,
     );

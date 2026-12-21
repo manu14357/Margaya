@@ -12,6 +12,7 @@ import {
 import { requestHiddenProjectIds } from "../project/visibility";
 import { requestLocale } from "../project-template/create";
 import { memberRole } from "../record-file/service";
+import { checkSignature, saveSignature } from "../signature/service";
 import {
   preflightResponses,
   preflightResult,
@@ -456,11 +457,15 @@ const releaseRoute = createRoute({
         })
         .openapi("ChangeRequestReleased"),
     ),
+    400: errorResponse(
+      "An electronic signature is needed (code SIGNATURE_REQUIRED) or its meaning is not released (SIGNATURE_MEANING)",
+    ),
     403: errorResponse(
-      `Missing change_request:release or item_method:release, or ${APP_OFF}`,
+      `Missing change_request:release or item_method:release, or ${APP_OFF}, or the signature's password is wrong (SIGNATURE_INVALID) or the caller signs with an API key (SIGNATURE_SESSION_REQUIRED)`,
     ),
     404: notFound,
     ...preflightResponses,
+    429: errorResponse("Too many signature attempts; wait a minute"),
   },
 });
 
@@ -648,8 +653,23 @@ const changeRequest = apiRouter<Variables>()
     );
   })
   .openapi(releaseRoute, async (c) => {
-    const id = c.get("changeRequest").id;
+    const changeRequest = c.get("changeRequest");
+    const id = changeRequest.id;
     const body = c.req.valid("json");
+    // Verified before the release and stored in its transaction, so a
+    // refused signature changes nothing and a released one is always signed.
+    const approved = changeRequest.stage === "approved";
+    const signature = approved
+      ? await checkSignature(c, {
+          workspaceId: changeRequest.workspaceId,
+          kind: "change_request",
+          recordType: "change_request",
+          recordId: id,
+          content: { changeRequestId: id },
+          signature: body.signature,
+          meanings: ["released"],
+        })
+      : null;
     const outcome = await releaseChangeRequest({
       changeRequestId: id,
       userId: c.get("userId"),
@@ -657,6 +677,15 @@ const changeRequest = apiRouter<Variables>()
       acknowledgedWarnings: body.acknowledgedWarnings,
       idempotencyKey: body.idempotencyKey,
       hiddenProjectIds: await requestHiddenProjectIds(c),
+      sign: async (tx, content) => {
+        // Approved only a moment ago: the signature was not asked yet.
+        if (!approved) {
+          throw new HTTPException(409, {
+            message: "This change request moved on. Reload and try again.",
+          });
+        }
+        if (signature) await saveSignature(signature, tx, content);
+      },
     });
     return c.json(
       {

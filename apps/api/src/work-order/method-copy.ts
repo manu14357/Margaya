@@ -2,6 +2,7 @@ import { addDecimal, multiplyDecimal } from "@margaya/apps";
 import { createId } from "@paralleldrive/cuid2";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { copyFormulaOutputs } from "../configurator/process";
 import {
   itemMethodLineTable,
   itemMethodOperationTable,
@@ -308,4 +309,5 @@ export async function copyMethodOnto(
       })),
     );
   }
+  await copyFormulaOutputs(tx, input);
 }

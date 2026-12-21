@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { signatureBodySchema } from "../signature/schema";
 import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   CHANGE_REQUEST_ITEM_TYPES,
@@ -219,6 +220,10 @@ export const releaseBody = z.object({
     .max(200)
     .optional()
     .openapi({ description: "A repeat with the same key changes nothing." }),
+  signature: signatureBodySchema.optional().openapi({
+    description:
+      "Needed when the workspace asks for electronic signatures on change request releases; meaning released.",
+  }),
 });
 
 export const categoryBody = z.object({

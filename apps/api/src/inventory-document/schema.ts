@@ -324,6 +324,10 @@ export const updateSiteSettingsBody = z
     negativeStock: z.enum(NEGATIVE_STOCK_MODES).nullable().optional(),
     receivingBinId: id.nullable().optional(),
     inspectionBinId: id.nullable().optional(),
+    rejectBinId: id.nullable().optional().openapi({
+      description:
+        "Where goods an inspection lot rejects are moved to; a location marked as not available. Null keeps them in the inspection location.",
+    }),
   })
   .openapi("UpdateInventorySiteSettingsRequest");
 

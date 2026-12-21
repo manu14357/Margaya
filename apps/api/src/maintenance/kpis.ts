@@ -37,11 +37,14 @@ import {
 } from "../utils/zoned-date";
 import { downWorkCenterIds, isAssetDown, openOrderTaskSql } from "./down-state";
 import { type DownWindow, downtimeMinutes, downWindowOf } from "./downtime";
+import { loadUptime, operatingIntervals, uptimeSource } from "./oee";
+import { coveredIn, meanTimeBetweenFailures } from "./oee-math";
+import { reportPeriod } from "./report-period";
 import { DUE_SOON_DAYS, UNPLANNED_WINDOW_DAYS } from "./types";
 
 // Maintenance KPIs and the scoreboard. Counts only (no costs; maintenance
-// cost arrives with Costing at 5+). MTBF needs operating time from
-// production and is Later. Every count skips orders in projects the caller
+// cost arrives with Costing at 5+). MTBF reads operating time from oee.ts.
+// Every count skips orders in projects the caller
 // cannot see.
 
 export type Repair = { start: Date; end: Date };
@@ -155,11 +158,106 @@ async function periodFigures(
   };
 }
 
+type Span = { from: Date; to: Date };
+
+/**
+ * Mean time between failures: the work centers' operating time (oee.ts:
+ * machine signals while a machine was heard, else working hours less
+ * downtime) over the reactive orders raised on them. Per period, per
+ * bucket of the current period, and per work center with its source.
+ */
+async function mtbfFigures(
+  workspaceId: string,
+  hidden: readonly string[],
+  spans: { current: Span; previous: Span; buckets: (Span & { key: string })[] },
+  now: Date,
+  workCenterId?: string,
+) {
+  const whole = { from: spans.previous.from, to: spans.current.to };
+  const [centers, failures] = await Promise.all([
+    loadUptime(workspaceId, hidden, whole, now, { workCenterId }),
+    db
+      .select({
+        workCenterId: maintenanceOrderTable.workCenterId,
+        createdAt: maintenanceOrderTable.createdAt,
+      })
+      .from(maintenanceOrderTable)
+      .innerJoin(taskTable, eq(taskTable.id, maintenanceOrderTable.taskId))
+      .where(
+        and(
+          scopeSql(workspaceId, hidden),
+          eq(maintenanceOrderTable.source, "reactive"),
+          isNotNull(maintenanceOrderTable.workCenterId),
+          gte(maintenanceOrderTable.createdAt, whole.from),
+          lt(maintenanceOrderTable.createdAt, whole.to),
+        ),
+      ),
+  ]);
+  // Worked out once: the buckets only look up their part of it.
+  const operatingOf = centers.map((center) => ({
+    id: center.id,
+    operating: operatingIntervals(center),
+  }));
+  const inScope = new Set(centers.map((center) => center.id));
+  const counted = failures.filter(
+    (row) => row.workCenterId && inScope.has(row.workCenterId),
+  );
+  const figure = (span: Span, only?: string) => {
+    const from = span.from.getTime();
+    const to = span.to.getTime();
+    const operating = operatingOf
+      .filter((center) => !only || center.id === only)
+      .reduce(
+        (sum, center) =>
+          sum + Math.round(coveredIn(center.operating, from, to) / 60_000),
+        0,
+      );
+    const count = counted.filter(
+      (row) =>
+        (!only || row.workCenterId === only) &&
+        row.createdAt.getTime() >= from &&
+        row.createdAt.getTime() < to,
+    ).length;
+    return {
+      operatingMinutes: operating,
+      failures: count,
+      mtbfMinutes: meanTimeBetweenFailures(operating, count),
+    };
+  };
+  return {
+    current: figure(spans.current),
+    previous: figure(spans.previous),
+    series: spans.buckets.flatMap((bucket) => {
+      const value = figure(bucket).mtbfMinutes;
+      return value === null ? [] : [{ period: bucket.key, value }];
+    }),
+    byWorkCenter: centers
+      .map((center) => ({
+        id: center.id,
+        name: center.name,
+        source: uptimeSource(
+          center,
+          spans.current.from.getTime(),
+          spans.current.to.getTime(),
+        ),
+        ...figure(spans.current, center.id),
+      }))
+      .filter((row) => row.failures > 0 || row.operatingMinutes > 0)
+      .sort(
+        (a, b) =>
+          (a.mtbfMinutes ?? Number.POSITIVE_INFINITY) -
+            (b.mtbfMinutes ?? Number.POSITIVE_INFINITY) ||
+          a.name.localeCompare(b.name),
+      )
+      .slice(0, 20),
+  };
+}
+
 /**
  * The windows in which orders held work centers down, from the orders that
  * can touch `range`: raised before its end and not over before its start.
  */
-async function downWindows(
+export async function downWindows(
   workspaceId: string,
   hidden: readonly string[],
   range: { from: Date; to: Date },
@@ -253,14 +351,19 @@ export async function maintenanceKpis(
 ) {
   const tz = await zoneOf(workspaceId);
   const today = todayInTimezone(tz, now);
-  const to = query.to ?? today;
-  const from = query.from && query.from <= to ? query.from : shiftDate(to, -29);
+  const { from, to } = reportPeriod(query, today);
   const previous = previousPeriod(from, to);
   const bounds = (start: string, end: string) => ({
     from: startOfLocalDayUtc(start, tz),
     to: startOfLocalDayUtc(shiftDate(end, 1), tz),
   });
-  const [windows, current, before] = await Promise.all([
+  const buckets = new Map<string, { first: string; last: string }>();
+  const monthly = daySpan(from, to) + 1 >= 60;
+  for (let day = from; day <= to; day = shiftDate(day, 1)) {
+    const key = bucketOf(day, monthly);
+    buckets.set(key, { first: buckets.get(key)?.first ?? day, last: day });
+  }
+  const [windows, current, before, mtbf] = await Promise.all([
     downWindows(
       workspaceId,
       hidden,
@@ -278,6 +381,20 @@ export async function maintenanceKpis(
       bounds(previous.from, previous.to),
       query.workCenterId,
     ),
+    mtbfFigures(
+      workspaceId,
+      hidden,
+      {
+        current: bounds(from, to),
+        previous: bounds(previous.from, previous.to),
+        buckets: [...buckets].map(([key, { first, last }]) => ({
+          key,
+          ...bounds(first, last),
+        })),
+      },
+      now,
+      query.workCenterId,
+    ),
   ]);
 
   const downNow = downtimeMinutes(windows, bounds(from, to));
@@ -285,7 +402,7 @@ export async function maintenanceKpis(
     windows,
     bounds(previous.from, previous.to),
   );
-  const byMonth = daySpan(from, to) + 1 >= 60;
+  const byMonth = monthly;
   const localDay = (instant: Date) => todayInTimezone(tz, instant);
   const mttrBuckets = new Map<string, Repair[]>();
   for (const repair of current.repairs) {
@@ -393,8 +510,18 @@ export async function maintenanceKpis(
     downtimeMinutes: sumOf(down),
   });
   return {
-    current: figures(current, { from, to }, downNow),
-    previous: figures(before, previous, downBefore),
+    current: {
+      ...figures(current, { from, to }, downNow),
+      mtbfMinutes: mtbf.current.mtbfMinutes,
+      operatingMinutes: mtbf.current.operatingMinutes,
+    },
+    previous: {
+      ...figures(before, previous, downBefore),
+      mtbfMinutes: mtbf.previous.mtbfMinutes,
+      operatingMinutes: mtbf.previous.operatingMinutes,
+    },
+    mtbfSeries: mtbf.series,
+    mtbfByWorkCenter: mtbf.byWorkCenter,
     mttrSeries: [...mttrBuckets.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([period, repairs]) => ({

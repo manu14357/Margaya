@@ -13,6 +13,7 @@ import {
   salesInvoiceTable,
   serviceJobTable,
 } from "../database/schema";
+import { documentExchangeRate } from "../finance/sales-tax";
 import type { Executor } from "../inventory/catalog";
 import { takeNextNumber } from "../sales/platform";
 import { salesSettings } from "../sales/settings";
@@ -44,6 +45,8 @@ export type NewInvoice = {
   serviceJobId?: string | null;
   customerPo?: string | null;
   currency: string;
+  /** The order's kept rate; left out, the rate on the invoice date. */
+  exchangeRate?: string | null;
   taxPercent?: string;
   /** Left out: the workspace's today. */
   invoiceDate?: string;
@@ -52,6 +55,8 @@ export type NewInvoice = {
   terms?: string | null;
   customerNotes?: string | null;
   lines: readonly InvoiceLineInput[];
+  /** Left out: an invoice. A credit note's total is at or below zero. */
+  kind?: "invoice" | "credit_note";
 };
 
 /** Who gets the invoice when nobody was named. */
@@ -119,6 +124,7 @@ export async function insertInvoice(
   assertTotal(lines as Parameters<typeof assertTotal>[0], {
     taxPercent,
     currency,
+    kind: input.kind,
   });
   const invoiceDate =
     input.invoiceDate ?? (await workspaceToday(workspaceId, tx));
@@ -143,7 +149,13 @@ export async function insertInvoice(
       orderId: input.orderId ?? null,
       serviceJobId: input.serviceJobId ?? null,
       customerPo: input.customerPo?.trim() || null,
+      kind: input.kind ?? "invoice",
       currency,
+      // The rate to the company currency, as the order kept it.
+      exchangeRate:
+        input.exchangeRate !== undefined
+          ? input.exchangeRate
+          : await documentExchangeRate(tx, workspaceId, currency, invoiceDate),
       taxPercent,
       invoiceDate,
       dueDate,

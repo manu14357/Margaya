@@ -294,6 +294,7 @@ export const settingsSchema = z
     requireRecordReview: z.boolean(),
     requireStopReason: z.boolean(),
     backflushScrap: z.boolean(),
+    serialTiming: z.enum(["release", "start", "finish"]),
   })
   .openapi("ProductionSettings");
 

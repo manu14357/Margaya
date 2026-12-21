@@ -157,6 +157,35 @@ function choicesOf(
   });
 }
 
+/** What saving a quote's prices writes: every priced tier, with lead time. */
+export function quotePriceInputs(
+  quote: QuoteRow,
+  lines: readonly QuoteLineWithPrices[],
+) {
+  return inItemOrder(lines).flatMap((line) =>
+    !line.itemId || line.noBid
+      ? []
+      : line.prices.flatMap((price) =>
+          price.unitPrice === null
+            ? []
+            : [
+                {
+                  workspaceId: quote.workspaceId,
+                  supplierId: quote.supplierId,
+                  itemId: line.itemId as string,
+                  quantity: price.quantity,
+                  unitPrice: price.unitPrice,
+                  currency: quote.currency,
+                  purchaseUnitId: line.unitId,
+                  conversionFactor: line.conversionFactor,
+                  supplierPartNumber: line.supplierPartNumber,
+                  leadTimeDays: price.leadTimeDays,
+                },
+              ],
+        ),
+  );
+}
+
 /** Every priced tier of a quote goes to the supplier's price list. */
 export async function saveQuotePrices(
   context: PostingContext,
@@ -164,30 +193,16 @@ export async function saveQuotePrices(
   userId: string,
   lines: readonly QuoteLineWithPrices[],
 ): Promise<number> {
-  let saved = 0;
-  for (const line of inItemOrder(lines)) {
-    if (!line.itemId || line.noBid) continue;
-    for (const price of line.prices) {
-      if (price.unitPrice === null) continue;
-      await recordSupplierPrice(context, {
-        workspaceId: quote.workspaceId,
-        userId,
-        supplierId: quote.supplierId,
-        itemId: line.itemId,
-        quantity: price.quantity,
-        unitPrice: price.unitPrice,
-        currency: quote.currency,
-        source: "quote",
-        sourceId: quote.id,
-        purchaseUnitId: line.unitId,
-        conversionFactor: line.conversionFactor,
-        supplierPartNumber: line.supplierPartNumber,
-        leadTimeDays: price.leadTimeDays,
-      });
-      saved += 1;
-    }
+  const inputs = quotePriceInputs(quote, lines);
+  for (const input of inputs) {
+    await recordSupplierPrice(context, {
+      ...input,
+      userId,
+      source: "quote",
+      sourceId: quote.id,
+    });
   }
-  return saved;
+  return inputs.length;
 }
 
 /**

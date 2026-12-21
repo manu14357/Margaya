@@ -9,11 +9,13 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   inspectionChecklistTable,
+  inspectionLotTable,
   inspectionRunTable,
   inventoryDocumentLineLotTable,
   inventoryDocumentLineTable,
   inventoryDocumentTable,
   inventoryItemSettingsTable,
+  inventorySiteSettingsTable,
   qualityIssueTable,
   taskTable,
 } from "../database/schema";
@@ -22,6 +24,7 @@ import type { Caller as InspectionCaller } from "../inspection/queries";
 import { createRun } from "../inspection/runs";
 import {
   type Executor,
+  loadBins,
   loadStockItems,
   stockItemLabel,
 } from "../inventory/catalog";
@@ -213,6 +216,21 @@ export function leftToPutAway(
   return compareDecimal(rest, "0") > 0 ? rest : "0";
 }
 
+/** The open or decided inspection lot of a receipt line, if it has one. */
+async function lotOfLine(executor: Executor, lineId: string) {
+  const [lot] = await executor
+    .select({ id: inspectionLotTable.id })
+    .from(inspectionLotTable)
+    .where(
+      and(
+        eq(inspectionLotTable.receiptLineId, lineId),
+        sql`${inspectionLotTable.status} <> 'cancelled'`,
+      ),
+    )
+    .limit(1);
+  return lot ?? null;
+}
+
 function assertInspected(document: DocumentRow, line: LineRow) {
   if (document.kind !== "receipt" || document.status !== "posted") {
     throw conflict("Only a posted receipt is inspected");
@@ -303,6 +321,9 @@ export function decideInspection(
       if (line.inspectionRunId) {
         throw conflict("The inspection of this line decides");
       }
+      if (await lotOfLine(context.tx, line.id)) {
+        throw conflict("The inspection lot of this line decides");
+      }
       if (line.inspection === call.result) return refOf(document);
       const checklists = await checklistOf(
         context.tx,
@@ -358,6 +379,9 @@ export async function startInspection(
     }
   };
   assertFree(document, line);
+  if (await lotOfLine(db, line.id)) {
+    throw conflict("The inspection lot of this line decides");
+  }
   const checklist = (
     await checklistOf(db, document, line.itemId ? [line.itemId] : [])
   ).get(line.itemId ?? "");
@@ -556,6 +580,159 @@ export async function openLineIssue(
     },
   );
   return { issueId };
+}
+
+/** The site's reject location, while it can hold stock back. */
+async function rejectBin(
+  executor: Executor,
+  workspaceId: string,
+  siteId: string,
+) {
+  const [site] = await executor
+    .select({ binId: inventorySiteSettingsTable.rejectBinId })
+    .from(inventorySiteSettingsTable)
+    .where(
+      and(
+        eq(inventorySiteSettingsTable.workspaceId, workspaceId),
+        eq(inventorySiteSettingsTable.siteId, siteId),
+      ),
+    )
+    .limit(1);
+  if (!site?.binId) return null;
+  const bin = (await loadBins(executor, workspaceId, [site.binId])).get(
+    site.binId,
+  );
+  return bin && bin.siteId === siteId && bin.active && !bin.nettable
+    ? bin
+    : null;
+}
+
+/**
+ * Moves what a failed line still has in the inspection location to the
+ * site's reject location, with a posted put-away transfer tied to the line
+ * (so a void of the receipt waits for it, as for passed stock). Nothing
+ * moves while the site has no reject location. Returns the transfer.
+ */
+async function moveToRejectBin(
+  context: PostingContext,
+  receipt: DocumentRow,
+  line: LineRow,
+  call: Pick<PostCall, "userId" | "acknowledgedWarnings">,
+): Promise<DocumentRow | null> {
+  const { tx } = context;
+  const { workspaceId } = receipt;
+  if (!receipt.siteId || !line.itemId) return null;
+  const bin = await rejectBin(tx, workspaceId, receipt.siteId);
+  if (!bin || bin.id === line.toBinId) return null;
+  const done = await putAwayQuantities(tx, workspaceId, [line.id]);
+  const left = addDecimal(
+    effectiveQuantity(line),
+    `-${done.get(line.id) ?? "0"}`,
+  );
+  if (compareDecimal(left, "0") <= 0) return null;
+  const doneLots = await putAwayLots(tx, workspaceId, [line.id]);
+  const items = await loadStockItems(tx, workspaceId, [line.itemId]);
+  const rows = await prepareLines(
+    tx,
+    { workspaceId, kind: "transfer", siteId: receipt.siteId, toSiteId: null },
+    [
+      {
+        itemId: line.itemId,
+        quantity: left,
+        fromBinId: line.toBinId,
+        toBinId: bin.id,
+        sourceLineId: line.id,
+        lots: lotsOfPart({
+          item: items.get(line.itemId),
+          quantity: left,
+          left: lotsToPutAway(line, doneLots),
+        }),
+      },
+    ],
+  );
+  const { document, lines } = await insertDocument(
+    tx,
+    {
+      workspaceId,
+      userId: call.userId,
+      kind: "transfer",
+      siteId: receipt.siteId,
+      purpose: "put_away",
+      reference: receipt.number,
+    },
+    rows,
+  );
+  const posted = await postLines(context, {
+    document,
+    lines,
+    userId: call.userId,
+    postingDate: await workspaceToday(workspaceId, tx),
+    writeStock: true,
+    acknowledgedWarnings: call.acknowledgedWarnings,
+    next: "posted",
+    history: "posted",
+  });
+  await writeHistory(tx, receipt, call.userId, "put_away", {
+    transfer: document.number,
+    lines: lines.length,
+  });
+  return posted;
+}
+
+/**
+ * An inspection lot of a receipt line was decided (and approved, where a
+ * review is asked): the line passes or fails as for any inspection, and
+ * failed stock goes to the site's reject location. `apply` writes the lot
+ * in the same transaction, after the receipt is locked.
+ */
+export function settleLotLine(
+  call: DocumentCall & {
+    lineId: string;
+    result: "passed" | "failed";
+    note?: string | null;
+    acknowledgedWarnings?: readonly string[];
+    apply: (context: PostingContext) => Promise<void>;
+  },
+): Promise<{ rejectTransfer: { id: string; number: string } | null }> {
+  return onDocument(
+    call,
+    "inventory.lot_decision",
+    async (document, lines, context) => {
+      const line = lineOf(lines, call.lineId);
+      assertInspected(document, line);
+      await call.apply(context);
+      if (line.inspection !== call.result) {
+        const done = await putAwayQuantities(context.tx, call.workspaceId, [
+          line.id,
+        ]);
+        if (done.has(line.id)) {
+          throw conflict("Stock of this line was put away already");
+        }
+        await setResult(
+          context,
+          document,
+          line,
+          call.result,
+          call.userId,
+          {},
+          call.note?.trim() || null,
+        );
+      }
+      if (call.result !== "failed") return { rejectTransfer: null };
+      const transfer = await moveToRejectBin(
+        context,
+        document,
+        { ...line, inspection: "failed" },
+        call,
+      );
+      changedAfterCommit(context, call.workspaceId);
+      return {
+        rejectTransfer: transfer
+          ? { id: transfer.id, number: transfer.number }
+          : null,
+      };
+    },
+  );
 }
 
 export type PutAwayLine = {

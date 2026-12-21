@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { defaultRolePayloads } from "../../apps/api/node_modules/@margaya/permissions";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  costLayerTable,
   customerTable,
   inventoryBalanceTable,
   inventoryDocumentTable,
@@ -33,6 +34,7 @@ import {
   workspaceAppTable,
   workspaceHolidayTable,
 } from "../../apps/api/src/database/schema";
+import { saveFinanceSettings } from "../../apps/api/src/finance/settings";
 import { createApp } from "../../apps/api/src/index";
 import { auditRows } from "./helpers/audit-log";
 import { mockAuthenticatedSession } from "./helpers/auth";
@@ -329,6 +331,22 @@ describe("sample plant", () => {
     ]);
     expect(audit[0]?.metadata).toMatchObject({ appKey: "plant", records: 14 });
     expect(audit[1]?.metadata).toMatchObject({ removed: 14, kept: 0 });
+  });
+
+  it("removes the opening stock's cost layers, first in, first out", async () => {
+    const s = await scene();
+    const ws = s.workspace.id;
+    await saveFinanceSettings({
+      workspaceId: ws,
+      userId: s.owner.id,
+      patch: { costingMethod: "fifo" },
+    });
+    await ok<State>(await s.load(s.owner));
+    expect(await countOf(costLayerTable, ws)).toBe(3);
+    const removed = await ok<Removed>(await s.remove(s.owner));
+    expect(removed).toMatchObject({ removed: 14, kept: 0 });
+    expect(await countOf(costLayerTable, ws)).toBe(0);
+    expect(await plantCounts(ws)).toMatchObject({ ledger: 0, balances: 0 });
   });
 
   it("keeps what people's own work uses", async () => {

@@ -162,7 +162,7 @@ export async function updateLine(
   call: InvoiceCall &
     Acknowledged & {
       lineId: string;
-      patch: Partial<Omit<InvoiceLineInput, "orderLineId">>;
+      patch: Partial<Omit<InvoiceLineInput, "orderLineId" | "taxRate">>;
     },
 ) {
   const { workspaceId, userId, lineId, patch } = call;
@@ -176,7 +176,12 @@ export async function updateLine(
         bad("itemId: a line of an order keeps its item");
       }
       const [next] = await prepareInvoiceLines(context.tx, workspaceId, [
-        { ...line, ...patch },
+        {
+          ...line,
+          ...patch,
+          // A code picked again copies its rate today.
+          ...(patch.taxCodeId !== undefined ? { taxRate: null } : {}),
+        },
       ]);
       await context.tx
         .update(salesInvoiceLineTable)

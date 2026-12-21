@@ -10,6 +10,7 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { assertExpenseWithinBudget } from "../finance/budget";
 import type { Transaction } from "./db";
 import {
   assertOpen,
@@ -109,6 +110,7 @@ export async function createExpense(input: {
   entryDate: string;
   billable?: boolean;
   hiddenProjectIds: readonly string[];
+  acknowledgedWarnings?: readonly string[];
 }) {
   if (input.taskId) {
     const [task] = await db
@@ -127,6 +129,8 @@ export async function createExpense(input: {
   }
   const { lockDate } = await getCostingSettings(input.workspaceId);
   assertOpen(input.entryDate, lockDate);
+  // Over the project's budget warns or blocks, as the setting says.
+  await assertExpenseWithinBudget({ ...input, kind: input.kind ?? "expense" });
 
   const id = createId();
   await db.insert(expenseTable).values({
@@ -251,11 +255,19 @@ export async function approveExpense(
   userId: string,
   note: string | undefined,
   hidden: readonly string[],
+  acknowledgedWarnings?: readonly string[],
 ) {
   let change: LedgerChange | null = null;
   const row = await db.transaction(async (tx) => {
     const expense = await lockExpense(tx, id);
     assertStatus(expense.status, ["submitted"], "approved");
+    // Checked again, since the budget may have been spent meanwhile.
+    await assertExpenseWithinBudget({
+      ...expense,
+      amountMinor: Number(expense.amountMinor),
+      acknowledgedWarnings,
+      executor: tx,
+    });
     // Four eyes: the person who claims the money can't sign it off, the same
     // rule task approvals follow.
     if (expense.submittedBy === userId) {

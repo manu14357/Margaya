@@ -11,14 +11,17 @@ import { loadColumns } from "../automation-rule/facts";
 import db from "../database";
 import {
   projectTable,
+  taskAssigneeTable,
   taskTable,
   workspaceUserTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import createNotification from "../notification/controllers/create-notification";
 import { writeTaskNotifications } from "../notification/recipients";
+import { canSeeProject } from "../project/visibility";
 import { linkRecordToTask } from "../record-link/service";
 import createTask from "../task/controllers/create-task";
+import { updateTaskAssigneesController } from "../task/controllers/update-task-assignees";
 import updateTaskDueDate from "../task/controllers/update-task-due-date";
 import updateTaskPriority from "../task/controllers/update-task-priority";
 import updateTaskStatus from "../task/controllers/update-task-status";
@@ -243,17 +246,31 @@ async function notify(
   return "applied";
 }
 
-/** A set_task_* action needs the record's task and task:update there. */
-async function recordTask(ctx: ActionContext) {
+async function taskAssigneeIds(taskId: string): Promise<string[]> {
+  const rows = await db
+    .select({ userId: taskAssigneeTable.userId })
+    .from(taskAssigneeTable)
+    .where(eq(taskAssigneeTable.taskId, taskId));
+  return rows.map((row) => row.userId);
+}
+
+/** A task right by itself: changing a field, or its people. */
+type TaskRight = "update" | "assign";
+
+/**
+ * A set_task_* action needs the record's task and task:update there;
+ * assign_task needs task:assign, like assigning by hand.
+ */
+async function recordTask(ctx: ActionContext, right: TaskRight = "update") {
   const task = ctx.record.task;
   if (!task) throw new ActionError("NO_TASK");
   const { workspaceId } = ctx.record.hit;
   const rights = await memberStatements(workspaceId, ctx.ownerId);
   const allowed =
     rights !== null &&
-    satisfies(rights, { task: ["update"] }) &&
+    satisfies(rights, { task: [right] }) &&
     (await principalProjectAllows(workspaceId, ctx.ownerId, task.projectId, {
-      task: ["update"],
+      task: [right],
     }));
   if (!allowed) throw new ActionError("NOT_ALLOWED");
   const [row] = await db
@@ -289,6 +306,22 @@ async function apply(
     }
     case "notify":
       return { type: action.type, status: await notify(action, ctx, now) };
+    case "assign_task": {
+      const task = await recordTask(ctx, "assign");
+      const assigned = new Set(await taskAssigneeIds(task.id));
+      const add: string[] = [];
+      for (const userId of new Set(action.userIds)) {
+        if (assigned.has(userId)) continue;
+        if (await canSeeProject(userId, task.projectId)) add.push(userId);
+      }
+      if (add.length === 0) return { type: action.type, status: "unchanged" };
+      await updateTaskAssigneesController({
+        id: task.id,
+        add,
+        currentUserId: AUTOMATION_ACTOR,
+      });
+      return { type: action.type, status: "applied" };
+    }
     case "set_task_priority": {
       const task = await recordTask(ctx);
       if (task.priority === action.priority) {

@@ -122,6 +122,10 @@ const lineFields = {
   note: z.string().max(MAX_DESCRIPTION).nullable().optional().openapi({
     description: "Printed on the order, for the customer.",
   }),
+  taxCodeId: id.nullable().optional().openapi({
+    description:
+      "A sales tax code. The line keeps a copy of its rate; null: the order's own tax percent.",
+  }),
 };
 
 export const orderLineBody = z

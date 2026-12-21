@@ -18,13 +18,17 @@ import {
   projectTable,
   purchaseOrderTable,
   type SupplierStatus,
+  supplierBillTable,
+  supplierCarTable,
   supplierContactTable,
   supplierItemTable,
   supplierLocationTable,
   supplierQuoteTable,
+  supplierReturnTable,
   supplierTable,
   taskTable,
   userTable,
+  workOrderOutsideTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import {
@@ -520,21 +524,35 @@ export async function updateSupplier(input: {
 }
 
 export const SUPPLIER_IN_USE =
-  "This supplier has purchase orders or quotes, which keep it. Turn the supplier off instead.";
+  "This supplier has purchase orders, quotes, returns, bills, corrective action requests or outside work, which keep it. Turn the supplier off instead.";
 
-/** How many orders and quotes name the supplier; any of them keeps it. */
+/**
+ * How many purchase orders name the supplier, and whether any record keeps
+ * it: the tables that hold it by foreign key without a cascade.
+ */
 export async function supplierUse(supplierId: string) {
-  const [[orders], [quotes]] = await Promise.all([
+  const has = (
+    table:
+      | typeof supplierQuoteTable
+      | typeof supplierReturnTable
+      | typeof supplierBillTable
+      | typeof supplierCarTable
+      | typeof workOrderOutsideTable,
+  ) =>
+    sql<boolean>`exists (select 1 from ${table} where ${table.supplierId} = ${supplierId})`;
+  const [[orders], [others]] = await Promise.all([
     db
       .select({ value: count() })
       .from(purchaseOrderTable)
       .where(eq(purchaseOrderTable.supplierId, supplierId)),
     db
-      .select({ value: count() })
-      .from(supplierQuoteTable)
-      .where(eq(supplierQuoteTable.supplierId, supplierId)),
+      .select({
+        kept: sql<boolean>`${has(supplierQuoteTable)} or ${has(supplierReturnTable)} or ${has(supplierBillTable)} or ${has(supplierCarTable)} or ${has(workOrderOutsideTable)}`,
+      })
+      .from(sql`(select 1) as one`),
   ]);
-  return { orders: orders?.value ?? 0, quotes: quotes?.value ?? 0 };
+  const orderCount = orders?.value ?? 0;
+  return { orders: orderCount, kept: orderCount > 0 || Boolean(others?.kept) };
 }
 
 export async function deleteSupplier(input: {
@@ -560,7 +578,7 @@ export async function deleteSupplier(input: {
       return row;
     })
     .catch((error: unknown) => {
-      // Orders, quotes and RFQs hold the supplier by foreign key.
+      // supplierUse names the records that hold the supplier by foreign key.
       if (isForeignKeyViolation(error)) {
         throw new HTTPException(409, { message: SUPPLIER_IN_USE });
       }
@@ -860,7 +878,7 @@ export async function supplierDetail(
     itemCount: items?.value ?? 0,
     orderCount: viewer.can.readOrders ? use.orders : null,
     stages: settings.supplierStages,
-    canDelete: viewer.can.delete && use.orders === 0 && use.quotes === 0,
+    canDelete: viewer.can.delete && !use.kept,
     allowedActions: actions,
     createdAt: supplier.createdAt,
     createdBy: person(supplier.createdBy),

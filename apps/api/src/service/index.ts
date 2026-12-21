@@ -17,10 +17,16 @@ import {
   requestHiddenProjectIds,
 } from "../project/visibility";
 import { maySeeSalesPrices } from "../sales/platform";
+import serviceContract from "../service-contract";
+import { serviceJobTime } from "../service-job/log-time";
+import { serviceJobSignature } from "../service-job/signature";
+import servicePlan from "../service-plan";
+import { serviceReturnLimits } from "../service-return/limits";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { requireServiceApp } from "./platform";
 import { loadServiceSettings, saveServiceSettings } from "./settings";
+import serviceVans from "./vans";
 
 // Mounted at /service. Paths: /{workspaceId}/settings. Jobs, units and
 // returns are in folders of their own.
@@ -53,6 +59,10 @@ const settingsSchema = z
         "One short email to the contact when a job starts, waits or is done",
     }),
     shareLinkDays: z.number().int(),
+    issuePartsOn: z.enum(["use", "complete"]).openapi({
+      description:
+        "use: a stocked part leaves stock when it is added to a job. complete: all of a job's parts leave the technician's van (or the site) when the job is finished; reopening the job puts them back.",
+    }),
   })
   .openapi("ServiceSettings");
 
@@ -73,6 +83,7 @@ const settingsBody = z
     estimateTerms: z.string().trim().max(MAX_TERMS).nullable().optional(),
     emailCustomers: z.boolean().optional(),
     shareLinkDays: z.number().int().min(1).max(365).optional(),
+    issuePartsOn: z.enum(["use", "complete"]).optional(),
   })
   .openapi("UpdateServiceSettings");
 
@@ -182,6 +193,13 @@ const service = apiRouter<BaseVariables & { workspaceId: string }>()
       },
     });
     return c.json(await settingsView(c), 200);
-  });
+  })
+  // Contracts, plans, vans and return limits.
+  .route("/", serviceContract)
+  .route("/", servicePlan)
+  .route("/", serviceVans)
+  .route("/", serviceJobSignature)
+  .route("/", serviceReturnLimits)
+  .route("/", serviceJobTime);
 
 export default service;

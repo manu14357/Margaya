@@ -404,10 +404,10 @@ const setBudgetRoute = createRoute({
   tags: TAGS,
   summary: "Set a project's budgets",
   description:
-    "Set or clear the total, labour, expense and material budgets and the planned hours. Needs cost:read and project:update.",
+    "Set or clear the total, labour, expense and material budgets and the planned hours. Needs cost:read and budget:update.",
   middleware: [
     costingProjectAccess(),
-    requireWorkspacePermission({ cost: ["read"], project: ["update"] }),
+    requireWorkspacePermission({ cost: ["read"], budget: ["update"] }),
     costing,
   ] as const,
   request: { params: projectIdParam, body: json(projectBudgetBody) },
@@ -420,7 +420,7 @@ const setBudgetRoute = createRoute({
       "Invalid body, a kind listed twice, or hours on a kind budget",
     ),
     403: errorResponse(
-      `No workspace access, missing cost:read or project:update, or ${APP_OFF}`,
+      `No workspace access, missing cost:read or budget:update, or ${APP_OFF}`,
     ),
     404: lookupNotFound("project"),
   },
@@ -515,7 +515,11 @@ const createExpenseRoute = createRoute({
       `No workspace access, missing expense:create, or ${APP_OFF}`,
     ),
     404: lookupNotFound("project"),
-    422: errorResponse("The day is on or before the lock date"),
+    // Budget control (warn to acknowledge, or block).
+    409: preflightResponses[409],
+    422: errorResponse(
+      "The day is on or before the lock date, or the project's budget blocks it (JSON, PreflightResult)",
+    ),
   },
 });
 
@@ -573,8 +577,12 @@ function decideRoute<Action extends "approve" | "reject" | "void" | "withdraw">(
         `Missing ${action === "withdraw" ? "expense:create, or not your expense" : "expense:approve"}, or ${APP_OFF}`,
       ),
       404: errorResponse("No such expense, or one the caller can't reach"),
-      409: errorResponse("The expense is not in a state that allows this"),
-      422: errorResponse("The expense's day is on or before the lock date"),
+      409: errorResponse(
+        "The expense is not in a state that allows this; on approve, also budget warnings to acknowledge (JSON, PreflightResult)",
+      ),
+      422: errorResponse(
+        "The expense's day is on or before the lock date; on approve, also blocked by the project's budget",
+      ),
     },
   });
 }
@@ -659,6 +667,8 @@ async function costView(c: Parameters<typeof requestHiddenProjectIds>[0]) {
   return {
     hiddenProjectIds: await requestHiddenProjectIds(c),
     withRates: await hasWorkspacePermission(c, { cost_rate: ["read"] }),
+    // Budgets are shown with budget:read.
+    withBudgets: await hasWorkspacePermission(c, { budget: ["read"] }),
   };
 }
 
@@ -763,6 +773,7 @@ const costingApi = apiRouter<Variables>()
       await workspaceProjectCosts(
         c.get("workspaceId"),
         await excludedProjects(c, { cost: ["read"] }),
+        await hasWorkspacePermission(c, { budget: ["read"] }),
       ),
       200,
     ),
@@ -858,6 +869,7 @@ const costingApi = apiRouter<Variables>()
         c.get("userId"),
         noteOf(c),
         await requestHiddenProjectIds(c),
+        acknowledgedOf(c),
       ),
       200,
     ),
@@ -931,6 +943,14 @@ const costingApi = apiRouter<Variables>()
       "Cache-Control": "no-store",
     });
   });
+
+/** Budget warnings the approver accepts. */
+function acknowledgedOf(c: { req: { valid: (target: "json") => unknown } }) {
+  const body = c.req.valid("json") as
+    | { acknowledgedWarnings?: string[] }
+    | undefined;
+  return body?.acknowledgedWarnings;
+}
 
 function noteOf(c: { req: { valid: (target: "json") => unknown } }) {
   const body = c.req.valid("json") as { note?: string } | undefined;

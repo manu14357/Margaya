@@ -39,9 +39,10 @@ import {
   siteOf,
   writesStock,
 } from "./common";
+import { receivedLots, settleMadeExpiry } from "./expiry";
 import { type MaterialMoveLine, moveMaterial } from "./moves";
 import { takenWithReceipt } from "./stock";
-import { completeUnits, outputLots } from "./units";
+import { completeUnits, ensureReceivedUnits, outputLots } from "./units";
 
 // Finished goods into stock, and the material their pieces used.
 
@@ -251,6 +252,8 @@ export async function postOutput(
         ? input.lots
         : await outputLots(context, order, item, quantity, userId)
       : undefined;
+  // Lots in stock before keep their dates (expiry.ts).
+  const receivedBefore = lots ? await receivedLots(context, order) : null;
   const receipt = await postSourceDocument(context, {
     workspaceId: order.workspaceId,
     userId,
@@ -281,6 +284,16 @@ export async function postOutput(
     order,
     (line?.lots ?? []).map((lot) => lot.lotId),
   );
+  if (!postStock) await ensureReceivedUnits(context, order, total, userId);
+  if (receivedBefore) {
+    await settleMadeExpiry(context, {
+      order,
+      lotIds: (line?.lots ?? []).map((lot) => lot.lotId),
+      receivedOn: postingDate,
+      receivedBefore,
+      userId,
+    });
+  }
   await orderHistory(tx, order, "output_received", userId, {
     document: receipt.number,
     quantity,
