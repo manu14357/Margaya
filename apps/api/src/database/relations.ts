@@ -2690,4 +2690,313 @@ export const recordCommentTableRelations = relations(
     }),
   }),
 );
+
 // ---- wave2-H: end ----
+
+import {
+  costLayerTable as w8FCostLayerTable,
+  costLayerUseTable as w8FCostLayerUseTable,
+  supplierBillLineTable as w8FSupplierBillLineTable,
+  supplierBillTable as w8FSupplierBillTable,
+  supplierTable as w8FSupplierTable,
+} from "./schema";
+
+export const supplierBillTableRelations = relations(
+  w8FSupplierBillTable,
+  ({ one, many }) => ({
+    supplier: one(w8FSupplierTable, {
+      fields: [w8FSupplierBillTable.supplierId],
+      references: [w8FSupplierTable.id],
+    }),
+    lines: many(w8FSupplierBillLineTable),
+  }),
+);
+
+export const supplierBillLineTableRelations = relations(
+  w8FSupplierBillLineTable,
+  ({ one }) => ({
+    bill: one(w8FSupplierBillTable, {
+      fields: [w8FSupplierBillLineTable.billId],
+      references: [w8FSupplierBillTable.id],
+    }),
+  }),
+);
+
+export const costLayerTableRelations = relations(
+  w8FCostLayerTable,
+  ({ many }) => ({
+    uses: many(w8FCostLayerUseTable),
+  }),
+);
+
+export const costLayerUseTableRelations = relations(
+  w8FCostLayerUseTable,
+  ({ one }) => ({
+    layer: one(w8FCostLayerTable, {
+      fields: [w8FCostLayerUseTable.layerId],
+      references: [w8FCostLayerTable.id],
+    }),
+  }),
+);
+
+// -- Q-inspection --
+import {
+  inspectionLotTable as w8QInspectionLotTable,
+  inspectionMeasurementTable as w8QInspectionMeasurementTable,
+  inspectionPlanCharacteristicTable as w8QInspectionPlanCharacteristicTable,
+  inspectionPlanTable as w8QInspectionPlanTable,
+} from "./schema";
+
+export const inspectionPlanTableRelations = relations(
+  w8QInspectionPlanTable,
+  ({ many }) => ({
+    characteristics: many(w8QInspectionPlanCharacteristicTable),
+    lots: many(w8QInspectionLotTable),
+  }),
+);
+
+export const inspectionPlanCharacteristicTableRelations = relations(
+  w8QInspectionPlanCharacteristicTable,
+  ({ one }) => ({
+    plan: one(w8QInspectionPlanTable, {
+      fields: [w8QInspectionPlanCharacteristicTable.planId],
+      references: [w8QInspectionPlanTable.id],
+    }),
+  }),
+);
+
+export const inspectionLotTableRelations = relations(
+  w8QInspectionLotTable,
+  ({ one, many }) => ({
+    plan: one(w8QInspectionPlanTable, {
+      fields: [w8QInspectionLotTable.planId],
+      references: [w8QInspectionPlanTable.id],
+    }),
+    measurements: many(w8QInspectionMeasurementTable),
+  }),
+);
+
+export const inspectionMeasurementTableRelations = relations(
+  w8QInspectionMeasurementTable,
+  ({ one }) => ({
+    lot: one(w8QInspectionLotTable, {
+      fields: [w8QInspectionMeasurementTable.lotId],
+      references: [w8QInspectionLotTable.id],
+    }),
+  }),
+);
+
+// -- Q-inspection end --
+// -- Q-documents --
+import * as w8QDocs from "./schema";
+
+export const controlledDocumentRelations = relations(
+  w8QDocs.controlledDocumentTable,
+  ({ many }) => ({
+    revisions: many(w8QDocs.controlledDocumentRevisionTable),
+    assignees: many(w8QDocs.controlledDocumentAssigneeTable),
+    links: many(w8QDocs.controlledDocumentLinkTable),
+  }),
+);
+export const controlledDocumentRevisionRelations = relations(
+  w8QDocs.controlledDocumentRevisionTable,
+  ({ one, many }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentRevisionTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+    acks: many(w8QDocs.controlledDocumentAckTable),
+  }),
+);
+export const controlledDocumentAssigneeRelations = relations(
+  w8QDocs.controlledDocumentAssigneeTable,
+  ({ one }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentAssigneeTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+  }),
+);
+export const controlledDocumentAckRelations = relations(
+  w8QDocs.controlledDocumentAckTable,
+  ({ one }) => ({
+    revision: one(w8QDocs.controlledDocumentRevisionTable, {
+      fields: [w8QDocs.controlledDocumentAckTable.revisionId],
+      references: [w8QDocs.controlledDocumentRevisionTable.id],
+    }),
+  }),
+);
+export const controlledDocumentLinkRelations = relations(
+  w8QDocs.controlledDocumentLinkTable,
+  ({ one }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentLinkTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+  }),
+);
+export const fmeaRelations = relations(w8QDocs.fmeaTable, ({ many }) => ({
+  rows: many(w8QDocs.fmeaRowTable),
+}));
+export const fmeaRowRelations = relations(w8QDocs.fmeaRowTable, ({ one }) => ({
+  fmea: one(w8QDocs.fmeaTable, {
+    fields: [w8QDocs.fmeaRowTable.fmeaId],
+    references: [w8QDocs.fmeaTable.id],
+  }),
+}));
+
+// -- Q-documents end --
+// -- Q-suppliers --
+import {
+  qualityIssueTable as w8QQualityIssueTable,
+  supplierCarTable as w8QSupplierCarTable,
+  supplierTable as w8QSupplierTable,
+} from "./schema";
+
+export const supplierCarTableRelations = relations(
+  w8QSupplierCarTable,
+  ({ one }) => ({
+    issue: one(w8QQualityIssueTable, {
+      fields: [w8QSupplierCarTable.issueId],
+      references: [w8QQualityIssueTable.id],
+    }),
+    supplier: one(w8QSupplierTable, {
+      fields: [w8QSupplierCarTable.supplierId],
+      references: [w8QSupplierTable.id],
+    }),
+  }),
+);
+
+// -- Q-suppliers end --
+
+// -- L-portal (supplier portal accounts) --
+import {
+  supplierPortalAccountTable as w8LPortalAccountTable,
+  supplierContactTable as w8LPortalContactTable,
+  supplierPortalSessionTable as w8LPortalSessionTable,
+  supplierTable as w8LPortalSupplierTable,
+} from "./schema";
+
+export const supplierPortalAccountTableRelations = relations(
+  w8LPortalAccountTable,
+  ({ one, many }) => ({
+    supplier: one(w8LPortalSupplierTable, {
+      fields: [w8LPortalAccountTable.supplierId],
+      references: [w8LPortalSupplierTable.id],
+    }),
+    contact: one(w8LPortalContactTable, {
+      fields: [w8LPortalAccountTable.contactId],
+      references: [w8LPortalContactTable.id],
+    }),
+    sessions: many(w8LPortalSessionTable),
+  }),
+);
+
+export const supplierPortalSessionTableRelations = relations(
+  w8LPortalSessionTable,
+  ({ one }) => ({
+    account: one(w8LPortalAccountTable, {
+      fields: [w8LPortalSessionTable.accountId],
+      references: [w8LPortalAccountTable.id],
+    }),
+  }),
+);
+
+// -- L-portal end --
+// -- L-returns and L-units --
+import {
+  supplierReturnLineTable as w8LReturnLineTable,
+  supplierReturnTable as w8LReturnTable,
+  handlingUnitContentTable as w8LUnitContentTable,
+  handlingUnitTable as w8LUnitTable,
+} from "./schema";
+
+export const supplierReturnTableRelations = relations(
+  w8LReturnTable,
+  ({ many }) => ({ lines: many(w8LReturnLineTable) }),
+);
+
+export const supplierReturnLineTableRelations = relations(
+  w8LReturnLineTable,
+  ({ one }) => ({
+    supplierReturn: one(w8LReturnTable, {
+      fields: [w8LReturnLineTable.returnId],
+      references: [w8LReturnTable.id],
+    }),
+  }),
+);
+
+export const handlingUnitTableRelations = relations(
+  w8LUnitTable,
+  ({ many }) => ({ contents: many(w8LUnitContentTable) }),
+);
+
+export const handlingUnitContentTableRelations = relations(
+  w8LUnitContentTable,
+  ({ one }) => ({
+    unit: one(w8LUnitTable, {
+      fields: [w8LUnitContentTable.unitId],
+      references: [w8LUnitTable.id],
+    }),
+  }),
+);
+
+// -- L-returns and L-units end --
+
+// -- X-auto (automation) --
+import {
+  workspaceAutomationRuleTable as w8XAutoRuleTable,
+  workspaceAutomationRunTable as w8XAutoRunTable,
+  workspaceAutomationWaitTable as w8XAutoWaitTable,
+} from "./schema";
+
+export const workspaceAutomationWaitTableRelations = relations(
+  w8XAutoWaitTable,
+  ({ one }) => ({
+    rule: one(w8XAutoRuleTable, {
+      fields: [w8XAutoWaitTable.ruleId],
+      references: [w8XAutoRuleTable.id],
+    }),
+    run: one(w8XAutoRunTable, {
+      fields: [w8XAutoWaitTable.runId],
+      references: [w8XAutoRunTable.id],
+    }),
+  }),
+);
+
+// -- X-sec (sign-in and apps) --
+// -- X-nav (groups, hub, extensions, MCP) --
+import {
+  implementationStepCheckTable as xNavImplementationStepCheckTable,
+  userTable as xNavUserTable,
+  workspaceExtensionTable as xNavWorkspaceExtensionTable,
+  workspaceTable as xNavWorkspaceTable,
+} from "./schema";
+
+export const implementationStepCheckTableRelations = relations(
+  xNavImplementationStepCheckTable,
+  ({ one }) => ({
+    workspace: one(xNavWorkspaceTable, {
+      fields: [xNavImplementationStepCheckTable.workspaceId],
+      references: [xNavWorkspaceTable.id],
+    }),
+    checker: one(xNavUserTable, {
+      fields: [xNavImplementationStepCheckTable.checkedBy],
+      references: [xNavUserTable.id],
+    }),
+  }),
+);
+
+export const workspaceExtensionTableRelations = relations(
+  xNavWorkspaceExtensionTable,
+  ({ one }) => ({
+    workspace: one(xNavWorkspaceTable, {
+      fields: [xNavWorkspaceExtensionTable.workspaceId],
+      references: [xNavWorkspaceTable.id],
+    }),
+    creator: one(xNavUserTable, {
+      fields: [xNavWorkspaceExtensionTable.createdBy],
+      references: [xNavUserTable.id],
+    }),
+  }),
+);
