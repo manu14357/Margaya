@@ -1,20 +1,35 @@
-import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   qualityIssueTemplateTable,
   qualityIssueTypeTable,
+  userTable,
+  workspaceUserTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { eligibleApprovers } from "../task-approval/approvers";
+import requestApproval, {
+  uniqueApproverIds,
+} from "../task-approval/controllers/request-approval";
 import { uniqueViolation } from "./issues";
-import type { IssueSeverity, IssueSource } from "./types";
+import type { ActionKind, IssueSeverity, IssueSource } from "./types";
 
 // NCR templates: presets that fill a new NCR. Creating an NCR with a
 // templateId takes what the body leaves out from the template, so the web,
-// the API and MCP fill an NCR the same way. An NCR keeps its own values.
+// the API and MCP fill an NCR the same way. An NCR keeps its own values:
+// changing a template later changes no NCR made from it.
 
 export const TEMPLATE_NOT_FOUND = "NCR template not found";
 const NAME_TAKEN = "An NCR template with this name exists";
+export const INVALID_REVIEWERS =
+  "Each reviewer must be a person in this workspace.";
+
+export type TemplateAction = {
+  kind: ActionKind;
+  title: string;
+  dueInDays?: number | null;
+};
 
 export type TemplateInput = {
   name?: string;
@@ -24,6 +39,9 @@ export type TemplateInput = {
   severity?: IssueSeverity | null;
   issueTypeId?: string | null;
   lineDescription?: string | null;
+  actions?: TemplateAction[];
+  reviewerIds?: string[];
+  reviewersOrdered?: boolean;
 };
 
 const columns = {
@@ -36,6 +54,9 @@ const columns = {
   severity: qualityIssueTemplateTable.severity,
   issueTypeId: qualityIssueTemplateTable.issueTypeId,
   lineDescription: qualityIssueTemplateTable.lineDescription,
+  actions: qualityIssueTemplateTable.actions,
+  reviewerIds: qualityIssueTemplateTable.reviewerIds,
+  reviewersOrdered: qualityIssueTemplateTable.reviewersOrdered,
   updatedAt: qualityIssueTemplateTable.updatedAt,
 };
 
@@ -110,6 +131,28 @@ async function assertType(workspaceId: string, typeId?: string | null) {
   if (!type) throw new HTTPException(400, { message: "Unknown NCR type" });
 }
 
+/**
+ * Reviewers must be people of the workspace (never AI agents). Whether they
+ * may approve is checked again on each NCR's project when it is created.
+ */
+async function assertReviewers(workspaceId: string, ids?: string[]) {
+  if (!ids?.length) return;
+  const rows = await db
+    .select({ id: workspaceUserTable.userId })
+    .from(workspaceUserTable)
+    .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))
+    .where(
+      and(
+        eq(workspaceUserTable.workspaceId, workspaceId),
+        inArray(workspaceUserTable.userId, ids),
+        sql`${userTable.kind} <> 'agent'`,
+      ),
+    );
+  if (rows.length !== ids.length) {
+    throw new HTTPException(400, { message: INVALID_REVIEWERS });
+  }
+}
+
 const blank = (value: string | null | undefined) =>
   value === undefined ? undefined : value?.trim() || null;
 
@@ -128,6 +171,21 @@ function values(input: TemplateInput) {
     ...(input.lineDescription !== undefined
       ? { lineDescription: blank(input.lineDescription) }
       : {}),
+    ...(input.actions !== undefined
+      ? {
+          actions: input.actions.map((action) => ({
+            kind: action.kind,
+            title: action.title.trim(),
+            dueInDays: action.dueInDays ?? null,
+          })),
+        }
+      : {}),
+    ...(input.reviewerIds !== undefined
+      ? { reviewerIds: uniqueApproverIds(input.reviewerIds) }
+      : {}),
+    ...(input.reviewersOrdered !== undefined
+      ? { reviewersOrdered: input.reviewersOrdered }
+      : {}),
   };
 }
 
@@ -141,6 +199,10 @@ export async function createIssueTemplate(
 ) {
   await assertNameFree(workspaceId, input.name.trim());
   await assertType(workspaceId, input.issueTypeId);
+  await assertReviewers(
+    workspaceId,
+    input.reviewerIds && uniqueApproverIds(input.reviewerIds),
+  );
   try {
     const [row] = await db
       .insert(qualityIssueTemplateTable)
@@ -175,6 +237,14 @@ export async function updateIssueTemplate(
   if (input.issueTypeId !== template.issueTypeId) {
     await assertType(workspaceId, input.issueTypeId);
   }
+  // Reviewers kept from before stay, even if they left the workspace since:
+  // they are skipped when an NCR is created.
+  const kept = new Set(template.reviewerIds);
+  await assertReviewers(
+    workspaceId,
+    input.reviewerIds &&
+      uniqueApproverIds(input.reviewerIds).filter((id) => !kept.has(id)),
+  );
   const changes = values(input);
   if (Object.keys(changes).length > 0) {
     try {
@@ -219,9 +289,10 @@ export async function withTemplate<
     severity?: IssueSeverity;
     issueTypeId?: string | null;
     lines?: { description: string }[];
+    actions?: { kind: ActionKind; title: string; dueDate?: string }[];
     taskId?: string;
   },
->(workspaceId: string, body: Body): Promise<Body> {
+>(workspaceId: string, body: Body, now = new Date()): Promise<Body> {
   if (!body.templateId) return body;
   const template = await loadIssueTemplate(workspaceId, body.templateId);
   let issueTypeId = body.issueTypeId;
@@ -247,5 +318,51 @@ export async function withTemplate<
       (template.lineDescription
         ? [{ description: template.lineDescription }]
         : undefined),
+    actions:
+      body.actions ??
+      (template.actions.length
+        ? template.actions.map((action) => ({
+            kind: action.kind,
+            title: action.title,
+            ...(action.dueInDays != null
+              ? { dueDate: daysAfter(now, action.dueInDays) }
+              : {}),
+          }))
+        : undefined),
   } as Body;
+}
+
+const daysAfter = (from: Date, days: number) =>
+  new Date(from.getTime() + days * 86_400_000).toISOString();
+
+/**
+ * Asks the template's reviewers to approve a new NCR's task. The creator
+ * and anyone who can't approve tasks in the NCR's project are left out;
+ * with nobody left, or a request already pending on the task, nothing is
+ * asked. Returns the request id, or null.
+ */
+export async function askTemplateReviewers(
+  workspaceId: string,
+  templateId: string,
+  issue: { taskId: string; projectId: string; number: string },
+  userId: string,
+): Promise<string | null> {
+  const template = await loadIssueTemplate(workspaceId, templateId);
+  const candidates = template.reviewerIds.filter((id) => id !== userId);
+  if (candidates.length === 0) return null;
+  const eligible = await eligibleApprovers(issue.projectId, candidates);
+  const approverIds = candidates.filter((id) => eligible.has(id));
+  if (approverIds.length === 0) return null;
+  try {
+    return await requestApproval({
+      taskId: issue.taskId,
+      userId,
+      approverIds,
+      ordered: template.reviewersOrdered,
+      reason: `${issue.number} ${template.name}`,
+    });
+  } catch (error) {
+    if (error instanceof HTTPException && error.status === 409) return null;
+    throw error;
+  }
 }

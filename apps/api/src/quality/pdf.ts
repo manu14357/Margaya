@@ -62,6 +62,9 @@ const LINK_TARGET: Record<LinkTargetType, PdfLabel> = {
   project: { t: "quality:linkTarget.project" },
   asset: { t: "quality:linkTarget.asset" },
   inspection_run: { t: "quality:linkTarget.inspection_run" },
+  // A record's name is not printed: the report carries no reader's rights
+  // to the record's own app.
+  record: { t: "quality:linkTarget.record" },
   reference: { t: "quality:linkTarget.reference" },
 };
 

@@ -154,6 +154,7 @@ export const QUALITY_HINT_EVENTS = [
   "quality.issue_reopened",
   "quality.disposition_set",
   "quality.issue_types_changed",
+  "quality.gauge_types_changed",
   "quality.issue_templates_changed",
   "quality.settings_changed",
   "quality.gauge_changed",
@@ -260,3 +261,20 @@ void subscribeToEvent<{ taskId?: string; toProjectId?: string }>(
       .where(eq(qualityIssueTable.taskId, taskId));
   },
 );
+
+// A stock document that carries out an NCR line was approved and posted, or
+// voided: the line's lot follows (a voided scrap holds it again), and the
+// NCR screens refresh. A closed NCR is left as it was.
+for (const eventName of [
+  "inventory.document_posted",
+  "inventory.document_voided",
+] as const) {
+  void subscribeToEvent<{ documentId?: string; userId?: string | null }>(
+    eventName,
+    async ({ documentId, userId }) => {
+      if (!documentId) return;
+      const { settleCarriedOutLots } = await import("./carry-out");
+      await settleCarriedOutLots(documentId, userId ?? null);
+    },
+  );
+}

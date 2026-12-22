@@ -38,6 +38,14 @@ import {
 } from "@/hooks/queries/quality/use-quality";
 import { toast } from "@/lib/toast";
 import {
+  type ActionDraft,
+  actionsBody,
+  dueDaysValid,
+  newActionKey,
+  TemplateActionsField,
+  TemplateReviewersField,
+} from "./issue-template-steps";
+import {
   SEVERITIES,
   type Severity,
   SOURCES,
@@ -56,6 +64,9 @@ type Draft = {
   source: Source | typeof KEEP;
   issueTypeId: string;
   lineDescription: string;
+  actions: ActionDraft[];
+  reviewerIds: string[];
+  reviewersOrdered: boolean;
 };
 
 const draftOf = (template?: IssueTemplate): Draft => ({
@@ -66,6 +77,14 @@ const draftOf = (template?: IssueTemplate): Draft => ({
   source: template?.source ?? KEEP,
   issueTypeId: template?.issueTypeId ?? KEEP,
   lineDescription: template?.lineDescription ?? "",
+  actions: (template?.actions ?? []).map((action) => ({
+    key: newActionKey(),
+    kind: action.kind,
+    title: action.title,
+    dueInDays: action.dueInDays == null ? "" : String(action.dueInDays),
+  })),
+  reviewerIds: template?.reviewerIds ?? [],
+  reviewersOrdered: template?.reviewersOrdered ?? false,
 });
 
 /** NCR templates: presets that fill a new NCR (workspace admins). */
@@ -86,6 +105,16 @@ export function IssueTemplatesSettings({
       template.severity ? labels.severity[template.severity] : null,
       template.source ? labels.source[template.source] : null,
       template.title,
+      template.actions.length > 0
+        ? t("quality:templates.steps.actionCount", {
+            count: template.actions.length,
+          })
+        : null,
+      template.reviewerIds.length > 0
+        ? t("quality:templates.steps.reviewerCount", {
+            count: template.reviewerIds.length,
+          })
+        : null,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -198,7 +227,8 @@ function TemplateDialog({
     type: useId(),
     line: useId(),
   };
-  const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
+  const set = (patch: Partial<Draft>) =>
+    setDraft((current) => ({ ...current, ...patch }));
   const typeList = types.data?.types ?? [];
 
   const submit = (event: React.FormEvent) => {
@@ -214,6 +244,10 @@ function TemplateDialog({
           source: draft.source === KEEP ? null : draft.source,
           issueTypeId: draft.issueTypeId === KEEP ? null : draft.issueTypeId,
           lineDescription: draft.lineDescription.trim() || null,
+          actions: actionsBody(draft.actions),
+          reviewerIds: draft.reviewerIds,
+          reviewersOrdered:
+            draft.reviewersOrdered && draft.reviewerIds.length > 1,
         },
       },
       {
@@ -373,6 +407,17 @@ function TemplateDialog({
                 }
               />
             </div>
+            <TemplateActionsField
+              value={draft.actions}
+              onChange={(actions) => set({ actions })}
+            />
+            <TemplateReviewersField
+              workspaceId={workspaceId}
+              value={draft.reviewerIds}
+              ordered={draft.reviewersOrdered}
+              onChange={(reviewerIds) => set({ reviewerIds })}
+              onOrderedChange={(reviewersOrdered) => set({ reviewersOrdered })}
+            />
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
@@ -381,7 +426,10 @@ function TemplateDialog({
             <Button
               type="submit"
               loading={save.isPending}
-              disabled={!draft.name.trim()}
+              disabled={
+                !draft.name.trim() ||
+                !draft.actions.every((row) => dueDaysValid(row.dueInDays))
+              }
             >
               {t("quality:lines.save")}
             </Button>

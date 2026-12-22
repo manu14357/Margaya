@@ -442,6 +442,84 @@ describe("goods-in lots", () => {
     expect(after.qualityIssueId).toBe(issue.issueId);
   });
 
+  it("accepts a part of a lot: the rest goes to reject and may open an NCR", async () => {
+    const s = await scene();
+    await s.activePlan();
+    await s.useBins();
+    const receipt = await s.receive();
+    const row = await s.lotOfReceipt(receipt.id);
+    const lotPath = `${s.q}/inspection-lot/${row?.id}`;
+    const lot = await s.ok(s.member, "GET", lotPath);
+    await s.ok(s.member, "PUT", `${lotPath}/readings`, {
+      readings: s.readAll(lot, [10], true),
+    });
+    // A part needs a reason, and must be inside the lot.
+    const noReason = await s.request(s.member, "POST", `${lotPath}/decide`, {
+      result: "accepted",
+      acceptedQuantity: "7",
+    });
+    expect(noReason.status).toBe(400);
+    const whole = await s.request(s.member, "POST", `${lotPath}/decide`, {
+      result: "accepted",
+      acceptedQuantity: "10",
+      note: "Sorted",
+    });
+    expect(whole.status).toBe(400);
+    expect(
+      (
+        await s.request(s.member, "POST", `${lotPath}/decide`, {
+          result: "rejected",
+          acceptedQuantity: "7",
+          note: "Sorted",
+        })
+      ).status,
+    ).toBe(400);
+    // Viewers may not decide.
+    expect(
+      (
+        await s.request(s.viewer, "POST", `${lotPath}/decide`, {
+          result: "accepted",
+          acceptedQuantity: "7",
+          note: "Sorted every piece",
+        })
+      ).status,
+    ).toBe(403);
+
+    const decided = await s.ok(s.member, "POST", `${lotPath}/decide`, {
+      result: "accepted",
+      acceptedQuantity: "7",
+      note: "Sorted every piece; 3 cracked",
+    });
+    expect(decided.status).toBe("accepted");
+    expect(Number(decided.acceptedQuantity)).toBe(7);
+    expect(Number(decided.rejectedQuantity)).toBe(3);
+    expect(decided.rejectTransfer?.number).toBeTruthy();
+    expect(Number(await s.onHand(s.reject))).toBe(3);
+    expect(Number(await s.onHand(s.hold))).toBe(7);
+    const document = await s.ok(
+      s.member,
+      "GET",
+      `${s.inv}/documents/${receipt.id}`,
+    );
+    expect(document.lines[0].inspection.state).toBe("passed");
+    // The accepted part goes away as usual.
+    await s.ok(s.member, "POST", `${s.inv}/documents/${receipt.id}/put-away`, {
+      lines: [{ lineId: receipt.lines[0].id, quantity: "7", toBinId: s.shelf }],
+    });
+    expect(Number(await s.onHand(s.shelf))).toBe(7);
+
+    // The NCR is about the rejected part.
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    const issue = await s.ok(s.member, "POST", `${lotPath}/issue`, {
+      projectId: project?.id,
+    });
+    const ncr = await s.ok(s.member, "GET", `${s.q}/issue/${issue.issueId}`);
+    expect(ncr.quantity).toBe(3);
+    expect(ncr.lineItems[0].quantity).toBe(3);
+  });
+
   it("opens one lot per receipt line and cancels it when the receipt is voided", async () => {
     const s = await scene();
     await s.activePlan();
@@ -454,6 +532,67 @@ describe("goods-in lots", () => {
     });
     const row = await s.lotOfReceipt(receipt.id);
     expect(row?.status).toBe("cancelled");
+  });
+});
+
+describe("sample labels", () => {
+  it("puts a scanned piece on the first free sample and finds it again", async () => {
+    const s = await scene();
+    const plan = await s.activePlan({ usage: "receipt" });
+    const opened = await s.ok(s.member, "POST", s.lots, {
+      planId: plan.id,
+      lotSize: "50",
+    });
+    const lotPath = `${s.q}/inspection-lot/${opened.id}`;
+    const samples = `${lotPath}/samples`;
+    const total = Math.max(
+      ...(opened.characteristics as { samples: number }[]).map(
+        (row) => row.samples,
+      ),
+    );
+    expect(total).toBeGreaterThan(1);
+
+    expect(
+      (await s.request(s.viewer, "POST", samples, { label: "SN-1" })).status,
+    ).toBe(403);
+    expect(
+      (await s.request(s.member, "POST", samples, { label: " " })).status,
+    ).toBe(400);
+
+    const first = await s.ok(s.member, "POST", samples, { label: "SN-1" });
+    expect(first).toMatchObject({ sampleIndex: 1, added: true });
+    expect(first.lot.sampleLabels).toEqual({ "1": "SN-1" });
+    const second = await s.ok(s.member, "POST", samples, { label: "SN-2" });
+    expect(second.sampleIndex).toBe(2);
+    const again = await s.ok(s.member, "POST", samples, { label: "SN-1" });
+    expect(again).toMatchObject({ sampleIndex: 1, added: false });
+
+    // Another sample can't take a label in use; a null label clears one.
+    const taken = await s.request(s.member, "POST", samples, {
+      label: "SN-1",
+      sampleIndex: 2,
+    });
+    expect(taken.status).toBe(409);
+    const cleared = await s.ok(s.member, "POST", samples, {
+      label: null,
+      sampleIndex: 1,
+    });
+    expect(cleared.lot.sampleLabels).toEqual({ "2": "SN-2" });
+    const refill = await s.ok(s.member, "POST", samples, { label: "SN-3" });
+    expect(refill.sampleIndex).toBe(1);
+    const outside = await s.request(s.member, "POST", samples, {
+      label: "SN-9",
+      sampleIndex: total + 1,
+    });
+    expect(outside.status).toBe(400);
+
+    // Decided: no more labels.
+    await s.ok(s.member, "PUT", `${lotPath}/readings`, {
+      readings: s.readAll(opened, [10, 10, 10]),
+    });
+    await s.ok(s.second, "POST", `${lotPath}/decide`, { result: "accepted" });
+    const late = await s.request(s.member, "POST", samples, { label: "SN-4" });
+    expect(late.status).toBe(409);
   });
 });
 

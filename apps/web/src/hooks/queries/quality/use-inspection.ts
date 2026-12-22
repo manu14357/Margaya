@@ -18,6 +18,7 @@ import {
   getInspectionPlan,
   type LotDetail,
   type LotListQuery,
+  labelSample,
   listInspectionLots,
   listInspectionPlans,
   openLotIssue,
@@ -29,6 +30,7 @@ import {
   type ReviewLotInput,
   recordReadings,
   reviewLot,
+  type SampleLabelInput,
   type UpdatePlanInput,
   updateInspectionPlan,
 } from "@/fetchers/quality/inspection";
@@ -180,14 +182,16 @@ export function useDeleteInspectionPlan(workspaceId: string) {
 }
 
 /** After a lot write: its fresh detail, the lists and its history. */
-function useLotMutation<V>(
+function useLotMutation<V, R = LotDetail>(
   workspaceId: string,
-  run: (variables: V) => Promise<LotDetail>,
+  run: (variables: V) => Promise<R>,
+  lotOf: (result: R) => LotDetail = (result) => result as LotDetail,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: (lot) => {
+    onSuccess: (result) => {
+      const lot = lotOf(result);
       queryClient.setQueryData(inspectionKeys.lot(workspaceId, lot.id), lot);
       void queryClient.invalidateQueries({
         queryKey: appRecordKeys.record("inspection_lot", lot.id),
@@ -220,6 +224,14 @@ export function useCreateInspectionLot(workspaceId: string) {
 export function useRecordReadings(workspaceId: string, lotId: string) {
   return useLotMutation(workspaceId, (body: RecordReadingsInput) =>
     recordReadings(lotId, body),
+  );
+}
+
+export function useLabelSample(workspaceId: string, lotId: string) {
+  return useLotMutation(
+    workspaceId,
+    (body: SampleLabelInput) => labelSample(lotId, body),
+    (result) => result.lot,
   );
 }
 

@@ -48,6 +48,13 @@ const lotBase = {
   rejectNumber: z.number(),
   reviewRequired: z.boolean(),
   proposedResult: z.enum(["accepted", "rejected"]).nullable(),
+  acceptedQuantity: z.string().nullable().openapi({
+    description:
+      "A partial acceptance: how much of the lot is accepted. Null when the whole lot follows its result.",
+  }),
+  rejectedQuantity: z.string().nullable().openapi({
+    description: "A partial acceptance: the rest of the lot, rejected.",
+  }),
   decidedAt: nullableResponseTimestamp,
   reviewedAt: nullableResponseTimestamp,
   qualityIssueId: z.string().nullable(),
@@ -117,6 +124,19 @@ export const lotSchema = z
     ),
     measurements: z.array(measurementSchema),
     verdict: verdictSchema,
+    planGuide: z
+      .object({
+        text: z.string().nullable(),
+        parameters: z.array(z.object({ name: z.string(), value: z.string() })),
+      })
+      .openapi({
+        description:
+          "The plan revision's instructions for the inspector (Markdown) and its parameters.",
+      }),
+    sampleLabels: z.record(z.string(), z.string()).openapi({
+      description:
+        "The piece each sample is: sample number (as text) to its scanned serial or label.",
+    }),
     mayReview: z.boolean().openapi({
       description:
         "The caller may review the lot now: it waits for review and they neither recorded a reading nor decided it.",

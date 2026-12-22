@@ -14,6 +14,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  changeRequestTable,
   columnTable,
   inspectionChecklistTable,
   inspectionRunTable,
@@ -23,7 +24,9 @@ import {
   qualityIssueLinkTable,
   qualityIssueTable,
   qualityIssueTypeTable,
+  recordTaskLinkTable,
   registerItemTable,
+  taskAssigneeTable,
   taskTable,
   userTable,
 } from "../database/schema";
@@ -31,7 +34,9 @@ import { notHiddenProject } from "../project/visibility";
 import { assigneeDetailsOfTasks } from "../task/assignees";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { ISSUE_NOT_FOUND } from "./access";
+import { lineSteps } from "./carry-out";
 import { suggestedHoldLines } from "./issue-lots";
+import { RECORD_TYPE } from "./platform";
 import { closeFindings, deriveContainment } from "./rules";
 import { qualitySettings } from "./settings";
 import type { ActionKind, ContainmentState } from "./types";
@@ -169,7 +174,11 @@ export type ListIssuesFilter = {
   supplierId?: string;
   projectId?: string;
   itemId?: string;
+  recordType?: string;
+  recordId?: string;
   containment?: ContainmentState;
+  /** Only NCRs whose task is assigned to this person. */
+  assigneeId?: string;
   q?: string;
   from?: string;
   to?: string;
@@ -216,8 +225,23 @@ export function issueListConditions(
   if (filter.supplierId) {
     conditions.push(eq(qualityIssueTable.supplierId, filter.supplierId));
   }
+  if (filter.recordType && filter.recordId) {
+    conditions.push(sql`exists (
+      select 1 from ${qualityIssueLinkTable} k
+      where k.issue_id = ${qualityIssueTable.id}
+        and k.record_type = ${filter.recordType}
+        and k.record_id = ${filter.recordId}
+    )`);
+  }
   if (filter.containment) {
     conditions.push(sql`${containmentSql} = ${filter.containment}`);
+  }
+  if (filter.assigneeId) {
+    conditions.push(sql`exists (
+      select 1 from ${taskAssigneeTable} ta
+      where ta.task_id = ${qualityIssueTable.taskId}
+        and ta.user_id = ${filter.assigneeId}
+    )`);
   }
   if (filter.from) {
     conditions.push(
@@ -428,7 +452,11 @@ async function loadLinks(
           : null;
     const isHidden = projectOf !== null && hidden.has(projectOf);
     const targetId =
-      link.projectId ?? link.registerItemId ?? link.inspectionRunId ?? null;
+      link.projectId ??
+      link.registerItemId ??
+      link.inspectionRunId ??
+      link.recordId ??
+      null;
     let label: string | null = null;
     if (!isHidden) {
       if (link.targetType === "project") label = row.projectName;
@@ -448,11 +476,47 @@ async function loadLinks(
         link.targetType === "inspection_run" && !isHidden
           ? row.runProjectId
           : null,
+      recordType: link.recordType,
       referenceKind: link.referenceKind,
       referenceText: link.referenceText,
       createdAt: link.createdAt,
     };
   });
+}
+
+/**
+ * The change requests whose task links to the NCR (started from it, or
+ * linked later), oldest first. Those in a project the caller can't see stay
+ * out.
+ */
+async function changeRequestsOfIssue(
+  issueId: string,
+  hidden: readonly string[],
+  reader: Reader,
+) {
+  const rows = await reader
+    .select({
+      id: changeRequestTable.id,
+      number: changeRequestTable.number,
+      stage: changeRequestTable.stage,
+      taskId: changeRequestTable.taskId,
+      projectId: taskTable.projectId,
+    })
+    .from(recordTaskLinkTable)
+    .innerJoin(
+      changeRequestTable,
+      eq(changeRequestTable.taskId, recordTaskLinkTable.taskId),
+    )
+    .innerJoin(taskTable, eq(taskTable.id, changeRequestTable.taskId))
+    .where(
+      and(
+        eq(recordTaskLinkTable.recordType, RECORD_TYPE.issue),
+        eq(recordTaskLinkTable.recordId, issueId),
+        isNull(taskTable.deletedAt),
+      ),
+    )
+    .orderBy(asc(changeRequestTable.createdAt));
+  return rows.filter((row) => !hidden.includes(row.projectId));
 }
 
 /** The full NCR as the API answers it. */
@@ -466,11 +530,12 @@ export async function issueDetail(
     reader,
   ).limit(1);
   if (!row) throw new HTTPException(404, { message: ISSUE_NOT_FOUND });
-  const [lines, links, actions, settings] = await Promise.all([
+  const [lines, links, actions, settings, changeRequests] = await Promise.all([
     loadLines(issueId, reader),
     loadLinks(issueId, new Set(hidden), reader),
     loadActions(eq(qualityActionTable.issueId, issueId), reader),
     qualitySettings(row.issue.workspaceId, reader),
+    changeRequestsOfIssue(issueId, hidden, reader),
   ]);
   const people = await peopleById(
     [
@@ -486,6 +551,7 @@ export async function issueDetail(
   const [summary] = await toIssueSummaries([row], reader);
   if (!summary) throw new HTTPException(404, { message: ISSUE_NOT_FOUND });
   const suggested = await suggestedHoldLines(reader, row.issue, lines);
+  const steps = await lineSteps(row.issue, lines, reader);
   return {
     ...summary,
     containment: deriveContainment(states),
@@ -504,16 +570,21 @@ export async function issueDetail(
       reworkDoneAt: line.reworkDoneAt,
       note: line.note,
       holdSuggested: suggested.has(line.id),
+      carryOut: steps.get(line.id) ?? null,
       createdAt: line.createdAt,
     })),
     links,
+    changeRequests,
     // Containment and the close checks read every action; the rows of a
     // project the caller can't see stay out.
     actions: actions.filter((action) => !hidden.includes(action.projectId)),
     closeFindings: row.issue.closedAt
       ? []
       : closeFindings({
-          lines,
+          lines: lines.map((line) => ({
+            ...line,
+            carryOut: steps.get(line.id)?.state ?? null,
+          })),
           actions: states,
           closeRequiresVerification: settings.closeRequiresVerification,
         }),

@@ -34,6 +34,7 @@ import {
   acknowledgeBody,
   approveBody,
   assigneesBody,
+  copyDocumentBody,
   createDocumentBody,
   documentIdParam,
   inForceQuery,
@@ -41,6 +42,7 @@ import {
   linkParam,
   listDocumentsQuery,
   retireBody,
+  reviewDocumentBody,
   revisionParam,
   sendBackBody,
   updateDocumentBody,
@@ -51,6 +53,7 @@ import {
   acknowledge,
   addLink,
   approveRevision,
+  copyDocument,
   createDocument,
   type DocumentRow,
   deleteDocument,
@@ -58,6 +61,7 @@ import {
   documentDetail,
   findDocument,
   listDocuments,
+  markReviewed,
   removeLink,
   retireDocument,
   revisionText,
@@ -176,6 +180,28 @@ const createDocumentRoute = createRoute({
   },
 });
 
+const copyRoute = createRoute({
+  method: "post",
+  operationId: "copyControlledDocument",
+  path: "/controlled-document/{documentId}/copy",
+  tags: TAGS,
+  summary: "Copy a controlled document",
+  description:
+    "A new document with the next number, the same kind and review interval, and the caller as owner. Revision 1 is a draft on the newest revision's page (or the page given); a file body is not copied, and readers, links and revisions stay with the original. Needs controlled_document:read and controlled_document:create.",
+  middleware: [
+    documentAccess(),
+    requireWorkspacePermission({ controlled_document: ["read", "create"] }),
+    requireQualityApp(),
+  ] as const,
+  request: { params: documentIdParam, body: jsonBody(copyDocumentBody) },
+  responses: {
+    200: jsonResponse("The copy", documentDetailSchema),
+    400: errorResponse("The page is private"),
+    403: errorResponse(`Missing controlled_document:create, or ${APP_OFF}`),
+    404: errorResponse("Document or page not found"),
+  },
+});
+
 const getRoute = createRoute({
   method: "get",
   operationId: "getControlledDocument",
@@ -195,10 +221,24 @@ const updateRoute = createRoute({
   path: "/controlled-document/{documentId}",
   tags: TAGS,
   summary: "Edit a controlled document",
-  description: "Title, kind and owner. Needs controlled_document:update.",
+  description:
+    "Title, kind, owner and the months between periodic reviews. Needs controlled_document:update.",
   middleware: [...onDocument(UPDATE)] as const,
   request: { params: documentIdParam, body: jsonBody(updateDocumentBody) },
   responses: detailResponses("update", { 400: "The owner is not a member" }),
+});
+
+const reviewRoute = createRoute({
+  method: "post",
+  operationId: "reviewControlledDocument",
+  path: "/controlled-document/{documentId}/review",
+  tags: TAGS,
+  summary: "Record a periodic review",
+  description:
+    "Confirms the revision in force is still right, with an optional note for the history; the next periodic review falls the document's interval later. Needs controlled_document:approve.",
+  middleware: [...onDocument(APPROVE)] as const,
+  request: { params: documentIdParam, body: jsonBody(reviewDocumentBody) },
+  responses: detailResponses("approve", { 409: "Not in force" }),
 });
 
 const deleteRouteDef = createRoute({
@@ -477,12 +517,29 @@ const controlledDocuments = apiRouter<Variables>()
     const detail = await detailOf(c, document.id);
     return c.json(detail, 200);
   })
+  .openapi(copyRoute, async (c) => {
+    const copy = await copyDocument(c.get("controlledDocument"), {
+      userId: c.get("userId"),
+      hiddenProjectIds: await requestHiddenProjectIds(c),
+      ...c.req.valid("json"),
+    });
+    return c.json(await detailOf(c, copy.id), 200);
+  })
   .openapi(getRoute, async (c) =>
     c.json(await detailOf(c, c.get("controlledDocument").id), 200),
   )
   .openapi(updateRoute, async (c) => {
     const document = c.get("controlledDocument");
     await updateDocument(document, c.get("userId"), c.req.valid("json"));
+    return c.json(await detailOf(c, document.id), 200);
+  })
+  .openapi(reviewRoute, async (c) => {
+    const document = c.get("controlledDocument");
+    await markReviewed(
+      document,
+      c.get("userId"),
+      c.req.valid("json").note ?? null,
+    );
     return c.json(await detailOf(c, document.id), 200);
   })
   .openapi(deleteRouteDef, async (c) => {

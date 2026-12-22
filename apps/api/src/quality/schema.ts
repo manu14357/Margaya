@@ -1,4 +1,6 @@
 import { z } from "../openapi";
+import { signatureBodySchema } from "../signature/schema";
+import { MAX_APPROVERS } from "../task-approval/state";
 import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   ACTION_KINDS,
@@ -10,6 +12,7 @@ import {
   GAUGE_STATUSES,
   ISSUE_SEVERITIES,
   ISSUE_SOURCES,
+  LINK_RECORD_TYPES,
   REFERENCE_KINDS,
 } from "./types";
 
@@ -99,6 +102,24 @@ export const updateIssueTypeBody = z
   })
   .openapi("UpdateQualityIssueType");
 
+export const gaugeTypeIdParam = z.object({
+  typeId: id("The gauge type's id."),
+});
+
+export const createGaugeTypeBody = z
+  .object({ name: z.string().trim().min(1).max(NAME_MAX) })
+  .openapi("CreateGaugeType");
+
+export const updateGaugeTypeBody = z
+  .object({
+    name: z.string().trim().min(1).max(NAME_MAX).optional(),
+    archived: z.boolean().optional().openapi({
+      description:
+        "Archive (true) or restore (false). Archived types stay on their gauges but are not offered for new ones.",
+    }),
+  })
+  .openapi("UpdateGaugeType");
+
 // --- Templates -------------------------------------------------------------
 
 const templateFields = {
@@ -120,6 +141,31 @@ const templateFields = {
     .openapi({
       description: "The affected material line a new NCR starts with.",
     }),
+  actions: z
+    .array(
+      z.object({
+        kind: z.enum(ACTION_KINDS),
+        title: z.string().trim().min(1).max(TITLE_MAX),
+        dueInDays: z.number().int().min(0).max(365).nullable().optional(),
+      }),
+    )
+    .max(20)
+    .optional()
+    .openapi({
+      description:
+        "Actions a new NCR opens as typed sub-tasks, in this order. dueInDays sets the sub-task's due date that many days after the NCR is created. Replaces the list.",
+    }),
+  reviewerIds: z
+    .array(z.string().min(1))
+    .max(MAX_APPROVERS)
+    .optional()
+    .openapi({
+      description:
+        "Workspace members asked to approve a new NCR's task. When the NCR is created, its creator and anyone who can't approve tasks in its project are left out. Replaces the list.",
+    }),
+  reviewersOrdered: z.boolean().optional().openapi({
+    description: "Reviewers decide one after another, in the order listed.",
+  }),
 };
 
 export const createIssueTemplateBody = z
@@ -164,7 +210,7 @@ export const createIssueBody = z
   .object({
     templateId: z.string().min(1).optional().openapi({
       description:
-        "An NCR template of the workspace: what the body leaves out (title, description, source, severity, type, the first material line) comes from it.",
+        "An NCR template of the workspace: what the body leaves out (title, description, source, severity, type, the first material line, the actions) comes from it, and its reviewers are asked to approve the NCR's task.",
     }),
     taskId: z.string().min(1).optional().openapi({
       description:
@@ -198,13 +244,16 @@ export const createIssueBody = z
         z.object({
           kind: z.enum(ACTION_KINDS),
           title: z.string().trim().min(1).max(TITLE_MAX),
+          dueDate: z.string().datetime({ offset: true }).optional().openapi({
+            description: "When the action's sub-task is due (ISO 8601).",
+          }),
         }),
       )
       .max(20)
       .optional()
       .openapi({
         description:
-          "Required actions, opened as typed sub-tasks (needs task:create in the project).",
+          "Required actions, opened as typed sub-tasks in this order (needs task:create in the project). Left out with a templateId, the template's actions are opened.",
       }),
   })
   .openapi("CreateQualityIssue");
@@ -228,7 +277,13 @@ export const updateIssueBody = z
   .openapi("UpdateQualityIssue");
 
 export const closeIssueBody = z
-  .object({ acknowledgedWarnings })
+  .object({
+    acknowledgedWarnings,
+    signature: signatureBodySchema.optional().openapi({
+      description:
+        "Your electronic signature, when the workspace asks one for closing NCRs.",
+    }),
+  })
   .openapi("CloseQualityIssue");
 
 export const reopenIssueBody = z
@@ -248,6 +303,15 @@ const isoDate = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .optional();
 
+export const dashboardQuery = z.object({
+  from: isoDate.openapi({
+    description: "Breakdowns count NCRs opened on or after (YYYY-MM-DD, UTC).",
+  }),
+  to: isoDate.openapi({
+    description: "Breakdowns count NCRs opened on or before (YYYY-MM-DD, UTC).",
+  }),
+});
+
 export const listIssuesQuery = z.object({
   status: z.enum(["open", "closed"]).optional(),
   severity: z.enum(ISSUE_SEVERITIES).optional(),
@@ -260,7 +324,14 @@ export const listIssuesQuery = z.object({
   supplierId: z.string().min(1).optional().openapi({
     description: "Only NCRs naming this supplier.",
   }),
+  recordType: z.enum(LINK_RECORD_TYPES).optional().openapi({
+    description: "With recordId: only NCRs linked to this app record.",
+  }),
+  recordId: z.string().min(1).max(64).optional(),
   containment: z.enum(CONTAINMENT_STATES).optional(),
+  mine: z.enum(["true", "false"]).optional().openapi({
+    description: "true: only NCRs whose task is assigned to the caller.",
+  }),
   q: z.string().trim().max(SHORT_MAX).optional().openapi({
     description: "Matches the number or the task title.",
   }),
@@ -305,6 +376,10 @@ export const dispositionBody = z
         "The decision for this material. It moves no stock by itself. A lot named on the line is on hold while this is pending; use_as_is and concession release it; rework and repair keep it on hold until the rework is marked done; scrap and the returns reject it, or keep it on hold when they cover only a part of a batch. pending takes a decision back.",
     }),
     note: z.string().trim().max(NOTE_MAX).nullable().optional(),
+    signature: signatureBodySchema.optional().openapi({
+      description:
+        "Your electronic signature, when the workspace asks one for MRB dispositions. Not asked to take a decision back (pending).",
+    }),
   })
   .openapi("SetQualityDisposition");
 
@@ -334,6 +409,11 @@ export const createLinkBody = z
       runId: z.string().min(1),
     }),
     z.object({
+      targetType: z.literal("record"),
+      recordType: z.enum(LINK_RECORD_TYPES),
+      recordId: z.string().min(1).max(64),
+    }),
+    z.object({
       targetType: z.literal("reference"),
       referenceKind: z.enum(REFERENCE_KINDS).openapi({
         description:
@@ -344,7 +424,7 @@ export const createLinkBody = z
   ])
   .openapi("CreateQualityIssueLink", {
     description:
-      "A typed link. Links to other tasks are record links (record-link routes, record type quality_issue).",
+      "A typed link. A record link names an app record (work order, operation, purchase or sales order, stock document, customer, ...) the caller can read. Links to other tasks are record links (record-link routes, record type quality_issue).",
   });
 
 export const createActionBody = z
@@ -388,6 +468,10 @@ export const upsertGaugeBody = z
       description:
         "A workspace member who looks after the gauge; calibration tasks are assigned to them.",
     }),
+    gaugeTypeId: z.string().min(1).nullable().optional().openapi({
+      description:
+        "One of the workspace's gauge types (not archived), or null for none.",
+    }),
   })
   .openapi("UpsertGauge");
 
@@ -429,6 +513,10 @@ export const recordCalibrationBody = z
       description: "The certificate, an attachment on taskId.",
     }),
     note: z.string().trim().max(NOTE_MAX).nullable().optional(),
+    signature: signatureBodySchema.optional().openapi({
+      description:
+        "Your electronic signature, when the workspace asks one for calibration records.",
+    }),
   })
   .openapi("RecordCalibration");
 
@@ -440,4 +528,91 @@ export const listGaugesQuery = z.object({
   q: z.string().trim().max(SHORT_MAX).optional().openapi({
     description: "Matches the gauge number, the register code or name.",
   }),
+  typeId: z.string().min(1).optional().openapi({
+    description: "Only gauges of this gauge type.",
+  }),
 });
+
+// --- Gauge R&R studies --------------------------------------------------------
+
+export const MSA_LIMITS = {
+  operators: [2, 10],
+  parts: [2, 30],
+  trials: [2, 10],
+} as const;
+
+export const gaugeStudyParam = gaugeParam.extend({
+  studyId: id("The gauge R&R study's id."),
+});
+
+const operatorNames = z
+  .array(z.string().trim().min(1).max(60))
+  .min(MSA_LIMITS.operators[0])
+  .max(MSA_LIMITS.operators[1])
+  .refine(
+    (names) =>
+      new Set(names.map((name) => name.toLowerCase())).size === names.length,
+    { message: "Each operator needs a different name." },
+  )
+  .openapi({
+    description:
+      "Who measures, as written; members or not. 2 to 10 different names.",
+  });
+
+const studyReadings = z
+  .array(
+    z
+      .array(
+        z
+          .array(z.number().finite().min(-1e12).max(1e12).nullable())
+          .max(MSA_LIMITS.trials[1]),
+      )
+      .max(MSA_LIMITS.parts[1]),
+  )
+  .max(MSA_LIMITS.operators[1])
+  .openapi({
+    description:
+      "readings[operator][part][trial]; null for one not taken yet. It must match operators x partCount x trialCount.",
+  });
+
+const gaugeStudyFields = {
+  name: z.string().trim().min(1).max(NAME_MAX),
+  method: z.enum(["average_range", "anova"]).openapi({
+    description:
+      "average_range: 2-3 operators, 2-3 trials, 2-10 parts. anova: any size.",
+  }),
+  studiedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "A day as YYYY-MM-DD" })
+    .openapi({ description: "The day of the study; today by default." }),
+  operators: operatorNames,
+  partCount: z.number().int().min(MSA_LIMITS.parts[0]).max(MSA_LIMITS.parts[1]),
+  trialCount: z
+    .number()
+    .int()
+    .min(MSA_LIMITS.trials[0])
+    .max(MSA_LIMITS.trials[1]),
+  unit: z.string().trim().max(20).nullable(),
+  tolerance: z.number().finite().positive().max(1e12).nullable().openapi({
+    description:
+      "The whole tolerance band (upper minus lower limit); gives % of tolerance.",
+  }),
+  note: z.string().max(NOTE_MAX).nullable(),
+  readings: studyReadings,
+};
+
+export const createGaugeStudyBody = z
+  .object({
+    ...gaugeStudyFields,
+    studiedOn: gaugeStudyFields.studiedOn.optional(),
+    unit: gaugeStudyFields.unit.optional(),
+    tolerance: gaugeStudyFields.tolerance.optional(),
+    note: gaugeStudyFields.note.optional(),
+    readings: gaugeStudyFields.readings.optional(),
+  })
+  .openapi("CreateGaugeStudy");
+
+export const updateGaugeStudyBody = z
+  .object(gaugeStudyFields)
+  .partial()
+  .openapi("UpdateGaugeStudy");

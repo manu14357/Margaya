@@ -52,6 +52,7 @@ import {
   nextRevisionNumber,
   pendingRevision,
   type RevisionAction,
+  reviewDueOn,
   transitionProblem,
 } from "./rules";
 import {
@@ -196,7 +197,7 @@ async function peopleByIds(ids: readonly (string | null)[]) {
 export type ListQuery = {
   q?: string;
   kind?: ControlledDocumentKind;
-  state?: "draft" | "effective" | "retired" | "in_review";
+  state?: "draft" | "effective" | "retired" | "in_review" | "review_due";
   toRead?: "true" | "false";
   itemId?: string;
   operationId?: string;
@@ -247,6 +248,7 @@ export async function listDocuments(
     if (query.toRead === "true" && !row.mustRead) return false;
     if (!query.state) return true;
     if (query.state === "in_review") return row.pending?.status === "in_review";
+    if (query.state === "review_due") return row.review.due;
     return row.state === query.state;
   });
 }
@@ -292,7 +294,10 @@ async function summarize(
         ),
       ),
   ]);
-  const people = await peopleByIds(documents.map((row) => row.ownerId));
+  const [people, today] = await Promise.all([
+    peopleByIds(documents.flatMap((row) => [row.ownerId, row.lastReviewedBy])),
+    workspaceToday(workspaceId),
+  ]);
   const ackSet = new Set(acks.map((row) => `${row.revisionId}|${row.userId}`));
   return documents.map((document) => {
     const own = revisions.filter((row) => row.documentId === document.id);
@@ -304,13 +309,31 @@ async function summarize(
           .length
       : 0;
     const assigned = readers.some((row) => row.userId === userId);
+    const state = documentState(own);
+    const dueOn =
+      state === "effective"
+        ? reviewDueOn(
+            document.reviewIntervalMonths,
+            effective?.effectiveAt ?? null,
+            document.lastReviewedAt,
+          )
+        : null;
     return {
       id: document.id,
       number: document.number,
       title: document.title,
       kind: document.kind,
       owner: (document.ownerId && people.get(document.ownerId)) || null,
-      state: documentState(own),
+      state,
+      review: {
+        intervalMonths: document.reviewIntervalMonths,
+        lastReviewedAt: document.lastReviewedAt,
+        lastReviewedBy:
+          (document.lastReviewedBy && people.get(document.lastReviewedBy)) ||
+          null,
+        dueOn,
+        due: dueOn !== null && dueOn <= today,
+      },
       effective: effective
         ? {
             revisionId: effective.id,
@@ -492,6 +515,9 @@ export async function createDocument(input: {
   ownerId?: string | null;
   changeSummary?: string | null;
   bodyPageId?: string | null;
+  reviewIntervalMonths?: number | null;
+  /** The document this one is a copy of, named in the history. */
+  copiedFrom?: Pick<DocumentRow, "id" | "number">;
 }) {
   const ownerId = input.ownerId === undefined ? input.userId : input.ownerId;
   if (ownerId) await assertMembers(input.workspaceId, [ownerId]);
@@ -511,6 +537,7 @@ export async function createDocument(input: {
         title: input.title.trim(),
         kind: input.kind ?? "procedure",
         ownerId,
+        reviewIntervalMonths: input.reviewIntervalMonths ?? null,
         createdBy: input.userId,
       })
       .returning();
@@ -523,7 +550,15 @@ export async function createDocument(input: {
       bodyPageId: input.bodyPageId ?? null,
       createdBy: input.userId,
     });
-    await history(tx, row, input.userId, "created");
+    await history(
+      tx,
+      row,
+      input.userId,
+      input.copiedFrom ? "copied" : "created",
+      input.copiedFrom
+        ? { fromId: input.copiedFrom.id, fromNumber: input.copiedFrom.number }
+        : null,
+    );
     return row;
   });
   await emit(EVENTS.created, document, input.userId, {
@@ -533,6 +568,49 @@ export async function createDocument(input: {
   return document;
 }
 
+/** "{title} (copy)", cut to fit the 200-character title. */
+export function copyTitle(title: string) {
+  const suffix = " (copy)";
+  return `${title.slice(0, 200 - suffix.length)}${suffix}`;
+}
+
+/**
+ * A new document from another: same kind and review interval, the caller as
+ * owner, revision 1 a draft. Its text is the given page, else the newest
+ * revision's page when the caller may read it. A file body is one of the
+ * source's own record files, so it never carries over.
+ */
+export async function copyDocument(
+  source: DocumentRow,
+  input: {
+    userId: string;
+    hiddenProjectIds: readonly string[];
+    title?: string;
+    bodyPageId?: string | null;
+  },
+) {
+  let bodyPageId = input.bodyPageId;
+  if (bodyPageId === undefined) {
+    const [newest] = await revisionsOf(db, source.id);
+    const pageId = newest?.bodyPageId ?? null;
+    const page = pageId
+      ? await bodyPage(db, source.workspaceId, pageId, input)
+      : null;
+    bodyPageId = page && !page.isPrivate ? pageId : null;
+  }
+  return createDocument({
+    workspaceId: source.workspaceId,
+    userId: input.userId,
+    hiddenProjectIds: input.hiddenProjectIds,
+    title: input.title?.trim() || copyTitle(source.title),
+    kind: source.kind,
+    ownerId: input.userId,
+    bodyPageId,
+    reviewIntervalMonths: source.reviewIntervalMonths,
+    copiedFrom: source,
+  });
+}
+
 export async function updateDocument(
   document: DocumentRow,
   userId: string,
@@ -540,6 +618,7 @@ export async function updateDocument(
     title?: string;
     kind?: ControlledDocumentKind;
     ownerId?: string | null;
+    reviewIntervalMonths?: number | null;
   },
 ) {
   if (patch.ownerId) await assertMembers(document.workspaceId, [patch.ownerId]);
@@ -547,15 +626,25 @@ export async function updateDocument(
   const changes: Record<string, unknown> = {};
   if (patch.title !== undefined && patch.title.trim() !== document.title) {
     values.title = patch.title.trim();
-    changes.title = { old: document.title, new: values.title };
+    changes.title = { from: document.title, to: values.title };
   }
   if (patch.kind !== undefined && patch.kind !== document.kind) {
     values.kind = patch.kind;
-    changes.kind = { old: document.kind, new: patch.kind };
+    changes.kind = { from: document.kind, to: patch.kind };
   }
   if (patch.ownerId !== undefined && patch.ownerId !== document.ownerId) {
     values.ownerId = patch.ownerId;
-    changes.owner = { old: document.ownerId, new: patch.ownerId };
+    changes.ownerId = { from: document.ownerId, to: patch.ownerId };
+  }
+  if (
+    patch.reviewIntervalMonths !== undefined &&
+    patch.reviewIntervalMonths !== document.reviewIntervalMonths
+  ) {
+    values.reviewIntervalMonths = patch.reviewIntervalMonths;
+    changes.reviewIntervalMonths = {
+      from: document.reviewIntervalMonths,
+      to: patch.reviewIntervalMonths,
+    };
   }
   if (Object.keys(values).length === 0) return;
   await db.transaction(async (tx) => {
@@ -568,6 +657,35 @@ export async function updateDocument(
   await emit(EVENTS.updated, document, userId, {
     changed: Object.keys(changes),
   });
+}
+
+/**
+ * The periodic review: someone confirms the revision in force is still
+ * right, which starts the next interval. Only a document in force.
+ */
+export async function markReviewed(
+  document: DocumentRow,
+  userId: string,
+  note: string | null,
+) {
+  await db.transaction(async (tx) => {
+    await lockDocument(tx, document.id);
+    const revisions = await revisionsOf(tx, document.id);
+    if (documentState(revisions) !== "effective") {
+      throw new HTTPException(409, {
+        message: "Only a document in force can be reviewed",
+      });
+    }
+    await tx
+      .update(controlledDocumentTable)
+      .set({ lastReviewedAt: new Date(), lastReviewedBy: userId })
+      .where(eq(controlledDocumentTable.id, document.id));
+    await history(tx, document, userId, "periodic_review", {
+      revision: effectiveRevision(revisions)?.revision ?? null,
+      note: note?.trim() || null,
+    });
+  });
+  await emit(EVENTS.updated, document, userId, { changed: ["review"] });
 }
 
 /** Only a document that was never approved: later ones are evidence. */

@@ -8,7 +8,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LotDetail } from "@/fetchers/quality/inspection";
-import InspectionLotPage from "./lot-page";
+import InspectionLotPage, { partOfLot, restOfLot } from "./lot-page";
 
 const m = vi.hoisted(() => ({ lot: null as unknown, record: vi.fn() }));
 
@@ -36,6 +36,16 @@ vi.mock("@/components/app-record/record-history", () => ({
 }));
 vi.mock("@/components/signatures/record-signatures", () => ({
   RecordSignatures: () => null,
+}));
+vi.mock("@/components/signatures/signature-fields", () => ({
+  useInlineSignature: () => ({
+    required: false,
+    ready: true,
+    signature: undefined,
+    fields: null,
+    showError: () => false,
+    reset: () => {},
+  }),
 }));
 vi.mock("@/components/signatures/use-signature-step", () => ({
   useSignatureStep: () => ({ run: vi.fn(), dialog: null }),
@@ -66,6 +76,7 @@ vi.mock("@/hooks/queries/quality/use-inspection", () => {
     useDecideLot: mutation,
     useOpenLotIssue: mutation,
     useReviewLot: mutation,
+    useLabelSample: () => ({ mutateAsync: vi.fn(), isPending: false }),
   };
 });
 
@@ -203,5 +214,23 @@ describe("inspection lot readings", () => {
     m.lot = lot({ 1: 9.7 }, "b");
     view.rerender(page());
     expect(cell(1).value).toBe("9.7");
+  });
+});
+
+describe("partial acceptance", () => {
+  it("takes only a part above zero and below the lot size", () => {
+    expect(partOfLot("7", "10")).toBe(true);
+    expect(partOfLot(" 2.5 ", "10")).toBe(true);
+    expect(partOfLot("0", "10")).toBe(false);
+    expect(partOfLot("10", "10")).toBe(false);
+    expect(partOfLot("12", "10")).toBe(false);
+    expect(partOfLot("-1", "10")).toBe(false);
+    expect(partOfLot("abc", "10")).toBe(false);
+    expect(partOfLot("", "10")).toBe(false);
+  });
+
+  it("says what the rest of the lot is", () => {
+    expect(restOfLot("7", "10")).toBe(3);
+    expect(restOfLot("0.1", "0.3")).toBe(0.2);
   });
 });

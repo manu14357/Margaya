@@ -6,6 +6,7 @@ import { Explain } from "@/components/ai-plant/explanation";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { RecordRisks } from "@/components/quality/risks/record-risks";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppGate } from "@/components/workspace-apps/app-gate";
@@ -373,6 +374,10 @@ function WorkCenterView({
               </SectionList>
             </RecordSection>
           )}
+          <RecordRisks
+            workspaceId={workspaceId}
+            record={{ type: "work_center", id: center.id }}
+          />
         </RecordLayout>
       </WorkspaceLayout>
       <WorkCenterFormDialog

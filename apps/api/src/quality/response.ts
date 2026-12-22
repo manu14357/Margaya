@@ -2,6 +2,8 @@ import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import {
   ACTION_KINDS,
   CALIBRATION_RESULTS,
+  CARRY_OUT_KINDS,
+  CARRY_OUT_STATES,
   CONTAINMENT_STATES,
   DISPOSITIONS,
   GAUGE_GATES,
@@ -66,6 +68,19 @@ export const issueTypeListSchema = z
   .object({ types: z.array(issueTypeSchema) })
   .openapi("QualityIssueTypeList");
 
+export const gaugeTypeSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    archivedAt: nullableResponseTimestamp,
+    gaugeCount: z.number(),
+  })
+  .openapi("GaugeType");
+
+export const gaugeTypeListSchema = z
+  .object({ types: z.array(gaugeTypeSchema) })
+  .openapi("GaugeTypeList");
+
 export const issueTemplateSchema = z
   .object({
     id: z.string(),
@@ -76,6 +91,15 @@ export const issueTemplateSchema = z
     severity: z.enum(ISSUE_SEVERITIES).nullable(),
     issueTypeId: z.string().nullable(),
     lineDescription: z.string().nullable(),
+    actions: z.array(
+      z.object({
+        kind: z.enum(ACTION_KINDS),
+        title: z.string(),
+        dueInDays: z.number().nullable(),
+      }),
+    ),
+    reviewerIds: z.array(z.string()),
+    reviewersOrdered: z.boolean(),
     updatedAt: responseTimestamp,
   })
   .openapi("QualityIssueTemplate");
@@ -141,6 +165,27 @@ export const issueLineSchema = z
       description:
         "The NCR would hold this line's lot, but whoever wrote it may not hold lots (lot:hold). Someone who may holds it with POST …/hold-lots.",
     }),
+    carryOut: z
+      .object({
+        kind: z.enum(CARRY_OUT_KINDS),
+        state: z.enum(CARRY_OUT_STATES).openapi({
+          description:
+            "done: posted or shipped. waiting: in approval, or a supplier return not shipped. open: still to do. nothing_left: still to do, but none of the material is in stock.",
+        }),
+        document: z
+          .object({
+            id: z.string(),
+            number: z.string(),
+            type: z.enum(["stock_document", "supplier_return"]),
+            status: z.string(),
+          })
+          .nullable(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "The stock step the decision needs (scrap, return to customer or supplier) and how far it got; null when the decision moves nothing, no item is named or the app that posts it is off.",
+      }),
     createdAt: responseTimestamp,
   })
   .openapi("QualityIssueLine");
@@ -159,6 +204,10 @@ export const issueLinkSchema = z
     }),
     projectId: z.string().nullable().openapi({
       description: "Inspections: the project the inspection is in.",
+    }),
+    recordType: z.string().nullable().openapi({
+      description:
+        "Record links: the record's type; targetId is its id. Read its name through the NCR's record-links route.",
     }),
     referenceKind: z.string().nullable(),
     referenceText: z.string().nullable(),
@@ -192,6 +241,20 @@ export const issueSchema = issueSummarySchema
     createdBy: person,
     lineItems: z.array(issueLineSchema),
     links: z.array(issueLinkSchema),
+    changeRequests: z
+      .array(
+        z.object({
+          id: z.string(),
+          number: z.string(),
+          stage: z.string(),
+          taskId: z.string(),
+          projectId: z.string(),
+        }),
+      )
+      .openapi({
+        description:
+          "Change requests whose task links to this NCR, such as those started from it.",
+      }),
     actions: z.array(actionSchema),
     closeFindings: z.array(findingSchema).openapi({
       description:
@@ -238,6 +301,7 @@ export const gaugeSchema = z
         "Derived on read: pending (never calibrated), in_calibration, due_soon, overdue or failed.",
     }),
     gaugeRole: z.enum(GAUGE_ROLES),
+    gaugeType: z.object({ id: z.string(), name: z.string() }).nullable(),
     calibrationIntervalDays: z.number(),
     lastCalibratedAt: nullableResponseTimestamp,
     lastResult: z.enum(CALIBRATION_RESULTS).nullable(),
@@ -338,9 +402,26 @@ export const dashboardSchema = z
       .openapi({
         description: "The last 12 weeks, oldest first (UTC weeks from Monday).",
       }),
-    byType: z.array(countRow),
+    byType: z.array(countRow).openapi({
+      description:
+        "Open NCRs by type; with a period, the NCRs opened in it. The same for severity, source and supplier.",
+    }),
     bySeverity: z.array(countRow),
     bySource: z.array(countRow),
+    bySupplier: z.array(countRow).nullable().openapi({
+      description: "Most NCRs first; null without supplier:read.",
+    }),
+    period: z
+      .object({
+        from: z.string().nullable(),
+        to: z.string().nullable(),
+        opened: z.number(),
+        closed: z.number(),
+      })
+      .nullable()
+      .openapi({
+        description: "With from or to: NCRs opened and closed in the period.",
+      }),
     ageing: z.array(countRow).openapi({
       description: "Open NCRs by age: 0-7, 8-30, 31-90 and over 90 days.",
     }),
@@ -356,3 +437,111 @@ export const dashboardSchema = z
       .openapi({ description: "Gauges by status; null without gauge:read." }),
   })
   .openapi("QualityDashboard");
+
+// --- Gauge R&R studies --------------------------------------------------------
+
+const msaShares = z
+  .object({
+    repeatability: z.number().nullable(),
+    reproducibility: z.number().nullable(),
+    interaction: z.number().nullable(),
+    grr: z.number().nullable(),
+    partVariation: z.number().nullable(),
+  })
+  .openapi("GaugeStudyShares");
+
+export const gaugeStudyResultsSchema = z
+  .object({
+    method: z.enum(["average_range", "anova"]),
+    sd: z
+      .object({
+        repeatability: z.number(),
+        reproducibility: z.number(),
+        interaction: z.number().nullable(),
+        grr: z.number(),
+        partVariation: z.number(),
+        totalVariation: z.number(),
+      })
+      .openapi({
+        description:
+          "Standard deviations: repeatability (EV), reproducibility (AV, with the interaction), gauge R&R, part and total variation.",
+      }),
+    percentOfStudy: msaShares,
+    percentOfTolerance: msaShares.nullable().openapi({
+      description: "100 x 6 sd / tolerance; null without a tolerance.",
+    }),
+    contribution: msaShares.openapi({
+      description: "Share of the total variance, in percent.",
+    }),
+    ndc: z.number().int().nullable().openapi({
+      description: "Number of distinct categories; null when GRR is 0.",
+    }),
+    basis: z.enum(["tolerance", "study"]),
+    grrPercent: z.number().nullable(),
+    verdict: z.enum(["acceptable", "marginal", "unacceptable"]).nullable(),
+    operators: z.array(
+      z.object({ average: z.number(), averageRange: z.number() }),
+    ),
+    parts: z.array(z.object({ average: z.number() })),
+    anova: z
+      .object({
+        rows: z.array(
+          z.object({
+            source: z.enum([
+              "parts",
+              "operators",
+              "interaction",
+              "repeatability",
+              "total",
+            ]),
+            df: z.number(),
+            ss: z.number(),
+            ms: z.number().nullable(),
+            f: z.number().nullable(),
+            p: z.number().nullable(),
+          }),
+        ),
+        interactionPooled: z.boolean(),
+      })
+      .nullable(),
+  })
+  .openapi("GaugeStudyResults");
+
+export const gaugeStudySummarySchema = z
+  .object({
+    id: z.string(),
+    registerItemId: z.string(),
+    name: z.string(),
+    method: z.enum(["average_range", "anova"]),
+    studiedOn: z.string(),
+    operators: z.array(z.string()),
+    partCount: z.number().int(),
+    trialCount: z.number().int(),
+    unit: z.string().nullable(),
+    tolerance: z.number().nullable(),
+    filled: z.number().int(),
+    total: z.number().int(),
+    grrPercent: z.number().nullable(),
+    ndc: z.number().int().nullable(),
+    verdict: z.enum(["acceptable", "marginal", "unacceptable"]).nullable(),
+    basis: z.enum(["tolerance", "study"]).nullable(),
+    updatedAt: responseTimestamp,
+  })
+  .openapi("GaugeStudySummary");
+
+export const gaugeStudyListSchema = z
+  .object({ studies: z.array(gaugeStudySummarySchema) })
+  .openapi("GaugeStudyList");
+
+export const gaugeStudySchema = gaugeStudySummarySchema
+  .extend({
+    readings: z.array(z.array(z.array(z.number().nullable()))),
+    results: gaugeStudyResultsSchema.nullable().openapi({
+      description: "Null while readings are missing.",
+    }),
+    note: z.string().nullable(),
+    createdBy: person,
+    updatedBy: person,
+    createdAt: responseTimestamp,
+  })
+  .openapi("GaugeStudy");

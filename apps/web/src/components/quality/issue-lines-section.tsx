@@ -1,9 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Package, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import {
+  Package,
+  Pencil,
+  Plus,
+  ShieldAlert,
+  Split,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LotLink } from "@/components/lots/lot-status";
+import { useSignatureStep } from "@/components/signatures/use-signature-step";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -21,6 +30,7 @@ import {
   useDeleteLine,
   useHoldIssueLots,
   useSetDisposition,
+  useSplitLine,
   useUpdateLine,
 } from "@/hooks/mutations/quality/use-quality-mutations";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -62,6 +72,21 @@ function lineInput(draft: LineDraft): LineInput | null {
 }
 
 /**
+ * The part a split moves to a new line, and what the line keeps: both above
+ * zero, to six decimals. Null when the typed amount does not fit.
+ */
+export function splitParts(
+  text: string,
+  whole: number | null,
+): { part: number; rest: number } | null {
+  const amount = readQuantity(text);
+  if (!amount || whole === null) return null;
+  const part = Math.round(amount * 1e6) / 1e6;
+  const rest = Math.round((whole - part) * 1e6) / 1e6;
+  return part > 0 && rest > 0 ? { part, rest } : null;
+}
+
+/**
  * The affected material: what, which lot or serial, how many, and the MRB's
  * disposition per line. A decision names who made it and when; pending
  * takes it back. Only pending lines can be changed or removed, so what was
@@ -85,11 +110,13 @@ export function IssueLinesSection({
   const add = useAddLine(workspaceId, issue.id);
   const remove = useDeleteLine(workspaceId, issue.id);
   const decide = useSetDisposition(workspaceId, issue.id);
+  const signing = useSignatureStep(workspaceId, "quality_disposition");
   const hold = useHoldIssueLots(workspaceId, issue.id);
   const { canHoldLots } = useWorkspacePermission();
   const suggested = issue.lineItems.some((line) => line.holdSuggested);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [splitting, setSplitting] = useState<string | null>(null);
   const [draft, setDraft] = useState<LineDraft>(EMPTY_LINE);
   const closed = Boolean(issue.closedAt);
   const mayAdd = canEdit && !closed;
@@ -114,7 +141,14 @@ export function IssueLinesSection({
 
   const setDisposition = async (lineId: string, disposition: Disposition) => {
     try {
-      await decide.mutateAsync({ lineId, body: { disposition } });
+      // Taking a decision back to pending is not signed.
+      if (disposition === "pending") {
+        await decide.mutateAsync({ lineId, body: { disposition } });
+      } else {
+        await signing.run(["approved"], (signature) =>
+          decide.mutateAsync({ lineId, body: { disposition, signature } }),
+        );
+      }
     } catch (caught) {
       toast.error(errorText(caught, t("quality:toast.saveError")));
     }
@@ -261,6 +295,14 @@ export function IssueLinesSection({
                     closed={closed}
                     canDecide={canDecide}
                   />
+                  {splitting === line.id && mayAdd && (
+                    <LineSplitter
+                      workspaceId={workspaceId}
+                      issueId={issue.id}
+                      line={line}
+                      onDone={() => setSplitting(null)}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5 pointer-coarse:gap-3">
                   {canDecide && !closed ? (
@@ -317,6 +359,27 @@ export function IssueLinesSection({
                       <Pencil aria-hidden />
                     </Button>
                   )}
+                  {mayAdd &&
+                    line.disposition === "pending" &&
+                    (line.quantity ?? 0) > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="shrink-0 text-muted-foreground hover:text-foreground"
+                        aria-label={t("quality:lines.split.action", {
+                          line: line.description,
+                        })}
+                        title={t("quality:lines.split.action", {
+                          line: line.description,
+                        })}
+                        aria-expanded={splitting === line.id}
+                        onClick={() =>
+                          setSplitting(splitting === line.id ? null : line.id)
+                        }
+                      >
+                        <Split aria-hidden />
+                      </Button>
+                    )}
                   {mayAdd && line.disposition === "pending" && (
                     <Button
                       variant="ghost"
@@ -381,7 +444,83 @@ export function IssueLinesSection({
           />
         </InlineAddForm>
       )}
+      {signing.dialog}
     </QualitySection>
+  );
+}
+
+/** Moves part of a pending line's quantity to a new line. */
+function LineSplitter({
+  workspaceId,
+  issueId,
+  line,
+  onDone,
+}: {
+  workspaceId: string;
+  issueId: string;
+  line: IssueLine;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const split = useSplitLine(workspaceId, issueId);
+  const [amount, setAmount] = useState("");
+  const parts = splitParts(amount, line.quantity);
+  const inputId = `quality-split-${line.id}`;
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!parts) return;
+    try {
+      await split.mutateAsync({ lineId: line.id, quantity: parts.part });
+      toast.success(t("quality:lines.split.done"));
+      onDone();
+    } catch (caught) {
+      toast.error(errorText(caught, t("quality:toast.saveError")));
+    }
+  };
+
+  return (
+    <form
+      aria-label={t("quality:lines.split.title")}
+      onSubmit={submit}
+      className="mt-2 flex flex-col gap-2 rounded-md border bg-muted/30 p-2 sm:flex-row sm:items-end"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <label htmlFor={inputId} className="font-medium text-xs">
+          {t("quality:lines.split.quantity")}
+        </label>
+        <Input
+          id={inputId}
+          inputMode="decimal"
+          autoFocus
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          className="h-8 sm:w-40"
+          aria-describedby={`${inputId}-hint`}
+        />
+        <p id={`${inputId}-hint`} className="text-muted-foreground text-xs">
+          {parts
+            ? t("quality:lines.split.result", {
+                part: parts.part,
+                rest: parts.rest,
+              })
+            : t("quality:lines.split.hint", { quantity: line.quantity })}
+        </p>
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+          {t("common:actions.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          size="sm"
+          loading={split.isPending}
+          disabled={!parts}
+        >
+          {t("quality:lines.split.submit")}
+        </Button>
+      </div>
+    </form>
   );
 }
 

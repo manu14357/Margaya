@@ -12,7 +12,7 @@ import type {
 } from "./types";
 
 // Pure Quality rules: one body for the web, floor devices, API keys, MCP and
-// the AI agent (house rule 4). No database and no clock here; callers pass
+// the AI agent. No database and no clock here; callers pass
 // "now" so tests and the daily job agree.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -128,6 +128,8 @@ export type CloseInput = {
     disposition: Disposition;
     lotId?: string | null;
     reworkDoneAt?: Date | null;
+    /** How far the line's stock step got; absent when none applies. */
+    carryOut?: "done" | "waiting" | "open" | "nothing_left" | null;
   }[];
   actions: readonly ActionState[];
   closeRequiresVerification: boolean;
@@ -163,6 +165,35 @@ export function closeFindings(input: CloseInput): RuleFinding[] {
       message: `${reworking.length} affected material line${reworking.length === 1 ? " waits" : "s wait"} for the rework to be marked done.`,
     });
   }
+  // A decided scrap or return must leave stock before the NCR closes, or
+  // the bad material still counts. With nothing left in stock to post,
+  // somebody confirms it was handled another way.
+  const count = (state: string) =>
+    input.lines.filter((line) => line.carryOut === state).length;
+  const open = count("open");
+  if (open > 0) {
+    findings.push({
+      code: "steps_open",
+      severity: "block",
+      message: `${open} decided line${open === 1 ? " is" : "s are"} not carried out in stock yet: post the scrap or the return first.`,
+    });
+  }
+  const waiting = count("waiting");
+  if (waiting > 0) {
+    findings.push({
+      code: "steps_waiting",
+      severity: "block",
+      message: `${waiting} stock step${waiting === 1 ? " waits" : "s wait"} for approval or shipping.`,
+    });
+  }
+  const nothingLeft = count("nothing_left");
+  if (nothingLeft > 0) {
+    findings.push({
+      code: "steps_nothing_left",
+      severity: "warn",
+      message: `${nothingLeft} decided line${nothingLeft === 1 ? " has" : "s have"} no stock left to post. Confirm the material was handled another way.`,
+    });
+  }
   const verification = input.actions.filter(
     (action) => action.kind === "verification",
   );
@@ -182,16 +213,16 @@ export function closeFindings(input: CloseInput): RuleFinding[] {
       });
     }
   }
-  const open = input.actions.filter(
+  const openActions = input.actions.filter(
     (action) =>
       !action.done &&
       !(input.closeRequiresVerification && action.kind === "verification"),
   );
-  if (open.length > 0) {
+  if (openActions.length > 0) {
     findings.push({
       code: "open_actions",
       severity: "warn",
-      message: `${open.length} action${open.length === 1 ? " is" : "s are"} still open.`,
+      message: `${openActions.length} action${openActions.length === 1 ? " is" : "s are"} still open.`,
     });
   }
   if (input.lines.length === 0) {

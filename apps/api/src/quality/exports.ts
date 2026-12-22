@@ -43,12 +43,14 @@ export const issueExport: AppRecordExport = {
     "closed_at",
   ],
   rows: async (workspaceId, query, limit, viewer) => {
-    const filter = pickListFilters(issueFilterShape, query);
+    const { mine, ...filter } = pickListFilters(issueFilterShape, query);
     const rows = await selectIssueSummaries(
       and(
-        ...issueListConditions(workspaceId, filter, [
-          ...viewer.hiddenProjectIds,
-        ]),
+        ...issueListConditions(
+          workspaceId,
+          mine === "true" ? { ...filter, assigneeId: viewer.userId } : filter,
+          [...viewer.hiddenProjectIds],
+        ),
       ),
     )
       .orderBy(desc(qualityIssueTable.createdAt), desc(qualityIssueTable.id))
@@ -98,6 +100,7 @@ export const gaugeExport: AppRecordExport = {
     "last_result",
     "next_calibration_due",
     "owner",
+    "gauge_type",
   ],
   // Gauges are workspace-level register items with no project, so the
   // viewer's hidden projects change nothing here.
@@ -118,6 +121,7 @@ export const gaugeExport: AppRecordExport = {
         gauge.lastResult,
         gauge.nextCalibrationDue,
         gauge.owner?.name ?? null,
+        gauge.gaugeType?.name ?? null,
       ]);
   },
 };

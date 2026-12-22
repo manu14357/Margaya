@@ -12,7 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useGaugeTypes } from "@/hooks/queries/quality/use-gauge-types";
 import { useGauges } from "@/hooks/queries/quality/use-quality";
+import { CalibrationRecords } from "./calibration-records";
 import {
   GAUGE_STATUSES,
   type GaugeStatus,
@@ -36,19 +38,53 @@ import { GaugeStatusChip, MetaLine } from "./quality-ui";
 const ALL = "all";
 const SEARCH_DEBOUNCE_MS = 250;
 
+type Show = "gauges" | "records";
+
 /**
- * Gauges, soonest due first, with a count per calibration status. An asset
- * becomes a gauge from its own page (Assets and locations) or "Add gauge".
+ * Gauges, soonest due first, with a count per calibration status, or the
+ * calibration records of all gauges. An asset becomes a gauge from its own
+ * page (Assets and locations) or "Add gauge".
  */
-export function GaugesTab({
-  workspaceId,
-  onAdd,
-  onOpen,
-}: {
+export function GaugesTab(props: {
   workspaceId: string;
   /** Opens "Add gauge"; absent without the permission. */
   onAdd?: () => void;
   onOpen: (registerItemId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [show, setShow] = useState<Show>("gauges");
+  const switcher = (
+    <FilterSelect<Show>
+      label={t("quality:calibrations.show")}
+      value={show}
+      onChange={setShow}
+      options={[
+        { value: "gauges", label: t("quality:tabs.gauges") },
+        { value: "records", label: t("quality:calibrations.title") },
+      ]}
+    />
+  );
+  return show === "records" ? (
+    <CalibrationRecords
+      workspaceId={props.workspaceId}
+      switcher={switcher}
+      onOpen={props.onOpen}
+    />
+  ) : (
+    <GaugeList {...props} switcher={switcher} />
+  );
+}
+
+function GaugeList({
+  workspaceId,
+  onAdd,
+  onOpen,
+  switcher,
+}: {
+  workspaceId: string;
+  onAdd?: () => void;
+  onOpen: (registerItemId: string) => void;
+  switcher: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const labels = useQualityLabels();
@@ -62,15 +98,18 @@ export function GaugesTab({
   }, [search]);
 
   const [retired, setRetired] = useState(false);
+  const [typeId, setTypeId] = useState<string>(ALL);
+  const types = useGaugeTypes(workspaceId).data?.types ?? [];
   const query = {
     ...(q ? { q } : {}),
     ...(status !== ALL ? { status } : {}),
     ...(retired ? { retired: "true" as const } : {}),
+    ...(typeId !== ALL ? { typeId } : {}),
   };
   const gauges = useGauges(workspaceId, query);
   const rows = gauges.data?.gauges ?? [];
   const counts = gauges.data?.counts;
-  const filtered = Boolean(q || status !== ALL || retired);
+  const filtered = Boolean(q || status !== ALL || retired || typeId !== ALL);
   const retiredCount = gauges.data?.retiredCount ?? 0;
   const statusText = (value: GaugeStatus | typeof ALL) =>
     value === ALL ? t("quality:gauges.statusAll") : labels.gaugeStatus[value];
@@ -78,6 +117,7 @@ export function GaugesTab({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ListToolbar>
+        {switcher}
         <ToolbarSearch
           value={search}
           onChange={setSearch}
@@ -112,6 +152,18 @@ export function GaugesTab({
             ))}
           </SelectContent>
         </Select>
+        {/* Only once the workspace has gauge types. */}
+        {(types.length > 0 || typeId !== ALL) && (
+          <FilterSelect<string>
+            label={t("quality:gaugeTypes.filter")}
+            value={typeId}
+            onChange={setTypeId}
+            options={[
+              { value: ALL, label: t("quality:gaugeTypes.all") },
+              ...types.map((type) => ({ value: type.id, label: type.name })),
+            ]}
+          />
+        )}
         {/* Only once something was retired: most lists never need it. */}
         {(retiredCount > 0 || retired) && (
           <FilterSelect<"inUse" | "retired">
@@ -163,6 +215,7 @@ export function GaugesTab({
                   setQ("");
                   setStatus(ALL);
                   setRetired(false);
+                  setTypeId(ALL);
                 }}
               >
                 {t("quality:list.clearFilters")}
@@ -198,6 +251,7 @@ export function GaugesTab({
                         <span key="code" className="font-mono text-[11px]">
                           {gauge.code}
                         </span>,
+                        gauge.gaugeType?.name,
                         gauge.location?.name,
                         gauge.owner?.name,
                         gauge.registerStatus === "retired"

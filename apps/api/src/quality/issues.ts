@@ -6,6 +6,7 @@ import {
   columnTable,
   inspectionChecklistTable,
   inspectionRunTable,
+  inventoryDocumentTable,
   itemTable,
   projectTable,
   qualityActionTable,
@@ -20,6 +21,7 @@ import {
 import { publishEvent } from "../events";
 import type { TaskCreateProbe } from "../inspection/follow-up";
 import { notHiddenProject } from "../project/visibility";
+import type { SigningStep } from "../signature/service";
 import { archivedTaskLanding } from "../task/archive";
 import { hasAnyAssignee } from "../task/assignees";
 import createTask from "../task/controllers/create-task";
@@ -32,6 +34,7 @@ import {
   withSafePosting,
 } from "../utils/posting/safe-posting";
 import { ISSUE_NOT_FOUND, type IssueRow } from "./access";
+import { lineSteps } from "./carry-out";
 import { fillLots, holdSuggestedLots, settleIssueLots } from "./issue-lots";
 import {
   nextNumber,
@@ -56,11 +59,12 @@ import type {
   Disposition,
   IssueSeverity,
   IssueSource,
+  LinkRecordType,
   ReferenceKind,
 } from "./types";
 
 // NCR writes. Each one runs the same checks whoever calls it (web, floor
-// device, API key, MCP, AI agent): house rule 4.
+// device, API key, MCP, AI agent).
 
 export type IssueCaller = {
   userId: string;
@@ -84,7 +88,9 @@ export function uniqueViolation(error: unknown): { constraint: string } | null {
 const CLOSED_MESSAGE = "This NCR is closed. Reopen it before changing it.";
 
 /** Refuses writes to a closed NCR or one whose task is locked. */
-async function assertIssueOpen(issue: Pick<IssueRow, "closedAt" | "taskId">) {
+export async function assertIssueOpen(
+  issue: Pick<IssueRow, "closedAt" | "taskId">,
+) {
   if (issue.closedAt) throw new HTTPException(409, { message: CLOSED_MESSAGE });
   await assertTaskUnlocked(issue.taskId);
 }
@@ -94,7 +100,7 @@ async function assertIssueOpen(issue: Pick<IssueRow, "closedAt" | "taskId">) {
  * closed. Every write to its material, links and actions takes this lock, so
  * none can slip in while a close decides that nothing is left open.
  */
-async function lockOpenIssue(tx: Transaction, issueId: string) {
+export async function lockOpenIssue(tx: Transaction, issueId: string) {
   const [row] = await tx
     .select({ closedAt: qualityIssueTable.closedAt })
     .from(qualityIssueTable)
@@ -154,7 +160,7 @@ async function assertItems(
 }
 
 /** An NCR event: ids, number and the changed field names; never values. */
-function publishIssue(
+export function publishIssue(
   type: string,
   issue: Pick<
     IssueRow,
@@ -174,7 +180,7 @@ function publishIssue(
   });
 }
 
-function history(
+export function history(
   tx: Transaction,
   issue: Pick<IssueRow, "id" | "workspaceId">,
   action: string,
@@ -374,7 +380,7 @@ export async function createIssue(input: {
     assigneeIds?: string[];
     dueDate?: string;
     lines?: NewLine[];
-    actions?: { kind: ActionKind; title: string }[];
+    actions?: { kind: ActionKind; title: string; dueDate?: string }[];
   } & IssueFields;
 }) {
   const { workspaceId, caller, body } = input;
@@ -734,26 +740,36 @@ export async function closeIssue(
   issue: IssueRow,
   caller: IssueCaller,
   acknowledged: readonly string[] = [],
+  sign?: SigningStep,
 ) {
   if (issue.closedAt) return issueDetail(issue.id, caller.hidden);
   const [settings, column] = await Promise.all([
     qualitySettings(issue.workspaceId),
     closingColumn(issue.projectId),
   ]);
-  const findingsOf = async (reader?: Transaction) =>
-    closeFindings({
-      lines: await loadLines(issue.id, reader),
+  const findingsOf = async (reader?: Transaction) => {
+    const lines = await loadLines(issue.id, reader);
+    const steps = await lineSteps(issue, lines, reader);
+    return closeFindings({
+      lines: lines.map((line) => ({
+        ...line,
+        carryOut: steps.get(line.id)?.state ?? null,
+      })),
       actions: actionStates(
         await loadActions(eq(qualityActionTable.issueId, issue.id), reader),
       ),
       closeRequiresVerification: settings.closeRequiresVerification,
     });
+  };
   assertFindingsCleared(await findingsOf(), acknowledged);
   if (!column) {
     throw new HTTPException(409, {
       message: "The NCR's project has no completed column to close it into",
     });
   }
+  // Signed once the close is cleared, and stored with its history entry
+  // after the task really moved, so no refused close keeps a signature.
+  await sign?.check({ issue: issue.number, closing: true });
   const closedAt = new Date();
   const closed = await db.transaction(async (tx) => {
     const [row] = await tx
@@ -804,6 +820,17 @@ export async function closeIssue(
       );
     }
     await history(tx, issue, "closed", caller.userId, {});
+    await sign?.save(tx, {
+      issue: issue.number,
+      closedAt,
+      closedBy: caller.userId,
+      lines: (await loadLines(issue.id, tx)).map((line) => ({
+        id: line.id,
+        description: line.description,
+        quantity: line.quantity,
+        disposition: line.disposition,
+      })),
+    });
   });
   await publishIssue("quality.issue_closed", issue, caller.userId);
   return issueDetail(issue.id, caller.hidden);
@@ -886,7 +913,7 @@ async function reopenColumn(projectId: string): Promise<string | null> {
 
 // --- Lines -------------------------------------------------------------------
 
-async function lineOf(issue: IssueRow, lineId: string) {
+export async function lineOf(issue: IssueRow, lineId: string) {
   const [line] = await db
     .select()
     .from(qualityIssueLineTable)
@@ -1050,6 +1077,76 @@ export async function deleteLine(
 }
 
 /**
+ * Splits part of an undecided line off into a new line with the same item,
+ * lot and description, so each part can get its own disposition. The parts
+ * add up to the line's quantity; the lot stays on hold.
+ */
+export async function splitLine(
+  issue: IssueRow,
+  caller: IssueCaller,
+  lineId: string,
+  body: { quantity: number; note?: string | null },
+) {
+  await assertIssueOpen(issue);
+  await lineOf(issue, lineId);
+  let newLineId: string | null = null;
+  await writeIssue(issue, caller, "quality.line_split", async ({ tx }) => {
+    // Read again under the NCR's lock, so two splits can't both take the
+    // same quantity.
+    const [line] = await tx
+      .select()
+      .from(qualityIssueLineTable)
+      .where(eq(qualityIssueLineTable.id, lineId));
+    if (!line) throw new HTTPException(404, { message: "Line not found" });
+    if (line.disposition !== "pending") {
+      throw new HTTPException(409, {
+        message:
+          "Set the disposition back to pending before splitting this line",
+      });
+    }
+    // Six decimals, as stock quantities, so the parts add up exactly.
+    const part = Math.round(body.quantity * 1e6) / 1e6;
+    const rest = Math.round(((line.quantity ?? 0) - part) * 1e6) / 1e6;
+    if (!(part > 0) || !(rest > 0)) {
+      throw new HTTPException(400, {
+        message:
+          "The part split off must be above zero and below the line's quantity",
+      });
+    }
+    await tx
+      .update(qualityIssueLineTable)
+      .set({ quantity: rest })
+      .where(eq(qualityIssueLineTable.id, line.id));
+    const [added] = await tx
+      .insert(qualityIssueLineTable)
+      .values({
+        issueId: issue.id,
+        workspaceId: issue.workspaceId,
+        itemId: line.itemId,
+        lotId: line.lotId,
+        description: line.description,
+        lotOrSerial: line.lotOrSerial,
+        quantity: part,
+        note: body.note === undefined ? line.note : body.note || null,
+        createdBy: caller.userId,
+      })
+      .returning({ id: qualityIssueLineTable.id });
+    newLineId = added?.id ?? null;
+    await history(tx, issue, "line_split", caller.userId, {
+      lineId: line.id,
+      newLineId,
+      description: line.description,
+      quantity: part,
+      rest,
+    });
+  });
+  await publishIssue("quality.issue_updated", issue, caller.userId, {
+    changed: ["lines"],
+  });
+  return issueDetail(issue.id, caller.hidden);
+}
+
+/**
  * Records a disposition (the MRB decision) on one line, or takes it back
  * with pending. No stock moves; a lot the line names is released or rejected.
  */
@@ -1058,12 +1155,40 @@ export async function setDisposition(
   caller: IssueCaller,
   lineId: string,
   body: { disposition: Disposition; note?: string | null },
+  sign?: SigningStep,
 ) {
   await assertIssueOpen(issue);
   const line = await lineOf(issue, lineId);
   if (line.disposition === body.disposition && body.note === undefined) {
     return issueDetail(issue.id, caller.hidden);
   }
+  if (body.disposition !== line.disposition && line.stockDocumentId) {
+    const [step] = await db
+      .select({ status: inventoryDocumentTable.status })
+      .from(inventoryDocumentTable)
+      .where(eq(inventoryDocumentTable.id, line.stockDocumentId));
+    if (step && step.status !== "voided") {
+      throw new HTTPException(409, {
+        message:
+          "This decision was carried out in stock. Void its stock document before changing it.",
+      });
+    }
+  }
+  // An MRB decision is signed when the workspace asks; taking one back to
+  // pending, or only changing its note, is not a decision.
+  const signs =
+    body.disposition !== "pending" && body.disposition !== line.disposition;
+  const noteAfter = body.note === undefined ? line.note : body.note || null;
+  const signed = (note: string | null) => ({
+    issue: issue.number,
+    lineId: line.id,
+    description: line.description,
+    quantity: line.quantity,
+    from: line.disposition,
+    to: body.disposition,
+    note,
+  });
+  if (signs) await sign?.check(signed(noteAfter));
   const decided = body.disposition !== "pending";
   await writeIssue(issue, caller, "quality.disposition", async (context) => {
     const { tx } = context;
@@ -1074,7 +1199,7 @@ export async function setDisposition(
         decidedBy: decided ? caller.userId : null,
         decidedAt: decided ? new Date() : null,
         ...(body.disposition !== line.disposition
-          ? { reworkDoneAt: null, reworkDoneBy: null }
+          ? { reworkDoneAt: null, reworkDoneBy: null, stockDocumentId: null }
           : {}),
         ...(body.note !== undefined ? { note: body.note || null } : {}),
       })
@@ -1085,6 +1210,9 @@ export async function setDisposition(
       from: line.disposition,
       to: body.disposition,
     });
+    if (signs) {
+      await sign?.save(tx, signed(noteAfter));
+    }
     if (body.disposition !== line.disposition) {
       await settleIssueLots(context, {
         issue,
@@ -1173,6 +1301,7 @@ export type LinkInput =
   | { targetType: "project"; projectId: string }
   | { targetType: "asset"; registerItemId: string }
   | { targetType: "inspection_run"; runId: string }
+  | { targetType: "record"; recordType: LinkRecordType; recordId: string }
   | {
       targetType: "reference";
       referenceKind: ReferenceKind;
@@ -1248,6 +1377,15 @@ async function linkValues(
         inspectionRunId: body.runId,
       };
     }
+    // Whether the caller can read the record is checked by the route, with
+    // the record's own app and permission.
+    case "record":
+      return {
+        ...base,
+        targetType: "record",
+        recordType: body.recordType,
+        recordId: body.recordId,
+      };
     case "reference":
       return {
         ...base,
@@ -1275,7 +1413,9 @@ export async function addLink(
           values.projectId ??
           values.registerItemId ??
           values.inspectionRunId ??
+          values.recordId ??
           null,
+        recordType: values.recordType ?? null,
         reference: values.referenceText ?? null,
       });
     });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readingResult } from "./inspection-labels";
-import { cellKey, readingOf, toNumber } from "./lot-cells";
+import { cellKey, emptyPassFailCells, readingOf, toNumber } from "./lot-cells";
 
 const number = {
   kind: "number" as const,
@@ -59,5 +59,24 @@ describe("lot cells", () => {
         readingOf("pass_fail", "pass"),
       ),
     ).toBe("pass");
+  });
+});
+
+describe("emptyPassFailCells", () => {
+  it("lists only pass/fail cells without a result, on every sample", () => {
+    const values = new Map([
+      [cellKey("crack", 1), "pass"],
+      [cellKey("crack", 3), "fail"],
+    ]);
+    expect(
+      emptyPassFailCells(
+        [
+          { id: "dia", kind: "number", samples: 3 },
+          { id: "crack", kind: "pass_fail", samples: 4 },
+          { id: "finish", kind: "choice", samples: 2 },
+        ],
+        (key) => values.get(key) ?? "",
+      ),
+    ).toEqual([cellKey("crack", 2), cellKey("crack", 4)]);
   });
 });

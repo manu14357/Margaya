@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Ban,
+  CheckCheck,
   CheckCircle2,
   ClipboardCheck,
   FileDown,
   RotateCcw,
   Save,
+  ScanLine,
   ShieldAlert,
   TriangleAlert,
   XCircle,
@@ -35,9 +37,11 @@ import {
   useRecordPdfDownload,
 } from "@/components/pdf/download-pdf-button";
 import { RecordSignatures } from "@/components/signatures/record-signatures";
+import { useInlineSignature } from "@/components/signatures/signature-fields";
 import { useSignatureStep } from "@/components/signatures/use-signature-step";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +51,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -67,6 +72,7 @@ import {
   useCancelLot,
   useDecideLot,
   useInspectionLot,
+  useLabelSample,
   useOpenLotIssue,
   useRecordReadings,
   useReviewLot,
@@ -97,7 +103,8 @@ import {
   readingResult,
   useInspectionLabels,
 } from "./inspection-labels";
-import { cellKey, readingOf, toNumber } from "./lot-cells";
+import { cellKey, emptyPassFailCells, readingOf, toNumber } from "./lot-cells";
+import { PlanGuide } from "./plan-guide";
 
 const PAGE = 50;
 
@@ -266,6 +273,15 @@ function LotView({
                   status?.to === "rejected" ? "rejected" : "accepted"
                 ],
             });
+      case "sample_labelled": {
+        const sample = Number(changes.sampleIndex) || 0;
+        return typeof changes.label === "string" && changes.label
+          ? t("quality:lots.history.sampleLabelled", {
+              sample,
+              label: changes.label,
+            })
+          : t("quality:lots.history.sampleUnlabelled", { sample });
+      }
       case "review_approved":
         return t("quality:lots.history.approved");
       case "review_sent_back":
@@ -329,6 +345,12 @@ function LotView({
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
+              {/* Test fixtures and older servers may leave it out. */}
+              <PlanGuide
+                id="lot-guide"
+                text={lot.planGuide?.text ?? null}
+                parameters={lot.planGuide?.parameters ?? []}
+              />
               <ReadingsGrid
                 workspaceId={workspaceId}
                 lot={lot}
@@ -571,16 +593,22 @@ function VerdictBanner({ lot, dirty }: { lot: LotDetail; dirty: boolean }) {
 }
 
 /** Samples down, characteristics across; Enter and the arrows move. */
-function ReadingsGrid({
+export function ReadingsGrid({
   workspaceId,
   lot,
   editable,
   onDirtyChange,
+  floor = false,
 }: {
   workspaceId: string;
   lot: LotDetail;
   editable: boolean;
   onDirtyChange: (dirty: boolean) => void;
+  /**
+   * At an operation on the shop floor, also on a shared device: each
+   * characteristic's own gauge, and no gauge list or drawing (office reads).
+   */
+  floor?: boolean;
 }) {
   const { t } = useTranslation();
   const base = useId();
@@ -652,11 +680,51 @@ function ReadingsGrid({
   const drawn = columns.filter((column) => column.drawingId);
   const reading = drawn.find((column) => column.id === about) ?? drawn[0];
 
-  const gauges = useGauges(workspaceId, {}, editable);
+  const gauges = useGauges(workspaceId, {}, editable && !floor);
   const gaugeRows = gauges.data?.gauges ?? [];
   const record = useRecordReadings(workspaceId, lot.id);
   const preflight = usePreflight();
   const describe = useGaugeProblem();
+  const scan = useLabelSample(workspaceId, lot.id);
+  const [code, setCode] = useState("");
+  const labels = lot.sampleLabels ?? {};
+  const cellValue = (key: string) => typed.get(key) ?? saved.get(key) ?? "";
+  const emptyPassFail = editable ? emptyPassFailCells(columns, cellValue) : [];
+
+  const passAllEmpty = () => {
+    setTyped((current) => {
+      const cells = new Map(current);
+      for (const key of emptyPassFail) cells.set(key, "pass");
+      return cells;
+    });
+    toast.success(
+      t("quality:lots.passAll.done", { count: emptyPassFail.length }),
+    );
+  };
+
+  // A scanned piece goes to its sample, or the first sample without one;
+  // its first cell gets the focus so the readings follow the scan.
+  const submitScan = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const label = code.trim();
+    if (!label) return;
+    try {
+      const result = await scan.mutateAsync({ label });
+      setCode("");
+      setShown((current) => Math.max(current, result.sampleIndex));
+      if (!result.added) {
+        toast.info(
+          t("quality:lots.scan.again", {
+            label,
+            sample: result.sampleIndex,
+          }),
+        );
+      }
+      window.setTimeout(() => focusCell(0, result.sampleIndex), 50);
+    } catch (caught) {
+      toast.error(errorText(caught, t("quality:toast.saveError")));
+    }
+  };
 
   const invalid = changed.some(([key, value]) => {
     const rule = columns.find((column) => key.startsWith(`${column.id}|`));
@@ -738,16 +806,32 @@ function ReadingsGrid({
       title={t("quality:lots.sections.readings")}
       actions={
         editable ? (
-          <Button
-            size="sm"
-            className="gap-1"
-            disabled={!dirty || invalid}
-            loading={record.isPending || preflight.pending}
-            onClick={() => void save()}
-          >
-            <Save aria-hidden className="size-3.5" />
-            {t("quality:lots.saveReadings")}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {emptyPassFail.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1"
+                onClick={passAllEmpty}
+                title={t("quality:lots.passAll.hint")}
+              >
+                <CheckCheck aria-hidden className="size-3.5" />
+                {t("quality:lots.passAll.action", {
+                  count: emptyPassFail.length,
+                })}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              className="gap-1"
+              disabled={!dirty || invalid}
+              loading={record.isPending || preflight.pending}
+              onClick={() => void save()}
+            >
+              <Save aria-hidden className="size-3.5" />
+              {t("quality:lots.saveReadings")}
+            </Button>
+          </div>
         ) : undefined
       }
     >
@@ -756,7 +840,41 @@ function ReadingsGrid({
           {t("quality:lots.gridHint")}
         </p>
       )}
-      {reading?.drawingId && (
+      {editable && (
+        <form
+          onSubmit={submitScan}
+          aria-label={t("quality:lots.scan.title")}
+          className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2"
+        >
+          <label
+            htmlFor={`${base}-scan`}
+            className="flex items-center gap-1 font-medium text-xs"
+          >
+            <ScanLine aria-hidden className="size-3.5" />
+            {t("quality:lots.scan.label")}
+          </label>
+          <div className="flex min-w-0 flex-1 gap-2">
+            <Input
+              id={`${base}-scan`}
+              value={code}
+              autoComplete="off"
+              onChange={(event) => setCode(event.target.value)}
+              placeholder={t("quality:lots.scan.placeholder")}
+              className="h-8 min-w-0 flex-1 sm:max-w-72"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              loading={scan.isPending}
+              disabled={!code.trim()}
+            >
+              {t("quality:lots.scan.submit")}
+            </Button>
+          </div>
+        </form>
+      )}
+      {!floor && reading?.drawingId && (
         <ReadingDrawing
           workspaceId={workspaceId}
           check={{
@@ -865,6 +983,14 @@ function ReadingsGrid({
                     className="sticky start-0 z-10 bg-card px-2 py-1 text-start font-normal text-muted-foreground text-xs tabular-nums"
                   >
                     {row}
+                    {labels[String(row)] && (
+                      <span className="block max-w-28 truncate font-medium text-[11px] text-foreground">
+                        <span className="sr-only">
+                          {t("quality:lots.scan.pieceLabel")}{" "}
+                        </span>
+                        {labels[String(row)]}
+                      </span>
+                    )}
                   </th>
                   {columns.map((column, columnIndex) => {
                     const key = cellKey(column.id, row);
@@ -1161,26 +1287,48 @@ function DecideSection({
 }) {
   const { t } = useTranslation();
   const noteId = useId();
+  const partId = useId();
   const [note, setNote] = useState("");
+  const [partial, setPartial] = useState(false);
+  const [part, setPart] = useState("");
   const decide = useDecideLot(workspaceId, lot.id);
   const preflight = usePreflight<LotDetail>();
+  const signing = useInlineSignature(workspaceId, "inspection_decision", [
+    "approved",
+    "reviewed",
+  ]);
   const settled = useSettledToast();
   const failing = lot.verdict.rejectedBy.length > 0;
-  const mayAccept = lot.verdict.complete && !failing && !dirty;
-  const mayReject = !dirty && (failing || note.trim().length > 0);
+  const partValid = partOfLot(part, lot.lotSize);
+  const mayAccept =
+    signing.ready &&
+    (partial
+      ? !dirty && partValid && note.trim().length > 0
+      : lot.verdict.complete && !failing && !dirty);
+  const mayReject =
+    signing.ready && !partial && !dirty && (failing || note.trim().length > 0);
 
   const run = async (result: "accepted" | "rejected") => {
     try {
       const next = await preflight.run((acknowledgedWarnings) =>
         decide.mutateAsync({
           result,
+          ...(partial && result === "accepted"
+            ? { acceptedQuantity: part.trim() }
+            : {}),
           note: note.trim() || null,
           ...(acknowledgedWarnings.length ? { acknowledgedWarnings } : {}),
+          ...(signing.signature ? { signature: signing.signature } : {}),
         }),
       );
-      if (next) settled(next);
+      if (next) {
+        signing.reset();
+        settled(next);
+      }
     } catch (caught) {
-      toast.error(errorText(caught, t("quality:toast.saveError")));
+      if (!signing.showError(caught)) {
+        toast.error(errorText(caught, t("quality:toast.saveError")));
+      }
     }
   };
 
@@ -1207,16 +1355,66 @@ function DecideSection({
             onChange={(event) => setNote(event.target.value)}
           />
         </div>
+        <div className="space-y-2">
+          <div className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11">
+            <Checkbox
+              id={`${partId}-toggle`}
+              checked={partial}
+              onCheckedChange={(checked) => setPartial(checked === true)}
+            />
+            <label htmlFor={`${partId}-toggle`} className="text-sm">
+              {t("quality:lots.partial.toggle")}
+            </label>
+          </div>
+          {partial && (
+            <div className="space-y-1.5">
+              <Label htmlFor={partId}>
+                {t("quality:lots.partial.accepted")}
+              </Label>
+              <Input
+                id={partId}
+                inputMode="decimal"
+                className="sm:max-w-40"
+                value={part}
+                onChange={(event) => setPart(event.target.value)}
+                aria-describedby={`${partId}-hint`}
+              />
+              <p
+                id={`${partId}-hint`}
+                className="text-muted-foreground text-xs"
+              >
+                {partValid
+                  ? t("quality:lots.partial.rest", {
+                      rejected: restOfLot(part, lot.lotSize),
+                      size: Number(lot.lotSize),
+                    })
+                  : t("quality:lots.partial.hint", {
+                      size: Number(lot.lotSize),
+                    })}
+              </p>
+            </div>
+          )}
+        </div>
         {dirty && (
           <p className="text-muted-foreground text-xs">
             {t("quality:lots.saveFirst")}
           </p>
         )}
-        {!dirty && !failing && !note.trim() && !lot.verdict.complete && (
+        {partial && partValid && !note.trim() && (
           <p className="text-muted-foreground text-xs">
-            {t("quality:lots.rejectNeedsNote")}
+            {t("quality:lots.partial.needsNote")}
           </p>
         )}
+        {!partial &&
+          !dirty &&
+          !failing &&
+          !note.trim() &&
+          !lot.verdict.complete && (
+            <p className="text-muted-foreground text-xs">
+              {t("quality:lots.rejectNeedsNote")}
+            </p>
+          )}
+        {signing.fields}
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
@@ -1239,13 +1437,40 @@ function DecideSection({
             onClick={() => void run("accepted")}
           >
             <CheckCircle2 aria-hidden className="size-4" />
-            {t("quality:lots.accept")}
+            {partial
+              ? t("quality:lots.partial.accept")
+              : t("quality:lots.accept")}
           </Button>
         </div>
       </div>
       <PreflightDialog {...preflight.dialogProps} />
     </QualitySection>
   );
+}
+
+/** A part of the lot: above zero and below its size. */
+export function partOfLot(value: string, lotSize: string): boolean {
+  const text = value.trim();
+  if (!/^\d{1,12}(\.\d{1,6})?$/.test(text)) return false;
+  const part = Number(text);
+  return part > 0 && part < Number(lotSize);
+}
+
+/** What a partial acceptance rejects, rounded like the lot's quantities. */
+export function restOfLot(value: string, lotSize: string): number {
+  return Number((Number(lotSize) - Number(value.trim())).toFixed(6));
+}
+
+/** The quantities of a partly accepted lot, or null for a whole decision. */
+function partOf(
+  lot: Pick<LotDetail, "acceptedQuantity" | "rejectedQuantity" | "lotSize">,
+) {
+  if (!lot.acceptedQuantity || !lot.rejectedQuantity) return null;
+  return {
+    accepted: Number(lot.acceptedQuantity),
+    size: Number(lot.lotSize),
+    rejected: Number(lot.rejectedQuantity),
+  };
 }
 
 function ReviewSection({
@@ -1307,6 +1532,11 @@ function ReviewSection({
             date: lot.decidedAt ? shortDate(lot.decidedAt, i18n.language) : "",
           })}
         </p>
+        {partOf(lot) && (
+          <p className="font-medium text-sm">
+            {t("quality:lots.partial.outcome", partOf(lot) ?? {})}
+          </p>
+        )}
         {lot.decisionNote && (
           <p className="whitespace-pre-wrap break-words rounded-md bg-muted/50 px-2 py-1.5 text-sm">
             {lot.decisionNote}
@@ -1395,6 +1625,11 @@ function OutcomeSection({
             {t("quality:lots.nothingDue")}
           </p>
         )}
+        {partOf(lot) && (
+          <p className="font-medium">
+            {t("quality:lots.partial.outcome", partOf(lot) ?? {})}
+          </p>
+        )}
         {lot.decisionNote && (
           <p className="whitespace-pre-wrap break-words rounded-md bg-muted/50 px-2 py-1.5">
             {lot.decisionNote}
@@ -1415,7 +1650,7 @@ function OutcomeSection({
             {lot.reviewNote}
           </p>
         )}
-        {lot.status === "rejected" &&
+        {(lot.status === "rejected" || lot.rejectedQuantity) &&
           (lot.qualityIssueId ? (
             <Link
               to="/dashboard/workspace/$workspaceId/quality/issues/$issueId"

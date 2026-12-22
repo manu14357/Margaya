@@ -9,6 +9,7 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  z,
 } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { requireQualityApp } from "../quality/platform";
@@ -16,6 +17,7 @@ import {
   checkSignature,
   type PendingSignature,
   saveSignature,
+  signingStep,
 } from "../signature/service";
 import { requireUserSession } from "../utils/require-user-session";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
@@ -31,18 +33,21 @@ import {
   lotIssueBody,
   recordReadingsBody,
   reviewLotBody,
+  sampleLabelBody,
   workspaceIdParam,
 } from "./schema";
 import {
   cancelLot,
   decideLot,
   type LotRow,
+  labelSample,
   linkIssue,
   listLots,
   lotDetail,
   openLotIssue,
   openManualLot,
   recordReadings,
+  rejectedPart,
   reviewLot,
   settleOnLot,
 } from "./service";
@@ -103,6 +108,8 @@ function settleFor(
           documentId: lot.documentId,
           lineId: lot.receiptLineId,
           result: result === "accepted" ? "passed" : "failed",
+          // A partial acceptance passes the line; the rest goes to reject.
+          rejectQuantity: result === "accepted" ? rejectedPart(lot) : null,
           note: note ?? lot.decisionNote,
           acknowledgedWarnings,
           apply: write,
@@ -191,6 +198,38 @@ const readingsRoute = createRoute({
   },
 });
 
+const sampleLabelRoute = createRoute({
+  method: "post",
+  operationId: "labelInspectionSample",
+  path: "/inspection-lot/{lotId}/samples",
+  tags: TAGS,
+  summary: "Scan or label a sample",
+  description:
+    "Names the piece a sample is by its serial number or label. Without a sample number, scanning a piece that is already a sample goes to that sample, and a new one takes the first sample without a label. Only a lot that is not decided or in review. Needs quality_issue:create and inspection_plan:read.",
+  middleware: [...onLot(RECORD)] as const,
+  request: { params: lotIdParam, body: jsonBody(sampleLabelBody) },
+  responses: {
+    200: jsonResponse(
+      "The sample and the lot",
+      z
+        .object({
+          sampleIndex: z.number(),
+          added: z.boolean().openapi({
+            description: "False when the piece was a sample already.",
+          }),
+          lot: lotSchema,
+        })
+        .openapi("InspectionSampleLabelled"),
+    ),
+    400: errorResponse("No label to scan, or a sample number out of range"),
+    403: errorResponse(`Missing a permission, or ${APP_OFF}`),
+    404: errorResponse("Inspection lot not found"),
+    409: errorResponse(
+      "The lot is decided or in review, every sample has a label, or another sample has this label",
+    ),
+  },
+});
+
 const decideRoute = createRoute({
   method: "post",
   operationId: "decideInspectionLot",
@@ -198,13 +237,17 @@ const decideRoute = createRoute({
   tags: TAGS,
   summary: "Accept or reject a lot",
   description:
-    "Accepting needs every reading in and no characteristic at its reject number (a critical one rejects on any failure); rejecting against passing readings needs a note. When the plan asks a review the lot waits for a second person and nothing else changes; otherwise the result is final. A goods-in lot then passes or fails its receipt line, and rejected goods move to the site's reject location. Needs quality_issue:update and inspection_plan:read.",
+    "Accepting needs every reading in and no characteristic at its reject number (a critical one rejects on any failure); rejecting against passing readings needs a note. acceptedQuantity accepts only part of the lot, for example after sorting, with a note giving the reason: the rest is rejected, goes to the reject location on a goods-in lot, and may open an NCR. When the plan asks a review the lot waits for a second person and nothing else changes; otherwise the result is final. A goods-in lot then passes or fails its receipt line, and rejected goods move to the site's reject location. Takes your electronic signature (approved or reviewed) when the workspace asks one for inspection decisions. Needs quality_issue:update and inspection_plan:read.",
   middleware: [...onLot(DECIDE)] as const,
   request: { params: lotIdParam, body: jsonBody(decideLotBody) },
   responses: {
     200: jsonResponse("The lot", lotSchema),
-    400: errorResponse("A note is needed"),
-    403: errorResponse(`Missing a permission, or ${APP_OFF}`),
+    400: errorResponse(
+      "A note is needed, the accepted part is not inside the lot, or the signature: SIGNATURE_REQUIRED, SIGNATURE_MEANING or SIGNATURE_NO_PASSWORD",
+    ),
+    403: errorResponse(
+      `Missing a permission, the signature was refused (SIGNATURE_SESSION_REQUIRED, SIGNATURE_INVALID), or ${APP_OFF}`,
+    ),
     404: errorResponse("Inspection lot not found"),
     409: errorResponse("Readings missing or rejecting, or the lot is decided"),
   },
@@ -259,7 +302,7 @@ const issueRoute = createRoute({
   tags: TAGS,
   summary: "Open an NCR for a rejected lot",
   description:
-    "Opens the NCR of a rejected lot, or returns the one it has. A goods-in lot opens it on its receipt line. Needs quality_issue:create, inspection_plan:read and task:create in the NCR's project.",
+    "Opens the NCR of a rejected lot, or of the rejected part of a partly accepted one, or returns the one it has. A rejected goods-in lot opens it on its receipt line. Needs quality_issue:create, inspection_plan:read and task:create in the NCR's project.",
   middleware: [...onLot(RECORD)] as const,
   request: { params: lotIdParam, body: jsonBody(lotIssueBody) },
   responses: {
@@ -303,6 +346,16 @@ const inspectionLots = apiRouter<Variables>()
     });
     return c.json(await detailOf(c, lot), 200);
   })
+  .openapi(sampleLabelRoute, async (c) => {
+    const body = c.req.valid("json");
+    const { lot, sampleIndex, added } = await labelSample({
+      lot: c.get("inspectionLot"),
+      userId: c.get("userId"),
+      label: body.label,
+      sampleIndex: body.sampleIndex,
+    });
+    return c.json({ sampleIndex, added, lot: await detailOf(c, lot) }, 200);
+  })
   .openapi(decideRoute, async (c) => {
     const body = c.req.valid("json");
     const userId = c.get("userId");
@@ -310,8 +363,17 @@ const inspectionLots = apiRouter<Variables>()
       lot: c.get("inspectionLot"),
       userId,
       result: body.result,
+      acceptedQuantity: body.acceptedQuantity,
       note: body.note,
       settle: settleFor(userId, body.note, body.acknowledgedWarnings),
+      sign: signingStep(c, {
+        workspaceId: c.get("inspectionLot").workspaceId,
+        kind: "inspection_decision",
+        recordType: INSPECTION_LOT_RECORD_TYPE,
+        recordId: c.get("inspectionLot").id,
+        signature: body.signature,
+        meanings: ["approved", "reviewed"],
+      }),
     });
     return c.json(await detailOf(c, lot, rejectTransfer), 200);
   })
@@ -363,16 +425,23 @@ const inspectionLots = apiRouter<Variables>()
   .openapi(issueRoute, async (c) => {
     const lot = c.get("inspectionLot");
     const userId = c.get("userId");
-    if (lot.status !== "rejected") {
+    const partial = lot.status === "accepted" && rejectedPart(lot) !== null;
+    if (lot.status !== "rejected" && !partial) {
       throw new HTTPException(409, {
-        message: "Only a rejected lot opens an NCR",
+        message: "Only a rejected or partly accepted lot opens an NCR",
       });
     }
     if (lot.qualityIssueId) return c.json({ issueId: lot.qualityIssueId }, 200);
     const hiddenProjectIds = await requestHiddenProjectIds(c);
     const probe = taskCreateProbe(c);
     const { projectId } = c.req.valid("json");
-    if (lot.source === "receipt" && lot.documentId && lot.receiptLineId) {
+    // A partly accepted receipt line passed: its NCR is the lot's own.
+    if (
+      !partial &&
+      lot.source === "receipt" &&
+      lot.documentId &&
+      lot.receiptLineId
+    ) {
       const { issueId } = await openLineIssue({
         workspaceId: lot.workspaceId,
         documentId: lot.documentId,

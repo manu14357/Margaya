@@ -187,6 +187,20 @@ export async function recordReadings(lotId: string, body: RecordReadingsInput) {
   );
 }
 
+export type SampleLabelInput = InferRequestType<
+  Lot["samples"]["$post"]
+>["json"];
+
+/** Names a sample by a scanned serial; without a sample number, finds one. */
+export async function labelSample(lotId: string, body: SampleLabelInput) {
+  return json<{ sampleIndex: number; added: boolean; lot: LotDetail }>(
+    await api()["inspection-lot"][":lotId"].samples.$post({
+      param: { lotId },
+      json: body,
+    }),
+  );
+}
+
 export async function decideLot(lotId: string, body: DecideLotInput) {
   return json<LotDetail>(
     await api()["inspection-lot"][":lotId"].decide.$post({

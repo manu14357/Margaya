@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  inventoryDocumentTable,
   lotHoldTable,
   lotTable,
   qualityIssueLineTable,
@@ -90,7 +91,7 @@ export async function settleIssueLots(
   context: PostingContext,
   input: {
     issue: { id: string; workspaceId: string; number: string };
-    userId: string;
+    userId: string | null;
     /** The lots the changed line names, now and before. */
     lotIds: readonly (string | null | undefined)[];
     /** lot:hold. Without it a hold is only suggested. Default: may. */
@@ -111,8 +112,13 @@ export async function settleIssueLots(
       quantity: qualityIssueLineTable.quantity,
       disposition: qualityIssueLineTable.disposition,
       reworkDoneAt: qualityIssueLineTable.reworkDoneAt,
+      stepStatus: inventoryDocumentTable.status,
     })
     .from(qualityIssueLineTable)
+    .leftJoin(
+      inventoryDocumentTable,
+      eq(inventoryDocumentTable.id, qualityIssueLineTable.stockDocumentId),
+    )
     .where(
       and(
         eq(qualityIssueLineTable.issueId, issue.id),
@@ -138,7 +144,10 @@ export async function settleIssueLots(
   const ours = await rejectedByQuality(tx, issue.workspaceId, lotIds);
   const elsewhere = await rejectedElsewhere(tx, issue, lotIds);
   for (const lotId of [...lotIds].sort()) {
-    const own = lines.filter((line) => line.lotId === lotId);
+    // A line carried out (its scrap or shipment posted) holds nothing more.
+    const own = lines.filter(
+      (line) => line.lotId === lotId && line.stepStatus !== "posted",
+    );
     const refused = own.find((line) => REJECTS.has(line.disposition));
     const whole =
       refused &&
@@ -152,7 +161,12 @@ export async function settleIssueLots(
         lotIds: [lotId],
         source: "quality",
       });
-    } else if (ours.has(lotId) && !elsewhere.has(lotId)) {
+    } else if (
+      ours.has(lotId) &&
+      !elsewhere.has(lotId) &&
+      // Nothing left to accept once the rejected material is gone.
+      Number(amounts.get(lotId)?.onHand ?? "0") > 0
+    ) {
       // The decision changed: the rejection an NCR made goes with it.
       await acceptLots(context, {
         ...who,

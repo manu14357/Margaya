@@ -34,11 +34,11 @@ export const listDocumentsQuery = z.object({
     .openapi({ description: "Number or title." }),
   kind: kind.optional(),
   state: z
-    .enum(["draft", "effective", "retired", "in_review"])
+    .enum(["draft", "effective", "retired", "in_review", "review_due"])
     .optional()
     .openapi({
       description:
-        "draft: never in force; effective; retired; in_review: a revision waits for approval.",
+        "draft: never in force; effective; retired; in_review: a revision waits for approval; review_due: the periodic review day has come.",
     }),
   toRead: z.enum(["true", "false"]).optional().openapi({
     description: "Only documents the caller is asked to read and hasn't.",
@@ -89,13 +89,44 @@ export const createDocumentBody = z
   })
   .openapi("CreateControlledDocument");
 
+export const copyDocumentBody = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional().openapi({
+      description: 'The copy\'s title; "{title} (copy)" when left out.',
+    }),
+    bodyPageId: z.string().nullable().optional().openapi({
+      description:
+        "A Margaya page for the copy's text, or null for none. Left out: the newest revision's page, when the caller may read it.",
+    }),
+  })
+  .openapi("CopyControlledDocument");
+
 export const updateDocumentBody = z
   .object({
     title: z.string().trim().min(1).max(200).optional(),
     kind: kind.optional(),
     ownerId: z.string().nullable().optional(),
+    reviewIntervalMonths: z
+      .number()
+      .int()
+      .min(1)
+      .max(120)
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Months between periodic reviews of the document in force; null: no periodic review.",
+      }),
   })
   .openapi("UpdateControlledDocument");
+
+export const reviewDocumentBody = z
+  .object({
+    note: z.string().trim().max(2000).nullable().optional().openapi({
+      description: "What the review found; kept in the history.",
+    }),
+  })
+  .openapi("ReviewControlledDocument");
 
 export const updateRevisionBody = z
   .object({

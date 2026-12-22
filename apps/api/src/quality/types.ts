@@ -22,6 +22,27 @@ export const DECIDED_DISPOSITIONS = DISPOSITIONS.filter(
   (value): value is Exclude<Disposition, "pending"> => value !== "pending",
 );
 
+/** The stock step a decision needs to be carried out. */
+export const CARRY_OUT_KINDS = [
+  "scrap",
+  "customer_return",
+  "supplier_return",
+] as const;
+export type CarryOutKind = (typeof CARRY_OUT_KINDS)[number];
+
+/**
+ * How far a carry-out got. done: posted (or shipped). waiting: in approval, or a supplier return not
+ * shipped yet. open: still to do. nothing_left: still to do, but none of the
+ * material is in stock any more, so there is nothing to post.
+ */
+export const CARRY_OUT_STATES = [
+  "done",
+  "waiting",
+  "open",
+  "nothing_left",
+] as const;
+export type CarryOutState = (typeof CARRY_OUT_STATES)[number];
+
 export const ACTION_KINDS = [
   "containment",
   "correction",
@@ -33,19 +54,38 @@ export const ACTION_KINDS = [
 ] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
-/** Link targets whose app exists in phase 1 (tasks are record links). */
+/** What an NCR can link to (other tasks are record links instead). */
 export const LINK_TARGET_TYPES = [
   "project",
   "asset",
   "inspection_run",
+  "record",
   "reference",
 ] as const;
 export type LinkTargetType = (typeof LINK_TARGET_TYPES)[number];
 
 /**
- * What a text reference stands in for until its app arrives: items (phase
- * 2), suppliers, receipt and purchase lines (3), work order operations and
- * lots (4), customers and sales lines (5).
+ * The app records an NCR can name: where the problem was found or what it
+ * concerns. Each is read through its app, with that app's read permission.
+ */
+export const LINK_RECORD_TYPES = [
+  "work_order",
+  "work_order_operation",
+  "purchase_order",
+  "sales_order",
+  "inventory_document",
+  "customer",
+  "supplier",
+  "supplier_return",
+  "service_return",
+  "item",
+  "inventory_lot",
+] as const;
+export type LinkRecordType = (typeof LINK_RECORD_TYPES)[number];
+
+/**
+ * What a free-text reference names. Kept for links written before records
+ * could be linked, and for things no app holds.
  */
 export const REFERENCE_KINDS = [
   "item",

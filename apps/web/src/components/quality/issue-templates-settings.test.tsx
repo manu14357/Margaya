@@ -25,6 +25,11 @@ vi.mock("@/hooks/mutations/quality/use-quality-mutations", () => ({
   useDeleteIssueTemplate: () => ({ mutate: m.remove, isPending: false }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// The reviewer picker reads workspace members; these tests cover the rest.
+vi.mock("./issue-template-steps", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./issue-template-steps")>()),
+  TemplateReviewersField: () => null,
+}));
 
 const template: IssueTemplate = {
   id: "t1",
@@ -35,6 +40,9 @@ const template: IssueTemplate = {
   severity: "minor",
   issueTypeId: null,
   lineDescription: "Cut part",
+  actions: [],
+  reviewerIds: [],
+  reviewersOrdered: false,
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
 
@@ -102,6 +110,9 @@ describe("NCR templates in Quality settings", () => {
           source: null,
           issueTypeId: null,
           lineDescription: null,
+          actions: [],
+          reviewerIds: [],
+          reviewersOrdered: false,
         },
       },
       expect.anything(),

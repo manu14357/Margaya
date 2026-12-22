@@ -122,3 +122,30 @@ export function mayDelete(revisions: readonly RevisionLike[]): boolean {
     (row) => row.status === "draft" || row.status === "in_review",
   );
 }
+
+/**
+ * The day the document in force is due for its periodic review: the
+ * interval in months after the later of the day its revision took effect
+ * and the last review. Null without an interval or a revision in force.
+ */
+export function reviewDueOn(
+  intervalMonths: number | null,
+  effectiveAt: Date | null,
+  lastReviewedAt: Date | null,
+): string | null {
+  if (!intervalMonths || !effectiveAt) return null;
+  const from =
+    lastReviewedAt && lastReviewedAt > effectiveAt
+      ? lastReviewedAt
+      : effectiveAt;
+  const day = from.getUTCDate();
+  const due = new Date(
+    Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + intervalMonths, 1),
+  );
+  // The 31st of a shorter month falls on its last day.
+  const last = new Date(
+    Date.UTC(due.getUTCFullYear(), due.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  due.setUTCDate(Math.min(day, last));
+  return due.toISOString().slice(0, 10);
+}

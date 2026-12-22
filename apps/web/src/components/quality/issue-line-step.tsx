@@ -1,8 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SitePicker } from "@/components/inventory/pickers";
-import { AdjustStockDialog } from "@/components/inventory/stock-dialogs";
 import { SupplierPicker } from "@/components/purchasing/supplier-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,29 +15,39 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { IssueLine } from "@/fetchers/quality/quality";
+import type { IssueLine, LineCarryOut } from "@/fetchers/quality/quality";
 import { useSetReworkDone } from "@/hooks/mutations/quality/use-quality-mutations";
 import { useSupplierReturnActions } from "@/hooks/queries/purchasing/use-supplier-returns";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
+import { CarryOutDialog } from "./issue-carry-out-dialog";
 import { errorText, shortDate } from "./quality-states";
 
 // Carrying out a decision: the one stock step that fits a line's
-// disposition. Each opens the normal form of that step, so nothing moves
-// until a person confirms it there.
+// disposition. Scrap and return to customer post a linked adjustment or
+// shipment from the NCR; return to supplier drafts a supplier return that is
+// shipped from its own page. Closing the NCR checks the steps were posted.
 
 export type LineStep =
   | "rework_done"
   | "rework_reopen"
   | "scrap"
+  | "customer"
   | "return"
+  | "carried"
+  | "nothing_left"
   | null;
 
-/** The step a decided line offers, if any. */
+/** The step a decided line offers, or the step it took, if any. */
 export function lineStep(
-  line: Pick<IssueLine, "disposition" | "itemId" | "lotId" | "reworkDoneAt">,
+  line: Pick<
+    IssueLine,
+    "disposition" | "itemId" | "lotId" | "reworkDoneAt" | "carryOut"
+  >,
   closed: boolean,
 ): LineStep {
+  const carried = line.carryOut;
+  if (carried?.document && carried.state !== "open") return "carried";
   if (closed) return null;
   switch (line.disposition) {
     case "rework":
@@ -46,9 +55,15 @@ export function lineStep(
       if (!line.lotId) return null;
       return line.reworkDoneAt ? "rework_reopen" : "rework_done";
     case "scrap":
-      return line.itemId ? "scrap" : null;
+    case "return_to_customer":
     case "return_to_supplier":
-      return line.itemId ? "return" : null;
+      if (!carried) return null;
+      if (carried.state === "nothing_left") return "nothing_left";
+      return line.disposition === "scrap"
+        ? "scrap"
+        : line.disposition === "return_to_customer"
+          ? "customer"
+          : "return";
     default:
       return null;
   }
@@ -68,7 +83,8 @@ export function IssueLineStep({
   canDecide: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { canAdjustStock, canUpdatePurchaseOrders } = useWorkspacePermission();
+  const { canAdjustStock, canMoveStock, canUpdatePurchaseOrders } =
+    useWorkspacePermission();
   const rework = useSetReworkDone(workspaceId, issueId);
   const [scrapping, setScrapping] = useState(false);
   const [returning, setReturning] = useState(false);
@@ -131,17 +147,33 @@ export function IssueLineStep({
       </div>
     );
   }
-  if (step === "scrap" && canAdjustStock()) {
+  if (step === "carried" && line.carryOut?.document) {
+    return <CarriedOut workspaceId={workspaceId} step={line.carryOut} />;
+  }
+  if (step === "nothing_left") {
+    return (
+      <p className="text-muted-foreground text-xs">
+        {t("quality:lines.carryOut.nothingLeft")}
+      </p>
+    );
+  }
+  if (
+    (step === "scrap" && canAdjustStock()) ||
+    (step === "customer" && canMoveStock())
+  ) {
     return (
       <>
         <Button size="xs" variant="outline" onClick={() => setScrapping(true)}>
-          {t("quality:lines.step.scrap")}
+          {step === "scrap"
+            ? t("quality:lines.step.scrap")
+            : t("quality:lines.carryOut.returnButton")}
         </Button>
-        <AdjustStockDialog
+        <CarryOutDialog
           workspaceId={workspaceId}
+          issueId={issueId}
+          line={line}
           open={scrapping}
           onOpenChange={setScrapping}
-          defaults={{ itemId: line.itemId, lotId: line.lotId }}
         />
       </>
     );
@@ -163,6 +195,54 @@ export function IssueLineStep({
     );
   }
   return null;
+}
+
+/** The posted (or waiting) stock step of a line, linked to its document. */
+function CarriedOut({
+  workspaceId,
+  step,
+}: {
+  workspaceId: string;
+  step: LineCarryOut;
+}) {
+  const { t } = useTranslation();
+  const document = step.document;
+  if (!document) return null;
+  const done = step.state === "done";
+  const label =
+    step.kind === "scrap"
+      ? done
+        ? t("quality:lines.carryOut.scrapped")
+        : t("quality:lines.carryOut.scrapWaiting")
+      : step.kind === "customer_return"
+        ? done
+          ? t("quality:lines.carryOut.returned")
+          : t("quality:lines.carryOut.returnWaiting")
+        : done
+          ? t("quality:lines.carryOut.supplierShipped")
+          : t("quality:lines.carryOut.supplierWaiting");
+  return (
+    <span className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
+      <span>{label}</span>
+      {document.type === "supplier_return" ? (
+        <Link
+          to="/dashboard/workspace/$workspaceId/purchasing/returns/$returnId"
+          params={{ workspaceId, returnId: document.id }}
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          {document.number}
+        </Link>
+      ) : (
+        <Link
+          to="/dashboard/workspace/$workspaceId/inventory/documents/$documentId"
+          params={{ workspaceId, documentId: document.id }}
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          {document.number}
+        </Link>
+      )}
+    </span>
+  );
 }
 
 /** A draft supplier return for one line; it is shipped from its own page. */

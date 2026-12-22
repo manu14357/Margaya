@@ -6,6 +6,7 @@ import {
   qualityActionTable,
   qualityIssueTable,
   qualityIssueTypeTable,
+  supplierTable,
   taskTable,
 } from "../database/schema";
 import { notHiddenProject } from "../project/visibility";
@@ -39,17 +40,41 @@ export function ageBucket(days: number): "0-7" | "8-30" | "31-90" | "90+" {
 }
 
 /**
+ * Whether an NCR opened at `createdAt` falls in the days `from` to `to`
+ * (UTC, both included; either may be left out).
+ */
+export function inPeriod(
+  createdAt: Date,
+  from: string | undefined,
+  to: string | undefined,
+): boolean {
+  if (from && createdAt < new Date(`${from}T00:00:00Z`)) return false;
+  if (to) {
+    const end = new Date(`${to}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + 1);
+    if (createdAt >= end) return false;
+  }
+  return true;
+}
+
+/**
  * The Quality dashboard's numbers over the projects the caller can see.
  * One read right (quality_issue:read) covers every figure; gauges need
- * gauge:read and are null without it.
+ * gauge:read and suppliers supplier:read, and are null without it. With a
+ * period, the breakdowns count the NCRs opened in it; without one, the NCRs
+ * open now.
  */
 export async function qualityDashboard(input: {
   workspaceId: string;
   hidden: readonly string[];
   includeGauges: boolean;
+  includeSuppliers?: boolean;
+  from?: string;
+  to?: string;
   now?: Date;
 }) {
   const now = input.now ?? new Date();
+  const period = Boolean(input.from || input.to);
   const visible = and(
     eq(qualityIssueTable.workspaceId, input.workspaceId),
     // The task's current project decides visibility (it may have moved).
@@ -64,6 +89,8 @@ export async function qualityDashboard(input: {
       source: qualityIssueTable.source,
       typeId: qualityIssueTable.issueTypeId,
       typeName: qualityIssueTypeTable.name,
+      supplierId: qualityIssueTable.supplierId,
+      supplierName: supplierTable.name,
     })
     .from(qualityIssueTable)
     .innerJoin(taskTable, eq(taskTable.id, qualityIssueTable.taskId))
@@ -71,6 +98,7 @@ export async function qualityDashboard(input: {
       qualityIssueTypeTable,
       eq(qualityIssueTypeTable.id, qualityIssueTable.issueTypeId),
     )
+    .leftJoin(supplierTable, eq(supplierTable.id, qualityIssueTable.supplierId))
     .where(visible);
 
   const since30 = now.getTime() - 30 * DAY_MS;
@@ -104,8 +132,36 @@ export async function qualityDashboard(input: {
   const ageing = new Map<string, number>(
     ["0-7", "8-30", "31-90", "90+"].map((key) => [key, 0]),
   );
+  const bySupplier = new Map<string, { label: string; count: number }>();
+  let periodOpened = 0;
+  let periodClosed = 0;
+  const breakdown = (row: (typeof rows)[number]) => {
+    const typeKey = row.typeId ?? "";
+    const type = byType.get(typeKey) ?? { label: row.typeName ?? "", count: 0 };
+    type.count += 1;
+    byType.set(typeKey, type);
+    bySeverity.set(row.severity, (bySeverity.get(row.severity) ?? 0) + 1);
+    bySource.set(row.source, (bySource.get(row.source) ?? 0) + 1);
+    if (row.supplierId) {
+      const supplier = bySupplier.get(row.supplierId) ?? {
+        label: row.supplierName ?? "",
+        count: 0,
+      };
+      supplier.count += 1;
+      bySupplier.set(row.supplierId, supplier);
+    }
+  };
 
   for (const row of rows) {
+    if (period) {
+      if (inPeriod(row.createdAt, input.from, input.to)) {
+        periodOpened += 1;
+        breakdown(row);
+      }
+      if (row.closedAt && inPeriod(row.closedAt, input.from, input.to)) {
+        periodClosed += 1;
+      }
+    }
     const openedWeek = weekly[weekIndex(row.createdAt)];
     if (openedWeek) openedWeek.opened += 1;
     if (row.closedAt) {
@@ -120,12 +176,7 @@ export async function qualityDashboard(input: {
       continue;
     }
     open += 1;
-    const typeKey = row.typeId ?? "";
-    const type = byType.get(typeKey) ?? { label: row.typeName ?? "", count: 0 };
-    type.count += 1;
-    byType.set(typeKey, type);
-    bySeverity.set(row.severity, (bySeverity.get(row.severity) ?? 0) + 1);
-    bySource.set(row.source, (bySource.get(row.source) ?? 0) + 1);
+    if (!period) breakdown(row);
     const days = Math.floor((now.getTime() - row.createdAt.getTime()) / DAY_MS);
     const bucket = ageBucket(days);
     ageing.set(bucket, (ageing.get(bucket) ?? 0) + 1);
@@ -204,6 +255,23 @@ export async function qualityDashboard(input: {
       .sort((a, b) => b.count - a.count),
     bySeverity: counts(bySeverity),
     bySource: counts(bySource),
+    bySupplier: input.includeSuppliers
+      ? [...bySupplier.entries()]
+          .map(([key, value]) => ({
+            key,
+            label: value.label,
+            count: value.count,
+          }))
+          .sort((a, b) => b.count - a.count)
+      : null,
+    period: period
+      ? {
+          from: input.from ?? null,
+          to: input.to ?? null,
+          opened: periodOpened,
+          closed: periodClosed,
+        }
+      : null,
     ageing: counts(ageing),
     inspections: {
       completed: inspections?.completed ?? 0,

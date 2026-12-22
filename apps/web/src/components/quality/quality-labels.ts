@@ -18,6 +18,22 @@ export type Containment = IssueSummary["containment"];
 export type Disposition = IssueLine["disposition"];
 export type ActionKind = IssueAction["kind"];
 export type LinkTarget = IssueLink["targetType"];
+
+/** The app records an NCR can name (the API's LINK_RECORD_TYPES). */
+export const LINK_RECORD_TYPES = [
+  "work_order",
+  "work_order_operation",
+  "purchase_order",
+  "sales_order",
+  "inventory_document",
+  "customer",
+  "supplier",
+  "supplier_return",
+  "service_return",
+  "item",
+  "inventory_lot",
+] as const;
+export type LinkRecordType = (typeof LINK_RECORD_TYPES)[number];
 export type GaugeStatus = GaugeSummary["status"];
 export type GaugeRole = GaugeSummary["gaugeRole"];
 export type GaugeGate = QualitySettings["gaugeGate"];
@@ -114,8 +130,22 @@ export function useQualityLabels() {
         project: t("quality:linkTarget.project"),
         asset: t("quality:linkTarget.asset"),
         inspection_run: t("quality:linkTarget.inspection_run"),
+        record: t("quality:linkTarget.record"),
         reference: t("quality:linkTarget.reference"),
       } satisfies Record<LinkTarget, string>,
+      recordType: {
+        work_order: t("quality:recordType.work_order"),
+        work_order_operation: t("quality:recordType.work_order_operation"),
+        purchase_order: t("quality:recordType.purchase_order"),
+        sales_order: t("quality:recordType.sales_order"),
+        inventory_document: t("quality:recordType.inventory_document"),
+        customer: t("quality:recordType.customer"),
+        supplier: t("quality:recordType.supplier"),
+        supplier_return: t("quality:recordType.supplier_return"),
+        service_return: t("quality:recordType.service_return"),
+        item: t("quality:recordType.item"),
+        inventory_lot: t("quality:recordType.inventory_lot"),
+      } satisfies Record<LinkRecordType, string>,
       referenceKind: {
         item: t("quality:referenceKind.item"),
         supplier: t("quality:referenceKind.supplier"),

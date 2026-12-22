@@ -38,3 +38,22 @@ export function readingOf(
   }
   return { numberValue: null, result: null, choiceValue: text.trim() || null };
 }
+
+/**
+ * The pass/fail cells that have no result yet, as cell keys: every sample of
+ * every pass/fail characteristic, the ones not shown yet included.
+ */
+export function emptyPassFailCells(
+  columns: readonly Pick<LotCharacteristic, "id" | "kind" | "samples">[],
+  cellValue: (key: string) => string,
+): string[] {
+  const keys: string[] = [];
+  for (const column of columns) {
+    if (column.kind !== "pass_fail") continue;
+    for (let sample = 1; sample <= column.samples; sample++) {
+      const key = cellKey(column.id, sample);
+      if (!cellValue(key)) keys.push(key);
+    }
+  }
+  return keys;
+}

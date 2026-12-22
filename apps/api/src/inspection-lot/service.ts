@@ -1,3 +1,4 @@
+import { addDecimal, compareDecimal } from "@margaya/apps";
 import {
   and,
   asc,
@@ -53,6 +54,7 @@ import { checkGaugeUse } from "../quality/gauge-use";
 import { createIssue } from "../quality/issues";
 import { qualitySettings } from "../quality/settings";
 import { recordEvent } from "../record-event";
+import type { SigningStep } from "../signature/service";
 import type { PostingContext } from "../utils/posting";
 import { releaseFinalOutput, settleFinalOutput } from "./final-hold";
 import { lotInView, lotProjectId } from "./project";
@@ -603,6 +605,8 @@ export function lotSummary(lot: LotRow, labels: LotLabels) {
     rejectNumber: lot.rejectNumber,
     reviewRequired: lot.reviewRequired,
     proposedResult: lot.proposedResult,
+    acceptedQuantity: lot.acceptedQuantity,
+    rejectedQuantity: rejectedPart(lot),
     decidedAt: lot.decidedAt,
     reviewedAt: lot.reviewedAt,
     qualityIssueId: lot.qualityIssueId,
@@ -658,10 +662,18 @@ export function verdictOf(
  * review it.
  */
 export async function lotDetail(lot: LotRow, viewerId: string) {
-  const [labels, characteristics, measurements] = await Promise.all([
+  const [labels, characteristics, measurements, [guide]] = await Promise.all([
     lotLabels(lot.workspaceId, [lot]),
     characteristicsOf([lot.planId]),
     measurementsOf(lot.id),
+    db
+      .select({
+        text: inspectionPlanTable.description,
+        parameters: inspectionPlanTable.parameters,
+      })
+      .from(inspectionPlanTable)
+      .where(eq(inspectionPlanTable.id, lot.planId))
+      .limit(1),
   ]);
   const checked = characteristics.filter(
     (row) => (lot.characteristicSamples[row.key] ?? 0) > 0,
@@ -745,9 +757,85 @@ export async function lotDetail(lot: LotRow, viewerId: string) {
       };
     }),
     verdict,
+    sampleLabels: lot.sampleLabels ?? {},
+    planGuide: {
+      text: guide?.text ?? null,
+      parameters: guide?.parameters ?? [],
+    },
     mayReview:
       lot.status === "in_review" && mayReview(viewerId, lot, recorders),
   };
+}
+
+// --- Sample labels -----------------------------------------------------------
+
+/** The most samples any characteristic of the lot checks. */
+function sampleCount(lot: Pick<LotRow, "characteristicSamples">): number {
+  return Math.max(0, ...Object.values(lot.characteristicSamples ?? {}));
+}
+
+/**
+ * Names the piece a sample is by its serial or label. A scan without a
+ * sample number finds the sample already labelled with that code, or takes
+ * the first sample without a label. A null label clears one. Only while
+ * readings can still be recorded.
+ */
+export async function labelSample(input: {
+  lot: LotRow;
+  userId: string;
+  label: string | null;
+  sampleIndex?: number;
+}): Promise<{ lot: LotRow; sampleIndex: number; added: boolean }> {
+  const label = input.label?.trim() || null;
+  return inTransaction(async (context) => {
+    const { tx } = context;
+    const lot = await lockLot(tx, input.lot.id);
+    if (lot.status !== "pending" && lot.status !== "in_progress") {
+      throw conflict(
+        lot.status === "in_review"
+          ? "The lot waits for review. Send it back to change samples."
+          : "The lot is decided",
+      );
+    }
+    const total = sampleCount(lot);
+    const labels = { ...(lot.sampleLabels ?? {}) };
+    const holder = label
+      ? Object.entries(labels).find(([, value]) => value === label)?.[0]
+      : undefined;
+    let sampleIndex = input.sampleIndex;
+    if (sampleIndex === undefined) {
+      if (!label) throw bad("label: scan or type one");
+      // Scanning a piece again goes to its sample.
+      if (holder) return { lot, sampleIndex: Number(holder), added: false };
+      sampleIndex = Array.from({ length: total }, (_, i) => i + 1).find(
+        (index) => !labels[String(index)],
+      );
+      if (sampleIndex === undefined) {
+        throw conflict(
+          `Every sample of this lot has a label already (${total} samples)`,
+        );
+      }
+    }
+    if (sampleIndex < 1 || sampleIndex > total) {
+      throw bad(`sampleIndex: 1 to ${total}`);
+    }
+    if (holder && Number(holder) !== sampleIndex) {
+      throw conflict(`Sample ${holder} has this label already`);
+    }
+    if (label) labels[String(sampleIndex)] = label;
+    else delete labels[String(sampleIndex)];
+    const [next = lot] = await tx
+      .update(inspectionLotTable)
+      .set({ sampleLabels: labels, updatedAt: new Date() })
+      .where(eq(inspectionLotTable.id, lot.id))
+      .returning();
+    await history(tx, lot, "sample_labelled", input.userId, {
+      sampleIndex,
+      label,
+    });
+    announce(context, INSPECTION_EVENTS.lotChanged, next, input.userId);
+    return { lot: next, sampleIndex, added: true };
+  });
 }
 
 // --- Readings ----------------------------------------------------------------
@@ -940,9 +1028,57 @@ export type DecideInput = {
   lot: LotRow;
   userId: string;
   result: "accepted" | "rejected";
+  /** Accept only this much and reject the rest; with accepted only. */
+  acceptedQuantity?: string | null;
   note?: string | null;
   settle: Settle;
+  /** The e-signature, when the workspace asks one for lot decisions. */
+  sign?: SigningStep;
 };
+
+/** What a signed decision covers. */
+function decisionContent(lot: LotRow) {
+  return {
+    lot: lot.number,
+    status: lot.status,
+    result: lot.proposedResult,
+    acceptedQuantity: lot.acceptedQuantity,
+    decidedBy: lot.decidedBy,
+    decidedAt: lot.decidedAt,
+    note: lot.decisionNote,
+  };
+}
+
+/** What a partial acceptance rejects; null for a whole-lot result. */
+export function rejectedPart(
+  lot: Pick<LotRow, "acceptedQuantity" | "lotSize">,
+): string | null {
+  if (lot.acceptedQuantity === null) return null;
+  const rest = addDecimal(lot.lotSize, `-${lot.acceptedQuantity}`);
+  return compareDecimal(rest, "0") > 0 ? rest : null;
+}
+
+/** A partial acceptance: above zero and below the lot size, with a reason. */
+function assertPart(
+  lot: Pick<LotRow, "lotSize">,
+  result: "accepted" | "rejected",
+  accepted: string | null,
+  note: string | null,
+) {
+  if (accepted === null) return;
+  if (result !== "accepted") {
+    throw bad("acceptedQuantity: only with result accepted");
+  }
+  if (
+    compareDecimal(accepted, "0") <= 0 ||
+    compareDecimal(accepted, lot.lotSize) >= 0
+  ) {
+    throw bad(
+      "acceptedQuantity: more than zero and less than the lot size; accept or reject the whole lot otherwise",
+    );
+  }
+  if (!note) throw bad("note: say why only a part of the lot is accepted");
+}
 
 async function currentVerdict(lot: LotRow, reader: Reader = db) {
   const [characteristics, measurements] = await Promise.all([
@@ -959,7 +1095,11 @@ function assertDecision(
   verdict: ReturnType<typeof verdictOf>,
   result: "accepted" | "rejected",
   note: string | null,
+  partial = false,
 ) {
+  // A partial acceptance is the answer to failing readings: the material
+  // was sorted, and the reason says how.
+  if (partial) return;
   if (result === "accepted") {
     if (verdict.rejectedBy.length > 0) {
       throw conflict("The readings reject this lot");
@@ -993,8 +1133,17 @@ export async function decideLot(input: DecideInput): Promise<{
     }
   };
   check(input.lot);
+  const accepted = input.acceptedQuantity?.trim() || null;
+  assertPart(input.lot, input.result, accepted, note);
+  const partial = accepted !== null;
   const { verdict } = await currentVerdict(input.lot);
-  assertDecision(verdict, input.result, note);
+  assertDecision(verdict, input.result, note, partial);
+  await input.sign?.check({
+    lot: input.lot.number,
+    result: input.result,
+    acceptedQuantity: accepted,
+    note,
+  });
   const now = new Date();
   if (input.lot.reviewRequired) {
     const lot = await inTransaction(async (context) => {
@@ -1005,12 +1154,14 @@ export async function decideLot(input: DecideInput): Promise<{
         (await currentVerdict(locked, tx)).verdict,
         input.result,
         note,
+        partial,
       );
       const [row = locked] = await tx
         .update(inspectionLotTable)
         .set({
           status: "in_review",
           proposedResult: input.result,
+          acceptedQuantity: accepted,
           decidedBy: input.userId,
           decidedAt: now,
           decisionNote: note,
@@ -1021,9 +1172,11 @@ export async function decideLot(input: DecideInput): Promise<{
         })
         .where(eq(inspectionLotTable.id, locked.id))
         .returning();
+      await input.sign?.save(tx, decisionContent(row));
       await history(tx, row, "decided", input.userId, {
         status: { from: locked.status, to: "in_review" },
         proposedResult: input.result,
+        ...(accepted ? { acceptedQuantity: accepted } : {}),
       });
       announce(context, INSPECTION_EVENTS.lotDecided, row, input.userId, {
         result: input.result,
@@ -1034,7 +1187,7 @@ export async function decideLot(input: DecideInput): Promise<{
   }
   let decided: LotRow = input.lot;
   const { rejectTransfer } = await input.settle(
-    input.lot,
+    { ...input.lot, acceptedQuantity: accepted },
     input.result,
     async (context) => {
       const { tx } = context;
@@ -1044,12 +1197,14 @@ export async function decideLot(input: DecideInput): Promise<{
         (await currentVerdict(locked, tx)).verdict,
         input.result,
         note,
+        partial,
       );
       const [row = locked] = await tx
         .update(inspectionLotTable)
         .set({
           status: input.result,
           proposedResult: input.result,
+          acceptedQuantity: accepted,
           decidedBy: input.userId,
           decidedAt: now,
           decisionNote: note,
@@ -1058,8 +1213,10 @@ export async function decideLot(input: DecideInput): Promise<{
         .where(eq(inspectionLotTable.id, locked.id))
         .returning();
       decided = row;
+      await input.sign?.save(tx, decisionContent(row));
       await history(tx, row, "decided", input.userId, {
         status: { from: locked.status, to: input.result },
+        ...(accepted ? { acceptedQuantity: accepted } : {}),
       });
       announce(context, INSPECTION_EVENTS.lotDecided, row, input.userId, {
         result: input.result,
@@ -1113,6 +1270,7 @@ export async function reviewLot(input: {
         .set({
           status: "in_progress",
           proposedResult: null,
+          acceptedQuantity: null,
           decidedBy: null,
           decidedAt: null,
           reviewedBy: input.userId,
@@ -1289,7 +1447,8 @@ export async function openLotIssue(input: {
   const labels = await lotLabels(lot.workspaceId, [lot]);
   const item = lot.itemId ? labels.items.get(lot.itemId) : undefined;
   const label = item ? `${item.number} ${item.name}` : "";
-  const quantity = Number(lot.lotSize);
+  // A partial acceptance's NCR is about the part it rejected.
+  const quantity = Number(rejectedPart(lot) ?? lot.lotSize);
   const issue = await createIssue({
     workspaceId: lot.workspaceId,
     caller: { userId: input.userId, hidden: input.hiddenProjectIds },

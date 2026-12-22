@@ -1,4 +1,15 @@
-import { and, asc, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lt,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
 import type { ItemRow } from "../asset-register/service";
@@ -8,6 +19,7 @@ import {
   calibrationRecordTable,
   columnTable,
   gaugeTable,
+  gaugeTypeTable,
   projectTable,
   registerItemTable,
   taskRegisterItemTable,
@@ -15,10 +27,12 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import type { SigningStep } from "../signature/service";
 import updateTaskStatus from "../task/controllers/update-task-status";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { ATTACHMENT_SURFACE } from "../task-attachment/queries";
 import { filterAssignableUsers } from "../utils/assert-assignable-user";
+import { assertGaugeType } from "./gauge-types";
 import { nextNumber, RECORD_TYPE, SEQUENCE, writeHistory } from "./platform";
 import { type GaugeClock, gaugeStatus, nextCalibrationDue } from "./rules";
 import { gaugeClock } from "./settings";
@@ -53,6 +67,7 @@ function selectGauges(where: SQL | undefined) {
       locationName: locationTable.name,
       ownerName: userTable.name,
       ownerImage: userTable.image,
+      typeName: gaugeTypeTable.name,
     })
     .from(gaugeTable)
     .innerJoin(
@@ -61,6 +76,7 @@ function selectGauges(where: SQL | undefined) {
     )
     .leftJoin(locationTable, eq(locationTable.id, registerItemTable.parentId))
     .leftJoin(userTable, eq(userTable.id, gaugeTable.ownerId))
+    .leftJoin(gaugeTypeTable, eq(gaugeTypeTable.id, gaugeTable.gaugeTypeId))
     .where(where);
 }
 
@@ -82,6 +98,10 @@ function toGauge(row: GaugeRow, now: Date, clock: GaugeClock) {
         ? { id: row.locationId, name: row.locationName }
         : null,
     gaugeRole: gauge.gaugeRole,
+    gaugeType:
+      gauge.gaugeTypeId && row.typeName !== null
+        ? { id: gauge.gaugeTypeId, name: row.typeName }
+        : null,
     calibrationIntervalDays: gauge.calibrationIntervalDays,
     lastCalibratedAt: gauge.lastCalibratedAt,
     lastResult: gauge.lastResult,
@@ -106,7 +126,12 @@ export function emptyStatusCounts(): Record<GaugeStatus, number> {
  */
 export async function listGauges(
   workspaceId: string,
-  filter: { status?: GaugeStatus; q?: string; retired?: "true" | "false" },
+  filter: {
+    status?: GaugeStatus;
+    q?: string;
+    retired?: "true" | "false";
+    typeId?: string;
+  },
   now: Date = new Date(),
 ) {
   const clock = await gaugeClock(workspaceId);
@@ -116,6 +141,7 @@ export async function listGauges(
   const rows = await selectGauges(
     and(
       eq(gaugeTable.workspaceId, workspaceId),
+      filter.typeId ? eq(gaugeTable.gaugeTypeId, filter.typeId) : undefined,
       pattern
         ? or(
             ilike(gaugeTable.number, pattern),
@@ -194,6 +220,94 @@ export async function listCalibrations(registerItemId: string) {
   };
 }
 
+export type WorkspaceCalibrationFilter = {
+  from?: string;
+  to?: string;
+  result?: CalibrationResult;
+  q?: string;
+  limit?: number;
+};
+
+/**
+ * Calibration records of every gauge in the workspace, newest first, each
+ * with its gauge's number and name. Days are calendar days (UTC); `to`
+ * includes its day. Retired gauges and gauges no longer tracked keep their
+ * records, so they list too.
+ */
+export async function listWorkspaceCalibrations(
+  workspaceId: string,
+  filter: WorkspaceCalibrationFilter,
+) {
+  const where: SQL[] = [eq(calibrationRecordTable.workspaceId, workspaceId)];
+  if (filter.from) {
+    where.push(
+      gte(
+        calibrationRecordTable.calibratedAt,
+        new Date(`${filter.from}T00:00:00Z`),
+      ),
+    );
+  }
+  if (filter.to) {
+    const end = new Date(`${filter.to}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + 1);
+    where.push(lt(calibrationRecordTable.calibratedAt, end));
+  }
+  if (filter.result) {
+    where.push(eq(calibrationRecordTable.result, filter.result));
+  }
+  const text = filter.q?.trim();
+  if (text) {
+    const pattern = `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+    const match = or(
+      ilike(gaugeTable.number, pattern),
+      ilike(registerItemTable.name, pattern),
+      ilike(registerItemTable.code, pattern),
+      ilike(calibrationRecordTable.standardUsed, pattern),
+      ilike(calibrationRecordTable.performedByText, pattern),
+    );
+    if (match) where.push(match);
+  }
+  const rows = await db
+    .select({
+      record: calibrationRecordTable,
+      number: gaugeTable.number,
+      name: registerItemTable.name,
+    })
+    .from(calibrationRecordTable)
+    .innerJoin(
+      registerItemTable,
+      eq(registerItemTable.id, calibrationRecordTable.registerItemId),
+    )
+    .leftJoin(
+      gaugeTable,
+      eq(gaugeTable.registerItemId, calibrationRecordTable.registerItemId),
+    )
+    .where(and(...where))
+    .orderBy(
+      desc(calibrationRecordTable.calibratedAt),
+      desc(calibrationRecordTable.createdAt),
+    )
+    .limit(Math.min(Math.max(filter.limit ?? 200, 1), 500));
+  const people = await peopleById(rows.map((row) => row.record.performedBy));
+  return {
+    records: rows.map(({ record, number, name }) => ({
+      id: record.id,
+      registerItemId: record.registerItemId,
+      gaugeNumber: number,
+      gaugeName: name,
+      calibratedAt: record.calibratedAt,
+      result: record.result,
+      standardUsed: record.standardUsed,
+      performedBy: record.performedBy
+        ? (people.get(record.performedBy) ?? null)
+        : null,
+      performedByText: record.performedByText,
+      certificateAttachmentId: record.certificateAttachmentId,
+      note: record.note,
+    })),
+  };
+}
+
 /** The open calibration task, unless it sits in a project the caller can't see. */
 async function dueTaskOf(taskId: string | null, hidden: readonly string[]) {
   if (!taskId) return null;
@@ -260,6 +374,7 @@ export async function upsertGauge(
     gaugeRole?: GaugeRole;
     calibrationIntervalDays?: number;
     ownerId?: string | null;
+    gaugeTypeId?: string | null;
   },
   hidden: readonly string[] = [],
 ) {
@@ -274,12 +389,16 @@ export async function upsertGauge(
       .where(eq(gaugeTable.registerItemId, item.id))
       .for("update");
     if (!existing) {
+      if (body.gaugeTypeId) {
+        await assertGaugeType(item.workspaceId, body.gaugeTypeId, null);
+      }
       const number = await nextNumber(tx, item.workspaceId, SEQUENCE.gauge);
       await tx.insert(gaugeTable).values({
         registerItemId: item.id,
         workspaceId: item.workspaceId,
         number,
         gaugeRole: body.gaugeRole ?? "working",
+        gaugeTypeId: body.gaugeTypeId ?? null,
         calibrationIntervalDays: body.calibrationIntervalDays ?? 180,
         ownerId: body.ownerId ?? null,
         createdBy: userId,
@@ -304,6 +423,33 @@ export async function upsertGauge(
       changes.ownerId = body.ownerId;
     }
     if (
+      body.gaugeTypeId !== undefined &&
+      body.gaugeTypeId !== existing.gaugeTypeId
+    ) {
+      if (body.gaugeTypeId) {
+        await assertGaugeType(
+          item.workspaceId,
+          body.gaugeTypeId,
+          existing.gaugeTypeId,
+        );
+      }
+      changes.gaugeTypeId = body.gaugeTypeId;
+    }
+    // The history names the type, not its id.
+    const { gaugeTypeId: typeChange, ...logged } = changes;
+    const typeName =
+      typeChange === undefined
+        ? undefined
+        : typeChange
+          ? ((
+              await tx
+                .select({ name: gaugeTypeTable.name })
+                .from(gaugeTypeTable)
+                .where(eq(gaugeTypeTable.id, typeChange))
+                .limit(1)
+            )[0]?.name ?? null)
+          : null;
+    if (
       body.calibrationIntervalDays !== undefined &&
       body.calibrationIntervalDays !== existing.calibrationIntervalDays
     ) {
@@ -327,7 +473,10 @@ export async function upsertGauge(
         recordId: item.id,
         action: "updated",
         actorId: userId,
-        changes,
+        changes: {
+          ...logged,
+          ...(typeName === undefined ? {} : { gaugeType: typeName }),
+        },
       });
     }
     return false;
@@ -492,6 +641,8 @@ export async function recordCalibration(
   caller: {
     hidden?: readonly string[];
     mayUpdateTask?: (projectId: string) => Promise<boolean>;
+    /** The e-signature, when the workspace asks one for calibrations. */
+    sign?: SigningStep;
   } = {},
   now: Date = new Date(),
 ) {
@@ -550,6 +701,19 @@ export async function recordCalibration(
     }
   }
 
+  const signed = (recordId: string | null) => ({
+    gauge: item.id,
+    record: recordId,
+    calibratedAt,
+    result: body.result,
+    asFound: readings(body.asFound),
+    asLeft: readings(body.asLeft),
+    standardUsed: body.standardUsed || null,
+    performedBy: performedBy ?? null,
+    performedByText: body.performedByText || null,
+  });
+  await caller.sign?.check(signed(null));
+
   const outcome = await db.transaction(async (tx) => {
     const [gauge] = await tx
       .select()
@@ -606,6 +770,7 @@ export async function recordCalibration(
       actorId: userId,
       changes: { recordId: record?.id ?? null, result: body.result },
     });
+    await caller.sign?.save(tx, signed(record?.id ?? null));
     return {
       recordId: record?.id ?? null,
       newest,

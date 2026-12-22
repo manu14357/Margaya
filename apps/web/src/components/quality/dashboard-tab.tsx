@@ -5,23 +5,32 @@ import {
   CircleCheck,
   ClipboardList,
   ClipboardX,
+  FileDown,
   ShieldAlert,
   Timer,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KpiRow, KpiTile } from "@/components/analytics/kpi-tile";
 import BarChart from "@/components/charts/bar-chart";
 import LineChart from "@/components/charts/line-chart";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useQualityDashboard } from "@/hooks/queries/quality/use-quality";
+import type { QualityDashboardQuery } from "@/fetchers/quality/quality";
+import {
+  useIssues,
+  useQualityDashboard,
+} from "@/hooks/queries/quality/use-quality";
+import { downloadCsv } from "@/lib/analytics/export";
 import {
   GROUP_CHART_COLORS,
   SINGLE_SERIES_COLOR,
 } from "@/lib/charts/series-colors";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
+import { dashboardCsv } from "./dashboard-csv";
 import {
   GAUGE_STATUSES,
   type Severity,
@@ -29,6 +38,7 @@ import {
   useQualityLabels,
 } from "./quality-labels";
 import { QualityEmpty, QualityLoadError, shortDate } from "./quality-states";
+import { IssueStatusChip, SeverityMark } from "./quality-ui";
 
 type Row = { key: string; label: string; count: number };
 
@@ -119,10 +129,112 @@ export function DashboardTab({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+/** A short list of NCRs: recently opened, or assigned to the caller. */
+function IssueShortList({
+  workspaceId,
+  title,
+  query,
+  empty,
+}: {
+  workspaceId: string;
+  title: string;
+  query: Record<string, string>;
+  empty: string;
+}) {
+  const issues = useIssues(workspaceId, { limit: "5", ...query } as Parameters<
+    typeof useIssues
+  >[1]);
+  const rows = issues.data?.issues ?? [];
+  return (
+    <ChartCard title={title}>
+      {issues.isPending ? (
+        <Skeleton className="h-16 w-full" />
+      ) : issues.isError ? (
+        <QualityLoadError onRetry={() => void issues.refetch()} />
+      ) : rows.length === 0 ? (
+        <p className="py-4 text-center text-muted-foreground text-sm">
+          {empty}
+        </p>
+      ) : (
+        <ul className="-mx-1 flex flex-col">
+          {rows.map((issue) => (
+            <li
+              key={issue.id}
+              className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-0.5 px-1 py-1"
+            >
+              <Link
+                to="/dashboard/workspace/$workspaceId/quality/issues/$issueId"
+                params={{ workspaceId, issueId: issue.id }}
+                className="rounded-sm font-mono text-xs hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {issue.number}
+              </Link>
+              <span className="min-w-0 flex-1 truncate text-[13px]">
+                {issue.task.title}
+              </span>
+              <SeverityMark severity={issue.severity} />
+              <IssueStatusChip closed={Boolean(issue.closedAt)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </ChartCard>
+  );
+}
+
 function DashboardBody({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation();
   const labels = useQualityLabels();
-  const dashboard = useQualityDashboard(workspaceId);
+  const ids = { from: useId(), to: useId() };
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const query: QualityDashboardQuery = {
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  };
+  const dashboard = useQualityDashboard(workspaceId, query);
+  const periodBar = (
+    <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <label htmlFor={ids.from} className="text-muted-foreground text-xs">
+          {t("quality:dashboard.from")}
+        </label>
+        <Input
+          id={ids.from}
+          type="date"
+          value={from}
+          max={to || undefined}
+          onChange={(event) => setFrom(event.target.value)}
+          className="h-8 w-40"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={ids.to} className="text-muted-foreground text-xs">
+          {t("quality:dashboard.to")}
+        </label>
+        <Input
+          id={ids.to}
+          type="date"
+          value={to}
+          min={from || undefined}
+          onChange={(event) => setTo(event.target.value)}
+          className="h-8 w-40"
+        />
+      </div>
+      {(from || to) && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setFrom("");
+            setTo("");
+          }}
+        >
+          {t("quality:dashboard.allTime")}
+        </Button>
+      )}
+    </div>
+  );
 
   if (dashboard.isPending) return <DashboardSkeleton />;
   if (dashboard.isError || !dashboard.data) {
@@ -163,9 +275,115 @@ function DashboardBody({ workspaceId }: { workspaceId: string }) {
   );
   const opened = t("quality:dashboard.opened");
   const closed = t("quality:dashboard.closed");
+  const severityRows = data.bySeverity.map((row) => ({
+    ...row,
+    label: labels.severity[row.key as Severity] ?? row.label,
+  }));
+  const ageRows = data.ageing.map((row) => ({
+    ...row,
+    label: ageLabels[row.key] ?? row.label,
+  }));
+  const typeRows = data.byType.map((row) =>
+    row.key === ""
+      ? { ...row, key: NO_TYPE_KEY, label: t("quality:fields.noType") }
+      : row,
+  );
+  const sourceRows = data.bySource.map((row) => ({
+    ...row,
+    label: labels.source[row.key as Source] ?? row.label,
+  }));
+  const gaugeRows = data.gauges
+    ? GAUGE_STATUSES.map((status) => ({
+        key: status,
+        label: labels.gaugeStatus[status],
+        count: data.gauges?.[status] ?? 0,
+      }))
+    : null;
+  const titles = data.period
+    ? {
+        severity: t("quality:dashboard.periodBySeverity"),
+        type: t("quality:dashboard.periodByType"),
+        source: t("quality:dashboard.periodBySource"),
+        supplier: t("quality:dashboard.periodBySupplier"),
+      }
+    : {
+        severity: t("quality:dashboard.bySeverity"),
+        type: t("quality:dashboard.byType"),
+        source: t("quality:dashboard.bySource"),
+        supplier: t("quality:dashboard.bySupplier"),
+      };
+  const download = () => {
+    const figures = [
+      { label: t("quality:dashboard.open"), count: data.open },
+      { label: t("quality:dashboard.uncontained"), count: data.uncontained },
+      {
+        label: t("quality:dashboard.overdueActions"),
+        count: data.overdueActions,
+      },
+      { label: t("quality:dashboard.closed30"), count: data.closedLast30Days },
+      ...(data.period
+        ? [
+            {
+              label: t("quality:dashboard.periodOpened"),
+              count: data.period.opened,
+            },
+            {
+              label: t("quality:dashboard.periodClosed"),
+              count: data.period.closed,
+            },
+          ]
+        : []),
+    ];
+    const text = dashboardCsv(
+      {
+        section: t("quality:dashboard.csv.section"),
+        label: t("quality:dashboard.csv.label"),
+        count: t("quality:dashboard.count"),
+      },
+      [
+        { title: t("quality:dashboard.csv.figures"), rows: figures },
+        {
+          title: t("quality:dashboard.weekly"),
+          rows: data.weekly.flatMap((week) => [
+            { label: `${week.weekStart} ${opened}`, count: week.opened },
+            { label: `${week.weekStart} ${closed}`, count: week.closed },
+          ]),
+        },
+        { title: titles.severity, rows: severityRows },
+        { title: t("quality:dashboard.ageing"), rows: ageRows },
+        { title: titles.type, rows: typeRows },
+        { title: titles.source, rows: sourceRows },
+        ...(data.bySupplier
+          ? [
+              {
+                title: titles.supplier,
+                rows: data.bySupplier,
+              },
+            ]
+          : []),
+        ...(gaugeRows
+          ? [{ title: t("quality:dashboard.gauges"), rows: gaugeRows }]
+          : []),
+      ],
+    );
+    const today = new Date().toISOString().slice(0, 10);
+    downloadCsv(`quality-dashboard-${from || "all"}-${to || today}.csv`, text);
+  };
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        {periodBar}
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1"
+          onClick={download}
+        >
+          <FileDown aria-hidden className="size-3.5" />
+          {t("quality:dashboard.csv.download")}
+        </Button>
+      </div>
       <KpiRow>
         <KpiTile
           icon={ClipboardList}
@@ -259,53 +477,45 @@ function DashboardBody({ workspaceId }: { workspaceId: string }) {
               ariaLabel={t("quality:dashboard.weekly")}
             />
           </ChartCard>
+          <p className="text-muted-foreground text-sm" role="status">
+            {data.period
+              ? t("quality:dashboard.periodSummary", {
+                  opened: number(data.period.opened),
+                  closed: number(data.period.closed),
+                })
+              : t("quality:dashboard.openNowHint")}
+          </p>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Breakdown
-              title={t("quality:dashboard.bySeverity")}
-              rows={data.bySeverity.map((row) => ({
-                ...row,
-                label: labels.severity[row.key as Severity] ?? row.label,
-              }))}
-            />
-            <Breakdown
-              title={t("quality:dashboard.ageing")}
-              rows={data.ageing.map((row) => ({
-                ...row,
-                label: ageLabels[row.key] ?? row.label,
-              }))}
-            />
-            <Breakdown
-              title={t("quality:dashboard.byType")}
-              rows={data.byType.map((row) =>
-                row.key === ""
-                  ? {
-                      ...row,
-                      key: NO_TYPE_KEY,
-                      label: t("quality:fields.noType"),
-                    }
-                  : row,
-              )}
-            />
-            <Breakdown
-              title={t("quality:dashboard.bySource")}
-              rows={data.bySource.map((row) => ({
-                ...row,
-                label: labels.source[row.key as Source] ?? row.label,
-              }))}
-            />
-            {data.gauges && (
+            <Breakdown title={titles.severity} rows={severityRows} />
+            <Breakdown title={t("quality:dashboard.ageing")} rows={ageRows} />
+            <Breakdown title={titles.type} rows={typeRows} />
+            <Breakdown title={titles.source} rows={sourceRows} />
+            {data.bySupplier && (
+              <Breakdown title={titles.supplier} rows={data.bySupplier} />
+            )}
+            {gaugeRows && (
               <Breakdown
                 title={t("quality:dashboard.gauges")}
-                rows={GAUGE_STATUSES.map((status) => ({
-                  key: status,
-                  label: labels.gaugeStatus[status],
-                  count: data.gauges?.[status] ?? 0,
-                }))}
+                rows={gaugeRows}
               />
             )}
           </div>
         </>
       )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <IssueShortList
+          workspaceId={workspaceId}
+          title={t("quality:dashboard.recent")}
+          query={{}}
+          empty={t("quality:dashboard.recentEmpty")}
+        />
+        <IssueShortList
+          workspaceId={workspaceId}
+          title={t("quality:dashboard.mine")}
+          query={{ mine: "true", status: "open" }}
+          empty={t("quality:dashboard.mineEmpty")}
+        />
+      </div>
     </div>
   );
 }

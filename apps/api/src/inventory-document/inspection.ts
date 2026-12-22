@@ -612,12 +612,14 @@ async function rejectBin(
  * site's reject location, with a posted put-away transfer tied to the line
  * (so a void of the receipt waits for it, as for passed stock). Nothing
  * moves while the site has no reject location. Returns the transfer.
+ * `most` caps it: the rejected part of a partly accepted lot.
  */
 async function moveToRejectBin(
   context: PostingContext,
   receipt: DocumentRow,
   line: LineRow,
   call: Pick<PostCall, "userId" | "acknowledgedWarnings">,
+  most?: string | null,
 ): Promise<DocumentRow | null> {
   const { tx } = context;
   const { workspaceId } = receipt;
@@ -625,10 +627,11 @@ async function moveToRejectBin(
   const bin = await rejectBin(tx, workspaceId, receipt.siteId);
   if (!bin || bin.id === line.toBinId) return null;
   const done = await putAwayQuantities(tx, workspaceId, [line.id]);
-  const left = addDecimal(
+  const waiting = addDecimal(
     effectiveQuantity(line),
     `-${done.get(line.id) ?? "0"}`,
   );
+  const left = most && compareDecimal(most, waiting) < 0 ? most : waiting;
   if (compareDecimal(left, "0") <= 0) return null;
   const doneLots = await putAwayLots(tx, workspaceId, [line.id]);
   const items = await loadStockItems(tx, workspaceId, [line.itemId]);
@@ -689,6 +692,8 @@ export function settleLotLine(
   call: DocumentCall & {
     lineId: string;
     result: "passed" | "failed";
+    /** A partly accepted lot passes the line and rejects this much. */
+    rejectQuantity?: string | null;
     note?: string | null;
     acknowledgedWarnings?: readonly string[];
     apply: (context: PostingContext) => Promise<void>;
@@ -718,12 +723,14 @@ export function settleLotLine(
           call.note?.trim() || null,
         );
       }
-      if (call.result !== "failed") return { rejectTransfer: null };
+      const part = call.result === "passed" ? call.rejectQuantity : null;
+      if (call.result !== "failed" && !part) return { rejectTransfer: null };
       const transfer = await moveToRejectBin(
         context,
         document,
-        { ...line, inspection: "failed" },
+        { ...line, inspection: call.result },
         call,
+        part,
       );
       changedAfterCommit(context, call.workspaceId);
       return {

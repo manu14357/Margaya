@@ -23,6 +23,22 @@ export const documentSummarySchema = z
     kind: z.enum(CONTROLLED_DOCUMENT_KINDS),
     owner: person,
     state: z.enum(["draft", "effective", "retired"]),
+    review: z
+      .object({
+        intervalMonths: z.number().int().nullable().openapi({
+          description: "Months between periodic reviews; null: none.",
+        }),
+        lastReviewedAt: nullableResponseTimestamp,
+        lastReviewedBy: person,
+        dueOn: z.string().nullable().openapi({
+          description:
+            "The day the document in force is due for review (YYYY-MM-DD).",
+        }),
+        due: z.boolean().openapi({
+          description: "The review day has come in the workspace's calendar.",
+        }),
+      })
+      .openapi("ControlledDocumentReview"),
     effective: revisionRef.nullable(),
     pending: revisionRef
       .extend({ status: z.enum(CONTROLLED_REVISION_STATUSES) })

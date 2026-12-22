@@ -1,5 +1,6 @@
 import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import { HttpError } from "@/lib/http-error";
 
 // The Quality app (quality_issue:* and gauge:*): nonconformance reports on
@@ -45,14 +46,35 @@ export type DispositionInput = InferRequestType<
   Issue["lines"][":lineId"]["disposition"]["$put"]
 >["json"];
 export type LinkInput = InferRequestType<Issue["links"]["$post"]>["json"];
+export type CarryOutInput = InferRequestType<
+  Issue["lines"][":lineId"]["carry-out"]["$post"]
+>["json"];
+export type LineCarryOut = NonNullable<IssueLine["carryOut"]>;
+export type StartChangeRequestInput = InferRequestType<
+  Issue["change-request"]["$post"]
+>["json"];
+export type StartedChangeRequest = InferResponseType<
+  Issue["change-request"]["$post"],
+  200
+>;
 export type ActionInput = InferRequestType<Issue["actions"]["$post"]>["json"];
 export type ReopenInput = InferRequestType<Issue["reopen"]["$post"]>["json"];
 export type ActionList = InferResponseType<Ws["actions"]["$get"], 200>;
 export type ActionListQuery = InferRequestType<Ws["actions"]["$get"]>["query"];
 export type QualityDashboard = InferResponseType<Ws["dashboard"]["$get"], 200>;
+export type QualityDashboardQuery = InferRequestType<
+  Ws["dashboard"]["$get"]
+>["query"];
 export type GaugeList = InferResponseType<Ws["gauges"]["$get"], 200>;
 export type GaugeSummary = GaugeList["gauges"][number];
 export type GaugeListQuery = InferRequestType<Ws["gauges"]["$get"]>["query"];
+export type WorkspaceCalibrations = InferResponseType<
+  Ws["calibrations"]["$get"],
+  200
+>;
+export type WorkspaceCalibrationsQuery = InferRequestType<
+  Ws["calibrations"]["$get"]
+>["query"];
 export type GaugeDetail = InferResponseType<Gauge["$get"], 200>;
 export type UpsertGaugeInput = InferRequestType<Gauge["$put"]>["json"];
 export type CalibrationInput = InferRequestType<
@@ -215,6 +237,18 @@ export async function getIssue(issueId: string) {
   );
 }
 
+export type IssueRecordLinks = InferResponseType<
+  Issue["record-links"]["$get"],
+  200
+>;
+
+/** The names of the app records the NCR links to, as the caller may see them. */
+export async function getIssueRecordLinks(issueId: string) {
+  return json<IssueRecordLinks>(
+    await api().issue[":issueId"]["record-links"].$get({ param: { issueId } }),
+  );
+}
+
 export async function updateIssue(issueId: string, body: UpdateIssueInput) {
   return json<IssueDetail>(
     await api().issue[":issueId"].$patch({ param: { issueId }, json: body }),
@@ -230,11 +264,12 @@ export async function deleteIssue(issueId: string) {
 export async function closeIssue(
   issueId: string,
   acknowledgedWarnings: string[],
+  signature?: SignatureInput,
 ) {
   return json<IssueDetail>(
     await api().issue[":issueId"].close.$post({
       param: { issueId },
-      json: { acknowledgedWarnings },
+      json: { acknowledgedWarnings, signature },
     }),
   );
 }
@@ -278,6 +313,20 @@ export async function deleteLine(issueId: string, lineId: string) {
   );
 }
 
+/** Moves part of a pending line's quantity to a new line. */
+export async function splitLine(
+  issueId: string,
+  lineId: string,
+  body: { quantity: number; note?: string | null },
+) {
+  return json<IssueDetail>(
+    await api().issue[":issueId"].lines[":lineId"].split.$post({
+      param: { issueId, lineId },
+      json: body,
+    }),
+  );
+}
+
 export async function setDisposition(
   issueId: string,
   lineId: string,
@@ -301,6 +350,33 @@ export async function setReworkDone(
     await api().issue[":issueId"].lines[":lineId"]["rework-done"].$put({
       param: { issueId, lineId },
       json: { done },
+    }),
+  );
+}
+
+/** Posts a scrap or return-to-customer line's stock step, linked to it. */
+export async function carryOutLine(
+  issueId: string,
+  lineId: string,
+  body: CarryOutInput,
+) {
+  return json<IssueDetail>(
+    await api().issue[":issueId"].lines[":lineId"]["carry-out"].$post({
+      param: { issueId, lineId },
+      json: body,
+    }),
+  );
+}
+
+/** Raises a change request made from the NCR, linked both ways. */
+export async function startIssueChangeRequest(
+  issueId: string,
+  body: StartChangeRequestInput,
+) {
+  return json<StartedChangeRequest>(
+    await api().issue[":issueId"]["change-request"].$post({
+      param: { issueId },
+      json: body,
     }),
   );
 }
@@ -368,10 +444,14 @@ export async function listActions(workspaceId: string, query: ActionListQuery) {
   );
 }
 
-export async function getQualityDashboard(workspaceId: string) {
+export async function getQualityDashboard(
+  workspaceId: string,
+  query: QualityDashboardQuery = {},
+) {
   return json<QualityDashboard>(
     await api().workspace[":workspaceId"].dashboard.$get({
       param: { workspaceId },
+      query,
     }),
   );
 }
@@ -381,6 +461,19 @@ export async function getQualityDashboard(workspaceId: string) {
 export async function listGauges(workspaceId: string, query: GaugeListQuery) {
   return json<GaugeList>(
     await api().workspace[":workspaceId"].gauges.$get({
+      param: { workspaceId },
+      query,
+    }),
+  );
+}
+
+/** Calibration records of every gauge, newest first. */
+export async function listWorkspaceCalibrations(
+  workspaceId: string,
+  query: WorkspaceCalibrationsQuery,
+) {
+  return json<WorkspaceCalibrations>(
+    await api().workspace[":workspaceId"].calibrations.$get({
       param: { workspaceId },
       query,
     }),

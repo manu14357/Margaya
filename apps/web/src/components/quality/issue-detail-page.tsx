@@ -4,6 +4,7 @@ import {
   ClipboardX,
   Ellipsis,
   FileDown,
+  FilePen,
   RotateCcw,
   SquareArrowOutUpRight,
   Trash2,
@@ -22,7 +23,12 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
-import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import {
+  PdfNoteDialog,
+  useRecordPdfDownload,
+} from "@/components/pdf/download-pdf-button";
+import { RecordSignatures } from "@/components/signatures/record-signatures";
+import { useSignatureStep } from "@/components/signatures/use-signature-step";
 import TaskAttachments from "@/components/task/task-attachments";
 import TaskDescription from "@/components/task/task-description";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -77,6 +83,7 @@ import { HttpError } from "@/lib/http-error";
 import type { PostingProblem } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
 import { IssueActionsSection } from "./issue-actions-section";
+import { IssueChangeRequestsSection } from "./issue-change-requests";
 import { IssueLinesSection } from "./issue-lines-section";
 import { IssueLinksSection } from "./issue-links-section";
 import { IssueTaskProperties } from "./issue-task-fields";
@@ -212,10 +219,12 @@ function IssueView({
   const reopen = useReopenIssue(workspaceId, issue.id);
   const remove = useDeleteIssue(workspaceId);
   const preflight = usePreflight<IssueDetail>();
+  const signing = useSignatureStep(workspaceId, "quality_issue_close");
   const labels = useQualityLabels();
   const types = useIssueTypes(workspaceId, true);
   const [reopening, setReopening] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reportNote, setReportNote] = useState(false);
 
   const warningText = (code: string): string | null => {
     switch (code) {
@@ -231,6 +240,12 @@ function IssueView({
         return t("quality:close.openActions");
       case "no_lines":
         return t("quality:close.noLines");
+      case "steps_open":
+        return t("quality:close.stepsOpen");
+      case "steps_waiting":
+        return t("quality:close.stepsWaiting");
+      case "steps_nothing_left":
+        return t("quality:close.stepsNothingLeft");
       default:
         return null;
     }
@@ -286,6 +301,10 @@ function IssueView({
         return line
           ? t("quality:history.lineUpdatedNamed", { name: line })
           : t("quality:history.lineUpdated");
+      case "line_split":
+        return line
+          ? t("quality:history.lineSplitNamed", { name: line })
+          : t("quality:history.lineSplit");
       case "line_removed":
         return line
           ? t("quality:history.lineRemovedNamed", { name: line })
@@ -310,6 +329,12 @@ function IssueView({
           : t("quality:history.actionRemoved");
       case "lots_held":
         return t("quality:history.lotsHeld");
+      case "carried_out": {
+        const number = text("documentNumber") ?? "";
+        return line
+          ? t("quality:history.carriedOutNamed", { name: line, number })
+          : t("quality:history.carriedOut", { number });
+      }
       case "rework_done":
         return line
           ? t("quality:history.reworkDoneNamed", { name: line })
@@ -318,6 +343,12 @@ function IssueView({
         return line
           ? t("quality:history.reworkReopenedNamed", { name: line })
           : t("quality:history.reworkReopened");
+      case "change_request_started": {
+        const number = text("number");
+        return number
+          ? t("quality:history.changeRequestStarted", { number })
+          : null;
+      }
       case "link_added":
         return t("quality:history.linkAdded");
       case "link_removed":
@@ -332,9 +363,17 @@ function IssueView({
   };
 
   const runClose = async () => {
+    let closedNow = false;
     try {
-      const result = await preflight.run((codes) => close.mutateAsync(codes));
-      if (result) toast.success(t("quality:toast.closed"));
+      // The signature (when asked) comes first; the close's warnings then
+      // open over it and the same signature goes with the acknowledgement.
+      await signing.run(["approved"], async (signature) => {
+        const result = await preflight.run((codes) =>
+          close.mutateAsync({ acknowledgedWarnings: codes, signature }),
+        );
+        closedNow = Boolean(result);
+      });
+      if (closedNow) toast.success(t("quality:toast.closed"));
     } catch (caught) {
       toast.error(errorText(caught, t("quality:toast.closeError")));
     }
@@ -391,6 +430,13 @@ function IssueView({
           >
             <FileDown aria-hidden />
             {report.label}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={report.busy}
+            onClick={() => setReportNote(true)}
+          >
+            <FilePen aria-hidden />
+            {t("quality:report.withNote")}
           </DropdownMenuItem>
           {!closed && canEdit && (
             <>
@@ -500,6 +546,11 @@ function IssueView({
                 issue={issue}
                 canEdit={canEdit}
               />
+              <IssueChangeRequestsSection
+                workspaceId={workspaceId}
+                issue={issue}
+                canEdit={canEdit}
+              />
               <IssueLinksSection
                 workspaceId={workspaceId}
                 issue={issue}
@@ -513,6 +564,11 @@ function IssueView({
                 closed={closed}
                 ownTask={issue.task}
                 defaultTaskTitle={issue.number}
+              />
+              <RecordSignatures
+                workspaceId={workspaceId}
+                recordType={ISSUE_RECORD}
+                recordId={issue.id}
               />
               <RecordHistory
                 workspaceId={workspaceId}
@@ -528,7 +584,11 @@ function IssueView({
         </div>
       </WorkspaceLayout>
 
+      {signing.dialog}
       <PreflightDialog {...preflight.dialogProps} describe={describeProblem} />
+      {reportNote && (
+        <PdfNoteDialog pdf={report} onClose={() => setReportNote(false)} />
+      )}
       <ReopenDialog
         open={reopening}
         onOpenChange={setReopening}

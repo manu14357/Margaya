@@ -9,8 +9,10 @@ import {
   addLine,
   addLink,
   type CalibrationInput,
+  type CarryOutInput,
   type CreateFromInspectionInput,
   type CreateIssueInput,
+  carryOutLine,
   closeIssue,
   createIssue,
   createIssueFromInspection,
@@ -32,8 +34,11 @@ import {
   removeGauge,
   removeLink,
   reopenIssue,
+  type StartChangeRequestInput,
   setDisposition,
   setReworkDone,
+  splitLine,
+  startIssueChangeRequest,
   type UpdateIssueInput,
   type UpdateQualitySettingsInput,
   type UpsertGaugeInput,
@@ -45,7 +50,10 @@ import {
   updateQualitySettings,
   upsertGauge,
 } from "@/fetchers/quality/quality";
+import type { SignatureInput } from "@/fetchers/signature/signature";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { changeRequestKeys } from "@/hooks/queries/change-request/use-change-requests";
+import { documentKeys } from "@/hooks/queries/inventory/use-documents";
 import { qualityKeys } from "@/hooks/queries/quality/use-quality";
 
 const ISSUE_RECORD = "quality_issue";
@@ -190,13 +198,16 @@ export function useDeleteIssue(workspaceId: string) {
   });
 }
 
-/** Closing runs the shared preflight: pass the acknowledged codes. */
+/**
+ * Closing runs the shared preflight: pass the acknowledged codes, and the
+ * signature when the workspace asks one.
+ */
 export function useCloseIssue(workspaceId: string, issueId: string) {
   return useIssueMutation(
     workspaceId,
     issueId,
-    (acknowledgedWarnings: string[]) =>
-      closeIssue(issueId, acknowledgedWarnings),
+    (input: { acknowledgedWarnings: string[]; signature?: SignatureInput }) =>
+      closeIssue(issueId, input.acknowledgedWarnings, input.signature),
     true,
   );
 }
@@ -231,6 +242,18 @@ export function useDeleteLine(workspaceId: string, issueId: string) {
   );
 }
 
+export function useSplitLine(workspaceId: string, issueId: string) {
+  return useIssueMutation(
+    workspaceId,
+    issueId,
+    (input: { lineId: string; quantity: number; note?: string | null }) =>
+      splitLine(issueId, input.lineId, {
+        quantity: input.quantity,
+        note: input.note,
+      }),
+  );
+}
+
 export function useSetDisposition(workspaceId: string, issueId: string) {
   return useIssueMutation(
     workspaceId,
@@ -247,6 +270,42 @@ export function useSetReworkDone(workspaceId: string, issueId: string) {
     (input: { lineId: string; done: boolean }) =>
       setReworkDone(issueId, input.lineId, input.done),
   );
+}
+
+/** Carries a line out in stock; stock screens refresh too. */
+export function useCarryOutLine(workspaceId: string, issueId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["quality", workspaceId, "issue", issueId],
+    mutationFn: (input: { lineId: string; body: CarryOutInput }) =>
+      carryOutLine(issueId, input.lineId, input.body),
+    onSuccess: (issue) => {
+      void queryClient.invalidateQueries({
+        queryKey: documentKeys.all(workspaceId),
+      });
+      return issueWritten(queryClient, workspaceId, issue);
+    },
+  });
+}
+
+export function useStartChangeRequest(workspaceId: string, issueId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["quality", workspaceId, "issue", issueId],
+    mutationFn: (body: StartChangeRequestInput) =>
+      startIssueChangeRequest(issueId, body),
+    // A new task opens in the Engineering changes project.
+    meta: { refreshTaskQueries: true },
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({
+        queryKey: changeRequestKeys.all(workspaceId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: appRecordKeys.tasks(ISSUE_RECORD, issueId),
+      });
+      return issueWritten(queryClient, workspaceId, result.issue);
+    },
+  });
 }
 
 export function useHoldIssueLots(workspaceId: string, issueId: string) {

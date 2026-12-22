@@ -60,6 +60,10 @@ type Props = {
     description: string;
     itemId?: string;
     itemName?: string;
+    /** Where the problem came from, for example a supplier return. */
+    source?: Source;
+    /** The affected quantity, for the NCR and its first line. */
+    quantity?: string;
   };
 };
 
@@ -98,9 +102,9 @@ export function IssueFormDialog({
   const [title, setTitle] = useState(defaults?.title ?? "");
   const [description, setDescription] = useState(defaults?.description ?? "");
   const [severity, setSeverity] = useState<Severity>("minor");
-  const [source, setSource] = useState<Source>("internal");
+  const [source, setSource] = useState<Source>(defaults?.source ?? "internal");
   const [typeId, setTypeId] = useState(NO_TYPE);
-  const [quantity, setQuantity] = useState("");
+  const [quantity, setQuantity] = useState(defaults?.quantity ?? "");
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [dueDay, setDueDay] = useState("");
   const firstLine: LineDraft = defaults?.itemId
@@ -108,6 +112,7 @@ export function IssueFormDialog({
         ...EMPTY_LINE,
         itemId: defaults.itemId,
         description: defaults.itemName ?? "",
+        quantity: defaults.quantity ?? "",
       }
     : EMPTY_LINE;
   const [line, setLine] = useState<LineDraft>(firstLine);
@@ -130,6 +135,9 @@ export function IssueFormDialog({
   }, [open, onlyProject, projectId]);
 
   const templateList = templates.data?.templates ?? [];
+  const chosen = templateList.find((one) => one.id === templateId);
+  // The template's actions replace the kinds ticked here.
+  const templateActions = chosen?.actions ?? [];
   /** Fills the form from a template; what the opener knew stays. */
   const applyTemplate = (id: string) => {
     setTemplateId(id);
@@ -157,9 +165,9 @@ export function IssueFormDialog({
     setTitle(defaults?.title ?? "");
     setDescription(defaults?.description ?? "");
     setSeverity("minor");
-    setSource("internal");
+    setSource(defaults?.source ?? "internal");
     setTypeId(NO_TYPE);
-    setQuantity("");
+    setQuantity(defaults?.quantity ?? "");
     setOwnerId(null);
     setDueDay("");
     setLine(firstLine);
@@ -183,12 +191,14 @@ export function IssueFormDialog({
           : {
               projectId,
               title: title.trim(),
-              ...(description.trim()
+              // A cleared description stays cleared, not the template's.
+              ...(description.trim() || chosen
                 ? { description: description.trim() }
                 : {}),
               ...(ownerId ? { assigneeIds: [ownerId] } : {}),
               ...(dueDay ? { dueDate: dayToIso(dueDay) } : {}),
             }),
+        ...(chosen ? { templateId: chosen.id } : {}),
         severity,
         source,
         issueTypeId: typeId === NO_TYPE ? null : typeId,
@@ -205,9 +215,16 @@ export function IssueFormDialog({
                 },
               ],
             }
+          : chosen
+            ? { lines: [] }
+            : {}),
+        // Without task:create, no sub-task can open: the template's actions
+        // are left out rather than refusing the NCR.
+        ...(templateActions.length > 0 && !canCreateTasks()
+          ? { actions: [] }
           : {}),
         // In the order the work happens, whatever order they were ticked in.
-        ...(kinds.length > 0
+        ...(templateActions.length === 0 && kinds.length > 0
           ? {
               actions: ACTION_KINDS.filter((kind) => kinds.includes(kind)).map(
                 (kind) => ({
@@ -457,36 +474,76 @@ export function IssueFormDialog({
                 <p aria-hidden className="font-medium text-sm">
                   {t("quality:form.more")}
                 </p>
-                <p className="text-muted-foreground text-xs">
-                  {t("quality:form.moreHint")}
-                </p>
-                <div className="grid grid-cols-1 gap-x-3 min-[420px]:grid-cols-2">
-                  {ACTION_KINDS.map((kind) => (
-                    <div
-                      key={kind}
-                      className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11"
-                    >
-                      <Checkbox
-                        id={`${ids.action}-${kind}`}
-                        checked={kinds.includes(kind)}
-                        onCheckedChange={(checked) =>
-                          setKinds((current) =>
-                            checked
-                              ? [...current, kind]
-                              : current.filter((entry) => entry !== kind),
-                          )
-                        }
-                      />
-                      <label
-                        htmlFor={`${ids.action}-${kind}`}
-                        className="text-sm"
+                {templateActions.length > 0 ? (
+                  <>
+                    <p className="text-muted-foreground text-xs">
+                      {t("quality:templates.steps.fromTemplate")}
+                    </p>
+                    <ol className="list-decimal space-y-1 ps-5 text-sm">
+                      {templateActions.map((action, index) => (
+                        <li
+                          // biome-ignore lint/suspicious/noArrayIndexKey: the template's list is fixed while the form is open
+                          key={index}
+                          className="break-words"
+                        >
+                          <span className="text-muted-foreground">
+                            {labels.actionKind[action.kind]}:
+                          </span>{" "}
+                          {action.title}
+                          {action.dueInDays != null && (
+                            <span className="text-muted-foreground">
+                              {" "}
+                              ·{" "}
+                              {t("quality:templates.steps.dueAfter", {
+                                count: action.dueInDays,
+                              })}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <p className="text-muted-foreground text-xs">
+                    {t("quality:form.moreHint")}
+                  </p>
+                )}
+                {templateActions.length === 0 && (
+                  <div className="grid grid-cols-1 gap-x-3 min-[420px]:grid-cols-2">
+                    {ACTION_KINDS.map((kind) => (
+                      <div
+                        key={kind}
+                        className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11"
                       >
-                        {labels.actionKind[kind]}
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                        <Checkbox
+                          id={`${ids.action}-${kind}`}
+                          checked={kinds.includes(kind)}
+                          onCheckedChange={(checked) =>
+                            setKinds((current) =>
+                              checked
+                                ? [...current, kind]
+                                : current.filter((entry) => entry !== kind),
+                            )
+                          }
+                        />
+                        <label
+                          htmlFor={`${ids.action}-${kind}`}
+                          className="text-sm"
+                        >
+                          {labels.actionKind[kind]}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </fieldset>
+            )}
+            {chosen && chosen.reviewerIds.length > 0 && (
+              <p className="text-muted-foreground text-xs">
+                {t("quality:templates.steps.reviewersAsked", {
+                  count: chosen.reviewerIds.length,
+                })}
+              </p>
             )}
             {error && (
               <p role="alert" className="text-destructive-foreground text-sm">

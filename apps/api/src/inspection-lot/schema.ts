@@ -12,6 +12,20 @@ export const workspaceIdParam = z.object({
 });
 export const lotIdParam = z.object({ lotId: id("The inspection lot's id.") });
 
+export const sampleLabelBody = z
+  .object({
+    label: z.string().trim().max(200).nullable().openapi({
+      description:
+        "The piece's serial number or label, as scanned or typed; null clears it.",
+      example: "SN-10442",
+    }),
+    sampleIndex: z.number().int().min(1).max(100_000).optional().openapi({
+      description:
+        "The sample to label, counted from 1. Without it, a scan goes to the sample that already has this label, or else to the first sample without one.",
+    }),
+  })
+  .openapi("InspectionSampleLabel");
+
 export const listLotsQuery = z.object({
   status: z
     .enum([...INSPECTION_LOT_STATUSES, "open", "decided", "all"] as const)
@@ -91,8 +105,19 @@ export const recordReadingsBody = z
 export const decideLotBody = z
   .object({
     result: z.enum(["accepted", "rejected"]),
+    acceptedQuantity: z
+      .string()
+      .max(20)
+      .regex(/^\d{1,12}(\.\d{1,6})?$/)
+      .optional()
+      .openapi({
+        description:
+          "With accepted: accept only this much of the lot (above zero, below the lot size) and reject the rest, for example after sorting. Needs a note with the reason. A goods-in lot sends the rest to the site's reject location.",
+        example: "180",
+      }),
     note: z.string().trim().max(2000).nullable().optional().openapi({
-      description: "Needed to reject a lot whose readings pass.",
+      description:
+        "Needed to reject a lot whose readings pass, and to accept only a part of it.",
     }),
     acknowledgedWarnings: z
       .array(z.string().max(100))
@@ -102,6 +127,10 @@ export const decideLotBody = z
         description:
           "Warnings to go past when rejected goods move to the reject location.",
       }),
+    signature: signatureBodySchema.optional().openapi({
+      description:
+        "Your electronic signature, when the workspace asks one for inspection decisions.",
+    }),
   })
   .openapi("DecideInspectionLot");
 

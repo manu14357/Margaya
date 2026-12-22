@@ -5,6 +5,7 @@ import {
   getGauge,
   getIssue,
   getIssueForTask,
+  getIssueRecordLinks,
   getQualityDashboard,
   getQualitySettings,
   type IssueListQuery,
@@ -13,6 +14,9 @@ import {
   listIssues,
   listIssueTemplates,
   listIssueTypes,
+  listWorkspaceCalibrations,
+  type QualityDashboardQuery,
+  type WorkspaceCalibrationsQuery,
 } from "@/fetchers/quality/quality";
 
 // Every Quality query of a workspace starts with ["quality", workspaceId],
@@ -29,6 +33,9 @@ export const qualityKeys = {
     ["quality", workspaceId, "issues", query] as const,
   issue: (workspaceId: string, issueId: string) =>
     ["quality", workspaceId, "issue", issueId] as const,
+  // Beside the detail key, so every NCR write refreshes it.
+  recordLinks: (workspaceId: string, issueId: string) =>
+    ["quality", workspaceId, "issue-record-links", issueId] as const,
   taskIssue: (workspaceId: string, taskId: string) =>
     ["quality", workspaceId, "task-issue", taskId] as const,
   actions: (workspaceId: string, query: ActionListQuery) =>
@@ -37,6 +44,8 @@ export const qualityKeys = {
     ["quality", workspaceId, "dashboard"] as const,
   gauges: (workspaceId: string, query: GaugeListQuery) =>
     ["quality", workspaceId, "gauges", query] as const,
+  calibrations: (workspaceId: string, query: WorkspaceCalibrationsQuery) =>
+    ["quality", workspaceId, "calibrations", query] as const,
   gauge: (workspaceId: string, registerItemId: string) =>
     ["quality", workspaceId, "gauge", registerItemId] as const,
 };
@@ -90,6 +99,18 @@ export function useIssue(workspaceId: string, issueId: string) {
   });
 }
 
+export function useIssueRecordLinks(
+  workspaceId: string,
+  issueId: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: qualityKeys.recordLinks(workspaceId, issueId),
+    queryFn: () => getIssueRecordLinks(issueId),
+    enabled: enabled && Boolean(workspaceId && issueId),
+  });
+}
+
 export function useTaskIssue(
   workspaceId: string,
   taskId: string,
@@ -115,11 +136,16 @@ export function useQualityActions(
   });
 }
 
-export function useQualityDashboard(workspaceId: string, enabled = true) {
+export function useQualityDashboard(
+  workspaceId: string,
+  query: QualityDashboardQuery = {},
+  enabled = true,
+) {
   return useQuery({
-    queryKey: qualityKeys.dashboard(workspaceId),
-    queryFn: () => getQualityDashboard(workspaceId),
+    queryKey: [...qualityKeys.dashboard(workspaceId), query] as const,
+    queryFn: () => getQualityDashboard(workspaceId, query),
     enabled: enabled && Boolean(workspaceId),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -131,6 +157,19 @@ export function useGauges(
   return useQuery({
     queryKey: qualityKeys.gauges(workspaceId, query),
     queryFn: () => listGauges(workspaceId, query),
+    enabled: enabled && Boolean(workspaceId),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useWorkspaceCalibrations(
+  workspaceId: string,
+  query: WorkspaceCalibrationsQuery,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: qualityKeys.calibrations(workspaceId, query),
+    queryFn: () => listWorkspaceCalibrations(workspaceId, query),
     enabled: enabled && Boolean(workspaceId),
     placeholderData: keepPreviousData,
   });

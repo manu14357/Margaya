@@ -19,9 +19,12 @@ import {
   useRemoveLink,
 } from "@/hooks/mutations/quality/use-quality-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useIssueRecordLinks } from "@/hooks/queries/quality/use-quality";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
+import { IssueRecordPicker, type PickedRecord } from "./issue-record-picker";
 import {
+  type LinkRecordType,
   REFERENCE_KINDS,
   type ReferenceKind,
   useQualityLabels,
@@ -34,16 +37,16 @@ import {
   SectionList,
 } from "./quality-ui";
 
-type AddableTarget = "project" | "asset" | "reference";
+type AddableTarget = "record" | "project" | "asset" | "reference";
 
 const LINK_TEXT =
   "min-w-0 flex-1 break-words rounded-sm text-[13px] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * What the NCR is about besides its task: projects, assets, inspections
- * and text references to records of apps that are not here yet. A target
- * the caller can't see shows as hidden. Other tasks link through the
- * record's task panel.
+ * What the NCR is about besides its task: app records (work orders, orders,
+ * shipments, customers, ...), projects, assets, inspections and free-text
+ * references. A target the caller can't see shows as hidden. Other tasks
+ * link through the record's task panel.
  */
 export function IssueLinksSection({
   workspaceId,
@@ -69,10 +72,15 @@ export function IssueLinksSection({
   const { data: projects } = useGetProjects({ workspaceId });
   // The asset picker needs the register; without it, assets are not offered.
   const addable: AddableTarget[] = canReadAssets()
-    ? ["asset", "project", "reference"]
-    : ["project", "reference"];
+    ? ["record", "asset", "project", "reference"]
+    : ["record", "project", "reference"];
   const [adding, setAdding] = useState(false);
-  const [chosenTarget, setTarget] = useState<AddableTarget>("asset");
+  const [chosenTarget, setTarget] = useState<AddableTarget>("record");
+  const [record, setRecord] = useState<PickedRecord | null>(null);
+  const hasRecords = issue.links.some((link) => link.targetType === "record");
+  const recordLinks = useIssueRecordLinks(workspaceId, issue.id, hasRecords);
+  const recordOf = (linkId: string) =>
+    recordLinks.data?.links.find((row) => row.linkId === linkId);
   const target = addable.includes(chosenTarget) ? chosenTarget : addable[0];
   const [projectId, setProjectId] = useState("");
   const [assetId, setAssetId] = useState<string | null>(null);
@@ -87,11 +95,13 @@ export function IssueLinksSection({
     toast.error(errorText(caught, t("quality:toast.saveError")));
 
   const ready =
+    (target === "record" && record) ||
     (target === "project" && projectId) ||
     (target === "asset" && assetId) ||
     (target === "reference" && referenceText.trim());
 
   const reset = () => {
+    setRecord(null);
     setProjectId("");
     setAssetId(null);
     setReferenceText("");
@@ -100,7 +110,13 @@ export function IssueLinksSection({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
-      if (target === "project") {
+      if (target === "record" && record) {
+        await add.mutateAsync({
+          targetType: "record",
+          recordType: record.recordType,
+          recordId: record.id,
+        });
+      } else if (target === "project") {
         await add.mutateAsync({ targetType: "project", projectId });
       } else if (target === "asset" && assetId) {
         await add.mutateAsync({ targetType: "asset", registerItemId: assetId });
@@ -120,6 +136,16 @@ export function IssueLinksSection({
 
   const describe = (link: IssueLink) => {
     if (link.hidden) return t("quality:links.hidden");
+    if (link.targetType === "record") {
+      const kind =
+        labels.recordType[link.recordType as LinkRecordType] ??
+        link.recordType ??
+        "";
+      const found = recordOf(link.id);
+      if (!found) return `${kind}: …`;
+      if (found.hidden) return t("quality:links.recordHidden", { kind });
+      return [kind, found.number, found.title].filter(Boolean).join(" · ");
+    }
     if (link.targetType === "reference") {
       const kind = (link.referenceKind ?? "other") as ReferenceKind;
       return `${labels.referenceKind[kind] ?? kind}: ${link.referenceText ?? ""}`;
@@ -129,6 +155,18 @@ export function IssueLinksSection({
 
   const linkTo = (link: IssueLink) => {
     if (link.hidden || !link.targetId) return null;
+    if (link.targetType === "record") {
+      const path = recordOf(link.id)?.path;
+      if (!path || path.includes("..")) return null;
+      return (
+        <Link
+          to={`/dashboard/workspace/${workspaceId}/${path}`}
+          className={LINK_TEXT}
+        >
+          {describe(link)}
+        </Link>
+      );
+    }
     if (link.targetType === "asset") {
       return (
         <Link
@@ -279,6 +317,13 @@ export function IssueLinksSection({
                 </SelectContent>
               </Select>
             </div>
+            {target === "record" && (
+              <IssueRecordPicker
+                workspaceId={workspaceId}
+                value={record}
+                onChange={setRecord}
+              />
+            )}
             {target === "asset" && (
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor={ids.asset}>{t("quality:links.asset")}</Label>

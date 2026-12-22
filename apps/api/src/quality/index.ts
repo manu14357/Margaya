@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { assertRecordAccess } from "../app-record/access";
 import { registerItemAccess } from "../asset-register/access";
 import type { ItemRow } from "../asset-register/service";
 import controlledDocuments from "../controlled-document";
@@ -21,6 +22,7 @@ import {
   requestHiddenProjectIds,
 } from "../project/visibility";
 import risks from "../risk";
+import { signingStep } from "../signature/service";
 import supplierQuality from "../supplier-quality";
 import { lockedTaskIds } from "../task-approval/guards";
 import { preflightResponses } from "../utils/posting/preflight";
@@ -36,7 +38,10 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { assertWorkspaceAppEnabled } from "../workspace-app/gate";
 import { type IssueRow, issueAccess, issueTypeAccess } from "./access";
 import qualityAnalysis from "./analysis-routes";
+import calibrationRoutes from "./calibration-routes";
 import { qualityDashboard } from "./dashboard";
+import gaugeStudyRoutes from "./gauge-study-routes";
+import gaugeTypeRoutes from "./gauge-type-routes";
 import {
   gaugeDetail,
   listCalibrations,
@@ -47,6 +52,7 @@ import {
 } from "./gauges";
 import { failedItemsOf } from "./inspection-link";
 import {
+  askTemplateReviewers,
   createIssueTemplate,
   deleteIssueTemplate,
   listIssueTemplates,
@@ -80,7 +86,8 @@ import {
   updateIssue,
   updateLine,
 } from "./issues";
-import { requireQualityApp } from "./platform";
+import ncrRoutes from "./ncr-routes";
+import { RECORD_TYPE, requireQualityApp } from "./platform";
 import { issueDetail, listIssues } from "./queries";
 import {
   actionListSchema,
@@ -109,6 +116,7 @@ import {
   createIssueTypeBody,
   createLineBody,
   createLinkBody,
+  dashboardQuery,
   dispositionBody,
   gaugeParam,
   issueIdParam,
@@ -134,6 +142,7 @@ import {
 } from "./schema";
 import { qualitySettings, updateQualitySettings } from "./settings";
 import "./pdf";
+import "./gauge-pdf";
 import "./records";
 import "./subscribers";
 
@@ -394,7 +403,7 @@ const createIssueRoute = createRoute({
   tags: TAGS,
   summary: "Open an NCR",
   description:
-    "On an existing task (taskId; needs task:update in its project) or on a new task (projectId and title; needs task:create there). Takes the next number of the quality_issue sequence. Needs quality_issue:create.",
+    "On an existing task (taskId; needs task:update in its project) or on a new task (projectId and title; needs task:create there). Takes the next number of the quality_issue sequence. With a templateId, the template's reviewers who can approve tasks in the project (never the caller) are asked to approve the NCR's task, unless an approval is already pending there. Needs quality_issue:create.",
   middleware: [...inWorkspace({ quality_issue: ["create"] })] as const,
   request: { params: workspaceIdParam, body: jsonBody(createIssueBody) },
   responses: {
@@ -457,9 +466,9 @@ const dashboardRoute = createRoute({
   tags: TAGS,
   summary: "Quality dashboard",
   description:
-    "Open and closed NCRs, weekly trend, Pareto by type, severity and source, ageing, inspection fail rate and gauges by status. Needs quality_issue:read; gauge counts need gauge:read.",
+    "Open and closed NCRs, weekly trend, Pareto by type, severity, source and supplier, ageing, inspection fail rate and gauges by status. With from or to, the Pareto counts the NCRs opened in that period. Needs quality_issue:read; gauge counts need gauge:read and the supplier Pareto supplier:read.",
   middleware: [...inWorkspace({ quality_issue: ["read"] })] as const,
-  request: { params: workspaceIdParam },
+  request: { params: workspaceIdParam, query: dashboardQuery },
   responses: {
     200: jsonResponse("The figures", dashboardSchema),
     403: errorResponse(`Missing quality_issue:read, or ${APP_OFF}`),
@@ -550,12 +559,17 @@ const closeIssueRoute = createRoute({
   tags: TAGS,
   summary: "Close an NCR",
   description:
-    "Refuses while a line has no disposition (and, when the workspace asks for it, without a done verification action); open actions and missing material are warnings to acknowledge. Moves the task into the project's closed column, whose approval gate (MRB) and lock apply. A repeated close changes nothing. Needs quality_issue:close.",
+    "Refuses while a line has no disposition (and, when the workspace asks for it, without a done verification action); open actions and missing material are warnings to acknowledge. Moves the task into the project's closed column, whose approval gate (MRB) and lock apply. Takes your electronic signature (meaning approved) when the workspace asks one for closing NCRs. A repeated close changes nothing. Needs quality_issue:close.",
   middleware: [...onIssue({ quality_issue: ["close"] })] as const,
   request: { params: issueIdParam, body: jsonBody(closeIssueBody) },
   responses: {
     200: jsonResponse("The NCR", issueSchema),
-    403: errorResponse(`Missing quality_issue:close, or ${APP_OFF}`),
+    400: errorResponse(
+      "The signature: SIGNATURE_REQUIRED, SIGNATURE_MEANING or SIGNATURE_NO_PASSWORD",
+    ),
+    403: errorResponse(
+      `Missing quality_issue:close, the signature was refused (SIGNATURE_SESSION_REQUIRED, SIGNATURE_INVALID), or ${APP_OFF}`,
+    ),
     404: errorResponse("NCR not found"),
     // Warnings (open actions, no material) answer 409 with the shared
     // preflight body; blocks (undecided material, missing verification) 422.
@@ -646,12 +660,17 @@ const dispositionRoute = createRoute({
   tags: TAGS,
   summary: "Set a disposition",
   description:
-    "The MRB decision for one line, recorded with who and when; pending takes it back. A recorded decision: no stock moves. Needs quality_issue:close.",
+    "The MRB decision for one line, recorded with who and when; pending takes it back. A recorded decision: no stock moves. A new decision takes your electronic signature (meaning approved) when the workspace asks one for MRB dispositions. Needs quality_issue:close.",
   middleware: [...onIssue({ quality_issue: ["close"] })] as const,
   request: { params: lineParam, body: jsonBody(dispositionBody) },
   responses: {
     200: jsonResponse("The NCR", issueSchema),
-    403: errorResponse(`Missing quality_issue:close, or ${APP_OFF}`),
+    400: errorResponse(
+      "The signature: SIGNATURE_REQUIRED, SIGNATURE_MEANING or SIGNATURE_NO_PASSWORD",
+    ),
+    403: errorResponse(
+      `Missing quality_issue:close, the signature was refused (SIGNATURE_SESSION_REQUIRED, SIGNATURE_INVALID), or ${APP_OFF}`,
+    ),
     404: errorResponse("NCR or line not found"),
     409: errorResponse("The NCR is closed or its task is locked"),
   },
@@ -702,7 +721,7 @@ const addLinkRoute = createRoute({
   tags: TAGS,
   summary: "Link an NCR",
   description:
-    "To a project, an asset, an inspection, or a text reference standing in for a record of a later app. Needs quality_issue:update.",
+    "To a project, an asset, an inspection, an app record (work order, operation, purchase or sales order, stock document, customer, supplier, return, item or lot; needs that record's read permission and its app on), or a text reference. Needs quality_issue:update.",
   middleware: [...onIssue({ quality_issue: ["update"] })] as const,
   request: { params: issueIdParam, body: jsonBody(createLinkBody) },
   responses: {
@@ -876,15 +895,17 @@ const recordCalibrationRoute = createRoute({
   tags: TAGS,
   summary: "Record a calibration",
   description:
-    "Appends a record (never edited or deleted). The newest record sets the gauge's result and next due date; a fail makes it due at once. It answers the gauge's open calibration task, which a pass completes when you may update it. Needs gauge:update.",
+    "Appends a record (never edited or deleted). The newest record sets the gauge's result and next due date; a fail makes it due at once. It answers the gauge's open calibration task, which a pass completes when you may update it. Takes your electronic signature (approved or reviewed) when the workspace asks one for calibration records. Needs gauge:update.",
   middleware: [...onGauge({ gauge: ["update"] })] as const,
   request: { params: gaugeParam, body: jsonBody(recordCalibrationBody) },
   responses: {
     200: jsonResponse("The gauge", gaugeDetailSchema),
     400: errorResponse(
-      "Dated in the future, unknown performer, or a task or certificate that does not belong",
+      "Dated in the future, unknown performer, a task or certificate that does not belong, or the signature: SIGNATURE_REQUIRED, SIGNATURE_MEANING or SIGNATURE_NO_PASSWORD",
     ),
-    403: errorResponse(`Missing gauge:update, or ${APP_OFF}`),
+    403: errorResponse(
+      `Missing gauge:update, the signature was refused (SIGNATURE_SESSION_REQUIRED, SIGNATURE_INVALID), or ${APP_OFF}`,
+    ),
     404: errorResponse("Not a gauge"),
   },
 });
@@ -964,16 +985,17 @@ const quality = apiRouter<Variables>()
       200,
     );
   })
-  .openapi(listIssuesRoute, async (c) =>
-    c.json(
+  .openapi(listIssuesRoute, async (c) => {
+    const { mine, ...query } = c.req.valid("query");
+    return c.json(
       await listIssues(
         c.req.valid("param").workspaceId,
-        c.req.valid("query"),
+        mine === "true" ? { ...query, assigneeId: c.get("userId") } : query,
         await requestHiddenProjectIds(c),
       ),
       200,
-    ),
-  )
+    );
+  })
   .openapi(createIssueRoute, async (c) => {
     const body = await withTemplate(
       c.req.valid("param").workspaceId,
@@ -982,15 +1004,26 @@ const quality = apiRouter<Variables>()
     const caller = await callerOf(c);
     if (body.taskId) await assertTaskWritable(c, body.taskId);
     await assertItemsReadable(c, body.lines ?? []);
-    return c.json(
-      await createIssue({
-        workspaceId: c.req.valid("param").workspaceId,
-        caller,
-        probe: taskCreateProbe(c),
-        body,
-      }),
-      200,
-    );
+    const workspaceId = c.req.valid("param").workspaceId;
+    const issue = await createIssue({
+      workspaceId,
+      caller,
+      probe: taskCreateProbe(c),
+      body,
+    });
+    if (body.templateId) {
+      await askTemplateReviewers(
+        workspaceId,
+        body.templateId,
+        {
+          taskId: issue.task.id,
+          projectId: issue.projectId,
+          number: issue.number,
+        },
+        caller.userId,
+      );
+    }
+    return c.json(issue, 200);
   })
   .openapi(createFromInspectionRoute, async (c) => {
     const body = c.req.valid("json");
@@ -1024,6 +1057,10 @@ const quality = apiRouter<Variables>()
         workspaceId: c.req.valid("param").workspaceId,
         hidden: await requestHiddenProjectIds(c),
         includeGauges: await hasWorkspacePermission(c, { gauge: ["read"] }),
+        includeSuppliers: await hasWorkspacePermission(c, {
+          supplier: ["read"],
+        }),
+        ...c.req.valid("query"),
       }),
       200,
     ),
@@ -1061,16 +1098,26 @@ const quality = apiRouter<Variables>()
   .openapi(deleteIssueRoute, async (c) =>
     c.json(await deleteIssue(c.get("qualityIssue"), await callerOf(c)), 200),
   )
-  .openapi(closeIssueRoute, async (c) =>
-    c.json(
+  .openapi(closeIssueRoute, async (c) => {
+    const issue = c.get("qualityIssue");
+    const body = c.req.valid("json");
+    return c.json(
       await closeIssue(
-        c.get("qualityIssue"),
+        issue,
         await callerOf(c),
-        c.req.valid("json").acknowledgedWarnings,
+        body.acknowledgedWarnings,
+        signingStep(c, {
+          workspaceId: issue.workspaceId,
+          kind: "quality_issue_close",
+          recordType: RECORD_TYPE.issue,
+          recordId: issue.id,
+          signature: body.signature,
+          meanings: ["approved"],
+        }),
       ),
       200,
-    ),
-  )
+    );
+  })
   .openapi(reopenIssueRoute, async (c) => {
     const issue = c.get("qualityIssue");
     if (
@@ -1117,17 +1164,27 @@ const quality = apiRouter<Variables>()
       200,
     ),
   )
-  .openapi(dispositionRoute, async (c) =>
-    c.json(
+  .openapi(dispositionRoute, async (c) => {
+    const issue = c.get("qualityIssue");
+    const { signature, ...body } = c.req.valid("json");
+    return c.json(
       await setDisposition(
-        c.get("qualityIssue"),
+        issue,
         await callerOf(c),
         c.req.valid("param").lineId,
-        c.req.valid("json"),
+        body,
+        signingStep(c, {
+          workspaceId: issue.workspaceId,
+          kind: "quality_disposition",
+          recordType: RECORD_TYPE.issue,
+          recordId: issue.id,
+          signature,
+          meanings: ["approved"],
+        }),
       ),
       200,
-    ),
-  )
+    );
+  })
   .openapi(reworkDoneRoute, async (c) =>
     c.json(
       await setReworkDone(
@@ -1142,16 +1199,20 @@ const quality = apiRouter<Variables>()
   .openapi(holdLotsRoute, async (c) =>
     c.json(await holdIssueLots(c.get("qualityIssue"), await callerOf(c)), 200),
   )
-  .openapi(addLinkRoute, async (c) =>
-    c.json(
-      await addLink(
-        c.get("qualityIssue"),
-        await callerOf(c),
-        c.req.valid("json"),
-      ),
-      200,
-    ),
-  )
+  .openapi(addLinkRoute, async (c) => {
+    const body = c.req.valid("json");
+    const issue = c.get("qualityIssue");
+    if (body.targetType === "record") {
+      // The record's own app, permission and project rules: 403 or 404.
+      await assertRecordAccess(c, {
+        workspaceId: issue.workspaceId,
+        recordType: body.recordType,
+        recordId: body.recordId,
+        need: "read",
+      });
+    }
+    return c.json(await addLink(issue, await callerOf(c), body), 200);
+  })
   .openapi(removeLinkRoute, async (c) =>
     c.json(
       await removeLink(
@@ -1226,23 +1287,28 @@ const quality = apiRouter<Variables>()
   .openapi(listCalibrationsRoute, async (c) =>
     c.json(await listCalibrations(c.get("registerItem").id), 200),
   )
-  .openapi(recordCalibrationRoute, async (c) =>
-    c.json(
-      await recordCalibration(
-        c.get("registerItem"),
-        c.get("userId"),
-        c.req.valid("json"),
-        {
-          hidden: await requestHiddenProjectIds(c),
-          mayUpdateTask: async (projectId) =>
-            (await probeProjectPermission(c, projectId, {
-              task: ["update"],
-            })) === "ok",
-        },
-      ),
+  .openapi(recordCalibrationRoute, async (c) => {
+    const item = c.get("registerItem");
+    const { signature, ...body } = c.req.valid("json");
+    return c.json(
+      await recordCalibration(item, c.get("userId"), body, {
+        sign: signingStep(c, {
+          workspaceId: item.workspaceId,
+          kind: "calibration_record",
+          recordType: RECORD_TYPE.gauge,
+          recordId: item.id,
+          signature,
+          meanings: ["approved", "reviewed"],
+        }),
+        hidden: await requestHiddenProjectIds(c),
+        mayUpdateTask: async (projectId) =>
+          (await probeProjectPermission(c, projectId, {
+            task: ["update"],
+          })) === "ok",
+      }),
       200,
-    ),
-  );
+    );
+  });
 
 /**
  * Naming an item or a lot on affected material reads its app: it must be on,
@@ -1309,4 +1375,8 @@ export default quality
   .route("/", controlledDocuments)
   .route("/", risks)
   .route("/", supplierQuality)
-  .route("/", qualityAnalysis);
+  .route("/", qualityAnalysis)
+  .route("/", ncrRoutes)
+  .route("/", calibrationRoutes)
+  .route("/", gaugeStudyRoutes)
+  .route("/", gaugeTypeRoutes);

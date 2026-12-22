@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   BookOpenCheck,
+  CalendarCheck,
+  Copy,
   Ellipsis,
   FileInput,
   FilePlus2,
@@ -81,7 +83,13 @@ import {
   QualityRecordFrame,
   QualityRecordHeader,
 } from "../record-frame";
+import { CopyDocumentDialog } from "./copy-document-dialog";
 import { DocumentLinkForm, DocumentLinkTarget } from "./document-links";
+import {
+  ReviewDialog,
+  ReviewDueAlert,
+  ReviewProperties,
+} from "./document-review";
 import { PendingRevision, RevisionRow } from "./document-revisions";
 import {
   DOCUMENT_KINDS,
@@ -150,6 +158,7 @@ function DocumentView({
   const canEdit = known && can.canUpdateControlledDocuments();
   const canApprove = known && can.canApproveControlledDocuments();
   const canDelete = known && can.canDeleteControlledDocuments();
+  const canCopy = known && can.canCreateControlledDocuments();
 
   const update = useUpdateDocument(workspaceId, document.id);
   const start = useStartRevision(workspaceId, document.id);
@@ -160,6 +169,8 @@ function DocumentView({
   const signing = useSignatureStep(workspaceId, "controlled_document");
   const [deleting, setDeleting] = useState(false);
   const [retiring, setRetiring] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [copying, setCopying] = useState(false);
 
   const pending = document.revisions.find((row) => isPending(row.status));
   const past = document.revisions.filter((row) => row !== pending);
@@ -191,6 +202,7 @@ function DocumentView({
   };
 
   const mayRetire = canApprove && document.state === "effective" && !pending;
+  const mayReview = canApprove && document.state === "effective";
   const mayDelete = canDelete && document.mayDelete;
   const headerActions = (
     <>
@@ -209,7 +221,7 @@ function DocumentView({
           </TopBarLabel>
         </Button>
       )}
-      {(mayRetire || mayDelete) && (
+      {(mayRetire || mayDelete || mayReview || canCopy) && (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -224,6 +236,18 @@ function DocumentView({
             <Ellipsis aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52">
+            {canCopy && (
+              <DropdownMenuItem onClick={() => setCopying(true)}>
+                <Copy aria-hidden />
+                {t("quality:documents.copy.action")}
+              </DropdownMenuItem>
+            )}
+            {mayReview && (
+              <DropdownMenuItem onClick={() => setReviewing(true)}>
+                <CalendarCheck aria-hidden />
+                {t("quality:documents.review.action")}
+              </DropdownMenuItem>
+            )}
             {mayRetire && (
               <DropdownMenuItem
                 variant="destructive"
@@ -318,6 +342,13 @@ function DocumentView({
             </Alert>
           )}
 
+          {mayReview && (
+            <ReviewDueAlert
+              document={document}
+              onReview={() => setReviewing(true)}
+            />
+          )}
+
           {pending && (
             <PendingRevision
               key={pending.id}
@@ -389,6 +420,23 @@ function DocumentView({
       </WorkspaceLayout>
 
       {signing.dialog}
+      {canCopy && (
+        <CopyDocumentDialog
+          workspaceId={workspaceId}
+          document={document}
+          canCreatePages={can.canCreatePages()}
+          open={copying}
+          onOpenChange={setCopying}
+        />
+      )}
+      {mayReview && (
+        <ReviewDialog
+          workspaceId={workspaceId}
+          document={document}
+          open={reviewing}
+          onOpenChange={setReviewing}
+        />
+      )}
       <ConfirmDelete
         name={document.number}
         title={t("quality:documents.retireTitle", { number: document.number })}
@@ -429,7 +477,11 @@ function DocumentProperties({
   workspaceId: string;
   document: DocumentDetail;
   canEdit: boolean;
-  onChange: (patch: { kind?: DocumentKind; ownerId?: string | null }) => void;
+  onChange: (patch: {
+    kind?: DocumentKind;
+    ownerId?: string | null;
+    reviewIntervalMonths?: number | null;
+  }) => void;
 }) {
   const { t, i18n } = useTranslation();
   const labels = useDocumentLabels();
@@ -502,6 +554,13 @@ function DocumentProperties({
           </span>
         </PropertyRow>
       )}
+      <ReviewProperties
+        document={document}
+        canEdit={canEdit}
+        onInterval={(reviewIntervalMonths) =>
+          onChange({ reviewIntervalMonths })
+        }
+      />
     </PropertyPanel>
   );
 }
@@ -762,6 +821,7 @@ function DocumentHistory({
     revision_effective: t("quality:documents.history.revisionEffective"),
     revision_deleted: t("quality:documents.history.revisionDeleted"),
     retired: t("quality:documents.history.retired"),
+    periodic_review: t("quality:documents.history.periodicReview"),
     readers_changed: t("quality:documents.history.readersChanged"),
     link_added: t("quality:history.linkAdded"),
     link_removed: t("quality:history.linkRemoved"),
@@ -769,18 +829,30 @@ function DocumentHistory({
   const fields: Record<string, string> = {
     kind: t("quality:documents.fields.kind"),
     owner: t("quality:record.owner"),
+    ownerId: t("quality:record.owner"),
     title: t("quality:documents.fields.title"),
+    reviewIntervalMonths: t("quality:documents.review.interval"),
   };
   return (
     <RecordHistory
       workspaceId={workspaceId}
       recordType={RECORD}
       recordId={documentId}
-      describeAction={(action) => actions[action] ?? null}
-      describeField={(field) => fields[field] ?? null}
-      describeValue={(field, value) =>
-        field === "kind" ? (labels.kind[value as DocumentKind] ?? null) : null
+      describeAction={(action, changes) =>
+        action === "copied"
+          ? t("quality:documents.history.copied", {
+              number: String(changes.fromNumber ?? ""),
+            })
+          : (actions[action] ?? null)
       }
+      describeField={(field) => fields[field] ?? null}
+      describeValue={(field, value) => {
+        if (field === "kind") return labels.kind[value as DocumentKind] ?? null;
+        if (field === "reviewIntervalMonths") {
+          return t("quality:documents.review.every", { count: Number(value) });
+        }
+        return null;
+      }}
     />
   );
 }
