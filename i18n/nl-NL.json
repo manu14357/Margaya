@@ -9280,7 +9280,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Spreadsheet"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9552,15 +9552,15 @@
 				"greeting": "Goedemorgen, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Releasechecklist"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Statuspagina"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Het dagelijkse overzicht, per e-mail.",
-				"description": "Een e-mailvoorbeeld met de titel ‘Je dagelijkse overzicht’: voor de werkruimte Northwind twee taken die binnenkort vervallen en één achterstallige, twee nieuwe vermeldingen en vier ongelezen meldingen, met een knop Inbox openen."
+				"description": "Een e-mailvoorbeeld met de titel ‘Je dagelijkse overzicht’: voor de werkruimte Studio North twee taken die binnenkort vervallen en één achterstallige, twee nieuwe vermeldingen en vier ongelezen meldingen, met een knop Inbox openen."
 			},
 			"docs": {
 				"caption": "Schrijf samen, voeg met een slash een callout in en plak een taaklink voor een live chip.",

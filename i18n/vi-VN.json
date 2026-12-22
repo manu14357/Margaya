@@ -9109,7 +9109,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Bảng tính"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9381,15 +9381,15 @@
 				"greeting": "Chào buổi sáng, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Danh sách kiểm tra phát hành"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Trang trạng thái"
 					}
 				},
@@ -10717,7 +10717,7 @@
 			},
 			"digest": {
 				"caption": "Bản tóm tắt hằng ngày, gửi qua email.",
-				"description": "Bản xem trước email có tiêu đề “Bản tóm tắt hằng ngày của bạn”: với không gian làm việc Northwind, có hai công việc sắp đến hạn và một công việc quá hạn, hai lượt nhắc đến mới và bốn thông báo chưa đọc, kèm nút Mở hộp thư đến."
+				"description": "Bản xem trước email có tiêu đề “Bản tóm tắt hằng ngày của bạn”: với không gian làm việc Studio North, có hai công việc sắp đến hạn và một công việc quá hạn, hai lượt nhắc đến mới và bốn thông báo chưa đọc, kèm nút Mở hộp thư đến."
 			},
 			"docs": {
 				"caption": "Cùng nhau viết, chèn khung chú thích bằng dấu gạch chéo và dán liên kết công việc để có chip trực tiếp.",

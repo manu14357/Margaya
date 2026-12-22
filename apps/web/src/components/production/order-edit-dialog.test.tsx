@@ -32,7 +32,10 @@ vi.mock("@/components/customers/customer-picker", () => ({
   }: {
     onChange: (id: string | null, customer: { name: string } | null) => void;
   }) => (
-    <button type="button" onClick={() => onChange("c1", { name: "Northwind" })}>
+    <button
+      type="button"
+      onClick={() => onChange("c1", { name: "Studio North" })}
+    >
       pick customer
     </button>
   ),
@@ -91,7 +94,7 @@ describe("editing a work order's customer and due date kind", () => {
     fireEvent.click(screen.getByText("production:orders.edit.submit"));
     expect(m.mutate.mock.calls[0]?.[0]).toMatchObject({
       customerId: "c1",
-      customerName: "Northwind",
+      customerName: "Studio North",
       deadlineType: "soft",
     });
   });

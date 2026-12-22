@@ -9280,7 +9280,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Υπολογιστικό φύλλο"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9552,15 +9552,15 @@
 				"greeting": "Καλημέρα, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Λίστα ελέγχου έκδοσης"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Σελίδα κατάστασης"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Η ημερήσια σύνοψη, στο email σας.",
-				"description": "Προεπισκόπηση email με τίτλο «Η ημερήσια σύνοψή σας»: για τον χώρο εργασίας Northwind, δύο εργασίες που λήγουν σύντομα και μία εκπρόθεσμη, δύο νέες αναφορές και τέσσερις μη αναγνωσμένες ειδοποιήσεις, με ένα κουμπί Άνοιγμα εισερχομένων."
+				"description": "Προεπισκόπηση email με τίτλο «Η ημερήσια σύνοψή σας»: για τον χώρο εργασίας Studio North, δύο εργασίες που λήγουν σύντομα και μία εκπρόθεσμη, δύο νέες αναφορές και τέσσερις μη αναγνωσμένες ειδοποιήσεις, με ένα κουμπί Άνοιγμα εισερχομένων."
 			},
 			"docs": {
 				"caption": "Γράψτε μαζί, εισαγάγετε ένα πλαίσιο επισήμανσης με κάθετο και επικολλήστε έναν σύνδεσμο εργασίας για να πάρετε ένα ζωντανό σήμα.",

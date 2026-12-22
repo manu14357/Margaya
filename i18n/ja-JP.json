@@ -9109,7 +9109,7 @@
 					"gantt": "ガント",
 					"spreadsheet": "スプレッドシート"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "バックログ",
@@ -9381,15 +9381,15 @@
 				"greeting": "おはようございます、{{name}} さん",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "リリースチェックリスト"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "ステージング"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "ステータスページ"
 					}
 				},
@@ -10717,7 +10717,7 @@
 			},
 			"digest": {
 				"caption": "毎日のダイジェストをメールで。",
-				"description": "「デイリーダイジェスト」という件名のメールのプレビュー: Northwind ワークスペースについて、期限が近いタスク 2 件と期限超過 1 件、新しいメンション 2 件、未読通知 4 件が表示され、「受信トレイを開く」ボタンが付いています。"
+				"description": "「デイリーダイジェスト」という件名のメールのプレビュー: Studio North ワークスペースについて、期限が近いタスク 2 件と期限超過 1 件、新しいメンション 2 件、未読通知 4 件が表示され、「受信トレイを開く」ボタンが付いています。"
 			},
 			"docs": {
 				"caption": "一緒に書いて、スラッシュでコールアウトを挿入し、タスクのリンクを貼ればライブチップに。",

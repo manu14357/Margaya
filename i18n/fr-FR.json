@@ -9453,7 +9453,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Tableur"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9725,15 +9725,15 @@
 				"greeting": "Bonjour, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Checklist de release"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Préproduction"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Page de statut"
 					}
 				},
@@ -11061,7 +11061,7 @@
 			},
 			"digest": {
 				"caption": "Le résumé quotidien, par e-mail.",
-				"description": "Un aperçu d'e-mail intitulé « Votre résumé quotidien » : pour l'espace de travail Northwind, deux tâches bientôt dues et une en retard, deux nouvelles mentions et quatre notifications non lues, avec un bouton Ouvrir la boîte de réception."
+				"description": "Un aperçu d'e-mail intitulé « Votre résumé quotidien » : pour l'espace de travail Studio North, deux tâches bientôt dues et une en retard, deux nouvelles mentions et quatre notifications non lues, avec un bouton Ouvrir la boîte de réception."
 			},
 			"docs": {
 				"caption": "Écrivez à plusieurs, insérez un encadré avec une barre oblique et collez un lien de tâche pour obtenir une puce dynamique.",

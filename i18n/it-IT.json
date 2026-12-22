@@ -9453,7 +9453,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Foglio di calcolo"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9725,15 +9725,15 @@
 				"greeting": "Buongiorno, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Checklist di rilascio"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Pagina di stato"
 					}
 				},
@@ -11061,7 +11061,7 @@
 			},
 			"digest": {
 				"caption": "Il riepilogo giornaliero, via email.",
-				"description": "L'anteprima di un'email intitolata «Il tuo riepilogo giornaliero»: per il workspace Northwind, due attività in scadenza e una in ritardo, due nuove menzioni e quattro notifiche non lette, con un pulsante Apri posta in arrivo."
+				"description": "L'anteprima di un'email intitolata «Il tuo riepilogo giornaliero»: per il workspace Studio North, due attività in scadenza e una in ritardo, due nuove menzioni e quattro notifiche non lette, con un pulsante Apri posta in arrivo."
 			},
 			"docs": {
 				"caption": "Scrivi in team, inserisci un riquadro con una barra e incolla il link di un'attività per avere un chip sempre aggiornato.",

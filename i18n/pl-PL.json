@@ -9626,7 +9626,7 @@
 					"gantt": "Wykres Gantta",
 					"spreadsheet": "Arkusz"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9898,15 +9898,15 @@
 				"greeting": "Dzień dobry, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Lista kontrolna wydania"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Strona statusu"
 					}
 				},
@@ -11234,7 +11234,7 @@
 			},
 			"digest": {
 				"caption": "Codzienne podsumowanie prosto na e-mail.",
-				"description": "Podgląd e-maila zatytułowanego „Twoje codzienne podsumowanie”: dla obszaru roboczego Northwind dwa zadania z bliskim terminem i jedno po terminie, dwie nowe wzmianki i cztery nieprzeczytane powiadomienia oraz przycisk Otwórz skrzynkę."
+				"description": "Podgląd e-maila zatytułowanego „Twoje codzienne podsumowanie”: dla obszaru roboczego Studio North dwa zadania z bliskim terminem i jedno po terminie, dwie nowe wzmianki i cztery nieprzeczytane powiadomienia oraz przycisk Otwórz skrzynkę."
 			},
 			"docs": {
 				"caption": "Piszcie razem, wstaw wyróżnienie ukośnikiem i wklej link do zadania, by dostać żywy chip.",

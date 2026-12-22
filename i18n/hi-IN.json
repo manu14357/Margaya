@@ -9280,7 +9280,7 @@
 					"gantt": "गैंट",
 					"spreadsheet": "स्प्रेडशीट"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "बैकलॉग",
@@ -9552,15 +9552,15 @@
 				"greeting": "सुप्रभात, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "रिलीज़ चेकलिस्ट"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "स्टेजिंग"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "स्टेटस पेज"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "रोज़ का सारांश, ईमेल पर।",
-				"description": "“आपका दैनिक सारांश” शीर्षक वाला ईमेल प्रीव्यू: Northwind वर्कस्पेस के लिए, जल्द नियत दो कार्य और एक समय-सीमा पार कार्य, दो नए उल्लेख और चार अपठित सूचनाएँ, साथ में इनबॉक्स खोलें बटन।"
+				"description": "“आपका दैनिक सारांश” शीर्षक वाला ईमेल प्रीव्यू: Studio North वर्कस्पेस के लिए, जल्द नियत दो कार्य और एक समय-सीमा पार कार्य, दो नए उल्लेख और चार अपठित सूचनाएँ, साथ में इनबॉक्स खोलें बटन।"
 			},
 			"docs": {
 				"caption": "साथ मिलकर लिखें, स्लैश से कॉलआउट डालें, और कार्य का लिंक पेस्ट करके लाइव चिप पाएँ।",

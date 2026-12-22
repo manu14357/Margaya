@@ -12,7 +12,7 @@ const facts = {
     scrapped: "0",
     received: "4",
     reference: null,
-    customer: "=Northwind",
+    customer: "=Studio North",
     startedAt: "2026-12-01T08:00:00.000Z",
     completedAt: null,
   },
@@ -90,7 +90,7 @@ const labels = {
   inspection: (outcome: string | null) => (outcome ? "Passed" : "Open"),
   yes: "Yes",
   no: "No",
-} as Parameters<typeof recordCsv>[1];
+} as unknown as Parameters<typeof recordCsv>[1];
 
 describe("a production record as CSV", () => {
   it("has one row per fact, names instead of ids, and no formulas", () => {
@@ -103,7 +103,9 @@ describe("a production record as CSV", () => {
     expect(lines).toContain('"#order","","~item","IT-1 A Frame","","",""');
     expect(lines).toContain('"#order","","~quantity","4 EA","","",""');
     // A customer typed as a formula stays text.
-    expect(lines).toContain('"#order","","~customer","\'=Northwind","","",""');
+    expect(lines).toContain(
+      '"#order","","~customer","\'=Studio North","","",""',
+    );
     expect(lines).toContain(
       '"#operation","Weld","Welding cell","4 / 4","","Quinn Ashford","2026-12-01T09:00:00.000Z"',
     );

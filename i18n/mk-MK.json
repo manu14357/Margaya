@@ -9280,7 +9280,7 @@
 					"gantt": "Гант",
 					"spreadsheet": "Табела"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Беклог",
@@ -9552,15 +9552,15 @@
 				"greeting": "Добро утро, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Листа за издание"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Тест-околина"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Страница за статус"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Дневниот преглед, по е-пошта.",
-				"description": "Преглед на е-порака со наслов „Твојот дневен преглед“: за работниот простор Northwind, две задачи со близок рок и една задоцнета, две нови спомнувања и четири непрочитани известувања, со копче Отвори го приемното сандаче."
+				"description": "Преглед на е-порака со наслов „Твојот дневен преглед“: за работниот простор Studio North, две задачи со близок рок и една задоцнета, две нови спомнувања и четири непрочитани известувања, со копче Отвори го приемното сандаче."
 			},
 			"docs": {
 				"caption": "Пишувајте заедно, вметни истакнат блок со коса црта и залепи линк до задача за да добиеш жива ознака.",

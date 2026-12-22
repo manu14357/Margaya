@@ -9109,7 +9109,7 @@
 					"gantt": "甘特图",
 					"spreadsheet": "电子表格"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "待办池",
@@ -9381,15 +9381,15 @@
 				"greeting": "早上好，{{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "发布检查清单"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "预发布环境"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "状态页"
 					}
 				},
@@ -10717,7 +10717,7 @@
 			},
 			"digest": {
 				"caption": "每日摘要，通过邮件送达。",
-				"description": "一封标题为“你的每日摘要”的邮件预览：Northwind 工作区中有两个即将到期和一个已逾期的任务、两条新提及和四条未读通知，并附有“打开收件箱”按钮。"
+				"description": "一封标题为“你的每日摘要”的邮件预览：Studio North 工作区中有两个即将到期和一个已逾期的任务、两条新提及和四条未读通知，并附有“打开收件箱”按钮。"
 			},
 			"docs": {
 				"caption": "多人协作撰写，用斜杠插入标注，粘贴任务链接即可生成实时标记。",

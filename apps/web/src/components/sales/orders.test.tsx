@@ -272,7 +272,12 @@ const order = (over: Partial<SalesOrder> = {}): SalesOrder =>
     id: "so1",
     number: "SO-00001",
     status: "partly_shipped",
-    customer: { id: "c1", name: "Northwind", number: "C-1", status: "active" },
+    customer: {
+      id: "c1",
+      name: "Studio North",
+      number: "C-1",
+      status: "active",
+    },
     contact: null,
     quote: null,
     customerPo: "PO-9",
@@ -327,7 +332,7 @@ const summary = (over: Partial<SalesOrderSummary> = {}): SalesOrderSummary =>
     id: "so1",
     number: "SO-00001",
     status: "partly_shipped",
-    customer: { id: "c1", name: "Northwind" },
+    customer: { id: "c1", name: "Studio North" },
     customerPo: "PO-9",
     owner: null,
     orderDate: "2026-12-01",
@@ -526,7 +531,7 @@ describe("the list", () => {
       total: rows.length,
     });
     show(<OrdersTab workspaceId="w1" search={{}} onSearchChange={vi.fn()} />);
-    await screen.findByText("Northwind");
+    await screen.findByText("Studio North");
   };
 
   it("shows what is late and how much shipped", async () => {
@@ -571,7 +576,7 @@ describe("the order page", () => {
   const open = async (value: SalesOrder) => {
     m.orders.getSalesOrder.mockResolvedValue(value);
     show(<SalesOrderPage workspaceId="w1" orderId="so1" search={{}} />);
-    await screen.findByText("Northwind");
+    await screen.findByText("Studio North");
     return {
       primary: () => screen.getByTestId("primary").textContent,
       more: () => screen.getByTestId("more").textContent,
@@ -869,7 +874,7 @@ describe("the dashboard", () => {
         {
           id: "l1",
           order: { id: "so1", number: "SO-1" },
-          customer: { id: "c1", name: "Northwind" },
+          customer: { id: "c1", name: "Studio North" },
           ownerName: null,
           item: "BOLT",
           description: "Bolt",
@@ -884,7 +889,7 @@ describe("the dashboard", () => {
           id: "so9",
           number: "SO-9",
           status: "draft",
-          customer: { id: "c1", name: "Northwind" },
+          customer: { id: "c1", name: "Studio North" },
           promisedDate: null,
           createdAt: "2026-12-11T10:00:00.000Z",
         },
@@ -996,7 +1001,7 @@ describe("the customer's page", () => {
         email: null,
         website: null,
       },
-      customerName: "Northwind",
+      customerName: "Studio North",
       number: "SO-00001",
       status: "partly_shipped",
       customerPo: "PO-9",
@@ -1083,7 +1088,7 @@ describe("demand on an item", () => {
           id: "so1",
           number: "SO-1",
           status: "open",
-          customerName: "Northwind",
+          customerName: "Studio North",
           quantity: "6",
           dueDate: "2026-12-10",
           late: true,
@@ -1092,7 +1097,7 @@ describe("demand on an item", () => {
       more: 2,
     });
     show(<SalesDemandSection workspaceId="w1" itemId="i1" unitCode="EA" />);
-    await screen.findByText("Northwind");
+    await screen.findByText("Studio North");
     expect(document.body.textContent).toContain(
       'sales:orders.demand.more {"count":2}',
     );

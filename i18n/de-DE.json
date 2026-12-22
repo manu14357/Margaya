@@ -9280,7 +9280,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Tabelle"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9552,15 +9552,15 @@
 				"greeting": "Guten Morgen, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Release-Checkliste"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Statusseite"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Die tägliche Zusammenfassung per E-Mail.",
-				"description": "Eine E-Mail-Vorschau mit dem Titel „Deine tägliche Zusammenfassung“: für den Workspace Northwind zwei bald fällige und eine überfällige Aufgabe, zwei neue Erwähnungen und vier ungelesene Benachrichtigungen, dazu ein Button „Posteingang öffnen“."
+				"description": "Eine E-Mail-Vorschau mit dem Titel „Deine tägliche Zusammenfassung“: für den Workspace Studio North zwei bald fällige und eine überfällige Aufgabe, zwei neue Erwähnungen und vier ungelesene Benachrichtigungen, dazu ein Button „Posteingang öffnen“."
 			},
 			"docs": {
 				"caption": "Gemeinsam schreiben, per Slash eine Hinweisbox einfügen und einen Aufgabenlink als Live-Chip einfügen.",

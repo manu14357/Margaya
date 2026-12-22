@@ -9109,7 +9109,7 @@
 					"gantt": "간트",
 					"spreadsheet": "스프레드시트"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "백로그",
@@ -9381,15 +9381,15 @@
 				"greeting": "좋은 아침이에요, {{name}} 님",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "릴리스 체크리스트"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "스테이징"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "상태 페이지"
 					}
 				},
@@ -10717,7 +10717,7 @@
 			},
 			"digest": {
 				"caption": "일일 요약을 이메일로 받아 보세요.",
-				"description": "“일일 요약” 제목의 이메일 미리 보기: Northwind 워크스페이스의 마감 임박 작업 2개와 기한 초과 작업 1개, 새 멘션 2개, 읽지 않은 알림 4개가 표시되고, 받은 편지함 열기 버튼이 있습니다."
+				"description": "“일일 요약” 제목의 이메일 미리 보기: Studio North 워크스페이스의 마감 임박 작업 2개와 기한 초과 작업 1개, 새 멘션 2개, 읽지 않은 알림 4개가 표시되고, 받은 편지함 열기 버튼이 있습니다."
 			},
 			"docs": {
 				"caption": "함께 쓰고, 슬래시로 콜아웃을 넣고, 작업 링크를 붙여 넣으면 실시간 칩이 됩니다.",

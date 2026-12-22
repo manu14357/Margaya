@@ -9670,7 +9670,7 @@
 					"gantt": "Гант",
 					"spreadsheet": "Таблица"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Бэклог",
@@ -9942,15 +9942,15 @@
 				"greeting": "Доброе утро, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Чек-лист релиза"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Стейджинг"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Страница статуса"
 					}
 				},
@@ -11278,7 +11278,7 @@
 			},
 			"digest": {
 				"caption": "Ежедневная сводка — прямо на почту.",
-				"description": "Предпросмотр письма «Ваша ежедневная сводка»: для рабочей области Northwind — две задачи со скорым сроком и одна просроченная, два новых упоминания и четыре непрочитанных уведомления, а также кнопка «Открыть входящие»."
+				"description": "Предпросмотр письма «Ваша ежедневная сводка»: для рабочей области Studio North — две задачи со скорым сроком и одна просроченная, два новых упоминания и четыре непрочитанных уведомления, а также кнопка «Открыть входящие»."
 			},
 			"docs": {
 				"caption": "Пишите вместе, вставляйте выноску через слеш и вставляйте ссылку на задачу, чтобы получить живой чип.",

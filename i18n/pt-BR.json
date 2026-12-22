@@ -9453,7 +9453,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Planilha"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9725,15 +9725,15 @@
 				"greeting": "Bom dia, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Checklist de lançamento"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Página de status"
 					}
 				},
@@ -11061,7 +11061,7 @@
 			},
 			"digest": {
 				"caption": "O resumo diário, por e-mail.",
-				"description": "Prévia de um e-mail intitulado “Seu resumo diário”: para o espaço de trabalho Northwind, duas tarefas vencendo em breve e uma atrasada, duas novas menções e quatro notificações não lidas, com um botão Abrir caixa de entrada."
+				"description": "Prévia de um e-mail intitulado “Seu resumo diário”: para o espaço de trabalho Studio North, duas tarefas vencendo em breve e uma atrasada, duas novas menções e quatro notificações não lidas, com um botão Abrir caixa de entrada."
 			},
 			"docs": {
 				"caption": "Escreva em equipe, insira um destaque com uma barra e cole o link de uma tarefa para ganhar um chip ao vivo.",

@@ -9109,7 +9109,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Spreadsheet"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9381,15 +9381,15 @@
 				"greeting": "Selamat pagi, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Daftar periksa rilis"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Halaman status"
 					}
 				},
@@ -10717,7 +10717,7 @@
 			},
 			"digest": {
 				"caption": "Ringkasan harian, langsung ke email Anda.",
-				"description": "Pratinjau email berjudul “Ringkasan harian Anda”: untuk ruang kerja Northwind, dua tugas segera jatuh tempo dan satu terlambat, dua sebutan baru, dan empat notifikasi belum dibaca, dengan tombol Buka kotak masuk."
+				"description": "Pratinjau email berjudul “Ringkasan harian Anda”: untuk ruang kerja Studio North, dua tugas segera jatuh tempo dan satu terlambat, dua sebutan baru, dan empat notifikasi belum dibaca, dengan tombol Buka kotak masuk."
 			},
 			"docs": {
 				"caption": "Menulis bersama, sisipkan callout dengan garis miring, dan tempel tautan tugas untuk mendapatkan chip langsung.",

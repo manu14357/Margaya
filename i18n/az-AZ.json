@@ -9280,7 +9280,7 @@
 					"gantt": "Qant",
 					"spreadsheet": "Cədvəl"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9552,15 +9552,15 @@
 				"greeting": "Sabahınız xeyir, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Buraxılış yoxlama siyahısı"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Test mühiti"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Status səhifəsi"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Gündəlik xülasə, e-poçtla.",
-				"description": "“Gündəlik xülasəniz” başlıqlı e-poçt önizləməsi: Northwind iş sahəsi üçün müddəti yaxınlaşan iki və vaxtı keçmiş bir tapşırıq, iki yeni xatırlatma və dörd oxunmamış bildiriş, Gələnləri aç düyməsi ilə."
+				"description": "“Gündəlik xülasəniz” başlıqlı e-poçt önizləməsi: Studio North iş sahəsi üçün müddəti yaxınlaşan iki və vaxtı keçmiş bir tapşırıq, iki yeni xatırlatma və dörd oxunmamış bildiriş, Gələnləri aç düyməsi ilə."
 			},
 			"docs": {
 				"caption": "Birlikdə yazın, slash ilə vurğu bloku əlavə edin və canlı nişan üçün tapşırıq linkini yapışdırın.",

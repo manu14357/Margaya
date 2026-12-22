@@ -9385,7 +9385,7 @@
 			},
 			"digest": {
 				"caption": "The daily digest, by email.",
-				"description": "An email preview titled “Your daily digest”: for the Northwind workspace, two tasks due soon and one overdue, two new mentions and four unread notifications, with an Open inbox button."
+				"description": "An email preview titled “Your daily digest”: for the Studio North workspace, two tasks due soon and one overdue, two new mentions and four unread notifications, with an Open inbox button."
 			},
 			"docs": {
 				"caption": "Write together, insert a callout with a slash, and paste a task link to get a live chip.",
@@ -9448,7 +9448,7 @@
 				"yourTurn": "Your turn: click around."
 			},
 			"shell": {
-				"workspace": "Northwind",
+				"workspace": "Studio North",
 				"rail": {
 					"home": "Home",
 					"inbox": "Inbox",
@@ -9919,15 +9919,15 @@
 				"links": {
 					"release": {
 						"label": "Release checklist",
-						"host": "docs.northwind.dev"
+						"host": "docs.studionorth.example"
 					},
 					"status": {
 						"label": "Status page",
-						"host": "status.northwind.dev"
+						"host": "status.studionorth.example"
 					},
 					"staging": {
 						"label": "Staging",
-						"host": "staging.northwind.dev"
+						"host": "staging.studionorth.example"
 					}
 				},
 				"recents": "Recents",

@@ -9280,7 +9280,7 @@
 					"gantt": "Gantt",
 					"spreadsheet": "Tablo"
 				},
-				"workspace": "Northwind"
+				"workspace": "Studio North"
 			},
 			"statuses": {
 				"backlog": "Backlog",
@@ -9552,15 +9552,15 @@
 				"greeting": "Günaydın, {{name}}",
 				"links": {
 					"release": {
-						"host": "docs.northwind.dev",
+						"host": "docs.studionorth.example",
 						"label": "Sürüm kontrol listesi"
 					},
 					"staging": {
-						"host": "staging.northwind.dev",
+						"host": "staging.studionorth.example",
 						"label": "Staging"
 					},
 					"status": {
-						"host": "status.northwind.dev",
+						"host": "status.studionorth.example",
 						"label": "Durum sayfası"
 					}
 				},
@@ -10888,7 +10888,7 @@
 			},
 			"digest": {
 				"caption": "Günlük özet, e-postanızda.",
-				"description": "“Günlük özetiniz” başlıklı bir e-posta önizlemesi: Northwind çalışma alanı için bitişi yaklaşan iki görev ve bir gecikmiş görev, iki yeni bahsetme ve dört okunmamış bildirim, bir de Gelen kutusunu aç düğmesi."
+				"description": "“Günlük özetiniz” başlıklı bir e-posta önizlemesi: Studio North çalışma alanı için bitişi yaklaşan iki görev ve bir gecikmiş görev, iki yeni bahsetme ve dört okunmamış bildirim, bir de Gelen kutusunu aç düğmesi."
 			},
 			"docs": {
 				"caption": "Birlikte yazın, eğik çizgiyle bilgi kutusu ekleyin ve canlı bir çip için görev bağlantısı yapıştırın.",
