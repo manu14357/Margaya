@@ -265,6 +265,9 @@ describe("agent rights", () => {
       "read_project",
       "read_page",
       "search_workspace",
+      "find_records",
+      "read_record",
+      "ask_planning",
       "ask_person",
     ]);
     const [step] = toolSteps(result);

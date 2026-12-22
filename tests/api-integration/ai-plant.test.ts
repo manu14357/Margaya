@@ -90,6 +90,8 @@ async function scene() {
         projectId,
         taskId,
         number: `NCR-${taskId.slice(-6)}`,
+        // Not the database clock: it can run ahead of the period asked for.
+        createdAt: ago(60_000),
       })
       .returning();
     if (!row) throw new Error("No NCR");
