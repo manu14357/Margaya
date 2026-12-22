@@ -6,12 +6,12 @@ import db from "../database";
 import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
-  taskTable,
   workOrderTable,
 } from "../database/schema";
 import { requireInventoryApp } from "../inventory/platform";
 import { stockViewer } from "../inventory-count/access";
 import { refusedMove } from "../inventory-count/floor";
+import { assertDocumentProject } from "../inventory-document/project-access";
 import { getDocument } from "../inventory-document/queries";
 import { documentSchema } from "../inventory-document/response";
 import {
@@ -211,24 +211,12 @@ async function view(c: Context, documentId: string) {
  * stock: the route's guard only knew the workspace role.
  */
 async function assertMayPick(c: Context, documentId: string) {
-  const { taskId } = await findPickingList(
+  const document = await findPickingList(
     callerOf(c).workspaceId,
     documentId,
     await requestHiddenProjectIds(c),
   );
-  if (!taskId) return;
-  const [task] = await db
-    .select({ projectId: taskTable.projectId })
-    .from(taskTable)
-    .where(eq(taskTable.id, taskId))
-    .limit(1);
-  if (!task) return;
-  await assertProjectPermission(
-    c,
-    task.projectId,
-    { stock: ["move"] },
-    { notFound: PICKING_NOT_FOUND, forbidden: "Insufficient permissions" },
-  );
+  await assertDocumentProject(c, document, ["move"], PICKING_NOT_FOUND);
 }
 
 /** A refused pick says what the place holds only to someone who may know. */

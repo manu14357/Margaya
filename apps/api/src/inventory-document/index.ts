@@ -20,6 +20,7 @@ import {
 import { isProductionAppOn } from "../production/platform";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { isPurchasingAppOn } from "../purchasing/platform";
+import { TASK_NOT_FOUND } from "../record-link/service";
 import { isSalesAppOn } from "../sales/platform";
 import { isServiceAppOn } from "../service/platform";
 import { preflightResponses } from "../utils/posting";
@@ -50,6 +51,7 @@ import {
   postDocument,
   voidDocument,
 } from "./post";
+import { assertDocumentProject } from "./project-access";
 import { adjustmentsNeedApproval, getDocument, listDocuments } from "./queries";
 import { quickAdjust, quickMove } from "./quick";
 import {
@@ -207,16 +209,44 @@ const callerOf = (c: Context) => ({
   userId: c.get("userId") as string,
 });
 
+async function documentOf(c: Context, documentId: string) {
+  const document = await findDocument(db, callerOf(c).workspaceId, documentId);
+  if (!document) throw new HTTPException(404, { message: DOCUMENT_NOT_FOUND });
+  return document;
+}
+
 /**
  * The right a write needs depends on the document's kind, which never
  * changes, so it is checked here, before the write takes its lock.
  */
 async function assertMayWrite(c: Context, documentId: string) {
-  const document = await findDocument(db, callerOf(c).workspaceId, documentId);
-  if (!document) throw new HTTPException(404, { message: DOCUMENT_NOT_FOUND });
+  const document = await documentOf(c, documentId);
   if (!mayWrite(document.kind, await rightsOf(c))) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
   }
+  await assertDocumentProject(
+    c,
+    document,
+    [document.kind === "adjustment" ? "adjust" : "move"],
+    DOCUMENT_NOT_FOUND,
+  );
+}
+
+/**
+ * For the writes whose route already asked the workspace role for `rights`:
+ * the same rights in the project the document belongs to.
+ */
+async function assertMayInProject(
+  c: Context,
+  documentId: string,
+  ...rights: (keyof DocumentRights)[]
+) {
+  await assertDocumentProject(
+    c,
+    await documentOf(c, documentId),
+    rights,
+    DOCUMENT_NOT_FOUND,
+  );
 }
 
 async function view(c: Context, documentId: string) {
@@ -855,6 +885,19 @@ const inventoryDocument = apiRouter<Variables>()
     if (!mayWrite(body.kind, await rightsOf(c))) {
       throw new HTTPException(403, { message: "Insufficient permissions" });
     }
+    if (body.taskId) {
+      await assertDocumentProject(
+        c,
+        {
+          workspaceId: callerOf(c).workspaceId,
+          taskId: body.taskId,
+          sourceType: null,
+          sourceId: null,
+        },
+        [body.kind === "adjustment" ? "adjust" : "move"],
+        TASK_NOT_FOUND,
+      );
+    }
     const { documentId } = await createDraft({
       ...body,
       ...callerOf(c),
@@ -911,6 +954,7 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(submitRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "adjust");
     await submitDocument({
       ...c.req.valid("json"),
       ...callerOf(c),
@@ -920,16 +964,19 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(withdrawRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "adjust");
     await withdrawDocument({ ...callerOf(c), documentId });
     return c.json(await view(c, documentId), 200);
   })
   .openapi(voidRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "adjust");
     await voidDocument({ ...c.req.valid("json"), ...callerOf(c), documentId });
     return c.json(await view(c, documentId), 200);
   })
   .openapi(correctRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "adjust");
     await correctLine({
       ...c.req.valid("json"),
       ...callerOf(c),
@@ -940,6 +987,7 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(pickRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await pickLine({
       ...c.req.valid("json"),
       ...callerOf(c),
@@ -950,16 +998,19 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(undoRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await undoLine({ ...callerOf(c), documentId, lineId });
     return c.json(await view(c, documentId), 200);
   })
   .openapi(finishRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await finishTransfer({ ...callerOf(c), documentId });
     return c.json(await view(c, documentId), 200);
   })
   .openapi(receiveRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await receiveTransfer({
       ...c.req.valid("json"),
       ...callerOf(c),
@@ -974,11 +1025,18 @@ const inventoryDocument = apiRouter<Variables>()
     if (body.outcome === "lost" && !(await rightsOf(c)).adjust) {
       throw new HTTPException(403, { message: "Insufficient permissions" });
     }
+    await assertMayInProject(
+      c,
+      documentId,
+      "move",
+      ...(body.outcome === "lost" ? (["adjust"] as const) : []),
+    );
     await closeTransit({ ...body, ...callerOf(c), documentId });
     return c.json(await view(c, documentId), 200);
   })
   .openapi(inspectRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await decideInspection({
       ...c.req.valid("json"),
       ...callerOf(c),
@@ -990,6 +1048,7 @@ const inventoryDocument = apiRouter<Variables>()
   .openapi(startInspectionRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
     const caller = callerOf(c);
+    await assertMayInProject(c, documentId, "move");
     await startInspection({
       ...caller,
       documentId,
@@ -1010,6 +1069,7 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(lineIssueRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     return c.json(
       await openLineIssue({
         ...c.req.valid("json"),
@@ -1024,6 +1084,7 @@ const inventoryDocument = apiRouter<Variables>()
   })
   .openapi(putAwayRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayInProject(c, documentId, "move");
     await putAway({ ...c.req.valid("json"), ...callerOf(c), documentId });
     return c.json(await view(c, documentId), 200);
   })

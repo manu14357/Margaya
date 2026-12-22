@@ -2,9 +2,13 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  inventoryDocumentLineTable,
+  inventoryDocumentTable,
   itemTable,
   projectMemberTable,
+  purchaseOrderTable,
   siteTable,
+  supplierTable,
   taskItemTable,
   unitTable,
   workOrderTable,
@@ -148,6 +152,7 @@ async function scene() {
     stranger,
     workspaceId,
     itemId,
+    siteId,
     shelf,
     line,
     request,
@@ -382,6 +387,222 @@ describe("picking lists", () => {
     // Past the rights: this order has no site to pick at.
     await joins("member");
     expect(await make(ordered)).toBe(422);
+  });
+
+  describe("through the stock document routes", () => {
+    async function lead(s: Awaited<ReturnType<typeof scene>>) {
+      await db.insert(workspaceRoleTable).values(
+        [
+          { role: "stock lead", stock: ["read", "move", "adjust"] },
+          { role: "stock mover", stock: ["read", "move"] },
+        ].map(({ role, stock }) => ({
+          workspaceId: s.workspaceId,
+          role,
+          permission: JSON.stringify({
+            project: ["read"],
+            task: ["read"],
+            stock,
+          }),
+        })),
+      );
+      return addWorkspaceMember(s.workspaceId, "stock lead");
+    }
+    const projectOf = async (taskId: string) => {
+      const [task] = await db
+        .select({ projectId: schema.taskTable.projectId })
+        .from(schema.taskTable)
+        .where(eq(schema.taskTable.id, taskId));
+      return task?.projectId ?? "";
+    };
+    const joins = async (user: User, projectId: string, role: string) => {
+      await db
+        .insert(projectMemberTable)
+        .values({ projectId, userId: user.id, role })
+        .onConflictDoUpdate({
+          target: [projectMemberTable.projectId, projectMemberTable.userId],
+          set: { role },
+        });
+    };
+
+    it("keeps every write of a hidden project's list out, and to the project role", async () => {
+      const s = await scene();
+      const user = await lead(s);
+      const taskId = await s.task("4", true);
+      const { documentId } = await s.ok(s.owner, "POST", "/picking-lists", {
+        taskId,
+        toBinId: s.line,
+      });
+      const path = `/documents/${documentId}`;
+      const before = await s.ok(s.owner, "GET", path);
+      const line = `${path}/lines/${before.lines[0].id}`;
+      const writes: [string, string, unknown?][] = [
+        ["PATCH", path, { notes: "Mine now" }],
+        [
+          "POST",
+          `${path}/lines`,
+          { lines: [{ itemId: s.itemId, quantity: "1" }] },
+        ],
+        ["PATCH", line, { quantity: "1" }],
+        ["DELETE", line],
+        ["POST", `${path}/post`, {}],
+        ["POST", `${path}/submit`, {}],
+        ["POST", `${path}/withdraw`],
+        ["POST", `${path}/void`, { reason: "Not needed" }],
+        ["POST", `${line}/correct`, { quantity: "0", note: "Wrong" }],
+        ["POST", `${line}/pick`, {}],
+        ["POST", `${line}/undo`],
+        ["POST", `${path}/finish`],
+        ["POST", `${path}/receive`, {}],
+        ["POST", `${path}/close-transit`, { outcome: "returned" }],
+        ["POST", `${path}/close-transit`, { outcome: "lost", note: "Gone" }],
+        ["POST", `${line}/inspection`, { result: "passed" }],
+        ["POST", `${line}/inspection-run`],
+        [
+          "POST",
+          `${path}/put-away`,
+          {
+            lines: [
+              { lineId: before.lines[0].id, quantity: "1", toBinId: s.line },
+            ],
+          },
+        ],
+        ["DELETE", path],
+      ];
+      const answers = async () => {
+        const out: Record<string, number> = {};
+        for (const [method, route, body] of writes) {
+          const name = `${method} ${route.replace(line, "line").replace(path, "document")} ${JSON.stringify(body)}`;
+          out[name] = (await s.request(user, method, route, body)).status;
+        }
+        return out;
+      };
+      const all = (status: number) => (found: Record<string, number>) =>
+        expect(
+          Object.entries(found).filter(([, answer]) => answer !== status),
+        ).toEqual([]);
+      all(404)(await answers());
+      const projectId = await projectOf(taskId);
+      await joins(user, projectId, "viewer");
+      all(403)(await answers());
+      // Nothing of it was done.
+      const after = await s.ok(s.owner, "GET", path);
+      expect(after).toMatchObject({ status: "draft", notes: before.notes });
+      expect(after.lines).toHaveLength(1);
+
+      // A role that moves stock there picks, but takes nothing off the books.
+      await joins(user, projectId, "stock mover");
+      await s.ok(user, "PATCH", path, { notes: "By the door" });
+      await s.ok(user, "POST", `${line}/pick`, { quantity: "3" });
+      await s.ok(user, "POST", `${line}/undo`);
+      await s.ok(user, "POST", `${line}/pick`, {});
+      await s.ok(user, "POST", `${path}/finish`);
+      const reason = { reason: "Not needed" };
+      expect(
+        (await s.request(user, "POST", `${path}/void`, reason)).status,
+      ).toBe(403);
+      await joins(user, projectId, "stock lead");
+      await s.ok(user, "POST", `${path}/void`, reason);
+    });
+
+    it("does the same for what a work order made or used", async () => {
+      const s = await scene();
+      const user = await lead(s);
+      const taskId = await s.task("2", true);
+      const projectId = await projectOf(taskId);
+      const [order] = await db
+        .insert(workOrderTable)
+        .values({
+          workspaceId: s.workspaceId,
+          number: "WO-1",
+          taskId,
+          itemId: s.itemId,
+          status: "released",
+          quantity: "2",
+        })
+        .returning();
+      const [supplier] = await db
+        .insert(supplierTable)
+        .values({
+          workspaceId: s.workspaceId,
+          number: "SU-1",
+          name: "Bolts Ltd",
+          currency: "USD",
+        })
+        .returning();
+      const [purchase] = await db
+        .insert(purchaseOrderTable)
+        .values({
+          workspaceId: s.workspaceId,
+          number: "PO-1",
+          supplierId: supplier?.id ?? "",
+          currency: "USD",
+          projectId,
+        })
+        .returning();
+      const draft = async (
+        kind: "issue" | "receipt",
+        sourceType: "work_order" | "purchase_order",
+        sourceId = "",
+      ) => {
+        const [row] = await db
+          .insert(inventoryDocumentTable)
+          .values({
+            workspaceId: s.workspaceId,
+            number: `D-${sourceType}`,
+            kind,
+            sourceType,
+            sourceId,
+            siteId: s.siteId,
+          })
+          .returning();
+        await db.insert(inventoryDocumentLineTable).values({
+          workspaceId: s.workspaceId,
+          documentId: row?.id ?? "",
+          itemId: s.itemId,
+          quantity: "1",
+        });
+        return `/documents/${row?.id}`;
+      };
+      const issue = await draft("issue", "work_order", order?.id);
+      const receipt = await draft("receipt", "purchase_order", purchase?.id);
+      const note = async (path: string) =>
+        (await s.request(user, "PATCH", path, { notes: "Seen" })).status;
+      expect(await note(issue)).toBe(404);
+      expect(await note(receipt)).toBe(404);
+      // A purchase order only hides with its project; its own receiving
+      // asks for no project role either.
+      await joins(user, projectId, "viewer");
+      expect(await note(issue)).toBe(403);
+      expect(await note(receipt)).toBe(200);
+      await joins(user, projectId, "stock mover");
+      expect(await note(issue)).toBe(200);
+    });
+
+    it("asks the project role for a new document that answers a task", async () => {
+      const s = await scene();
+      const user = await lead(s);
+      const taskId = await s.task("2", true);
+      const create = (body: Json) =>
+        s.request(user, "POST", "/documents", {
+          kind: "receipt",
+          siteId: s.siteId,
+          lines: [{ itemId: s.itemId, quantity: "1", toBinId: s.shelf }],
+          ...body,
+        });
+      expect((await create({ taskId })).status).toBe(404);
+      const projectId = await projectOf(taskId);
+      await joins(user, projectId, "viewer");
+      expect((await create({ taskId })).status).toBe(403);
+      await joins(user, projectId, "stock mover");
+      expect((await create({ taskId })).status).toBe(201);
+      // Without a task the workspace role alone decides.
+      const own = await create({});
+      expect(own.status, own.text).toBe(201);
+      await s.ok(user, "POST", `/documents/${own.json.id}/post`, {});
+      await s.ok(user, "POST", `/documents/${own.json.id}/void`, {
+        reason: "Twice",
+      });
+    });
   });
 
   it("needs a place for a task, and stock to pick", async () => {
