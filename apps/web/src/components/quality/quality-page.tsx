@@ -10,6 +10,7 @@ import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { ActionsTab } from "./actions-tab";
 import { AddGaugeDialog } from "./add-gauge-dialog";
 import { DashboardTab } from "./dashboard-tab";
@@ -41,6 +42,7 @@ export default function QualityPage({
   tab,
   containment,
   chart,
+  search = {},
 }: {
   workspaceId: string;
   tab?: QualityTab;
@@ -48,6 +50,8 @@ export default function QualityPage({
   containment?: "uncontained";
   /** The control chart open in the SPC tab. */
   chart?: string;
+  /** The documents list's filters in the address. */
+  search?: ModuleSearch;
 }) {
   const { t } = useTranslation();
   return (
@@ -58,6 +62,7 @@ export default function QualityPage({
         tab={tab}
         containment={containment}
         chart={chart}
+        search={search}
       />
     </AppGate>
   );
@@ -72,11 +77,13 @@ function QualityFrame({
   tab,
   containment,
   chart,
+  search,
 }: {
   workspaceId: string;
   tab?: QualityTab;
   containment?: "uncontained";
   chart?: string;
+  search: ModuleSearch;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -179,7 +186,23 @@ function QualityFrame({
         {current === "inspections" && (
           <InspectionsTab workspaceId={workspaceId} />
         )}
-        {current === "documents" && <DocumentsTab workspaceId={workspaceId} />}
+        {current === "documents" && (
+          <DocumentsTab
+            workspaceId={workspaceId}
+            search={search}
+            onSearchChange={(patch) =>
+              void navigate({
+                to: "/dashboard/workspace/$workspaceId/quality",
+                params: { workspaceId },
+                search: {
+                  ...patchModuleSearch(search, patch),
+                  tab: "documents",
+                },
+                replace: true,
+              })
+            }
+          />
+        )}
         {current === "risks" && <RisksTab workspaceId={workspaceId} />}
         {current === "suppliers" && <SuppliersTab workspaceId={workspaceId} />}
         {current === "spc" && (

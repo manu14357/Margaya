@@ -4,6 +4,18 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageActions } from "@/components/common/page-actions";
 import {
+  type BulkFieldOption,
+  BulkUpdateDialog,
+} from "@/components/list-toolkit/bulk-update-dialog";
+import {
+  type ListToolkit,
+  ListToolkitMenus,
+  SelectionBar,
+  ToolkitRow,
+  useListToolkit,
+  useRowSelection,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_DATE,
   FILTER_SELECT,
@@ -17,6 +29,7 @@ import {
   RowsSkeleton,
   ToolbarSearch,
 } from "@/components/maintenance/maintenance-common";
+import { ImportOpenOrdersButton } from "@/components/record-import/open-order-import";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,7 +39,7 @@ import {
   type OrderSummary,
 } from "@/fetchers/purchasing/orders";
 import { useExportOrders } from "@/hooks/mutations/purchasing/use-order-mutations";
-import { useOrders } from "@/hooks/queries/purchasing/use-orders";
+import { orderKeys, useOrders } from "@/hooks/queries/purchasing/use-orders";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleSearch, ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
@@ -71,6 +84,19 @@ export function orderFilters(search: ModuleSearch) {
   };
 }
 
+// What a saved view keeps: the filters, search and sort in the address.
+const VIEW_KEYS = [
+  "q",
+  "status",
+  "supplierId",
+  "itemId",
+  "projectId",
+  "siteId",
+  "from",
+  "to",
+  "sort",
+] as const;
+
 const pageOf = (search: ModuleSearch) =>
   Math.max(1, Math.floor(Number(search.page)) || 1);
 
@@ -82,8 +108,10 @@ export function OrdersTab({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const labels = useOrderStatusLabels();
-  const { canCreatePurchaseOrders, canReadSuppliers } =
+  const { canCreatePurchaseOrders, canReadSuppliers, canUpdatePurchaseOrders } =
     useWorkspacePermission();
+  const canBulk = canUpdatePurchaseOrders();
+  const [bulkOpen, setBulkOpen] = useState(false);
   // A new order needs its supplier looked up.
   const canCreate = canCreatePurchaseOrders() && canReadSuppliers();
   const [creating, setCreating] = useState(false);
@@ -112,6 +140,38 @@ export function OrdersTab({
   const orders = list.data?.orders ?? [];
   const total = list.data?.total ?? 0;
   const filtered = Object.keys(filters).length > 0;
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "purchase-orders",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "due", label: t("records:listTools.col.due") },
+      { id: "lines", label: t("records:listTools.col.lines") },
+      { id: "project", label: t("purchasing:orders.fields.project") },
+      { id: "total", label: t("records:listTools.col.total") },
+      { id: "status", label: t("purchasing:orders.fields.status") },
+    ],
+  });
+  const selection = useRowSelection(
+    orders.map((order) => order.id),
+    JSON.stringify([filters, sort, page]),
+  );
+  const bulkFields: BulkFieldOption[] = [
+    {
+      name: "buyerId",
+      label: t("purchasing:orders.fields.buyer"),
+      kind: "member",
+      clearable: true,
+    },
+    {
+      name: "requiredDate",
+      label: t("purchasing:orders.fields.requiredDate"),
+      kind: "day",
+      clearable: true,
+    },
+  ];
   const change = (patch: ModuleSearch) =>
     onSearchChange({ ...patch, page: "" });
   const clear = () => {
@@ -141,29 +201,33 @@ export function OrdersTab({
       </PageActions>
       <ListToolbar
         trailing={
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
-            title={t("purchasing:orders.list.export")}
-            loading={exportList.isPending}
-            onClick={() =>
-              exportList.mutate(filters, {
-                onSuccess: ({ truncated }) => {
-                  if (truncated) {
-                    toast.warning(t("purchasing:orders.toast.exportCut"));
-                  }
-                },
-                onError: () =>
-                  toast.error(t("purchasing:orders.toast.exportFailed")),
-              })
-            }
-          >
-            <Download aria-hidden />
-            <span className="max-sm:sr-only">
-              {t("purchasing:orders.list.export")}
-            </span>
-          </Button>
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <ImportOpenOrdersButton workspaceId={workspaceId} kind="purchase" />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
+              title={t("purchasing:orders.list.export")}
+              loading={exportList.isPending}
+              onClick={() =>
+                exportList.mutate(filters, {
+                  onSuccess: ({ truncated }) => {
+                    if (truncated) {
+                      toast.warning(t("purchasing:orders.toast.exportCut"));
+                    }
+                  },
+                  onError: () =>
+                    toast.error(t("purchasing:orders.toast.exportFailed")),
+                })
+              }
+            >
+              <Download aria-hidden />
+              <span className="max-sm:sr-only">
+                {t("purchasing:orders.list.export")}
+              </span>
+            </Button>
+          </>
         }
       >
         <ToolbarSearch
@@ -279,11 +343,27 @@ export function OrdersTab({
         )
       ) : (
         <>
+          {canBulk && (
+            <SelectionBar
+              selection={selection}
+              rowCount={orders.length}
+              onBulk={() => setBulkOpen(true)}
+            />
+          )}
           <ListRows label={t("purchasing:tabs.orders")}>
             {orders.map((order) => (
-              <li key={order.id}>
-                <OrderRow workspaceId={workspaceId} order={order} />
-              </li>
+              <ToolkitRow
+                key={order.id}
+                selection={canBulk ? selection : null}
+                id={order.id}
+                label={t("records:listTools.selectRow", { name: order.number })}
+              >
+                <OrderRow
+                  workspaceId={workspaceId}
+                  order={order}
+                  toolkit={toolkit}
+                />
+              </ToolkitRow>
             ))}
           </ListRows>
           <ListPager
@@ -295,6 +375,23 @@ export function OrdersTab({
             }
           />
         </>
+      )}
+
+      {bulkOpen && (
+        <BulkUpdateDialog
+          workspaceId={workspaceId}
+          list="purchase-orders"
+          fields={bulkFields}
+          rows={orders
+            .filter((order) => selection.isChosen(order.id))
+            .map((order) => ({
+              id: order.id,
+              label: `${order.number} · ${order.supplier.name}`,
+            }))}
+          invalidate={orderKeys.all(workspaceId)}
+          onOpenChange={setBulkOpen}
+          onDone={selection.clear}
+        />
       )}
 
       {canCreate && (
@@ -318,10 +415,13 @@ export function OrdersTab({
 function OrderRow({
   workspaceId,
   order,
+  toolkit,
 }: {
   workspaceId: string;
   order: OrderSummary;
+  toolkit: ListToolkit;
 }) {
+  const show = toolkit.visible;
   const { t } = useTranslation();
   const done = order.status === "closed" || order.status === "cancelled";
   const receiving =
@@ -337,24 +437,30 @@ function OrderRow({
           <MetaLine
             className="max-sm:order-1"
             parts={[
-              done || !order.dueDate ? null : (
+              done || !order.dueDate || !show("due") ? null : (
                 <DueDay key="due" dueDate={order.dueDate} late={order.late} />
               ),
-              receiving
-                ? t("purchasing:orders.list.linesDone", {
-                    done: order.completeLineCount,
-                    count: order.lineCount,
-                  })
-                : t("purchasing:orders.list.lines", { count: order.lineCount }),
-              order.project?.name,
+              !show("lines")
+                ? null
+                : receiving
+                  ? t("purchasing:orders.list.linesDone", {
+                      done: order.completeLineCount,
+                      count: order.lineCount,
+                    })
+                  : t("purchasing:orders.list.lines", {
+                      count: order.lineCount,
+                    }),
+              show("project") ? order.project?.name : null,
             ]}
           />
-          <Money
-            value={order.total}
-            currency={order.currency}
-            className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
-          />
-          <OrderStatusBadge order={order} />
+          {show("total") && (
+            <Money
+              value={order.total}
+              currency={order.currency}
+              className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
+            />
+          )}
+          {show("status") && <OrderStatusBadge order={order} />}
         </>
       }
     />

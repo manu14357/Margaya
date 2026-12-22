@@ -4,6 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ExportCsvButton from "@/components/app-record/export-csv-button";
 import {
+  ListToolkitMenus,
+  useListToolkit,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   ListRowLink,
   ListToolbar,
@@ -40,10 +44,13 @@ import {
 import {
   hasItemListFilters,
   type ItemListFilters,
+  readItemListFilters,
   rememberItemListFilters,
 } from "./items-list-filters";
 
 const SEARCH_DEBOUNCE_MS = 250;
+// What a saved view keeps: the list's filters in the address.
+const VIEW_KEYS = ["q", "kind", "category", "supply", "status", "active"];
 type ActiveFilter = "active" | "inactive" | "all";
 
 /** Changes when a filter does, to start the list again. */
@@ -125,6 +132,28 @@ export function ItemsList({
 
   const set = (patch: ItemListFilters) =>
     onFiltersChange({ ...filters, ...patch });
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "items",
+    keys: VIEW_KEYS,
+    address: filters,
+    // A view's values replace the filters; "" clears one.
+    onApply: (patch) =>
+      onFiltersChange(
+        readItemListFilters({ ...filters, ...patch } as Record<
+          string,
+          unknown
+        >),
+      ),
+    columns: [
+      { id: "picture", label: t("records:listTools.col.picture") },
+      { id: "status", label: t("records:listTools.col.status") },
+      { id: "flags", label: t("records:listTools.col.flags") },
+      { id: "details", label: t("records:listTools.col.details") },
+      { id: "category", label: t("records:listTools.col.category") },
+    ],
+  });
+  const show = toolkit.visible;
   // Typing goes to the address after a pause; an address that changed by
   // itself (Back, Clear filters) goes to the search box.
   const sentQ = useRef(q ?? "");
@@ -190,7 +219,7 @@ export function ItemsList({
       return next;
     });
   // A list without any picture keeps its full width for the text.
-  const pictured = rows.some((row) => row.picture);
+  const pictured = show("picture") && rows.some((row) => row.picture);
   const activeLabel: Record<ActiveFilter, string> = {
     active: t("items:list.activeOnly"),
     inactive: t("items:list.inactiveOnly"),
@@ -201,11 +230,14 @@ export function ItemsList({
     <div className="flex min-h-0 flex-1 flex-col">
       <ListToolbar
         trailing={
-          <ExportCsvButton
-            workspaceId={workspaceId}
-            recordType="item"
-            query={base as Record<string, string>}
-          />
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <ExportCsvButton
+              workspaceId={workspaceId}
+              recordType="item"
+              query={base as Record<string, string>}
+            />
+          </>
         }
       >
         <ToolbarSearch
@@ -405,22 +437,30 @@ export function ItemsList({
                   muted={!item.active}
                   meta={
                     <>
-                      <RevisionStatusChip status={item.revisionStatus} />
-                      {!item.active && (
+                      {show("status") && (
+                        <RevisionStatusChip status={item.revisionStatus} />
+                      )}
+                      {show("flags") && !item.active && (
                         <ItemFlag>{t("items:flags.inactive")}</ItemFlag>
                       )}
-                      {item.superseded && (
+                      {show("flags") && item.superseded && (
                         <ItemFlag>{t("items:flags.superseded")}</ItemFlag>
                       )}
-                      {item.fromChange && (
+                      {show("flags") && item.fromChange && (
                         <ItemFlag>{t("items:flags.fromChange")}</ItemFlag>
                       )}
                       <MetaLine
                         parts={[
-                          labels.kind[item.kind],
-                          labels.supply[item.supply],
-                          item.unit.code,
-                          item.category?.name ?? null,
+                          ...(show("details")
+                            ? [
+                                labels.kind[item.kind],
+                                labels.supply[item.supply],
+                                item.unit.code,
+                              ]
+                            : []),
+                          show("category")
+                            ? (item.category?.name ?? null)
+                            : null,
                         ]}
                       />
                     </>

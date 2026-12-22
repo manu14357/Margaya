@@ -5,6 +5,17 @@ import { ReadDocumentButton } from "@/components/ai-extract/read-document";
 import { PageActions } from "@/components/common/page-actions";
 import { CustomerPicker } from "@/components/customers/customer-picker";
 import {
+  type BulkFieldOption,
+  BulkUpdateDialog,
+} from "@/components/list-toolkit/bulk-update-dialog";
+import {
+  ListToolkitMenus,
+  SelectionBar,
+  ToolkitRow,
+  useListToolkit,
+  useRowSelection,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_SELECT,
   HeaderAction,
@@ -27,7 +38,7 @@ import {
   type QuoteSummary,
 } from "@/fetchers/sales/quotes";
 import { useExportQuotes } from "@/hooks/mutations/sales/use-quote-mutations";
-import { useQuotes } from "@/hooks/queries/sales/use-quotes";
+import { quoteKeys, useQuotes } from "@/hooks/queries/sales/use-quotes";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleSearch, ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
@@ -41,6 +52,17 @@ import {
 } from "./quote-ui";
 import { QuoteStatusBadge, useQuoteStatusLabels } from "./status";
 
+// What a saved view keeps: the filters, search and sort in the address.
+const VIEW_KEYS = [
+  "q",
+  "status",
+  "customerId",
+  "itemId",
+  "userId",
+  "from",
+  "to",
+  "sort",
+];
 const SORTS = [
   "-created",
   "expires",
@@ -74,7 +96,10 @@ export function QuotesTab({
 }: ModuleTabProps) {
   const { t } = useTranslation();
   const labels = useQuoteStatusLabels();
-  const { canCreateSalesQuotes, canReadCustomers } = useWorkspacePermission();
+  const { canCreateSalesQuotes, canReadCustomers, canUpdateSalesQuotes } =
+    useWorkspacePermission();
+  const canBulk = canUpdateSalesQuotes();
+  const [bulkOpen, setBulkOpen] = useState(false);
   // A new quote needs its customer looked up.
   const canCreate = canCreateSalesQuotes() && canReadCustomers();
   const [creating, setCreating] = useState(false);
@@ -102,6 +127,38 @@ export function QuotesTab({
   const list = useQuotes(workspaceId, query);
   const quotes = list.data?.quotes ?? [];
   const filtered = Object.keys(filters).length > 0;
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "sales-quotes",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "due", label: t("sales:quotes.fields.expiresOn") },
+      { id: "lines", label: t("records:listTools.col.lines") },
+      { id: "reference", label: t("sales:quotes.fields.reference") },
+      { id: "total", label: t("records:listTools.col.total") },
+      { id: "status", label: t("records:listTools.col.status") },
+    ],
+  });
+  const selection = useRowSelection(
+    quotes.map((quote) => quote.id),
+    JSON.stringify([filters, sort, page]),
+  );
+  const bulkFields: BulkFieldOption[] = [
+    {
+      name: "ownerId",
+      label: t("sales:quotes.fields.owner"),
+      kind: "member",
+      clearable: true,
+    },
+    {
+      name: "expiresOn",
+      label: t("sales:quotes.fields.expiresOn"),
+      kind: "day",
+      clearable: true,
+    },
+  ];
   const change = (patch: ModuleSearch) =>
     onSearchChange({ ...patch, page: "" });
 
@@ -119,29 +176,32 @@ export function QuotesTab({
       </PageActions>
       <ListToolbar
         trailing={
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
-            title={t("sales:quotes.list.export")}
-            loading={exportList.isPending}
-            onClick={() =>
-              exportList.mutate(filters, {
-                onSuccess: ({ truncated }) => {
-                  if (truncated) {
-                    toast.warning(t("sales:quotes.toast.exportCut"));
-                  }
-                },
-                onError: () =>
-                  toast.error(t("sales:quotes.toast.exportFailed")),
-              })
-            }
-          >
-            <Download aria-hidden />
-            <span className="max-sm:sr-only">
-              {t("sales:quotes.list.export")}
-            </span>
-          </Button>
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
+              title={t("sales:quotes.list.export")}
+              loading={exportList.isPending}
+              onClick={() =>
+                exportList.mutate(filters, {
+                  onSuccess: ({ truncated }) => {
+                    if (truncated) {
+                      toast.warning(t("sales:quotes.toast.exportCut"));
+                    }
+                  },
+                  onError: () =>
+                    toast.error(t("sales:quotes.toast.exportFailed")),
+                })
+              }
+            >
+              <Download aria-hidden />
+              <span className="max-sm:sr-only">
+                {t("sales:quotes.list.export")}
+              </span>
+            </Button>
+          </>
         }
       >
         <ToolbarSearch
@@ -238,11 +298,27 @@ export function QuotesTab({
         )
       ) : (
         <>
+          {canBulk && (
+            <SelectionBar
+              selection={selection}
+              rowCount={quotes.length}
+              onBulk={() => setBulkOpen(true)}
+            />
+          )}
           <ListRows label={t("sales:tabs.quotes")}>
             {quotes.map((quote) => (
-              <li key={quote.id}>
-                <QuoteRow workspaceId={workspaceId} quote={quote} />
-              </li>
+              <ToolkitRow
+                key={quote.id}
+                selection={canBulk ? selection : null}
+                id={quote.id}
+                label={t("records:listTools.selectRow", { name: quote.number })}
+              >
+                <QuoteRow
+                  workspaceId={workspaceId}
+                  quote={quote}
+                  show={toolkit.visible}
+                />
+              </ToolkitRow>
             ))}
           </ListRows>
           <ListPager
@@ -256,6 +332,22 @@ export function QuotesTab({
         </>
       )}
 
+      {bulkOpen && (
+        <BulkUpdateDialog
+          workspaceId={workspaceId}
+          list="sales-quotes"
+          fields={bulkFields}
+          rows={quotes
+            .filter((quote) => selection.isChosen(quote.id))
+            .map((quote) => ({
+              id: quote.id,
+              label: `${quote.number} · ${quote.customer.name}`,
+            }))}
+          invalidate={quoteKeys.all(workspaceId)}
+          onOpenChange={setBulkOpen}
+          onDone={selection.clear}
+        />
+      )}
       {canCreate && (
         <QuoteCreateDialog
           workspaceId={workspaceId}
@@ -273,9 +365,12 @@ const DONE: readonly QuoteStatus[] = ["lost", "cancelled", "replaced"];
 export function QuoteRow({
   workspaceId,
   quote,
+  show = () => true,
 }: {
   workspaceId: string;
   quote: QuoteSummary;
+  /** The list's column chooser. */
+  show?: (column: string) => boolean;
 }) {
   const { t } = useTranslation();
   const nameOf = useQuoteName();
@@ -290,30 +385,34 @@ export function QuoteRow({
           <MetaLine
             className="max-sm:order-1"
             parts={[
-              quote.order ? (
+              !show("due") ? null : quote.order ? (
                 <span key="order">
                   {t("sales:quotes.list.order", { number: quote.order.number })}
                 </span>
               ) : quote.expiresOn ? (
                 <ValidUntil key="valid" quote={quote} />
               ) : null,
-              t("sales:quotes.list.lines", { count: quote.lineCount }),
-              quote.reference,
+              show("lines")
+                ? t("sales:quotes.list.lines", { count: quote.lineCount })
+                : null,
+              show("reference") ? quote.reference : null,
             ]}
           />
-          <span className="text-xs max-sm:order-1 sm:w-32 sm:text-end">
-            {quote.totalFrom && quote.total !== null && (
-              <span className="text-muted-foreground">
-                {t("sales:quotes.from")}{" "}
-              </span>
-            )}
-            <SalesMoney
-              value={quote.total}
-              currency={quote.currency}
-              className="font-medium"
-            />
-          </span>
-          <QuoteStatusBadge status={quote.status} />
+          {show("total") && (
+            <span className="text-xs max-sm:order-1 sm:w-32 sm:text-end">
+              {quote.totalFrom && quote.total !== null && (
+                <span className="text-muted-foreground">
+                  {t("sales:quotes.from")}{" "}
+                </span>
+              )}
+              <SalesMoney
+                value={quote.total}
+                currency={quote.currency}
+                className="font-medium"
+              />
+            </span>
+          )}
+          {show("status") && <QuoteStatusBadge status={quote.status} />}
         </>
       }
     />

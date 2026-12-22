@@ -176,10 +176,13 @@ const STARTED = new Set<WorkOrderStatus>([
 export function OrderMeta({
   order,
   wide = true,
+  show = () => true,
 }: {
   order: WorkOrderSummary;
   /** False where there is no room for the operation and the customer. */
   wide?: boolean;
+  /** The list's column chooser: due, finish, operation, customer, quantity, status. */
+  show?: (column: string) => boolean;
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
@@ -195,10 +198,10 @@ export function OrderMeta({
             (order.priority === "high" || order.priority === "urgent") && (
               <PriorityMark key="priority" priority={order.priority} />
             ),
-          open && order.dueDate && (
+          open && order.dueDate && show("due") && (
             <OrderDue key="due" dueDate={order.dueDate} late={order.late} />
           ),
-          planned && (wide || planned.late) && (
+          planned && (wide || planned.late) && show("finish") && (
             // Late is worth the room everywhere.
             <span
               key="finish"
@@ -208,7 +211,7 @@ export function OrderMeta({
               <OrderFinish order={order} />
             </span>
           ),
-          wide && open && order.currentOperation && (
+          wide && open && order.currentOperation && show("operation") && (
             <span
               key="now"
               data-wide
@@ -218,14 +221,14 @@ export function OrderMeta({
               {order.currentOperation}
             </span>
           ),
-          wide && order.customerName && (
+          wide && order.customerName && show("customer") && (
             <span key="customer" data-wide className="truncate">
               {order.customerName}
             </span>
           ),
         ]}
       />
-      {STARTED.has(order.status) ? (
+      {!show("quantity") ? null : STARTED.has(order.status) ? (
         <QuantityProgress
           className="max-sm:order-2 max-sm:w-full sm:w-36"
           good={order.completedQuantity}
@@ -238,10 +241,12 @@ export function OrderMeta({
           {format(order.quantity, order.item.unit)}
         </span>
       )}
-      <WorkOrderStatusBadge
-        status={order.status}
-        className="sm:min-w-24 sm:justify-start"
-      />
+      {show("status") && (
+        <WorkOrderStatusBadge
+          status={order.status}
+          className="sm:min-w-24 sm:justify-start"
+        />
+      )}
     </>
   );
 }

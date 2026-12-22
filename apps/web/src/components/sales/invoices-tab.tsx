@@ -5,6 +5,17 @@ import { useTranslation } from "react-i18next";
 import { PageActions } from "@/components/common/page-actions";
 import { CustomerPicker } from "@/components/customers/customer-picker";
 import {
+  type BulkFieldOption,
+  BulkUpdateDialog,
+} from "@/components/list-toolkit/bulk-update-dialog";
+import {
+  ListToolkitMenus,
+  SelectionBar,
+  ToolkitRow,
+  useListToolkit,
+  useRowSelection,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_DATE,
   FILTER_SELECT,
@@ -27,7 +38,7 @@ import {
   type InvoiceSummary,
 } from "@/fetchers/sales/invoices";
 import { useExportInvoices } from "@/hooks/mutations/sales/use-invoice-mutations";
-import { useInvoices } from "@/hooks/queries/sales/use-invoices";
+import { invoiceKeys, useInvoices } from "@/hooks/queries/sales/use-invoices";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleSearch, ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
@@ -50,6 +61,8 @@ const SORTS = [
   "-total",
 ] as const satisfies readonly InvoiceSort[];
 const STATUS_CHOICES = [...INVOICE_STATUSES, "overdue"] as const;
+// What a saved view keeps: the filters, search and sort in the address.
+const VIEW_KEYS = ["q", "status", "customerId", "from", "to", "sort"];
 
 /** The address as the API's filters. */
 function invoiceFilters(search: ModuleSearch) {
@@ -72,8 +85,14 @@ export function InvoicesTab({
   const navigate = useNavigate();
   const app = useInvoiceApp(workspaceId);
   const labels = useInvoiceStatusLabels();
-  const { canCreateSalesInvoices, canReadCustomers, canReadSalesPrices } =
-    useWorkspacePermission();
+  const {
+    canCreateSalesInvoices,
+    canReadCustomers,
+    canReadSalesPrices,
+    canUpdateSalesInvoices,
+  } = useWorkspacePermission();
+  const canBulk = canUpdateSalesInvoices();
+  const [bulkOpen, setBulkOpen] = useState(false);
   // Without Sales there are only customers to invoice, so they must be seen.
   const canCreate =
     canCreateSalesInvoices() && (app === "sales" || canReadCustomers());
@@ -101,6 +120,31 @@ export function InvoicesTab({
   });
   const invoices = list.data?.invoices ?? [];
   const filtered = Object.keys(filters).length > 0;
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "sales-invoices",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "reference", label: t("sales:invoices.fields.order") },
+      { id: "customerPo", label: t("sales:invoices.fields.customerPo") },
+      { id: "due", label: t("sales:invoices.fields.dueDate") },
+      { id: "total", label: t("records:listTools.col.total") },
+      { id: "status", label: t("records:listTools.col.status") },
+    ],
+  });
+  const selection = useRowSelection(
+    invoices.map((invoice) => invoice.id),
+    JSON.stringify([filters, search.sort, search.page]),
+  );
+  const bulkFields: BulkFieldOption[] = [
+    {
+      name: "dueDate",
+      label: t("sales:invoices.fields.dueDate"),
+      kind: "day",
+    },
+  ];
   const change = (patch: ModuleSearch) =>
     onSearchChange({ ...patch, page: "" });
   const clear = () => {
@@ -133,29 +177,32 @@ export function InvoicesTab({
       />
       <ListToolbar
         trailing={
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
-            title={t("sales:invoices.list.export")}
-            loading={exportList.isPending}
-            onClick={() =>
-              exportList.mutate(filters, {
-                onSuccess: ({ truncated }) => {
-                  if (truncated) {
-                    toast.warning(t("sales:invoices.toast.exportCut"));
-                  }
-                },
-                onError: () =>
-                  toast.error(t("sales:invoices.toast.exportFailed")),
-              })
-            }
-          >
-            <Download aria-hidden />
-            <span className="max-sm:sr-only">
-              {t("sales:invoices.list.export")}
-            </span>
-          </Button>
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
+              title={t("sales:invoices.list.export")}
+              loading={exportList.isPending}
+              onClick={() =>
+                exportList.mutate(filters, {
+                  onSuccess: ({ truncated }) => {
+                    if (truncated) {
+                      toast.warning(t("sales:invoices.toast.exportCut"));
+                    }
+                  },
+                  onError: () =>
+                    toast.error(t("sales:invoices.toast.exportFailed")),
+                })
+              }
+            >
+              <Download aria-hidden />
+              <span className="max-sm:sr-only">
+                {t("sales:invoices.list.export")}
+              </span>
+            </Button>
+          </>
         }
       >
         <ToolbarSearch
@@ -264,14 +311,29 @@ export function InvoicesTab({
         )
       ) : (
         <>
+          {canBulk && (
+            <SelectionBar
+              selection={selection}
+              rowCount={invoices.length}
+              onBulk={() => setBulkOpen(true)}
+            />
+          )}
           <ListRows label={t("sales:tabs.invoices")}>
             {invoices.map((invoice) => (
-              <li key={invoice.id}>
+              <ToolkitRow
+                key={invoice.id}
+                selection={canBulk ? selection : null}
+                id={invoice.id}
+                label={t("records:listTools.selectRow", {
+                  name: invoice.number,
+                })}
+              >
                 <InvoiceRow
                   link={invoiceLink(app, workspaceId, invoice.id)}
                   invoice={invoice}
+                  show={toolkit.visible}
                 />
-              </li>
+              </ToolkitRow>
             ))}
           </ListRows>
           <ListPager
@@ -285,6 +347,22 @@ export function InvoicesTab({
         </>
       )}
 
+      {bulkOpen && (
+        <BulkUpdateDialog
+          workspaceId={workspaceId}
+          list="sales-invoices"
+          fields={bulkFields}
+          rows={invoices
+            .filter((invoice) => selection.isChosen(invoice.id))
+            .map((invoice) => ({
+              id: invoice.id,
+              label: `${invoice.number} · ${invoice.customer.name}`,
+            }))}
+          invalidate={invoiceKeys.all(workspaceId)}
+          onOpenChange={setBulkOpen}
+          onDone={selection.clear}
+        />
+      )}
       {canCreate && (
         <InvoiceCreateDialog
           workspaceId={workspaceId}
@@ -310,9 +388,12 @@ export function InvoicesTab({
 function InvoiceRow({
   invoice,
   link,
+  show,
 }: {
   invoice: InvoiceSummary;
   link: ReturnType<typeof invoiceLink>;
+  /** The list's column chooser. */
+  show: (column: string) => boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -330,19 +411,23 @@ function InvoiceRow({
           <MetaLine
             className="max-sm:order-1"
             parts={[
-              invoice.order?.number ?? invoice.serviceJob?.number,
-              invoice.customerPo,
-              invoice.status === "voided" ? null : (
+              show("reference")
+                ? (invoice.order?.number ?? invoice.serviceJob?.number)
+                : null,
+              show("customerPo") ? invoice.customerPo : null,
+              invoice.status === "voided" || !show("due") ? null : (
                 <InvoiceDay key="day" invoice={invoice} />
               ),
             ]}
           />
-          <SalesMoney
-            value={invoice.total}
-            currency={invoice.currency}
-            className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
-          />
-          <InvoiceStatusBadge status={invoice.status} />
+          {show("total") && (
+            <SalesMoney
+              value={invoice.total}
+              currency={invoice.currency}
+              className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
+            />
+          )}
+          {show("status") && <InvoiceStatusBadge status={invoice.status} />}
         </>
       }
     />

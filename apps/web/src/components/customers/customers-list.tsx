@@ -5,6 +5,17 @@ import { useTranslation } from "react-i18next";
 import ExportCsvButton from "@/components/app-record/export-csv-button";
 import { PageActions } from "@/components/common/page-actions";
 import {
+  type BulkFieldOption,
+  BulkUpdateDialog,
+} from "@/components/list-toolkit/bulk-update-dialog";
+import {
+  ListToolkitMenus,
+  SelectionBar,
+  ToolkitRow,
+  useListToolkit,
+  useRowSelection,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_SELECT,
   HeaderAction,
@@ -24,6 +35,7 @@ import type {
   CustomerSummary,
 } from "@/fetchers/customers/customers";
 import {
+  customerKeys,
   useCustomers,
   useCustomerTypes,
 } from "@/hooks/queries/customers/use-customers";
@@ -38,6 +50,9 @@ import {
   useCustomerStatusLabels,
 } from "./customer-ui";
 import { ImportCustomersDialog } from "./import-customers-dialog";
+
+// What a saved view keeps: the filters and search in the address.
+const VIEW_KEYS = ["q", "status", "kind"];
 
 /** Customers are shared: the Sales and Service modules both list them. */
 export type { CustomerApp } from "./customer-parts";
@@ -88,6 +103,42 @@ export function CustomersList({
   const rows = customers.data?.pages.flatMap((page) => page.customers) ?? [];
   const total = customers.data?.pages[0]?.total ?? 0;
   const filtered = Object.keys(query).length > 0;
+  const canBulk = canUpdateCustomers();
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "customers",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "type", label: t("customers:fields.type") },
+      { id: "contact", label: t("customers:fields.contact") },
+      { id: "owner", label: t("customers:fields.owner") },
+      { id: "status", label: t("customers:fields.status") },
+    ],
+  });
+  const selection = useRowSelection(
+    rows.map((row) => row.id),
+    JSON.stringify(query),
+  );
+  const bulkFields: BulkFieldOption[] = [
+    {
+      name: "status",
+      label: t("customers:fields.status"),
+      kind: "choice",
+      options: CUSTOMER_STATUSES.map((value) => ({
+        value,
+        label: statusLabels[value],
+      })),
+    },
+    {
+      name: "ownerId",
+      label: t("customers:fields.owner"),
+      kind: "member",
+      clearable: true,
+    },
+  ];
   const clear = () => {
     setText("");
     onSearchChange({ q: "", status: "", kind: "" });
@@ -118,11 +169,14 @@ export function CustomersList({
       </PageActions>
       <ListToolbar
         trailing={
-          <ExportCsvButton
-            workspaceId={workspaceId}
-            recordType={CUSTOMER_RECORD}
-            query={query}
-          />
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <ExportCsvButton
+              workspaceId={workspaceId}
+              recordType={CUSTOMER_RECORD}
+              query={query}
+            />
+          </>
         }
       >
         <ToolbarSearch
@@ -200,15 +254,30 @@ export function CustomersList({
         )
       ) : (
         <>
+          {canBulk && (
+            <SelectionBar
+              selection={selection}
+              rowCount={rows.length}
+              onBulk={() => setBulkOpen(true)}
+            />
+          )}
           <ListRows label={t("sales:tabs.customers")}>
             {rows.map((customer) => (
-              <li key={customer.id}>
+              <ToolkitRow
+                key={customer.id}
+                selection={canBulk ? selection : null}
+                id={customer.id}
+                label={t("records:listTools.selectRow", {
+                  name: customer.name,
+                })}
+              >
                 <CustomerRow
                   workspaceId={workspaceId}
                   customer={customer}
                   app={app}
+                  show={toolkit.visible}
                 />
-              </li>
+              </ToolkitRow>
             ))}
           </ListRows>
           <div className="flex flex-wrap items-center gap-3 px-3 py-3 text-muted-foreground text-xs sm:px-4">
@@ -229,6 +298,22 @@ export function CustomersList({
         </>
       )}
 
+      {bulkOpen && (
+        <BulkUpdateDialog
+          workspaceId={workspaceId}
+          list="customers"
+          fields={bulkFields}
+          rows={rows
+            .filter((row) => selection.isChosen(row.id))
+            .map((row) => ({
+              id: row.id,
+              label: `${row.number} · ${row.name}`,
+            }))}
+          invalidate={customerKeys.all(workspaceId)}
+          onOpenChange={setBulkOpen}
+          onDone={selection.clear}
+        />
+      )}
       {canCreate && (
         <CustomerFormDialog
           workspaceId={workspaceId}
@@ -257,10 +342,13 @@ function CustomerRow({
   workspaceId,
   customer,
   app,
+  show,
 }: {
   workspaceId: string;
   customer: CustomerSummary;
   app: CustomerApp;
+  /** The list's column chooser. */
+  show: (column: string) => boolean;
 }) {
   return (
     <ListRowLink
@@ -273,12 +361,12 @@ function CustomerRow({
           <MetaLine
             className="max-sm:order-1"
             parts={[
-              customer.type,
-              customer.contact?.name,
-              customer.owner?.name,
+              show("type") ? customer.type : null,
+              show("contact") ? customer.contact?.name : null,
+              show("owner") ? customer.owner?.name : null,
             ]}
           />
-          <CustomerStatusBadge status={customer.status} />
+          {show("status") && <CustomerStatusBadge status={customer.status} />}
         </>
       }
     />

@@ -6,6 +6,18 @@ import ExportCsvButton from "@/components/app-record/export-csv-button";
 import { PageActions } from "@/components/common/page-actions";
 import { SitePicker } from "@/components/inventory/pickers";
 import {
+  type BulkFieldOption,
+  BulkUpdateDialog,
+} from "@/components/list-toolkit/bulk-update-dialog";
+import {
+  type ListToolkit,
+  ListToolkitMenus,
+  SelectionBar,
+  ToolkitRow,
+  useListToolkit,
+  useRowSelection,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_SELECT,
   HeaderAction,
@@ -18,12 +30,16 @@ import {
   RowsSkeleton,
   ToolbarSearch,
 } from "@/components/maintenance/maintenance-common";
+import { ImportOpenOrdersButton } from "@/components/record-import/open-order-import";
 import { Button } from "@/components/ui/button";
 import type {
   WorkOrderQuery,
   WorkOrderSummary,
 } from "@/fetchers/production/work-orders";
-import { useWorkOrderList } from "@/hooks/queries/production/use-work-orders";
+import {
+  useWorkOrderList,
+  workOrderKeys,
+} from "@/hooks/queries/production/use-work-orders";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useSites } from "@/hooks/queries/site/use-sites";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -34,12 +50,25 @@ import {
   itemLabel,
   OrderMeta,
   orderLink,
+  PRIORITIES,
+  usePriorityLabels,
   WORK_ORDER_RECORD,
   WORK_ORDER_STATUSES,
 } from "./order-ui";
 import { useWorkOrderStatusLabels } from "./status";
 
 const SORTS = ["-created", "due", "-priority", "item", "-number"] as const;
+// What a saved view keeps: the filters, search and sort in the address.
+const VIEW_KEYS = [
+  "q",
+  "status",
+  "itemId",
+  "projectId",
+  "siteId",
+  "from",
+  "to",
+  "sort",
+];
 
 /** The address as the API's filters; anything it doesn't know is left out. */
 export function workOrderFilters(search: ModuleSearch) {
@@ -76,6 +105,9 @@ export function OrdersTab({
   const [releasing, setReleasing] = useState(false);
   const [text, setText] = useState(search.q ?? "");
   const canCreate = permissions.canCreateWorkOrders();
+  const canBulk = permissions.canUpdateWorkOrders();
+  const priorityLabels = usePriorityLabels();
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   // The box is local while typing; the address follows a moment later.
   useEffect(() => setText(search.q ?? ""), [search.q]);
@@ -94,6 +126,48 @@ export function OrdersTab({
   } as WorkOrderQuery);
   const orders = list.data?.pages.flatMap((page) => page.orders) ?? [];
   const filtered = Object.keys(filters).length > 0;
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "work-orders",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "due", label: t("records:listTools.col.due") },
+      { id: "finish", label: t("production:orders.fields.plannedFinish") },
+      { id: "operation", label: t("production:orders.fields.now") },
+      { id: "customer", label: t("production:orders.fields.customer") },
+      { id: "quantity", label: t("production:orders.fields.quantity") },
+      { id: "status", label: t("records:listTools.col.status") },
+    ],
+  });
+  const selection = useRowSelection(
+    orders.map((order) => order.id),
+    JSON.stringify([filters, sort]),
+  );
+  const bulkFields: BulkFieldOption[] = [
+    {
+      name: "priority",
+      label: t("production:orders.fields.priority"),
+      kind: "choice",
+      options: PRIORITIES.map((value) => ({
+        value,
+        label: priorityLabels[value],
+      })),
+    },
+    {
+      name: "startDate",
+      label: t("production:orders.fields.startDate"),
+      kind: "day",
+      clearable: true,
+    },
+    {
+      name: "dueDate",
+      label: t("production:orders.fields.dueDate"),
+      kind: "day",
+      clearable: true,
+    },
+  ];
   const liveSites = (sites.data ?? []).filter((site) => !site.archivedAt);
   const clear = () => {
     setText("");
@@ -135,11 +209,15 @@ export function OrdersTab({
       </PageActions>
       <ListToolbar
         trailing={
-          <ExportCsvButton
-            workspaceId={workspaceId}
-            recordType={WORK_ORDER_RECORD}
-            query={filters}
-          />
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <ImportOpenOrdersButton workspaceId={workspaceId} kind="work" />
+            <ExportCsvButton
+              workspaceId={workspaceId}
+              recordType={WORK_ORDER_RECORD}
+              query={filters}
+            />
+          </>
         }
       >
         <ToolbarSearch
@@ -247,11 +325,27 @@ export function OrdersTab({
         )
       ) : (
         <>
+          {canBulk && (
+            <SelectionBar
+              selection={selection}
+              rowCount={orders.length}
+              onBulk={() => setBulkOpen(true)}
+            />
+          )}
           <ListRows label={t("production:tabs.orders")}>
             {orders.map((order) => (
-              <li key={order.id}>
-                <OrderRow workspaceId={workspaceId} order={order} />
-              </li>
+              <ToolkitRow
+                key={order.id}
+                selection={canBulk ? selection : null}
+                id={order.id}
+                label={t("records:listTools.selectRow", { name: order.number })}
+              >
+                <OrderRow
+                  workspaceId={workspaceId}
+                  order={order}
+                  toolkit={toolkit}
+                />
+              </ToolkitRow>
             ))}
           </ListRows>
           {list.hasNextPage && (
@@ -269,6 +363,22 @@ export function OrdersTab({
         </>
       )}
 
+      {bulkOpen && (
+        <BulkUpdateDialog
+          workspaceId={workspaceId}
+          list="work-orders"
+          fields={bulkFields}
+          rows={orders
+            .filter((order) => selection.isChosen(order.id))
+            .map((order) => ({
+              id: order.id,
+              label: `${order.number} · ${order.item.name}`,
+            }))}
+          invalidate={workOrderKeys.all(workspaceId)}
+          onOpenChange={setBulkOpen}
+          onDone={selection.clear}
+        />
+      )}
       {canCreate && (
         <OrderCreateDialog
           workspaceId={workspaceId}
@@ -298,9 +408,11 @@ export function OrdersTab({
 function OrderRow({
   workspaceId,
   order,
+  toolkit,
 }: {
   workspaceId: string;
   order: WorkOrderSummary;
+  toolkit: ListToolkit;
 }) {
   const done = order.status === "closed" || order.status === "cancelled";
   return (
@@ -309,7 +421,7 @@ function OrderRow({
       number={order.number}
       title={`${itemLabel(order.item)} ${order.item.name}`}
       muted={done}
-      meta={<OrderMeta order={order} />}
+      meta={<OrderMeta order={order} show={toolkit.visible} />}
     />
   );
 }

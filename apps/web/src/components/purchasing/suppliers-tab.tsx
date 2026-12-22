@@ -5,6 +5,10 @@ import { useTranslation } from "react-i18next";
 import ExportCsvButton from "@/components/app-record/export-csv-button";
 import { PageActions } from "@/components/common/page-actions";
 import {
+  ListToolkitMenus,
+  useListToolkit,
+} from "@/components/list-toolkit/list-toolkit";
+import {
   EmptyState,
   FILTER_SELECT,
   HeaderAction,
@@ -39,6 +43,8 @@ import {
 } from "./supplier-ui";
 
 const APPROVALS = ["approved", "not_approved"] as const;
+// What a saved view keeps: the filters and search in the address.
+const VIEW_KEYS = ["q", "status", "view", "kind"];
 
 /** The address as the API's filters; a made-up value is left out. */
 export function supplierQuery(search: {
@@ -89,6 +95,20 @@ export function SuppliersTab({
   const rows = suppliers.data?.pages.flatMap((page) => page.suppliers) ?? [];
   const total = suppliers.data?.pages[0]?.total ?? 0;
   const filtered = Object.keys(query).length > 0;
+  const toolkit = useListToolkit({
+    workspaceId,
+    list: "suppliers",
+    keys: VIEW_KEYS,
+    address: search,
+    onApply: onSearchChange,
+    columns: [
+      { id: "stage", label: t("purchasing:suppliers.fields.stage") },
+      { id: "contact", label: t("purchasing:suppliers.fields.contact") },
+      { id: "items", label: t("records:listTools.col.items") },
+      { id: "approval", label: t("records:listTools.col.approval") },
+      { id: "status", label: t("records:listTools.col.status") },
+    ],
+  });
   const clear = () => {
     setText("");
     onSearchChange({ q: "", status: "", view: "", kind: "" });
@@ -119,11 +139,14 @@ export function SuppliersTab({
       </PageActions>
       <ListToolbar
         trailing={
-          <ExportCsvButton
-            workspaceId={workspaceId}
-            recordType={SUPPLIER_RECORD}
-            query={query}
-          />
+          <>
+            <ListToolkitMenus toolkit={toolkit} />
+            <ExportCsvButton
+              workspaceId={workspaceId}
+              recordType={SUPPLIER_RECORD}
+              query={query}
+            />
+          </>
         }
       >
         <ToolbarSearch
@@ -228,6 +251,7 @@ export function SuppliersTab({
                   approvalRequired={
                     settings.data?.requireApprovedSupplier ?? false
                   }
+                  show={toolkit.visible}
                 />
               </li>
             ))}
@@ -281,10 +305,13 @@ function SupplierListRow({
   workspaceId,
   supplier,
   approvalRequired,
+  show,
 }: {
   workspaceId: string;
   supplier: SupplierSummary;
   approvalRequired: boolean;
+  /** The list's column chooser. */
+  show: (column: string) => boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -298,21 +325,23 @@ function SupplierListRow({
           <MetaLine
             className="max-sm:order-1"
             parts={[
-              supplier.stage,
-              supplier.contact?.name,
-              supplier.itemCount > 0
+              show("stage") ? supplier.stage : null,
+              show("contact") ? supplier.contact?.name : null,
+              show("items") && supplier.itemCount > 0
                 ? t("purchasing:suppliers.list.items", {
                     count: supplier.itemCount,
                   })
                 : null,
             ]}
           />
-          <SupplierApprovalMark
-            approved={supplier.approved}
-            required={approvalRequired}
-            status={supplier.status}
-          />
-          <SupplierStatusBadge status={supplier.status} />
+          {show("approval") && (
+            <SupplierApprovalMark
+              approved={supplier.approved}
+              required={approvalRequired}
+              status={supplier.status}
+            />
+          )}
+          {show("status") && <SupplierStatusBadge status={supplier.status} />}
         </>
       }
     />
