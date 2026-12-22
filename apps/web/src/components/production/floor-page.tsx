@@ -343,9 +343,17 @@ export function MyWork({
         }
       />
       {stationToday ? (
-        <Button variant="outline" className={BIG_BUTTON} onClick={onStation}>
+        // A long station name wraps on a phone: it is what they look for.
+        <Button
+          variant="outline"
+          className={cn(
+            BIG_BUTTON,
+            "h-auto min-h-14 whitespace-normal py-3 sm:h-auto",
+          )}
+          onClick={onStation}
+        >
           <Factory aria-hidden />
-          <span className="truncate">
+          <span className="min-w-0 break-words">
             {t("production:floor.mine.stationToday", {
               name: stationToday.name,
             })}

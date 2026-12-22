@@ -1,8 +1,9 @@
 import { addDecimal, compareDecimal, roundDecimal } from "@margaya/apps";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  inventoryBalanceTable,
   itemTable,
   lotTable,
   productionReasonTable,
@@ -16,7 +17,6 @@ import {
   workOrderUnitTable,
 } from "../database/schema";
 import { isInventoryAppOn } from "../inventory/platform";
-import { lotAmounts } from "../lot/queries";
 import { walkLots } from "../lot-trace/walk";
 import { type FloorReader, visibleOrder } from "./cards";
 import { namesOf, shortOperations } from "./detail";
@@ -309,13 +309,34 @@ export async function unitTraveler(reader: FloorReader, lotId: string) {
  * Whether the unit is in stock, for the people who may change that from the
  * floor (stock:adjust, at their own computer). Null for everyone else: for a
  * serial unit it is its quantity, which a blind count keeps from counters.
+ * The place is where to take it from, when it is all in one place.
  */
-export async function unitInStock(
+export async function unitStock(
   workspaceId: string,
   lotId: string,
   mayAdjust: boolean,
-): Promise<boolean | null> {
-  if (!mayAdjust || !(await isInventoryAppOn(workspaceId))) return null;
-  const amounts = await lotAmounts(db, [lotId]);
-  return compareDecimal(amounts.get(lotId)?.onHand ?? "0", "0") > 0;
+): Promise<{
+  inStock: boolean | null;
+  stockPlace: { siteId: string; binId: string | null } | null;
+}> {
+  if (!mayAdjust || !(await isInventoryAppOn(workspaceId))) {
+    return { inStock: null, stockPlace: null };
+  }
+  const places = await db
+    .select({
+      siteId: inventoryBalanceTable.siteId,
+      binId: inventoryBalanceTable.binId,
+    })
+    .from(inventoryBalanceTable)
+    .where(
+      and(
+        eq(inventoryBalanceTable.lotId, lotId),
+        gt(inventoryBalanceTable.onHand, "0"),
+      ),
+    )
+    .limit(2);
+  return {
+    inStock: places.length > 0,
+    stockPlace: places.length === 1 ? (places[0] ?? null) : null,
+  };
 }

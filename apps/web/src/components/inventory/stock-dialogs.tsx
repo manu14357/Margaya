@@ -46,6 +46,8 @@ export type StockDefaults = {
   binId?: string | null;
   /** Adjusting: start with taking this lot out. */
   lotId?: string | null;
+  /** Adjusting: how much, when the caller knows (one serial unit is 1). */
+  quantity?: string;
 };
 
 type DialogProps = {
@@ -350,7 +352,7 @@ export function AdjustStockDialog({
     setBinId(defaults?.binId ?? null);
     setMode(defaults?.lotId ? "remove" : "add");
     setLotId(defaults?.lotId ?? null);
-    setQuantity("");
+    setQuantity(defaults?.quantity ?? "");
     setUnitId(null);
     setReasonId(null);
     setNote("");

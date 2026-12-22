@@ -194,6 +194,7 @@ export function LotStock({
                       siteId: place.site.id,
                       binId: place.bin?.id ?? null,
                       lotId: lot.id,
+                      quantity: lot.kind === "serial" ? "1" : undefined,
                     });
                     setOpen(true);
                   }}

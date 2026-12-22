@@ -127,15 +127,19 @@ function Traveler({
   const { lot, order, item, operations, history, parts } = traveler;
   const next = operations.find(({ id }) => id === traveler.nextOperationId);
   const scrapped = traveler.unitStatus === "scrapped";
+  // A unit still being made isn't available to anyone, nor is one that went
+  // into another unit or left stock.
+  const available =
+    traveler.unitStatus === "completed" &&
+    traveler.inStock !== false &&
+    traveler.builtInto.length === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-4 pb-12">
       <FloorScan workspaceId={workspaceId} />
       <header className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          {/* A unit still being made isn't available to anyone. */}
-          {(lot.status !== "available" ||
-            traveler.unitStatus === "completed") && (
+          {(lot.status !== "available" || available) && (
             <LotStatusBadge status={lot.status} />
           )}
           {scrapped && (
@@ -313,6 +317,17 @@ function Traveler({
       {!onDevice && traveler.inStock && (
         <UnitStockActions workspaceId={workspaceId} traveler={traveler} />
       )}
+      {/* Scrapped, converted or shipped since: say so, next to no buttons. */}
+      {traveler.inStock === false &&
+        traveler.unitStatus === "completed" &&
+        traveler.builtInto.length === 0 && (
+          <section className="flex min-w-0 flex-col gap-3">
+            <h2 className="font-semibold text-lg">
+              {t("production:floor.unit.stock")}
+            </h2>
+            <FloorEmpty>{t("lots:page.stock.none")}</FloorEmpty>
+          </section>
+        )}
       {parts.length > 0 && (
         <section className="flex min-w-0 flex-col gap-3">
           <h2 className="font-semibold text-lg">
@@ -415,7 +430,12 @@ function UnitStockActions({
       {/* Taking the unit out: the dialog starts with this lot to remove. */}
       <AdjustStockDialog
         workspaceId={workspaceId}
-        defaults={{ itemId: item.id, lotId: lot.id }}
+        defaults={{
+          itemId: item.id,
+          lotId: lot.id,
+          ...traveler.stockPlace,
+          quantity: lot.kind === "serial" ? "1" : undefined,
+        }}
         {...dialog("scrap")}
       />
       {mayConvert && (

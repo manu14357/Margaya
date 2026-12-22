@@ -1,4 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  hashKey,
+  type QueryKey,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   type CreateFailureModeInput,
   type CreateOrderInput,
@@ -35,6 +40,7 @@ import {
   updateWorkCenter,
 } from "@/fetchers/maintenance/maintenance";
 import { maintenanceKeys } from "@/hooks/queries/maintenance/use-maintenance";
+import { maintenancePartKeys } from "@/hooks/queries/maintenance/use-maintenance-parts";
 import { saveFile } from "@/lib/save-file";
 
 // Every maintenance write refreshes the whole maintenance cache: orders move
@@ -45,6 +51,23 @@ const TASKS = { refreshTaskQueries: true } as const;
 function useRefresh() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: maintenanceKeys.all });
+}
+
+// After a delete the record's own page is still open until it navigates:
+// asking for the deleted record again would only answer 404, so its queries
+// are marked stale and not asked again here.
+function useRefreshWithout() {
+  const queryClient = useQueryClient();
+  return (gone: QueryKey[]) => {
+    for (const queryKey of gone) {
+      void queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+    }
+    const hashes = new Set(gone.map((key) => hashKey(key)));
+    return queryClient.invalidateQueries({
+      queryKey: maintenanceKeys.all,
+      predicate: (query) => !hashes.has(query.queryHash),
+    });
+  };
 }
 
 export function useCreateWorkCenter(workspaceId: string) {
@@ -192,11 +215,15 @@ export function useUpdateOrder() {
 }
 
 export function useDeleteOrder() {
-  const refresh = useRefresh();
+  const forget = useRefreshWithout();
   return useMutation({
     meta: TASKS,
     mutationFn: (id: string) => deleteOrder(id),
-    onSuccess: refresh,
+    onSuccess: (_, id) =>
+      forget([
+        maintenanceKeys.order(id),
+        maintenancePartKeys.list({ kind: "order", id }),
+      ]),
   });
 }
 
@@ -220,10 +247,10 @@ export function useUpdatePlan() {
 }
 
 export function useDeletePlan() {
-  const refresh = useRefresh();
+  const forget = useRefreshWithout();
   return useMutation({
     mutationFn: (id: string) => deletePlan(id),
-    onSuccess: refresh,
+    onSuccess: (_, id) => forget([maintenanceKeys.plan(id)]),
   });
 }
 

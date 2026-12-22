@@ -62,11 +62,12 @@ vi.mock("@/components/inventory/stock-dialogs", () => ({
     defaults,
   }: {
     open: boolean;
-    defaults?: { itemId?: string; lotId?: string };
+    defaults?: Record<string, string | null | undefined>;
   }) =>
     open ? (
       <p>
-        adjust {defaults?.itemId} {defaults?.lotId}
+        adjust {defaults?.itemId} {defaults?.lotId} at {defaults?.siteId}{" "}
+        {defaults?.binId} {defaults?.quantity}
       </p>
     ) : null,
 }));
@@ -78,6 +79,9 @@ vi.mock("@/components/lots/convert-unit-dialog", () => ({
     open: boolean;
     lot: { number: string };
   }) => (open ? <p>convert {lot.number}</p> : null),
+}));
+vi.mock("@/components/lots/lot-status", () => ({
+  LotStatusBadge: ({ status }: { status: string }) => <p>badge {status}</p>,
 }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
@@ -101,6 +105,7 @@ function traveler(values: Partial<UnitTraveler> = {}): UnitTraveler {
     },
     unitStatus: "completed",
     inStock: true,
+    stockPlace: { siteId: "s1", binId: "b1" },
     position: 1,
     unitCount: 1,
     order: {
@@ -162,6 +167,27 @@ describe("the unit it went into", () => {
     expect(screen.getByText("SN-90").closest("a")).not.toBeNull();
     expect(screen.getByText("Pump · IT-9")).toBeInTheDocument();
   });
+
+  it("no longer calls a unit available once it is built in or left stock", () => {
+    let view = show();
+    expect(screen.getByText("badge available")).toBeInTheDocument();
+    view.unmount();
+    const into = {
+      lotId: "lot9",
+      number: "SN-90",
+      item: { number: "IT-9", name: "Pump" },
+    };
+    for (const values of [
+      { inStock: false },
+      // The operator isn't told about stock, but sees where it went.
+      { inStock: null, builtInto: [into] },
+    ]) {
+      m.traveler = traveler(values);
+      view = show();
+      expect(screen.queryByText("badge available")).toBeNull();
+      view.unmount();
+    }
+  });
 });
 
 describe("a finished unit in stock", () => {
@@ -170,7 +196,9 @@ describe("a finished unit in stock", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "production:floor.unit.scrap" }),
     );
-    expect(screen.getByText("adjust item1 lot1")).toBeInTheDocument();
+    expect(
+      screen.getByText("adjust item1 lot1 at s1 b1 1"),
+    ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: "production:floor.unit.convert" }),
     );
@@ -221,11 +249,18 @@ describe("a finished unit in stock", () => {
     none();
     view.unmount();
     m.inventory = true;
-    for (const inStock of [false, null]) {
-      m.traveler = traveler({ inStock });
-      view = show();
-      none();
-      view.unmount();
-    }
+    m.traveler = traveler({ inStock: null });
+    view = show();
+    none();
+    view.unmount();
+  });
+
+  it("says a finished unit is gone, and offers nothing, once it left stock", () => {
+    m.traveler = traveler({ inStock: false, stockPlace: null });
+    show();
+    expect(screen.getByText("lots:page.stock.none")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "production:floor.unit.scrap" }),
+    ).toBeNull();
   });
 });

@@ -399,6 +399,13 @@ export const travelerSchema = z
       description:
         "Whether the unit is in stock. Null unless the caller holds stock:adjust and Inventory is on; always null on a shared device.",
     }),
+    stockPlace: z
+      .object({ siteId: z.string(), binId: z.string().nullable() })
+      .nullable()
+      .openapi({
+        description:
+          "Where it is in stock (binId null: no location), to the same callers. Null when it is not in stock or in more than one place.",
+      }),
     position: z.number(),
     unitCount: z.number(),
     order: z.object({

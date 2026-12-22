@@ -60,7 +60,7 @@ import {
 import { scanOnFloor } from "./scan";
 import { answerStep } from "./steps";
 import { explainStop, openStop, orderStops } from "./stops";
-import { unitInStock, unitTraveler } from "./traveler";
+import { unitStock, unitTraveler } from "./traveler";
 
 // Mounted at /production. Paths: /{workspaceId}/floor….
 
@@ -195,7 +195,7 @@ const router = apiRouter<BaseVariables>()
     return c.json(
       {
         ...traveler,
-        inStock: await unitInStock(workspaceId, lotId, mayAdjust),
+        ...(await unitStock(workspaceId, lotId, mayAdjust)),
       },
       200,
     );
