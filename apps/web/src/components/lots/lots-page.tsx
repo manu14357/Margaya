@@ -92,6 +92,7 @@ function LotsFrame({
           <ModuleIntroCard
             module="lots"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as LotsTab)}
           />
         )}

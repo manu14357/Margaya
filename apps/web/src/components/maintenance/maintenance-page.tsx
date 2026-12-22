@@ -226,6 +226,7 @@ function MaintenanceHome({
           <ModuleIntroCard
             module="maintenance"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => setTab(key as MaintenanceTab)}
           />
         )}

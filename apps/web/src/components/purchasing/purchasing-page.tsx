@@ -100,6 +100,7 @@ function PurchasingFrame({
           <ModuleIntroCard
             module="purchasing"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as PurchasingTab)}
           />
         )}

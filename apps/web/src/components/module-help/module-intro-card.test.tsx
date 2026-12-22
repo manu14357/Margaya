@@ -88,6 +88,35 @@ describe("ModuleIntroCard", () => {
     expect(onOpenTab).toHaveBeenCalledWith("gauges");
   });
 
+  it("does not link a step to a tab this person's role hides", () => {
+    setup([
+      ["issueType", false],
+      ["firstIssue", false],
+    ]);
+    render(
+      <ModuleIntroCard
+        module="quality"
+        workspaceId="w1"
+        onOpenTab={vi.fn()}
+        tabs={["issues"]}
+      />,
+    );
+    // Settings is not one of this person's tabs: the step is plain text.
+    expect(
+      screen.queryByRole("button", {
+        name: /setupChecklist:steps\.quality\.issueType/,
+      }),
+    ).toBeNull();
+    expect(
+      screen.getByText("setupChecklist:steps.quality.issueType"),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /setupChecklist:steps\.quality\.firstIssue/,
+      }),
+    ).toBeTruthy();
+  });
+
   it("hides once dismissed, and remembers it in the preferences", () => {
     render(<ModuleIntroCard module="quality" workspaceId="w1" />);
     fireEvent.click(

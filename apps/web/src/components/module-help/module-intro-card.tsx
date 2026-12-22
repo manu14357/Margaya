@@ -34,12 +34,18 @@ export function ModuleIntroCard({
   module,
   workspaceId,
   onOpenTab,
+  tabs,
   className,
 }: {
   module: IntroModule;
   workspaceId: string;
   /** Opens the page tab where a step is done. */
   onOpenTab?: (tab: string) => void;
+  /**
+   * The tabs this person's role shows. A step on any other tab is not a
+   * link: opening it would only land on the first tab again.
+   */
+  tabs?: readonly string[];
   className?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -142,7 +148,10 @@ export function ModuleIntroCard({
             {data.steps.map((step) => {
               const meta = content.steps[step.key];
               if (!meta) return null;
-              const open = meta.tab && onOpenTab ? meta.tab : null;
+              const open =
+                meta.tab && onOpenTab && (!tabs || tabs.includes(meta.tab))
+                  ? meta.tab
+                  : null;
               const body = (
                 <>
                   <span

@@ -95,6 +95,7 @@ function CostingScreen({
           <ModuleIntroCard
             module="costing"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) =>
               void navigate({
                 to: "/dashboard/workspace/$workspaceId/costing",

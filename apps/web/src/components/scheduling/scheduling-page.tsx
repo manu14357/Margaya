@@ -97,6 +97,7 @@ function SchedulingFrame({
           <ModuleIntroCard
             module="scheduling"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as SchedulingTab)}
           />
         )}

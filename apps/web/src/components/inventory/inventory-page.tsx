@@ -122,6 +122,7 @@ function InventoryFrame({
           <ModuleIntroCard
             module="inventory"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as InventoryTab)}
           />
         )}

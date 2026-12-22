@@ -109,6 +109,7 @@ function ServiceFrame({
           <ModuleIntroCard
             module="service"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as ServiceTab)}
           />
         )}

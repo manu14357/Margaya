@@ -97,6 +97,7 @@ function SalesFrame({
           <ModuleIntroCard
             module="sales"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as SalesTab)}
           />
         )}

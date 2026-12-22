@@ -108,6 +108,7 @@ function PeopleFrame({
           <ModuleIntroCard
             module="people"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as PeopleTab)}
           />
         )}

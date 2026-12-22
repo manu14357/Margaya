@@ -155,6 +155,7 @@ function QualityFrame({
           <ModuleIntroCard
             module="quality"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) =>
               void navigate({
                 to: "/dashboard/workspace/$workspaceId/quality",

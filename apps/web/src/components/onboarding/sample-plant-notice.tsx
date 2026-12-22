@@ -15,12 +15,13 @@ import {
   useRemoveSamplePlant,
   useSamplePlant,
 } from "@/hooks/queries/module-help/use-sample-plant";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 
 // "Remove sample data" for the sample plant: a slim notice on the home page
 // while the sample is loaded, and the same action on the first run's last
-// step. Only admins see it (the state route needs workspace:manage_settings;
-// anyone else gets 403 and nothing shows).
+// step. Only admins see it: the state route needs workspace:manage_settings,
+// so nobody else asks for it (every member's home would log a 403).
 
 function useRemoval(workspaceId: string) {
   const { t } = useTranslation();
@@ -86,7 +87,12 @@ function ConfirmRemoval({
 /** The home page's notice while the sample plant is loaded. */
 export function SamplePlantNotice({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
-  const state = useSamplePlant(workspaceId);
+  const { canManageWebhooks, isCheckingPermissions } = useWorkspacePermission();
+  // workspace:manage_settings alone, what the state route needs.
+  const state = useSamplePlant(
+    workspaceId,
+    !isCheckingPermissions && canManageWebhooks(),
+  );
   const removal = useRemoval(workspaceId);
   const [confirming, setConfirming] = useState(false);
   if (!state.data?.loaded) return null;

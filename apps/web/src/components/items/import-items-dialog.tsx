@@ -1,8 +1,10 @@
 import { FileUp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { ImportProblems } from "@/components/record-import/import-problems";
+import { MissingLookups } from "@/components/record-import/missing-lookups";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -44,12 +46,14 @@ export function ImportItemsDialog({
   const [csv, setCsv] = useState("");
   const [report, setReport] = useState<ImportItemsReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [createMissing, setCreateMissing] = useState(false);
 
   useEffect(() => {
     if (open) {
       setCsv("");
       setReport(null);
       setError(null);
+      setCreateMissing(false);
     }
   }, [open]);
 
@@ -64,10 +68,12 @@ export function ImportItemsDialog({
     setError(null);
   };
 
-  const send = async (dryRun: boolean) => {
+  const send = async (dryRun: boolean, makeMissing = createMissing) => {
     setError(null);
     try {
-      const answer = await run.mutateAsync({ csv, dryRun });
+      const answer = await run.mutateAsync(
+        makeMissing ? { csv, dryRun, createMissing: true } : { csv, dryRun },
+      );
       setReport(answer);
       if (!dryRun && answer.committed) {
         toast.success(
@@ -102,7 +108,11 @@ export function ImportItemsDialog({
               type="file"
               accept=".csv,text/csv,text/plain"
               className="sr-only"
-              onChange={(event) => void readFile(event.target.files?.[0])}
+              onChange={(event) => {
+                void readFile(event.target.files?.[0]);
+                // Choosing the same file again, after fixing it, must read it again.
+                event.target.value = "";
+              }}
             />
             <Button
               type="button"
@@ -135,6 +145,15 @@ export function ImportItemsDialog({
               {t("items:import.columnsHint")}
             </p>
           </div>
+          <ImportMatch
+            kind="items"
+            csv={csv}
+            onApply={(next) => {
+              setCsv(next);
+              setReport(null);
+              setError(null);
+            }}
+          />
           {report && (
             <div
               className="space-y-2 rounded-md border bg-card px-3 py-2.5 text-sm"
@@ -162,6 +181,15 @@ export function ImportItemsDialog({
               {report.problems.length > 0 && (
                 <ImportProblems problems={report.problems} />
               )}
+              <MissingLookups
+                missing={report.missing}
+                createMissing={createMissing}
+                onCreateMissingChange={(value) => {
+                  // A new choice is checked again before it is imported.
+                  setCreateMissing(value);
+                  void send(true, value);
+                }}
+              />
             </div>
           )}
           {error && (

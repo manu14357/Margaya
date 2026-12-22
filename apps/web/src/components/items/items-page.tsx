@@ -135,6 +135,7 @@ function ItemsFrame({
           <ModuleIntroCard
             module="items"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) =>
               void navigate({
                 to: "/dashboard/workspace/$workspaceId/items",

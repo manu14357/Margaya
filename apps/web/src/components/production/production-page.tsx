@@ -111,6 +111,7 @@ function ProductionFrame({
           <ModuleIntroCard
             module="production"
             workspaceId={workspaceId}
+            tabs={visible}
             onOpenTab={(key) => openTab(key as ProductionTab)}
           />
         )}
