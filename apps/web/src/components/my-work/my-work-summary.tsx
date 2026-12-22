@@ -5,6 +5,7 @@ import GroupProgressBar from "@/components/charts/group-progress-bar";
 import { ProjectTile } from "@/components/context-panel/panel-primitives";
 import MyWorkActivity from "@/components/my-work/my-work-activity";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { useRoleLabel } from "@/components/team/invite-role-select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -94,6 +95,7 @@ export default function MyWorkSummary({
   onOpen,
 }: MyWorkSummaryProps) {
   const { t } = useTranslation();
+  const roleLabel = useRoleLabel();
   const { user } = useAuth();
   const { data: member } = useGetActiveWorkspaceUser();
   const { summary, isLoading, isError, refetch } =
@@ -188,7 +190,11 @@ export default function MyWorkSummary({
             <div className="flex flex-wrap gap-x-3 text-muted-foreground text-xs">
               <span className="truncate">{user?.email}</span>
               {member?.role && (
-                <span>{t("myWork:profile.role", { role: member.role })}</span>
+                <span>
+                  {t("myWork:profile.role", {
+                    role: roleLabel(member.role),
+                  })}
+                </span>
               )}
               {member?.createdAt && (
                 <span>

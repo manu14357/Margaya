@@ -85,6 +85,7 @@ export function RecordImportDialog<
   const [result, setResult] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [createMissing, setCreateMissing] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -97,6 +98,7 @@ export function RecordImportDialog<
   }
   const go = async (dryRun: boolean, makeMissing = createMissing) => {
     setError(null);
+    setImporting(!dryRun);
     try {
       const outcome = await send(
         makeMissing ? { csv, dryRun, createMissing: true } : { csv, dryRun },
@@ -242,20 +244,23 @@ export function RecordImportDialog<
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t("setupChecklist:import.cancel")}
           </Button>
-          {canImport ? (
-            <Button loading={pending} onClick={() => void go(false)}>
-              {t("setupChecklist:import.run")}
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              disabled={!csv}
-              loading={pending}
-              onClick={() => void go(true)}
-            >
-              {t("setupChecklist:import.check")}
-            </Button>
-          )}
+          {/* Two buttons in their own places: a second press on Check never
+              lands on Import. */}
+          <Button
+            variant="outline"
+            disabled={!csv || pending}
+            loading={pending && !importing}
+            onClick={() => void go(true)}
+          >
+            {t("setupChecklist:import.check")}
+          </Button>
+          <Button
+            disabled={!canImport || pending}
+            loading={pending && importing}
+            onClick={() => void go(false)}
+          >
+            {t("setupChecklist:import.run")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

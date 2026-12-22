@@ -278,7 +278,7 @@ export function ConfigurationResult({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-w-0 flex-col gap-3 text-sm">
+    <div className="@container flex min-w-0 flex-col gap-3 text-sm">
       {result.problems.length > 0 && (
         <ul
           role="alert"
@@ -298,7 +298,7 @@ export function ConfigurationResult({
       {result.summary && (
         <p className="break-words font-medium">{result.summary}</p>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 @lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="font-medium text-muted-foreground text-xs">
             {t("configurator:result.bom")}
@@ -312,9 +312,9 @@ export function ConfigurationResult({
               {result.bom.map((line) => (
                 <li
                   key={`${line.componentItemId}-${line.operationName}`}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5"
+                  className="flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-1.5"
                 >
-                  <span className="min-w-0 truncate">
+                  <span className="min-w-0 break-words">
                     <span className="font-mono text-xs">{line.number}</span>{" "}
                     {line.name}
                   </span>
@@ -346,9 +346,9 @@ export function ConfigurationResult({
               {result.routing.map((step) => (
                 <li
                   key={step.methodOperationId}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5"
+                  className="flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-1.5"
                 >
-                  <span className="min-w-0 truncate">{step.name}</span>
+                  <span className="min-w-0 break-words">{step.name}</span>
                   <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
                     {t("configurator:result.minutes", {
                       setup: step.setupMinutes,

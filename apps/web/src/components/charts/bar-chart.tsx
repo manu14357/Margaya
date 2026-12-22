@@ -120,8 +120,9 @@ function ReferenceLine({
         />
       )}
       <text
+        // Above the plot, so it never covers a bar.
         x={vertical ? plot.x + plot.width : position}
-        y={vertical ? position - 4 : plot.y - 7}
+        y={plot.y - 7}
         textAnchor={vertical ? "end" : "middle"}
         paintOrder="stroke"
         strokeWidth={3}

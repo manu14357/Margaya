@@ -80,13 +80,13 @@ export default function TimezoneSelect({
           variant="outline"
           disabled={disabled}
           aria-label={`${label}: ${triggerText}`}
-          className="w-full justify-between font-normal sm:w-64"
+          className="w-full justify-between font-normal sm:w-80"
         >
           <span className="truncate">{triggerText}</span>
           <ChevronsUpDown className="size-3.5 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 max-w-[calc(100vw-2rem)] p-0" align="end">
+      <PopoverContent className="w-80 max-w-[calc(100vw-2rem)] p-0" align="end">
         <div className="flex items-center gap-2 border-border border-b p-2">
           <Search className="size-3 text-muted-foreground" />
           <Input

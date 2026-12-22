@@ -7,9 +7,9 @@ import {
   LoadError,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
+import { PersonAvatar } from "@/components/module/module-people";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { FormField } from "@/components/purchasing/supplier-ui";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,7 +17,6 @@ import type { HoursHistory } from "@/fetchers/people/attendance";
 import { useDepartments } from "@/hooks/queries/people/use-people";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { getInitials } from "@/lib/get-initials";
 import { thisMonday } from "@/lib/hours";
 import { addDays } from "@/lib/schedule/zoned";
 import { formatLoggedTime } from "@/lib/time-entry/format";
@@ -123,12 +122,7 @@ export function PersonName({
 }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-2", className)}>
-      <Avatar className="size-6">
-        <AvatarImage src={person.image ?? undefined} alt="" />
-        <AvatarFallback className="text-[10px]" seed={person.name}>
-          {getInitials(person.name)}
-        </AvatarFallback>
-      </Avatar>
+      <PersonAvatar person={person} className="size-6 shrink-0" />
       <span className="min-w-0 truncate font-medium text-[13px]">
         {person.name}
       </span>

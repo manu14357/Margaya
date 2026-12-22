@@ -33,7 +33,7 @@ describe("RecordImportDialog", () => {
     const send = vi
       .fn()
       .mockResolvedValueOnce(report(1))
-      .mockResolvedValueOnce(report(0));
+      .mockResolvedValue(report(0));
     render(
       <RecordImportDialog
         open
@@ -85,5 +85,14 @@ describe("RecordImportDialog", () => {
         dryRun: true,
       }),
     );
+    // Import has its own place, so a second press on Check only checks again.
+    const run = screen.getByRole("button", {
+      name: "setupChecklist:import.run",
+    });
+    await waitFor(() => expect(run).toBeEnabled());
+    expect(check).toBeInTheDocument();
+    fireEvent.click(check);
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(3));
+    expect(send.mock.calls.every(([input]) => input.dryRun)).toBe(true);
   });
 });
