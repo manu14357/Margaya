@@ -17,6 +17,27 @@ const fetchers = vi.hoisted(() => ({
   listRecordSignatures: vi.fn(),
 }));
 vi.mock("@/fetchers/signature/signature", () => fetchers);
+const passkey = vi.hoisted(() => ({
+  offered: false,
+  answer: {
+    id: "cred",
+    rawId: "cred",
+    type: "public-key" as const,
+    response: { clientDataJSON: "a", authenticatorData: "b", signature: "c" },
+  },
+}));
+vi.mock("./passkey-sign", () => ({
+  usePasskeySigning: () => passkey.offered,
+  PasskeySignButton: ({
+    onAnswer,
+  }: {
+    onAnswer: (answer: typeof passkey.answer) => void;
+  }) => (
+    <button type="button" onClick={() => onAnswer(passkey.answer)}>
+      signatures:dialog.usePasskey
+    </button>
+  ),
+}));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: { user: { name: "Dana" } } }) },
 }));
@@ -48,6 +69,7 @@ const settings = (required: boolean) => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  passkey.offered = false;
 });
 
 describe("signature refusals", () => {
@@ -63,6 +85,16 @@ describe("signature refusals", () => {
     expect(signatureErrorKey(new HttpError(429, "slow down"))).toBe(
       "signatures:errors.tooMany",
     );
+    expect(signatureErrorKey(refusal(403, "SIGNATURE_PASSKEY_INVALID"))).toBe(
+      "signatures:errors.passkeyInvalid",
+    );
+    expect(signatureErrorKey(refusal(400, "SIGNATURE_NO_PASSKEY"))).toBe(
+      "signatures:errors.noPasskey",
+    );
+    // Closing the browser's passkey prompt.
+    expect(
+      signatureErrorKey(new DOMException("closed", "NotAllowedError")),
+    ).toBe("signatures:errors.passkeyCancelled");
     expect(signatureErrorKey(refusal(409, "STATUS_CONFLICT"))).toBeNull();
     expect(signatureErrorKey(new Error("boom"))).toBeNull();
   });
@@ -108,6 +140,39 @@ describe("useInlineSignature", () => {
     expect(handled).toBe(true);
     // The password is cleared after a refusal.
     expect(result.current.ready).toBe(false);
+  });
+
+  it("signs with a passkey instead of the password when one is offered", async () => {
+    passkey.offered = true;
+    fetchers.getSignatureSettings.mockResolvedValue(settings(true));
+    const { result } = renderHook(
+      () => useInlineSignature("w1", "change_request", ["released"]),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.required).toBe(true));
+    const view = render(<div>{result.current.fields}</div>, { wrapper });
+    fireEvent.click(screen.getByText("signatures:dialog.usePasskey"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.signature).toEqual({
+      passkey: passkey.answer,
+      meaning: "released",
+    });
+    view.rerender(<div>{result.current.fields}</div>);
+    expect(screen.getByText("signatures:dialog.passkeyConfirmed")).toBeTruthy();
+    // A refused passkey answer is never sent again.
+    act(() => {
+      result.current.showError(
+        new HttpError(
+          403,
+          JSON.stringify({ code: "SIGNATURE_PASSKEY_INVALID" }),
+        ),
+      );
+    });
+    expect(result.current.ready).toBe(false);
+    expect(result.current.signature).toEqual({
+      password: "",
+      meaning: "released",
+    });
   });
 
   it("is not ready until it knows, and offers another try", async () => {
@@ -244,6 +309,36 @@ describe("RecordSignatures", () => {
     expect(screen.getByText("signatures:meanings.released")).toBeTruthy();
     expect(screen.getByText("abcdef012345")).toBeTruthy();
     expect(screen.getByText("Checked")).toBeTruthy();
+    expect(screen.queryByText("signatures:methods.passkey")).toBeNull();
+  });
+
+  it("marks a signature made with a passkey", async () => {
+    fetchers.listRecordSignatures.mockResolvedValue({
+      signatures: [
+        {
+          id: "s2",
+          kind: "quality_issue_close",
+          recordType: "quality_issue",
+          recordId: "q1",
+          meaning: "approved",
+          userId: "u1",
+          signerName: "Dana Lee",
+          method: "passkey",
+          contentHash: "0123456789abcdef0123",
+          comment: null,
+          signedAt: "2026-12-12T10:00:00.000Z",
+        },
+      ],
+    });
+    render(
+      <RecordSignatures
+        workspaceId="w1"
+        recordType="quality_issue"
+        recordId="q1"
+      />,
+      { wrapper },
+    );
+    expect(await screen.findByText("signatures:methods.passkey")).toBeTruthy();
   });
 
   it("hides itself when the record can't be read", async () => {

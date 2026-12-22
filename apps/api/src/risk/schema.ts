@@ -1,4 +1,8 @@
-import { RISK_STATUSES, RISK_TARGET_TYPES } from "../database/schema";
+import {
+  RISK_KINDS,
+  RISK_STATUSES,
+  RISK_TARGET_TYPES,
+} from "../database/schema";
 import { z } from "../openapi";
 
 const id = (description: string) => z.string().min(1).openapi({ description });
@@ -32,6 +36,7 @@ export const listRisksQuery = z.object({
     .optional()
     .openapi({ description: "active: every status but closed." }),
   band: z.enum(["low", "medium", "high"]).optional(),
+  kind: z.enum(RISK_KINDS).optional(),
   ownerId: z.string().optional(),
   itemId: z.string().optional(),
   supplierId: z.string().optional(),
@@ -41,6 +46,10 @@ export const listRisksQuery = z.object({
 
 const riskFields = {
   description: text(4000),
+  kind: z.enum(RISK_KINDS).optional().openapi({
+    description:
+      "risk (the default) or opportunity. An opportunity's severity is its benefit.",
+  }),
   likelihood: scale5.optional(),
   severity: scale5.optional(),
   status: z.enum(RISK_STATUSES).optional(),

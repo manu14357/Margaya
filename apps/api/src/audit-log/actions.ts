@@ -308,6 +308,8 @@ export const AUDIT_ACTIONS = [
   "tool.updated",
   "tool.status_changed",
   "tool.deleted",
+  "tool.life_reset",
+  "tool.life_overridden",
   // Training: courses (title, status), assignments (to whom, due day) and
   // completions recorded or removed by hand. Never a score.
   "training_course.created",

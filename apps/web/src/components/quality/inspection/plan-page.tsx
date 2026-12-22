@@ -48,6 +48,7 @@ import type {
   PlanDetail,
   UpdatePlanInput,
 } from "@/fetchers/quality/inspection";
+import { useGaugeTypes } from "@/hooks/queries/quality/use-gauge-types";
 import {
   useDeleteInspectionPlan,
   useInspectionPlan,
@@ -89,6 +90,7 @@ import {
 } from "./inspection-labels";
 import { toNumber } from "./lot-cells";
 import { OpenLotDialog } from "./open-lot-dialog";
+import { cleanParameters, PlanGuide, type PlanParameter } from "./plan-guide";
 import {
   type PlanTarget,
   PlanTargetFields,
@@ -102,6 +104,7 @@ const STEP_TOAST = {
   archive: "quality:plans.toast.archive",
 } as const;
 const MAX_CHARACTERISTICS = 100;
+const MAX_PARAMETERS = 50;
 
 export default function InspectionPlanPage({
   workspaceId,
@@ -317,6 +320,7 @@ export function characteristicInput(
 type PlanForm = {
   name: string;
   description: string;
+  parameters: PlanParameter[];
   target: PlanTarget;
   rule: SamplingRule;
   count: string;
@@ -330,6 +334,7 @@ type PlanForm = {
 const formOf = (plan: PlanDetail): PlanForm => ({
   name: plan.name,
   description: plan.description ?? "",
+  parameters: plan.parameters.map((row) => ({ ...row })),
   target: {
     usage: plan.usage,
     item: plan.item
@@ -369,6 +374,7 @@ function PlanView({
   const ids = {
     name: useId(),
     description: useId(),
+    parameters: useId(),
     rule: useId(),
     count: useId(),
     percent: useId(),
@@ -390,7 +396,8 @@ function PlanView({
     [editing, edited, plan],
   );
   const { name, description, target, rule, count, percent, level, aql } = form;
-  const { review, drafts } = form;
+  const { review, drafts, parameters } = form;
+  const cleaned = cleanParameters(parameters);
   const change = (patch: Partial<PlanForm>) =>
     setEdited((current) => ({ ...(current ?? formOf(plan)), ...patch }));
   const changeDrafts = (next: (rows: Draft[]) => Draft[]) =>
@@ -430,6 +437,7 @@ function PlanView({
   const percentValue = Number(typedDecimal(percent));
   const problem =
     (!name.trim() && "quality:plans.problems.planName") ||
+    cleaned.problem ||
     (plan.revision === 1 ? targetProblem(target) : null) ||
     (rule === "first_n" &&
       !(Number(count) >= 1) &&
@@ -444,6 +452,7 @@ function PlanView({
   const body = (): UpdatePlanInput => ({
     name: name.trim(),
     description: description.trim() || null,
+    parameters: cleaned.rows,
     ...(plan.revision === 1
       ? {
           usage: target.usage,
@@ -651,6 +660,13 @@ function PlanView({
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
+              {!editing && (
+                <PlanGuide
+                  id="plan-guide"
+                  text={plan.description}
+                  parameters={plan.parameters}
+                />
+              )}
               {editing && (
                 <QualitySection
                   id="plan-details"
@@ -672,18 +688,30 @@ function PlanView({
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={ids.description}>
-                        {t("quality:plans.fields.description")}
+                        {t("quality:plans.guide.instructions")}
                       </Label>
                       <Textarea
                         id={ids.description}
                         value={description}
-                        maxLength={2000}
-                        rows={2}
+                        maxLength={20_000}
+                        rows={5}
+                        aria-describedby={`${ids.description}-hint`}
                         onChange={(event) =>
                           change({ description: event.target.value })
                         }
                       />
+                      <p
+                        id={`${ids.description}-hint`}
+                        className="text-muted-foreground text-xs"
+                      >
+                        {t("quality:plans.guide.instructionsHint")}
+                      </p>
                     </div>
+                    <ParametersEditor
+                      id={ids.parameters}
+                      rows={parameters}
+                      onChange={(next) => change({ parameters: next })}
+                    />
                     <PlanTargetFields
                       workspaceId={workspaceId}
                       value={target}
@@ -1199,6 +1227,84 @@ export function CharacteristicTable({
   );
 }
 
+/** Name and value rows, in order; empty rows are dropped on save. */
+function ParametersEditor({
+  id,
+  rows,
+  onChange,
+}: {
+  id: string;
+  rows: PlanParameter[];
+  onChange: (rows: PlanParameter[]) => void;
+}) {
+  const { t } = useTranslation();
+  const set = (index: number, patch: Partial<PlanParameter>) =>
+    onChange(
+      rows.map((row, at) => (at === index ? { ...row, ...patch } : row)),
+    );
+  return (
+    <fieldset className="min-w-0 space-y-2" aria-describedby={`${id}-hint`}>
+      <legend className="font-medium text-sm">
+        {t("quality:plans.guide.parameters")}
+      </legend>
+      <p id={`${id}-hint`} className="text-muted-foreground text-xs">
+        {t("quality:plans.guide.parametersHint")}
+      </p>
+      {rows.map((row, index) => (
+        <div
+          // Rows have no id of their own; the position is the identity.
+          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+          key={index}
+          className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]"
+        >
+          <Input
+            aria-label={t("quality:plans.guide.parameterName", {
+              n: index + 1,
+            })}
+            placeholder={t("quality:plans.guide.namePlaceholder")}
+            value={row.name}
+            maxLength={100}
+            className="col-span-2 sm:col-span-1"
+            onChange={(event) => set(index, { name: event.target.value })}
+          />
+          <Input
+            aria-label={t("quality:plans.guide.parameterValue", {
+              n: index + 1,
+            })}
+            placeholder={t("quality:plans.guide.valuePlaceholder")}
+            value={row.value}
+            maxLength={500}
+            onChange={(event) => set(index, { value: event.target.value })}
+          />
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("quality:plans.guide.removeParameter", {
+              n: index + 1,
+            })}
+            onClick={() => onChange(rows.filter((_, at) => at !== index))}
+          >
+            <Trash2 aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {rows.length < MAX_PARAMETERS && (
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          className="gap-1"
+          onClick={() => onChange([...rows, { name: "", value: "" }])}
+        >
+          <Plus aria-hidden className="size-3" />
+          {t("quality:plans.guide.addParameter")}
+        </Button>
+      )}
+    </fieldset>
+  );
+}
+
 function CharacteristicEditor({
   workspaceId,
   index,
@@ -1223,7 +1329,14 @@ function CharacteristicEditor({
   const base = useId();
   const id = (field: string) => `${base}-${field}`;
   const gauges = useGauges(workspaceId, {});
-  const gaugeRows = gauges.data?.gauges ?? [];
+  const gaugeTypes = useGaugeTypes(workspaceId).data?.types ?? [];
+  // Gauges of the characteristic's gauge type come first.
+  const wantedType = draft.gaugeKind.trim().toLowerCase();
+  const ofType = (gauge: { gaugeType: { name: string } | null }) =>
+    Boolean(wantedType) && gauge.gaugeType?.name.toLowerCase() === wantedType;
+  const gaugeRows = [...(gauges.data?.gauges ?? [])].sort(
+    (a, b) => Number(ofType(b)) - Number(ofType(a)),
+  );
   const chosenGauge = gaugeRows.find(
     (gauge) => gauge.registerItemId === draft.gaugeId,
   );
@@ -1231,7 +1344,11 @@ function CharacteristicEditor({
   const field = (
     key: keyof Draft,
     label: string,
-    props: { inputMode?: "decimal" | "numeric"; maxLength?: number } = {},
+    props: {
+      inputMode?: "decimal" | "numeric";
+      maxLength?: number;
+      list?: string;
+    } = {},
   ) => (
     <div className="space-y-1">
       <Label htmlFor={id(key)} className="text-xs">
@@ -1242,6 +1359,7 @@ function CharacteristicEditor({
         value={String(draft[key] ?? "")}
         inputMode={props.inputMode}
         maxLength={props.maxLength ?? 100}
+        list={props.list}
         onChange={(event) => onChange({ [key]: event.target.value })}
       />
     </div>
@@ -1385,7 +1503,16 @@ function CharacteristicEditor({
           </>
         )}
         {field("method", t("quality:plans.fields.method"), { maxLength: 500 })}
-        {field("gaugeKind", t("quality:plans.fields.gaugeKind"))}
+        {field("gaugeKind", t("quality:plans.fields.gaugeKind"), {
+          list: gaugeTypes.length > 0 ? id("gauge-types") : undefined,
+        })}
+        {gaugeTypes.length > 0 && (
+          <datalist id={id("gauge-types")}>
+            {gaugeTypes.map((type) => (
+              <option key={type.id} value={type.name} />
+            ))}
+          </datalist>
+        )}
         <div className="space-y-1">
           <Label htmlFor={id("gauge")} className="text-xs">
             {t("quality:plans.fields.gauge")}

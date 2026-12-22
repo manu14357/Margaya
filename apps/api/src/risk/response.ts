@@ -1,4 +1,8 @@
-import { RISK_STATUSES, RISK_TARGET_TYPES } from "../database/schema";
+import {
+  RISK_KINDS,
+  RISK_STATUSES,
+  RISK_TARGET_TYPES,
+} from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 
 const person = z
@@ -12,6 +16,7 @@ export const riskSchema = z
     number: z.string(),
     title: z.string(),
     description: z.string().nullable(),
+    kind: z.enum(RISK_KINDS),
     likelihood: z.number().int(),
     severity: z.number().int(),
     score: z

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import db from "../database";
 import { passkeyTable, userTable } from "../database/schema";
 import { getInstanceSettings } from "../instance-settings/snapshot";
+import { relyingParty } from "./relying-party";
 import { requiredProviderName } from "./sign-in-policy";
 
 // Passkeys are a way to sign in without a password. They follow the same
@@ -11,15 +12,6 @@ import { requiredProviderName } from "./sign-in-policy";
 // instance admins when a sign-in provider is required. The browser must also
 // have checked the person (PIN, fingerprint or face), so a passkey alone
 // counts as two factors and needs no second step.
-
-function relyingParty(clientUrl: string) {
-  try {
-    const url = new URL(clientUrl);
-    return { rpID: url.hostname, origin: `${url.protocol}//${url.host}` };
-  } catch {
-    return { rpID: "localhost", origin: null };
-  }
-}
 
 /** Refuses a verified passkey that this server's sign-in rules don't allow. */
 export async function assertPasskeySignInAllowed(input: {

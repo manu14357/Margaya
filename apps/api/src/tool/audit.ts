@@ -4,8 +4,9 @@ import { subscribeToEvent } from "../events";
 import { TOOL_EVENTS, TOOL_RECORD_TYPE } from "./types";
 
 // The audit log of the tool crib: tools added, changed (field names only),
-// marked lost, retired or back in use, and deleted. Hand-outs stay in the
-// tool's own history: they are daily work, not administration.
+// marked lost, retired or back in use, deleted, their life count reset, and
+// allowed past their life limit (the reason stays in the tool's life log).
+// Hand-outs stay in the tool's own history: daily work, not administration.
 
 type Data = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === "string" ? value : null);
@@ -15,6 +16,8 @@ const AUDITED: Record<string, readonly string[]> = {
   [TOOL_EVENTS.updated]: ["changed"],
   [TOOL_EVENTS.statusChanged]: ["from", "to"],
   [TOOL_EVENTS.deleted]: [],
+  [TOOL_EVENTS.lifeReset]: ["usedBefore"],
+  [TOOL_EVENTS.lifeOverridden]: ["used", "limit"],
 };
 
 for (const [action, keys] of Object.entries(AUDITED)) {

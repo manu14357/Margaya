@@ -3,7 +3,9 @@ import {
   type ApproveInput,
   acknowledgeDocument,
   approveRevision,
+  type CopyDocumentInput,
   type CreateDocumentInput,
+  copyDocument,
   createDocument,
   type DocumentDetail,
   type DocumentLinkInput,
@@ -12,6 +14,7 @@ import {
   linkDocument,
   type RetireInput,
   retireDocument,
+  reviewDocument,
   sendBackRevision,
   setDocumentReaders,
   startRevision,
@@ -60,6 +63,22 @@ export function useCreateDocument(workspaceId: string) {
   return useMutation({
     mutationFn: (body: CreateDocumentInput) =>
       createDocument(workspaceId, body),
+    onSuccess: (detail) => {
+      queryClient.setQueryData(
+        documentKeys.detail(workspaceId, detail.id),
+        detail,
+      );
+      return queryClient.invalidateQueries({
+        queryKey: documentKeys.all(workspaceId),
+      });
+    },
+  });
+}
+
+export function useCopyDocument(workspaceId: string, documentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CopyDocumentInput) => copyDocument(documentId, body),
     onSuccess: (detail) => {
       queryClient.setQueryData(
         documentKeys.detail(workspaceId, detail.id),
@@ -127,6 +146,11 @@ export const useApproveRevision = (workspaceId: string, documentId: string) =>
     documentId,
     ({ revisionId, ...body }: ApproveInput & { revisionId: string }) =>
       approveRevision(documentId, revisionId, body),
+  );
+
+export const useReviewDocument = (workspaceId: string, documentId: string) =>
+  useDocumentMutation(workspaceId, documentId, (note: string | null) =>
+    reviewDocument(documentId, note),
   );
 
 export const useRetireDocument = (workspaceId: string, documentId: string) =>

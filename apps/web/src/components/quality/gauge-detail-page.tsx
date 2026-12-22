@@ -4,6 +4,7 @@ import {
   Gauge,
   Plus,
   SquareArrowOutUpRight,
+  Tag,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
@@ -14,8 +15,11 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { DownloadPdfMenuItem } from "@/components/pdf/download-pdf-button";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import ProjectMemberPicker from "@/components/project/project-member-picker";
 import { RecordFiles } from "@/components/record-page";
+import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -49,6 +53,7 @@ import {
   useRemoveGauge,
   useUpsertGauge,
 } from "@/hooks/mutations/quality/use-quality-mutations";
+import { useGaugeTypes } from "@/hooks/queries/quality/use-gauge-types";
 import { useGauge } from "@/hooks/queries/quality/use-quality";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatNumber } from "@/lib/format";
@@ -57,6 +62,7 @@ import { toast } from "@/lib/toast";
 import { CalibrationDialog } from "./calibration-dialog";
 import { CalibrationImpactSection } from "./calibration-impact";
 import { readingRows } from "./gauge-readings";
+import { GaugeStudiesSection } from "./gauge-studies-section";
 import { type GaugeRole, useQualityLabels } from "./quality-labels";
 import {
   errorText,
@@ -77,6 +83,7 @@ import {
 
 const GAUGE_RECORD = "gauge";
 const MAX_INTERVAL = 3650;
+const NO_TYPE = "none";
 
 type CalibrationRecord = GaugeDetail["records"][number];
 /** A gauge: its calibration status, interval and append-only records. */
@@ -208,6 +215,12 @@ function GaugeView({
   const [recording, setRecording] = useState(false);
   const [removing, setRemoving] = useState(false);
   const labels = useQualityLabels();
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "gauge",
+    recordId: gauge.registerItemId,
+    fileName: gauge.number,
+  });
   const openAsset = () =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/assets/$assetId",
@@ -247,6 +260,18 @@ function GaugeView({
             <SquareArrowOutUpRight aria-hidden />
             {t("quality:gauge.openAsset")}
           </DropdownMenuItem>
+          <DownloadPdfMenuItem
+            workspaceId={workspaceId}
+            recordType="gauge"
+            recordId={gauge.registerItemId}
+            document="calibration"
+          />
+          {labelPrinting.action && (
+            <DropdownMenuItem onClick={labelPrinting.action.onSelect}>
+              <Tag aria-hidden />
+              {labelPrinting.action.label}
+            </DropdownMenuItem>
+          )}
           {canEdit && (
             <>
               <DropdownMenuSeparator />
@@ -261,6 +286,7 @@ function GaugeView({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {labelPrinting.dialog}
     </>
   );
 
@@ -286,7 +312,9 @@ function GaugeView({
                 <GaugeStatusChip status={gauge.status} />
               )}
               <span className="text-muted-foreground text-xs">
-                {labels.gaugeRole[gauge.gaugeRole]}
+                {gauge.gaugeType
+                  ? `${gauge.gaugeType.name} · ${labels.gaugeRole[gauge.gaugeRole]}`
+                  : labels.gaugeRole[gauge.gaugeRole]}
               </span>
             </div>
             <h1 className="break-words font-semibold text-foreground text-xl leading-7 tracking-tight">
@@ -358,12 +386,24 @@ function GaugeView({
                 )}
               </QualitySection>
 
+              <GaugeStudiesSection
+                workspaceId={workspaceId}
+                registerItemId={gauge.registerItemId}
+                canEdit={canEdit}
+              />
+
               <RecordFiles
                 workspaceId={workspaceId}
                 recordType={GAUGE_RECORD}
                 recordId={gauge.registerItemId}
                 canEdit={canEdit}
                 title={t("quality:gauge.files")}
+              />
+
+              <RecordSignatures
+                workspaceId={workspaceId}
+                recordType={GAUGE_RECORD}
+                recordId={gauge.registerItemId}
               />
 
               <RecordHistory
@@ -375,18 +415,24 @@ function GaugeView({
                     ? t("quality:history.calibrationRecorded")
                     : action === "removed"
                       ? t("quality:history.gaugeRemoved")
-                      : null
+                      : action === "study_added"
+                        ? t("quality:history.studyAdded")
+                        : action === "study_removed"
+                          ? t("quality:history.studyRemoved")
+                          : null
                 }
                 describeField={(field) =>
-                  field === "gaugeRole"
-                    ? t("quality:gauge.role")
-                    : field === "calibrationIntervalDays"
-                      ? t("quality:gauges.intervalDays")
-                      : field === "ownerId"
-                        ? t("quality:gauge.ownerLabel")
-                        : field === "nextCalibrationDue"
-                          ? t("quality:gauge.nextDue")
-                          : null
+                  field === "gaugeType"
+                    ? t("quality:gauge.type")
+                    : field === "gaugeRole"
+                      ? t("quality:gauge.role")
+                      : field === "calibrationIntervalDays"
+                        ? t("quality:gauges.intervalDays")
+                        : field === "ownerId"
+                          ? t("quality:gauge.ownerLabel")
+                          : field === "nextCalibrationDue"
+                            ? t("quality:gauge.nextDue")
+                            : null
                 }
                 describeValue={(field, value) =>
                   field === "gaugeRole"
@@ -458,8 +504,22 @@ function GaugeProperties({
 }) {
   const { t, i18n } = useTranslation();
   const labels = useQualityLabels();
-  const ids = { role: useId(), interval: useId(), owner: useId() };
+  const ids = {
+    role: useId(),
+    type: useId(),
+    interval: useId(),
+    owner: useId(),
+  };
   const upsert = useUpsertGauge(workspaceId, gauge.registerItemId);
+  const types = useGaugeTypes(workspaceId);
+  // Archived types are not offered, but the gauge's own stays in the list.
+  const typeOptions = [
+    ...(types.data?.types ?? []),
+    ...(gauge.gaugeType &&
+    !types.data?.types.some((type) => type.id === gauge.gaugeType?.id)
+      ? [gauge.gaugeType]
+      : []),
+  ];
   const [interval, setIntervalDays] = useState(
     String(gauge.calibrationIntervalDays),
   );
@@ -514,6 +574,39 @@ function GaugeProperties({
             {(["working", "master"] as const).map((value) => (
               <SelectItem key={value} value={value}>
                 {labels.gaugeRole[value]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </PropertyRow>
+      <PropertyRow label={t("quality:gauge.type")} htmlFor={ids.type}>
+        <Select
+          value={gauge.gaugeType?.id ?? NO_TYPE}
+          disabled={!canEdit}
+          onValueChange={(value) =>
+            value &&
+            upsert.mutate(
+              { gaugeTypeId: value === NO_TYPE ? null : value },
+              { onError: failed },
+            )
+          }
+        >
+          <SelectTrigger
+            id={ids.type}
+            size="sm"
+            className="h-8 w-full min-w-0 text-sm sm:h-7"
+          >
+            <SelectValue>
+              {gauge.gaugeType?.name ?? t("quality:gaugeTypes.none")}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_TYPE}>
+              {t("quality:gaugeTypes.none")}
+            </SelectItem>
+            {typeOptions.map((type) => (
+              <SelectItem key={type.id} value={type.id}>
+                {type.name}
               </SelectItem>
             ))}
           </SelectContent>

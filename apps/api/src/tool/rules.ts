@@ -1,5 +1,5 @@
 import type { GaugeStatus } from "../quality/types";
-import type { ToolState, ToolStatus } from "./types";
+import type { ToolLifeState, ToolState, ToolStatus } from "./types";
 
 // Pure rules of the tool crib, shared by the routes, the list and the job.
 
@@ -15,6 +15,27 @@ export function toolState(
   return "out";
 }
 
+/** The count at which a tool's life is due: 90 % of the limit, at least 1. */
+export function lifeDueAt(limit: number): number {
+  return Math.max(1, Math.floor(limit * 0.9));
+}
+
+/**
+ * Where a tool is in its life: none without a limit; due from 90 % of the
+ * limit; spent at the limit, unless someone allowed it past (overridden).
+ */
+export function lifeState(input: {
+  limit: number | null;
+  used: number;
+  overridden: boolean;
+}): ToolLifeState {
+  if (input.limit === null) return "none";
+  if (input.used >= input.limit)
+    return input.overridden ? "overridden" : "spent";
+  if (input.used >= lifeDueAt(input.limit)) return "due";
+  return "ok";
+}
+
 export type CheckOutRefusal = { code: string; message: string };
 
 /**
@@ -26,6 +47,7 @@ export function checkOutRefusal(input: {
   status: ToolStatus;
   out: boolean;
   gauge: { status: GaugeStatus; retired: boolean } | null;
+  life?: ToolLifeState;
 }): CheckOutRefusal | null {
   if (input.status === "lost") {
     return {
@@ -43,6 +65,13 @@ export function checkOutRefusal(input: {
     return {
       code: "tool_out",
       message: "This tool is already out. Check it in first.",
+    };
+  }
+  if (input.life === "spent") {
+    return {
+      code: "tool_life_spent",
+      message:
+        "This tool has reached its life limit. Regrind or replace it and reset its count, or have someone who manages tools allow it past the limit.",
     };
   }
   const gauge = input.gauge;

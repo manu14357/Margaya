@@ -21,6 +21,7 @@ import {
   SIGNATURE_KIND_KEYS,
   type SignatureKind,
 } from "./kinds";
+import { consumePasskeyChallenge, verifyPasskeySignature } from "./passkey";
 import type { SignatureBody } from "./schema";
 
 // Electronic signatures. A route that takes a signing step calls
@@ -36,12 +37,13 @@ import type { SignatureBody } from "./schema";
 //   });
 //
 // While the workspace does not ask signatures for the kind it returns null
-// and records nothing. Otherwise it asks the signer's password again (five
-// tries a minute), refuses API keys and connections (a signature is a
-// person's), stores who signed, when, the meaning and a SHA-256 of
-// `content`, and returns the row. Refusals are JSON bodies with a code:
-// 400 SIGNATURE_REQUIRED, 400 SIGNATURE_MEANING, 400 SIGNATURE_NO_PASSWORD,
-// 403 SIGNATURE_SESSION_REQUIRED, 403 SIGNATURE_INVALID, 429 when too often.
+// and records nothing. Otherwise it asks the signer's password again, or a
+// fresh passkey answer (passkey.ts), five tries a minute; refuses API keys
+// and connections (a signature is a person's); stores who signed, how, when,
+// the meaning and a SHA-256 of `content`, and returns the row. Refusals are
+// JSON bodies with a code: 400 SIGNATURE_REQUIRED, 400 SIGNATURE_MEANING,
+// 400 SIGNATURE_NO_PASSWORD, 403 SIGNATURE_SESSION_REQUIRED,
+// 403 SIGNATURE_INVALID, 403 SIGNATURE_PASSKEY_INVALID, 429 when too often.
 //
 // Flows that want to refuse before they start split it in two:
 // checkSignature() before the action (verifies, writes nothing), then
@@ -77,6 +79,8 @@ export type PendingSignature = {
   method: "password" | "passkey";
   contentHash: string;
   comment: string | null;
+  /** The passkey challenge to use up once the signature is stored. */
+  passkeyChallenge?: string;
 };
 
 export const signatureLimiter = createRateLimiter({
@@ -163,12 +167,22 @@ export async function checkSignature(
       `This step is signed as ${input.meanings.join(" or ")}.`,
     );
   }
-  const session = c.get("session") as { token?: string } | null | undefined;
+  const session = c.get("session") as
+    | { token?: string; impersonatedBy?: string | null }
+    | null
+    | undefined;
   const user = c.get("user") as
     | { id: string; name?: string | null; email?: string | null }
     | null
     | undefined;
-  if (c.get("apiKey") || !session || !user || isMcpOAuthToken(session.token)) {
+  // An admin acting as someone else never signs in their name.
+  if (
+    c.get("apiKey") ||
+    !session ||
+    !user ||
+    isMcpOAuthToken(session.token) ||
+    session.impersonatedBy
+  ) {
     throw refusal(
       403,
       "SIGNATURE_SESSION_REQUIRED",
@@ -176,30 +190,38 @@ export async function checkSignature(
     );
   }
   await enforceRateLimits([[signatureLimiter, user.id]]);
-  const [credential] = await db
-    .select({ password: accountTable.password })
-    .from(accountTable)
-    .where(
-      and(
-        eq(accountTable.userId, user.id),
-        eq(accountTable.providerId, "credential"),
-      ),
-    )
-    .limit(1);
-  if (!credential?.password) {
-    throw refusal(
-      400,
-      "SIGNATURE_NO_PASSWORD",
-      "Your account has no password. Set one in Settings → Security to sign.",
-    );
-  }
-  if (
-    !(await verifyPassword({
-      hash: credential.password,
-      password: body.password,
-    }))
-  ) {
-    throw refusal(403, "SIGNATURE_INVALID", "That password isn't right.");
+  const method = body.passkey ? "passkey" : "password";
+  const hash = contentHash(input.content);
+  let passkeyChallenge: string | undefined;
+  if (body.passkey) {
+    const sessionId = (session as { id?: string }).id;
+    passkeyChallenge =
+      (sessionId &&
+        (await verifyPasskeySignature({
+          userId: user.id,
+          sessionId,
+          answer: body.passkey,
+          scope: canonicalJson([
+            input.workspaceId,
+            input.kind,
+            input.recordType,
+            input.recordId,
+            hash,
+            body.meaning,
+            body.comment?.trim() || null,
+          ]),
+          requestOrigin: c.req.header("origin") ?? null,
+        }))) ||
+      undefined;
+    if (!passkeyChallenge) {
+      throw refusal(
+        403,
+        "SIGNATURE_PASSKEY_INVALID",
+        "That passkey couldn't confirm it's you. Nothing was signed.",
+      );
+    }
+  } else {
+    await checkPassword(user.id, body.password ?? "");
   }
   const [person] = await db
     .select({ name: userTable.name, email: userTable.email })
@@ -215,10 +237,35 @@ export async function checkSignature(
     userId: user.id,
     signerName: person?.name || user.name || person?.email || user.id,
     signerEmail: person?.email ?? user.email ?? null,
-    method: "password",
-    contentHash: contentHash(input.content),
+    method,
+    contentHash: hash,
     comment: body.comment?.trim() || null,
+    ...(passkeyChallenge ? { passkeyChallenge } : {}),
   };
+}
+
+/** The signer's password again; refusals as in checkSignature. */
+async function checkPassword(userId: string, password: string) {
+  const [credential] = await db
+    .select({ password: accountTable.password })
+    .from(accountTable)
+    .where(
+      and(
+        eq(accountTable.userId, userId),
+        eq(accountTable.providerId, "credential"),
+      ),
+    )
+    .limit(1);
+  if (!credential?.password) {
+    throw refusal(
+      400,
+      "SIGNATURE_NO_PASSWORD",
+      "Your account has no password. Set one in Settings → Security to sign.",
+    );
+  }
+  if (!(await verifyPassword({ hash: credential.password, password }))) {
+    throw refusal(403, "SIGNATURE_INVALID", "That password isn't right.");
+  }
 }
 
 /**
@@ -231,10 +278,23 @@ export async function saveSignature(
   executor: Executor = db,
   content?: unknown,
 ): Promise<SignatureRecord> {
+  const { passkeyChallenge, ...values } = pending;
+  // Before the insert, so a second request with the same answer waits on
+  // the first one's row lock, then finds nothing to use and stores nothing.
+  if (
+    passkeyChallenge &&
+    !(await consumePasskeyChallenge(passkeyChallenge, executor))
+  ) {
+    throw refusal(
+      403,
+      "SIGNATURE_PASSKEY_INVALID",
+      "That passkey answer was already used. Nothing was signed.",
+    );
+  }
   const [row] = await executor
     .insert(recordSignatureTable)
     .values({
-      ...pending,
+      ...values,
       ...(content === undefined ? {} : { contentHash: contentHash(content) }),
     })
     .returning();
@@ -287,6 +347,29 @@ export async function requireSignature(
   if (!pending) return null;
   return saveSignature(pending, input.tx ?? db);
 }
+
+/**
+ * The two halves for a service function that signs inside its own
+ * transaction: `check(content)` before anything changes (null work when the
+ * workspace asks no signature), `save(tx, content)` in the step's
+ * transaction with what it finally covers.
+ */
+export function signingStep(
+  c: Context,
+  input: Omit<SignatureRequest, "tx" | "content">,
+) {
+  let pending: PendingSignature | null = null;
+  return {
+    check: async (content: unknown) => {
+      pending = await checkSignature(c, { ...input, content });
+    },
+    save: async (tx: Executor, content: unknown) => {
+      if (pending) await saveSignature(pending, tx, content);
+    },
+  };
+}
+
+export type SigningStep = ReturnType<typeof signingStep>;
 
 /** A record's signatures, oldest first. */
 export async function listSignatures(

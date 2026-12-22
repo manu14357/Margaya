@@ -55,6 +55,7 @@ import {
   ToolStateBadge,
   useHolderName,
 } from "./tool-dialogs";
+import { ToolLifeBadge } from "./tool-life";
 
 const SEARCH_DEBOUNCE_MS = 250;
 type StatusFilter = ToolStatus | "all";
@@ -194,6 +195,7 @@ export function ToolsTab({
                     meta={
                       <>
                         <ToolStateBadge tool={tool} />
+                        <ToolLifeBadge life={tool.life} />
                         <MetaLine
                           parts={[
                             out

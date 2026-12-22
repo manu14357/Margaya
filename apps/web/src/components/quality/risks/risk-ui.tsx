@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import type {
   RiskBand,
+  RiskKind,
   RiskStatus,
   RiskTargetType,
 } from "@/fetchers/quality/risks";
@@ -20,6 +21,7 @@ export const RISK_STATUSES: readonly RiskStatus[] = [
   "closed",
 ];
 export const RISK_BANDS: readonly RiskBand[] = ["high", "medium", "low"];
+export const RISK_KINDS: readonly RiskKind[] = ["risk", "opportunity"];
 export const RISK_TARGETS: readonly RiskTargetType[] = [
   "none",
   "item",
@@ -65,6 +67,18 @@ export function useRiskLabels() {
       t("quality:risks.severities.four"),
       t("quality:risks.severities.five"),
     ],
+    type: {
+      risk: t("quality:risks.types.risk"),
+      opportunity: t("quality:risks.types.opportunity"),
+    } satisfies Record<RiskKind, string>,
+    /** An opportunity's second score: 1 to 5, in words. */
+    benefit: [
+      t("quality:risks.benefits.one"),
+      t("quality:risks.benefits.two"),
+      t("quality:risks.benefits.three"),
+      t("quality:risks.benefits.four"),
+      t("quality:risks.benefits.five"),
+    ],
     kind: {
       design: t("quality:fmea.kinds.design"),
       process: t("quality:fmea.kinds.process"),
@@ -73,25 +87,37 @@ export function useRiskLabels() {
 }
 
 const BAND_VARIANT = {
-  low: "success",
-  medium: "warning",
-  high: "error",
+  risk: { low: "success", medium: "warning", high: "error" },
+  // A big opportunity is good news, not a warning.
+  opportunity: { low: "secondary", medium: "info", high: "success" },
 } as const;
 
-/** The score and its band in words: "High · 20". */
+/** The score and its band in words: "High · 20", "Opportunity · High · 20". */
 export function RiskBandChip({
   band,
   score,
+  kind = "risk",
 }: {
   band: RiskBand;
   score: number;
+  kind?: RiskKind;
 }) {
   const labels = useRiskLabels();
   return (
-    <Badge variant={BAND_VARIANT[band]} className="tabular-nums">
+    <Badge variant={BAND_VARIANT[kind][band]} className="tabular-nums">
+      {kind === "opportunity" && `${labels.type.opportunity} · `}
       {labels.band[band]} · {score}
     </Badge>
   );
+}
+
+/** The second score's name and words: severity, or an opportunity's benefit. */
+export function useImpactScale(kind: RiskKind) {
+  const { t } = useTranslation();
+  const labels = useRiskLabels();
+  return kind === "opportunity"
+    ? { label: t("quality:risks.fields.benefit"), words: labels.benefit }
+    : { label: t("quality:risks.fields.severity"), words: labels.severity };
 }
 
 /** A score from 1 up to the number of `words`, e.g. "4 · Likely". */

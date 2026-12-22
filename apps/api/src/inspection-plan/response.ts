@@ -65,7 +65,11 @@ const planBase = {
   revision: z.number(),
   status: z.enum(INSPECTION_PLAN_STATUSES),
   name: z.string(),
-  description: z.string().nullable(),
+  description: z
+    .string()
+    .nullable()
+    .openapi({ description: "Instructions for the inspector, in Markdown." }),
+  parameters: z.array(z.object({ name: z.string(), value: z.string() })),
   usage: z.enum(INSPECTION_PLAN_USAGES),
   item: planItemRef,
   operation: operationRef,

@@ -20,6 +20,9 @@ export type CreateToolInput = InferRequestType<W["tools"]["$post"]>["json"];
 export type UpdateToolInput = InferRequestType<One["$patch"]>["json"];
 export type CheckOutInput = InferRequestType<One["check-out"]["$post"]>["json"];
 export type ToolStatus = Tool["status"];
+export type ToolLife = Tool["life"];
+export type ToolLifeState = ToolLife["state"];
+export type ToolLifeEntry = ToolDetail["lifeLog"][number];
 export type ToolState = Tool["state"];
 
 async function json<T>(response: Response): Promise<T> {
@@ -81,6 +84,30 @@ export async function listContractorOptions(workspaceId: string, q: string) {
     }),
   );
   return contractors;
+}
+
+/** Uses counted by hand; a negative number corrects a miscount. */
+export async function recordToolUses(
+  id: string,
+  input: { quantity: number; note?: string | null },
+) {
+  return json<ToolDetail>(
+    await one().uses.$post({ param: { id }, json: input }),
+  );
+}
+
+/** After regrinding or replacing: the count starts again. */
+export async function resetToolLife(id: string, note: string | null) {
+  return json<ToolDetail>(
+    await one().life.reset.$post({ param: { id }, json: { note } }),
+  );
+}
+
+/** Allows a tool at its limit out again until it is reset. */
+export async function overrideToolLife(id: string, reason: string) {
+  return json<ToolDetail>(
+    await one().life.override.$post({ param: { id }, json: { reason } }),
+  );
 }
 
 export async function checkInTool(id: string, note: string | null) {

@@ -1,6 +1,7 @@
 import { Archive, ArchiveRestore, Plus, Tags } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NotifyGroupsSection } from "@/components/notify-group/notify-groups-section";
 import {
   SettingsEmptyState,
   SettingsGroup,
@@ -31,6 +32,7 @@ import {
   useQualitySettings,
 } from "@/hooks/queries/quality/use-quality";
 import { toast } from "@/lib/toast";
+import { GaugeTypesSettings } from "./gauge-types-settings";
 import { IssueTemplatesSettings } from "./issue-templates-settings";
 import { type GaugeGate, useQualityLabels } from "./quality-labels";
 import { errorText, QualityLoadError } from "./quality-states";
@@ -72,6 +74,8 @@ export function SettingsTab({ workspaceId }: { workspaceId: string }) {
       )}
       <IssueTypes workspaceId={workspaceId} />
       <IssueTemplatesSettings workspaceId={workspaceId} />
+      <GaugeTypesSettings workspaceId={workspaceId} />
+      <NotifyGroupsSection workspaceId={workspaceId} topic="calibration_due" />
     </div>
   );
 }

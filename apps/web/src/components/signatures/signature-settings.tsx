@@ -48,6 +48,22 @@ const KIND_KEYS: Record<string, { label: string; description: string }> = {
     label: "signatures:kinds.supplier_bill",
     description: "signatures:kinds.supplier_billHint",
   },
+  quality_issue_close: {
+    label: "signatures:kinds.quality_issue_close",
+    description: "signatures:kinds.quality_issue_closeHint",
+  },
+  quality_disposition: {
+    label: "signatures:kinds.quality_disposition",
+    description: "signatures:kinds.quality_dispositionHint",
+  },
+  calibration_record: {
+    label: "signatures:kinds.calibration_record",
+    description: "signatures:kinds.calibration_recordHint",
+  },
+  inspection_decision: {
+    label: "signatures:kinds.inspection_decision",
+    description: "signatures:kinds.inspection_decisionHint",
+  },
 };
 
 export const MAX_SIGNATURE_IMAGE_BYTES = 256 * 1024;

@@ -53,6 +53,7 @@
     "@paralleldrive/cuid2": "^3.3.0",
     "@sentry/node": "^10.70.0",
     "@sentry/profiling-node": "^10.70.0",
+    "@simplewebauthn/server": "13.3.3",
     "bcryptjs": "^3.0.2",
     "better-auth": "1.6.35",
     "creem": "^1.6.0",

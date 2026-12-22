@@ -6,6 +6,9 @@ import {
   checkOutTool,
   createTool,
   deleteTool,
+  overrideToolLife,
+  recordToolUses,
+  resetToolLife,
   type UpdateToolInput,
   updateTool,
 } from "@/fetchers/tool/tools";
@@ -65,6 +68,40 @@ export function useCheckInTool() {
   return useMutation({
     mutationFn: ({ id, note }: { id: string; note: string | null }) =>
       checkInTool(id, note),
+    onSuccess: refresh,
+  });
+}
+
+export function useRecordToolUses() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({
+      id,
+      quantity,
+      note,
+    }: {
+      id: string;
+      quantity: number;
+      note: string | null;
+    }) => recordToolUses(id, { quantity, note }),
+    onSuccess: refresh,
+  });
+}
+
+export function useResetToolLife() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string | null }) =>
+      resetToolLife(id, note),
+    onSuccess: refresh,
+  });
+}
+
+export function useOverrideToolLife() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      overrideToolLife(id, reason),
     onSuccess: refresh,
   });
 }

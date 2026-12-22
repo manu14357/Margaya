@@ -9,11 +9,14 @@ import {
 } from "../openapi";
 import { isRasterImage } from "../pdf/render";
 import { decodeAvatarUpload } from "../user/avatar";
+import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import { requireUserSession } from "../utils/require-user-session";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { SIGNATURE_KIND_KEYS, SIGNATURE_KINDS } from "./kinds";
+import { passkeyChallenge } from "./passkey";
 import {
+  passkeyChallengeSchema,
   signatureImageSchema,
   signatureListSchema,
   signatureSettingsSchema,
@@ -202,6 +205,29 @@ const deleteImageRoute = createRoute({
   },
 });
 
+const passkeyChallengeRoute = createRoute({
+  method: "post",
+  operationId: "createSignaturePasskeyChallenge",
+  path: "/passkey/challenge",
+  tags: TAGS,
+  summary: "Start signing with a passkey",
+  description:
+    "WebAuthn options for one electronic signature: a challenge for you in this session, valid five minutes and used once, your passkeys, and user verification required. Pass them to navigator.credentials.get() and send the answer as signature.passkey in the step's body. A signed-in person only: API keys, connections and shared devices can't sign. Twenty a minute.",
+  middleware: [requireUserSession] as const,
+  responses: {
+    200: jsonResponse("The WebAuthn options", passkeyChallengeSchema),
+    400: errorResponse("You have no passkey (code SIGNATURE_NO_PASSKEY)"),
+    403: errorResponse("A user session is required"),
+    429: errorResponse("Too many challenges; wait a minute"),
+  },
+});
+
+const passkeyChallengeLimiter = createRateLimiter({
+  name: "signature-passkey-challenge",
+  windowSeconds: 60,
+  max: 20,
+});
+
 export const MAX_SIGNATURE_IMAGE_BYTES = 256 * 1024;
 
 async function imageAnswer(userId: string) {
@@ -253,6 +279,34 @@ const signature = apiRouter<BaseVariables & { workspaceId: string }>()
       },
       200,
     );
+  })
+  .openapi(passkeyChallengeRoute, async (c) => {
+    const userId = c.get("userId");
+    await enforceRateLimits([[passkeyChallengeLimiter, userId]]);
+    const session = c.get("session") as {
+      id?: string;
+      impersonatedBy?: string | null;
+    } | null;
+    if (session?.impersonatedBy) {
+      throw new HTTPException(403, {
+        message: "Only the person who signed in can sign",
+      });
+    }
+    const options = session?.id
+      ? await passkeyChallenge({ userId, sessionId: session.id })
+      : null;
+    if (!options) {
+      throw new HTTPException(400, {
+        res: new Response(
+          JSON.stringify({
+            code: "SIGNATURE_NO_PASSKEY",
+            message: "You have no passkey. Add one under Account → Security.",
+          }),
+          { status: 400, headers: { "content-type": "application/json" } },
+        ),
+      });
+    }
+    return c.json(options, 200);
   })
   .openapi(getImageRoute, async (c) =>
     c.json(await imageAnswer(c.get("userId")), 200),

@@ -54,6 +54,9 @@ vi.mock("./plan-target-fields", () => ({
 vi.mock("@/hooks/queries/quality/use-quality", () => ({
   useGauges: () => ({ data: { gauges: [] } }),
 }));
+vi.mock("@/hooks/queries/quality/use-gauge-types", () => ({
+  useGaugeTypes: () => ({ data: { types: [] } }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateInspectionPlans: () => true,
@@ -75,6 +78,7 @@ const plan = (values: Partial<PlanDetail> = {}) =>
     number: "QP-1",
     name: "Incoming check",
     description: null,
+    parameters: [],
     status: "draft",
     revision: 1,
     usage: "receiving",

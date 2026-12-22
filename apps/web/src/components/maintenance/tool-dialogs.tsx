@@ -299,7 +299,10 @@ type FormState = {
   siteId: string | null;
   location: string;
   notes: string;
+  lifeLimit: string;
 };
+
+const MAX_TOOL_LIFE = 100_000_000;
 
 function initialForm(tool: Tool | null | undefined): FormState {
   return {
@@ -312,6 +315,7 @@ function initialForm(tool: Tool | null | undefined): FormState {
     siteId: tool?.site?.id ?? null,
     location: tool?.location ?? "",
     notes: tool?.notes ?? "",
+    lifeLimit: tool?.life.limit != null ? String(tool.life.limit) : "",
   };
 }
 
@@ -355,6 +359,17 @@ export function ToolFormDialog({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    const limitText = form.lifeLimit.trim();
+    const lifeLimit = limitText === "" ? null : Number(limitText);
+    if (
+      lifeLimit !== null &&
+      (!Number.isInteger(lifeLimit) ||
+        lifeLimit < 1 ||
+        lifeLimit > MAX_TOOL_LIFE)
+    ) {
+      setError(t("maintenance:tools.life.limitInvalid"));
+      return;
+    }
     const body = {
       name: form.name.trim(),
       serialNumber: form.serialNumber.trim() || null,
@@ -363,6 +378,7 @@ export function ToolFormDialog({
       siteId: form.siteId,
       location: form.location.trim() || null,
       notes: form.notes.trim() || null,
+      lifeLimit,
     };
     try {
       const saved = tool
@@ -486,6 +502,28 @@ export function ToolFormDialog({
                   onChange={(event) => set("location", event.target.value)}
                 />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={id("life")}>
+                  {t("maintenance:tools.life.limit")}
+                </Label>
+                <Input
+                  id={id("life")}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_TOOL_LIFE}
+                  step={1}
+                  value={form.lifeLimit}
+                  aria-describedby={id("life-hint")}
+                  onChange={(event) => set("lifeLimit", event.target.value)}
+                />
+                <p
+                  id={id("life-hint")}
+                  className="text-muted-foreground text-xs"
+                >
+                  {t("maintenance:tools.life.limitHint")}
+                </p>
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={id("notes")}>
@@ -535,7 +573,7 @@ export function CheckOutDialog({
 }: {
   workspaceId: string;
   /** The tool to hand out; null closes the dialog. */
-  tool: Pick<Tool, "id" | "number" | "name"> | null;
+  tool: Pick<Tool, "id" | "number" | "name" | "life"> | null;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -546,6 +584,8 @@ export function CheckOutDialog({
   const apps = useWorkspaceApps(workspaceId);
   const checkOut = useCheckOutTool();
   const open = tool !== null;
+  // At its life limit the API refuses it; say so before anyone fills it in.
+  const spent = tool?.life.state === "spent";
   const [kind, setKind] = useState<HolderKind>("member");
   const [holderId, setHolderId] = useState<string | null>(null);
   const [dueBack, setDueBack] = useState("");
@@ -610,6 +650,18 @@ export function CheckOutDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-4">
+            {spent && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm"
+              >
+                <TriangleAlert
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-(--priority-urgent)"
+                />
+                {t("maintenance:tools.life.checkOutSpent")}
+              </p>
+            )}
             {kinds.length > 1 && (
               <div className="space-y-1.5">
                 <Label htmlFor={id("kind")}>
@@ -695,7 +747,7 @@ export function CheckOutDialog({
             >
               {t("maintenance:common.cancel")}
             </Button>
-            <Button type="submit" loading={checkOut.isPending}>
+            <Button type="submit" disabled={spent} loading={checkOut.isPending}>
               {t("maintenance:tools.checkOut")}
             </Button>
           </DialogFooter>

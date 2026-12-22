@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import type {
   RiskBand,
+  RiskKind,
   RiskListQuery,
   RiskStatus,
 } from "@/fetchers/quality/risks";
@@ -54,9 +55,11 @@ import {
 import { MetaLine } from "../quality-ui";
 import {
   RISK_BANDS,
+  RISK_KINDS,
   RISK_STATUSES,
   RiskBandChip,
   ScoreSelect,
+  useImpactScale,
   useRiskLabels,
 } from "./risk-ui";
 
@@ -77,6 +80,7 @@ export function RisksTab({ workspaceId }: { workspaceId: string }) {
   const q = useDeferredValue(search.trim());
   const [status, setStatus] = useState<StatusFilter>("active");
   const [band, setBand] = useState<RiskBand | "all">("all");
+  const [kind, setKind] = useState<RiskKind | "all">("all");
   const [creating, setCreating] = useState(false);
   const newLabel =
     view === "risks" ? t("quality:risks.new") : t("quality:fmea.new");
@@ -119,6 +123,18 @@ export function RisksTab({ workspaceId }: { workspaceId: string }) {
                 { value: "all", label: t("quality:risks.filter.allStatuses") },
               ]}
             />
+            <FilterSelect<RiskKind | "all">
+              label={t("quality:risks.typeFilter")}
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: "all", label: t("quality:risks.filter.allTypes") },
+                ...RISK_KINDS.map((value) => ({
+                  value,
+                  label: labels.type[value],
+                })),
+              ]}
+            />
             <FilterSelect<RiskBand | "all">
               label={t("quality:risks.bandFilter")}
               value={band}
@@ -146,6 +162,7 @@ export function RisksTab({ workspaceId }: { workspaceId: string }) {
           q={q}
           status={status}
           band={band}
+          kind={kind}
           onNew={onNew}
         />
       ) : (
@@ -174,12 +191,14 @@ function RiskList({
   q,
   status,
   band,
+  kind,
   onNew,
 }: {
   workspaceId: string;
   q: string;
   status: StatusFilter;
   band: RiskBand | "all";
+  kind: RiskKind | "all";
   onNew?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -193,10 +212,12 @@ function RiskList({
         ? { status }
         : {}),
     ...(band !== "all" ? { band } : {}),
+    ...(kind !== "all" ? { kind } : {}),
   };
   const risks = useRisks(workspaceId, query);
   const rows = risks.data?.risks ?? [];
-  const filtered = Boolean(q) || status !== "active" || band !== "all";
+  const filtered =
+    Boolean(q) || status !== "active" || band !== "all" || kind !== "all";
   if (risks.isPending) return <QualityRowsSkeleton />;
   if (risks.isError) {
     return <QualityLoadError onRetry={() => void risks.refetch()} />;
@@ -240,7 +261,11 @@ function RiskList({
             }
             meta={
               <>
-                <RiskBandChip band={risk.band} score={risk.score} />
+                <RiskBandChip
+                  band={risk.band}
+                  score={risk.score}
+                  kind={risk.kind}
+                />
                 <MetaLine
                   parts={[
                     labels.status[risk.status],
@@ -350,26 +375,42 @@ function FmeaList({
   );
 }
 
-function NewRiskDialog({
+/** What a new risk is about when it starts from a record's page. */
+export type NewRiskTarget =
+  | { targetType: "item"; itemId: string }
+  | { targetType: "supplier"; supplierId: string }
+  | { targetType: "work_center"; workCenterId: string };
+
+export function NewRiskDialog({
   workspaceId,
   open,
   onOpenChange,
+  target,
 }: {
   workspaceId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  target?: NewRiskTarget;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const labels = useRiskLabels();
-  const ids = { title: useId(), likelihood: useId(), severity: useId() };
+  const ids = {
+    title: useId(),
+    type: useId(),
+    likelihood: useId(),
+    severity: useId(),
+  };
   const create = useCreateRisk(workspaceId);
   const [title, setTitle] = useState("");
+  const [kind, setKind] = useState<RiskKind>("risk");
+  const impact = useImpactScale(kind);
   const [likelihood, setLikelihood] = useState(3);
   const [severity, setSeverity] = useState(3);
   useEffect(() => {
     if (open) {
       setTitle("");
+      setKind("risk");
       setLikelihood(3);
       setSeverity(3);
     }
@@ -383,7 +424,7 @@ function NewRiskDialog({
             event.preventDefault();
             if (!title.trim()) return;
             create.mutate(
-              { title: title.trim(), likelihood, severity },
+              { title: title.trim(), kind, likelihood, severity, ...target },
               {
                 onSuccess: (risk) => {
                   onOpenChange(false);
@@ -415,6 +456,24 @@ function NewRiskDialog({
                 onChange={(event) => setTitle(event.target.value)}
               />
             </div>
+            <div className="min-w-0 space-y-1.5 sm:col-span-2">
+              <Label htmlFor={ids.type}>{t("quality:risks.fields.type")}</Label>
+              <Select
+                value={kind}
+                onValueChange={(next) => next && setKind(next as RiskKind)}
+              >
+                <SelectTrigger id={ids.type}>
+                  <SelectValue>{labels.type[kind]}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {RISK_KINDS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {labels.type[value]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor={ids.likelihood}>
                 {t("quality:risks.fields.likelihood")}
@@ -427,13 +486,11 @@ function NewRiskDialog({
               />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor={ids.severity}>
-                {t("quality:risks.fields.severity")}
-              </Label>
+              <Label htmlFor={ids.severity}>{impact.label}</Label>
               <ScoreSelect
                 id={ids.severity}
                 value={severity}
-                words={labels.severity}
+                words={impact.words}
                 onChange={setSeverity}
               />
             </div>

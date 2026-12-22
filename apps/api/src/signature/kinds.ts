@@ -10,6 +10,10 @@ export const SIGNATURE_KINDS = {
   controlled_document: { appKey: "quality" },
   inspection_review: { appKey: "quality" },
   supplier_bill: { appKey: "purchasing" },
+  quality_issue_close: { appKey: "quality" },
+  quality_disposition: { appKey: "quality" },
+  calibration_record: { appKey: "quality" },
+  inspection_decision: { appKey: "quality" },
 } as const satisfies Record<string, { appKey: AppKey }>;
 
 export type SignatureKind = keyof typeof SIGNATURE_KINDS;

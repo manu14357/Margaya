@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import { Badge } from "@/components/ui/badge";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type {
@@ -55,6 +56,7 @@ import {
   useHolderName,
   useToolLabels,
 } from "./tool-dialogs";
+import { ToolLifeBadge, ToolLifeSection } from "./tool-life";
 
 const LINK =
   "rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -137,14 +139,25 @@ function ToolView({
   const navigate = useNavigate();
   const labels = useToolLabels();
   const holderName = useHolderName();
-  const { canUpdateTools, canIssueTools, canReadGauges, canReadItems } =
-    useWorkspacePermission();
+  const {
+    canUpdateTools,
+    canIssueTools,
+    canReadGauges,
+    canReadItems,
+    canReadWorkOrders,
+  } = useWorkspacePermission();
   const update = useUpdateTool();
   const remove = useDeleteTool();
   const [editing, setEditing] = useState(false);
   const [lending, setLending] = useState(false);
   const [returning, setReturning] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "tool",
+    recordId: tool.id,
+    fileName: tool.number,
+  });
   const when = (iso: string | null) => formatWhen(iso, i18n.language);
   const out = tool.checkout;
   const active = tool.status === "active";
@@ -178,6 +191,7 @@ function ToolView({
   };
 
   const more: MoreAction[] = [];
+  if (labelPrinting.action) more.push(labelPrinting.action);
   if (canUpdateTools()) {
     more.push({
       id: "edit",
@@ -253,6 +267,7 @@ function ToolView({
               />
             )}
             <MoreActions actions={more} />
+            {labelPrinting.dialog}
           </>
         }
       >
@@ -265,6 +280,7 @@ function ToolView({
                     {tool.number}
                   </span>
                   <ToolStateBadge tool={tool} />
+                  <ToolLifeBadge life={tool.life} />
                   {tool.status !== "active" && out && (
                     <Badge variant="secondary">
                       {labels.status[tool.status]}
@@ -371,6 +387,13 @@ function ToolView({
               </SectionList>
             </RecordSection>
           )}
+          <ToolLifeSection
+            workspaceId={workspaceId}
+            tool={tool}
+            canIssue={canIssueTools() && active}
+            canUpdate={canUpdateTools()}
+            canReadOrders={canReadWorkOrders()}
+          />
           {tool.notes && (
             <RecordSection id="tool-notes" title={t("maintenance:tools.notes")}>
               <p className="whitespace-pre-wrap break-words rounded-lg border border-border bg-card px-3 py-2.5 text-sm">

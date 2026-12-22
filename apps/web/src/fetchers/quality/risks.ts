@@ -18,6 +18,7 @@ export type RiskSummary = RiskList["risks"][number];
 export type RiskListQuery = InferRequestType<WsRisks["$get"]>["query"];
 export type RiskStatus = RiskSummary["status"];
 export type RiskBand = RiskSummary["band"];
+export type RiskKind = RiskSummary["kind"];
 export type RiskTargetType = NonNullable<RiskSummary["target"]>["type"];
 export type CreateRiskInput = InferRequestType<WsRisks["$post"]>["json"];
 export type UpdateRiskInput = InferRequestType<Risk["$patch"]>["json"];

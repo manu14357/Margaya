@@ -30,6 +30,19 @@ export type ToolHolderKind = (typeof TOOL_HOLDER_KINDS)[number];
 export const TOOL_STATES = ["in", "out", "overdue"] as const;
 export type ToolState = (typeof TOOL_STATES)[number];
 
+/** Where a tool is in its life, worked out on read (rules.ts lifeState). */
+export const TOOL_LIFE_STATES = [
+  "none",
+  "ok",
+  "due",
+  "spent",
+  "overridden",
+] as const;
+export type ToolLifeState = (typeof TOOL_LIFE_STATES)[number];
+
+export const MAX_TOOL_LIFE = 100_000_000;
+export const MAX_LIFE_ENTRIES = 50;
+
 /** Ids, numbers, names of fields and statuses only; never a note. */
 export const TOOL_EVENTS = {
   created: "tool.created",
@@ -38,7 +51,12 @@ export const TOOL_EVENTS = {
   deleted: "tool.deleted",
   checkedOut: "tool.checked_out",
   checkedIn: "tool.checked_in",
+  lifeCounted: "tool.life_counted",
+  lifeReset: "tool.life_reset",
+  lifeOverridden: "tool.life_overridden",
 } as const;
+
+export const TOOL_LIFE_DUE_NOTICE = "tool_life_due";
 
 export const TOOL_OVERDUE_NOTICE = "tool_overdue";
 

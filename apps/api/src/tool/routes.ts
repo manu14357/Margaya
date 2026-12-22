@@ -12,6 +12,7 @@ import { requestHiddenProjectIds } from "../project/visibility";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { requireWorkspaceApp } from "../workspace-app/gate";
+import { overrideToolLife, recordToolUses, resetToolLife } from "./life";
 import {
   toolDeletedSchema,
   toolDetailSchema,
@@ -22,6 +23,9 @@ import {
   checkOutBody,
   createToolBody,
   listToolsQuery,
+  overrideLifeBody,
+  recordUsesBody,
+  resetLifeBody,
   toolParam,
   updateToolBody,
   workspaceParam,
@@ -41,9 +45,10 @@ import {
 import { TOOL_NOT_FOUND } from "./types";
 
 // The tool crib (tag "Maintenance: tools"), under /maintenance. Reading
-// needs tool:read, adding and changing tools tool:update, handing them out
-// and taking them back tool:issue, and every route needs the Maintenance
-// app on. Responses carry no cost.
+// needs tool:read, adding and changing tools tool:update, handing them out,
+// taking them back and counting uses tool:issue; resetting a tool's life
+// and allowing it past its limit tool:update. Every route needs the
+// Maintenance app on. Responses carry no cost.
 
 const TAGS = ["Maintenance: tools"];
 const app = requireWorkspaceApp(MAINTENANCE_APP_KEY);
@@ -190,7 +195,7 @@ const checkOutRoute = createRoute({
   tags: TAGS,
   summary: "Hand a tool out",
   description:
-    "Hands the tool to a member, a contractor or an open work order, with an optional due-back time. Refused while it is out (409), lost or retired, or when the gauge it stands for is out of calibration (422). Needs tool:issue.",
+    "Hands the tool to a member, a contractor or an open work order, with an optional due-back time. Refused while it is out (409), lost or retired, at its life limit (until reset or allowed past it), or when the gauge it stands for is out of calibration (422). Needs tool:issue.",
   middleware: onTool("issue"),
   request: { params: toolParam, body: json(checkOutBody) },
   responses: {
@@ -200,7 +205,7 @@ const checkOutRoute = createRoute({
     404: errorResponse(TOOL_NOT_FOUND),
     409: errorResponse("The tool is already out"),
     422: errorResponse(
-      "The tool is lost or retired, or its gauge is out of calibration",
+      "The tool is lost or retired, at its life limit, or its gauge is out of calibration",
     ),
   },
 });
@@ -220,6 +225,60 @@ const checkInRoute = createRoute({
     403: denied("issue"),
     404: errorResponse(TOOL_NOT_FOUND),
     409: errorResponse("The tool is not out"),
+  },
+});
+
+const usesRoute = createRoute({
+  method: "post",
+  operationId: "recordToolUses",
+  path: "/tools/{id}/uses",
+  tags: TAGS,
+  summary: "Count a tool's uses",
+  description:
+    "Adds uses (cycles, pieces) to the tool's life count by hand; a negative number corrects a miscount. Uses are also counted on their own from the pieces an operation reports while the tool is out to its work order and named on the operation. At 90 % of the limit the people who manage tools get one notice. Needs tool:issue.",
+  middleware: onTool("issue"),
+  request: { params: toolParam, body: json(recordUsesBody) },
+  responses: {
+    200: jsonResponse("The tool", toolDetailSchema),
+    400: errorResponse("No uses counted"),
+    403: denied("issue"),
+    404: errorResponse(TOOL_NOT_FOUND),
+  },
+});
+
+const resetLifeRoute = createRoute({
+  method: "post",
+  operationId: "resetToolLife",
+  path: "/tools/{id}/life/reset",
+  tags: TAGS,
+  summary: "Reset a tool's life",
+  description:
+    "After regrinding or replacing: the count starts again from zero, kept in the life log with the count before and a note. Ends an override. Needs tool:update.",
+  middleware: onTool("update"),
+  request: { params: toolParam, body: json(resetLifeBody) },
+  responses: {
+    200: jsonResponse("The tool", toolDetailSchema),
+    403: denied("update"),
+    404: errorResponse(TOOL_NOT_FOUND),
+  },
+});
+
+const overrideLifeRoute = createRoute({
+  method: "post",
+  operationId: "overrideToolLife",
+  path: "/tools/{id}/life/override",
+  tags: TAGS,
+  summary: "Allow a tool past its life limit",
+  description:
+    "Lets a tool at its life limit be handed out again until its life is reset, with the reason kept in the life log and the audit log. Needs tool:update.",
+  middleware: onTool("update"),
+  request: { params: toolParam, body: json(overrideLifeBody) },
+  responses: {
+    200: jsonResponse("The tool", toolDetailSchema),
+    400: errorResponse("No reason given"),
+    403: denied("update"),
+    404: errorResponse(TOOL_NOT_FOUND),
+    409: errorResponse("The tool is not at its life limit"),
   },
 });
 
@@ -277,6 +336,18 @@ const toolRoutes = apiRouter<Variables>()
   })
   .openapi(checkInRoute, async (c) => {
     await checkInTool(callerOf(c), c.get("tool"), c.req.valid("json"));
+    return c.json(await detailOf(c, c.get("tool").id), 200);
+  })
+  .openapi(usesRoute, async (c) => {
+    await recordToolUses(callerOf(c), c.get("tool"), c.req.valid("json"));
+    return c.json(await detailOf(c, c.get("tool").id), 200);
+  })
+  .openapi(resetLifeRoute, async (c) => {
+    await resetToolLife(callerOf(c), c.get("tool"), c.req.valid("json"));
+    return c.json(await detailOf(c, c.get("tool").id), 200);
+  })
+  .openapi(overrideLifeRoute, async (c) => {
+    await overrideToolLife(callerOf(c), c.get("tool"), c.req.valid("json"));
     return c.json(await detailOf(c, c.get("tool").id), 200);
   });
 

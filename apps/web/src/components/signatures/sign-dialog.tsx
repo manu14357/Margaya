@@ -21,6 +21,8 @@ import type {
   SignatureMeaning,
 } from "@/fetchers/signature/signature";
 import { authClient } from "@/lib/auth-client";
+import { PasskeySignButton, usePasskeySigning } from "./passkey-sign";
+import { signatureErrorKey } from "./signature-errors";
 
 export const MEANING_KEYS: Record<SignatureMeaning, string> = {
   approved: "signatures:meanings.approved",
@@ -28,7 +30,7 @@ export const MEANING_KEYS: Record<SignatureMeaning, string> = {
   released: "signatures:meanings.released",
 };
 
-/** Asks for the password again and what the signature means. */
+/** Asks for the password again (or a passkey) and what the signature means. */
 export function SignDialog({
   meanings,
   pending,
@@ -49,6 +51,9 @@ export function SignDialog({
   );
   const [password, setPassword] = useState("");
   const [comment, setComment] = useState("");
+  const passkeys = usePasskeySigning();
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
+  const shownError = passkeyError ?? errorKey;
   const ids = {
     password: useId(),
     comment: useId(),
@@ -75,9 +80,14 @@ export function SignDialog({
               {t("signatures:dialog.title")}
             </DialogTitle>
             <DialogDescription>
-              {t("signatures:dialog.description", {
-                name: session?.user?.name ?? "",
-              })}
+              {t(
+                passkeys
+                  ? "signatures:dialog.descriptionPasskey"
+                  : "signatures:dialog.description",
+                {
+                  name: session?.user?.name ?? "",
+                },
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-4">
@@ -120,7 +130,10 @@ export function SignDialog({
                 type="password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setPasskeyError(null);
+                }}
                 maxLength={512}
                 required
                 autoFocus
@@ -138,9 +151,28 @@ export function SignDialog({
                 rows={2}
               />
             </div>
-            {errorKey && (
+            {passkeys && (
+              <PasskeySignButton
+                disabled={pending}
+                onAnswer={(passkey) => {
+                  setPasskeyError(null);
+                  onSubmit({
+                    passkey,
+                    meaning,
+                    comment: comment.trim() ? comment.trim() : null,
+                  });
+                }}
+                onError={(error) =>
+                  setPasskeyError(
+                    signatureErrorKey(error) ??
+                      "signatures:errors.passkeyInvalid",
+                  )
+                }
+              />
+            )}
+            {shownError && (
               <Alert variant="error">
-                <AlertDescription>{t(errorKey)}</AlertDescription>
+                <AlertDescription>{t(shownError)}</AlertDescription>
               </Alert>
             )}
           </DialogPanel>

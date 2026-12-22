@@ -47,3 +47,19 @@ export const signatureImageSchema = z
       .nullable(),
   })
   .openapi("SignatureImage");
+
+export const passkeyChallengeSchema = z
+  .object({
+    challenge: z.string().openapi({ description: "base64url" }),
+    rpId: z.string(),
+    timeout: z.number().int(),
+    userVerification: z.literal("required"),
+    allowCredentials: z.array(
+      z.object({
+        id: z.string().openapi({ description: "base64url credential id" }),
+        type: z.literal("public-key"),
+        transports: z.array(z.string()).optional(),
+      }),
+    ),
+  })
+  .openapi("SignaturePasskeyChallenge");

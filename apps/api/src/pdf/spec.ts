@@ -83,6 +83,8 @@ export type PdfSignatureRow = {
   comment?: string | null;
   /** The signer's own signature picture (PNG or JPEG). */
   image?: Uint8Array | null;
+  /** How they signed, when not with their password (a passkey). */
+  method?: PdfLabel | null;
 };
 
 export type PdfSpec = {

@@ -29,6 +29,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type {
+  RiskKind,
   RiskStatus,
   RiskSummary,
   RiskTargetType,
@@ -59,10 +60,12 @@ import {
   QualityRecordHeader,
 } from "../record-frame";
 import {
+  RISK_KINDS,
   RISK_STATUSES,
   RISK_TARGETS,
   RiskBandChip,
   ScoreSelect,
+  useImpactScale,
   useRiskLabels,
 } from "./risk-ui";
 
@@ -168,7 +171,11 @@ function RiskView({
               number={risk.number}
               chips={
                 <>
-                  <RiskBandChip band={risk.band} score={risk.score} />
+                  <RiskBandChip
+                    band={risk.band}
+                    score={risk.score}
+                    kind={risk.kind}
+                  />
                   <span className="text-muted-foreground text-xs">
                     {labels.status[risk.status]}
                   </span>
@@ -253,8 +260,10 @@ function RiskProperties({
 }) {
   const { t, i18n } = useTranslation();
   const labels = useRiskLabels();
+  const impact = useImpactScale(risk.kind);
   const ids = {
     status: useId(),
+    type: useId(),
     likelihood: useId(),
     severity: useId(),
     owner: useId(),
@@ -286,6 +295,24 @@ function RiskProperties({
           </SelectContent>
         </Select>
       </PropertyRow>
+      <PropertyRow label={t("quality:risks.fields.type")} htmlFor={ids.type}>
+        <Select
+          value={risk.kind}
+          disabled={!canEdit}
+          onValueChange={(next) => next && onSave({ kind: next as RiskKind })}
+        >
+          <SelectTrigger id={ids.type} size="sm" className={SMALL_SELECT}>
+            <SelectValue>{labels.type[risk.kind]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {RISK_KINDS.map((value) => (
+              <SelectItem key={value} value={value}>
+                {labels.type[value]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </PropertyRow>
       <PropertyRow
         label={t("quality:risks.fields.likelihood")}
         htmlFor={ids.likelihood}
@@ -299,16 +326,13 @@ function RiskProperties({
           onChange={(likelihood) => onSave({ likelihood })}
         />
       </PropertyRow>
-      <PropertyRow
-        label={t("quality:risks.fields.severity")}
-        htmlFor={ids.severity}
-      >
+      <PropertyRow label={impact.label} htmlFor={ids.severity}>
         <ScoreSelect
           id={ids.severity}
           size="sm"
           disabled={!canEdit}
           value={risk.severity}
-          words={labels.severity}
+          words={impact.words}
           onChange={(severity) => onSave({ severity })}
         />
       </PropertyRow>
@@ -545,6 +569,7 @@ function RiskHistory({
     description: t("quality:risks.fields.description"),
     likelihood: t("quality:risks.fields.likelihood"),
     severity: t("quality:risks.fields.severity"),
+    kind: t("quality:risks.fields.type"),
     status: t("quality:risks.fields.status"),
     owner: t("quality:record.owner"),
     ownerId: t("quality:record.owner"),
@@ -563,7 +588,9 @@ function RiskHistory({
           ? (labels.status[value as RiskStatus] ?? null)
           : field === "targetType"
             ? (labels.target[value as RiskTargetType] ?? null)
-            : null
+            : field === "kind"
+              ? (labels.type[value as RiskKind] ?? null)
+              : null
       }
     />
   );

@@ -20,6 +20,7 @@ import {
   type INSPECTION_FREQUENCIES,
   type INSPECTION_PLAN_USAGES,
   type INSPECTION_SAMPLING_RULES,
+  type InspectionPlanParameter,
   inspectionLotTable,
   inspectionPlanCharacteristicTable,
   inspectionPlanTable,
@@ -88,6 +89,7 @@ export type CharacteristicInput = {
 export type PlanInput = {
   name: string;
   description?: string | null;
+  parameters?: InspectionPlanParameter[];
   usage: PlanUsage;
   itemId?: string | null;
   operationId?: string | null;
@@ -445,6 +447,10 @@ function planFields(input: PlanInput) {
   return {
     name: input.name.trim(),
     description: input.description?.trim() || null,
+    parameters: (input.parameters ?? []).map((row) => ({
+      name: row.name.trim(),
+      value: row.value.trim(),
+    })),
     usage: input.usage,
     itemId: input.itemId ?? null,
     operationId:
@@ -470,6 +476,7 @@ export async function updatePlan(
     name: input.name ?? plan.name,
     description:
       input.description === undefined ? plan.description : input.description,
+    parameters: input.parameters ?? plan.parameters,
     usage: input.usage ?? plan.usage,
     itemId: input.itemId === undefined ? plan.itemId : input.itemId,
     operationId:
@@ -888,6 +895,7 @@ export function planView(plan: PlanRow, labels: Labels) {
     status: plan.status,
     name: plan.name,
     description: plan.description,
+    parameters: plan.parameters ?? [],
     usage: plan.usage,
     item: item
       ? {

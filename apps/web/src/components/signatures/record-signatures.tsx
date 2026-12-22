@@ -1,4 +1,4 @@
-import { PenLine } from "lucide-react";
+import { KeyRound, PenLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +12,20 @@ import { MEANING_KEYS } from "./sign-dialog";
  * the record has none, so pages of workspaces that don't sign stay as
  * they were.
  */
+// What was signed, for records that carry more than one kind of signature
+// (an NCR's dispositions and its close).
+const KIND_KEYS: Record<string, string> = {
+  change_request: "signatures:list.for.change_request",
+  work_instruction: "signatures:list.for.work_instruction",
+  controlled_document: "signatures:list.for.controlled_document",
+  inspection_review: "signatures:list.for.inspection_review",
+  supplier_bill: "signatures:list.for.supplier_bill",
+  quality_issue_close: "signatures:list.for.quality_issue_close",
+  quality_disposition: "signatures:list.for.quality_disposition",
+  calibration_record: "signatures:list.for.calibration_record",
+  inspection_decision: "signatures:list.for.inspection_decision",
+};
+
 export function RecordSignatures({
   workspaceId,
   recordType,
@@ -66,6 +80,23 @@ export function RecordSignatures({
             <Badge variant="outline">
               {t(MEANING_KEYS[signature.meaning])}
             </Badge>
+            {KIND_KEYS[signature.kind] && (
+              <span className="text-muted-foreground text-xs">
+                {t(KIND_KEYS[signature.kind] as string)}
+              </span>
+            )}
+            {signature.method === "passkey" && (
+              <Badge
+                variant="secondary"
+                className="gap-1"
+                title={t("signatures:list.method", {
+                  method: t("signatures:methods.passkey"),
+                })}
+              >
+                <KeyRound aria-hidden className="size-3" />
+                {t("signatures:methods.passkey")}
+              </Badge>
+            )}
             <time
               className="text-muted-foreground text-xs"
               dateTime={signature.signedAt}

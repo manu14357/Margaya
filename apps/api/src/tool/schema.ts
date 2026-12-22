@@ -3,8 +3,10 @@ import {
   MAX_LOCATION,
   MAX_NOTES,
   MAX_SERIAL,
+  MAX_TOOL_LIFE,
   MAX_TOOL_NAME,
   TOOL_HOLDER_KINDS,
+  TOOL_LIFE_STATES,
   TOOL_STATES,
   TOOL_STATUSES,
 } from "./types";
@@ -32,6 +34,11 @@ export const toolStateSchema = z.enum(TOOL_STATES).openapi({
     "in: in the crib. out: handed out. overdue: handed out and past its due-back time. Worked out on read.",
 });
 export const toolHolderKindSchema = z.enum(TOOL_HOLDER_KINDS);
+
+export const toolLifeStateSchema = z.enum(TOOL_LIFE_STATES).openapi({
+  description:
+    "none: no limit; ok; due: from 90 % of the limit; spent: at the limit, can't be handed out; overridden: at the limit but allowed past it until reset.",
+});
 
 export const workspaceParam = z.object({ workspaceId: z.string() });
 export const toolParam = z.object({ id: z.string() });
@@ -61,6 +68,17 @@ export const createToolBody = z.object({
   siteId: id.nullable().optional(),
   location: optionalText(MAX_LOCATION),
   notes: optionalText(MAX_NOTES),
+  lifeLimit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_TOOL_LIFE)
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "Uses (cycles, pieces) before it needs regrinding or replacing; null: no limit. At 90 % a notice goes out; at the limit it can't be handed out.",
+    }),
 });
 
 export const updateToolBody = createToolBody.partial().extend({
@@ -91,3 +109,30 @@ export const checkOutBody = z
 export const checkInBody = z.object({
   note: optionalText(MAX_NOTES),
 });
+
+export const recordUsesBody = z
+  .object({
+    quantity: z
+      .number()
+      .int()
+      .min(-MAX_TOOL_LIFE)
+      .max(MAX_TOOL_LIFE)
+      .refine((value) => value !== 0, "Count at least one use")
+      .openapi({
+        description:
+          "Uses to add; a negative number corrects a miscount (the count never drops below zero).",
+      }),
+    note: optionalText(MAX_NOTES),
+  })
+  .openapi("RecordToolUses");
+
+export const resetLifeBody = z
+  .object({
+    // What was done, for example reground or replaced.
+    note: optionalText(MAX_NOTES),
+  })
+  .openapi("ResetToolLife");
+
+export const overrideLifeBody = z
+  .object({ reason: z.string().trim().min(1).max(MAX_NOTES) })
+  .openapi("OverrideToolLife");

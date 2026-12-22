@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useInlineSignature } from "@/components/signatures/signature-fields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -85,6 +86,10 @@ export function CalibrationDialog({
     note: useId(),
   };
   const record = useRecordCalibration(workspaceId, registerItemId);
+  const signing = useInlineSignature(workspaceId, "calibration_record", [
+    "approved",
+    "reviewed",
+  ]);
   const [at, setAt] = useState(localNow);
   const [result, setResult] = useState<"pass" | "fail">("pass");
   const [standard, setStandard] = useState("");
@@ -146,13 +151,17 @@ export function CalibrationDialog({
         temperature: temp,
         humidity: hum,
         note: note.trim() || null,
+        signature: signing.signature,
       });
       toast.success(t("quality:toast.calibrationRecorded"));
       setReadings([]);
       setNote("");
+      signing.reset();
       onOpenChange(false);
     } catch (caught) {
-      setError(errorText(caught, t("quality:toast.saveError")));
+      if (!signing.showError(caught)) {
+        setError(errorText(caught, t("quality:toast.saveError")));
+      }
     }
   };
 
@@ -285,6 +294,7 @@ export function CalibrationDialog({
                 onChange={(event) => setNote(event.target.value)}
               />
             </div>
+            {signing.fields}
             {error && (
               <p role="alert" className="text-destructive-foreground text-sm">
                 {error}
@@ -299,7 +309,11 @@ export function CalibrationDialog({
             >
               {t("common:actions.cancel")}
             </Button>
-            <Button type="submit" loading={record.isPending}>
+            <Button
+              type="submit"
+              loading={record.isPending}
+              disabled={!signing.ready}
+            >
               {t("quality:calibration.save")}
             </Button>
           </DialogFooter>

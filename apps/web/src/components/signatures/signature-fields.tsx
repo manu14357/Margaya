@@ -1,4 +1,4 @@
-import { PenLine } from "lucide-react";
+import { CheckCircle2, PenLine } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,17 +8,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type {
   SignatureInput,
   SignatureMeaning,
+  SignaturePasskeyAnswer,
 } from "@/fetchers/signature/signature";
 import { useSignatureSettings } from "@/hooks/queries/signature/use-signatures";
 import { authClient } from "@/lib/auth-client";
+import { PasskeySignButton, usePasskeySigning } from "./passkey-sign";
 import { MEANING_KEYS } from "./sign-dialog";
 import { signatureErrorKey } from "./signature-errors";
 import type { SignatureKind } from "./use-signature-step";
 
 /**
  * The signing step inside an action's own dialog (release, publish): a
- * password and the meaning, shown only while the workspace asks for a
- * signature on this kind of record.
+ * password (or a passkey, confirmed before the action is sent) and the
+ * meaning, shown only while the workspace asks for a signature on this kind
+ * of record.
  *
  *   const signing = useInlineSignature(workspaceId, "change_request", ["released"]);
  *   …{signing.fields}
@@ -40,13 +43,16 @@ export function useInlineSignature(
       settings.data?.kinds.find((entry) => entry.kind === kind)?.required,
     );
   const [password, setPassword] = useState("");
+  const [passkey, setPasskey] = useState<SignaturePasskeyAnswer | null>(null);
   const [meaning, setMeaning] = useState<SignatureMeaning>(
     meanings[0] ?? "approved",
   );
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
   const signature: SignatureInput | undefined = required
-    ? { password, meaning }
+    ? passkey
+      ? { passkey, meaning }
+      : { password, meaning }
     : undefined;
 
   /** Shows a signature refusal in the fields; false: not about signing. */
@@ -55,6 +61,7 @@ export function useInlineSignature(
     setErrorKey(key);
     if (key) {
       setPassword("");
+      setPasskey(null);
       setDemanded(true);
       if (!required) void settings.refetch();
     }
@@ -63,6 +70,7 @@ export function useInlineSignature(
 
   const reset = () => {
     setPassword("");
+    setPasskey(null);
     setErrorKey(null);
     setDemanded(false);
   };
@@ -77,6 +85,17 @@ export function useInlineSignature(
         setPassword(value);
         setErrorKey(null);
       }}
+      passkeyConfirmed={passkey !== null}
+      onPasskey={(answer) => {
+        setPasskey(answer);
+        setErrorKey(null);
+      }}
+      onPasskeyError={(error) =>
+        setErrorKey(
+          signatureErrorKey(error) ?? "signatures:errors.passkeyInvalid",
+        )
+      }
+      onForgetPasskey={() => setPasskey(null)}
       errorKey={errorKey}
     />
   ) : settings.data === undefined && settings.isError ? (
@@ -104,7 +123,9 @@ export function useInlineSignature(
      * False until it is known whether a signature is needed, and while one is
      * and no password is typed.
      */
-    ready: required ? password.length > 0 : settings.data !== undefined,
+    ready: required
+      ? password.length > 0 || passkey !== null
+      : settings.data !== undefined,
     signature,
     fields,
     showError,
@@ -118,6 +139,10 @@ export function SignatureFields({
   onMeaningChange,
   password,
   onPasswordChange,
+  passkeyConfirmed = false,
+  onPasskey,
+  onPasskeyError,
+  onForgetPasskey,
   errorKey,
 }: {
   meanings: readonly SignatureMeaning[];
@@ -125,9 +150,14 @@ export function SignatureFields({
   onMeaningChange: (meaning: SignatureMeaning) => void;
   password: string;
   onPasswordChange: (password: string) => void;
+  passkeyConfirmed?: boolean;
+  onPasskey?: (answer: SignaturePasskeyAnswer) => void;
+  onPasskeyError?: (error: unknown) => void;
+  onForgetPasskey?: () => void;
   errorKey: string | null;
 }) {
   const { t } = useTranslation();
+  const passkeys = usePasskeySigning() && Boolean(onPasskey);
   const { data: session } = authClient.useSession();
   const passwordId = useId();
   const meaningId = useId();
@@ -141,9 +171,14 @@ export function SignatureFields({
         {t("signatures:dialog.title")}
       </legend>
       <p className="text-muted-foreground text-xs">
-        {t("signatures:dialog.description", {
-          name: session?.user?.name ?? "",
-        })}
+        {t(
+          passkeys
+            ? "signatures:dialog.descriptionPasskey"
+            : "signatures:dialog.description",
+          {
+            name: session?.user?.name ?? "",
+          },
+        )}
       </p>
       {meanings.length > 1 ? (
         <div className="space-y-1.5">
@@ -172,17 +207,43 @@ export function SignatureFields({
           })}
         </p>
       )}
-      <div className="space-y-1.5">
-        <Label htmlFor={passwordId}>{t("signatures:dialog.password")}</Label>
-        <Input
-          id={passwordId}
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          maxLength={512}
-          onChange={(event) => onPasswordChange(event.target.value)}
-        />
-      </div>
+      {passkeyConfirmed ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <CheckCircle2 aria-hidden className="size-4 text-success" />
+          {t("signatures:dialog.passkeyConfirmed")}
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="h-auto p-0"
+            onClick={onForgetPasskey}
+          >
+            {t("signatures:dialog.usePassword")}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="space-y-1.5">
+            <Label htmlFor={passwordId}>
+              {t("signatures:dialog.password")}
+            </Label>
+            <Input
+              id={passwordId}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              maxLength={512}
+              onChange={(event) => onPasswordChange(event.target.value)}
+            />
+          </div>
+          {passkeys && onPasskey && (
+            <PasskeySignButton
+              onAnswer={onPasskey}
+              onError={(error) => onPasskeyError?.(error)}
+            />
+          )}
+        </>
+      )}
       {errorKey && (
         <p role="alert" className="text-destructive text-sm">
           {t(errorKey)}

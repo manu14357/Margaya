@@ -14,7 +14,11 @@ export type SignatureKind =
   | "work_instruction"
   | "controlled_document"
   | "inspection_review"
-  | "supplier_bill";
+  | "supplier_bill"
+  | "quality_issue_close"
+  | "quality_disposition"
+  | "calibration_record"
+  | "inspection_decision";
 
 type Open = {
   meanings: readonly SignatureMeaning[];

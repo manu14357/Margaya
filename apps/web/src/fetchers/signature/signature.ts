@@ -24,9 +24,29 @@ export type SignatureImage = InferResponseType<
   200
 >;
 
-/** What a signing step sends with its action. */
+export type PasskeyChallenge = InferResponseType<
+  typeof client.signatures.passkey.challenge.$post,
+  200
+>;
+/** The browser's answer to a passkey challenge (lib/webauthn askForPasskey). */
+export type SignaturePasskeyAnswer = {
+  id: string;
+  rawId: string;
+  type: "public-key";
+  authenticatorAttachment?: string;
+  clientExtensionResults?: Record<string, unknown>;
+  response: {
+    clientDataJSON: string;
+    authenticatorData: string;
+    signature: string;
+    userHandle?: string;
+  };
+};
+
+/** What a signing step sends with its action: a password or a passkey. */
 export type SignatureInput = {
-  password: string;
+  password?: string;
+  passkey?: SignaturePasskeyAnswer;
   meaning: SignatureMeaning;
   comment?: string | null;
 };
@@ -76,3 +96,7 @@ export const uploadMySignatureImage = (input: {
 
 export const deleteMySignatureImage = () =>
   json<SignatureImage>(me().$delete());
+
+/** A fresh challenge to sign one step with a passkey. */
+export const createSignaturePasskeyChallenge = () =>
+  json<PasskeyChallenge>(client.signatures.passkey.challenge.$post());

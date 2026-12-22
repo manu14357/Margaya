@@ -357,6 +357,8 @@ export const AUDIT_ACTION_KEYS = {
   "tool.updated": "maintenance:tools.audit.updated",
   "tool.status_changed": "maintenance:tools.audit.statusChanged",
   "tool.deleted": "maintenance:tools.audit.deleted",
+  "tool.life_reset": "maintenance:tools.audit.lifeReset",
+  "tool.life_overridden": "maintenance:tools.audit.lifeOverridden",
   "training_course.created": "training:audit.courseCreated",
   "training_course.status_changed": "training:audit.courseStatusChanged",
   "training_course.deleted": "training:audit.courseDeleted",

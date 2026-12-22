@@ -1,5 +1,7 @@
 import { subscribeToEvent } from "../events";
+import type { WorkOrderEvent } from "../production/types";
 import { hintRecordReaders } from "../ws/record-hints";
+import { countOperationUses } from "./life";
 import { TOOL_EVENTS, TOOL_RECORD_TYPE } from "./types";
 
 // The tool crib's realtime hint: MAINTENANCE_CHANGED with record type "tool"
@@ -23,3 +25,19 @@ for (const name of Object.values(TOOL_EVENTS)) {
     },
   );
 }
+
+// Tool life from the floor: an operation's reported pieces count on the
+// tools named on it that are out to its work order.
+void subscribeToEvent<WorkOrderEvent>(
+  "work_order.operation_reported",
+  async (data) => {
+    if (!data?.workspaceId || !data.operation?.id || !data.report) return;
+    await countOperationUses({
+      workspaceId: data.workspaceId,
+      workOrderId: data.workOrder.id,
+      operationId: data.operation.id,
+      quantity: data.report.quantity,
+      userId: data.userId,
+    });
+  },
+);

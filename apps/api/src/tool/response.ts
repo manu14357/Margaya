@@ -1,7 +1,9 @@
+import { TOOL_LIFE_ENTRY_KINDS } from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { GAUGE_STATUSES } from "../quality/types";
 import {
   toolHolderKindSchema,
+  toolLifeStateSchema,
   toolStateSchema,
   toolStatusSchema,
 } from "./schema";
@@ -41,6 +43,44 @@ export const toolCheckoutSchema = z
   })
   .openapi("ToolCheckout");
 
+export const toolLifeSchema = z
+  .object({
+    limit: z.number().int().nullable(),
+    used: z.number().int(),
+    remaining: z.number().int().nullable(),
+    dueAt: z.number().int().nullable().openapi({
+      description: "The count at which the due notice goes out.",
+    }),
+    state: toolLifeStateSchema,
+    override: z
+      .object({ reason: z.string(), at: nullableResponseTimestamp })
+      .nullable()
+      .openapi({ description: "Why it is allowed past its limit." }),
+  })
+  .openapi("ToolLife");
+
+export const toolLifeEntrySchema = z
+  .object({
+    id: z.string(),
+    kind: z.enum(TOOL_LIFE_ENTRY_KINDS),
+    quantity: z.number().int().openapi({
+      description:
+        "use: the uses added (negative: a correction); reset: the count before.",
+    }),
+    usedAfter: z.number().int(),
+    workOrder: z
+      .object({ id: z.string(), number: z.string() })
+      .nullable()
+      .openapi({
+        description:
+          "The work order whose operation counted it; null when counted by hand or the order is in a project you can't see.",
+      }),
+    note: z.string().nullable(),
+    by: personRefSchema.nullable(),
+    createdAt: responseTimestamp,
+  })
+  .openapi("ToolLifeEntry");
+
 export const toolSchema = z
   .object({
     id: z.string(),
@@ -69,6 +109,7 @@ export const toolSchema = z
     checkout: toolCheckoutSchema.nullable().openapi({
       description: "Who has it now; null while it is in.",
     }),
+    life: toolLifeSchema,
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })
@@ -85,6 +126,9 @@ export const toolDetailSchema = toolSchema
   .extend({
     history: z.array(toolCheckoutSchema).openapi({
       description: "Its last hand-outs, newest first.",
+    }),
+    lifeLog: z.array(toolLifeEntrySchema).openapi({
+      description: "Its last 50 life entries, newest first.",
     }),
   })
   .openapi("ToolDetail");

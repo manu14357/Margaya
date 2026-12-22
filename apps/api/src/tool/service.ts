@@ -33,7 +33,8 @@ import { gaugeClock } from "../quality/settings";
 import type { GaugeStatus } from "../quality/types";
 import { escapeLikePattern } from "../search/like-pattern";
 import { filterAssignableUsers } from "../utils/assert-assignable-user";
-import { checkOutRefusal, toolState } from "./rules";
+import { lifeLog, lifeOf } from "./life";
+import { checkOutRefusal, lifeDueAt, lifeState, toolState } from "./rules";
 import {
   MAX_HISTORY,
   MAX_TOOLS_LISTED,
@@ -279,6 +280,7 @@ async function shapeTools(
       notes: row.tool.notes,
       state: toolState(raw, now),
       checkout,
+      life: lifeOf(row.tool),
       createdAt: row.tool.createdAt,
       updatedAt: row.tool.updatedAt,
     };
@@ -381,6 +383,7 @@ export async function toolDetail(
   return {
     ...(shaped as NonNullable<typeof shaped>),
     history: await shapeCheckouts(history, hidden, now),
+    lifeLog: await lifeLog(tool.id, hidden),
   };
 }
 
@@ -395,6 +398,7 @@ type ToolInput = {
   location?: string | null;
   notes?: string | null;
   status?: ToolStatus;
+  lifeLimit?: number | null;
 };
 
 async function checkRefs(workspaceId: string, input: ToolInput) {
@@ -457,6 +461,7 @@ export async function createTool(
           siteId: input.siteId ?? null,
           location: input.location ?? null,
           notes: input.notes ?? null,
+          lifeLimit: input.lifeLimit ?? null,
           createdBy: caller.userId,
         })
         .returning();
@@ -483,6 +488,7 @@ const EDITABLE = [
   "siteId",
   "location",
   "notes",
+  "lifeLimit",
 ] as const;
 
 export async function updateTool(
@@ -531,6 +537,18 @@ export async function updateTool(
         (patch as Record<string, unknown>)[field] = input[field] ?? null;
       }
       if (statusChanged) patch.status = input.status;
+      // A new limit the count is below again: a fresh due notice later.
+      if (changed.includes("lifeLimit")) {
+        const limit = input.lifeLimit ?? null;
+        if (limit === null || locked.lifeUsed < lifeDueAt(limit)) {
+          patch.lifeNoticedAt = null;
+        }
+        if (limit === null || locked.lifeUsed < limit) {
+          patch.lifeOverrideReason = null;
+          patch.lifeOverrideBy = null;
+          patch.lifeOverrideAt = null;
+        }
+      }
       const [row] = await tx
         .update(toolTable)
         .set(patch)
@@ -666,7 +684,13 @@ export async function checkOutTool(
   try {
     checkoutId = await db.transaction(async (tx) => {
       const [locked] = await tx
-        .select({ status: toolTable.status, gaugeId: toolTable.gaugeId })
+        .select({
+          status: toolTable.status,
+          gaugeId: toolTable.gaugeId,
+          lifeLimit: toolTable.lifeLimit,
+          lifeUsed: toolTable.lifeUsed,
+          lifeOverrideAt: toolTable.lifeOverrideAt,
+        })
         .from(toolTable)
         .where(eq(toolTable.id, tool.id))
         .for("update");
@@ -708,6 +732,11 @@ export async function checkOutTool(
         status: locked.status,
         out: Boolean(open),
         gauge,
+        life: lifeState({
+          limit: locked.lifeLimit,
+          used: locked.lifeUsed,
+          overridden: locked.lifeOverrideAt !== null,
+        }),
       });
       if (refusal) {
         throw new HTTPException(refusal.code === "tool_out" ? 409 : 422, {

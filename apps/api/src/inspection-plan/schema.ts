@@ -63,9 +63,32 @@ export const characteristicBody = z
   })
   .openapi("InspectionCharacteristicInput");
 
+export const MAX_PLAN_PARAMETERS = 50;
+
+const planParameters = z
+  .array(
+    z.object({
+      name: text(100).min(1),
+      value: text(500),
+    }),
+  )
+  .max(MAX_PLAN_PARAMETERS)
+  .refine(
+    (rows) =>
+      new Set(rows.map((row) => row.name.toLowerCase())).size === rows.length,
+    { message: "Each parameter needs a different name" },
+  )
+  .openapi("InspectionPlanParameters", {
+    description:
+      "Fixed settings the inspection runs with, in order, such as a CMM program or a test temperature. The whole list; replaces the draft's.",
+  });
+
 const planFields = {
   name: text(200).min(1),
-  description: optionalText(2000),
+  description: optionalText(20_000).openapi({
+    description: "Instructions for the inspector, in Markdown.",
+  }),
+  parameters: planParameters.optional(),
   usage: z.enum(INSPECTION_PLAN_USAGES).openapi({
     description:
       "receipt: goods arriving (an item, a supplier or both). operation: an operation of an item's make method. final: the finished item of a work order.",

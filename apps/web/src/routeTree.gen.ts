@@ -238,6 +238,7 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProject
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsWhiteboardIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/floor/jobs/$jobId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId_/studies/$studyId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -1899,6 +1900,15 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRoute
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRouteImport.update(
+    {
+      id: '/quality/gauges/$gaugeId_/studies/$studyId',
+      path: '/quality/gauges/$gaugeId/studies/$studyId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -2128,6 +2138,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/project/$projectId/pages/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute
+  '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId/studies/$studyId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -2352,6 +2363,7 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/project/$projectId/pages': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/views': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute
   '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute
+  '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId/studies/$studyId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -2584,6 +2596,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId_/studies/$studyId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -2815,6 +2828,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views/'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/'
+    | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId/studies/$studyId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -3039,6 +3053,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/project/$projectId/pages'
     | '/dashboard/workspace/$workspaceId/project/$projectId/views'
     | '/dashboard/workspace/$workspaceId/project/$projectId/whiteboards'
+    | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId/studies/$studyId'
   id:
     | '__root__'
     | '/'
@@ -3270,6 +3285,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/pages/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/views/'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId_/studies/$studyId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -4909,6 +4925,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceFloorJobsJobIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId_/studies/$studyId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId_/studies/$studyId'
+      path: '/quality/gauges/$gaugeId/studies/$studyId'
+      fullPath: '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId/studies/$studyId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
   }
 }
 
@@ -5282,6 +5305,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdPagesIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute
 }
 
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren =
@@ -5520,6 +5544,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdViewsIndexRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProjectProjectIdWhiteboardsIndexRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdStudiesStudyIdRoute,
   }
 
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteWithChildren =

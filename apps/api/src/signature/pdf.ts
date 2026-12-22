@@ -38,6 +38,10 @@ export async function signatureManifestBlocks(
         hash: signature.contentHash,
         comment: signature.comment,
         image: signature.userId ? (images.get(signature.userId) ?? null) : null,
+        method:
+          signature.method === "passkey"
+            ? { t: "pdf:signatures.passkey" }
+            : null,
       })),
     },
   ];

@@ -20,6 +20,7 @@ import {
   itemMethodTable,
   itemTable,
   projectTable,
+  type RiskKind,
   type RiskStatus,
   type RiskTargetType,
   riskTable,
@@ -179,6 +180,7 @@ export type RiskListQuery = {
   q?: string;
   status?: RiskStatus | "active";
   band?: "low" | "medium" | "high";
+  kind?: RiskKind;
   ownerId?: string;
   itemId?: string;
   supplierId?: string;
@@ -213,6 +215,7 @@ export async function listRisks(
   }
   if (query.status === "active") where.push(ne(riskTable.status, "closed"));
   else if (query.status) where.push(eq(riskTable.status, query.status));
+  if (query.kind) where.push(eq(riskTable.kind, query.kind));
   if (query.ownerId) where.push(eq(riskTable.ownerId, query.ownerId));
   if (query.itemId) where.push(eq(riskTable.itemId, query.itemId));
   if (query.supplierId) where.push(eq(riskTable.supplierId, query.supplierId));
@@ -289,6 +292,7 @@ async function summarizeRisks(rows: readonly RiskRow[], today: string) {
       number: row.number,
       title: row.title,
       description: row.description,
+      kind: row.kind,
       likelihood: row.likelihood,
       severity: row.severity,
       score,
@@ -341,6 +345,7 @@ function riskEvent(
 export type RiskInput = RiskTargetInput & {
   title?: string;
   description?: string | null;
+  kind?: RiskKind;
   likelihood?: number;
   severity?: number;
   status?: RiskStatus;
@@ -369,6 +374,7 @@ export async function createRisk(
         number,
         title: input.title.trim(),
         description: input.description?.trim() || null,
+        kind: input.kind ?? "risk",
         likelihood: input.likelihood ?? 3,
         severity: input.severity ?? 3,
         status,
@@ -402,6 +408,7 @@ export async function updateRisk(
   if (input.title !== undefined) values.title = input.title.trim();
   if (input.description !== undefined)
     values.description = input.description?.trim() || null;
+  if (input.kind !== undefined) values.kind = input.kind;
   if (input.likelihood !== undefined) values.likelihood = input.likelihood;
   if (input.severity !== undefined) values.severity = input.severity;
   if (input.ownerId !== undefined) values.ownerId = input.ownerId;

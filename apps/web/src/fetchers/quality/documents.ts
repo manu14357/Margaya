@@ -27,6 +27,7 @@ export type DocumentKind = DocumentSummary["kind"];
 export type RevisionStatus = DocumentRevision["status"];
 export type CreateDocumentInput = InferRequestType<Ws["$post"]>["json"];
 export type UpdateDocumentInput = InferRequestType<Doc["$patch"]>["json"];
+export type CopyDocumentInput = InferRequestType<Doc["copy"]["$post"]>["json"];
 export type UpdateRevisionInput = InferRequestType<Rev["$patch"]>["json"];
 export type ApproveInput = InferRequestType<Rev["approve"]["$post"]>["json"];
 export type RetireInput = InferRequestType<Doc["retire"]["$post"]>["json"];
@@ -76,6 +77,16 @@ export async function createDocument(
       param: { workspaceId },
       json: body,
     }),
+  );
+}
+
+/** A new draft document from this one; answers the copy. */
+export async function copyDocument(
+  documentId: string,
+  body: CopyDocumentInput,
+) {
+  return json<DocumentDetail>(
+    await doc().copy.$post({ param: { documentId }, json: body }),
   );
 }
 
@@ -157,6 +168,13 @@ export async function approveRevision(
       param: { documentId, revisionId },
       json: body,
     }),
+  );
+}
+
+/** Records a periodic review of the document in force. */
+export async function reviewDocument(documentId: string, note: string | null) {
+  return json<DocumentDetail>(
+    await doc().review.$post({ param: { documentId }, json: { note } }),
   );
 }
 
