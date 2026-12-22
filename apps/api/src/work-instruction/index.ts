@@ -4,7 +4,7 @@ import db from "../database";
 import { apiRouter, type BaseVariables } from "../openapi";
 import { WORK_INSTRUCTION_RECORD_TYPE } from "../production/types";
 import { requestHiddenProjectIds } from "../project/visibility";
-import { memberRole } from "../record-file/service";
+import { memberRole, toRecordFile } from "../record-file/service";
 import { checkSignature, saveSignature } from "../signature/service";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import {
@@ -28,6 +28,7 @@ import {
   updateInstruction,
 } from "./lifecycle";
 import "./records";
+import { useItemModel } from "./item-model";
 import * as routes from "./routes";
 import {
   answerStep,
@@ -191,6 +192,12 @@ const workInstruction = apiRouter<Variables>()
     const ref = { ...c.req.valid("param"), userId: c.get("userId") };
     const { id } = await duplicateInstruction(ref, c.req.valid("json"));
     return c.json(await instructionDetail(ref.workspaceId, id), 201);
+  })
+  .openapi(routes.useItemModelRoute, async (c) => {
+    const ref = c.req.valid("param");
+    const row = await useItemModel(c, ref, c.req.valid("json").fileId);
+    const { apiBaseUrl } = await reader(c, ref.workspaceId);
+    return c.json(toRecordFile(row, apiBaseUrl, true), 201);
   })
   .openapi(routes.compareVersionsRoute, async (c) => {
     const { workspaceId, instructionId } = c.req.valid("param");

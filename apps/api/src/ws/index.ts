@@ -601,6 +601,7 @@ const taskUpdateEvents = [
   "task.external_link_changed",
   "task.attachment_added",
   "task.attachment_removed",
+  "task.attachment_model_changed",
   "task.coding_handoff_updated",
   "comment.created",
   "comment.deleted",
@@ -1377,6 +1378,7 @@ for (const eventName of taskUpdateEvents) {
         break;
       case "task.attachment_added":
       case "task.attachment_removed":
+      case "task.attachment_model_changed":
         type = "TASK_ATTACHMENTS_UPDATED";
         break;
       // A coding-agent handoff moved (issue sent, pull request opened,

@@ -32,6 +32,7 @@ import { canSeeProject, hiddenProjectIds } from "../project/visibility";
 import { otherProjects } from "./cross-project";
 import { publishRunUpdated } from "./events";
 import { agentMonthSpendMicros } from "./identity";
+import { isRecordChange } from "./record-changes";
 import { retainedInput } from "./run-state";
 import { enqueueRun, kickAgentRunner } from "./runner";
 
@@ -50,8 +51,8 @@ const RUN_STATUSES = [
 ] as const;
 
 /**
- * App paths for a change-set entry: the task it touched, and what it
- * created or pointed at (a page, a sub-task, the linked task).
+ * App paths for a change-set entry: the task or record it touched, and what
+ * it created or pointed at (a page, a sub-task, a draft, the linked task).
  */
 export function changeLinks(
   workspaceId: string,
@@ -65,6 +66,21 @@ export function changeLinks(
   const projectId = text(c.projectId);
   const base = `/dashboard/workspace/${workspaceId}/project/${projectId}`;
   const taskPath = (id: string | null) => (id ? `${base}/task/${id}` : null);
+  if (typeof c.op === "string" && isRecordChange({ op: c.op })) {
+    const recordUrl = (path: unknown) =>
+      text(path) ? `/dashboard/workspace/${workspaceId}/${path}` : null;
+    return {
+      taskUrl: recordUrl(c.path),
+      createdUrl:
+        c.op === "create_record"
+          ? recordUrl(ref.recordPath)
+          : c.op === "link_record_task" &&
+              text(c.linkedProjectId) &&
+              text(c.linkedTaskId)
+            ? `/dashboard/workspace/${workspaceId}/project/${c.linkedProjectId}/task/${c.linkedTaskId}`
+            : null,
+    };
+  }
   if (!projectId) return { taskUrl: null, createdUrl: null };
   const createdUrl =
     c.op === "create_page" && text(ref.pageId)

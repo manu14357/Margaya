@@ -25,7 +25,7 @@ import {
   statLocalObject,
   writeLocalObject,
 } from "./local";
-import { signUploadToken } from "./upload-token";
+import { signSourceToken, signUploadToken } from "./upload-token";
 
 config();
 
@@ -648,6 +648,28 @@ export async function createObjectUploadUrl(
     },
   );
   return { key, uploadUrl, headers: { "Content-Type": contentType } };
+}
+
+/**
+ * A short-lived address of one stored object for a helper service: a
+ * presigned S3 GET, or this API's signed link under `apiBase` (ending in
+ * /api) for the built-in store. It carries no session and no key.
+ */
+export async function createObjectSourceUrl(
+  key: string,
+  apiBase: string,
+  ttlSeconds: number,
+): Promise<string> {
+  if (usesLocalStorage()) {
+    const token = signSourceToken(key, Date.now() + ttlSeconds * 1000);
+    return `${apiBase}/storage/source/${token}`;
+  }
+  const config = getStorageConfig();
+  return getSignedUrl(
+    getClient(config),
+    new GetObjectCommand({ Bucket: config.bucket, Key: key }),
+    { expiresIn: ttlSeconds },
+  );
 }
 
 export class InvalidUploadedAssetError extends Error {}

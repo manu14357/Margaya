@@ -1,14 +1,10 @@
-import { pipeline, Readable } from "node:stream";
-import type { ReadableStream } from "node:stream/web";
-import { createGunzip } from "node:zlib";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { assertRecordAccess } from "../app-record/access";
 import { requireEntitlement } from "../billing/require-entitlement-middleware";
-import { fileInForce } from "../controlled-document/body";
-import { CONTROLLED_DOCUMENT_RECORD_TYPE } from "../controlled-document/types";
 import { publishEvent } from "../events";
+import { geometryReads } from "../geometry/settings";
 import { requeueModel } from "../model-conversion/queue";
+import { sendPoster, sendWebModel } from "../model-conversion/send";
 import { convertsFile } from "../model-conversion/settings";
 import {
   apiRouter,
@@ -17,7 +13,6 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { deviceOpensFilesOf } from "../shared-device/scope";
 import { storageReadError } from "../storage/read-errors";
 import { getPrivateObject } from "../storage/s3";
 import {
@@ -28,11 +23,10 @@ import {
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
-import { stepFileInWork } from "../work-instruction/lifecycle";
-import { WORK_INSTRUCTION_RECORD_TYPE } from "../work-instruction/types";
 import { assertRecordWriteAccess, storedFileFilter } from "./access";
 import { contentDisposition } from "./disposition";
 import { listFileLibrary } from "./library";
+import { openableFile } from "./open-file";
 import {
   fileLibraryPageSchema,
   recordFileDeletedSchema,
@@ -60,10 +54,9 @@ import {
   inGroups,
   listRecordFileRows,
   loadRecordFile,
-  memberRole,
+  modelKeysOf,
   queueMissingModels,
   RECORD_FILE_NOT_FOUND,
-  type RecordFileRow,
   recordFileLimits,
   toRecordFile,
   updateRecordFileMeta,
@@ -318,68 +311,6 @@ async function fileOf(
   return row;
 }
 
-/**
- * The path names no record, so a shared device's path check can't tell the
- * floor's files from a stock document's: that is decided here.
- */
-async function openOnDevice(c: Context, row: RecordFileRow) {
-  if (!c.get("apiKey")?.sharedDevice) return true;
-  if (row.recordType === WORK_INSTRUCTION_RECORD_TYPE) {
-    return stepFileInWork(row.recordId, row.id);
-  }
-  // The floor's documents: the text in force, no draft and no other file.
-  if (row.recordType === CONTROLLED_DOCUMENT_RECORD_TYPE) {
-    return fileInForce(row.recordId, row.id);
-  }
-  return deviceOpensFilesOf(row.recordType);
-}
-
-/** One file by its id alone, for a caller who may open it, else 404. */
-async function openableFile(c: Context, workspaceId: string, fileId: string) {
-  const row = await loadRecordFile(workspaceId, fileId);
-  if (!row || !(await openOnDevice(c, row))) {
-    throw new HTTPException(404, { message: RECORD_FILE_NOT_FOUND });
-  }
-  try {
-    await assertRecordAccess(c, {
-      workspaceId,
-      recordType: row.recordType,
-      recordId: row.recordId,
-      need: "read",
-    });
-  } catch (error) {
-    // A caller without access learns nothing about the file.
-    // A switched-off app still answers APP_DISABLED (its own response).
-    if (error instanceof HTTPException && error.status === 403 && !error.res) {
-      throw new HTTPException(404, { message: RECORD_FILE_NOT_FOUND });
-    }
-    throw error;
-  }
-  if (
-    !canReadFile(row, await memberRole(c.get("userId"), workspaceId)) ||
-    !(await storedFileFilter(c, [row.recordType]))(row)
-  ) {
-    throw new HTTPException(404, { message: RECORD_FILE_NOT_FOUND });
-  }
-  return row;
-}
-
-/** Headers of what the server made from a file, or a 304 for a fresh copy. */
-function madeFileHeaders(c: Context, row: RecordFileRow) {
-  const etag = `"${row.id}-${row.modelFinishedAt?.getTime() ?? 0}"`;
-  return {
-    // A compressing proxy may mark the tag as weak.
-    fresh: (c.req.header("If-None-Match") ?? "")
-      .split(",")
-      .some((tag) => tag.trim().replace(/^W\//, "") === etag),
-    headers: {
-      "Cache-Control": "private, max-age=120",
-      ETag: etag,
-      "X-Content-Type-Options": "nosniff",
-    },
-  };
-}
-
 const recordFile = apiRouter<Variables>()
   .openapi(libraryRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
@@ -527,12 +458,12 @@ const recordFile = apiRouter<Variables>()
       });
     }
     const before = await fileOf(c, params, fileId, access.role);
-    if (!convertsFile(before)) {
+    if (!convertsFile(before) && !geometryReads(before)) {
       throw new HTTPException(409, {
         message: "This server doesn't convert this file",
       });
     }
-    if (await requeueModel(params.workspaceId, fileId)) {
+    if (await requeueModel(params.workspaceId, before)) {
       await publishEvent("record.file_model_changed", { ...params, fileId });
     }
     const after = await fileOf(c, params, fileId, access.role);
@@ -548,66 +479,24 @@ const recordFile = apiRouter<Variables>()
   .openapi(webModelRoute, async (c) => {
     const { workspaceId, fileId } = c.req.valid("param");
     const row = await openableFile(c, workspaceId, fileId);
-    if (!row.modelWebKey) {
-      throw new HTTPException(404, { message: NO_WEB_MODEL });
-    }
-    const { fresh, headers } = madeFileHeaders(c, row);
-    const vary = { ...headers, Vary: "Accept-Encoding" };
-    if (fresh) return c.body(null, 304, vary);
-    let object: Awaited<ReturnType<typeof getPrivateObject>>;
-    try {
-      object = await getPrivateObject(row.modelWebKey);
-    } catch (error) {
-      throw storageReadError(error, NO_WEB_MODEL);
-    }
-    // Stored gzipped; unpacked for a download or a client without gzip.
-    const download = c.req.valid("query").download;
-    const saves = download === "1" || download === "true";
-    const packed = /\bgzip\b/i.test(c.req.header("Accept-Encoding") ?? "");
-    let body: unknown = object.body;
-    if (!packed) {
-      const gunzip = createGunzip();
-      // `pipeline` ends both streams when either fails or the client leaves;
-      // the reader of `gunzip` sees the error.
-      pipeline(
-        Readable.fromWeb(object.body as ReadableStream),
-        gunzip,
-        () => {},
-      );
-      body = Readable.toWeb(gunzip);
-    }
-    return new Response(body as BodyInit, {
-      headers: {
-        ...vary,
-        "Content-Type": "model/gltf-binary",
-        "Content-Disposition": contentDisposition(
-          `${row.fileName.replace(/\.[^.]+$/, "")}.glb`,
-          !saves,
-        ),
-        ...(packed
-          ? {
-              "Content-Encoding": "gzip",
-              ...(object.contentLength
-                ? { "Content-Length": String(object.contentLength) }
-                : {}),
-            }
-          : {}),
-      },
+    const { webKey, version } = modelKeysOf(row);
+    const { download } = c.req.valid("query");
+    return sendWebModel(c, {
+      key: webKey,
+      version: `${row.id}-${version}`,
+      missing: NO_WEB_MODEL,
+      fileName: row.fileName,
+      download: download === "1" || download === "true",
     });
   })
   .openapi(posterRoute, async (c) => {
     const { workspaceId, fileId } = c.req.valid("param");
     const row = await openableFile(c, workspaceId, fileId);
-    const missing = () =>
-      new HTTPException(404, { message: "The file has no picture" });
-    if (!row.modelPosterKey) throw missing();
-    const { fresh, headers } = madeFileHeaders(c, row);
-    if (fresh) return c.body(null, 304, headers);
-    const object = await getPrivateObject(row.modelPosterKey).catch((error) => {
-      throw storageReadError(error, missing().message);
-    });
-    return new Response(object.body as BodyInit, {
-      headers: { ...headers, "Content-Type": "image/png" },
+    const { posterKey, version } = modelKeysOf(row);
+    return sendPoster(c, {
+      key: posterKey,
+      version: `${row.id}-${version}`,
+      missing: "The file has no picture",
     });
   })
   .openapi(downloadRoute, async (c) => {

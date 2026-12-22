@@ -58,6 +58,14 @@ export type PdfBlock =
       width?: number;
       caption?: PdfLabel;
     }
+  | {
+      /** A page of its own, turned to fit: a drawing with its balloons. */
+      type: "sheet";
+      /** PNG or JPEG bytes; anything else is left out. */
+      data: Uint8Array;
+      /** Numbers in a ring; `x` and `y` are shares of the picture. */
+      marks: { x: number; y: number; label: string }[];
+    }
   | { type: "qr"; value: string; size?: number; caption?: PdfValue }
   | { type: "spacer"; size?: number }
   | {

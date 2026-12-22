@@ -1,3 +1,4 @@
+import { geometryModelSchema } from "../geometry/response";
 import { responseTimestamp, z } from "../openapi";
 
 export const taskAttachmentSchema = z
@@ -31,6 +32,10 @@ export const taskAttachmentSchema = z
         description: "Who uploaded it; null when the user was deleted.",
       }),
     createdAt: responseTimestamp,
+    model: geometryModelSchema.nullable().openapi({
+      description:
+        "What the optional geometry service made of a CAD file: a web model, a picture, the parts tree. Null for other files and without the service.",
+    }),
   })
   .openapi("TaskAttachment");
 

@@ -1,0 +1,147 @@
+import { describe, expect, it, vi } from "vitest";
+import { groundedPoints } from "../../apps/api/src/ai-plant/facts";
+import { checkedStep } from "../../apps/api/src/ai-plant/instruction-draft";
+import { scrubNames } from "../../apps/api/src/ai-plant/names";
+import { rankCases } from "../../apps/api/src/ai-plant/ncr";
+import {
+  numbersIn,
+  sameLinks,
+  sameNumbers,
+  unknownNumbers,
+} from "../../apps/api/src/ai-plant/numbers";
+import { runsOf } from "../../apps/api/src/ai-plant/spc-words";
+
+vi.mock("../../apps/api/src/database", () => ({ default: {} }));
+
+// The pure checks between a model's answer and the person who reads it.
+
+describe("numbers", () => {
+  it("reads one number however it is written", () => {
+    expect(numbersIn("2,50 mm, 2.5 mm, 007")).toEqual(["2.5", "2.5", "7"]);
+    expect(numbersIn("१२.५ und ２")).toEqual(["12.5", "2"]);
+    expect(numbersIn("1.234.567,8")).toEqual(["1234567.8"]);
+    // One, or a thousand: kept apart from both.
+    expect(numbersIn("1.000")).toEqual(["1.000"]);
+  });
+
+  it("compares texts by their numbers, not their order", () => {
+    expect(sameNumbers("5 of 10", "von 10 sind 5 gut")).toBe(true);
+    expect(sameNumbers("12.5 Nm", "15 Nm")).toBe(false);
+    expect(sameNumbers("5 and 5", "5")).toBe(false);
+    expect(unknownNumbers("9 or 5, 9", new Set(["5"]))).toEqual(["9"]);
+  });
+
+  it("sees a lost or changed link", () => {
+    expect(sameLinks("[a](https://x.test/1)", "siehe https://x.test/1")).toBe(
+      true,
+    );
+    expect(sameLinks("https://x.test/1", "https://x.test/2")).toBe(false);
+  });
+});
+
+describe("scrubNames", () => {
+  const names = ["Rosa Lindt", "Al Mark", "José"];
+  it("takes out whole names in any case and capitalised parts", () => {
+    expect(scrubNames("rosa lindt and Rosa, @José said", names)).toBe(
+      "[a colleague] and [a colleague], [a colleague] said",
+    );
+  });
+  it("leaves words that only hold a name", () => {
+    expect(scrubNames("mark the part, Marking tool, Al alloy", names)).toBe(
+      "mark the part, Marking tool, Al alloy",
+    );
+    expect(scrubNames("Plain", [])).toBe("Plain");
+  });
+});
+
+describe("rankCases", () => {
+  it("puts more alike first and drops a type alone", () => {
+    const ranked = rankCases(
+      [
+        { id: "type", reasons: ["type"] },
+        { id: "supplier", reasons: ["supplier"] },
+        { id: "far", reasons: ["text"] },
+        { id: "near", reasons: ["text"] },
+        { id: "item", reasons: ["item", "text"] },
+      ],
+      ["near", "item", "far"],
+    );
+    expect(ranked.map(({ id }) => id)).toEqual([
+      "item",
+      "near",
+      "far",
+      "supplier",
+    ]);
+  });
+});
+
+describe("runsOf", () => {
+  const points = (pattern: string) =>
+    [...pattern].map((mark) => ({
+      signal: mark === "r" ? ("run" as const) : null,
+    }));
+  it("starts a run where the shift began, seven points before the signal", () => {
+    expect(runsOf(points("..........rrr."))).toEqual([{ from: 3, to: 12 }]);
+    expect(runsOf(points("....rr....r"))).toEqual([
+      { from: 0, to: 5 },
+      { from: 3, to: 10 },
+    ]);
+    expect(runsOf(points("..."))).toEqual([]);
+  });
+});
+
+describe("groundedPoints", () => {
+  it("keeps points that name a fact and marks strange numbers", () => {
+    const point = (text: string, facts: string[]) => ({ text, facts });
+    expect(
+      groundedPoints(
+        {
+          summary: "71% of 100%",
+          points: [
+            point("Down 5 minutes", ["fact:1", "1", "7"]),
+            point("Nothing to back it", ["7"]),
+            point("  ", ["1"]),
+          ],
+          next: [point("Wait 30 minutes", ["1"])],
+        },
+        [{ id: "1", text: "Down for 5 minutes, 71% of 100%" }],
+      ),
+    ).toEqual({
+      summary: { text: "71% of 100%", unsure: false },
+      points: [{ text: "Down 5 minutes", facts: ["1"], unsure: false }],
+      next: [{ text: "Wait 30 minutes", facts: ["1"], unsure: true }],
+    });
+  });
+});
+
+describe("checkedStep", () => {
+  const sources = { ids: new Set(["text"]), known: new Set(["5", "10"]) };
+  const raw = {
+    title: " Check \n it ",
+    content: "",
+    checkKind: "number" as const,
+    checkLabel: "Size",
+    min: "10",
+    max: "5",
+    unit: "mm",
+    options: [],
+    source: "text",
+    photo: null,
+    confidence: "high" as const,
+  };
+  it("drops crossed limits and fields the kind has no use for", () => {
+    expect(checkedStep(raw, sources, 0)).toMatchObject({
+      title: "Check it",
+      min: null,
+      max: null,
+    });
+    expect(
+      checkedStep(
+        { ...raw, checkKind: "list", options: ["a", "a "] },
+        sources,
+        0,
+      ),
+    ).toMatchObject({ checkKind: "text", options: [], unit: null });
+    expect(checkedStep({ ...raw, title: " " }, sources, 0)).toBeNull();
+  });
+});

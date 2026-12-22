@@ -27,6 +27,7 @@ export function changeReach(change: Change): string[] {
   if (change.op === "link_tasks" && change.targetProjectId) {
     ids.add(change.targetProjectId);
   }
+  if (change.op === "link_record_task") ids.add(change.linkedProjectId);
   if (change.op === "bulk_set_status") {
     for (const item of change.items) ids.add(item.projectId);
   }

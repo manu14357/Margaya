@@ -78,6 +78,11 @@ export type CharacteristicInput = {
   frequencyN?: number | null;
   critical?: boolean;
   reactionPlan?: string | null;
+  /**
+   * The balloon it was made from (drawing/plan.ts). Left out, as every form
+   * does, the characteristic of the same key keeps the one it has.
+   */
+  balloon?: { number: number; drawingId: string } | null;
 };
 
 export type PlanInput = {
@@ -304,6 +309,34 @@ async function prepareCharacteristics(
         frequency === "every_nth_lot" ? (input.frequencyN ?? null) : null,
       critical: input.critical ?? false,
       reactionPlan: input.reactionPlan?.trim() || null,
+      balloon: input.balloon,
+    };
+  });
+}
+
+/** The rows to write: each on its balloon, given now or held before. */
+function characteristicRows(
+  planId: string,
+  entries: Awaited<ReturnType<typeof prepareCharacteristics>>,
+  before: readonly Pick<
+    CharacteristicRow,
+    "key" | "balloonNumber" | "drawingId"
+  >[] = [],
+) {
+  const held = new Map(before.map((row) => [row.key, row]));
+  return entries.map(({ balloon, ...entry }) => {
+    const kept = held.get(entry.key);
+    return {
+      ...entry,
+      planId,
+      balloonNumber:
+        balloon === undefined
+          ? (kept?.balloonNumber ?? null)
+          : (balloon?.number ?? null),
+      drawingId:
+        balloon === undefined
+          ? (kept?.drawingId ?? null)
+          : (balloon?.drawingId ?? null),
     };
   });
 }
@@ -398,7 +431,7 @@ export async function createPlan(
     if (characteristics.length > 0) {
       await tx
         .insert(inspectionPlanCharacteristicTable)
-        .values(characteristics.map((entry) => ({ ...entry, planId: id })));
+        .values(characteristicRows(id, characteristics));
     }
     await history(tx, row, userId, "created");
     return row;
@@ -479,15 +512,14 @@ export async function updatePlan(
       .returning();
     if (!row) throw new HTTPException(404, { message: PLAN_NOT_FOUND });
     if (characteristics) {
-      await tx
+      const before = await tx
         .delete(inspectionPlanCharacteristicTable)
-        .where(eq(inspectionPlanCharacteristicTable.planId, plan.id));
+        .where(eq(inspectionPlanCharacteristicTable.planId, plan.id))
+        .returning();
       if (characteristics.length > 0) {
         await tx
           .insert(inspectionPlanCharacteristicTable)
-          .values(
-            characteristics.map((entry) => ({ ...entry, planId: plan.id })),
-          );
+          .values(characteristicRows(plan.id, characteristics, before));
       }
     }
     const changed = Object.keys(input).filter(
@@ -961,6 +993,8 @@ export function characteristicView(
     frequencyN: row.frequencyN,
     critical: row.critical,
     reactionPlan: row.reactionPlan,
+    balloonNumber: row.balloonNumber,
+    drawingId: row.drawingId,
   };
 }
 

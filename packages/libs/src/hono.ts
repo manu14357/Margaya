@@ -1,6 +1,6 @@
 /// <reference types="vite/types/importMeta.d.ts" />
 
-import type { AppType } from "@margaya/api";
+import type { ManufacturingAppType, WorkAppType } from "@margaya/api";
 import { hc } from "hono/client";
 import { resolveApiBaseUrl } from "./api-url";
 
@@ -9,11 +9,15 @@ const apiUrl = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 // Generate once per tab load
 export const windowId = Math.random().toString(36).substring(2, 11);
 
-// Named so declaration output can refer to it: the inferred client type has
-// outgrown what the compiler will write out in full (TS7056).
-export type ApiClient = ReturnType<typeof hc<AppType>>;
+// Built in two halves and joined: one client type over every route passes the
+// compiler's instantiation limit (TS2589). Named so declaration output can refer
+// to it, as the full type is more than the compiler will write out (TS7056).
+export type WorkClient = ReturnType<typeof hc<WorkAppType>>;
+export type ManufacturingClient = ReturnType<typeof hc<ManufacturingAppType>>;
+export type ApiClient = WorkClient & ManufacturingClient;
 
-export const client: ApiClient = hc<AppType>(apiUrl, {
+// One client serves both halves: the routes differ only in type.
+export const client = hc<WorkAppType>(apiUrl, {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
     // A form upload (FormData) needs the browser's multipart Content-Type,
     // boundary included; forcing JSON would leave the server an empty form.
@@ -39,4 +43,4 @@ export const client: ApiClient = hc<AppType>(apiUrl, {
       throw error;
     });
   },
-});
+}) as ApiClient;

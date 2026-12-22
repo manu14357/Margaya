@@ -923,6 +923,58 @@ describe("the lots an NCR names", () => {
     expect(open).toHaveLength(1);
   });
 
+  it("keeps a reworked lot on hold until the rework is marked done", async () => {
+    const s = await scene();
+    const itemId = await s.item("STEEL");
+    const a = await s.receive(itemId, "A", "10");
+    const created = await ok(
+      await s.at(s.owner, "POST", issuePath(s), {
+        projectId: s.project.id,
+        title: "Burrs",
+        severity: "minor",
+        source: "internal",
+        lines: [{ description: "Burrs", lotId: a }],
+      }),
+    );
+    const issue = (created.issue ?? created) as Json;
+    const line = (issue.lineItems as Json[])[0] ?? {};
+    const linePath = `/quality/issue/${issue.id}/lines/${line.id}`;
+    const done = (as: User, value: boolean) =>
+      s.at(as, "PUT", `${linePath}/rework-done`, { done: value });
+    // Only rework or repair is marked done.
+    expect((await done(s.owner, true)).status).toBe(409);
+    await ok(
+      await s.at(s.owner, "PUT", `${linePath}/disposition`, {
+        disposition: "rework",
+      }),
+    );
+    expect(await statusOf(a)).toBe("on_hold");
+    const preflight = await ok(
+      await s.at(s.owner, "GET", `/quality/issue/${issue.id}`),
+    );
+    expect(
+      (preflight.closeFindings as Json[]).map((one) => one.code),
+    ).toContain("rework_open");
+
+    const viewer = await addWorkspaceMember(s.workspaceId, "viewer");
+    expect((await done(viewer, true)).status).toBe(403);
+    const marked = await ok(await done(s.owner, true));
+    expect((marked.lineItems as Json[])[0]?.reworkDoneAt).toBeTruthy();
+    expect(await statusOf(a)).toBe("available");
+
+    // Taken back: on hold again; a new decision clears the mark.
+    await ok(await done(s.owner, false));
+    expect(await statusOf(a)).toBe("on_hold");
+    await ok(await done(s.owner, true));
+    const changed = await ok(
+      await s.at(s.owner, "PUT", `${linePath}/disposition`, {
+        disposition: "repair",
+      }),
+    );
+    expect((changed.lineItems as Json[])[0]?.reworkDoneAt).toBeNull();
+    expect(await statusOf(a)).toBe("on_hold");
+  });
+
   it("holds a lot only for someone with lot:hold, and else suggests it (P4-3)", async () => {
     const s = await scene();
     const itemId = await s.item("STEEL");
@@ -1032,7 +1084,8 @@ describe("the lots an NCR names", () => {
     // it rejected; when the second changes too, the lot is free.
     const second = await make("Porosity", a);
     await second("scrap");
-    await first("rework");
+    // (Rework would keep its own hold until it is done: see above.)
+    await first("use_as_is");
     expect(await statusOf(a)).toBe("rejected");
     await second("use_as_is");
     expect(await statusOf(a)).toBe("available");

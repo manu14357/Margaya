@@ -18,6 +18,8 @@ import type { Disposition } from "./types";
 // The lots an NCR names. While nothing is decided about the material its lot
 // is on hold; the decision releases it or rejects it.
 //
+// - Rework and repair keep the hold until a person marks the work done
+//   (rework_done_at); use as is and concession release it.
 // - Holding needs lot:hold. Without it the NCR only suggests the hold, and
 //   somebody with the right applies it (holdSuggestedLots).
 // - The lot follows the latest decision: a rejection this NCR made is taken
@@ -68,6 +70,17 @@ const REJECTS = new Set<Disposition>([
   "return_to_customer",
 ]);
 
+/** Dispositions whose work happens on the material while it waits. */
+export const REWORKS = new Set<Disposition>(["rework", "repair"]);
+
+/** A line whose material still waits: undecided, or rework not done. */
+export const stillWaits = (line: {
+  disposition: Disposition;
+  reworkDoneAt?: Date | null;
+}) =>
+  line.disposition === "pending" ||
+  (REWORKS.has(line.disposition) && !line.reworkDoneAt);
+
 /**
  * After a line changed: holds, releases or rejects its lots, as the lines of
  * the NCR now say. A decision against a part of a batch leaves the batch on
@@ -97,6 +110,7 @@ export async function settleIssueLots(
       description: qualityIssueLineTable.description,
       quantity: qualityIssueLineTable.quantity,
       disposition: qualityIssueLineTable.disposition,
+      reworkDoneAt: qualityIssueLineTable.reworkDoneAt,
     })
     .from(qualityIssueLineTable)
     .where(
@@ -130,7 +144,7 @@ export async function settleIssueLots(
       refused &&
       (refused.quantity === null ||
         refused.quantity >= Number(amounts.get(lotId)?.onHand ?? "0"));
-    const pending = own.find((line) => line.disposition === "pending");
+    const pending = own.find(stillWaits);
     const reason = (pending ?? refused)?.description ?? issue.number;
     if (whole) {
       await rejectLots(context, {
@@ -250,6 +264,7 @@ export async function suggestedHoldLines(
     lotId: string | null;
     disposition: Disposition;
     quantity: number | null;
+    reworkDoneAt?: Date | null;
   }[],
 ): Promise<Set<string>> {
   const named = lines.filter((line) => line.lotId);
@@ -282,7 +297,7 @@ export async function suggestedHoldLines(
     if (heldIds.has(lotId) || rejected.has(lotId)) continue;
     const own = named.filter((line) => line.lotId === lotId);
     const holds = own.some(
-      (line) => line.disposition === "pending" || REJECTS.has(line.disposition),
+      (line) => stillWaits(line) || REJECTS.has(line.disposition),
     );
     if (holds) for (const line of own) out.add(line.id);
   }
@@ -306,6 +321,10 @@ export async function holdSuggestedLots(
         or(
           eq(qualityIssueLineTable.disposition, "pending"),
           inArray(qualityIssueLineTable.disposition, [...REJECTS]),
+          and(
+            inArray(qualityIssueLineTable.disposition, [...REWORKS]),
+            isNull(qualityIssueLineTable.reworkDoneAt),
+          ),
         ),
       ),
     );

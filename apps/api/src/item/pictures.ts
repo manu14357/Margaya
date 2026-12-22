@@ -1,7 +1,9 @@
 import { and, desc, eq, inArray, isNotNull, or } from "drizzle-orm";
 import db from "../database";
 import {
+  geometryModelTable,
   itemFileMetaTable,
+  itemTable,
   recordAttachmentTable,
   recordFileModelTable,
 } from "../database/schema";
@@ -50,6 +52,10 @@ export async function itemPictures(
       recordFileModelTable,
       eq(recordFileModelTable.fileId, recordAttachmentTable.id),
     )
+    .leftJoin(
+      geometryModelTable,
+      eq(geometryModelTable.fileId, recordAttachmentTable.id),
+    )
     .where(
       and(
         eq(recordAttachmentTable.workspaceId, workspaceId),
@@ -61,7 +67,10 @@ export async function itemPictures(
           without.length > 0
             ? and(
                 inArray(recordAttachmentTable.recordId, without),
-                isNotNull(recordFileModelTable.posterKey),
+                or(
+                  isNotNull(recordFileModelTable.posterKey),
+                  isNotNull(geometryModelTable.posterBytes),
+                ),
               )
             : undefined,
         ),
@@ -93,4 +102,24 @@ export async function withPictures<
     ...item,
     picture: pictures.get(item.id) ?? null,
   }));
+}
+
+/**
+ * The pictures of items named only by id, for lines that show an item: a
+ * BOM line, a quote line, a card on the floor. Files limited to some roles
+ * are left out, as these lists don't know who reads them.
+ */
+export async function picturesOfItems(
+  workspaceId: string,
+  itemIds: readonly (string | null | undefined)[],
+): Promise<Map<string, ItemPicture>> {
+  const ids = [...new Set(itemIds.filter((id): id is string => !!id))];
+  if (ids.length === 0) return new Map();
+  const items = await db
+    .select({ id: itemTable.id, thumbnailFileId: itemTable.thumbnailFileId })
+    .from(itemTable)
+    .where(
+      and(eq(itemTable.workspaceId, workspaceId), inArray(itemTable.id, ids)),
+    );
+  return itemPictures(workspaceId, items, null);
 }

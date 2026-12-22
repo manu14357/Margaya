@@ -1073,6 +1073,9 @@ export async function setDisposition(
         disposition: body.disposition,
         decidedBy: decided ? caller.userId : null,
         decidedAt: decided ? new Date() : null,
+        ...(body.disposition !== line.disposition
+          ? { reworkDoneAt: null, reworkDoneBy: null }
+          : {}),
         ...(body.note !== undefined ? { note: body.note || null } : {}),
       })
       .where(eq(qualityIssueLineTable.id, line.id));
@@ -1095,6 +1098,55 @@ export async function setDisposition(
     lineId: line.id,
     disposition: body.disposition,
     previousDisposition: line.disposition,
+  });
+  return issueDetail(issue.id, caller.hidden);
+}
+
+/**
+ * Marks the rework or repair of one line done, which releases its lot, or
+ * takes that back, which holds the lot again. Only for those dispositions.
+ */
+export async function setReworkDone(
+  issue: IssueRow,
+  caller: IssueCaller,
+  lineId: string,
+  done: boolean,
+) {
+  await assertIssueOpen(issue);
+  const line = await lineOf(issue, lineId);
+  if (line.disposition !== "rework" && line.disposition !== "repair") {
+    throw new HTTPException(409, {
+      message: "Only rework or repair is marked done",
+    });
+  }
+  if (Boolean(line.reworkDoneAt) === done) {
+    return issueDetail(issue.id, caller.hidden);
+  }
+  await writeIssue(issue, caller, "quality.rework_done", async (context) => {
+    const { tx } = context;
+    await tx
+      .update(qualityIssueLineTable)
+      .set({
+        reworkDoneAt: done ? new Date() : null,
+        reworkDoneBy: done ? caller.userId : null,
+      })
+      .where(eq(qualityIssueLineTable.id, line.id));
+    await history(
+      tx,
+      issue,
+      done ? "rework_done" : "rework_reopened",
+      caller.userId,
+      { lineId: line.id, description: line.description },
+    );
+    await settleIssueLots(context, {
+      issue,
+      userId: caller.userId,
+      lotIds: [line.lotId],
+      mayHold: caller.mayHoldLots,
+    });
+  });
+  await publishIssue("quality.issue_updated", issue, caller.userId, {
+    changed: ["lines"],
   });
   return issueDetail(issue.id, caller.hidden);
 }

@@ -3,6 +3,7 @@ import { Cron } from "croner";
 import { runAiRetention } from "../ai/retention";
 import { enableAgentRunner, maintainAgentRuns } from "../ai-agent/runner";
 import { runAgentSchedules } from "../ai-agent/schedules";
+import { runReadingCleanup } from "../ai-extract/cleanup";
 import { runEmbeddingIndexer } from "../ai-memory/indexer";
 import { runApiRequestLogRetention } from "../api-key/request-log";
 import { runForgottenClockOuts } from "../attendance/forgotten";
@@ -13,6 +14,7 @@ import {
   runAutomationTimers,
 } from "../automation-rule/jobs";
 import { runFlowAlerts } from "../delivery/flow-alert-job";
+import { enableGeometryRunner, maintainGeometry } from "../geometry/runner";
 import { sweepImportRuns } from "../import-run/runs";
 import { sweepAbandonedImportUploads } from "../import-run/upload";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
@@ -138,6 +140,14 @@ export function initializeScheduler(): void {
     new Cron(
       "* * * * *",
       withCheckIn("model-conversion", () => maintainModels()),
+    ),
+  );
+  // The same for files the optional geometry service reads.
+  enableGeometryRunner();
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("geometry", () => maintainGeometry()),
     ),
   );
   // Agent schedules (cron in a time zone): due ones queue a run. Safe on
@@ -512,6 +522,14 @@ export function initializeScheduler(): void {
     new Cron(
       "57 * * * *",
       withCheckIn("ai-retention", () => runAiRetention()),
+    ),
+  );
+  // Documents read by AI: unfinished ones after a month, the files of
+  // finished ones after a week, on one instance at a time. Minute 51 is free.
+  jobs.push(
+    new Cron(
+      "51 * * * *",
+      withCheckIn("document-readings", () => runReadingCleanup()),
     ),
   );
   // Opt-in flow anomaly alerts: each opted-in project once per workspace

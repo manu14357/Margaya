@@ -1,5 +1,6 @@
 import { createRoute, errorResponse, jsonResponse } from "../openapi";
 import { requireProductionApp } from "../production/platform";
+import { recordFileSchema } from "../record-file/response";
 import { preflightResponses } from "../utils/posting";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -25,6 +26,7 @@ import {
   duplicateInstructionBody,
   finishRunBody,
   instructionParam,
+  itemModelBody,
   linkTaskBody,
   listInstructionsQuery,
   listRunsQuery,
@@ -233,6 +235,24 @@ export const duplicateInstructionRoute = createRoute({
     400: badField,
     403: noManage,
     404: notFound,
+  },
+});
+
+export const useItemModelRoute = createRoute({
+  method: "post",
+  operationId: "useWorkInstructionItemModel",
+  path: `${ONE}/item-model`,
+  tags: TAGS,
+  summary: "Use the item's 3D model",
+  description:
+    "Adds a 3D file of the instruction's item to the instruction's own files, for the 3D views of its steps. The copy shares the stored file; asking again answers the same copy. Needs work_instruction:manage and the right to open the item's file.",
+  middleware: MANAGE,
+  request: { params: instructionParam, body: json(itemModelBody) },
+  responses: {
+    201: jsonResponse("The instruction's copy of the file", recordFileSchema),
+    403: noManage,
+    404: errorResponse("Unknown work instruction, or not a file of its item"),
+    409: errorResponse("The work instruction is archived"),
   },
 });
 

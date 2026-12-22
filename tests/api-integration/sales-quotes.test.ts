@@ -1199,7 +1199,10 @@ describe("who may do what", () => {
     const hidden = await s.request(reader, "GET", `${s.quotes}/export`);
     expect(hidden.status).toBe(200);
     expect(hidden.text.trim().split(/\r?\n/)).toHaveLength(4);
-    expect(hidden.text).not.toMatch(/\b(250|150|22|2\.2)\b/);
+    // Dates are left out first: on the 22nd of a month they hold "22".
+    expect(
+      hidden.text.replace(/\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?/g, ""),
+    ).not.toMatch(/\b(250|150|22|2\.2)\b/);
     expect(hidden.text).toContain("BOLT");
 
     const stranger = await s.request(s.stranger, "GET", `${s.quotes}/export`);

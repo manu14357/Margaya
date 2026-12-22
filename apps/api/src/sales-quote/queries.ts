@@ -33,6 +33,7 @@ import {
 } from "../database/schema";
 import { companyTotalOf, salesTaxRows } from "../finance/sales-tax";
 import { loadTaxCodes } from "../finance/tax-codes";
+import { picturesOfItems } from "../item/pictures";
 import { notHiddenProject } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { salesSettings } from "../sales/settings";
@@ -409,6 +410,10 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
   const { workspaceId, prices, costs } = reader;
   const quote = await loadQuote(db, workspaceId, quoteId);
   const quoteLines = await loadQuoteLines(db, quote.id);
+  const pictures = await picturesOfItems(
+    workspaceId,
+    quoteLines.map((line) => line.itemId),
+  );
   const [
     today,
     settings,
@@ -550,6 +555,7 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
               number: itemNumber(item),
               name: item.name,
               unitCode: item.unitCode,
+              picture: pictures.get(item.id) ?? null,
             }
           : null,
         description: line.description,

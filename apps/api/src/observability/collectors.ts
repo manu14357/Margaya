@@ -124,5 +124,6 @@ export function registerCollectors(): void {
     queue.set({ queue: "email" }, backlogs.emailBacklog);
     queue.set({ queue: "webhook_pending" }, backlogs.webhookPending);
     queue.set({ queue: "webhook_failed_24h" }, backlogs.webhookFailed24h);
+    queue.set({ queue: "geometry" }, backlogs.geometryPending);
   });
 }

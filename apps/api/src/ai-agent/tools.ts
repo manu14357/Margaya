@@ -12,6 +12,7 @@ import {
   renderContext,
 } from "../ai/context";
 import { wrapUntrusted } from "../ai/prompt";
+import type { AiRecordCaller } from "../ai/records";
 import type { ChatTool } from "../ai/types";
 import { readListInput } from "../custom-field/field-types";
 import db from "../database";
@@ -73,6 +74,8 @@ export type ToolContext = {
   /** The run's project, and its task when it has one. */
   projectId: string;
   taskId: string | null;
+  /** Reads the apps' records; null when the run may not reach them. */
+  records?: AiRecordCaller | null;
 };
 
 export class ToolError extends Error {
@@ -107,7 +110,7 @@ type ToolDef<S extends z.ZodType = z.ZodType> = {
   plan?: (ctx: ToolContext, args: z.output<S>) => Promise<Change>;
 };
 
-function tool<S extends z.ZodType>(def: ToolDef<S>): ToolDef {
+export function tool<S extends z.ZodType>(def: ToolDef<S>): ToolDef {
   return def as unknown as ToolDef;
 }
 
@@ -454,7 +457,7 @@ function normalizeFieldValue(
 }
 
 /** The invoker's restricted-project role must allow it too. */
-async function assertPrincipalMay(
+export async function assertPrincipalMay(
   ctx: ToolContext,
   projectId: string,
   required: PermissionMap,

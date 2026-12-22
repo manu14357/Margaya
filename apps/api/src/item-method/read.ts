@@ -19,6 +19,7 @@ import {
   workCenterTable,
   workInstructionTable,
 } from "../database/schema";
+import { picturesOfItems } from "../item/pictures";
 import { lockVerdict, readReleaseControl } from "./lock";
 import { ITEM_NOT_FOUND, METHOD_NOT_FOUND } from "./types";
 
@@ -215,6 +216,10 @@ export async function getMethodDetail(
     .where(eq(itemMethodLineTable.methodId, methodId))
     .orderBy(asc(itemMethodLineTable.position), asc(itemMethodLineTable.id));
 
+  const pictures = await picturesOfItems(
+    method.workspaceId,
+    lineRows.map((row) => row.componentItemId),
+  );
   const unitIds = [
     ...new Set(lineRows.map((row) => row.componentUnitId)),
   ].filter((id) => id);
@@ -406,6 +411,7 @@ export async function getMethodDetail(
         // yet either, but it is the newer one.
         outdated:
           !row.componentIsCurrent && row.componentRevisionStatus !== "draft",
+        picture: pictures.get(row.componentItemId) ?? null,
       },
       componentMethod: row.componentMethodId
         ? (methodRef.get(row.componentMethodId) ?? null)

@@ -187,6 +187,7 @@ export async function createRevision(
       externalRef: source.externalRef,
       externalUrl: source.externalUrl,
       properties: source.properties,
+      weightKg: source.weightKg,
       createdBy: input.actorId,
       updatedBy: input.actorId,
     })

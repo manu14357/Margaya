@@ -1,3 +1,4 @@
+import { geometryStateSchema } from "../geometry/response";
 import { MODEL_FAILURES, MODEL_STATUSES } from "../model-conversion/types";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { FILE_ROLES, RECORD_FILE_KINDS } from "./schema";
@@ -32,6 +33,10 @@ export const recordFileModelSchema = z
     }),
     triangles: z.number(),
     parts: z.number(),
+    geometry: geometryStateSchema.nullable().openapi({
+      description:
+        "What the optional geometry service made of the file: ask GET /geometry/models/{id} for the parts tree and the dimensions. Null without the service, and for files it doesn't read.",
+    }),
   })
   .openapi("RecordFileModel");
 

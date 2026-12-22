@@ -1,3 +1,4 @@
+import { type AppKey, isAppKey } from "@margaya/apps";
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { maybeWarnBudget } from "../ai-budget/status";
 import db from "../database";
@@ -27,6 +28,8 @@ export type UsageRecord = {
   agentId?: string | null;
   runId?: string | null;
   feature: AiFeature;
+  /** The app the call worked for; null for work outside the apps. */
+  app?: AppKey | null;
   provider: ProviderId;
   model: string;
   tier: ModelTier;
@@ -59,6 +62,7 @@ export async function recordAiUsage(record: UsageRecord): Promise<void> {
     agentId: record.agentId ?? null,
     runId: record.runId ?? null,
     feature: record.feature,
+    app: record.app ?? null,
     provider: record.provider,
     model: record.model,
     tier: record.tier,
@@ -273,7 +277,7 @@ export const MAX_USAGE_EXPORT_ROWS = 50_000;
 /**
  * The workspace's usage in [from, to) as CSV (UTF-8 with a byte-order mark,
  * the dialect of every Margaya CSV): day, feature, provider, model, person,
- * calls, tokens and list-price cost. Counts only, like the ledger.
+ * calls, tokens, list-price cost and app. Counts only, like the ledger.
  */
 export async function workspaceUsageCsv(
   workspaceId: string,
@@ -283,6 +287,7 @@ export async function workspaceUsageCsv(
     .select({
       day,
       feature: aiUsageTable.feature,
+      app: aiUsageTable.app,
       provider: aiUsageTable.provider,
       model: aiUsageTable.model,
       userId: aiUsageTable.userId,
@@ -300,6 +305,7 @@ export async function workspaceUsageCsv(
     )
     .groupBy(
       day,
+      aiUsageTable.app,
       aiUsageTable.feature,
       aiUsageTable.provider,
       aiUsageTable.model,
@@ -320,6 +326,7 @@ export async function workspaceUsageCsv(
       "input_tokens",
       "output_tokens",
       "cost_usd",
+      "app",
     ]),
     ...rows.map((row) =>
       csvLine([
@@ -333,13 +340,14 @@ export async function workspaceUsageCsv(
         Number(row.inputTokens),
         Number(row.outputTokens),
         Number(row.costMicros) / 1_000_000,
+        row.app,
       ]),
     ),
   ];
   return `${CSV_BOM}${lines.join("")}`;
 }
 
-/** A workspace's usage in [from, to): totals and four breakdowns. */
+/** A workspace's usage in [from, to): totals and five breakdowns. */
 export async function workspaceUsageSummary(
   workspaceId: string,
   range: UsageRange,
@@ -349,9 +357,15 @@ export async function workspaceUsageSummary(
     gte(aiUsageTable.createdAt, range.from),
     lt(aiUsageTable.createdAt, range.to),
   );
-  const [total, byFeature, byModel, byUser, byDay, feedback] =
+  const [total, byApp, byFeature, byModel, byUser, byDay, feedback] =
     await Promise.all([
       db.select(totals).from(aiUsageTable).where(where),
+      db
+        .select({ app: aiUsageTable.app, ...totals })
+        .from(aiUsageTable)
+        .where(where)
+        .groupBy(aiUsageTable.app)
+        .orderBy(desc(totals.costMicros), desc(totals.calls)),
       db
         .select({ feature: aiUsageTable.feature, ...totals })
         .from(aiUsageTable)
@@ -394,6 +408,10 @@ export async function workspaceUsageSummary(
     totals: numbers(
       total[0] ?? { calls: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 },
     ),
+    byApp: byApp.map(({ app, ...row }) => ({
+      ...numbers(row),
+      app: isAppKey(app) ? app : null,
+    })),
     byFeature: byFeature.map(numbers),
     byModel: byModel.map(numbers),
     byUser: byUser.map((row) => numbers({ ...row, name: row.name ?? null })),

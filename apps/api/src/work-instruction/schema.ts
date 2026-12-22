@@ -10,7 +10,9 @@ import {
   MAX_NOTE,
   MAX_OPTIONS,
   MAX_PAGE,
+  MAX_PART_ID,
   MAX_REASON,
+  MAX_STEP_PARTS,
   MAX_STEPS,
   MAX_TEXT_ANSWER,
   MAX_TITLE,
@@ -98,6 +100,49 @@ export const publishVersionBody = z
   .openapi("PublishWorkInstructionRequest");
 
 const decimal = z.string().trim().min(1).max(20).nullable();
+const partIds = z.array(z.string().min(1).max(MAX_PART_ID)).max(MAX_STEP_PARTS);
+const coordinate = z.number().finite().min(-1e9).max(1e9);
+const vector = z.tuple([coordinate, coordinate, coordinate]);
+
+export const stepModelBody = z
+  .object({
+    fileId: id.openapi({
+      description:
+        "A 3D file of this work instruction (record type work_instruction).",
+    }),
+    stillFileId: id.nullable().optional().openapi({
+      description:
+        "A picture of this view, a file of the instruction, shown where 3D can't be drawn.",
+    }),
+    shown: partIds.optional().openapi({
+      description: "Part ids of this step, drawn marked.",
+    }),
+    ghosted: partIds.optional().openapi({ description: "Drawn see-through." }),
+    hidden: partIds.optional(),
+    camera: z
+      .object({ position: vector, target: vector })
+      .nullable()
+      .optional()
+      .openapi({
+        description: "Where the view is seen from; null: the usual side.",
+      }),
+    move: z
+      .object({
+        partIds: partIds.min(1),
+        direction: vector.openapi({
+          description: "Where the parts start from, seen from their place.",
+        }),
+        distanceMm: z.number().finite().positive().max(100_000),
+      })
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "The parts start this far away and move into place in a straight line.",
+      }),
+  })
+  .openapi("WorkInstructionStepModelRequest");
+
 const step = {
   title: z.string().trim().min(1).max(MAX_TITLE),
   content: z.string().max(MAX_CONTENT).optional().openapi({
@@ -132,6 +177,10 @@ const step = {
     .array(z.string().trim().max(MAX_TITLE))
     .max(MAX_OPTIONS)
     .optional(),
+  model: stepModelBody.nullable().optional().openapi({
+    description:
+      "The step on the 3D model; null removes it. Part ids are those of the model's parts tree, lengths millimetres.",
+  }),
 };
 
 export const createStepBody = z
@@ -140,6 +189,12 @@ export const createStepBody = z
 export const updateStepBody = z
   .object({ ...step, title: step.title.optional() })
   .openapi("UpdateWorkInstructionStepRequest");
+
+export const itemModelBody = z
+  .object({
+    fileId: id.openapi({ description: "A 3D file of the instruction's item." }),
+  })
+  .openapi("UseItemModelRequest");
 
 export const orderStepsBody = z
   .object({ stepIds: z.array(id).max(MAX_STEPS) })

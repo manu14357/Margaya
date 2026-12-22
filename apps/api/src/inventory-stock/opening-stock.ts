@@ -66,7 +66,7 @@ import { MAX_OPENING_ROWS } from "./types";
 
 const LINES_PER_DOCUMENT = 500;
 
-const COLUMNS = [
+export const COLUMNS = [
   { key: "item", aliases: ["number", "item_number", "part"], required: true },
   { key: "revision", aliases: ["rev"] },
   { key: "kind", aliases: ["item_kind"] },

@@ -86,6 +86,9 @@ export const itemDetailSchema = itemSummarySchema
     externalRef: z.string().nullable(),
     externalUrl: z.string().nullable(),
     properties: z.record(z.string(), z.string()),
+    weightKg: z.number().nullable().openapi({
+      description: "Net weight of one unit, in kg.",
+    }),
     createdByChangeId: z.string().nullable(),
     createdBy: userRef,
     releasedAt: nullableResponseTimestamp,

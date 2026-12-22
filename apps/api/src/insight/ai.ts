@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { requireAiEnabled, requireAiUse } from "../ai/access";
+import { aiOnForApp } from "../ai/apps";
 import {
   type AiScope,
   assertProjectInScope,
@@ -17,6 +18,7 @@ import {
   wantsAiStream,
 } from "../ai/sse";
 import type { DataTier } from "../ai/types";
+import { loadWorkspaceAiPolicy } from "../ai/workspace-settings";
 import { userLocale } from "../ai-translate/locale";
 import db from "../database";
 import { cycleTable } from "../database/schema";
@@ -40,6 +42,12 @@ import {
   loadInboxDigest,
 } from "./inbox-digest";
 import { computeMyBrief, type MyBrief } from "./my-brief";
+import {
+  type PlantBriefKind,
+  type PlantBriefSection,
+  plantBrief,
+  plantBriefReader,
+} from "./plant-brief";
 import {
   estimateSuggestionSchema,
   insightCitationSchema,
@@ -81,6 +89,7 @@ export const MY_BRIEF_INSTRUCTIONS = `You write a person's short daily brief fro
 Rules:
 - Use ONLY the facts given. Never compute or invent numbers, dates or tasks.
 - At most five short sentences, addressed to the reader as "you": what needs attention first (overdue, due today, blocked), then mentions and notable changes.
+- When there are orders, deliveries, items or approvals, say what is late, short or waiting for the reader in up to three more sentences: how many, and the oldest one or two. Write the number of an order in square brackets too, as given.
 - Cite tasks by key in square brackets, such as [WEB-12]. Mention only tasks listed in the facts.
 - If nothing needs attention, say so in one sentence. No headings.`;
 
@@ -308,7 +317,62 @@ export function briefForAi(brief: MyBrief, scope: AiScope) {
   };
 }
 
-export function myBriefPrompt(brief: MyBrief): string {
+const PLANT_TITLES: Record<PlantBriefKind, string> = {
+  late_work_orders: "Late work orders",
+  late_sales_orders: "Sales orders late to ship",
+  late_deliveries: "Late deliveries from suppliers",
+  order_now: "Items to order or make now",
+  below_minimum: "Items below their minimum stock",
+  approvals: "Waiting for your approval",
+};
+
+/** What the day of a row means. */
+const PLANT_DAY: Record<PlantBriefKind, string> = {
+  late_work_orders: "due",
+  late_sales_orders: "promised for",
+  late_deliveries: "due",
+  order_now: "last day to act",
+  below_minimum: "since",
+  approvals: "",
+};
+
+/** Numbers such as WO-12 can be cited and linked; other ones are plain. */
+const cited = (number: string) =>
+  /^[\p{L}\p{N}_]+-\d+$/u.test(number) ? `[${number}]` : number;
+
+const plantBlocks = (plant: readonly PlantBriefSection[]) =>
+  plant.flatMap(({ kind, total, items }) => [
+    `${PLANT_TITLES[kind]}: ${total}.`,
+    block(
+      kind,
+      items
+        .map(
+          (item) =>
+            `${cited(item.number)} ${item.title}${item.date ? ` (${PLANT_DAY[kind]} ${item.date})` : ""}`,
+        )
+        .join("\n"),
+    ),
+  ]);
+
+/** The plant's sections without what AI may not read. */
+async function plantForAi(c: Context, scope: AiScope) {
+  const [reader, policy] = await Promise.all([
+    plantBriefReader(c),
+    loadWorkspaceAiPolicy(scope.workspaceId),
+  ]);
+  return plantBrief({
+    ...reader,
+    hiddenProjectIds: [
+      ...new Set([...reader.hiddenProjectIds, ...scope.excludedProjectIds]),
+    ],
+    leaveOut: (app) => !aiOnForApp(policy, app),
+  });
+}
+
+export function myBriefPrompt(
+  brief: MyBrief,
+  plant: readonly PlantBriefSection[] = [],
+): string {
   const task = (item: { key: string; title: string; dueDate: string | null }) =>
     `[${item.key}] ${item.title}${item.dueDate ? ` (due ${item.dueDate.slice(0, 10)})` : ""}`;
   const counts = [
@@ -356,6 +420,7 @@ export function myBriefPrompt(brief: MyBrief): string {
         )
         .join("\n"),
     ),
+    ...plantBlocks(plant),
     "Write the brief.",
   ].join("\n\n");
 }
@@ -539,14 +604,18 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
     const workspaceId = c.get("workspaceId");
     const userId = c.get("userId");
     const scope = await resolveAiScope(c);
-    const brief = briefForAi(
-      await computeMyBrief({ userId, workspaceId }),
-      scope,
-    );
+    const [computed, plant] = await Promise.all([
+      computeMyBrief({ userId, workspaceId }),
+      plantForAi(c, scope),
+    ]);
+    const brief = briefForAi(computed, scope);
     const refs = briefCitable(brief);
     const projectIds = new Set(refs.map((ref) => ref.projectId));
     for (const mention of brief.mentions.items) {
       if (mention.projectId) projectIds.add(mention.projectId);
+    }
+    for (const item of plant.flatMap(({ items }) => items)) {
+      if (item.projectId) projectIds.add(item.projectId);
     }
     const locale = body.locale ?? (await userLocale(userId));
     const stream = await aiStream({
@@ -560,12 +629,12 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
         instructions: MY_BRIEF_INSTRUCTIONS,
         locale,
       }),
-      messages: [{ role: "user", content: myBriefPrompt(brief) }],
+      messages: [{ role: "user", content: myBriefPrompt(brief, plant) }],
       maxTokens: 1500,
       effort: "low",
     });
     return respond(c, stream, {
-      brief,
+      brief: { ...brief, plant },
       citations: citationsOf(workspaceId, refs),
     });
   })

@@ -1,8 +1,10 @@
+import type { AppKey } from "@margaya/apps";
 import * as Sentry from "@sentry/node";
 import { and, eq, inArray } from "drizzle-orm";
 import db from "../database";
 import { projectTable } from "../database/schema";
 import { createRateLimiter } from "../utils/rate-limit";
+import { appOfAiCall, assertPolicyAllowsApp } from "./apps";
 import type { AiContextItem } from "./context";
 import {
   embeddingRoute,
@@ -37,7 +39,8 @@ import { assertWithinBudget, recordAiUsage, type UsageStatus } from "./usage";
 import { loadWorkspaceAi } from "./workspace-settings";
 
 // The AI gateway: the ONE way to call a model. Every call
-//   1. checks that AI is on (instance, workspace, every project in context),
+//   1. checks that AI is on (instance, workspace, app, every project in
+//      context),
 //   2. decides the data tier and routes it (ai/router.ts, B4),
 //   3. checks the workspace's monthly and the user's daily caps (B3),
 //   4. limits concurrency and request rate,
@@ -51,6 +54,12 @@ export type AiCallInput = {
   /** The person the call acts for; null only for system jobs. */
   userId: string | null;
   feature: AiFeature;
+  /**
+   * The app the call works for, when its feature does not say (a document
+   * read for Purchasing). Checked against the workspace's per-app switches
+   * and recorded in the ledger.
+   */
+  app?: AppKey | null;
   /** Default "balanced". */
   tier?: ModelTier;
   /** What the prompt contains (decides data tier and project checks). */
@@ -283,6 +292,10 @@ async function prepare(input: AiCallInput): Promise<Prepared> {
   if (!workspace.policy.enabled) {
     throw new AiError("AI_DISABLED", "AI is turned off for this workspace");
   }
+  assertPolicyAllowsApp(
+    workspace.policy,
+    appOfAiCall(input.feature, input.app),
+  );
   const context = input.context ?? [];
   // Also the workspace boundary: a project of another workspace fails here.
   await assertProjectsAllowAi(input.workspaceId, [
@@ -555,6 +568,7 @@ export async function aiStream(input: AiCallInput): Promise<AiStream> {
           agentId: input.agentId,
           runId: input.runId,
           feature: input.feature,
+          app: appOfAiCall(input.feature, input.app),
           provider: meta.provider,
           model,
           tier: meta.tier,
@@ -663,6 +677,8 @@ export type AiEmbedInput = {
   /** Projects whose content is in `texts` (each must have AI on). */
   projectIds?: readonly string[];
   feature?: AiFeature;
+  /** The app whose records are searched, for its switch and the ledger. */
+  app?: AppKey | null;
   signal?: AbortSignal;
 };
 
@@ -694,6 +710,8 @@ export async function aiEmbed(input: AiEmbedInput): Promise<AiEmbedResult> {
   if (!workspace.policy.enabled) {
     throw new AiError("AI_DISABLED", "AI is turned off for this workspace");
   }
+  const app = appOfAiCall(input.feature ?? "embedding", input.app);
+  assertPolicyAllowsApp(workspace.policy, app);
   await assertProjectsAllowAi(input.workspaceId, input.projectIds ?? []);
   const destination = await resolveEmbeddingDestination(instance);
   if (!destination) {
@@ -791,6 +809,7 @@ export async function aiEmbed(input: AiEmbedInput): Promise<AiEmbedResult> {
         workspaceId: input.workspaceId,
         userId: input.userId,
         feature: input.feature ?? "embedding",
+        app,
         provider: destination.provider,
         model: destination.model,
         tier: "fast",

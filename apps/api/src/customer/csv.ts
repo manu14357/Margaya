@@ -91,7 +91,7 @@ export const CUSTOMER_CSV_COLUMNS = [
 ] as const;
 type Column = (typeof CUSTOMER_CSV_COLUMNS)[number];
 
-const COLUMNS: readonly ImportColumn<Column>[] = [
+export const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "number", aliases: ["customer_number", "customer_id", "code"] },
   {
     key: "name",

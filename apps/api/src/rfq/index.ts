@@ -136,7 +136,7 @@ const writeRefusals = {
   422: errorResponse("A rule blocks it; the message says which"),
 };
 
-async function viewerOf(c: Context): Promise<Viewer> {
+export async function viewerOf(c: Context): Promise<Viewer> {
   const [prices, can] = await Promise.all([
     maySeePrices(c),
     workspacePermissionChecker(c),
@@ -794,7 +794,11 @@ const rfq = apiRouter<Variables>()
   )
   .openapi(createQuoteRoute, async (c) => {
     const body = c.req.valid("json");
-    if (body.shippingCost !== undefined || body.exchangeRate !== undefined) {
+    if (
+      body.shippingCost !== undefined ||
+      body.exchangeRate !== undefined ||
+      body.lines?.length
+    ) {
       await assertPrices(c);
     }
     const created = await runWrite("Creating a quote", (context) =>

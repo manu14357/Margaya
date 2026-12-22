@@ -685,6 +685,7 @@ export async function createBill(
     orderIds?: string[];
     /** Fill the bill with what the orders received and nobody billed. */
     fromReceipts?: boolean;
+    lines?: BillLineInput[];
   },
 ): Promise<BillRow> {
   const bill = await db.transaction(async (tx) => {
@@ -745,7 +746,8 @@ export async function createBill(
       })
       .returning();
     if (!row) throw new Error("The bill was not saved");
-    if (input.fromReceipts !== false && orderIds.length > 0) {
+    const given = input.lines ?? [];
+    if ((input.fromReceipts ?? given.length === 0) && orderIds.length > 0) {
       await insertLines(
         tx,
         caller,
@@ -753,6 +755,7 @@ export async function createBill(
         await linesFromReceipts(tx, caller, orderIds),
       );
     }
+    if (given.length > 0) await insertLines(tx, caller, row, given);
     await history(tx, row, "created", caller.userId, { number });
     return saveTotals(tx, row, caller.userId);
   });

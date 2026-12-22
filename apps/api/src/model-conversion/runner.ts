@@ -14,6 +14,7 @@ import {
   recordFileModelTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { stopGeometryRunner } from "../geometry/runner";
 import { removeStoredObjects } from "../record-file/stored-objects";
 import { getPrivateObject, putPrivateObjectFromFile } from "../storage/s3";
 import { recordPendingUpload } from "../storage/upload-sweep";
@@ -326,11 +327,14 @@ export function enableModelRunner(): void {
   enabled = true;
 }
 
-/** Shutdown: ends the running conversion and queues its file again. */
+/**
+ * Shutdown: ends the running conversion, here or at the geometry service,
+ * and queues its file again.
+ */
 export async function stopModelRunner(): Promise<void> {
   enabled = false;
   running?.stop();
-  await active;
+  await Promise.all([active, stopGeometryRunner()]);
 }
 
 /**

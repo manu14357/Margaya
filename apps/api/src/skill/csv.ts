@@ -38,7 +38,7 @@ const COLUMNS = [
 ] as const;
 type Column = (typeof COLUMNS)[number];
 
-const IMPORT_COLUMNS: readonly ImportColumn<Column>[] = [
+export const IMPORT_COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "email", required: true, aliases: ["email_address"] },
   {
     key: "skill",

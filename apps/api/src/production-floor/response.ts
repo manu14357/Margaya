@@ -67,6 +67,17 @@ export const floorCardSchema = z
       revision: z.string(),
       name: z.string(),
       unit: z.string(),
+      picture: z
+        .object({
+          fileId: z.string(),
+          source: z.enum(["thumbnail", "model"]),
+        })
+        .nullable()
+        .optional()
+        .openapi({
+          description:
+            "The item's picture: the record file itself for a chosen thumbnail, else its /poster.",
+        }),
     }),
     project: named,
     targetQuantity: quantity,

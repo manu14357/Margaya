@@ -263,7 +263,7 @@ function revisionOf(
   );
 }
 
-const IMPORT_COLUMNS: readonly ImportColumn<Key>[] = [
+export const IMPORT_COLUMNS: readonly ImportColumn<Key>[] = [
   { key: "bin", aliases: ["location", "bin_code"] },
   { key: "item", aliases: ["item_number", "number", "part"], required: true },
   { key: "revision", aliases: ["rev"] },

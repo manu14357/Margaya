@@ -18,7 +18,7 @@ import { FAILURE_MODE_TYPES, type FailureModeType, MAX_NAME } from "./types";
 // its type and active flag when they differ, and an unchanged row is skipped.
 // Blank or missing type and active cells leave the stored value.
 
-const COLUMNS = [
+export const COLUMNS = [
   { key: "name", aliases: ["failure_mode"], required: true },
   { key: "type", aliases: ["failure_mode_type"] },
   { key: "active", yesNo: true },

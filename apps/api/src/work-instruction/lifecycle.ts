@@ -37,6 +37,7 @@ import {
   loadVersion,
   lockDraft,
   lockStepFiles,
+  stepFileIds,
   type VersionRow,
 } from "./versions";
 
@@ -300,9 +301,7 @@ export async function duplicateInstruction(
           recordId: source.id,
         },
         toRecordId: copy.instruction.id,
-        fileIds: steps.flatMap((step) =>
-          step.media.map((media) => media.fileId),
-        ),
+        fileIds: steps.flatMap((step) => stepFileIds(step)),
       });
       await copySteps(tx, steps, copy.version.id, fileIds);
     }
@@ -401,9 +400,7 @@ export async function publishVersion(
     if (steps.length === 0) {
       throw new HTTPException(422, { message: "Add at least one step first" });
     }
-    const fileIds = steps.flatMap((step) =>
-      step.media.map((media) => media.fileId),
-    );
+    const fileIds = steps.flatMap((step) => stepFileIds(step));
     const files = await lockStepFiles(tx, instruction, fileIds);
     if (fileIds.some((id) => !files.has(id))) {
       throw new HTTPException(422, {
@@ -456,7 +453,7 @@ const namedByStep = (
   instructionId: string,
   fileId: string | typeof recordAttachmentTable.id,
 ) =>
-  sql<boolean>`exists (select 1 from ${workInstructionStepTable} inner join ${workInstructionVersionTable} on ${workInstructionVersionTable.id} = ${workInstructionStepTable.versionId} where ${workInstructionVersionTable.instructionId} = ${instructionId} and ${workInstructionStepTable.media} @> jsonb_build_array(jsonb_build_object('fileId', ${fileId}::text)))`;
+  sql<boolean>`exists (select 1 from ${workInstructionStepTable} inner join ${workInstructionVersionTable} on ${workInstructionVersionTable.id} = ${workInstructionStepTable.versionId} where ${workInstructionVersionTable.instructionId} = ${instructionId} and (${workInstructionStepTable.media} @> jsonb_build_array(jsonb_build_object('fileId', ${fileId}::text)) or ${workInstructionStepTable.model}->>'fileId' = ${fileId}::text or ${workInstructionStepTable.model}->>'stillFileId' = ${fileId}::text))`;
 
 export async function stepFileInUse(
   executor: Pick<Transaction, "select">,
@@ -492,7 +489,11 @@ export async function stepFileInWork(
       and(
         eq(version.instructionId, instructionId),
         ne(version.status, "draft"),
-        sql`${workInstructionStepTable.media} @> ${JSON.stringify([{ fileId }])}::jsonb`,
+        or(
+          sql`${workInstructionStepTable.media} @> ${JSON.stringify([{ fileId }])}::jsonb`,
+          sql`${workInstructionStepTable.model}->>'fileId' = ${fileId}`,
+          sql`${workInstructionStepTable.model}->>'stillFileId' = ${fileId}`,
+        ),
         or(
           eq(version.status, "published"),
           exists(

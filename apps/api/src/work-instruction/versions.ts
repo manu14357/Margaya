@@ -5,6 +5,7 @@ import {
   recordAttachmentTable,
   userTable,
   type WorkInstructionMedia,
+  type WorkInstructionStepModel,
   workInstructionStepTable,
   workInstructionTable,
   workInstructionVersionTable,
@@ -208,9 +209,19 @@ export async function stepViews(
       recordType: WORK_INSTRUCTION_RECORD_TYPE,
       recordId: instruction.id,
     },
-    steps.flatMap((step) => step.media.map((media) => media.fileId)),
+    steps.flatMap(stepFileIds),
     reader,
   );
+  const modelOf = ({ model }: StepRow) => {
+    const file = model && files.get(model.fileId);
+    if (!model || !file) return null;
+    const { fileId: _file, stillFileId, ...view } = model;
+    return {
+      file,
+      still: (stillFileId && files.get(stillFileId)) || null,
+      ...view,
+    };
+  };
   return steps.map((step) => ({
     id: step.id,
     position: step.position,
@@ -225,6 +236,7 @@ export async function stepViews(
     }),
     ...stepCheckOf(step),
     required: step.required,
+    model: modelOf(step),
   }));
 }
 
@@ -254,6 +266,14 @@ export async function lockStepFiles(
   return new Map(rows.map(({ id, mimeType }) => [id, { mimeType }]));
 }
 
+/** Every file a step shows: its media, its model and the model's picture. */
+export const stepFileIds = (step: Pick<StepRow, "media" | "model">) => [
+  ...step.media.map((media) => media.fileId),
+  ...(step.model
+    ? [step.model.fileId, step.model.stillFileId ?? ""].filter(Boolean)
+    : []),
+];
+
 /** Copies steps onto another version, giving its files new ids if asked. */
 export async function copySteps(
   tx: Transaction,
@@ -269,6 +289,14 @@ export async function copySteps(
           return fileId ? [{ ...entry, fileId }] : [];
         })
       : [...list];
+  // A view whose model didn't come along goes; a lost picture only.
+  const modelCopy = (model: WorkInstructionStepModel | null) => {
+    if (!model || !fileIds) return model;
+    const fileId = fileIds.get(model.fileId);
+    if (!fileId) return null;
+    const still = model.stillFileId && fileIds.get(model.stillFileId);
+    return { ...model, fileId, stillFileId: still || null };
+  };
   await tx.insert(workInstructionStepTable).values(
     from.map(
       (
@@ -279,6 +307,7 @@ export async function copySteps(
         versionId: toVersionId,
         position: index,
         media: media(step.media),
+        model: modelCopy(step.model),
       }),
     ),
   );

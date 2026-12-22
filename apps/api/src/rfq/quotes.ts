@@ -142,7 +142,7 @@ export async function writePrices(
 
 export async function createQuote(
   context: PostingContext,
-  input: Actor & QuoteFields & { supplierId: string },
+  input: Actor & QuoteFields & { supplierId: string; lines?: QuoteLineInput[] },
 ): Promise<QuoteRow> {
   const { tx } = context;
   const { workspaceId, userId } = input;
@@ -182,6 +182,9 @@ export async function createQuote(
     number,
     supplier: supplier.name,
   });
+  for (const [position, line] of (input.lines ?? []).entries()) {
+    await insertQuoteLine(tx, quote, position, line);
+  }
   announce(context, { quote });
   return quote;
 }
@@ -286,32 +289,39 @@ export async function addQuoteLine(
       message: `A quote has at most ${MAX_LINES} lines`,
     });
   }
-  const { quantities, ...values } = await quoteLineValues(
+  const line = await insertQuoteLine(
     tx,
     quote,
+    (known?.last ?? -1) + 1,
     input.line,
   );
+  await quoteHistory(tx, quote, "line_added", input.userId, {
+    line: line.description,
+  });
+  announce(context, { quote });
+}
+
+async function insertQuoteLine(
+  tx: Transaction,
+  quote: QuoteRow,
+  position: number,
+  input: QuoteLineInput,
+) {
+  const { quantities, ...values } = await quoteLineValues(tx, quote, input);
   const [line] = await tx
     .insert(supplierQuoteLineTable)
     .values({
       ...values,
-      noBid: input.line.noBid ?? false,
-      supplierNote: text(input.line.supplierNote),
+      noBid: input.noBid ?? false,
+      supplierNote: text(input.supplierNote),
       workspaceId: quote.workspaceId,
       quoteId: quote.id,
-      position: (known?.last ?? -1) + 1,
+      position,
     })
     .returning();
   if (!line) throw new Error("The line was not saved");
-  await writePrices(
-    tx,
-    { ...line, prices: [] },
-    pricesFor(quantities, input.line),
-  );
-  await quoteHistory(tx, quote, "line_added", input.userId, {
-    line: values.description,
-  });
-  announce(context, { quote });
+  await writePrices(tx, { ...line, prices: [] }, pricesFor(quantities, input));
+  return line;
 }
 
 async function quoteLineValues(

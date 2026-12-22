@@ -19,6 +19,7 @@ import {
   MAX_PROPERTIES,
   MAX_PROPERTY_VALUE,
   MAX_REVISION,
+  MAX_WEIGHT_KG,
   NUMBER_MODES,
   RELEASE_CONTROLS,
   TASK_ITEM_ROLES,
@@ -90,6 +91,13 @@ export const listItemsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).optional(),
 });
 
+const weightKg = z
+  .number()
+  .positive()
+  .max(MAX_WEIGHT_KG)
+  .nullable()
+  .openapi({ description: "Net weight of one unit, in kg." });
+
 export const createItemBody = z
   .object({
     number: z.string().max(MAX_NUMBER).nullable().optional().openapi({
@@ -113,6 +121,7 @@ export const createItemBody = z
     externalRef: editable.externalRef.optional(),
     externalUrl: editable.externalUrl.optional(),
     properties: properties.optional(),
+    weightKg: weightKg.optional(),
   })
   .openapi("CreateItemRequest");
 
@@ -128,6 +137,7 @@ export const updateItemBody = z
     externalRef: editable.externalRef.optional(),
     externalUrl: editable.externalUrl.optional(),
     properties: properties.optional(),
+    weightKg: weightKg.optional(),
     thumbnailFileId: id.nullable().optional().openapi({
       description:
         "The record file shown as the item's picture; null clears it.",

@@ -27,11 +27,15 @@ import aiBuild from "./ai-build";
 import { setInternalApiFetch } from "./ai-build/dispatch";
 import aiCapture from "./ai-capture";
 import aiChatBuild from "./ai-chat-build";
+import aiCommercial from "./ai-commercial";
 import aiConnectors from "./ai-connectors";
 import aiConversations from "./ai-conversation";
+import aiExtract from "./ai-extract";
 import aiFeedback from "./ai-feedback";
 import aiFilters from "./ai-filters";
 import aiMemoryNotes from "./ai-memory-notes";
+import aiPeople from "./ai-people";
+import aiPlant from "./ai-plant";
 import aiRule from "./ai-rule";
 import aiSkills from "./ai-skills";
 import aiSpeech from "./ai-speech";
@@ -81,6 +85,7 @@ import { waitForDatabase } from "./database/wait-for-database";
 import delivery from "./delivery";
 import { desktopSignInRoutes } from "./desktop-sign-in-openapi";
 import discordIntegration from "./discord-integration";
+import drawing from "./drawing";
 import estimate from "./estimate";
 import { eventContext } from "./events";
 import externalImport from "./external-import";
@@ -90,6 +95,7 @@ import feedback from "./feedback";
 import feedbackAdmin from "./feedback/admin";
 import finance from "./finance";
 import genericWebhookIntegration from "./generic-webhook-integration";
+import geometry from "./geometry";
 import giteaIntegration, { handleGiteaWebhookRoute } from "./gitea-integration";
 import githubIntegration, {
   handleGithubWebhookRoute,
@@ -1456,6 +1462,12 @@ export function createApp() {
   const planningApi = api.route("/planning", planning);
   const financeApi = api.route("/finance", finance);
   const trainingApi = api.route("/training", training);
+  const aiExtractApi = api.route("/ai-extract", aiExtract);
+  const drawingApi = api.route("/drawings", drawing);
+  const geometryApi = api.route("/geometry", geometry);
+  const aiCommercialApi = api.route("/ai-commercial", aiCommercial);
+  const aiPlantApi = api.route("/ai-plant", aiPlant);
+  const aiPeopleApi = api.route("/ai-people", aiPeople);
   const configuratorApi = api.route("/configurator", configurator);
   const printingApi = api.route("/printing", printing);
   const signatureApi = api.route("/signatures", signature);
@@ -1791,6 +1803,12 @@ export function createApp() {
     planningApi,
     financeApi,
     trainingApi,
+    aiExtractApi,
+    drawingApi,
+    geometryApi,
+    aiCommercialApi,
+    aiPlantApi,
+    aiPeopleApi,
     configuratorApi,
     printingApi,
     signatureApi,
@@ -2124,6 +2142,12 @@ const {
   planningApi,
   financeApi,
   trainingApi,
+  aiExtractApi,
+  drawingApi,
+  geometryApi,
+  aiCommercialApi,
+  aiPlantApi,
+  aiPeopleApi,
   configuratorApi,
   printingApi,
   signatureApi,
@@ -2176,7 +2200,10 @@ if (isMainModule) {
   void startServer(injectWebSocket);
 }
 
-export type AppType =
+// The typed client in @margaya/libs is built from these two halves and joined:
+// one client type over every route passes the compiler's instantiation limit
+// (TS2589). Add a router to the half it belongs to.
+export type WorkAppType =
   | typeof billingApi
   | typeof configApi
   | typeof projectApi
@@ -2252,6 +2279,58 @@ export type AppType =
   | typeof trashApi
   | typeof projectAutomationApi
   | typeof projectUpdateApi
+  | typeof pageApi
+  | typeof pageTagApi
+  | typeof pageCollectionApi
+  | typeof pageJournalApi
+  | typeof pageCanvasApi
+  | typeof whiteboardApi
+  | typeof webhookApi
+  | typeof auditLogApi
+  | typeof aiApi
+  | typeof aiAskApi
+  | typeof aiFeedbackApi
+  | typeof aiMemoryNotesApi
+  | typeof aiSkillsApi
+  | typeof aiConversationsApi
+  | typeof aiSpeechApi
+  | typeof aiBuildApi
+  | typeof aiWritingApi
+  | typeof aiTriageApi
+  | typeof aiRuleApi
+  | typeof automationRuleApi
+  | typeof workspaceBackupApi
+  | typeof workspaceRestoreApi
+  | typeof workspaceRuleApi
+  | typeof aiTranslateApi
+  | typeof aiBriefApi
+  | typeof insightApi
+  | typeof aiInsightApi
+  | typeof aiAgentApi
+  | typeof aiConnectorsApi
+  | typeof codingAgentApi
+  | typeof aiCaptureApi
+  | typeof aiChatBuildApi
+  | typeof aiFiltersApi
+  | typeof aiBudgetApi
+  | typeof aiWhiteboardApi
+  | typeof publicProjectApi
+  | typeof publicBoardApi
+  | typeof publicPageApi
+  | typeof publicWhiteboardApi
+  | typeof publicationApi
+  | typeof instanceAdminApi
+  | typeof identityApi
+  | typeof feedbackAdminApi
+  | typeof feedbackApi
+  | typeof apiKeyApi
+  | typeof invitationPublicApi
+  | typeof oauthApi
+  | typeof instanceStatusApi
+  | McpOAuthRoutes;
+
+// ERP, MRP, MES and quality routers.
+export type ManufacturingAppType =
   | typeof inspectionApi
   | typeof assetRegisterApi
   | typeof costingApi
@@ -2309,57 +2388,16 @@ export type AppType =
   | typeof planningApi
   | typeof financeApi
   | typeof trainingApi
+  | typeof aiExtractApi
+  | typeof drawingApi
+  | typeof geometryApi
+  | typeof aiCommercialApi
+  | typeof aiPlantApi
+  | typeof aiPeopleApi
   | typeof configuratorApi
   | typeof printingApi
-  | typeof signatureApi
-  | typeof pageApi
-  | typeof pageTagApi
-  | typeof pageCollectionApi
-  | typeof pageJournalApi
-  | typeof pageCanvasApi
-  | typeof whiteboardApi
-  | typeof webhookApi
-  | typeof auditLogApi
-  | typeof aiApi
-  | typeof aiAskApi
-  | typeof aiFeedbackApi
-  | typeof aiMemoryNotesApi
-  | typeof aiSkillsApi
-  | typeof aiConversationsApi
-  | typeof aiSpeechApi
-  | typeof aiBuildApi
-  | typeof aiWritingApi
-  | typeof aiTriageApi
-  | typeof aiRuleApi
-  | typeof automationRuleApi
-  | typeof workspaceBackupApi
-  | typeof workspaceRestoreApi
-  | typeof workspaceRuleApi
-  | typeof aiTranslateApi
-  | typeof aiBriefApi
-  | typeof insightApi
-  | typeof aiInsightApi
-  | typeof aiAgentApi
-  | typeof aiConnectorsApi
-  | typeof codingAgentApi
-  | typeof aiCaptureApi
-  | typeof aiChatBuildApi
-  | typeof aiFiltersApi
-  | typeof aiBudgetApi
-  | typeof aiWhiteboardApi
-  | typeof publicProjectApi
-  | typeof publicBoardApi
-  | typeof publicPageApi
-  | typeof publicWhiteboardApi
-  | typeof publicationApi
-  | typeof instanceAdminApi
-  | typeof identityApi
-  | typeof feedbackAdminApi
-  | typeof feedbackApi
-  | typeof apiKeyApi
-  | typeof invitationPublicApi
-  | typeof oauthApi
-  | typeof instanceStatusApi
-  | McpOAuthRoutes;
+  | typeof signatureApi;
+
+export type AppType = WorkAppType | ManufacturingAppType;
 
 export default app;

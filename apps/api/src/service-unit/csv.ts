@@ -56,7 +56,7 @@ export const UNIT_CSV_COLUMNS = [
 // "status" is in the export only: an imported unit is in service.
 type Column = Exclude<(typeof UNIT_CSV_COLUMNS)[number], "status">;
 
-const COLUMNS: readonly ImportColumn<Column>[] = [
+export const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "serial_number", aliases: ["serial", "serial_no", "sn"] },
   { key: "name", aliases: ["product", "description"] },
   { key: "item", aliases: ["item_number", "part_number", "sku"] },

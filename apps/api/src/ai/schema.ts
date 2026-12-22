@@ -1,3 +1,4 @@
+import { APP_KEYS } from "@margaya/apps";
 import { z } from "../openapi";
 import { ALLOW_LIST_PROVIDERS } from "./allow-list";
 
@@ -125,6 +126,15 @@ export const updateAiSettingsBody = z
       .openapi({
         description:
           'A stricter destination per kind of data than the instance\'s: "local" (the local model only) or "blocked" (never sent). Kinds left out follow the instance. The stricter of instance and workspace always wins. Replaces the whole object; {} removes every route. "local" needs the instance\'s local model (409 otherwise).',
+      }),
+    disabledApps: z
+      .array(z.enum(APP_KEYS))
+      .max(APP_KEYS.length)
+      .optional()
+      .transform((apps) => apps && [...new Set(apps)])
+      .openapi({
+        description:
+          "Apps to switch AI off for. Their AI features are hidden and refused with AI_DISABLED, and the assistant no longer reads their records. Replaces the whole list; [] switches AI on for every app.",
       }),
     runRetentionDays: retentionDays.openapi({
       description:

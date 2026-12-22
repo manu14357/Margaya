@@ -52,7 +52,7 @@ import { MAX_IMPORT_ROWS, PEOPLE_RECORD_EVENTS } from "./types";
 //   of that row, never made up.
 // - Private notes are in neither file.
 
-const COLUMNS = [
+export const COLUMNS = [
   "email",
   "employee_number",
   "title",
@@ -67,7 +67,7 @@ const COLUMNS = [
 ] as const;
 type Column = (typeof COLUMNS)[number] | `field_${string}`;
 
-const ALIASES: Partial<Record<(typeof COLUMNS)[number], string[]>> = {
+export const ALIASES: Partial<Record<(typeof COLUMNS)[number], string[]>> = {
   email: ["email_address", "e_mail"],
   employee_number: ["employee_no", "employee_id", "personnel_number"],
   title: ["job_title", "position"],

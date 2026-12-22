@@ -137,6 +137,7 @@ export const AUDIT_ACTIONS = [
   "quality.document_deleted",
   "quality.risk_deleted",
   "quality.fmea_deleted",
+  "quality.drawing_deleted",
   // Platform frame: sites, units, numbering and app record lists.
   "site.created",
   "site.updated",

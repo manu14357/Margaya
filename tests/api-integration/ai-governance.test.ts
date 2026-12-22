@@ -556,7 +556,7 @@ describe("the usage export", () => {
       expect(response.headers.get("content-type")).toContain("text/csv");
       const csv = await response.text();
       expect(csv).toContain(
-        '"day","feature","provider","model","user_id","user","calls","input_tokens","output_tokens","cost_usd"',
+        '"day","feature","provider","model","user_id","user","calls","input_tokens","output_tokens","cost_usd","app"',
       );
       expect(csv).toContain('"summarize","fake","fake-fast"');
       expect(csv).toContain('"Mia"');

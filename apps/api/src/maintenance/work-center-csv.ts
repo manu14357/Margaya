@@ -49,7 +49,7 @@ export const CSV_COLUMNS = [
 ] as const;
 type Column = (typeof CSV_COLUMNS)[number];
 
-const ALIASES: Record<string, Column> = {
+export const ALIASES: Record<string, Column> = {
   name: "name",
   work_center: "name",
   description: "description",

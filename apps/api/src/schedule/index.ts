@@ -48,7 +48,7 @@ import { operationWhy } from "./why";
 
 type Variables = BaseVariables & { workspaceId: string };
 
-async function readerOf(c: Context): Promise<PlanReader> {
+export async function readerOf(c: Context): Promise<PlanReader> {
   return {
     workspaceId: c.get("workspaceId") as string,
     hiddenProjectIds: await requestHiddenProjectIds(c),

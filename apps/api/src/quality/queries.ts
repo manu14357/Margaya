@@ -501,6 +501,7 @@ export async function issueDetail(
       disposition: line.disposition,
       decidedBy: personOf(line.decidedBy),
       decidedAt: line.decidedAt,
+      reworkDoneAt: line.reworkDoneAt,
       note: line.note,
       holdSuggested: suggested.has(line.id),
       createdAt: line.createdAt,

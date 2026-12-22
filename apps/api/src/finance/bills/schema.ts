@@ -102,7 +102,10 @@ export const createBillBody = z
     }),
     fromReceipts: z.boolean().optional().openapi({
       description:
-        "Fill the lines with what the orders received and no bill counts yet. On when left out.",
+        "Fill the lines with what the orders received and no bill counts yet. On when left out, unless `lines` are given.",
+    }),
+    lines: z.array(billLineBody).max(200).optional().openapi({
+      description: "The bill's lines, created with it.",
     }),
   })
   .openapi("CreateSupplierBillRequest");

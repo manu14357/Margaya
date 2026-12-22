@@ -1,5 +1,10 @@
 import { ESTIMATE_TYPES } from "../estimate/types";
 import { z } from "../openapi";
+import {
+  PLANT_BRIEF_KINDS,
+  PLANT_BRIEF_LIST_LIMIT,
+  PLANT_BRIEF_RECORDS,
+} from "./plant-brief";
 
 // Response schemas of the planning insight routes (insight/index.ts).
 
@@ -232,11 +237,25 @@ const briefTask = z
   })
   .openapi("MyBriefTask");
 
-const limitedList = <T extends z.ZodTypeAny>(item: T) =>
+const limitedList = <T extends z.ZodTypeAny>(item: T, most = 10) =>
   z.object({
     total: z.number().int(),
-    items: z.array(item).openapi({ description: "At most 10." }),
+    items: z.array(item).openapi({ description: `At most ${most}.` }),
   });
+
+const plantSection = limitedList(
+  z.object({
+    type: z.enum(PLANT_BRIEF_RECORDS),
+    id: z.string(),
+    number: z.string(),
+    title: z.string(),
+    date: z.string().nullable().openapi({
+      description: "The day it was due, should be ordered or fell short.",
+    }),
+    projectId: z.string().nullable(),
+  }),
+  PLANT_BRIEF_LIST_LIMIT,
+).extend({ kind: z.enum(PLANT_BRIEF_KINDS) });
 
 export const myBriefSchema = z
   .object({
@@ -287,6 +306,10 @@ export const myBriefSchema = z
         lastAt: z.string(),
       }),
     ),
+    plant: z.array(plantSection).openapi({
+      description:
+        "What is late, short or waiting for your approval in the plant's apps. One section per app that is on and that you may read; empty ones are left out.",
+    }),
   })
   .openapi("MyBrief");
 

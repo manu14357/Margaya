@@ -236,6 +236,9 @@ const cellSource = z.object({
   type: z.string(),
   id: z.string().nullable(),
   label: z.string(),
+  draft: z.boolean().optional().openapi({
+    description: "A draft order, counted as supply before it is released.",
+  }),
   day,
   quantity: amount,
 });

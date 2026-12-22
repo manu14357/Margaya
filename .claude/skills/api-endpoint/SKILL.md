@@ -56,7 +56,7 @@ const createLabelRoute = createRoute({
 
 In `apps/api/src/index.ts`:
 1. Import the router, then mount it next to the others: `const labelApi = api.route("/label", label);`.
-2. Add `| typeof labelApi` to `export type AppType`. Without this the typed client in `packages/libs/src/hono.ts` cannot see the routes.
+2. Add `| typeof labelApi` to `export type WorkAppType` (ERP, MRP, MES and quality routers go in `ManufacturingAppType`). Without this the typed client in `packages/libs/src/hono.ts` cannot see the routes.
 3. If the path is an integration (`/api/<provider>-integration/project/...`), check `PROVIDERS` in `apps/api/src/audit-log/http-rules.ts`.
 
 ## 5. Regenerate the OpenAPI document

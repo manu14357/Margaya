@@ -1,5 +1,8 @@
 import { createRoute, errorResponse, jsonResponse } from "../openapi";
+import { recordImportBody, recordImportReportSchema } from "../record-import";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { assertMayChangeList } from "./price-access";
+import { importPrices } from "./price-import";
 import {
   createPriceList,
   customerPrice,
@@ -49,6 +52,7 @@ import {
 } from "./schema";
 import { CUSTOMER_NOT_FOUND } from "./service";
 import { shareFile, unshareFile, visibleSharedFiles } from "./shared-files";
+import { MAX_IMPORT_BYTES } from "./types";
 
 // Price lists, the items' sale prices, and files shared with a customer.
 
@@ -182,6 +186,30 @@ const setPricesRoute = createRoute({
     400: invalid,
     403: mayNotChange,
     404: errorResponse("Price list or item not found"),
+  },
+});
+
+const importPricesRoute = createRoute({
+  method: "post",
+  operationId: "importPriceListPrices",
+  path: "/{workspaceId}/price-lists/{priceListId}/import",
+  tags: TAGS,
+  summary: "Import prices into a list from CSV",
+  description:
+    "Columns: item (the item number), revision (when several revisions share the number), min_quantity (the quantity break, default 1) and price (in the list's currency). Each item in the file gets exactly the breaks the file gives it; items left out keep their prices. The whole file is checked first and nothing is written while any row has a problem; dryRun only reports. Needs sales_price:update, and customer:update when a customer has the list as its own.",
+  middleware: [
+    boundedRequestBody(MAX_IMPORT_BYTES * 2 + 4096),
+    ...access(CHANGE),
+  ] as const,
+  request: { params: priceListParam, body: json(recordImportBody) },
+  responses: {
+    200: jsonResponse(
+      "What was, or would be, written",
+      recordImportReportSchema,
+    ),
+    403: mayNotChange,
+    404: gone,
+    413: errorResponse("The file is too large"),
   },
 });
 
@@ -346,6 +374,19 @@ export const priceRoutes = customerRouter()
     const ref = { ...c.req.valid("param"), userId: c.get("userId") };
     await assertMayChangeList(c, ref.workspaceId, ref.priceListId);
     return c.json(await setItemPrices({ ...ref, ...c.req.valid("json") }), 200);
+  })
+  .openapi(importPricesRoute, async (c) => {
+    const { workspaceId, priceListId } = c.req.valid("param");
+    await assertMayChangeList(c, workspaceId, priceListId);
+    return c.json(
+      await importPrices({
+        workspaceId,
+        priceListId,
+        userId: c.get("userId"),
+        ...c.req.valid("json"),
+      }),
+      200,
+    );
   })
   .openapi(itemPricesRoute, async (c) => {
     const { workspaceId, itemId } = c.req.valid("param");

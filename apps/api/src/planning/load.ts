@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import {
   demandForecastTable,
   inventoryBalanceTable,
@@ -57,16 +57,19 @@ const maybe = (value: string | null | undefined) =>
   value === null || value === undefined ? null : Number(value);
 
 /**
- * Orders that count as supply; a draft is not, unless planning made it. A
- * completed one counts until its pieces are received into stock.
+ * Orders that count as supply. A draft counts too, whoever wrote it, so a
+ * plan never suggests the same work twice; the explanation marks it a
+ * draft. A completed one counts until its pieces are received into stock.
  */
 export const SUPPLY_ORDER_STATUSES = [
+  "draft",
   "released",
   "in_progress",
   "paused",
   "completed",
 ] as const;
 export const SUPPLY_PURCHASE_STATUSES = [
+  "draft",
   "in_approval",
   "released",
   "partially_received",
@@ -330,16 +333,6 @@ export async function loadPlanFacts(
     });
   }
 
-  // Drafts planning made count as their planned order did.
-  const draftOrderIds = plannedRows.flatMap((row) =>
-    row.status === "converted" && row.workOrderId ? [row.workOrderId] : [],
-  );
-  const draftLineIds = plannedRows.flatMap((row) =>
-    row.status === "converted" && row.purchaseOrderLineId
-      ? [row.purchaseOrderLineId]
-      : [],
-  );
-
   const orders = await executor
     .select({
       id: workOrderTable.id,
@@ -359,15 +352,7 @@ export async function loadPlanFacts(
     .where(
       and(
         eq(workOrderTable.workspaceId, workspaceId),
-        or(
-          inArray(workOrderTable.status, [...SUPPLY_ORDER_STATUSES]),
-          draftOrderIds.length > 0
-            ? and(
-                eq(workOrderTable.status, "draft"),
-                inArray(workOrderTable.id, draftOrderIds),
-              )
-            : sql`false`,
-        ),
+        inArray(workOrderTable.status, [...SUPPLY_ORDER_STATUSES]),
       ),
     );
   for (const order of orders) {
@@ -390,7 +375,12 @@ export async function loadPlanFacts(
         // Finished pieces only wait to be received.
         day: finished ? today : (order.dueDate ?? today),
         quantity: left,
-        source: { type: "work_order", id: order.id, label: order.number },
+        source: {
+          type: "work_order",
+          id: order.id,
+          label: order.number,
+          ...(order.status === "draft" ? { draft: true } : {}),
+        },
         movable: !finished,
         cancellable:
           notStarted && num(order.completed) === 0 && num(order.received) === 0,
@@ -456,15 +446,7 @@ export async function loadPlanFacts(
         // A drop shipment never reaches a site of ours.
         isNull(purchaseOrderLineTable.dropShipSalesOrderLineId),
         sql`${purchaseOrderLineTable.receivedQuantity} < ${purchaseOrderLineTable.quantity}`,
-        or(
-          inArray(purchaseOrderTable.status, [...SUPPLY_PURCHASE_STATUSES]),
-          draftLineIds.length > 0
-            ? and(
-                eq(purchaseOrderTable.status, "draft"),
-                inArray(purchaseOrderLineTable.id, draftLineIds),
-              )
-            : sql`false`,
-        ),
+        inArray(purchaseOrderTable.status, [...SUPPLY_PURCHASE_STATUSES]),
       ),
     );
   for (const row of purchases) {
@@ -479,6 +461,7 @@ export async function loadPlanFacts(
         type: "purchase_order_line",
         id: row.lineId,
         label: row.number,
+        ...(row.status === "draft" ? { draft: true } : {}),
       },
       movable: true,
       cancellable: num(row.received) === 0,

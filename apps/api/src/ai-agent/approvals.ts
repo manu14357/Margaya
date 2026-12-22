@@ -21,7 +21,10 @@ import {
   undoChange,
 } from "./changes";
 import { withRunKey } from "./credential";
+import { changeReach } from "./cross-project";
 import { type AgentRow, getAgent } from "./identity";
+import { isRecordChange } from "./record-changes";
+import { draftUndoer } from "./record-undo";
 import {
   cappedStatements,
   principalProjectAllows,
@@ -137,7 +140,17 @@ async function asAgentFor<T>(input: {
     throw error;
   });
   const required = changePermissions(input.change, input.direction);
-  const projectId = input.change.projectId;
+  // A record's change may also show on a task of another project.
+  const records = isRecordChange(input.change);
+  const projectIds = records
+    ? changeReach(input.change)
+    : [input.change.projectId];
+  if (records && input.agent.projectIds !== null) {
+    throw new HTTPException(403, {
+      message:
+        "This agent is limited to projects now, so it can't change records",
+    });
+  }
   const scope = await resolveAiScopeFor({
     workspaceId: input.run.workspaceId,
     userId: input.userId,
@@ -147,17 +160,20 @@ async function asAgentFor<T>(input: {
     input.agent.userId,
     input.run.workspaceId,
   );
-  if (
-    !scope.projectIds.has(projectId) ||
-    agentHidden.includes(projectId) ||
-    !satisfies(statements, required) ||
-    !(await principalProjectAllows(
-      input.run.workspaceId,
-      input.userId,
-      projectId,
-      required,
-    ))
-  ) {
+  const inReach = await Promise.all(
+    projectIds.map(
+      async (projectId) =>
+        scope.projectIds.has(projectId) &&
+        !agentHidden.includes(projectId) &&
+        (await principalProjectAllows(
+          input.run.workspaceId,
+          input.userId,
+          projectId,
+          required,
+        )),
+    ),
+  );
+  if (inReach.includes(false) || !satisfies(statements, required)) {
     throw new HTTPException(403, {
       message: "You or the agent can no longer make this change",
     });
@@ -168,7 +184,8 @@ async function asAgentFor<T>(input: {
       agentUserId: input.agent.userId,
       onBehalfOf: input.userId,
       statements,
-      projectIds: [projectId],
+      projectIds,
+      records,
       ttlMs: 2 * 60 * 1000,
     },
     input.work,
@@ -355,9 +372,12 @@ export async function undoStep(input: {
       change,
       direction: "undo",
       work: (api) =>
-        undoChange(api, change, (row.step.resultRef ?? {}) as AppliedRef).catch(
-          changeError,
-        ),
+        undoChange(
+          api,
+          change,
+          (row.step.resultRef ?? {}) as AppliedRef,
+          draftUndoer({ api, agentUserId: agent.userId }),
+        ).catch(changeError),
     });
   } catch (error) {
     await db

@@ -47,6 +47,8 @@ import {
 // way is changed on the order itself, so those lines say so instead.
 
 export type ActionFilter = {
+  /** One line of the worklist. */
+  id?: string;
   status?: PlanningActionStatus | "all";
   kind?: PlanningActionKind;
   siteId?: string;
@@ -136,6 +138,7 @@ export async function listActions(
         eq(actions.workspaceId, workspaceId),
         visibleAction(reader),
         status === "all" ? undefined : eq(actions.status, status),
+        filter.id ? eq(actions.id, filter.id) : undefined,
         filter.kind ? eq(actions.kind, filter.kind) : undefined,
         filter.siteId ? eq(actions.siteId, filter.siteId) : undefined,
         filter.itemId ? eq(actions.itemId, filter.itemId) : undefined,

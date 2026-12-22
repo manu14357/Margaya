@@ -690,6 +690,9 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
       layout.y += 4;
       return;
     }
+    case "sheet":
+      drawSheet(layout, block);
+      return;
     case "qr": {
       const size = block.size ?? 96;
       layout.ensure(size + 18);
@@ -706,6 +709,55 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
       drawSignatures(layout, block.rows);
       return;
   }
+}
+
+const MARK_COLOR = "#c81e1e";
+
+/** One picture as large as a page of its own allows, with ringed numbers. */
+function drawSheet(
+  layout: Layout,
+  block: Extract<PdfBlock, { type: "sheet" }>,
+) {
+  const { doc } = layout;
+  const size = imageSize(doc, block.data);
+  if (!size) return;
+  doc.addPage({
+    ...doc.options,
+    layout: size.width > size.height ? "landscape" : "portrait",
+  });
+  const scale = Math.min(
+    layout.width / size.width,
+    (layout.bottom - MARGIN) / size.height,
+  );
+  const width = size.width * scale;
+  const height = size.height * scale;
+  const left = layout.left + (layout.width - width) / 2;
+  doc.image(Buffer.from(block.data), left, MARGIN, { width, height });
+  doc
+    .rect(left, MARGIN, width, height)
+    .lineWidth(0.6)
+    .strokeColor(COLORS.rule)
+    .stroke();
+  const style: Style = { size: 7, weight: "bold", color: MARK_COLOR };
+  for (const mark of block.marks) {
+    const line = layout.lines(mark.label, 100, style)[0];
+    if (!line) continue;
+    const radius = Math.max(6.5, line.width / 2 + 2.5);
+    const x = left + mark.x * width;
+    const y = MARGIN + mark.y * height;
+    doc
+      .circle(x, y, radius)
+      .lineWidth(0.9)
+      .fillAndStroke("#ffffff", MARK_COLOR);
+    layout.drawLines(
+      [line],
+      x - line.width / 2,
+      y - layout.lineHeight(style) / 2 - 0.4,
+      style,
+    );
+  }
+  // What follows starts on a page of the document's own shape.
+  layout.y = layout.bottom + 1;
 }
 
 /** A record's signature manifest: picture, name, meaning, time and hash. */

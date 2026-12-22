@@ -193,9 +193,6 @@ const quoteFields = {
     description: "Never shown outside the workspace",
   }),
 };
-export const createQuoteBody = z
-  .object({ supplierId: id, ...quoteFields })
-  .openapi("CreateSupplierQuote");
 export const updateQuoteBody = z
   .object(quoteFields)
   .openapi("UpdateSupplierQuote");
@@ -223,6 +220,17 @@ export const quoteLineBody = z
     prices: z.array(z.object(priceFields)).min(1).max(MAX_QUANTITIES),
   })
   .openapi("SupplierQuoteLineInput");
+
+export const createQuoteBody = z
+  .object({
+    supplierId: id,
+    ...quoteFields,
+    lines: z.array(quoteLineBody).max(MAX_LINES).optional().openapi({
+      description:
+        "The quote's lines, created with it. Needs the right to see purchase prices.",
+    }),
+  })
+  .openapi("CreateSupplierQuote");
 
 export const quoteActionBody = z
   .object({

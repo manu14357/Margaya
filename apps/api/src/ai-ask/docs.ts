@@ -168,8 +168,15 @@ export function resetDocsIndex(): void {
  * one per page. A section must share at least two informative words with
  * the question (or one in its title or heading) to count.
  */
-export function searchDocs(question: string, limit = MAX_DOC_ITEMS) {
-  const sections = load();
+export function searchDocs(
+  question: string,
+  limit = MAX_DOC_ITEMS,
+  /** Only this guide ("core/functional/ai-setup"); one shared word is enough. */
+  within?: string,
+) {
+  const sections = load().filter(
+    (section) => !within || section.page === within,
+  );
   const query = [...new Set(tokens(question))].filter(
     (term) => !META.has(term),
   );
@@ -194,17 +201,22 @@ export function searchDocs(question: string, limit = MAX_DOC_ITEMS) {
       }
       return { section, score, matched, inTitle };
     })
-    .filter((hit) => hit.matched >= 2 || hit.inTitle)
+    .filter((hit) => hit.matched >= (within ? 1 : 2) || hit.inTitle)
     .sort((a, b) => b.score - a.score);
   const pages = new Set<string>();
   const hits: DocSection[] = [];
   for (const { section } of scored) {
-    if (pages.has(section.page)) continue;
+    if (!within && pages.has(section.page)) continue;
     pages.add(section.page);
     hits.push(section);
     if (hits.length >= limit) break;
   }
   return hits;
+}
+
+/** How a guide begins, for a question that shares no word with it. */
+export function docsIntro(page: string) {
+  return load().find((section) => section.page === page) ?? null;
 }
 
 // "How do I …", "where is …", "docs", "help": a question about using Margaya.

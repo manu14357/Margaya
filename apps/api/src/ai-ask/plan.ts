@@ -260,6 +260,20 @@ export const PLANNER_SCHEMA: Record<string, unknown> = {
   additionalProperties: false,
 };
 
+/** The plan's schema with more to fill in, for a workspace that needs it. */
+export function plannerSchemaWith(
+  properties: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    ...PLANNER_SCHEMA,
+    properties: { ...(PLANNER_SCHEMA.properties as object), ...properties },
+    required: [
+      ...(PLANNER_SCHEMA.required as string[]),
+      ...Object.keys(properties),
+    ],
+  };
+}
+
 export const PLANNER_INSTRUCTIONS = `Task: turn the user's question about their project-management workspace into a search plan. Do not answer the question.
 Return only JSON matching the schema. The question may be in any language; intents are fixed English values. Earlier questions and answers, when given, are only there to understand a follow-up question.
 A saved skill, when given, is what the person wants made from the results (for example, release notes or a changelog come from completed work). Include the intents it implies, but take search terms only from the question's subject, never from the skill's wording.`;

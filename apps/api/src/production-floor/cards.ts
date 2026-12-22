@@ -32,6 +32,7 @@ import {
   workOrderQuantityTable,
   workOrderTable,
 } from "../database/schema";
+import { picturesOfItems } from "../item/pictures";
 import { machineStates } from "../machine-signal/states";
 import { MAINTENANCE_APP_KEY } from "../maintenance/types";
 import { notHiddenProject } from "../project/visibility";
@@ -183,6 +184,10 @@ async function cardsOf(
       : [],
   ]);
   const inBatch = new Set(batched.map(({ id }) => id));
+  const pictures = await picturesOfItems(
+    reader.workspaceId,
+    rows.map(({ item }) => item.id),
+  );
   return rows.map(({ operation, order, ...row }) => ({
     id: operation.id,
     name: operation.name,
@@ -206,7 +211,7 @@ async function cardsOf(
         order.dueDate < today,
       customerName: order.customerName,
     },
-    item: row.item,
+    item: { ...row.item, picture: pictures.get(row.item.id) ?? null },
     project: row.project,
     targetQuantity: roundDecimal(operation.targetQuantity),
     goodQuantity: roundDecimal(operation.goodQuantity),

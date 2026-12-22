@@ -15,7 +15,7 @@ import { roleStatements, splitRoles } from "../utils/role-ceiling";
 
 export type PermissionMap = Record<string, string[]>;
 
-/** Areas an agent run may ever use; everything else is dropped. */
+/** Areas of projects an agent run may use; what is named nowhere is dropped. */
 export const AGENT_AREAS = [
   "project",
   "task",
@@ -28,6 +28,33 @@ export const AGENT_AREAS = [
   "whiteboard",
   "workspace",
 ] as const;
+
+// The records of the apps. Only what a draft or an edit needs is named: the
+// actions that post, release, approve, confirm, send, close, cancel or pay
+// are not here, so no agent holds them whatever its role grants. Costs, pay
+// and people are not here either.
+const RECORD_ACTIONS: Record<string, readonly string[]> = {
+  item: ["read"],
+  item_method: ["read"],
+  stock: ["read"],
+  lot: ["read"],
+  customer: ["read"],
+  supplier: ["read"],
+  rfq: ["read"],
+  service_unit: ["read"],
+  work_center: ["read"],
+  inspection_plan: ["read"],
+  planning: ["read"],
+  schedule: ["read"],
+  sales_price: ["read"],
+  sales_order: ["read", "update"],
+  work_order: ["create", "read", "update"],
+  purchase_order: ["create", "read", "update"],
+  sales_quote: ["create", "read", "update"],
+  quality_issue: ["create", "read", "update"],
+  maintenance: ["create", "read", "update"],
+  service_job: ["create", "read", "update"],
+};
 
 // Even when both roles grant them, these never reach an agent: membership,
 // sharing, roles, keys and workspace settings stay with people, and so does
@@ -50,14 +77,20 @@ export function satisfies(
   return true;
 }
 
+/** Resources of the apps' records an agent may hold rights on. */
+export const AGENT_RECORD_RESOURCES = Object.keys(RECORD_ACTIONS);
+
 /** Actions both sets grant, limited to the agent areas. */
 export function intersectStatements(
   a: PermissionStatements,
   b: PermissionStatements,
 ): PermissionMap {
   const out: PermissionMap = {};
-  for (const area of AGENT_AREAS) {
-    const left = a[area] ?? [];
+  for (const area of [...AGENT_AREAS, ...Object.keys(RECORD_ACTIONS)]) {
+    const allowed = RECORD_ACTIONS[area];
+    const left = (a[area] ?? []).filter(
+      (action) => !allowed || allowed.includes(action),
+    );
     const right = new Set(b[area] ?? []);
     const never = new Set(NEVER[area] ?? []);
     const both = left.filter(

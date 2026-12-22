@@ -7,6 +7,7 @@ import {
 } from "../../ai/instance-config";
 import db from "../../database";
 import { aiUsageTable } from "../../database/schema";
+import { checkGeometryHealth } from "../../geometry/client";
 import { getInstanceSettings } from "../../instance-settings/snapshot";
 import { listJobStatuses, listRecentFailures } from "../../observability/jobs";
 import { checkRedis, processStartedAt } from "../../observability/lifecycle";
@@ -26,7 +27,7 @@ import { localConnectionCounts } from "../../ws";
 export type CheckStatus = "ok" | "warning" | "error" | "off";
 
 export type HealthCheck = {
-  id: "database" | "redis" | "storage" | "email" | "ai";
+  id: "database" | "redis" | "storage" | "email" | "ai" | "geometry";
   status: CheckStatus;
   code: string | null;
   latencyMs: number | null;
@@ -169,6 +170,12 @@ async function aiCheck(now: Date): Promise<HealthCheck> {
   };
 }
 
+/** Whether the optional geometry service answers. */
+async function geometryCheck(): Promise<HealthCheck> {
+  const result = await checkGeometryHealth(CHECK_TIMEOUT_MS);
+  return { id: "geometry", ...result, count: null };
+}
+
 function withTimeout(
   id: HealthCheck["id"],
   check: Promise<HealthCheck>,
@@ -210,6 +217,7 @@ export async function getInstanceHealth(now = new Date()) {
       withTimeout("storage", storageCheck()),
       withTimeout("email", emailCheck()),
       withTimeout("ai", aiCheck(now)),
+      withTimeout("geometry", geometryCheck()),
     ]),
     readMigrationState(),
     readQueueBacklogs(now).catch(() => null),

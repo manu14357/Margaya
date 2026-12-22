@@ -4,6 +4,7 @@ import db from "../database";
 import {
   type ItemOperationStepKind,
   type WorkInstructionMedia,
+  type WorkInstructionStepModel,
   workInstructionStepTable,
   workInstructionVersionTable,
 } from "../database/schema";
@@ -37,6 +38,18 @@ export type StepInput = {
   max?: string | null;
   unit?: string | null;
   options?: string[];
+  model?: StepModelInput | null;
+};
+
+type Vec3 = [number, number, number];
+export type StepModelInput = {
+  fileId: string;
+  stillFileId?: string | null;
+  shown?: string[];
+  ghosted?: string[];
+  hidden?: string[];
+  camera?: { position: Vec3; target: Vec3 } | null;
+  move?: { partIds: string[]; direction: Vec3; distanceMm: number } | null;
 };
 
 export type DraftRef = {
@@ -85,6 +98,66 @@ async function stepMedia(
   });
 }
 
+const unique = (ids: readonly string[] = []) => [...new Set(ids)];
+
+/** A part named in two lists counts in the last: hidden over see-through. */
+export function cleanStepModel(
+  input: StepModelInput,
+): Omit<WorkInstructionStepModel, "fileId" | "stillFileId"> {
+  const hidden = unique(input.hidden);
+  const ghosted = unique(input.ghosted).filter((id) => !hidden.includes(id));
+  const shown = unique(input.shown).filter(
+    (id) => !hidden.includes(id) && !ghosted.includes(id),
+  );
+  const move = input.move ?? null;
+  const length = move ? Math.hypot(...move.direction) : 0;
+  if (move && length < 1e-9) {
+    throw new HTTPException(400, {
+      message: "model.move: The direction has no length",
+    });
+  }
+  return {
+    shown,
+    ghosted,
+    hidden,
+    camera: input.camera ?? null,
+    move: move
+      ? {
+          partIds: unique(move.partIds),
+          direction: move.direction.map((value) => value / length) as Vec3,
+          distanceMm: move.distanceMm,
+        }
+      : null,
+  };
+}
+
+async function stepModel(
+  tx: Transaction,
+  instruction: InstructionRow,
+  input: StepModelInput | null,
+): Promise<WorkInstructionStepModel | null> {
+  if (!input) return null;
+  const stillFileId = input.stillFileId ?? null;
+  const files = await lockStepFiles(
+    tx,
+    instruction,
+    stillFileId ? [input.fileId, stillFileId] : [input.fileId],
+  );
+  if (!files.has(input.fileId)) {
+    throw new HTTPException(400, {
+      message:
+        "model.fileId: The file does not belong to this work instruction",
+    });
+  }
+  const still = stillFileId ? files.get(stillFileId) : null;
+  if (stillFileId && (!still || mediaKind(still.mimeType) !== "image")) {
+    throw new HTTPException(400, {
+      message: "model.stillFileId: Not a picture of this work instruction",
+    });
+  }
+  return { fileId: input.fileId, stillFileId, ...cleanStepModel(input) };
+}
+
 async function stepValues(
   tx: Transaction,
   instruction: InstructionRow,
@@ -117,6 +190,9 @@ async function stepValues(
       ? {}
       : { media: await stepMedia(tx, instruction, input.media) }),
     ...(input.required === undefined ? {} : { required: input.required }),
+    ...(input.model === undefined
+      ? {}
+      : { model: await stepModel(tx, instruction, input.model) }),
     ...cleanCheck({
       checkKind: pick("checkKind"),
       checkLabel: pick("checkLabel"),

@@ -559,6 +559,27 @@ export async function setItemPrices(input: {
   return { itemId: input.itemId, breaks };
 }
 
+/** Replaces the prices of several items on a list at once (an import). */
+export async function setManyItemPrices(input: {
+  workspaceId: string;
+  priceListId: string;
+  userId: string;
+  items: ReadonlyMap<string, BreakInput[]>;
+}) {
+  await db.transaction(async (tx) => {
+    const list = await lockPriceList(tx, input.workspaceId, input.priceListId);
+    for (const [itemId, breaks] of input.items) {
+      await writeBreaks(tx, {
+        list,
+        itemId,
+        userId: input.userId,
+        breaks: cleanBreaks(breaks),
+      });
+    }
+  });
+  await changed(input.workspaceId, input.priceListId);
+}
+
 /** The item's own sale price in a currency: the default list, made if needed. */
 export async function setSalePrice(input: {
   workspaceId: string;

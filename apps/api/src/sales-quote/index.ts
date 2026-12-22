@@ -76,7 +76,7 @@ import "./subscribers";
 
 type Variables = BaseVariables & { workspaceId: string };
 
-async function quoteReader(c: Context): Promise<QuoteReader> {
+export async function quoteReader(c: Context): Promise<QuoteReader> {
   const [hiddenProjectIds, can] = await Promise.all([
     requestHiddenProjectIds(c),
     workspacePermissionChecker(c),

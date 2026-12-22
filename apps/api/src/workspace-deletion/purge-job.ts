@@ -1,4 +1,5 @@
 import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
+import { readingObjectKeys } from "../ai-extract/cleanup";
 import db from "../database";
 import {
   assetTable,
@@ -42,6 +43,7 @@ async function purgeWorkspace(
     .select({ objectKey: recordAttachmentTable.objectKey })
     .from(recordAttachmentTable)
     .where(eq(recordAttachmentTable.workspaceId, workspace.id));
+  const readingKeys = await readingObjectKeys(workspace.id);
   const modelKeys = await modelObjectKeys(db, { workspaceId: workspace.id });
   const boardImageKeys = await workspaceBoardAssetKeys(workspace.id);
 
@@ -62,6 +64,7 @@ async function purgeWorkspace(
     ...new Set([
       ...assets.map((asset) => asset.objectKey),
       ...recordFiles.map((file) => file.objectKey),
+      ...readingKeys,
       ...modelKeys,
       ...boardImageKeys,
     ]),

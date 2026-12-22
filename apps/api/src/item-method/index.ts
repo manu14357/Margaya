@@ -7,6 +7,8 @@ import {
   jsonResponse,
 } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
+import { recordImportBody, recordImportReportSchema } from "../record-import";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { preflightResponses } from "../utils/posting/preflight";
 import {
   hasWorkspacePermission,
@@ -28,6 +30,7 @@ import {
   toolAccess,
 } from "./access";
 import { bomCsv, explodeBom } from "./explode";
+import { importMethodRows } from "./import";
 import { addLine, deleteLine, reorderLines, updateLine } from "./lines";
 import {
   activateMethodVersion,
@@ -338,6 +341,56 @@ const deleteLineRoute = createRoute({
   responses: {
     200: jsonResponse("The method", itemMethodDetailSchema),
     ...writeErrors,
+  },
+});
+
+const IMPORT_NOTE =
+  "The whole file is checked first, with the same rules as the editor, and nothing is written while any row has a problem; dryRun only reports. Then every row is written in one transaction. Rows the file leaves out stay. A component with a warning to accept (superseded, obsolete, a draft revision) is refused: add it on the page. Needs item_method:update. " +
+  LOCK_NOTE;
+
+const MAX_METHOD_IMPORT_BYTES = 1024 * 1024;
+
+const importLinesRoute = createRoute({
+  method: "post",
+  operationId: "importItemMethodLines",
+  path: "/method/{methodId}/lines/import",
+  tags: TAGS,
+  summary: "Import BOM lines from CSV",
+  description: `Columns: component (the item number, required), revision (when several revisions share the number), quantity (per unit of the parent, required), unit (a unit code; default the component's unit), conversion_factor (how many of the component's unit one of that unit holds, needed with another unit), scrap_percent, operation (the name of an operation of this method) and note. A row whose component is on the method already changes that line, in the columns the file has; other rows are added at the end. ${IMPORT_NOTE}`,
+  middleware: [
+    boundedRequestBody(MAX_METHOD_IMPORT_BYTES * 2 + 4096),
+    ...chain(methodAccess, WRITE),
+  ] as const,
+  request: { params: methodIdParam, body: json(recordImportBody) },
+  responses: {
+    200: jsonResponse(
+      "What was, or would be, written",
+      recordImportReportSchema,
+    ),
+    ...writeErrors,
+    413: errorResponse("The file is too large"),
+  },
+});
+
+const importOperationsRoute = createRoute({
+  method: "post",
+  operationId: "importItemMethodOperations",
+  path: "/method/{methodId}/operations/import",
+  tags: TAGS,
+  summary: "Import routing operations from CSV",
+  description: `Columns: name (required), type (process, assembly or inspection; default process), work_center (a work center's name), setup_minutes (once per lot), run_minutes (per unit) and instruction. A row whose name is an operation of the method already changes that operation, in the columns the file has; other rows are added at the end. ${IMPORT_NOTE}`,
+  middleware: [
+    boundedRequestBody(MAX_METHOD_IMPORT_BYTES * 2 + 4096),
+    ...chain(methodAccess, WRITE),
+  ] as const,
+  request: { params: methodIdParam, body: json(recordImportBody) },
+  responses: {
+    200: jsonResponse(
+      "What was, or would be, written",
+      recordImportReportSchema,
+    ),
+    ...writeErrors,
+    413: errorResponse("The file is too large"),
   },
 });
 
@@ -1051,5 +1104,34 @@ const itemMethod = apiRouter<Variables>()
     );
   });
 
-// Rework routings on a method.
-export default itemMethod.route("/", reworkRoutes);
+// The CSV imports of a method's lines and operations.
+const methodImports = apiRouter<Variables>()
+  .openapi(importLinesRoute, async (c) => {
+    const { methodId } = c.req.valid("param");
+    return c.json(
+      await importMethodRows({
+        kind: "bom",
+        methodId,
+        workspaceId: c.get("workspaceId"),
+        actorId: c.get("userId"),
+        ...c.req.valid("json"),
+      }),
+      200,
+    );
+  })
+  .openapi(importOperationsRoute, async (c) => {
+    const { methodId } = c.req.valid("param");
+    return c.json(
+      await importMethodRows({
+        kind: "routing",
+        methodId,
+        workspaceId: c.get("workspaceId"),
+        actorId: c.get("userId"),
+        ...c.req.valid("json"),
+      }),
+      200,
+    );
+  });
+
+// Rework routings and the CSV imports on a method.
+export default itemMethod.route("/", reworkRoutes).route("/", methodImports);

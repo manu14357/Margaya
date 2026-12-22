@@ -1,12 +1,64 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, asc, eq, inArray, or } from "drizzle-orm";
 import {
+  geometryModelTable,
   itemFileMetaTable,
   recordAttachmentTable,
   recordFileModelTable,
 } from "../database/schema";
 import { isModelFileName } from "../storage/s3";
 import type { RecordRef, Transaction } from "./service";
+
+/**
+ * Gives file copies what was made of the same bytes: the web model, and what
+ * was read from it. One still being made stays behind: listing the new
+ * record's files queues its own.
+ */
+async function copyModels(
+  tx: Transaction,
+  newIds: ReadonlyMap<string, string>,
+): Promise<void> {
+  const sourceIds = [...newIds.keys()];
+  const models = await tx
+    .select()
+    .from(recordFileModelTable)
+    .where(
+      and(
+        inArray(recordFileModelTable.fileId, sourceIds),
+        inArray(recordFileModelTable.status, ["ready", "failed"]),
+      ),
+    )
+    .orderBy(asc(recordFileModelTable.fileId))
+    .for("share");
+  if (models.length > 0) {
+    await tx.insert(recordFileModelTable).values(
+      models.map((model) => ({
+        ...model,
+        fileId: newIds.get(model.fileId) as string,
+      })),
+    );
+  }
+  const geometry = await tx
+    .select()
+    .from(geometryModelTable)
+    .where(
+      and(
+        inArray(geometryModelTable.fileId, sourceIds),
+        inArray(geometryModelTable.status, ["ready", "failed"]),
+      ),
+    )
+    .orderBy(asc(geometryModelTable.id))
+    .for("share");
+  if (geometry.length > 0) {
+    await tx.insert(geometryModelTable).values(
+      geometry.map((row) => ({
+        ...row,
+        id: createId(),
+        fileId: newIds.get(row.fileId as string) as string,
+      })),
+    );
+  }
+}
 
 /**
  * Gives a new revision the 3D model files and the chosen picture of the one
@@ -84,27 +136,7 @@ export async function carryRecordFiles(
     );
   }
 
-  // The web model is made of the same bytes, so it carries over. One still
-  // being made is not: listing the new revision's files queues its own.
-  const models = await tx
-    .select()
-    .from(recordFileModelTable)
-    .where(
-      and(
-        inArray(recordFileModelTable.fileId, sourceIds),
-        inArray(recordFileModelTable.status, ["ready", "failed"]),
-      ),
-    )
-    .orderBy(asc(recordFileModelTable.fileId))
-    .for("share");
-  if (models.length > 0) {
-    await tx.insert(recordFileModelTable).values(
-      models.map((model) => ({
-        ...model,
-        fileId: newIds.get(model.fileId) as string,
-      })),
-    );
-  }
+  await copyModels(tx, newIds);
   return {
     thumbnailFileId: thumbnailFileId
       ? (newIds.get(thumbnailFileId) ?? null)
@@ -120,7 +152,13 @@ export async function carryRecordFiles(
  */
 export async function copyRecordFiles(
   tx: Transaction,
-  input: { from: RecordRef; toRecordId: string; fileIds: readonly string[] },
+  input: {
+    from: RecordRef;
+    /** The new record's type, when it is another one. */
+    toRecordType?: string;
+    toRecordId: string;
+    fileIds: readonly string[];
+  },
 ): Promise<Map<string, string>> {
   const { from, toRecordId } = input;
   if (input.fileIds.length === 0) return new Map();
@@ -143,6 +181,7 @@ export async function copyRecordFiles(
     sources.map((file) => ({
       ...file,
       id: newIds.get(file.id) as string,
+      recordType: input.toRecordType ?? file.recordType,
       recordId: toRecordId,
     })),
   );
@@ -162,5 +201,6 @@ export async function copyRecordFiles(
       })),
     );
   }
+  await copyModels(tx, newIds);
   return newIds;
 }

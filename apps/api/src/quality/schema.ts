@@ -302,11 +302,20 @@ export const dispositionBody = z
   .object({
     disposition: z.enum(DISPOSITIONS).openapi({
       description:
-        "The decision for this material. It moves no stock. A lot named on the line is on hold while this is pending; use_as_is, rework, repair and concession release it; scrap and the returns reject it, or keep it on hold when they cover only a part of a batch. pending takes a decision back.",
+        "The decision for this material. It moves no stock by itself. A lot named on the line is on hold while this is pending; use_as_is and concession release it; rework and repair keep it on hold until the rework is marked done; scrap and the returns reject it, or keep it on hold when they cover only a part of a batch. pending takes a decision back.",
     }),
     note: z.string().trim().max(NOTE_MAX).nullable().optional(),
   })
   .openapi("SetQualityDisposition");
+
+export const reworkDoneBody = z
+  .object({
+    done: z.boolean().openapi({
+      description:
+        "true: the rework or repair is done and the line's lot is released. false: takes that back and holds the lot again.",
+    }),
+  })
+  .openapi("SetQualityReworkDone");
 
 // --- Links and actions -----------------------------------------------------
 

@@ -75,6 +75,7 @@ import {
   removeLink,
   reopenIssue,
   setDisposition,
+  setReworkDone,
   updateAction,
   updateIssue,
   updateLine,
@@ -120,6 +121,7 @@ import {
   listIssuesQuery,
   recordCalibrationBody,
   reopenIssueBody,
+  reworkDoneBody,
   taskIdParam,
   updateActionBody,
   updateIssueBody,
@@ -655,6 +657,26 @@ const dispositionRoute = createRoute({
   },
 });
 
+const reworkDoneRoute = createRoute({
+  method: "put",
+  operationId: "setQualityReworkDone",
+  path: "/issue/{issueId}/lines/{lineId}/rework-done",
+  tags: TAGS,
+  summary: "Mark rework done",
+  description:
+    "For a line decided rework or repair: done releases the hold on its lot (another hold still holds it); false takes that back and holds the lot again. A new disposition clears it. Needs quality_issue:close.",
+  middleware: [...onIssue({ quality_issue: ["close"] })] as const,
+  request: { params: lineParam, body: jsonBody(reworkDoneBody) },
+  responses: {
+    200: jsonResponse("The NCR", issueSchema),
+    403: errorResponse(`Missing quality_issue:close, or ${APP_OFF}`),
+    404: errorResponse("NCR or line not found"),
+    409: errorResponse(
+      "The line is not rework or repair, the NCR is closed or its task is locked",
+    ),
+  },
+});
+
 const holdLotsRoute = createRoute({
   method: "post",
   operationId: "holdQualityIssueLots",
@@ -1102,6 +1124,17 @@ const quality = apiRouter<Variables>()
         await callerOf(c),
         c.req.valid("param").lineId,
         c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
+  .openapi(reworkDoneRoute, async (c) =>
+    c.json(
+      await setReworkDone(
+        c.get("qualityIssue"),
+        await callerOf(c),
+        c.req.valid("param").lineId,
+        c.req.valid("json").done,
       ),
       200,
     ),

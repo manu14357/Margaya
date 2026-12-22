@@ -51,7 +51,7 @@ import {
 // item says how the supplier sells it; the other rows repeat that or leave
 // it blank. Prices reach the report, the history and events as counts only.
 
-const COLUMNS = [
+export const COLUMNS = [
   { key: "item_number", aliases: ["item", "number"] },
   { key: "item_revision", aliases: ["revision"] },
   // Not used; known so that the export's own file has no ignored column.

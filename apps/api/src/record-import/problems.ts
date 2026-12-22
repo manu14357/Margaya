@@ -165,6 +165,12 @@ export const IMPORT_REASONS = {
   holds_items: '"{{value}}" holds other items, so it must stay a location',
   asset_has_work_center:
     'The asset "{{value}}" already belongs to another work center',
+
+  // Bills of materials and routings
+  operation_unknown: 'This method has no operation called "{{value}}"',
+  method_refused: "{{reason}}",
+  warning_on_page:
+    "{{reason}} Add this line on the item's page to accept the warning",
 } as const;
 
 export type ImportCode = keyof typeof IMPORT_REASONS;

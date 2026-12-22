@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { cycleAccess, requireCyclesFeatureForCycle } from "../cycle/access";
 import {
   apiRouter,
@@ -15,6 +16,7 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { getCalibration, getEstimateSuggestion } from "./calibration";
 import { getCycleCapacity } from "./capacity";
 import { computeMyBrief } from "./my-brief";
+import { plantBrief, plantBriefReader } from "./plant-brief";
 import {
   cycleCapacitySchema,
   estimateCalibrationSchema,
@@ -149,7 +151,7 @@ const myBriefRoute = createRoute({
   tags: TAGS,
   summary: "Get my brief",
   description:
-    "Your daily brief in a workspace, from what you can see: your open tasks due today (in your time zone) or overdue, unread mentions of the last 7 days, your open tasks waiting on an open blocker, and changes by others in the last 24 hours to tasks you follow (watched, or assigned and not muted). Computed, no AI.",
+    "Your daily brief in a workspace, from what you can see: your open tasks due today (in your time zone) or overdue, unread mentions of the last 7 days, your open tasks waiting on an open blocker, and changes by others in the last 24 hours to tasks you follow (watched, or assigned and not muted). With the plant's apps on, also what is late, what runs short and what waits for your approval in the apps you may read. Computed, no AI.",
   middleware: [
     workspaceAccess.fromQuery(),
     requireWorkspacePermission({ task: ["read"] }),
@@ -163,6 +165,16 @@ const myBriefRoute = createRoute({
 });
 
 type Variables = BaseVariables & { workspaceId: string; projectId?: string };
+
+async function myBriefOf(c: Context) {
+  const userId = c.get("userId") as string;
+  const workspaceId = c.get("workspaceId") as string;
+  const [brief, plant] = await Promise.all([
+    computeMyBrief({ userId, workspaceId }),
+    plantBriefReader(c).then(plantBrief),
+  ]);
+  return { ...brief, plant };
+}
 
 const insight = apiRouter<Variables>()
   .openapi(suggestionRoute, async (c) => {
@@ -203,14 +215,6 @@ const insight = apiRouter<Variables>()
       200,
     ),
   )
-  .openapi(myBriefRoute, async (c) =>
-    c.json(
-      await computeMyBrief({
-        userId: c.get("userId"),
-        workspaceId: c.get("workspaceId"),
-      }),
-      200,
-    ),
-  );
+  .openapi(myBriefRoute, async (c) => c.json(await myBriefOf(c), 200));
 
 export default insight;

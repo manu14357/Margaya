@@ -47,7 +47,7 @@ Comments carry `origin` and `visibility` (`TaskCommentCreatedEvent`). Decide whe
 Create `apps/api/src/<type>-integration/` with `index.ts`, `schema.ts` and `response.ts`, copying the Mattermost module. Follow the [api-endpoint](../api-endpoint/SKILL.md) skill. Integration-specific points:
 - `GET /project/{projectId}` needs only `workspaceAccess.fromProject("projectId")`. Create, update and delete also need `requireWorkspacePermission({ workspace: ["manage_settings"] })`.
 - Run `validate...Config()` before every write and turn its errors into `HTTPException(400)`.
-- Mount it in `apps/api/src/index.ts` (`api.route("/<type>-integration", ...)`), add it to `AppType`, and add the type to `PROVIDERS` in `apps/api/src/audit-log/http-rules.ts` so connect, update and disconnect are audited.
+- Mount it in `apps/api/src/index.ts` (`api.route("/<type>-integration", ...)`), add it to `WorkAppType`, and add the type to `PROVIDERS` in `apps/api/src/audit-log/http-rules.ts` so connect, update and disconnect are audited.
 - Regenerate `apps/docs/openapi.json` (`pnpm openapi:check:fix`) and add reference pages under `apps/docs/api-reference/endpoints/<type>/`.
 
 ## 5. Web UI

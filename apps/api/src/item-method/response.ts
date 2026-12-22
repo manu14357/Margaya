@@ -65,6 +65,17 @@ export const itemMethodLineSchema = z
       outdated: z.boolean().openapi({
         description: "Another revision of this number is the current one.",
       }),
+      picture: z
+        .object({
+          fileId: z.string(),
+          source: z.enum(["thumbnail", "model"]),
+        })
+        .nullable()
+        .optional()
+        .openapi({
+          description:
+            "The item's picture: the record file itself for a chosen thumbnail, else its /poster.",
+        }),
     }),
     componentMethod: itemMethodRefSchema.nullable(),
     quantity: z.string(),

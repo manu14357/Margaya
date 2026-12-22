@@ -21,6 +21,8 @@ const LARGE_PATHS = [
   "/api/ai/ask",
   "/api/ai/capture/",
   "/api/ai/speech/",
+  // Documents to read: the route caps the body at 20 MB.
+  "/api/ai-extract/",
   // Request-form photos: the route caps the body at 24 MB.
   "/api/public-form/",
 ];

@@ -38,6 +38,8 @@ export type Source = {
   id: string | null;
   /** What people call it: SO-12, WO-7, the parent item's number. */
   label: string;
+  /** A draft order: counted as supply, though nobody released it yet. */
+  draft?: boolean;
 };
 
 export type DemandRow = {

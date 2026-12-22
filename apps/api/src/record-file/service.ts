@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { getAppRecordType } from "../app-record/registry";
 import db from "../database";
 import {
+  geometryModelTable,
   itemFileMetaTable,
   recordAttachmentTable,
   recordCommentTable,
@@ -14,6 +15,9 @@ import {
   userTable,
   workspaceUserTable,
 } from "../database/schema";
+import { geometryColumns, geometryKey } from "../geometry/files";
+import { geometryReads } from "../geometry/settings";
+import { type GeometryRow, geometryState } from "../geometry/state";
 import {
   cancelModels,
   modelObjectKeys,
@@ -245,6 +249,8 @@ export type RecordFileRow = {
   modelWebSize: number | null;
   modelPosterKey: string | null;
   modelFacts: RecordModelFacts | null;
+  /** What the geometry service made of it; all null without one. */
+  geometry: GeometryRow | null;
 };
 
 const fileColumns = {
@@ -274,6 +280,7 @@ const fileColumns = {
   modelWebSize: recordFileModelTable.webSize,
   modelPosterKey: recordFileModelTable.posterKey,
   modelFacts: recordFileModelTable.facts,
+  geometry: geometryColumns,
 };
 
 export function selectRecordFiles(reader: Pick<Transaction, "select"> = db) {
@@ -288,6 +295,10 @@ export function selectRecordFiles(reader: Pick<Transaction, "select"> = db) {
     .leftJoin(
       recordFileModelTable,
       eq(recordFileModelTable.fileId, recordAttachmentTable.id),
+    )
+    .leftJoin(
+      geometryModelTable,
+      eq(geometryModelTable.fileId, recordAttachmentTable.id),
     );
 }
 
@@ -376,40 +387,68 @@ export function canWriteFile(
  * answer "queued" from here on.
  */
 export async function queueMissingModels(rows: RecordFileRow[]) {
-  const missing = rows.filter((row) => row.modelStatus === null);
+  const missing = rows.filter((row) =>
+    geometryReads(row)
+      ? row.geometry === null
+      : row.modelStatus === null && row.geometry?.status !== "ready",
+  );
   const [first] = missing;
   if (!first) return;
-  const queued = new Set(await queueModels(first.workspaceId, missing));
+  const { sent, converting } = await queueModels(first.workspaceId, missing);
   for (const row of missing) {
-    if (queued.has(row.id)) row.modelStatus = "queued";
+    // A model it already has stays in use until the new one is there.
+    if (converting.has(row.id)) row.modelStatus ??= "queued";
+    row.geometry ??= sent.get(row.id) ?? null;
   }
+}
+
+/** Where the bytes of the file's web model and picture are stored. */
+export function modelKeysOf(row: RecordFileRow) {
+  const made = row.geometry;
+  return {
+    webKey: (made && geometryKey(made, "web")) ?? row.modelWebKey,
+    posterKey: (made && geometryKey(made, "poster")) ?? row.modelPosterKey,
+    /** Changes whenever either is made again. */
+    version: Math.max(
+      row.modelFinishedAt?.getTime() ?? 0,
+      row.geometry?.finishedAt?.getTime() ?? 0,
+    ),
+  };
 }
 
 /** How far the file's web model is, or null when the server makes none. */
 function modelOf(row: RecordFileRow, url: string) {
-  if (!row.modelStatus) return null;
-  const waiting = row.modelStatus === "queued" || row.modelStatus === "running";
-  // Conversion was turned off meanwhile: nothing will come of waiting.
-  const status =
-    waiting && !convertsFile(row)
-      ? row.modelFacts
-        ? "ready"
-        : null
-      : row.modelStatus;
+  const { geometry } = row;
+  const made = geometry?.summary ?? null;
+  const facts = made ?? row.modelFacts;
+  const { webKey, posterKey, version } = modelKeysOf(row);
+  const waiting = (status: string | null | undefined) =>
+    status === "queued" || status === "running";
+  let status = row.modelStatus;
+  if (webKey || made) status = "ready";
+  else if (waiting(geometry?.status) && !waiting(status)) {
+    status = geometry?.status ?? null;
+  }
   if (!status) return null;
-  // Versioned, so a regenerated model is fetched again.
-  const version = row.modelFinishedAt?.getTime() ?? 0;
+  // Conversion was turned off meanwhile: nothing will come of waiting.
+  if (waiting(status) && !convertsFile(row) && !geometryReads(row)) {
+    if (!facts) return null;
+    status = "ready";
+  }
   return {
     status,
     reason: status === "failed" ? row.modelReason : null,
-    webUrl: row.modelWebKey ? `${url}/model?v=${version}` : null,
-    webSize: row.modelWebSize === null ? null : Number(row.modelWebSize),
-    posterUrl: row.modelPosterKey ? `${url}/poster?v=${version}` : null,
-    size: row.modelFacts?.size ?? null,
-    area: row.modelFacts?.area ?? null,
-    volume: row.modelFacts?.volume ?? null,
-    triangles: row.modelFacts?.triangles ?? 0,
-    parts: row.modelFacts?.parts ?? 0,
+    webUrl: webKey ? `${url}/model?v=${version}` : null,
+    webSize:
+      Number((made ? geometry?.webBytes : null) ?? row.modelWebSize ?? 0) ||
+      null,
+    posterUrl: posterKey ? `${url}/poster?v=${version}` : null,
+    size: facts?.size ?? null,
+    area: facts?.area ?? null,
+    volume: facts?.volume ?? null,
+    triangles: facts?.triangles ?? 0,
+    parts: facts?.parts ?? 0,
+    geometry: geometryState(geometry, geometryReads(row)),
   };
 }
 

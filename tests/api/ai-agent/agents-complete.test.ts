@@ -10,7 +10,7 @@ vi.mock("../../../apps/api/src/ai-agent/events", () => ({
 const { CronError, nextRunAfter, validateSchedule } = await import(
   "../../../apps/api/src/ai-agent/cron"
 );
-const { AGENT_TEMPLATES } = await import(
+const { AGENT_TEMPLATES, agentTemplatesFor } = await import(
   "../../../apps/api/src/ai-agent/templates"
 );
 const { allowListed, progressLines, triggerNote } = await import(
@@ -115,7 +115,7 @@ describe("agent schedule cron", () => {
 });
 
 describe("agent templates", () => {
-  it("has the six templates with usable defaults", () => {
+  it("has the templates with usable defaults", () => {
     expect(AGENT_TEMPLATES.map((t) => t.id)).toEqual([
       "triage",
       "standup",
@@ -123,6 +123,10 @@ describe("agent templates", () => {
       "deliveryRisk",
       "feedback",
       "shiftHandover",
+      "planner",
+      "buyer",
+      "qualityEngineer",
+      "maintenancePlanner",
     ]);
     for (const template of AGENT_TEMPLATES) {
       expect(template.name.length).toBeGreaterThan(2);
@@ -139,6 +143,22 @@ describe("agent templates", () => {
         expect(template.suggestedSchedule.prompt.length).toBeLessThan(4_000);
       }
     }
+  });
+
+  it("offers the record templates only where their app is on", () => {
+    const ids = (...apps: Parameters<typeof agentTemplatesFor>[0][]) =>
+      apps.map((on) =>
+        agentTemplatesFor(on)
+          .map((t) => t.id)
+          .slice(6),
+      );
+    expect(ids([], ["purchasing"], ["planning", "quality"])).toEqual([
+      [],
+      ["buyer"],
+      ["planner", "qualityEngineer"],
+    ]);
+    // Which apps a template belongs to stays on the server.
+    expect(agentTemplatesFor(["quality"]).at(-1)).not.toHaveProperty("apps");
   });
 
   it("suggests a weekday schedule for the standup summarizer", () => {

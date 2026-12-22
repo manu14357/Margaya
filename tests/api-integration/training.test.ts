@@ -3,6 +3,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import db from "../../apps/api/src/database";
 import {
   auditLogTable,
+  controlledDocumentRevisionTable,
+  controlledDocumentTable,
   departmentTable,
   memberProfileTable,
   memberSkillTable,
@@ -15,6 +17,7 @@ import {
 } from "../../apps/api/src/database/schema";
 import { subscribeToEvent } from "../../apps/api/src/events";
 import { tellAboutTraining } from "../../apps/api/src/training/notices";
+import { retrainForRevision } from "../../apps/api/src/training/revisions";
 import { TRAINING_EVENTS } from "../../apps/api/src/training/types";
 import { resetTestDatabase } from "./helpers/database";
 import { createWorkspaceMember } from "./helpers/fixtures";
@@ -565,5 +568,158 @@ describe("taking a course", () => {
         .from(memberSkillTable)
         .where(eq(memberSkillTable.userId, s.mia.id)),
     ).toHaveLength(1);
+  });
+});
+
+describe("courses that read a controlled document", () => {
+  it("show the approved copy and assign again when a new revision takes effect", async () => {
+    const s = await scene();
+    const courseId = await s.course({}, null);
+    const detail = await ok(
+      await s.send(s.admin, "GET", `courses/${courseId}`),
+    );
+    expect(detail.retrainOnRevision).toBe(true);
+    const pageId = detail.pages[0].id as string;
+    const [document] = await db
+      .insert(controlledDocumentTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "DOC-1",
+        title: "Forklift rules",
+        kind: "procedure",
+      })
+      .returning();
+    const revision = async (
+      number: number,
+      status: "effective" | "retired",
+    ) => {
+      // One revision of a document is in force at a time.
+      if (status === "effective" && number > 2) {
+        await db
+          .update(controlledDocumentRevisionTable)
+          .set({ status: "retired" })
+          .where(eq(controlledDocumentRevisionTable.revision, number - 1));
+      }
+      const [row] = await db
+        .insert(controlledDocumentRevisionTable)
+        .values({
+          workspaceId: s.workspaceId,
+          documentId: document?.id ?? "",
+          revision: number,
+          status,
+          bodyPageId: pageId,
+          bodyTitle: `Forklift rules ${number}`,
+          bodyMarkdown: `# Approved ${number}`,
+          effectiveAt: new Date(),
+        })
+        .returning();
+      return row?.id ?? "";
+    };
+    await revision(1, "effective");
+    const shown = await ok(await s.send(s.admin, "GET", `courses/${courseId}`));
+    expect(shown.pages[0]).toMatchObject({
+      title: "Forklift rules 1",
+      controlled: { number: "DOC-1", revision: 1 },
+    });
+
+    const assigned = await s.assign(courseId, [
+      { kind: "person", id: s.mia.id },
+    ]);
+    const first = assigned.assignmentIds[0] as string;
+    const open = await ok(await s.send(s.mia, "GET", `my/${first}`));
+    expect(open.pages[0].markdown).toBe("# Approved 1");
+    await ok(
+      await s.send(s.admin, "POST", `assignments/${first}/completions`, {
+        userId: s.mia.id,
+      }),
+    );
+    // The completion has to be older than the new revision.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    // Revision 1 only: nothing to take again.
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: await revision(0, "retired"),
+      }),
+    ).toBe(0);
+    await db
+      .update(controlledDocumentRevisionTable)
+      .set({ status: "retired" })
+      .where(eq(controlledDocumentRevisionTable.revision, 1));
+    const second = await revision(2, "effective");
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: second,
+      }),
+    ).toBe(1);
+    const mine = await ok(await s.send(s.mia, "GET", "my"));
+    expect(JSON.stringify(mine)).toContain("New revision 2 of DOC-1");
+
+    // Mia is asked already: the same revision again, or another one before
+    // she caught up, adds no second assignment.
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: second,
+      }),
+    ).toBe(0);
+    const third = await revision(3, "effective");
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: third,
+      }),
+    ).toBe(0);
+    const again = (await ok(await s.send(s.mia, "GET", "my"))) as {
+      assignments: { assignmentId: string; courseId: string }[];
+    };
+    const forCourse = again.assignments.filter(
+      (row) => row.courseId === courseId && row.assignmentId !== first,
+    );
+    expect(forCourse).toHaveLength(1);
+
+    // Once she has finished it again, the next revision asks her again.
+    await ok(
+      await s.send(
+        s.admin,
+        "POST",
+        `assignments/${forCourse[0]?.assignmentId}/completions`,
+        { userId: s.mia.id },
+      ),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    // Turned off on the course: nobody is asked again.
+    await ok(
+      await s.send(s.admin, "PATCH", `courses/${courseId}`, {
+        retrainOnRevision: false,
+      }),
+    );
+    const fourth = await revision(4, "effective");
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: fourth,
+      }),
+    ).toBe(0);
+    await ok(
+      await s.send(s.admin, "PATCH", `courses/${courseId}`, {
+        retrainOnRevision: true,
+      }),
+    );
+    expect(
+      await retrainForRevision({
+        workspaceId: s.workspaceId,
+        userId: s.admin.id,
+        revisionId: fourth,
+      }),
+    ).toBe(1);
   });
 });

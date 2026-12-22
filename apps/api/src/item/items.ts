@@ -232,6 +232,16 @@ export function cleanProperties(
   return out;
 }
 
+/** As the column stores it, so an unchanged weight reads as unchanged. */
+function cleanWeight(value: number | null | undefined): string | null {
+  if (value == null) return null;
+  const stored = value.toFixed(6);
+  if (Number(stored) <= 0) {
+    throw new HTTPException(400, { message: "weightKg: too small" });
+  }
+  return stored;
+}
+
 /** A service is never tracked. */
 export function assertTracking(kind: ItemKind, tracking: ItemTracking) {
   if (kind === "service" && tracking !== "none") {
@@ -670,6 +680,7 @@ export async function itemDetail(
     externalRef: item.externalRef,
     externalUrl: item.externalUrl,
     properties: item.properties ?? {},
+    weightKg: item.weightKg === null ? null : Number(item.weightKg),
     createdByChangeId: item.createdByChangeId,
     createdBy,
     releasedAt: item.releasedAt,
@@ -711,6 +722,7 @@ export type CreateItemInput = {
   externalRef?: string | null;
   externalUrl?: string | null;
   properties?: Record<string, string> | null;
+  weightKg?: number | null;
   /** A new part drafted by a change request: inactive until released. */
   createdByChangeId?: string | null;
 };
@@ -845,6 +857,7 @@ export async function createItemInTx(
         ),
         externalUrl: cleanUrl(input.externalUrl),
         properties: cleanProperties(input.properties),
+        weightKg: cleanWeight(input.weightKg),
         createdBy: input.userId,
         updatedBy: input.userId,
       })
@@ -916,6 +929,7 @@ export type ItemPatch = {
   externalRef?: string | null;
   externalUrl?: string | null;
   properties?: Record<string, string>;
+  weightKg?: number | null;
   thumbnailFileId?: string | null;
 };
 
@@ -1012,6 +1026,9 @@ async function cleanPatch(
   if (patch.properties !== undefined) {
     values.properties = cleanProperties(patch.properties);
   }
+  if (patch.weightKg !== undefined) {
+    values.weightKg = cleanWeight(patch.weightKg);
+  }
   if (patch.thumbnailFileId !== undefined) {
     const fileId = patch.thumbnailFileId?.trim() || null;
     // Only a file of this item revision can be its picture.
@@ -1082,6 +1099,7 @@ const HISTORY_FIELDS = [
   "externalRef",
   "externalUrl",
   "properties",
+  "weightKg",
   "thumbnailFileId",
 ] as const;
 

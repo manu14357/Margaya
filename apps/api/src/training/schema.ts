@@ -42,6 +42,10 @@ const courseFields = {
   grantSkillId: id.nullable().optional(),
   skillValidDays: z.number().int().min(1).max(36500).nullable().optional(),
   estimatedMinutes: z.number().int().min(1).max(10000).nullable().optional(),
+  retrainOnRevision: z.boolean().optional().openapi({
+    description:
+      "Assign the course again to people who completed it when a controlled document it reads gets a new revision. Default true.",
+  }),
   ownerId: id.nullable().optional(),
 };
 

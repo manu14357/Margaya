@@ -67,6 +67,31 @@ export const instructionSchema = z
   })
   .openapi("WorkInstruction");
 
+const vector = z.array(z.number()).length(3);
+const stepModel = z
+  .object({
+    file: recordFileSchema.openapi({
+      description: "The 3D file; its `model` holds the web model and poster.",
+    }),
+    still: recordFileSchema.nullable().openapi({
+      description: "A picture of this view, for where 3D can't be drawn.",
+    }),
+    shown: z.array(z.string()).openapi({
+      description: "Part ids of this step, drawn marked.",
+    }),
+    ghosted: z.array(z.string()),
+    hidden: z.array(z.string()),
+    camera: z.object({ position: vector, target: vector }).nullable(),
+    move: z
+      .object({
+        partIds: z.array(z.string()),
+        direction: vector.openapi({ description: "A unit vector." }),
+        distanceMm: z.number(),
+      })
+      .nullable(),
+  })
+  .openapi("WorkInstructionStepModel");
+
 const step = {
   id: z.string(),
   position: z.number().int(),
@@ -87,6 +112,10 @@ const step = {
   max: z.string().nullable(),
   unit: z.string().nullable(),
   options: z.array(z.string()),
+  model: stepModel.nullable().openapi({
+    description:
+      "The step on the 3D model; null when it has none or the reader may not open the file.",
+  }),
 };
 
 export const versionSchema = z
@@ -187,6 +216,7 @@ export const runListSchema = z
 
 export const runSchema = runSummarySchema
   .extend({
+    versionId: z.string(),
     newerVersion: z.number().int().nullable().openapi({
       description:
         "The version published since; this run keeps the one it started with.",

@@ -12,6 +12,7 @@ import {
   projectMemberTable,
   taskItemTable,
   unitTable,
+  workCenterTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { subscribeToEvent } from "../../apps/api/src/events";
@@ -1073,6 +1074,172 @@ describe("cost roll-up", () => {
       s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {}),
     );
     expect(again.materialMinor).toBeCloseTo(100);
+  });
+});
+
+describe("CSV import into a draft", () => {
+  const send = (
+    s: Awaited<ReturnType<typeof scene>>,
+    as: User,
+    methodId: string,
+    kind: "lines" | "operations",
+    csv: string,
+    dryRun = false,
+  ) =>
+    s.call(as, "POST", `/method/${methodId}/${kind}/import`, { csv, dryRun });
+
+  it("checks BOM lines first, writes nothing while a row has a problem, then adds and changes lines", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const bolt = await s.item("Bolt", { supply: "buy" });
+    const steel = await s.item("Steel", {
+      kind: "material",
+      supply: "buy",
+      unitId: s.units.kilogram.id,
+    });
+    const methodId = await s.draft(top.id);
+    await s.ok(s.addLine(methodId, bolt.id, { quantity: "4", note: "M8" }));
+    await s.ok(
+      s.call(s.owner, "POST", `/method/${methodId}/operations`, {
+        name: "Weld",
+      }),
+    );
+
+    // A viewer reads the method but may not import into it.
+    expect(
+      (await send(s, s.viewer, methodId, "lines", "component,quantity\nX,1"))
+        .status,
+    ).toBe(403);
+
+    const bad = await s.ok(
+      send(
+        s,
+        s.member,
+        methodId,
+        "lines",
+        [
+          "component,quantity,unit,conversion_factor,operation",
+          `${steel.number},500,g,,Weld`,
+          "NOPE,1,,,",
+          `${bolt.number},-2,,,`,
+          `${top.number},1,,,`,
+          `${steel.number},1,,,Paint`,
+        ].join("\n"),
+      ),
+    );
+    expect(bad.committed).toBe(false);
+    expect(
+      bad.problems.map((p: { row: number; code: string }) => [p.row, p.code]),
+    ).toEqual([
+      [2, "required"],
+      [3, "not_found"],
+      [4, "positive_number"],
+      [5, "method_refused"],
+      [6, "row_repeated"],
+    ]);
+    const before = await db
+      .select()
+      .from(itemMethodLineTable)
+      .where(eq(itemMethodLineTable.methodId, methodId));
+    expect(before).toHaveLength(1);
+
+    const csv = [
+      "component,quantity,unit,conversion_factor,scrap_percent,operation",
+      `${steel.number},500,g,0.001,5,weld`,
+      `${bolt.number},6,,,,`,
+    ].join("\n");
+    const check = await s.ok(send(s, s.member, methodId, "lines", csv, true));
+    expect(check).toMatchObject({ problems: [], create: 1, update: 1 });
+    published.length = 0;
+    const done = await s.ok(send(s, s.member, methodId, "lines", csv));
+    expect(done).toMatchObject({ committed: true, created: 1, updated: 1 });
+    // One transaction, one change announced.
+    expect(
+      published.filter((e) => e.type === "item_method.updated"),
+    ).toHaveLength(1);
+    const detail = await s.ok(s.call(s.owner, "GET", `/method/${methodId}`));
+    expect(
+      // biome-ignore lint/suspicious/noExplicitAny: loose response body
+      detail.lines.map((line: any) => [
+        line.component.id,
+        line.quantity,
+        line.note,
+        line.scrapPercent,
+      ]),
+    ).toEqual([
+      // The note column was not in the file, so the note stays.
+      [bolt.id, "6", "M8", "0"],
+      [steel.id, "500", null, "5"],
+    ]);
+    expect(detail.lines[1]).toMatchObject({
+      conversionFactor: "0.001",
+      lineType: "bought",
+    });
+    expect(detail.lines[1].operationId).toBe(detail.operations[0].id);
+  });
+
+  it("adds and changes routing operations by name", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const [press] = await db
+      .insert(workCenterTable)
+      .values({ workspaceId: s.workspace.id, name: "Press 1" })
+      .returning();
+    const methodId = await s.draft(top.id);
+    await s.ok(
+      s.call(s.owner, "POST", `/method/${methodId}/operations`, {
+        name: "Cut",
+        instruction: "Mind the burr",
+      }),
+    );
+    const bad = await s.ok(
+      send(
+        s,
+        s.member,
+        methodId,
+        "operations",
+        "name,type,work_center,run_minutes\nBend,folding,Press 9,abc",
+      ),
+    );
+    expect(
+      bad.problems.map((p: { column: string }) => p.column).sort(),
+    ).toEqual(["run_minutes", "type", "work_center"]);
+
+    const done = await s.ok(
+      send(
+        s,
+        s.member,
+        methodId,
+        "operations",
+        "name,type,work_center,setup_minutes,run_minutes\ncut,process,press 1,15,2\nInspect,inspection,,0,0.5",
+      ),
+    );
+    expect(done).toMatchObject({ committed: true, created: 1, updated: 1 });
+    const detail = await s.ok(s.call(s.owner, "GET", `/method/${methodId}`));
+    expect(
+      // biome-ignore lint/suspicious/noExplicitAny: loose response body
+      detail.operations.map((operation: any) => [
+        operation.name,
+        operation.type,
+        operation.workCenter?.id ?? null,
+        operation.setupMinutes,
+        operation.runMinutes,
+        operation.instruction,
+      ]),
+    ).toEqual([
+      ["Cut", "process", press?.id ?? "", "15", "2", "Mind the burr"],
+      ["Inspect", "inspection", null, "0", "0.5", null],
+    ]);
+  });
+
+  it("refuses an import into a method that is not a draft", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const methodId = await s.draft(top.id);
+    await s.ok(s.activate(methodId));
+    const res = await send(s, s.owner, methodId, "operations", "name\nCut");
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "METHOD_LOCKED" });
   });
 });
 

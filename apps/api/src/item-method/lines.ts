@@ -97,7 +97,7 @@ export function scrapDecimal(value: string | null | undefined): string {
   return rounded;
 }
 
-async function loadMethodHead(methodId: string) {
+export async function loadMethodHead(methodId: string) {
   const [method] = await db
     .select({
       id: itemMethodTable.id,
@@ -112,7 +112,7 @@ async function loadMethodHead(methodId: string) {
   return method;
 }
 
-async function loadComponent(workspaceId: string, itemId: string) {
+export async function loadComponent(workspaceId: string, itemId: string) {
   const [component] = await db
     .select()
     .from(itemTable)
@@ -145,7 +145,7 @@ export function unreleasedUseProblem(
 }
 
 /** Checks a component for a new use and returns the warnings it raises. */
-async function checkComponentUse(
+export async function checkComponentUse(
   method: { workspaceId: string; itemId: string; changeId: string | null },
   component: Component,
 ): Promise<PostingProblem[]> {
@@ -218,7 +218,7 @@ async function checkComponentUse(
   return problems;
 }
 
-async function resolveUnit(
+export async function resolveUnit(
   workspaceId: string,
   component: Component,
   unitId: string | null | undefined,
@@ -248,7 +248,7 @@ async function resolveUnit(
   };
 }
 
-async function resolveComponentMethod(
+export async function resolveComponentMethod(
   method: { changeId: string | null },
   component: Component,
   lineType: string,

@@ -365,7 +365,13 @@ const RECORD_FILES = new RegExp(
 );
 const OPERATION_NOTES =
   /^\/api\/workspace\/([^/]+)\/records\/work_order_operation\/[^/]+\/comments$/;
-const RECORD_FILE = /^\/api\/workspace\/([^/]+)\/record-files\/[^/]+$/;
+const RECORD_FILE =
+  /^\/api\/workspace\/([^/]+)\/record-files\/[^/]+(?:\/(?:model|poster))?$/;
+// What was read from such a file's 3D model. The path names neither the
+// workspace nor the record: geometry/access.ts opens the file by the same
+// checks, so only the floor's own files answer.
+const MODEL_READS =
+  /^\/api\/geometry\/models\/[^/]+(?:\/(?:web|poster|dimensions))?$/;
 
 /** Whether a shared device opens the files of this kind of record. */
 export function deviceOpensFilesOf(recordType: string) {
@@ -447,6 +453,7 @@ export function sharedDeviceRouteAllowed(
   if (schedule) return safe && schedule[1] === device.workspaceId;
   if (DOCUMENT_TEXT.test(path)) return safe;
   if (recordFileAllowed(upper, path, safe, device)) return true;
+  if (MODEL_READS.test(path)) return safe;
   if (TASK_PANEL_READS.test(path)) return safe;
   if (TASK_RECURRENCE.test(path)) return true;
   if (TASK_APPROVAL.test(path)) return taskApprovalAllowed(upper, path, safe);
@@ -505,6 +512,7 @@ const PROJECT_LIMITED_WORKSPACE_READS = [
   // A record of another project, and so its files, is not found.
   RECORD_FILES,
   RECORD_FILE,
+  MODEL_READS,
   OPERATION_NOTES,
 ];
 

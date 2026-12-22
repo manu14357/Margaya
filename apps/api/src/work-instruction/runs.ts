@@ -270,6 +270,7 @@ export async function runDetail(
   ).get(run.instructionId);
   return {
     ...runSummary(run),
+    versionId: run.versionId,
     // Newer work starts with this one; the run stays with its own.
     newerVersion:
       published && published.version > run.version ? published.version : null,

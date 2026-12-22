@@ -25,6 +25,7 @@ import {
   isBelowAttachmentCap,
   KEY_MISMATCH,
   loadAttachmentTaskContext,
+  queueAttachmentModels,
   selectAttachments,
   toTaskAttachment,
   UPLOADS_NOT_CONFIGURED,
@@ -188,6 +189,12 @@ async function finalizeAttachment({
     return answerRetry(winner, taskId, apiBaseUrl);
   }
 
+  await queueAttachmentModels(context.workspaceId, [
+    { id: insert.id, filename: name },
+  ]).catch((error) => {
+    // The file is stored; listing it queues its model again.
+    console.error("geometry: queueing failed", error);
+  });
   await publishEvent("task.attachment_added", {
     taskId,
     projectId: context.projectId,

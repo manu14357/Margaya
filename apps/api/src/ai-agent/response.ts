@@ -193,7 +193,7 @@ export const agentRunStepSchema = z
       })
       .openapi({
         description:
-          "App paths of the task a change touched and of what it created, edited or linked (a page, a sub-task, the other task); null when none.",
+          "App paths of the task or record a change touched and of what it created, edited or linked (a page, a sub-task, a draft record, the other task); null when none.",
       }),
     tokenIn: z.number().int(),
     tokenOut: z.number().int(),

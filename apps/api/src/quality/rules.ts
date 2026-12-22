@@ -124,7 +124,11 @@ export function gaugeUseFindings(
 }
 
 export type CloseInput = {
-  lines: readonly { disposition: Disposition }[];
+  lines: readonly {
+    disposition: Disposition;
+    lotId?: string | null;
+    reworkDoneAt?: Date | null;
+  }[];
   actions: readonly ActionState[];
   closeRequiresVerification: boolean;
 };
@@ -143,6 +147,20 @@ export function closeFindings(input: CloseInput): RuleFinding[] {
       code: "pending_lines",
       severity: "block",
       message: `${pending.length} affected material line${pending.length === 1 ? " has" : "s have"} no disposition yet.`,
+    });
+  }
+  // A held lot waits for its rework: closing would leave it held for good.
+  const reworking = input.lines.filter(
+    (line) =>
+      (line.disposition === "rework" || line.disposition === "repair") &&
+      line.lotId &&
+      !line.reworkDoneAt,
+  );
+  if (reworking.length > 0) {
+    findings.push({
+      code: "rework_open",
+      severity: "block",
+      message: `${reworking.length} affected material line${reworking.length === 1 ? " waits" : "s wait"} for the rework to be marked done.`,
     });
   }
   const verification = input.actions.filter(

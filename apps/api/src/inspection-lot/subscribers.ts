@@ -16,6 +16,7 @@ import {
 import { WORK_ORDER_EVENTS, type WorkOrderEvent } from "../production/types";
 import { isQualityAppOn } from "../quality/platform";
 import { hintRecordReaders } from "../ws/record-hints";
+import { holdFinalOutput } from "./final-hold";
 import { lotProjectId } from "./project";
 import { cancelLotsOf, inTransaction, openLot } from "./service";
 
@@ -160,8 +161,8 @@ async function openProductionLot(
         ? order.completedQuantity
         : order.quantity;
   if (compareDecimal(lotSize, "0") <= 0) return;
-  await inTransaction((context) =>
-    openLot(context, {
+  await inTransaction(async (context) => {
+    const lot = await openLot(context, {
       workspaceId: event.workspaceId,
       userId: event.userId,
       plan,
@@ -172,8 +173,9 @@ async function openProductionLot(
       reference: order.number,
       workOrderId: order.id,
       operationId: operation?.id ?? null,
-    }),
-  );
+    });
+    await holdFinalOutput(context, lot, event.userId);
+  });
 }
 
 void subscribeToEvent<WorkOrderEvent>(

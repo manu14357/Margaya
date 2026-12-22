@@ -58,6 +58,34 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   ["/api/wallboard-screen/*", "Wallboard screen token"],
   ["POST /api/machine-push", "Machine source key (machine-signal/push.ts)"],
   ["PUT /api/storage/upload/:token", "Signed upload token"],
+  [
+    "GET /api/storage/source/:token",
+    "Signed short-lived token, read by the geometry service (storage/upload-token.ts)",
+  ],
+  [
+    "GET /api/geometry/models/:modelId",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
+  [
+    "GET /api/geometry/models/:modelId/dimensions",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
+  [
+    "GET /api/geometry/models/:modelId/web",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
+  [
+    "GET /api/geometry/models/:modelId/poster",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
+  [
+    "POST /api/geometry/models/:modelId/rebuild",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
+  [
+    "POST /api/geometry/models/:modelId/interference",
+    "modelAccess: only people who may open the model's file (geometry/access.ts)",
+  ],
   ["POST /api/intake-email/inbound", "Inbound mail secret"],
   ["POST /api/github-integration/webhook", "GitHub webhook signature"],
   ["GET /api/github-integration/app-info", "Public app name"],
@@ -318,6 +346,14 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   [
     "/api/workspace/:workspaceId/records/*",
     "assertRecordAccess: the record type's read or update permission, app on, project visible",
+  ],
+  [
+    "/api/workspace/:workspaceId/record-facts*",
+    "Runs the record type's own guarded routes with the caller's credential",
+  ],
+  [
+    "GET /api/workspace/:workspaceId/plant-answers",
+    "Runs guarded planning, schedule and order routes with the caller's credential",
   ],
   [
     "/api/workspace/:workspaceId/record-fields/*",

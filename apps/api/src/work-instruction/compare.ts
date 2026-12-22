@@ -15,6 +15,8 @@ export type ComparableStep = {
   max: string | null;
   unit: string | null;
   options: readonly string[];
+  /** Compared as a whole. */
+  model?: unknown;
 };
 
 export const STEP_CHANGE_FIELDS = [
@@ -24,6 +26,7 @@ export const STEP_CHANGE_FIELDS = [
   "video",
   "check",
   "required",
+  "model",
 ] as const;
 export type StepChangeField = (typeof STEP_CHANGE_FIELDS)[number];
 
@@ -60,6 +63,9 @@ function changedFields(a: ComparableStep, b: ComparableStep) {
   if (a.videoUrl !== b.videoUrl) fields.push("video");
   if (checkOf(a) !== checkOf(b)) fields.push("check");
   if (a.required !== b.required) fields.push("required");
+  if (JSON.stringify(a.model ?? null) !== JSON.stringify(b.model ?? null)) {
+    fields.push("model");
+  }
   return fields;
 }
 

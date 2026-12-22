@@ -67,6 +67,17 @@ const coursePageSchema = z.object({
     description:
       "In a restricted project: only people who can see that project can read the page in the course.",
   }),
+  controlled: z
+    .object({
+      documentId: z.string(),
+      number: z.string(),
+      revision: z.number().int(),
+    })
+    .nullable()
+    .openapi({
+      description:
+        "The page is the text of a controlled document: the course shows its approved revision in force, not the live page.",
+    }),
 });
 
 export const courseDetailSchema = z
@@ -82,6 +93,10 @@ export const courseDetailSchema = z
     skillValidDays: z.number().int().nullable(),
     skillOwnValidDays: z.number().int().nullable(),
     estimatedMinutes: z.number().int().nullable(),
+    retrainOnRevision: z.boolean().openapi({
+      description:
+        "A new revision of a controlled document the course reads assigns it again to everyone who completed it.",
+    }),
     ownerId: z.string().nullable(),
     ownerName: z.string().nullable(),
     assignments: z.number().int(),

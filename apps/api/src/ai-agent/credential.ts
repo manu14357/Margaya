@@ -26,6 +26,8 @@ export function setAgentApiFetch(fetch: AppFetch | null): void {
 /** Key metadata markers; verified against ai_run before they count. */
 export const RUN_MARKER = "margaya:agentRun";
 export const ON_BEHALF_MARKER = "margaya:onBehalfOf";
+/** The run may reach the apps' records, which belong to no project. */
+export const RECORDS_MARKER = "margaya:agentRecords";
 
 const DEFAULT_TTL_MS = 15 * 60 * 1000;
 
@@ -46,6 +48,8 @@ export async function mintRunKey(input: {
   onBehalfOf: string;
   statements: PermissionMap;
   projectIds: readonly string[];
+  /** Also the workspace's records, on the routes of record-routes.ts. */
+  records?: boolean;
   ttlMs?: number;
 }): Promise<RunKey> {
   if (input.projectIds.length === 0) {
@@ -77,6 +81,7 @@ export async function mintRunKey(input: {
       metadata: JSON.stringify({
         [RUN_MARKER]: input.runId,
         [ON_BEHALF_MARKER]: input.onBehalfOf,
+        ...(input.records ? { [RECORDS_MARKER]: true } : {}),
       }),
     })
     .returning({ id: apikeyTable.id });

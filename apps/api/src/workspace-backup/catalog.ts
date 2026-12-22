@@ -343,6 +343,15 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
     },
   },
   { name: "item_file_meta", optional: true },
+  {
+    // Only what notices the same document twice: which file made which
+    // record. Unfinished readings and their files are private and pass.
+    name: "document_reading",
+    optional: true,
+    where: (table) => eq(col(table, "status"), "done"),
+    drop: ["object_key", "answer", "pages"],
+    strictIds: ["result_record_id"],
+  },
   { name: "record_field_definition", optional: true },
   { name: "record_field_value", optional: true, strictIds: ["record_id"] },
   { name: "record_tag", optional: true, strictIds: ["record_id"] },
@@ -543,6 +552,10 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
   { name: "purchase_receipt_price", optional: true },
   { name: "cost_layer", optional: true },
   { name: "cost_layer_use", optional: true },
+  // Drawings with their balloons; characteristics name the drawing they are
+  // on, so these come before the plans.
+  { name: "drawing", optional: true, strictIds: ["family_id"] },
+  { name: "drawing_balloon", optional: true },
   // Inspection plans and lots with their readings, parents first.
   // A family is named by its first revision's id.
   { name: "inspection_plan", optional: true, strictIds: ["family_id"] },
@@ -693,6 +706,7 @@ export const NEVER_BACKED_UP = new Set([
   "notification",
   // Made from the record files; a restored workspace makes its own.
   "record_file_model",
+  "geometry_model",
   // A paused automation run; runs are not backed up and a restored
   // rule starts off, so nothing would resume it.
   "workspace_automation_wait",

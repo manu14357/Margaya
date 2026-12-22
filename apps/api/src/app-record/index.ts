@@ -43,6 +43,7 @@ import {
   readableRecordTypes,
   recordViewer,
 } from "./access";
+import recordFacts from "./facts-routes";
 import {
   type AppRecordSummary,
   appRecordTypes,
@@ -472,6 +473,7 @@ const appRecord = apiRouter<Variables>()
       });
     }
     return c.json({ records }, 200);
-  });
+  })
+  .route("/", recordFacts);
 
 export default appRecord;

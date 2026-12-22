@@ -46,7 +46,7 @@ export const CSV_COLUMNS = [
 ] as const;
 type CsvColumn = (typeof CSV_COLUMNS)[number];
 
-const HEADER_ALIASES: Record<string, CsvColumn> = {
+export const HEADER_ALIASES: Record<string, CsvColumn> = {
   code: "code",
   name: "name",
   kind: "kind",

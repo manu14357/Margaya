@@ -68,3 +68,44 @@ export function verifyUploadToken(
   if (e <= now) return null;
   return { key: k, contentType: t, size: s, expiresAt: e };
 }
+
+// The local store's stand-in for a presigned GET: names one stored object
+// for a few minutes, for a helper service that has no account here. A
+// different context, so an upload link never reads and this never writes.
+const SOURCE_CONTEXT = "margaya-local-source:v1";
+
+function signSource(payload: string) {
+  return createHmac("sha256", resolveAuthSecret())
+    .update(`${SOURCE_CONTEXT}\n${payload}`)
+    .digest("base64url");
+}
+
+export function signSourceToken(key: string, expiresAt: number): string {
+  const payload = Buffer.from(
+    JSON.stringify({ k: key, e: expiresAt }),
+  ).toString("base64url");
+  return `${payload}.${signSource(payload)}`;
+}
+
+/** The object key a token names, or null when forged, altered or expired. */
+export function verifySourceToken(
+  token: string,
+  now = Date.now(),
+): string | null {
+  if (!token || token.length > MAX_TOKEN_LENGTH) return null;
+  const [payload, signature, extra] = token.split(".");
+  if (!payload || !signature || extra !== undefined) return null;
+  const expected = Buffer.from(signSource(payload));
+  const given = Buffer.from(signature);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return null;
+  }
+  try {
+    const { k, e } = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as Record<string, unknown>;
+    return typeof k === "string" && typeof e === "number" && e > now ? k : null;
+  } catch {
+    return null;
+  }
+}

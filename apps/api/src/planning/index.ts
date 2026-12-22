@@ -76,7 +76,7 @@ async function sightOf(c: Context): Promise<ProjectSight> {
   return { hiddenProjectIds, noWorkOrderProjectIds };
 }
 
-async function readerOf(c: Context): Promise<PlanningReader> {
+export async function readerOf(c: Context): Promise<PlanningReader> {
   const [sight, salesOrders, purchaseOrders] = await Promise.all([
     sightOf(c),
     hasWorkspacePermission(c, { sales_order: ["read"] }),

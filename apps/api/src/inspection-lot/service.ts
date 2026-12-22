@@ -54,6 +54,7 @@ import { createIssue } from "../quality/issues";
 import { qualitySettings } from "../quality/settings";
 import { recordEvent } from "../record-event";
 import type { PostingContext } from "../utils/posting";
+import { releaseFinalOutput, settleFinalOutput } from "./final-hold";
 import { lotInView, lotProjectId } from "./project";
 import {
   type CharacteristicRule,
@@ -1171,8 +1172,11 @@ export async function reviewLot(input: {
 }
 
 /** Lots that settle nothing (operation, final, manual): one transaction. */
-export const settleOnLot: Settle = async (_lot, _result, write) => {
-  await inTransaction(write);
+export const settleOnLot: Settle = async (lot, _result, write) => {
+  await inTransaction(async (context) => {
+    await write(context);
+    if (lot.source === "final") await settleFinalOutput(context, lot.id);
+  });
   return { rejectTransfer: null };
 };
 
@@ -1213,6 +1217,7 @@ async function cancelLocked(
     status: { from: lot.status, to: "cancelled" },
   });
   announce(context, INSPECTION_EVENTS.lotCancelled, row, userId);
+  await releaseFinalOutput(context, row, userId);
   return row;
 }
 

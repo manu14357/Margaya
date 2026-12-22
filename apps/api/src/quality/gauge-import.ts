@@ -26,7 +26,7 @@ import { GAUGE_ROLES, type GaugeRole } from "./types";
 // imports back. Blank cells leave the stored value; calibrations are never
 // imported, they are records of work done.
 
-const COLUMNS = [
+export const COLUMNS = [
   { key: "code", aliases: ["asset_code", "asset"], required: true },
   { key: "role", aliases: ["gauge_role"] },
   {

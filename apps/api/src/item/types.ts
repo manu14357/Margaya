@@ -55,6 +55,8 @@ export const MAX_EXTERNAL_URL = 2_000;
 export const MAX_PROPERTIES = 50;
 export const MAX_PROPERTY_KEY = 60;
 export const MAX_PROPERTY_VALUE = 500;
+/** The largest weight the column holds. */
+export const MAX_WEIGHT_KG = 1_000_000_000;
 export const MAX_CATEGORY_NAME = 80;
 export const MAX_CATEGORIES = 500;
 export const MAX_ITEMS_PER_WORKSPACE = 200_000;

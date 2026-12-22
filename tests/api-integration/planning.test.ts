@@ -827,6 +827,44 @@ describe("the numbers a plan starts from", () => {
     expect((await supply({ receivedQuantity: "9" })).row).toBeUndefined();
   });
 
+  it("counts drafts written by hand as supply, marked as drafts", async () => {
+    const s = await planningScene();
+    await db
+      .update(workOrderTable)
+      .set({ status: "draft", dueDate: dayFromNow(10) })
+      .where(eq(workOrderTable.id, s.first.id));
+    const lineId = await purchase(s, {
+      quantity: "7",
+      requiredDate: dayFromNow(12),
+    });
+    const [line] = await db
+      .select({ orderId: purchaseOrderLineTable.orderId })
+      .from(purchaseOrderLineTable)
+      .where(eq(purchaseOrderLineTable.id, lineId));
+    await db
+      .update(purchaseOrderTable)
+      .set({ status: "draft" })
+      .where(eq(purchaseOrderTable.id, line?.orderId ?? ""));
+    const now = await facts(s.workspaceId);
+    expect(
+      now.supply.find((one) => one.source.id === s.first.id),
+    ).toMatchObject({ quantity: 10, source: { draft: true } });
+    expect(now.supply.find((one) => one.source.id === lineId)).toMatchObject({
+      quantity: 7,
+      source: { type: "purchase_order_line", draft: true },
+    });
+    // A cancelled draft is no supply.
+    await db
+      .update(workOrderTable)
+      .set({ status: "cancelled" })
+      .where(eq(workOrderTable.id, s.first.id));
+    expect(
+      (await facts(s.workspaceId)).supply.find(
+        (one) => one.source.id === s.first.id,
+      ),
+    ).toBeUndefined();
+  });
+
   it("promises the day the purchase order arrives, not that week's Monday", async () => {
     const s = await planningScene();
     // Any day but a Monday.

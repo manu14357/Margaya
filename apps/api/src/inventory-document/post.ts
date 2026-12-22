@@ -12,6 +12,7 @@ import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
 } from "../database/schema";
+import { holdReceivedOutput } from "../inspection-lot/final-hold";
 import { cancelReceiptLots, openReceiptLots } from "../inspection-lot/receipt";
 import {
   type Executor,
@@ -359,6 +360,18 @@ export async function postLines(
     acknowledgedWarnings: input.acknowledgedWarnings,
   });
   await holdInspectedLots(context, document, lines, userId);
+  if (document.kind === "receipt" && document.sourceType === "work_order") {
+    await holdReceivedOutput(context, {
+      workspaceId: document.workspaceId,
+      workOrderId: document.sourceId ?? "",
+      lotIds: lines.flatMap((line) =>
+        idsOf(
+          line.lots.filter((lot) => compareDecimal(lotQuantity(lot), "0") > 0),
+        ),
+      ),
+      userId,
+    });
+  }
   if (input.writeStock && document.kind === "receipt") {
     await openReceiptLots(context, document, lines, userId);
   }

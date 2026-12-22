@@ -1,9 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import db from "../../database";
 import {
+  geometryModelTable,
   recordAttachmentTable,
   recordFileModelTable,
 } from "../../database/schema";
+import { geometryFileColumns, geometryKey } from "../../geometry/files";
 import { getPrivateObject } from "../../storage/s3";
 import { isRasterImage } from "../render";
 
@@ -28,11 +30,16 @@ export async function loadRecordImage(
         objectKey: recordAttachmentTable.objectKey,
         size: recordAttachmentTable.size,
         posterKey: recordFileModelTable.posterKey,
+        geometry: geometryFileColumns,
       })
       .from(recordAttachmentTable)
       .leftJoin(
         recordFileModelTable,
         eq(recordFileModelTable.fileId, recordAttachmentTable.id),
+      )
+      .leftJoin(
+        geometryModelTable,
+        eq(geometryModelTable.fileId, recordAttachmentTable.id),
       )
       .where(
         and(
@@ -43,7 +50,11 @@ export async function loadRecordImage(
       .limit(1);
     if (!row) return null;
     if (source === "thumbnail" && row.size > MAX_PRINT_IMAGE_BYTES) return null;
-    const key = source === "model" ? row.posterKey : row.objectKey;
+    const key =
+      source === "model"
+        ? ((row.geometry && geometryKey(row.geometry, "poster")) ??
+          row.posterKey)
+        : row.objectKey;
     if (!key) return null;
     const object = await getPrivateObject(key);
     const bytes = new Uint8Array(

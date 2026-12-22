@@ -35,6 +35,7 @@ import {
 } from "../supplier/clean";
 import { questionProblem } from "./grading";
 import { publishTrainingChange } from "./platform";
+import { controlledCopies } from "./revisions";
 import {
   COURSE_NOT_FOUND,
   MAX_COURSES,
@@ -64,6 +65,7 @@ export type CourseInput = {
   grantSkillId?: string | null;
   skillValidDays?: number | null;
   estimatedMinutes?: number | null;
+  retrainOnRevision?: boolean;
   ownerId?: string | null;
 };
 
@@ -171,14 +173,28 @@ export async function coursePages(
       ),
     );
   const byId = new Map(rows.map((row) => [row.id, row]));
+  // Only pages the caller may read get their approved copy.
+  const copies = await controlledCopies(executor, caller.workspaceId, [
+    ...byId.keys(),
+  ]);
   return pageIds.map((id) => {
     const page = byId.get(id);
+    const copy = page ? copies.get(id) : undefined;
     return {
       id,
-      title: page?.title ?? null,
+      title: copy?.title ?? page?.title ?? null,
       missing: !page,
       restricted: page?.visibility === "restricted",
-      ...(withContent ? { markdown: page?.markdown ?? "" } : {}),
+      controlled: copy
+        ? {
+            documentId: copy.documentId,
+            number: copy.number,
+            revision: copy.revision,
+          }
+        : null,
+      ...(withContent
+        ? { markdown: copy?.markdown ?? page?.markdown ?? "" }
+        : {}),
     };
   });
 }
@@ -244,6 +260,7 @@ export async function courseDetail(
     skillValidDays: course.skillValidDays,
     skillOwnValidDays: skill?.validDays ?? null,
     estimatedMinutes: course.estimatedMinutes,
+    retrainOnRevision: course.retrainOnRevision,
     ownerId: course.ownerId,
     ownerName: owner?.name ?? null,
     assignments: counts?.assignments ?? 0,
@@ -341,6 +358,9 @@ async function values(
     out.skillValidDays = input.skillValidDays;
   if (input.estimatedMinutes !== undefined) {
     out.estimatedMinutes = input.estimatedMinutes;
+  }
+  if (input.retrainOnRevision !== undefined) {
+    out.retrainOnRevision = input.retrainOnRevision;
   }
   if (input.ownerId !== undefined) {
     if (input.ownerId)

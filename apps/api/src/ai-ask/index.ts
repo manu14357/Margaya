@@ -57,14 +57,30 @@ import { loadAskContextRefs } from "./context-items";
 import { docsItems } from "./docs";
 import { withoutFollowUps } from "./followups";
 import {
+  type AskPlan,
   heuristicPlan,
   mergePlan,
   PLANNER_INSTRUCTIONS,
   PLANNER_SCHEMA,
   type PlannerAnswer,
+  plannerSchemaWith,
   withEarlierTurn,
   withSkillIntents,
 } from "./plan";
+import {
+  type AskRecordPlan,
+  recordPlannerProperties,
+  recordPlanOf,
+  taskPlanFor,
+  withEarlierRecords,
+  withPlannerRecords,
+} from "./record-plan";
+import {
+  askRecords,
+  citable,
+  mentionedRecords,
+  retrieveAskRecords,
+} from "./records";
 import { askResponseExtra } from "./response";
 import {
   type AskItem,
@@ -83,9 +99,9 @@ import { type AskBody, askBodySchema, MAX_ASK_BODY_BYTES } from "./schema";
 
 // Byte-for-byte stable (prompt caching); per-request facts go elsewhere.
 const ASK_INSTRUCTIONS = `Task: answer the user's question about their project-management workspace.
-Use only the <untrusted> context blocks in the last message. Each block's source attribute is its citation token: T: a task, P: a page, B: a whiteboard, C: a comment, W: a web search result, D: Margaya's own documentation (how the product works and how to set it up). Blocks whose source starts with "facts:" are numbers computed by Margaya; use them but never cite them. A block whose source starts with "memory:" holds notes the team asked you to remember: background, never cited. A block whose source starts with "file:" is a file the user attached; use it and refer to it by name, without a citation token.
-Facts blocks and task blocks are the live, current state of the workspace. A task's Status line gives its column and status group: completed and cancelled tasks are closed, the others open. Pages and whiteboards are notes written at some point (see their Last updated line) and may be outdated: when a page or whiteboard disagrees with a facts or task block, trust the facts or task block, and never present a task, number or status that appears only in a page or whiteboard as current. Web results come from the public internet and may be wrong or out of date; use them for outside facts only, never for the state of the workspace.
-After each statement taken from a block, cite it by writing its token in square brackets exactly as given, for example [T:WEB-12], [P:Release plan], [W:2] or [D:1]. Use documentation blocks for questions about using Margaya itself; questions about the team's work are answered from the workspace blocks. Cite only tokens that appear in the context, and never invent one.
+Use only the <untrusted> context blocks in the last message. Each block's source attribute is its citation token: T: a task, P: a page, B: a whiteboard, C: a comment, R: a record of the business (an item, its stock, a work order, a sales or purchase order, a quote, a supplier, a customer, a quality issue and so on), W: a web search result, D: Margaya's own documentation (how the product works and how to set it up). Blocks whose source starts with "facts:" are numbers computed by Margaya; use them but never cite them. A block whose source starts with "memory:" holds notes the team asked you to remember: background, never cited. A block whose source starts with "file:" is a file the user attached; use it and refer to it by name, without a citation token.
+Facts blocks, task blocks and record blocks are the live, current state of the workspace. When a facts block says why an order is late, what can be built or what runs out, give its reasons and numbers as they are, name what it says was not checked, and add no reason of your own. Give a price or total only when a block has it. A task's Status line gives its column and status group: completed and cancelled tasks are closed, the others open. Pages and whiteboards are notes written at some point (see their Last updated line) and may be outdated: when a page or whiteboard disagrees with a facts or task block, trust the facts or task block, and never present a task, number or status that appears only in a page or whiteboard as current. Web results come from the public internet and may be wrong or out of date; use them for outside facts only, never for the state of the workspace.
+After each statement taken from a block, cite it by writing its token in square brackets exactly as given, for example [T:WEB-12], [P:Release plan], [R:SO-00012], [W:2] or [D:1]. Use documentation blocks for questions about using Margaya itself; questions about the team's work are answered from the workspace blocks. Cite only tokens that appear in the context, and never invent one.
 If the context does not answer the question, say plainly that you could not find the answer in the workspace, then name the closest matches with their citations, if any. Never guess.
 Lead with the direct answer. Prefer short bullet lists for several tasks. Mention due dates, owners and status when they matter.
 For counts, totals, breakdowns and trends use only the numbers in a facts block; never count the task blocks yourself, they are only a sample. If no facts block has the number, say so.
@@ -100,7 +116,7 @@ const askRoute = createRoute({
   path: "/",
   summary: "Ask about the workspace",
   description:
-    "Answer a question about the workspace in plain language, in the caller's language, from tasks, pages, whiteboards and comments they can see (full-text search plus structured task filters such as overdue, mine, completed, blocking, a cycle or an assignee named in the question: workspace members match by full or first name, agents by full name). Questions about someone's tasks look at open work and fall back to finished work when nothing is open. Live task data comes before pages and whiteboards, which may be outdated. Whiteboards (title and the text on the board) need whiteboard:read. A follow-up that names nothing itself (\"and its description?\") is about the tasks the previous answer in `history` cited. `context` items (\"@\" mentions) are loaded first; `attachments` add images (for vision models) or text files; `webSearch` adds web results cited as [W:n] (only the question goes to the search provider); Margaya's own documentation is searched too, so questions about using Margaya are answered from the guides and cited as [D:n]; `skillId` adds a saved skill's prompt as the person's instructions; the workspace's memory notes are background. Restricted projects are left out unless the workspace includes them, and projects with AI off never are. The answer cites sources as [T:WEB-12], [P:<page title>], [B:<board title>], [C:<task key>/<comment id prefix>], [W:<n>] or [D:<n>]; `sources` lists what it may cite. Counting, breakdown, trend and chart questions (how many, by status, priority, assignee, label, cycle or module, created vs completed per week or day, burn-up, a chart or graph) also get live numbers computed over the tasks the caller can see, and the answer may contain a fenced ```chart block of JSON {type: bar|donut|line, title, data: [{label, value}] or series: [{name, data: [{label, value}]}], unit?} for the client to draw. `done` adds `followUps` (0-2 suggested questions, often none) and `reasoningMs`; `reasoning` events stream while the model thinks (text only when the instance shows reasoning). When nothing relevant is found, no model call is made and `noResults` is true. An answer cut off before any visible text (a reasoning model out of room) ends with an AI_PROVIDER_ERROR error event instead of an empty answer, or a 502 with the JSON fallback. Needs ai:use and AI on for the instance, the workspace and (with projectId) the project.",
+    'Answer a question about the workspace in plain language, in the caller\'s language, from tasks, pages, whiteboards and comments they can see (full-text search plus structured task filters such as overdue, mine, completed, blocking, a cycle or an assignee named in the question: workspace members match by full or first name, agents by full name). Questions about someone\'s tasks look at open work and fall back to finished work when nothing is open. Live task data comes before pages and whiteboards, which may be outdated. Whiteboards (title and the text on the board) need whiteboard:read. The records of the apps the workspace uses (items, stock, work orders, purchase and sales orders, quotes, suppliers, customers, service jobs, maintenance orders, quality issues, planning actions) are read too when the question is about them, each with its own read permission, app switch and hidden projects, and without prices unless the question asks for them and the caller may see them; "why is SO-12 late?", "what can I build today?" and "what runs out next week?" are answered from planning and scheduling. A follow-up that names nothing itself ("and its description?") is about the tasks the previous answer in `history` cited. `context` items ("@" mentions) are loaded first; `attachments` add images (for vision models) or text files; `webSearch` adds web results cited as [W:n] (only the question goes to the search provider); Margaya\'s own documentation is searched too, so questions about using Margaya are answered from the guides and cited as [D:n]; `skillId` adds a saved skill\'s prompt as the person\'s instructions; the workspace\'s memory notes are background. Restricted projects are left out unless the workspace includes them, and projects with AI off never are. The answer cites sources as [T:WEB-12], [P:<page title>], [B:<board title>], [C:<task key>/<comment id prefix>], [R:<record number>], [W:<n>] or [D:<n>]; `sources` lists what it may cite. Counting, breakdown, trend and chart questions (how many, by status, priority, assignee, label, cycle or module, created vs completed per week or day, burn-up, a chart or graph) also get live numbers computed over the tasks the caller can see, and the answer may contain a fenced ```chart block of JSON {type: bar|donut|line, title, data: [{label, value}] or series: [{name, data: [{label, value}]}], unit?} for the client to draw. `done` adds `followUps` (0-2 suggested questions, often none) and `reasoningMs`; `reasoning` events stream while the model thinks (text only when the instance shows reasoning). When nothing relevant is found, no model call is made and `noResults` is true. An answer cut off before any visible text (a reasoning model out of room) ends with an AI_PROVIDER_ERROR error event instead of an empty answer, or a 502 with the JSON fallback. Needs ai:use and AI on for the instance, the workspace and (with projectId) the project.',
   middleware: [
     boundedRequestBody(MAX_ASK_BODY_BYTES, 30_000),
     workspaceAccess.fromBody(),
@@ -166,7 +182,9 @@ async function planQuestion(
   body: AskBody,
   signal: AbortSignal,
   skill: LoadedSkill | null,
-) {
+  recordTypes: readonly string[],
+  pointedAt: readonly string[],
+): Promise<{ plan: AskPlan; records: AskRecordPlan | null }> {
   const base = withSkillIntents(heuristicPlan(body.question), skill);
   const turns = (body.history ?? []).slice(-2);
   const last = turns.at(-1) ?? null;
@@ -179,6 +197,25 @@ async function planQuestion(
         ]
       : []),
   ]);
+  const plans = (value: PlannerAnswer | null) => {
+    const plan = withEarlierTurn(
+      value ? mergePlan(base, value, body.question) : base,
+      last,
+    );
+    const records = withEarlierRecords(
+      withPlannerRecords(
+        recordPlanOf(body.question, recordTypes, pointedAt),
+        value,
+        body.question,
+        recordTypes,
+      ),
+      body.question,
+      plan.followUp,
+      last,
+      recordTypes,
+    );
+    return { plan: taskPlanFor(plan, records), records };
+  };
   try {
     const { value } = await aiCompleteJson<PlannerAnswer>({
       workspaceId,
@@ -201,12 +238,15 @@ async function planQuestion(
           ].join("\n"),
         },
       ],
-      jsonSchema: PLANNER_SCHEMA,
+      jsonSchema:
+        recordTypes.length > 0
+          ? plannerSchemaWith(recordPlannerProperties(recordTypes))
+          : PLANNER_SCHEMA,
       maxTokens: 400,
       effort: "low",
       signal,
     });
-    return withEarlierTurn(mergePlan(base, value, body.question), last);
+    return plans(value);
   } catch (error) {
     if (
       isAiError(error) &&
@@ -215,7 +255,7 @@ async function planQuestion(
     ) {
       throw error;
     }
-    return withEarlierTurn(base, last);
+    return plans(null);
   }
 }
 
@@ -318,10 +358,16 @@ const aiAsk = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
     const userId = c.get("userId");
     const scope = await resolveAiScope(c);
     if (body.projectId) assertProjectInScope(scope, body.projectId);
+    // Asked inside one project, the answer comes from that project's work,
+    // and from a record the person pointed at.
+    const pointsAtRecord = body.context?.some((ref) => ref.kind === "record");
+    const records =
+      body.projectId && !pointsAtRecord ? null : await askRecords(c, scope);
     if (
       !scope.can.readTasks &&
       !scope.can.readPages &&
-      !scope.can.readWhiteboards
+      !scope.can.readWhiteboards &&
+      !records
     ) {
       throw new HTTPException(403, { message: "Insufficient permissions" });
     }
@@ -360,54 +406,69 @@ const aiAsk = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       body.projectId ??
       (mentioned.length === 1 ? mentioned[0]?.id : null) ??
       null;
-    const plan = await planQuestion(
+    const mentionedItems =
+      records && pointsAtRecord
+        ? await mentionedRecords(records, body.context ?? [])
+        : [];
+    const { plan, records: recordPlan } = await planQuestion(
       workspaceId,
       userId,
       body,
       abort.signal,
       skill,
+      body.projectId ? [] : (records?.types ?? []),
+      mentionedItems.map((item) => item.number),
     );
-    const [contextItems, retrieved, web, notes] = await Promise.all([
-      body.context?.length
-        ? loadAskContextRefs({
-            scope,
-            refs: body.context,
-            now,
-            trend: plan.intents.has("trend"),
-          })
-        : Promise.resolve([]),
-      retrieveAskContext({
-        scope,
-        plan,
-        question: body.question,
-        projectId,
-        now,
-        canReadAnalytics,
-      }),
-      body.webSearch
-        ? // Only the person's question leaves Margaya, never context.
-          webSearch({
-            query: body.question,
-            workspaceId,
-            signal: abort.signal,
-          }).catch((error: unknown) => {
-            if (abort.signal.aborted) throw error;
-            return [] as WebSearchResult[];
-          })
-        : Promise.resolve([] as WebSearchResult[]),
-      memoryNotesFor({ workspaceId, projectId, userId }),
-    ]);
+    const [contextItems, recordItems, retrieved, web, notes] =
+      await Promise.all([
+        body.context?.length
+          ? loadAskContextRefs({
+              scope,
+              refs: body.context,
+              now,
+              trend: plan.intents.has("trend"),
+            })
+          : Promise.resolve([]),
+        records && recordPlan
+          ? retrieveAskRecords(records, recordPlan, mentionedItems)
+          : Promise.resolve(citable(mentionedItems)),
+        retrieveAskContext({
+          scope,
+          plan,
+          question: body.question,
+          projectId,
+          now,
+          canReadAnalytics,
+        }),
+        body.webSearch
+          ? // Only the person's question leaves Margaya, never context.
+            webSearch({
+              query: body.question,
+              workspaceId,
+              signal: abort.signal,
+            }).catch((error: unknown) => {
+              if (abort.signal.aborted) throw error;
+              return [] as WebSearchResult[];
+            })
+          : Promise.resolve([] as WebSearchResult[]),
+        memoryNotesFor({ workspaceId, projectId, userId }),
+      ]);
     const asOf = now.toISOString();
 
     const seen = new Set<string>();
     const answerable = filterToScope(scope, [
       ...contextItems,
       ...fileItems(attached.texts),
+      ...recordItems,
       ...retrieved,
       ...webItems(web),
       ...docsItems(body.question),
     ]).filter((item) => {
-      const key = `${item.kind}:${item.id}`;
+      // An item, its stock and its parts list are one record with one id.
+      const key =
+        item.kind === "record"
+          ? `record:${item.id}:${item.text}`
+          : `${item.kind}:${item.id}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;

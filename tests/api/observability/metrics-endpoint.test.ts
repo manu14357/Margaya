@@ -14,6 +14,8 @@ vi.mock("../../../apps/api/src/observability/queues", () => ({
     emailBacklog: 2,
     webhookPending: 1,
     webhookFailed24h: 0,
+    geometryPending: 3,
+    geometryBytes: 0,
   }),
 }));
 vi.mock("../../../apps/api/src/ws", () => ({
@@ -103,6 +105,7 @@ describe("metrics answers", () => {
       'margaya_websocket_connections{kind="user"} 7',
     );
     expect(answer.body).toContain('margaya_queue_backlog{queue="email"} 2');
+    expect(answer.body).toContain('margaya_queue_backlog{queue="geometry"} 3');
     expect(answer.body).toContain("margaya_page_collab_rooms 1");
     expect(answer.body).toContain("process_resident_memory_bytes");
     expect(answer.body).toContain(

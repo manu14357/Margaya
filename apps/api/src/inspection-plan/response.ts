@@ -48,6 +48,13 @@ export const characteristicSchema = z
     frequencyN: z.number().nullable(),
     critical: z.boolean(),
     reactionPlan: z.string().nullable(),
+    balloonNumber: z.number().nullable().openapi({
+      description: "Its balloon on the drawing, when it was made from one.",
+    }),
+    drawingId: z.string().nullable().openapi({
+      description:
+        "The drawing revision that shows the balloon: the one whose `key` is this characteristic's.",
+    }),
   })
   .openapi("InspectionCharacteristic");
 

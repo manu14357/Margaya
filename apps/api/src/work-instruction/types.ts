@@ -50,6 +50,9 @@ export const OPERATION_NOT_FOUND = "Operation not found";
 export const MAX_STEPS = 100;
 export const MAX_MEDIA_PER_STEP = 12;
 export const MAX_OPTIONS = 30;
+/** Part ids one list of a step's 3D view names. */
+export const MAX_STEP_PARTS = 2_000;
+export const MAX_PART_ID = 500;
 export const MAX_NAME = 200;
 export const MAX_DESCRIPTION = 2_000;
 export const MAX_TITLE = 200;

@@ -329,8 +329,12 @@ export async function readCell(
       inProjects(one.source.type) && one.source.id ? [one.source.id] : [],
     ),
   );
-  const shown = (source: { type: string; id: string | null; label: string }) =>
-    maskSource(reader, hidden, source);
+  const shown = (source: {
+    type: string;
+    id: string | null;
+    label: string;
+    draft?: boolean;
+  }) => maskSource(reader, hidden, source);
   return {
     week,
     number: isoWeek(week),

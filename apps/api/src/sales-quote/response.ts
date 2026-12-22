@@ -67,6 +67,17 @@ export const quoteLineSchema = z
         number: z.string(),
         name: z.string(),
         unitCode: z.string(),
+        picture: z
+          .object({
+            fileId: z.string(),
+            source: z.enum(["thumbnail", "model"]),
+          })
+          .nullable()
+          .optional()
+          .openapi({
+            description:
+              "The item's picture: the record file itself for a chosen thumbnail, else its /poster.",
+          }),
       })
       .nullable(),
     description: z.string(),

@@ -89,7 +89,7 @@ export const SUPPLIER_CSV_COLUMNS = [
 // "approved" is in the export only: a file can't approve a supplier.
 type Column = Exclude<(typeof SUPPLIER_CSV_COLUMNS)[number], "approved">;
 
-const COLUMNS: readonly ImportColumn<Column>[] = [
+export const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "number", aliases: ["supplier_number", "supplier_id", "code"] },
   {
     key: "name",

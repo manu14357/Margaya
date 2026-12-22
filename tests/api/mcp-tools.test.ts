@@ -1,8 +1,16 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  FINDABLE_RECORD_TYPES,
+  READABLE_RECORD_TYPES,
+} from "../../apps/api/src/app-record/fact-types";
 import { mcpToolAnnotations } from "../../apps/api/src/mcp/annotations";
 import { mcpToolOutputSchema } from "../../apps/api/src/mcp/output";
+import {
+  FINDABLE_TYPES,
+  READABLE_TYPES,
+} from "../../apps/api/src/mcp/record-tools";
 import {
   type McpToolRegistrar,
   registerMcpTools,
@@ -1405,6 +1413,74 @@ describe("sales order tools", () => {
       );
     expect(read("packages/mcp/src/tools/sales-order-tools.ts")).toBe(
       read("apps/api/src/mcp/sales-order-tools.ts"),
+    );
+  });
+});
+
+describe("record tools", () => {
+  it("finds and reads records by type", async () => {
+    apiFetch.mockResolvedValue(Response.json({ records: [], more: false }));
+    await call("find_records", {
+      workspaceId: "ws 1",
+      type: "work_order",
+      filter: "late",
+      workCenter: "Saw 1",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/workspace/ws%201/record-facts?type=work_order&filter=late&workCenter=Saw+1",
+      method: "GET",
+    });
+    apiFetch.mockResolvedValue(Response.json({ number: "SO-00012" }));
+    await call("read_record", {
+      workspaceId: "ws1",
+      type: "sales_order",
+      record: "SO/12",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/workspace/ws1/record-facts/sales_order/SO%2F12",
+    );
+  });
+
+  it("asks planning, and refuses what the API would before calling it", async () => {
+    apiFetch.mockResolvedValue(Response.json({ facts: ["3 days late."] }));
+    await call("ask_planning", {
+      workspaceId: "ws1",
+      question: "why_late",
+      order: "SO-12",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/workspace/ws1/plant-answers?question=why_late&order=SO-12",
+    );
+    apiFetch.mockClear();
+    for (const [name, args] of [
+      ["ask_planning", { question: "why_late" }],
+      ["ask_planning", { question: "who_is_absent" }],
+      ["find_records", { type: "employee" }],
+      ["read_record", { type: "planning_action", record: "1" }],
+    ] as const) {
+      const result = await call(name, { workspaceId: "ws1", ...args });
+      expect(result.isError, name).toBe(true);
+    }
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("only reads, knows the API's types, and is the same file in the package", () => {
+    for (const name of ["find_records", "read_record", "ask_planning"]) {
+      expect(mcpToolAnnotations(name).readOnlyHint, name).toBe(true);
+    }
+    expect([...FINDABLE_TYPES].sort()).toEqual(
+      [...FINDABLE_RECORD_TYPES].sort(),
+    );
+    expect([...READABLE_TYPES].sort()).toEqual(
+      [...READABLE_RECORD_TYPES].sort(),
+    );
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/record-tools.ts")).toBe(
+      read("apps/api/src/mcp/record-tools.ts"),
     );
   });
 });

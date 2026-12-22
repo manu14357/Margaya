@@ -143,7 +143,11 @@ const deleteAttachmentRoute = createRoute({
 const taskAttachment = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listTaskAttachmentsRoute, async (c) =>
     c.json(
-      await listTaskAttachments(c.req.valid("param").taskId, apiBaseUrl(c)),
+      await listTaskAttachments(
+        c.req.valid("param").taskId,
+        c.get("workspaceId"),
+        apiBaseUrl(c),
+      ),
       200,
     ),
   )

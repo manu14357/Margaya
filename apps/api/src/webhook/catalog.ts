@@ -2418,6 +2418,8 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "quality.inspection_plan_changed":
     "Quality app configuration; activations and archives are in the audit log",
   "quality.inspection_lot_changed": "UI refresh hint for an inspection lot",
+  "quality.drawing_changed":
+    "UI refresh hint for a drawing; the inspection plan carries the outcome",
   "quality.scar_updated":
     "edits to a SCAR's request text; sends and decisions have their own events",
   "quality.scar_links_changed": "UI refresh hint for a SCAR's supplier links",
@@ -2556,6 +2558,8 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   // wave2-H: record files, fields, tags and comments (ids only).
   "record.file_updated": "record file metadata; not public yet",
   "record.file_model_changed": "web model of a record file; not public yet",
+  "task.attachment_model_changed":
+    "web model of an attached 3D file; made by the server, nobody changed the task",
   "record.fields_updated":
     "record custom field values; values may hold prices or costs",
   "record.fields_changed": "record custom field settings; not public yet",

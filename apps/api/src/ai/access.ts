@@ -1,3 +1,4 @@
+import type { AppKey } from "@margaya/apps";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import db from "../database";
@@ -7,6 +8,7 @@ import {
   requireWorkspacePermission,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
+import { assertPolicyAllowsApp } from "./apps";
 import { AiError } from "./errors";
 import {
   type AiInstanceConfig,
@@ -21,8 +23,9 @@ import {
   loadWorkspaceAi,
 } from "./workspace-settings";
 
-// Who may use AI where. Four switches must all be on: the instance
-// (ai.enabled), the workspace (workspace_ai_setting.enabled), the project
+// Who may use AI where. These switches must all be on: the instance
+// (ai.enabled), the workspace (workspace_ai_setting.enabled), the app
+// (workspace_ai_setting.disabled_apps, for features of an app), the project
 // (project.ai_enabled, for project-scoped features) and the caller's
 // permission (ai:use; ai:manage for settings and usage).
 
@@ -32,8 +35,11 @@ export const requireAiUse = requireWorkspacePermission({ ai: ["use"] });
 /** ai:manage; place after `workspaceAccess`. */
 export const requireAiManage = requireWorkspacePermission({ ai: ["manage"] });
 
-/** 403 AI_DISABLED unless AI is on for the instance and the workspace. */
-export async function assertAiEnabled(workspaceId: string): Promise<void> {
+/** 403 AI_DISABLED unless AI is on for the instance, workspace and app. */
+export async function assertAiEnabled(
+  workspaceId: string,
+  app: AppKey | null = null,
+): Promise<void> {
   if (!getAiInstanceConfig().enabled) {
     throw new AiError("AI_DISABLED", "AI is turned off on this server");
   }
@@ -41,15 +47,16 @@ export async function assertAiEnabled(workspaceId: string): Promise<void> {
   if (!policy.enabled) {
     throw new AiError("AI_DISABLED", "AI is turned off for this workspace");
   }
+  assertPolicyAllowsApp(policy, app);
 }
 
 /**
- * Route middleware for AI features: AI on for the instance and the
- * workspace. Place after `workspaceAccess` and `requireAiUse`.
+ * Route middleware for AI features: AI on for the instance, the workspace
+ * and, when given, the app. Place after `workspaceAccess` and `requireAiUse`.
  */
-export function requireAiEnabled() {
+export function requireAiEnabled(app: AppKey | null = null) {
   return async (c: Context, next: Next) => {
-    await assertAiEnabled(c.get("workspaceId") as string);
+    await assertAiEnabled(c.get("workspaceId") as string, app);
     return next();
   };
 }
@@ -74,6 +81,8 @@ export type AiAvailability = {
   /** A provider is set up for ordinary workspace data. */
   configured: boolean;
   workspaceEnabled: boolean;
+  /** Apps the workspace switched AI off for: hide AI in them. */
+  disabledApps: AppKey[];
   /** The project's switch; null when no project was asked about. */
   projectEnabled: boolean | null;
   canUse: boolean;
@@ -149,6 +158,7 @@ export async function aiAvailability(
     instanceEnabled,
     configured,
     workspaceEnabled: policy.enabled,
+    disabledApps: policy.disabledApps,
     projectEnabled,
     canUse,
     canManage,

@@ -196,6 +196,32 @@ export async function readForecast(workspaceId: string, query: ForecastQuery) {
   };
 }
 
+/** What is typed for these weeks of one item at one site; 404 for its site. */
+export async function readCells(input: {
+  workspaceId: string;
+  itemId: string;
+  siteId: string;
+  weeks: readonly string[];
+}): Promise<Map<string, string>> {
+  await forecastSite(input.workspaceId, input.siteId);
+  if (input.weeks.length === 0) return new Map();
+  const rows = await db
+    .select({
+      week: demandForecastTable.week,
+      quantity: demandForecastTable.quantity,
+    })
+    .from(demandForecastTable)
+    .where(
+      and(
+        eq(demandForecastTable.workspaceId, input.workspaceId),
+        eq(demandForecastTable.itemId, input.itemId),
+        eq(demandForecastTable.siteId, input.siteId),
+        inArray(demandForecastTable.week, [...input.weeks]),
+      ),
+    );
+  return new Map(rows.map((row) => [row.week, n(row.quantity)]));
+}
+
 async function forecastItem(workspaceId: string, itemId: string) {
   const [item] = await db
     .select({

@@ -132,6 +132,10 @@ export const issueLineSchema = z
     disposition: z.enum(DISPOSITIONS),
     decidedBy: person,
     decidedAt: nullableResponseTimestamp,
+    reworkDoneAt: nullableResponseTimestamp.openapi({
+      description:
+        "When a person marked the rework or repair done. Until then a lot on the line stays on hold.",
+    }),
     note: z.string().nullable(),
     holdSuggested: z.boolean().openapi({
       description:

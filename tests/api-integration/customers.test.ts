@@ -351,6 +351,39 @@ describe("prices", () => {
       );
     expect(lists).toHaveLength(1);
   });
+
+  it("imports a list's prices from CSV, checking the file first", async () => {
+    const s = await scene();
+    const bolt = await s.item("BOLT");
+    await s.item("NUT");
+    const list = await s.ok(s.owner, "POST", `${s.base}/price-lists`, {
+      name: "Export",
+    });
+    const url = `${s.base}/price-lists/${list.id}/import`;
+    const bad = await s.ok(s.owner, "POST", url, {
+      csv: "item,min_quantity,price\nBOLT,1,10\nNOPE,1,5\nNUT,0,x\n",
+      dryRun: true,
+    });
+    expect(bad.problems.map((one: Json) => one.column)).toEqual([
+      "item",
+      "min_quantity",
+      "price",
+    ]);
+    const csv = "item,min_quantity,price\nBOLT,1,10\nBOLT,100,8\nNUT,,2.5\n";
+    expect(
+      (await s.request(s.member, "POST", url, { csv, dryRun: true })).status,
+    ).toBe(403);
+    const checked = await s.ok(s.owner, "POST", url, { csv, dryRun: true });
+    expect(checked).toMatchObject({ create: 3, committed: false });
+    const done = await s.ok(s.owner, "POST", url, { csv });
+    expect(done).toMatchObject({ committed: true, created: 3 });
+    const prices = await s.ok(
+      s.owner,
+      "GET",
+      `${s.base}/price-lists/${list.id}/items`,
+    );
+    expect(JSON.stringify(prices)).toContain(bolt);
+  });
 });
 
 describe("who changes prices (sales_price:update)", () => {
