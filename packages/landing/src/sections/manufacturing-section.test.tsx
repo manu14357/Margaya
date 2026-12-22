@@ -20,6 +20,7 @@ const links = {
     ai: "/features/ai",
     docs: "/features/docs",
     automate: "/features/automate",
+    manufacturing: "/features/manufacturing",
     selfHost: "/features/self-host",
   },
 } as LandingLinks;
@@ -49,10 +50,40 @@ describe("ManufacturingSection", () => {
       "Maintenance",
       "Sell and service",
       "Live floor screens",
+      "3D models",
+      "Optional AI",
       "On your own server",
     ]);
     expect(
       within(section)
+        .getByRole("link", { name: copy.home.manufacturing.cta })
+        .getAttribute("href"),
+    ).toBe("/docs/core/manufacturing");
+    expect(
+      within(section)
+        .getByRole("link", { name: copy.home.manufacturing.tour })
+        .getAttribute("href"),
+    ).toBe("/features/manufacturing");
+  });
+
+  it("links the host's own manufacturing guide when it gives one", () => {
+    // The public site's `docs` link is the docs home (/docs/core), not the
+    // docs root, so it passes the guide itself.
+    render(
+      <LandingCopyProvider copy={copy}>
+        <LandingLinksProvider
+          links={{
+            ...links,
+            docs: "/docs/core",
+            manufacturingGuide: "/docs/core/manufacturing",
+          }}
+        >
+          <ManufacturingSection />
+        </LandingLinksProvider>
+      </LandingCopyProvider>,
+    );
+    expect(
+      screen
         .getByRole("link", { name: copy.home.manufacturing.cta })
         .getAttribute("href"),
     ).toBe("/docs/core/manufacturing");

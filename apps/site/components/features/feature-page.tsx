@@ -19,8 +19,12 @@ import {
 import { sitePath } from "@/lib/site-url";
 import { featureScene } from "./feature-scenes";
 
-/** Where the AI page's second button leads: the AI setup guide. */
-const AI_GUIDE = sitePath("/docs/core/functional/ai-setup");
+/** The guide a page's second button leads to; the others lead to self-hosting. */
+const GUIDES: Partial<Record<FeatureSlug, string>> = {
+  ai: sitePath("/docs/core/functional/ai-setup"),
+  automate: sitePath("/docs/api-reference/introduction"),
+  manufacturing: sitePath("/docs/core/manufacturing"),
+};
 
 function SceneSlot({
   page,
@@ -60,6 +64,7 @@ export function FeaturePageBody({ slug }: { slug: FeatureSlug }) {
   ][];
   const withScene = sections.filter(([key]) => featureScene(copyKey, key));
   const textOnly = sections.filter(([key]) => !featureScene(copyKey, key));
+  const guide = GUIDES[slug];
   const otherPages = featureSlugs.filter((other) => other !== slug);
 
   return (
@@ -81,19 +86,11 @@ export function FeaturePageBody({ slug }: { slug: FeatureSlug }) {
               <ArrowRight aria-hidden />
             </LandingButton>
             <LandingButton
-              href={
-                slug === "automate"
-                  ? links.apiReference
-                  : slug === "ai"
-                    ? AI_GUIDE
-                    : links.selfHost
-              }
+              href={guide ?? links.selfHost}
               variant="outline"
               className="w-full sm:w-auto"
             >
-              {slug === "automate" || slug === "ai"
-                ? common.readDocs
-                : common.selfHost}
+              {guide ? common.readDocs : common.selfHost}
             </LandingButton>
           </div>
         </header>
@@ -169,7 +166,7 @@ export function FeaturePageBody({ slug }: { slug: FeatureSlug }) {
           <h2 id="feature-more" className="font-medium text-xl">
             {common.moreFeatures}
           </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {otherPages.map((other) => {
               const key = featureCopyKey(other);
               const item = landing.home.nav.items[key];

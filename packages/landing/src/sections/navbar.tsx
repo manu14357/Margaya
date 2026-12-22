@@ -3,6 +3,7 @@
 import {
   ArrowUpRight,
   ChevronDown,
+  Factory,
   FileText,
   LayoutGrid,
   type LucideIcon,
@@ -27,7 +28,14 @@ import {
   LandingThemeSwitch,
 } from "./prefs-controls";
 
-type FeatureKey = "plan" | "views" | "ai" | "docs" | "automate" | "selfHost";
+type FeatureKey =
+  | "plan"
+  | "views"
+  | "ai"
+  | "docs"
+  | "automate"
+  | "manufacturing"
+  | "selfHost";
 
 const FEATURES: { key: FeatureKey; icon: LucideIcon }[] = [
   { key: "plan", icon: Target },
@@ -35,6 +43,7 @@ const FEATURES: { key: FeatureKey; icon: LucideIcon }[] = [
   { key: "ai", icon: Sparkles },
   { key: "docs", icon: FileText },
   { key: "automate", icon: Workflow },
+  { key: "manufacturing", icon: Factory },
   { key: "selfHost", icon: Server },
 ];
 
@@ -77,7 +86,7 @@ function useDismiss(
   }, [open, close, rootRef, buttonRef]);
 }
 
-/** The Features disclosure: five feature tours and a one-line intro. */
+/** The Features disclosure: the feature tours and a one-line intro. */
 function FeaturesMenu() {
   const nav = useLandingCopy().home.nav;
   const links = useLandingLinks();
@@ -278,7 +287,7 @@ function MobileMenu({
 
 /**
  * The public navbar: a plain full-width bar with a hairline border, the logo; Features (a menu of the
- * five feature pages) and Docs; then the language
+ * feature pages) and Docs; then the language
  * and theme menus (when the host provides `LandingPrefs`), GitHub, Sign in
  * and Get started. Below `lg` everything but Get started folds into a panel
  * under the bar, full width. The header stays 4rem tall: the docs layout's sticky

@@ -6,6 +6,7 @@ export const featureSlugs = [
   "ai",
   "docs",
   "automate",
+  "manufacturing",
   "self-host",
 ] as const;
 
@@ -18,6 +19,7 @@ const copyKeys = {
   ai: "ai",
   docs: "docs",
   automate: "automate",
+  manufacturing: "manufacturing",
   "self-host": "selfHost",
 } as const satisfies Record<FeatureSlug, keyof typeof landing.pages>;
 

@@ -14,6 +14,7 @@ import {
   JiraImportDemo,
   McpDemo,
   ModulesDemo,
+  PlantFloorDemo,
   SpreadsheetViewDemo,
   TimelineViewsDemo,
   TrustDemo,
@@ -50,6 +51,7 @@ const scenes: Partial<Record<string, SceneComponent | "pending">> = {
   "automate.mcp": McpDemo,
   "automate.jira": JiraImportDemo,
   "ai.ask": AskDemo,
+  "manufacturing.floor": PlantFloorDemo,
   "selfHost.safety": TrustDemo,
 };
 

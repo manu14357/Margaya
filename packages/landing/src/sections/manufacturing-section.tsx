@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Box,
   CalendarClock,
   Factory,
   Handshake,
@@ -8,6 +9,7 @@ import {
   MonitorSmartphone,
   Server,
   ShieldCheck,
+  Sparkles,
   Warehouse,
   Wrench,
 } from "lucide-react";
@@ -26,6 +28,8 @@ type ItemKey =
   | "maintenance"
   | "sell"
   | "live"
+  | "models"
+  | "ai"
   | "server";
 
 const ITEMS: { key: ItemKey; icon: LucideIcon }[] = [
@@ -36,6 +40,8 @@ const ITEMS: { key: ItemKey; icon: LucideIcon }[] = [
   { key: "maintenance", icon: Wrench },
   { key: "sell", icon: Handshake },
   { key: "live", icon: MonitorSmartphone },
+  { key: "models", icon: Box },
+  { key: "ai", icon: Sparkles },
   { key: "server", icon: Server },
 ];
 
@@ -72,13 +78,24 @@ export function ManufacturingSection() {
               </li>
             ))}
           </ul>
-          <LandingButton
-            href={manufacturingGuideHref(links.docs)}
-            variant="outline"
-            size="md"
-          >
-            {copy.cta}
-          </LandingButton>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <LandingButton
+              href={links.features.manufacturing}
+              variant="outline"
+              size="md"
+            >
+              {copy.tour}
+            </LandingButton>
+            <LandingButton
+              href={
+                links.manufacturingGuide ?? manufacturingGuideHref(links.docs)
+              }
+              variant="ghost"
+              size="md"
+            >
+              {copy.cta}
+            </LandingButton>
+          </div>
         </div>
       </div>
     </LandingSection>

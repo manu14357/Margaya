@@ -13,6 +13,7 @@ type QuestionKey =
   | "license"
   | "cost"
   | "languages"
+  | "manufacturing"
   | "jira"
   | "api"
   | "ai"
@@ -25,6 +26,7 @@ const QUESTIONS: QuestionKey[] = [
   "license",
   "cost",
   "languages",
+  "manufacturing",
   "jira",
   "api",
   "ai",

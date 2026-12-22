@@ -30,6 +30,7 @@ const links: LandingLinks = {
     ai: "/features/ai",
     docs: "/features/docs",
     automate: "/features/automate",
+    manufacturing: "/features/manufacturing",
     selfHost: "/features/self-host",
   },
 };
