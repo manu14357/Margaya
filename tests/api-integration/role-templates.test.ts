@@ -18,7 +18,7 @@ import {
 import { type AuthUser, authClient, ORIGIN } from "./helpers/audit-log";
 import { resetTestDatabase } from "./helpers/database";
 
-// Role templates (wave 7): "New role from template" saves a normal custom
+// Role templates: "New role from template" saves a normal custom
 // role, through the same endpoint as any other. Each template, the built-in
 // viewer and member, and API keys are checked against real routes: a route
 // answers anything but 403 exactly when the role grants what it needs.

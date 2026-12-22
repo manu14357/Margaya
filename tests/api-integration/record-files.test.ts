@@ -19,7 +19,7 @@ import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
 
-// The shared record services on items (Lane H): files (list, restriction
+// The shared record services on items: files (list, restriction
 // roles, release lock, delete), custom fields, tags and comments, through the
 // app-record gate (app switch, read and update rights). Events carry ids only.
 

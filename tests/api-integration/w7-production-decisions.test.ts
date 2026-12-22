@@ -31,9 +31,8 @@ import { switchMaintenance } from "./helpers/machine-signals";
 import { floorScene, type Json, ok, refused } from "./helpers/production-floor";
 import { instructionScene } from "./helpers/work-instructions";
 
-// Wave 7 production and quality decisions that have no older file of their
-// own: NCR templates (E-5), the floor's finish with a work instruction open
-// (P4-2) and a machine marked down from the floor (E-7).
+// Production and quality decisions that have no older file of their
+// own: NCR templates, the floor's finish with a work instruction open and a machine marked down from the floor.
 
 let storageDir: string;
 const events: { type: string; data: Json }[] = [];

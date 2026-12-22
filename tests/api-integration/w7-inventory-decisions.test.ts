@@ -29,9 +29,9 @@ import { addWorkspaceMember } from "./helpers/fixtures";
 import { posting, productionScene } from "./helpers/production";
 import { purchasingScene } from "./helpers/purchasing";
 
-// Wave 7 decisions on the stock side: the moving average replayed without a
-// voided receipt (P3-11), expired lots kept out of available stock (P4-5)
-// and undoing one's own material issue for an hour (P4-7).
+// Decisions on the stock side: the moving average replayed without a
+// voided receipt, expired lots kept out of available stock
+// and undoing one's own material issue for an hour.
 
 type User = typeof schema.userTable.$inferSelect;
 // biome-ignore lint/suspicious/noExplicitAny: response bodies are read loosely here

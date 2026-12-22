@@ -41,7 +41,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-// Engineering change requests end to end (Lane J): roles and hidden 404s,
+// Engineering change requests end to end: roles and hidden 404s,
 // the freeze (stage guard and the make-method lock), the approval gate
 // (approved only through the task's approval), compare-and-swap stage
 // moves, idempotent release in one transaction, and the guard that keeps

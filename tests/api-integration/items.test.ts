@@ -30,7 +30,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-// The Items app (wave 2, Lane G) end to end: the app gate, the role matrix
+// The Items app end to end: the app gate, the role matrix
 // and hidden 404s, numbering (sequence and typed), the unique number per
 // kind and revision, categories and their defaults, update and delete
 // guards, revisions (copy with the method, release, obsolete), bulk update,

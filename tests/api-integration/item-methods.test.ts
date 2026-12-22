@@ -29,7 +29,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-// Make methods end to end (Lane M): the app gate and roles, the BOM loop
+// Make methods end to end: the app gate and roles, the BOM loop
 // guard, the method lock (draft only, frozen change requests, release
 // control), activation (one active version, repoint, repeat refusal,
 // concurrent activations), copy, where-used visibility and the cost
@@ -419,7 +419,7 @@ describe("the method lock", () => {
     expect(frozen.status).toBe(409);
     expect(await frozen.json()).toMatchObject({ reason: "change_frozen" });
 
-    // Lane J's release calls the contract itself, which allows it.
+    // A change request's release calls the contract itself, which allows it.
     await db.transaction((tx) =>
       activateMethod(tx, { methodId, actorId: s.owner.id }),
     );

@@ -19,7 +19,7 @@ export const ITEM_HINT_EVENTS = [
   "item.categories_changed",
   "item.settings_changed",
   "item.task_items_changed",
-  // Methods change what the item page shows (Lane M's events, ids only).
+  // Methods change what the item page shows (method events, ids only).
   "item_method.updated",
   "item_method.activated",
 ] as const;

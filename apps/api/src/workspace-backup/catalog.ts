@@ -314,7 +314,7 @@ export const BACKUP_CATALOG: readonly BackupTableEntry[] = [
     reset: { ...RULE_RESET, failure_streak: 0, turned_off_reason: null },
   },
 
-  // Items, methods and engineering changes (wave 2).
+  // Items, methods and engineering changes.
   { name: "change_request_category", optional: true },
   { name: "change_request_settings", optional: true },
   { name: "change_request", optional: true },

@@ -44,7 +44,7 @@ describe("task approval fingerprint", () => {
     expect(query).toMatch(/d\.type <> 'formula'/);
   });
 
-  // Lane C: an MRB approval covers the NCR's material and dispositions.
+  // An MRB approval covers the NCR's material and dispositions.
   it("counts NCR lines as fields, adding nothing when there are none", async () => {
     const { queries, reader } = capture();
     // biome-ignore lint/suspicious/noExplicitAny: a stand-in reader

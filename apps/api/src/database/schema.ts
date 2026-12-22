@@ -9536,7 +9536,7 @@ export const postingKeyTable = pgTable(
 
 // Engineering changes (change requests). A change request is a task with a
 // side row: only tasks with a `change_request` row get stage
-// rules and the engineering freeze. Lane M's method lock reads `stage`.
+// rules and the engineering freeze. The method lock reads `stage`.
 export const CHANGE_REQUEST_STAGES = [
   "draft",
   "in_review",

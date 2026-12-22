@@ -127,7 +127,7 @@ async function lockStructureOfItem(tx: Transaction, itemId: string) {
  * attributes as a draft, not current, with its 3D models and picture, plus
  * a draft copy of its method when it has one. With `changeId` the revision is inactive
  * and the copied method belongs to the change. Contract used by change
- * requests (Lane J).
+ * requests.
  */
 export async function createRevision(
   tx: Transaction,
@@ -303,7 +303,7 @@ async function releaseProblems(
  * Releases a draft (or brings back an obsolete) revision inside `tx`: it
  * becomes released, active and the current revision of its number; the
  * flag leaves every other revision. Refuses a revision that is released
- * already. Contract used by change requests (Lane J), which pass
+ * already. Contract used by change requests, which pass
  * `fromChange` to release the parts and revisions they own. Answers the
  * released row and the drafts it made obsolete, for the caller's events.
  */

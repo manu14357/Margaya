@@ -77,7 +77,7 @@ function downloadBlob(blob: Blob, fileName: string) {
 /**
  * The item page's Method tab: a version menu (switch version, start a
  * draft, activate, copy, delete a draft, export the BOM) above the editor
- * of the chosen version. Lane G mounts it on the item record page.
+ * of the chosen version. The item record page mounts it.
  */
 export function ItemMethodTab({
   workspaceId,

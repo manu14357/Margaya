@@ -1,4 +1,4 @@
-// Make methods inside the Items app (Lane M). The item record page mounts
+// Make methods inside the Items app. The item record page mounts
 // the Method tab, the "How it is made" and "Where it is used" lists and
 // the Cost tab; a change request page mounts the editor on its draft.
 export { BomTree } from "./bom-tree";

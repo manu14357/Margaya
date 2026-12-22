@@ -23,7 +23,7 @@ export const CHANGE_REQUEST_SEQUENCE_KEY = "change_request" as const;
 /** The project template change requests are filed in. */
 export const ENGINEERING_CHANGE_TEMPLATE_ID = "engineering-change" as const;
 
-/** Stages whose engineering content is frozen (Lane M's lock reads these). */
+/** Stages whose engineering content is frozen (the method lock reads these). */
 export const FROZEN_STAGES: readonly ChangeRequestStage[] = [
   "in_review",
   "approved",

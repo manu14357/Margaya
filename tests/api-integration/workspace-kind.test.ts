@@ -29,7 +29,7 @@ import {
 } from "./helpers/instance-admin";
 import { productionScene } from "./helpers/production";
 
-// The workspace type (lane S, wave 7): checked on create and update, the
+// The workspace type: checked on create and update, the
 // starting apps per type, the switch with its preview (nothing deleted),
 // old workspaces staying "both", and the plant dashboard's counts.
 

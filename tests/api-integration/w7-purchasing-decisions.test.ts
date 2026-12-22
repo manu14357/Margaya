@@ -27,10 +27,10 @@ import {
 } from "./helpers/purchasing";
 import { setSmtpConfiguredForTests } from "./mocks/email";
 
-// Owner decisions of wave 7 on the purchasing side: P3-2 (a request reads as
-// done once ordered, by setting), P3-3 (approvers hear of a supplier sent for
-// approval without a policy), P3-8 (the supplier's page names the buyer;
-// links last 30 days) and P3-10 (receiving may keep the prices, if asked).
+// Decisions on the purchasing side: a request reads as done once
+// ordered, by setting; approvers hear of a supplier sent for approval without
+// a policy; the supplier's page names the buyer and links last 30 days; and
+// receiving may keep the prices, if asked.
 
 beforeEach(async () => {
   await resetTestDatabase();
