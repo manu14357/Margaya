@@ -215,6 +215,36 @@ describe("the print queue", () => {
     expect((await retry(orderJob)).status).toBe(404);
     expect((await retry(itemJob)).status).toBe(200);
 
+    // Without the right to read orders, none of their jobs, wherever they are.
+    const clerkRole = {
+      workspace: ["read"],
+      project: ["read"],
+      item: ["read"],
+      printing: ["read", "manage"],
+    };
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "print clerk",
+      permission: JSON.stringify(clerkRole),
+    });
+    const clerk = (await addWorkspaceMember(
+      s.workspaceId,
+      "print clerk",
+    )) as User;
+    await db
+      .update(projectTable)
+      .set({ visibility: "open" })
+      .where(eq(projectTable.id, projectId));
+    expect(await queue(clerk)).toEqual([itemJob]);
+    expect(
+      (await s.pr(clerk, "POST", `/jobs/${operationJob}/retry`)).status,
+    ).toBe(404);
+    expect(await queue(manager)).toEqual(all);
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, projectId));
+
     // In the project again, they see its jobs again.
     await db
       .insert(projectMemberTable)

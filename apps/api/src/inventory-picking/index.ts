@@ -6,6 +6,7 @@ import db from "../database";
 import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
+  taskTable,
   workOrderTable,
 } from "../database/schema";
 import { requireInventoryApp } from "../inventory/platform";
@@ -205,6 +206,31 @@ async function view(c: Context, documentId: string) {
   };
 }
 
+/**
+ * 404 for a list the caller can't see, 403 where their project role moves no
+ * stock: the route's guard only knew the workspace role.
+ */
+async function assertMayPick(c: Context, documentId: string) {
+  const { taskId } = await findPickingList(
+    callerOf(c).workspaceId,
+    documentId,
+    await requestHiddenProjectIds(c),
+  );
+  if (!taskId) return;
+  const [task] = await db
+    .select({ projectId: taskTable.projectId })
+    .from(taskTable)
+    .where(eq(taskTable.id, taskId))
+    .limit(1);
+  if (!task) return;
+  await assertProjectPermission(
+    c,
+    task.projectId,
+    { stock: ["move"] },
+    { notFound: PICKING_NOT_FOUND, forbidden: "Insufficient permissions" },
+  );
+}
+
 /** A refused pick says what the place holds only to someone who may know. */
 async function refusedPick(
   c: Context,
@@ -313,6 +339,7 @@ const pickingRoutes = apiRouter<Variables>()
   })
   .openapi(assignRoute, async (c) => {
     const { documentId } = c.req.valid("param");
+    await assertMayPick(c, documentId);
     await assignPickingList({
       ...callerOf(c),
       documentId,
@@ -333,6 +360,7 @@ const pickingRoutes = apiRouter<Variables>()
   .openapi(lineRoute, async (c) => {
     const { documentId, lineId } = c.req.valid("param");
     const body = c.req.valid("json");
+    await assertMayPick(c, documentId);
     try {
       await setPickingLine({
         ...callerOf(c),

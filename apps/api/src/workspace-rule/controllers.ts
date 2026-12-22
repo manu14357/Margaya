@@ -613,6 +613,8 @@ export async function listWorkspaceRuleRuns(input: {
   /** One run only (after a retry). */
   runId?: string;
   limit: number;
+  /** The request's own rights: an API key can hold less than its person. */
+  can: (permissions: Record<string, string[]>) => boolean;
 }) {
   const rows = await db
     .select({
@@ -654,7 +656,6 @@ export async function listWorkspaceRuleRuns(input: {
   // Each record shows only when it exists and the caller may see it, by the
   // same rules as the record's own page.
   const viewer = await recordViewer(input.userId, input.workspaceId);
-  const rights = await memberStatements(input.workspaceId, input.userId);
   const enabledApps = await enabledWorkspaceApps(input.workspaceId);
   const byType = new Map<string, Set<string>>();
   for (const row of rows) {
@@ -668,13 +669,7 @@ export async function listWorkspaceRuleRuns(input: {
   >();
   for (const [type, ids] of byType) {
     const definition = getAppRecordType(type);
-    if (
-      !definition ||
-      !rights ||
-      !satisfies(rights, definition.permissions.read)
-    ) {
-      continue;
-    }
+    if (!definition || !input.can(definition.permissions.read)) continue;
     if (!isTypeInApps(definition, enabledApps)) continue;
     const summaries = await definition.load(input.workspaceId, [...ids]);
     for (const summary of await visibleSummaries(
@@ -723,6 +718,8 @@ export async function retryWorkspaceRuleRun(input: {
   workspaceId: string;
   runId: string;
   userId: string;
+  /** The request's own rights: an API key can hold less than its person. */
+  can: (permissions: Record<string, string[]>) => boolean;
 }) {
   let newRunId: string;
   try {
@@ -746,6 +743,7 @@ export async function retryWorkspaceRuleRun(input: {
       userId: input.userId,
       runId: newRunId,
       limit: 1,
+      can: input.can,
     })
   ).runs;
   if (!run) throw new HTTPException(500, { message: "Retry was not logged" });

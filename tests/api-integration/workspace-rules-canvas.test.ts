@@ -550,6 +550,61 @@ describe("trying a rule on a record", () => {
   });
 });
 
+describe("the run history through an API key", () => {
+  it("keeps the run but not its record without the record's area", async () => {
+    const s = await scene();
+    const rule = await s.createRule({
+      name: "Follow up",
+      trigger: { type: "quality_issue_created" },
+      actions: [createTask(s.followUps.id, "Check it")],
+    });
+    const issue = await s.openIssue("Crack in weld");
+    const { app } = createApp();
+    const callWith = async (
+      areas: Parameters<typeof encodeScope>[0]["areas"],
+      method: string,
+      path: string,
+    ) => {
+      const key = await createApiKey(
+        s.owner,
+        encodeScope({ access: "custom", areas }) ?? undefined,
+      );
+      mockAnonymousSession();
+      const response = await app.request(`/api${s.rules}${path}`, {
+        method,
+        headers: key.headers,
+      });
+      const text = await response.text();
+      expect(response.status, text).toBe(200);
+      return { text, json: JSON.parse(text) };
+    };
+    const narrow = { workspace: "write" } as const;
+    const wide = { workspace: "write", quality_issue: "read" } as const;
+    const runs = `/runs?ruleId=${rule.id}`;
+    const without = await callWith(narrow, "GET", runs);
+    expect(without.json.runs).toEqual([
+      expect.objectContaining({ ruleId: rule.id, record: null }),
+    ]);
+    expect(without.text).not.toContain("Crack in weld");
+    const shown = { id: issue.id, title: "Crack in weld" };
+    const allowed = await callWith(wide, "GET", runs);
+    expect(allowed.json.runs[0].record).toMatchObject(shown);
+
+    for (const [areas, record] of [
+      [narrow, null],
+      [wide, expect.objectContaining(shown)],
+    ] as const) {
+      const [run] = await db
+        .update(workspaceAutomationRunTable)
+        .set({ outcome: "failed" })
+        .where(eq(workspaceAutomationRunTable.ruleId, rule.id))
+        .returning();
+      const retried = await callWith(areas, "POST", `/runs/${run?.id}/retry`);
+      expect(retried.json).toMatchObject({ ruleId: rule.id, record });
+    }
+  });
+});
+
 describe("ready-made automations", () => {
   it("list what fits the apps and need workspace:manage_settings", async () => {
     const s = await scene();

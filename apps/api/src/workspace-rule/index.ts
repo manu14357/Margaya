@@ -9,6 +9,7 @@ import { canSeeProject } from "../project/visibility";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
+  workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
@@ -344,6 +345,7 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         userId: c.get("userId"),
         ruleId,
         limit,
+        can: await workspacePermissionChecker(c),
       }),
       200,
     );
@@ -355,6 +357,7 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         workspaceId,
         runId,
         userId: c.get("userId"),
+        can: await workspacePermissionChecker(c),
       }),
       200,
     );

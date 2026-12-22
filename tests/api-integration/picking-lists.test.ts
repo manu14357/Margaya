@@ -354,7 +354,31 @@ describe("picking lists", () => {
     // Moves stock there, but reads no work orders.
     await joins("stocker");
     expect(await make(ordered)).toBe(403);
-    expect(await make(plain)).toBe(201);
+    const made = await s.ok(s.member, "POST", "/picking-lists", {
+      taskId: plain,
+      toBinId: s.line,
+    });
+    const path = `/picking-lists/${made.documentId}`;
+    const { lines } = await s.ok(s.member, "GET", path);
+    const pick = async () =>
+      (
+        await s.request(s.member, "PUT", `${path}/lines/${lines[0].id}`, {
+          result: "picked",
+        })
+      ).status;
+    const assign = async () =>
+      (await s.request(s.member, "PATCH", path, { assigneeId: s.member.id }))
+        .status;
+    // A list that is there already: a project viewer reads it, no more.
+    await joins("viewer");
+    expect((await s.request(s.member, "GET", path)).status).toBe(200);
+    expect(await assign()).toBe(403);
+    expect(await pick()).toBe(403);
+    const kept = await s.ok(s.owner, "GET", path);
+    expect(kept.picking).toMatchObject({ toPick: 1, assignee: null });
+    await joins("stocker");
+    expect(await assign()).toBe(200);
+    expect(await pick()).toBe(200);
     // Past the rights: this order has no site to pick at.
     await joins("member");
     expect(await make(ordered)).toBe(422);
