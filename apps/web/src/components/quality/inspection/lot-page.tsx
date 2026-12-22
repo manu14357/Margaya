@@ -193,6 +193,12 @@ function LotView({
 }) {
   const { t, i18n } = useTranslation();
   const labels = useInspectionLabels();
+  const historyFields: Record<string, string> = {
+    plan: t("quality:lots.fields.plan"),
+    source: t("quality:lots.fields.source"),
+    sampleSize: t("quality:lots.fields.sampleSize"),
+    severity: t("quality:lots.fields.severity"),
+  };
   const {
     canCreateQualityIssues,
     canUpdateQualityIssues,
@@ -385,13 +391,18 @@ function LotView({
                 recordType="inspection_lot"
                 recordId={lot.id}
                 describeAction={describeAction}
-                describeValue={(field, value) =>
-                  field === "status"
-                    ? (labels.lotStatus[
-                        value as keyof typeof labels.lotStatus
-                      ] ?? null)
-                    : null
-                }
+                describeField={(field) => historyFields[field] ?? null}
+                describeValue={(field, value) => {
+                  const words: Record<string, string> | undefined =
+                    field === "status"
+                      ? labels.lotStatus
+                      : field === "source"
+                        ? labels.source
+                        : field === "severity"
+                          ? labels.severity
+                          : undefined;
+                  return words?.[value] ?? null;
+                }}
               />
             </div>
             <div className="order-1 lg:order-2">

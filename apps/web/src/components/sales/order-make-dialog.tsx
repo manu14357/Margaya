@@ -15,7 +15,9 @@ import type {
   SalesOrderLine,
 } from "@/fetchers/sales/orders";
 import type { SalesOrderMutations } from "@/hooks/mutations/sales/use-sales-order-mutations";
+import { useProductionSettings } from "@/hooks/queries/production/use-work-orders";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useSalesSettings } from "@/hooks/queries/sales/use-sales-setup";
 import { useTaskTemplates } from "@/hooks/queries/task-template/use-task-templates";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
@@ -112,6 +114,17 @@ export function SalesOrderMakeDialog({
   const templates = useTaskTemplates(workspaceId, projectId ?? "", {
     enabled: open && as === "task",
   });
+  const production = useProductionSettings(
+    workspaceId,
+    open && as === "work_order",
+  );
+  const sales = useSalesSettings(workspaceId, open && as === "task");
+  // The usual project is offered unless the settings are known to have none.
+  const mustChoose =
+    (as === "work_order" &&
+      production.data !== undefined &&
+      !production.data.defaultProject) ||
+    (as === "task" && sales.data !== undefined && !sales.data.workProjectId);
   const labels: Record<Way, string> = {
     work_order: t("sales:orders.make.workOrder"),
     task: t("sales:orders.make.task"),
@@ -155,7 +168,7 @@ export function SalesOrderMakeDialog({
         title={t("sales:orders.make.title")}
         description={lineName(line)}
         submitLabel={t("sales:orders.make.submit")}
-        submitDisabled={!isQuantity(quantity)}
+        submitDisabled={!isQuantity(quantity) || (mustChoose && !projectId)}
         pending={make.isPending}
         error={error}
         onSubmit={submit}
@@ -197,7 +210,11 @@ export function SalesOrderMakeDialog({
             <OptionSelect
               id={id("project")}
               value={projectId}
-              noneLabel={t("sales:orders.make.usualProject")}
+              noneLabel={
+                mustChoose
+                  ? t("production:orders.create.chooseProject")
+                  : t("sales:orders.make.usualProject")
+              }
               options={(projects ?? []).map((project) => ({
                 value: project.id,
                 label: project.name,
