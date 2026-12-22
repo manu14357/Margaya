@@ -561,6 +561,32 @@
 				"reactError": "Couldn't update the reaction"
 			},
 			"openBoard": "Open whiteboard"
+		},
+		"groupPicker": {
+			"none": "No groups yet.",
+			"loadError": "Couldn't load the groups.",
+			"people_one": "1 person",
+			"people_other": "{{count}} people"
+		},
+		"notifyGroups": {
+			"legend": "Groups to tell",
+			"manageGroups": "Manage groups",
+			"saved": "Saved",
+			"saveError": "Couldn't save the groups. Try again.",
+			"loadError": "Couldn't load who is told.",
+			"retry": "Try again",
+			"calibration_due": {
+				"title": "Tell groups when a gauge falls due",
+				"hint": "Everyone in these groups who can see gauges hears when one is due for calibration, besides the person who looks after it."
+			},
+			"maintenance_order": {
+				"title": "Tell groups about new maintenance orders",
+				"hint": "Everyone in these groups who can see maintenance hears of each new order, except the person who made it."
+			},
+			"work_order_completed": {
+				"title": "Tell groups when a work order is finished",
+				"hint": "Everyone in these groups who can see work orders hears when one is finished, except the person who finished it."
+			}
 		}
 	},
 	"auth": {
@@ -1720,7 +1746,7 @@
 			"title": "Roles",
 			"subtitle": "Define which actions members can perform in {{workspaceName}}.",
 			"thisWorkspace": "this workspace",
-			"noAccess": "You need admin or owner permissions to manage workspace roles.",
+			"noAccess": "You need the “Change role permissions” permission to manage workspace roles.",
 			"sectionTitle": "Workspace roles",
 			"sectionSubtitle": "Edit the default roles or add a tailored one. Members keep their assigned role name across edits.",
 			"newRole": "New role",
@@ -3467,7 +3493,7 @@
 					"network": "Connection failed",
 					"destination": "Blocked destination",
 					"redirect": "Redirect not followed",
-					"secret": "Secret unavailable",
+					"secret": "Signing secret unavailable",
 					"cancelled": "Cancelled"
 				},
 				"loadMore": "Load more",
@@ -4028,7 +4054,8 @@
 			"reverifyHint": "Reconnect this repository to verify access and resume synchronization.",
 			"resumeImport": "Resume import",
 			"importPaused": "This import has saved progress. You can resume it.",
-			"importSummary": "Created: {{imported}} · Updated: {{updated}} · Skipped: {{skipped}}"
+			"importSummary": "Created: {{imported}} · Updated: {{updated}} · Skipped: {{skipped}}",
+			"connectGithub": "Connect GitHub"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -4644,7 +4671,7 @@
 				"itemCount_other": "{{count}} items",
 				"alreadyImported_one": "{{count}} item was imported into this project before.",
 				"alreadyImported_other": "{{count}} items were imported into this project before.",
-				"contents": "{{comments}} comments, {{checklists}} checklists, {{subtasks}} sub-tasks, {{links}} links",
+				"contents": "{{comments}}, {{checklists}}, {{subtasks}}, {{links}}",
 				"sourceStatus": "Status or list",
 				"peopleUnmatched_one": "{{count}} person isn't a member ({{names}}). Their items stay unassigned, with the name noted in the description.",
 				"peopleUnmatched_other": "{{count}} people aren't members ({{names}}). Their items stay unassigned, with the names noted in the description.",
@@ -4683,7 +4710,7 @@
 				"issueCount_other": "{{count}} issues",
 				"alreadyImported_one": "{{count}} issue was imported into this project before.",
 				"alreadyImported_other": "{{count}} issues were imported into this project before.",
-				"contents": "{{comments}} comments, {{subtasks}} sub-tasks, {{links}} issue links",
+				"contents": "{{comments}}, {{subtasks}}, {{links}}",
 				"detectedColumns_one": "{{count}} column detected",
 				"detectedColumns_other": "{{count}} columns detected",
 				"repeatedColumn": "{{name}} ×{{count}}",
@@ -4815,6 +4842,18 @@
 					"row": "Row {{row}}: {{message}}",
 					"done": "Done"
 				}
+			},
+			"counts": {
+				"comments_one": "{{count}} comment",
+				"comments_other": "{{count}} comments",
+				"checklists_one": "{{count}} checklist",
+				"checklists_other": "{{count}} checklists",
+				"subtasks_one": "{{count}} sub-task",
+				"subtasks_other": "{{count}} sub-tasks",
+				"links_one": "{{count}} link",
+				"links_other": "{{count}} links",
+				"issueLinks_one": "{{count}} issue link",
+				"issueLinks_other": "{{count}} issue links"
 			}
 		},
 		"workflowEditor": {
@@ -5775,7 +5814,20 @@
 			"via": "Through the {{role}} role",
 			"agent": "AI agent",
 			"projectsOnly": "Only in projects they were added to",
-			"note": "Inside restricted projects, a project role can narrow this further. Instance admins have every permission and aren't listed."
+			"note": "Inside restricted projects, a project role can narrow this further. Instance admins have every permission and aren't listed.",
+			"apiKeys_one": "{{count}} API key can do it too",
+			"apiKeys_other": "{{count}} API keys can do it too",
+			"apiKeysLabel": "API keys: {{title}}",
+			"unnamedKey": "Unnamed key",
+			"keyOwner": "Acts for {{name}}",
+			"keyAccess": {
+				"full": "Full access",
+				"read": "Read only",
+				"custom": "Chosen areas"
+			},
+			"keyProjectsOnly": "Only in chosen projects",
+			"keyUsed": "Last used {{time}}",
+			"keyNeverUsed": "Never used"
 		},
 		"hub": {
 			"readOnly": "Only admins can change this.",
@@ -5968,6 +6020,18 @@
 				"apps": "Turn on the apps you need",
 				"trainPeople": "Train your people",
 				"goLive": "Go live"
+			},
+			"plan": {
+				"open": "Owner and date for {{step}}",
+				"owner": "Who looks after it",
+				"nobody": "Nobody yet",
+				"due": "Done by",
+				"dueOn": "by {{date}}",
+				"overdue": "was due {{date}}",
+				"save": "Save",
+				"clear": "Clear",
+				"saved": "Saved",
+				"saveError": "That couldn't be saved. Try again."
 			}
 		},
 		"extensions": {
@@ -6245,6 +6309,18 @@
 			"limit": "This workspace has the most apps it can have.",
 			"turnOffTitle": "Turn this app off?",
 			"turnOffDescription": "{{name}} can no longer sign anyone in, and every connection to it ends. After you turn it on again, people have to connect again."
+		},
+		"connectAgent": {
+			"title": "Connect your agent",
+			"description": "Let an AI agent that speaks MCP work in Margaya for you. It sees and does only what you allow, and never more than you can.",
+			"address": "MCP address of this server",
+			"addressHint": "Add it to your agent as a remote (HTTP) MCP server. The agent opens Margaya in your browser so you can sign in and choose whether it may only read or also make changes.",
+			"copyAddress": "Copy address",
+			"promptLabel": "Setup prompt for your agent",
+			"prompt": "Connect to my Margaya through MCP. The server address is {{url}} and it uses HTTP with OAuth sign-in. When you connect, open the sign-in page it gives you so I can approve the access. If you can't use OAuth, ask me for an API key and send it as \"Authorization: Bearer <key>\". After connecting, list my workspaces to check it works.",
+			"copyPrompt": "Copy prompt",
+			"copied": "Copied",
+			"copyFailed": "Couldn't copy. Select the text and copy it yourself."
 		}
 	},
 	"navigation": {
@@ -6737,6 +6813,19 @@
 			"scar_answered": {
 				"title": "{{supplierName}} answered {{scarNumber}}",
 				"content": "Read the answer, then accept it or send it back."
+			},
+			"maintenance_order_created": {
+				"title": "New maintenance order: {{orderNumber}}",
+				"content": "{{orderTitle}}"
+			},
+			"work_order_completed": {
+				"title": "Work order finished: {{workOrderNumber}}",
+				"content": "{{workOrderTitle}}"
+			},
+			"tool_life_due": {
+				"title": "Tool life due: {{toolNumber}} {{toolName}}",
+				"content": "{{left}} of {{limit}} uses left. Plan to regrind or replace it.",
+				"spent": "It reached its limit of {{limit}} uses. Regrind or replace it."
 			}
 		},
 		"inbox": {
@@ -6893,7 +6982,10 @@
 				"tool_overdue": "A tool is not back yet",
 				"document_to_read": "You have a document to read",
 				"risk_review_due": "A risk is due for review",
-				"scar_answered": "A supplier answered a corrective action request"
+				"scar_answered": "A supplier answered a corrective action request",
+				"maintenance_order_created": "A new maintenance order was opened",
+				"work_order_completed": "A work order was finished",
+				"tool_life_due": "A tool is near its life limit"
 			},
 			"dropdown": {
 				"openInbox": "Open inbox",
@@ -8354,7 +8446,8 @@
 				"set": "Parent set to {{key}}",
 				"removed": "Parent removed",
 				"error": "Couldn't change the parent"
-			}
+			},
+			"none": "None"
 		},
 		"copy": {
 			"title": "Make a copy of {{key}}",
@@ -12492,7 +12585,12 @@
 			"chartTitle": "Available to promise, by week",
 			"chartBar": "Week {{week}}: {{quantity}} available",
 			"failed": "Could not check the date",
-			"nothingFree": "Nothing is free to promise in these weeks."
+			"nothingFree": "Nothing is free to promise in these weeks.",
+			"alertLate": "Can't be ready by {{day}}. The earliest is {{earliest}}.",
+			"alertUnknown": "{{day}} can't be confirmed: no delivery date can be given yet.",
+			"alertLateDays_one": "Can't be ready in {{count}} day. The earliest is {{earliest}}.",
+			"alertLateDays_other": "Can't be ready in {{count}} days. The earliest is {{earliest}}.",
+			"useDate": "Promise {{day}}"
 		}
 	},
 	"views": {
@@ -12557,8 +12655,6 @@
 			"descriptionPlaceholder": "What is this view for?",
 			"access": "Who can see it",
 			"fromCurrent": "Start from the current filters",
-			"summary": "{{filters}} filters · grouped by {{group}}",
-			"summaryUngrouped": "{{filters}} filters · not grouped",
 			"create": "Create view",
 			"save": "Save changes",
 			"cancel": "Cancel",
@@ -12566,7 +12662,11 @@
 				"nameRequired": "Give the view a name",
 				"nameTooLong": "Keep the name under 255 characters",
 				"descriptionTooLong": "Keep the description under 2,000 characters"
-			}
+			},
+			"summary_one": "{{count}} filter · grouped by {{group}}",
+			"summary_other": "{{count}} filters · grouped by {{group}}",
+			"summaryUngrouped_one": "{{count}} filter · not grouped",
+			"summaryUngrouped_other": "{{count}} filters · not grouped"
 		},
 		"delete": {
 			"title": "Delete view?",
@@ -18182,7 +18282,7 @@
 			},
 			"windowsMsi": {
 				"name": "MSI package",
-				"detail": "For IT teams deploying with Intune, Group Policy or similar tools."
+				"detail": "For IT teams installing it on many computers with their device-management tools."
 			},
 			"checksum": "SHA-256",
 			"noChecksum": "No checksum published for this file.",
@@ -27641,6 +27741,21 @@
 				"moreCenters_one": "And one more work center",
 				"moreCenters_other": "And {{count}} more work centers",
 				"nothingPlanned": "Nothing planned"
+			},
+			"scoreboard": {
+				"title": "Maintenance scoreboard",
+				"down": "Down",
+				"overdue": "Needs attention",
+				"ok": "On track",
+				"overdueCount": "Overdue",
+				"dueToday": "Due today",
+				"dueSoon": "Due in 7 days",
+				"repairs": "Repairs, 30 days",
+				"lastDone": "Last done {{date}}",
+				"neverDone": "Nothing done yet",
+				"empty": "No work centers to show.",
+				"moreCenters_one": "And one more work center",
+				"moreCenters_other": "And {{count}} more work centers"
 			}
 		},
 		"editor": {
@@ -27700,7 +27815,8 @@
 			"save": "Save",
 			"create": "Create wallboard",
 			"workCenter": "Work center: {{name}}",
-			"schedule": "Production schedule"
+			"schedule": "Production schedule",
+			"maintenance": "Maintenance scoreboard"
 		},
 		"toast": {
 			"saved": "Wallboard saved",
@@ -27922,7 +28038,8 @@
 			"open": "Open {{name}}",
 			"full_one": "A task links to at most {{count}} item.",
 			"full_other": "A task links to at most {{count}} items.",
-			"error": "Could not change the task's assets."
+			"error": "Could not change the task's assets.",
+			"noneLinked": "None"
 		},
 		"select": {
 			"none": "No asset"
@@ -28002,9 +28119,16 @@
 				"serviceWork": "Service job notes",
 				"servicePart": "Part added to a service job",
 				"serviceTime": "Time logged on a service job",
-				"serviceComplete": "Service job completed"
+				"serviceComplete": "Service job completed",
+				"stockIssue": "Material issued",
+				"stockReturn": "Material returned",
+				"stockMove": "Stock moved",
+				"stockCount": "Count entered",
+				"stockPick": "Line picked",
+				"stockReceipt": "Goods received"
 			},
-			"sendAnyway": "Send anyway"
+			"sendAnyway": "Send anyway",
+			"stockConflict": "The stock changed after this was saved. Check what is there now, then send it again or discard it."
 		},
 		"taskChanges": {
 			"title": "Waiting on this device"
@@ -28238,7 +28362,6 @@
 			"on": "On",
 			"off": "Off",
 			"requiresFirst": "Turn on {{apps}} first.",
-			"requiredBy": "Turn off {{apps}} first; it needs this module.",
 			"inUse": "This module can't be turned off right now",
 			"turnedOn": "Module turned on",
 			"turnedOff": "Module turned off",
@@ -28246,7 +28369,9 @@
 			"offConfirmTitle": "Turn off {{app}}?",
 			"offConfirmDescription": "It disappears for everyone in this workspace, and its pages refuse access. Nothing is deleted: turn it back on and everything is still there.",
 			"turnOff": "Turn off",
-			"cancel": "Cancel"
+			"cancel": "Cancel",
+			"requiredBy_one": "Turn off {{apps}} first; it needs this module.",
+			"requiredBy_other": "Turn off {{apps}} first; they need this module."
 		},
 		"auditLog": {
 			"appEnabled": "Turned on a module",
@@ -28465,7 +28590,23 @@
 				"fileUpdated": "changed the details of the file {{file}}",
 				"fileRemoved": "removed the file {{file}}",
 				"fileHidden": "changed a file you can't open",
-				"other": "recorded “{{action}}”"
+				"other": "recorded “{{action}}”",
+				"documentEmailed": "emailed {{file}} to {{to}}",
+				"linkCreated": "made a share link",
+				"linkCreatedFor": "made a share link for {{recipient}}",
+				"linkRevoked_one": "turned off a share link",
+				"linkRevoked_other": "turned off {{count}} share links",
+				"fieldsUpdated": "changed custom fields",
+				"tagsUpdated": "set the tags to {{tags}}",
+				"tagsCleared": "removed all tags"
+			},
+			"csv": {
+				"download": "Download CSV",
+				"when": "When",
+				"who": "Who",
+				"what": "What",
+				"details": "Changes",
+				"failed": "Couldn't download the history"
 			}
 		},
 		"preflight": {
@@ -28548,7 +28689,14 @@
 				"inspection_plan": "Inspection plans",
 				"inspection_lot": "Inspection lots",
 				"service_contract": "Service contracts",
-				"drawing": "Ballooned drawings"
+				"drawing": "Ballooned drawings",
+				"controlled_document": "Controlled documents",
+				"supplier_bill": "Supplier bills",
+				"risk": "Risks",
+				"fmea": "FMEAs",
+				"supplier_car": "Supplier corrective action requests",
+				"supplier_return": "Supplier returns",
+				"tool": "Tools"
 			}
 		},
 		"page": {
@@ -28635,6 +28783,98 @@
 		"webhookFamily": {
 			"label": "App records",
 			"description": "Tasks linked, files added and comments on any app record. Ids only."
+		},
+		"email": {
+			"greeting": "Hello {{name}},",
+			"greetingNoName": "Hello,",
+			"cc": "Cc",
+			"ccHint": "They get a copy and see who else did. Put commas between addresses.",
+			"title": "Email {{document}}",
+			"description": "The document goes as a PDF with this email. Answers come to you.",
+			"action": "Email to the customer",
+			"to": "To",
+			"toHint": "Several addresses: put commas between them.",
+			"language": "Language",
+			"subject": "Subject",
+			"message": "Message",
+			"submit": "Send",
+			"lastSent": "Last sent to {{to}}, {{date}}",
+			"offTitle": "This server can't send email",
+			"offDescription": "Download the PDF and send it yourself, or ask an admin to set up email.",
+			"sent": "Sent to {{to}}",
+			"error": "The email didn't go. Try again in a moment.",
+			"recentlySent": "This was sent to {{to}} a moment ago."
+		},
+		"listTools": {
+			"views": "Views",
+			"columns": "Columns",
+			"columnsShown": "Show columns",
+			"showAllColumns": "Show all columns",
+			"loading": "Loading views…",
+			"loadFailed": "Views couldn't load. Try again.",
+			"noViews": "No saved views yet. Set filters, then save them as a view.",
+			"myViews": "My views",
+			"sharedViews": "Shared with everyone",
+			"saveView": "Save as a view…",
+			"updateView": "Save current filters to this view",
+			"renameView": "Rename view…",
+			"shareView": "Share with everyone",
+			"unshareView": "Stop sharing",
+			"deleteView": "Delete view",
+			"saveTitle": "Save view",
+			"saveDescription": "Keeps this list's filters, sort and columns under a name, so you can come back to them in one click.",
+			"renameTitle": "Rename view",
+			"viewName": "Name",
+			"shareWithWorkspace": "Share with everyone who can open this list",
+			"save": "Save",
+			"cancel": "Cancel",
+			"close": "Close",
+			"saved": "Saved view “{{name}}”",
+			"updated": "Updated view “{{name}}”",
+			"saveFailed": "The view couldn't be saved. Try again.",
+			"deleteDescription": "Only the saved filters go; no records change.",
+			"deleteSharedDescription": "Everyone loses this shared view. Only the saved filters go; no records change.",
+			"selectAll": "Select all shown",
+			"selected_one": "{{count}} selected",
+			"selected_other": "{{count}} selected",
+			"shown_one": "{{count}} shown",
+			"shown_other": "{{count}} shown",
+			"clearSelection": "Clear selection",
+			"changeField": "Change a field",
+			"bulkTitle": "Change a field",
+			"bulkDescription_one": "Sets one field on the chosen row. It changes only if you may change it.",
+			"bulkDescription_other": "Sets one field on the {{count}} chosen rows. Each row changes only if you may change it.",
+			"bulkField": "Field",
+			"bulkValue": "New value",
+			"bulkClear": "Empty",
+			"bulkChoose": "Choose…",
+			"bulkClearHint": "Leaves the field empty on every chosen row.",
+			"bulkApply_one": "Change {{count}} row",
+			"bulkApply_other": "Change {{count}} rows",
+			"bulkDone_one": "Changed {{count}} row",
+			"bulkDone_other": "Changed {{count}} rows",
+			"bulkFailed": "Nothing changed. Try again.",
+			"bulkResultTitle": "Some rows didn't change",
+			"bulkResult": "{{updated}} changed, {{failed}} not changed. The rows below kept their value:",
+			"bulkNotChanged": "Rows not changed",
+			"selectRow": "Select {{name}}",
+			"col": {
+				"due": "Due",
+				"lines": "Lines",
+				"total": "Total",
+				"status": "Status",
+				"details": "Details",
+				"category": "Category",
+				"picture": "Picture",
+				"flags": "Flags",
+				"items": "Items",
+				"approval": "Approval",
+				"kind": "Kind",
+				"revision": "Revision",
+				"readers": "Readers",
+				"owner": "Owner",
+				"updated": "Updated"
+			}
 		}
 	},
 	"costing": {
@@ -28648,7 +28888,8 @@
 			"settings": "Settings",
 			"label": "Costing sections",
 			"variance": "Price variance",
-			"valuation": "Valuation"
+			"valuation": "Valuation",
+			"billing": "Billing"
 		},
 		"noAccess": {
 			"title": "No costing access",
@@ -28977,7 +29218,11 @@
 			"noRate": "No rate",
 			"emptyTitle": "No price variance",
 			"emptyDescription": "Approved bills in this period were billed at the prices received.",
-			"truncated": "Showing the first 500 lines."
+			"truncated": "Showing the first 500 lines.",
+			"inStock": "On stock still on hand",
+			"used": "On stock already used",
+			"splitHint": "Units still in stock are worked out from their first-in-first-out layers, or else from the stock on hand now (the newest stock counts as still there). Lines without an item count as used.",
+			"splitOf": "{{inStock}} in stock · {{used}} used"
 		},
 		"method": {
 			"average": "Average cost",
@@ -29026,6 +29271,62 @@
 			"category": "Finance",
 			"settingsChanged": "Changed stock value and budget settings",
 			"taxCodesChanged": "Changed a tax code"
+		},
+		"receipt": {
+			"title": "Receipt",
+			"files": "Receipt files",
+			"label": "Receipt (optional)",
+			"hint": "A photo of the receipt or a PDF. Approvers see it with the claim.",
+			"wrongType": "A receipt must be a photo or a PDF.",
+			"uploadFailed": "The expense was submitted, but its receipt didn't upload. Add it from the list.",
+			"open": "Receipt of {{description}}",
+			"button_one": "Receipt",
+			"button_other": "{{count}} receipts",
+			"add": "Add receipt"
+		},
+		"accountCodes": {
+			"title": "Account codes",
+			"description": "The account each kind of cost goes to in your accounting system. Both cost export files write it in their last column, account_code.",
+			"kinds": {
+				"labour": "Labour",
+				"machine": "Machine time",
+				"overhead": "Overhead",
+				"expense": "Expenses",
+				"material": "Material"
+			},
+			"none": "No code",
+			"pattern": "Letters, digits, spaces and . _ : / -, starting with a letter or a digit",
+			"saved": "Account codes saved"
+		},
+		"billing": {
+			"intro": "Turn billable time and expenses into draft invoices. Choose the customer, the projects and the dates, check the preview, then draft. Rows already on an invoice are left out.",
+			"customer": "Customer",
+			"projects": "Projects",
+			"noProjects": "No projects to bill yet.",
+			"split": "Invoices",
+			"splitCustomer": "One invoice for all projects",
+			"splitProject": "One invoice per project",
+			"preview": "Preview",
+			"previewTitle": "What will be billed",
+			"total": "Total before tax",
+			"rows_one": "({{count}} row)",
+			"rows_other": "({{count}} rows)",
+			"draft_one": "Draft {{count}} invoice",
+			"draft_other": "Draft {{count}} invoices",
+			"done_one": "{{count}} draft invoice made",
+			"done_other": "{{count}} draft invoices made",
+			"error": "The billing run didn't work. Try again.",
+			"nothingTitle": "Nothing to bill",
+			"nothingDescription": "These projects have no billable time or expenses in these dates that aren't on an invoice yet.",
+			"madeHint": "Check these drafts and send them:",
+			"salesOffTitle": "Billing needs the Sales app",
+			"salesOffDescription": "Turn on Sales in Customize sidebar under Modules to draft invoices.",
+			"lines": {
+				"time": "{{project}}: time of {{person}}",
+				"timeHours": "{{project}}: time of {{person}}, {{hours}} h",
+				"expense": "{{project}}: {{description}} ({{date}})",
+				"someone": "a former member"
+			}
 		}
 	},
 	"maintenance": {
@@ -29365,7 +29666,9 @@
 			"filterAllPlans": "All plans",
 			"noProcedure": "No procedure written yet.",
 			"dueOn": "Due {{date}}",
-			"search": "Search plans"
+			"search": "Search plans",
+			"usageHours": "{{used}} of {{every}} hours run",
+			"usagePieces": "{{used}} of {{every}} pieces made"
 		},
 		"planForm": {
 			"addTitle": "Add a preventive plan",
@@ -29394,7 +29697,17 @@
 			"saved": "Plan saved",
 			"saveError": "Couldn't save the plan. Try again.",
 			"nextDueDate": "Next due date",
-			"nextDueHint": "Changing it moves the schedule; later dates follow from it."
+			"nextDueHint": "Changing it moves the schedule; later dates follow from it.",
+			"usage": {
+				"label": "Also by use",
+				"none": "Calendar only",
+				"runHours": "Machine run hours",
+				"pieces": "Pieces made",
+				"everyHours": "Every this many hours",
+				"everyPieces": "Every this many pieces",
+				"needsEvery": "Enter how much use makes an order",
+				"hint": "An order is also made once the work center's machine ran this many hours, or this many good and scrapped pieces were reported there, since the last order. Whichever comes first. Needs a work center, or an asset on one."
+			}
 		},
 		"kpis": {
 			"from": "From",
@@ -29788,7 +30101,61 @@
 				"created": "Tool added",
 				"updated": "Tool edited",
 				"statusChanged": "Tool status changed",
-				"deleted": "Tool deleted"
+				"deleted": "Tool deleted",
+				"lifeReset": "Tool life reset",
+				"lifeOverridden": "Tool allowed past its life limit"
+			},
+			"life": {
+				"title": "Tool life",
+				"empty": "No life limit set. Count uses to keep a running total, or set a limit when you edit the tool.",
+				"state": {
+					"due": "Life due",
+					"spent": "At life limit",
+					"overridden": "Past life limit"
+				},
+				"usedOf": "{{used}} of {{limit}} uses",
+				"usedNoLimit": "{{used}} uses counted",
+				"remaining_one": "{{formatted}} use left",
+				"remaining_other": "{{formatted}} uses left",
+				"noticeAt_one": "Notice at {{formatted}} use",
+				"noticeAt_other": "Notice at {{formatted}} uses",
+				"noLimit": "No limit set",
+				"spentHint": "It can't be checked out until it is reground or replaced and its life is reset, or someone allows it past the limit.",
+				"overrideReason": "Allowed past the limit {{when}}: {{reason}}",
+				"count": "Count uses",
+				"reset": "Reset life",
+				"override": "Allow past limit",
+				"limit": "Life limit (uses)",
+				"limitHint": "Optional. A notice goes out at 90% and check-out stops at the limit.",
+				"limitInvalid": "Enter a whole number of uses from 1 to 100,000,000, or leave it empty.",
+				"entry": {
+					"used_one": "{{formatted}} use counted",
+					"used_other": "{{formatted}} uses counted",
+					"corrected_one": "{{formatted}} use taken back",
+					"corrected_other": "{{formatted}} uses taken back",
+					"reset": "Life reset from {{before}} uses",
+					"override": "Allowed past the limit",
+					"after": "{{used}} after",
+					"fromOrder": "From {{number}}",
+					"by": "{{when}} by {{name}}"
+				},
+				"countTitle": "Count uses of {{name}}",
+				"countDescription": "Add the uses or cycles it has had. Reported pieces on a work order it is checked out to are counted on their own.",
+				"uses": "Uses",
+				"usesHint": "A negative number takes back a miscount.",
+				"counted": "Uses counted on {{number}}",
+				"countError": "Couldn't count the uses.",
+				"resetTitle": "Reset the life of {{name}}",
+				"resetDescription": "After regrinding or replacing it, the count starts again from 0. Its {{used}} uses stay in the log.",
+				"resetPlaceholder": "For example: reground, new insert",
+				"wasReset": "Life of {{number}} reset",
+				"resetError": "Couldn't reset the tool life.",
+				"overrideTitle": "Allow {{name}} past its limit",
+				"overrideDescription": "It can be checked out again until its life is reset. The reason is kept in the log and the audit log.",
+				"reason": "Reason",
+				"overridden": "{{number}} can be checked out past its limit",
+				"overrideError": "Couldn't allow the tool past its limit.",
+				"checkOutSpent": "This tool is at its life limit. Reset its life after regrinding or replacing it, or ask someone who edits tools to allow it past the limit."
 			}
 		},
 		"spareParts": {
@@ -29913,7 +30280,8 @@
 			"project": "Project",
 			"asset": "Asset",
 			"inspection_run": "Inspection",
-			"reference": "Reference"
+			"reference": "Reference",
+			"record": "Record"
 		},
 		"referenceKind": {
 			"item": "Item",
@@ -30032,7 +30400,10 @@
 			"noLines": "No affected material is recorded.",
 			"blocks": "Required before closing.",
 			"warns": "You can close anyway after confirming.",
-			"reworkOpen": "A held lot waits for its rework. Mark the rework done first."
+			"reworkOpen": "A held lot waits for its rework. Mark the rework done first.",
+			"stepsOpen": "A decided scrap or return is not carried out in stock yet. Post it from its line first.",
+			"stepsWaiting": "A stock step waits for approval, or a supplier return is not shipped yet.",
+			"stepsNothingLeft": "A decided line has no stock left to post. Confirm the material was handled another way."
 		},
 		"reopen": {
 			"title": "Reopen NCR",
@@ -30084,6 +30455,38 @@
 				"site": "Site it leaves from",
 				"quantity": "Quantity",
 				"returnStart": "Start return"
+			},
+			"carryOut": {
+				"scrapTitle": "Scrap the material",
+				"scrapDescription": "Takes {{line}} out of stock with an adjustment linked to this NCR.",
+				"scrapSubmit": "Scrap",
+				"scrapDone": "Scrapped. The NCR line is carried out.",
+				"returnButton": "Return to customer",
+				"returnTitle": "Return to the customer",
+				"returnDescription": "Ships {{line}} back to the customer, with no invoice, on a shipment linked to this NCR.",
+				"returnSubmit": "Ship back",
+				"returnDone": "Shipped back. The NCR line is carried out.",
+				"from": "Take it from",
+				"quantity": "Quantity",
+				"lot": "Batch or serial number",
+				"customer": "Customer",
+				"tracking": "Tracking number",
+				"nothingLeft": "None of this material is in stock any more.",
+				"scrapped": "Scrapped on",
+				"scrapWaiting": "Scrap waits for approval:",
+				"returned": "Shipped back on",
+				"returnWaiting": "Shipment not posted yet:",
+				"supplierShipped": "Returned to the supplier on",
+				"supplierWaiting": "Supplier return not shipped yet:"
+			},
+			"split": {
+				"action": "Split {{line}}",
+				"title": "Split this line",
+				"quantity": "Quantity to move to a new line",
+				"hint": "Above zero and below {{quantity}}. Each part then gets its own disposition.",
+				"result": "{{part}} moves to a new line; this line keeps {{rest}}.",
+				"submit": "Split",
+				"done": "Line split"
 			}
 		},
 		"actions": {
@@ -30127,7 +30530,14 @@
 			"hidden": "Something you can't see",
 			"missing": "No longer available",
 			"addAction": "Add link",
-			"addTitle": "Add a link"
+			"addTitle": "Add a link",
+			"recordKind": "Kind",
+			"recordSearch": "Find it",
+			"recordSearchPlaceholder": "Number or name",
+			"recordResults": "Matching records",
+			"recordSearching": "Searching…",
+			"recordNone": "Nothing found of this kind.",
+			"recordHidden": "{{kind}} you can't see"
 		},
 		"gauges": {
 			"search": "Search gauges",
@@ -30186,7 +30596,8 @@
 			"retiredDescription": "It can't be used for inspections. Bring it back into use from its page in Assets and locations.",
 			"location": "Location",
 			"dueTask": "Calibration task",
-			"files": "Certificates and files"
+			"files": "Certificates and files",
+			"type": "Type"
 		},
 		"calibration": {
 			"title": "Record calibration",
@@ -30236,7 +30647,29 @@
 			"weekOf": "Week of {{date}}",
 			"inspectionsDetail": "{{failed}} of {{completed}} failed",
 			"uncontained": "Not contained",
-			"overdueActions": "Actions overdue"
+			"overdueActions": "Actions overdue",
+			"from": "From",
+			"to": "To",
+			"allTime": "All time",
+			"bySupplier": "Open NCRs by supplier",
+			"periodOpened": "Opened in the period",
+			"periodClosed": "Closed in the period",
+			"periodSummary": "In this period: {{opened}} opened, {{closed}} closed.",
+			"openNowHint": "Pick days to count the NCRs opened in them instead of the ones open now.",
+			"recent": "Recently opened",
+			"recentEmpty": "No NCRs yet.",
+			"mine": "Assigned to me",
+			"mineEmpty": "No open NCRs are assigned to you.",
+			"csv": {
+				"download": "Download CSV",
+				"section": "Section",
+				"label": "Name",
+				"figures": "Figures"
+			},
+			"periodByType": "NCRs opened by type",
+			"periodBySeverity": "NCRs opened by severity",
+			"periodBySource": "NCRs opened by source",
+			"periodBySupplier": "NCRs opened by supplier"
 		},
 		"settings": {
 			"gaugeGate": "Out-of-calibration gauges",
@@ -30369,7 +30802,14 @@
 			"reworkDone": "marked a rework done",
 			"reworkDoneNamed": "marked the rework of {{name}} done",
 			"reworkReopened": "reopened a rework",
-			"reworkReopenedNamed": "reopened the rework of {{name}}"
+			"reworkReopenedNamed": "reopened the rework of {{name}}",
+			"carriedOut": "Carried out a decision in stock ({{number}})",
+			"carriedOutNamed": "Carried out the decision on {{name}} in stock ({{number}})",
+			"changeRequestStarted": "Started change request {{number}}",
+			"lineSplit": "split affected material",
+			"lineSplitNamed": "split affected material: {{name}}",
+			"studyAdded": "started a gauge R&R study",
+			"studyRemoved": "deleted a gauge R&R study"
 		},
 		"report": {
 			"title": "Nonconformance report",
@@ -30382,7 +30822,8 @@
 			"decidedBy": "Decided by",
 			"action": "Action",
 			"noActions": "No actions.",
-			"download": "Download report (PDF)"
+			"download": "Download report (PDF)",
+			"withNote": "Report with a note…"
 		},
 		"templates": {
 			"title": "NCR templates",
@@ -30400,7 +30841,33 @@
 			"editNamed": "Edit {{name}}",
 			"deleteNamed": "Delete {{name}}",
 			"use": "Template",
-			"none": "No template"
+			"none": "No template",
+			"steps": {
+				"actions": "Actions",
+				"actionsHint": "A new NCR opens these as sub-tasks, in this order.",
+				"kind": "Action kind",
+				"title": "What to do",
+				"dueIn": "Due after",
+				"days": "days (leave empty for no due date)",
+				"addAction": "Add action",
+				"up": "Move {{name}} up",
+				"down": "Move {{name}} down",
+				"remove": "Remove {{name}}",
+				"reviewers": "Reviewers",
+				"reviewersHint": "They are asked to approve each new NCR's task. The person who opens the NCR, and anyone who can't change tasks in its project, is left out.",
+				"search": "Search people",
+				"position": "#{{position}}",
+				"ordered": "Reviewers decide one after another, in the order picked",
+				"actionCount_one": "{{count}} action",
+				"actionCount_other": "{{count}} actions",
+				"reviewerCount_one": "{{count}} reviewer",
+				"reviewerCount_other": "{{count}} reviewers",
+				"fromTemplate": "The template opens these actions as sub-tasks:",
+				"dueAfter_one": "due after {{count}} day",
+				"dueAfter_other": "due after {{count}} days",
+				"reviewersAsked_one": "The template asks {{count}} reviewer to approve this NCR.",
+				"reviewersAsked_other": "The template asks {{count}} reviewers to approve this NCR."
+			}
 		},
 		"inspection": {
 			"view": "Show",
@@ -30513,7 +30980,6 @@
 			},
 			"fields": {
 				"name": "Name",
-				"description": "Description",
 				"usage": "Stage",
 				"item": "Item",
 				"itemOptional": "Item (optional)",
@@ -30560,7 +31026,9 @@
 				"choices": "A choice characteristic needs choices and at least one accepted choice.",
 				"frequency": "Say every how many lots (2 or more).",
 				"count": "Take at least one piece.",
-				"percent": "The percentage must be above 0 and at most 100."
+				"percent": "The percentage must be above 0 and at most 100.",
+				"parameterName": "Each parameter needs a name.",
+				"parameterNames": "Each parameter needs a different name."
 			},
 			"toast": {
 				"created": "Plan created",
@@ -30570,7 +31038,19 @@
 				"archive": "Plan archived",
 				"deleted": "Plan deleted"
 			},
-			"deleteDescription": "The draft and its checks are deleted for everyone. This can't be undone."
+			"deleteDescription": "The draft and its checks are deleted for everyone. This can't be undone.",
+			"guide": {
+				"instructions": "Instructions",
+				"instructionsHint": "For the inspector. Markdown works: headings, lists, bold, tables and links.",
+				"parameters": "Parameters",
+				"parametersHint": "Fixed settings the inspection runs with, such as a CMM program or a test temperature.",
+				"namePlaceholder": "Name",
+				"valuePlaceholder": "Value",
+				"parameterName": "Parameter {{n}} name",
+				"parameterValue": "Parameter {{n}} value",
+				"removeParameter": "Remove parameter {{n}}",
+				"addParameter": "Add parameter"
+			}
 		},
 		"lots": {
 			"back": "Inspections",
@@ -30729,7 +31209,33 @@
 				"approved": "approved the decision",
 				"sentBack": "sent it back for more readings",
 				"cancelled": "cancelled the lot",
-				"issueOpened": "opened an NCR"
+				"issueOpened": "opened an NCR",
+				"sampleLabelled": "named sample {{sample}} {{label}}",
+				"sampleUnlabelled": "cleared the label of sample {{sample}}"
+			},
+			"partial": {
+				"toggle": "Accept only part of the lot",
+				"accepted": "Accepted quantity",
+				"hint": "Enter more than 0 and less than the lot size ({{size}}).",
+				"rest": "{{rejected}} of {{size}} will be rejected.",
+				"needsNote": "Add a note that says why the rest is rejected.",
+				"accept": "Accept part",
+				"outcome": "{{accepted}} of {{size}} accepted, {{rejected}} rejected"
+			},
+			"passAll": {
+				"action_one": "Pass {{count}} empty cell",
+				"action_other": "Pass {{count}} empty cells",
+				"hint": "Sets every pass/fail cell that has no result yet to Pass. Nothing is saved until you select Save readings.",
+				"done_one": "{{count}} cell set to Pass. Save the readings to keep it.",
+				"done_other": "{{count}} cells set to Pass. Save the readings to keep them."
+			},
+			"scan": {
+				"title": "Scan a sample",
+				"label": "Scan a piece",
+				"placeholder": "Serial number or label",
+				"submit": "Add sample",
+				"again": "{{label}} is sample {{sample}} already.",
+				"pieceLabel": "Piece:"
 			}
 		},
 		"scar": {
@@ -30970,13 +31476,48 @@
 				"revisionEffective": "put a revision in force",
 				"revisionDeleted": "deleted a draft revision",
 				"retired": "retired this document",
-				"readersChanged": "changed the readers"
+				"readersChanged": "changed the readers",
+				"periodicReview": "recorded a periodic review",
+				"copied": "made this as a copy of {{number}}"
 			},
 			"ownRevision": "You started this revision, changed it or sent it for review, so someone else must approve it.",
 			"audit": {
 				"target": "Controlled document"
 			},
-			"formerReader": "No longer asked to read"
+			"formerReader": "No longer asked to read",
+			"review": {
+				"interval": "Periodic review",
+				"none": "None",
+				"every_one": "Every month",
+				"every_other": "Every {{count}} months",
+				"next": "Next review",
+				"last": "Last reviewed",
+				"lastBy": "{{date}} by {{name}}",
+				"dueBadge": "Review due",
+				"filter": "Review due",
+				"dueTitle": "Periodic review due",
+				"dueDescription": "This document was due for review on {{date}}. Check that the revision in force is still right. If it needs changes, start a new revision; if not, record the review.",
+				"action": "Record a review",
+				"dialogTitle": "Review {{number}}",
+				"dialogDescription": "Confirm that revision {{revision}} is still right. The next review falls one interval from today.",
+				"note": "What you checked (optional)",
+				"submit": "Record review",
+				"saved": "Review recorded"
+			},
+			"copy": {
+				"action": "Copy document",
+				"title": "Copy this document",
+				"description": "The copy is a new draft with its own number, the same kind and review interval, and you as owner. Revisions, readers and links stay with this one.",
+				"defaultTitle": "{{title}} (copy)",
+				"ownPage": "Give the copy its own page",
+				"ownPageHint": "A copy of the page {{page}} is made next to it, so the two texts can change apart.",
+				"samePageHint": "The copy uses the same page as this document until you choose another.",
+				"fileHint": "The file that holds the text isn't copied. Add it to the copy and use it as the text.",
+				"noTextHint": "The copy starts without text. Choose a page for it once it's made.",
+				"submit": "Make copy",
+				"done": "{{number}} made",
+				"error": "Couldn't copy the document."
+			}
 		},
 		"risks": {
 			"search": "Search risks",
@@ -30987,7 +31528,8 @@
 				"active": "Not closed",
 				"overdue": "Review overdue",
 				"allStatuses": "All statuses",
-				"allBands": "All levels"
+				"allBands": "All levels",
+				"allTypes": "All types"
 			},
 			"new": "New risk",
 			"create": "Create risk",
@@ -30999,7 +31541,9 @@
 				"severity": "Severity",
 				"status": "Status",
 				"reviewDate": "Review on",
-				"about": "About"
+				"about": "About",
+				"type": "Type",
+				"benefit": "Benefit"
 			},
 			"statuses": {
 				"open": "Open",
@@ -31046,6 +31590,18 @@
 			"deleteDescription": "The risk is deleted. Its tasks stay. This can't be undone.",
 			"audit": {
 				"target": "Risk"
+			},
+			"typeFilter": "Type",
+			"types": {
+				"risk": "Risk",
+				"opportunity": "Opportunity"
+			},
+			"benefits": {
+				"one": "Slight",
+				"two": "Minor",
+				"three": "Moderate",
+				"four": "Large",
+				"five": "Very large"
 			}
 		},
 		"fmea": {
@@ -31455,6 +32011,190 @@
 				"addedToPlan": "added the balloons to {{plan}}",
 				"planUndone": "took the balloons out of {{plan}} again"
 			}
+		},
+		"changeRequests": {
+			"title": "Change requests",
+			"start": "Start change request",
+			"empty": "No change request started from this NCR.",
+			"dialogTitle": "Start a change request",
+			"dialogDescription": "Raises a change request in draft. It is linked to this NCR both ways.",
+			"titleLabel": "Title",
+			"reason": "Why the change is needed",
+			"items": "Items to change",
+			"itemsHint": "Items on this NCR's lines. Each is added as a revision change.",
+			"submit": "Start change request",
+			"started": "{{number}} started"
+		},
+		"recordType": {
+			"work_order": "Work order",
+			"work_order_operation": "Operation",
+			"purchase_order": "Purchase order",
+			"sales_order": "Sales order",
+			"inventory_document": "Stock document",
+			"customer": "Customer",
+			"supplier": "Supplier",
+			"supplier_return": "Supplier return",
+			"service_return": "Customer return",
+			"item": "Item",
+			"inventory_lot": "Batch or serial"
+		},
+		"recordNcrs": {
+			"title": "NCRs",
+			"empty": "No NCR names this record.",
+			"open": "Open NCR"
+		},
+		"gaugePdf": {
+			"title": "Calibration summary",
+			"download": "Calibration summary (PDF)",
+			"intervalDays_one": "{{count}} day",
+			"intervalDays_other": "{{count}} days",
+			"performedBy": "Calibrated by",
+			"conditions": "Conditions"
+		},
+		"recordRisks": {
+			"title": "Risks",
+			"add": "Add risk",
+			"empty": "No open risks.",
+			"reviewOverdue": "Review overdue",
+			"topRpn": "Highest RPN {{rpn}}",
+			"fmeaEmpty": "No failure modes yet"
+		},
+		"calibrations": {
+			"show": "Show",
+			"title": "Calibration records",
+			"search": "Search calibration records",
+			"allResults": "All results",
+			"from": "From",
+			"to": "To",
+			"emptyTitle": "No calibrations recorded yet",
+			"emptyFilteredTitle": "No calibration records match",
+			"emptyDescription": "Calibrations recorded on any gauge list here, newest first."
+		},
+		"msa": {
+			"title": "Gauge R&R studies",
+			"empty": "No gauge R&R study yet. A study shows how much of what you measure comes from the gauge and the people using it.",
+			"newStudy": "New study",
+			"newTitle": "New gauge R&R study",
+			"newDescription": "Every operator measures every part the same number of times, in random order and without seeing the earlier readings.",
+			"editSetup": "Edit setup",
+			"editTitle": "Edit the study setup",
+			"editDescription": "Fewer operators, parts or trials drops the readings that no longer fit.",
+			"name": "Name",
+			"namePlaceholder": "For example: Yearly study 2026",
+			"methodLabel": "Method",
+			"method": {
+				"anova": "ANOVA",
+				"average_range": "Average and range"
+			},
+			"methodHint": {
+				"anova": "Works for any size and shows the operator-by-part interaction.",
+				"average_range": "The hand method: 2 or 3 operators, 2 or 3 trials and 2 to 10 parts."
+			},
+			"averageRangeSize": "The average and range method takes 2 or 3 operators, 2 or 3 trials and 2 to 10 parts. Choose ANOVA for this size.",
+			"studiedOn": "Day",
+			"operators": "Operators",
+			"operatorsHint": "Who measures. Each needs a different name.",
+			"operatorsDuplicate": "Each operator needs a different name.",
+			"operatorPlaceholder": "Operator {{n}}",
+			"addOperator": "Add operator",
+			"removeOperator": "Remove {{name}}",
+			"parts": "Parts",
+			"trials": "Trials",
+			"size": "Size",
+			"sizeValue": "{{operators}} × {{parts}} × {{trials}}",
+			"sizeLong": "{{operators}} operators, {{parts}} parts, {{trials}} trials",
+			"unit": "Unit",
+			"tolerance": "Tolerance",
+			"toleranceHint": "Optional. The whole band, upper minus lower limit; gives % of tolerance.",
+			"note": "Note",
+			"start": "Start study",
+			"started": "Study started",
+			"saved": "Study saved",
+			"saveError": "Couldn't save the study.",
+			"delete": "Delete study",
+			"deleteDescription": "Its readings and results are deleted. The gauge and its calibrations stay.",
+			"deleted": "Study deleted",
+			"deleteError": "Couldn't delete the study.",
+			"back": "Back to the gauge",
+			"missingTitle": "Study not found",
+			"missingDescription": "It may have been deleted, or it belongs to another gauge.",
+			"loadError": "Couldn't load the studies.",
+			"readings": "Readings",
+			"readingsHint": "Enter moves down to the next part, Ctrl+Enter saves. Results appear once every reading is in.",
+			"filled": "{{filled}} of {{total}} readings",
+			"part": "Part",
+			"partN": "Part {{n}}",
+			"trialN": "Trial {{n}}",
+			"readingLabel": "{{operator}}, part {{part}}, trial {{trial}}",
+			"saveReadings": "Save readings",
+			"readingsSaved": "Readings saved",
+			"unsaved": "Unsaved changes",
+			"results": "Results",
+			"resultsPending": "Results appear once all {{total}} readings are in.",
+			"source": "Source",
+			"sd": "Std dev",
+			"percentStudy": "% study var.",
+			"percentTolerance": "% tolerance",
+			"contribution": "% contribution",
+			"component": {
+				"repeatability": "Repeatability (EV)",
+				"reproducibility": "Reproducibility (AV)",
+				"interaction": "Operator × part",
+				"grr": "Gauge R&R",
+				"partVariation": "Part variation",
+				"totalVariation": "Total variation"
+			},
+			"grr": "%GRR",
+			"grrOfTolerance": "Gauge R&R is {{percent}} % of the tolerance",
+			"grrOfStudy": "Gauge R&R is {{percent}} % of the study variation",
+			"ndc": "ndc",
+			"ndcLong": "{{count}} distinct categories",
+			"ndcHint": "5 or more is recommended.",
+			"verdictLabel": "Verdict",
+			"verdict": {
+				"acceptable": "Acceptable",
+				"marginal": "Marginal",
+				"unacceptable": "Not acceptable"
+			},
+			"verdictHint": "Under 10 % is acceptable. 10 to 30 % may do, depending on what the gauge is used for. Over 30 % needs a better gauge or method.",
+			"noVerdict": "Every reading is the same, so there is nothing to compare.",
+			"byOperator": "By operator",
+			"operator": "Operator",
+			"average": "Average",
+			"averageRange": "Average range",
+			"anova": "ANOVA table",
+			"anovaSource": {
+				"parts": "Parts",
+				"operators": "Operators",
+				"interaction": "Operator × part",
+				"repeatability": "Repeatability",
+				"total": "Total"
+			},
+			"df": "DF",
+			"ss": "SS",
+			"ms": "MS",
+			"f": "F",
+			"p": "p",
+			"pooled": "The operator-by-part interaction is not significant (p above 0.05), so it is pooled into repeatability.",
+			"notPooled": "The operator-by-part interaction is significant (p at or below 0.05) and counts in reproducibility.",
+			"updatedBy": "Updated {{when}} by {{name}}",
+			"properties": "Properties",
+			"save": "Save",
+			"deleteTitle": "Delete {{name}}?",
+			"retry": "Try again"
+		},
+		"gaugeTypes": {
+			"title": "Gauge types",
+			"description": "Kinds of gauge, for example Caliper, Micrometer or CMM. Each gauge can have one, and inspection plans suggest them for characteristics. Archived types stay on their gauges.",
+			"empty": "No gauge types yet.",
+			"name": "Gauge type name",
+			"namePlaceholder": "New gauge type",
+			"add": "Add gauge type",
+			"used_one": "{{count}} gauge",
+			"used_other": "{{count}} gauges",
+			"none": "No type",
+			"filter": "Type",
+			"all": "All types"
 		}
 	},
 	"pdf": {
@@ -31562,7 +32302,14 @@
 			},
 			"preparing": "Preparing the PDF…",
 			"error": "The PDF couldn't be made. Try again.",
-			"forbidden": "You don't have access to this document."
+			"forbidden": "You don't have access to this document.",
+			"note": {
+				"title": "Print with a note",
+				"description": "The note prints at the top of this copy only. It isn't saved on the record.",
+				"label": "Note",
+				"placeholder": "For example: Rush order, ship by Friday.",
+				"cancel": "Cancel"
+			}
 		},
 		"signatures": {
 			"title": "Electronic signatures",
@@ -31571,7 +32318,8 @@
 				"approved": "Approved",
 				"reviewed": "Reviewed",
 				"released": "Released"
-			}
+			},
+			"passkey": "Passkey"
 		},
 		"sample": {
 			"defaultTitle": "Sample document",
@@ -31581,6 +32329,9 @@
 			"text": "This sample shows how your documents look with this layout. The preview uses your newest record when there is one.",
 			"item": "Item",
 			"quantity": "Quantity"
+		},
+		"note": {
+			"title": "Note"
 		}
 	},
 	"approvalPolicies": {
@@ -31604,7 +32355,7 @@
 		},
 		"recordTypeDescriptions": {
 			"change_request": "Asked when a change request is submitted for review. It can't be approved, and so can't be released, until the approvers agree.",
-			"purchase_order": "Asked when an order is submitted. It can't be released until the approvers agree. Amounts count in your workspace's currency.",
+			"purchase_order": "Asked when an order is submitted. It can't be released until the approvers agree. Amounts are compared with the order's total in its own currency; a policy with a currency covers only orders in that currency.",
 			"supplier": "Asked when a supplier is submitted for approval. While this is on, nobody approves a supplier by hand."
 		},
 		"moduleOff": "This module is off, so these policies don't apply until it's turned on in Customize sidebar.",
@@ -31624,7 +32375,8 @@
 			"delete": "Delete",
 			"turnOn": "Turn on",
 			"turnOff": "Turn off",
-			"toggled": "Policy updated"
+			"toggled": "Policy updated",
+			"group": "Group:"
 		},
 		"form": {
 			"createTitle": "New approval policy",
@@ -31653,7 +32405,9 @@
 			"cancel": "Cancel",
 			"created": "Policy created",
 			"saved": "Policy saved",
-			"saveError": "The policy couldn't be saved."
+			"saveError": "The policy couldn't be saved.",
+			"groups": "Groups",
+			"groupsHint": "Everyone in these groups is asked after the people named above. Any one of them can approve; nobody approves their own record."
 		},
 		"delete": {
 			"title": "Delete this policy?",
@@ -31719,6 +32473,18 @@
 			"people": {
 				"title": "Welcome to People",
 				"description": "Record who can do what, when they work and when they are away, and sign off hours by the week."
+			},
+			"planning": {
+				"title": "Welcome to Planning",
+				"description": "See what to make and buy, and when, from demand, stock and lead times. Planning only suggests: you create the orders."
+			},
+			"training": {
+				"title": "Welcome to Training",
+				"description": "Write courses from your pages, add a short quiz, and give them to people, departments or everyone with a skill."
+			},
+			"configurator": {
+				"title": "Welcome to the Configurator",
+				"description": "Sell items in variants with questions and rules, describe materials, and track the substances your items declare."
 			}
 		},
 		"dismiss": "Hide this intro",
@@ -31788,6 +32554,20 @@
 				"firstProfile": "Complete a person's profile",
 				"firstSkill": "Add a skill",
 				"firstShift": "Set up a shift"
+			},
+			"planning": {
+				"settings": "Check the planning settings",
+				"itemPlanning": "Set how an item is planned, on its page",
+				"firstRun": "Run planning"
+			},
+			"training": {
+				"firstCourse": "Write a course",
+				"firstAssignment": "Give a course to someone"
+			},
+			"configurator": {
+				"firstFamily": "Make an item configurable",
+				"materialProperty": "Add a material property",
+				"substance": "Add a substance"
 			}
 		},
 		"done": "Done",
@@ -31982,9 +32762,48 @@
 				"part_number_ambiguous_other": "{{count}} items of this supplier have the part number {{value}}; give the item_number",
 				"operation_unknown": "This method has no operation called \"{{value}}\"",
 				"method_refused": "{{reason}}",
-				"warning_on_page": "{{reason}} Add this line on the item's page to accept the warning"
+				"warning_on_page": "{{reason}} Add this line on the item's page to accept the warning",
+				"order_rows_disagree": "Order {{order}} has something else here in its first row; the rows of one order must agree",
+				"order_refused": "Order {{order}}: {{reason}}",
+				"name_ambiguous": "More than one is called \"{{value}}\"; use the number",
+				"price_hidden": "Your role can't see prices, so it can't set them",
+				"project_needed": "Choose a project for new work orders in the Production settings first"
 			},
-			"template": "Download a template"
+			"template": "Download a template",
+			"orders": {
+				"button": "Import open orders",
+				"summary": "{{create}} orders to add, {{skip}} imported before.",
+				"becomes_one": "{{source}} becomes {{number}} (1 line)",
+				"becomes_other": "{{source}} becomes {{number}} ({{count}} lines)",
+				"importedAs": "{{source}} was imported before as {{number}}; it is skipped",
+				"more_one": "and 1 more",
+				"more_other": "and {{count}} more",
+				"sales": {
+					"title": "Import open sales orders",
+					"description": "One row per line still to ship. Rows with the same order number are one order; its customer and dates come from its first row. Orders arrive as drafts for you to check and confirm. An order number you imported before is skipped."
+				},
+				"purchase": {
+					"title": "Import open purchase orders",
+					"description": "One row per line still to receive. Rows with the same order number are one order; its supplier and dates come from its first row. Orders arrive as drafts for you to check and release. An order number you imported before is skipped."
+				},
+				"work": {
+					"title": "Import open work orders",
+					"description": "One row per order, with the quantity still to make. Each order arrives as a draft with the item's active method, and its task goes to the project for new orders in the Production settings. An order number you imported before is skipped."
+				}
+			},
+			"missing": {
+				"title": "Not in this workspace yet",
+				"kinds": {
+					"category": "Categories",
+					"unit": "Units",
+					"customer": "Customers",
+					"supplier": "Suppliers"
+				},
+				"more_one": "and 1 more",
+				"more_other": "and {{count}} more",
+				"create": "Create them while importing. New customers and suppliers get the next number; fill in their details on their own page later.",
+				"notAllowed": "Your role can't create these, so their rows can't be imported: {{kinds}}"
+			}
 		}
 	},
 	"glossary": {
@@ -32005,7 +32824,10 @@
 			"scheduling": "Scheduling",
 			"sales": "Sales",
 			"service": "Service",
-			"people": "People"
+			"people": "People",
+			"planning": "Planning",
+			"training": "Training",
+			"configurator": "Configurator"
 		},
 		"terms": {
 			"ncr": {
@@ -32299,6 +33121,42 @@
 			"needBy": {
 				"term": "Need-by date",
 				"definition": "The day a step must be finished so the next one can start on time."
+			},
+			"plannedOrder": {
+				"term": "Planned order",
+				"definition": "A suggestion from a planning run to make or buy an item. It becomes a real order only when someone creates it."
+			},
+			"safetyStock": {
+				"term": "Safety stock",
+				"definition": "Stock kept for surprises. Planning suggests orders so stock stays above it."
+			},
+			"timeFence": {
+				"term": "Time fence",
+				"definition": "The days just ahead in which a planning run leaves planned orders alone, so the near plan stays steady."
+			},
+			"trainingCourse": {
+				"term": "Course",
+				"definition": "Pages to read, and an optional quiz, that teach one thing. Passing can grant a skill."
+			},
+			"trainingAssignment": {
+				"term": "Assignment",
+				"definition": "A course given to a person, a department or everyone with a skill, with an optional due date."
+			},
+			"passMark": {
+				"term": "Pass mark",
+				"definition": "The share of quiz questions, in percent, a person must get right to pass a course."
+			},
+			"configurableItem": {
+				"term": "Configurable item",
+				"definition": "An item sold in variants: questions the customer answers and rules that pick its parts, operations and price."
+			},
+			"materialProperty": {
+				"term": "Material property",
+				"definition": "A substance, form, grade, finish or dimension used to describe what an item is made of."
+			},
+			"complianceSubstance": {
+				"term": "Substance",
+				"definition": "A listed substance under a regulation such as RoHS or REACH, which items declare whether they contain."
 			}
 		}
 	},
@@ -32655,7 +33513,9 @@
 			"cancel": "Cancel",
 			"save": "Save",
 			"edit": "Edit",
-			"delete": "Delete"
+			"delete": "Delete",
+			"createChange": "Create change request",
+			"requestQuote": "Request a quote"
 		},
 		"confirmDelete": {
 			"title": "Delete {{name}}?"
@@ -32913,7 +33773,8 @@
 			"methodCreated": "added a method version",
 			"methodActivated": "activated a method version",
 			"methodDeleted": "deleted a method draft",
-			"stockSettingsChanged": "changed the stock planning at {{site}}: {{changes}}"
+			"stockSettingsChanged": "changed the stock planning at {{site}}: {{changes}}",
+			"renumbered": "renumbered it from {{from}} to {{to}}"
 		},
 		"supersession": {
 			"title": "Replaced by",
@@ -32940,6 +33801,14 @@
 				"prefer_new": "Switch right away",
 				"stock_only": "Old item only from stock",
 				"no_stock": "Discontinued, no replacement"
+			},
+			"predecessor": {
+				"action": "Add replaced item",
+				"title": "Add an item this replaces",
+				"description": "Pick the older item that {{number}} replaces. The older item's page then shows {{number}} as what supersedes it.",
+				"item": "Replaced item",
+				"replacesHint": "An item that already has a successor gets this one instead.",
+				"saved": "{{number}} is now replaced by this item"
 			}
 		},
 		"problems": {
@@ -33076,6 +33945,33 @@
 				"noModel": "This version has no 3D model.",
 				"failed": "One of the models couldn't be shown, so the two can't be compared."
 			}
+		},
+		"quality": {
+			"title": "Quality",
+			"controlPlan": "Control plan",
+			"plans": "Inspection plans",
+			"noPlans": "No inspection plan for this item yet.",
+			"planRevision": "Revision {{revision}}",
+			"openIssues": "Open NCRs",
+			"noIssues": "No open NCRs.",
+			"moreIssues": "More open NCRs are in Quality."
+		},
+		"quoteRequest": {
+			"title": "Request a quote",
+			"description": "A request for quote with this item on it. You check it and send it to suppliers next.",
+			"defaultTitle": "Quote for {{number}} {{name}}",
+			"quantity": "Quantity ({{unit}})",
+			"askSuppliers_one": "Ask the supplier that sells this item",
+			"askSuppliers_other": "Ask the {{count}} suppliers that sell this item"
+		},
+		"renumber": {
+			"action": "Renumber",
+			"title": "Renumber {{number}}",
+			"description": "Every revision takes the new number. Orders, stock and methods follow; papers already printed keep the old number.",
+			"number": "New number",
+			"submit": "Renumber",
+			"done": "The item is now {{number}}",
+			"taken": "Another item of this kind already uses {{number}}."
 		}
 	},
 	"workspaceBackup": {
@@ -33168,7 +34064,7 @@
 	"workspaceRules": {
 		"title": "Automation",
 		"pageTitle": "Workspace automation",
-		"subtitle": "Rules that react to app records across the workspace: NCRs, inspections, maintenance orders, work orders, lots, items and change requests. Project rules stay in each project's workflow settings.",
+		"subtitle": "Rules that react to records in your workspace's apps, such as NCRs, work orders, purchase orders and sales orders. Project rules stay in each project's workflow settings.",
 		"newRule": "New rule",
 		"noAccess": "You need permission to manage workspace settings to see these rules.",
 		"summary_one": "When {{trigger}} · {{count}} action",
@@ -33231,7 +34127,17 @@
 			"maintenance_order_down": "a maintenance order reports equipment down",
 			"maintenance_order_completed": "a maintenance order is completed",
 			"item_method_activated": "an item method is activated",
-			"change_request_released": "a change request is released"
+			"change_request_released": "a change request is released",
+			"purchase_order_released": "a purchase order is released",
+			"purchase_order_confirmed": "a supplier confirms a purchase order",
+			"purchase_order_received": "a purchase order is fully received",
+			"supplier_bill_created": "a supplier bill is entered",
+			"supplier_bill_approved": "a supplier bill is approved",
+			"stock_document_posted": "a stock document is posted",
+			"stock_below_minimum": "an item falls below its minimum stock",
+			"inspection_lot_accepted": "an inspection lot is accepted",
+			"inspection_lot_rejected": "an inspection lot is rejected",
+			"sales_invoice_overdue": "an invoice becomes overdue"
 		},
 		"actions": {
 			"create_task": "Create a task",
@@ -33239,7 +34145,9 @@
 			"set_task_priority": "Set the record's task priority",
 			"set_task_due_date": "Set the record's task due date",
 			"set_task_status": "Move the record's task to a column",
-			"assign_task": "Assign the record's task"
+			"assign_task": "Assign the record's task",
+			"post_to_chat": "Post to a chat",
+			"send_webhook": "Send to a webhook"
 		},
 		"priorities": {
 			"no-priority": "No priority",
@@ -33273,7 +34181,13 @@
 			"RULE_UNREADABLE": "The rule no longer fits. Open it, set its steps again and save.",
 			"FLOW_CHANGED": "The rule's steps changed while the run waited.",
 			"APP_OFF": "The record's app is off.",
-			"CONDITION_FAILED": "The condition could not be checked, so the No path ran."
+			"CONDITION_FAILED": "The condition could not be checked, so the No path ran.",
+			"CHAT_NOT_FOUND": "The chat integration is gone. Choose another chat.",
+			"CHAT_OFF": "The chat integration is turned off.",
+			"CHAT_NOT_CONFIGURED": "The chat integration isn't set up completely.",
+			"CHAT_SEND_FAILED": "The chat didn't take the message. Check the integration.",
+			"WEBHOOK_NOT_FOUND": "The webhook is gone. Choose another webhook.",
+			"WEBHOOK_OFF": "The webhook is turned off."
 		},
 		"editor": {
 			"name": "Rule name",
@@ -33305,7 +34219,22 @@
 			"noTaskWarning": "Records of this trigger have no task, so this action does nothing.",
 			"variables": "Titles and messages may use {{variables}}.",
 			"save": "Save rule",
-			"assignees": "Assign to"
+			"assignees": "Assign to",
+			"chat": "Chat",
+			"chooseChat": "Choose a chat",
+			"noChats": "No chat is connected yet. Connect Slack, Discord, Mattermost or Telegram in a project's Integrations settings.",
+			"chatHint": "Posts one line to the chat. It shows the record's number and title, never an amount.",
+			"webhook": "Webhook",
+			"chooseWebhook": "Choose a webhook",
+			"noWebhooks": "No webhook yet. Add one in Settings → Webhooks.",
+			"webhookHint": "Sends the record's type, number and title as the event automation.rule_fired, signed with the webhook's secret. Never an amount.",
+			"outboundPlaceholder": "Message (optional), for example {{record.number}} needs a look",
+			"chatTypes": {
+				"slack": "Slack",
+				"discord": "Discord",
+				"mattermost": "Mattermost",
+				"telegram": "Telegram"
+			}
 		},
 		"canvasSummary_one": "When {{trigger}} · {{count}} step on the canvas",
 		"canvasSummary_other": "When {{trigger}} · {{count}} steps on the canvas",
@@ -33405,6 +34334,49 @@
 				"name": "When a skill runs out soon, tell the training lead",
 				"description": "Sends a notice when a person's skill is about to expire."
 			}
+		},
+		"test": {
+			"title": "Try it on a record",
+			"hint": "Enter a record's number to see what this rule would do with it. Nothing is changed or sent.",
+			"incomplete": "Finish the rule to try it.",
+			"record": "Record number",
+			"recordPlaceholder": "For example PO-00012",
+			"run": "Try it",
+			"error": "The rule couldn't be tried. Try again.",
+			"recordFound": "For {{record}}:",
+			"noSteps": "The rule would run, but no step would act.",
+			"nothingChanged": "Only a try: nothing was changed or sent.",
+			"preview": "“{{text}}”",
+			"waitMinutes_one": "{{count}} minute, then the steps below",
+			"waitMinutes_other": "{{count}} minutes, then the steps below",
+			"status": {
+				"would_run": "Would run",
+				"would_fail": "Would fail",
+				"yes": "Yes",
+				"no": "No",
+				"waiting": "Would wait"
+			},
+			"blocked": {
+				"RECORD_NOT_FOUND": "No such record of this trigger's type that you can open.",
+				"APP_OFF": "The record's app is off, so the rule wouldn't run.",
+				"TRIGGER_FILTER": "The trigger's project filter leaves this record out, so the rule wouldn't run."
+			}
+		},
+		"versions": {
+			"open": "Versions of {{name}}",
+			"title": "Versions of {{name}}",
+			"hint": "Each save that changed the rule's name, trigger or actions is kept, newest first, up to 20. Bringing one back saves it as the rule now, acting for you.",
+			"label": "Version {{version}}",
+			"current": "current",
+			"savedBy": "Saved by {{name}} {{time}}",
+			"someone": "a former member",
+			"restore": "Bring back",
+			"restoreLabel": "Bring back version {{version}}",
+			"restored": "Version {{version}} is the rule again",
+			"restoreError": "That version couldn't be brought back",
+			"outdated": "Saved with a trigger or action rules no longer have; it can't be brought back.",
+			"empty": "No versions yet. The next save keeps one.",
+			"loadError": "Versions couldn't be loaded"
 		}
 	},
 	"changeRequests": {
@@ -33561,6 +34533,23 @@
 				"task": "On a task",
 				"inspection": "In an inspection checklist",
 				"change_request": "In another change request"
+			},
+			"open": {
+				"title": "Open work",
+				"none": "No open orders and no stock.",
+				"stock": "Stock on hand: {{quantity}}",
+				"workOrders": "Work orders",
+				"purchaseLines": "Purchase order lines",
+				"salesLines": "Sales order lines",
+				"makes": "Makes it",
+				"uses": "Uses it",
+				"toReceive": "{{quantity}} still to make",
+				"toIssue": "{{quantity}} still to issue",
+				"toCome": "{{quantity}} still to come",
+				"toShip": "{{quantity}} still to ship",
+				"due": "due {{day}}",
+				"more_one": "{{count}} more not shown",
+				"more_other": "{{count}} more not shown"
 			}
 		},
 		"actions": {
@@ -33919,7 +34908,8 @@
 			"locations": "Locations",
 			"kanban": "Kanban cards",
 			"settings": "Settings",
-			"units": "Handling units"
+			"units": "Handling units",
+			"picking": "Picking"
 		},
 		"pages": {
 			"scan": "Scan"
@@ -34069,7 +35059,37 @@
 			},
 			"expired": "Expired",
 			"expiredOf": "{{quantity}} expired",
-			"expiredIn": "{{quantity}} expired"
+			"expiredIn": "{{quantity}} expired",
+			"supply": {
+				"cover_one": "{{count}} day of cover",
+				"cover_other": "{{count}} days of cover",
+				"perDay": "Uses {{day30}} a day (90 days: {{day90}})",
+				"onOrder": "{{quantity}} on order",
+				"onWorkOrders": "{{quantity}} for work orders",
+				"onSalesOrders": "{{quantity}} for sales orders",
+				"forecast": "{{quantity}} forecast in 4 weeks",
+				"title": "Supply and demand",
+				"coverLabel": "Days of cover",
+				"days_one": "{{count}} day",
+				"days_other": "{{count}} days",
+				"noUse": "Not used in 90 days",
+				"perDay30Label": "Use a day, 30 days",
+				"perDay90Label": "Use a day, 90 days",
+				"usedIn_one": "{{quantity}} used in {{count}} day",
+				"usedIn_other": "{{quantity}} used in {{count}} days",
+				"onOrderLabel": "On order",
+				"onWorkOrdersLabel": "Needed for work orders",
+				"onSalesOrdersLabel": "Promised on sales orders",
+				"forecastLabel": "Forecast, next 4 weeks",
+				"perWeek": "Used per week, last 13 weeks",
+				"chart": "Use per week over the last 13 weeks, {{quantity}} in all",
+				"used": "Used",
+				"weekOf": "Week of {{date}}",
+				"average": "Average",
+				"incoming": "Coming in on purchase orders",
+				"late": "Late, due {{date}}",
+				"due": "Due {{date}}"
+			}
 		},
 		"kanban": {
 			"task": {
@@ -34402,7 +35422,8 @@
 				"label": "What do you want to do?",
 				"lookup": "Look up",
 				"move": "Move",
-				"count": "Count"
+				"count": "Count",
+				"pick": "Pick"
 			},
 			"field": {
 				"placeholder": "Scan or type a code",
@@ -34434,7 +35455,9 @@
 				"notStocked": "This item is not kept in stock.",
 				"moveFrom": "Move something from here",
 				"moveItem": "Move this item",
-				"more": "Only the first ones are shown."
+				"more": "Only the first ones are shown.",
+				"adjustHere": "Adjust stock here",
+				"adjustItem": "Adjust this item"
 			},
 			"move": {
 				"anyOrder": "Scan a location or an item first, in any order.",
@@ -34463,7 +35486,8 @@
 				"failed": "The stock was not moved. Try again.",
 				"moreSerials": "Scan the next serial number to move it too.",
 				"clearLots": "Choose another number",
-				"notThere": "{{number}} is not in {{place}}. Move it on its own."
+				"notThere": "{{number}} is not in {{place}}. Move it on its own.",
+				"queued": "{{quantity}} of {{item}} from {{from}} to {{to}}."
 			},
 			"count": {
 				"none": "No count is open. Someone who plans counts starts one on the Counts tab.",
@@ -34485,7 +35509,36 @@
 				"left_other": "{{count}} left",
 				"noBin": "Count stock in no location"
 			},
-			"hiddenForYou": "Quantities are not shown here. You can still see where things are and move them."
+			"hiddenForYou": "Quantities are not shown here. You can still see where things are and move them.",
+			"pick": {
+				"none": "No picking lists are open.",
+				"noneMine": "No open picking lists are given to you. Look at everyone's lists.",
+				"choose": "Choose a picking list",
+				"scan": "Scan a location or an item",
+				"scanOther": "Scan another location, item or batch",
+				"at": "At {{code}}",
+				"otherSite": "{{code}} belongs to {{site}}, not to this list's site.",
+				"nothingHere": "Nothing on this list is at {{code}}.",
+				"notOnList": "{{item}} isn't left to pick on this list.",
+				"take": "Take",
+				"from": "From",
+				"to": "Bring to",
+				"lots": "Batches",
+				"closeLine": "Close this line",
+				"takenFrom": "Taken from {{code}} instead.",
+				"takenLot": "Batch or serial number {{number}}.",
+				"found": "How much did you find?",
+				"saveShort": "Save what was found",
+				"back": "Back",
+				"pickedAll": "Picked all {{quantity}}",
+				"short": "Short",
+				"noneHere": "None here",
+				"summary": "{{item}} on picking list {{number}}: {{result}}",
+				"done": "{{item}}: {{result}}.",
+				"finished": "Picking list {{number}} is done.",
+				"closed": "Picking list {{number}} is closed.",
+				"allMarked": "Every line is picked or marked. The list is finished in Inventory, where lines that never moved are dropped."
+			}
 		},
 		"documents": {
 			"new": "New document",
@@ -34565,7 +35618,8 @@
 				"opening_stock": "Opening stock",
 				"kanban": "Kanban",
 				"put_away": "Put-away",
-				"other": "Other"
+				"other": "Other",
+				"picking": "Picking list"
 			},
 			"entryType": {
 				"receipt": "Received",
@@ -34903,7 +35957,8 @@
 				"direction": "Taken or returned",
 				"issued": "Taken",
 				"returned": "Returned",
-				"downloadIssueSlip": "Download material issue (PDF)"
+				"downloadIssueSlip": "Download material issue (PDF)",
+				"withNote": "Print with a note…"
 			},
 			"audit": {
 				"category": "Inventory",
@@ -35007,9 +36062,6 @@
 				"category": "Category",
 				"chooseCategory": "Choose a category",
 				"types": "Storage types",
-				"typesPlaceholder": "Cold, Dry",
-				"typesKnown": "One of them is enough. Your locations have: {{types}}.",
-				"typesNone": "One of them is enough. No location has a storage type yet.",
 				"severity": "When it doesn't fit",
 				"severityWarn": "Warn first",
 				"severityBlock": "Don't allow"
@@ -35118,8 +36170,7 @@
 				"nettable": "Counts as available stock",
 				"nettableHint": "Turn this off for quarantine, returns or scrap areas.",
 				"storageTypes": "Storage types",
-				"storageTypesHint": "What this place is fit for, separated by commas. Storage rules check it.",
-				"storageTypesExample": "Cold, Flammable",
+				"storageTypesHint": "What this place is fit for. Storage rules check it. Manage the list under Settings.",
 				"workCenter": "Work center",
 				"workCenterHint": "Choose one when this location stands next to a work center and feeds it.",
 				"workCenterNone": "None",
@@ -35286,6 +36337,138 @@
 				"putOnShipment": "put it on a shipment",
 				"takenOffShipment": "took it off its shipment"
 			}
+		},
+		"savedOnDevice": "Saved on this device. It is sent when you're back online.",
+		"picking": {
+			"new": "New picking list",
+			"filterState": "Show",
+			"states": {
+				"open": "Open",
+				"done": "Finished lately"
+			},
+			"filterAssignee": "Picker",
+			"everyone": "Everyone",
+			"mine": "Assigned to me",
+			"columns": {
+				"toPick": "To pick",
+				"picking": "Being picked"
+			},
+			"columnEmpty": "Nothing here.",
+			"noMatchTitle": "No picking lists match",
+			"noMatchDescription": "Try another picker or site.",
+			"noneDoneTitle": "Nothing finished in the last 14 days",
+			"emptyTitle": "No picking lists to pick",
+			"emptyDescription": "A picking list brings what a work order or a task needs to one place. Make one here, or from a work order's materials.",
+			"more": "Showing the first 200 lists.",
+			"voided": "Voided",
+			"readyToFinish": "Ready to finish",
+			"progress_one": "{{done}} of {{count}} line",
+			"progress_other": "{{done}} of {{count}} lines",
+			"pickedBy": "Picker: {{name}}",
+			"unassigned": "No picker",
+			"shortCount_one": "{{count}} short",
+			"shortCount_other": "{{count}} short",
+			"noStockCount_one": "{{count}} not found",
+			"noStockCount_other": "{{count}} not found",
+			"pickedCount_one": "{{count}} picked",
+			"pickedCount_other": "{{count}} picked",
+			"toPickCount_one": "{{count}} to pick",
+			"toPickCount_other": "{{count}} to pick",
+			"summary": "Picking",
+			"assigned": "Picker saved",
+			"assignFailed": "The picker couldn't be saved.",
+			"forOrder": "For work order {{number}}",
+			"finishHint": "Every line was picked or marked. Use Finish without the rest to close the list; lines that never moved are dropped.",
+			"notFound": "Not found",
+			"clearMark": "Back to pick",
+			"lineFailed": "The line couldn't be saved.",
+			"state": {
+				"to_pick": "To pick",
+				"picked": "Picked",
+				"short": "Short",
+				"no_stock": "Not found"
+			},
+			"form": {
+				"title": "New picking list",
+				"description": "Choose a work order's task, or any task with items. Margaya finds where the items are at the site.",
+				"task": "Task",
+				"chooseTask": "Choose a task",
+				"taskNeeded": "Choose a task first.",
+				"bringTo": "Bring to",
+				"bringToHint": "Left empty, a work order uses the line locations of its work centers. Other tasks need one.",
+				"assignee": "Picker",
+				"create": "Create list",
+				"created": "Picking list {{number}} created",
+				"short": "Not enough in stock: {{items}}",
+				"failed": "The picking list couldn't be made."
+			},
+			"pdf": {
+				"download": "Download picking list",
+				"title": "Picking list",
+				"created": "Created",
+				"voided": "Voided",
+				"site": "Site",
+				"workOrder": "Work order",
+				"task": "Task",
+				"picker": "Picker",
+				"done": "Done",
+				"from": "From",
+				"item": "Item",
+				"quantity": "Quantity",
+				"unit": "Unit",
+				"to": "To",
+				"noLines": "No lines",
+				"notes": "Notes",
+				"pickedBy": "Picked by",
+				"checkedBy": "Checked by"
+			}
+		},
+		"storageTypes": {
+			"title": "Storage types",
+			"description": "The kinds of place you store in, such as cold or flammable. Locations carry them and storage rules ask for them. A new name here reaches every location and rule.",
+			"empty": "No storage types yet",
+			"name": "Storage type name",
+			"placeholder": "cold",
+			"add": "Add type",
+			"renameNamed": "Rename {{name}}",
+			"unused": "Not used yet",
+			"inUse": "Locations or rules use this type. Take it off them first.",
+			"loading": "Loading storage types…",
+			"loadFailed": "The storage types couldn't be loaded.",
+			"none": "No storage types yet. An admin adds them under Settings.",
+			"locations_one": "{{count}} location",
+			"locations_other": "{{count}} locations",
+			"rules_one": "{{count}} rule",
+			"rules_other": "{{count}} rules",
+			"usedBy": "{{locations}}, {{rules}}"
+		},
+		"builder": {
+			"title": "Transfer builder",
+			"description": "Browse what a location holds or where an item is, add what should move, and send it all to one location. You get a draft transfer to check and pick.",
+			"site": "Site",
+			"sendAllTo": "Send all to",
+			"browse": "Browse",
+			"byLocation": "By location",
+			"byItem": "By item",
+			"location": "Location",
+			"item": "Item",
+			"list_one": "{{count}} line to move",
+			"list_other": "{{count}} lines to move",
+			"empty": "Nothing added yet. Browse a location or an item and select Add.",
+			"from": "from {{bin}}",
+			"sameBin": "Already in the location it goes to: left out",
+			"quantityOf": "Quantity of {{item}}",
+			"remove": "Remove {{item}}",
+			"create": "Create transfer",
+			"loadFailed": "This couldn't be loaded.",
+			"binEmpty": "This location holds nothing.",
+			"itemNowhere": "This item isn't in any location at this site.",
+			"trackedHint": "Batch and serial items move by lot: browse by location to choose the lots.",
+			"addAll": "Add all",
+			"more": "Show more",
+			"add": "Add",
+			"added": "Added",
+			"addNamed": "Add {{name}}"
 		}
 	},
 	"purchasing": {
@@ -35396,7 +36579,8 @@
 				"confirmed": "Confirmed",
 				"request": "Purchase request",
 				"approval": "Approval task",
-				"quote": "Supplier quote"
+				"quote": "Supplier quote",
+				"shipping": "Shipping"
 			},
 			"list": {
 				"search": "Search orders",
@@ -35522,7 +36706,8 @@
 				"cancel": "Cancel order",
 				"reopen": "Reopen",
 				"withdraw": "Take back",
-				"delete": "Delete draft"
+				"delete": "Delete draft",
+				"createBill": "Create bill"
 			},
 			"release": {
 				"title": "Release {{number}}?",
@@ -35588,7 +36773,11 @@
 				"usualLocation": "Usual location",
 				"notes": "Notes",
 				"submit": "Receive",
-				"savePrices": "Save these prices to the supplier's price list"
+				"savePrices": "Save these prices to the supplier's price list",
+				"split": "Split across locations or lots",
+				"part": "Part {{number}}",
+				"removePart": "Remove part {{number}} of {{name}}",
+				"partQuantityOf": "Quantity of {{name}}, part {{number}}"
 			},
 			"receipts": {
 				"emptyTitle": "Nothing has arrived yet",
@@ -35885,7 +37074,9 @@
 				"days_one": "{{count}} day",
 				"days_other": "{{count}} days",
 				"orders_one": "{{count}} order",
-				"orders_other": "{{count}} orders"
+				"orders_other": "{{count}} orders",
+				"purchases": "Purchases",
+				"performance": "Performance"
 			},
 			"banner": {
 				"pending": "Waiting for approval",
@@ -36091,6 +37282,34 @@
 			"webhookFamily": {
 				"label": "Suppliers",
 				"description": "Suppliers added, changed, approved or deleted. Never prices."
+			},
+			"activity": {
+				"seeAll": "See all",
+				"seeAllCount_one": "See all {{count}}",
+				"seeAllCount_other": "See all {{count}}",
+				"noOrders": "No purchase orders with this supplier yet.",
+				"quotes": "Supplier quotes",
+				"noQuotes": "No quotes from this supplier yet.",
+				"ownQuote": "Quote without a request",
+				"validUntil": "Valid until {{date}}",
+				"noReturns": "Nothing was sent back to this supplier.",
+				"noBills": "No bills from this supplier yet."
+			},
+			"performance": {
+				"title": "Scorecard",
+				"window": "Period",
+				"months_one": "{{count}} month",
+				"months_other": "{{count}} months",
+				"since": "Since {{date}}",
+				"lots": "Lots: {{accepted}} accepted, {{rejected}} rejected",
+				"priceVariance": "Price variance",
+				"varianceDetail": "{{rate}} · {{lines}} of {{total}} lines differ",
+				"noBills": "No approved bills in this period",
+				"noAccess": "You can't see what this scorecard is made of.",
+				"risks": "Risks",
+				"noRisks": "No open risks about this supplier.",
+				"review": "Review {{date}}",
+				"reviewLate": "Review was due {{date}}"
 			}
 		},
 		"quotes": {
@@ -37092,11 +38311,30 @@
 				"unshipped": "voided the shipment, so it is a draft again",
 				"cancelled": "cancelled it",
 				"reopened": "reopened it",
-				"linesChanged": "changed the lines"
+				"linesChanged": "changed the lines",
+				"replacementOrdered": "ordered the goods again on {{number}}"
+			},
+			"fee": {
+				"action": "Set restocking fee",
+				"title": "Restocking fee for {{number}}",
+				"description": "What the supplier keeps for taking the goods back. Leave it empty for none.",
+				"label": "Restocking fee"
+			},
+			"replacement": {
+				"action": "Order again",
+				"label": "Replacement order"
 			}
 		},
 		"taxes": {
 			"pdfRow": "{{code}} ({{rate}}%)"
+		},
+		"shipping": {
+			"title": "Shipping",
+			"method": "Shipping method",
+			"methodExample": "Road freight",
+			"incoterm": "Delivery terms",
+			"noIncoterm": "None",
+			"carrier": "Carrier"
 		}
 	},
 	"itemCost": {
@@ -37553,6 +38791,14 @@
 				"mergedIntoNoQuantity": "merged this lot into {{lot}}",
 				"expiryCalculated": "worked out the expiry from the make date",
 				"expiryFromComponents": "set the expiry from the earliest-expiring component"
+			},
+			"scraps": {
+				"title": "Scrapped",
+				"where": "at {{place}} on {{date}}",
+				"undo": "Undo scrap",
+				"undone": "Scrap undone: the pieces are back.",
+				"failed": "The scrap couldn't be undone.",
+				"note": "Scrap undone from the lot page"
 			}
 		},
 		"trace": {
@@ -37842,7 +39088,8 @@
 				"machine": "Machine",
 				"overhead": "Overhead",
 				"material": "Material",
-				"other": "Other costs"
+				"other": "Other costs",
+				"outside": "Outside work"
 			},
 			"noEstimate": "The estimate is made when the order is released.",
 			"incomplete": "The estimate is too low: a rate or an item cost was missing when the order was released.",
@@ -37931,7 +39178,6 @@
 			"open": "Open",
 			"openVersion": "Open version {{version}}",
 			"pdf": "PDF",
-			"pdfVersion": "Download version {{version}} as PDF",
 			"pdfError": "Couldn't make the PDF.",
 			"older": "Older versions",
 			"changed_one": "{{count}} thing changed since version {{version}}.",
@@ -38031,6 +39277,18 @@
 				"saved": "saved version {{version}} of the production record",
 				"reviewed": "reviewed version {{version}} of the production record",
 				"confirmed": "confirmed version {{version}} of the production record"
+			},
+			"csv": {
+				"section": "Section",
+				"what": "What",
+				"value": "Value"
+			},
+			"download": {
+				"label": "Download",
+				"version": "Download version {{version}}",
+				"csv": "CSV for a spreadsheet",
+				"json": "JSON, as saved",
+				"error": "Couldn't download the record."
 			}
 		},
 		"dashboard": {
@@ -38189,7 +39447,8 @@
 				"unit": "Unit",
 				"usedAt": "Used at",
 				"scan": "Scan to open {{number}}. {{name}}",
-				"print": "Print traveler"
+				"print": "Print traveler",
+				"withNote": "Print traveler with a note…"
 			},
 			"back": "Work orders",
 			"new": "New work order",
@@ -38271,7 +39530,8 @@
 				"outsideOrdered": "sent \"{{operation}}\" to {{supplier}} on {{number}}",
 				"outsideCancelled": "took \"{{operation}}\" back in house",
 				"partsScrapped": "scrapped {{quantity}} of {{item}} at \"{{operation}}\"",
-				"partsScrapReversed": "took back a part scrap of {{quantity}}"
+				"partsScrapReversed": "took back a part scrap of {{quantity}}",
+				"methodSaved": "saved its method to the item as draft version {{version}}"
 			},
 			"create": {
 				"title": "New work order",
@@ -38391,7 +39651,9 @@
 				"title": "Edit {{number}}",
 				"submit": "Save",
 				"noSite": "No site",
-				"usualBin": "The item's usual location"
+				"usualBin": "The item's usual location",
+				"customerTyped": "Not a customer record",
+				"customerName": "Customer name"
 			},
 			"operations": {
 				"title": "Operations",
@@ -38484,6 +39746,33 @@
 				"showAll_one": "Show the one stop",
 				"showAll_other": "Show all {{count}} stops",
 				"more": "The newest {{count}} stops are shown."
+			},
+			"saveMethod": {
+				"action": "Save method to item",
+				"title": "Save this order's method to {{item}}?",
+				"description": "The operations and materials of {{number}} become a new draft version of the item's method.",
+				"keeps": "It starts from the version the order came from, so steps, tools, parameters and kits stay. Then it takes what was changed, added or removed on the order.",
+				"rework": "Rework operations stay with this order.",
+				"draft": "The draft is not used until someone who may release methods activates it.",
+				"submit": "Save as draft",
+				"saved": "Saved as draft version {{version}} of the item's method",
+				"open": "Open method"
+			},
+			"expedite": {
+				"action": "Expedite",
+				"title": "Expedite {{number}}?",
+				"description": "This is what the schedule gives if this order goes first. Nothing changes until you expedite it: then it becomes Urgent and goes before every order that isn't.",
+				"asking": "Asking the schedule…",
+				"submit": "Expedite",
+				"done": "{{number}} is urgent now"
+			},
+			"deadline": {
+				"label": "Due date is",
+				"soft": "A target",
+				"hard": "Fixed",
+				"softHint": "The plan may finish later; the order shows as late.",
+				"hardHint": "It must be done by then, for example a delivery promised to a customer.",
+				"hardShort": "Fixed"
 			}
 		},
 		"settings": {
@@ -38966,7 +40255,21 @@
 				"replay": "Replay",
 				"resetView": "Reset view",
 				"summary_one": "3D view on {{file}}, {{count}} part marked",
-				"summary_other": "3D view on {{file}}, {{count}} parts marked"
+				"summary_other": "3D view on {{file}}, {{count}} parts marked",
+				"order": {
+					"tab": "Order",
+					"title": "Step order",
+					"help": "Proposes an order from the model: the parts of an assembly come before the step that fits the whole assembly, then the order of the parts list. Steps without a 3D view on this file keep their place. Nothing moves until you use it.",
+					"suggest": "Suggest order",
+					"openModel": "Open the model first, so its parts can be read.",
+					"tooFew": "At least two steps need a 3D view on this file.",
+					"same": "Your steps already follow the model.",
+					"preview": "Suggested order",
+					"was": "was {{number}}",
+					"use": "Use this order",
+					"keep": "Keep my order",
+					"used": "Steps reordered"
+				}
 			}
 		},
 		"floor": {
@@ -39042,7 +40345,8 @@
 				"assigned": "Assigned to you",
 				"nothing": "Nothing is assigned to you. Take work from your station, or scan a traveler.",
 				"toStation": "Open the station queue",
-				"recent": "Worked on lately"
+				"recent": "Worked on lately",
+				"stationToday": "Your station today: {{name}}"
 			},
 			"shift": {
 				"end": "End my shift",
@@ -39062,7 +40366,8 @@
 				"empty": "Nothing is queued here.",
 				"now": "Now",
 				"next": "Next",
-				"later": "Waits for earlier work"
+				"later": "Waits for earlier work",
+				"fromPlan": "Today's staffing plan puts you here."
 			},
 			"start": {
 				"setup": "Start setup",
@@ -39160,7 +40465,8 @@
 				"reports": "Reports",
 				"files": "Files",
 				"notes": "Notes",
-				"details": "Details"
+				"details": "Details",
+				"model": "3D model"
 			},
 			"setup": {
 				"settings": "Settings",
@@ -39187,7 +40493,11 @@
 				"history": "What was done",
 				"noHistory": "Nothing was reported for it yet.",
 				"parts": "Parts in it",
-				"back": "Back to the floor"
+				"back": "Back to the floor",
+				"stock": "In stock",
+				"scrap": "Scrap this unit",
+				"convert": "Convert to another item",
+				"builtInto": "Built into"
 			},
 			"stop": {
 				"title": "Why did work stop?",
@@ -39205,7 +40515,7 @@
 				"send": "Mark as down",
 				"done": "{{name}} is marked down. Maintenance is told.",
 				"already": "{{name}} was marked down already.",
-				"noProject": "Maintenance can't be told yet. Ask an admin to pick a project for floor requests in the Maintenance settings.",
+				"noProject": "Maintenance can't be told yet. Ask an admin to pick a project for floor reports in the Maintenance settings.",
 				"failed": "Couldn't mark the machine down. Try again."
 			},
 			"inspectionLot": {
@@ -39213,7 +40523,14 @@
 				"samples_one": "{{count}} sample to check",
 				"samples_other": "{{count}} samples to check",
 				"inReview": "In review",
-				"record": "Record readings"
+				"record": "Record readings",
+				"hide": "Hide readings",
+				"decide": "Open the lot to decide",
+				"unavailable": "The readings can't be shown here. Ask someone in quality to open the lot."
+			},
+			"model": {
+				"title": "3D model of the part",
+				"pick": "Choose a model"
 			}
 		},
 		"queue": {
@@ -39363,7 +40680,10 @@
 			"shortReason": "Why fewer pieces were made",
 			"cancelTitle": "Cancel batch {{number}}?",
 			"cancelPlanned": "Its operations can then be run one by one.",
-			"cancelRunning": "The time since it started is not booked to any order. Its operations can then be run one by one."
+			"cancelRunning": "The time since it started is not booked to any order. Its operations can then be run one by one.",
+			"started": "Batch {{number}} started",
+			"startBatch": "Start the batch",
+			"finishBatch": "Report and finish the batch"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -39910,7 +41230,8 @@
 				"internalNotes": "Internal notes",
 				"quote": "Quote",
 				"confirmed": "Confirmed",
-				"emailed": "Emailed"
+				"emailed": "Emailed",
+				"shipping": "Shipping"
 			},
 			"lines": {
 				"title": "Lines",
@@ -40129,7 +41450,10 @@
 			"cancel": {
 				"title": "Cancel {{number}}?",
 				"description": "Nothing has left yet. The customer's links stop working.",
-				"keep": "Keep the order"
+				"keep": "Keep the order",
+				"workTitle": "Work made for this order",
+				"workHint": "Pick the tasks and work orders to cancel too. The rest stay open.",
+				"workNoRight": "You may not cancel this one"
 			},
 			"delete": {
 				"title": "Delete {{number}}?",
@@ -40193,7 +41517,9 @@
 				"recentlySent": "It was sent to {{to}} a moment ago.",
 				"emailOff": "This server can't send email.",
 				"optionsNotChosen": "{{item}}: no options were chosen for this line, so the work order gets every part and step. Choose them on the work order before you release it.",
-				"optionsOnRequest": "{{item}}: a purchase request asks for the plain item. The chosen options are only written in its description."
+				"optionsOnRequest": "{{item}}: a purchase request asks for the plain item. The chosen options are only written in its description.",
+				"taskWithoutCancelledColumn": "The task {{task}} can't be cancelled: its project has no cancelled column.",
+				"ofWorkOrder": "{{order}}: {{text}}"
 			},
 			"warnings": {
 				"customerPoUsed": "The customer's order number was on another order.",
@@ -40269,7 +41595,9 @@
 				"exportCut": "The file holds only the first orders. Narrow the list to export the rest.",
 				"exportFailed": "The export didn't work. Try again.",
 				"movedOn": "Someone changed this order in the meantime. You see it as it is now.",
-				"failed": "That didn't work. Try again."
+				"failed": "That didn't work. Try again.",
+				"cancelledWithWork_one": "Order cancelled, with 1 task or work order",
+				"cancelledWithWork_other": "Order cancelled, with {{count}} tasks or work orders"
 			},
 			"audit": {
 				"category": "Sales orders",
@@ -41144,7 +42472,15 @@
 				"outside": "Outside work",
 				"markupOf": "Markup {{percent}}%",
 				"history": "rolled up the cost",
-				"historyPriced": "rolled up the cost and set prices from it"
+				"historyPriced": "rolled up the cost and set prices from it",
+				"byPart": "A markup for each part of the cost",
+				"byPartHint": "Operations are people, machines and overhead. Each part of the cost gets its own markup, and the price is their sum.",
+				"markupFor": {
+					"material": "Material markup",
+					"operations": "Operations markup",
+					"outside": "Outside work markup"
+				},
+				"markupsOf": "Markup {{material}}% material, {{operations}}% operations, {{outside}}% outside work"
 			}
 		},
 		"dashboard": {
@@ -41179,7 +42515,20 @@
 				"orders": "Orders confirmed"
 			},
 			"allIn": "All, in {{currency}}",
-			"noRate": "Left out, because some documents have no exchange rate: {{currencies}}."
+			"noRate": "Left out, because some documents have no exchange rate: {{currencies}}.",
+			"customer": "Customer",
+			"allCustomers": "All customers",
+			"myOrders": "Assigned to me",
+			"noMyOrders": "No open orders are yours.",
+			"recentOrders": "Newest orders",
+			"noRecentOrders": "No orders yet.",
+			"csv": {
+				"download": "Download CSV",
+				"month": "Month",
+				"currency": "Currency",
+				"shipped": "Shipped",
+				"invoiced": "Invoiced"
+			}
 		},
 		"settings": {
 			"saved": "Saved",
@@ -41708,7 +43057,8 @@
 				"sendBack": "Send back",
 				"undo": "Take decision back",
 				"creditNote": "Make credit note",
-				"replacementOrder": "Make replacement order"
+				"replacementOrder": "Make replacement order",
+				"emailSlip": "Email return slip"
 			},
 			"toast": {
 				"saved": "Return saved",
@@ -41738,7 +43088,8 @@
 				"description": "Description",
 				"serialNumber": "Serial number",
 				"quantity": "Quantity",
-				"reason": "Reason"
+				"reason": "Reason",
+				"restockFee": "Restocking fee (%)"
 			},
 			"form": {
 				"title": "New return",
@@ -41758,7 +43109,9 @@
 				"onePiece": "A unit is always one piece.",
 				"customerNotesHint": "Printed on the return slip.",
 				"internalNotesHint": "Only your team sees these.",
-				"reasonPlaceholder": "For example: does not start"
+				"reasonPlaceholder": "For example: does not start",
+				"restockFeeHint": "Kept back from the credit note. Empty: the Service settings' fee.",
+				"reasonList": "Return reasons"
 			},
 			"list": {
 				"search": "Search returns",
@@ -41847,7 +43200,8 @@
 				"cancelReason": "Reason for cancelling",
 				"deleteDescription": "The return goes for good. Its number is not used again.",
 				"creditNote": "Credit note {{number}}",
-				"replacementOrder": "Replacement order {{number}}"
+				"replacementOrder": "Replacement order {{number}}",
+				"restockFeeValue": "{{percent}}% of the credit"
 			},
 			"history": {
 				"received": "received goods with {{receipt}}",
@@ -41857,7 +43211,8 @@
 				"sentBack": "sent line {{line}} back to the customer",
 				"decisionTakenBack": "took the decision on line {{line}} back. It was: {{decision}}",
 				"creditNoteMade": "made credit note {{invoice}}",
-				"replacementOrderMade": "made replacement order {{order}}"
+				"replacementOrderMade": "made replacement order {{order}}",
+				"creditNoteMadeWithFee": "made credit note {{invoice}}, keeping back a {{percent}}% restocking fee"
 			},
 			"rules": {
 				"authorized": "a customer return is authorized",
@@ -41894,7 +43249,13 @@
 				"label": "Project for the repair job",
 				"hint": "Set a project for new jobs in the Service settings, and this is not asked again.",
 				"choose": "Choose a project"
-			}
+			},
+			"slipEmail": {
+				"subject": "Return {{number}}: your return slip from {{company}}",
+				"body": "Please find the return slip for return {{number}} attached. Print it, put it in the box and write the return number on the outside.",
+				"footer": "Sent by {{company}}"
+			},
+			"restockFeeLine": "Restocking fee ({{percent}}%)"
 		},
 		"jobs": {
 			"actions": {
@@ -41909,7 +43270,8 @@
 				"cancel": "Cancel job",
 				"delete": "Delete job",
 				"invoice": "Make invoice",
-				"report": "Download service report (PDF)"
+				"report": "Download service report (PDF)",
+				"emailReport": "Email service report"
 			},
 			"activity": {
 				"created": "made service job {{number}} from this task",
@@ -42276,7 +43638,10 @@
 				"onJob": "{{quantity}} on the job.",
 				"actionsFor": "Actions for {{name}}",
 				"empty": "No parts used yet.",
-				"atFinish": "Leaves stock at finish"
+				"atFinish": "Leaves stock at finish",
+				"scan": "Scan the part with the camera",
+				"scanNoMatch": "No part has the code {{code}}.",
+				"scanFailed": "Could not look up the code. Try again."
 			},
 			"problems": {
 				"noResolution": "Write what was done first.",
@@ -42305,7 +43670,12 @@
 				"nothingUsed": "No parts used.",
 				"signedBy": "Received by",
 				"signature": "Signature",
-				"signatureOutOfDate": "The work or the parts changed after this was signed."
+				"signatureOutOfDate": "The work or the parts changed after this was signed.",
+				"email": {
+					"subject": "Service report {{number}} from {{company}}",
+					"body": "Please find the service report for job {{number}} attached.",
+					"footer": "Sent by {{company}}"
+				}
 			},
 			"rules": {
 				"created": "a service job is made",
@@ -42517,6 +43887,19 @@
 				"editFor": "Edit the limit for {{name}}",
 				"removeFor": "Remove the limit for {{name}}",
 				"removeDescription": "Returns are no longer checked against it."
+			},
+			"returns": {
+				"title": "Returns",
+				"description": "What a customer return offers and keeps back.",
+				"restockFee": "Restocking fee",
+				"restockFeeHint": "Kept back from a return's credit note, in percent of what it credits. A new return starts with this; 0 for none.",
+				"feeRange": "A percent from 0 to 100",
+				"reasons": "Return reasons",
+				"reasonsHint": "Offered on each return line, so reasons are written the same way. A line can still say something else.",
+				"noReasons": "No reasons yet.",
+				"reasonPlaceholder": "For example: arrived damaged",
+				"addReason": "Add reason",
+				"removeReason": "Remove {{reason}}"
 			}
 		},
 		"floor": {
@@ -42663,7 +44046,8 @@
 			"history": {
 				"renewed": "renewed it until {{date}}",
 				"cancelled": "cancelled it",
-				"restarted": "restarted it"
+				"restarted": "restarted it",
+				"feeInvoiced": "invoiced the fee of {{from}} to {{to}} on {{invoice}}"
 			},
 			"toast": {
 				"created": "Contract {{number}} created",
@@ -42683,6 +44067,32 @@
 				"created": "Service contract created",
 				"changed": "Service contract changed",
 				"category": "Service contracts"
+			},
+			"fee": {
+				"title": "Recurring fee",
+				"amount": "Fee per period",
+				"amountHint": "In the customer's currency. Leave it empty for no fee.",
+				"frequency": "Billed",
+				"frequencies": {
+					"monthly": "Monthly",
+					"quarterly": "Quarterly",
+					"yearly": "Yearly"
+				},
+				"nextBillingOn": "Next billing day",
+				"nextBillingHint": "The first day of the next period to invoice.",
+				"invoiceNow": "Invoice now",
+				"invoicedToast": "Draft invoice {{number}} made",
+				"invoicedLabel": "Invoiced so far",
+				"valueLabel": "Contract value",
+				"planned": "Planned invoices",
+				"nothingPlanned": "No periods are left to invoice before the contract ends.",
+				"invoices": "Invoices",
+				"period": "{{from}} to {{to}}",
+				"voided": "Voided",
+				"hint": "Each period becomes a draft invoice on its billing day. Check it and send it from Sales.",
+				"invoicedOf": "Invoiced {{invoiced}} of {{value}}",
+				"invoiced": "Invoiced {{invoiced}}",
+				"line": "{{number}} {{name}}: {{from}} to {{to}}"
 			}
 		},
 		"plans": {
@@ -45189,7 +46599,12 @@
 			"serial": "Serial number",
 			"bin": "Storage location",
 			"handling_unit": "Handling unit",
-			"shipping": "Shipment"
+			"shipping": "Shipment",
+			"work_order": "Work order",
+			"operation": "Operation",
+			"asset": "Asset",
+			"gauge": "Gauge",
+			"tool": "Tool"
 		},
 		"fields": {
 			"number": "Number",
@@ -45212,7 +46627,19 @@
 			"reference": "Reference",
 			"carrier": "Carrier",
 			"tracking": "Tracking number",
-			"date": "Date"
+			"date": "Date",
+			"quantity": "Quantity",
+			"due_date": "Due date",
+			"customer": "Customer",
+			"link": "Link to its page",
+			"operation": "Operation",
+			"work_center": "Work center",
+			"order_number": "Order number",
+			"location": "Location",
+			"next_due": "Next calibration",
+			"serial": "Serial number",
+			"gtin": "GTIN",
+			"gs1": "GS1 data (GTIN, batch, expiry, serial, SSCC)"
 		},
 		"pdf": {
 			"title": "PDF layouts",
@@ -45270,7 +46697,30 @@
 			"discardTitle": "Discard your changes?",
 			"discardDescription": "This layout has changes that aren't saved yet. They are lost if you open another document.",
 			"discard": "Discard changes",
-			"keepEditing": "Keep editing"
+			"keepEditing": "Keep editing",
+			"variables": {
+				"workspace": "Workspace name",
+				"document": "Document name",
+				"reference": "Record number",
+				"date": "Print date"
+			},
+			"variablesHeader": "Add to the header text:",
+			"variablesFooter": "Add to the footer text:",
+			"sectionsHint": "Untick a section to leave it out, type your own heading, or move it up or down. Your own headings print as typed in every language.",
+			"showSection": "Show {{name}}",
+			"sectionWording": "Heading for {{name}}",
+			"moveUp": "Move {{name}} up",
+			"moveDown": "Move {{name}} down",
+			"showWatermark": "Show the watermark",
+			"watermark": {
+				"title": "Watermark",
+				"alt": "Your PDF watermark",
+				"none": "No watermark",
+				"add": "Add watermark",
+				"remove": "Remove watermark",
+				"saved": "Watermark saved",
+				"hint": "PNG or JPEG, up to 512 KB. Prints faintly in the middle of every page. Set on the default layout; turn it off for single documents."
+			}
 		},
 		"labels": {
 			"title": "Label designs",
@@ -45301,7 +46751,8 @@
 				"barcode": "Barcode",
 				"qr": "QR code",
 				"line": "Line",
-				"box": "Box"
+				"box": "Box",
+				"datamatrix": "DataMatrix"
 			},
 			"types": {
 				"text": "Text",
@@ -45309,7 +46760,8 @@
 				"barcode": "Barcode",
 				"qr": "QR code",
 				"line": "Line",
-				"box": "Box"
+				"box": "Box",
+				"datamatrix": "DataMatrix"
 			},
 			"snap": "Snap",
 			"canvas": "Label canvas",
@@ -45386,7 +46838,10 @@
 			"empty": "No printers yet",
 			"emptyHint": "Without a printer, labels download as PDF files to print yourself.",
 			"hostRefused": "This server doesn't print to this address. Use the printer's own address on your network.",
-			"portRefused": "This server doesn't print to this port. Use a port from 9100 to 9109, or ask the server's admin."
+			"portRefused": "This server doesn't print to this port. Use a port from 9100 to 9109, or ask the server's admin.",
+			"printOn": "Prints by itself",
+			"printOnHint": "Labels this printer prints without anyone asking, when it is the printer for the place. Nothing ticked: only what people send it.",
+			"printsOn": "Prints by itself: {{triggers}}"
 		},
 		"allowList": {
 			"title": "Allowed printer addresses",
@@ -45415,7 +46870,8 @@
 				"failed": "Failed"
 			},
 			"ownDescription": "Labels you sent to printers in the last 30 days. Send a failed one again once the printer is back.",
-			"ownEmptyHint": "Labels you send to a printer show up here."
+			"ownEmptyHint": "Labels you send to a printer show up here.",
+			"automatic": "Printed by itself"
 		},
 		"print": {
 			"button": "Print label",
@@ -45429,16 +46885,62 @@
 			"copies": "Copies",
 			"print": "Print",
 			"sent": "Label sent to {{printer}}",
-			"downloadFailed": "Couldn't download the label."
+			"downloadFailed": "Couldn't download the label.",
+			"manyRecords_one": "One label for {{count}} record.",
+			"manyRecords_other": "One label for each of {{count}} records.",
+			"copiesEach": "Copies of each",
+			"labelsAction": "Print labels",
+			"allUnitLabels": "Print all unit labels",
+			"unitLabels_one": "Print {{count}} label",
+			"unitLabels_other": "Print {{count}} labels"
 		},
 		"errors": {
 			"HOST_NOT_ALLOWED": "This address isn't on the printer allow-list.",
 			"PRINTER_UNAVAILABLE": "The printer is turned off or was removed.",
 			"NO_PRINTER": "No printer is set up for this label. Download it as a PDF instead.",
 			"other": "The label couldn't be sent to the printer.",
-			"PRINTER_UNREACHABLE": "Could not reach the printer. Check its address and that it's on and connected."
+			"PRINTER_UNREACHABLE": "Could not reach the printer. Check its address and that it's on and connected.",
+			"TOO_MANY_LABELS": "That's more than 1000 labels at once. Print fewer copies or fewer records."
 		},
-		"changedElsewhere": "Someone else changed this while you were editing. Saving replaces their change."
+		"changedElsewhere": "Someone else changed this while you were editing. Saving replaces their change.",
+		"printOn": {
+			"receipt_posted": {
+				"short": "receipts",
+				"long": "Batch and serial labels when a receipt is posted"
+			},
+			"work_order_released": {
+				"short": "released orders",
+				"long": "The traveler label when a work order is released"
+			},
+			"shipment_posted": {
+				"short": "shipments",
+				"long": "The shipping label when a shipment is posted"
+			},
+			"handling_unit_created": {
+				"short": "new handling units",
+				"long": "The handling unit label when a box or pallet is started"
+			}
+		},
+		"gs1": {
+			"label": "Scan a GS1 label",
+			"placeholder": "Scan, or type (01)…(10)…(17)…",
+			"hint": "Fills in the item, batch or serial number and dates from the supplier's label.",
+			"notGs1": "That's not a GS1 code. Type the batch below instead.",
+			"noItem": "No item has the GTIN {{gtin}} yet. Pick the item, then add the GTIN on its page.",
+			"failed": "Couldn't read the code. Try again."
+		},
+		"gtins": {
+			"title": "GTINs",
+			"add": "Add GTIN",
+			"label": "GTIN",
+			"placeholder": "8, 12, 13 or 14 digits",
+			"empty": "No GTINs. Add the numbers on its barcodes so that scanning a GS1 label finds this item.",
+			"remove": "Remove {{gtin}}",
+			"invalid": "That's not a GTIN: 8, 12, 13 or 14 digits ending in the right check digit.",
+			"taken": "Another item has this GTIN already.",
+			"tooMany": "At most 20 GTINs.",
+			"saveFailed": "Couldn't save the GTINs."
+		}
 	},
 	"signatures": {
 		"title": "Electronic signatures",
@@ -45462,7 +46964,15 @@
 			"inspection_review": "Inspection reviews",
 			"inspection_reviewHint": "Reviewing an inspection result needs a signature.",
 			"supplier_bill": "Supplier bill approvals",
-			"supplier_billHint": "Approving a supplier bill for payment needs a signature."
+			"supplier_billHint": "Approving a supplier bill for payment needs a signature.",
+			"quality_issue_close": "Closing NCRs",
+			"quality_issue_closeHint": "Closing a nonconformance report needs the closer's signature.",
+			"quality_disposition": "MRB dispositions",
+			"quality_dispositionHint": "Deciding what happens to nonconforming material needs a signature.",
+			"calibration_record": "Calibration records",
+			"calibration_recordHint": "Recording a gauge calibration needs a signature.",
+			"inspection_decision": "Inspection decisions",
+			"inspection_decisionHint": "Accepting or rejecting an inspection lot needs a signature."
 		},
 		"settings": {
 			"title": "Electronic signatures",
@@ -45476,7 +46986,7 @@
 			"turnedOn": "Signatures turned on",
 			"turnedOff": "Signatures turned off",
 			"noKinds": "Nothing to sign yet",
-			"noKindsHint": "Signatures are offered for change requests, work instructions, quality documents and supplier bills once their apps are on."
+			"noKindsHint": "Signatures are offered for change requests, work instructions, quality records and supplier bills once their apps are on."
 		},
 		"image": {
 			"title": "Your signature picture",
@@ -45503,12 +47013,30 @@
 			"password": "Password",
 			"comment": "Comment (optional)",
 			"sign": "Sign",
-			"cancel": "Cancel"
+			"cancel": "Cancel",
+			"usePasskey": "Sign with a passkey",
+			"usePassword": "Use my password instead",
+			"passkeyHint": "Your device asks for your PIN, fingerprint or face to confirm it's you.",
+			"passkeyWaiting": "Waiting for your passkey…",
+			"passkeyConfirmed": "Confirmed with your passkey.",
+			"descriptionPasskey": "Signing as {{name}}. Confirm with your password or a passkey; your name, the time, the meaning and a fingerprint of the record are kept."
 		},
 		"list": {
 			"title": "Signatures",
 			"loadFailed": "Couldn't load the signatures.",
-			"hashHint": "Fingerprint of what was signed: {{hash}}"
+			"hashHint": "Fingerprint of what was signed: {{hash}}",
+			"method": "Signed with: {{method}}",
+			"for": {
+				"change_request": "Change release",
+				"work_instruction": "Work instruction",
+				"controlled_document": "Document approval",
+				"inspection_review": "Inspection review",
+				"supplier_bill": "Bill approval",
+				"quality_issue_close": "NCR close",
+				"quality_disposition": "Disposition",
+				"calibration_record": "Calibration",
+				"inspection_decision": "Inspection decision"
+			}
 		},
 		"errors": {
 			"invalid": "The password is wrong. Nothing was signed.",
@@ -45518,7 +47046,13 @@
 			"sessionRequired": "Sign in to sign. API keys and connected tools can't sign.",
 			"tooMany": "Too many tries. Wait a minute, then try again.",
 			"settingsFailed": "Couldn't check whether this needs a signature.",
-			"retry": "Try again"
+			"retry": "Try again",
+			"passkeyInvalid": "That passkey couldn't confirm it's you. Nothing was signed.",
+			"noPasskey": "You have no passkey. Add one under Account → Security.",
+			"passkeyCancelled": "The passkey prompt was closed. Nothing was signed."
+		},
+		"methods": {
+			"passkey": "Passkey"
 		}
 	},
 	"configurator": {

@@ -561,6 +561,32 @@
 				"reactError": "Kan de emoji-reactie niet bijwerken"
 			},
 			"openBoard": "Tekenbord openen"
+		},
+		"groupPicker": {
+			"none": "Nog geen groepen.",
+			"loadError": "De groepen konden niet worden geladen.",
+			"people_one": "{{count}} persoon",
+			"people_other": "{{count}} personen"
+		},
+		"notifyGroups": {
+			"legend": "Groepen om in te lichten",
+			"manageGroups": "Groepen beheren",
+			"saved": "Opgeslagen",
+			"saveError": "De groepen konden niet worden opgeslagen. Probeer het opnieuw.",
+			"loadError": "Kon niet laden wie wordt ingelicht.",
+			"retry": "Opnieuw proberen",
+			"calibration_due": {
+				"title": "Groepen inlichten als een meetmiddel aan de beurt is",
+				"hint": "Iedereen in deze groepen die meetmiddelen kan zien, hoort het als er een gekalibreerd moet worden, naast de persoon die het beheert."
+			},
+			"maintenance_order": {
+				"title": "Groepen inlichten over nieuwe onderhoudsorders",
+				"hint": "Iedereen in deze groepen die onderhoud kan zien, hoort van elke nieuwe order, behalve degene die hem heeft gemaakt."
+			},
+			"work_order_completed": {
+				"title": "Groepen inlichten als een werkorder klaar is",
+				"hint": "Iedereen in deze groepen die werkorders kan zien, hoort het als er een klaar is, behalve degene die hem heeft afgerond."
+			}
 		}
 	},
 	"auth": {
@@ -1643,7 +1669,8 @@
 			"reverifyHint": "Koppel deze repository opnieuw om de toegang te controleren en de synchronisatie te hervatten.",
 			"resumeImport": "Import hervatten",
 			"importPaused": "Deze import heeft opgeslagen voortgang. Je kunt hem hervatten.",
-			"importSummary": "Aangemaakt: {{imported}} · Bijgewerkt: {{updated}} · Overgeslagen: {{skipped}}"
+			"importSummary": "Aangemaakt: {{imported}} · Bijgewerkt: {{updated}} · Overgeslagen: {{skipped}}",
+			"connectGithub": "GitHub verbinden"
 		},
 		"slackIntegration": {
 			"validation": {
@@ -2179,7 +2206,7 @@
 				"itemCount_other": "{{count}} items",
 				"alreadyImported_one": "{{count}} item is al eerder in dit project geïmporteerd.",
 				"alreadyImported_other": "{{count}} items zijn al eerder in dit project geïmporteerd.",
-				"contents": "{{comments}} reacties, {{checklists}} checklists, {{subtasks}} subtaken, {{links}} koppelingen",
+				"contents": "{{comments}}, {{checklists}}, {{subtasks}}, {{links}}",
 				"sourceStatus": "Status of lijst",
 				"peopleUnmatched_one": "{{count}} persoon is geen lid ({{names}}). Diens items blijven niet toegewezen; de naam staat in de beschrijving.",
 				"peopleUnmatched_other": "{{count}} mensen zijn geen lid ({{names}}). Hun items blijven niet toegewezen; de namen staan in de beschrijving.",
@@ -2206,7 +2233,7 @@
 				"column": "Kolom",
 				"commentsNeedPermission": "Vereist de machtiging Werkruimte-instellingen beheren.",
 				"componentsAsModules": "Componenten in modules plaatsen",
-				"contents": "{{comments}} reacties, {{subtasks}} subtaken, {{links}} issuekoppelingen",
+				"contents": "{{comments}}, {{subtasks}}, {{links}}",
 				"cyclesOff": "Cyclussen zijn uitgeschakeld voor dit project.",
 				"detectedColumns_one": "{{count}} kolom gedetecteerd",
 				"detectedColumns_other": "{{count}} kolommen gedetecteerd",
@@ -2270,6 +2297,18 @@
 					"map": "Koppelen"
 				},
 				"title": "Importeren uit Jira"
+			},
+			"counts": {
+				"comments_one": "{{count}} reactie",
+				"comments_other": "{{count}} reacties",
+				"checklists_one": "{{count}} checklist",
+				"checklists_other": "{{count}} checklists",
+				"subtasks_one": "{{count}} subtaak",
+				"subtasks_other": "{{count}} subtaken",
+				"links_one": "{{count}} koppeling",
+				"links_other": "{{count}} koppelingen",
+				"issueLinks_one": "{{count}} issuekoppeling",
+				"issueLinks_other": "{{count}} issuekoppelingen"
 			}
 		},
 		"workflowEditor": {
@@ -2496,7 +2535,7 @@
 			"title": "Rollen",
 			"subtitle": "Bepaal welke acties leden mogen uitvoeren in {{workspaceName}}.",
 			"thisWorkspace": "deze werkruimte",
-			"noAccess": "Je hebt beheerder- of eigenaarrechten nodig om werkruimterollen te beheren.",
+			"noAccess": "Je hebt het recht ‘Rolrechten wijzigen’ nodig om werkruimterollen te beheren.",
 			"sectionTitle": "Werkruimterollen",
 			"sectionSubtitle": "Bewerk de standaardrollen of voeg een eigen rol toe. Leden behouden hun toegewezen rolnaam bij wijzigingen.",
 			"newRole": "Nieuwe rol",
@@ -4341,7 +4380,7 @@
 					"destination": "Bestemming geblokkeerd",
 					"network": "Verbinding mislukt",
 					"redirect": "Omleiding niet gevolgd",
-					"secret": "Geheim niet beschikbaar",
+					"secret": "Ondertekeningsgeheim niet beschikbaar",
 					"timeout": "Time-out"
 				},
 				"status": {
@@ -5766,6 +5805,19 @@
 			"nobody": "Niemand in deze werkruimte heeft deze permissie.",
 			"noMatch": "Geen permissie gevonden",
 			"note": "Binnen beperkte projecten kan een projectrol dit verder inperken. Instantiebeheerders hebben alle permissies en staan niet in de lijst.",
+			"apiKeys_one": "{{count}} API-sleutel mag het ook",
+			"apiKeys_other": "{{count}} API-sleutels mogen het ook",
+			"apiKeysLabel": "API-sleutels: {{title}}",
+			"unnamedKey": "Naamloze sleutel",
+			"keyOwner": "Handelt namens {{name}}",
+			"keyAccess": {
+				"full": "Volledige toegang",
+				"read": "Alleen lezen",
+				"custom": "Gekozen onderdelen"
+			},
+			"keyProjectsOnly": "Alleen in gekozen projecten",
+			"keyUsed": "Laatst gebruikt {{time}}",
+			"keyNeverUsed": "Nooit gebruikt",
 			"permission": "Permissie",
 			"projectsOnly": "Alleen in projecten waaraan ze zijn toegevoegd",
 			"prompt": "Kies een permissie om te zien wie die heeft.",
@@ -5968,6 +6020,18 @@
 				"apps": "Schakel de apps in die je nodig hebt",
 				"trainPeople": "Leid je mensen op",
 				"goLive": "Ga live"
+			},
+			"plan": {
+				"open": "Eigenaar en datum voor {{step}}",
+				"owner": "Wie het oppakt",
+				"nobody": "Nog niemand",
+				"due": "Klaar op",
+				"dueOn": "uiterlijk {{date}}",
+				"overdue": "moest klaar zijn op {{date}}",
+				"save": "Opslaan",
+				"clear": "Wissen",
+				"saved": "Opgeslagen",
+				"saveError": "Dat kon niet worden opgeslagen. Probeer het opnieuw."
 			}
 		},
 		"extensions": {
@@ -6245,6 +6309,18 @@
 			"limit": "Deze werkruimte heeft het maximale aantal apps bereikt.",
 			"turnOffTitle": "Deze app uitschakelen?",
 			"turnOffDescription": "Niemand kan nog inloggen via {{name}}, en alle koppelingen ermee worden beëindigd. Als je de app weer inschakelt, moeten mensen opnieuw koppelen."
+		},
+		"connectAgent": {
+			"title": "Verbind je agent",
+			"description": "Laat een AI-agent die MCP spreekt namens jou in Margaya werken. Hij ziet en doet alleen wat jij toestaat, en nooit meer dan jij kunt.",
+			"address": "MCP-adres van deze server",
+			"addressHint": "Voeg het in je agent toe als externe (HTTP) MCP-server. De agent opent Margaya in je browser, zodat je kunt inloggen en kiezen of hij alleen mag lezen of ook wijzigingen mag aanbrengen.",
+			"copyAddress": "Adres kopiëren",
+			"promptLabel": "Instelprompt voor je agent",
+			"prompt": "Maak via MCP verbinding met mijn Margaya. Het serveradres is {{url}} en het gebruikt HTTP met OAuth-aanmelding. Open bij het verbinden de aanmeldpagina die je krijgt, zodat ik de toegang kan goedkeuren. Als je geen OAuth kunt gebruiken, vraag me dan om een API-sleutel en stuur die mee als \"Authorization: Bearer <key>\". Toon na het verbinden mijn werkruimtes om te controleren of het werkt.",
+			"copyPrompt": "Prompt kopiëren",
+			"copied": "Gekopieerd",
+			"copyFailed": "Kopiëren mislukt. Selecteer de tekst en kopieer hem zelf."
 		}
 	},
 	"navigation": {
@@ -6729,6 +6805,19 @@
 			"scar_answered": {
 				"title": "{{supplierName}} heeft {{scarNumber}} beantwoord",
 				"content": "Lees het antwoord en accepteer het of stuur het terug."
+			},
+			"maintenance_order_created": {
+				"title": "Nieuwe onderhoudsorder: {{orderNumber}}",
+				"content": "{{orderTitle}}"
+			},
+			"work_order_completed": {
+				"title": "Werkorder klaar: {{workOrderNumber}}",
+				"content": "{{workOrderTitle}}"
+			},
+			"tool_life_due": {
+				"title": "Standtijd bijna op: {{toolNumber}} {{toolName}}",
+				"content": "Nog {{left}} van {{limit}} keer gebruik. Plan naslijpen of vervangen.",
+				"spent": "De grens van {{limit}} keer gebruik is bereikt. Laat het naslijpen of vervang het."
 			}
 		},
 		"reminderLeadTime": {
@@ -6887,7 +6976,10 @@
 				"tool_overdue": "Gereedschap is nog niet terug",
 				"document_to_read": "Je hebt een document te lezen",
 				"risk_review_due": "Een risico moet worden beoordeeld",
-				"scar_answered": "Een leverancier heeft een verzoek om corrigerende maatregelen beantwoord"
+				"scar_answered": "Een leverancier heeft een verzoek om corrigerende maatregelen beantwoord",
+				"maintenance_order_created": "Er is een nieuwe onderhoudsorder geopend",
+				"work_order_completed": "Er is een werkorder afgerond",
+				"tool_life_due": "Een gereedschap nadert zijn standtijdgrens"
 			},
 			"viewing": {
 				"archived": "Gearchiveerde meldingen worden getoond",
@@ -8354,7 +8446,8 @@
 				"removed": "Bovenliggende taak verwijderd",
 				"set": "Bovenliggende taak ingesteld op {{key}}"
 			},
-			"tooltip": "Bovenliggende taak: {{key}} {{title}}"
+			"tooltip": "Bovenliggende taak: {{key}} {{title}}",
+			"none": "Geen"
 		},
 		"copy": {
 			"alwaysCopied": "Status en prioriteit worden altijd meegekopieerd.",
@@ -11664,7 +11757,12 @@
 			"chartTitle": "Toe te zeggen voorraad per week",
 			"chartBar": "Week {{week}}: {{quantity}} beschikbaar",
 			"failed": "De datum kon niet worden gecontroleerd",
-			"nothingFree": "In deze weken is er niets vrij om toe te zeggen."
+			"nothingFree": "In deze weken is er niets vrij om toe te zeggen.",
+			"alertLate": "Kan niet klaar zijn op {{day}}. De vroegste datum is {{earliest}}.",
+			"alertUnknown": "{{day}} kan niet worden bevestigd: er is nog geen leverdatum te geven.",
+			"alertLateDays_one": "Kan niet klaar zijn binnen {{count}} dag. De vroegste datum is {{earliest}}.",
+			"alertLateDays_other": "Kan niet klaar zijn binnen {{count}} dagen. De vroegste datum is {{earliest}}.",
+			"useDate": "{{day}} toezeggen"
 		}
 	},
 	"myWork": {
@@ -11780,8 +11878,10 @@
 			"name": "Naam",
 			"namePlaceholder": "bijv. Mijn openstaande bugs",
 			"save": "Wijzigingen opslaan",
-			"summary": "{{filters}} filters · gegroepeerd op {{group}}",
-			"summaryUngrouped": "{{filters}} filters · niet gegroepeerd"
+			"summary_one": "{{count}} filter · gegroepeerd op {{group}}",
+			"summary_other": "{{count}} filters · gegroepeerd op {{group}}",
+			"summaryUngrouped_one": "{{count}} filter · niet gegroepeerd",
+			"summaryUngrouped_other": "{{count}} filters · niet gegroepeerd"
 		},
 		"list": {
 			"all": "Alle",
@@ -14970,7 +15070,7 @@
 			"next": "Volgende screenshot",
 			"open": "Groter bekijken: {{title}}",
 			"previous": "Vorige screenshot",
-			"size": "{{width}} × {{height}}, PNG",
+			"size": "{{width}} × {{height}}, {{format}}",
 			"title": "Productscreenshots"
 		},
 		"title": "Perskit",
@@ -18182,7 +18282,7 @@
 			},
 			"windowsMsi": {
 				"name": "MSI-pakket",
-				"detail": "Voor IT-teams die uitrollen met Intune, Groepsbeleid of vergelijkbare tools."
+				"detail": "Voor IT-teams die de app met hun apparaatbeheertools op veel computers installeren."
 			},
 			"checksum": "SHA-256",
 			"noChecksum": "Voor dit bestand is geen checksum gepubliceerd.",
@@ -27641,6 +27741,21 @@
 				"title": "Productieplanning",
 				"unplanned": "niet gepland",
 				"nothingPlanned": "Niets gepland"
+			},
+			"scoreboard": {
+				"title": "Onderhoudsscorebord",
+				"down": "Stilstand",
+				"overdue": "Aandacht nodig",
+				"ok": "Op schema",
+				"overdueCount": "Te laat",
+				"dueToday": "Vandaag gepland",
+				"dueSoon": "Gepland binnen 7 dagen",
+				"repairs": "Reparaties, 30 dagen",
+				"lastDone": "Laatst gedaan {{date}}",
+				"neverDone": "Nog niets gedaan",
+				"empty": "Geen werkplekken om te tonen.",
+				"moreCenters_one": "En nog {{count}} werkplek",
+				"moreCenters_other": "En nog {{count}} werkplekken"
 			}
 		},
 		"editor": {
@@ -27700,7 +27815,8 @@
 			"save": "Opslaan",
 			"create": "Informatiescherm aanmaken",
 			"workCenter": "Werkplek: {{name}}",
-			"schedule": "Productieplanning"
+			"schedule": "Productieplanning",
+			"maintenance": "Onderhoudsscorebord"
 		},
 		"toast": {
 			"saved": "Informatiescherm opgeslagen",
@@ -27920,7 +28036,8 @@
 			"open": "{{name}} openen",
 			"full_one": "Een taak kan aan hoogstens {{count}} item gekoppeld worden.",
 			"full_other": "Een taak kan aan hoogstens {{count}} items gekoppeld worden.",
-			"error": "Kon de bedrijfsmiddelen van de taak niet wijzigen."
+			"error": "Kon de bedrijfsmiddelen van de taak niet wijzigen.",
+			"noneLinked": "Geen"
 		},
 		"select": {
 			"none": "Geen bedrijfsmiddel"
@@ -28002,9 +28119,16 @@
 				"serviceWork": "Notities bij serviceopdracht",
 				"servicePart": "Onderdeel aan een serviceopdracht toegevoegd",
 				"serviceTime": "Tijd op een serviceopdracht geregistreerd",
-				"serviceComplete": "Serviceopdracht afgerond"
+				"serviceComplete": "Serviceopdracht afgerond",
+				"stockIssue": "Materiaal uitgegeven",
+				"stockReturn": "Materiaal teruggeboekt",
+				"stockMove": "Voorraad verplaatst",
+				"stockCount": "Telling ingevoerd",
+				"stockPick": "Regel gepickt",
+				"stockReceipt": "Goederen ontvangen"
 			},
-			"sendAnyway": "Toch versturen"
+			"sendAnyway": "Toch versturen",
+			"stockConflict": "De voorraad is veranderd nadat dit werd opgeslagen. Controleer wat er nu ligt en verstuur het opnieuw of verwijder het."
 		},
 		"taskChanges": {
 			"title": "Wacht op dit apparaat"
@@ -28168,10 +28292,11 @@
 			"turnOff": "Uitschakelen",
 			"inUse": "Deze module kan nu niet worden uitgeschakeld",
 			"readOnly": "Alleen werkruimtebeheerders kunnen dit wijzigen.",
-			"requiredBy": "Schakel eerst {{apps}} uit; dat heeft deze module nodig.",
 			"switchFailed": "De module kon niet worden omgeschakeld. Probeer het opnieuw.",
 			"turnedOff": "Module uitgeschakeld",
-			"turnedOn": "Module ingeschakeld"
+			"turnedOn": "Module ingeschakeld",
+			"requiredBy_one": "Schakel eerst {{apps}} uit; dat heeft deze module nodig.",
+			"requiredBy_other": "Schakel eerst {{apps}} uit; die hebben deze module nodig."
 		},
 		"sites": {
 			"add": "Vestiging toevoegen",
@@ -28632,7 +28757,8 @@
 			"label": "Onderdelen van kostenbeheer",
 			"settings": "Instellingen",
 			"variance": "Prijsverschil",
-			"valuation": "Voorraadwaarde"
+			"valuation": "Voorraadwaarde",
+			"billing": "Facturering"
 		},
 		"task": {
 			"aria": "Kosten: {{total}}",
@@ -28673,7 +28799,11 @@
 			"noRate": "Geen koers",
 			"emptyTitle": "Geen prijsverschil",
 			"emptyDescription": "Goedgekeurde facturen in deze periode kwamen overeen met de ontvangen prijzen.",
-			"truncated": "De eerste 500 regels worden getoond."
+			"truncated": "De eerste 500 regels worden getoond.",
+			"inStock": "Op voorraad die nog aanwezig is",
+			"used": "Op voorraad die al verbruikt is",
+			"splitHint": "Eenheden die nog op voorraad liggen, worden berekend uit hun FIFO-lagen, of anders uit de huidige voorraad (de nieuwste voorraad telt als nog aanwezig). Regels zonder artikel tellen als verbruikt.",
+			"splitOf": "{{inStock}} op voorraad · {{used}} verbruikt"
 		},
 		"method": {
 			"average": "Gemiddelde kostprijs",
@@ -28722,6 +28852,62 @@
 			"category": "Financiën",
 			"settingsChanged": "Heeft de instellingen voor voorraadwaarde en budgetten gewijzigd",
 			"taxCodesChanged": "Heeft een btw-code gewijzigd"
+		},
+		"receipt": {
+			"title": "Bon",
+			"files": "Bonbestanden",
+			"label": "Bon (optioneel)",
+			"hint": "Een foto van de bon of een pdf. Goedkeurders zien hem bij de declaratie.",
+			"wrongType": "Een bon moet een foto of een pdf zijn.",
+			"uploadFailed": "De uitgave is ingediend, maar de bon is niet geüpload. Voeg hem toe vanuit de lijst.",
+			"open": "Bon van {{description}}",
+			"button_one": "Bon",
+			"button_other": "{{count}} bonnen",
+			"add": "Bon toevoegen"
+		},
+		"accountCodes": {
+			"title": "Grootboekrekeningen",
+			"description": "De rekening waarop elk soort kosten in je boekhoudsysteem terechtkomt. Beide kostenexportbestanden zetten hem in hun laatste kolom, account_code.",
+			"kinds": {
+				"labour": "Arbeid",
+				"machine": "Machinetijd",
+				"overhead": "Indirecte kosten",
+				"expense": "Uitgaven",
+				"material": "Materiaal"
+			},
+			"none": "Geen code",
+			"pattern": "Letters, cijfers, spaties en . _ : / -, beginnend met een letter of cijfer",
+			"saved": "Grootboekrekeningen opgeslagen"
+		},
+		"billing": {
+			"intro": "Zet factureerbare tijd en uitgaven om in conceptfacturen. Kies de klant, de projecten en de datums, controleer het voorbeeld en maak dan de concepten. Regels die al op een factuur staan, worden overgeslagen.",
+			"customer": "Klant",
+			"projects": "Projecten",
+			"noProjects": "Nog geen projecten om te factureren.",
+			"split": "Facturen",
+			"splitCustomer": "Eén factuur voor alle projecten",
+			"splitProject": "Eén factuur per project",
+			"preview": "Voorbeeld",
+			"previewTitle": "Wat er gefactureerd wordt",
+			"total": "Totaal vóór belasting",
+			"rows_one": "({{count}} regel)",
+			"rows_other": "({{count}} regels)",
+			"draft_one": "{{count}} conceptfactuur maken",
+			"draft_other": "{{count}} conceptfacturen maken",
+			"done_one": "{{count}} conceptfactuur gemaakt",
+			"done_other": "{{count}} conceptfacturen gemaakt",
+			"error": "Het factureren is mislukt. Probeer het opnieuw.",
+			"nothingTitle": "Niets te factureren",
+			"nothingDescription": "Deze projecten hebben in deze periode geen factureerbare tijd of uitgaven die nog niet op een factuur staan.",
+			"madeHint": "Controleer deze concepten en verstuur ze:",
+			"salesOffTitle": "Voor facturering is de app Verkoop nodig",
+			"salesOffDescription": "Zet Verkoop aan via Zijbalk aanpassen onder Modules om conceptfacturen te maken.",
+			"lines": {
+				"time": "{{project}}: tijd van {{person}}",
+				"timeHours": "{{project}}: tijd van {{person}}, {{hours}} u",
+				"expense": "{{project}}: {{description}} ({{date}})",
+				"someone": "een voormalig lid"
+			}
 		}
 	},
 	"floorOperators": {
@@ -29030,7 +29216,17 @@
 			"takesOffline": "Stelt de werkplek buiten bedrijf",
 			"weekdays": "Op deze dagen",
 			"nextDueDate": "Volgende vervaldatum",
-			"nextDueHint": "Als je deze wijzigt, verschuift het schema; latere datums worden daarvan afgeleid."
+			"nextDueHint": "Als je deze wijzigt, verschuift het schema; latere datums worden daarvan afgeleid.",
+			"usage": {
+				"label": "Ook op gebruik",
+				"none": "Alleen kalender",
+				"runHours": "Draaiuren van de machine",
+				"pieces": "Gemaakte stuks",
+				"everyHours": "Elke zoveel uur",
+				"everyPieces": "Elke zoveel stuks",
+				"needsEvery": "Voer in hoeveel gebruik een order oplevert",
+				"hint": "Er wordt ook een order gemaakt zodra de machine van de werkplek zoveel uur heeft gedraaid, of daar zoveel goede en afgekeurde stuks zijn gemeld, sinds de laatste order. Wat het eerst komt. Vereist een werkplek, of een bedrijfsmiddel op een werkplek."
+			}
 		},
 		"plans": {
 			"activeFilter": "Tonen",
@@ -29072,7 +29268,9 @@
 			"filterAllPlans": "Alle plannen",
 			"noMatchTitle": "Geen plannen gevonden",
 			"noProcedure": "Nog geen procedure geschreven.",
-			"search": "Plannen zoeken"
+			"search": "Plannen zoeken",
+			"usageHours": "{{used}} van {{every}} draaiuren",
+			"usagePieces": "{{used}} van {{every}} stuks gemaakt"
 		},
 		"priority": {
 			"high": "Hoog",
@@ -29555,7 +29753,61 @@
 				"created": "Gereedschap toegevoegd",
 				"updated": "Gereedschap bewerkt",
 				"statusChanged": "Status van gereedschap gewijzigd",
-				"deleted": "Gereedschap verwijderd"
+				"deleted": "Gereedschap verwijderd",
+				"lifeReset": "Standtijd van gereedschap gereset",
+				"lifeOverridden": "Gereedschap toegestaan voorbij de standtijdgrens"
+			},
+			"life": {
+				"title": "Standtijd",
+				"empty": "Geen standtijdgrens ingesteld. Tel het gebruik om een lopend totaal bij te houden, of stel een grens in wanneer je het gereedschap bewerkt.",
+				"state": {
+					"due": "Standtijd bijna op",
+					"spent": "Standtijdgrens bereikt",
+					"overridden": "Voorbij standtijdgrens"
+				},
+				"usedOf": "{{used}} van {{limit}} keer gebruik",
+				"usedNoLimit": "{{used}} keer gebruik geteld",
+				"remaining_one": "Nog {{formatted}} keer gebruik",
+				"remaining_other": "Nog {{formatted}} keer gebruik",
+				"noticeAt_one": "Melding bij {{formatted}} keer gebruik",
+				"noticeAt_other": "Melding bij {{formatted}} keer gebruik",
+				"noLimit": "Geen grens ingesteld",
+				"spentHint": "Het kan niet worden uitgeleend tot het is nageslepen of vervangen en de standtijd is gereset, of iemand het voorbij de grens toestaat.",
+				"overrideReason": "Toegestaan voorbij de grens {{when}}: {{reason}}",
+				"count": "Gebruik tellen",
+				"reset": "Standtijd resetten",
+				"override": "Voorbij grens toestaan",
+				"limit": "Standtijdgrens (aantal keer gebruik)",
+				"limitHint": "Optioneel. Bij 90% gaat er een melding uit en bij de grens stopt het uitlenen.",
+				"limitInvalid": "Voer een heel getal in van 1 tot 100.000.000, of laat het leeg.",
+				"entry": {
+					"used_one": "{{formatted}} keer gebruik geteld",
+					"used_other": "{{formatted}} keer gebruik geteld",
+					"corrected_one": "{{formatted}} keer gebruik teruggedraaid",
+					"corrected_other": "{{formatted}} keer gebruik teruggedraaid",
+					"reset": "Standtijd gereset vanaf {{before}} keer gebruik",
+					"override": "Toegestaan voorbij de grens",
+					"after": "{{used}} daarna",
+					"fromOrder": "Uit {{number}}",
+					"by": "{{when}} door {{name}}"
+				},
+				"countTitle": "Gebruik van {{name}} tellen",
+				"countDescription": "Voeg het aantal keer gebruik of cycli toe. Gemelde stuks op een werkorder waaraan het is uitgeleend, worden apart geteld.",
+				"uses": "Aantal keer gebruik",
+				"usesHint": "Een negatief getal draait een verkeerde telling terug.",
+				"counted": "Gebruik geteld op {{number}}",
+				"countError": "Kan het gebruik niet tellen.",
+				"resetTitle": "Standtijd van {{name}} resetten",
+				"resetDescription": "Na naslijpen of vervangen begint de telling weer bij 0. De {{used}} keer gebruik blijven in het logboek.",
+				"resetPlaceholder": "Bijvoorbeeld: nageslepen, nieuwe wisselplaat",
+				"wasReset": "Standtijd van {{number}} gereset",
+				"resetError": "Kan de standtijd van het gereedschap niet resetten.",
+				"overrideTitle": "{{name}} voorbij de grens toestaan",
+				"overrideDescription": "Het kan weer worden uitgeleend tot de standtijd wordt gereset. De reden wordt bewaard in het logboek en het auditlog.",
+				"reason": "Reden",
+				"overridden": "{{number}} kan voorbij de grens worden uitgeleend",
+				"overrideError": "Kan het gereedschap niet voorbij de grens toestaan.",
+				"checkOutSpent": "Dit gereedschap heeft zijn standtijdgrens bereikt. Reset de standtijd na naslijpen of vervangen, of vraag iemand die gereedschap bewerkt om het voorbij de grens toe te staan."
 			}
 		},
 		"spareParts": {
@@ -29730,7 +29982,10 @@
 			"openVerification": "De verificatiemaatregel is nog niet afgerond.",
 			"pendingLines": "Elke regel met getroffen materiaal heeft een bestemming nodig.",
 			"warns": "Na bevestiging kun je toch sluiten.",
-			"reworkOpen": "Een geblokkeerde partij wacht op herbewerking. Markeer de herbewerking eerst als klaar."
+			"reworkOpen": "Een geblokkeerde partij wacht op herbewerking. Markeer de herbewerking eerst als klaar.",
+			"stepsOpen": "Een besloten afkeuring of retour is nog niet in de voorraad verwerkt. Boek die eerst vanuit de regel.",
+			"stepsWaiting": "Een voorraadstap wacht op goedkeuring, of een retour naar de leverancier is nog niet verzonden.",
+			"stepsNothingLeft": "Een besloten regel heeft geen voorraad meer om te boeken. Bevestig dat het materiaal op een andere manier is afgehandeld."
 		},
 		"containment": {
 			"contained": "Ingeperkt",
@@ -29761,6 +30016,28 @@
 			"inspectionsDetail": "{{failed}} van {{completed}} afgekeurd",
 			"weekOf": "Week van {{date}}",
 			"overdueActions": "Maatregelen te laat",
+			"from": "Van",
+			"to": "Tot",
+			"allTime": "Altijd",
+			"bySupplier": "Open afwijkingsrapporten per leverancier",
+			"periodOpened": "Geopend in de periode",
+			"periodClosed": "Gesloten in de periode",
+			"periodSummary": "In deze periode: {{opened}} geopend, {{closed}} gesloten.",
+			"openNowHint": "Kies dagen om de afwijkingsrapporten te tellen die toen zijn geopend, in plaats van de rapporten die nu open zijn.",
+			"recent": "Onlangs geopend",
+			"recentEmpty": "Nog geen afwijkingsrapporten.",
+			"mine": "Aan mij toegewezen",
+			"mineEmpty": "Er zijn geen open afwijkingsrapporten aan jou toegewezen.",
+			"csv": {
+				"download": "CSV downloaden",
+				"section": "Onderdeel",
+				"label": "Naam",
+				"figures": "Cijfers"
+			},
+			"periodByType": "Geopende afwijkingsrapporten per type",
+			"periodBySeverity": "Geopende afwijkingsrapporten per ernst",
+			"periodBySource": "Geopende afwijkingsrapporten per bron",
+			"periodBySupplier": "Geopende afwijkingsrapporten per leverancier",
 			"uncontained": "Niet ingeperkt"
 		},
 		"disposition": {
@@ -29836,6 +30113,7 @@
 			"temperatureValue": "{{value}} °C",
 			"dueTask": "Kalibratietaak",
 			"files": "Certificaten en bestanden",
+			"type": "Soort",
 			"location": "Locatie",
 			"retiredDescription": "Het kan niet voor inspecties worden gebruikt. Neem het weer in gebruik via de pagina ervan in Bedrijfsmiddelen en locaties.",
 			"retiredTitle": "Dit meetmiddel is afgevoerd"
@@ -29965,6 +30243,38 @@
 				"site": "Vestiging van vertrek",
 				"quantity": "Aantal",
 				"returnStart": "Retour starten"
+			},
+			"carryOut": {
+				"scrapTitle": "Materiaal afkeuren",
+				"scrapDescription": "Haalt {{line}} uit de voorraad met een correctie die aan dit afwijkingsrapport is gekoppeld.",
+				"scrapSubmit": "Afkeuren",
+				"scrapDone": "Afgekeurd. De regel van het afwijkingsrapport is uitgevoerd.",
+				"returnButton": "Terug naar de klant",
+				"returnTitle": "Terugsturen naar de klant",
+				"returnDescription": "Stuurt {{line}} terug naar de klant, zonder factuur, met een zending die aan dit afwijkingsrapport is gekoppeld.",
+				"returnSubmit": "Terugsturen",
+				"returnDone": "Teruggestuurd. De regel van het afwijkingsrapport is uitgevoerd.",
+				"from": "Neem het uit",
+				"quantity": "Aantal",
+				"lot": "Partij of serienummer",
+				"customer": "Klant",
+				"tracking": "Trackingnummer",
+				"nothingLeft": "Er ligt niets meer van dit materiaal op voorraad.",
+				"scrapped": "Afgekeurd op",
+				"scrapWaiting": "Afkeuring wacht op goedkeuring:",
+				"returned": "Teruggestuurd op",
+				"returnWaiting": "Zending nog niet geboekt:",
+				"supplierShipped": "Teruggestuurd naar de leverancier op",
+				"supplierWaiting": "Retour naar leverancier nog niet verzonden:"
+			},
+			"split": {
+				"action": "{{line}} splitsen",
+				"title": "Deze regel splitsen",
+				"quantity": "Aantal dat naar een nieuwe regel gaat",
+				"hint": "Meer dan nul en minder dan {{quantity}}. Elk deel krijgt daarna een eigen bestemming.",
+				"result": "{{part}} gaat naar een nieuwe regel; deze regel houdt {{rest}}.",
+				"submit": "Splitsen",
+				"done": "Regel gesplitst"
 			}
 		},
 		"links": {
@@ -29981,13 +30291,21 @@
 			"targetType": "Koppelen aan",
 			"title": "Koppelingen",
 			"addAction": "Koppeling toevoegen",
-			"addTitle": "Een koppeling toevoegen"
+			"addTitle": "Een koppeling toevoegen",
+			"recordKind": "Soort",
+			"recordSearch": "Zoeken",
+			"recordSearchPlaceholder": "Nummer of naam",
+			"recordResults": "Gevonden records",
+			"recordSearching": "Zoeken…",
+			"recordNone": "Niets gevonden van deze soort.",
+			"recordHidden": "{{kind}} die je niet kunt zien"
 		},
 		"linkTarget": {
 			"asset": "Bedrijfsmiddel",
 			"inspection_run": "Inspectie",
 			"project": "Project",
-			"reference": "Verwijzing"
+			"reference": "Verwijzing",
+			"record": "Record"
 		},
 		"noAccess": {
 			"description": "Je rol omvat geen afwijkingsrapporten of meetmiddelen. Vraag een werkruimtebeheerder als je ze nodig hebt.",
@@ -30132,7 +30450,14 @@
 			"reworkDone": "heeft een herbewerking als klaar gemarkeerd",
 			"reworkDoneNamed": "heeft de herbewerking van {{name}} als klaar gemarkeerd",
 			"reworkReopened": "heeft een herbewerking heropend",
-			"reworkReopenedNamed": "heeft de herbewerking van {{name}} heropend"
+			"reworkReopenedNamed": "heeft de herbewerking van {{name}} heropend",
+			"carriedOut": "Heeft een besluit in de voorraad uitgevoerd ({{number}})",
+			"carriedOutNamed": "Heeft het besluit over {{name}} in de voorraad uitgevoerd ({{number}})",
+			"changeRequestStarted": "Heeft wijzigingsverzoek {{number}} gestart",
+			"lineSplit": "heeft betrokken materiaal gesplitst",
+			"lineSplitNamed": "heeft betrokken materiaal gesplitst: {{name}}",
+			"studyAdded": "heeft een meetsysteemanalyse (Gauge R&R) gestart",
+			"studyRemoved": "heeft een meetsysteemanalyse (Gauge R&R) verwijderd"
 		},
 		"list": {
 			"clearFilters": "Filters wissen",
@@ -30145,6 +30470,7 @@
 			"decidedBy": "Besloten door",
 			"disposition": "Bestemming",
 			"download": "Rapport downloaden (PDF)",
+			"withNote": "Rapport met een notitie…",
 			"noActions": "Geen maatregelen.",
 			"opened": "Geopend",
 			"openedBy": "Geopend door",
@@ -30167,7 +30493,33 @@
 			"editNamed": "{{name}} bewerken",
 			"deleteNamed": "{{name}} verwijderen",
 			"use": "Sjabloon",
-			"none": "Geen sjabloon"
+			"none": "Geen sjabloon",
+			"steps": {
+				"actions": "Acties",
+				"actionsHint": "Een nieuw afwijkingsrapport opent deze als subtaken, in deze volgorde.",
+				"kind": "Soort actie",
+				"title": "Wat er moet gebeuren",
+				"dueIn": "Klaar na",
+				"days": "dagen (leeg laten voor geen einddatum)",
+				"addAction": "Actie toevoegen",
+				"up": "{{name}} omhoog verplaatsen",
+				"down": "{{name}} omlaag verplaatsen",
+				"remove": "{{name}} verwijderen",
+				"reviewers": "Beoordelaars",
+				"reviewersHint": "Zij worden gevraagd de taak van elk nieuw afwijkingsrapport goed te keuren. Wie het afwijkingsrapport opent en wie geen taken in het project mag wijzigen, wordt overgeslagen.",
+				"search": "Mensen zoeken",
+				"position": "Nr. {{position}}",
+				"ordered": "Beoordelaars beslissen na elkaar, in de gekozen volgorde",
+				"actionCount_one": "{{count}} actie",
+				"actionCount_other": "{{count}} acties",
+				"reviewerCount_one": "{{count}} beoordelaar",
+				"reviewerCount_other": "{{count}} beoordelaars",
+				"fromTemplate": "Het sjabloon opent deze acties als subtaken:",
+				"dueAfter_one": "klaar na {{count}} dag",
+				"dueAfter_other": "klaar na {{count}} dagen",
+				"reviewersAsked_one": "Het sjabloon vraagt {{count}} beoordelaar om dit afwijkingsrapport goed te keuren.",
+				"reviewersAsked_other": "Het sjabloon vraagt {{count}} beoordelaars om dit afwijkingsrapport goed te keuren."
+			}
 		},
 		"inspection": {
 			"view": "Tonen",
@@ -30280,7 +30632,6 @@
 			},
 			"fields": {
 				"name": "Naam",
-				"description": "Beschrijving",
 				"usage": "Fase",
 				"item": "Artikel",
 				"itemOptional": "Artikel (optioneel)",
@@ -30327,7 +30678,9 @@
 				"choices": "Een keuzekenmerk heeft keuzes nodig, waarvan minstens één toegestaan.",
 				"frequency": "Geef aan om de hoeveel partijen er wordt gecontroleerd (2 of meer).",
 				"count": "Neem minstens één stuk.",
-				"percent": "Het percentage moet hoger zijn dan 0 en mag hoogstens 100 zijn."
+				"percent": "Het percentage moet hoger zijn dan 0 en mag hoogstens 100 zijn.",
+				"parameterName": "Elke parameter heeft een naam nodig.",
+				"parameterNames": "Elke parameter heeft een andere naam nodig."
 			},
 			"toast": {
 				"created": "Plan aangemaakt",
@@ -30337,7 +30690,19 @@
 				"archive": "Plan gearchiveerd",
 				"deleted": "Plan verwijderd"
 			},
-			"deleteDescription": "Het concept en de controles erin worden voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt."
+			"deleteDescription": "Het concept en de controles erin worden voor iedereen verwijderd. Dit kan niet ongedaan worden gemaakt.",
+			"guide": {
+				"instructions": "Instructies",
+				"instructionsHint": "Voor de inspecteur. Markdown werkt: koppen, lijsten, vet, tabellen en links.",
+				"parameters": "Parameters",
+				"parametersHint": "Vaste instellingen waarmee de inspectie loopt, zoals een programma voor de 3D-meetmachine of een testtemperatuur.",
+				"namePlaceholder": "Naam",
+				"valuePlaceholder": "Waarde",
+				"parameterName": "Naam van parameter {{n}}",
+				"parameterValue": "Waarde van parameter {{n}}",
+				"removeParameter": "Parameter {{n}} verwijderen",
+				"addParameter": "Parameter toevoegen"
+			}
 		},
 		"lots": {
 			"back": "Inspecties",
@@ -30496,7 +30861,33 @@
 				"approved": "heeft de beslissing bevestigd",
 				"sentBack": "heeft de partij teruggestuurd voor meer meetwaarden",
 				"cancelled": "heeft de partij geannuleerd",
-				"issueOpened": "heeft een afwijkingsrapport geopend"
+				"issueOpened": "heeft een afwijkingsrapport geopend",
+				"sampleLabelled": "heeft monster {{sample}} {{label}} genoemd",
+				"sampleUnlabelled": "heeft het label van monster {{sample}} gewist"
+			},
+			"partial": {
+				"toggle": "Slechts een deel van de partij goedkeuren",
+				"accepted": "Goedgekeurd aantal",
+				"hint": "Voer meer dan 0 en minder dan de partijgrootte ({{size}}) in.",
+				"rest": "{{rejected}} van {{size}} wordt afgekeurd.",
+				"needsNote": "Voeg een notitie toe waarom de rest wordt afgekeurd.",
+				"accept": "Deel goedkeuren",
+				"outcome": "{{accepted}} van {{size}} goedgekeurd, {{rejected}} afgekeurd"
+			},
+			"passAll": {
+				"action_one": "{{count}} lege cel op Goed zetten",
+				"action_other": "{{count}} lege cellen op Goed zetten",
+				"hint": "Zet elke goed/fout-cel zonder resultaat op Goed. Er wordt niets opgeslagen totdat je Meetwaarden opslaan kiest.",
+				"done_one": "{{count}} cel op Goed gezet. Sla de meetwaarden op om dit te bewaren.",
+				"done_other": "{{count}} cellen op Goed gezet. Sla de meetwaarden op om dit te bewaren."
+			},
+			"scan": {
+				"title": "Een monster scannen",
+				"label": "Scan een stuk",
+				"placeholder": "Serienummer of label",
+				"submit": "Monster toevoegen",
+				"again": "{{label}} is al monster {{sample}}.",
+				"pieceLabel": "Stuk:"
 			}
 		},
 		"scar": {
@@ -30737,13 +31128,48 @@
 				"revisionEffective": "heeft een revisie van kracht laten worden",
 				"revisionDeleted": "heeft een conceptrevisie verwijderd",
 				"retired": "heeft dit document ingetrokken",
-				"readersChanged": "heeft de lezers gewijzigd"
+				"readersChanged": "heeft de lezers gewijzigd",
+				"periodicReview": "heeft een periodieke beoordeling vastgelegd",
+				"copied": "heeft dit gemaakt als kopie van {{number}}"
 			},
 			"ownRevision": "Je bent deze revisie begonnen, hebt haar gewijzigd of ter beoordeling verstuurd, dus iemand anders moet haar goedkeuren.",
 			"audit": {
 				"target": "Beheerst document"
 			},
-			"formerReader": "Hoeft het niet meer te lezen"
+			"formerReader": "Hoeft het niet meer te lezen",
+			"review": {
+				"interval": "Periodieke beoordeling",
+				"none": "Geen",
+				"every_one": "Elke maand",
+				"every_other": "Elke {{count}} maanden",
+				"next": "Volgende beoordeling",
+				"last": "Laatst beoordeeld",
+				"lastBy": "{{date}} door {{name}}",
+				"dueBadge": "Beoordeling nodig",
+				"filter": "Beoordeling nodig",
+				"dueTitle": "Periodieke beoordeling nodig",
+				"dueDescription": "Dit document had op {{date}} beoordeeld moeten worden. Controleer of de geldende revisie nog klopt. Zijn er wijzigingen nodig, start dan een nieuwe revisie; zo niet, leg dan de beoordeling vast.",
+				"action": "Een beoordeling vastleggen",
+				"dialogTitle": "{{number}} beoordelen",
+				"dialogDescription": "Bevestig dat revisie {{revision}} nog klopt. De volgende beoordeling valt één interval na vandaag.",
+				"note": "Wat je hebt gecontroleerd (optioneel)",
+				"submit": "Beoordeling vastleggen",
+				"saved": "Beoordeling vastgelegd"
+			},
+			"copy": {
+				"action": "Document kopiëren",
+				"title": "Dit document kopiëren",
+				"description": "De kopie is een nieuw concept met een eigen nummer, dezelfde soort en beoordelingstermijn, en jou als eigenaar. Revisies, lezers en koppelingen blijven bij dit document.",
+				"defaultTitle": "{{title}} (kopie)",
+				"ownPage": "De kopie een eigen pagina geven",
+				"ownPageHint": "Er wordt een kopie van de pagina {{page}} naast gemaakt, zodat de twee teksten los van elkaar kunnen veranderen.",
+				"samePageHint": "De kopie gebruikt dezelfde pagina als dit document tot je een andere kiest.",
+				"fileHint": "Het bestand met de tekst wordt niet gekopieerd. Voeg het toe aan de kopie en gebruik het als tekst.",
+				"noTextHint": "De kopie begint zonder tekst. Kies er een pagina voor zodra hij is gemaakt.",
+				"submit": "Kopie maken",
+				"done": "{{number}} gemaakt",
+				"error": "Kan het document niet kopiëren."
+			}
 		},
 		"risks": {
 			"search": "Risico's zoeken",
@@ -30754,7 +31180,8 @@
 				"active": "Niet gesloten",
 				"overdue": "Beoordeling te laat",
 				"allStatuses": "Alle statussen",
-				"allBands": "Alle niveaus"
+				"allBands": "Alle niveaus",
+				"allTypes": "Alle soorten"
 			},
 			"new": "Nieuw risico",
 			"create": "Risico aanmaken",
@@ -30766,7 +31193,9 @@
 				"severity": "Ernst",
 				"status": "Status",
 				"reviewDate": "Beoordelen op",
-				"about": "Gaat over"
+				"about": "Gaat over",
+				"type": "Soort",
+				"benefit": "Voordeel"
 			},
 			"statuses": {
 				"open": "Open",
@@ -30813,6 +31242,18 @@
 			"deleteDescription": "Het risico wordt verwijderd. De taken blijven. Dit kan niet ongedaan worden gemaakt.",
 			"audit": {
 				"target": "Risico"
+			},
+			"typeFilter": "Soort",
+			"types": {
+				"risk": "Risico",
+				"opportunity": "Kans"
+			},
+			"benefits": {
+				"one": "Gering",
+				"two": "Klein",
+				"three": "Gemiddeld",
+				"four": "Groot",
+				"five": "Zeer groot"
 			}
 		},
 		"fmea": {
@@ -31222,6 +31663,191 @@
 				"addedToPlan": "heeft de ballonnen aan {{plan}} toegevoegd",
 				"planUndone": "heeft de ballonnen weer uit {{plan}} gehaald"
 			}
+		},
+		"changeRequests": {
+			"title": "Wijzigingsverzoeken",
+			"start": "Wijzigingsverzoek starten",
+			"empty": "Vanuit dit afwijkingsrapport is geen wijzigingsverzoek gestart.",
+			"dialogTitle": "Een wijzigingsverzoek starten",
+			"dialogDescription": "Maakt een wijzigingsverzoek als concept aan. Het wordt in beide richtingen aan dit afwijkingsrapport gekoppeld.",
+			"titleLabel": "Titel",
+			"reason": "Waarom de wijziging nodig is",
+			"items": "Te wijzigen artikelen",
+			"itemsHint": "Artikelen op de regels van dit afwijkingsrapport. Elk wordt toegevoegd als revisiewijziging.",
+			"submit": "Wijzigingsverzoek starten",
+			"started": "{{number}} gestart"
+		},
+		"recordType": {
+			"work_order": "Werkorder",
+			"work_order_operation": "Bewerking",
+			"purchase_order": "Inkooporder",
+			"sales_order": "Verkooporder",
+			"inventory_document": "Voorraaddocument",
+			"customer": "Klant",
+			"supplier": "Leverancier",
+			"supplier_return": "Retour naar leverancier",
+			"service_return": "Klantretour",
+			"item": "Artikel",
+			"inventory_lot": "Partij of serienummer"
+		},
+		"recordNcrs": {
+			"title": "Afwijkingsrapporten",
+			"empty": "Geen afwijkingsrapport noemt dit record.",
+			"open": "Afwijkingsrapport openen"
+		},
+		"gaugePdf": {
+			"title": "Kalibratieoverzicht",
+			"download": "Kalibratieoverzicht (pdf)",
+			"intervalDays_one": "{{count}} dag",
+			"intervalDays_other": "{{count}} dagen",
+			"performedBy": "Gekalibreerd door",
+			"conditions": "Omstandigheden"
+		},
+		"recordRisks": {
+			"title": "Risico's",
+			"add": "Risico toevoegen",
+			"empty": "Geen open risico's.",
+			"reviewOverdue": "Beoordeling te laat",
+			"topRpn": "Hoogste RPN {{rpn}}",
+			"fmeaEmpty": "Nog geen faalwijzen"
+		},
+		"calibrations": {
+			"show": "Tonen",
+			"title": "Kalibratieregistraties",
+			"search": "Kalibratieregistraties zoeken",
+			"allResults": "Alle resultaten",
+			"from": "Van",
+			"to": "Tot",
+			"emptyTitle": "Nog geen kalibraties vastgelegd",
+			"emptyFilteredTitle": "Geen kalibratieregistraties gevonden",
+			"emptyDescription": "Kalibraties die op een meetmiddel zijn vastgelegd, staan hier, de nieuwste eerst."
+		},
+		"msa": {
+			"title": "Gauge R&R-analyses",
+			"empty": "Nog geen Gauge R&R-analyse. Een analyse laat zien hoeveel van wat je meet afkomstig is van het meetmiddel en de mensen die het gebruiken.",
+			"newStudy": "Nieuwe analyse",
+			"newTitle": "Nieuwe Gauge R&R-analyse",
+			"newDescription": "Elke operator meet elk onderdeel even vaak, in willekeurige volgorde en zonder de eerdere metingen te zien.",
+			"editSetup": "Opzet bewerken",
+			"editTitle": "De opzet van de analyse bewerken",
+			"editDescription": "Met minder operators, onderdelen of herhalingen vervallen de metingen die niet meer passen.",
+			"name": "Naam",
+			"namePlaceholder": "Bijvoorbeeld: jaarlijkse analyse 2026",
+			"methodLabel": "Methode",
+			"method": {
+				"anova": "ANOVA",
+				"average_range": "Gemiddelde en spreidingsbreedte"
+			},
+			"methodHint": {
+				"anova": "Werkt voor elke omvang en toont de interactie tussen operator en onderdeel.",
+				"average_range": "De handmatige methode: 2 of 3 operators, 2 of 3 herhalingen en 2 tot 10 onderdelen."
+			},
+			"averageRangeSize": "De methode met gemiddelde en spreidingsbreedte werkt met 2 of 3 operators, 2 of 3 herhalingen en 2 tot 10 onderdelen. Kies ANOVA voor deze omvang.",
+			"studiedOn": "Dag",
+			"operators": "Operators",
+			"operatorsHint": "Wie meet. Elk heeft een andere naam nodig.",
+			"operatorsDuplicate": "Elke operator heeft een andere naam nodig.",
+			"operatorPlaceholder": "Operator {{n}}",
+			"addOperator": "Operator toevoegen",
+			"removeOperator": "{{name}} verwijderen",
+			"parts": "Onderdelen",
+			"trials": "Herhalingen",
+			"size": "Omvang",
+			"sizeValue": "{{operators}} × {{parts}} × {{trials}}",
+			"sizeLong": "{{operators}} operators, {{parts}} onderdelen, {{trials}} herhalingen",
+			"unit": "Eenheid",
+			"tolerance": "Tolerantie",
+			"toleranceHint": "Optioneel. De hele band, bovengrens min ondergrens; geeft het % van de tolerantie.",
+			"note": "Opmerking",
+			"start": "Analyse starten",
+			"started": "Analyse gestart",
+			"saved": "Analyse opgeslagen",
+			"saveError": "Kan de analyse niet opslaan.",
+			"delete": "Analyse verwijderen",
+			"deleteDescription": "De metingen en resultaten worden verwijderd. Het meetmiddel en de kalibraties blijven.",
+			"deleted": "Analyse verwijderd",
+			"deleteError": "Kan de analyse niet verwijderen.",
+			"back": "Terug naar het meetmiddel",
+			"missingTitle": "Analyse niet gevonden",
+			"missingDescription": "Misschien is hij verwijderd, of hoort hij bij een ander meetmiddel.",
+			"loadError": "Kan de analyses niet laden.",
+			"readings": "Metingen",
+			"readingsHint": "Enter gaat naar het volgende onderdeel, Ctrl+Enter slaat op. De resultaten verschijnen zodra elke meting is ingevuld.",
+			"filled": "{{filled}} van {{total}} metingen",
+			"part": "Onderdeel",
+			"partN": "Onderdeel {{n}}",
+			"trialN": "Herhaling {{n}}",
+			"readingLabel": "{{operator}}, onderdeel {{part}}, herhaling {{trial}}",
+			"saveReadings": "Metingen opslaan",
+			"readingsSaved": "Metingen opgeslagen",
+			"unsaved": "Niet-opgeslagen wijzigingen",
+			"results": "Resultaten",
+			"resultsPending": "De resultaten verschijnen zodra alle {{total}} metingen zijn ingevuld.",
+			"source": "Bron",
+			"sd": "Std.afw.",
+			"percentStudy": "% var. analyse",
+			"percentTolerance": "% tolerantie",
+			"contribution": "% bijdrage",
+			"component": {
+				"repeatability": "Herhaalbaarheid (EV)",
+				"reproducibility": "Reproduceerbaarheid (AV)",
+				"interaction": "Operator × onderdeel",
+				"grr": "Gauge R&R",
+				"partVariation": "Variatie tussen onderdelen",
+				"totalVariation": "Totale variatie"
+			},
+			"grr": "%GRR",
+			"grrOfTolerance": "Gauge R&R is {{percent}}% van de tolerantie",
+			"grrOfStudy": "Gauge R&R is {{percent}}% van de variatie in de analyse",
+			"ndc": "ndc",
+			"ndcLong_one": "{{count}} onderscheidbare categorie",
+			"ndcLong_other": "{{count}} onderscheidbare categorieën",
+			"ndcHint": "5 of meer wordt aanbevolen.",
+			"verdictLabel": "Oordeel",
+			"verdict": {
+				"acceptable": "Aanvaardbaar",
+				"marginal": "Twijfelachtig",
+				"unacceptable": "Niet aanvaardbaar"
+			},
+			"verdictHint": "Onder 10% is aanvaardbaar. 10 tot 30% kan volstaan, afhankelijk van waarvoor het meetmiddel wordt gebruikt. Boven 30% is een beter meetmiddel of een betere methode nodig.",
+			"noVerdict": "Alle metingen zijn gelijk, dus er valt niets te vergelijken.",
+			"byOperator": "Per operator",
+			"operator": "Operator",
+			"average": "Gemiddelde",
+			"averageRange": "Gemiddelde spreidingsbreedte",
+			"anova": "ANOVA-tabel",
+			"anovaSource": {
+				"parts": "Onderdelen",
+				"operators": "Operators",
+				"interaction": "Operator × onderdeel",
+				"repeatability": "Herhaalbaarheid",
+				"total": "Totaal"
+			},
+			"df": "Vg",
+			"ss": "KS",
+			"ms": "GK",
+			"f": "F",
+			"p": "p",
+			"pooled": "De interactie tussen operator en onderdeel is niet significant (p boven 0,05), dus die wordt bij de herhaalbaarheid gevoegd.",
+			"notPooled": "De interactie tussen operator en onderdeel is significant (p hoogstens 0,05) en telt mee in de reproduceerbaarheid.",
+			"updatedBy": "Bijgewerkt {{when}} door {{name}}",
+			"properties": "Eigenschappen",
+			"save": "Opslaan",
+			"deleteTitle": "{{name}} verwijderen?",
+			"retry": "Opnieuw proberen"
+		},
+		"gaugeTypes": {
+			"title": "Meetmiddelsoorten",
+			"description": "Soorten meetmiddelen, bijvoorbeeld schuifmaat, micrometer of 3D-meetmachine. Elk meetmiddel kan er één hebben, en inspectieplannen stellen ze voor bij kenmerken. Gearchiveerde soorten blijven op hun meetmiddelen staan.",
+			"empty": "Nog geen meetmiddelsoorten.",
+			"name": "Naam van meetmiddelsoort",
+			"namePlaceholder": "Nieuwe meetmiddelsoort",
+			"add": "Meetmiddelsoort toevoegen",
+			"used_one": "{{count}} meetmiddel",
+			"used_other": "{{count}} meetmiddelen",
+			"none": "Geen soort",
+			"filter": "Soort",
+			"all": "Alle soorten"
 		}
 	},
 	"records": {
@@ -31252,6 +31878,7 @@
 				"created": "heeft dit record aangemaakt",
 				"deleted": "heeft dit record verwijderd",
 				"other": "heeft “{{action}}” vastgelegd",
+				"documentEmailed": "heeft {{file}} gemaild naar {{to}}",
 				"statusChanged": "heeft het verplaatst van {{from}} naar {{to}}",
 				"taskLinked": "heeft taak {{task}} gekoppeld",
 				"taskUnlinked": "heeft taak {{task}} ontkoppeld",
@@ -31260,7 +31887,22 @@
 				"fileAdded": "heeft het bestand {{file}} toegevoegd",
 				"fileRemoved": "heeft het bestand {{file}} verwijderd",
 				"fileHidden": "heeft een bestand gewijzigd dat je niet kunt openen",
-				"fileUpdated": "heeft de gegevens van het bestand {{file}} gewijzigd"
+				"fileUpdated": "heeft de gegevens van het bestand {{file}} gewijzigd",
+				"linkCreated": "heeft een deellink aangemaakt",
+				"linkCreatedFor": "heeft een deellink voor {{recipient}} aangemaakt",
+				"fieldsUpdated": "heeft aangepaste velden gewijzigd",
+				"tagsUpdated": "heeft de tags ingesteld op {{tags}}",
+				"tagsCleared": "heeft alle tags verwijderd",
+				"linkRevoked_one": "heeft een deellink uitgeschakeld",
+				"linkRevoked_other": "heeft {{count}} deellinks uitgeschakeld"
+			},
+			"csv": {
+				"download": "CSV downloaden",
+				"when": "Wanneer",
+				"who": "Wie",
+				"what": "Wat",
+				"details": "Wijzigingen",
+				"failed": "De geschiedenis kon niet worden gedownload"
 			},
 			"empty": "Er is nog niets gebeurd",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -31323,7 +31965,14 @@
 				"inspection_plan": "Inspectieplannen",
 				"inspection_lot": "Inspectiepartijen",
 				"service_contract": "Servicecontracten",
-				"drawing": "Tekeningen met ballonnen"
+				"drawing": "Tekeningen met ballonnen",
+				"controlled_document": "Beheerste documenten",
+				"supplier_bill": "Leveranciersfacturen",
+				"risk": "Risico's",
+				"fmea": "FMEA's",
+				"supplier_car": "Verzoeken om corrigerende maatregelen aan leveranciers",
+				"supplier_return": "Retouren naar leveranciers",
+				"tool": "Gereedschap"
 			},
 			"suffix": "Achtervoegsel",
 			"title": "Nummering",
@@ -31455,6 +32104,98 @@
 		"webhookFamily": {
 			"label": "App-records",
 			"description": "Gekoppelde taken, toegevoegde bestanden en reacties op elk app-record. Alleen ID's."
+		},
+		"email": {
+			"greeting": "Hallo {{name}},",
+			"greetingNoName": "Hallo,",
+			"cc": "Cc",
+			"ccHint": "Zij krijgen een kopie en zien wie hem nog meer kreeg. Zet komma's tussen de adressen.",
+			"title": "{{document}} mailen",
+			"description": "Het document gaat als pdf mee met deze e-mail. Antwoorden komen bij jou binnen.",
+			"action": "Mailen naar de klant",
+			"to": "Aan",
+			"toHint": "Meerdere adressen: zet er komma's tussen.",
+			"language": "Taal",
+			"subject": "Onderwerp",
+			"message": "Bericht",
+			"submit": "Versturen",
+			"lastSent": "Laatst verstuurd naar {{to}}, {{date}}",
+			"offTitle": "Deze server kan geen e-mail versturen",
+			"offDescription": "Download de pdf en verstuur hem zelf, of vraag een beheerder om e-mail in te stellen.",
+			"sent": "Verstuurd naar {{to}}",
+			"error": "De e-mail is niet verstuurd. Probeer het zo opnieuw.",
+			"recentlySent": "Dit is net naar {{to}} verstuurd."
+		},
+		"listTools": {
+			"views": "Weergaven",
+			"columns": "Kolommen",
+			"columnsShown": "Kolommen tonen",
+			"showAllColumns": "Alle kolommen tonen",
+			"loading": "Weergaven laden…",
+			"loadFailed": "Weergaven konden niet worden geladen. Probeer het opnieuw.",
+			"noViews": "Nog geen opgeslagen weergaven. Stel filters in en sla ze op als weergave.",
+			"myViews": "Mijn weergaven",
+			"sharedViews": "Gedeeld met iedereen",
+			"saveView": "Opslaan als weergave…",
+			"updateView": "Huidige filters in deze weergave opslaan",
+			"renameView": "Weergave hernoemen…",
+			"shareView": "Delen met iedereen",
+			"unshareView": "Niet meer delen",
+			"deleteView": "Weergave verwijderen",
+			"saveTitle": "Weergave opslaan",
+			"saveDescription": "Bewaart de filters, sortering en kolommen van deze lijst onder een naam, zodat je er met één klik naar terug kunt.",
+			"renameTitle": "Weergave hernoemen",
+			"viewName": "Naam",
+			"shareWithWorkspace": "Delen met iedereen die deze lijst kan openen",
+			"save": "Opslaan",
+			"cancel": "Annuleren",
+			"close": "Sluiten",
+			"saved": "Weergave ‘{{name}}’ opgeslagen",
+			"updated": "Weergave ‘{{name}}’ bijgewerkt",
+			"saveFailed": "De weergave kon niet worden opgeslagen. Probeer het opnieuw.",
+			"deleteDescription": "Alleen de opgeslagen filters verdwijnen; er veranderen geen records.",
+			"deleteSharedDescription": "Iedereen raakt deze gedeelde weergave kwijt. Alleen de opgeslagen filters verdwijnen; er veranderen geen records.",
+			"selectAll": "Alles wat getoond wordt selecteren",
+			"selected_one": "{{count}} geselecteerd",
+			"selected_other": "{{count}} geselecteerd",
+			"shown_one": "{{count}} getoond",
+			"shown_other": "{{count}} getoond",
+			"clearSelection": "Selectie wissen",
+			"changeField": "Een veld wijzigen",
+			"bulkTitle": "Een veld wijzigen",
+			"bulkDescription_one": "Stelt één veld in op de gekozen rij. Die verandert alleen als je hem mag wijzigen.",
+			"bulkDescription_other": "Stelt één veld in op de {{count}} gekozen rijen. Elke rij verandert alleen als je hem mag wijzigen.",
+			"bulkField": "Veld",
+			"bulkValue": "Nieuwe waarde",
+			"bulkClear": "Leeg",
+			"bulkChoose": "Kiezen…",
+			"bulkClearHint": "Laat het veld leeg op elke gekozen rij.",
+			"bulkApply_one": "{{count}} rij wijzigen",
+			"bulkApply_other": "{{count}} rijen wijzigen",
+			"bulkDone_one": "{{count}} rij gewijzigd",
+			"bulkDone_other": "{{count}} rijen gewijzigd",
+			"bulkFailed": "Er is niets gewijzigd. Probeer het opnieuw.",
+			"bulkResultTitle": "Sommige rijen zijn niet gewijzigd",
+			"bulkResult": "{{updated}} gewijzigd, {{failed}} niet gewijzigd. De rijen hieronder hebben hun waarde gehouden:",
+			"bulkNotChanged": "Niet gewijzigde rijen",
+			"selectRow": "{{name}} selecteren",
+			"col": {
+				"due": "Gepland",
+				"lines": "Regels",
+				"total": "Totaal",
+				"status": "Status",
+				"owner": "Eigenaar",
+				"updated": "Bijgewerkt",
+				"details": "Gegevens",
+				"category": "Categorie",
+				"picture": "Afbeelding",
+				"flags": "Kenmerken",
+				"items": "Artikelen",
+				"approval": "Goedkeuring",
+				"kind": "Soort",
+				"revision": "Revisie",
+				"readers": "Lezers"
+			}
 		}
 	},
 	"approvalPolicies": {
@@ -31505,6 +32246,8 @@
 			"save": "Wijzigingen opslaan",
 			"saved": "Regel opgeslagen",
 			"saveError": "De regel kon niet worden opgeslagen.",
+			"groups": "Groepen",
+			"groupsHint": "Iedereen in deze groepen wordt gevraagd na de hierboven genoemde personen. Ieder van hen kan goedkeuren; niemand keurt zijn eigen record goed.",
 			"searchPeople": "Personen zoeken"
 		},
 		"loadError": "De goedkeuringsregels konden niet worden geladen.",
@@ -31515,7 +32258,7 @@
 		"pageTitle": "Goedkeuringsregels",
 		"recordTypeDescriptions": {
 			"change_request": "Wordt gevraagd wanneer een wijzigingsverzoek ter beoordeling wordt ingediend. Het kan pas worden goedgekeurd, en dus vrijgegeven, als de goedkeurders akkoord zijn.",
-			"purchase_order": "Wordt gevraagd wanneer een order wordt ingediend. De order kan pas worden vrijgegeven als de goedkeurders akkoord zijn. Bedragen tellen in de valuta van je werkruimte.",
+			"purchase_order": "Wordt gevraagd wanneer een order wordt ingediend. De order kan pas worden vrijgegeven als de goedkeurders akkoord zijn. Bedragen worden vergeleken met het ordertotaal in de eigen valuta van de order; een beleid met een valuta geldt alleen voor orders in die valuta.",
 			"supplier": "Wordt gevraagd wanneer een leverancier ter goedkeuring wordt ingediend. Zolang dit aanstaat, keurt niemand een leverancier met de hand goed."
 		},
 		"recordTypes": {
@@ -31539,6 +32282,7 @@
 			"removedApprovers_one": "{{count}} genoemde goedkeurder heeft de werkruimte verlaten",
 			"removedApprovers_other": "{{count}} genoemde goedkeurders hebben de werkruimte verlaten",
 			"toggled": "Regel bijgewerkt",
+			"group": "Groep:",
 			"turnOff": "Uitschakelen",
 			"turnOn": "Inschakelen"
 		},
@@ -31730,6 +32474,23 @@
 				"inspection": "In een inspectiechecklist",
 				"task": "Op een taak",
 				"tool": "Gebruikt als gereedschap"
+			},
+			"open": {
+				"title": "Openstaand werk",
+				"none": "Geen open orders en geen voorraad.",
+				"stock": "Voorraad aanwezig: {{quantity}}",
+				"workOrders": "Werkorders",
+				"purchaseLines": "Inkooporderregels",
+				"salesLines": "Verkooporderregels",
+				"makes": "Maakt het",
+				"uses": "Gebruikt het",
+				"toReceive": "Nog {{quantity}} te maken",
+				"toIssue": "Nog {{quantity}} uit te geven",
+				"toCome": "Nog {{quantity}} te ontvangen",
+				"toShip": "Nog {{quantity}} te verzenden",
+				"due": "uiterlijk {{day}}",
+				"more_one": "nog {{count}} niet getoond",
+				"more_other": "nog {{count}} niet getoond"
 			},
 			"unused": "Nog nergens gebruikt."
 		},
@@ -31924,6 +32685,9 @@
 			"lots": "Partijen",
 			"production": "Productie",
 			"people": "Personeel",
+			"planning": "Materiaalplanning",
+			"training": "Opleiding",
+			"configurator": "Configurator",
 			"sales": "Verkoop",
 			"scheduling": "Planning",
 			"service": "Service"
@@ -32179,6 +32943,42 @@
 			"needBy": {
 				"definition": "De dag waarop een stap klaar moet zijn, zodat de volgende op tijd kan beginnen.",
 				"term": "Uiterste datum"
+			},
+			"plannedOrder": {
+				"term": "Geplande order",
+				"definition": "Een voorstel uit een planningsrun om een artikel te maken of te kopen. Het wordt pas een echte order als iemand het aanmaakt."
+			},
+			"safetyStock": {
+				"term": "Veiligheidsvoorraad",
+				"definition": "Voorraad voor onverwachte situaties. De planning stelt orders voor zodat de voorraad erboven blijft."
+			},
+			"timeFence": {
+				"term": "Bevroren periode",
+				"definition": "De komende dagen waarin een planningsrun geplande orders met rust laat, zodat het korte-termijnplan stabiel blijft."
+			},
+			"trainingCourse": {
+				"term": "Cursus",
+				"definition": "Pagina's om te lezen, en een optionele toets, die één ding leren. Slagen kan een vaardigheid opleveren."
+			},
+			"trainingAssignment": {
+				"term": "Toewijzing",
+				"definition": "Een cursus die is toegewezen aan een persoon, een afdeling of iedereen met een vaardigheid, met een optionele einddatum."
+			},
+			"passMark": {
+				"term": "Slagingsgrens",
+				"definition": "Het aandeel toetsvragen, in procenten, dat iemand goed moet hebben om voor een cursus te slagen."
+			},
+			"configurableItem": {
+				"term": "Configureerbaar artikel",
+				"definition": "Een artikel dat in varianten wordt verkocht: vragen die de klant beantwoordt en regels die de onderdelen, bewerkingen en prijs kiezen."
+			},
+			"materialProperty": {
+				"term": "Materiaaleigenschap",
+				"definition": "Een stof, vorm, kwaliteit, afwerking of afmeting waarmee wordt beschreven waarvan een artikel is gemaakt."
+			},
+			"complianceSubstance": {
+				"term": "Stof",
+				"definition": "Een stof die op een lijst staat onder een regelgeving zoals RoHS of REACH, waarvan artikelen aangeven of ze die bevatten."
 			},
 			"partialShipment": {
 				"definition": "Nu slechts een deel van wat is besteld verzenden en de rest later.",
@@ -32558,6 +33358,8 @@
 		"actions": {
 			"cancel": "Annuleren",
 			"delete": "Verwijderen",
+			"createChange": "Wijzigingsverzoek maken",
+			"requestQuote": "Offerte aanvragen",
 			"edit": "Bewerken",
 			"save": "Opslaan"
 		},
@@ -32646,7 +33448,8 @@
 			"methodActivated": "heeft een methodeversie geactiveerd",
 			"methodCreated": "heeft een methodeversie toegevoegd",
 			"methodDeleted": "heeft een conceptmethode verwijderd",
-			"stockSettingsChanged": "heeft de voorraadplanning bij {{site}} gewijzigd: {{changes}}"
+			"stockSettingsChanged": "heeft de voorraadplanning bij {{site}} gewijzigd: {{changes}}",
+			"renumbered": "heeft het nummer gewijzigd van {{from}} in {{to}}"
 		},
 		"import": {
 			"check": "Bestand controleren",
@@ -32849,6 +33652,14 @@
 				"prefer_new": "Direct omschakelen",
 				"stock_only": "Oud artikel alleen uit voorraad"
 			},
+			"predecessor": {
+				"action": "Vervangen artikel toevoegen",
+				"title": "Een artikel toevoegen dat dit vervangt",
+				"description": "Kies het oudere artikel dat {{number}} vervangt. De pagina van het oudere artikel toont dan {{number}} als vervanger.",
+				"item": "Vervangen artikel",
+				"replacesHint": "Een artikel dat al een vervanger heeft, krijgt in plaats daarvan dit artikel.",
+				"saved": "{{number}} wordt nu vervangen door dit artikel"
+			},
 			"none": "Niets vervangt dit artikel.",
 			"noSuccessor": "Geen: het artikel is uitgefaseerd",
 			"note": "Notitie",
@@ -33001,6 +33812,33 @@
 				"noModel": "Deze versie heeft geen 3D-model.",
 				"failed": "Een van de modellen kon niet worden getoond, dus ze kunnen niet worden vergeleken."
 			}
+		},
+		"quality": {
+			"title": "Kwaliteit",
+			"controlPlan": "Controleplan",
+			"plans": "Inspectieplannen",
+			"noPlans": "Nog geen inspectieplan voor dit artikel.",
+			"planRevision": "Revisie {{revision}}",
+			"openIssues": "Open afwijkingsrapporten",
+			"noIssues": "Geen open afwijkingsrapporten.",
+			"moreIssues": "Meer open afwijkingsrapporten staan in Kwaliteit."
+		},
+		"quoteRequest": {
+			"title": "Offerte aanvragen",
+			"description": "Een offerteaanvraag met dit artikel erop. Daarna controleer je hem en stuur je hem naar leveranciers.",
+			"defaultTitle": "Offerte voor {{number}} {{name}}",
+			"quantity": "Aantal ({{unit}})",
+			"askSuppliers_one": "Vraag het aan de leverancier die dit artikel verkoopt",
+			"askSuppliers_other": "Vraag het aan de {{count}} leveranciers die dit artikel verkopen"
+		},
+		"renumber": {
+			"action": "Hernummeren",
+			"title": "{{number}} hernummeren",
+			"description": "Elke revisie krijgt het nieuwe nummer. Orders, voorraad en methoden volgen; al afgedrukte papieren houden het oude nummer.",
+			"number": "Nieuw nummer",
+			"submit": "Hernummeren",
+			"done": "Het artikel heeft nu nummer {{number}}",
+			"taken": "Een ander artikel van deze soort gebruikt {{number}} al."
 		}
 	},
 	"moduleIntro": {
@@ -33045,6 +33883,18 @@
 			"people": {
 				"description": "Leg vast wie wat kan, wanneer mensen werken en wanneer ze weg zijn, en sluit de uren per week af.",
 				"title": "Welkom bij Personeel"
+			},
+			"planning": {
+				"title": "Welkom bij Materiaalplanning",
+				"description": "Zie wat je moet maken en kopen, en wanneer, op basis van vraag, voorraad en levertijden. Materiaalplanning doet alleen voorstellen: jij maakt de orders aan."
+			},
+			"training": {
+				"title": "Welkom bij Opleiding",
+				"description": "Schrijf cursussen vanuit je pagina's, voeg een korte toets toe en wijs ze toe aan mensen, afdelingen of iedereen met een vaardigheid."
+			},
+			"configurator": {
+				"title": "Welkom bij de configurator",
+				"description": "Verkoop artikelen in varianten met vragen en regels, beschrijf materialen en houd bij welke stoffen je artikelen declareren."
 			},
 			"sales": {
 				"description": "Maak offertes voor je klanten, zet offertes om in orders, verzend wat klaar is en stuur de factuur.",
@@ -33166,6 +34016,13 @@
 			"download": "Pdf downloaden",
 			"error": "De pdf kon niet worden gemaakt. Probeer het opnieuw.",
 			"forbidden": "Je hebt geen toegang tot dit document.",
+			"note": {
+				"title": "Afdrukken met een notitie",
+				"description": "De notitie wordt alleen boven op deze afdruk gezet. Ze wordt niet in het record opgeslagen.",
+				"label": "Notitie",
+				"placeholder": "Bijvoorbeeld: spoedorder, vrijdag verzenden.",
+				"cancel": "Annuleren"
+			},
 			"preparing": "De pdf voorbereiden…"
 		},
 		"signatures": {
@@ -33175,7 +34032,8 @@
 				"approved": "Goedgekeurd",
 				"reviewed": "Beoordeeld",
 				"released": "Vrijgegeven"
-			}
+			},
+			"passkey": "Passkey"
 		},
 		"sample": {
 			"defaultTitle": "Voorbeelddocument",
@@ -33185,6 +34043,9 @@
 			"text": "Dit voorbeeld laat zien hoe je documenten er met deze indeling uitzien. Het voorbeeld gebruikt je nieuwste record als dat er is.",
 			"item": "Artikel",
 			"quantity": "Aantal"
+		},
+		"note": {
+			"title": "Notitie"
 		}
 	},
 	"recordFiles": {
@@ -33414,6 +34275,11 @@
 				"operation_unknown": "Deze methode heeft geen bewerking met de naam \"{{value}}\"",
 				"method_refused": "{{reason}}",
 				"warning_on_page": "{{reason}} Voeg deze regel toe op de pagina van het artikel om de waarschuwing te accepteren",
+				"order_rows_disagree": "Order {{order}} heeft hier iets anders in de eerste regel; de regels van één order moeten overeenkomen",
+				"order_refused": "Order {{order}}: {{reason}}",
+				"name_ambiguous": "Er heet meer dan één \"{{value}}\"; gebruik het nummer",
+				"price_hidden": "Je rol kan geen prijzen zien en ze dus ook niet instellen",
+				"project_needed": "Kies eerst een project voor nieuwe werkorders in de productie-instellingen",
 				"part_number_unknown": "Geen artikel van deze leverancier heeft het artikelnummer {{value}}; geef het item_number op",
 				"percent": "Een percentage van 0 tot 100",
 				"place_repeated": "{{item}} staat op deze plek al in een eerdere rij; zet het totaal in één rij",
@@ -33460,7 +34326,41 @@
 				"yes_no": "Schrijf yes of no",
 				"zero_or_more": "Voer een getal in, nul of meer, met een punt voor decimalen, of laat het leeg"
 			},
-			"template": "Een sjabloon downloaden"
+			"template": "Een sjabloon downloaden",
+			"orders": {
+				"button": "Open orders importeren",
+				"summary": "{{create}} orders toe te voegen, {{skip}} eerder geïmporteerd.",
+				"becomes_one": "{{source}} wordt {{number}} ({{count}} regel)",
+				"becomes_other": "{{source}} wordt {{number}} ({{count}} regels)",
+				"importedAs": "{{source}} is eerder geïmporteerd als {{number}}; wordt overgeslagen",
+				"more_one": "en nog {{count}}",
+				"more_other": "en nog {{count}}",
+				"sales": {
+					"title": "Open verkooporders importeren",
+					"description": "Eén rij per regel die nog verzonden moet worden. Rijen met hetzelfde ordernummer vormen één order; klant en datums komen uit de eerste rij. Orders komen binnen als concept, zodat je ze kunt controleren en bevestigen. Een ordernummer dat je eerder hebt geïmporteerd, wordt overgeslagen."
+				},
+				"purchase": {
+					"title": "Open inkooporders importeren",
+					"description": "Eén rij per regel die nog ontvangen moet worden. Rijen met hetzelfde ordernummer vormen één order; leverancier en datums komen uit de eerste rij. Orders komen binnen als concept, zodat je ze kunt controleren en vrijgeven. Een ordernummer dat je eerder hebt geïmporteerd, wordt overgeslagen."
+				},
+				"work": {
+					"title": "Open werkorders importeren",
+					"description": "Eén rij per order, met het aantal dat nog gemaakt moet worden. Elke order komt binnen als concept met de actieve methode van het artikel, en de taak gaat naar het project voor nieuwe orders uit de productie-instellingen. Een ordernummer dat je eerder hebt geïmporteerd, wordt overgeslagen."
+				}
+			},
+			"missing": {
+				"title": "Nog niet in deze werkruimte",
+				"kinds": {
+					"category": "Categorieën",
+					"unit": "Eenheden",
+					"customer": "Klanten",
+					"supplier": "Leveranciers"
+				},
+				"more_one": "en nog {{count}}",
+				"more_other": "en nog {{count}}",
+				"create": "Maak ze aan tijdens het importeren. Nieuwe klanten en leveranciers krijgen het volgende nummer; vul hun gegevens later op hun eigen pagina in.",
+				"notAllowed": "Je rol kan deze niet aanmaken, dus hun rijen kunnen niet worden geïmporteerd: {{kinds}}"
+			}
 		},
 		"open": "Openen",
 		"sample": {
@@ -33563,6 +34463,20 @@
 				"firstProfile": "Het profiel van een persoon aanvullen",
 				"firstShift": "Een dienst instellen",
 				"firstSkill": "Een vaardigheid toevoegen"
+			},
+			"planning": {
+				"settings": "Controleer de planningsinstellingen",
+				"itemPlanning": "Stel op de pagina van een artikel in hoe het wordt gepland",
+				"firstRun": "Voer de planning uit"
+			},
+			"training": {
+				"firstCourse": "Schrijf een cursus",
+				"firstAssignment": "Wijs iemand een cursus toe"
+			},
+			"configurator": {
+				"firstFamily": "Maak een artikel configureerbaar",
+				"materialProperty": "Voeg een materiaaleigenschap toe",
+				"substance": "Voeg een stof toe"
 			},
 			"sales": {
 				"firstCustomer": "Een klant toevoegen",
@@ -33674,7 +34588,9 @@
 			"set_task_due_date": "De einddatum van de taak van het record instellen",
 			"set_task_priority": "De prioriteit van de taak van het record instellen",
 			"set_task_status": "De taak van het record naar een kolom verplaatsen",
-			"assign_task": "De taak van het record toewijzen"
+			"assign_task": "De taak van het record toewijzen",
+			"post_to_chat": "In een chat plaatsen",
+			"send_webhook": "Naar een webhook sturen"
 		},
 		"delete": "{{name}} verwijderen",
 		"deleteDescription": "“{{name}}” en de uitvoeringsgeschiedenis worden verwijderd. Taken die de regel heeft gemaakt, blijven.",
@@ -33710,7 +34626,22 @@
 			"trigger": "Trigger",
 			"variables": "Titels en berichten mogen {{variables}} gebruiken.",
 			"when": "Wanneer",
-			"assignees": "Toewijzen aan"
+			"assignees": "Toewijzen aan",
+			"chat": "Chat",
+			"chooseChat": "Kies een chat",
+			"noChats": "Er is nog geen chat verbonden. Verbind Slack, Discord, Mattermost of Telegram in de integratie-instellingen van een project.",
+			"chatHint": "Plaatst één regel in de chat, met het nummer en de titel van het record, nooit een bedrag.",
+			"webhook": "Webhook",
+			"chooseWebhook": "Kies een webhook",
+			"noWebhooks": "Nog geen webhook. Voeg er een toe via Instellingen → Webhooks.",
+			"webhookHint": "Stuurt het type, nummer en de titel van het record als de gebeurtenis automation.rule_fired, ondertekend met het geheim van de webhook. Nooit een bedrag.",
+			"outboundPlaceholder": "Bericht (optioneel), bijvoorbeeld {{record.number}} moet bekeken worden",
+			"chatTypes": {
+				"slack": "Slack",
+				"discord": "Discord",
+				"mattermost": "Mattermost",
+				"telegram": "Telegram"
+			}
 		},
 		"empty": "Nog geen werkruimteregels",
 		"emptyHint": "Maak een regel om een taak te openen, mensen te informeren of een taak bij te werken wanneer een app-record verandert.",
@@ -33732,7 +34663,13 @@
 			"RULE_UNREADABLE": "De regel past niet meer. Open hem, stel de stappen opnieuw in en sla op.",
 			"FLOW_CHANGED": "De stappen van de regel zijn gewijzigd terwijl de uitvoering wachtte.",
 			"APP_OFF": "De app van het record staat uit.",
-			"CONDITION_FAILED": "De voorwaarde kon niet worden gecontroleerd, dus is het pad Nee gevolgd."
+			"CONDITION_FAILED": "De voorwaarde kon niet worden gecontroleerd, dus is het pad Nee gevolgd.",
+			"CHAT_NOT_FOUND": "De chatintegratie bestaat niet meer. Kies een andere chat.",
+			"CHAT_OFF": "De chatintegratie staat uit.",
+			"CHAT_NOT_CONFIGURED": "De chatintegratie is niet volledig ingesteld.",
+			"CHAT_SEND_FAILED": "De chat heeft het bericht niet aangenomen. Controleer de integratie.",
+			"WEBHOOK_NOT_FOUND": "De webhook bestaat niet meer. Kies een andere webhook.",
+			"WEBHOOK_OFF": "De webhook staat uit."
 		},
 		"history": {
 			"description": "De laatste uitvoeringen van de afgelopen 30 dagen, ook uitvoeringen die door een veiligheidscontrole zijn overgeslagen.",
@@ -33788,7 +34725,7 @@
 			"no-priority": "Geen prioriteit",
 			"urgent": "Urgent"
 		},
-		"subtitle": "Regels die in de hele werkruimte reageren op app-records: afwijkingsrapporten, inspecties, onderhoudsorders, werkorders, partijen, artikelen en wijzigingsverzoeken. Projectregels blijven in de workflowinstellingen van elk project.",
+		"subtitle": "Regels die reageren op records in de apps van je werkruimte, zoals afwijkingsrapporten, werkorders, inkooporders en verkooporders. Projectregels blijven in de workflowinstellingen van elk project.",
 		"summary_one": "Wanneer {{trigger}} · {{count}} actie",
 		"summary_other": "Wanneer {{trigger}} · {{count}} acties",
 		"title": "Automatisering",
@@ -33800,6 +34737,16 @@
 		"toggle": "{{name}} in- of uitschakelen",
 		"triggers": {
 			"change_request_released": "een wijzigingsverzoek wordt vrijgegeven",
+			"purchase_order_released": "een inkooporder wordt vrijgegeven",
+			"purchase_order_confirmed": "een leverancier bevestigt een inkooporder",
+			"purchase_order_received": "een inkooporder is volledig ontvangen",
+			"supplier_bill_created": "een leveranciersfactuur wordt ingevoerd",
+			"supplier_bill_approved": "een leveranciersfactuur wordt goedgekeurd",
+			"stock_document_posted": "een voorraaddocument wordt geboekt",
+			"stock_below_minimum": "een artikel zakt onder zijn minimumvoorraad",
+			"inspection_lot_accepted": "een inspectiepartij wordt goedgekeurd",
+			"inspection_lot_rejected": "een inspectiepartij wordt afgekeurd",
+			"sales_invoice_overdue": "een factuur raakt achterstallig",
 			"inspection_failed": "een inspectie wordt afgekeurd",
 			"item_method_activated": "een artikelmethode wordt geactiveerd",
 			"maintenance_order_completed": "een onderhoudsorder wordt afgerond",
@@ -33907,6 +34854,49 @@
 				"name": "Als een vaardigheid bijna verloopt, de opleidingsverantwoordelijke informeren",
 				"description": "Stuurt een melding als een vaardigheid van iemand binnenkort verloopt."
 			}
+		},
+		"test": {
+			"title": "Probeer het op een record",
+			"hint": "Voer het nummer van een record in om te zien wat deze regel ermee zou doen. Er wordt niets gewijzigd of verstuurd.",
+			"incomplete": "Maak de regel af om hem te proberen.",
+			"record": "Recordnummer",
+			"recordPlaceholder": "Bijvoorbeeld PO-00012",
+			"run": "Proberen",
+			"error": "De regel kon niet worden geprobeerd. Probeer het opnieuw.",
+			"recordFound": "Voor {{record}}:",
+			"noSteps": "De regel zou draaien, maar geen enkele stap zou iets doen.",
+			"nothingChanged": "Alleen een proef: er is niets gewijzigd of verstuurd.",
+			"preview": "‘{{text}}’",
+			"waitMinutes_one": "{{count}} minuut, daarna de stappen hieronder",
+			"waitMinutes_other": "{{count}} minuten, daarna de stappen hieronder",
+			"status": {
+				"would_run": "Zou draaien",
+				"would_fail": "Zou mislukken",
+				"yes": "Ja",
+				"no": "Nee",
+				"waiting": "Zou wachten"
+			},
+			"blocked": {
+				"RECORD_NOT_FOUND": "Geen record van het type van deze trigger dat je kunt openen.",
+				"APP_OFF": "De app van het record staat uit, dus de regel zou niet draaien.",
+				"TRIGGER_FILTER": "Het projectfilter van de trigger laat dit record buiten beschouwing, dus de regel zou niet draaien."
+			}
+		},
+		"versions": {
+			"open": "Versies van {{name}}",
+			"title": "Versies van {{name}}",
+			"hint": "Elke opslag die de naam, de trigger of de acties van de regel wijzigde, wordt bewaard, de nieuwste eerst, tot 20 stuks. Als je er een terugzet, wordt die namens jou als de huidige regel opgeslagen.",
+			"label": "Versie {{version}}",
+			"current": "huidig",
+			"savedBy": "Opgeslagen door {{name}} {{time}}",
+			"someone": "een voormalig lid",
+			"restore": "Terugzetten",
+			"restoreLabel": "Versie {{version}} terugzetten",
+			"restored": "Versie {{version}} is weer de regel",
+			"restoreError": "Die versie kon niet worden teruggezet",
+			"outdated": "Opgeslagen met een trigger of actie die regels niet meer hebben; deze kan niet worden teruggezet.",
+			"empty": "Nog geen versies. Bij de volgende opslag wordt er een bewaard.",
+			"loadError": "Versies konden niet worden geladen"
 		}
 	},
 	"companyProfile": {
@@ -34452,6 +35442,7 @@
 				"voided": "Ongeldig gemaakt",
 				"direction": "Uitgegeven of retour",
 				"downloadIssueSlip": "Materiaaluitgifte downloaden (PDF)",
+				"withNote": "Afdrukken met een notitie…",
 				"issued": "Uitgegeven",
 				"issuedAt": "Vestiging",
 				"issuedBy": "Uitgegeven door",
@@ -34533,6 +35524,7 @@
 				"kanban": "Kanban",
 				"opening_stock": "Beginvoorraad",
 				"other": "Overig",
+				"picking": "Picklijst",
 				"production": "Uit productie",
 				"put_away": "Wegzetten",
 				"sample": "Monster",
@@ -34758,8 +35750,7 @@
 				"site": "Vestiging",
 				"siteMissing": "Kies een vestiging.",
 				"storageTypes": "Opslagtypen",
-				"storageTypesExample": "Gekoeld, Brandbaar",
-				"storageTypesHint": "Waar deze plek geschikt voor is, gescheiden door komma's. Opslagregels controleren dit.",
+				"storageTypesHint": "Waar deze plek geschikt voor is. Opslagregels controleren dit. Beheer de lijst onder Instellingen.",
 				"title": "Nieuwe locatie",
 				"workCenter": "Werkplek",
 				"workCenterHint": "Kies er een als deze locatie naast een werkplek staat en die bevoorraadt.",
@@ -34919,6 +35910,7 @@
 			"hiddenNote": "Sommige aantallen zijn verborgen, bijvoorbeeld omdat hier een blinde telling open is.",
 			"jobs": {
 				"count": "Tellen",
+				"pick": "Picken",
 				"label": "Wat wil je doen?",
 				"lookup": "Opzoeken",
 				"move": "Verplaatsen"
@@ -34928,6 +35920,8 @@
 				"itemEmpty": "Dit artikel ligt nergens op voorraad.",
 				"label": "Scan een locatie of een artikel",
 				"more": "Alleen de eerste worden getoond.",
+				"adjustHere": "Voorraad hier corrigeren",
+				"adjustItem": "Dit artikel corrigeren",
 				"moveFrom": "Iets van hier verplaatsen",
 				"moveItem": "Dit artikel verplaatsen",
 				"notStocked": "Dit artikel wordt niet op voorraad gehouden.",
@@ -34960,14 +35954,44 @@
 				"toNoBin": "In de vestiging leggen, zonder locatie",
 				"clearLots": "Een ander nummer kiezen",
 				"moreSerials": "Scan het volgende serienummer om dat ook te verplaatsen.",
-				"notThere": "{{number}} ligt niet op {{place}}. Verplaats dit nummer apart."
+				"notThere": "{{number}} ligt niet op {{place}}. Verplaats dit nummer apart.",
+				"queued": "{{quantity}} van {{item}} van {{from}} naar {{to}}."
 			},
 			"pad": {
 				"back": "Laatste cijfer wissen",
 				"point": "Decimaalteken"
 			},
 			"unsaved": "Er is een getal ingetypt maar niet opgeslagen. Sla het eerst op of annuleer het, en scan daarna opnieuw.",
-			"hiddenForYou": "Aantallen worden hier niet getoond. Je kunt nog wel zien waar dingen liggen en ze verplaatsen."
+			"hiddenForYou": "Aantallen worden hier niet getoond. Je kunt nog wel zien waar dingen liggen en ze verplaatsen.",
+			"pick": {
+				"none": "Er staan geen picklijsten open.",
+				"noneMine": "Er zijn geen open picklijsten aan jou gegeven. Bekijk de lijsten van iedereen.",
+				"choose": "Kies een picklijst",
+				"scan": "Scan een locatie of een artikel",
+				"scanOther": "Scan een andere locatie, een ander artikel of een andere partij",
+				"at": "Op {{code}}",
+				"otherSite": "{{code}} hoort bij {{site}}, niet bij de vestiging van deze lijst.",
+				"nothingHere": "Niets van deze lijst ligt op {{code}}.",
+				"notOnList": "{{item}} hoeft niet meer gepickt te worden op deze lijst.",
+				"take": "Pak",
+				"from": "Van",
+				"to": "Brengen naar",
+				"lots": "Partijen",
+				"closeLine": "Deze regel sluiten",
+				"takenFrom": "In plaats daarvan gepakt van {{code}}.",
+				"takenLot": "Partij of serienummer {{number}}.",
+				"found": "Hoeveel heb je gevonden?",
+				"saveShort": "Gevonden aantal opslaan",
+				"back": "Terug",
+				"pickedAll": "Alle {{quantity}} gepickt",
+				"short": "Tekort",
+				"noneHere": "Niets hier",
+				"summary": "{{item}} op picklijst {{number}}: {{result}}",
+				"done": "{{item}}: {{result}}.",
+				"finished": "Picklijst {{number}} is klaar.",
+				"closed": "Picklijst {{number}} is gesloten.",
+				"allMarked": "Elke regel is gepickt of gemarkeerd. De lijst wordt afgerond in Voorraad, waar regels die nooit zijn verplaatst, vervallen."
+			}
 		},
 		"settings": {
 			"addReason": "Reden toevoegen",
@@ -35017,10 +36041,7 @@
 				"target": "Voor",
 				"targetCategory": "Een categorie",
 				"targetItem": "Eén artikel",
-				"types": "Opslagtypen",
-				"typesKnown": "Eén ervan is genoeg. Je locaties hebben: {{types}}.",
-				"typesNone": "Eén ervan is genoeg. Nog geen enkele locatie heeft een opslagtype.",
-				"typesPlaceholder": "Gekoeld, Droog"
+				"types": "Opslagtypen"
 			},
 			"ruleActive": "Regel {{name}} gebruiken",
 			"ruleNothing": "Verwijderd artikel of verwijderde categorie",
@@ -35167,7 +36188,37 @@
 			},
 			"expired": "Verlopen",
 			"expiredOf": "{{quantity}} verlopen",
-			"expiredIn": "{{quantity}} verlopen"
+			"expiredIn": "{{quantity}} verlopen",
+			"supply": {
+				"cover_one": "{{count}} dag dekking",
+				"cover_other": "{{count}} dagen dekking",
+				"perDay": "Verbruikt {{day30}} per dag (90 dagen: {{day90}})",
+				"onOrder": "{{quantity}} in bestelling",
+				"onWorkOrders": "{{quantity}} voor werkorders",
+				"onSalesOrders": "{{quantity}} voor verkooporders",
+				"forecast": "{{quantity}} verwacht in 4 weken",
+				"title": "Aanbod en vraag",
+				"coverLabel": "Dagen dekking",
+				"days_one": "{{count}} dag",
+				"days_other": "{{count}} dagen",
+				"noUse": "Niet gebruikt in 90 dagen",
+				"perDay30Label": "Verbruik per dag, 30 dagen",
+				"perDay90Label": "Verbruik per dag, 90 dagen",
+				"usedIn_one": "{{quantity}} verbruikt in {{count}} dag",
+				"usedIn_other": "{{quantity}} verbruikt in {{count}} dagen",
+				"onOrderLabel": "In bestelling",
+				"onWorkOrdersLabel": "Nodig voor werkorders",
+				"onSalesOrdersLabel": "Toegezegd op verkooporders",
+				"forecastLabel": "Prognose, komende 4 weken",
+				"perWeek": "Verbruik per week, laatste 13 weken",
+				"chart": "Verbruik per week over de laatste 13 weken, {{quantity}} in totaal",
+				"used": "Verbruikt",
+				"weekOf": "Week van {{date}}",
+				"average": "Gemiddeld",
+				"incoming": "Binnenkomend op inkooporders",
+				"late": "Te laat, verwacht {{date}}",
+				"due": "Verwacht {{date}}"
+			}
 		},
 		"tabs": {
 			"counts": "Tellingen",
@@ -35177,7 +36228,8 @@
 			"movements": "Bewegingen",
 			"settings": "Instellingen",
 			"stock": "Voorraad",
-			"units": "Logistieke eenheden"
+			"units": "Logistieke eenheden",
+			"picking": "Orderpicken"
 		},
 		"title": "Voorraad",
 		"webhookFamily": {
@@ -35307,6 +36359,138 @@
 				"putOnShipment": "heeft de eenheid op een zending gezet",
 				"takenOffShipment": "heeft de eenheid van de zending gehaald"
 			}
+		},
+		"savedOnDevice": "Opgeslagen op dit apparaat. Het wordt verstuurd zodra je weer online bent.",
+		"picking": {
+			"new": "Nieuwe picklijst",
+			"filterState": "Tonen",
+			"states": {
+				"open": "Open",
+				"done": "Onlangs afgerond"
+			},
+			"filterAssignee": "Orderpicker",
+			"everyone": "Iedereen",
+			"mine": "Aan mij toegewezen",
+			"columns": {
+				"toPick": "Te picken",
+				"picking": "Wordt gepickt"
+			},
+			"columnEmpty": "Niets hier.",
+			"noMatchTitle": "Geen picklijsten gevonden",
+			"noMatchDescription": "Probeer een andere orderpicker of vestiging.",
+			"noneDoneTitle": "Niets afgerond in de laatste 14 dagen",
+			"emptyTitle": "Geen picklijsten om te picken",
+			"emptyDescription": "Een picklijst brengt wat een werkorder of een taak nodig heeft naar één plek. Maak er hier een, of vanuit de materialen van een werkorder.",
+			"more": "De eerste 200 lijsten worden getoond.",
+			"voided": "Vervallen",
+			"readyToFinish": "Klaar om af te ronden",
+			"progress_one": "{{done}} van {{count}} regel",
+			"progress_other": "{{done}} van {{count}} regels",
+			"pickedBy": "Orderpicker: {{name}}",
+			"unassigned": "Geen orderpicker",
+			"shortCount_one": "{{count}} tekort",
+			"shortCount_other": "{{count}} tekort",
+			"noStockCount_one": "{{count}} niet gevonden",
+			"noStockCount_other": "{{count}} niet gevonden",
+			"pickedCount_one": "{{count}} gepickt",
+			"pickedCount_other": "{{count}} gepickt",
+			"toPickCount_one": "{{count}} te picken",
+			"toPickCount_other": "{{count}} te picken",
+			"summary": "Orderpicken",
+			"assigned": "Orderpicker opgeslagen",
+			"assignFailed": "De orderpicker kon niet worden opgeslagen.",
+			"forOrder": "Voor werkorder {{number}}",
+			"finishHint": "Elke regel is gepickt of gemarkeerd. Gebruik Afronden zonder de rest om de lijst te sluiten; regels die nooit zijn verplaatst, vervallen.",
+			"notFound": "Niet gevonden",
+			"clearMark": "Terug naar picken",
+			"lineFailed": "De regel kon niet worden opgeslagen.",
+			"state": {
+				"to_pick": "Te picken",
+				"picked": "Gepickt",
+				"short": "Tekort",
+				"no_stock": "Niet gevonden"
+			},
+			"form": {
+				"title": "Nieuwe picklijst",
+				"description": "Kies de taak van een werkorder, of een andere taak met artikelen. Margaya zoekt uit waar de artikelen op de vestiging liggen.",
+				"task": "Taak",
+				"chooseTask": "Kies een taak",
+				"taskNeeded": "Kies eerst een taak.",
+				"bringTo": "Brengen naar",
+				"bringToHint": "Leeg gelaten gebruikt een werkorder de lijnlocaties van zijn werkplekken. Andere taken hebben er een nodig.",
+				"assignee": "Orderpicker",
+				"create": "Lijst maken",
+				"created": "Picklijst {{number}} gemaakt",
+				"short": "Niet genoeg op voorraad: {{items}}",
+				"failed": "De picklijst kon niet worden gemaakt."
+			},
+			"pdf": {
+				"download": "Picklijst downloaden",
+				"title": "Picklijst",
+				"created": "Aangemaakt",
+				"voided": "Vervallen",
+				"site": "Vestiging",
+				"workOrder": "Werkorder",
+				"task": "Taak",
+				"picker": "Orderpicker",
+				"done": "Klaar",
+				"from": "Van",
+				"item": "Artikel",
+				"quantity": "Aantal",
+				"unit": "Eenheid",
+				"to": "Naar",
+				"noLines": "Geen regels",
+				"notes": "Notities",
+				"pickedBy": "Gepickt door",
+				"checkedBy": "Gecontroleerd door"
+			}
+		},
+		"storageTypes": {
+			"title": "Opslagtypen",
+			"description": "De soorten plekken waarin je opslaat, zoals gekoeld of brandbaar. Locaties hebben ze en opslagregels vragen erom. Een nieuwe naam hier geldt voor elke locatie en regel.",
+			"empty": "Nog geen opslagtypen",
+			"name": "Naam van het opslagtype",
+			"placeholder": "gekoeld",
+			"add": "Type toevoegen",
+			"renameNamed": "{{name}} hernoemen",
+			"unused": "Nog niet gebruikt",
+			"inUse": "Locaties of regels gebruiken dit type. Haal het daar eerst af.",
+			"loading": "Opslagtypen laden…",
+			"loadFailed": "De opslagtypen konden niet worden geladen.",
+			"none": "Nog geen opslagtypen. Een beheerder voegt ze toe onder Instellingen.",
+			"locations_one": "{{count}} locatie",
+			"locations_other": "{{count}} locaties",
+			"rules_one": "{{count}} regel",
+			"rules_other": "{{count}} regels",
+			"usedBy": "{{locations}}, {{rules}}"
+		},
+		"builder": {
+			"title": "Overboekingsbouwer",
+			"description": "Bekijk wat een locatie bevat of waar een artikel ligt, voeg toe wat verplaatst moet worden en stuur alles naar één locatie. Je krijgt een conceptoverboeking om te controleren en te picken.",
+			"site": "Vestiging",
+			"sendAllTo": "Alles sturen naar",
+			"browse": "Bladeren",
+			"byLocation": "Per locatie",
+			"byItem": "Per artikel",
+			"location": "Locatie",
+			"item": "Artikel",
+			"list_one": "{{count}} regel te verplaatsen",
+			"list_other": "{{count}} regels te verplaatsen",
+			"empty": "Nog niets toegevoegd. Blader door een locatie of een artikel en kies Toevoegen.",
+			"from": "van {{bin}}",
+			"sameBin": "Ligt al op de locatie waar het heen gaat: overgeslagen",
+			"quantityOf": "Aantal van {{item}}",
+			"remove": "{{item}} verwijderen",
+			"create": "Overboeking maken",
+			"loadFailed": "Dit kon niet worden geladen.",
+			"binEmpty": "Deze locatie is leeg.",
+			"itemNowhere": "Dit artikel ligt op geen enkele locatie van deze vestiging.",
+			"trackedHint": "Artikelen met partij of serienummer worden per partij verplaatst: blader per locatie om de partijen te kiezen.",
+			"addAll": "Alles toevoegen",
+			"more": "Meer tonen",
+			"add": "Toevoegen",
+			"added": "Toegevoegd",
+			"addNamed": "{{name}} toevoegen"
 		}
 	},
 	"itemCost": {
@@ -35421,6 +36605,7 @@
 				"confirm": "Bevestiging vastleggen",
 				"copy": "Kopiëren naar een nieuwe order",
 				"delete": "Concept verwijderen",
+				"createBill": "Factuur maken",
 				"edit": "Gegevens bewerken",
 				"links": "Leverancierslinks",
 				"pdf": "PDF downloaden",
@@ -35517,6 +36702,7 @@
 				"project": "Project",
 				"promisedDate": "Toegezegd voor",
 				"quote": "Offerte van de leverancier",
+				"shipping": "Verzending",
 				"request": "Inkoopaanvraag",
 				"requiredDate": "Nodig op",
 				"sent": "Verstuurd",
@@ -35731,7 +36917,11 @@
 				"title": "{{number}} ontvangen",
 				"toCome": "Nog {{quantity}} van {{ordered}} te ontvangen",
 				"usualLocation": "Vaste locatie",
-				"savePrices": "Deze prijzen opslaan in de prijslijst van de leverancier"
+				"savePrices": "Deze prijzen opslaan in de prijslijst van de leverancier",
+				"split": "Verdelen over locaties of partijen",
+				"part": "Deel {{number}}",
+				"removePart": "Deel {{number}} van {{name}} verwijderen",
+				"partQuantityOf": "Aantal van {{name}}, deel {{number}}"
 			},
 			"release": {
 				"ask": "Goedkeuring vragen",
@@ -36657,6 +37847,8 @@
 				"none": "Geen",
 				"orders_one": "{{count}} order",
 				"orders_other": "{{count}} orders",
+				"purchases": "Inkopen",
+				"performance": "Prestaties",
 				"overview": "Overzicht"
 			},
 			"picker": {
@@ -36713,6 +37905,34 @@
 			"webhookFamily": {
 				"label": "Leveranciers",
 				"description": "Leveranciers toegevoegd, gewijzigd, goedgekeurd of verwijderd. Nooit prijzen."
+			},
+			"activity": {
+				"seeAll": "Alles bekijken",
+				"seeAllCount_one": "Alle {{count}} bekijken",
+				"seeAllCount_other": "Alle {{count}} bekijken",
+				"noOrders": "Nog geen inkooporders bij deze leverancier.",
+				"quotes": "Leveranciersoffertes",
+				"noQuotes": "Nog geen offertes van deze leverancier.",
+				"ownQuote": "Offerte zonder aanvraag",
+				"validUntil": "Geldig tot {{date}}",
+				"noReturns": "Er is niets naar deze leverancier teruggestuurd.",
+				"noBills": "Nog geen facturen van deze leverancier."
+			},
+			"performance": {
+				"title": "Scorekaart",
+				"window": "Periode",
+				"months_one": "{{count}} maand",
+				"months_other": "{{count}} maanden",
+				"since": "Sinds {{date}}",
+				"lots": "Partijen: {{accepted}} goedgekeurd, {{rejected}} afgekeurd",
+				"priceVariance": "Prijsverschil",
+				"varianceDetail": "{{rate}} · {{lines}} van {{total}} regels wijken af",
+				"noBills": "Geen goedgekeurde facturen in deze periode",
+				"noAccess": "Je kunt niet zien waaruit deze scorekaart is opgebouwd.",
+				"risks": "Risico's",
+				"noRisks": "Geen open risico's over deze leverancier.",
+				"review": "Beoordeling {{date}}",
+				"reviewLate": "Beoordeling was gepland op {{date}}"
 			}
 		},
 		"tabs": {
@@ -37148,11 +38368,30 @@
 				"unshipped": "heeft de zending ongeldig gemaakt, dus de retour is weer een concept",
 				"cancelled": "heeft de retour geannuleerd",
 				"reopened": "heeft de retour heropend",
-				"linesChanged": "heeft de regels gewijzigd"
+				"linesChanged": "heeft de regels gewijzigd",
+				"replacementOrdered": "heeft de goederen opnieuw besteld op {{number}}"
+			},
+			"fee": {
+				"action": "Retourkosten instellen",
+				"title": "Retourkosten voor {{number}}",
+				"description": "Wat de leverancier inhoudt voor het terugnemen van de goederen. Laat leeg voor geen kosten.",
+				"label": "Retourkosten"
+			},
+			"replacement": {
+				"action": "Opnieuw bestellen",
+				"label": "Vervangende order"
 			}
 		},
 		"taxes": {
 			"pdfRow": "{{code}} ({{rate}}%)"
+		},
+		"shipping": {
+			"title": "Verzending",
+			"method": "Verzendmethode",
+			"methodExample": "Wegtransport",
+			"incoterm": "Leveringsvoorwaarden",
+			"noIncoterm": "Geen",
+			"carrier": "Vervoerder"
 		}
 	},
 	"lots": {
@@ -37367,6 +38606,14 @@
 				"mergedIntoNoQuantity": "heeft deze partij samengevoegd in {{lot}}",
 				"expiryCalculated": "heeft de houdbaarheid berekend vanaf de productiedatum",
 				"expiryFromComponents": "heeft de houdbaarheid overgenomen van het onderdeel dat het eerst verloopt"
+			},
+			"scraps": {
+				"title": "Afgekeurd",
+				"where": "op {{place}} op {{date}}",
+				"undo": "Afkeuring ongedaan maken",
+				"undone": "Afkeuring ongedaan gemaakt: de stuks zijn terug.",
+				"failed": "De afkeuring kon niet ongedaan worden gemaakt.",
+				"note": "Afkeuring ongedaan gemaakt vanaf de partijpagina"
 			},
 			"hold": {
 				"description": "Blijft in voorraad, maar niemand kan het gebruiken of verzenden totdat het is vrijgegeven.",
@@ -37676,6 +38923,7 @@
 				"machine": "Machine",
 				"material": "Materiaal",
 				"other": "Overige kosten",
+				"outside": "Uitbesteed werk",
 				"overhead": "Indirecte kosten"
 			},
 			"machineRan": "Machine {{value}}",
@@ -37846,6 +39094,7 @@
 				"assigned": "Aan jou toegewezen",
 				"nothing": "Er is niets aan jou toegewezen. Pak werk van je werkplek, of scan een begeleidingskaart.",
 				"recent": "Laatst aan gewerkt",
+				"stationToday": "Jouw werkplek vandaag: {{name}}",
 				"running": "Nu bezig",
 				"toStation": "De wachtrij van de werkplek openen"
 			},
@@ -37947,6 +39196,7 @@
 				"down": "Stilstand",
 				"empty": "Hier staat niets in de wachtrij.",
 				"later": "Wacht op eerder werk",
+				"fromPlan": "De bezettingsplanning van vandaag zet je hier.",
 				"maintained": "In onderhoud",
 				"next": "Volgende",
 				"none": "Er zijn nog geen werkplekken. Voeg ze toe in Onderhoud.",
@@ -37971,6 +39221,7 @@
 			},
 			"tabs": {
 				"details": "Gegevens",
+				"model": "3D-model",
 				"files": "Bestanden",
 				"instruction": "Instructie",
 				"label": "Bewerking",
@@ -37986,6 +39237,10 @@
 			},
 			"unit": {
 				"back": "Terug naar de werkvloer",
+				"stock": "Op voorraad",
+				"scrap": "Deze eenheid afkeuren",
+				"convert": "Omzetten naar een ander artikel",
+				"builtInto": "Ingebouwd in",
 				"goneDescription": "Dit exemplaar hoort niet bij een werkorder, of je kunt die order niet zien.",
 				"goneTitle": "Dit exemplaar is er niet",
 				"history": "Wat er is gedaan",
@@ -38023,7 +39278,7 @@
 				"send": "Als stil markeren",
 				"done": "{{name}} is als stil gemarkeerd. Onderhoud is ingelicht.",
 				"already": "{{name}} was al als stil gemarkeerd.",
-				"noProject": "Onderhoud kan nog niet worden ingelicht. Vraag een beheerder om in de onderhoudsinstellingen een project te kiezen voor aanvragen vanaf de werkvloer.",
+				"noProject": "Onderhoud kan nog niet worden ingelicht. Vraag een beheerder om in de onderhoudsinstellingen een project te kiezen voor meldingen vanaf de werkvloer.",
 				"failed": "Kon de machine niet als stil markeren. Probeer het opnieuw."
 			},
 			"inspectionLot": {
@@ -38031,7 +39286,14 @@
 				"samples_one": "{{count}} monster te controleren",
 				"samples_other": "{{count}} monsters te controleren",
 				"inReview": "In beoordeling",
-				"record": "Meetwaarden vastleggen"
+				"record": "Meetwaarden vastleggen",
+				"hide": "Meetwaarden verbergen",
+				"decide": "Open de partij om te beslissen",
+				"unavailable": "De meetwaarden kunnen hier niet worden getoond. Vraag iemand van kwaliteit om de partij te openen."
+			},
+			"model": {
+				"title": "3D-model van het onderdeel",
+				"pick": "Kies een model"
 			}
 		},
 		"instructions": {
@@ -38182,7 +39444,21 @@
 				"replay": "Opnieuw afspelen",
 				"resetView": "Weergave herstellen",
 				"summary_one": "3D-weergave op {{file}}, {{count}} onderdeel gemarkeerd",
-				"summary_other": "3D-weergave op {{file}}, {{count}} onderdelen gemarkeerd"
+				"summary_other": "3D-weergave op {{file}}, {{count}} onderdelen gemarkeerd",
+				"order": {
+					"tab": "Volgorde",
+					"title": "Stapvolgorde",
+					"help": "Stelt een volgorde voor op basis van het model: de onderdelen van een samenstelling komen vóór de stap die de hele samenstelling plaatst, daarna de eigen volgorde van het model. Stappen zonder 3D-weergave in dit bestand houden hun plek. Er verschuift niets totdat je het gebruikt.",
+					"suggest": "Volgorde voorstellen",
+					"openModel": "Open eerst het model, zodat de onderdelen kunnen worden gelezen.",
+					"tooFew": "Minstens twee stappen hebben een 3D-weergave in dit bestand nodig.",
+					"same": "Je stappen volgen het model al.",
+					"preview": "Voorgestelde volgorde",
+					"was": "voorheen {{number}}",
+					"use": "Deze volgorde gebruiken",
+					"keep": "Mijn volgorde houden",
+					"used": "Stappen opnieuw geordend"
+				}
 			},
 			"historyActions": {
 				"archived": "heeft dit gearchiveerd",
@@ -38668,7 +39944,9 @@
 				"noSite": "Geen vestiging",
 				"submit": "Opslaan",
 				"title": "{{number}} bewerken",
-				"usualBin": "De vaste locatie van het artikel"
+				"usualBin": "De vaste locatie van het artikel",
+				"customerTyped": "Geen klantrecord",
+				"customerName": "Klantnaam"
 			},
 			"failed": "Dat is niet gelukt. Probeer het opnieuw.",
 			"fields": {
@@ -38724,7 +40002,8 @@
 				"outsideOrdered": "heeft \"{{operation}}\" naar {{supplier}} gestuurd op {{number}}",
 				"outsideCancelled": "heeft \"{{operation}}\" weer zelf in huis genomen",
 				"partsScrapped": "heeft {{quantity}} van {{item}} afgekeurd bij \"{{operation}}\"",
-				"partsScrapReversed": "heeft een afkeuring van {{quantity}} onderdelen teruggedraaid"
+				"partsScrapReversed": "heeft een afkeuring van {{quantity}} onderdelen teruggedraaid",
+				"methodSaved": "heeft de methode in het artikel opgeslagen als conceptversie {{version}}"
 			},
 			"itemPicker": {
 				"none": "Geen artikelen gevonden",
@@ -38899,6 +40178,7 @@
 				"limits": "Grenzen",
 				"operation": "{{number}}. {{name}}",
 				"print": "Begeleidingskaart afdrukken",
+				"withNote": "Begeleidingskaart afdrukken met een notitie…",
 				"result": "Resultaat",
 				"scan": "Scan om {{number}}. {{name}} te openen",
 				"setting": "Gereedschappen en instellingen",
@@ -38934,6 +40214,33 @@
 				"showAll_one": "De ene stop tonen",
 				"showAll_other": "Alle {{count}} stops tonen",
 				"title": "Stops"
+			},
+			"saveMethod": {
+				"action": "Methode in artikel opslaan",
+				"title": "De methode van deze order opslaan in {{item}}?",
+				"description": "De bewerkingen en materialen van {{number}} worden een nieuwe conceptversie van de methode van het artikel.",
+				"keeps": "Ze begint bij de versie waaruit de order kwam, dus stappen, gereedschappen, parameters en kits blijven. Daarna neemt ze over wat er op de order is gewijzigd, toegevoegd of verwijderd.",
+				"rework": "Herstelbewerkingen blijven bij deze order.",
+				"draft": "Het concept wordt pas gebruikt als iemand die methoden mag vrijgeven het activeert.",
+				"submit": "Opslaan als concept",
+				"saved": "Opgeslagen als conceptversie {{version}} van de methode van het artikel",
+				"open": "Methode openen"
+			},
+			"expedite": {
+				"action": "Vervroegen",
+				"title": "{{number}} vervroegen?",
+				"description": "Zo ziet de planning eruit als deze order als eerste gaat. Er verandert niets totdat je hem vervroegt: dan wordt hij Urgent en gaat hij voor elke order die dat niet is.",
+				"asking": "Planning raadplegen…",
+				"submit": "Vervroegen",
+				"done": "{{number}} is nu urgent"
+			},
+			"deadline": {
+				"label": "De einddatum is",
+				"soft": "Een streefdatum",
+				"hard": "Vast",
+				"softHint": "De planning mag later eindigen; de order wordt als te laat getoond.",
+				"hardHint": "Het moet dan klaar zijn, bijvoorbeeld een levering die aan een klant is beloofd.",
+				"hardShort": "Vast"
 			}
 		},
 		"output": {
@@ -39089,6 +40396,18 @@
 				"reviewed": "heeft versie {{version}} van het productiedossier beoordeeld",
 				"saved": "heeft versie {{version}} van het productiedossier opgeslagen"
 			},
+			"csv": {
+				"section": "Sectie",
+				"what": "Wat",
+				"value": "Waarde"
+			},
+			"download": {
+				"label": "Downloaden",
+				"version": "Versie {{version}} downloaden",
+				"csv": "CSV voor een spreadsheet",
+				"json": "JSON, zoals opgeslagen",
+				"error": "Kan het dossier niet downloaden."
+			},
 			"kinds": {
 				"labour": "Arbeid",
 				"machine": "Machine",
@@ -39112,7 +40431,6 @@
 			},
 			"pdf": "PDF",
 			"pdfError": "De PDF kon niet worden gemaakt.",
-			"pdfVersion": "Versie {{version}} als PDF downloaden",
 			"removedPerson": "Een verwijderde gebruiker",
 			"review": "Als beoordeeld markeren",
 			"reviewed": "Dossier beoordeeld",
@@ -39363,7 +40681,10 @@
 			"shortReason": "Waarom er minder stuks zijn gemaakt",
 			"cancelTitle": "Batch {{number}} annuleren?",
 			"cancelPlanned": "De bewerkingen kunnen daarna één voor één worden uitgevoerd.",
-			"cancelRunning": "De tijd sinds de start wordt op geen enkele order geboekt. De bewerkingen kunnen daarna één voor één worden uitgevoerd."
+			"cancelRunning": "De tijd sinds de start wordt op geen enkele order geboekt. De bewerkingen kunnen daarna één voor één worden uitgevoerd.",
+			"started": "Batch {{number}} gestart",
+			"startBatch": "De batch starten",
+			"finishBatch": "De batch melden en afronden"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -40879,7 +42200,20 @@
 			"toSend": "{{quantity}} te verzenden",
 			"toShip": "Te verzenden orders",
 			"allIn": "Alles, in {{currency}}",
-			"noRate": "Niet meegeteld, omdat sommige documenten geen wisselkoers hebben: {{currencies}}."
+			"noRate": "Niet meegeteld, omdat sommige documenten geen wisselkoers hebben: {{currencies}}.",
+			"customer": "Klant",
+			"allCustomers": "Alle klanten",
+			"myOrders": "Aan mij toegewezen",
+			"noMyOrders": "Er zijn geen open orders van jou.",
+			"recentOrders": "Nieuwste orders",
+			"noRecentOrders": "Nog geen orders.",
+			"csv": {
+				"download": "CSV downloaden",
+				"month": "Maand",
+				"currency": "Valuta",
+				"shipped": "Verzonden",
+				"invoiced": "Gefactureerd"
+			}
 		},
 		"invoices": {
 			"actions": {
@@ -41188,6 +42522,9 @@
 			"cancel": {
 				"description": "Er is nog niets vertrokken. De links van de klant werken niet meer.",
 				"keep": "De order houden",
+				"workTitle": "Werk gemaakt voor deze order",
+				"workHint": "Kies de taken en werkorders die ook geannuleerd moeten worden. De rest blijft open.",
+				"workNoRight": "Je mag deze niet annuleren",
 				"title": "{{number}} annuleren?"
 			},
 			"close": {
@@ -41249,6 +42586,7 @@
 				"customerNotes": "Notitie voor de klant",
 				"customerPo": "Ordernummer van de klant",
 				"emailed": "Gemaild",
+				"shipping": "Verzending",
 				"internalNotes": "Interne notities",
 				"number": "Ordernummer",
 				"orderDate": "Orderdatum",
@@ -41449,7 +42787,9 @@
 				"workOpen_other": "{{count}} taken of werkorders hiervoor zijn nog open. Ze blijven zoals ze zijn.",
 				"workOverOrder": "{{item}}: er zou {{total}} worden gemaakt of gekocht, {{ordered}} besteld.",
 				"optionsNotChosen": "{{item}}: er zijn geen opties gekozen voor deze regel, dus de werkorder krijgt alle onderdelen en stappen. Kies ze op de werkorder voordat je die vrijgeeft.",
-				"optionsOnRequest": "{{item}}: een inkoopaanvraag vraagt om het artikel zonder opties. De gekozen opties staan alleen in de beschrijving ervan."
+				"optionsOnRequest": "{{item}}: een inkoopaanvraag vraagt om het artikel zonder opties. De gekozen opties staan alleen in de beschrijving ervan.",
+				"taskWithoutCancelledColumn": "De taak {{task}} kan niet worden geannuleerd: het project heeft geen kolom voor geannuleerd.",
+				"ofWorkOrder": "{{order}}: {{text}}"
 			},
 			"promisedFor": "Toegezegd {{date}}",
 			"quoteStatus": {
@@ -41547,6 +42887,8 @@
 				"exportCut": "Het bestand bevat alleen de eerste orders. Verklein de lijst om de rest te exporteren.",
 				"exportFailed": "De export is niet gelukt. Probeer het opnieuw.",
 				"failed": "Dat is niet gelukt. Probeer het opnieuw.",
+				"cancelledWithWork_one": "Order geannuleerd, met {{count}} taak of werkorder",
+				"cancelledWithWork_other": "Order geannuleerd, met {{count}} taken of werkorders",
 				"lineAdded": "Regel toegevoegd",
 				"lineClosedShort": "Restant van de regel vervallen",
 				"lineNeedsApproval": "Regel toegevoegd. De order moet opnieuw worden goedgekeurd.",
@@ -42230,7 +43572,15 @@
 				"outside": "Uitbesteed werk",
 				"markupOf": "Opslag {{percent}}%",
 				"history": "heeft de kostprijs berekend",
-				"historyPriced": "heeft de kostprijs berekend en daarmee de prijzen bepaald"
+				"historyPriced": "heeft de kostprijs berekend en daarmee de prijzen bepaald",
+				"byPart": "Een opslag voor elk deel van de kosten",
+				"byPartHint": "Bewerkingen zijn mensen, machines en overhead. Elk deel van de kosten krijgt een eigen opslag, en de prijs is de som ervan.",
+				"markupFor": {
+					"material": "Opslag op materiaal",
+					"operations": "Opslag op bewerkingen",
+					"outside": "Opslag op uitbesteed werk"
+				},
+				"markupsOf": "Opslag {{material}}% materiaal, {{operations}}% bewerkingen, {{outside}}% uitbesteed werk"
 			}
 		},
 		"rules": {
@@ -43006,6 +44356,7 @@
 				"invoice": "Factuur maken",
 				"reopen": "Heropenen",
 				"report": "Servicerapport downloaden (PDF)",
+				"emailReport": "Servicerapport mailen",
 				"resume": "Werk hervatten",
 				"save": "Opslaan",
 				"start": "Werk starten"
@@ -43375,7 +44726,10 @@
 				"stocked": "Uit voorraad",
 				"take": "Uit voorraad nemen",
 				"title": "Onderdelen en kosten",
-				"atFinish": "Gaat bij afronden uit voorraad"
+				"atFinish": "Gaat bij afronden uit voorraad",
+				"scan": "Het onderdeel scannen met de camera",
+				"scanNoMatch": "Geen onderdeel heeft de code {{code}}.",
+				"scanFailed": "De code kon niet worden opgezocht. Probeer het opnieuw."
 			},
 			"problems": {
 				"emailOff": "E-mail staat uit op deze server",
@@ -43404,7 +44758,12 @@
 				"signedBy": "Ontvangen door",
 				"title": "Servicerapport",
 				"used": "Gebruikte onderdelen",
-				"signatureOutOfDate": "Het werk of de onderdelen zijn gewijzigd nadat dit is getekend."
+				"signatureOutOfDate": "Het werk of de onderdelen zijn gewijzigd nadat dit is getekend.",
+				"email": {
+					"subject": "Servicerapport {{number}} van {{company}}",
+					"body": "In de bijlage vind je het servicerapport voor opdracht {{number}}.",
+					"footer": "Verstuurd door {{company}}"
+				}
 			},
 			"rules": {
 				"completed": "een serviceopdracht is afgerond",
@@ -43499,7 +44858,8 @@
 				"slip": "Retourbon downloaden",
 				"undo": "Beslissing terugdraaien",
 				"creditNote": "Creditnota maken",
-				"replacementOrder": "Vervangende order maken"
+				"replacementOrder": "Vervangende order maken",
+				"emailSlip": "Retourbon mailen"
 			},
 			"audit": {
 				"category": "Klantretouren",
@@ -43552,6 +44912,7 @@
 				"order": "Verkooporder",
 				"quantity": "Aantal",
 				"reason": "Reden",
+				"restockFee": "Retourkosten (%)",
 				"reference": "Referentie van de klant",
 				"serialNumber": "Serienummer",
 				"site": "Vestiging",
@@ -43573,6 +44934,8 @@
 				"onePiece": "Een installatie is altijd één stuk.",
 				"orderHint": "De order waarmee de goederen zijn vertrokken.",
 				"reasonPlaceholder": "Bijvoorbeeld: start niet",
+				"restockFeeHint": "Ingehouden op de creditnota. Leeg: de kosten uit de service-instellingen.",
+				"reasonList": "Retourredenen",
 				"removeLine": "Regel {{number}} verwijderen",
 				"save": "Opslaan",
 				"submit": "Retour aanmaken",
@@ -43591,7 +44954,8 @@
 				"received": "heeft goederen ontvangen met {{receipt}}",
 				"sentBack": "heeft regel {{line}} teruggestuurd naar de klant",
 				"creditNoteMade": "heeft creditnota {{invoice}} gemaakt",
-				"replacementOrderMade": "heeft vervangende order {{order}} gemaakt"
+				"replacementOrderMade": "heeft vervangende order {{order}} gemaakt",
+				"creditNoteMadeWithFee": "heeft creditnota {{invoice}} gemaakt en {{percent}}% retourkosten ingehouden"
 			},
 			"list": {
 				"anyCustomer": "Elke klant",
@@ -43630,7 +44994,8 @@
 					"return": "Retour"
 				},
 				"creditNote": "Creditnota {{number}}",
-				"replacementOrder": "Vervangende order {{number}}"
+				"replacementOrder": "Vervangende order {{number}}",
+				"restockFeeValue": "{{percent}}% van het creditbedrag"
 			},
 			"pdf": {
 				"cancelled": "Geannuleerd",
@@ -43680,6 +45045,12 @@
 				"hint": "Stel in de instellingen van Service een project in voor nieuwe opdrachten, dan wordt dit niet meer gevraagd.",
 				"label": "Project voor de reparatieopdracht"
 			},
+			"slipEmail": {
+				"subject": "Retour {{number}}: je retourbon van {{company}}",
+				"body": "In de bijlage vind je de retourbon voor retour {{number}}. Druk hem af, stop hem in de doos en schrijf het retournummer op de buitenkant.",
+				"footer": "Verstuurd door {{company}}"
+			},
+			"restockFeeLine": "Retourkosten ({{percent}}%)",
 			"rules": {
 				"authorized": "een klantretour is geautoriseerd",
 				"closed": "een klantretour is gesloten",
@@ -43807,6 +45178,19 @@
 				"editFor": "De limiet voor {{name}} bewerken",
 				"removeFor": "De limiet voor {{name}} verwijderen",
 				"removeDescription": "Retouren worden er niet meer aan getoetst."
+			},
+			"returns": {
+				"title": "Retouren",
+				"description": "Wat een klantretour biedt en inhoudt.",
+				"restockFee": "Retourkosten",
+				"restockFeeHint": "Ingehouden op de creditnota van een retour, als percentage van het gecrediteerde bedrag. Een nieuwe retour begint hiermee; 0 voor geen kosten.",
+				"feeRange": "Een percentage van 0 tot 100",
+				"reasons": "Retourredenen",
+				"reasonsHint": "Aangeboden op elke retourregel, zodat redenen steeds hetzelfde worden geschreven. Een regel kan nog steeds iets anders zeggen.",
+				"noReasons": "Nog geen redenen.",
+				"reasonPlaceholder": "Bijvoorbeeld: beschadigd aangekomen",
+				"addReason": "Reden toevoegen",
+				"removeReason": "{{reason}} verwijderen"
 			}
 		},
 		"tabs": {
@@ -44101,7 +45485,8 @@
 			"history": {
 				"renewed": "heeft dit vernieuwd tot {{date}}",
 				"cancelled": "heeft dit beëindigd",
-				"restarted": "heeft dit opnieuw gestart"
+				"restarted": "heeft dit opnieuw gestart",
+				"feeInvoiced": "heeft de vergoeding van {{from}} tot {{to}} gefactureerd op {{invoice}}"
 			},
 			"toast": {
 				"created": "Contract {{number}} aangemaakt",
@@ -44121,6 +45506,32 @@
 				"created": "Servicecontract aangemaakt",
 				"changed": "Servicecontract gewijzigd",
 				"category": "Servicecontracten"
+			},
+			"fee": {
+				"title": "Terugkerende vergoeding",
+				"amount": "Vergoeding per periode",
+				"amountHint": "In de valuta van de klant. Laat leeg voor geen vergoeding.",
+				"frequency": "Gefactureerd",
+				"frequencies": {
+					"monthly": "Maandelijks",
+					"quarterly": "Per kwartaal",
+					"yearly": "Jaarlijks"
+				},
+				"nextBillingOn": "Volgende factuurdag",
+				"nextBillingHint": "De eerste dag van de volgende periode die gefactureerd wordt.",
+				"invoiceNow": "Nu factureren",
+				"invoicedToast": "Conceptfactuur {{number}} gemaakt",
+				"invoicedLabel": "Tot nu toe gefactureerd",
+				"valueLabel": "Contractwaarde",
+				"planned": "Geplande facturen",
+				"nothingPlanned": "Er zijn geen perioden meer te factureren voordat het contract afloopt.",
+				"invoices": "Facturen",
+				"period": "{{from}} tot {{to}}",
+				"voided": "Vervallen",
+				"hint": "Elke periode wordt op de factuurdag een conceptfactuur. Controleer die en verstuur hem vanuit Verkoop.",
+				"invoicedOf": "{{invoiced}} van {{value}} gefactureerd",
+				"invoiced": "{{invoiced}} gefactureerd",
+				"line": "{{number}} {{name}}: {{from}} tot {{to}}"
 			}
 		},
 		"plans": {
@@ -45189,7 +46600,12 @@
 			"serial": "Serienummer",
 			"bin": "Opslaglocatie",
 			"handling_unit": "Logistieke eenheid",
-			"shipping": "Zending"
+			"shipping": "Zending",
+			"work_order": "Werkorder",
+			"operation": "Bewerking",
+			"asset": "Bedrijfsmiddel",
+			"gauge": "Meetmiddel",
+			"tool": "Gereedschap"
 		},
 		"fields": {
 			"number": "Nummer",
@@ -45212,7 +46628,19 @@
 			"reference": "Referentie",
 			"carrier": "Vervoerder",
 			"tracking": "Trackingnummer",
-			"date": "Datum"
+			"date": "Datum",
+			"quantity": "Aantal",
+			"due_date": "Einddatum",
+			"customer": "Klant",
+			"link": "Link naar de pagina",
+			"operation": "Bewerking",
+			"work_center": "Werkplek",
+			"order_number": "Ordernummer",
+			"location": "Locatie",
+			"next_due": "Volgende kalibratie",
+			"serial": "Serienummer",
+			"gtin": "GTIN",
+			"gs1": "GS1-gegevens (GTIN, partij, houdbaarheid, serienummer, SSCC)"
 		},
 		"pdf": {
 			"title": "PDF-indelingen",
@@ -45270,7 +46698,30 @@
 			"discardTitle": "Je wijzigingen verwerpen?",
 			"discardDescription": "Deze indeling heeft wijzigingen die nog niet zijn opgeslagen. Ze gaan verloren als je een ander document opent.",
 			"discard": "Wijzigingen verwerpen",
-			"keepEditing": "Verder bewerken"
+			"keepEditing": "Verder bewerken",
+			"variables": {
+				"workspace": "Naam van de werkruimte",
+				"document": "Naam van het document",
+				"reference": "Recordnummer",
+				"date": "Afdrukdatum"
+			},
+			"variablesHeader": "Toevoegen aan de koptekst:",
+			"variablesFooter": "Toevoegen aan de voettekst:",
+			"sectionsHint": "Vink een onderdeel uit om het weg te laten, typ je eigen kop of verplaats het omhoog of omlaag. Je eigen koppen worden in elke taal afgedrukt zoals je ze typt.",
+			"showSection": "{{name}} tonen",
+			"sectionWording": "Kop voor {{name}}",
+			"moveUp": "{{name}} omhoog verplaatsen",
+			"moveDown": "{{name}} omlaag verplaatsen",
+			"showWatermark": "Het watermerk tonen",
+			"watermark": {
+				"title": "Watermerk",
+				"alt": "Je pdf-watermerk",
+				"none": "Geen watermerk",
+				"add": "Watermerk toevoegen",
+				"remove": "Watermerk verwijderen",
+				"saved": "Watermerk opgeslagen",
+				"hint": "PNG of JPEG, tot 512 KB. Wordt vaag in het midden van elke pagina afgedrukt. Stel het in op de standaardindeling; zet het uit voor losse documenten."
+			}
 		},
 		"labels": {
 			"title": "Labelontwerpen",
@@ -45301,7 +46752,8 @@
 				"barcode": "Barcode",
 				"qr": "QR-code",
 				"line": "Lijn",
-				"box": "Kader"
+				"box": "Kader",
+				"datamatrix": "DataMatrix"
 			},
 			"types": {
 				"text": "Tekst",
@@ -45309,7 +46761,8 @@
 				"barcode": "Barcode",
 				"qr": "QR-code",
 				"line": "Lijn",
-				"box": "Kader"
+				"box": "Kader",
+				"datamatrix": "DataMatrix"
 			},
 			"snap": "Uitlijnhulp",
 			"canvas": "Labelcanvas",
@@ -45386,7 +46839,10 @@
 			"empty": "Nog geen printers",
 			"emptyHint": "Zonder printer worden labels als PDF-bestand gedownload, zodat je ze zelf kunt afdrukken.",
 			"hostRefused": "Deze server print niet naar dit adres. Gebruik het eigen adres van de printer in je netwerk.",
-			"portRefused": "Deze server print niet naar deze poort. Gebruik een poort van 9100 tot en met 9109, of vraag het de beheerder van de server."
+			"portRefused": "Deze server print niet naar deze poort. Gebruik een poort van 9100 tot en met 9109, of vraag het de beheerder van de server.",
+			"printOn": "Drukt vanzelf af",
+			"printOnHint": "Labels die deze printer afdrukt zonder dat iemand erom vraagt, als hij de printer voor die plek is. Niets aangevinkt: alleen wat mensen ernaartoe sturen.",
+			"printsOn": "Drukt vanzelf af: {{triggers}}"
 		},
 		"allowList": {
 			"title": "Toegestane printeradressen",
@@ -45415,7 +46871,8 @@
 				"failed": "Mislukt"
 			},
 			"ownDescription": "Labels die je de afgelopen 30 dagen naar printers hebt gestuurd. Verstuur een mislukt label opnieuw zodra de printer weer werkt.",
-			"ownEmptyHint": "Labels die je naar een printer stuurt, verschijnen hier."
+			"ownEmptyHint": "Labels die je naar een printer stuurt, verschijnen hier.",
+			"automatic": "Vanzelf afgedrukt"
 		},
 		"print": {
 			"button": "Label afdrukken",
@@ -45429,16 +46886,62 @@
 			"copies": "Exemplaren",
 			"print": "Afdrukken",
 			"sent": "Label verstuurd naar {{printer}}",
-			"downloadFailed": "Het label kon niet worden gedownload."
+			"downloadFailed": "Het label kon niet worden gedownload.",
+			"manyRecords_one": "Eén label voor {{count}} record.",
+			"manyRecords_other": "Eén label voor elk van {{count}} records.",
+			"copiesEach": "Exemplaren van elk",
+			"labelsAction": "Labels afdrukken",
+			"allUnitLabels": "Alle eenheidslabels afdrukken",
+			"unitLabels_one": "{{count}} label afdrukken",
+			"unitLabels_other": "{{count}} labels afdrukken"
 		},
 		"errors": {
 			"HOST_NOT_ALLOWED": "Dit adres staat niet in de lijst met toegestane printers.",
 			"PRINTER_UNAVAILABLE": "De printer is uitgeschakeld of verwijderd.",
 			"NO_PRINTER": "Er is geen printer ingesteld voor dit label. Download het in plaats daarvan als PDF.",
 			"other": "Het label kon niet naar de printer worden gestuurd.",
-			"PRINTER_UNREACHABLE": "De printer was niet bereikbaar. Controleer het adres en of hij aanstaat en is aangesloten."
+			"PRINTER_UNREACHABLE": "De printer was niet bereikbaar. Controleer het adres en of hij aanstaat en is aangesloten.",
+			"TOO_MANY_LABELS": "Dat zijn meer dan 1000 labels tegelijk. Druk minder exemplaren of minder records af."
 		},
-		"changedElsewhere": "Iemand anders heeft dit gewijzigd terwijl je het bewerkte. Als je opslaat, vervang je die wijziging."
+		"changedElsewhere": "Iemand anders heeft dit gewijzigd terwijl je het bewerkte. Als je opslaat, vervang je die wijziging.",
+		"printOn": {
+			"receipt_posted": {
+				"short": "ontvangsten",
+				"long": "Partij- en serienummerlabels als een ontvangst wordt geboekt"
+			},
+			"work_order_released": {
+				"short": "vrijgegeven orders",
+				"long": "Het label van de begeleidingskaart als een werkorder wordt vrijgegeven"
+			},
+			"shipment_posted": {
+				"short": "zendingen",
+				"long": "Het verzendlabel als een zending wordt geboekt"
+			},
+			"handling_unit_created": {
+				"short": "nieuwe logistieke eenheden",
+				"long": "Het label van de logistieke eenheid als een doos of pallet wordt gestart"
+			}
+		},
+		"gs1": {
+			"label": "Een GS1-label scannen",
+			"placeholder": "Scan, of typ (01)…(10)…(17)…",
+			"hint": "Vult het artikel, de partij of het serienummer en de datums in vanaf het label van de leverancier.",
+			"notGs1": "Dat is geen GS1-code. Typ de partij hieronder.",
+			"noItem": "Nog geen artikel heeft de GTIN {{gtin}}. Kies het artikel en voeg de GTIN toe op de pagina ervan.",
+			"failed": "De code kon niet worden gelezen. Probeer het opnieuw."
+		},
+		"gtins": {
+			"title": "GTIN's",
+			"add": "GTIN toevoegen",
+			"label": "GTIN",
+			"placeholder": "8, 12, 13 of 14 cijfers",
+			"empty": "Geen GTIN's. Voeg de nummers van de streepjescodes toe, zodat het scannen van een GS1-label dit artikel vindt.",
+			"remove": "{{gtin}} verwijderen",
+			"invalid": "Dat is geen GTIN: 8, 12, 13 of 14 cijfers, eindigend op het juiste controlecijfer.",
+			"taken": "Een ander artikel heeft deze GTIN al.",
+			"tooMany": "Maximaal 20 GTIN's.",
+			"saveFailed": "De GTIN's konden niet worden opgeslagen."
+		}
 	},
 	"signatures": {
 		"title": "Elektronische handtekeningen",
@@ -45462,7 +46965,15 @@
 			"inspection_review": "Beoordeling van inspecties",
 			"inspection_reviewHint": "Voor het beoordelen van een inspectieresultaat is een handtekening nodig.",
 			"supplier_bill": "Goedkeuring van leveranciersfacturen",
-			"supplier_billHint": "Voor het goedkeuren van een leveranciersfactuur voor betaling is een handtekening nodig."
+			"supplier_billHint": "Voor het goedkeuren van een leveranciersfactuur voor betaling is een handtekening nodig.",
+			"quality_issue_close": "Afwijkingsrapporten sluiten",
+			"quality_issue_closeHint": "Voor het sluiten van een afwijkingsrapport is de handtekening nodig van wie het sluit.",
+			"quality_disposition": "MRB-besluiten",
+			"quality_dispositionHint": "Voor het besluit over wat er met afwijkend materiaal gebeurt, is een handtekening nodig.",
+			"calibration_record": "Kalibratieregistraties",
+			"calibration_recordHint": "Voor het vastleggen van een kalibratie van een meetmiddel is een handtekening nodig.",
+			"inspection_decision": "Inspectiebesluiten",
+			"inspection_decisionHint": "Voor het goed- of afkeuren van een inspectiepartij is een handtekening nodig."
 		},
 		"settings": {
 			"title": "Elektronische handtekeningen",
@@ -45476,7 +46987,7 @@
 			"turnedOn": "Handtekeningen ingeschakeld",
 			"turnedOff": "Handtekeningen uitgeschakeld",
 			"noKinds": "Nog niets om te ondertekenen",
-			"noKindsHint": "Handtekeningen zijn beschikbaar voor wijzigingsverzoeken, werkinstructies, kwaliteitsdocumenten en leveranciersfacturen zodra de bijbehorende apps aanstaan."
+			"noKindsHint": "Handtekeningen zijn beschikbaar voor wijzigingsverzoeken, werkinstructies, kwaliteitsregistraties en leveranciersfacturen zodra de bijbehorende apps aanstaan."
 		},
 		"image": {
 			"title": "Afbeelding van je handtekening",
@@ -45503,12 +47014,30 @@
 			"password": "Wachtwoord",
 			"comment": "Opmerking (optioneel)",
 			"sign": "Ondertekenen",
-			"cancel": "Annuleren"
+			"cancel": "Annuleren",
+			"usePasskey": "Ondertekenen met een passkey",
+			"usePassword": "Toch mijn wachtwoord gebruiken",
+			"passkeyHint": "Je apparaat vraagt om je pincode, vingerafdruk of gezicht om te bevestigen dat jij het bent.",
+			"passkeyWaiting": "Wachten op je passkey…",
+			"passkeyConfirmed": "Bevestigd met je passkey.",
+			"descriptionPasskey": "Je ondertekent als {{name}}. Bevestig met je wachtwoord of een passkey; je naam, het tijdstip, de betekenis en een vingerafdruk van het record worden bewaard."
 		},
 		"list": {
 			"title": "Handtekeningen",
 			"loadFailed": "De handtekeningen konden niet worden geladen.",
-			"hashHint": "Vingerafdruk van wat is ondertekend: {{hash}}"
+			"hashHint": "Vingerafdruk van wat is ondertekend: {{hash}}",
+			"method": "Ondertekend met: {{method}}",
+			"for": {
+				"change_request": "Vrijgave van wijziging",
+				"work_instruction": "Werkinstructie",
+				"controlled_document": "Goedkeuring van document",
+				"inspection_review": "Inspectiebeoordeling",
+				"supplier_bill": "Goedkeuring van factuur",
+				"quality_issue_close": "Afwijkingsrapport sluiten",
+				"quality_disposition": "Bestemming",
+				"calibration_record": "Kalibratie",
+				"inspection_decision": "Inspectiebesluit"
+			}
 		},
 		"errors": {
 			"invalid": "Het wachtwoord klopt niet. Er is niets ondertekend.",
@@ -45518,7 +47047,13 @@
 			"sessionRequired": "Log in om te ondertekenen. Met API-sleutels en gekoppelde hulpmiddelen kun je niet ondertekenen.",
 			"tooMany": "Te veel pogingen. Wacht een minuut en probeer het daarna opnieuw.",
 			"settingsFailed": "Er kon niet worden gecontroleerd of hiervoor een handtekening nodig is.",
-			"retry": "Opnieuw proberen"
+			"retry": "Opnieuw proberen",
+			"passkeyInvalid": "Die passkey kon niet bevestigen dat jij het bent. Er is niets ondertekend.",
+			"noPasskey": "Je hebt geen passkey. Voeg er een toe onder Account → Beveiliging.",
+			"passkeyCancelled": "Het passkey-venster is gesloten. Er is niets ondertekend."
+		},
+		"methods": {
+			"passkey": "Passkey"
 		}
 	},
 	"configurator": {

@@ -561,6 +561,32 @@
 				"reactError": "Tepki güncellenemedi"
 			},
 			"openBoard": "Beyaz tahtayı aç"
+		},
+		"groupPicker": {
+			"none": "Henüz grup yok.",
+			"loadError": "Gruplar yüklenemedi.",
+			"people_one": "1 kişi",
+			"people_other": "{{count}} kişi"
+		},
+		"notifyGroups": {
+			"legend": "Bildirilecek gruplar",
+			"manageGroups": "Grupları yönet",
+			"saved": "Kaydedildi",
+			"saveError": "Gruplar kaydedilemedi. Tekrar deneyin.",
+			"loadError": "Kimlere bildirildiği yüklenemedi.",
+			"retry": "Tekrar dene",
+			"calibration_due": {
+				"title": "Bir ölçü aletinin zamanı geldiğinde gruplara bildir",
+				"hint": "Bu gruplarda ölçü aletlerini görebilen herkes, bir ölçü aletinin kalibrasyon zamanı geldiğinde, ondan sorumlu kişiye ek olarak haberdar edilir."
+			},
+			"maintenance_order": {
+				"title": "Yeni bakım emirlerini gruplara bildir",
+				"hint": "Bu gruplarda bakımı görebilen herkes her yeni emirden haberdar edilir; emri oluşturan kişi hariç."
+			},
+			"work_order_completed": {
+				"title": "Bir üretim emri bittiğinde gruplara bildir",
+				"hint": "Bu gruplarda üretim emirlerini görebilen herkes bir emir bittiğinde haberdar edilir; emri bitiren kişi hariç."
+			}
 		}
 	},
 	"auth": {
@@ -1833,7 +1859,8 @@
 			"reverifyHint": "Erişimi doğrulamak ve eşitlemeyi sürdürmek için bu depoyu yeniden bağlayın.",
 			"resumeImport": "İçe aktarmaya devam et",
 			"importPaused": "Bu içe aktarma kaydedilmiş bir ilerlemeye sahip. Devam ettirebilirsiniz.",
-			"importSummary": "Oluşturulan: {{imported}} · Güncellenen: {{updated}} · Atlanan: {{skipped}}"
+			"importSummary": "Oluşturulan: {{imported}} · Güncellenen: {{updated}} · Atlanan: {{skipped}}",
+			"connectGithub": "GitHub'ı bağla"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -2491,7 +2518,7 @@
 				"itemCount_other": "{{count}} öğe",
 				"alreadyImported_one": "{{count}} öğe daha önce bu projeye aktarıldı.",
 				"alreadyImported_other": "{{count}} öğe daha önce bu projeye aktarıldı.",
-				"contents": "{{comments}} yorum, {{checklists}} kontrol listesi, {{subtasks}} alt görev, {{links}} bağlantı",
+				"contents": "{{comments}}, {{checklists}}, {{subtasks}}, {{links}}",
 				"sourceStatus": "Durum veya liste",
 				"peopleUnmatched_one": "{{count}} kişi üye değil ({{names}}). Öğeleri atanmamış kalır ve adı açıklamaya yazılır.",
 				"peopleUnmatched_other": "{{count}} kişi üye değil ({{names}}). Öğeleri atanmamış kalır ve adları açıklamaya yazılır.",
@@ -2518,7 +2545,7 @@
 				"column": "Sütun",
 				"commentsNeedPermission": "Çalışma alanı ayarlarını yönet izni gerekir.",
 				"componentsAsModules": "Bileşenleri modüllere yerleştir",
-				"contents": "{{comments}} yorum, {{subtasks}} alt görev, {{links}} sorun bağlantısı",
+				"contents": "{{comments}}, {{subtasks}}, {{links}}",
 				"cyclesOff": "Bu projede döngüler kapalı.",
 				"detectedColumns_one": "{{count}} sütun algılandı",
 				"detectedColumns_other": "{{count}} sütun algılandı",
@@ -2582,6 +2609,18 @@
 					"map": "Eşleştir"
 				},
 				"title": "Jira'dan içe aktar"
+			},
+			"counts": {
+				"comments_one": "{{count}} yorum",
+				"comments_other": "{{count}} yorum",
+				"checklists_one": "{{count}} kontrol listesi",
+				"checklists_other": "{{count}} kontrol listesi",
+				"subtasks_one": "{{count}} alt görev",
+				"subtasks_other": "{{count}} alt görev",
+				"links_one": "{{count}} bağlantı",
+				"links_other": "{{count}} bağlantı",
+				"issueLinks_one": "{{count}} sorun bağlantısı",
+				"issueLinks_other": "{{count}} sorun bağlantısı"
 			}
 		},
 		"workflowEditor": {
@@ -2618,7 +2657,7 @@
 			"title": "Roller",
 			"subtitle": "{{workspaceName}} içinde üyelerin hangi işlemleri yapabileceğini tanımlayın.",
 			"thisWorkspace": "bu çalışma alanı",
-			"noAccess": "Çalışma alanı rollerini yönetmek için yönetici veya sahip izinleri gereklidir.",
+			"noAccess": "Çalışma alanı rollerini yönetmek için “Rol izinlerini değiştir” izni gereklidir.",
 			"sectionTitle": "Çalışma alanı rolleri",
 			"sectionSubtitle": "Varsayılan rolleri düzenleyin veya özel bir rol ekleyin. Üyeler, düzenlemeler boyunca atanmış rol adlarını korur.",
 			"newRole": "Yeni rol",
@@ -4341,7 +4380,7 @@
 					"destination": "Engellenen hedef",
 					"network": "Bağlantı başarısız oldu",
 					"redirect": "Yönlendirme izlenmedi",
-					"secret": "Gizli anahtar kullanılamıyor",
+					"secret": "İmzalama anahtarı kullanılamıyor",
 					"timeout": "Zaman aşımı"
 				},
 				"status": {
@@ -5766,6 +5805,19 @@
 			"nobody": "Bu çalışma alanında kimse bu izne sahip değil.",
 			"noMatch": "Eşleşen izin yok",
 			"note": "Kısıtlı projelerde bir proje rolü bunu daha da daraltabilir. Örnek yöneticileri tüm izinlere sahiptir ve listelenmez.",
+			"apiKeys_one": "{{count}} API anahtarı da bunu yapabilir",
+			"apiKeys_other": "{{count}} API anahtarı da bunu yapabilir",
+			"apiKeysLabel": "API anahtarları: {{title}}",
+			"unnamedKey": "Adsız anahtar",
+			"keyOwner": "{{name}} adına çalışır",
+			"keyAccess": {
+				"full": "Tam erişim",
+				"read": "Salt okunur",
+				"custom": "Seçili alanlar"
+			},
+			"keyProjectsOnly": "Yalnızca seçili projelerde",
+			"keyUsed": "Son kullanım {{time}}",
+			"keyNeverUsed": "Hiç kullanılmadı",
 			"permission": "İzin",
 			"projectsOnly": "Yalnızca eklendikleri projelerde",
 			"prompt": "Kimlerin sahip olduğunu görmek için bir izin seçin.",
@@ -5968,6 +6020,18 @@
 				"apps": "İhtiyacınız olan uygulamaları açın",
 				"trainPeople": "Ekibinizi eğitin",
 				"goLive": "Canlıya geçin"
+			},
+			"plan": {
+				"open": "{{step}} için sorumlu ve tarih",
+				"owner": "Sorumlusu",
+				"nobody": "Henüz kimse yok",
+				"due": "Bitiş tarihi",
+				"dueOn": "{{date}} tarihine kadar",
+				"overdue": "tarihi {{date}} idi",
+				"save": "Kaydet",
+				"clear": "Temizle",
+				"saved": "Kaydedildi",
+				"saveError": "Kaydedilemedi. Tekrar deneyin."
 			}
 		},
 		"extensions": {
@@ -6245,6 +6309,18 @@
 			"limit": "Bu çalışma alanı, sahip olabileceği en fazla uygulama sayısına ulaştı.",
 			"turnOffTitle": "Bu uygulama kapatılsın mı?",
 			"turnOffDescription": "{{name}} artık kimsenin giriş yapmasını sağlayamaz ve ona ait tüm bağlantılar sonlandırılır. Yeniden açtığınızda kişilerin tekrar bağlanması gerekir."
+		},
+		"connectAgent": {
+			"title": "Ajanınızı bağlayın",
+			"description": "MCP konuşan bir YZ ajanının sizin için Margaya'da çalışmasına izin verin. Yalnızca sizin izin verdiklerinizi görür ve yapar; asla sizin yapabileceğinizden fazlasını yapamaz.",
+			"address": "Bu sunucunun MCP adresi",
+			"addressHint": "Bunu ajanınıza uzak (HTTP) MCP sunucusu olarak ekleyin. Ajan, oturum açmanız ve yalnızca okuyabilmesine mi yoksa değişiklik de yapabilmesine mi izin vereceğinizi seçmeniz için Margaya'yı tarayıcınızda açar.",
+			"copyAddress": "Adresi kopyala",
+			"promptLabel": "Ajanınız için kurulum istemi",
+			"prompt": "MCP üzerinden Margaya'ma bağlan. Sunucu adresi {{url}} ve OAuth oturum açmalı HTTP kullanıyor. Bağlanırken, erişimi onaylayabilmem için sana verdiği oturum açma sayfasını aç. OAuth kullanamıyorsan benden bir API anahtarı iste ve bunu \"Authorization: Bearer <key>\" olarak gönder. Bağlandıktan sonra, çalıştığını doğrulamak için çalışma alanlarımı listele.",
+			"copyPrompt": "İstemi kopyala",
+			"copied": "Kopyalandı",
+			"copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın."
 		}
 	},
 	"navigation": {
@@ -6729,6 +6805,19 @@
 			"scar_answered": {
 				"title": "{{supplierName}}, {{scarNumber}} talebini yanıtladı",
 				"content": "Yanıtı okuyun, ardından kabul edin veya geri gönderin."
+			},
+			"maintenance_order_created": {
+				"title": "Yeni bakım emri: {{orderNumber}}",
+				"content": "{{orderTitle}}"
+			},
+			"work_order_completed": {
+				"title": "Üretim emri bitti: {{workOrderNumber}}",
+				"content": "{{workOrderTitle}}"
+			},
+			"tool_life_due": {
+				"title": "Takım ömrü doluyor: {{toolNumber}} {{toolName}}",
+				"content": "{{limit}} kullanımdan {{left}} kaldı. Bileme veya değiştirme planlayın.",
+				"spent": "{{limit}} kullanımlık sınırına ulaştı. Bileyin veya değiştirin."
 			}
 		},
 		"reminderLeadTime": {
@@ -6887,7 +6976,10 @@
 				"tool_overdue": "Bir takım henüz geri gelmedi",
 				"document_to_read": "Okumanız gereken bir belge var",
 				"risk_review_due": "Bir riskin gözden geçirme zamanı geldi",
-				"scar_answered": "Bir tedarikçi düzeltici faaliyet talebini yanıtladı"
+				"scar_answered": "Bir tedarikçi düzeltici faaliyet talebini yanıtladı",
+				"maintenance_order_created": "Yeni bir bakım emri açıldı",
+				"work_order_completed": "Bir üretim emri bitti",
+				"tool_life_due": "Bir takım ömür sınırına yaklaştı"
 			},
 			"viewing": {
 				"archived": "Arşivlenen bildirimler görüntüleniyor",
@@ -8354,7 +8446,8 @@
 				"removed": "Üst talep kaldırıldı",
 				"set": "Üst talep {{key}} olarak ayarlandı"
 			},
-			"tooltip": "Üst talep: {{key}} {{title}}"
+			"tooltip": "Üst talep: {{key}} {{title}}",
+			"none": "Yok"
 		},
 		"copy": {
 			"alwaysCopied": "Durum ve öncelik her zaman kopyalanır.",
@@ -11664,7 +11757,12 @@
 			"chartTitle": "Haftalara göre taahhüt edilebilir miktar",
 			"chartBar": "{{week}}. hafta: kullanılabilir {{quantity}}",
 			"failed": "Tarih kontrol edilemedi",
-			"nothingFree": "Bu haftalarda taahhüt edilebilecek boşta miktar yok."
+			"nothingFree": "Bu haftalarda taahhüt edilebilecek boşta miktar yok.",
+			"alertLate": "{{day}} tarihine kadar hazır olamaz. En erken {{earliest}}.",
+			"alertUnknown": "{{day}} onaylanamıyor: henüz bir teslim tarihi verilemiyor.",
+			"alertLateDays_one": "{{count}} gün içinde hazır olamaz. En erken {{earliest}}.",
+			"alertLateDays_other": "{{count}} gün içinde hazır olamaz. En erken {{earliest}}.",
+			"useDate": "{{day}} için söz ver"
 		}
 	},
 	"myWork": {
@@ -11780,8 +11878,10 @@
 			"name": "Ad",
 			"namePlaceholder": "örn. Açık hatalarım",
 			"save": "Değişiklikleri kaydet",
-			"summary": "{{filters}} filtre · {{group}} olarak gruplandırılmış",
-			"summaryUngrouped": "{{filters}} filtre · gruplandırılmamış"
+			"summary_one": "{{count}} filtre · {{group}} olarak gruplandırılmış",
+			"summary_other": "{{count}} filtre · {{group}} olarak gruplandırılmış",
+			"summaryUngrouped_one": "{{count}} filtre · gruplandırılmamış",
+			"summaryUngrouped_other": "{{count}} filtre · gruplandırılmamış"
 		},
 		"list": {
 			"all": "Tümü",
@@ -14970,7 +15070,7 @@
 			"next": "Sonraki ekran görüntüsü",
 			"open": "Daha büyük görüntüle: {{title}}",
 			"previous": "Önceki ekran görüntüsü",
-			"size": "{{width}} × {{height}}, PNG",
+			"size": "{{width}} × {{height}}, {{format}}",
 			"title": "Ürün ekran görüntüleri"
 		},
 		"title": "Basın kiti",
@@ -18182,7 +18282,7 @@
 			},
 			"windowsMsi": {
 				"name": "MSI paketi",
-				"detail": "Intune, Grup İlkesi veya benzeri araçlarla dağıtım yapan BT ekipleri için."
+				"detail": "Uygulamayı cihaz yönetimi araçlarıyla birçok bilgisayara kuran BT ekipleri için."
 			},
 			"checksum": "SHA-256",
 			"noChecksum": "Bu dosya için sağlama toplamı yayınlanmadı.",
@@ -27641,6 +27741,21 @@
 				"title": "Üretim planı",
 				"unplanned": "planlanmadı",
 				"nothingPlanned": "Planlanmış bir şey yok"
+			},
+			"scoreboard": {
+				"title": "Bakım skor tablosu",
+				"down": "Arızalı",
+				"overdue": "Gecikmiş",
+				"ok": "Yolunda",
+				"overdueCount": "Gecikmiş",
+				"dueToday": "Bugün",
+				"dueSoon": "7 gün içinde",
+				"repairs": "Onarımlar, 30 gün",
+				"lastDone": "Son yapılan: {{date}}",
+				"neverDone": "Henüz yapılan bir şey yok",
+				"empty": "Gösterilecek iş merkezi yok.",
+				"moreCenters_one": "Ve bir iş merkezi daha",
+				"moreCenters_other": "Ve {{count}} iş merkezi daha"
 			}
 		},
 		"editor": {
@@ -27700,7 +27815,8 @@
 			"save": "Kaydet",
 			"create": "Pano ekranı oluştur",
 			"workCenter": "İş merkezi: {{name}}",
-			"schedule": "Üretim planı"
+			"schedule": "Üretim planı",
+			"maintenance": "Bakım skor tablosu"
 		},
 		"toast": {
 			"saved": "Pano ekranı kaydedildi",
@@ -27920,7 +28036,8 @@
 			"open": "{{name}} öğesini aç",
 			"full_one": "Bir görev en fazla {{count}} öğeye bağlanabilir.",
 			"full_other": "Bir görev en fazla {{count}} öğeye bağlanabilir.",
-			"error": "Görevin varlıkları değiştirilemedi."
+			"error": "Görevin varlıkları değiştirilemedi.",
+			"noneLinked": "Yok"
 		},
 		"select": {
 			"none": "Varlık yok"
@@ -28002,9 +28119,16 @@
 				"serviceWork": "Servis işi notları",
 				"servicePart": "Servis işine parça eklendi",
 				"serviceTime": "Servis işine süre kaydedildi",
-				"serviceComplete": "Servis işi tamamlandı"
+				"serviceComplete": "Servis işi tamamlandı",
+				"stockIssue": "Malzeme çıkışı yapıldı",
+				"stockReturn": "Malzeme iade edildi",
+				"stockMove": "Stok taşındı",
+				"stockCount": "Sayım girildi",
+				"stockPick": "Satır toplandı",
+				"stockReceipt": "Mal kabul edildi"
 			},
-			"sendAnyway": "Yine de gönder"
+			"sendAnyway": "Yine de gönder",
+			"stockConflict": "Bu kaydedildikten sonra stok değişti. Şu anda orada ne olduğunu kontrol edin, ardından tekrar gönderin veya silin."
 		},
 		"taskChanges": {
 			"title": "Bu cihazda bekliyor"
@@ -28168,10 +28292,11 @@
 			"turnOff": "Kapat",
 			"inUse": "Bu modül şu anda kapatılamıyor",
 			"readOnly": "Bunları yalnızca çalışma alanı yöneticileri değiştirebilir.",
-			"requiredBy": "Önce şunu kapatın: {{apps}}. Bu modüle ihtiyaç duyuyor.",
 			"switchFailed": "Modülün durumu değiştirilemedi. Tekrar deneyin.",
 			"turnedOff": "Modül kapatıldı",
-			"turnedOn": "Modül açıldı"
+			"turnedOn": "Modül açıldı",
+			"requiredBy_one": "Önce şunu kapatın: {{apps}}. Bu modüle ihtiyaç duyuyor.",
+			"requiredBy_other": "Önce şunları kapatın: {{apps}}. Bu modüle ihtiyaç duyuyorlar."
 		},
 		"sites": {
 			"add": "Tesis ekle",
@@ -28632,7 +28757,8 @@
 			"label": "Maliyetlendirme bölümleri",
 			"settings": "Ayarlar",
 			"variance": "Fiyat sapması",
-			"valuation": "Değerleme"
+			"valuation": "Değerleme",
+			"billing": "Faturalandırma"
 		},
 		"task": {
 			"aria": "Maliyet: {{total}}",
@@ -28673,7 +28799,11 @@
 			"noRate": "Kur yok",
 			"emptyTitle": "Fiyat sapması yok",
 			"emptyDescription": "Bu dönemdeki onaylı faturalar, teslim alınan fiyatlarla faturalandırılmış.",
-			"truncated": "İlk 500 satır gösteriliyor."
+			"truncated": "İlk 500 satır gösteriliyor.",
+			"inStock": "Hâlâ eldeki stokta",
+			"used": "Zaten kullanılmış stokta",
+			"splitHint": "Hâlâ stokta olan birimler ilk giren ilk çıkar katmanlarından, bunlar yoksa şu anki eldeki stoktan hesaplanır (en yeni stok hâlâ duruyor sayılır). Malzemesi olmayan satırlar kullanılmış sayılır.",
+			"splitOf": "{{inStock}} stokta · {{used}} kullanıldı"
 		},
 		"method": {
 			"average": "Ortalama maliyet",
@@ -28722,6 +28852,62 @@
 			"category": "Finans",
 			"settingsChanged": "Stok değeri ve bütçe ayarlarını değiştirdi",
 			"taxCodesChanged": "Bir vergi kodunu değiştirdi"
+		},
+		"receipt": {
+			"title": "Fiş",
+			"files": "Fiş dosyaları",
+			"label": "Fiş (isteğe bağlı)",
+			"hint": "Fişin fotoğrafı veya PDF'si. Onaylayanlar fişi talep ile birlikte görür.",
+			"wrongType": "Fiş bir fotoğraf veya PDF olmalıdır.",
+			"uploadFailed": "Masraf gönderildi ancak fişi yüklenemedi. Listeden ekleyin.",
+			"open": "{{description}} fişi",
+			"button_one": "Fiş",
+			"button_other": "{{count}} fiş",
+			"add": "Fiş ekle"
+		},
+		"accountCodes": {
+			"title": "Hesap kodları",
+			"description": "Her maliyet türünün muhasebe sisteminizde gittiği hesap. Her iki maliyet dışa aktarma dosyası da bunu son sütun olan account_code'a yazar.",
+			"kinds": {
+				"labour": "İşçilik",
+				"machine": "Makine süresi",
+				"overhead": "Genel giderler",
+				"expense": "Masraflar",
+				"material": "Malzeme"
+			},
+			"none": "Kod yok",
+			"pattern": "Harf, rakam, boşluk ve . _ : / -; bir harf veya rakamla başlamalı",
+			"saved": "Hesap kodları kaydedildi"
+		},
+		"billing": {
+			"intro": "Faturalanabilir süreyi ve masrafları taslak faturalara dönüştürün. Müşteriyi, projeleri ve tarihleri seçin, önizlemeyi kontrol edin, ardından taslakları oluşturun. Zaten bir faturada olan satırlar dahil edilmez.",
+			"customer": "Müşteri",
+			"projects": "Projeler",
+			"noProjects": "Henüz faturalanacak proje yok.",
+			"split": "Faturalar",
+			"splitCustomer": "Tüm projeler için tek fatura",
+			"splitProject": "Proje başına bir fatura",
+			"preview": "Önizleme",
+			"previewTitle": "Faturalanacaklar",
+			"total": "Vergi öncesi toplam",
+			"rows_one": "({{count}} satır)",
+			"rows_other": "({{count}} satır)",
+			"draft_one": "{{count}} taslak fatura oluştur",
+			"draft_other": "{{count}} taslak fatura oluştur",
+			"done_one": "{{count}} taslak fatura oluşturuldu",
+			"done_other": "{{count}} taslak fatura oluşturuldu",
+			"error": "Faturalandırma çalıştırılamadı. Tekrar deneyin.",
+			"nothingTitle": "Faturalanacak bir şey yok",
+			"nothingDescription": "Bu projelerin bu tarihlerde henüz bir faturada olmayan faturalanabilir süresi veya masrafı yok.",
+			"madeHint": "Bu taslakları kontrol edip gönderin:",
+			"salesOffTitle": "Faturalandırma için Satış uygulaması gerekir",
+			"salesOffDescription": "Taslak fatura oluşturmak için Kenar çubuğunu özelleştir bölümünde Modüller altından Satış'ı açın.",
+			"lines": {
+				"time": "{{project}}: {{person}} çalışma süresi",
+				"timeHours": "{{project}}: {{person}} çalışma süresi, {{hours}} sa",
+				"expense": "{{project}}: {{description}} ({{date}})",
+				"someone": "eski bir üye"
+			}
 		}
 	},
 	"floorOperators": {
@@ -29030,7 +29216,17 @@
 			"takesOffline": "İş merkezini devre dışı alır",
 			"weekdays": "Şu günlerde",
 			"nextDueDate": "Sonraki vade tarihi",
-			"nextDueHint": "Değiştirmek takvimi kaydırır; sonraki tarihler buna göre belirlenir."
+			"nextDueHint": "Değiştirmek takvimi kaydırır; sonraki tarihler buna göre belirlenir.",
+			"usage": {
+				"label": "Kullanıma göre de",
+				"none": "Yalnızca takvim",
+				"runHours": "Makine çalışma saati",
+				"pieces": "Üretilen parça",
+				"everyHours": "Bu kadar saatte bir",
+				"everyPieces": "Bu kadar parçada bir",
+				"needsEvery": "Ne kadar kullanımın bir emir oluşturacağını girin",
+				"hint": "Son emirden bu yana iş merkezinin makinesi bu kadar saat çalıştığında veya orada bu kadar sağlam ve hurda parça raporlandığında da bir emir oluşturulur. Hangisi önce gelirse. Bir iş merkezi veya bir iş merkezindeki bir varlık gerekir."
+			}
 		},
 		"plans": {
 			"activeFilter": "Göster",
@@ -29072,7 +29268,9 @@
 			"filterAllPlans": "Tüm planlar",
 			"noMatchTitle": "Eşleşen plan yok",
 			"noProcedure": "Henüz prosedür yazılmadı.",
-			"search": "Planlarda ara"
+			"search": "Planlarda ara",
+			"usageHours": "{{every}} saatin {{used}} saati çalışıldı",
+			"usagePieces": "{{every}} parçanın {{used}} tanesi üretildi"
 		},
 		"priority": {
 			"high": "Yüksek",
@@ -29555,7 +29753,61 @@
 				"created": "Takım eklendi",
 				"updated": "Takım düzenlendi",
 				"statusChanged": "Takım durumu değiştirildi",
-				"deleted": "Takım silindi"
+				"deleted": "Takım silindi",
+				"lifeReset": "Takım ömrü sıfırlandı",
+				"lifeOverridden": "Takımın ömür sınırını aşmasına izin verildi"
+			},
+			"life": {
+				"title": "Takım ömrü",
+				"empty": "Ömür sınırı ayarlanmadı. Toplamı izlemek için kullanımları sayın veya takımı düzenlerken bir sınır belirleyin.",
+				"state": {
+					"due": "Ömrü doluyor",
+					"spent": "Ömür sınırında",
+					"overridden": "Ömür sınırını aştı"
+				},
+				"usedOf": "{{limit}} kullanımdan {{used}}",
+				"usedNoLimit": "{{used}} kullanım sayıldı",
+				"remaining_one": "{{formatted}} kullanım kaldı",
+				"remaining_other": "{{formatted}} kullanım kaldı",
+				"noticeAt_one": "{{formatted}} kullanımda bildirim",
+				"noticeAt_other": "{{formatted}} kullanımda bildirim",
+				"noLimit": "Sınır ayarlanmadı",
+				"spentHint": "Bilenene veya değiştirilene ve ömrü sıfırlanana ya da biri sınırı aşmasına izin verene kadar zimmetlenemez.",
+				"overrideReason": "{{when}} sınırı aşmasına izin verildi: {{reason}}",
+				"count": "Kullanımları say",
+				"reset": "Ömrü sıfırla",
+				"override": "Sınırı aşmaya izin ver",
+				"limit": "Ömür sınırı (kullanım)",
+				"limitHint": "İsteğe bağlı. %90'da bildirim gönderilir ve sınıra ulaşınca zimmetleme durur.",
+				"limitInvalid": "1 ile 100.000.000 arasında tam sayı olarak kullanım girin veya boş bırakın.",
+				"entry": {
+					"used_one": "{{formatted}} kullanım sayıldı",
+					"used_other": "{{formatted}} kullanım sayıldı",
+					"corrected_one": "{{formatted}} kullanım geri alındı",
+					"corrected_other": "{{formatted}} kullanım geri alındı",
+					"reset": "Ömür {{before}} kullanımdan sıfırlandı",
+					"override": "Sınırı aşmasına izin verildi",
+					"after": "sonrası {{used}}",
+					"fromOrder": "Kaynak: {{number}}",
+					"by": "{{when}}, {{name}}"
+				},
+				"countTitle": "{{name}} kullanımlarını say",
+				"countDescription": "Takımın kullanım veya çevrim sayısını ekleyin. Zimmetlendiği bir üretim emrinde bildirilen parçalar ayrıca kendiliğinden sayılır.",
+				"uses": "Kullanım",
+				"usesHint": "Negatif bir sayı hatalı sayımı geri alır.",
+				"counted": "{{number}} için kullanımlar sayıldı",
+				"countError": "Kullanımlar sayılamadı.",
+				"resetTitle": "{{name}} ömrünü sıfırla",
+				"resetDescription": "Bileme veya değiştirme sonrasında sayım yeniden 0'dan başlar. {{used}} kullanımı kayıtta kalır.",
+				"resetPlaceholder": "Örneğin: bilendi, yeni uç",
+				"wasReset": "{{number}} ömrü sıfırlandı",
+				"resetError": "Takım ömrü sıfırlanamadı.",
+				"overrideTitle": "{{name}} sınırını aşabilsin",
+				"overrideDescription": "Ömrü sıfırlanana kadar yeniden zimmetlenebilir. Gerekçe, kayıtta ve denetim günlüğünde saklanır.",
+				"reason": "Gerekçe",
+				"overridden": "{{number}} sınırını aşarak zimmetlenebilir",
+				"overrideError": "Takımın sınırı aşmasına izin verilemedi.",
+				"checkOutSpent": "Bu takım ömür sınırında. Bileme veya değiştirme sonrasında ömrünü sıfırlayın ya da takımları düzenleyebilen birinden sınırı aşmasına izin vermesini isteyin."
 			}
 		},
 		"spareParts": {
@@ -29730,7 +29982,10 @@
 			"openVerification": "Doğrulama faaliyeti henüz tamamlanmadı.",
 			"pendingLines": "Etkilenen her malzeme satırı için bir karar gerekir.",
 			"warns": "Onayladıktan sonra yine de kapatabilirsiniz.",
-			"reworkOpen": "Bekletilen bir parti yeniden işlenmeyi bekliyor. Önce yeniden işlemeyi tamamlandı olarak işaretleyin."
+			"reworkOpen": "Bekletilen bir parti yeniden işlenmeyi bekliyor. Önce yeniden işlemeyi tamamlandı olarak işaretleyin.",
+			"stepsOpen": "Karar verilmiş bir hurda veya iade henüz stokta uygulanmadı. Önce kendi satırından işleyin.",
+			"stepsWaiting": "Bir stok adımı onay bekliyor veya bir tedarikçi iadesi henüz sevk edilmedi.",
+			"stepsNothingLeft": "Karar verilmiş bir satırın işlenecek stoku kalmadı. Malzemenin başka bir şekilde ele alındığını onaylayın."
 		},
 		"containment": {
 			"contained": "Sınırlandı",
@@ -29761,6 +30016,28 @@
 			"inspectionsDetail": "{{completed}} denetimden {{failed}} başarısız",
 			"weekOf": "{{date}} haftası",
 			"overdueActions": "Geciken faaliyetler",
+			"from": "Başlangıç",
+			"to": "Bitiş",
+			"allTime": "Tüm zamanlar",
+			"bySupplier": "Tedarikçiye göre açık NCR'ler",
+			"periodOpened": "Dönemde açılanlar",
+			"periodClosed": "Dönemde kapatılanlar",
+			"periodSummary": "Bu dönemde: {{opened}} açıldı, {{closed}} kapatıldı.",
+			"openNowHint": "Şu anda açık olanlar yerine, seçtiğiniz günlerde açılan NCR'leri saymak için gün seçin.",
+			"recent": "Son açılanlar",
+			"recentEmpty": "Henüz NCR yok.",
+			"mine": "Bana atananlar",
+			"mineEmpty": "Size atanmış açık NCR yok.",
+			"csv": {
+				"download": "CSV indir",
+				"section": "Bölüm",
+				"label": "Ad",
+				"figures": "Rakamlar"
+			},
+			"periodByType": "Türe göre açılan NCR'ler",
+			"periodBySeverity": "Önem derecesine göre açılan NCR'ler",
+			"periodBySource": "Kaynağa göre açılan NCR'ler",
+			"periodBySupplier": "Tedarikçiye göre açılan NCR'ler",
 			"uncontained": "Sınırlanmadı"
 		},
 		"disposition": {
@@ -29838,7 +30115,8 @@
 			"files": "Sertifikalar ve dosyalar",
 			"location": "Konum",
 			"retiredDescription": "Denetimlerde kullanılamaz. Varlıklar ve konumlar bölümündeki sayfasından yeniden kullanıma alabilirsiniz.",
-			"retiredTitle": "Bu ölçü aleti kullanımdan kaldırıldı"
+			"retiredTitle": "Bu ölçü aleti kullanımdan kaldırıldı",
+			"type": "Tür"
 		},
 		"gaugeGate": {
 			"block": "Ölçümleri engelle",
@@ -29965,6 +30243,38 @@
 				"site": "Çıkış yapılacak tesis",
 				"quantity": "Miktar",
 				"returnStart": "İadeyi başlat"
+			},
+			"carryOut": {
+				"scrapTitle": "Malzemeyi hurdaya ayır",
+				"scrapDescription": "{{line}} satırını, bu NCR'ye bağlı bir düzeltmeyle stoktan düşer.",
+				"scrapSubmit": "Hurdaya ayır",
+				"scrapDone": "Hurdaya ayrıldı. NCR satırı uygulandı.",
+				"returnButton": "Müşteriye iade et",
+				"returnTitle": "Müşteriye iade",
+				"returnDescription": "{{line}} satırını, bu NCR'ye bağlı bir sevkiyatla, faturasız olarak müşteriye geri gönderir.",
+				"returnSubmit": "Geri gönder",
+				"returnDone": "Geri gönderildi. NCR satırı uygulandı.",
+				"from": "Alınacak yer",
+				"quantity": "Miktar",
+				"lot": "Parti veya seri numarası",
+				"customer": "Müşteri",
+				"tracking": "Takip numarası",
+				"nothingLeft": "Bu malzemenin hiçbiri artık stokta değil.",
+				"scrapped": "Hurdaya ayrılma tarihi",
+				"scrapWaiting": "Hurda onay bekliyor:",
+				"returned": "Geri gönderilme tarihi",
+				"returnWaiting": "Sevkiyat henüz işlenmedi:",
+				"supplierShipped": "Tedarikçiye iade tarihi",
+				"supplierWaiting": "Tedarikçi iadesi henüz sevk edilmedi:"
+			},
+			"split": {
+				"action": "{{line}} satırını böl",
+				"title": "Bu satırı böl",
+				"quantity": "Yeni satıra taşınacak miktar",
+				"hint": "Sıfırdan büyük ve {{quantity}} değerinden küçük. Her kısım daha sonra kendi kararını alır.",
+				"result": "{{part}} yeni bir satıra taşınır; bu satırda {{rest}} kalır.",
+				"submit": "Böl",
+				"done": "Satır bölündü"
 			}
 		},
 		"links": {
@@ -29981,13 +30291,21 @@
 			"targetType": "Bağlantı hedefi",
 			"title": "Bağlantılar",
 			"addAction": "Bağlantı ekle",
-			"addTitle": "Bağlantı ekle"
+			"addTitle": "Bağlantı ekle",
+			"recordKind": "Tür",
+			"recordSearch": "Bul",
+			"recordSearchPlaceholder": "Numara veya ad",
+			"recordResults": "Eşleşen kayıtlar",
+			"recordSearching": "Aranıyor…",
+			"recordNone": "Bu türde bir şey bulunamadı.",
+			"recordHidden": "Göremediğiniz {{kind}}"
 		},
 		"linkTarget": {
 			"asset": "Varlık",
 			"inspection_run": "Muayene",
 			"project": "Proje",
-			"reference": "Referans"
+			"reference": "Referans",
+			"record": "Kayıt"
 		},
 		"noAccess": {
 			"description": "Rolünüz NCR'leri veya ölçü aletlerini kapsamıyor. Gerekirse bir çalışma alanı yöneticisine başvurun.",
@@ -30132,7 +30450,14 @@
 			"reworkDone": "bir yeniden işlemeyi tamamlandı olarak işaretledi",
 			"reworkDoneNamed": "{{name}} yeniden işlemesini tamamlandı olarak işaretledi",
 			"reworkReopened": "bir yeniden işlemeyi tekrar açtı",
-			"reworkReopenedNamed": "{{name}} yeniden işlemesini tekrar açtı"
+			"reworkReopenedNamed": "{{name}} yeniden işlemesini tekrar açtı",
+			"carriedOut": "Bir kararı stokta uyguladı ({{number}})",
+			"carriedOutNamed": "{{name}} kararını stokta uyguladı ({{number}})",
+			"changeRequestStarted": "{{number}} değişiklik talebini başlattı",
+			"lineSplit": "etkilenen malzemeyi böldü",
+			"lineSplitNamed": "etkilenen malzemeyi böldü: {{name}}",
+			"studyAdded": "bir ölçü aleti R&R çalışması başlattı",
+			"studyRemoved": "bir ölçü aleti R&R çalışmasını sildi"
 		},
 		"list": {
 			"clearFilters": "Filtreleri temizle",
@@ -30145,6 +30470,7 @@
 			"decidedBy": "Karar veren",
 			"disposition": "Karar",
 			"download": "Raporu indir (PDF)",
+			"withNote": "Not ile raporla…",
 			"noActions": "Faaliyet yok.",
 			"opened": "Açılış",
 			"openedBy": "Açan",
@@ -30167,7 +30493,33 @@
 			"editNamed": "{{name}} şablonunu düzenle",
 			"deleteNamed": "{{name}} şablonunu sil",
 			"use": "Şablon",
-			"none": "Şablon yok"
+			"none": "Şablon yok",
+			"steps": {
+				"actions": "Eylemler",
+				"actionsHint": "Yeni bir NCR bunları bu sırayla alt görev olarak açar.",
+				"kind": "Eylem türü",
+				"title": "Yapılacaklar",
+				"dueIn": "Termin süresi",
+				"days": "gün (termin olmaması için boş bırakın)",
+				"addAction": "Eylem ekle",
+				"up": "{{name}} yukarı taşı",
+				"down": "{{name}} aşağı taşı",
+				"remove": "{{name}} kaldır",
+				"reviewers": "İnceleyenler",
+				"reviewersHint": "Her yeni NCR'nin görevini onaylamaları istenir. NCR'yi açan kişi ve projesindeki görevleri değiştiremeyen herkes dahil edilmez.",
+				"search": "Kişi ara",
+				"position": "#{{position}}",
+				"ordered": "İnceleyenler seçilen sırayla birbiri ardına karar verir",
+				"actionCount_one": "{{count}} eylem",
+				"actionCount_other": "{{count}} eylem",
+				"reviewerCount_one": "{{count}} inceleyen",
+				"reviewerCount_other": "{{count}} inceleyen",
+				"fromTemplate": "Şablon bu eylemleri alt görev olarak açar:",
+				"dueAfter_one": "{{count}} gün sonra termin",
+				"dueAfter_other": "{{count}} gün sonra termin",
+				"reviewersAsked_one": "Şablon bu NCR'yi onaylaması için {{count}} inceleyene soruyor.",
+				"reviewersAsked_other": "Şablon bu NCR'yi onaylaması için {{count}} inceleyene soruyor."
+			}
 		},
 		"inspection": {
 			"view": "Göster",
@@ -30280,7 +30632,6 @@
 			},
 			"fields": {
 				"name": "Ad",
-				"description": "Açıklama",
 				"usage": "Aşama",
 				"item": "Malzeme",
 				"itemOptional": "Malzeme (isteğe bağlı)",
@@ -30327,7 +30678,9 @@
 				"choices": "Seçenekli bir karakteristik için seçenekler ve en az bir kabul edilen seçenek gerekir.",
 				"frequency": "Kaç partide bir olduğunu belirtin (2 veya daha fazla).",
 				"count": "En az bir parça alın.",
-				"percent": "Yüzde 0'dan büyük ve en fazla 100 olmalıdır."
+				"percent": "Yüzde 0'dan büyük ve en fazla 100 olmalıdır.",
+				"parameterName": "Her parametrenin bir adı olmalıdır.",
+				"parameterNames": "Her parametrenin farklı bir adı olmalıdır."
 			},
 			"toast": {
 				"created": "Plan oluşturuldu",
@@ -30337,7 +30690,19 @@
 				"archive": "Plan arşivlendi",
 				"deleted": "Plan silindi"
 			},
-			"deleteDescription": "Taslak ve kontrolleri herkes için silinir. Bu işlem geri alınamaz."
+			"deleteDescription": "Taslak ve kontrolleri herkes için silinir. Bu işlem geri alınamaz.",
+			"guide": {
+				"instructions": "Talimatlar",
+				"instructionsHint": "Muayene eden kişi için. Markdown desteklenir: başlıklar, listeler, kalın yazı, tablolar ve bağlantılar.",
+				"parameters": "Parametreler",
+				"parametersHint": "Muayenenin çalıştığı sabit ayarlar; örneğin bir CMM programı veya test sıcaklığı.",
+				"namePlaceholder": "Ad",
+				"valuePlaceholder": "Değer",
+				"parameterName": "Parametre {{n}} adı",
+				"parameterValue": "Parametre {{n}} değeri",
+				"removeParameter": "Parametre {{n}} öğesini kaldır",
+				"addParameter": "Parametre ekle"
+			}
 		},
 		"lots": {
 			"back": "Muayeneler",
@@ -30496,7 +30861,33 @@
 				"approved": "kararı onayladı",
 				"sentBack": "daha fazla ölçüm için geri gönderdi",
 				"cancelled": "partiyi iptal etti",
-				"issueOpened": "bir NCR açtı"
+				"issueOpened": "bir NCR açtı",
+				"sampleLabelled": "{{sample}} numunesine {{label}} adını verdi",
+				"sampleUnlabelled": "{{sample}} numunesinin etiketini temizledi"
+			},
+			"partial": {
+				"toggle": "Partinin yalnızca bir kısmını kabul et",
+				"accepted": "Kabul edilen miktar",
+				"hint": "0'dan büyük ve parti büyüklüğünden ({{size}}) küçük bir değer girin.",
+				"rest": "{{size}} adetten {{rejected}} reddedilecek.",
+				"needsNote": "Kalanın neden reddedildiğini açıklayan bir not ekleyin.",
+				"accept": "Kısmen kabul et",
+				"outcome": "{{size}} adetten {{accepted}} kabul, {{rejected}} ret"
+			},
+			"passAll": {
+				"action_one": "{{count}} boş hücreyi Geçti yap",
+				"action_other": "{{count}} boş hücreyi Geçti yap",
+				"hint": "Henüz sonucu olmayan her geçti/kaldı hücresini Geçti yapar. Ölçümleri kaydet'i seçene kadar hiçbir şey kaydedilmez.",
+				"done_one": "{{count}} hücre Geçti olarak ayarlandı. Korumak için ölçümleri kaydedin.",
+				"done_other": "{{count}} hücre Geçti olarak ayarlandı. Korumak için ölçümleri kaydedin."
+			},
+			"scan": {
+				"title": "Numune okut",
+				"label": "Bir parça okutun",
+				"placeholder": "Seri numarası veya etiket",
+				"submit": "Numune ekle",
+				"again": "{{label}} zaten {{sample}} numunesi.",
+				"pieceLabel": "Parça:"
 			}
 		},
 		"scar": {
@@ -30737,13 +31128,48 @@
 				"revisionEffective": "bir revizyonu yürürlüğe koydu",
 				"revisionDeleted": "bir taslak revizyonu sildi",
 				"retired": "bu belgeyi kullanımdan kaldırdı",
-				"readersChanged": "okuyucuları değiştirdi"
+				"readersChanged": "okuyucuları değiştirdi",
+				"periodicReview": "periyodik bir inceleme kaydetti",
+				"copied": "bunu {{number}} belgesinin kopyası olarak oluşturdu"
 			},
 			"ownRevision": "Bu revizyonu siz başlattınız, değiştirdiniz veya incelemeye gönderdiniz, bu yüzden başka biri onaylamalı.",
 			"audit": {
 				"target": "Kontrollü belge"
 			},
-			"formerReader": "Artık okuması istenmiyor"
+			"formerReader": "Artık okuması istenmiyor",
+			"review": {
+				"interval": "Periyodik inceleme",
+				"none": "Yok",
+				"every_one": "Her ay",
+				"every_other": "Her {{count}} ayda bir",
+				"next": "Sonraki inceleme",
+				"last": "Son inceleme",
+				"lastBy": "{{date}}, {{name}} tarafından",
+				"dueBadge": "İnceleme zamanı",
+				"filter": "İnceleme zamanı gelenler",
+				"dueTitle": "Periyodik inceleme zamanı geldi",
+				"dueDescription": "Bu belgenin inceleme tarihi {{date}} idi. Yürürlükteki revizyonun hâlâ doğru olduğunu kontrol edin. Değişiklik gerekiyorsa yeni bir revizyon başlatın; gerekmiyorsa incelemeyi kaydedin.",
+				"action": "İnceleme kaydet",
+				"dialogTitle": "{{number}} incelemesi",
+				"dialogDescription": "{{revision}} revizyonunun hâlâ doğru olduğunu onaylayın. Sonraki inceleme bugünden bir aralık sonraya düşer.",
+				"note": "Neyi kontrol ettiniz (isteğe bağlı)",
+				"submit": "İncelemeyi kaydet",
+				"saved": "İnceleme kaydedildi"
+			},
+			"copy": {
+				"action": "Belgeyi kopyala",
+				"title": "Bu belgeyi kopyala",
+				"description": "Kopya; kendi numarası, aynı tür ve gözden geçirme aralığı ile sorumlu olarak sizinle yeni bir taslaktır. Revizyonlar, okuyucular ve bağlantılar bu belgede kalır.",
+				"defaultTitle": "{{title}} (kopya)",
+				"ownPage": "Kopyaya kendi sayfasını ver",
+				"ownPageHint": "{{page}} sayfasının bir kopyası yanına oluşturulur; böylece iki metin ayrı ayrı değişebilir.",
+				"samePageHint": "Kopya, siz başka bir sayfa seçene kadar bu belgeyle aynı sayfayı kullanır.",
+				"fileHint": "Metni içeren dosya kopyalanmaz. Dosyayı kopyaya ekleyin ve metin olarak kullanın.",
+				"noTextHint": "Kopya metinsiz başlar. Oluşturulduktan sonra bir sayfa seçin.",
+				"submit": "Kopya oluştur",
+				"done": "{{number}} oluşturuldu",
+				"error": "Belge kopyalanamadı."
+			}
 		},
 		"risks": {
 			"search": "Risklerde ara",
@@ -30754,7 +31180,8 @@
 				"active": "Kapatılmamış",
 				"overdue": "Gözden geçirmesi gecikmiş",
 				"allStatuses": "Tüm durumlar",
-				"allBands": "Tüm seviyeler"
+				"allBands": "Tüm seviyeler",
+				"allTypes": "Tüm türler"
 			},
 			"new": "Yeni risk",
 			"create": "Risk oluştur",
@@ -30766,7 +31193,9 @@
 				"severity": "Önem derecesi",
 				"status": "Durum",
 				"reviewDate": "Gözden geçirme tarihi",
-				"about": "İlgili olduğu"
+				"about": "İlgili olduğu",
+				"type": "Tür",
+				"benefit": "Fayda"
 			},
 			"statuses": {
 				"open": "Açık",
@@ -30813,6 +31242,18 @@
 			"deleteDescription": "Risk silinir. Görevleri kalır. Bu işlem geri alınamaz.",
 			"audit": {
 				"target": "Risk"
+			},
+			"typeFilter": "Tür",
+			"types": {
+				"risk": "Risk",
+				"opportunity": "Fırsat"
+			},
+			"benefits": {
+				"one": "Çok az",
+				"two": "Az",
+				"three": "Orta",
+				"four": "Büyük",
+				"five": "Çok büyük"
 			}
 		},
 		"fmea": {
@@ -31222,6 +31663,190 @@
 				"addedToPlan": "balonları {{plan}} planına ekledi",
 				"planUndone": "balonları {{plan}} planından yeniden çıkardı"
 			}
+		},
+		"changeRequests": {
+			"title": "Değişiklik talepleri",
+			"start": "Değişiklik talebi başlat",
+			"empty": "Bu NCR'den başlatılmış değişiklik talebi yok.",
+			"dialogTitle": "Değişiklik talebi başlat",
+			"dialogDescription": "Taslak bir değişiklik talebi açar. Talep bu NCR'ye iki yönlü bağlanır.",
+			"titleLabel": "Başlık",
+			"reason": "Değişikliğin neden gerektiği",
+			"items": "Değiştirilecek malzemeler",
+			"itemsHint": "Bu NCR'nin satırlarındaki malzemeler. Her biri bir revizyon değişikliği olarak eklenir.",
+			"submit": "Değişiklik talebi başlat",
+			"started": "{{number}} başlatıldı"
+		},
+		"recordType": {
+			"work_order": "Üretim emri",
+			"work_order_operation": "Operasyon",
+			"purchase_order": "Satın alma siparişi",
+			"sales_order": "Satış siparişi",
+			"inventory_document": "Stok belgesi",
+			"customer": "Müşteri",
+			"supplier": "Tedarikçi",
+			"supplier_return": "Tedarikçi iadesi",
+			"service_return": "Müşteri iadesi",
+			"item": "Malzeme",
+			"inventory_lot": "Parti veya seri"
+		},
+		"recordNcrs": {
+			"title": "NCR'ler",
+			"empty": "Bu kaydı anan bir NCR yok.",
+			"open": "NCR aç"
+		},
+		"gaugePdf": {
+			"title": "Kalibrasyon özeti",
+			"download": "Kalibrasyon özeti (PDF)",
+			"intervalDays_one": "{{count}} gün",
+			"intervalDays_other": "{{count}} gün",
+			"performedBy": "Kalibre eden",
+			"conditions": "Koşullar"
+		},
+		"recordRisks": {
+			"title": "Riskler",
+			"add": "Risk ekle",
+			"empty": "Açık risk yok.",
+			"reviewOverdue": "İnceleme gecikti",
+			"topRpn": "En yüksek RÖS {{rpn}}",
+			"fmeaEmpty": "Henüz hata türü yok"
+		},
+		"calibrations": {
+			"show": "Göster",
+			"title": "Kalibrasyon kayıtları",
+			"search": "Kalibrasyon kayıtlarında ara",
+			"allResults": "Tüm sonuçlar",
+			"from": "Başlangıç",
+			"to": "Bitiş",
+			"emptyTitle": "Henüz kalibrasyon kaydedilmedi",
+			"emptyFilteredTitle": "Eşleşen kalibrasyon kaydı yok",
+			"emptyDescription": "Herhangi bir ölçü aletine kaydedilen kalibrasyonlar burada en yeniden başlayarak listelenir."
+		},
+		"msa": {
+			"title": "Ölçü aleti R&R çalışmaları",
+			"empty": "Henüz ölçü aleti R&R çalışması yok. Bir çalışma, ölçtüğünüz değişkenliğin ne kadarının ölçü aletinden ve onu kullanan kişilerden geldiğini gösterir.",
+			"newStudy": "Yeni çalışma",
+			"newTitle": "Yeni ölçü aleti R&R çalışması",
+			"newDescription": "Her operatör her parçayı aynı sayıda, rastgele sırayla ve önceki okumaları görmeden ölçer.",
+			"editSetup": "Kurulumu düzenle",
+			"editTitle": "Çalışma kurulumunu düzenle",
+			"editDescription": "Operatör, parça veya deneme sayısını azaltmak, artık uymayan okumaları siler.",
+			"name": "Ad",
+			"namePlaceholder": "Örneğin: 2026 yıllık çalışması",
+			"methodLabel": "Yöntem",
+			"method": {
+				"anova": "ANOVA",
+				"average_range": "Ortalama ve açıklık"
+			},
+			"methodHint": {
+				"anova": "Her boyutta çalışır ve operatör-parça etkileşimini gösterir.",
+				"average_range": "Elle hesap yöntemi: 2 veya 3 operatör, 2 veya 3 deneme ve 2 ila 10 parça."
+			},
+			"averageRangeSize": "Ortalama ve açıklık yöntemi 2 veya 3 operatör, 2 veya 3 deneme ve 2 ila 10 parça alır. Bu boyut için ANOVA'yı seçin.",
+			"studiedOn": "Tarih",
+			"operators": "Operatörler",
+			"operatorsHint": "Ölçümü yapanlar. Her birinin farklı bir adı olmalıdır.",
+			"operatorsDuplicate": "Her operatörün farklı bir adı olmalıdır.",
+			"operatorPlaceholder": "Operatör {{n}}",
+			"addOperator": "Operatör ekle",
+			"removeOperator": "{{name}} öğesini kaldır",
+			"parts": "Parçalar",
+			"trials": "Denemeler",
+			"size": "Boyut",
+			"sizeValue": "{{operators}} × {{parts}} × {{trials}}",
+			"sizeLong": "{{operators}} operatör, {{parts}} parça, {{trials}} deneme",
+			"unit": "Birim",
+			"tolerance": "Tolerans",
+			"toleranceHint": "İsteğe bağlı. Tüm aralık, yani üst sınır eksi alt sınır; toleransın yüzdesini verir.",
+			"note": "Not",
+			"start": "Çalışmayı başlat",
+			"started": "Çalışma başlatıldı",
+			"saved": "Çalışma kaydedildi",
+			"saveError": "Çalışma kaydedilemedi.",
+			"delete": "Çalışmayı sil",
+			"deleteDescription": "Okumaları ve sonuçları silinir. Ölçü aleti ve kalibrasyonları kalır.",
+			"deleted": "Çalışma silindi",
+			"deleteError": "Çalışma silinemedi.",
+			"back": "Ölçü aletine dön",
+			"missingTitle": "Çalışma bulunamadı",
+			"missingDescription": "Silinmiş olabilir veya başka bir ölçü aletine ait olabilir.",
+			"loadError": "Çalışmalar yüklenemedi.",
+			"readings": "Okumalar",
+			"readingsHint": "Enter sonraki parçaya geçer, Ctrl+Enter kaydeder. Tüm okumalar girildiğinde sonuçlar görünür.",
+			"filled": "{{total}} okumadan {{filled}}",
+			"part": "Parça",
+			"partN": "Parça {{n}}",
+			"trialN": "Deneme {{n}}",
+			"readingLabel": "{{operator}}, parça {{part}}, deneme {{trial}}",
+			"saveReadings": "Okumaları kaydet",
+			"readingsSaved": "Okumalar kaydedildi",
+			"unsaved": "Kaydedilmemiş değişiklikler",
+			"results": "Sonuçlar",
+			"resultsPending": "Sonuçlar, {{total}} okumanın tümü girildiğinde görünür.",
+			"source": "Kaynak",
+			"sd": "Std. sapma",
+			"percentStudy": "% çalışma değişk.",
+			"percentTolerance": "% tolerans",
+			"contribution": "% katkı",
+			"component": {
+				"repeatability": "Tekrarlanabilirlik (EV)",
+				"reproducibility": "Yeniden üretilebilirlik (AV)",
+				"interaction": "Operatör × parça",
+				"grr": "Ölçü aleti R&R",
+				"partVariation": "Parça değişkenliği",
+				"totalVariation": "Toplam değişkenlik"
+			},
+			"grr": "%GRR",
+			"grrOfTolerance": "Ölçü aleti R&R, toleransın %{{percent}} kadarı",
+			"grrOfStudy": "Ölçü aleti R&R, çalışma değişkenliğinin %{{percent}} kadarı",
+			"ndc": "ndc",
+			"ndcLong": "{{count}} ayırt edilebilir kategori",
+			"ndcHint": "5 veya daha fazlası önerilir.",
+			"verdictLabel": "Değerlendirme",
+			"verdict": {
+				"acceptable": "Kabul edilebilir",
+				"marginal": "Sınırda",
+				"unacceptable": "Kabul edilemez"
+			},
+			"verdictHint": "%10'un altı kabul edilebilir. %10 ile %30 arası, ölçü aletinin kullanım amacına göre yeterli olabilir. %30'un üstü daha iyi bir ölçü aleti veya yöntem gerektirir.",
+			"noVerdict": "Tüm okumalar aynı, bu yüzden karşılaştırılacak bir şey yok.",
+			"byOperator": "Operatöre göre",
+			"operator": "Operatör",
+			"average": "Ortalama",
+			"averageRange": "Ortalama açıklık",
+			"anova": "ANOVA tablosu",
+			"anovaSource": {
+				"parts": "Parçalar",
+				"operators": "Operatörler",
+				"interaction": "Operatör × parça",
+				"repeatability": "Tekrarlanabilirlik",
+				"total": "Toplam"
+			},
+			"df": "SD",
+			"ss": "KT",
+			"ms": "KO",
+			"f": "F",
+			"p": "p",
+			"pooled": "Operatör-parça etkileşimi anlamlı değil (p 0,05'in üstünde), bu yüzden tekrarlanabilirlikle birleştirilir.",
+			"notPooled": "Operatör-parça etkileşimi anlamlı (p 0,05 veya altında) ve yeniden üretilebilirliğe dahil edilir.",
+			"updatedBy": "{{when}} {{name}} tarafından güncellendi",
+			"properties": "Özellikler",
+			"save": "Kaydet",
+			"deleteTitle": "{{name}} silinsin mi?",
+			"retry": "Tekrar dene"
+		},
+		"gaugeTypes": {
+			"title": "Ölçü aleti türleri",
+			"description": "Ölçü aleti çeşitleri; örneğin kumpas, mikrometre veya CMM. Her ölçü aletinin bir türü olabilir ve muayene planları karakteristikler için bunları önerir. Arşivlenen türler ölçü aletlerinde kalır.",
+			"empty": "Henüz ölçü aleti türü yok.",
+			"name": "Ölçü aleti türü adı",
+			"namePlaceholder": "Yeni ölçü aleti türü",
+			"add": "Ölçü aleti türü ekle",
+			"used_one": "{{count}} ölçü aleti",
+			"used_other": "{{count}} ölçü aleti",
+			"none": "Tür yok",
+			"filter": "Tür",
+			"all": "Tüm türler"
 		}
 	},
 	"records": {
@@ -31252,6 +31877,7 @@
 				"created": "bu kaydı oluşturdu",
 				"deleted": "bu kaydı sildi",
 				"other": "“{{action}}” kaydetti",
+				"documentEmailed": "{{file}} dosyasını {{to}} adresine e-postayla gönderdi",
 				"statusChanged": "{{from}} durumundan {{to}} durumuna taşıdı",
 				"taskLinked": "{{task}} görevini bağladı",
 				"taskUnlinked": "{{task}} görevinin bağlantısını kaldırdı",
@@ -31260,7 +31886,14 @@
 				"fileAdded": "{{file}} dosyasını ekledi",
 				"fileRemoved": "{{file}} dosyasını kaldırdı",
 				"fileHidden": "açamadığınız bir dosyayı değiştirdi",
-				"fileUpdated": "{{file}} dosyasının ayrıntılarını değiştirdi"
+				"fileUpdated": "{{file}} dosyasının ayrıntılarını değiştirdi",
+				"linkCreated": "bir paylaşım bağlantısı oluşturdu",
+				"linkCreatedFor": "{{recipient}} için bir paylaşım bağlantısı oluşturdu",
+				"fieldsUpdated": "özel alanları değiştirdi",
+				"tagsUpdated": "etiketleri {{tags}} olarak ayarladı",
+				"tagsCleared": "tüm etiketleri kaldırdı",
+				"linkRevoked_one": "bir paylaşım bağlantısını devre dışı bıraktı",
+				"linkRevoked_other": "{{count}} paylaşım bağlantısını devre dışı bıraktı"
 			},
 			"empty": "Henüz bir şey olmadı",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -31270,7 +31903,15 @@
 			"someone": "Biri",
 			"title": "Geçmiş",
 			"fieldChanged": "{{field}} değiştirildi",
-			"fieldSet": "{{field}}: {{to}}"
+			"fieldSet": "{{field}}: {{to}}",
+			"csv": {
+				"download": "CSV indir",
+				"when": "Ne zaman",
+				"who": "Kim",
+				"what": "Ne",
+				"details": "Değişiklikler",
+				"failed": "Geçmiş indirilemedi"
+			}
 		},
 		"numbering": {
 			"badTemplate": "Yalnızca listelenen belirteçleri kullanın, başka süslü parantez kullanmayın.",
@@ -31323,7 +31964,14 @@
 				"inspection_plan": "Muayene planları",
 				"inspection_lot": "Muayene partileri",
 				"service_contract": "Servis sözleşmeleri",
-				"drawing": "Balonlu teknik resimler"
+				"drawing": "Balonlu teknik resimler",
+				"controlled_document": "Kontrollü belgeler",
+				"supplier_bill": "Tedarikçi faturaları",
+				"risk": "Riskler",
+				"fmea": "FMEA'lar",
+				"supplier_car": "Tedarikçi düzeltici faaliyet talepleri",
+				"supplier_return": "Tedarikçi iadeleri",
+				"tool": "Takımlar"
 			},
 			"suffix": "Sonek",
 			"title": "Numaralandırma",
@@ -31455,6 +32103,98 @@
 		"webhookFamily": {
 			"label": "Uygulama kayıtları",
 			"description": "Herhangi bir uygulama kaydına bağlanan görevler, eklenen dosyalar ve yorumlar. Yalnızca kimlikler."
+		},
+		"email": {
+			"greeting": "Merhaba {{name}},",
+			"greetingNoName": "Merhaba,",
+			"cc": "Bilgi",
+			"ccHint": "Bir kopya alırlar ve başka kimin aldığını görürler. Adresleri virgülle ayırın.",
+			"title": "{{document}} belgesini e-postayla gönder",
+			"description": "Belge bu e-postayla PDF olarak gider. Yanıtlar size gelir.",
+			"action": "Müşteriye e-postayla gönder",
+			"to": "Kime",
+			"toHint": "Birden fazla adres: aralarına virgül koyun.",
+			"language": "Dil",
+			"subject": "Konu",
+			"message": "Mesaj",
+			"submit": "Gönder",
+			"lastSent": "Son gönderim: {{to}}, {{date}}",
+			"offTitle": "Bu sunucu e-posta gönderemiyor",
+			"offDescription": "PDF'yi indirip kendiniz gönderin veya bir yöneticiden e-postayı kurmasını isteyin.",
+			"sent": "{{to}} adresine gönderildi",
+			"error": "E-posta gönderilemedi. Biraz sonra tekrar deneyin.",
+			"recentlySent": "Bu, {{to}} adresine az önce gönderildi."
+		},
+		"listTools": {
+			"views": "Görünümler",
+			"columns": "Sütunlar",
+			"columnsShown": "Sütunları göster",
+			"showAllColumns": "Tüm sütunları göster",
+			"loading": "Görünümler yükleniyor…",
+			"loadFailed": "Görünümler yüklenemedi. Tekrar deneyin.",
+			"noViews": "Henüz kayıtlı görünüm yok. Filtreleri ayarlayın, ardından görünüm olarak kaydedin.",
+			"myViews": "Görünümlerim",
+			"sharedViews": "Herkesle paylaşılanlar",
+			"saveView": "Görünüm olarak kaydet…",
+			"updateView": "Geçerli filtreleri bu görünüme kaydet",
+			"renameView": "Görünümü yeniden adlandır…",
+			"shareView": "Herkesle paylaş",
+			"unshareView": "Paylaşımı durdur",
+			"deleteView": "Görünümü sil",
+			"saveTitle": "Görünümü kaydet",
+			"saveDescription": "Bu listenin filtrelerini, sıralamasını ve sütunlarını bir ad altında saklar; böylece tek tıkla onlara geri dönebilirsiniz.",
+			"renameTitle": "Görünümü yeniden adlandır",
+			"viewName": "Ad",
+			"shareWithWorkspace": "Bu listeyi açabilen herkesle paylaş",
+			"save": "Kaydet",
+			"cancel": "İptal",
+			"close": "Kapat",
+			"saved": "“{{name}}” görünümü kaydedildi",
+			"updated": "“{{name}}” görünümü güncellendi",
+			"saveFailed": "Görünüm kaydedilemedi. Tekrar deneyin.",
+			"deleteDescription": "Yalnızca kayıtlı filtreler silinir; hiçbir kayıt değişmez.",
+			"deleteSharedDescription": "Bu paylaşılan görünüm herkes için kaldırılır. Yalnızca kayıtlı filtreler silinir; hiçbir kayıt değişmez.",
+			"selectAll": "Gösterilenlerin tümünü seç",
+			"selected_one": "{{count}} seçili",
+			"selected_other": "{{count}} seçili",
+			"shown_one": "{{count}} gösteriliyor",
+			"shown_other": "{{count}} gösteriliyor",
+			"clearSelection": "Seçimi temizle",
+			"changeField": "Bir alanı değiştir",
+			"bulkTitle": "Bir alanı değiştir",
+			"bulkDescription_one": "Seçilen satırda bir alanı ayarlar. Yalnızca değiştirme yetkiniz varsa değişir.",
+			"bulkDescription_other": "Seçilen {{count}} satırda bir alanı ayarlar. Her satır yalnızca değiştirme yetkiniz varsa değişir.",
+			"bulkField": "Alan",
+			"bulkValue": "Yeni değer",
+			"bulkClear": "Boş",
+			"bulkChoose": "Seçin…",
+			"bulkClearHint": "Seçilen her satırda alanı boş bırakır.",
+			"bulkApply_one": "{{count}} satırı değiştir",
+			"bulkApply_other": "{{count}} satırı değiştir",
+			"bulkDone_one": "{{count}} satır değiştirildi",
+			"bulkDone_other": "{{count}} satır değiştirildi",
+			"bulkFailed": "Hiçbir şey değişmedi. Tekrar deneyin.",
+			"bulkResultTitle": "Bazı satırlar değişmedi",
+			"bulkResult": "{{updated}} değişti, {{failed}} değişmedi. Aşağıdaki satırlar değerlerini korudu:",
+			"bulkNotChanged": "Değişmeyen satırlar",
+			"selectRow": "{{name}} öğesini seç",
+			"col": {
+				"due": "Vade",
+				"lines": "Satırlar",
+				"total": "Toplam",
+				"status": "Durum",
+				"details": "Ayrıntılar",
+				"category": "Kategori",
+				"picture": "Resim",
+				"flags": "İşaretler",
+				"items": "Malzemeler",
+				"approval": "Onay",
+				"kind": "Tür",
+				"revision": "Revizyon",
+				"readers": "Okuyucular",
+				"owner": "Sorumlu",
+				"updated": "Güncellenme"
+			}
 		}
 	},
 	"approvalPolicies": {
@@ -31505,6 +32245,8 @@
 			"save": "Değişiklikleri kaydet",
 			"saved": "Politika kaydedildi",
 			"saveError": "Politika kaydedilemedi.",
+			"groups": "Gruplar",
+			"groupsHint": "Bu gruplardaki herkese, yukarıda adı geçen kişilerden sonra sorulur. Herhangi biri onaylayabilir; kimse kendi kaydını onaylayamaz.",
 			"searchPeople": "Kişi ara"
 		},
 		"loadError": "Onay politikaları yüklenemedi.",
@@ -31515,7 +32257,7 @@
 		"pageTitle": "Onay politikaları",
 		"recordTypeDescriptions": {
 			"change_request": "Bir değişiklik talebi incelemeye gönderildiğinde sorulur. Onaylayıcılar kabul edene kadar talep onaylanamaz, dolayısıyla serbest bırakılamaz.",
-			"purchase_order": "Bir sipariş onaya gönderildiğinde sorulur. Onaylayıcılar kabul edene kadar sipariş serbest bırakılamaz. Tutarlar çalışma alanınızın para birimiyle hesaplanır.",
+			"purchase_order": "Bir sipariş onaya gönderildiğinde sorulur. Onaylayıcılar kabul edene kadar sipariş serbest bırakılamaz. Tutarlar, siparişin kendi para birimindeki toplamıyla karşılaştırılır; para birimi olan bir politika yalnızca o para birimindeki siparişleri kapsar.",
 			"supplier": "Bir tedarikçi onaya gönderildiğinde sorulur. Bu açıkken hiç kimse bir tedarikçiyi elle onaylamaz."
 		},
 		"recordTypes": {
@@ -31539,6 +32281,7 @@
 			"removedApprovers_one": "Adı belirtilen {{count}} onaylayıcı çalışma alanından ayrıldı",
 			"removedApprovers_other": "Adı belirtilen {{count}} onaylayıcı çalışma alanından ayrıldı",
 			"toggled": "Politika güncellendi",
+			"group": "Grup:",
 			"turnOff": "Kapat",
 			"turnOn": "Aç"
 		},
@@ -31730,6 +32473,23 @@
 				"inspection": "Bir muayene kontrol listesinde",
 				"task": "Bir görevde",
 				"tool": "Takım olarak kullanılıyor"
+			},
+			"open": {
+				"title": "Açık işler",
+				"none": "Açık sipariş ve stok yok.",
+				"stock": "Eldeki stok: {{quantity}}",
+				"workOrders": "Üretim emirleri",
+				"purchaseLines": "Satın alma siparişi satırları",
+				"salesLines": "Satış siparişi satırları",
+				"makes": "Bunu üretenler",
+				"uses": "Bunu kullananlar",
+				"toReceive": "{{quantity}} daha üretilecek",
+				"toIssue": "{{quantity}} daha çıkılacak",
+				"toCome": "{{quantity}} daha gelecek",
+				"toShip": "{{quantity}} daha sevk edilecek",
+				"due": "termin {{day}}",
+				"more_one": "{{count}} tane daha gösterilmiyor",
+				"more_other": "{{count}} tane daha gösterilmiyor"
 			},
 			"unused": "Henüz hiçbir yerde kullanılmıyor."
 		},
@@ -31926,7 +32686,10 @@
 			"people": "Personel",
 			"sales": "Satış",
 			"scheduling": "Çizelgeleme",
-			"service": "Servis"
+			"service": "Servis",
+			"planning": "Planlama",
+			"training": "Eğitim",
+			"configurator": "Yapılandırıcı"
 		},
 		"description": "Modüllerin kullandığı terimler, sade bir dille.",
 		"empty": "“{{query}}” ile eşleşen terim yok.",
@@ -32223,6 +32986,42 @@
 			"weekSignOff": {
 				"definition": "Bir haftalık saatleri teslim etme ve onaylatma. Bundan sonra saatler sabitlenir.",
 				"term": "Haftalık onay"
+			},
+			"plannedOrder": {
+				"term": "Planlı sipariş",
+				"definition": "Bir planlama çalıştırmasının bir malzemeyi üretmek veya satın almak için yaptığı öneri. Ancak biri onu oluşturduğunda gerçek bir emre dönüşür."
+			},
+			"safetyStock": {
+				"term": "Emniyet stoku",
+				"definition": "Beklenmedik durumlar için tutulan stok. Planlama, stok bunun üstünde kalacak şekilde sipariş önerir."
+			},
+			"timeFence": {
+				"term": "Dondurulmuş dönem",
+				"definition": "Yakın plan sabit kalsın diye bir planlama çalıştırmasının planlı siparişlere dokunmadığı önümüzdeki günler."
+			},
+			"trainingCourse": {
+				"term": "Kurs",
+				"definition": "Tek bir konuyu öğreten okunacak sayfalar ve isteğe bağlı bir sınav. Geçmek bir yetkinlik kazandırabilir."
+			},
+			"trainingAssignment": {
+				"term": "Atama",
+				"definition": "Bir kişiye, bir departmana veya bir yetkinliğe sahip herkese, isteğe bağlı bir bitiş tarihiyle verilen kurs."
+			},
+			"passMark": {
+				"term": "Geçme notu",
+				"definition": "Bir kişinin kursu geçmek için doğru yanıtlaması gereken sınav sorularının yüzde olarak oranı."
+			},
+			"configurableItem": {
+				"term": "Yapılandırılabilir malzeme",
+				"definition": "Varyantlar halinde satılan bir malzeme: müşterinin yanıtladığı sorular ve parçalarını, operasyonlarını ve fiyatını belirleyen kurallar."
+			},
+			"materialProperty": {
+				"term": "Hammadde özelliği",
+				"definition": "Bir malzemenin neden yapıldığını tanımlamak için kullanılan madde, biçim, kalite, yüzey işlemi veya boyut."
+			},
+			"complianceSubstance": {
+				"term": "Madde",
+				"definition": "RoHS veya REACH gibi bir mevzuatta listelenen ve malzemelerin içerip içermediğini beyan ettiği madde."
 			}
 		},
 		"title": "Sözlük"
@@ -32558,6 +33357,8 @@
 		"actions": {
 			"cancel": "İptal",
 			"delete": "Sil",
+			"createChange": "Değişiklik talebi oluştur",
+			"requestQuote": "Teklif iste",
 			"edit": "Düzenle",
 			"save": "Kaydet"
 		},
@@ -32646,7 +33447,8 @@
 			"methodActivated": "bir yöntem sürümünü etkinleştirdi",
 			"methodCreated": "bir yöntem sürümü ekledi",
 			"methodDeleted": "bir yöntem taslağını sildi",
-			"stockSettingsChanged": "{{site}} tesisindeki stok planlamasını değiştirdi: {{changes}}"
+			"stockSettingsChanged": "{{site}} tesisindeki stok planlamasını değiştirdi: {{changes}}",
+			"renumbered": "numarasını {{from}} yerine {{to}} yaptı"
 		},
 		"import": {
 			"check": "Dosyayı denetle",
@@ -32856,7 +33658,15 @@
 			"saved": "Yerine geçen malzeme kaydedildi",
 			"set": "Yerine geçeni belirle",
 			"successor": "Yerine geçen malzeme",
-			"title": "Yerine geçen"
+			"title": "Yerine geçen",
+			"predecessor": {
+				"action": "Yerine geçilen malzemeyi ekle",
+				"title": "Bunun yerine geçtiği bir malzeme ekle",
+				"description": "{{number}} malzemesinin yerine geçtiği eski malzemeyi seçin. Eski malzemenin sayfası ardından yerine geçen olarak {{number}} gösterir.",
+				"item": "Yerine geçilen malzeme",
+				"replacesHint": "Zaten yerine geçeni olan bir malzeme bunun yerine bu malzemeyi alır.",
+				"saved": "{{number}} malzemesinin yerine artık bu malzeme geçiyor"
+			}
 		},
 		"supply": {
 			"buy": "Satın alma",
@@ -33001,6 +33811,33 @@
 				"noModel": "Bu sürümün 3D modeli yok.",
 				"failed": "Modellerden biri gösterilemedi, bu yüzden ikisi karşılaştırılamıyor."
 			}
+		},
+		"quality": {
+			"title": "Kalite",
+			"controlPlan": "Kontrol planı",
+			"plans": "Muayene planları",
+			"noPlans": "Bu malzeme için henüz muayene planı yok.",
+			"planRevision": "Revizyon {{revision}}",
+			"openIssues": "Açık NCR'ler",
+			"noIssues": "Açık NCR yok.",
+			"moreIssues": "Daha fazla açık NCR Kalite bölümünde."
+		},
+		"quoteRequest": {
+			"title": "Teklif iste",
+			"description": "Üzerinde bu malzemenin olduğu bir teklif talebi. Bunu kontrol edip ardından tedarikçilere gönderirsiniz.",
+			"defaultTitle": "{{number}} {{name}} için teklif",
+			"quantity": "Miktar ({{unit}})",
+			"askSuppliers_one": "Bu malzemeyi satan tedarikçiye sor",
+			"askSuppliers_other": "Bu malzemeyi satan {{count}} tedarikçiye sor"
+		},
+		"renumber": {
+			"action": "Yeniden numaralandır",
+			"title": "{{number}} malzemesini yeniden numaralandır",
+			"description": "Her revizyon yeni numarayı alır. Siparişler, stok ve yöntemler de takip eder; daha önce basılmış belgeler eski numarayı korur.",
+			"number": "Yeni numara",
+			"submit": "Yeniden numaralandır",
+			"done": "Malzemenin numarası artık {{number}}",
+			"taken": "Bu türden başka bir malzeme zaten {{number}} numarasını kullanıyor."
 		}
 	},
 	"moduleIntro": {
@@ -33057,6 +33894,18 @@
 			"service": {
 				"description": "Müşterilerinizin sahip olduğu ürünleri ve her onarımı, ziyareti ve iadeyi takip edin.",
 				"title": "Servis modülüne hoş geldiniz"
+			},
+			"planning": {
+				"title": "Planlama modülüne hoş geldiniz",
+				"description": "Talep, stok ve tedarik sürelerine göre neyin ne zaman üretileceğini ve satın alınacağını görün. Planlama yalnızca öneride bulunur: emirleri siz oluşturursunuz."
+			},
+			"training": {
+				"title": "Eğitim modülüne hoş geldiniz",
+				"description": "Sayfalarınızdan kurslar yazın, kısa bir sınav ekleyin ve bunları kişilere, departmanlara veya bir yetkinliğe sahip herkese atayın."
+			},
+			"configurator": {
+				"title": "Yapılandırıcıya hoş geldiniz",
+				"description": "Malzemeleri sorular ve kurallarla varyantlar halinde satın, hammaddeleri tanımlayın ve malzemelerinizin beyan ettiği maddeleri izleyin."
 			}
 		},
 		"progress": "{{done}} / {{total}} tamamlandı"
@@ -33166,6 +34015,13 @@
 			"download": "PDF indir",
 			"error": "PDF oluşturulamadı. Tekrar deneyin.",
 			"forbidden": "Bu belgeye erişiminiz yok.",
+			"note": {
+				"title": "Not ile yazdır",
+				"description": "Not yalnızca bu kopyanın üst kısmına yazdırılır. Kayıtta saklanmaz.",
+				"label": "Not",
+				"placeholder": "Örneğin: Acil sipariş, cumaya kadar sevk edin.",
+				"cancel": "İptal"
+			},
 			"preparing": "PDF hazırlanıyor…"
 		},
 		"signatures": {
@@ -33175,7 +34031,8 @@
 				"approved": "Onayladı",
 				"reviewed": "İnceledi",
 				"released": "Serbest bıraktı"
-			}
+			},
+			"passkey": "Geçiş anahtarı"
 		},
 		"sample": {
 			"defaultTitle": "Örnek belge",
@@ -33185,6 +34042,9 @@
 			"text": "Bu örnek, belgelerinizin bu düzenle nasıl göründüğünü gösterir. Önizleme, varsa en yeni kaydınızı kullanır.",
 			"item": "Malzeme",
 			"quantity": "Miktar"
+		},
+		"note": {
+			"title": "Not"
 		}
 	},
 	"recordFiles": {
@@ -33414,6 +34274,11 @@
 				"operation_unknown": "Bu yöntemde \"{{value}}\" adlı bir operasyon yok",
 				"method_refused": "{{reason}}",
 				"warning_on_page": "{{reason}} Uyarıyı kabul etmek için bu satırı malzemenin sayfasında ekleyin",
+				"order_rows_disagree": "{{order}} siparişinin ilk satırında burada başka bir değer var; bir siparişin satırları aynı olmalı",
+				"order_refused": "{{order}} siparişi: {{reason}}",
+				"name_ambiguous": "\"{{value}}\" adında birden fazla kayıt var; numarayı kullanın",
+				"price_hidden": "Rolünüz fiyatları göremediği için onları belirleyemez",
+				"project_needed": "Önce Üretim ayarlarında yeni üretim emirleri için bir proje seçin",
 				"part_number_unknown": "Bu tedarikçinin {{value}} parça numaralı malzemesi yok; item_number değerini verin",
 				"percent": "0 ile 100 arasında bir yüzde",
 				"place_repeated": "{{item}} önceki bir satırda bu yerde; toplamı tek satıra yazın",
@@ -33460,7 +34325,41 @@
 				"yes_no": "yes veya no yazın",
 				"zero_or_more": "Ondalıklar için nokta kullanarak sıfır veya daha büyük bir sayı girin ya da boş bırakın"
 			},
-			"template": "Şablon indir"
+			"template": "Şablon indir",
+			"orders": {
+				"button": "Açık siparişleri içe aktar",
+				"summary": "Eklenecek {{create}} sipariş, daha önce içe aktarılmış {{skip}}.",
+				"becomes_one": "{{source}}, {{number}} olur (1 satır)",
+				"becomes_other": "{{source}}, {{number}} olur ({{count}} satır)",
+				"importedAs": "{{source}} daha önce {{number}} olarak içe aktarıldı; atlanıyor",
+				"more_one": "ve 1 tane daha",
+				"more_other": "ve {{count}} tane daha",
+				"sales": {
+					"title": "Açık satış siparişlerini içe aktar",
+					"description": "Sevk edilecek her satır için bir satır. Aynı sipariş numarasına sahip satırlar tek bir siparişi oluşturur; müşterisi ve tarihleri ilk satırından alınır. Siparişler, kontrol edip onaylamanız için taslak olarak gelir. Daha önce içe aktardığınız bir sipariş numarası atlanır."
+				},
+				"purchase": {
+					"title": "Açık satın alma siparişlerini içe aktar",
+					"description": "Teslim alınacak her satır için bir satır. Aynı sipariş numarasına sahip satırlar tek bir siparişi oluşturur; tedarikçisi ve tarihleri ilk satırından alınır. Siparişler, kontrol edip serbest bırakmanız için taslak olarak gelir. Daha önce içe aktardığınız bir sipariş numarası atlanır."
+				},
+				"work": {
+					"title": "Açık üretim emirlerini içe aktar",
+					"description": "Her sipariş için, üretilecek kalan miktarla birlikte bir satır. Her sipariş, malzemenin etkin yöntemiyle taslak olarak gelir ve görevi Üretim ayarlarındaki yeni siparişler projesine gider. Daha önce içe aktardığınız bir sipariş numarası atlanır."
+				}
+			},
+			"missing": {
+				"title": "Henüz bu çalışma alanında değil",
+				"kinds": {
+					"category": "Kategoriler",
+					"unit": "Birimler",
+					"customer": "Müşteriler",
+					"supplier": "Tedarikçiler"
+				},
+				"more_one": "ve 1 tane daha",
+				"more_other": "ve {{count}} tane daha",
+				"create": "İçe aktarırken bunları oluşturun. Yeni müşteriler ve tedarikçiler sıradaki numarayı alır; ayrıntılarını daha sonra kendi sayfalarında doldurun.",
+				"notAllowed": "Rolünüz bunları oluşturamıyor; bu nedenle şu satırlar içe aktarılamaz: {{kinds}}"
+			}
 		},
 		"open": "Aç",
 		"sample": {
@@ -33577,6 +34476,20 @@
 				"firstJob": "Bir servis işi açın",
 				"firstUnit": "Bir müşteri cihazı ekleyin",
 				"project": "Servis işleri için projeyi seçin"
+			},
+			"planning": {
+				"settings": "Planlama ayarlarını kontrol edin",
+				"itemPlanning": "Bir malzemenin nasıl planlanacağını sayfasında ayarlayın",
+				"firstRun": "Planlamayı çalıştırın"
+			},
+			"training": {
+				"firstCourse": "Bir kurs yazın",
+				"firstAssignment": "Birine bir kurs atayın"
+			},
+			"configurator": {
+				"firstFamily": "Bir malzemeyi yapılandırılabilir yapın",
+				"materialProperty": "Bir hammadde özelliği ekleyin",
+				"substance": "Bir madde ekleyin"
 			}
 		}
 	},
@@ -33674,7 +34587,9 @@
 			"set_task_due_date": "Kaydın görevinin bitiş tarihini belirle",
 			"set_task_priority": "Kaydın görevinin önceliğini belirle",
 			"set_task_status": "Kaydın görevini bir sütuna taşı",
-			"assign_task": "Kaydın görevini ata"
+			"assign_task": "Kaydın görevini ata",
+			"post_to_chat": "Bir sohbete gönder",
+			"send_webhook": "Bir webhook'a gönder"
 		},
 		"delete": "{{name}} kuralını sil",
 		"deleteDescription": "\"{{name}}\" ve çalıştırma geçmişi silinir. Oluşturduğu görevler kalır.",
@@ -33710,7 +34625,22 @@
 			"trigger": "Tetikleyici",
 			"variables": "Başlıklarda ve mesajlarda {{variables}} kullanılabilir.",
 			"when": "Ne zaman",
-			"assignees": "Atanacak kişiler"
+			"assignees": "Atanacak kişiler",
+			"chat": "Sohbet",
+			"chooseChat": "Bir sohbet seçin",
+			"noChats": "Henüz bağlı sohbet yok. Bir projenin Entegrasyonlar ayarlarından Slack, Discord, Mattermost veya Telegram bağlayın.",
+			"chatHint": "Sohbete tek satır gönderir. Kaydın numarasını ve başlığını gösterir, asla bir tutar göstermez.",
+			"webhook": "Webhook",
+			"chooseWebhook": "Bir webhook seçin",
+			"noWebhooks": "Henüz webhook yok. Ayarlar → Webhook'lar bölümünden ekleyin.",
+			"webhookHint": "Kaydın türünü, numarasını ve başlığını automation.rule_fired olayı olarak, webhook'un gizli anahtarıyla imzalanmış şekilde gönderir. Asla bir tutar göndermez.",
+			"outboundPlaceholder": "Mesaj (isteğe bağlı), örneğin {{record.number}} incelenmeli",
+			"chatTypes": {
+				"slack": "Slack",
+				"discord": "Discord",
+				"mattermost": "Mattermost",
+				"telegram": "Telegram"
+			}
 		},
 		"empty": "Henüz çalışma alanı kuralı yok",
 		"emptyHint": "Bir modül kaydı değiştiğinde görev açmak, kişilere bildirmek veya bir görevi güncellemek için bir kural oluşturun.",
@@ -33732,7 +34662,13 @@
 			"RULE_UNREADABLE": "Kural artık uygun değil. Açın, adımlarını yeniden ayarlayın ve kaydedin.",
 			"FLOW_CHANGED": "Çalıştırma beklerken kuralın adımları değişti.",
 			"APP_OFF": "Kaydın uygulaması kapalı.",
-			"CONDITION_FAILED": "Koşul kontrol edilemedi, bu yüzden Hayır yolu çalıştı."
+			"CONDITION_FAILED": "Koşul kontrol edilemedi, bu yüzden Hayır yolu çalıştı.",
+			"CHAT_NOT_FOUND": "Sohbet entegrasyonu artık yok. Başka bir sohbet seçin.",
+			"CHAT_OFF": "Sohbet entegrasyonu kapalı.",
+			"CHAT_NOT_CONFIGURED": "Sohbet entegrasyonu tam olarak kurulmamış.",
+			"CHAT_SEND_FAILED": "Sohbet mesajı kabul etmedi. Entegrasyonu kontrol edin.",
+			"WEBHOOK_NOT_FOUND": "Webhook artık yok. Başka bir webhook seçin.",
+			"WEBHOOK_OFF": "Webhook kapalı."
 		},
 		"history": {
 			"description": "Son 30 günün en yeni çalıştırmaları; bir güvenlik denetiminin atladığı çalıştırmalar dahil.",
@@ -33788,7 +34724,7 @@
 			"no-priority": "Öncelik yok",
 			"urgent": "Acil"
 		},
-		"subtitle": "Çalışma alanındaki modül kayıtlarına tepki veren kurallar: NCR'ler, muayeneler, bakım emirleri, üretim emirleri, partiler, malzemeler ve değişiklik talepleri. Proje kuralları her projenin iş akışı ayarlarında kalır.",
+		"subtitle": "Çalışma alanınızın modüllerindeki kayıtlara tepki veren kurallar; örneğin NCR'ler, üretim emirleri, satın alma siparişleri ve satış siparişleri. Proje kuralları her projenin iş akışı ayarlarında kalır.",
 		"summary_one": "{{trigger}} · {{count}} eylem",
 		"summary_other": "{{trigger}} · {{count}} eylem",
 		"title": "Otomasyon",
@@ -33800,6 +34736,16 @@
 		"toggle": "{{name}} kuralını aç veya kapat",
 		"triggers": {
 			"change_request_released": "bir değişiklik talebi serbest bırakıldığında",
+			"purchase_order_released": "bir satın alma siparişi serbest bırakıldığında",
+			"purchase_order_confirmed": "bir tedarikçi bir satın alma siparişini onayladığında",
+			"purchase_order_received": "bir satın alma siparişi tamamen teslim alındığında",
+			"supplier_bill_created": "bir tedarikçi faturası girildiğinde",
+			"supplier_bill_approved": "bir tedarikçi faturası onaylandığında",
+			"stock_document_posted": "bir stok belgesi işlendiğinde",
+			"stock_below_minimum": "bir malzeme minimum stokunun altına düştüğünde",
+			"inspection_lot_accepted": "bir muayene partisi kabul edildiğinde",
+			"inspection_lot_rejected": "bir muayene partisi reddedildiğinde",
+			"sales_invoice_overdue": "bir faturanın vadesi geçtiğinde",
 			"inspection_failed": "bir muayene başarısız olduğunda",
 			"item_method_activated": "bir malzeme yöntemi etkinleştirildiğinde",
 			"maintenance_order_completed": "bir bakım emri tamamlandığında",
@@ -33907,6 +34853,49 @@
 				"name": "Bir yetkinliğin süresi yakında doluyorsa eğitim sorumlusuna haber ver",
 				"description": "Bir kişinin yetkinliğinin süresi dolmak üzereyken bildirim gönderir."
 			}
+		},
+		"test": {
+			"title": "Bir kayıt üzerinde dene",
+			"hint": "Bu kuralın bir kayıtla ne yapacağını görmek için kaydın numarasını girin. Hiçbir şey değiştirilmez veya gönderilmez.",
+			"incomplete": "Denemek için kuralı tamamlayın.",
+			"record": "Kayıt numarası",
+			"recordPlaceholder": "Örneğin PO-00012",
+			"run": "Dene",
+			"error": "Kural denenemedi. Tekrar deneyin.",
+			"recordFound": "{{record}} için:",
+			"noSteps": "Kural çalışırdı ama hiçbir adım işlem yapmazdı.",
+			"nothingChanged": "Yalnızca bir deneme: hiçbir şey değiştirilmedi veya gönderilmedi.",
+			"preview": "“{{text}}”",
+			"waitMinutes_one": "{{count}} dakika, ardından aşağıdaki adımlar",
+			"waitMinutes_other": "{{count}} dakika, ardından aşağıdaki adımlar",
+			"status": {
+				"would_run": "Çalışırdı",
+				"would_fail": "Başarısız olurdu",
+				"yes": "Evet",
+				"no": "Hayır",
+				"waiting": "Beklerdi"
+			},
+			"blocked": {
+				"RECORD_NOT_FOUND": "Bu tetikleyicinin türünde açabileceğiniz böyle bir kayıt yok.",
+				"APP_OFF": "Kaydın uygulaması kapalı, bu nedenle kural çalışmazdı.",
+				"TRIGGER_FILTER": "Tetikleyicinin proje filtresi bu kaydı dışarıda bırakıyor, bu nedenle kural çalışmazdı."
+			}
+		},
+		"versions": {
+			"open": "{{name}} sürümleri",
+			"title": "{{name}} sürümleri",
+			"hint": "Kuralın adını, tetikleyicisini veya eylemlerini değiştiren her kayıt, en yeniden başlayarak en fazla 20 adede kadar saklanır. Birini geri getirmek, onu sizin adınıza kuralın şimdiki hali olarak kaydeder.",
+			"label": "Sürüm {{version}}",
+			"current": "güncel",
+			"savedBy": "{{name}} tarafından {{time}} kaydedildi",
+			"someone": "eski bir üye",
+			"restore": "Geri getir",
+			"restoreLabel": "{{version}} sürümünü geri getir",
+			"restored": "Kural yeniden {{version}} sürümüne döndü",
+			"restoreError": "Bu sürüm geri getirilemedi",
+			"outdated": "Kuralların artık sahip olmadığı bir tetikleyici veya eylemle kaydedilmiş; geri getirilemez.",
+			"empty": "Henüz sürüm yok. Bir sonraki kayıt bir sürüm saklar.",
+			"loadError": "Sürümler yüklenemedi"
 		}
 	},
 	"companyProfile": {
@@ -34452,6 +35441,7 @@
 				"voided": "Geçersiz",
 				"direction": "Çıkış veya iade",
 				"downloadIssueSlip": "Malzeme çıkış fişini indir (PDF)",
+				"withNote": "Not ile yazdır…",
 				"issued": "Çıkış",
 				"issuedAt": "Tesis",
 				"issuedBy": "Çıkışı yapan",
@@ -34533,6 +35523,7 @@
 				"kanban": "Kanban",
 				"opening_stock": "Açılış stoku",
 				"other": "Diğer",
+				"picking": "Toplama listesi",
 				"production": "Üretimden",
 				"put_away": "Yerleştirme",
 				"sample": "Numune",
@@ -34758,8 +35749,7 @@
 				"site": "Tesis",
 				"siteMissing": "Bir tesis seçin.",
 				"storageTypes": "Depolama türleri",
-				"storageTypesExample": "Soğuk, Yanıcı",
-				"storageTypesHint": "Bu yerin neye uygun olduğu, virgülle ayrılmış. Depolama kuralları bunu denetler.",
+				"storageTypesHint": "Bu yerin neye uygun olduğu. Depolama kuralları bunu denetler. Listeyi Ayarlar altından yönetin.",
 				"title": "Yeni konum",
 				"workCenter": "İş merkezi",
 				"workCenterHint": "Bu konum bir iş merkezinin yanındaysa ve onu besliyorsa iş merkezini seçin.",
@@ -34919,6 +35909,7 @@
 			"hiddenNote": "Bazı miktarlar gizli; örneğin burada bir kör sayım açıkken.",
 			"jobs": {
 				"count": "Say",
+				"pick": "Topla",
 				"label": "Ne yapmak istiyorsunuz?",
 				"lookup": "Sorgula",
 				"move": "Taşı"
@@ -34928,6 +35919,8 @@
 				"itemEmpty": "Bu malzeme hiçbir yerde stokta değil.",
 				"label": "Bir konum veya malzeme okutun",
 				"more": "Yalnızca ilk sonuçlar gösteriliyor.",
+				"adjustHere": "Burada stoku düzelt",
+				"adjustItem": "Bu malzemeyi düzelt",
 				"moveFrom": "Buradan bir şey taşı",
 				"moveItem": "Bu malzemeyi taşı",
 				"notStocked": "Bu malzeme stokta tutulmuyor.",
@@ -34960,14 +35953,44 @@
 				"toNoBin": "Konum belirtmeden tesise koy",
 				"clearLots": "Başka bir numara seç",
 				"moreSerials": "Sıradaki seri numarasını da taşımak için okutun.",
-				"notThere": "{{number}} şu konumda değil: {{place}}. Ayrı olarak taşıyın."
+				"notThere": "{{number}} şu konumda değil: {{place}}. Ayrı olarak taşıyın.",
+				"queued": "{{quantity}} {{item}}, {{from}} konumundan {{to}} konumuna."
 			},
 			"pad": {
 				"back": "Son rakamı sil",
 				"point": "Ondalık ayırıcı"
 			},
 			"unsaved": "Yazdığınız sayı kaydedilmedi. Önce kaydedin veya iptal edin, ardından yeniden okutun.",
-			"hiddenForYou": "Miktarlar burada gösterilmez. Yine de şeylerin nerede olduğunu görebilir ve onları taşıyabilirsiniz."
+			"hiddenForYou": "Miktarlar burada gösterilmez. Yine de şeylerin nerede olduğunu görebilir ve onları taşıyabilirsiniz.",
+			"pick": {
+				"none": "Açık toplama listesi yok.",
+				"noneMine": "Size verilmiş açık toplama listesi yok. Herkesin listelerine bakın.",
+				"choose": "Bir toplama listesi seçin",
+				"scan": "Bir konum veya malzeme okutun",
+				"scanOther": "Başka bir konum, malzeme veya parti okutun",
+				"at": "{{code}} konumunda",
+				"otherSite": "{{code}}, bu listenin tesisine değil, {{site}} tesisine ait.",
+				"nothingHere": "Bu listedeki hiçbir şey {{code}} konumunda değil.",
+				"notOnList": "{{item}} bu listede toplanacak olarak kalmadı.",
+				"take": "Al",
+				"from": "Nereden",
+				"to": "Getirilecek yer",
+				"lots": "Partiler",
+				"closeLine": "Bu satırı kapat",
+				"takenFrom": "Bunun yerine {{code}} konumundan alındı.",
+				"takenLot": "Parti veya seri numarası {{number}}.",
+				"found": "Ne kadar buldunuz?",
+				"saveShort": "Bulunanı kaydet",
+				"back": "Geri",
+				"pickedAll": "{{quantity}} adedin tümü toplandı",
+				"short": "Eksik",
+				"noneHere": "Burada yok",
+				"summary": "{{number}} toplama listesindeki {{item}}: {{result}}",
+				"done": "{{item}}: {{result}}.",
+				"finished": "{{number}} toplama listesi tamamlandı.",
+				"closed": "{{number}} toplama listesi kapalı.",
+				"allMarked": "Her satır toplandı veya işaretlendi. Liste Stok bölümünde bitirilir; hiç hareket etmeyen satırlar orada çıkarılır."
+			}
 		},
 		"settings": {
 			"addReason": "Neden ekle",
@@ -35017,10 +36040,7 @@
 				"target": "Kapsam",
 				"targetCategory": "Bir kategori",
 				"targetItem": "Tek malzeme",
-				"types": "Depolama türleri",
-				"typesKnown": "Biri yeterlidir. Konumlarınızda bulunanlar: {{types}}.",
-				"typesNone": "Biri yeterlidir. Henüz hiçbir konumun depolama türü yok.",
-				"typesPlaceholder": "Soğuk, Kuru"
+				"types": "Depolama türleri"
 			},
 			"ruleActive": "Kuralı kullan: {{name}}",
 			"ruleNothing": "Silinmiş malzeme veya kategori",
@@ -35167,7 +36187,37 @@
 			},
 			"expired": "Süresi dolmuş",
 			"expiredOf": "{{quantity}} süresi dolmuş",
-			"expiredIn": "{{quantity}} süresi dolmuş"
+			"expiredIn": "{{quantity}} süresi dolmuş",
+			"supply": {
+				"cover_one": "{{count}} günlük yeterlilik",
+				"cover_other": "{{count}} günlük yeterlilik",
+				"perDay": "Günde {{day30}} kullanım (90 gün: {{day90}})",
+				"onOrder": "Siparişte {{quantity}}",
+				"onWorkOrders": "Üretim emirleri için {{quantity}}",
+				"onSalesOrders": "Satış siparişleri için {{quantity}}",
+				"forecast": "4 haftada {{quantity}} tahmin",
+				"title": "Arz ve talep",
+				"coverLabel": "Stok yeterlilik süresi (gün)",
+				"days_one": "{{count}} gün",
+				"days_other": "{{count}} gün",
+				"noUse": "90 gündür kullanılmadı",
+				"perDay30Label": "Günlük kullanım, 30 gün",
+				"perDay90Label": "Günlük kullanım, 90 gün",
+				"usedIn_one": "{{count}} günde {{quantity}} kullanıldı",
+				"usedIn_other": "{{count}} günde {{quantity}} kullanıldı",
+				"onOrderLabel": "Siparişte",
+				"onWorkOrdersLabel": "Üretim emirleri için gereken",
+				"onSalesOrdersLabel": "Satış siparişlerinde söz verilen",
+				"forecastLabel": "Tahmin, önümüzdeki 4 hafta",
+				"perWeek": "Haftalık kullanım, son 13 hafta",
+				"chart": "Son 13 haftada haftalık kullanım, toplam {{quantity}}",
+				"used": "Kullanılan",
+				"weekOf": "{{date}} haftası",
+				"average": "Ortalama",
+				"incoming": "Satın alma siparişleriyle gelecek",
+				"late": "Gecikmiş, termin {{date}}",
+				"due": "Termin {{date}}"
+			}
 		},
 		"tabs": {
 			"counts": "Sayımlar",
@@ -35177,7 +36227,8 @@
 			"movements": "Hareketler",
 			"settings": "Ayarlar",
 			"stock": "Stok",
-			"units": "Taşıma birimleri"
+			"units": "Taşıma birimleri",
+			"picking": "Toplama"
 		},
 		"title": "Envanter",
 		"webhookFamily": {
@@ -35307,6 +36358,138 @@
 				"putOnShipment": "birimi bir sevkiyata ekledi",
 				"takenOffShipment": "birimi sevkiyattan çıkardı"
 			}
+		},
+		"savedOnDevice": "Bu cihaza kaydedildi. Yeniden çevrimiçi olduğunuzda gönderilir.",
+		"picking": {
+			"new": "Yeni toplama listesi",
+			"filterState": "Göster",
+			"states": {
+				"open": "Açık",
+				"done": "Son bitenler"
+			},
+			"filterAssignee": "Toplayıcı",
+			"everyone": "Herkes",
+			"mine": "Bana atananlar",
+			"columns": {
+				"toPick": "Toplanacak",
+				"picking": "Toplanıyor"
+			},
+			"columnEmpty": "Burada bir şey yok.",
+			"noMatchTitle": "Eşleşen toplama listesi yok",
+			"noMatchDescription": "Başka bir toplayıcı veya tesis deneyin.",
+			"noneDoneTitle": "Son 14 günde biten bir şey yok",
+			"emptyTitle": "Toplanacak toplama listesi yok",
+			"emptyDescription": "Toplama listesi, bir üretim emrinin veya bir görevin ihtiyaç duyduklarını tek bir yere getirir. Burada ya da bir üretim emrinin malzemelerinden bir liste oluşturun.",
+			"more": "İlk 200 liste gösteriliyor.",
+			"voided": "Geçersiz",
+			"readyToFinish": "Bitirmeye hazır",
+			"progress_one": "{{done}} / {{count}} satır",
+			"progress_other": "{{done}} / {{count}} satır",
+			"pickedBy": "Toplayıcı: {{name}}",
+			"unassigned": "Toplayıcı yok",
+			"shortCount_one": "{{count}} eksik",
+			"shortCount_other": "{{count}} eksik",
+			"noStockCount_one": "{{count}} bulunamadı",
+			"noStockCount_other": "{{count}} bulunamadı",
+			"pickedCount_one": "{{count}} toplandı",
+			"pickedCount_other": "{{count}} toplandı",
+			"toPickCount_one": "{{count}} toplanacak",
+			"toPickCount_other": "{{count}} toplanacak",
+			"summary": "Toplama",
+			"assigned": "Toplayıcı kaydedildi",
+			"assignFailed": "Toplayıcı kaydedilemedi.",
+			"forOrder": "{{number}} numaralı üretim emri için",
+			"finishHint": "Her satır toplandı veya işaretlendi. Listeyi kapatmak için Kalanı olmadan bitir'i kullanın; hiç hareket etmeyen satırlar çıkarılır.",
+			"notFound": "Bulunamadı",
+			"clearMark": "Toplamaya geri al",
+			"lineFailed": "Satır kaydedilemedi.",
+			"state": {
+				"to_pick": "Toplanacak",
+				"picked": "Toplandı",
+				"short": "Eksik",
+				"no_stock": "Bulunamadı"
+			},
+			"form": {
+				"title": "Yeni toplama listesi",
+				"description": "Bir üretim emrinin görevini veya malzemeleri olan herhangi bir görevi seçin. Margaya malzemelerin tesiste nerede olduğunu bulur.",
+				"task": "Görev",
+				"chooseTask": "Bir görev seçin",
+				"taskNeeded": "Önce bir görev seçin.",
+				"bringTo": "Getirilecek yer",
+				"bringToHint": "Boş bırakılırsa üretim emri, iş merkezlerinin hat konumlarını kullanır. Diğer görevler için bir konum gerekir.",
+				"assignee": "Toplayıcı",
+				"create": "Liste oluştur",
+				"created": "{{number}} toplama listesi oluşturuldu",
+				"short": "Stok yetersiz: {{items}}",
+				"failed": "Toplama listesi oluşturulamadı."
+			},
+			"pdf": {
+				"download": "Toplama listesini indir",
+				"title": "Toplama listesi",
+				"created": "Oluşturulma",
+				"voided": "Geçersiz",
+				"site": "Tesis",
+				"workOrder": "Üretim emri",
+				"task": "Görev",
+				"picker": "Toplayıcı",
+				"done": "Tamamlandı",
+				"from": "Nereden",
+				"item": "Malzeme",
+				"quantity": "Miktar",
+				"unit": "Birim",
+				"to": "Nereye",
+				"noLines": "Satır yok",
+				"notes": "Notlar",
+				"pickedBy": "Toplayan",
+				"checkedBy": "Kontrol eden"
+			}
+		},
+		"storageTypes": {
+			"title": "Depolama türleri",
+			"description": "Depoladığınız yer türleri; örneğin soğuk veya yanıcı. Konumlar bu türleri taşır, depolama kuralları da bunları arar. Burada verilen yeni bir ad tüm konumlara ve kurallara yansır.",
+			"empty": "Henüz depolama türü yok",
+			"name": "Depolama türü adı",
+			"placeholder": "soğuk",
+			"add": "Tür ekle",
+			"renameNamed": "{{name}} adını değiştir",
+			"unused": "Henüz kullanılmıyor",
+			"inUse": "Bu türü konumlar veya kurallar kullanıyor. Önce onlardan kaldırın.",
+			"loading": "Depolama türleri yükleniyor…",
+			"loadFailed": "Depolama türleri yüklenemedi.",
+			"none": "Henüz depolama türü yok. Bir yönetici bunları Ayarlar altından ekler.",
+			"locations_one": "{{count}} konum",
+			"locations_other": "{{count}} konum",
+			"rules_one": "{{count}} kural",
+			"rules_other": "{{count}} kural",
+			"usedBy": "{{locations}}, {{rules}}"
+		},
+		"builder": {
+			"title": "Transfer oluşturucu",
+			"description": "Bir konumda ne olduğuna veya bir malzemenin nerede olduğuna göz atın, taşınması gerekenleri ekleyin ve hepsini tek bir konuma gönderin. Kontrol edip toplayacağınız bir taslak transfer oluşur.",
+			"site": "Tesis",
+			"sendAllTo": "Tümünü şuraya gönder",
+			"browse": "Göz at",
+			"byLocation": "Konuma göre",
+			"byItem": "Malzemeye göre",
+			"location": "Konum",
+			"item": "Malzeme",
+			"list_one": "Taşınacak {{count}} satır",
+			"list_other": "Taşınacak {{count}} satır",
+			"empty": "Henüz bir şey eklenmedi. Bir konuma veya malzemeye göz atın ve Ekle'yi seçin.",
+			"from": "{{bin}} konumundan",
+			"sameBin": "Zaten gideceği konumda: dahil edilmedi",
+			"quantityOf": "{{item}} miktarı",
+			"remove": "{{item}} kaldır",
+			"create": "Transfer oluştur",
+			"loadFailed": "Bu yüklenemedi.",
+			"binEmpty": "Bu konumda hiçbir şey yok.",
+			"itemNowhere": "Bu malzeme bu tesisteki hiçbir konumda yok.",
+			"trackedHint": "Parti ve seri numaralı malzemeler parti bazında taşınır: partileri seçmek için konuma göre göz atın.",
+			"addAll": "Tümünü ekle",
+			"more": "Daha fazla göster",
+			"add": "Ekle",
+			"added": "Eklendi",
+			"addNamed": "{{name}} ekle"
 		}
 	},
 	"itemCost": {
@@ -35421,6 +36604,7 @@
 				"confirm": "Teyidi kaydet",
 				"copy": "Yeni siparişe kopyala",
 				"delete": "Taslağı sil",
+				"createBill": "Fatura oluştur",
 				"edit": "Ayrıntıları düzenle",
 				"links": "Tedarikçi bağlantıları",
 				"pdf": "PDF indir",
@@ -35517,6 +36701,7 @@
 				"project": "Proje",
 				"promisedDate": "Taahhüt tarihi",
 				"quote": "Tedarikçi teklifi",
+				"shipping": "Nakliye",
 				"request": "Satın alma talebi",
 				"requiredDate": "İhtiyaç tarihi",
 				"sent": "Gönderildi",
@@ -35731,7 +36916,11 @@
 				"title": "Teslim al: {{number}}",
 				"toCome": "Beklenen: {{quantity}} / {{ordered}}",
 				"usualLocation": "Olağan konum",
-				"savePrices": "Bu fiyatları tedarikçinin fiyat listesine kaydet"
+				"savePrices": "Bu fiyatları tedarikçinin fiyat listesine kaydet",
+				"split": "Konumlara veya partilere böl",
+				"part": "Kısım {{number}}",
+				"removePart": "{{name}} malzemesinin {{number}}. kısmını kaldır",
+				"partQuantityOf": "{{name}} miktarı, kısım {{number}}"
 			},
 			"release": {
 				"ask": "Onay iste",
@@ -36657,6 +37846,8 @@
 				"none": "Yok",
 				"orders_one": "{{count}} sipariş",
 				"orders_other": "{{count}} sipariş",
+				"purchases": "Satın almalar",
+				"performance": "Performans",
 				"overview": "Genel bakış"
 			},
 			"picker": {
@@ -36713,6 +37904,34 @@
 			"webhookFamily": {
 				"label": "Tedarikçiler",
 				"description": "Eklenen, değiştirilen, onaylanan veya silinen tedarikçiler. Fiyatlar asla gönderilmez."
+			},
+			"activity": {
+				"seeAll": "Tümünü gör",
+				"seeAllCount_one": "Tümünü gör ({{count}})",
+				"seeAllCount_other": "Tümünü gör ({{count}})",
+				"noOrders": "Bu tedarikçiyle henüz satın alma siparişi yok.",
+				"quotes": "Tedarikçi teklifleri",
+				"noQuotes": "Bu tedarikçiden henüz teklif yok.",
+				"ownQuote": "Talepsiz teklif",
+				"validUntil": "Geçerlilik: {{date}} tarihine kadar",
+				"noReturns": "Bu tedarikçiye hiçbir şey geri gönderilmedi.",
+				"noBills": "Bu tedarikçiden henüz fatura yok."
+			},
+			"performance": {
+				"title": "Puan kartı",
+				"window": "Dönem",
+				"months_one": "{{count}} ay",
+				"months_other": "{{count}} ay",
+				"since": "{{date}} tarihinden beri",
+				"lots": "Partiler: {{accepted}} kabul, {{rejected}} ret",
+				"priceVariance": "Fiyat sapması",
+				"varianceDetail": "{{rate}} · {{total}} satırın {{lines}} tanesi farklı",
+				"noBills": "Bu dönemde onaylı fatura yok",
+				"noAccess": "Bu puan kartının neyden oluştuğunu göremezsiniz.",
+				"risks": "Riskler",
+				"noRisks": "Bu tedarikçiyle ilgili açık risk yok.",
+				"review": "İnceleme {{date}}",
+				"reviewLate": "İncelemenin tarihi {{date}} idi"
 			}
 		},
 		"tabs": {
@@ -37148,11 +38367,30 @@
 				"unshipped": "sevkiyatı geçersiz kıldı; iade yeniden taslak oldu",
 				"cancelled": "iadeyi iptal etti",
 				"reopened": "iadeyi yeniden açtı",
-				"linesChanged": "satırları değiştirdi"
+				"linesChanged": "satırları değiştirdi",
+				"replacementOrdered": "malları {{number}} ile yeniden sipariş etti"
+			},
+			"fee": {
+				"action": "Yeniden stoklama ücretini belirle",
+				"title": "{{number}} için yeniden stoklama ücreti",
+				"description": "Malları geri almak için tedarikçinin tuttuğu tutar. Ücret yoksa boş bırakın.",
+				"label": "Yeniden stoklama ücreti"
+			},
+			"replacement": {
+				"action": "Yeniden sipariş et",
+				"label": "Yedek sipariş"
 			}
 		},
 		"taxes": {
 			"pdfRow": "{{code}} (%{{rate}})"
+		},
+		"shipping": {
+			"title": "Nakliye",
+			"method": "Sevkiyat yöntemi",
+			"methodExample": "Karayolu taşımacılığı",
+			"incoterm": "Teslim şartları",
+			"noIncoterm": "Yok",
+			"carrier": "Taşıyıcı"
 		}
 	},
 	"lots": {
@@ -37367,6 +38605,14 @@
 				"mergedIntoNoQuantity": "bu partiyi {{lot}} partisiyle birleştirdi",
 				"expiryCalculated": "son kullanma tarihini üretim tarihinden hesapladı",
 				"expiryFromComponents": "son kullanma tarihini, süresi en erken dolan bileşene göre belirledi"
+			},
+			"scraps": {
+				"title": "Hurdaya ayrıldı",
+				"where": "{{date}} tarihinde {{place}} konumunda",
+				"undo": "Hurdayı geri al",
+				"undone": "Hurda geri alındı: parçalar geri döndü.",
+				"failed": "Hurda geri alınamadı.",
+				"note": "Hurda, parti sayfasından geri alındı"
 			},
 			"hold": {
 				"description": "Stokta kalır, ancak serbest bırakılana kadar kimse kullanamaz veya sevk edemez.",
@@ -37676,6 +38922,7 @@
 				"machine": "Makine",
 				"material": "Malzeme",
 				"other": "Diğer maliyetler",
+				"outside": "Fason iş",
 				"overhead": "Genel gider"
 			},
 			"machineRan": "Makine {{value}}",
@@ -37846,6 +39093,7 @@
 				"assigned": "Size atananlar",
 				"nothing": "Size atanmış bir iş yok. İstasyonunuzdan iş alın veya bir takip kartı okutun.",
 				"recent": "Son çalışılanlar",
+				"stationToday": "Bugünkü istasyonunuz: {{name}}",
 				"running": "Şu an çalışan",
 				"toStation": "İstasyonun iş sırasını aç"
 			},
@@ -37947,6 +39195,7 @@
 				"down": "Durdu",
 				"empty": "Burada sırada iş yok.",
 				"later": "Önceki işi bekliyor",
+				"fromPlan": "Bugünkü personel planı sizi buraya yerleştiriyor.",
 				"maintained": "Bakımda",
 				"next": "Sıradaki",
 				"none": "Henüz iş merkezi yok. Bunları Bakım'da ekleyin.",
@@ -37971,6 +39220,7 @@
 			},
 			"tabs": {
 				"details": "Ayrıntılar",
+				"model": "3D modeli",
 				"files": "Dosyalar",
 				"instruction": "Talimat",
 				"label": "Operasyon",
@@ -37986,6 +39236,10 @@
 			},
 			"unit": {
 				"back": "Atölyeye dön",
+				"stock": "Stokta",
+				"scrap": "Bu birimi hurdaya ayır",
+				"convert": "Başka bir malzemeye dönüştür",
+				"builtInto": "Şunun içine monte edildi",
 				"goneDescription": "Bir üretim emrine ait değil veya o emri görme izniniz yok.",
 				"goneTitle": "Bu birim burada değil",
 				"history": "Yapılanlar",
@@ -38023,7 +39277,7 @@
 				"send": "Duruşta olarak işaretle",
 				"done": "{{name}} duruşta olarak işaretlendi. Bakım ekibine haber verildi.",
 				"already": "{{name}} zaten duruşta olarak işaretlenmişti.",
-				"noProject": "Bakım ekibine henüz haber verilemiyor. Bir yöneticiden Bakım ayarlarında atölye talepleri için bir proje seçmesini isteyin.",
+				"noProject": "Bakım ekibine henüz haber verilemiyor. Bir yöneticiden Bakım ayarlarında atölye bildirimleri için bir proje seçmesini isteyin.",
 				"failed": "Makine duruşta olarak işaretlenemedi. Tekrar deneyin."
 			},
 			"inspectionLot": {
@@ -38031,7 +39285,14 @@
 				"samples_one": "Kontrol edilecek {{count}} numune",
 				"samples_other": "Kontrol edilecek {{count}} numune",
 				"inReview": "İncelemede",
-				"record": "Ölçümleri kaydet"
+				"record": "Ölçümleri kaydet",
+				"hide": "Ölçümleri gizle",
+				"decide": "Karar vermek için partiyi açın",
+				"unavailable": "Ölçümler burada gösterilemiyor. Kalite biriminden birinin partiyi açmasını isteyin."
+			},
+			"model": {
+				"title": "Parçanın 3D modeli",
+				"pick": "Bir model seçin"
 			}
 		},
 		"instructions": {
@@ -38182,7 +39443,21 @@
 				"replay": "Yeniden oynat",
 				"resetView": "Görünümü sıfırla",
 				"summary_one": "{{file}} üzerinde 3D görünüm, {{count}} parça işaretli",
-				"summary_other": "{{file}} üzerinde 3D görünüm, {{count}} parça işaretli"
+				"summary_other": "{{file}} üzerinde 3D görünüm, {{count}} parça işaretli",
+				"order": {
+					"tab": "Sıra",
+					"title": "Adım sırası",
+					"help": "Modelden bir sıra önerir: bir montajın parçaları, montajın tamamını takan adımdan önce gelir, ardından modelin kendi sırası izlenir. Bu dosyada 3D görünümü olmayan adımlar yerinde kalır. Siz kullanana kadar hiçbir şey taşınmaz.",
+					"suggest": "Sıra öner",
+					"openModel": "Parçalarının okunabilmesi için önce modeli açın.",
+					"tooFew": "Bu dosyada en az iki adımın 3D görünümü olmalı.",
+					"same": "Adımlarınız zaten modele uyuyor.",
+					"preview": "Önerilen sıra",
+					"was": "önceden {{number}}",
+					"use": "Bu sırayı kullan",
+					"keep": "Kendi sıramı koru",
+					"used": "Adımlar yeniden sıralandı"
+				}
 			},
 			"historyActions": {
 				"archived": "arşivledi",
@@ -38668,7 +39943,9 @@
 				"noSite": "Tesis yok",
 				"submit": "Kaydet",
 				"title": "Düzenle: {{number}}",
-				"usualBin": "Malzemenin olağan konumu"
+				"usualBin": "Malzemenin olağan konumu",
+				"customerTyped": "Müşteri kaydı değil",
+				"customerName": "Müşteri adı"
 			},
 			"failed": "İşlem tamamlanamadı. Tekrar deneyin.",
 			"fields": {
@@ -38724,7 +40001,8 @@
 				"outsideOrdered": "\"{{operation}}\" operasyonunu {{number}} ile {{supplier}} tedarikçisine gönderdi",
 				"outsideCancelled": "\"{{operation}}\" operasyonunu yeniden şirket içine aldı",
 				"partsScrapped": "\"{{operation}}\" operasyonunda {{quantity}} {{item}} hurdaya ayırdı",
-				"partsScrapReversed": "{{quantity}} miktarındaki parça hurdasını geri aldı"
+				"partsScrapReversed": "{{quantity}} miktarındaki parça hurdasını geri aldı",
+				"methodSaved": "yöntemini malzemeye {{version}} numaralı taslak sürüm olarak kaydetti"
 			},
 			"itemPicker": {
 				"none": "Malzeme bulunamadı",
@@ -38899,6 +40177,7 @@
 				"limits": "Sınırlar",
 				"operation": "{{number}}. {{name}}",
 				"print": "Takip kartını yazdır",
+				"withNote": "Takip kartını not ile yazdır…",
 				"result": "Sonuç",
 				"scan": "Açmak için okutun: {{number}}. {{name}}",
 				"setting": "Takımlar ve ayarlar",
@@ -38934,6 +40213,33 @@
 				"showAll_one": "Duruşu göster",
 				"showAll_other": "{{count}} duruşun tümünü göster",
 				"title": "Duruşlar"
+			},
+			"saveMethod": {
+				"action": "Yöntemi malzemeye kaydet",
+				"title": "Bu emrin yöntemi {{item}} malzemesine kaydedilsin mi?",
+				"description": "{{number}} emrinin operasyonları ve malzemeleri, malzeme yönteminin yeni bir taslak sürümü olur.",
+				"keeps": "Emrin geldiği sürümden başlar; böylece adımlar, takımlar, parametreler ve kitler korunur. Ardından emirde değiştirilen, eklenen veya kaldırılanları alır.",
+				"rework": "Yeniden işleme operasyonları bu emirde kalır.",
+				"draft": "Taslak, yöntemleri serbest bırakma yetkisi olan biri onu etkinleştirene kadar kullanılmaz.",
+				"submit": "Taslak olarak kaydet",
+				"saved": "Malzeme yönteminin {{version}} numaralı taslak sürümü olarak kaydedildi",
+				"open": "Yöntemi aç"
+			},
+			"expedite": {
+				"action": "Öne al",
+				"title": "{{number}} öne alınsın mı?",
+				"description": "Bu emir ilk sıraya alınırsa planın verdiği sonuç budur. Siz öne alana kadar hiçbir şey değişmez: öne aldığınızda emir Acil olur ve acil olmayan tüm emirlerin önüne geçer.",
+				"asking": "Plana soruluyor…",
+				"submit": "Öne al",
+				"done": "{{number}} artık acil"
+			},
+			"deadline": {
+				"label": "Teslim tarihi",
+				"soft": "Hedef",
+				"hard": "Kesin",
+				"softHint": "Plan daha geç bitebilir; emir gecikmiş olarak görünür.",
+				"hardHint": "O tarihe kadar bitmesi gerekir; örneğin bir müşteriye söz verilen teslimat.",
+				"hardShort": "Kesin"
 			}
 		},
 		"output": {
@@ -39112,7 +40418,6 @@
 			},
 			"pdf": "PDF",
 			"pdfError": "PDF oluşturulamadı.",
-			"pdfVersion": "Sürüm {{version}} dosyasını PDF olarak indir",
 			"removedPerson": "Kaldırılmış bir kullanıcı",
 			"review": "İncelendi olarak işaretle",
 			"reviewed": "Kayıt incelendi",
@@ -39156,7 +40461,19 @@
 				"passed": "Geçti",
 				"yes": "Evet"
 			},
-			"version": "Sürüm {{version}}"
+			"version": "Sürüm {{version}}",
+			"csv": {
+				"section": "Bölüm",
+				"what": "Ne",
+				"value": "Değer"
+			},
+			"download": {
+				"label": "İndir",
+				"version": "Sürüm {{version}} indir",
+				"csv": "Elektronik tablo için CSV",
+				"json": "Kaydedildiği haliyle JSON",
+				"error": "Kayıt indirilemedi."
+			}
 		},
 		"settings": {
 			"addReason": "Neden ekle",
@@ -39363,7 +40680,10 @@
 			"shortReason": "Neden daha az adet üretildi",
 			"cancelTitle": "{{number}} toplu işi iptal edilsin mi?",
 			"cancelPlanned": "Sonrasında operasyonları tek tek yürütülebilir.",
-			"cancelRunning": "Başladığından beri geçen süre hiçbir emre yazılmaz. Sonrasında operasyonları tek tek yürütülebilir."
+			"cancelRunning": "Başladığından beri geçen süre hiçbir emre yazılmaz. Sonrasında operasyonları tek tek yürütülebilir.",
+			"started": "{{number}} toplu işi başlatıldı",
+			"startBatch": "Toplu işi başlat",
+			"finishBatch": "Raporla ve toplu işi bitir"
 		},
 		"requests": {
 			"filterStatus": "Durum",
@@ -40879,7 +42199,20 @@
 			"toSend": "Sevk edilecek: {{quantity}}",
 			"toShip": "Sevk edilecek siparişler",
 			"allIn": "Tümü, {{currency}} cinsinden",
-			"noRate": "Bazı belgelerin döviz kuru olmadığı için hesaba katılmayanlar: {{currencies}}."
+			"noRate": "Bazı belgelerin döviz kuru olmadığı için hesaba katılmayanlar: {{currencies}}.",
+			"customer": "Müşteri",
+			"allCustomers": "Tüm müşteriler",
+			"myOrders": "Bana atananlar",
+			"noMyOrders": "Size ait açık sipariş yok.",
+			"recentOrders": "En yeni siparişler",
+			"noRecentOrders": "Henüz sipariş yok.",
+			"csv": {
+				"download": "CSV indir",
+				"month": "Ay",
+				"currency": "Para birimi",
+				"shipped": "Sevk edilen",
+				"invoiced": "Faturalanan"
+			}
 		},
 		"invoices": {
 			"actions": {
@@ -41188,6 +42521,9 @@
 			"cancel": {
 				"description": "Henüz hiçbir şey çıkmadı. Müşterinin bağlantıları çalışmayı durdurur.",
 				"keep": "Siparişi koru",
+				"workTitle": "Bu sipariş için yapılan işler",
+				"workHint": "Birlikte iptal edilecek görevleri ve üretim emirlerini seçin. Diğerleri açık kalır.",
+				"workNoRight": "Bunu iptal etme yetkiniz yok",
 				"title": "{{number}} iptal edilsin mi?"
 			},
 			"close": {
@@ -41249,6 +42585,7 @@
 				"customerNotes": "Müşteriye not",
 				"customerPo": "Müşterinin sipariş numarası",
 				"emailed": "E-postayla gönderildi",
+				"shipping": "Nakliye",
 				"internalNotes": "Dahili notlar",
 				"number": "Sipariş numarası",
 				"orderDate": "Sipariş tarihi",
@@ -41449,7 +42786,9 @@
 				"workOpen_other": "Bunun için {{count}} görev veya üretim emri hâlâ açık. Olduğu gibi kalırlar.",
 				"workOverOrder": "{{item}}: {{total}} üretilecek veya satın alınacak, {{ordered}} sipariş edildi.",
 				"optionsNotChosen": "{{item}}: bu satır için seçenek belirlenmedi, bu nedenle üretim emri tüm parçaları ve adımları alır. Serbest bırakmadan önce seçenekleri üretim emrinde belirleyin.",
-				"optionsOnRequest": "{{item}}: bir satın alma talebi malzemeyi seçeneksiz hâliyle istiyor. Belirlenen seçenekler yalnızca talebin açıklamasında yazıyor."
+				"optionsOnRequest": "{{item}}: bir satın alma talebi malzemeyi seçeneksiz hâliyle istiyor. Belirlenen seçenekler yalnızca talebin açıklamasında yazıyor.",
+				"taskWithoutCancelledColumn": "{{task}} görevi iptal edilemiyor: projesinde iptal sütunu yok.",
+				"ofWorkOrder": "{{order}}: {{text}}"
 			},
 			"promisedFor": "Taahhüt: {{date}}",
 			"quoteStatus": {
@@ -41547,6 +42886,8 @@
 				"exportCut": "Dosya yalnızca ilk siparişleri içeriyor. Kalanını dışa aktarmak için listeyi daraltın.",
 				"exportFailed": "Dışa aktarma başarısız oldu. Tekrar deneyin.",
 				"failed": "Bu işlem başarısız oldu. Tekrar deneyin.",
+				"cancelledWithWork_one": "Sipariş, 1 görev veya üretim emriyle birlikte iptal edildi",
+				"cancelledWithWork_other": "Sipariş, {{count}} görev veya üretim emriyle birlikte iptal edildi",
 				"lineAdded": "Satır eklendi",
 				"lineClosedShort": "Satır eksik kapatıldı",
 				"lineNeedsApproval": "Satır eklendi. Sipariş yeniden onay gerektiriyor.",
@@ -42230,7 +43571,15 @@
 				"outside": "Dış iş",
 				"markupOf": "Kâr payı %{{percent}}",
 				"history": "maliyeti hesapladı",
-				"historyPriced": "maliyeti hesapladı ve fiyatları buna göre belirledi"
+				"historyPriced": "maliyeti hesapladı ve fiyatları buna göre belirledi",
+				"byPart": "Maliyetin her kısmı için ayrı kâr payı",
+				"byPartHint": "Operasyonlar; insan, makine ve genel giderlerdir. Maliyetin her kısmı kendi kâr payını alır ve fiyat bunların toplamıdır.",
+				"markupFor": {
+					"material": "Malzeme kâr payı",
+					"operations": "Operasyon kâr payı",
+					"outside": "Fason iş kâr payı"
+				},
+				"markupsOf": "Kâr payı: malzeme %{{material}}, operasyonlar %{{operations}}, fason iş %{{outside}}"
 			}
 		},
 		"rules": {
@@ -43006,6 +44355,7 @@
 				"invoice": "Fatura oluştur",
 				"reopen": "Yeniden aç",
 				"report": "Servis raporunu indir (PDF)",
+				"emailReport": "Servis raporunu e-postayla gönder",
 				"resume": "İşe devam et",
 				"save": "Kaydet",
 				"start": "İşe başla"
@@ -43375,7 +44725,10 @@
 				"stocked": "Stoktan",
 				"take": "Stoktan al",
 				"title": "Parçalar ve ücretler",
-				"atFinish": "İş bitince stoktan çıkar"
+				"atFinish": "İş bitince stoktan çıkar",
+				"scan": "Parçayı kamerayla okutun",
+				"scanNoMatch": "{{code}} koduna sahip parça yok.",
+				"scanFailed": "Kod sorgulanamadı. Tekrar deneyin."
 			},
 			"problems": {
 				"emailOff": "Bu sunucuda e-posta kapalı",
@@ -43404,7 +44757,12 @@
 				"signedBy": "Teslim alan",
 				"title": "Servis raporu",
 				"used": "Kullanılan parçalar",
-				"signatureOutOfDate": "Bu imzalandıktan sonra iş veya parçalar değişti."
+				"signatureOutOfDate": "Bu imzalandıktan sonra iş veya parçalar değişti.",
+				"email": {
+					"subject": "{{company}} firmasından {{number}} servis raporu",
+					"body": "{{number}} numaralı işin servis raporunu ekte bulabilirsiniz.",
+					"footer": "{{company}} tarafından gönderildi"
+				}
 			},
 			"rules": {
 				"completed": "bir servis işi tamamlandığında",
@@ -43499,7 +44857,8 @@
 				"slip": "İade fişini indir",
 				"undo": "Kararı geri al",
 				"creditNote": "Alacak dekontu oluştur",
-				"replacementOrder": "Değişim siparişi oluştur"
+				"replacementOrder": "Değişim siparişi oluştur",
+				"emailSlip": "İade fişini e-postayla gönder"
 			},
 			"audit": {
 				"category": "Müşteri iadeleri",
@@ -43552,6 +44911,7 @@
 				"order": "Satış siparişi",
 				"quantity": "Miktar",
 				"reason": "Neden",
+				"restockFee": "Yeniden stoklama ücreti (%)",
 				"reference": "Müşteri referansı",
 				"serialNumber": "Seri numarası",
 				"site": "Tesis",
@@ -43573,6 +44933,8 @@
 				"onePiece": "Bir cihaz her zaman tek adettir.",
 				"orderHint": "Malların gönderildiği sipariş.",
 				"reasonPlaceholder": "Örneğin: çalışmıyor",
+				"restockFeeHint": "Alacak dekontundan düşülür. Boşsa: Servis ayarlarındaki ücret.",
+				"reasonList": "İade nedenleri",
 				"removeLine": "{{number}}. satırı kaldır",
 				"save": "Kaydet",
 				"submit": "İade oluştur",
@@ -43591,7 +44953,8 @@
 				"received": "{{receipt}} ile malları teslim aldı",
 				"sentBack": "{{line}}. satırı müşteriye geri gönderdi",
 				"creditNoteMade": "{{invoice}} alacak dekontunu oluşturdu",
-				"replacementOrderMade": "{{order}} değişim siparişini oluşturdu"
+				"replacementOrderMade": "{{order}} değişim siparişini oluşturdu",
+				"creditNoteMadeWithFee": "%{{percent}} yeniden stoklama ücreti düşerek {{invoice}} alacak dekontunu oluşturdu"
 			},
 			"list": {
 				"anyCustomer": "Tüm müşteriler",
@@ -43630,7 +44993,8 @@
 					"return": "İade"
 				},
 				"creditNote": "Alacak dekontu {{number}}",
-				"replacementOrder": "Değişim siparişi {{number}}"
+				"replacementOrder": "Değişim siparişi {{number}}",
+				"restockFeeValue": "Alacağın %{{percent}} kadarı"
 			},
 			"pdf": {
 				"cancelled": "İptal edildi",
@@ -43680,6 +45044,12 @@
 				"hint": "Servis ayarlarında yeni işler için bir proje belirleyin; bu bir daha sorulmaz.",
 				"label": "Onarım işi için proje"
 			},
+			"slipEmail": {
+				"subject": "{{number}} numaralı iade: {{company}} firmasından iade fişiniz",
+				"body": "{{number}} numaralı iadenin iade fişini ekte bulabilirsiniz. Yazdırın, kolinin içine koyun ve iade numarasını kolinin dışına yazın.",
+				"footer": "{{company}} tarafından gönderildi"
+			},
+			"restockFeeLine": "Yeniden stoklama ücreti (%{{percent}})",
 			"rules": {
 				"authorized": "bir müşteri iadesi yetkilendirildiğinde",
 				"closed": "bir müşteri iadesi kapatıldı",
@@ -43807,6 +45177,19 @@
 				"editFor": "{{name}} için sınırı düzenle",
 				"removeFor": "{{name}} için sınırı kaldır",
 				"removeDescription": "İadeler artık bu sınıra göre kontrol edilmez."
+			},
+			"returns": {
+				"title": "İadeler",
+				"description": "Bir müşteri iadesinin ne sunduğu ve neyi kestiği.",
+				"restockFee": "Yeniden stoklama ücreti",
+				"restockFeeHint": "Bir iadenin alacak dekontundan, alacaklandırdığı tutarın yüzdesi olarak düşülür. Yeni bir iade bu değerle başlar; ücret yoksa 0.",
+				"feeRange": "0 ile 100 arasında bir yüzde",
+				"reasons": "İade nedenleri",
+				"reasonsHint": "Her iade satırında sunulur; böylece nedenler hep aynı şekilde yazılır. Bir satırda yine de başka bir şey yazılabilir.",
+				"noReasons": "Henüz neden yok.",
+				"reasonPlaceholder": "Örneğin: hasarlı geldi",
+				"addReason": "Neden ekle",
+				"removeReason": "{{reason}} kaldır"
 			}
 		},
 		"tabs": {
@@ -44101,7 +45484,8 @@
 			"history": {
 				"renewed": "{{date}} tarihine kadar yeniledi",
 				"cancelled": "iptal etti",
-				"restarted": "yeniden başlattı"
+				"restarted": "yeniden başlattı",
+				"feeInvoiced": "{{from}} – {{to}} dönemi ücretini {{invoice}} ile faturalandırdı"
 			},
 			"toast": {
 				"created": "{{number}} sözleşmesi oluşturuldu",
@@ -44121,6 +45505,32 @@
 				"created": "Servis sözleşmesi oluşturuldu",
 				"changed": "Servis sözleşmesi değiştirildi",
 				"category": "Servis sözleşmeleri"
+			},
+			"fee": {
+				"title": "Yinelenen ücret",
+				"amount": "Dönem başına ücret",
+				"amountHint": "Müşterinin para biriminde. Ücret yoksa boş bırakın.",
+				"frequency": "Faturalandırma",
+				"frequencies": {
+					"monthly": "Aylık",
+					"quarterly": "Üç aylık",
+					"yearly": "Yıllık"
+				},
+				"nextBillingOn": "Sonraki faturalandırma günü",
+				"nextBillingHint": "Faturalandırılacak sonraki dönemin ilk günü.",
+				"invoiceNow": "Şimdi faturalandır",
+				"invoicedToast": "{{number}} taslak faturası oluşturuldu",
+				"invoicedLabel": "Şu ana kadar faturalanan",
+				"valueLabel": "Sözleşme değeri",
+				"planned": "Planlanan faturalar",
+				"nothingPlanned": "Sözleşme bitmeden önce faturalandırılacak dönem kalmadı.",
+				"invoices": "Faturalar",
+				"period": "{{from}} – {{to}}",
+				"voided": "Geçersiz",
+				"hint": "Her dönem, faturalandırma gününde taslak fatura olur. Satış bölümünden kontrol edip gönderin.",
+				"invoicedOf": "{{value}} tutarın {{invoiced}} kadarı faturalandı",
+				"invoiced": "Faturalanan: {{invoiced}}",
+				"line": "{{number}} {{name}}: {{from}} – {{to}}"
 			}
 		},
 		"plans": {
@@ -45189,7 +46599,12 @@
 			"serial": "Seri numarası",
 			"bin": "Depolama konumu",
 			"handling_unit": "Taşıma birimi",
-			"shipping": "Sevkiyat"
+			"shipping": "Sevkiyat",
+			"work_order": "Üretim emri",
+			"operation": "Operasyon",
+			"asset": "Varlık",
+			"gauge": "Ölçü aleti",
+			"tool": "Takım"
 		},
 		"fields": {
 			"number": "Numara",
@@ -45212,7 +46627,19 @@
 			"reference": "Referans",
 			"carrier": "Taşıyıcı",
 			"tracking": "Takip numarası",
-			"date": "Tarih"
+			"date": "Tarih",
+			"quantity": "Miktar",
+			"due_date": "Termin tarihi",
+			"customer": "Müşteri",
+			"link": "Sayfasının bağlantısı",
+			"operation": "Operasyon",
+			"work_center": "İş merkezi",
+			"order_number": "Sipariş numarası",
+			"location": "Konum",
+			"next_due": "Sonraki kalibrasyon",
+			"serial": "Seri numarası",
+			"gtin": "GTIN numarası",
+			"gs1": "GS1 verileri (GTIN, parti, son kullanma, seri, SSCC)"
 		},
 		"pdf": {
 			"title": "PDF düzenleri",
@@ -45270,7 +46697,30 @@
 			"discardTitle": "Değişiklikleriniz atılsın mı?",
 			"discardDescription": "Bu düzende henüz kaydedilmemiş değişiklikler var. Başka bir belge açarsanız kaybolurlar.",
 			"discard": "Değişiklikleri at",
-			"keepEditing": "Düzenlemeye devam et"
+			"keepEditing": "Düzenlemeye devam et",
+			"variables": {
+				"workspace": "Çalışma alanı adı",
+				"document": "Belge adı",
+				"reference": "Kayıt numarası",
+				"date": "Yazdırma tarihi"
+			},
+			"variablesHeader": "Üst bilgi metnine ekle:",
+			"variablesFooter": "Alt bilgi metnine ekle:",
+			"sectionsHint": "Bir bölümü dışarıda bırakmak için işaretini kaldırın, kendi başlığınızı yazın veya bölümü yukarı ya da aşağı taşıyın. Kendi başlıklarınız her dilde yazdığınız gibi basılır.",
+			"showSection": "{{name}} göster",
+			"sectionWording": "{{name}} başlığı",
+			"moveUp": "{{name}} yukarı taşı",
+			"moveDown": "{{name}} aşağı taşı",
+			"showWatermark": "Filigranı göster",
+			"watermark": {
+				"title": "Filigran",
+				"alt": "PDF filigranınız",
+				"none": "Filigran yok",
+				"add": "Filigran ekle",
+				"remove": "Filigranı kaldır",
+				"saved": "Filigran kaydedildi",
+				"hint": "PNG veya JPEG, en fazla 512 KB. Her sayfanın ortasına soluk olarak basılır. Varsayılan düzende ayarlanır; tek tek belgeler için kapatabilirsiniz."
+			}
 		},
 		"labels": {
 			"title": "Etiket tasarımları",
@@ -45301,7 +46751,8 @@
 				"barcode": "Barkod",
 				"qr": "QR kodu",
 				"line": "Çizgi",
-				"box": "Kutu"
+				"box": "Kutu",
+				"datamatrix": "DataMatrix kodu"
 			},
 			"types": {
 				"text": "Metin",
@@ -45309,7 +46760,8 @@
 				"barcode": "Barkod",
 				"qr": "QR kodu",
 				"line": "Çizgi",
-				"box": "Kutu"
+				"box": "Kutu",
+				"datamatrix": "DataMatrix kodu"
 			},
 			"snap": "Hizala",
 			"canvas": "Etiket tuvali",
@@ -45386,7 +46838,10 @@
 			"empty": "Henüz yazıcı yok",
 			"emptyHint": "Yazıcı olmadığında etiketler, kendiniz yazdırmanız için PDF dosyası olarak indirilir.",
 			"hostRefused": "Bu sunucu bu adrese yazdırmıyor. Yazıcının ağınızdaki kendi adresini kullanın.",
-			"portRefused": "Bu sunucu bu bağlantı noktasına yazdırmıyor. 9100 ile 9109 arasında bir bağlantı noktası kullanın veya sunucu yöneticisine başvurun."
+			"portRefused": "Bu sunucu bu bağlantı noktasına yazdırmıyor. 9100 ile 9109 arasında bir bağlantı noktası kullanın veya sunucu yöneticisine başvurun.",
+			"printOn": "Kendiliğinden yazdırır",
+			"printOnHint": "Bu yazıcının, ilgili yerin yazıcısı olduğunda kimse istemeden yazdırdığı etiketler. Hiçbiri işaretli değilse: yalnızca kişilerin gönderdikleri.",
+			"printsOn": "Kendiliğinden yazdırır: {{triggers}}"
 		},
 		"allowList": {
 			"title": "İzin verilen yazıcı adresleri",
@@ -45415,7 +46870,8 @@
 				"failed": "Başarısız"
 			},
 			"ownDescription": "Son 30 günde yazıcılara gönderdiğiniz etiketler. Başarısız olanı, yazıcı yeniden çalıştığında tekrar gönderin.",
-			"ownEmptyHint": "Bir yazıcıya gönderdiğiniz etiketler burada görünür."
+			"ownEmptyHint": "Bir yazıcıya gönderdiğiniz etiketler burada görünür.",
+			"automatic": "Kendiliğinden yazdırıldı"
 		},
 		"print": {
 			"button": "Etiket yazdır",
@@ -45429,16 +46885,62 @@
 			"copies": "Kopya sayısı",
 			"print": "Yazdır",
 			"sent": "Etiket {{printer}} yazıcısına gönderildi",
-			"downloadFailed": "Etiket indirilemedi."
+			"downloadFailed": "Etiket indirilemedi.",
+			"manyRecords_one": "{{count}} kayıt için bir etiket.",
+			"manyRecords_other": "{{count}} kaydın her biri için bir etiket.",
+			"copiesEach": "Her birinden kopya",
+			"labelsAction": "Etiketleri yazdır",
+			"allUnitLabels": "Tüm birim etiketlerini yazdır",
+			"unitLabels_one": "{{count}} etiket yazdır",
+			"unitLabels_other": "{{count}} etiket yazdır"
 		},
 		"errors": {
 			"HOST_NOT_ALLOWED": "Bu adres yazıcı izin listesinde değil.",
 			"PRINTER_UNAVAILABLE": "Yazıcı kapatılmış veya kaldırılmış.",
 			"NO_PRINTER": "Bu etiket için ayarlanmış yazıcı yok. Bunun yerine PDF olarak indirin.",
 			"other": "Etiket yazıcıya gönderilemedi.",
-			"PRINTER_UNREACHABLE": "Yazıcıya ulaşılamadı. Adresini, açık ve bağlı olduğunu kontrol edin."
+			"PRINTER_UNREACHABLE": "Yazıcıya ulaşılamadı. Adresini, açık ve bağlı olduğunu kontrol edin.",
+			"TOO_MANY_LABELS": "Bu, aynı anda 1000'den fazla etiket demek. Daha az kopya veya daha az kayıt yazdırın."
 		},
-		"changedElsewhere": "Siz düzenlerken başka biri bunu değiştirdi. Kaydederseniz onun değişikliğinin yerini alır."
+		"changedElsewhere": "Siz düzenlerken başka biri bunu değiştirdi. Kaydederseniz onun değişikliğinin yerini alır.",
+		"printOn": {
+			"receipt_posted": {
+				"short": "mal kabuller",
+				"long": "Bir mal kabul işlendiğinde parti ve seri etiketleri"
+			},
+			"work_order_released": {
+				"short": "serbest bırakılan emirler",
+				"long": "Bir üretim emri serbest bırakıldığında takip kartı etiketi"
+			},
+			"shipment_posted": {
+				"short": "sevkiyatlar",
+				"long": "Bir sevkiyat işlendiğinde sevkiyat etiketi"
+			},
+			"handling_unit_created": {
+				"short": "yeni taşıma birimleri",
+				"long": "Bir koli veya palet başlatıldığında taşıma birimi etiketi"
+			}
+		},
+		"gs1": {
+			"label": "Bir GS1 etiketi okutun",
+			"placeholder": "Okutun veya yazın: (01)…(10)…(17)…",
+			"hint": "Tedarikçinin etiketinden malzemeyi, parti veya seri numarasını ve tarihleri doldurur.",
+			"notGs1": "Bu bir GS1 kodu değil. Bunun yerine partiyi aşağıya yazın.",
+			"noItem": "Henüz GTIN'i {{gtin}} olan bir malzeme yok. Malzemeyi seçin, ardından GTIN'i malzemenin sayfasına ekleyin.",
+			"failed": "Kod okunamadı. Tekrar deneyin."
+		},
+		"gtins": {
+			"title": "GTIN'ler",
+			"add": "GTIN ekle",
+			"label": "GTIN numarası",
+			"placeholder": "8, 12, 13 veya 14 basamak",
+			"empty": "GTIN yok. Bir GS1 etiketi okutulduğunda bu malzemenin bulunması için barkodlarındaki numaraları ekleyin.",
+			"remove": "{{gtin}} kaldır",
+			"invalid": "Bu bir GTIN değil: doğru kontrol basamağıyla biten 8, 12, 13 veya 14 basamak olmalı.",
+			"taken": "Bu GTIN zaten başka bir malzemede var.",
+			"tooMany": "En fazla 20 GTIN.",
+			"saveFailed": "GTIN'ler kaydedilemedi."
+		}
 	},
 	"signatures": {
 		"title": "Elektronik imzalar",
@@ -45462,7 +46964,15 @@
 			"inspection_review": "Muayene incelemeleri",
 			"inspection_reviewHint": "Bir muayene sonucunu incelemek imza gerektirir.",
 			"supplier_bill": "Tedarikçi faturası onayları",
-			"supplier_billHint": "Bir tedarikçi faturasını ödeme için onaylamak imza gerektirir."
+			"supplier_billHint": "Bir tedarikçi faturasını ödeme için onaylamak imza gerektirir.",
+			"quality_issue_close": "NCR kapatma",
+			"quality_issue_closeHint": "Bir uygunsuzluk raporunu kapatmak, kapatan kişinin imzasını gerektirir.",
+			"quality_disposition": "MRB kararları",
+			"quality_dispositionHint": "Uygunsuz malzemeye ne olacağına karar vermek imza gerektirir.",
+			"calibration_record": "Kalibrasyon kayıtları",
+			"calibration_recordHint": "Bir ölçü aleti kalibrasyonunu kaydetmek imza gerektirir.",
+			"inspection_decision": "Muayene kararları",
+			"inspection_decisionHint": "Bir muayene partisini kabul etmek veya reddetmek imza gerektirir."
 		},
 		"settings": {
 			"title": "Elektronik imzalar",
@@ -45476,7 +46986,7 @@
 			"turnedOn": "İmzalar açıldı",
 			"turnedOff": "İmzalar kapatıldı",
 			"noKinds": "Henüz imzalanacak bir şey yok",
-			"noKindsHint": "İmzalar; uygulamaları açıldığında değişiklik talepleri, iş talimatları, kalite belgeleri ve tedarikçi faturaları için sunulur."
+			"noKindsHint": "İmzalar; uygulamaları açıldığında değişiklik talepleri, iş talimatları, kalite kayıtları ve tedarikçi faturaları için sunulur."
 		},
 		"image": {
 			"title": "İmza resminiz",
@@ -45503,12 +47013,30 @@
 			"password": "Parola",
 			"comment": "Yorum (isteğe bağlı)",
 			"sign": "İmzala",
-			"cancel": "İptal"
+			"cancel": "İptal",
+			"usePasskey": "Geçiş anahtarıyla imzala",
+			"usePassword": "Bunun yerine parolamı kullan",
+			"passkeyHint": "Cihazınız, siz olduğunuzu doğrulamak için PIN'inizi, parmak izinizi veya yüzünüzü ister.",
+			"passkeyWaiting": "Geçiş anahtarınız bekleniyor…",
+			"passkeyConfirmed": "Geçiş anahtarınızla onaylandı.",
+			"descriptionPasskey": "{{name}} olarak imzalıyorsunuz. Parolanızla veya bir geçiş anahtarıyla onaylayın; adınız, saat, anlam ve kaydın parmak izi saklanır."
 		},
 		"list": {
 			"title": "İmzalar",
 			"loadFailed": "İmzalar yüklenemedi.",
-			"hashHint": "İmzalanan içeriğin parmak izi: {{hash}}"
+			"hashHint": "İmzalanan içeriğin parmak izi: {{hash}}",
+			"method": "İmza yöntemi: {{method}}",
+			"for": {
+				"change_request": "Değişiklik serbest bırakma",
+				"work_instruction": "İş talimatı",
+				"controlled_document": "Belge onayı",
+				"inspection_review": "Muayene incelemesi",
+				"supplier_bill": "Fatura onayı",
+				"quality_issue_close": "NCR kapatma",
+				"quality_disposition": "Karar",
+				"calibration_record": "Kalibrasyon",
+				"inspection_decision": "Muayene kararı"
+			}
 		},
 		"errors": {
 			"invalid": "Parola yanlış. Hiçbir şey imzalanmadı.",
@@ -45518,7 +47046,13 @@
 			"sessionRequired": "İmzalamak için giriş yapın. API anahtarları ve bağlı araçlar imzalayamaz.",
 			"tooMany": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.",
 			"settingsFailed": "Bunun imza gerektirip gerektirmediği kontrol edilemedi.",
-			"retry": "Tekrar dene"
+			"retry": "Tekrar dene",
+			"passkeyInvalid": "Bu geçiş anahtarı kimliğinizi doğrulayamadı. Hiçbir şey imzalanmadı.",
+			"noPasskey": "Geçiş anahtarınız yok. Hesap → Güvenlik bölümünden bir tane ekleyin.",
+			"passkeyCancelled": "Geçiş anahtarı istemi kapatıldı. Hiçbir şey imzalanmadı."
+		},
+		"methods": {
+			"passkey": "Geçiş anahtarı"
 		}
 	},
 	"configurator": {

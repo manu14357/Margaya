@@ -585,6 +585,34 @@
 				"reactError": "Nie udało się zaktualizować reakcji"
 			},
 			"openBoard": "Otwórz tablicę"
+		},
+		"groupPicker": {
+			"none": "Nie ma jeszcze grup.",
+			"loadError": "Nie udało się wczytać grup.",
+			"people_one": "{{count}} osoba",
+			"people_few": "{{count}} osoby",
+			"people_many": "{{count}} osób",
+			"people_other": "{{count}} osoby"
+		},
+		"notifyGroups": {
+			"legend": "Grupy do powiadomienia",
+			"manageGroups": "Zarządzaj grupami",
+			"saved": "Zapisano",
+			"saveError": "Nie udało się zapisać grup. Spróbuj ponownie.",
+			"loadError": "Nie udało się wczytać, kto jest powiadamiany.",
+			"retry": "Spróbuj ponownie",
+			"calibration_due": {
+				"title": "Powiadamiaj grupy, gdy zbliża się termin przyrządu pomiarowego",
+				"hint": "Każdy w tych grupach, kto widzi przyrządy pomiarowe, dowie się, gdy przyrząd wymaga kalibracji, oprócz osoby, która się nim opiekuje."
+			},
+			"maintenance_order": {
+				"title": "Powiadamiaj grupy o nowych zleceniach utrzymania ruchu",
+				"hint": "Każdy w tych grupach, kto widzi utrzymanie ruchu, dowie się o każdym nowym zleceniu, z wyjątkiem osoby, która je utworzyła."
+			},
+			"work_order_completed": {
+				"title": "Powiadamiaj grupy o zakończeniu zlecenia produkcyjnego",
+				"hint": "Każdy w tych grupach, kto widzi zlecenia produkcyjne, dowie się o zakończeniu zlecenia, z wyjątkiem osoby, która je zakończyła."
+			}
 		}
 	},
 	"auth": {
@@ -1549,6 +1577,19 @@
 			"scar_answered": {
 				"title": "{{supplierName}}: odpowiedź na {{scarNumber}}",
 				"content": "Przeczytaj odpowiedź, a potem ją przyjmij lub odeślij do poprawy."
+			},
+			"maintenance_order_created": {
+				"title": "Nowe zlecenie utrzymania ruchu: {{orderNumber}}",
+				"content": "{{orderTitle}}"
+			},
+			"work_order_completed": {
+				"title": "Zlecenie produkcyjne zakończone: {{workOrderNumber}}",
+				"content": "{{workOrderTitle}}"
+			},
+			"tool_life_due": {
+				"title": "Kończy się trwałość: {{toolNumber}} {{toolName}}",
+				"content": "Zostało {{left}} z {{limit}} użyć. Zaplanuj przeszlifowanie lub wymianę.",
+				"spent": "Osiągnięto limit {{limit}} użyć. Przeszlifuj lub wymień narzędzie."
 			}
 		},
 		"inbox": {
@@ -1703,7 +1744,10 @@
 				"tool_overdue": "Narzędzie jeszcze nie wróciło",
 				"document_to_read": "Masz dokument do przeczytania",
 				"risk_review_due": "Ryzyko wymaga przeglądu",
-				"scar_answered": "Dostawca odpowiedział na żądanie działań korygujących"
+				"scar_answered": "Dostawca odpowiedział na żądanie działań korygujących",
+				"maintenance_order_created": "Otwarto nowe zlecenie utrzymania ruchu",
+				"work_order_completed": "Zakończono zlecenie produkcyjne",
+				"tool_life_due": "Narzędzie zbliża się do limitu trwałości"
 			},
 			"viewing": {
 				"archived": "Przeglądasz zarchiwizowane powiadomienia",
@@ -3120,7 +3164,8 @@
 			"reverifyHint": "Połącz to repozytorium ponownie, aby zweryfikować dostęp i wznowić synchronizację.",
 			"resumeImport": "Wznów import",
 			"importPaused": "Ten import zapisał postęp. Możesz go wznowić.",
-			"importSummary": "Utworzono: {{imported}} · Zaktualizowano: {{updated}} · Pominięto: {{skipped}}"
+			"importSummary": "Utworzono: {{imported}} · Zaktualizowano: {{updated}} · Pominięto: {{skipped}}",
+			"connectGithub": "Połącz z GitHub"
 		},
 		"information": "Profil",
 		"informationPage": {
@@ -3986,7 +4031,7 @@
 				"alreadyImported_many": "{{count}} elementów zostało już wcześniej zaimportowanych do tego projektu.",
 				"alreadyImported_one": "{{count}} element został już wcześniej zaimportowany do tego projektu.",
 				"alreadyImported_other": "Elementy zaimportowane wcześniej do tego projektu: {{count}}.",
-				"contents": "Komentarze: {{comments}}, listy kontrolne: {{checklists}}, podzadania: {{subtasks}}, powiązania: {{links}}",
+				"contents": "{{comments}}, {{checklists}}, {{subtasks}}, {{links}}",
 				"sourceStatus": "Status lub lista",
 				"peopleUnmatched_few": "{{count}} osoby nie są członkami ({{names}}). Ich elementy pozostaną nieprzypisane, a nazwiska trafią do opisu.",
 				"peopleUnmatched_many": "{{count}} osób nie jest członkami ({{names}}). Ich elementy pozostaną nieprzypisane, a nazwiska trafią do opisu.",
@@ -4027,7 +4072,7 @@
 				"column": "Kolumna",
 				"commentsNeedPermission": "Wymaga uprawnienia Zarządzanie ustawieniami obszaru roboczego.",
 				"componentsAsModules": "Umieść komponenty w modułach",
-				"contents": "Komentarze: {{comments}}, podzadania: {{subtasks}}, powiązania zgłoszeń: {{links}}",
+				"contents": "{{comments}}, {{subtasks}}, {{links}}",
 				"cyclesOff": "Cykle są wyłączone w tym projekcie.",
 				"detectedColumns_few": "Wykryto {{count}} kolumny",
 				"detectedColumns_many": "Wykryto {{count}} kolumn",
@@ -4117,6 +4162,28 @@
 					"map": "Mapowanie"
 				},
 				"title": "Import z Jira"
+			},
+			"counts": {
+				"comments_one": "{{count}} komentarz",
+				"comments_few": "{{count}} komentarze",
+				"comments_many": "{{count}} komentarzy",
+				"comments_other": "{{count}} komentarza",
+				"checklists_one": "{{count}} lista kontrolna",
+				"checklists_few": "{{count}} listy kontrolne",
+				"checklists_many": "{{count}} list kontrolnych",
+				"checklists_other": "{{count}} listy kontrolnej",
+				"subtasks_one": "{{count}} podzadanie",
+				"subtasks_few": "{{count}} podzadania",
+				"subtasks_many": "{{count}} podzadań",
+				"subtasks_other": "{{count}} podzadania",
+				"links_one": "{{count}} powiązanie",
+				"links_few": "{{count}} powiązania",
+				"links_many": "{{count}} powiązań",
+				"links_other": "{{count}} powiązania",
+				"issueLinks_one": "{{count}} powiązanie zgłoszeń",
+				"issueLinks_few": "{{count}} powiązania zgłoszeń",
+				"issueLinks_many": "{{count}} powiązań zgłoszeń",
+				"issueLinks_other": "{{count}} powiązania zgłoszeń"
 			}
 		},
 		"telegramIntegration": {
@@ -4286,7 +4353,7 @@
 			"nameLabel": "Nazwa",
 			"namePlaceholder": "np. recenzent",
 			"newRole": "Nowa rola",
-			"noAccess": "Do zarządzania rolami obszaru roboczego potrzebujesz uprawnień administratora lub właściciela.",
+			"noAccess": "Do zarządzania rolami obszaru roboczego potrzebujesz uprawnienia „Zmiana uprawnień ról”.",
 			"pageTitle": "Role",
 			"permissionCount_one": "{{count}} uprawnienie",
 			"permissionCount_few": "{{count}} uprawnienia",
@@ -5996,7 +6063,7 @@
 					"destination": "Zablokowany adres docelowy",
 					"network": "Błąd połączenia",
 					"redirect": "Nie podążono za przekierowaniem",
-					"secret": "Sekret niedostępny",
+					"secret": "Sekret podpisu niedostępny",
 					"timeout": "Przekroczono limit czasu"
 				},
 				"status": {
@@ -7455,6 +7522,21 @@
 			"nobody": "Nikt w tym obszarze roboczym nie ma tego uprawnienia.",
 			"noMatch": "Brak pasujących uprawnień",
 			"note": "W projektach ograniczonych rola w projekcie może to dodatkowo zawęzić. Administratorzy instancji mają wszystkie uprawnienia i nie są tu wymienieni.",
+			"apiKeys_one": "{{count}} klucz API też to może",
+			"apiKeys_few": "{{count}} klucze API też to mogą",
+			"apiKeys_many": "{{count}} kluczy API też to może",
+			"apiKeys_other": "{{count}} klucza API też to może",
+			"apiKeysLabel": "Klucze API: {{title}}",
+			"unnamedKey": "Klucz bez nazwy",
+			"keyOwner": "Działa w imieniu: {{name}}",
+			"keyAccess": {
+				"full": "Pełny dostęp",
+				"read": "Tylko odczyt",
+				"custom": "Wybrane obszary"
+			},
+			"keyProjectsOnly": "Tylko w wybranych projektach",
+			"keyUsed": "Ostatnio użyty {{time}}",
+			"keyNeverUsed": "Nigdy nie użyty",
 			"permission": "Uprawnienie",
 			"projectsOnly": "Tylko w projektach, do których ich dodano",
 			"prompt": "Wybierz uprawnienie, aby zobaczyć, kto je ma.",
@@ -7665,6 +7747,18 @@
 				"apps": "Włącz potrzebne aplikacje",
 				"trainPeople": "Przeszkol swoich ludzi",
 				"goLive": "Zacznij pracę na żywo"
+			},
+			"plan": {
+				"open": "Osoba odpowiedzialna i termin dla kroku {{step}}",
+				"owner": "Kto się tym zajmuje",
+				"nobody": "Jeszcze nikt",
+				"due": "Termin",
+				"dueOn": "do {{date}}",
+				"overdue": "termin minął {{date}}",
+				"save": "Zapisz",
+				"clear": "Wyczyść",
+				"saved": "Zapisano",
+				"saveError": "Nie udało się zapisać. Spróbuj ponownie."
 			}
 		},
 		"extensions": {
@@ -7948,6 +8042,18 @@
 			"limit": "Ten obszar roboczy ma już maksymalną liczbę aplikacji.",
 			"turnOffTitle": "Wyłączyć tę aplikację?",
 			"turnOffDescription": "{{name}} nie będzie już mogła nikogo zalogować, a wszystkie połączenia z nią zostaną zakończone. Gdy włączysz ją ponownie, ludzie będą musieli połączyć się od nowa."
+		},
+		"connectAgent": {
+			"title": "Połącz swojego agenta",
+			"description": "Pozwól agentowi AI obsługującemu MCP pracować w Margaya za Ciebie. Widzi i robi tylko to, na co pozwolisz, i nigdy więcej niż Ty.",
+			"address": "Adres MCP tego serwera",
+			"addressHint": "Dodaj go w agencie jako zdalny serwer MCP (HTTP). Agent otworzy Margaya w Twojej przeglądarce, aby można było się zalogować i zdecydować, czy może tylko czytać, czy też wprowadzać zmiany.",
+			"copyAddress": "Kopiuj adres",
+			"promptLabel": "Polecenie konfiguracyjne dla agenta",
+			"prompt": "Połącz się z moją Margaya przez MCP. Adres serwera to {{url}}; używa HTTP z logowaniem OAuth. Podczas łączenia otwórz stronę logowania, którą otrzymasz, abym mógł zatwierdzić dostęp. Jeśli nie możesz użyć OAuth, poproś mnie o klucz API i wysyłaj go jako \"Authorization: Bearer <key>\". Po połączeniu wyświetl listę moich obszarów roboczych, aby sprawdzić, czy wszystko działa.",
+			"copyPrompt": "Kopiuj polecenie",
+			"copied": "Skopiowano",
+			"copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go samodzielnie."
 		}
 	},
 	"tasks": {
@@ -9111,7 +9217,8 @@
 				"removed": "Zadanie nadrzędne usunięte",
 				"set": "Ustawiono zadanie nadrzędne na {{key}}"
 			},
-			"tooltip": "Zadanie nadrzędne: {{key}} {{title}}"
+			"tooltip": "Zadanie nadrzędne: {{key}} {{title}}",
+			"none": "Brak"
 		},
 		"copy": {
 			"alwaysCopied": "Status i priorytet są zawsze kopiowane.",
@@ -12092,7 +12199,14 @@
 			"chartTitle": "Ilość dostępna do obiecania, według tygodni",
 			"chartBar": "Tydzień {{week}}: dostępne {{quantity}}",
 			"failed": "Nie udało się sprawdzić daty",
-			"nothingFree": "W tych tygodniach nie ma wolnej ilości do obiecania."
+			"nothingFree": "W tych tygodniach nie ma wolnej ilości do obiecania.",
+			"alertLate": "Nie da się zdążyć na {{day}}. Najwcześniejszy termin to {{earliest}}.",
+			"alertUnknown": "Nie można potwierdzić {{day}}: nie da się jeszcze podać terminu dostawy.",
+			"alertLateDays_one": "Nie da się zdążyć w {{count}} dzień. Najwcześniejszy termin to {{earliest}}.",
+			"alertLateDays_few": "Nie da się zdążyć w {{count}} dni. Najwcześniejszy termin to {{earliest}}.",
+			"alertLateDays_many": "Nie da się zdążyć w {{count}} dni. Najwcześniejszy termin to {{earliest}}.",
+			"alertLateDays_other": "Nie da się zdążyć w {{count}} dnia. Najwcześniejszy termin to {{earliest}}.",
+			"useDate": "Obiecaj {{day}}"
 		}
 	},
 	"myWork": {
@@ -12212,8 +12326,14 @@
 			"name": "Nazwa",
 			"namePlaceholder": "np. Moje otwarte błędy",
 			"save": "Zapisz zmiany",
-			"summary": "Filtry: {{filters}} · grupowanie: {{group}}",
-			"summaryUngrouped": "Filtry: {{filters}} · bez grupowania"
+			"summary_one": "{{count}} filtr · grupowanie: {{group}}",
+			"summary_few": "{{count}} filtry · grupowanie: {{group}}",
+			"summary_many": "{{count}} filtrów · grupowanie: {{group}}",
+			"summary_other": "{{count}} filtra · grupowanie: {{group}}",
+			"summaryUngrouped_one": "{{count}} filtr · bez grupowania",
+			"summaryUngrouped_few": "{{count}} filtry · bez grupowania",
+			"summaryUngrouped_many": "{{count}} filtrów · bez grupowania",
+			"summaryUngrouped_other": "{{count}} filtra · bez grupowania"
 		},
 		"list": {
 			"all": "Wszystkie",
@@ -15452,7 +15572,7 @@
 			"next": "Następny zrzut ekranu",
 			"open": "Pokaż większy: {{title}}",
 			"previous": "Poprzedni zrzut ekranu",
-			"size": "{{width}} × {{height}}, PNG",
+			"size": "{{width}} × {{height}}, {{format}}",
 			"title": "Zrzuty ekranu produktu"
 		},
 		"title": "Materiały prasowe",
@@ -18840,7 +18960,7 @@
 			},
 			"windowsMsi": {
 				"name": "Pakiet MSI",
-				"detail": "Dla zespołów IT wdrażających przez Intune, zasady grupy lub podobne narzędzia."
+				"detail": "Dla zespołów IT, które instalują aplikację na wielu komputerach za pomocą swoich narzędzi do zarządzania urządzeniami."
 			},
 			"checksum": "SHA-256",
 			"noChecksum": "Dla tego pliku nie opublikowano sumy kontrolnej.",
@@ -28341,6 +28461,23 @@
 				"title": "Harmonogram produkcji",
 				"unplanned": "niezaplanowane",
 				"nothingPlanned": "Nic nie zaplanowano"
+			},
+			"scoreboard": {
+				"title": "Tablica wyników utrzymania ruchu",
+				"down": "Postój",
+				"overdue": "Wymaga uwagi",
+				"ok": "Zgodnie z planem",
+				"overdueCount": "Po terminie",
+				"dueToday": "Termin dzisiaj",
+				"dueSoon": "Termin w ciągu 7 dni",
+				"repairs": "Naprawy, 30 dni",
+				"lastDone": "Ostatnio wykonano {{date}}",
+				"neverDone": "Jeszcze nic nie wykonano",
+				"empty": "Brak gniazd roboczych do pokazania.",
+				"moreCenters_one": "I jeszcze {{count}} gniazdo robocze",
+				"moreCenters_few": "I jeszcze {{count}} gniazda robocze",
+				"moreCenters_many": "I jeszcze {{count}} gniazd roboczych",
+				"moreCenters_other": "I jeszcze {{count}} gniazda roboczego"
 			}
 		},
 		"editor": {
@@ -28400,7 +28537,8 @@
 			"save": "Zapisz",
 			"create": "Utwórz ekran informacyjny",
 			"workCenter": "Gniazdo robocze: {{name}}",
-			"schedule": "Harmonogram produkcji"
+			"schedule": "Harmonogram produkcji",
+			"maintenance": "Tablica wyników utrzymania ruchu"
 		},
 		"toast": {
 			"saved": "Zapisano ekran informacyjny",
@@ -28636,7 +28774,8 @@
 			"full_few": "Zadanie może być powiązane z maksymalnie {{count}} pozycjami.",
 			"full_many": "Zadanie może być powiązane z maksymalnie {{count}} pozycjami.",
 			"full_other": "Zadanie może być powiązane z maksymalnie {{count}} pozycji.",
-			"error": "Nie udało się zmienić zasobów zadania."
+			"error": "Nie udało się zmienić zasobów zadania.",
+			"noneLinked": "Brak"
 		},
 		"select": {
 			"none": "Brak zasobu"
@@ -28728,9 +28867,16 @@
 				"serviceWork": "Notatki zlecenia serwisowego",
 				"servicePart": "Dodano część do zlecenia serwisowego",
 				"serviceTime": "Zapisano czas w zleceniu serwisowym",
-				"serviceComplete": "Zakończono zlecenie serwisowe"
+				"serviceComplete": "Zakończono zlecenie serwisowe",
+				"stockIssue": "Wydano materiał",
+				"stockReturn": "Zwrócono materiał",
+				"stockMove": "Przesunięto zapas",
+				"stockCount": "Wpisano wynik inwentaryzacji",
+				"stockPick": "Pobrano pozycję",
+				"stockReceipt": "Przyjęto towar"
 			},
-			"sendAnyway": "Wyślij mimo to"
+			"sendAnyway": "Wyślij mimo to",
+			"stockConflict": "Zapas zmienił się po zapisaniu. Sprawdź, co jest teraz na stanie, a potem wyślij ponownie albo odrzuć."
 		},
 		"taskChanges": {
 			"title": "Czeka na tym urządzeniu"
@@ -28898,10 +29044,13 @@
 			"turnOff": "Wyłącz",
 			"inUse": "Tego modułu nie można teraz wyłączyć",
 			"readOnly": "Tylko administratorzy obszaru roboczego mogą to zmieniać.",
-			"requiredBy": "Najpierw wyłącz: {{apps}} — wymaga tego modułu.",
 			"switchFailed": "Nie udało się przełączyć modułu. Spróbuj ponownie.",
 			"turnedOff": "Moduł wyłączony",
-			"turnedOn": "Moduł włączony"
+			"turnedOn": "Moduł włączony",
+			"requiredBy_one": "Najpierw wyłącz: {{apps}} — wymaga tego modułu.",
+			"requiredBy_few": "Najpierw wyłącz: {{apps}} — wymagają tego modułu.",
+			"requiredBy_many": "Najpierw wyłącz: {{apps}} — wymagają tego modułu.",
+			"requiredBy_other": "Najpierw wyłącz: {{apps}} — wymagają tego modułu."
 		},
 		"sites": {
 			"add": "Dodaj zakład",
@@ -29374,7 +29523,8 @@
 			"label": "Sekcje kosztów",
 			"settings": "Ustawienia",
 			"variance": "Różnica cen",
-			"valuation": "Wycena"
+			"valuation": "Wycena",
+			"billing": "Fakturowanie"
 		},
 		"task": {
 			"aria": "Koszt: {{total}}",
@@ -29419,7 +29569,11 @@
 			"noRate": "Brak kursu",
 			"emptyTitle": "Brak różnic cen",
 			"emptyDescription": "Zatwierdzone faktury z tego okresu wystawiono po cenach przyjęcia.",
-			"truncated": "Widać pierwsze 500 pozycji."
+			"truncated": "Widać pierwsze 500 pozycji.",
+			"inStock": "Na zapasie, który nadal jest na stanie",
+			"used": "Na zapasie już zużytym",
+			"splitHint": "Jednostki nadal na stanie są wyliczane z ich warstw FIFO, a w przeciwnym razie z bieżącego stanu (najnowszy zapas liczy się jako nadal obecny). Pozycje bez indeksu liczą się jako zużyte.",
+			"splitOf": "{{inStock}} na stanie · {{used}} zużyte"
 		},
 		"method": {
 			"average": "Średni koszt",
@@ -29470,6 +29624,70 @@
 			"category": "Finanse",
 			"settingsChanged": "Zmieniono ustawienia wartości zapasu i budżetów",
 			"taxCodesChanged": "Zmieniono kod podatkowy"
+		},
+		"receipt": {
+			"title": "Paragon",
+			"files": "Pliki paragonów",
+			"label": "Paragon (opcjonalnie)",
+			"hint": "Zdjęcie paragonu lub PDF. Zatwierdzający zobaczą go razem z wnioskiem.",
+			"wrongType": "Paragon musi być zdjęciem lub plikiem PDF.",
+			"uploadFailed": "Wydatek został zgłoszony, ale paragon się nie przesłał. Dodaj go z listy.",
+			"open": "Paragon: {{description}}",
+			"button_one": "Paragon",
+			"button_few": "{{count}} paragony",
+			"button_many": "{{count}} paragonów",
+			"button_other": "{{count}} paragonu",
+			"add": "Dodaj paragon"
+		},
+		"accountCodes": {
+			"title": "Konta księgowe",
+			"description": "Konto w Twoim systemie księgowym, na które trafia każdy rodzaj kosztu. Oba pliki eksportu kosztów zapisują je w ostatniej kolumnie, account_code.",
+			"kinds": {
+				"labour": "Robocizna",
+				"machine": "Czas maszyn",
+				"overhead": "Koszty ogólne",
+				"expense": "Wydatki",
+				"material": "Materiał"
+			},
+			"none": "Brak konta",
+			"pattern": "Litery, cyfry, spacje oraz . _ : / -, zaczynając od litery lub cyfry",
+			"saved": "Zapisano konta księgowe"
+		},
+		"billing": {
+			"intro": "Zamieniaj rozliczalny czas i wydatki na robocze faktury. Wybierz klienta, projekty i daty, sprawdź podgląd, a potem utwórz wersje robocze. Pozycje, które już są na fakturze, są pomijane.",
+			"customer": "Klient",
+			"projects": "Projekty",
+			"noProjects": "Nie ma jeszcze projektów do rozliczenia.",
+			"split": "Faktury",
+			"splitCustomer": "Jedna faktura dla wszystkich projektów",
+			"splitProject": "Osobna faktura dla każdego projektu",
+			"preview": "Podgląd",
+			"previewTitle": "Co zostanie zafakturowane",
+			"total": "Suma przed podatkiem",
+			"rows_one": "({{count}} pozycja)",
+			"rows_few": "({{count}} pozycje)",
+			"rows_many": "({{count}} pozycji)",
+			"rows_other": "({{count}} pozycji)",
+			"draft_one": "Utwórz {{count}} roboczą fakturę",
+			"draft_few": "Utwórz {{count}} robocze faktury",
+			"draft_many": "Utwórz {{count}} roboczych faktur",
+			"draft_other": "Utwórz {{count}} roboczej faktury",
+			"done_one": "Utworzono {{count}} roboczą fakturę",
+			"done_few": "Utworzono {{count}} robocze faktury",
+			"done_many": "Utworzono {{count}} roboczych faktur",
+			"done_other": "Utworzono {{count}} roboczej faktury",
+			"error": "Fakturowanie się nie powiodło. Spróbuj ponownie.",
+			"nothingTitle": "Nie ma czego fakturować",
+			"nothingDescription": "Te projekty nie mają w tym okresie rozliczalnego czasu ani wydatków, których nie ma jeszcze na fakturze.",
+			"madeHint": "Sprawdź te wersje robocze i wyślij je:",
+			"salesOffTitle": "Fakturowanie wymaga aplikacji Sprzedaż",
+			"salesOffDescription": "Włącz Sprzedaż w oknie Dostosuj pasek boczny w sekcji Moduły, aby tworzyć robocze faktury.",
+			"lines": {
+				"time": "{{project}}: czas osoby {{person}}",
+				"timeHours": "{{project}}: czas osoby {{person}}, {{hours}} h",
+				"expense": "{{project}}: {{description}} ({{date}})",
+				"someone": "były członek"
+			}
 		}
 	},
 	"floorOperators": {
@@ -29782,7 +30000,17 @@
 			"takesOffline": "Wyłącza gniazdo robocze z pracy",
 			"weekdays": "W te dni",
 			"nextDueDate": "Następny termin",
-			"nextDueHint": "Zmiana przesuwa harmonogram; kolejne daty liczone są od niej."
+			"nextDueHint": "Zmiana przesuwa harmonogram; kolejne daty liczone są od niej.",
+			"usage": {
+				"label": "Także według użycia",
+				"none": "Tylko według kalendarza",
+				"runHours": "Godziny pracy maszyny",
+				"pieces": "Wyprodukowane sztuki",
+				"everyHours": "Co tyle godzin",
+				"everyPieces": "Co tyle sztuk",
+				"needsEvery": "Podaj, jakie użycie tworzy zlecenie",
+				"hint": "Zlecenie powstaje także wtedy, gdy maszyna gniazda roboczego przepracowała tyle godzin albo zaraportowano tam tyle sztuk dobrych i złomowanych od ostatniego zlecenia. Decyduje to, co nastąpi pierwsze. Wymaga gniazda roboczego lub przypisanego do niego zasobu."
+			}
 		},
 		"plans": {
 			"activeFilter": "Pokaż",
@@ -29836,7 +30064,9 @@
 			"filterAllPlans": "Wszystkie plany",
 			"noMatchTitle": "Brak pasujących planów",
 			"noProcedure": "Nie opisano jeszcze procedury.",
-			"search": "Szukaj planów"
+			"search": "Szukaj planów",
+			"usageHours": "{{used}} z {{every}} godzin pracy",
+			"usagePieces": "{{used}} z {{every}} wyprodukowanych sztuk"
 		},
 		"priority": {
 			"high": "Wysoki",
@@ -30337,7 +30567,69 @@
 				"created": "Dodano narzędzie",
 				"updated": "Edytowano narzędzie",
 				"statusChanged": "Zmieniono status narzędzia",
-				"deleted": "Usunięto narzędzie"
+				"deleted": "Usunięto narzędzie",
+				"lifeReset": "Zresetowano trwałość narzędzia",
+				"lifeOverridden": "Dopuszczono narzędzie ponad limit trwałości"
+			},
+			"life": {
+				"title": "Trwałość narzędzia",
+				"empty": "Nie ustawiono limitu trwałości. Licz użycia, aby prowadzić bieżącą sumę, albo ustaw limit podczas edycji narzędzia.",
+				"state": {
+					"due": "Kończy się trwałość",
+					"spent": "Limit trwałości osiągnięty",
+					"overridden": "Ponad limit trwałości"
+				},
+				"usedOf": "{{used}} z {{limit}} użyć",
+				"usedNoLimit": "Policzone użycia: {{used}}",
+				"remaining_one": "Zostało {{formatted}} użycie",
+				"remaining_few": "Zostały {{formatted}} użycia",
+				"remaining_many": "Zostało {{formatted}} użyć",
+				"remaining_other": "Zostało {{formatted}} użycia",
+				"noticeAt_one": "Powiadomienie przy {{formatted}} użyciu",
+				"noticeAt_few": "Powiadomienie przy {{formatted}} użyciach",
+				"noticeAt_many": "Powiadomienie przy {{formatted}} użyciach",
+				"noticeAt_other": "Powiadomienie przy {{formatted}} użycia",
+				"noLimit": "Brak limitu",
+				"spentHint": "Nie można go wydać, dopóki nie zostanie przeszlifowane lub wymienione i nie zresetuje się jego trwałości albo ktoś nie dopuści go ponad limit.",
+				"overrideReason": "Dopuszczono ponad limit {{when}}: {{reason}}",
+				"count": "Policz użycia",
+				"reset": "Resetuj trwałość",
+				"override": "Dopuść ponad limit",
+				"limit": "Limit trwałości (użycia)",
+				"limitHint": "Opcjonalnie. Przy 90% wysyłane jest powiadomienie, a po osiągnięciu limitu wydawanie zostaje wstrzymane.",
+				"limitInvalid": "Wpisz liczbę całkowitą użyć od 1 do 100 000 000 albo zostaw pole puste.",
+				"entry": {
+					"used_one": "Policzono {{formatted}} użycie",
+					"used_few": "Policzono {{formatted}} użycia",
+					"used_many": "Policzono {{formatted}} użyć",
+					"used_other": "Policzono {{formatted}} użycia",
+					"corrected_one": "Cofnięto {{formatted}} użycie",
+					"corrected_few": "Cofnięto {{formatted}} użycia",
+					"corrected_many": "Cofnięto {{formatted}} użyć",
+					"corrected_other": "Cofnięto {{formatted}} użycia",
+					"reset": "Zresetowano trwałość (było użyć: {{before}})",
+					"override": "Dopuszczono ponad limit",
+					"after": "Po: {{used}}",
+					"fromOrder": "Ze zlecenia {{number}}",
+					"by": "{{when}}, {{name}}"
+				},
+				"countTitle": "Policz użycia: {{name}}",
+				"countDescription": "Dodaj liczbę użyć lub cykli. Sztuki zaraportowane w zleceniu produkcyjnym, do którego narzędzie jest wydane, liczą się same.",
+				"uses": "Użycia",
+				"usesHint": "Liczba ujemna cofa błędne liczenie.",
+				"counted": "Policzono użycia dla {{number}}",
+				"countError": "Nie udało się policzyć użyć.",
+				"resetTitle": "Reset trwałości: {{name}}",
+				"resetDescription": "Po przeszlifowaniu lub wymianie licznik zaczyna od 0. Policzone użycia ({{used}}) zostają w historii.",
+				"resetPlaceholder": "Na przykład: przeszlifowane, nowa płytka",
+				"wasReset": "Zresetowano trwałość {{number}}",
+				"resetError": "Nie udało się zresetować trwałości narzędzia.",
+				"overrideTitle": "Dopuść {{name}} ponad limit",
+				"overrideDescription": "Narzędzie będzie można znów wydawać, dopóki jego trwałość nie zostanie zresetowana. Powód zostaje zapisany w historii i w dzienniku audytu.",
+				"reason": "Powód",
+				"overridden": "{{number}} można wydawać ponad limit",
+				"overrideError": "Nie udało się dopuścić narzędzia ponad limit.",
+				"checkOutSpent": "To narzędzie osiągnęło limit trwałości. Zresetuj trwałość po przeszlifowaniu lub wymianie albo poproś osobę, która edytuje narzędzia, o dopuszczenie go ponad limit."
 			}
 		},
 		"spareParts": {
@@ -30514,7 +30806,10 @@
 			"openVerification": "Działanie weryfikacyjne nie zostało jeszcze wykonane.",
 			"pendingLines": "Każda pozycja materiału wymaga dyspozycji.",
 			"warns": "Po potwierdzeniu możesz mimo to zamknąć.",
-			"reworkOpen": "Wstrzymana partia czeka na przeróbkę. Najpierw oznacz przeróbkę jako wykonaną."
+			"reworkOpen": "Wstrzymana partia czeka na przeróbkę. Najpierw oznacz przeróbkę jako wykonaną.",
+			"stepsOpen": "Postanowione złomowanie lub zwrot nie zostały jeszcze wykonane na zapasie. Najpierw zaksięguj je z pozycji.",
+			"stepsWaiting": "Operacja magazynowa czeka na zatwierdzenie albo zwrot do dostawcy nie został jeszcze wysłany.",
+			"stepsNothingLeft": "Pozycja z decyzją nie ma już zapasu do zaksięgowania. Potwierdź, że materiał został obsłużony w inny sposób."
 		},
 		"containment": {
 			"contained": "Zabezpieczono",
@@ -30545,6 +30840,28 @@
 			"inspectionsDetail": "Niezaliczone: {{failed}} z {{completed}}",
 			"weekOf": "Tydzień od {{date}}",
 			"overdueActions": "Działania po terminie",
+			"from": "Od",
+			"to": "Do",
+			"allTime": "Cały okres",
+			"bySupplier": "Otwarte niezgodności według dostawcy",
+			"periodOpened": "Otwarte w okresie",
+			"periodClosed": "Zamknięte w okresie",
+			"periodSummary": "W tym okresie: otwarte {{opened}}, zamknięte {{closed}}.",
+			"openNowHint": "Wybierz dni, aby liczyć niezgodności otwarte w tych dniach zamiast tych, które są otwarte teraz.",
+			"recent": "Ostatnio otwarte",
+			"recentEmpty": "Nie ma jeszcze niezgodności.",
+			"mine": "Przypisane do mnie",
+			"mineEmpty": "Nie masz przypisanych otwartych niezgodności.",
+			"csv": {
+				"download": "Pobierz CSV",
+				"section": "Sekcja",
+				"label": "Nazwa",
+				"figures": "Liczby"
+			},
+			"periodByType": "Niezgodności otwarte według typu",
+			"periodBySeverity": "Niezgodności otwarte według istotności",
+			"periodBySource": "Niezgodności otwarte według źródła",
+			"periodBySupplier": "Niezgodności otwarte według dostawcy",
 			"uncontained": "Niezabezpieczone"
 		},
 		"disposition": {
@@ -30620,6 +30937,7 @@
 			"temperatureValue": "{{value}} °C",
 			"dueTask": "Zadanie wzorcowania",
 			"files": "Świadectwa i pliki",
+			"type": "Typ",
 			"location": "Lokalizacja",
 			"retiredDescription": "Nie można go używać w inspekcjach. Przywróć go do użytku na jego stronie w Zasobach i lokalizacjach.",
 			"retiredTitle": "Ten przyrząd jest wycofany"
@@ -30751,6 +31069,38 @@
 				"site": "Zakład, z którego wychodzi",
 				"quantity": "Ilość",
 				"returnStart": "Rozpocznij zwrot"
+			},
+			"carryOut": {
+				"scrapTitle": "Złomuj materiał",
+				"scrapDescription": "Zdejmuje {{line}} ze stanu korektą powiązaną z tą niezgodnością.",
+				"scrapSubmit": "Złomuj",
+				"scrapDone": "Złomowano. Decyzja dla pozycji niezgodności została wykonana.",
+				"returnButton": "Zwróć klientowi",
+				"returnTitle": "Zwrot do klienta",
+				"returnDescription": "Odsyła {{line}} klientowi, bez faktury, przesyłką powiązaną z tą niezgodnością.",
+				"returnSubmit": "Odeślij",
+				"returnDone": "Odesłano. Decyzja dla pozycji niezgodności została wykonana.",
+				"from": "Pobierz z",
+				"quantity": "Ilość",
+				"lot": "Partia lub numer seryjny",
+				"customer": "Klient",
+				"tracking": "Numer przesyłki",
+				"nothingLeft": "Tego materiału nie ma już na stanie.",
+				"scrapped": "Złomowano dnia",
+				"scrapWaiting": "Złomowanie czeka na zatwierdzenie:",
+				"returned": "Odesłano dnia",
+				"returnWaiting": "Przesyłka jeszcze niezaksięgowana:",
+				"supplierShipped": "Zwrócono dostawcy dnia",
+				"supplierWaiting": "Zwrot do dostawcy jeszcze niewysłany:"
+			},
+			"split": {
+				"action": "Podziel {{line}}",
+				"title": "Podziel tę pozycję",
+				"quantity": "Ilość do przeniesienia do nowej pozycji",
+				"hint": "Powyżej zera i poniżej {{quantity}}. Każda część dostanie potem własną dyspozycję.",
+				"result": "{{part}} przechodzi do nowej pozycji; w tej pozycji zostaje {{rest}}.",
+				"submit": "Podziel",
+				"done": "Pozycję podzielono"
 			}
 		},
 		"links": {
@@ -30767,13 +31117,21 @@
 			"targetType": "Powiąż z",
 			"title": "Powiązania",
 			"addAction": "Dodaj powiązanie",
-			"addTitle": "Dodaj powiązanie"
+			"addTitle": "Dodaj powiązanie",
+			"recordKind": "Rodzaj",
+			"recordSearch": "Znajdź",
+			"recordSearchPlaceholder": "Numer lub nazwa",
+			"recordResults": "Pasujące rekordy",
+			"recordSearching": "Wyszukiwanie…",
+			"recordNone": "Nie znaleziono niczego tego rodzaju.",
+			"recordHidden": "{{kind}}, którego nie widzisz"
 		},
 		"linkTarget": {
 			"asset": "Zasób",
 			"inspection_run": "Inspekcja",
 			"project": "Projekt",
-			"reference": "Odniesienie"
+			"reference": "Odniesienie",
+			"record": "Rekord"
 		},
 		"noAccess": {
 			"description": "Twoja rola nie obejmuje niezgodności ani przyrządów pomiarowych. Jeśli ich potrzebujesz, poproś administratora obszaru roboczego.",
@@ -30920,7 +31278,14 @@
 			"reworkDone": "oznaczył(a) przeróbkę jako wykonaną",
 			"reworkDoneNamed": "oznaczył(a) przeróbkę {{name}} jako wykonaną",
 			"reworkReopened": "ponownie otworzył(a) przeróbkę",
-			"reworkReopenedNamed": "ponownie otworzył(a) przeróbkę {{name}}"
+			"reworkReopenedNamed": "ponownie otworzył(a) przeróbkę {{name}}",
+			"carriedOut": "Wykonał(a) decyzję na zapasie ({{number}})",
+			"carriedOutNamed": "Wykonał(a) decyzję dotyczącą {{name}} na zapasie ({{number}})",
+			"changeRequestStarted": "Rozpoczął(a) wniosek o zmianę {{number}}",
+			"lineSplit": "podzielił(a) materiał objęty niezgodnością",
+			"lineSplitNamed": "podzielił(a) materiał objęty niezgodnością: {{name}}",
+			"studyAdded": "rozpoczął(-ęła) badanie Gauge R&R",
+			"studyRemoved": "usunął(-ęła) badanie Gauge R&R"
 		},
 		"list": {
 			"clearFilters": "Wyczyść filtry",
@@ -30933,6 +31298,7 @@
 			"decidedBy": "Rozstrzygnięte przez",
 			"disposition": "Dyspozycja",
 			"download": "Pobierz raport (PDF)",
+			"withNote": "Raport z notatką…",
 			"noActions": "Brak działań.",
 			"opened": "Otwarto",
 			"openedBy": "Otwarta przez",
@@ -30955,7 +31321,41 @@
 			"editNamed": "Edytuj: {{name}}",
 			"deleteNamed": "Usuń: {{name}}",
 			"use": "Szablon",
-			"none": "Bez szablonu"
+			"none": "Bez szablonu",
+			"steps": {
+				"actions": "Działania",
+				"actionsHint": "Nowa niezgodność otwiera je jako podzadania, w tej kolejności.",
+				"kind": "Rodzaj działania",
+				"title": "Co zrobić",
+				"dueIn": "Termin po",
+				"days": "dniach (zostaw puste, jeśli bez terminu)",
+				"addAction": "Dodaj działanie",
+				"up": "Przesuń {{name}} w górę",
+				"down": "Przesuń {{name}} w dół",
+				"remove": "Usuń {{name}}",
+				"reviewers": "Zatwierdzający",
+				"reviewersHint": "Są proszeni o zatwierdzenie zadania każdej nowej niezgodności. Pomijana jest osoba, która otwiera niezgodność, oraz każdy, kto nie może zmieniać zadań w jej projekcie.",
+				"search": "Szukaj osób",
+				"position": "Nr {{position}}",
+				"ordered": "Zatwierdzający decydują po kolei, w wybranej kolejności",
+				"actionCount_one": "{{count}} działanie",
+				"actionCount_few": "{{count}} działania",
+				"actionCount_many": "{{count}} działań",
+				"actionCount_other": "{{count}} działania",
+				"reviewerCount_one": "{{count}} zatwierdzający",
+				"reviewerCount_few": "{{count}} zatwierdzających",
+				"reviewerCount_many": "{{count}} zatwierdzających",
+				"reviewerCount_other": "{{count}} zatwierdzającego",
+				"fromTemplate": "Szablon otwiera te działania jako podzadania:",
+				"dueAfter_one": "termin po {{count}} dniu",
+				"dueAfter_few": "termin po {{count}} dniach",
+				"dueAfter_many": "termin po {{count}} dniach",
+				"dueAfter_other": "termin po {{count}} dnia",
+				"reviewersAsked_one": "Szablon prosi {{count}} zatwierdzającego o zatwierdzenie tej niezgodności.",
+				"reviewersAsked_few": "Szablon prosi {{count}} zatwierdzających o zatwierdzenie tej niezgodności.",
+				"reviewersAsked_many": "Szablon prosi {{count}} zatwierdzających o zatwierdzenie tej niezgodności.",
+				"reviewersAsked_other": "Szablon prosi {{count}} zatwierdzającego o zatwierdzenie tej niezgodności."
+			}
 		},
 		"inspection": {
 			"view": "Pokaż",
@@ -31074,7 +31474,6 @@
 			},
 			"fields": {
 				"name": "Nazwa",
-				"description": "Opis",
 				"usage": "Etap",
 				"item": "Indeks",
 				"itemOptional": "Indeks (opcjonalnie)",
@@ -31121,7 +31520,9 @@
 				"choices": "Charakterystyka z wyborem wymaga opcji i co najmniej jednej opcji akceptowanej.",
 				"frequency": "Podaj, co ile partii (2 lub więcej).",
 				"count": "Pobierz co najmniej jedną sztukę.",
-				"percent": "Procent musi być większy od 0 i nie większy niż 100."
+				"percent": "Procent musi być większy od 0 i nie większy niż 100.",
+				"parameterName": "Każdy parametr musi mieć nazwę.",
+				"parameterNames": "Każdy parametr musi mieć inną nazwę."
 			},
 			"toast": {
 				"created": "Utworzono plan",
@@ -31131,7 +31532,19 @@
 				"archive": "Zarchiwizowano plan",
 				"deleted": "Usunięto plan"
 			},
-			"deleteDescription": "Wersja robocza i jej sprawdzenia zostaną usunięte dla wszystkich. Tej operacji nie można cofnąć."
+			"deleteDescription": "Wersja robocza i jej sprawdzenia zostaną usunięte dla wszystkich. Tej operacji nie można cofnąć.",
+			"guide": {
+				"instructions": "Instrukcje",
+				"instructionsHint": "Dla inspektora. Działa Markdown: nagłówki, listy, pogrubienie, tabele i linki.",
+				"parameters": "Parametry",
+				"parametersHint": "Stałe ustawienia, z którymi przebiega inspekcja, np. program WMP lub temperatura badania.",
+				"namePlaceholder": "Nazwa",
+				"valuePlaceholder": "Wartość",
+				"parameterName": "Nazwa parametru {{n}}",
+				"parameterValue": "Wartość parametru {{n}}",
+				"removeParameter": "Usuń parametr {{n}}",
+				"addParameter": "Dodaj parametr"
+			}
 		},
 		"lots": {
 			"back": "Inspekcje",
@@ -31292,7 +31705,37 @@
 				"approved": "zatwierdził(a) decyzję",
 				"sentBack": "odesłał(a) partię w celu uzupełnienia odczytów",
 				"cancelled": "anulował(a) partię",
-				"issueOpened": "otworzył(a) raport niezgodności"
+				"issueOpened": "otworzył(a) raport niezgodności",
+				"sampleLabelled": "nazwał(a) próbkę {{sample}}: {{label}}",
+				"sampleUnlabelled": "wyczyścił(a) etykietę próbki {{sample}}"
+			},
+			"partial": {
+				"toggle": "Przyjmij tylko część partii",
+				"accepted": "Przyjęta ilość",
+				"hint": "Wpisz więcej niż 0 i mniej niż wielkość partii ({{size}}).",
+				"rest": "{{rejected}} z {{size}} zostanie odrzucone.",
+				"needsNote": "Dodaj notatkę wyjaśniającą, dlaczego reszta jest odrzucona.",
+				"accept": "Przyjmij część",
+				"outcome": "Przyjęto {{accepted}} z {{size}}, odrzucono {{rejected}}"
+			},
+			"passAll": {
+				"action_one": "Ustaw OK w {{count}} pustej komórce",
+				"action_few": "Ustaw OK w {{count}} pustych komórkach",
+				"action_many": "Ustaw OK w {{count}} pustych komórkach",
+				"action_other": "Ustaw OK w {{count}} pustej komórki",
+				"hint": "Ustawia OK w każdej komórce OK/błąd, która nie ma jeszcze wyniku. Nic nie zostanie zapisane, dopóki nie wybierzesz Zapisz odczyty.",
+				"done_one": "Ustawiono OK w {{count}} komórce. Zapisz odczyty, aby to zachować.",
+				"done_few": "Ustawiono OK w {{count}} komórkach. Zapisz odczyty, aby to zachować.",
+				"done_many": "Ustawiono OK w {{count}} komórkach. Zapisz odczyty, aby to zachować.",
+				"done_other": "Ustawiono OK w {{count}} komórki. Zapisz odczyty, aby to zachować."
+			},
+			"scan": {
+				"title": "Zeskanuj próbkę",
+				"label": "Zeskanuj sztukę",
+				"placeholder": "Numer seryjny lub etykieta",
+				"submit": "Dodaj próbkę",
+				"again": "{{label}} jest już próbką {{sample}}.",
+				"pieceLabel": "Sztuka:"
 			}
 		},
 		"scar": {
@@ -31535,13 +31978,50 @@
 				"revisionEffective": "wprowadził(a) rewizję w życie",
 				"revisionDeleted": "usunął(-ęła) roboczą rewizję",
 				"retired": "wycofał(a) ten dokument",
-				"readersChanged": "zmienił(a) czytelników"
+				"readersChanged": "zmienił(a) czytelników",
+				"periodicReview": "zapisał(a) przegląd okresowy",
+				"copied": "utworzył(a) ten dokument jako kopię {{number}}"
 			},
 			"ownRevision": "Ta rewizja została rozpoczęta, zmieniona lub wysłana do przeglądu przez Ciebie, więc musi ją zatwierdzić ktoś inny.",
 			"audit": {
 				"target": "Dokument nadzorowany"
 			},
-			"formerReader": "Nie musi już tego czytać"
+			"formerReader": "Nie musi już tego czytać",
+			"review": {
+				"interval": "Przegląd okresowy",
+				"none": "Brak",
+				"every_one": "Co miesiąc",
+				"every_few": "Co {{count}} miesiące",
+				"every_many": "Co {{count}} miesięcy",
+				"every_other": "Co {{count}} miesiąca",
+				"next": "Następny przegląd",
+				"last": "Ostatni przegląd",
+				"lastBy": "{{date}}, {{name}}",
+				"dueBadge": "Wymaga przeglądu",
+				"filter": "Wymaga przeglądu",
+				"dueTitle": "Czas na przegląd okresowy",
+				"dueDescription": "Termin przeglądu tego dokumentu minął {{date}}. Sprawdź, czy obowiązująca rewizja jest nadal poprawna. Jeśli wymaga zmian, rozpocznij nową rewizję; jeśli nie, zapisz przegląd.",
+				"action": "Zapisz przegląd",
+				"dialogTitle": "Przegląd {{number}}",
+				"dialogDescription": "Potwierdź, że rewizja {{revision}} jest nadal poprawna. Następny przegląd wypadnie jeden interwał od dziś.",
+				"note": "Co sprawdzono (opcjonalnie)",
+				"submit": "Zapisz przegląd",
+				"saved": "Zapisano przegląd"
+			},
+			"copy": {
+				"action": "Kopiuj dokument",
+				"title": "Kopiuj ten dokument",
+				"description": "Kopia to nowy szkic z własnym numerem, tym samym rodzajem i interwałem przeglądu, a Ty jesteś jej właścicielem. Rewizje, czytelnicy i powiązania zostają przy tym dokumencie.",
+				"defaultTitle": "{{title}} (kopia)",
+				"ownPage": "Utwórz osobną stronę dla kopii",
+				"ownPageHint": "Obok powstanie kopia strony {{page}}, więc obie treści będą mogły zmieniać się niezależnie.",
+				"samePageHint": "Kopia korzysta z tej samej strony co ten dokument, dopóki nie wybierzesz innej.",
+				"fileHint": "Plik z treścią nie jest kopiowany. Dodaj go do kopii i użyj jako treści.",
+				"noTextHint": "Kopia nie ma na początku treści. Wybierz dla niej stronę po utworzeniu.",
+				"submit": "Utwórz kopię",
+				"done": "Utworzono {{number}}",
+				"error": "Nie udało się skopiować dokumentu."
+			}
 		},
 		"risks": {
 			"search": "Szukaj ryzyk",
@@ -31552,7 +32032,8 @@
 				"active": "Niezamknięte",
 				"overdue": "Przegląd po terminie",
 				"allStatuses": "Wszystkie stany",
-				"allBands": "Wszystkie poziomy"
+				"allBands": "Wszystkie poziomy",
+				"allTypes": "Wszystkie typy"
 			},
 			"new": "Nowe ryzyko",
 			"create": "Utwórz ryzyko",
@@ -31564,7 +32045,9 @@
 				"severity": "Skutek",
 				"status": "Stan",
 				"reviewDate": "Data przeglądu",
-				"about": "Dotyczy"
+				"about": "Dotyczy",
+				"type": "Typ",
+				"benefit": "Korzyść"
 			},
 			"statuses": {
 				"open": "Otwarte",
@@ -31611,6 +32094,18 @@
 			"deleteDescription": "Ryzyko zostanie usunięte. Jego zadania pozostaną. Tej operacji nie można cofnąć.",
 			"audit": {
 				"target": "Ryzyko"
+			},
+			"typeFilter": "Typ",
+			"types": {
+				"risk": "Ryzyko",
+				"opportunity": "Szansa"
+			},
+			"benefits": {
+				"one": "Niewielka",
+				"two": "Mała",
+				"three": "Umiarkowana",
+				"four": "Duża",
+				"five": "Bardzo duża"
 			}
 		},
 		"fmea": {
@@ -32062,6 +32557,197 @@
 				"addedToPlan": "dodał(a) baloniki do {{plan}}",
 				"planUndone": "wycofał(a) baloniki z {{plan}}"
 			}
+		},
+		"changeRequests": {
+			"title": "Wnioski o zmianę",
+			"start": "Rozpocznij wniosek o zmianę",
+			"empty": "Z tej niezgodności nie rozpoczęto żadnego wniosku o zmianę.",
+			"dialogTitle": "Rozpocznij wniosek o zmianę",
+			"dialogDescription": "Tworzy wniosek o zmianę w wersji roboczej. Jest powiązany z tą niezgodnością w obie strony.",
+			"titleLabel": "Tytuł",
+			"reason": "Dlaczego zmiana jest potrzebna",
+			"items": "Indeksy do zmiany",
+			"itemsHint": "Indeksy z pozycji tej niezgodności. Każdy zostanie dodany jako zmiana rewizji.",
+			"submit": "Rozpocznij wniosek o zmianę",
+			"started": "Rozpoczęto {{number}}"
+		},
+		"recordType": {
+			"work_order": "Zlecenie produkcyjne",
+			"work_order_operation": "Operacja",
+			"purchase_order": "Zamówienie zakupu",
+			"sales_order": "Zamówienie sprzedaży",
+			"inventory_document": "Dokument magazynowy",
+			"customer": "Klient",
+			"supplier": "Dostawca",
+			"supplier_return": "Zwrot do dostawcy",
+			"service_return": "Zwrot od klienta",
+			"item": "Indeks",
+			"inventory_lot": "Partia lub numer seryjny"
+		},
+		"recordNcrs": {
+			"title": "Niezgodności",
+			"empty": "Żadna niezgodność nie wskazuje tego rekordu.",
+			"open": "Otwórz niezgodność"
+		},
+		"gaugePdf": {
+			"title": "Podsumowanie kalibracji",
+			"download": "Podsumowanie kalibracji (PDF)",
+			"intervalDays_one": "{{count}} dzień",
+			"intervalDays_few": "{{count}} dni",
+			"intervalDays_many": "{{count}} dni",
+			"intervalDays_other": "{{count}} dnia",
+			"performedBy": "Kalibrację wykonał(a)",
+			"conditions": "Warunki"
+		},
+		"recordRisks": {
+			"title": "Ryzyka",
+			"add": "Dodaj ryzyko",
+			"empty": "Brak otwartych ryzyk.",
+			"reviewOverdue": "Przegląd po terminie",
+			"topRpn": "Najwyższy RPN {{rpn}}",
+			"fmeaEmpty": "Nie ma jeszcze rodzajów wad"
+		},
+		"calibrations": {
+			"show": "Pokaż",
+			"title": "Zapisy kalibracji",
+			"search": "Szukaj zapisów kalibracji",
+			"allResults": "Wszystkie wyniki",
+			"from": "Od",
+			"to": "Do",
+			"emptyTitle": "Nie zapisano jeszcze kalibracji",
+			"emptyFilteredTitle": "Brak pasujących zapisów kalibracji",
+			"emptyDescription": "Tutaj pojawiają się kalibracje zapisane dla dowolnego przyrządu pomiarowego, od najnowszych."
+		},
+		"msa": {
+			"title": "Badania Gauge R&R",
+			"empty": "Nie ma jeszcze badania Gauge R&R. Badanie pokazuje, jaka część mierzonej zmienności pochodzi od przyrządu i osób, które go używają.",
+			"newStudy": "Nowe badanie",
+			"newTitle": "Nowe badanie Gauge R&R",
+			"newDescription": "Każdy operator mierzy każdą część tyle samo razy, w losowej kolejności i bez wglądu we wcześniejsze odczyty.",
+			"editSetup": "Edytuj ustawienia",
+			"editTitle": "Edytuj ustawienia badania",
+			"editDescription": "Zmniejszenie liczby operatorów, części lub powtórzeń usuwa odczyty, które już nie pasują.",
+			"name": "Nazwa",
+			"namePlaceholder": "Na przykład: badanie roczne 2026",
+			"methodLabel": "Metoda",
+			"method": {
+				"anova": "ANOVA",
+				"average_range": "Średnia i rozstęp"
+			},
+			"methodHint": {
+				"anova": "Działa dla każdej wielkości i pokazuje interakcję operatora z częścią.",
+				"average_range": "Metoda ręczna: 2 lub 3 operatorów, 2 lub 3 powtórzenia i od 2 do 10 części."
+			},
+			"averageRangeSize": "Metoda średniej i rozstępu obejmuje 2 lub 3 operatorów, 2 lub 3 powtórzenia i od 2 do 10 części. Dla takiej wielkości wybierz ANOVA.",
+			"studiedOn": "Dzień",
+			"operators": "Operatorzy",
+			"operatorsHint": "Kto mierzy. Każdy musi mieć inną nazwę.",
+			"operatorsDuplicate": "Każdy operator musi mieć inną nazwę.",
+			"operatorPlaceholder": "Operator {{n}}",
+			"addOperator": "Dodaj operatora",
+			"removeOperator": "Usuń {{name}}",
+			"parts": "Części",
+			"trials": "Powtórzenia",
+			"size": "Wielkość",
+			"sizeValue": "{{operators}} × {{parts}} × {{trials}}",
+			"sizeLong": "Operatorzy: {{operators}}, części: {{parts}}, powtórzenia: {{trials}}",
+			"unit": "Jednostka",
+			"tolerance": "Tolerancja",
+			"toleranceHint": "Opcjonalnie. Całe pole tolerancji, górna granica minus dolna; daje % tolerancji.",
+			"note": "Uwaga",
+			"start": "Rozpocznij badanie",
+			"started": "Rozpoczęto badanie",
+			"saved": "Zapisano badanie",
+			"saveError": "Nie udało się zapisać badania.",
+			"delete": "Usuń badanie",
+			"deleteDescription": "Jego odczyty i wyniki zostaną usunięte. Przyrząd i jego wzorcowania pozostaną.",
+			"deleted": "Usunięto badanie",
+			"deleteError": "Nie udało się usunąć badania.",
+			"back": "Wróć do przyrządu",
+			"missingTitle": "Nie znaleziono badania",
+			"missingDescription": "Mogło zostać usunięte albo należy do innego przyrządu.",
+			"loadError": "Nie udało się wczytać badań.",
+			"readings": "Odczyty",
+			"readingsHint": "Enter przechodzi do następnej części, Ctrl+Enter zapisuje. Wyniki pojawią się po wpisaniu wszystkich odczytów.",
+			"filled": "{{filled}} z {{total}} odczytów",
+			"part": "Część",
+			"partN": "Część {{n}}",
+			"trialN": "Powtórzenie {{n}}",
+			"readingLabel": "{{operator}}, część {{part}}, powtórzenie {{trial}}",
+			"saveReadings": "Zapisz odczyty",
+			"readingsSaved": "Zapisano odczyty",
+			"unsaved": "Niezapisane zmiany",
+			"results": "Wyniki",
+			"resultsPending": "Wyniki pojawią się po wpisaniu wszystkich odczytów ({{total}}).",
+			"source": "Źródło",
+			"sd": "Odch. std.",
+			"percentStudy": "% zm. badania",
+			"percentTolerance": "% tolerancji",
+			"contribution": "% udziału",
+			"component": {
+				"repeatability": "Powtarzalność (EV)",
+				"reproducibility": "Odtwarzalność (AV)",
+				"interaction": "Operator × część",
+				"grr": "Gauge R&R",
+				"partVariation": "Zmienność części",
+				"totalVariation": "Zmienność całkowita"
+			},
+			"grr": "%GRR",
+			"grrOfTolerance": "Gauge R&R wynosi {{percent}}% tolerancji",
+			"grrOfStudy": "Gauge R&R wynosi {{percent}}% zmienności badania",
+			"ndc": "ndc",
+			"ndcLong_one": "{{count}} rozróżnialna kategoria",
+			"ndcLong_few": "{{count}} rozróżnialne kategorie",
+			"ndcLong_many": "{{count}} rozróżnialnych kategorii",
+			"ndcLong_other": "{{count}} rozróżnialnej kategorii",
+			"ndcHint": "Zalecane 5 lub więcej.",
+			"verdictLabel": "Ocena",
+			"verdict": {
+				"acceptable": "Akceptowalny",
+				"marginal": "Graniczny",
+				"unacceptable": "Nieakceptowalny"
+			},
+			"verdictHint": "Poniżej 10% jest akceptowalne. Od 10 do 30% może wystarczyć, zależnie od zastosowania przyrządu. Powyżej 30% potrzebny jest lepszy przyrząd lub metoda.",
+			"noVerdict": "Wszystkie odczyty są takie same, więc nie ma czego porównywać.",
+			"byOperator": "Według operatora",
+			"operator": "Operator",
+			"average": "Średnia",
+			"averageRange": "Średni rozstęp",
+			"anova": "Tabela ANOVA",
+			"anovaSource": {
+				"parts": "Części",
+				"operators": "Operatorzy",
+				"interaction": "Operator × część",
+				"repeatability": "Powtarzalność",
+				"total": "Razem"
+			},
+			"df": "St. swob.",
+			"ss": "Suma kw.",
+			"ms": "Śr. kw.",
+			"f": "F",
+			"p": "p",
+			"pooled": "Interakcja operatora z częścią nie jest istotna (p powyżej 0,05), więc zostaje włączona do powtarzalności.",
+			"notPooled": "Interakcja operatora z częścią jest istotna (p nie większe niż 0,05) i wlicza się do odtwarzalności.",
+			"updatedBy": "Zaktualizowano {{when}}, {{name}}",
+			"properties": "Właściwości",
+			"save": "Zapisz",
+			"deleteTitle": "Usunąć {{name}}?",
+			"retry": "Spróbuj ponownie"
+		},
+		"gaugeTypes": {
+			"title": "Typy przyrządów",
+			"description": "Rodzaje przyrządów, na przykład suwmiarka, mikrometr lub WMP. Każdy przyrząd może mieć jeden typ, a plany inspekcji podpowiadają typy dla charakterystyk. Zarchiwizowane typy pozostają przy swoich przyrządach.",
+			"empty": "Nie ma jeszcze typów przyrządów.",
+			"name": "Nazwa typu przyrządu",
+			"namePlaceholder": "Nowy typ przyrządu",
+			"add": "Dodaj typ przyrządu",
+			"used_one": "{{count}} przyrząd",
+			"used_few": "{{count}} przyrządy",
+			"used_many": "{{count}} przyrządów",
+			"used_other": "{{count}} przyrządu",
+			"none": "Bez typu",
+			"filter": "Typ",
+			"all": "Wszystkie typy"
 		}
 	},
 	"records": {
@@ -32092,6 +32778,7 @@
 				"created": "utworzył(a) ten rekord",
 				"deleted": "usunął(-ęła) ten rekord",
 				"other": "zarejestrował(a) „{{action}}”",
+				"documentEmailed": "wysłał(a) e-mailem {{file}} do {{to}}",
 				"statusChanged": "zmienił(a) stan z {{from}} na {{to}}",
 				"taskLinked": "powiązał(a) zadanie {{task}}",
 				"taskUnlinked": "odłączył(a) zadanie {{task}}",
@@ -32100,7 +32787,24 @@
 				"fileAdded": "dodał(a) plik {{file}}",
 				"fileRemoved": "usunął(-ęła) plik {{file}}",
 				"fileHidden": "zmienił(a) plik, którego nie możesz otworzyć",
-				"fileUpdated": "zmienił(a) szczegóły pliku {{file}}"
+				"fileUpdated": "zmienił(a) szczegóły pliku {{file}}",
+				"linkCreated": "utworzył(a) link do udostępniania",
+				"linkCreatedFor": "utworzył(a) link do udostępniania dla {{recipient}}",
+				"fieldsUpdated": "zmienił(a) pola niestandardowe",
+				"tagsUpdated": "ustawił(a) tagi: {{tags}}",
+				"tagsCleared": "usunął(-ęła) wszystkie tagi",
+				"linkRevoked_one": "wyłączył(a) link do udostępniania",
+				"linkRevoked_few": "wyłączył(a) {{count}} linki do udostępniania",
+				"linkRevoked_many": "wyłączył(a) {{count}} linków do udostępniania",
+				"linkRevoked_other": "wyłączył(a) {{count}} linku do udostępniania"
+			},
+			"csv": {
+				"download": "Pobierz CSV",
+				"when": "Kiedy",
+				"who": "Kto",
+				"what": "Co",
+				"details": "Zmiany",
+				"failed": "Nie udało się pobrać historii"
 			},
 			"empty": "Nic się jeszcze nie wydarzyło",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -32163,7 +32867,14 @@
 				"inspection_plan": "Plany inspekcji",
 				"inspection_lot": "Partie inspekcyjne",
 				"service_contract": "Umowy serwisowe",
-				"drawing": "Rysunki z balonikami"
+				"drawing": "Rysunki z balonikami",
+				"controlled_document": "Dokumenty nadzorowane",
+				"supplier_bill": "Faktury dostawców",
+				"risk": "Ryzyka",
+				"fmea": "FMEA",
+				"supplier_car": "Żądania działań korygujących u dostawców",
+				"supplier_return": "Zwroty do dostawców",
+				"tool": "Narzędzia"
 			},
 			"suffix": "Sufiks",
 			"title": "Numeracja",
@@ -32295,6 +33006,108 @@
 		"webhookFamily": {
 			"label": "Rekordy aplikacji",
 			"description": "Powiązane zadania, dodane pliki i komentarze w dowolnym rekordzie aplikacji. Tylko identyfikatory."
+		},
+		"email": {
+			"greeting": "Dzień dobry {{name}},",
+			"greetingNoName": "Dzień dobry,",
+			"cc": "DW",
+			"ccHint": "Otrzymają kopię i zobaczą, kto jeszcze ją dostał. Oddzielaj adresy przecinkami.",
+			"title": "Wyślij e-mailem: {{document}}",
+			"description": "Dokument zostanie dołączony do tego e-maila jako PDF. Odpowiedzi trafią do Ciebie.",
+			"action": "Wyślij e-mailem do klienta",
+			"to": "Do",
+			"toHint": "Kilka adresów: oddziel je przecinkami.",
+			"language": "Język",
+			"subject": "Temat",
+			"message": "Wiadomość",
+			"submit": "Wyślij",
+			"lastSent": "Ostatnio wysłano do {{to}}, {{date}}",
+			"offTitle": "Ten serwer nie może wysyłać e-maili",
+			"offDescription": "Pobierz PDF i wyślij go samodzielnie albo poproś administratora o skonfigurowanie poczty.",
+			"sent": "Wysłano do {{to}}",
+			"error": "E-mail nie został wysłany. Spróbuj ponownie za chwilę.",
+			"recentlySent": "Przed chwilą wysłano to do {{to}}."
+		},
+		"listTools": {
+			"views": "Widoki",
+			"columns": "Kolumny",
+			"columnsShown": "Pokazuj kolumny",
+			"showAllColumns": "Pokaż wszystkie kolumny",
+			"loading": "Wczytywanie widoków…",
+			"loadFailed": "Nie udało się wczytać widoków. Spróbuj ponownie.",
+			"noViews": "Nie ma jeszcze zapisanych widoków. Ustaw filtry, a potem zapisz je jako widok.",
+			"myViews": "Moje widoki",
+			"sharedViews": "Udostępnione wszystkim",
+			"saveView": "Zapisz jako widok…",
+			"updateView": "Zapisz bieżące filtry w tym widoku",
+			"renameView": "Zmień nazwę widoku…",
+			"shareView": "Udostępnij wszystkim",
+			"unshareView": "Przestań udostępniać",
+			"deleteView": "Usuń widok",
+			"saveTitle": "Zapisz widok",
+			"saveDescription": "Zachowuje filtry, sortowanie i kolumny tej listy pod nazwą, aby można było wrócić do nich jednym kliknięciem.",
+			"renameTitle": "Zmień nazwę widoku",
+			"viewName": "Nazwa",
+			"shareWithWorkspace": "Udostępnij wszystkim, którzy mogą otworzyć tę listę",
+			"save": "Zapisz",
+			"cancel": "Anuluj",
+			"close": "Zamknij",
+			"saved": "Zapisano widok „{{name}}”",
+			"updated": "Zaktualizowano widok „{{name}}”",
+			"saveFailed": "Nie udało się zapisać widoku. Spróbuj ponownie.",
+			"deleteDescription": "Usuwane są tylko zapisane filtry; żadne rekordy się nie zmieniają.",
+			"deleteSharedDescription": "Wszyscy stracą ten udostępniony widok. Usuwane są tylko zapisane filtry; żadne rekordy się nie zmieniają.",
+			"selectAll": "Zaznacz wszystkie widoczne",
+			"selected_one": "Zaznaczono {{count}}",
+			"selected_few": "Zaznaczono {{count}}",
+			"selected_many": "Zaznaczono {{count}}",
+			"selected_other": "Zaznaczono {{count}}",
+			"shown_one": "Widoczne: {{count}}",
+			"shown_few": "Widoczne: {{count}}",
+			"shown_many": "Widoczne: {{count}}",
+			"shown_other": "Widoczne: {{count}}",
+			"clearSelection": "Wyczyść zaznaczenie",
+			"changeField": "Zmień pole",
+			"bulkTitle": "Zmień pole",
+			"bulkDescription_one": "Ustawia jedno pole w {{count}} wybranym wierszu. Zmieni się tylko, jeśli możesz go zmieniać.",
+			"bulkDescription_few": "Ustawia jedno pole w {{count}} wybranych wierszach. Każdy wiersz zmieni się tylko, jeśli możesz go zmieniać.",
+			"bulkDescription_many": "Ustawia jedno pole w {{count}} wybranych wierszach. Każdy wiersz zmieni się tylko, jeśli możesz go zmieniać.",
+			"bulkDescription_other": "Ustawia jedno pole w {{count}} wybranego wiersza. Każdy wiersz zmieni się tylko, jeśli możesz go zmieniać.",
+			"bulkField": "Pole",
+			"bulkValue": "Nowa wartość",
+			"bulkClear": "Puste",
+			"bulkChoose": "Wybierz…",
+			"bulkClearHint": "Zostawia pole puste w każdym wybranym wierszu.",
+			"bulkApply_one": "Zmień {{count}} wiersz",
+			"bulkApply_few": "Zmień {{count}} wiersze",
+			"bulkApply_many": "Zmień {{count}} wierszy",
+			"bulkApply_other": "Zmień {{count}} wiersza",
+			"bulkDone_one": "Zmieniono {{count}} wiersz",
+			"bulkDone_few": "Zmieniono {{count}} wiersze",
+			"bulkDone_many": "Zmieniono {{count}} wierszy",
+			"bulkDone_other": "Zmieniono {{count}} wiersza",
+			"bulkFailed": "Nic się nie zmieniło. Spróbuj ponownie.",
+			"bulkResultTitle": "Niektóre wiersze się nie zmieniły",
+			"bulkResult": "Zmienione: {{updated}}, niezmienione: {{failed}}. Poniższe wiersze zachowały swoją wartość:",
+			"bulkNotChanged": "Niezmienione wiersze",
+			"selectRow": "Zaznacz {{name}}",
+			"col": {
+				"due": "Termin",
+				"lines": "Pozycje",
+				"total": "Suma",
+				"status": "Stan",
+				"owner": "Właściciel",
+				"updated": "Zaktualizowano",
+				"details": "Szczegóły",
+				"category": "Kategoria",
+				"picture": "Zdjęcie",
+				"flags": "Oznaczenia",
+				"items": "Indeksy",
+				"approval": "Zatwierdzenie",
+				"kind": "Rodzaj",
+				"revision": "Rewizja",
+				"readers": "Czytelnicy"
+			}
 		}
 	},
 	"approvalPolicies": {
@@ -32345,6 +33158,8 @@
 			"save": "Zapisz zmiany",
 			"saved": "Zasada zapisana",
 			"saveError": "Nie udało się zapisać zasady.",
+			"groups": "Grupy",
+			"groupsHint": "Każdy w tych grupach jest pytany po osobach wymienionych powyżej. Może zatwierdzić dowolna z nich; nikt nie zatwierdza własnego rekordu.",
 			"searchPeople": "Szukaj osób"
 		},
 		"loadError": "Nie udało się wczytać zasad zatwierdzania.",
@@ -32355,7 +33170,7 @@
 		"pageTitle": "Zasady zatwierdzania",
 		"recordTypeDescriptions": {
 			"change_request": "Prośba jest wysyłana, gdy wniosek o zmianę trafia do przeglądu. Bez zgody zatwierdzających nie można go zatwierdzić, a więc i zwolnić.",
-			"purchase_order": "Prośba jest wysyłana, gdy zamówienie trafia do zatwierdzenia. Bez zgody zatwierdzających nie można go zwolnić. Kwoty liczą się w walucie Twojego obszaru roboczego.",
+			"purchase_order": "Prośba jest wysyłana, gdy zamówienie trafia do zatwierdzenia. Bez zgody zatwierdzających nie można go zwolnić. Kwoty są porównywane z sumą zamówienia w jego własnej walucie; zasada z walutą obejmuje tylko zamówienia w tej walucie.",
 			"supplier": "Prośba jest wysyłana, gdy dostawca trafia do zatwierdzenia. Gdy ta opcja jest włączona, nikt nie zatwierdza dostawców ręcznie."
 		},
 		"recordTypes": {
@@ -32383,6 +33198,7 @@
 			"removedApprovers_one": "{{count}} wskazana osoba zatwierdzająca opuściła obszar roboczy",
 			"removedApprovers_other": "{{count}} wskazanej osoby zatwierdzającej opuściło obszar roboczy",
 			"toggled": "Zasada zaktualizowana",
+			"group": "Grupa:",
 			"turnOff": "Wyłącz",
 			"turnOn": "Włącz"
 		},
@@ -32578,6 +33394,25 @@
 				"inspection": "Na liście kontrolnej inspekcji",
 				"task": "W zadaniu",
 				"tool": "Używany jako narzędzie"
+			},
+			"open": {
+				"title": "Otwarta praca",
+				"none": "Brak otwartych zamówień i zapasu.",
+				"stock": "Zapas na stanie: {{quantity}}",
+				"workOrders": "Zlecenia produkcyjne",
+				"purchaseLines": "Pozycje zamówień zakupu",
+				"salesLines": "Pozycje zamówień sprzedaży",
+				"makes": "Wytwarza",
+				"uses": "Zużywa",
+				"toReceive": "Jeszcze do wyprodukowania: {{quantity}}",
+				"toIssue": "Jeszcze do wydania: {{quantity}}",
+				"toCome": "Jeszcze do przyjęcia: {{quantity}}",
+				"toShip": "Jeszcze do wysłania: {{quantity}}",
+				"due": "termin {{day}}",
+				"more_one": "{{count}} więcej niewyświetlone",
+				"more_few": "{{count}} więcej niewyświetlone",
+				"more_many": "{{count}} więcej niewyświetlonych",
+				"more_other": "{{count}} więcej niewyświetlonych"
 			},
 			"unused": "Nigdzie jeszcze nieużywany."
 		},
@@ -32778,6 +33613,9 @@
 			"lots": "Partie",
 			"production": "Produkcja",
 			"people": "Ludzie",
+			"planning": "Planowanie",
+			"training": "Szkolenia",
+			"configurator": "Konfigurator",
 			"sales": "Sprzedaż",
 			"scheduling": "Harmonogramowanie",
 			"service": "Serwis"
@@ -33033,6 +33871,42 @@
 			"needBy": {
 				"definition": "Dzień, w którym krok musi się zakończyć, aby następny mógł zacząć się na czas.",
 				"term": "Wymagany termin"
+			},
+			"plannedOrder": {
+				"term": "Zlecenie planowane",
+				"definition": "Propozycja z przebiegu planowania, aby wyprodukować lub kupić indeks. Staje się prawdziwym zamówieniem lub zleceniem dopiero wtedy, gdy ktoś je utworzy."
+			},
+			"safetyStock": {
+				"term": "Zapas bezpieczeństwa",
+				"definition": "Zapas trzymany na niespodzianki. Planowanie proponuje zamówienia tak, aby stan nie spadł poniżej niego."
+			},
+			"timeFence": {
+				"term": "Okres zamrożony",
+				"definition": "Najbliższe dni, w których przebieg planowania nie rusza zleceń planowanych, aby bliski plan pozostał stabilny."
+			},
+			"trainingCourse": {
+				"term": "Kurs",
+				"definition": "Strony do przeczytania i opcjonalny quiz, które uczą jednej rzeczy. Zaliczenie może nadać umiejętność."
+			},
+			"trainingAssignment": {
+				"term": "Przydział",
+				"definition": "Kurs przydzielony osobie, działowi lub wszystkim z daną umiejętnością, z opcjonalnym terminem."
+			},
+			"passMark": {
+				"term": "Próg zaliczenia",
+				"definition": "Odsetek pytań quizu, na które trzeba odpowiedzieć poprawnie, aby zaliczyć kurs."
+			},
+			"configurableItem": {
+				"term": "Indeks konfigurowalny",
+				"definition": "Indeks sprzedawany w wariantach: pytania, na które odpowiada klient, i reguły, które dobierają jego części, operacje i cenę."
+			},
+			"materialProperty": {
+				"term": "Właściwość materiału",
+				"definition": "Surowiec, kształt, gatunek, wykończenie lub wymiar opisujący, z czego zrobiony jest indeks."
+			},
+			"complianceSubstance": {
+				"term": "Substancja",
+				"definition": "Substancja z wykazu według przepisów takich jak RoHS lub REACH, której zawartość indeksy deklarują."
 			},
 			"partialShipment": {
 				"definition": "Wysłanie teraz tylko części zamówienia, a reszty później.",
@@ -33422,6 +34296,8 @@
 		"actions": {
 			"cancel": "Anuluj",
 			"delete": "Usuń",
+			"createChange": "Utwórz wniosek o zmianę",
+			"requestQuote": "Poproś o ofertę",
 			"edit": "Edytuj",
 			"save": "Zapisz"
 		},
@@ -33518,7 +34394,8 @@
 			"methodActivated": "aktywował(a) wersję technologii",
 			"methodCreated": "dodał(a) wersję technologii",
 			"methodDeleted": "usunął(-ęła) roboczą wersję technologii",
-			"stockSettingsChanged": "zmienił(a) planowanie zapasu w zakładzie {{site}}: {{changes}}"
+			"stockSettingsChanged": "zmienił(a) planowanie zapasu w zakładzie {{site}}: {{changes}}",
+			"renumbered": "zmienił(a) numer z {{from}} na {{to}}"
 		},
 		"import": {
 			"check": "Sprawdź plik",
@@ -33733,6 +34610,14 @@
 				"prefer_new": "Przejdź od razu",
 				"stock_only": "Stary indeks tylko z zapasu"
 			},
+			"predecessor": {
+				"action": "Dodaj zastępowany indeks",
+				"title": "Dodaj indeks zastępowany przez ten",
+				"description": "Wybierz starszy indeks, który zastępuje {{number}}. Na stronie starszego indeksu {{number}} pojawi się jako jego następca.",
+				"item": "Zastępowany indeks",
+				"replacesHint": "Indeks, który ma już następcę, otrzyma zamiast niego ten.",
+				"saved": "{{number}} jest teraz zastąpiony przez ten indeks"
+			},
 			"none": "Nic nie zastępuje tego indeksu.",
 			"noSuccessor": "Brak: indeks jest wycofany",
 			"note": "Notatka",
@@ -33895,6 +34780,35 @@
 				"noModel": "Ta wersja nie ma modelu 3D.",
 				"failed": "Jednego z modeli nie udało się wyświetlić, więc nie można ich porównać."
 			}
+		},
+		"quality": {
+			"title": "Jakość",
+			"controlPlan": "Plan kontroli",
+			"plans": "Plany inspekcji",
+			"noPlans": "Ten indeks nie ma jeszcze planu inspekcji.",
+			"planRevision": "Rewizja {{revision}}",
+			"openIssues": "Otwarte niezgodności",
+			"noIssues": "Brak otwartych niezgodności.",
+			"moreIssues": "Więcej otwartych niezgodności jest w module Jakość."
+		},
+		"quoteRequest": {
+			"title": "Poproś o ofertę",
+			"description": "Zapytanie ofertowe z tym indeksem. Następnie je sprawdzasz i wysyłasz do dostawców.",
+			"defaultTitle": "Oferta na {{number}} {{name}}",
+			"quantity": "Ilość ({{unit}})",
+			"askSuppliers_one": "Zapytaj dostawcę, który sprzedaje ten indeks",
+			"askSuppliers_few": "Zapytaj {{count}} dostawców, którzy sprzedają ten indeks",
+			"askSuppliers_many": "Zapytaj {{count}} dostawców, którzy sprzedają ten indeks",
+			"askSuppliers_other": "Zapytaj {{count}} dostawcy, którzy sprzedają ten indeks"
+		},
+		"renumber": {
+			"action": "Zmień numer",
+			"title": "Zmiana numeru {{number}}",
+			"description": "Nowy numer otrzymają wszystkie rewizje. Zamówienia, zapasy i technologie przejdą na niego; wydrukowane już dokumenty zachowają stary numer.",
+			"number": "Nowy numer",
+			"submit": "Zmień numer",
+			"done": "Indeks ma teraz numer {{number}}",
+			"taken": "Numer {{number}} ma już inny indeks tego rodzaju."
 		}
 	},
 	"moduleIntro": {
@@ -33939,6 +34853,18 @@
 			"people": {
 				"description": "Zapisuj, kto co potrafi, kiedy pracuje i kiedy jest nieobecny, oraz zatwierdzaj godziny co tydzień.",
 				"title": "Witamy w module Ludzie"
+			},
+			"planning": {
+				"title": "Witamy w module Planowanie",
+				"description": "Zobacz, co i kiedy wyprodukować oraz kupić, na podstawie popytu, zapasów i czasów realizacji. Planowanie tylko podpowiada: zamówienia i zlecenia tworzysz Ty."
+			},
+			"training": {
+				"title": "Witamy w module Szkolenia",
+				"description": "Twórz kursy ze swoich stron, dodawaj krótki quiz i przydzielaj je osobom, działom lub wszystkim z daną umiejętnością."
+			},
+			"configurator": {
+				"title": "Witamy w module Konfigurator",
+				"description": "Sprzedawaj indeksy w wariantach z pytaniami i regułami, opisuj materiały i śledź substancje deklarowane przez Twoje indeksy."
 			},
 			"sales": {
 				"description": "Przygotowuj oferty dla klientów, zamieniaj je w zamówienia, wysyłaj to, co gotowe, i wystawiaj faktury.",
@@ -34062,6 +34988,13 @@
 			"download": "Pobierz PDF",
 			"error": "Nie udało się utworzyć pliku PDF. Spróbuj ponownie.",
 			"forbidden": "Nie masz dostępu do tego dokumentu.",
+			"note": {
+				"title": "Drukuj z notatką",
+				"description": "Notatka drukuje się u góry tylko tej kopii. Nie jest zapisywana w rekordzie.",
+				"label": "Notatka",
+				"placeholder": "Na przykład: pilne zamówienie, wysłać do piątku.",
+				"cancel": "Anuluj"
+			},
 			"preparing": "Przygotowywanie pliku PDF…"
 		},
 		"signatures": {
@@ -34071,7 +35004,8 @@
 				"approved": "Zatwierdzono",
 				"reviewed": "Sprawdzono",
 				"released": "Zwolniono"
-			}
+			},
+			"passkey": "Klucz dostępu"
 		},
 		"sample": {
 			"defaultTitle": "Przykładowy dokument",
@@ -34081,6 +35015,9 @@
 			"text": "Ten przykład pokazuje, jak Twoje dokumenty wyglądają z tym układem. Podgląd używa najnowszego rekordu, jeśli taki istnieje.",
 			"item": "Indeks",
 			"quantity": "Ilość"
+		},
+		"note": {
+			"title": "Notatka"
 		}
 	},
 	"recordFiles": {
@@ -34316,6 +35253,11 @@
 				"operation_unknown": "Ta technologia nie ma operacji o nazwie „{{value}}”",
 				"method_refused": "{{reason}}",
 				"warning_on_page": "{{reason}} Dodaj tę pozycję na stronie indeksu, aby zaakceptować ostrzeżenie",
+				"order_rows_disagree": "Zamówienie {{order}} ma tu w pierwszym wierszu coś innego; wiersze jednego zamówienia muszą być zgodne",
+				"order_refused": "Zamówienie {{order}}: {{reason}}",
+				"name_ambiguous": "Więcej niż jeden ma nazwę „{{value}}”; użyj numeru",
+				"price_hidden": "Twoja rola nie widzi cen, więc nie może ich ustawiać",
+				"project_needed": "Najpierw wybierz projekt dla nowych zleceń produkcyjnych w ustawieniach produkcji",
 				"part_number_unknown": "Żaden indeks tego dostawcy nie ma numeru części {{value}}; podaj item_number",
 				"percent": "Procent od 0 do 100",
 				"place_repeated": "{{item}} jest już w tym miejscu we wcześniejszym wierszu; podaj sumę w jednym wierszu",
@@ -34362,7 +35304,47 @@
 				"yes_no": "Wpisz yes lub no",
 				"zero_or_more": "Wpisz liczbę równą zero lub większą, z kropką jako separatorem dziesiętnym, albo zostaw puste"
 			},
-			"template": "Pobierz szablon"
+			"template": "Pobierz szablon",
+			"orders": {
+				"button": "Importuj otwarte zamówienia",
+				"summary": "Zamówienia do dodania: {{create}}, zaimportowane wcześniej: {{skip}}.",
+				"becomes_one": "{{source}} staje się {{number}} ({{count}} pozycja)",
+				"becomes_few": "{{source}} staje się {{number}} ({{count}} pozycje)",
+				"becomes_many": "{{source}} staje się {{number}} ({{count}} pozycji)",
+				"becomes_other": "{{source}} staje się {{number}} ({{count}} pozycji)",
+				"importedAs": "{{source}} zaimportowano wcześniej jako {{number}}; jest pomijane",
+				"more_one": "i jeszcze {{count}}",
+				"more_few": "i jeszcze {{count}}",
+				"more_many": "i jeszcze {{count}}",
+				"more_other": "i jeszcze {{count}}",
+				"sales": {
+					"title": "Importuj otwarte zamówienia sprzedaży",
+					"description": "Jeden wiersz na każdą pozycję, która ma jeszcze zostać wysłana. Wiersze z tym samym numerem zamówienia tworzą jedno zamówienie; klient i daty pochodzą z pierwszego wiersza. Zamówienia trafiają jako wersje robocze do sprawdzenia i potwierdzenia. Numer zamówienia zaimportowany wcześniej jest pomijany."
+				},
+				"purchase": {
+					"title": "Importuj otwarte zamówienia zakupu",
+					"description": "Jeden wiersz na każdą pozycję, która ma jeszcze zostać przyjęta. Wiersze z tym samym numerem zamówienia tworzą jedno zamówienie; dostawca i daty pochodzą z pierwszego wiersza. Zamówienia trafiają jako wersje robocze do sprawdzenia i zwolnienia. Numer zamówienia zaimportowany wcześniej jest pomijany."
+				},
+				"work": {
+					"title": "Importuj otwarte zlecenia produkcyjne",
+					"description": "Jeden wiersz na zlecenie, z ilością, którą trzeba jeszcze wyprodukować. Każde zlecenie trafia jako wersja robocza z aktywną technologią indeksu, a jego zadanie trafia do projektu dla nowych zleceń z ustawień produkcji. Numer zlecenia zaimportowany wcześniej jest pomijany."
+				}
+			},
+			"missing": {
+				"title": "Jeszcze nie ma w tym obszarze roboczym",
+				"kinds": {
+					"category": "Kategorie",
+					"unit": "Jednostki",
+					"customer": "Klienci",
+					"supplier": "Dostawcy"
+				},
+				"more_one": "i jeszcze {{count}}",
+				"more_few": "i jeszcze {{count}}",
+				"more_many": "i jeszcze {{count}}",
+				"more_other": "i jeszcze {{count}}",
+				"create": "Utwórz je podczas importu. Nowi klienci i dostawcy dostaną kolejny numer; ich dane uzupełnij później na ich stronie.",
+				"notAllowed": "Twoja rola nie może ich tworzyć, więc ich wierszy nie można zaimportować: {{kinds}}"
+			}
 		},
 		"open": "Otwórz",
 		"sample": {
@@ -34469,6 +35451,20 @@
 				"firstProfile": "Uzupełnij profil osoby",
 				"firstShift": "Skonfiguruj zmianę",
 				"firstSkill": "Dodaj umiejętność"
+			},
+			"planning": {
+				"settings": "Sprawdź ustawienia planowania",
+				"itemPlanning": "Ustaw na stronie indeksu, jak jest planowany",
+				"firstRun": "Uruchom planowanie"
+			},
+			"training": {
+				"firstCourse": "Napisz kurs",
+				"firstAssignment": "Przydziel komuś kurs"
+			},
+			"configurator": {
+				"firstFamily": "Uczyń indeks konfigurowalnym",
+				"materialProperty": "Dodaj właściwość materiału",
+				"substance": "Dodaj substancję"
 			},
 			"sales": {
 				"firstCustomer": "Dodaj klienta",
@@ -34592,7 +35588,9 @@
 			"set_task_due_date": "Ustaw termin zadania rekordu",
 			"set_task_priority": "Ustaw priorytet zadania rekordu",
 			"set_task_status": "Przenieś zadanie rekordu do kolumny",
-			"assign_task": "Przypisz zadanie rekordu"
+			"assign_task": "Przypisz zadanie rekordu",
+			"post_to_chat": "Opublikuj na czacie",
+			"send_webhook": "Wyślij do webhooka"
 		},
 		"delete": "Usuń: {{name}}",
 		"deleteDescription": "Reguła „{{name}}” i jej historia uruchomień zostaną usunięte. Utworzone przez nią zadania pozostaną.",
@@ -34628,7 +35626,22 @@
 			"trigger": "Wyzwalacz",
 			"variables": "W tytułach i wiadomościach można używać {{variables}}.",
 			"when": "Gdy",
-			"assignees": "Przypisz do"
+			"assignees": "Przypisz do",
+			"chat": "Czat",
+			"chooseChat": "Wybierz czat",
+			"noChats": "Nie połączono jeszcze żadnego czatu. Połącz Slack, Discord, Mattermost lub Telegram w ustawieniach integracji projektu.",
+			"chatHint": "Publikuje na czacie jeden wiersz z numerem i tytułem rekordu, nigdy kwotę.",
+			"webhook": "Webhook",
+			"chooseWebhook": "Wybierz webhook",
+			"noWebhooks": "Nie ma jeszcze webhooka. Dodaj go w Ustawienia → Webhooki.",
+			"webhookHint": "Wysyła typ, numer i tytuł rekordu jako zdarzenie automation.rule_fired, podpisane sekretem webhooka. Nigdy kwotę.",
+			"outboundPlaceholder": "Wiadomość (opcjonalnie), na przykład {{record.number}} wymaga sprawdzenia",
+			"chatTypes": {
+				"slack": "Slack",
+				"discord": "Discord",
+				"mattermost": "Mattermost",
+				"telegram": "Telegram"
+			}
 		},
 		"empty": "Brak reguł obszaru roboczego",
 		"emptyHint": "Utwórz regułę, aby otworzyć zadanie, powiadomić osoby lub zaktualizować zadanie, gdy zmieni się rekord aplikacji.",
@@ -34650,7 +35663,13 @@
 			"RULE_UNREADABLE": "Reguła nie jest już poprawna. Otwórz ją, ustaw jej kroki ponownie i zapisz.",
 			"FLOW_CHANGED": "Kroki reguły zmieniły się w trakcie oczekiwania.",
 			"APP_OFF": "Aplikacja, do której należy rekord, jest wyłączona.",
-			"CONDITION_FAILED": "Nie udało się sprawdzić warunku, więc wykonano ścieżkę Nie."
+			"CONDITION_FAILED": "Nie udało się sprawdzić warunku, więc wykonano ścieżkę Nie.",
+			"CHAT_NOT_FOUND": "Integracja czatu już nie istnieje. Wybierz inny czat.",
+			"CHAT_OFF": "Integracja czatu jest wyłączona.",
+			"CHAT_NOT_CONFIGURED": "Integracja czatu nie jest w pełni skonfigurowana.",
+			"CHAT_SEND_FAILED": "Czat nie przyjął wiadomości. Sprawdź integrację.",
+			"WEBHOOK_NOT_FOUND": "Webhook już nie istnieje. Wybierz inny webhook.",
+			"WEBHOOK_OFF": "Webhook jest wyłączony."
 		},
 		"history": {
 			"description": "Najnowsze uruchomienia z ostatnich 30 dni, także te pominięte przez kontrolę bezpieczeństwa.",
@@ -34710,7 +35729,7 @@
 			"no-priority": "Brak priorytetu",
 			"urgent": "Pilny"
 		},
-		"subtitle": "Reguły reagujące na rekordy aplikacji w całym obszarze roboczym: niezgodności, inspekcje, zlecenia utrzymania ruchu, zlecenia produkcyjne, partie, indeksy i wnioski o zmianę. Reguły projektu pozostają w ustawieniach przepływu pracy danego projektu.",
+		"subtitle": "Reguły reagujące na rekordy w aplikacjach Twojego obszaru roboczego, takie jak niezgodności, zlecenia produkcyjne, zamówienia zakupu i zamówienia sprzedaży. Reguły projektu pozostają w ustawieniach przepływu pracy danego projektu.",
 		"summary_few": "Gdy {{trigger}} · {{count}} działania",
 		"summary_many": "Gdy {{trigger}} · {{count}} działań",
 		"summary_one": "Gdy {{trigger}} · {{count}} działanie",
@@ -34724,6 +35743,16 @@
 		"toggle": "Włącz lub wyłącz: {{name}}",
 		"triggers": {
 			"change_request_released": "wniosek o zmianę zostanie zwolniony",
+			"purchase_order_released": "zamówienie zakupu zostaje zwolnione",
+			"purchase_order_confirmed": "dostawca potwierdza zamówienie zakupu",
+			"purchase_order_received": "zamówienie zakupu zostaje w całości przyjęte",
+			"supplier_bill_created": "zostaje wprowadzona faktura od dostawcy",
+			"supplier_bill_approved": "faktura od dostawcy zostaje zatwierdzona",
+			"stock_document_posted": "dokument magazynowy zostaje zaksięgowany",
+			"stock_below_minimum": "stan indeksu spada poniżej minimum",
+			"inspection_lot_accepted": "partia inspekcyjna zostaje przyjęta",
+			"inspection_lot_rejected": "partia inspekcyjna zostaje odrzucona",
+			"sales_invoice_overdue": "faktura staje się przeterminowana",
 			"inspection_failed": "inspekcja nie powiedzie się",
 			"item_method_activated": "technologia indeksu zostanie aktywowana",
 			"maintenance_order_completed": "zlecenie utrzymania ruchu zostanie ukończone",
@@ -34839,6 +35868,51 @@
 				"name": "Gdy umiejętność wkrótce wygaśnie, powiadom osobę odpowiedzialną za szkolenia",
 				"description": "Wysyła powiadomienie, gdy czyjaś umiejętność wkrótce wygaśnie."
 			}
+		},
+		"test": {
+			"title": "Wypróbuj na rekordzie",
+			"hint": "Wpisz numer rekordu, aby zobaczyć, co ta reguła by z nim zrobiła. Nic nie zostanie zmienione ani wysłane.",
+			"incomplete": "Dokończ regułę, aby ją wypróbować.",
+			"record": "Numer rekordu",
+			"recordPlaceholder": "Na przykład PO-00012",
+			"run": "Wypróbuj",
+			"error": "Nie udało się wypróbować reguły. Spróbuj ponownie.",
+			"recordFound": "Dla {{record}}:",
+			"noSteps": "Reguła by się uruchomiła, ale żaden krok by nie zadziałał.",
+			"nothingChanged": "To tylko próba: nic nie zostało zmienione ani wysłane.",
+			"preview": "„{{text}}”",
+			"waitMinutes_one": "{{count}} minuta, potem kroki poniżej",
+			"waitMinutes_few": "{{count}} minuty, potem kroki poniżej",
+			"waitMinutes_many": "{{count}} minut, potem kroki poniżej",
+			"waitMinutes_other": "{{count}} minuty, potem kroki poniżej",
+			"status": {
+				"would_run": "Uruchomiłaby się",
+				"would_fail": "Zakończyłaby się błędem",
+				"yes": "Tak",
+				"no": "Nie",
+				"waiting": "Czekałaby"
+			},
+			"blocked": {
+				"RECORD_NOT_FOUND": "Nie ma takiego rekordu typu tego wyzwalacza, który możesz otworzyć.",
+				"APP_OFF": "Aplikacja rekordu jest wyłączona, więc reguła by się nie uruchomiła.",
+				"TRIGGER_FILTER": "Filtr projektów wyzwalacza pomija ten rekord, więc reguła by się nie uruchomiła."
+			}
+		},
+		"versions": {
+			"open": "Wersje reguły {{name}}",
+			"title": "Wersje reguły {{name}}",
+			"hint": "Każdy zapis, który zmienił nazwę, wyzwalacz lub działania reguły, jest przechowywany, od najnowszych, maksymalnie 20. Przywrócona wersja zostaje zapisana jako bieżąca reguła w Twoim imieniu.",
+			"label": "Wersja {{version}}",
+			"current": "bieżąca",
+			"savedBy": "Zapisane przez {{name}} {{time}}",
+			"someone": "były członek",
+			"restore": "Przywróć",
+			"restoreLabel": "Przywróć wersję {{version}}",
+			"restored": "Wersja {{version}} jest znowu regułą",
+			"restoreError": "Nie udało się przywrócić tej wersji",
+			"outdated": "Zapisana z wyzwalaczem lub działaniem, którego reguły już nie mają; nie można jej przywrócić.",
+			"empty": "Nie ma jeszcze wersji. Następny zapis zachowa pierwszą.",
+			"loadError": "Nie udało się wczytać wersji"
 		}
 	},
 	"companyProfile": {
@@ -35420,6 +36494,7 @@
 				"voided": "Unieważniony",
 				"direction": "Wydano lub zwrócono",
 				"downloadIssueSlip": "Pobierz wydanie materiału (PDF)",
+				"withNote": "Drukuj z notatką…",
 				"issued": "Wydano",
 				"issuedAt": "Zakład",
 				"issuedBy": "Wydał(a)",
@@ -35511,6 +36586,7 @@
 				"kanban": "Kanban",
 				"opening_stock": "Zapas początkowy",
 				"other": "Inne",
+				"picking": "Lista pobrań",
 				"production": "Z produkcji",
 				"put_away": "Rozlokowanie",
 				"sample": "Próbka",
@@ -35740,8 +36816,7 @@
 				"site": "Zakład",
 				"siteMissing": "Wybierz zakład.",
 				"storageTypes": "Typy składowania",
-				"storageTypesExample": "Chłodnia, Łatwopalne",
-				"storageTypesHint": "Do czego nadaje się to miejsce, po przecinkach. Sprawdzają to reguły składowania.",
+				"storageTypesHint": "Do czego nadaje się to miejsce. Sprawdzają to reguły składowania. Listą zarządzasz w Ustawieniach.",
 				"title": "Nowa lokalizacja",
 				"workCenter": "Gniazdo robocze",
 				"workCenterHint": "Wybierz, jeśli ta lokalizacja stoi przy gnieździe roboczym i je zasila.",
@@ -35905,6 +36980,7 @@
 			"hiddenNote": "Niektóre ilości są ukryte, na przykład podczas trwającej tu inwentaryzacji na ślepo.",
 			"jobs": {
 				"count": "Policz",
+				"pick": "Pobierz",
 				"label": "Co chcesz zrobić?",
 				"lookup": "Sprawdź",
 				"move": "Przesuń"
@@ -35914,6 +36990,8 @@
 				"itemEmpty": "Tego indeksu nie ma nigdzie na stanie.",
 				"label": "Zeskanuj lokalizację lub indeks",
 				"more": "Widoczne są tylko pierwsze.",
+				"adjustHere": "Skoryguj zapas tutaj",
+				"adjustItem": "Skoryguj ten indeks",
 				"moveFrom": "Przesuń coś stąd",
 				"moveItem": "Przesuń ten indeks",
 				"notStocked": "Dla tego indeksu nie prowadzi się zapasu.",
@@ -35946,14 +37024,44 @@
 				"toNoBin": "Odłóż w zakładzie, bez lokalizacji",
 				"clearLots": "Wybierz inny numer",
 				"moreSerials": "Zeskanuj następny numer seryjny, aby też go przesunąć.",
-				"notThere": "Numeru {{number}} nie ma w miejscu {{place}}. Przesuń go osobno."
+				"notThere": "Numeru {{number}} nie ma w miejscu {{place}}. Przesuń go osobno.",
+				"queued": "{{quantity}} {{item}} z {{from}} do {{to}}."
 			},
 			"pad": {
 				"back": "Usuń ostatnią cyfrę",
 				"point": "Separator dziesiętny"
 			},
 			"unsaved": "Wpisano liczbę, ale jej nie zapisano. Najpierw zapisz lub anuluj, a potem skanuj dalej.",
-			"hiddenForYou": "Ilości nie są tu pokazywane. Nadal widzisz, gdzie są rzeczy, i możesz je przesuwać."
+			"hiddenForYou": "Ilości nie są tu pokazywane. Nadal widzisz, gdzie są rzeczy, i możesz je przesuwać.",
+			"pick": {
+				"none": "Nie ma otwartych list pobrań.",
+				"noneMine": "Nie masz przydzielonych otwartych list pobrań. Zobacz listy wszystkich.",
+				"choose": "Wybierz listę pobrań",
+				"scan": "Zeskanuj lokalizację lub indeks",
+				"scanOther": "Zeskanuj inną lokalizację, indeks lub partię",
+				"at": "W {{code}}",
+				"otherSite": "{{code}} należy do zakładu {{site}}, a nie do zakładu tej listy.",
+				"nothingHere": "Nic z tej listy nie znajduje się w {{code}}.",
+				"notOnList": "{{item}} nie pozostaje już do pobrania z tej listy.",
+				"take": "Pobierz",
+				"from": "Z",
+				"to": "Dostarcz do",
+				"lots": "Partie",
+				"closeLine": "Zamknij tę pozycję",
+				"takenFrom": "Zamiast tego pobrano z {{code}}.",
+				"takenLot": "Partia lub numer seryjny {{number}}.",
+				"found": "Ile znaleziono?",
+				"saveShort": "Zapisz znalezioną ilość",
+				"back": "Wstecz",
+				"pickedAll": "Pobrano wszystko: {{quantity}}",
+				"short": "Brak",
+				"noneHere": "Nic tutaj",
+				"summary": "{{item}} na liście pobrań {{number}}: {{result}}",
+				"done": "{{item}}: {{result}}.",
+				"finished": "Lista pobrań {{number}} jest gotowa.",
+				"closed": "Lista pobrań {{number}} jest zamknięta.",
+				"allMarked": "Każda pozycja jest pobrana lub oznaczona. Listę kończy się w module Magazyn, gdzie pozycje, które nigdy nie zostały przesunięte, są usuwane."
+			}
 		},
 		"settings": {
 			"addReason": "Dodaj powód",
@@ -36003,10 +37111,7 @@
 				"target": "Dla",
 				"targetCategory": "Kategoria",
 				"targetItem": "Jeden indeks",
-				"types": "Typy składowania",
-				"typesKnown": "Wystarczy jeden z nich. Twoje lokalizacje mają: {{types}}.",
-				"typesNone": "Wystarczy jeden z nich. Żadna lokalizacja nie ma jeszcze typu składowania.",
-				"typesPlaceholder": "Chłodnia, Sucho"
+				"types": "Typy składowania"
 			},
 			"ruleActive": "Używaj reguły {{name}}",
 			"ruleNothing": "Usunięty indeks lub kategoria",
@@ -36165,7 +37270,43 @@
 			},
 			"expired": "Przeterminowane",
 			"expiredOf": "Przeterminowane: {{quantity}}",
-			"expiredIn": "Przeterminowane: {{quantity}}"
+			"expiredIn": "Przeterminowane: {{quantity}}",
+			"supply": {
+				"cover_one": "zapas na {{count}} dzień",
+				"cover_few": "zapas na {{count}} dni",
+				"cover_many": "zapas na {{count}} dni",
+				"cover_other": "zapas na {{count}} dnia",
+				"perDay": "Zużycie {{day30}} dziennie (90 dni: {{day90}})",
+				"onOrder": "{{quantity}} zamówione",
+				"onWorkOrders": "{{quantity}} dla zleceń produkcyjnych",
+				"onSalesOrders": "{{quantity}} dla zamówień sprzedaży",
+				"forecast": "Prognoza {{quantity}} na 4 tygodnie",
+				"title": "Podaż i popyt",
+				"coverLabel": "Dni pokrycia",
+				"days_one": "{{count}} dzień",
+				"days_few": "{{count}} dni",
+				"days_many": "{{count}} dni",
+				"days_other": "{{count}} dnia",
+				"noUse": "Nieużywane od 90 dni",
+				"perDay30Label": "Zużycie dzienne, 30 dni",
+				"perDay90Label": "Zużycie dzienne, 90 dni",
+				"usedIn_one": "{{quantity}} zużyte w {{count}} dzień",
+				"usedIn_few": "{{quantity}} zużyte w {{count}} dni",
+				"usedIn_many": "{{quantity}} zużyte w {{count}} dni",
+				"usedIn_other": "{{quantity}} zużyte w {{count}} dnia",
+				"onOrderLabel": "Zamówione",
+				"onWorkOrdersLabel": "Potrzebne do zleceń produkcyjnych",
+				"onSalesOrdersLabel": "Obiecane w zamówieniach sprzedaży",
+				"forecastLabel": "Prognoza, kolejne 4 tygodnie",
+				"perWeek": "Zużycie tygodniowe, ostatnie 13 tygodni",
+				"chart": "Zużycie tygodniowe w ostatnich 13 tygodniach, łącznie {{quantity}}",
+				"used": "Zużyte",
+				"weekOf": "Tydzień od {{date}}",
+				"average": "Średnia",
+				"incoming": "Nadchodzi w zamówieniach zakupu",
+				"late": "Opóźnione, termin {{date}}",
+				"due": "Termin {{date}}"
+			}
 		},
 		"tabs": {
 			"counts": "Inwentaryzacje",
@@ -36175,7 +37316,8 @@
 			"movements": "Ruchy",
 			"settings": "Ustawienia",
 			"stock": "Zapas",
-			"units": "Jednostki logistyczne"
+			"units": "Jednostki logistyczne",
+			"picking": "Kompletacja"
 		},
 		"title": "Magazyn",
 		"webhookFamily": {
@@ -36309,6 +37451,154 @@
 				"putOnShipment": "dodał(a) ją do wysyłki",
 				"takenOffShipment": "zdjął(-ęła) ją z wysyłki"
 			}
+		},
+		"savedOnDevice": "Zapisano na tym urządzeniu. Zostanie wysłane, gdy wrócisz do sieci.",
+		"picking": {
+			"new": "Nowa lista pobrań",
+			"filterState": "Pokaż",
+			"states": {
+				"open": "Otwarte",
+				"done": "Ostatnio zakończone"
+			},
+			"filterAssignee": "Kompletujący",
+			"everyone": "Wszyscy",
+			"mine": "Przypisane do mnie",
+			"columns": {
+				"toPick": "Do pobrania",
+				"picking": "W trakcie pobierania"
+			},
+			"columnEmpty": "Nic tu nie ma.",
+			"noMatchTitle": "Brak pasujących list pobrań",
+			"noMatchDescription": "Wybierz innego kompletującego lub inny zakład.",
+			"noneDoneTitle": "Nic nie zakończono w ostatnich 14 dniach",
+			"emptyTitle": "Brak list pobrań do skompletowania",
+			"emptyDescription": "Lista pobrań zbiera w jednym miejscu to, czego potrzebuje zlecenie produkcyjne lub zadanie. Utwórz ją tutaj albo z materiałów zlecenia produkcyjnego.",
+			"more": "Wyświetlane są pierwsze 200 list.",
+			"voided": "Unieważniona",
+			"readyToFinish": "Gotowa do zakończenia",
+			"progress_one": "{{done}} z {{count}} pozycji",
+			"progress_few": "{{done}} z {{count}} pozycji",
+			"progress_many": "{{done}} z {{count}} pozycji",
+			"progress_other": "{{done}} z {{count}} pozycji",
+			"pickedBy": "Kompletujący: {{name}}",
+			"unassigned": "Brak kompletującego",
+			"shortCount_one": "{{count}} z brakiem",
+			"shortCount_few": "{{count}} z brakiem",
+			"shortCount_many": "{{count}} z brakiem",
+			"shortCount_other": "{{count}} z brakiem",
+			"noStockCount_one": "{{count}} nieznaleziona",
+			"noStockCount_few": "{{count}} nieznalezione",
+			"noStockCount_many": "{{count}} nieznalezionych",
+			"noStockCount_other": "{{count}} nieznalezionej",
+			"pickedCount_one": "{{count}} pobrana",
+			"pickedCount_few": "{{count}} pobrane",
+			"pickedCount_many": "{{count}} pobranych",
+			"pickedCount_other": "{{count}} pobranej",
+			"toPickCount_one": "{{count}} do pobrania",
+			"toPickCount_few": "{{count}} do pobrania",
+			"toPickCount_many": "{{count}} do pobrania",
+			"toPickCount_other": "{{count}} do pobrania",
+			"summary": "Kompletacja",
+			"assigned": "Zapisano kompletującego",
+			"assignFailed": "Nie udało się zapisać kompletującego.",
+			"forOrder": "Dla zlecenia produkcyjnego {{number}}",
+			"finishHint": "Każda pozycja została pobrana lub oznaczona. Użyj Zakończ bez reszty, aby zamknąć listę; pozycje, które nigdy nie zostały przesunięte, są usuwane.",
+			"notFound": "Nie znaleziono",
+			"clearMark": "Wróć do pobierania",
+			"lineFailed": "Nie udało się zapisać pozycji.",
+			"state": {
+				"to_pick": "Do pobrania",
+				"picked": "Pobrane",
+				"short": "Brak",
+				"no_stock": "Nie znaleziono"
+			},
+			"form": {
+				"title": "Nowa lista pobrań",
+				"description": "Wybierz zadanie zlecenia produkcyjnego lub dowolne zadanie z indeksami. Margaya znajdzie, gdzie w zakładzie są indeksy.",
+				"task": "Zadanie",
+				"chooseTask": "Wybierz zadanie",
+				"taskNeeded": "Najpierw wybierz zadanie.",
+				"bringTo": "Dostarcz do",
+				"bringToHint": "Gdy pole jest puste, zlecenie produkcyjne używa lokalizacji liniowych swoich gniazd roboczych. Inne zadania wymagają jej podania.",
+				"assignee": "Kompletujący",
+				"create": "Utwórz listę",
+				"created": "Utworzono listę pobrań {{number}}",
+				"short": "Za mało na stanie: {{items}}",
+				"failed": "Nie udało się utworzyć listy pobrań."
+			},
+			"pdf": {
+				"download": "Pobierz listę pobrań",
+				"title": "Lista pobrań",
+				"created": "Utworzono",
+				"voided": "Unieważniono",
+				"site": "Zakład",
+				"workOrder": "Zlecenie produkcyjne",
+				"task": "Zadanie",
+				"picker": "Kompletujący",
+				"done": "Wykonano",
+				"from": "Z",
+				"item": "Indeks",
+				"quantity": "Ilość",
+				"unit": "Jednostka",
+				"to": "Do",
+				"noLines": "Brak pozycji",
+				"notes": "Uwagi",
+				"pickedBy": "Pobrał(a)",
+				"checkedBy": "Sprawdził(a)"
+			}
+		},
+		"storageTypes": {
+			"title": "Typy składowania",
+			"description": "Rodzaje miejsc, w których składujesz, na przykład chłodnia lub materiały łatwopalne. Mają je lokalizacje, a reguły składowania ich wymagają. Nowa nazwa wpisana tutaj trafia do każdej lokalizacji i reguły.",
+			"empty": "Nie ma jeszcze typów składowania",
+			"name": "Nazwa typu składowania",
+			"placeholder": "chłodnia",
+			"add": "Dodaj typ",
+			"renameNamed": "Zmień nazwę {{name}}",
+			"unused": "Jeszcze nieużywany",
+			"inUse": "Ten typ jest używany przez lokalizacje lub reguły. Najpierw go z nich usuń.",
+			"loading": "Wczytywanie typów składowania…",
+			"loadFailed": "Nie udało się wczytać typów składowania.",
+			"none": "Nie ma jeszcze typów składowania. Administrator dodaje je w Ustawieniach.",
+			"locations_one": "{{count}} lokalizacja",
+			"locations_few": "{{count}} lokalizacje",
+			"locations_many": "{{count}} lokalizacji",
+			"locations_other": "{{count}} lokalizacji",
+			"rules_one": "{{count}} reguła",
+			"rules_few": "{{count}} reguły",
+			"rules_many": "{{count}} reguł",
+			"rules_other": "{{count}} reguły",
+			"usedBy": "{{locations}}, {{rules}}"
+		},
+		"builder": {
+			"title": "Kreator przesunięć",
+			"description": "Przeglądaj, co jest w lokalizacji lub gdzie jest indeks, dodaj to, co ma zostać przesunięte, i wyślij wszystko do jednej lokalizacji. Otrzymasz roboczy dokument przesunięcia do sprawdzenia i pobrania.",
+			"site": "Zakład",
+			"sendAllTo": "Wyślij wszystko do",
+			"browse": "Przeglądaj",
+			"byLocation": "Według lokalizacji",
+			"byItem": "Według indeksu",
+			"location": "Lokalizacja",
+			"item": "Indeks",
+			"list_one": "{{count}} pozycja do przesunięcia",
+			"list_few": "{{count}} pozycje do przesunięcia",
+			"list_many": "{{count}} pozycji do przesunięcia",
+			"list_other": "{{count}} pozycji do przesunięcia",
+			"empty": "Nic jeszcze nie dodano. Przejrzyj lokalizację lub indeks i wybierz Dodaj.",
+			"from": "z {{bin}}",
+			"sameBin": "Już jest w lokalizacji docelowej: pominięto",
+			"quantityOf": "Ilość {{item}}",
+			"remove": "Usuń {{item}}",
+			"create": "Utwórz przesunięcie",
+			"loadFailed": "Nie udało się tego wczytać.",
+			"binEmpty": "Ta lokalizacja jest pusta.",
+			"itemNowhere": "Tego indeksu nie ma w żadnej lokalizacji w tym zakładzie.",
+			"trackedHint": "Indeksy z partiami i numerami seryjnymi są przesuwane partiami: przeglądaj według lokalizacji, aby wybrać partie.",
+			"addAll": "Dodaj wszystko",
+			"more": "Pokaż więcej",
+			"add": "Dodaj",
+			"added": "Dodano",
+			"addNamed": "Dodaj {{name}}"
 		}
 	},
 	"itemCost": {
@@ -36433,6 +37723,7 @@
 				"confirm": "Odnotuj potwierdzenie",
 				"copy": "Kopiuj do nowego zamówienia",
 				"delete": "Usuń wersję roboczą",
+				"createBill": "Utwórz fakturę",
 				"edit": "Edytuj szczegóły",
 				"links": "Linki dla dostawcy",
 				"pdf": "Pobierz PDF",
@@ -36529,6 +37820,7 @@
 				"project": "Projekt",
 				"promisedDate": "Obiecany termin",
 				"quote": "Oferta dostawcy",
+				"shipping": "Wysyłka",
 				"request": "Zapotrzebowanie",
 				"requiredDate": "Wymagany termin",
 				"sent": "Wysłano",
@@ -36755,7 +38047,11 @@
 				"title": "Przyjmij {{number}}",
 				"toCome": "Jeszcze dotrze {{quantity}} z {{ordered}}",
 				"usualLocation": "Stała lokalizacja",
-				"savePrices": "Zapisz te ceny w cenniku dostawcy"
+				"savePrices": "Zapisz te ceny w cenniku dostawcy",
+				"split": "Podziel na lokalizacje lub partie",
+				"part": "Część {{number}}",
+				"removePart": "Usuń część {{number}} pozycji {{name}}",
+				"partQuantityOf": "Ilość {{name}}, część {{number}}"
 			},
 			"release": {
 				"ask": "Poproś o zatwierdzenie",
@@ -37737,6 +39033,8 @@
 				"orders_many": "{{count}} zamówień",
 				"orders_one": "{{count}} zamówienie",
 				"orders_other": "{{count}} zamówienia",
+				"purchases": "Zakupy",
+				"performance": "Wyniki",
 				"overview": "Przegląd"
 			},
 			"picker": {
@@ -37793,6 +39091,38 @@
 			"webhookFamily": {
 				"label": "Dostawcy",
 				"description": "Dostawcy dodani, zmienieni, zatwierdzeni lub usunięci. Nigdy ceny."
+			},
+			"activity": {
+				"seeAll": "Zobacz wszystko",
+				"seeAllCount_one": "Zobacz wszystkie {{count}}",
+				"seeAllCount_few": "Zobacz wszystkie {{count}}",
+				"seeAllCount_many": "Zobacz wszystkie {{count}}",
+				"seeAllCount_other": "Zobacz wszystkie {{count}}",
+				"noOrders": "Nie ma jeszcze zamówień zakupu u tego dostawcy.",
+				"quotes": "Oferty dostawcy",
+				"noQuotes": "Nie ma jeszcze ofert od tego dostawcy.",
+				"ownQuote": "Oferta bez zapytania",
+				"validUntil": "Ważna do {{date}}",
+				"noReturns": "Nic nie zostało odesłane do tego dostawcy.",
+				"noBills": "Nie ma jeszcze faktur od tego dostawcy."
+			},
+			"performance": {
+				"title": "Karta ocen",
+				"window": "Okres",
+				"months_one": "{{count}} miesiąc",
+				"months_few": "{{count}} miesiące",
+				"months_many": "{{count}} miesięcy",
+				"months_other": "{{count}} miesiąca",
+				"since": "Od {{date}}",
+				"lots": "Partie: przyjęte {{accepted}}, odrzucone {{rejected}}",
+				"priceVariance": "Odchylenie cen",
+				"varianceDetail": "{{rate}} · różni się {{lines}} z {{total}} pozycji",
+				"noBills": "Brak zatwierdzonych faktur w tym okresie",
+				"noAccess": "Nie widzisz, z czego składa się ta karta ocen.",
+				"risks": "Ryzyka",
+				"noRisks": "Brak otwartych ryzyk dotyczących tego dostawcy.",
+				"review": "Przegląd {{date}}",
+				"reviewLate": "Przegląd był zaplanowany na {{date}}"
 			}
 		},
 		"tabs": {
@@ -38240,11 +39570,30 @@
 				"unshipped": "unieważnił(a) wysyłkę, więc zwrot jest znów wersją roboczą",
 				"cancelled": "anulował(a) zwrot",
 				"reopened": "ponownie otworzył(a) zwrot",
-				"linesChanged": "zmienił(a) pozycje"
+				"linesChanged": "zmienił(a) pozycje",
+				"replacementOrdered": "zamówił(a) towar ponownie w {{number}}"
+			},
+			"fee": {
+				"action": "Ustaw opłatę za zwrot",
+				"title": "Opłata za zwrot dla {{number}}",
+				"description": "Ile dostawca zatrzymuje za przyjęcie towaru z powrotem. Zostaw puste, jeśli bez opłaty.",
+				"label": "Opłata za zwrot"
+			},
+			"replacement": {
+				"action": "Zamów ponownie",
+				"label": "Zamówienie zastępcze"
 			}
 		},
 		"taxes": {
 			"pdfRow": "{{code}} ({{rate}}%)"
+		},
+		"shipping": {
+			"title": "Wysyłka",
+			"method": "Sposób wysyłki",
+			"methodExample": "Transport drogowy",
+			"incoterm": "Warunki dostawy",
+			"noIncoterm": "Brak",
+			"carrier": "Przewoźnik"
 		}
 	},
 	"lots": {
@@ -38471,6 +39820,14 @@
 				"mergedIntoNoQuantity": "dołączył(a) tę partię do {{lot}}",
 				"expiryCalculated": "wyliczył(a) datę ważności z daty produkcji",
 				"expiryFromComponents": "ustawił(a) datę ważności według składnika, który wygasa najwcześniej"
+			},
+			"scraps": {
+				"title": "Złomowane",
+				"where": "w {{place}}, {{date}}",
+				"undo": "Cofnij złomowanie",
+				"undone": "Cofnięto złomowanie: sztuki wróciły.",
+				"failed": "Nie udało się cofnąć złomowania.",
+				"note": "Złomowanie cofnięte ze strony partii"
 			},
 			"hold": {
 				"description": "Pozostanie w zapasie, ale nikt nie będzie mógł jej użyć ani wydać, dopóki nie zostanie zwolniona.",
@@ -38806,6 +40163,7 @@
 				"machine": "Maszyny",
 				"material": "Materiał",
 				"other": "Inne koszty",
+				"outside": "Usługi obce",
 				"overhead": "Narzuty"
 			},
 			"machineRan": "Maszyna: {{value}}",
@@ -38982,6 +40340,7 @@
 				"assigned": "Przypisane do Ciebie",
 				"nothing": "Nic nie jest do Ciebie przypisane. Weź pracę ze swojego stanowiska albo zeskanuj kartę obiegową.",
 				"recent": "Ostatnia praca",
+				"stationToday": "Twoje stanowisko dzisiaj: {{name}}",
 				"running": "Trwa teraz",
 				"toStation": "Otwórz kolejkę stanowiska"
 			},
@@ -39087,6 +40446,7 @@
 				"down": "Postój",
 				"empty": "Nic tu nie czeka w kolejce.",
 				"later": "Czeka na wcześniejszą pracę",
+				"fromPlan": "Dzisiejszy plan obsady przydziela Cię tutaj.",
 				"maintained": "Konserwacja",
 				"next": "Następne",
 				"none": "Nie ma jeszcze gniazd roboczych. Dodaj je w module Utrzymanie ruchu.",
@@ -39113,6 +40473,7 @@
 			},
 			"tabs": {
 				"details": "Szczegóły",
+				"model": "Model 3D",
 				"files": "Pliki",
 				"instruction": "Instrukcja",
 				"label": "Operacja",
@@ -39128,6 +40489,10 @@
 			},
 			"unit": {
 				"back": "Wróć do hali",
+				"stock": "Na stanie",
+				"scrap": "Złomuj tę sztukę",
+				"convert": "Przekształć w inny indeks",
+				"builtInto": "Wbudowane w",
 				"goneDescription": "Nie należy do zlecenia produkcyjnego albo nie masz dostępu do tego zlecenia.",
 				"goneTitle": "Nie ma tu tej sztuki",
 				"history": "Co zrobiono",
@@ -39177,7 +40542,14 @@
 				"samples_many": "{{count}} próbek do sprawdzenia",
 				"samples_other": "{{count}} próbki do sprawdzenia",
 				"inReview": "W trakcie oceny",
-				"record": "Zapisz odczyty"
+				"record": "Zapisz odczyty",
+				"hide": "Ukryj odczyty",
+				"decide": "Otwórz partię, aby zdecydować",
+				"unavailable": "Nie można tu pokazać odczytów. Poproś kogoś z działu jakości o otwarcie partii."
+			},
+			"model": {
+				"title": "Model 3D części",
+				"pick": "Wybierz model"
 			}
 		},
 		"instructions": {
@@ -39330,7 +40702,21 @@
 				"summary_one": "Widok 3D na {{file}}, zaznaczono {{count}} część",
 				"summary_few": "Widok 3D na {{file}}, zaznaczono {{count}} części",
 				"summary_many": "Widok 3D na {{file}}, zaznaczono {{count}} części",
-				"summary_other": "Widok 3D na {{file}}, zaznaczono {{count}} części"
+				"summary_other": "Widok 3D na {{file}}, zaznaczono {{count}} części",
+				"order": {
+					"tab": "Kolejność",
+					"title": "Kolejność kroków",
+					"help": "Proponuje kolejność na podstawie modelu: części złożenia idą przed krokiem, w którym montuje się całe złożenie, a potem obowiązuje kolejność samego modelu. Kroki bez widoku 3D w tym pliku zostają na swoim miejscu. Nic się nie przesunie, dopóki tego nie użyjesz.",
+					"suggest": "Zaproponuj kolejność",
+					"openModel": "Najpierw otwórz model, aby można było odczytać jego części.",
+					"tooFew": "Co najmniej dwa kroki muszą mieć widok 3D w tym pliku.",
+					"same": "Twoje kroki już są zgodne z modelem.",
+					"preview": "Proponowana kolejność",
+					"was": "wcześniej {{number}}",
+					"use": "Użyj tej kolejności",
+					"keep": "Zachowaj moją kolejność",
+					"used": "Zmieniono kolejność kroków"
+				}
 			},
 			"historyActions": {
 				"archived": "zarchiwizował(a) instrukcję",
@@ -39838,7 +41224,9 @@
 				"noSite": "Bez zakładu",
 				"submit": "Zapisz",
 				"title": "Edytuj {{number}}",
-				"usualBin": "Stała lokalizacja indeksu"
+				"usualBin": "Stała lokalizacja indeksu",
+				"customerTyped": "Spoza listy klientów",
+				"customerName": "Nazwa klienta"
 			},
 			"failed": "To się nie udało. Spróbuj ponownie.",
 			"fields": {
@@ -39896,7 +41284,8 @@
 				"outsideOrdered": "wysłał(a) operację „{{operation}}” do dostawcy {{supplier}} zamówieniem {{number}}",
 				"outsideCancelled": "przywrócił(a) operację „{{operation}}” do wykonania na miejscu",
 				"partsScrapped": "zezłomował(a) {{quantity}} indeksu {{item}} przy operacji „{{operation}}”",
-				"partsScrapReversed": "cofnął(-ęła) złomowanie części: {{quantity}}"
+				"partsScrapReversed": "cofnął(-ęła) złomowanie części: {{quantity}}",
+				"methodSaved": "zapisał(a) jego technologię w indeksie jako wersję roboczą {{version}}"
 			},
 			"itemPicker": {
 				"none": "Nie znaleziono indeksów",
@@ -40075,6 +41464,7 @@
 				"limits": "Dopuszczalny zakres",
 				"operation": "{{number}}. {{name}}",
 				"print": "Drukuj kartę obiegową",
+				"withNote": "Drukuj kartę obiegową z notatką…",
 				"result": "Wynik",
 				"scan": "Zeskanuj, aby otworzyć {{number}}. {{name}}",
 				"setting": "Narzędzia i parametry",
@@ -40112,6 +41502,33 @@
 				"showAll_one": "Pokaż ten jeden przestój",
 				"showAll_other": "Pokaż wszystkie {{count}} przestoju",
 				"title": "Przestoje"
+			},
+			"saveMethod": {
+				"action": "Zapisz technologię w indeksie",
+				"title": "Zapisać technologię tego zlecenia w {{item}}?",
+				"description": "Operacje i materiały {{number}} staną się nową wersją roboczą technologii indeksu.",
+				"keeps": "Zaczyna od wersji, z której powstało zlecenie, więc kroki, narzędzia, parametry i zestawy zostają. Potem przejmuje to, co w zleceniu zmieniono, dodano lub usunięto.",
+				"rework": "Operacje poprawek zostają w tym zleceniu.",
+				"draft": "Wersja robocza nie jest używana, dopóki nie aktywuje jej ktoś, kto może zwalniać technologie.",
+				"submit": "Zapisz jako wersję roboczą",
+				"saved": "Zapisano jako wersję roboczą {{version}} technologii indeksu",
+				"open": "Otwórz technologię"
+			},
+			"expedite": {
+				"action": "Przyspiesz",
+				"title": "Przyspieszyć {{number}}?",
+				"description": "Tak wygląda harmonogram, jeśli to zlecenie pójdzie jako pierwsze. Nic się nie zmieni, dopóki go nie przyspieszysz: wtedy stanie się pilne i wyprzedzi każde zlecenie, które pilne nie jest.",
+				"asking": "Pytanie harmonogramu…",
+				"submit": "Przyspiesz",
+				"done": "{{number}} jest teraz pilne"
+			},
+			"deadline": {
+				"label": "Termin jest",
+				"soft": "Docelowy",
+				"hard": "Sztywny",
+				"softHint": "Plan może się zakończyć później; zlecenie będzie oznaczone jako opóźnione.",
+				"hardHint": "Musi być gotowe do tego dnia, na przykład dostawa obiecana klientowi.",
+				"hardShort": "Sztywny"
 			}
 		},
 		"output": {
@@ -40271,6 +41688,18 @@
 				"reviewed": "sprawdził(a) wersję {{version}} protokołu produkcji",
 				"saved": "zapisał(a) wersję {{version}} protokołu produkcji"
 			},
+			"csv": {
+				"section": "Sekcja",
+				"what": "Co",
+				"value": "Wartość"
+			},
+			"download": {
+				"label": "Pobierz",
+				"version": "Pobierz wersję {{version}}",
+				"csv": "CSV do arkusza kalkulacyjnego",
+				"json": "JSON, w zapisanej postaci",
+				"error": "Nie udało się pobrać protokołu."
+			},
 			"kinds": {
 				"labour": "Robocizna",
 				"machine": "Maszyna",
@@ -40296,7 +41725,6 @@
 			},
 			"pdf": "PDF",
 			"pdfError": "Nie udało się utworzyć pliku PDF.",
-			"pdfVersion": "Pobierz wersję {{version}} jako PDF",
 			"removedPerson": "Usunięty użytkownik",
 			"review": "Oznacz jako sprawdzony",
 			"reviewed": "Protokół sprawdzony",
@@ -40549,7 +41977,10 @@
 			"shortReason": "Dlaczego wykonano mniej sztuk",
 			"cancelTitle": "Anulować partię {{number}}?",
 			"cancelPlanned": "Jej operacje będzie można potem wykonywać pojedynczo.",
-			"cancelRunning": "Czas od jej rozpoczęcia nie zostanie zapisany w żadnym zleceniu. Jej operacje będzie można potem wykonywać pojedynczo."
+			"cancelRunning": "Czas od jej rozpoczęcia nie zostanie zapisany w żadnym zleceniu. Jej operacje będzie można potem wykonywać pojedynczo.",
+			"started": "Rozpoczęto partię {{number}}",
+			"startBatch": "Rozpocznij partię",
+			"finishBatch": "Zaraportuj i zakończ partię"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -42141,7 +43572,20 @@
 			"toSend": "Do wysłania: {{quantity}}",
 			"toShip": "Zamówienia do wysłania",
 			"allIn": "Wszystkie, w {{currency}}",
-			"noRate": "Pominięto, ponieważ niektóre dokumenty nie mają kursu wymiany: {{currencies}}."
+			"noRate": "Pominięto, ponieważ niektóre dokumenty nie mają kursu wymiany: {{currencies}}.",
+			"customer": "Klient",
+			"allCustomers": "Wszyscy klienci",
+			"myOrders": "Przypisane do mnie",
+			"noMyOrders": "Nie masz otwartych zamówień.",
+			"recentOrders": "Najnowsze zamówienia",
+			"noRecentOrders": "Nie ma jeszcze zamówień.",
+			"csv": {
+				"download": "Pobierz CSV",
+				"month": "Miesiąc",
+				"currency": "Waluta",
+				"shipped": "Wysłano",
+				"invoiced": "Zafakturowano"
+			}
 		},
 		"invoices": {
 			"actions": {
@@ -42454,6 +43898,9 @@
 			"cancel": {
 				"description": "Nic jeszcze nie wysłano. Linki klienta przestaną działać.",
 				"keep": "Zachowaj zamówienie",
+				"workTitle": "Praca utworzona dla tego zamówienia",
+				"workHint": "Wybierz zadania i zlecenia produkcyjne, które też mają zostać anulowane. Reszta pozostanie otwarta.",
+				"workNoRight": "Nie możesz tego anulować",
 				"title": "Anulować {{number}}?"
 			},
 			"close": {
@@ -42517,6 +43964,7 @@
 				"customerNotes": "Uwaga dla klienta",
 				"customerPo": "Numer zamówienia klienta",
 				"emailed": "Wysłano e-mailem",
+				"shipping": "Wysyłka",
 				"internalNotes": "Uwagi wewnętrzne",
 				"number": "Numer zamówienia",
 				"orderDate": "Data zamówienia",
@@ -42733,7 +44181,9 @@
 				"workOpen_other": "{{count}} zadania lub zlecenia produkcyjnego dla niego jest nadal otwarte. Pozostaną bez zmian.",
 				"workOverOrder": "{{item}}: zostałoby wyprodukowane lub kupione {{total}}, zamówiono {{ordered}}.",
 				"optionsNotChosen": "{{item}}: dla tej pozycji nie wybrano opcji, więc zlecenie produkcyjne dostanie wszystkie części i kroki. Wybierz opcje w zleceniu produkcyjnym, zanim je zwolnisz.",
-				"optionsOnRequest": "{{item}}: zapotrzebowanie na zakup dotyczy indeksu bez opcji. Wybrane opcje są zapisane tylko w jego opisie."
+				"optionsOnRequest": "{{item}}: zapotrzebowanie na zakup dotyczy indeksu bez opcji. Wybrane opcje są zapisane tylko w jego opisie.",
+				"taskWithoutCancelledColumn": "Nie można anulować zadania {{task}}: jego projekt nie ma kolumny anulowanych.",
+				"ofWorkOrder": "{{order}}: {{text}}"
 			},
 			"promisedFor": "Obiecany termin: {{date}}",
 			"quoteStatus": {
@@ -42831,6 +44281,10 @@
 				"exportCut": "Plik zawiera tylko pierwsze zamówienia. Zawęź listę, aby wyeksportować resztę.",
 				"exportFailed": "Eksport się nie udał. Spróbuj ponownie.",
 				"failed": "Nie udało się. Spróbuj ponownie.",
+				"cancelledWithWork_one": "Zamówienie anulowane razem z {{count}} zadaniem lub zleceniem produkcyjnym",
+				"cancelledWithWork_few": "Zamówienie anulowane razem z {{count}} zadaniami lub zleceniami produkcyjnymi",
+				"cancelledWithWork_many": "Zamówienie anulowane razem z {{count}} zadaniami lub zleceniami produkcyjnymi",
+				"cancelledWithWork_other": "Zamówienie anulowane razem z {{count}} zadania lub zlecenia produkcyjnego",
 				"lineAdded": "Dodano pozycję",
 				"lineClosedShort": "Pozycja zamknięta mimo braków",
 				"lineNeedsApproval": "Dodano pozycję. Zamówienie wymaga ponownego zatwierdzenia.",
@@ -43546,7 +45000,15 @@
 				"outside": "Praca zewnętrzna",
 				"markupOf": "Narzut {{percent}}%",
 				"history": "skalkulował(a) koszt",
-				"historyPriced": "skalkulował(a) koszt i ustalił(a) na jego podstawie ceny"
+				"historyPriced": "skalkulował(a) koszt i ustalił(a) na jego podstawie ceny",
+				"byPart": "Narzut na każdą część kosztu",
+				"byPartHint": "Operacje to ludzie, maszyny i koszty ogólne. Każda część kosztu dostaje własny narzut, a cena jest ich sumą.",
+				"markupFor": {
+					"material": "Narzut na materiał",
+					"operations": "Narzut na operacje",
+					"outside": "Narzut na usługi obce"
+				},
+				"markupsOf": "Narzut: materiał {{material}}%, operacje {{operations}}%, usługi obce {{outside}}%"
 			}
 		},
 		"rules": {
@@ -44356,6 +45818,7 @@
 				"invoice": "Utwórz fakturę",
 				"reopen": "Otwórz ponownie",
 				"report": "Pobierz raport serwisowy (PDF)",
+				"emailReport": "Wyślij raport serwisowy e-mailem",
 				"resume": "Wznów pracę",
 				"save": "Zapisz",
 				"start": "Rozpocznij pracę"
@@ -44729,7 +46192,10 @@
 				"stocked": "Z zapasu",
 				"take": "Pobierz z zapasu",
 				"title": "Części i opłaty",
-				"atFinish": "Schodzi z zapasu przy zakończeniu"
+				"atFinish": "Schodzi z zapasu przy zakończeniu",
+				"scan": "Zeskanuj część aparatem",
+				"scanNoMatch": "Żadna część nie ma kodu {{code}}.",
+				"scanFailed": "Nie udało się wyszukać kodu. Spróbuj ponownie."
 			},
 			"problems": {
 				"emailOff": "E-mail jest wyłączony na tym serwerze",
@@ -44760,7 +46226,12 @@
 				"signedBy": "Odebrane przez",
 				"title": "Raport serwisowy",
 				"used": "Użyte części",
-				"signatureOutOfDate": "Praca lub części zmieniły się po złożeniu tego podpisu."
+				"signatureOutOfDate": "Praca lub części zmieniły się po złożeniu tego podpisu.",
+				"email": {
+					"subject": "Raport serwisowy {{number}} od {{company}}",
+					"body": "W załączniku znajdziesz raport serwisowy dla zlecenia {{number}}.",
+					"footer": "Wysłane przez {{company}}"
+				}
 			},
 			"rules": {
 				"completed": "zlecenie serwisowe zostało zakończone",
@@ -44855,7 +46326,8 @@
 				"slip": "Pobierz dokument zwrotu",
 				"undo": "Wycofaj decyzję",
 				"creditNote": "Utwórz fakturę korygującą",
-				"replacementOrder": "Utwórz zamówienie zastępcze"
+				"replacementOrder": "Utwórz zamówienie zastępcze",
+				"emailSlip": "Wyślij dokument zwrotu e-mailem"
 			},
 			"audit": {
 				"category": "Zwroty od klientów",
@@ -44908,6 +46380,7 @@
 				"order": "Zamówienie sprzedaży",
 				"quantity": "Ilość",
 				"reason": "Powód",
+				"restockFee": "Opłata za przyjęcie zwrotu (%)",
 				"reference": "Numer referencyjny klienta",
 				"serialNumber": "Numer seryjny",
 				"site": "Zakład",
@@ -44929,6 +46402,8 @@
 				"onePiece": "Urządzenie to zawsze jedna sztuka.",
 				"orderHint": "Zamówienie, z którym towar został wysłany.",
 				"reasonPlaceholder": "Na przykład: nie uruchamia się",
+				"restockFeeHint": "Potrącana z faktury korygującej. Puste: opłata z ustawień serwisu.",
+				"reasonList": "Powody zwrotu",
 				"removeLine": "Usuń pozycję {{number}}",
 				"save": "Zapisz",
 				"submit": "Utwórz zwrot",
@@ -44947,7 +46422,8 @@
 				"received": "przyjął(-ęła) towar dokumentem {{receipt}}",
 				"sentBack": "odesłał(a) pozycję {{line}} klientowi",
 				"creditNoteMade": "utworzył(a) fakturę korygującą {{invoice}}",
-				"replacementOrderMade": "utworzył(a) zamówienie zastępcze {{order}}"
+				"replacementOrderMade": "utworzył(a) zamówienie zastępcze {{order}}",
+				"creditNoteMadeWithFee": "utworzył(a) fakturę korygującą {{invoice}}, potrącając {{percent}}% opłaty za przyjęcie zwrotu"
 			},
 			"list": {
 				"anyCustomer": "Dowolny klient",
@@ -44990,7 +46466,8 @@
 					"return": "Zwrot"
 				},
 				"creditNote": "Faktura korygująca {{number}}",
-				"replacementOrder": "Zamówienie zastępcze {{number}}"
+				"replacementOrder": "Zamówienie zastępcze {{number}}",
+				"restockFeeValue": "{{percent}}% kwoty korekty"
 			},
 			"pdf": {
 				"cancelled": "Anulowany",
@@ -45040,6 +46517,12 @@
 				"hint": "Ustaw projekt dla nowych zleceń w ustawieniach modułu Serwis, a to pytanie się nie powtórzy.",
 				"label": "Projekt dla zlecenia naprawy"
 			},
+			"slipEmail": {
+				"subject": "Zwrot {{number}}: Twój dokument zwrotu od {{company}}",
+				"body": "W załączniku znajdziesz dokument zwrotu dla zwrotu {{number}}. Wydrukuj go, włóż do paczki i napisz numer zwrotu na zewnątrz.",
+				"footer": "Wysłane przez {{company}}"
+			},
+			"restockFeeLine": "Opłata za przyjęcie zwrotu ({{percent}}%)",
 			"rules": {
 				"authorized": "zwrot od klienta został autoryzowany",
 				"closed": "zwrot od klienta został zamknięty",
@@ -45169,6 +46652,19 @@
 				"editFor": "Edytuj limit: {{name}}",
 				"removeFor": "Usuń limit: {{name}}",
 				"removeDescription": "Zwroty nie będą już z nim sprawdzane."
+			},
+			"returns": {
+				"title": "Zwroty",
+				"description": "Co oferuje i co potrąca zwrot od klienta.",
+				"restockFee": "Opłata za przyjęcie zwrotu",
+				"restockFeeHint": "Potrącana z faktury korygującej zwrotu, w procentach kwoty korekty. Nowy zwrot zaczyna od tej wartości; 0 oznacza brak opłaty.",
+				"feeRange": "Procent od 0 do 100",
+				"reasons": "Powody zwrotu",
+				"reasonsHint": "Proponowane w każdej pozycji zwrotu, aby powody były zapisywane tak samo. Pozycja może nadal podać coś innego.",
+				"noReasons": "Nie ma jeszcze powodów.",
+				"reasonPlaceholder": "Na przykład: dotarło uszkodzone",
+				"addReason": "Dodaj powód",
+				"removeReason": "Usuń {{reason}}"
 			}
 		},
 		"tabs": {
@@ -45469,7 +46965,8 @@
 			"history": {
 				"renewed": "odnowił(a) umowę do {{date}}",
 				"cancelled": "anulował(a) umowę",
-				"restarted": "wznowił(a) umowę"
+				"restarted": "wznowił(a) umowę",
+				"feeInvoiced": "zafakturował(a) opłatę za okres od {{from}} do {{to}} na {{invoice}}"
 			},
 			"toast": {
 				"created": "Utworzono umowę {{number}}",
@@ -45489,6 +46986,32 @@
 				"created": "Utworzono umowę serwisową",
 				"changed": "Zmieniono umowę serwisową",
 				"category": "Umowy serwisowe"
+			},
+			"fee": {
+				"title": "Opłata cykliczna",
+				"amount": "Opłata za okres",
+				"amountHint": "W walucie klienta. Zostaw puste, jeśli bez opłaty.",
+				"frequency": "Rozliczane",
+				"frequencies": {
+					"monthly": "Co miesiąc",
+					"quarterly": "Co kwartał",
+					"yearly": "Co rok"
+				},
+				"nextBillingOn": "Następny dzień rozliczenia",
+				"nextBillingHint": "Pierwszy dzień następnego okresu do zafakturowania.",
+				"invoiceNow": "Zafakturuj teraz",
+				"invoicedToast": "Utworzono roboczą fakturę {{number}}",
+				"invoicedLabel": "Zafakturowano dotąd",
+				"valueLabel": "Wartość umowy",
+				"planned": "Planowane faktury",
+				"nothingPlanned": "Przed końcem umowy nie zostały żadne okresy do zafakturowania.",
+				"invoices": "Faktury",
+				"period": "Od {{from}} do {{to}}",
+				"voided": "Unieważniona",
+				"hint": "Każdy okres staje się roboczą fakturą w dniu rozliczenia. Sprawdź ją i wyślij z modułu Sprzedaż.",
+				"invoicedOf": "Zafakturowano {{invoiced}} z {{value}}",
+				"invoiced": "Zafakturowano {{invoiced}}",
+				"line": "{{number}} {{name}}: od {{from}} do {{to}}"
 			}
 		},
 		"plans": {
@@ -46573,7 +48096,12 @@
 			"serial": "Numer seryjny",
 			"bin": "Lokalizacja magazynowa",
 			"handling_unit": "Jednostka logistyczna",
-			"shipping": "Wysyłka"
+			"shipping": "Wysyłka",
+			"work_order": "Zlecenie produkcyjne",
+			"operation": "Operacja",
+			"asset": "Zasób",
+			"gauge": "Przyrząd pomiarowy",
+			"tool": "Narzędzie"
 		},
 		"fields": {
 			"number": "Numer",
@@ -46596,7 +48124,19 @@
 			"reference": "Numer referencyjny",
 			"carrier": "Przewoźnik",
 			"tracking": "Numer przesyłki",
-			"date": "Data"
+			"date": "Data",
+			"quantity": "Ilość",
+			"due_date": "Termin",
+			"customer": "Klient",
+			"link": "Link do jego strony",
+			"operation": "Operacja",
+			"work_center": "Gniazdo robocze",
+			"order_number": "Numer zamówienia",
+			"location": "Lokalizacja",
+			"next_due": "Następna kalibracja",
+			"serial": "Numer seryjny",
+			"gtin": "GTIN",
+			"gs1": "Dane GS1 (GTIN, partia, termin ważności, numer seryjny, SSCC)"
 		},
 		"pdf": {
 			"title": "Układy PDF",
@@ -46654,7 +48194,30 @@
 			"discardTitle": "Odrzucić zmiany?",
 			"discardDescription": "Ten układ ma niezapisane zmiany. Przepadną, jeśli otworzysz inny dokument.",
 			"discard": "Odrzuć zmiany",
-			"keepEditing": "Kontynuuj edycję"
+			"keepEditing": "Kontynuuj edycję",
+			"variables": {
+				"workspace": "Nazwa obszaru roboczego",
+				"document": "Nazwa dokumentu",
+				"reference": "Numer rekordu",
+				"date": "Data wydruku"
+			},
+			"variablesHeader": "Dodaj do tekstu nagłówka:",
+			"variablesFooter": "Dodaj do tekstu stopki:",
+			"sectionsHint": "Odznacz sekcję, aby ją pominąć, wpisz własny nagłówek albo przesuń ją w górę lub w dół. Własne nagłówki drukują się tak, jak je wpiszesz, w każdym języku.",
+			"showSection": "Pokaż {{name}}",
+			"sectionWording": "Nagłówek dla {{name}}",
+			"moveUp": "Przesuń {{name}} w górę",
+			"moveDown": "Przesuń {{name}} w dół",
+			"showWatermark": "Pokaż znak wodny",
+			"watermark": {
+				"title": "Znak wodny",
+				"alt": "Twój znak wodny PDF",
+				"none": "Brak znaku wodnego",
+				"add": "Dodaj znak wodny",
+				"remove": "Usuń znak wodny",
+				"saved": "Zapisano znak wodny",
+				"hint": "PNG lub JPEG, do 512 KB. Drukuje się blado na środku każdej strony. Ustaw go w układzie domyślnym; wyłącz dla pojedynczych dokumentów."
+			}
 		},
 		"labels": {
 			"title": "Projekty etykiet",
@@ -46685,7 +48248,8 @@
 				"barcode": "Kod kreskowy",
 				"qr": "Kod QR",
 				"line": "Linia",
-				"box": "Ramka"
+				"box": "Ramka",
+				"datamatrix": "DataMatrix"
 			},
 			"types": {
 				"text": "Tekst",
@@ -46693,7 +48257,8 @@
 				"barcode": "Kod kreskowy",
 				"qr": "Kod QR",
 				"line": "Linia",
-				"box": "Ramka"
+				"box": "Ramka",
+				"datamatrix": "DataMatrix"
 			},
 			"snap": "Przyciąganie",
 			"canvas": "Obszar etykiety",
@@ -46770,7 +48335,10 @@
 			"empty": "Nie ma jeszcze drukarek",
 			"emptyHint": "Bez drukarki etykiety pobiera się jako pliki PDF do samodzielnego wydruku.",
 			"hostRefused": "Ten serwer nie drukuje pod tym adresem. Użyj własnego adresu drukarki w Twojej sieci.",
-			"portRefused": "Ten serwer nie drukuje na tym porcie. Użyj portu od 9100 do 9109 lub zapytaj administratora serwera."
+			"portRefused": "Ten serwer nie drukuje na tym porcie. Użyj portu od 9100 do 9109 lub zapytaj administratora serwera.",
+			"printOn": "Drukuje samodzielnie",
+			"printOnHint": "Etykiety, które ta drukarka drukuje bez proszenia, gdy jest drukarką dla danego miejsca. Nic nie zaznaczono: tylko to, co ktoś do niej wyśle.",
+			"printsOn": "Drukuje samodzielnie: {{triggers}}"
 		},
 		"allowList": {
 			"title": "Dozwolone adresy drukarek",
@@ -46801,7 +48369,8 @@
 				"failed": "Niepowodzenie"
 			},
 			"ownDescription": "Etykiety wysłane przez Ciebie do drukarek w ciągu ostatnich 30 dni. Nieudane wyślij ponownie, gdy drukarka znów będzie działać.",
-			"ownEmptyHint": "Tutaj pojawiają się etykiety, które wysyłasz do drukarki."
+			"ownEmptyHint": "Tutaj pojawiają się etykiety, które wysyłasz do drukarki.",
+			"automatic": "Wydrukowano automatycznie"
 		},
 		"print": {
 			"button": "Drukuj etykietę",
@@ -46815,16 +48384,66 @@
 			"copies": "Liczba kopii",
 			"print": "Drukuj",
 			"sent": "Wysłano etykietę do drukarki {{printer}}",
-			"downloadFailed": "Nie udało się pobrać etykiety."
+			"downloadFailed": "Nie udało się pobrać etykiety.",
+			"manyRecords_one": "Jedna etykieta dla {{count}} rekordu.",
+			"manyRecords_few": "Po jednej etykiecie dla każdego z {{count}} rekordów.",
+			"manyRecords_many": "Po jednej etykiecie dla każdego z {{count}} rekordów.",
+			"manyRecords_other": "Po jednej etykiecie dla każdego z {{count}} rekordu.",
+			"copiesEach": "Kopii każdej",
+			"labelsAction": "Drukuj etykiety",
+			"allUnitLabels": "Drukuj wszystkie etykiety jednostek",
+			"unitLabels_one": "Drukuj {{count}} etykietę",
+			"unitLabels_few": "Drukuj {{count}} etykiety",
+			"unitLabels_many": "Drukuj {{count}} etykiet",
+			"unitLabels_other": "Drukuj {{count}} etykiety"
 		},
 		"errors": {
 			"HOST_NOT_ALLOWED": "Tego adresu nie ma na liście dozwolonych drukarek.",
 			"PRINTER_UNAVAILABLE": "Drukarka jest wyłączona lub została usunięta.",
 			"NO_PRINTER": "Dla tej etykiety nie skonfigurowano drukarki. Zamiast tego pobierz ją jako PDF.",
 			"other": "Nie udało się wysłać etykiety do drukarki.",
-			"PRINTER_UNREACHABLE": "Nie udało się połączyć z drukarką. Sprawdź jej adres oraz to, czy jest włączona i podłączona."
+			"PRINTER_UNREACHABLE": "Nie udało się połączyć z drukarką. Sprawdź jej adres oraz to, czy jest włączona i podłączona.",
+			"TOO_MANY_LABELS": "To ponad 1000 etykiet naraz. Wydrukuj mniej kopii lub mniej rekordów."
 		},
-		"changedElsewhere": "Ktoś inny zmienił to podczas Twojej edycji. Zapisanie zastąpi jego zmianę."
+		"changedElsewhere": "Ktoś inny zmienił to podczas Twojej edycji. Zapisanie zastąpi jego zmianę.",
+		"printOn": {
+			"receipt_posted": {
+				"short": "przyjęcia",
+				"long": "Etykiety partii i numerów seryjnych przy księgowaniu przyjęcia"
+			},
+			"work_order_released": {
+				"short": "zwolnione zlecenia",
+				"long": "Etykieta karty obiegowej przy zwolnieniu zlecenia produkcyjnego"
+			},
+			"shipment_posted": {
+				"short": "wysyłki",
+				"long": "Etykieta wysyłkowa przy księgowaniu wysyłki"
+			},
+			"handling_unit_created": {
+				"short": "nowe jednostki logistyczne",
+				"long": "Etykieta jednostki logistycznej, gdy zaczyna się karton lub paleta"
+			}
+		},
+		"gs1": {
+			"label": "Zeskanuj etykietę GS1",
+			"placeholder": "Zeskanuj lub wpisz (01)…(10)…(17)…",
+			"hint": "Uzupełnia indeks, partię lub numer seryjny i daty z etykiety dostawcy.",
+			"notGs1": "To nie jest kod GS1. Wpisz partię poniżej.",
+			"noItem": "Żaden indeks nie ma jeszcze GTIN {{gtin}}. Wybierz indeks, a potem dodaj GTIN na jego stronie.",
+			"failed": "Nie udało się odczytać kodu. Spróbuj ponownie."
+		},
+		"gtins": {
+			"title": "Numery GTIN",
+			"add": "Dodaj GTIN",
+			"label": "GTIN",
+			"placeholder": "8, 12, 13 lub 14 cyfr",
+			"empty": "Brak numerów GTIN. Dodaj numery z kodów kreskowych, aby skanowanie etykiety GS1 znajdowało ten indeks.",
+			"remove": "Usuń {{gtin}}",
+			"invalid": "To nie jest GTIN: 8, 12, 13 lub 14 cyfr zakończonych poprawną cyfrą kontrolną.",
+			"taken": "Inny indeks ma już ten GTIN.",
+			"tooMany": "Maksymalnie 20 numerów GTIN.",
+			"saveFailed": "Nie udało się zapisać numerów GTIN."
+		}
 	},
 	"signatures": {
 		"title": "Podpisy elektroniczne",
@@ -46848,7 +48467,15 @@
 			"inspection_review": "Przeglądy inspekcji",
 			"inspection_reviewHint": "Przegląd wyniku inspekcji wymaga podpisu.",
 			"supplier_bill": "Zatwierdzanie faktur dostawców",
-			"supplier_billHint": "Zatwierdzenie faktury dostawcy do zapłaty wymaga podpisu."
+			"supplier_billHint": "Zatwierdzenie faktury dostawcy do zapłaty wymaga podpisu.",
+			"quality_issue_close": "Zamykanie niezgodności",
+			"quality_issue_closeHint": "Zamknięcie raportu niezgodności wymaga podpisu osoby zamykającej.",
+			"quality_disposition": "Dyspozycje komisji MRB",
+			"quality_dispositionHint": "Decyzja o losie niezgodnego materiału wymaga podpisu.",
+			"calibration_record": "Zapisy kalibracji",
+			"calibration_recordHint": "Zapisanie kalibracji przyrządu pomiarowego wymaga podpisu.",
+			"inspection_decision": "Decyzje inspekcyjne",
+			"inspection_decisionHint": "Przyjęcie lub odrzucenie partii inspekcyjnej wymaga podpisu."
 		},
 		"settings": {
 			"title": "Podpisy elektroniczne",
@@ -46862,7 +48489,7 @@
 			"turnedOn": "Włączono podpisy",
 			"turnedOff": "Wyłączono podpisy",
 			"noKinds": "Nie ma jeszcze nic do podpisania",
-			"noKindsHint": "Podpisy są dostępne dla wniosków o zmianę, instrukcji stanowiskowych, dokumentów jakości i faktur dostawców, gdy ich aplikacje są włączone."
+			"noKindsHint": "Podpisy są dostępne dla wniosków o zmianę, instrukcji stanowiskowych, zapisów jakości i faktur dostawców, gdy ich aplikacje są włączone."
 		},
 		"image": {
 			"title": "Obraz Twojego podpisu",
@@ -46889,12 +48516,30 @@
 			"password": "Hasło",
 			"comment": "Komentarz (opcjonalnie)",
 			"sign": "Podpisz",
-			"cancel": "Anuluj"
+			"cancel": "Anuluj",
+			"usePasskey": "Podpisz kluczem dostępu",
+			"usePassword": "Użyj zamiast tego hasła",
+			"passkeyHint": "Urządzenie poprosi o PIN, odcisk palca lub twarz, aby potwierdzić, że to Ty.",
+			"passkeyWaiting": "Czekanie na klucz dostępu…",
+			"passkeyConfirmed": "Potwierdzono kluczem dostępu.",
+			"descriptionPasskey": "Podpisujesz jako {{name}}. Potwierdź hasłem lub kluczem dostępu; zapisane zostaną Twoje imię i nazwisko, godzina, znaczenie podpisu i odcisk rekordu."
 		},
 		"list": {
 			"title": "Podpisy",
 			"loadFailed": "Nie udało się wczytać podpisów.",
-			"hashHint": "Odcisk podpisanej treści: {{hash}}"
+			"hashHint": "Odcisk podpisanej treści: {{hash}}",
+			"method": "Podpisano za pomocą: {{method}}",
+			"for": {
+				"change_request": "Zwolnienie zmiany",
+				"work_instruction": "Instrukcja stanowiskowa",
+				"controlled_document": "Zatwierdzenie dokumentu",
+				"inspection_review": "Przegląd inspekcji",
+				"supplier_bill": "Zatwierdzenie faktury",
+				"quality_issue_close": "Zamknięcie niezgodności",
+				"quality_disposition": "Dyspozycja",
+				"calibration_record": "Wzorcowanie",
+				"inspection_decision": "Decyzja inspekcyjna"
+			}
 		},
 		"errors": {
 			"invalid": "Hasło jest nieprawidłowe. Nic nie podpisano.",
@@ -46904,7 +48549,13 @@
 			"sessionRequired": "Zaloguj się, aby podpisać. Klucze API i połączone narzędzia nie mogą podpisywać.",
 			"tooMany": "Zbyt wiele prób. Odczekaj minutę, a potem spróbuj ponownie.",
 			"settingsFailed": "Nie udało się sprawdzić, czy to wymaga podpisu.",
-			"retry": "Spróbuj ponownie"
+			"retry": "Spróbuj ponownie",
+			"passkeyInvalid": "Ten klucz dostępu nie potwierdził Twojej tożsamości. Nic nie zostało podpisane.",
+			"noPasskey": "Nie masz klucza dostępu. Dodaj go w Konto → Bezpieczeństwo.",
+			"passkeyCancelled": "Okno klucza dostępu zostało zamknięte. Nic nie zostało podpisane."
+		},
+		"methods": {
+			"passkey": "Klucz dostępu"
 		}
 	},
 	"configurator": {

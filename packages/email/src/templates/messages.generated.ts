@@ -4301,6 +4301,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} answered {{scarNumber}}",
 					"content": "Read the answer, then accept it or send it back."
+				},
+				"maintenance_order_created": {
+					"title": "New maintenance order: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Work order finished: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Tool life due: {{toolNumber}} {{toolName}}",
+					"content": "{{left}} of {{limit}} uses left. Plan to regrind or replace it.",
+					"spent": "It reached its limit of {{limit}} uses. Regrind or replace it."
 				}
 			},
 			"reminderLeadTime": {
@@ -4514,6 +4527,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} cavab verdi: {{scarNumber}}",
 					"content": "Cavabı oxuyun, sonra qəbul edin və ya geri göndərin."
+				},
+				"maintenance_order_created": {
+					"title": "Yeni texniki xidmət sifarişi: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "İş sifarişi bitdi: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Alətin resursu bitir: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} istifadədən {{left}} qalıb. Yenidən itilənməsini və ya dəyişdirilməsini planlaşdırın.",
+					"spent": "{{limit}} istifadə həddinə çatıb. Onu yenidən itiləyin və ya dəyişdirin."
 				}
 			},
 			"reminderLeadTime": {
@@ -4727,6 +4753,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} hat {{scarNumber}} beantwortet",
 					"content": "Lies die Antwort und nimm sie an oder schicke sie zurück."
+				},
+				"maintenance_order_created": {
+					"title": "Neuer Instandhaltungsauftrag: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Fertigungsauftrag abgeschlossen: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Standzeit fällig: {{toolNumber}} {{toolName}}",
+					"content": "Noch {{left}} von {{limit}} Einsätzen. Plane das Nachschleifen oder den Ersatz ein.",
+					"spent": "Die Grenze von {{limit}} Einsätzen ist erreicht. Schleife das Werkzeug nach oder ersetze es."
 				}
 			},
 			"reminderLeadTime": {
@@ -4940,6 +4979,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "Ο προμηθευτής {{supplierName}} απάντησε στο {{scarNumber}}",
 					"content": "Διαβάστε την απάντηση και μετά αποδεχτείτε την ή επιστρέψτε την."
+				},
+				"maintenance_order_created": {
+					"title": "Νέα εντολή συντήρησης: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Η εντολή παραγωγής ολοκληρώθηκε: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Λήξη διάρκειας ζωής: {{toolNumber}} {{toolName}}",
+					"content": "Απομένουν {{left}} από {{limit}} χρήσεις. Προγραμματίστε τρόχισμα ή αντικατάσταση.",
+					"spent": "Έφτασε το όριο των {{limit}} χρήσεων. Τροχίστε το ή αντικαταστήστε το."
 				}
 			},
 			"reminderLeadTime": {
@@ -5156,6 +5208,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} ha respondido a {{scarNumber}}",
 					"content": "Lee la respuesta y acéptala o devuélvela."
+				},
+				"maintenance_order_created": {
+					"title": "Nueva orden de mantenimiento: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Orden de trabajo terminada: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vida útil a punto de agotarse: {{toolNumber}} {{toolName}}",
+					"content": "Quedan {{left}} de {{limit}} usos. Planifica reafilarla o sustituirla.",
+					"spent": "Ha llegado a su límite de {{limit}} usos. Reafílala o sustitúyela."
 				}
 			},
 			"reminderLeadTime": {
@@ -5375,6 +5440,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} a répondu à {{scarNumber}}",
 					"content": "Lisez la réponse, puis acceptez-la ou renvoyez-la."
+				},
+				"maintenance_order_created": {
+					"title": "Nouvel ordre de maintenance : {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordre de fabrication terminé : {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Fin de vie proche : {{toolNumber}} {{toolName}}",
+					"content": "Il reste {{left}} utilisations sur {{limit}}. Prévoyez de le réaffûter ou de le remplacer.",
+					"spent": "Il a atteint sa limite de {{limit}} utilisations. Réaffûtez-le ou remplacez-le."
 				}
 			},
 			"reminderLeadTime": {
@@ -5591,6 +5669,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} ने {{scarNumber}} का जवाब दिया",
 					"content": "जवाब पढ़ें, फिर उसे स्वीकार करें या वापस भेजें।"
+				},
+				"maintenance_order_created": {
+					"title": "नया मेंटेनेंस ऑर्डर: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "वर्क ऑर्डर पूरा हुआ: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "टूल लाइफ़ पूरी होने वाली है: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} में से {{left}} उपयोग बाकी हैं। इसकी री-ग्राइंडिंग या बदलने की योजना बनाएँ।",
+					"spent": "यह {{limit}} उपयोगों की अपनी सीमा तक पहुँच गया है। इसे री-ग्राइंड करें या बदलें।"
 				}
 			},
 			"reminderLeadTime": {
@@ -5801,6 +5892,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} menjawab {{scarNumber}}",
 					"content": "Baca jawabannya, lalu terima atau kirim kembali."
+				},
+				"maintenance_order_created": {
+					"title": "Perintah pemeliharaan baru: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Perintah kerja selesai: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Umur pakai perkakas hampir habis: {{toolNumber}} {{toolName}}",
+					"content": "Tersisa {{left}} dari {{limit}} pemakaian. Rencanakan untuk mengasah ulang atau menggantinya.",
+					"spent": "Perkakas ini sudah mencapai batas {{limit}} pemakaian. Asah ulang atau ganti perkakas ini."
 				}
 			},
 			"reminderLeadTime": {
@@ -6014,6 +6118,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} ha risposto a {{scarNumber}}",
 					"content": "Leggi la risposta, poi accettala o rimandala indietro."
+				},
+				"maintenance_order_created": {
+					"title": "Nuovo ordine di manutenzione: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordine di produzione completato: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vita dell'attrezzatura in scadenza: {{toolNumber}} {{toolName}}",
+					"content": "Restano {{left}} utilizzi su {{limit}}. Pianifica la riaffilatura o la sostituzione.",
+					"spent": "Ha raggiunto il limite di {{limit}} utilizzi. Riaffilala o sostituiscila."
 				}
 			},
 			"reminderLeadTime": {
@@ -6227,6 +6344,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} が {{scarNumber}} に回答しました",
 					"content": "回答を読み、承認するか差し戻してください。"
+				},
+				"maintenance_order_created": {
+					"title": "新しい保全オーダー: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "製造オーダー完了: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "工具寿命の期限: {{toolNumber}} {{toolName}}",
+					"content": "残り使用回数は {{limit}} 回中 {{left}} 回です。再研削または交換を計画してください。",
+					"spent": "使用回数の上限 {{limit}} 回に達しました。再研削または交換してください。"
 				}
 			},
 			"reminderLeadTime": {
@@ -6434,6 +6564,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}}이(가) {{scarNumber}}에 답변했습니다",
 					"content": "답변을 읽은 다음 수락하거나 돌려보내세요."
+				},
+				"maintenance_order_created": {
+					"title": "새 정비 오더: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "작업 지시 완료: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "공구 수명 도래: {{toolNumber}} {{toolName}}",
+					"content": "사용 가능 횟수가 {{limit}}회 중 {{left}}회 남았습니다. 재연마나 교체를 계획하세요.",
+					"spent": "사용 한도 {{limit}}회에 도달했습니다. 재연마하거나 교체하세요."
 				}
 			},
 			"reminderLeadTime": {
@@ -6644,6 +6787,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} одговори на {{scarNumber}}",
 					"content": "Прочитај го одговорот, а потоа прифати го или врати го."
+				},
+				"maintenance_order_created": {
+					"title": "Нов налог за одржување: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Работниот налог е завршен: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Векот истекува: {{toolNumber}} {{toolName}}",
+					"content": "Преостануваат {{left}} од {{limit}} употреби. Планирај преострување или замена.",
+					"spent": "Ја достигна границата од {{limit}} употреби. Преостри го или замени го."
 				}
 			},
 			"reminderLeadTime": {
@@ -6857,6 +7013,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} heeft {{scarNumber}} beantwoord",
 					"content": "Lees het antwoord en accepteer het of stuur het terug."
+				},
+				"maintenance_order_created": {
+					"title": "Nieuwe onderhoudsorder: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Werkorder klaar: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Standtijd bijna op: {{toolNumber}} {{toolName}}",
+					"content": "Nog {{left}} van {{limit}} keer gebruik. Plan naslijpen of vervangen.",
+					"spent": "De grens van {{limit}} keer gebruik is bereikt. Laat het naslijpen of vervang het."
 				}
 			},
 			"reminderLeadTime": {
@@ -7076,6 +7245,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}}: odpowiedź na {{scarNumber}}",
 					"content": "Przeczytaj odpowiedź, a potem ją przyjmij lub odeślij do poprawy."
+				},
+				"maintenance_order_created": {
+					"title": "Nowe zlecenie utrzymania ruchu: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Zlecenie produkcyjne zakończone: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Kończy się trwałość: {{toolNumber}} {{toolName}}",
+					"content": "Zostało {{left}} z {{limit}} użyć. Zaplanuj przeszlifowanie lub wymianę.",
+					"spent": "Osiągnięto limit {{limit}} użyć. Przeszlifuj lub wymień narzędzie."
 				}
 			},
 			"reminderLeadTime": {
@@ -7298,6 +7480,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} respondeu a {{scarNumber}}",
 					"content": "Leia a resposta e depois aceite-a ou devolva-a."
+				},
+				"maintenance_order_created": {
+					"title": "Nova ordem de manutenção: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordem de produção concluída: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vida útil no fim: {{toolNumber}} {{toolName}}",
+					"content": "Restam {{left}} de {{limit}} usos. Programe a reafiação ou a substituição.",
+					"spent": "Ela atingiu o limite de {{limit}} usos. Reafie ou substitua."
 				}
 			},
 			"reminderLeadTime": {
@@ -7520,6 +7715,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} ответил на {{scarNumber}}",
 					"content": "Прочитайте ответ, затем примите его или верните на доработку."
+				},
+				"maintenance_order_created": {
+					"title": "Новый наряд на техобслуживание: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Производственный заказ завершён: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Стойкость на исходе: {{toolNumber}} {{toolName}}",
+					"content": "Осталось {{left}} из {{limit}} использований. Запланируйте переточку или замену.",
+					"spent": "Достигнут предел в {{limit}} использований. Переточите или замените инструмент."
 				}
 			},
 			"reminderLeadTime": {
@@ -7739,6 +7947,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}}, {{scarNumber}} talebini yanıtladı",
 					"content": "Yanıtı okuyun, ardından kabul edin veya geri gönderin."
+				},
+				"maintenance_order_created": {
+					"title": "Yeni bakım emri: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Üretim emri bitti: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Takım ömrü doluyor: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} kullanımdan {{left}} kaldı. Bileme veya değiştirme planlayın.",
+					"spent": "{{limit}} kullanımlık sınırına ulaştı. Bileyin veya değiştirin."
 				}
 			},
 			"reminderLeadTime": {
@@ -7958,6 +8179,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}}: отримано відповідь на {{scarNumber}}",
 					"content": "Прочитайте відповідь, потім прийміть її або поверніть."
+				},
+				"maintenance_order_created": {
+					"title": "Новий наряд на техобслуговування: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Виробниче замовлення завершено: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Ресурс інструмента вичерпується: {{toolNumber}} {{toolName}}",
+					"content": "Залишилося {{left}} з {{limit}} використань. Сплануйте переточування або заміну.",
+					"spent": "Досягнуто ліміту в {{limit}} використань. Переточіть або замініть інструмент."
 				}
 			},
 			"reminderLeadTime": {
@@ -8174,6 +8408,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} đã trả lời {{scarNumber}}",
 					"content": "Đọc câu trả lời, rồi chấp nhận hoặc gửi trả lại."
+				},
+				"maintenance_order_created": {
+					"title": "Lệnh bảo trì mới: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Lệnh sản xuất đã hoàn tất: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Dụng cụ sắp hết tuổi thọ: {{toolNumber}} {{toolName}}",
+					"content": "Còn {{left}} trên {{limit}} lần dùng. Hãy lên kế hoạch mài lại hoặc thay thế.",
+					"spent": "Dụng cụ đã đạt giới hạn {{limit}} lần dùng. Hãy mài lại hoặc thay thế."
 				}
 			},
 			"reminderLeadTime": {
@@ -8381,6 +8628,19 @@ const notificationTexts = {
 				"scar_answered": {
 					"title": "{{supplierName}} 已答复 {{scarNumber}}",
 					"content": "请阅读答复，然后接受或退回。"
+				},
+				"maintenance_order_created": {
+					"title": "新维护工单：{{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "生产工单已完工：{{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "工具寿命即将到期：{{toolNumber}} {{toolName}}",
+					"content": "{{limit}} 次使用中还剩 {{left}} 次。请安排修磨或更换。",
+					"spent": "已达到 {{limit}} 次使用的上限。请修磨或更换。"
 				}
 			},
 			"reminderLeadTime": {

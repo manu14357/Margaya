@@ -549,6 +549,31 @@
 				"reactError": "Reaksi tidak dapat diperbarui"
 			},
 			"openBoard": "Buka papan tulis"
+		},
+		"groupPicker": {
+			"none": "Belum ada grup.",
+			"loadError": "Grup tidak dapat dimuat.",
+			"people_other": "{{count}} orang"
+		},
+		"notifyGroups": {
+			"legend": "Grup yang diberi tahu",
+			"manageGroups": "Kelola grup",
+			"saved": "Tersimpan",
+			"saveError": "Grup tidak dapat disimpan. Coba lagi.",
+			"loadError": "Daftar penerima pemberitahuan tidak dapat dimuat.",
+			"retry": "Coba lagi",
+			"calibration_due": {
+				"title": "Beri tahu grup saat alat ukur jatuh tempo",
+				"hint": "Semua anggota grup ini yang dapat melihat alat ukur diberi tahu saat ada alat ukur yang jatuh tempo kalibrasi, selain orang yang bertanggung jawab atasnya."
+			},
+			"maintenance_order": {
+				"title": "Beri tahu grup tentang perintah pemeliharaan baru",
+				"hint": "Semua anggota grup ini yang dapat melihat pemeliharaan diberi tahu setiap ada perintah baru, kecuali orang yang membuatnya."
+			},
+			"work_order_completed": {
+				"title": "Beri tahu grup saat perintah kerja selesai",
+				"hint": "Semua anggota grup ini yang dapat melihat perintah kerja diberi tahu saat ada yang selesai, kecuali orang yang menyelesaikannya."
+			}
 		}
 	},
 	"auth": {
@@ -1808,7 +1833,8 @@
 			"reverifyHint": "Hubungkan kembali repositori ini untuk memverifikasi akses dan melanjutkan sinkronisasi.",
 			"resumeImport": "Lanjutkan impor",
 			"importPaused": "Impor ini memiliki progres tersimpan. Anda dapat melanjutkannya.",
-			"importSummary": "Dibuat: {{imported}} · Diperbarui: {{updated}} · Dilewati: {{skipped}}"
+			"importSummary": "Dibuat: {{imported}} · Diperbarui: {{updated}} · Dilewati: {{skipped}}",
+			"connectGithub": "Hubungkan GitHub"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -2343,7 +2369,7 @@
 				"selectJsonFile": "Pilih file JSON",
 				"itemCount_other": "{{count}} item",
 				"alreadyImported_other": "{{count}} item sudah pernah diimpor ke proyek ini.",
-				"contents": "{{comments}} komentar, {{checklists}} checklist, {{subtasks}} subtugas, {{links}} tautan",
+				"contents": "{{comments}}, {{checklists}}, {{subtasks}}, {{links}}",
 				"sourceStatus": "Status atau daftar",
 				"peopleUnmatched_other": "{{count}} orang bukan anggota ({{names}}). Item mereka tetap tanpa penanggung jawab, dan namanya dicatat di deskripsi.",
 				"mode": "Item yang pernah diimpor",
@@ -2363,7 +2389,7 @@
 				"column": "Kolom",
 				"commentsNeedPermission": "Memerlukan izin Kelola pengaturan ruang kerja.",
 				"componentsAsModules": "Masukkan komponen ke modul",
-				"contents": "{{comments}} komentar, {{subtasks}} subtugas, {{links}} tautan issue",
+				"contents": "{{comments}}, {{subtasks}}, {{links}}",
 				"cyclesOff": "Siklus dinonaktifkan untuk proyek ini.",
 				"detectedColumns_other": "{{count}} kolom terdeteksi",
 				"dropHint": "Seret dan lepas ekspor CSV Jira di sini",
@@ -2414,6 +2440,13 @@
 					"map": "Petakan"
 				},
 				"title": "Impor dari Jira"
+			},
+			"counts": {
+				"comments_other": "{{count}} komentar",
+				"checklists_other": "{{count}} checklist",
+				"subtasks_other": "{{count}} subtugas",
+				"links_other": "{{count}} tautan",
+				"issueLinks_other": "{{count}} tautan issue"
 			}
 		},
 		"workflowEditor": {
@@ -2450,7 +2483,7 @@
 			"title": "Peran",
 			"subtitle": "Tentukan tindakan yang dapat dilakukan anggota di {{workspaceName}}.",
 			"thisWorkspace": "ruang kerja ini",
-			"noAccess": "Anda memerlukan izin admin atau pemilik untuk mengelola peran ruang kerja.",
+			"noAccess": "Anda memerlukan izin “Ubah izin peran” untuk mengelola peran ruang kerja.",
 			"sectionTitle": "Peran ruang kerja",
 			"sectionSubtitle": "Ubah peran bawaan atau tambahkan peran khusus. Anggota tetap memakai nama peran yang ditetapkan meski peran diubah.",
 			"newRole": "Peran baru",
@@ -4156,7 +4189,7 @@
 					"destination": "Tujuan diblokir",
 					"network": "Koneksi gagal",
 					"redirect": "Pengalihan tidak diikuti",
-					"secret": "Rahasia tidak tersedia",
+					"secret": "Rahasia penandatanganan tidak tersedia",
 					"timeout": "Waktu habis"
 				},
 				"status": {
@@ -5665,6 +5698,18 @@
 			"nobody": "Tidak ada orang di ruang kerja ini yang memiliki izin ini.",
 			"noMatch": "Tidak ada izin yang cocok",
 			"note": "Di dalam proyek terbatas, peran proyek dapat mempersempit izin ini lebih jauh. Admin instans memiliki semua izin dan tidak dicantumkan.",
+			"apiKeys_other": "{{count}} kunci API juga dapat melakukannya",
+			"apiKeysLabel": "Kunci API: {{title}}",
+			"unnamedKey": "Kunci tanpa nama",
+			"keyOwner": "Bertindak atas nama {{name}}",
+			"keyAccess": {
+				"full": "Akses penuh",
+				"read": "Hanya baca",
+				"custom": "Area pilihan"
+			},
+			"keyProjectsOnly": "Hanya di proyek pilihan",
+			"keyUsed": "Terakhir dipakai {{time}}",
+			"keyNeverUsed": "Belum pernah dipakai",
 			"permission": "Izin",
 			"projectsOnly": "Hanya di proyek tempat mereka ditambahkan",
 			"prompt": "Pilih izin untuk melihat siapa yang memilikinya.",
@@ -5863,6 +5908,18 @@
 				"apps": "Aktifkan aplikasi yang Anda perlukan",
 				"trainPeople": "Latih orang-orang Anda",
 				"goLive": "Mulai gunakan"
+			},
+			"plan": {
+				"open": "Penanggung jawab dan tanggal untuk {{step}}",
+				"owner": "Penanggung jawab",
+				"nobody": "Belum ada",
+				"due": "Selesai paling lambat",
+				"dueOn": "paling lambat {{date}}",
+				"overdue": "jatuh tempo {{date}}",
+				"save": "Simpan",
+				"clear": "Hapus",
+				"saved": "Tersimpan",
+				"saveError": "Tidak dapat disimpan. Coba lagi."
 			}
 		},
 		"extensions": {
@@ -6137,6 +6194,18 @@
 			"limit": "Jumlah aplikasi di ruang kerja ini sudah mencapai batas.",
 			"turnOffTitle": "Nonaktifkan aplikasi ini?",
 			"turnOffDescription": "{{name}} tidak dapat lagi dipakai untuk masuk, dan semua koneksi ke aplikasi ini berakhir. Setelah Anda mengaktifkannya lagi, orang harus menghubungkan ulang."
+		},
+		"connectAgent": {
+			"title": "Hubungkan agen Anda",
+			"description": "Biarkan agen AI yang mendukung MCP bekerja di Margaya untuk Anda. Agen hanya melihat dan melakukan apa yang Anda izinkan, dan tidak pernah lebih dari yang dapat Anda lakukan.",
+			"address": "Alamat MCP server ini",
+			"addressHint": "Tambahkan ke agen Anda sebagai server MCP jarak jauh (HTTP). Agen membuka Margaya di browser Anda agar Anda dapat masuk dan memilih apakah agen hanya boleh membaca atau juga membuat perubahan.",
+			"copyAddress": "Salin alamat",
+			"promptLabel": "Prompt penyiapan untuk agen Anda",
+			"prompt": "Hubungkan ke Margaya saya melalui MCP. Alamat servernya {{url}} dan menggunakan HTTP dengan masuk lewat OAuth. Saat terhubung, buka halaman masuk yang diberikan agar saya dapat menyetujui aksesnya. Jika Anda tidak dapat menggunakan OAuth, minta kunci API kepada saya dan kirimkan sebagai \"Authorization: Bearer <key>\". Setelah terhubung, tampilkan daftar ruang kerja saya untuk memastikan semuanya berfungsi.",
+			"copyPrompt": "Salin prompt",
+			"copied": "Disalin",
+			"copyFailed": "Tidak dapat menyalin. Pilih teksnya lalu salin sendiri."
 		}
 	},
 	"navigation": {
@@ -6617,6 +6686,19 @@
 			"scar_answered": {
 				"title": "{{supplierName}} menjawab {{scarNumber}}",
 				"content": "Baca jawabannya, lalu terima atau kirim kembali."
+			},
+			"maintenance_order_created": {
+				"title": "Perintah pemeliharaan baru: {{orderNumber}}",
+				"content": "{{orderTitle}}"
+			},
+			"work_order_completed": {
+				"title": "Perintah kerja selesai: {{workOrderNumber}}",
+				"content": "{{workOrderTitle}}"
+			},
+			"tool_life_due": {
+				"title": "Umur pakai perkakas hampir habis: {{toolNumber}} {{toolName}}",
+				"content": "Tersisa {{left}} dari {{limit}} pemakaian. Rencanakan untuk mengasah ulang atau menggantinya.",
+				"spent": "Perkakas ini sudah mencapai batas {{limit}} pemakaian. Asah ulang atau ganti perkakas ini."
 			}
 		},
 		"reminderLeadTime": {
@@ -6770,7 +6852,10 @@
 				"tool_overdue": "Ada perkakas yang belum kembali",
 				"document_to_read": "Ada dokumen yang perlu Anda baca",
 				"risk_review_due": "Ada risiko yang perlu ditinjau",
-				"scar_answered": "Pemasok menjawab permintaan tindakan korektif"
+				"scar_answered": "Pemasok menjawab permintaan tindakan korektif",
+				"maintenance_order_created": "Perintah pemeliharaan baru dibuka",
+				"work_order_completed": "Perintah kerja telah selesai",
+				"tool_life_due": "Ada perkakas yang mendekati batas umur pakainya"
 			},
 			"viewing": {
 				"archived": "Melihat notifikasi yang diarsipkan",
@@ -8201,7 +8286,8 @@
 				"removed": "Tugas induk dihapus",
 				"set": "Tugas induk diatur ke {{key}}"
 			},
-			"tooltip": "Tugas induk: {{key}} {{title}}"
+			"tooltip": "Tugas induk: {{key}} {{title}}",
+			"none": "Tidak ada"
 		},
 		"copy": {
 			"alwaysCopied": "Status dan prioritas selalu disalin.",
@@ -11452,7 +11538,11 @@
 			"chartTitle": "Tersedia untuk dijanjikan, per minggu",
 			"chartBar": "Minggu {{week}}: {{quantity}} tersedia",
 			"failed": "Tidak dapat memeriksa tanggal",
-			"nothingFree": "Tidak ada yang tersedia untuk dijanjikan pada minggu-minggu ini."
+			"nothingFree": "Tidak ada yang tersedia untuk dijanjikan pada minggu-minggu ini.",
+			"alertLate": "Tidak dapat siap pada {{day}}. Paling cepat {{earliest}}.",
+			"alertUnknown": "{{day}} tidak dapat dipastikan: belum ada tanggal pengiriman yang dapat diberikan.",
+			"alertLateDays_other": "Tidak dapat siap dalam {{count}} hari. Paling cepat {{earliest}}.",
+			"useDate": "Janjikan {{day}}"
 		}
 	},
 	"myWork": {
@@ -11566,8 +11656,8 @@
 			"name": "Nama",
 			"namePlaceholder": "mis. Bug terbuka saya",
 			"save": "Simpan perubahan",
-			"summary": "{{filters}} filter · dikelompokkan menurut {{group}}",
-			"summaryUngrouped": "{{filters}} filter · tidak dikelompokkan"
+			"summary_other": "{{count}} filter · dikelompokkan menurut {{group}}",
+			"summaryUngrouped_other": "{{count}} filter · tidak dikelompokkan"
 		},
 		"list": {
 			"all": "Semua",
@@ -14732,7 +14822,7 @@
 			"next": "Tangkapan layar berikutnya",
 			"open": "Lihat lebih besar: {{title}}",
 			"previous": "Tangkapan layar sebelumnya",
-			"size": "{{width}} × {{height}}, PNG",
+			"size": "{{width}} × {{height}}, {{format}}",
 			"title": "Tangkapan layar produk"
 		},
 		"title": "Kit pers",
@@ -17857,7 +17947,7 @@
 			},
 			"windowsMsi": {
 				"name": "Paket MSI",
-				"detail": "Untuk tim TI yang menerapkan dengan Intune, Kebijakan Grup, atau alat serupa."
+				"detail": "Untuk tim TI yang memasangnya di banyak komputer dengan alat manajemen perangkat mereka."
 			},
 			"checksum": "SHA-256",
 			"noChecksum": "Tidak ada checksum yang dipublikasikan untuk file ini.",
@@ -27295,6 +27385,20 @@
 				"title": "Jadwal produksi",
 				"unplanned": "belum direncanakan",
 				"nothingPlanned": "Tidak ada yang direncanakan"
+			},
+			"scoreboard": {
+				"title": "Papan skor pemeliharaan",
+				"down": "Mati",
+				"overdue": "Perlu perhatian",
+				"ok": "Sesuai rencana",
+				"overdueCount": "Terlambat",
+				"dueToday": "Jatuh tempo hari ini",
+				"dueSoon": "Jatuh tempo dalam 7 hari",
+				"repairs": "Perbaikan, 30 hari",
+				"lastDone": "Terakhir dikerjakan {{date}}",
+				"neverDone": "Belum ada yang dikerjakan",
+				"empty": "Tidak ada pusat kerja untuk ditampilkan.",
+				"moreCenters_other": "Dan {{count}} pusat kerja lainnya"
 			}
 		},
 		"editor": {
@@ -27354,7 +27458,8 @@
 			"save": "Simpan",
 			"create": "Buat papan tampilan",
 			"workCenter": "Pusat kerja: {{name}}",
-			"schedule": "Jadwal produksi"
+			"schedule": "Jadwal produksi",
+			"maintenance": "Papan skor pemeliharaan"
 		},
 		"toast": {
 			"saved": "Papan tampilan disimpan",
@@ -27566,7 +27671,8 @@
 			"unlink": "Lepas tautan {{name}}",
 			"open": "Buka {{name}}",
 			"full_other": "Satu tugas tertaut ke paling banyak {{count}} item.",
-			"error": "Tidak dapat mengubah aset tugas."
+			"error": "Tidak dapat mengubah aset tugas.",
+			"noneLinked": "Tidak ada"
 		},
 		"select": {
 			"none": "Tanpa aset"
@@ -27643,9 +27749,16 @@
 				"serviceWork": "Catatan pekerjaan servis",
 				"servicePart": "Suku cadang ditambahkan ke pekerjaan servis",
 				"serviceTime": "Waktu dicatat pada pekerjaan servis",
-				"serviceComplete": "Pekerjaan servis diselesaikan"
+				"serviceComplete": "Pekerjaan servis diselesaikan",
+				"stockIssue": "Bahan dikeluarkan",
+				"stockReturn": "Bahan dikembalikan",
+				"stockMove": "Stok dipindahkan",
+				"stockCount": "Hitungan dimasukkan",
+				"stockPick": "Baris diambil",
+				"stockReceipt": "Barang diterima"
 			},
-			"sendAnyway": "Tetap kirim"
+			"sendAnyway": "Tetap kirim",
+			"stockConflict": "Stok berubah setelah ini disimpan. Periksa apa yang ada sekarang, lalu kirim lagi atau buang."
 		},
 		"taskChanges": {
 			"title": "Menunggu di perangkat ini"
@@ -27807,10 +27920,10 @@
 			"turnOff": "Nonaktifkan",
 			"inUse": "Modul ini tidak dapat dinonaktifkan saat ini",
 			"readOnly": "Hanya admin ruang kerja yang dapat mengubah ini.",
-			"requiredBy": "Nonaktifkan {{apps}} terlebih dahulu; modul tersebut memerlukan modul ini.",
 			"switchFailed": "Modul tidak dapat dialihkan. Coba lagi.",
 			"turnedOff": "Modul dinonaktifkan",
-			"turnedOn": "Modul diaktifkan"
+			"turnedOn": "Modul diaktifkan",
+			"requiredBy_other": "Nonaktifkan {{apps}} terlebih dahulu; modul tersebut memerlukan modul ini."
 		},
 		"sites": {
 			"add": "Tambah fasilitas",
@@ -28265,7 +28378,8 @@
 			"label": "Bagian kalkulasi biaya",
 			"settings": "Pengaturan",
 			"variance": "Varians harga",
-			"valuation": "Penilaian stok"
+			"valuation": "Penilaian stok",
+			"billing": "Penagihan"
 		},
 		"task": {
 			"aria": "Biaya: {{total}}",
@@ -28304,7 +28418,11 @@
 			"noRate": "Tidak ada kurs",
 			"emptyTitle": "Tidak ada varians harga",
 			"emptyDescription": "Tagihan yang disetujui pada periode ini sesuai dengan harga saat diterima.",
-			"truncated": "Menampilkan 500 baris pertama."
+			"truncated": "Menampilkan 500 baris pertama.",
+			"inStock": "Pada stok yang masih ada",
+			"used": "Pada stok yang sudah terpakai",
+			"splitHint": "Unit yang masih ada di stok dihitung dari lapisan masuk-pertama-keluar-pertama, atau jika tidak ada, dari stok yang ada sekarang (stok terbaru dianggap masih ada). Baris tanpa barang dianggap sudah terpakai.",
+			"splitOf": "{{inStock}} di stok · {{used}} terpakai"
 		},
 		"method": {
 			"average": "Biaya rata-rata",
@@ -28352,6 +28470,58 @@
 			"category": "Keuangan",
 			"settingsChanged": "Mengubah pengaturan nilai stok dan anggaran",
 			"taxCodesChanged": "Mengubah kode pajak"
+		},
+		"receipt": {
+			"title": "Kuitansi",
+			"files": "File kuitansi",
+			"label": "Kuitansi (opsional)",
+			"hint": "Foto kuitansi atau PDF. Penyetuju melihatnya bersama klaim.",
+			"wrongType": "Kuitansi harus berupa foto atau PDF.",
+			"uploadFailed": "Pengeluaran sudah diajukan, tetapi kuitansinya tidak terunggah. Tambahkan dari daftar.",
+			"open": "Kuitansi untuk {{description}}",
+			"button_other": "{{count}} kuitansi",
+			"add": "Tambah kuitansi"
+		},
+		"accountCodes": {
+			"title": "Kode akun",
+			"description": "Akun tujuan setiap jenis biaya di sistem akuntansi Anda. Kedua file ekspor biaya menuliskannya di kolom terakhir, account_code.",
+			"kinds": {
+				"labour": "Tenaga kerja",
+				"machine": "Waktu mesin",
+				"overhead": "Biaya overhead",
+				"expense": "Pengeluaran",
+				"material": "Bahan"
+			},
+			"none": "Tanpa kode",
+			"pattern": "Huruf, angka, spasi, dan . _ : / -, diawali huruf atau angka",
+			"saved": "Kode akun disimpan"
+		},
+		"billing": {
+			"intro": "Ubah waktu dan pengeluaran yang dapat ditagih menjadi draf faktur. Pilih pelanggan, proyek, dan tanggal, periksa pratinjaunya, lalu buat draf. Baris yang sudah ada di faktur tidak disertakan.",
+			"customer": "Pelanggan",
+			"projects": "Proyek",
+			"noProjects": "Belum ada proyek untuk ditagih.",
+			"split": "Faktur",
+			"splitCustomer": "Satu faktur untuk semua proyek",
+			"splitProject": "Satu faktur per proyek",
+			"preview": "Pratinjau",
+			"previewTitle": "Yang akan ditagih",
+			"total": "Total sebelum pajak",
+			"rows_other": "({{count}} baris)",
+			"draft_other": "Buat {{count}} draf faktur",
+			"done_other": "{{count}} draf faktur dibuat",
+			"error": "Penagihan gagal dijalankan. Coba lagi.",
+			"nothingTitle": "Tidak ada yang perlu ditagih",
+			"nothingDescription": "Proyek-proyek ini tidak memiliki waktu atau pengeluaran yang dapat ditagih pada tanggal tersebut yang belum masuk faktur.",
+			"madeHint": "Periksa draf ini lalu kirimkan:",
+			"salesOffTitle": "Penagihan memerlukan aplikasi Penjualan",
+			"salesOffDescription": "Aktifkan Penjualan di Sesuaikan bilah sisi pada bagian Modul untuk membuat draf faktur.",
+			"lines": {
+				"time": "{{project}}: waktu {{person}}",
+				"timeHours": "{{project}}: waktu {{person}}, {{hours}} jam",
+				"expense": "{{project}}: {{description}} ({{date}})",
+				"someone": "mantan anggota"
+			}
 		}
 	},
 	"floorOperators": {
@@ -28658,7 +28828,17 @@
 			"takesOffline": "Menghentikan pusat kerja",
 			"weekdays": "Pada hari-hari ini",
 			"nextDueDate": "Tanggal jatuh tempo berikutnya",
-			"nextDueHint": "Mengubahnya akan menggeser jadwal; tanggal berikutnya mengikuti tanggal ini."
+			"nextDueHint": "Mengubahnya akan menggeser jadwal; tanggal berikutnya mengikuti tanggal ini.",
+			"usage": {
+				"label": "Juga berdasarkan pemakaian",
+				"none": "Hanya kalender",
+				"runHours": "Jam operasi mesin",
+				"pieces": "Unit yang dibuat",
+				"everyHours": "Setiap sekian jam",
+				"everyPieces": "Setiap sekian unit",
+				"needsEvery": "Masukkan berapa banyak pemakaian yang memicu perintah",
+				"hint": "Perintah juga dibuat setelah mesin pusat kerja berjalan sekian jam, atau sekian unit baik dan afkir dilaporkan di sana, sejak perintah terakhir. Mana yang lebih dulu tercapai. Memerlukan pusat kerja, atau aset yang ada di pusat kerja."
+			}
 		},
 		"plans": {
 			"activeFilter": "Tampilkan",
@@ -28694,7 +28874,9 @@
 			"filterAllPlans": "Semua rencana",
 			"noMatchTitle": "Tidak ada rencana yang cocok",
 			"noProcedure": "Belum ada prosedur yang ditulis.",
-			"search": "Cari rencana"
+			"search": "Cari rencana",
+			"usageHours": "{{used}} dari {{every}} jam berjalan",
+			"usagePieces": "{{used}} dari {{every}} unit dibuat"
 		},
 		"priority": {
 			"high": "Tinggi",
@@ -29168,7 +29350,57 @@
 				"created": "Perkakas ditambahkan",
 				"updated": "Perkakas diubah",
 				"statusChanged": "Status perkakas diubah",
-				"deleted": "Perkakas dihapus"
+				"deleted": "Perkakas dihapus",
+				"lifeReset": "Umur pakai perkakas diatur ulang",
+				"lifeOverridden": "Perkakas diizinkan melewati batas umur pakai"
+			},
+			"life": {
+				"title": "Umur pakai perkakas",
+				"empty": "Belum ada batas umur pakai. Hitung pemakaian untuk menyimpan total berjalan, atau tetapkan batas saat Anda mengubah perkakas.",
+				"state": {
+					"due": "Umur pakai hampir habis",
+					"spent": "Mencapai batas umur pakai",
+					"overridden": "Melewati batas umur pakai"
+				},
+				"usedOf": "{{used}} dari {{limit}} pemakaian",
+				"usedNoLimit": "{{used}} pemakaian dihitung",
+				"remaining_other": "Tersisa {{formatted}} pemakaian",
+				"noticeAt_other": "Pemberitahuan pada {{formatted}} pemakaian",
+				"noLimit": "Tanpa batas",
+				"spentHint": "Perkakas ini tidak dapat dipinjamkan sampai diasah ulang atau diganti dan umur pakainya diatur ulang, atau ada yang mengizinkannya melewati batas.",
+				"overrideReason": "Diizinkan melewati batas {{when}}: {{reason}}",
+				"count": "Hitung pemakaian",
+				"reset": "Atur ulang umur pakai",
+				"override": "Izinkan melewati batas",
+				"limit": "Batas umur pakai (pemakaian)",
+				"limitHint": "Opsional. Pemberitahuan dikirim pada 90% dan peminjaman dihentikan saat mencapai batas.",
+				"limitInvalid": "Masukkan bilangan bulat pemakaian dari 1 sampai 100.000.000, atau kosongkan.",
+				"entry": {
+					"used_other": "{{formatted}} pemakaian dihitung",
+					"corrected_other": "{{formatted}} pemakaian ditarik kembali",
+					"reset": "Umur pakai diatur ulang dari {{before}} pemakaian",
+					"override": "Diizinkan melewati batas",
+					"after": "{{used}} sesudahnya",
+					"fromOrder": "Dari {{number}}",
+					"by": "{{when}} oleh {{name}}"
+				},
+				"countTitle": "Hitung pemakaian {{name}}",
+				"countDescription": "Tambahkan pemakaian atau siklus yang sudah dijalaninya. Unit yang dilaporkan pada perintah kerja tempat perkakas ini dipinjamkan dihitung dengan sendirinya.",
+				"uses": "Pemakaian",
+				"usesHint": "Angka negatif menarik kembali hitungan yang salah.",
+				"counted": "Pemakaian dihitung pada {{number}}",
+				"countError": "Tidak dapat menghitung pemakaian.",
+				"resetTitle": "Atur ulang umur pakai {{name}}",
+				"resetDescription": "Setelah diasah ulang atau diganti, hitungan dimulai lagi dari 0. {{used}} pemakaiannya tetap tercatat di log.",
+				"resetPlaceholder": "Misalnya: diasah ulang, insert baru",
+				"wasReset": "Umur pakai {{number}} diatur ulang",
+				"resetError": "Tidak dapat mengatur ulang umur pakai perkakas.",
+				"overrideTitle": "Izinkan {{name}} melewati batasnya",
+				"overrideDescription": "Perkakas ini dapat dipinjamkan lagi sampai umur pakainya diatur ulang. Alasannya disimpan di log dan log audit.",
+				"reason": "Alasan",
+				"overridden": "{{number}} dapat dipinjamkan melewati batasnya",
+				"overrideError": "Tidak dapat mengizinkan perkakas melewati batasnya.",
+				"checkOutSpent": "Perkakas ini sudah mencapai batas umur pakainya. Atur ulang umur pakainya setelah diasah ulang atau diganti, atau minta orang yang dapat mengubah perkakas untuk mengizinkannya melewati batas."
 			}
 		},
 		"spareParts": {
@@ -29342,7 +29574,10 @@
 			"openVerification": "Tindakan verifikasi belum selesai.",
 			"pendingLines": "Setiap baris material terdampak memerlukan disposisi.",
 			"warns": "Anda tetap dapat menutup setelah konfirmasi.",
-			"reworkOpen": "Sebuah lot yang ditahan menunggu pengerjaan ulangnya. Tandai pengerjaan ulang selesai terlebih dahulu."
+			"reworkOpen": "Sebuah lot yang ditahan menunggu pengerjaan ulangnya. Tandai pengerjaan ulang selesai terlebih dahulu.",
+			"stepsOpen": "Pembuangan atau retur yang sudah diputuskan belum dijalankan di stok. Posting terlebih dahulu dari barisnya.",
+			"stepsWaiting": "Ada langkah stok yang menunggu persetujuan, atau retur ke pemasok belum dikirim.",
+			"stepsNothingLeft": "Ada baris yang sudah diputuskan tetapi tidak ada stok tersisa untuk diposting. Pastikan material sudah ditangani dengan cara lain."
 		},
 		"containment": {
 			"contained": "Tertahan",
@@ -29373,6 +29608,28 @@
 			"inspectionsDetail": "{{failed}} dari {{completed}} gagal",
 			"weekOf": "Minggu {{date}}",
 			"overdueActions": "Tindakan terlambat",
+			"from": "Dari",
+			"to": "Sampai",
+			"allTime": "Sepanjang waktu",
+			"bySupplier": "NCR terbuka per pemasok",
+			"periodOpened": "Dibuka dalam periode",
+			"periodClosed": "Ditutup dalam periode",
+			"periodSummary": "Dalam periode ini: {{opened}} dibuka, {{closed}} ditutup.",
+			"openNowHint": "Pilih rentang hari untuk menghitung NCR yang dibuka pada hari-hari itu, bukan yang terbuka sekarang.",
+			"recent": "Baru dibuka",
+			"recentEmpty": "Belum ada NCR.",
+			"mine": "Ditugaskan kepada saya",
+			"mineEmpty": "Tidak ada NCR terbuka yang ditugaskan kepada Anda.",
+			"csv": {
+				"download": "Unduh CSV",
+				"section": "Bagian",
+				"label": "Nama",
+				"figures": "Angka"
+			},
+			"periodByType": "NCR dibuka per jenis",
+			"periodBySeverity": "NCR dibuka per tingkat keparahan",
+			"periodBySource": "NCR dibuka per sumber",
+			"periodBySupplier": "NCR dibuka per pemasok",
 			"uncontained": "Belum tertahan"
 		},
 		"disposition": {
@@ -29448,6 +29705,7 @@
 			"temperatureValue": "{{value}} °C",
 			"dueTask": "Tugas kalibrasi",
 			"files": "Sertifikat dan file",
+			"type": "Tipe",
 			"location": "Lokasi",
 			"retiredDescription": "Alat ini tidak dapat digunakan untuk inspeksi. Aktifkan kembali dari halamannya di Aset dan lokasi.",
 			"retiredTitle": "Alat ukur ini sudah dipensiunkan"
@@ -29576,6 +29834,38 @@
 				"site": "Fasilitas asal",
 				"quantity": "Jumlah",
 				"returnStart": "Mulai retur"
+			},
+			"carryOut": {
+				"scrapTitle": "Buang material",
+				"scrapDescription": "Mengeluarkan {{line}} dari stok dengan penyesuaian yang ditautkan ke NCR ini.",
+				"scrapSubmit": "Buang",
+				"scrapDone": "Dibuang. Baris NCR sudah dijalankan.",
+				"returnButton": "Kembalikan ke pelanggan",
+				"returnTitle": "Kembalikan ke pelanggan",
+				"returnDescription": "Mengirim {{line}} kembali ke pelanggan, tanpa faktur, dalam pengiriman yang ditautkan ke NCR ini.",
+				"returnSubmit": "Kirim kembali",
+				"returnDone": "Sudah dikirim kembali. Baris NCR sudah dijalankan.",
+				"from": "Ambil dari",
+				"quantity": "Kuantitas",
+				"lot": "Batch atau nomor seri",
+				"customer": "Pelanggan",
+				"tracking": "Nomor pelacakan",
+				"nothingLeft": "Material ini sudah tidak ada lagi di stok.",
+				"scrapped": "Dibuang pada",
+				"scrapWaiting": "Pembuangan menunggu persetujuan:",
+				"returned": "Dikirim kembali pada",
+				"returnWaiting": "Pengiriman belum diposting:",
+				"supplierShipped": "Dikembalikan ke pemasok pada",
+				"supplierWaiting": "Retur ke pemasok belum dikirim:"
+			},
+			"split": {
+				"action": "Pisahkan {{line}}",
+				"title": "Pisahkan baris ini",
+				"quantity": "Kuantitas yang dipindahkan ke baris baru",
+				"hint": "Di atas nol dan di bawah {{quantity}}. Setiap bagian kemudian mendapat disposisinya sendiri.",
+				"result": "{{part}} pindah ke baris baru; baris ini menyisakan {{rest}}.",
+				"submit": "Pisahkan",
+				"done": "Baris dipisahkan"
 			}
 		},
 		"links": {
@@ -29592,13 +29882,21 @@
 			"targetType": "Tautkan ke",
 			"title": "Tautan",
 			"addAction": "Tambah tautan",
-			"addTitle": "Tambahkan tautan"
+			"addTitle": "Tambahkan tautan",
+			"recordKind": "Jenis",
+			"recordSearch": "Cari",
+			"recordSearchPlaceholder": "Nomor atau nama",
+			"recordResults": "Catatan yang cocok",
+			"recordSearching": "Mencari…",
+			"recordNone": "Tidak ditemukan apa pun dari jenis ini.",
+			"recordHidden": "{{kind}} yang tidak dapat Anda lihat"
 		},
 		"linkTarget": {
 			"asset": "Aset",
 			"inspection_run": "Inspeksi",
 			"project": "Proyek",
-			"reference": "Referensi"
+			"reference": "Referensi",
+			"record": "Catatan"
 		},
 		"noAccess": {
 			"description": "Peran Anda tidak mencakup NCR atau alat ukur. Hubungi admin ruang kerja jika Anda membutuhkannya.",
@@ -29742,7 +30040,14 @@
 			"reworkDone": "menandai pengerjaan ulang selesai",
 			"reworkDoneNamed": "menandai pengerjaan ulang {{name}} selesai",
 			"reworkReopened": "membuka lagi pengerjaan ulang",
-			"reworkReopenedNamed": "membuka lagi pengerjaan ulang {{name}}"
+			"reworkReopenedNamed": "membuka lagi pengerjaan ulang {{name}}",
+			"carriedOut": "menjalankan keputusan di stok ({{number}})",
+			"carriedOutNamed": "menjalankan keputusan untuk {{name}} di stok ({{number}})",
+			"changeRequestStarted": "memulai permintaan perubahan {{number}}",
+			"lineSplit": "memisahkan material terdampak",
+			"lineSplitNamed": "memisahkan material terdampak: {{name}}",
+			"studyAdded": "memulai studi R&R alat ukur",
+			"studyRemoved": "menghapus studi R&R alat ukur"
 		},
 		"list": {
 			"clearFilters": "Hapus filter",
@@ -29755,6 +30060,7 @@
 			"decidedBy": "Diputuskan oleh",
 			"disposition": "Disposisi",
 			"download": "Unduh laporan (PDF)",
+			"withNote": "Laporan dengan catatan…",
 			"noActions": "Tidak ada tindakan.",
 			"opened": "Dibuka",
 			"openedBy": "Dibuka oleh",
@@ -29777,7 +30083,29 @@
 			"editNamed": "Ubah {{name}}",
 			"deleteNamed": "Hapus {{name}}",
 			"use": "Templat",
-			"none": "Tanpa templat"
+			"none": "Tanpa templat",
+			"steps": {
+				"actions": "Tindakan",
+				"actionsHint": "NCR baru membukanya sebagai subtugas, sesuai urutan ini.",
+				"kind": "Jenis tindakan",
+				"title": "Yang harus dilakukan",
+				"dueIn": "Jatuh tempo setelah",
+				"days": "hari (kosongkan jika tanpa tenggat)",
+				"addAction": "Tambah tindakan",
+				"up": "Pindahkan {{name}} ke atas",
+				"down": "Pindahkan {{name}} ke bawah",
+				"remove": "Hapus {{name}}",
+				"reviewers": "Peninjau",
+				"reviewersHint": "Mereka diminta menyetujui tugas setiap NCR baru. Orang yang membuka NCR, dan siapa pun yang tidak dapat mengubah tugas di proyeknya, tidak disertakan.",
+				"search": "Cari orang",
+				"position": "#{{position}}",
+				"ordered": "Peninjau memutuskan satu per satu, sesuai urutan pilihan",
+				"actionCount_other": "{{count}} tindakan",
+				"reviewerCount_other": "{{count}} peninjau",
+				"fromTemplate": "Templat membuka tindakan berikut sebagai subtugas:",
+				"dueAfter_other": "jatuh tempo setelah {{count}} hari",
+				"reviewersAsked_other": "Templat meminta {{count}} peninjau untuk menyetujui NCR ini."
+			}
 		},
 		"inspection": {
 			"view": "Tampilkan",
@@ -29887,7 +30215,6 @@
 			},
 			"fields": {
 				"name": "Nama",
-				"description": "Deskripsi",
 				"usage": "Tahap",
 				"item": "Barang",
 				"itemOptional": "Barang (opsional)",
@@ -29934,7 +30261,9 @@
 				"choices": "Karakteristik pilihan memerlukan daftar pilihan dan setidaknya satu pilihan yang diterima.",
 				"frequency": "Tentukan setiap berapa lot (2 atau lebih).",
 				"count": "Ambil setidaknya satu unit.",
-				"percent": "Persentase harus di atas 0 dan paling banyak 100."
+				"percent": "Persentase harus di atas 0 dan paling banyak 100.",
+				"parameterName": "Setiap parameter memerlukan nama.",
+				"parameterNames": "Setiap parameter memerlukan nama yang berbeda."
 			},
 			"toast": {
 				"created": "Rencana dibuat",
@@ -29944,7 +30273,19 @@
 				"archive": "Rencana diarsipkan",
 				"deleted": "Rencana dihapus"
 			},
-			"deleteDescription": "Draf dan pemeriksaannya dihapus untuk semua orang. Tindakan ini tidak dapat dibatalkan."
+			"deleteDescription": "Draf dan pemeriksaannya dihapus untuk semua orang. Tindakan ini tidak dapat dibatalkan.",
+			"guide": {
+				"instructions": "Instruksi",
+				"instructionsHint": "Untuk inspektur. Markdown dapat digunakan: judul, daftar, huruf tebal, tabel, dan tautan.",
+				"parameters": "Parameter",
+				"parametersHint": "Pengaturan tetap yang dipakai saat inspeksi, seperti program CMM atau suhu uji.",
+				"namePlaceholder": "Nama",
+				"valuePlaceholder": "Nilai",
+				"parameterName": "Nama parameter {{n}}",
+				"parameterValue": "Nilai parameter {{n}}",
+				"removeParameter": "Hapus parameter {{n}}",
+				"addParameter": "Tambah parameter"
+			}
 		},
 		"lots": {
 			"back": "Inspeksi",
@@ -30102,7 +30443,31 @@
 				"approved": "menyetujui keputusan",
 				"sentBack": "mengirimnya kembali untuk pengukuran tambahan",
 				"cancelled": "membatalkan lot",
-				"issueOpened": "membuka NCR"
+				"issueOpened": "membuka NCR",
+				"sampleLabelled": "menamai sampel {{sample}} {{label}}",
+				"sampleUnlabelled": "menghapus label sampel {{sample}}"
+			},
+			"partial": {
+				"toggle": "Terima hanya sebagian lot",
+				"accepted": "Kuantitas diterima",
+				"hint": "Masukkan lebih dari 0 dan kurang dari ukuran lot ({{size}}).",
+				"rest": "{{rejected}} dari {{size}} akan ditolak.",
+				"needsNote": "Tambahkan catatan yang menjelaskan alasan sisanya ditolak.",
+				"accept": "Terima sebagian",
+				"outcome": "{{accepted}} dari {{size}} diterima, {{rejected}} ditolak"
+			},
+			"passAll": {
+				"action_other": "Luluskan {{count}} sel kosong",
+				"hint": "Mengatur setiap sel lulus/gagal yang belum berisi hasil menjadi Lulus. Tidak ada yang disimpan sampai Anda memilih Simpan hasil ukur.",
+				"done_other": "{{count}} sel diatur ke Lulus. Simpan hasil ukur untuk mempertahankannya."
+			},
+			"scan": {
+				"title": "Pindai sampel",
+				"label": "Pindai satu unit",
+				"placeholder": "Nomor seri atau label",
+				"submit": "Tambah sampel",
+				"again": "{{label}} sudah menjadi sampel {{sample}}.",
+				"pieceLabel": "Unit:"
 			}
 		},
 		"scar": {
@@ -30342,13 +30707,47 @@
 				"revisionEffective": "memberlakukan revisi",
 				"revisionDeleted": "menghapus draf revisi",
 				"retired": "mencabut dokumen ini",
-				"readersChanged": "mengubah daftar pembaca"
+				"readersChanged": "mengubah daftar pembaca",
+				"periodicReview": "mencatat tinjauan berkala",
+				"copied": "membuat dokumen ini sebagai salinan {{number}}"
 			},
 			"ownRevision": "Anda memulai revisi ini, mengubahnya, atau mengirimnya untuk ditinjau, jadi orang lain yang harus menyetujuinya.",
 			"audit": {
 				"target": "Dokumen terkendali"
 			},
-			"formerReader": "Tidak lagi diminta membaca"
+			"formerReader": "Tidak lagi diminta membaca",
+			"review": {
+				"interval": "Tinjauan berkala",
+				"none": "Tidak ada",
+				"every_other": "Setiap {{count}} bulan",
+				"next": "Tinjauan berikutnya",
+				"last": "Terakhir ditinjau",
+				"lastBy": "{{date}} oleh {{name}}",
+				"dueBadge": "Perlu ditinjau",
+				"filter": "Perlu ditinjau",
+				"dueTitle": "Tinjauan berkala jatuh tempo",
+				"dueDescription": "Dokumen ini seharusnya ditinjau pada {{date}}. Pastikan revisi yang berlaku masih benar. Jika perlu diubah, mulai revisi baru; jika tidak, catat tinjauannya.",
+				"action": "Catat tinjauan",
+				"dialogTitle": "Tinjau {{number}}",
+				"dialogDescription": "Pastikan revisi {{revision}} masih benar. Tinjauan berikutnya jatuh satu interval dari hari ini.",
+				"note": "Yang Anda periksa (opsional)",
+				"submit": "Catat tinjauan",
+				"saved": "Tinjauan dicatat"
+			},
+			"copy": {
+				"action": "Salin dokumen",
+				"title": "Salin dokumen ini",
+				"description": "Salinan menjadi draf baru dengan nomornya sendiri, jenis dan interval tinjauan yang sama, serta Anda sebagai penanggung jawab. Revisi, pembaca, dan tautan tetap pada dokumen ini.",
+				"defaultTitle": "{{title}} (salinan)",
+				"ownPage": "Beri salinan halamannya sendiri",
+				"ownPageHint": "Salinan halaman {{page}} dibuat di sebelahnya, sehingga kedua teks dapat berubah secara terpisah.",
+				"samePageHint": "Salinan memakai halaman yang sama dengan dokumen ini sampai Anda memilih halaman lain.",
+				"fileHint": "File yang berisi teks tidak ikut disalin. Tambahkan file itu ke salinan dan gunakan sebagai teks.",
+				"noTextHint": "Salinan dimulai tanpa teks. Pilih halaman untuknya setelah salinan dibuat.",
+				"submit": "Buat salinan",
+				"done": "{{number}} dibuat",
+				"error": "Tidak dapat menyalin dokumen."
+			}
 		},
 		"risks": {
 			"search": "Cari risiko",
@@ -30359,7 +30758,8 @@
 				"active": "Belum ditutup",
 				"overdue": "Tinjauan terlambat",
 				"allStatuses": "Semua status",
-				"allBands": "Semua tingkat"
+				"allBands": "Semua tingkat",
+				"allTypes": "Semua tipe"
 			},
 			"new": "Risiko baru",
 			"create": "Buat risiko",
@@ -30371,7 +30771,9 @@
 				"severity": "Keparahan",
 				"status": "Status",
 				"reviewDate": "Tinjau pada",
-				"about": "Tentang"
+				"about": "Tentang",
+				"type": "Tipe",
+				"benefit": "Manfaat"
 			},
 			"statuses": {
 				"open": "Terbuka",
@@ -30418,6 +30820,18 @@
 			"deleteDescription": "Risiko dihapus. Tugasnya tetap ada. Tindakan ini tidak dapat dibatalkan.",
 			"audit": {
 				"target": "Risiko"
+			},
+			"typeFilter": "Tipe",
+			"types": {
+				"risk": "Risiko",
+				"opportunity": "Peluang"
+			},
+			"benefits": {
+				"one": "Sedikit",
+				"two": "Kecil",
+				"three": "Sedang",
+				"four": "Besar",
+				"five": "Sangat besar"
 			}
 		},
 		"fmea": {
@@ -30806,6 +31220,188 @@
 				"addedToPlan": "menambahkan balon ke {{plan}}",
 				"planUndone": "mengeluarkan kembali balon dari {{plan}}"
 			}
+		},
+		"changeRequests": {
+			"title": "Permintaan perubahan",
+			"start": "Mulai permintaan perubahan",
+			"empty": "Belum ada permintaan perubahan yang dimulai dari NCR ini.",
+			"dialogTitle": "Mulai permintaan perubahan",
+			"dialogDescription": "Membuat permintaan perubahan sebagai draf. Permintaan ini ditautkan ke NCR ini dua arah.",
+			"titleLabel": "Judul",
+			"reason": "Alasan perubahan diperlukan",
+			"items": "Barang yang diubah",
+			"itemsHint": "Barang pada baris NCR ini. Masing-masing ditambahkan sebagai perubahan revisi.",
+			"submit": "Mulai permintaan perubahan",
+			"started": "{{number}} dimulai"
+		},
+		"recordType": {
+			"work_order": "Perintah kerja",
+			"work_order_operation": "Operasi",
+			"purchase_order": "Pesanan pembelian",
+			"sales_order": "Pesanan penjualan",
+			"inventory_document": "Dokumen stok",
+			"customer": "Pelanggan",
+			"supplier": "Pemasok",
+			"supplier_return": "Retur ke pemasok",
+			"service_return": "Retur pelanggan",
+			"item": "Barang",
+			"inventory_lot": "Batch atau nomor seri"
+		},
+		"recordNcrs": {
+			"title": "Laporan NCR",
+			"empty": "Tidak ada NCR yang menyebut catatan ini.",
+			"open": "Buka NCR"
+		},
+		"gaugePdf": {
+			"title": "Ringkasan kalibrasi",
+			"download": "Ringkasan kalibrasi (PDF)",
+			"intervalDays_other": "{{count}} hari",
+			"performedBy": "Dikalibrasi oleh",
+			"conditions": "Kondisi"
+		},
+		"recordRisks": {
+			"title": "Risiko",
+			"add": "Tambah risiko",
+			"empty": "Tidak ada risiko terbuka.",
+			"reviewOverdue": "Tinjauan terlambat",
+			"topRpn": "RPN tertinggi {{rpn}}",
+			"fmeaEmpty": "Belum ada mode kegagalan"
+		},
+		"calibrations": {
+			"show": "Tampilkan",
+			"title": "Catatan kalibrasi",
+			"search": "Cari catatan kalibrasi",
+			"allResults": "Semua hasil",
+			"from": "Dari",
+			"to": "Sampai",
+			"emptyTitle": "Belum ada kalibrasi yang dicatat",
+			"emptyFilteredTitle": "Tidak ada catatan kalibrasi yang cocok",
+			"emptyDescription": "Kalibrasi yang dicatat pada alat ukur mana pun tampil di sini, yang terbaru lebih dulu."
+		},
+		"msa": {
+			"title": "Studi R&R alat ukur",
+			"empty": "Belum ada studi R&R alat ukur. Studi menunjukkan seberapa besar bagian hasil pengukuran Anda yang berasal dari alat ukur dan orang yang menggunakannya.",
+			"newStudy": "Studi baru",
+			"newTitle": "Studi R&R alat ukur baru",
+			"newDescription": "Setiap operator mengukur setiap komponen dengan jumlah ulangan yang sama, dalam urutan acak dan tanpa melihat pembacaan sebelumnya.",
+			"editSetup": "Ubah pengaturan",
+			"editTitle": "Ubah pengaturan studi",
+			"editDescription": "Mengurangi operator, komponen, atau ulangan akan menghapus pembacaan yang tidak lagi sesuai.",
+			"name": "Nama",
+			"namePlaceholder": "Misalnya: Studi tahunan 2026",
+			"methodLabel": "Metode",
+			"method": {
+				"anova": "ANOVA",
+				"average_range": "Rata-rata dan rentang"
+			},
+			"methodHint": {
+				"anova": "Cocok untuk ukuran berapa pun dan menunjukkan interaksi operator dengan komponen.",
+				"average_range": "Metode manual: 2 atau 3 operator, 2 atau 3 ulangan, dan 2 sampai 10 komponen."
+			},
+			"averageRangeSize": "Metode rata-rata dan rentang memerlukan 2 atau 3 operator, 2 atau 3 ulangan, dan 2 sampai 10 komponen. Pilih ANOVA untuk ukuran ini.",
+			"studiedOn": "Tanggal",
+			"operators": "Operator",
+			"operatorsHint": "Siapa yang mengukur. Setiap operator memerlukan nama yang berbeda.",
+			"operatorsDuplicate": "Setiap operator memerlukan nama yang berbeda.",
+			"operatorPlaceholder": "Operator {{n}}",
+			"addOperator": "Tambah operator",
+			"removeOperator": "Hapus {{name}}",
+			"parts": "Komponen",
+			"trials": "Ulangan",
+			"size": "Ukuran",
+			"sizeValue": "{{operators}} × {{parts}} × {{trials}}",
+			"sizeLong": "{{operators}} operator, {{parts}} komponen, {{trials}} ulangan",
+			"unit": "Satuan",
+			"tolerance": "Toleransi",
+			"toleranceHint": "Opsional. Seluruh rentang, batas atas dikurangi batas bawah; menghasilkan % toleransi.",
+			"note": "Catatan",
+			"start": "Mulai studi",
+			"started": "Studi dimulai",
+			"saved": "Studi disimpan",
+			"saveError": "Tidak dapat menyimpan studi.",
+			"delete": "Hapus studi",
+			"deleteDescription": "Pembacaan dan hasilnya akan dihapus. Alat ukur dan kalibrasinya tetap ada.",
+			"deleted": "Studi dihapus",
+			"deleteError": "Tidak dapat menghapus studi.",
+			"back": "Kembali ke alat ukur",
+			"missingTitle": "Studi tidak ditemukan",
+			"missingDescription": "Studi ini mungkin sudah dihapus, atau milik alat ukur lain.",
+			"loadError": "Tidak dapat memuat studi.",
+			"readings": "Pembacaan",
+			"readingsHint": "Enter berpindah ke komponen berikutnya, Ctrl+Enter menyimpan. Hasil muncul setelah semua pembacaan terisi.",
+			"filled": "{{filled}} dari {{total}} pembacaan",
+			"part": "Komponen",
+			"partN": "Komponen {{n}}",
+			"trialN": "Ulangan {{n}}",
+			"readingLabel": "{{operator}}, komponen {{part}}, ulangan {{trial}}",
+			"saveReadings": "Simpan pembacaan",
+			"readingsSaved": "Pembacaan disimpan",
+			"unsaved": "Perubahan belum disimpan",
+			"results": "Hasil",
+			"resultsPending": "Hasil muncul setelah semua {{total}} pembacaan terisi.",
+			"source": "Sumber",
+			"sd": "Simpangan baku",
+			"percentStudy": "% variasi studi",
+			"percentTolerance": "% toleransi",
+			"contribution": "% kontribusi",
+			"component": {
+				"repeatability": "Repeatabilitas (EV)",
+				"reproducibility": "Reprodusibilitas (AV)",
+				"interaction": "Operator × komponen",
+				"grr": "R&R alat ukur",
+				"partVariation": "Variasi komponen",
+				"totalVariation": "Variasi total"
+			},
+			"grr": "%GRR",
+			"grrOfTolerance": "R&R alat ukur sebesar {{percent}} % dari toleransi",
+			"grrOfStudy": "R&R alat ukur sebesar {{percent}} % dari variasi studi",
+			"ndc": "ndc",
+			"ndcLong": "{{count}} kategori berbeda",
+			"ndcHint": "Disarankan 5 atau lebih.",
+			"verdictLabel": "Penilaian",
+			"verdict": {
+				"acceptable": "Dapat diterima",
+				"marginal": "Batas",
+				"unacceptable": "Tidak dapat diterima"
+			},
+			"verdictHint": "Di bawah 10 % dapat diterima. 10 sampai 30 % mungkin cukup, tergantung kegunaan alat ukur. Di atas 30 % memerlukan alat ukur atau metode yang lebih baik.",
+			"noVerdict": "Semua pembacaan sama, jadi tidak ada yang dapat dibandingkan.",
+			"byOperator": "Per operator",
+			"operator": "Operator",
+			"average": "Rata-rata",
+			"averageRange": "Rentang rata-rata",
+			"anova": "Tabel ANOVA",
+			"anovaSource": {
+				"parts": "Komponen",
+				"operators": "Operator",
+				"interaction": "Operator × komponen",
+				"repeatability": "Repeatabilitas",
+				"total": "Total"
+			},
+			"df": "db",
+			"ss": "JK",
+			"ms": "KT",
+			"f": "F",
+			"p": "p",
+			"pooled": "Interaksi operator dengan komponen tidak signifikan (p di atas 0,05), sehingga digabungkan ke repeatabilitas.",
+			"notPooled": "Interaksi operator dengan komponen signifikan (p 0,05 atau kurang) dan dihitung dalam reprodusibilitas.",
+			"updatedBy": "Diperbarui {{when}} oleh {{name}}",
+			"properties": "Properti",
+			"save": "Simpan",
+			"deleteTitle": "Hapus {{name}}?",
+			"retry": "Coba lagi"
+		},
+		"gaugeTypes": {
+			"title": "Tipe alat ukur",
+			"description": "Jenis alat ukur, misalnya jangka sorong, mikrometer, atau CMM. Setiap alat ukur dapat memiliki satu tipe, dan rencana inspeksi menyarankannya untuk karakteristik. Tipe yang diarsipkan tetap ada pada alat ukurnya.",
+			"empty": "Belum ada tipe alat ukur.",
+			"name": "Nama tipe alat ukur",
+			"namePlaceholder": "Tipe alat ukur baru",
+			"add": "Tambah tipe alat ukur",
+			"used_other": "{{count}} alat ukur",
+			"none": "Tanpa tipe",
+			"filter": "Tipe",
+			"all": "Semua tipe"
 		}
 	},
 	"records": {
@@ -30836,6 +31432,7 @@
 				"created": "membuat catatan ini",
 				"deleted": "menghapus catatan ini",
 				"other": "mencatat “{{action}}”",
+				"documentEmailed": "mengirim {{file}} melalui email ke {{to}}",
 				"statusChanged": "memindahkannya dari {{from}} ke {{to}}",
 				"taskLinked": "menautkan tugas {{task}}",
 				"taskUnlinked": "melepas tautan tugas {{task}}",
@@ -30844,7 +31441,21 @@
 				"fileAdded": "menambahkan file {{file}}",
 				"fileRemoved": "menghapus file {{file}}",
 				"fileHidden": "mengubah file yang tidak bisa Anda buka",
-				"fileUpdated": "mengubah detail file {{file}}"
+				"fileUpdated": "mengubah detail file {{file}}",
+				"linkCreated": "membuat tautan berbagi",
+				"linkCreatedFor": "membuat tautan berbagi untuk {{recipient}}",
+				"fieldsUpdated": "mengubah kolom kustom",
+				"tagsUpdated": "mengatur tag menjadi {{tags}}",
+				"tagsCleared": "menghapus semua tag",
+				"linkRevoked_other": "menonaktifkan {{count}} tautan berbagi"
+			},
+			"csv": {
+				"download": "Unduh CSV",
+				"when": "Kapan",
+				"who": "Siapa",
+				"what": "Apa",
+				"details": "Perubahan",
+				"failed": "Riwayat tidak dapat diunduh"
 			},
 			"empty": "Belum ada aktivitas",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -30907,7 +31518,14 @@
 				"inspection_plan": "Rencana inspeksi",
 				"inspection_lot": "Lot inspeksi",
 				"service_contract": "Kontrak servis",
-				"drawing": "Gambar teknik berbalon"
+				"drawing": "Gambar teknik berbalon",
+				"controlled_document": "Dokumen terkendali",
+				"supplier_bill": "Tagihan pemasok",
+				"risk": "Risiko",
+				"fmea": "FMEA",
+				"supplier_car": "Permintaan tindakan korektif pemasok",
+				"supplier_return": "Retur pemasok",
+				"tool": "Perkakas"
 			},
 			"suffix": "Sufiks",
 			"title": "Penomoran",
@@ -31039,6 +31657,93 @@
 		"webhookFamily": {
 			"label": "Catatan aplikasi",
 			"description": "Tugas yang ditautkan, file yang ditambahkan, dan komentar pada catatan aplikasi mana pun. Hanya ID."
+		},
+		"email": {
+			"greeting": "Halo {{name}},",
+			"greetingNoName": "Halo,",
+			"cc": "Tembusan (Cc)",
+			"ccHint": "Mereka mendapat salinan dan dapat melihat siapa lagi yang menerimanya. Pisahkan alamat dengan koma.",
+			"title": "Kirim {{document}} melalui email",
+			"description": "Dokumen dikirim sebagai PDF bersama email ini. Balasan akan masuk ke Anda.",
+			"action": "Kirim email ke pelanggan",
+			"to": "Kepada",
+			"toHint": "Beberapa alamat: pisahkan dengan koma.",
+			"language": "Bahasa",
+			"subject": "Subjek",
+			"message": "Pesan",
+			"submit": "Kirim",
+			"lastSent": "Terakhir dikirim ke {{to}}, {{date}}",
+			"offTitle": "Server ini tidak dapat mengirim email",
+			"offDescription": "Unduh PDF dan kirim sendiri, atau minta admin untuk menyiapkan email.",
+			"sent": "Terkirim ke {{to}}",
+			"error": "Email tidak terkirim. Coba lagi sebentar lagi.",
+			"recentlySent": "Ini baru saja dikirim ke {{to}}."
+		},
+		"listTools": {
+			"views": "Tampilan",
+			"columns": "Kolom",
+			"columnsShown": "Tampilkan kolom",
+			"showAllColumns": "Tampilkan semua kolom",
+			"loading": "Memuat tampilan…",
+			"loadFailed": "Tampilan tidak dapat dimuat. Coba lagi.",
+			"noViews": "Belum ada tampilan tersimpan. Atur filter, lalu simpan sebagai tampilan.",
+			"myViews": "Tampilan saya",
+			"sharedViews": "Dibagikan ke semua orang",
+			"saveView": "Simpan sebagai tampilan…",
+			"updateView": "Simpan filter saat ini ke tampilan ini",
+			"renameView": "Ganti nama tampilan…",
+			"shareView": "Bagikan ke semua orang",
+			"unshareView": "Berhenti berbagi",
+			"deleteView": "Hapus tampilan",
+			"saveTitle": "Simpan tampilan",
+			"saveDescription": "Menyimpan filter, urutan, dan kolom daftar ini dengan sebuah nama, agar Anda dapat kembali ke sana dengan satu klik.",
+			"renameTitle": "Ganti nama tampilan",
+			"viewName": "Nama",
+			"shareWithWorkspace": "Bagikan ke semua orang yang dapat membuka daftar ini",
+			"save": "Simpan",
+			"cancel": "Batal",
+			"close": "Tutup",
+			"saved": "Tampilan “{{name}}” disimpan",
+			"updated": "Tampilan “{{name}}” diperbarui",
+			"saveFailed": "Tampilan tidak dapat disimpan. Coba lagi.",
+			"deleteDescription": "Hanya filter yang tersimpan yang dihapus; tidak ada catatan yang berubah.",
+			"deleteSharedDescription": "Semua orang kehilangan tampilan bersama ini. Hanya filter yang tersimpan yang dihapus; tidak ada catatan yang berubah.",
+			"selectAll": "Pilih semua yang ditampilkan",
+			"selected_other": "{{count}} dipilih",
+			"shown_other": "{{count}} ditampilkan",
+			"clearSelection": "Hapus pilihan",
+			"changeField": "Ubah satu field",
+			"bulkTitle": "Ubah satu field",
+			"bulkDescription_other": "Mengatur satu field pada {{count}} baris yang dipilih. Setiap baris hanya berubah jika Anda boleh mengubahnya.",
+			"bulkField": "Kolom",
+			"bulkValue": "Nilai baru",
+			"bulkClear": "Kosong",
+			"bulkChoose": "Pilih…",
+			"bulkClearHint": "Mengosongkan field pada setiap baris yang dipilih.",
+			"bulkApply_other": "Ubah {{count}} baris",
+			"bulkDone_other": "{{count}} baris diubah",
+			"bulkFailed": "Tidak ada yang berubah. Coba lagi.",
+			"bulkResultTitle": "Beberapa baris tidak berubah",
+			"bulkResult": "{{updated}} berubah, {{failed}} tidak berubah. Baris di bawah ini tetap memakai nilainya:",
+			"bulkNotChanged": "Baris yang tidak berubah",
+			"selectRow": "Pilih {{name}}",
+			"col": {
+				"due": "Jatuh tempo",
+				"lines": "Baris",
+				"total": "Jumlah",
+				"status": "Status",
+				"owner": "Penanggung jawab",
+				"updated": "Diperbarui",
+				"details": "Detail",
+				"category": "Kategori",
+				"picture": "Gambar",
+				"flags": "Penanda",
+				"items": "Barang",
+				"approval": "Persetujuan",
+				"kind": "Jenis",
+				"revision": "Revisi",
+				"readers": "Pembaca"
+			}
 		}
 	},
 	"approvalPolicies": {
@@ -31089,6 +31794,8 @@
 			"save": "Simpan perubahan",
 			"saved": "Kebijakan disimpan",
 			"saveError": "Kebijakan tidak dapat disimpan.",
+			"groups": "Grup",
+			"groupsHint": "Semua anggota grup ini dimintai persetujuan setelah orang yang disebutkan di atas. Siapa pun dari mereka dapat menyetujui; tidak ada yang menyetujui catatannya sendiri.",
 			"searchPeople": "Cari orang"
 		},
 		"loadError": "Kebijakan persetujuan tidak dapat dimuat.",
@@ -31099,7 +31806,7 @@
 		"pageTitle": "Kebijakan persetujuan",
 		"recordTypeDescriptions": {
 			"change_request": "Diminta saat permintaan perubahan diajukan untuk ditinjau. Permintaan tidak dapat disetujui, dan karenanya tidak dapat dirilis, sampai para penyetuju memberi persetujuan.",
-			"purchase_order": "Diminta saat pesanan diajukan. Pesanan tidak dapat dirilis sampai para penyetuju memberi persetujuan. Jumlah uang dihitung dalam mata uang ruang kerja Anda.",
+			"purchase_order": "Diminta saat pesanan diajukan. Pesanan tidak dapat dirilis sampai para penyetuju memberi persetujuan. Jumlah dibandingkan dengan total pesanan dalam mata uangnya sendiri; kebijakan dengan mata uang hanya berlaku untuk pesanan dalam mata uang tersebut.",
 			"supplier": "Diminta saat pemasok diajukan untuk disetujui. Selama ini aktif, tidak ada yang menyetujui pemasok secara manual."
 		},
 		"recordTypes": {
@@ -31121,6 +31828,7 @@
 			"ordered": "Satu per satu",
 			"removedApprovers_other": "{{count}} penyetuju yang ditunjuk telah keluar dari ruang kerja",
 			"toggled": "Kebijakan diperbarui",
+			"group": "Grup:",
 			"turnOff": "Nonaktifkan",
 			"turnOn": "Aktifkan"
 		},
@@ -31310,6 +32018,22 @@
 				"inspection": "Dalam daftar periksa inspeksi",
 				"task": "Pada tugas",
 				"tool": "Digunakan sebagai perkakas"
+			},
+			"open": {
+				"title": "Pekerjaan terbuka",
+				"none": "Tidak ada pesanan terbuka dan tidak ada stok.",
+				"stock": "Stok tersedia: {{quantity}}",
+				"workOrders": "Perintah kerja",
+				"purchaseLines": "Baris pesanan pembelian",
+				"salesLines": "Baris pesanan penjualan",
+				"makes": "Membuatnya",
+				"uses": "Memakainya",
+				"toReceive": "{{quantity}} masih harus dibuat",
+				"toIssue": "{{quantity}} masih harus dikeluarkan",
+				"toCome": "{{quantity}} masih akan datang",
+				"toShip": "{{quantity}} masih harus dikirim",
+				"due": "jatuh tempo {{day}}",
+				"more_other": "{{count}} lainnya tidak ditampilkan"
 			},
 			"unused": "Belum digunakan di mana pun."
 		},
@@ -31501,6 +32225,9 @@
 			"lots": "Lot",
 			"production": "Produksi",
 			"people": "Orang",
+			"planning": "Perencanaan",
+			"training": "Pelatihan",
+			"configurator": "Konfigurator",
 			"sales": "Penjualan",
 			"scheduling": "Penjadwalan",
 			"service": "Servis"
@@ -31756,6 +32483,42 @@
 			"needBy": {
 				"definition": "Hari ketika suatu langkah harus selesai agar langkah berikutnya dapat dimulai tepat waktu.",
 				"term": "Tanggal dibutuhkan"
+			},
+			"plannedOrder": {
+				"term": "Pesanan terencana",
+				"definition": "Saran dari proses perencanaan untuk membuat atau membeli suatu barang. Saran ini baru menjadi pesanan nyata saat seseorang membuatnya."
+			},
+			"safetyStock": {
+				"term": "Stok pengaman",
+				"definition": "Stok yang disimpan untuk keadaan tak terduga. Perencanaan menyarankan pesanan agar stok tetap di atasnya."
+			},
+			"timeFence": {
+				"term": "Masa beku",
+				"definition": "Hari-hari terdekat di mana proses perencanaan tidak mengubah pesanan terencana, agar rencana jangka dekat tetap stabil."
+			},
+			"trainingCourse": {
+				"term": "Kursus",
+				"definition": "Halaman untuk dibaca, dan kuis opsional, yang mengajarkan satu hal. Lulus dapat memberikan suatu keahlian."
+			},
+			"trainingAssignment": {
+				"term": "Penugasan",
+				"definition": "Kursus yang ditugaskan kepada seseorang, sebuah departemen, atau semua pemilik suatu keahlian, dengan tenggat opsional."
+			},
+			"passMark": {
+				"term": "Nilai kelulusan",
+				"definition": "Persentase pertanyaan kuis yang harus dijawab benar agar seseorang lulus kursus."
+			},
+			"configurableItem": {
+				"term": "Barang yang dapat dikonfigurasi",
+				"definition": "Barang yang dijual dalam varian: pertanyaan yang dijawab pelanggan dan aturan yang memilih komponen, operasi, dan harganya."
+			},
+			"materialProperty": {
+				"term": "Properti material",
+				"definition": "Bahan dasar, bentuk, mutu bahan, penyelesaian permukaan, atau dimensi yang menjelaskan bahan pembuat suatu barang."
+			},
+			"complianceSubstance": {
+				"term": "Zat",
+				"definition": "Zat yang tercantum dalam peraturan seperti RoHS atau REACH, yang dideklarasikan barang apakah mengandungnya atau tidak."
 			},
 			"partialShipment": {
 				"definition": "Mengirim sebagian pesanan sekarang dan sisanya nanti.",
@@ -32130,6 +32893,8 @@
 		"actions": {
 			"cancel": "Batal",
 			"delete": "Hapus",
+			"createChange": "Buat permintaan perubahan",
+			"requestQuote": "Minta penawaran",
 			"edit": "Ubah",
 			"save": "Simpan"
 		},
@@ -32214,7 +32979,8 @@
 			"methodActivated": "mengaktifkan versi metode",
 			"methodCreated": "menambahkan versi metode",
 			"methodDeleted": "menghapus draf metode",
-			"stockSettingsChanged": "mengubah perencanaan stok di {{site}}: {{changes}}"
+			"stockSettingsChanged": "mengubah perencanaan stok di {{site}}: {{changes}}",
+			"renumbered": "mengubah nomornya dari {{from}} menjadi {{to}}"
 		},
 		"import": {
 			"check": "Periksa file",
@@ -32413,6 +33179,14 @@
 				"prefer_new": "Langsung beralih",
 				"stock_only": "Barang lama hanya dari stok"
 			},
+			"predecessor": {
+				"action": "Tambah barang yang digantikan",
+				"title": "Tambah barang yang digantikan oleh barang ini",
+				"description": "Pilih barang lama yang digantikan oleh {{number}}. Halaman barang lama itu kemudian menampilkan {{number}} sebagai penggantinya.",
+				"item": "Barang yang digantikan",
+				"replacesHint": "Barang yang sudah memiliki pengganti akan mendapatkan barang ini sebagai gantinya.",
+				"saved": "{{number}} sekarang digantikan oleh barang ini"
+			},
 			"none": "Tidak ada yang menggantikan barang ini.",
 			"noSuccessor": "Tidak ada: barang ini dihentikan",
 			"note": "Catatan",
@@ -32560,6 +33334,32 @@
 				"noModel": "Versi ini tidak punya model 3D.",
 				"failed": "Salah satu model tidak dapat ditampilkan, jadi keduanya tidak dapat dibandingkan."
 			}
+		},
+		"quality": {
+			"title": "Mutu",
+			"controlPlan": "Rencana kontrol",
+			"plans": "Rencana inspeksi",
+			"noPlans": "Belum ada rencana inspeksi untuk barang ini.",
+			"planRevision": "Revisi {{revision}}",
+			"openIssues": "NCR terbuka",
+			"noIssues": "Tidak ada NCR terbuka.",
+			"moreIssues": "NCR terbuka lainnya ada di Mutu."
+		},
+		"quoteRequest": {
+			"title": "Minta penawaran",
+			"description": "Permintaan penawaran yang memuat barang ini. Selanjutnya Anda memeriksanya dan mengirimkannya ke pemasok.",
+			"defaultTitle": "Penawaran untuk {{number}} {{name}}",
+			"quantity": "Kuantitas ({{unit}})",
+			"askSuppliers_other": "Tanyakan ke {{count}} pemasok yang menjual barang ini"
+		},
+		"renumber": {
+			"action": "Ubah nomor",
+			"title": "Ubah nomor {{number}}",
+			"description": "Setiap revisi mendapat nomor baru. Pesanan, stok, dan metode ikut berubah; dokumen yang sudah dicetak tetap memakai nomor lama.",
+			"number": "Nomor baru",
+			"submit": "Ubah nomor",
+			"done": "Barang ini sekarang bernomor {{number}}",
+			"taken": "Barang lain dengan jenis ini sudah memakai {{number}}."
 		}
 	},
 	"moduleIntro": {
@@ -32604,6 +33404,18 @@
 			"people": {
 				"description": "Catat siapa dapat mengerjakan apa, kapan mereka bekerja dan kapan tidak hadir, lalu setujui jam kerja per minggu.",
 				"title": "Selamat datang di Orang"
+			},
+			"planning": {
+				"title": "Selamat datang di Perencanaan",
+				"description": "Lihat apa yang perlu dibuat dan dibeli, serta kapan, berdasarkan permintaan, stok, dan waktu tunggu. Perencanaan hanya memberi saran: Anda yang membuat pesanannya."
+			},
+			"training": {
+				"title": "Selamat datang di Pelatihan",
+				"description": "Tulis kursus dari halaman Anda, tambahkan kuis singkat, lalu tugaskan ke orang, departemen, atau semua pemilik suatu keahlian."
+			},
+			"configurator": {
+				"title": "Selamat datang di Konfigurator",
+				"description": "Jual barang dalam berbagai varian dengan pertanyaan dan aturan, jelaskan material, dan lacak zat yang dideklarasikan barang Anda."
 			},
 			"sales": {
 				"description": "Kirim penawaran harga kepada pelanggan, ubah menjadi pesanan, kirim yang sudah siap, lalu kirim fakturnya.",
@@ -32724,6 +33536,13 @@
 			"download": "Unduh PDF",
 			"error": "PDF tidak dapat dibuat. Coba lagi.",
 			"forbidden": "Anda tidak memiliki akses ke dokumen ini.",
+			"note": {
+				"title": "Cetak dengan catatan",
+				"description": "Catatan dicetak di bagian atas salinan ini saja. Catatan tidak disimpan di dokumen.",
+				"label": "Catatan",
+				"placeholder": "Misalnya: Pesanan mendesak, kirim paling lambat Jumat.",
+				"cancel": "Batal"
+			},
 			"preparing": "Menyiapkan PDF…"
 		},
 		"signatures": {
@@ -32733,7 +33552,8 @@
 				"approved": "Disetujui",
 				"reviewed": "Ditinjau",
 				"released": "Dirilis"
-			}
+			},
+			"passkey": "Kunci sandi"
 		},
 		"sample": {
 			"defaultTitle": "Dokumen contoh",
@@ -32743,6 +33563,9 @@
 			"text": "Contoh ini menunjukkan tampilan dokumen Anda dengan tata letak ini. Pratinjau memakai catatan terbaru Anda jika ada.",
 			"item": "Barang",
 			"quantity": "Kuantitas"
+		},
+		"note": {
+			"title": "Catatan"
 		}
 	},
 	"recordFiles": {
@@ -32969,6 +33792,11 @@
 				"operation_unknown": "Metode ini tidak memiliki operasi bernama \"{{value}}\"",
 				"method_refused": "{{reason}}",
 				"warning_on_page": "{{reason}} Tambahkan baris ini di halaman barang untuk menerima peringatannya",
+				"order_rows_disagree": "Pesanan {{order}} berisi nilai lain di sini pada baris pertamanya; semua baris dalam satu pesanan harus sama",
+				"order_refused": "Pesanan {{order}}: {{reason}}",
+				"name_ambiguous": "Ada lebih dari satu yang bernama \"{{value}}\"; gunakan nomornya",
+				"price_hidden": "Peran Anda tidak dapat melihat harga, jadi tidak dapat mengaturnya",
+				"project_needed": "Pilih dulu proyek untuk perintah kerja baru di pengaturan Produksi",
 				"part_number_unknown": "Tidak ada barang dari pemasok ini dengan nomor part {{value}}; isi item_number",
 				"percent": "Persentase dari 0 sampai 100",
 				"place_repeated": "{{item}} sudah ada di tempat ini pada baris sebelumnya; tulis totalnya dalam satu baris",
@@ -33015,7 +33843,38 @@
 				"yes_no": "Tulis yes atau no",
 				"zero_or_more": "Masukkan angka, nol atau lebih, dengan titik untuk desimal, atau kosongkan"
 			},
-			"template": "Unduh templat"
+			"template": "Unduh templat",
+			"orders": {
+				"button": "Impor pesanan terbuka",
+				"summary": "{{create}} pesanan akan ditambahkan, {{skip}} sudah diimpor sebelumnya.",
+				"becomes_other": "{{source}} menjadi {{number}} ({{count}} baris)",
+				"importedAs": "{{source}} sudah diimpor sebelumnya sebagai {{number}}; dilewati",
+				"more_other": "dan {{count}} lainnya",
+				"sales": {
+					"title": "Impor pesanan penjualan terbuka",
+					"description": "Satu baris untuk setiap baris pesanan yang masih harus dikirim. Baris dengan nomor pesanan yang sama adalah satu pesanan; pelanggan dan tanggalnya diambil dari baris pertama. Pesanan masuk sebagai draf untuk Anda periksa dan konfirmasi. Nomor pesanan yang pernah Anda impor akan dilewati."
+				},
+				"purchase": {
+					"title": "Impor pesanan pembelian terbuka",
+					"description": "Satu baris untuk setiap baris pesanan yang masih harus diterima. Baris dengan nomor pesanan yang sama adalah satu pesanan; pemasok dan tanggalnya diambil dari baris pertama. Pesanan masuk sebagai draf untuk Anda periksa dan rilis. Nomor pesanan yang pernah Anda impor akan dilewati."
+				},
+				"work": {
+					"title": "Impor perintah kerja terbuka",
+					"description": "Satu baris per perintah, dengan kuantitas yang masih harus dibuat. Setiap perintah masuk sebagai draf dengan metode aktif barang tersebut, dan tugasnya masuk ke proyek untuk perintah baru di pengaturan Produksi. Nomor perintah yang pernah Anda impor akan dilewati."
+				}
+			},
+			"missing": {
+				"title": "Belum ada di ruang kerja ini",
+				"kinds": {
+					"category": "Kategori",
+					"unit": "Satuan",
+					"customer": "Pelanggan",
+					"supplier": "Pemasok"
+				},
+				"more_other": "dan {{count}} lainnya",
+				"create": "Buat saat mengimpor. Pelanggan dan pemasok baru mendapat nomor berikutnya; lengkapi detailnya nanti di halaman masing-masing.",
+				"notAllowed": "Peran Anda tidak dapat membuat ini, jadi barisnya tidak dapat diimpor: {{kinds}}"
+			}
 		},
 		"open": "Buka",
 		"sample": {
@@ -33116,6 +33975,20 @@
 				"firstProfile": "Lengkapi profil seseorang",
 				"firstShift": "Siapkan shift",
 				"firstSkill": "Tambahkan keahlian"
+			},
+			"planning": {
+				"settings": "Periksa pengaturan perencanaan",
+				"itemPlanning": "Atur cara barang direncanakan, di halamannya",
+				"firstRun": "Jalankan perencanaan"
+			},
+			"training": {
+				"firstCourse": "Tulis kursus",
+				"firstAssignment": "Tugaskan kursus ke seseorang"
+			},
+			"configurator": {
+				"firstFamily": "Jadikan barang dapat dikonfigurasi",
+				"materialProperty": "Tambahkan properti material",
+				"substance": "Tambahkan zat"
 			},
 			"sales": {
 				"firstCustomer": "Tambahkan pelanggan",
@@ -33221,7 +34094,9 @@
 			"set_task_due_date": "Tetapkan tenggat tugas catatan",
 			"set_task_priority": "Tetapkan prioritas tugas catatan",
 			"set_task_status": "Pindahkan tugas catatan ke suatu kolom",
-			"assign_task": "Tugaskan tugas catatan"
+			"assign_task": "Tugaskan tugas catatan",
+			"post_to_chat": "Kirim ke obrolan",
+			"send_webhook": "Kirim ke webhook"
 		},
 		"delete": "Hapus {{name}}",
 		"deleteDescription": "\"{{name}}\" dan riwayat eksekusinya akan dihapus. Tugas yang dibuatnya tetap ada.",
@@ -33257,7 +34132,22 @@
 			"trigger": "Pemicu",
 			"variables": "Judul dan pesan dapat menggunakan {{variables}}.",
 			"when": "Saat",
-			"assignees": "Tugaskan kepada"
+			"assignees": "Tugaskan kepada",
+			"chat": "Obrolan",
+			"chooseChat": "Pilih obrolan",
+			"noChats": "Belum ada obrolan yang terhubung. Hubungkan Slack, Discord, Mattermost, atau Telegram di pengaturan Integrasi sebuah proyek.",
+			"chatHint": "Mengirim satu baris ke obrolan. Isinya nomor dan judul catatan, tidak pernah nominal uang.",
+			"webhook": "Webhook tujuan",
+			"chooseWebhook": "Pilih webhook",
+			"noWebhooks": "Belum ada webhook. Tambahkan di Pengaturan → Webhook.",
+			"webhookHint": "Mengirim jenis, nomor, dan judul catatan sebagai peristiwa automation.rule_fired, ditandatangani dengan rahasia webhook. Tidak pernah nominal uang.",
+			"outboundPlaceholder": "Pesan (opsional), misalnya {{record.number}} perlu dicek",
+			"chatTypes": {
+				"slack": "Slack",
+				"discord": "Discord",
+				"mattermost": "Mattermost",
+				"telegram": "Telegram"
+			}
 		},
 		"empty": "Belum ada aturan ruang kerja",
 		"emptyHint": "Buat aturan untuk membuka tugas, memberi tahu orang, atau memperbarui tugas saat catatan aplikasi berubah.",
@@ -33279,7 +34169,13 @@
 			"RULE_UNREADABLE": "Aturan ini tidak lagi sesuai. Buka, atur ulang langkahnya, lalu simpan.",
 			"FLOW_CHANGED": "Langkah aturan berubah saat eksekusi menunggu.",
 			"APP_OFF": "Aplikasi catatan ini nonaktif.",
-			"CONDITION_FAILED": "Kondisi tidak dapat diperiksa, jadi jalur Tidak yang dijalankan."
+			"CONDITION_FAILED": "Kondisi tidak dapat diperiksa, jadi jalur Tidak yang dijalankan.",
+			"CHAT_NOT_FOUND": "Integrasi obrolan sudah tidak ada. Pilih obrolan lain.",
+			"CHAT_OFF": "Integrasi obrolan dinonaktifkan.",
+			"CHAT_NOT_CONFIGURED": "Integrasi obrolan belum disiapkan sepenuhnya.",
+			"CHAT_SEND_FAILED": "Obrolan tidak menerima pesannya. Periksa integrasinya.",
+			"WEBHOOK_NOT_FOUND": "Webhook sudah tidak ada. Pilih webhook lain.",
+			"WEBHOOK_OFF": "Webhook dinonaktifkan."
 		},
 		"history": {
 			"description": "Eksekusi terbaru selama 30 hari terakhir, termasuk yang dilewati oleh pemeriksaan keamanan.",
@@ -33333,7 +34229,7 @@
 			"no-priority": "Tanpa prioritas",
 			"urgent": "Mendesak"
 		},
-		"subtitle": "Aturan yang bereaksi terhadap catatan aplikasi di seluruh ruang kerja: NCR, inspeksi, perintah pemeliharaan, perintah kerja, lot, barang, dan permintaan perubahan. Aturan proyek tetap berada di pengaturan alur kerja masing-masing proyek.",
+		"subtitle": "Aturan yang bereaksi terhadap catatan di aplikasi ruang kerja Anda, seperti NCR, perintah kerja, pesanan pembelian, dan pesanan penjualan. Aturan proyek tetap berada di pengaturan alur kerja masing-masing proyek.",
 		"summary_other": "Saat {{trigger}} · {{count}} tindakan",
 		"title": "Otomatisasi",
 		"toast": {
@@ -33344,6 +34240,16 @@
 		"toggle": "Aktifkan atau nonaktifkan {{name}}",
 		"triggers": {
 			"change_request_released": "permintaan perubahan dirilis",
+			"purchase_order_released": "pesanan pembelian dirilis",
+			"purchase_order_confirmed": "pemasok mengonfirmasi pesanan pembelian",
+			"purchase_order_received": "pesanan pembelian diterima seluruhnya",
+			"supplier_bill_created": "tagihan pemasok dimasukkan",
+			"supplier_bill_approved": "tagihan pemasok disetujui",
+			"stock_document_posted": "dokumen stok diposting",
+			"stock_below_minimum": "stok barang turun di bawah minimum",
+			"inspection_lot_accepted": "lot inspeksi diterima",
+			"inspection_lot_rejected": "lot inspeksi ditolak",
+			"sales_invoice_overdue": "faktur melewati jatuh tempo",
 			"inspection_failed": "inspeksi gagal",
 			"item_method_activated": "metode barang diaktifkan",
 			"maintenance_order_completed": "perintah pemeliharaan selesai",
@@ -33447,6 +34353,48 @@
 				"name": "Saat keahlian segera kedaluwarsa, beri tahu penanggung jawab pelatihan",
 				"description": "Mengirim pemberitahuan saat keahlian seseorang akan kedaluwarsa."
 			}
+		},
+		"test": {
+			"title": "Coba pada sebuah catatan",
+			"hint": "Masukkan nomor catatan untuk melihat apa yang akan dilakukan aturan ini terhadapnya. Tidak ada yang diubah atau dikirim.",
+			"incomplete": "Lengkapi aturan untuk mencobanya.",
+			"record": "Nomor catatan",
+			"recordPlaceholder": "Misalnya PO-00012",
+			"run": "Coba",
+			"error": "Aturan tidak dapat dicoba. Coba lagi.",
+			"recordFound": "Untuk {{record}}:",
+			"noSteps": "Aturan akan berjalan, tetapi tidak ada langkah yang bertindak.",
+			"nothingChanged": "Hanya percobaan: tidak ada yang diubah atau dikirim.",
+			"preview": "“{{text}}”",
+			"waitMinutes_other": "{{count}} menit, lalu langkah di bawah",
+			"status": {
+				"would_run": "Akan berjalan",
+				"would_fail": "Akan gagal",
+				"yes": "Ya",
+				"no": "Tidak",
+				"waiting": "Akan menunggu"
+			},
+			"blocked": {
+				"RECORD_NOT_FOUND": "Tidak ada catatan dengan jenis pemicu ini yang dapat Anda buka.",
+				"APP_OFF": "Aplikasi catatan ini nonaktif, jadi aturan tidak akan berjalan.",
+				"TRIGGER_FILTER": "Filter proyek pada pemicu mengecualikan catatan ini, jadi aturan tidak akan berjalan."
+			}
+		},
+		"versions": {
+			"open": "Versi {{name}}",
+			"title": "Versi {{name}}",
+			"hint": "Setiap penyimpanan yang mengubah nama, pemicu, atau tindakan aturan disimpan, yang terbaru lebih dulu, hingga 20. Memulihkan salah satunya menyimpannya sebagai aturan saat ini, atas nama Anda.",
+			"label": "Versi {{version}}",
+			"current": "saat ini",
+			"savedBy": "Disimpan oleh {{name}} {{time}}",
+			"someone": "mantan anggota",
+			"restore": "Pulihkan",
+			"restoreLabel": "Pulihkan versi {{version}}",
+			"restored": "Versi {{version}} kembali menjadi aturan",
+			"restoreError": "Versi itu tidak dapat dipulihkan",
+			"outdated": "Disimpan dengan pemicu atau tindakan yang sudah tidak ada di aturan; tidak dapat dipulihkan.",
+			"empty": "Belum ada versi. Penyimpanan berikutnya akan menyimpan satu.",
+			"loadError": "Versi tidak dapat dimuat"
 		}
 	},
 	"companyProfile": {
@@ -33974,6 +34922,7 @@
 				"voided": "Dibatalkan",
 				"direction": "Diambil atau dikembalikan",
 				"downloadIssueSlip": "Unduh bukti pengeluaran material (PDF)",
+				"withNote": "Cetak dengan catatan…",
 				"issued": "Diambil",
 				"issuedAt": "Fasilitas",
 				"issuedBy": "Dikeluarkan oleh",
@@ -34050,6 +34999,7 @@
 				"kanban": "Kartu kanban",
 				"opening_stock": "Stok awal",
 				"other": "Lainnya",
+				"picking": "Daftar pengambilan",
 				"production": "Dari produksi",
 				"put_away": "Penempatan",
 				"sample": "Sampel",
@@ -34273,8 +35223,7 @@
 				"site": "Fasilitas",
 				"siteMissing": "Pilih fasilitas.",
 				"storageTypes": "Tipe penyimpanan",
-				"storageTypesExample": "Dingin, Mudah terbakar",
-				"storageTypesHint": "Tempat ini cocok untuk apa, dipisahkan dengan koma. Aturan penyimpanan memeriksanya.",
+				"storageTypesHint": "Tempat ini cocok untuk apa. Aturan penyimpanan memeriksanya. Kelola daftarnya di Pengaturan.",
 				"title": "Lokasi baru",
 				"workCenter": "Pusat kerja",
 				"workCenterHint": "Pilih jika lokasi ini berada di samping pusat kerja dan memasoknya.",
@@ -34432,6 +35381,7 @@
 			"hiddenNote": "Beberapa kuantitas disembunyikan, misalnya selama ada penghitungan buta yang terbuka di sini.",
 			"jobs": {
 				"count": "Hitung",
+				"pick": "Ambil",
 				"label": "Apa yang ingin Anda lakukan?",
 				"lookup": "Lihat isi",
 				"move": "Pindahkan"
@@ -34441,6 +35391,8 @@
 				"itemEmpty": "Tidak ada stok barang ini di mana pun.",
 				"label": "Pindai lokasi atau barang",
 				"more": "Hanya yang pertama yang ditampilkan.",
+				"adjustHere": "Sesuaikan stok di sini",
+				"adjustItem": "Sesuaikan barang ini",
 				"moveFrom": "Pindahkan sesuatu dari sini",
 				"moveItem": "Pindahkan barang ini",
 				"notStocked": "Barang ini tidak disimpan sebagai stok.",
@@ -34473,14 +35425,44 @@
 				"toNoBin": "Letakkan di fasilitas, tanpa lokasi",
 				"clearLots": "Pilih nomor lain",
 				"moreSerials": "Pindai nomor seri berikutnya untuk ikut memindahkannya.",
-				"notThere": "{{number}} tidak ada di {{place}}. Pindahkan secara terpisah."
+				"notThere": "{{number}} tidak ada di {{place}}. Pindahkan secara terpisah.",
+				"queued": "{{quantity}} {{item}} dari {{from}} ke {{to}}."
 			},
 			"pad": {
 				"back": "Hapus digit terakhir",
 				"point": "Tanda desimal"
 			},
 			"unsaved": "Angka sudah diketik tetapi belum disimpan. Simpan atau batalkan dulu, lalu pindai lagi.",
-			"hiddenForYou": "Kuantitas tidak ditampilkan di sini. Anda tetap dapat melihat letak barang dan memindahkannya."
+			"hiddenForYou": "Kuantitas tidak ditampilkan di sini. Anda tetap dapat melihat letak barang dan memindahkannya.",
+			"pick": {
+				"none": "Tidak ada daftar pengambilan yang terbuka.",
+				"noneMine": "Tidak ada daftar pengambilan terbuka yang diberikan kepada Anda. Lihat daftar semua orang.",
+				"choose": "Pilih daftar pengambilan",
+				"scan": "Pindai lokasi atau barang",
+				"scanOther": "Pindai lokasi, barang, atau batch lain",
+				"at": "Di {{code}}",
+				"otherSite": "{{code}} milik {{site}}, bukan fasilitas daftar ini.",
+				"nothingHere": "Tidak ada isi daftar ini yang berada di {{code}}.",
+				"notOnList": "{{item}} tidak tersisa untuk diambil di daftar ini.",
+				"take": "Ambil",
+				"from": "Dari",
+				"to": "Bawa ke",
+				"lots": "Batch",
+				"closeLine": "Tutup baris ini",
+				"takenFrom": "Diambil dari {{code}} sebagai gantinya.",
+				"takenLot": "Batch atau nomor seri {{number}}.",
+				"found": "Berapa banyak yang Anda temukan?",
+				"saveShort": "Simpan yang ditemukan",
+				"back": "Kembali",
+				"pickedAll": "Semua {{quantity}} sudah diambil",
+				"short": "Kurang",
+				"noneHere": "Tidak ada di sini",
+				"summary": "{{item}} di daftar pengambilan {{number}}: {{result}}",
+				"done": "{{item}}: {{result}}.",
+				"finished": "Daftar pengambilan {{number}} selesai.",
+				"closed": "Daftar pengambilan {{number}} ditutup.",
+				"allMarked": "Setiap baris sudah diambil atau ditandai. Daftar diselesaikan di Persediaan, tempat baris yang tidak pernah berpindah dihapus."
+			}
 		},
 		"settings": {
 			"addReason": "Tambah alasan",
@@ -34530,10 +35512,7 @@
 				"target": "Untuk",
 				"targetCategory": "Satu kategori",
 				"targetItem": "Satu barang",
-				"types": "Tipe penyimpanan",
-				"typesKnown": "Salah satu saja sudah cukup. Lokasi Anda memiliki: {{types}}.",
-				"typesNone": "Salah satu saja sudah cukup. Belum ada lokasi yang memiliki tipe penyimpanan.",
-				"typesPlaceholder": "Dingin, Kering"
+				"types": "Tipe penyimpanan"
 			},
 			"ruleActive": "Gunakan aturan {{name}}",
 			"ruleNothing": "Barang atau kategori yang dihapus",
@@ -34674,7 +35653,34 @@
 			},
 			"expired": "Kedaluwarsa",
 			"expiredOf": "{{quantity}} kedaluwarsa",
-			"expiredIn": "{{quantity}} kedaluwarsa"
+			"expiredIn": "{{quantity}} kedaluwarsa",
+			"supply": {
+				"cover_other": "cukup untuk {{count}} hari",
+				"perDay": "Pemakaian {{day30}} per hari (90 hari: {{day90}})",
+				"onOrder": "{{quantity}} dipesan",
+				"onWorkOrders": "{{quantity}} untuk perintah kerja",
+				"onSalesOrders": "{{quantity}} untuk pesanan penjualan",
+				"forecast": "Prakiraan {{quantity}} dalam 4 minggu",
+				"title": "Pasokan dan permintaan",
+				"coverLabel": "Hari ketersediaan",
+				"days_other": "{{count}} hari",
+				"noUse": "Tidak dipakai dalam 90 hari",
+				"perDay30Label": "Pemakaian per hari, 30 hari",
+				"perDay90Label": "Pemakaian per hari, 90 hari",
+				"usedIn_other": "{{quantity}} terpakai dalam {{count}} hari",
+				"onOrderLabel": "Dipesan",
+				"onWorkOrdersLabel": "Dibutuhkan untuk perintah kerja",
+				"onSalesOrdersLabel": "Dijanjikan pada pesanan penjualan",
+				"forecastLabel": "Prakiraan, 4 minggu ke depan",
+				"perWeek": "Pemakaian per minggu, 13 minggu terakhir",
+				"chart": "Pemakaian per minggu selama 13 minggu terakhir, total {{quantity}}",
+				"used": "Terpakai",
+				"weekOf": "Minggu {{date}}",
+				"average": "Rata-rata",
+				"incoming": "Akan datang dari pesanan pembelian",
+				"late": "Terlambat, jatuh tempo {{date}}",
+				"due": "Jatuh tempo {{date}}"
+			}
 		},
 		"tabs": {
 			"counts": "Penghitungan",
@@ -34684,7 +35690,8 @@
 			"movements": "Pergerakan",
 			"settings": "Pengaturan",
 			"stock": "Stok",
-			"units": "Unit penanganan"
+			"units": "Unit penanganan",
+			"picking": "Pengambilan"
 		},
 		"title": "Persediaan",
 		"webhookFamily": {
@@ -34812,6 +35819,130 @@
 				"putOnShipment": "memasukkannya ke pengiriman",
 				"takenOffShipment": "mengeluarkannya dari pengiriman"
 			}
+		},
+		"savedOnDevice": "Tersimpan di perangkat ini. Akan dikirim saat Anda kembali online.",
+		"picking": {
+			"new": "Daftar pengambilan baru",
+			"filterState": "Tampilkan",
+			"states": {
+				"open": "Terbuka",
+				"done": "Baru selesai"
+			},
+			"filterAssignee": "Pengambil",
+			"everyone": "Semua orang",
+			"mine": "Ditugaskan kepada saya",
+			"columns": {
+				"toPick": "Akan diambil",
+				"picking": "Sedang diambil"
+			},
+			"columnEmpty": "Tidak ada apa pun di sini.",
+			"noMatchTitle": "Tidak ada daftar pengambilan yang cocok",
+			"noMatchDescription": "Coba pengambil atau fasilitas lain.",
+			"noneDoneTitle": "Tidak ada yang selesai dalam 14 hari terakhir",
+			"emptyTitle": "Tidak ada daftar pengambilan untuk diambil",
+			"emptyDescription": "Daftar pengambilan mengumpulkan apa yang dibutuhkan perintah kerja atau tugas ke satu tempat. Buat di sini, atau dari bahan perintah kerja.",
+			"more": "Menampilkan 200 daftar pertama.",
+			"voided": "Dibatalkan",
+			"readyToFinish": "Siap diselesaikan",
+			"progress_other": "{{done}} dari {{count}} baris",
+			"pickedBy": "Pengambil: {{name}}",
+			"unassigned": "Tanpa pengambil",
+			"shortCount_other": "{{count}} kurang",
+			"noStockCount_other": "{{count}} tidak ditemukan",
+			"pickedCount_other": "{{count}} diambil",
+			"toPickCount_other": "{{count}} akan diambil",
+			"summary": "Pengambilan",
+			"assigned": "Pengambil disimpan",
+			"assignFailed": "Pengambil tidak dapat disimpan.",
+			"forOrder": "Untuk perintah kerja {{number}}",
+			"finishHint": "Setiap baris sudah diambil atau ditandai. Gunakan Selesaikan tanpa sisanya untuk menutup daftar; baris yang tidak pernah berpindah dihapus.",
+			"notFound": "Tidak ditemukan",
+			"clearMark": "Kembali ke ambil",
+			"lineFailed": "Baris tidak dapat disimpan.",
+			"state": {
+				"to_pick": "Akan diambil",
+				"picked": "Diambil",
+				"short": "Kurang",
+				"no_stock": "Tidak ditemukan"
+			},
+			"form": {
+				"title": "Daftar pengambilan baru",
+				"description": "Pilih tugas dari perintah kerja, atau tugas apa pun yang berisi barang. Margaya mencari lokasi barang di fasilitas tersebut.",
+				"task": "Tugas",
+				"chooseTask": "Pilih tugas",
+				"taskNeeded": "Pilih tugas terlebih dahulu.",
+				"bringTo": "Bawa ke",
+				"bringToHint": "Jika dikosongkan, perintah kerja memakai lokasi lini dari pusat kerjanya. Tugas lain wajib mengisinya.",
+				"assignee": "Pengambil",
+				"create": "Buat daftar",
+				"created": "Daftar pengambilan {{number}} dibuat",
+				"short": "Stok tidak cukup: {{items}}",
+				"failed": "Daftar pengambilan tidak dapat dibuat."
+			},
+			"pdf": {
+				"download": "Unduh daftar pengambilan",
+				"title": "Daftar pengambilan",
+				"created": "Dibuat",
+				"voided": "Dibatalkan",
+				"site": "Fasilitas",
+				"workOrder": "Perintah kerja",
+				"task": "Tugas",
+				"picker": "Pengambil",
+				"done": "Selesai",
+				"from": "Dari",
+				"item": "Barang",
+				"quantity": "Kuantitas",
+				"unit": "Satuan",
+				"to": "Ke",
+				"noLines": "Tidak ada baris",
+				"notes": "Catatan",
+				"pickedBy": "Diambil oleh",
+				"checkedBy": "Diperiksa oleh"
+			}
+		},
+		"storageTypes": {
+			"title": "Tipe penyimpanan",
+			"description": "Jenis tempat penyimpanan Anda, seperti dingin atau mudah terbakar. Lokasi memilikinya dan aturan penyimpanan memintanya. Nama baru di sini berlaku untuk setiap lokasi dan aturan.",
+			"empty": "Belum ada tipe penyimpanan",
+			"name": "Nama tipe penyimpanan",
+			"placeholder": "dingin",
+			"add": "Tambah tipe",
+			"renameNamed": "Ganti nama {{name}}",
+			"unused": "Belum dipakai",
+			"inUse": "Lokasi atau aturan memakai tipe ini. Lepaskan dulu dari mereka.",
+			"loading": "Memuat tipe penyimpanan…",
+			"loadFailed": "Tipe penyimpanan tidak dapat dimuat.",
+			"none": "Belum ada tipe penyimpanan. Admin menambahkannya di Pengaturan.",
+			"locations_other": "{{count}} lokasi",
+			"rules_other": "{{count}} aturan",
+			"usedBy": "{{locations}}, {{rules}}"
+		},
+		"builder": {
+			"title": "Penyusun transfer",
+			"description": "Telusuri isi sebuah lokasi atau tempat sebuah barang berada, tambahkan yang perlu dipindahkan, lalu kirim semuanya ke satu lokasi. Anda mendapat draf transfer untuk diperiksa dan diambil.",
+			"site": "Fasilitas",
+			"sendAllTo": "Kirim semua ke",
+			"browse": "Telusuri",
+			"byLocation": "Per lokasi",
+			"byItem": "Per barang",
+			"location": "Lokasi",
+			"item": "Barang",
+			"list_other": "{{count}} baris untuk dipindahkan",
+			"empty": "Belum ada yang ditambahkan. Telusuri lokasi atau barang lalu pilih Tambah.",
+			"from": "dari {{bin}}",
+			"sameBin": "Sudah berada di lokasi tujuan: tidak disertakan",
+			"quantityOf": "Kuantitas {{item}}",
+			"remove": "Hapus {{item}}",
+			"create": "Buat transfer",
+			"loadFailed": "Ini tidak dapat dimuat.",
+			"binEmpty": "Lokasi ini kosong.",
+			"itemNowhere": "Barang ini tidak ada di lokasi mana pun di fasilitas ini.",
+			"trackedHint": "Barang batch dan seri dipindahkan per lot: telusuri per lokasi untuk memilih lotnya.",
+			"addAll": "Tambah semua",
+			"more": "Tampilkan lebih banyak",
+			"add": "Tambah",
+			"added": "Ditambahkan",
+			"addNamed": "Tambah {{name}}"
 		}
 	},
 	"itemCost": {
@@ -34921,6 +36052,7 @@
 				"confirm": "Catat konfirmasi",
 				"copy": "Salin ke pesanan baru",
 				"delete": "Hapus draf",
+				"createBill": "Buat tagihan",
 				"edit": "Ubah detail",
 				"links": "Tautan pemasok",
 				"pdf": "Unduh PDF",
@@ -35017,6 +36149,7 @@
 				"project": "Proyek",
 				"promisedDate": "Dijanjikan untuk",
 				"quote": "Penawaran pemasok",
+				"shipping": "Pengiriman",
 				"request": "Permintaan pembelian",
 				"requiredDate": "Tanggal dibutuhkan",
 				"sent": "Dikirim",
@@ -35225,7 +36358,11 @@
 				"title": "Terima {{number}}",
 				"toCome": "{{quantity}} dari {{ordered}} belum datang",
 				"usualLocation": "Lokasi biasa",
-				"savePrices": "Simpan harga ini ke daftar harga pemasok"
+				"savePrices": "Simpan harga ini ke daftar harga pemasok",
+				"split": "Bagi ke beberapa lokasi atau lot",
+				"part": "Bagian {{number}}",
+				"removePart": "Hapus bagian {{number}} dari {{name}}",
+				"partQuantityOf": "Kuantitas {{name}}, bagian {{number}}"
 			},
 			"release": {
 				"ask": "Minta persetujuan",
@@ -36123,6 +37260,8 @@
 				"missingTitle": "Pemasok tidak ditemukan",
 				"none": "Tidak ada",
 				"orders_other": "{{count}} pesanan",
+				"purchases": "Pembelian",
+				"performance": "Kinerja",
 				"overview": "Ringkasan"
 			},
 			"picker": {
@@ -36179,6 +37318,32 @@
 			"webhookFamily": {
 				"label": "Pemasok",
 				"description": "Pemasok yang ditambahkan, diubah, disetujui, atau dihapus. Tidak pernah berisi harga."
+			},
+			"activity": {
+				"seeAll": "Lihat semua",
+				"seeAllCount_other": "Lihat semua {{count}}",
+				"noOrders": "Belum ada pesanan pembelian dengan pemasok ini.",
+				"quotes": "Penawaran pemasok",
+				"noQuotes": "Belum ada penawaran dari pemasok ini.",
+				"ownQuote": "Penawaran tanpa permintaan",
+				"validUntil": "Berlaku sampai {{date}}",
+				"noReturns": "Belum ada yang dikembalikan ke pemasok ini.",
+				"noBills": "Belum ada tagihan dari pemasok ini."
+			},
+			"performance": {
+				"title": "Kartu skor",
+				"window": "Periode",
+				"months_other": "{{count}} bulan",
+				"since": "Sejak {{date}}",
+				"lots": "Lot: {{accepted}} diterima, {{rejected}} ditolak",
+				"priceVariance": "Selisih harga",
+				"varianceDetail": "{{rate}} · {{lines}} dari {{total}} baris berbeda",
+				"noBills": "Tidak ada tagihan yang disetujui dalam periode ini",
+				"noAccess": "Anda tidak dapat melihat dasar perhitungan kartu skor ini.",
+				"risks": "Risiko",
+				"noRisks": "Tidak ada risiko terbuka terkait pemasok ini.",
+				"review": "Tinjauan {{date}}",
+				"reviewLate": "Tinjauan jatuh tempo {{date}}"
 			}
 		},
 		"tabs": {
@@ -36608,11 +37773,30 @@
 				"unshipped": "membatalkan pengirimannya, jadi retur ini kembali menjadi draf",
 				"cancelled": "membatalkannya",
 				"reopened": "membukanya kembali",
-				"linesChanged": "mengubah baris"
+				"linesChanged": "mengubah baris",
+				"replacementOrdered": "memesan ulang barangnya di {{number}}"
+			},
+			"fee": {
+				"action": "Atur biaya restocking",
+				"title": "Biaya restocking untuk {{number}}",
+				"description": "Jumlah yang ditahan pemasok karena menerima barang kembali. Kosongkan jika tidak ada.",
+				"label": "Biaya restocking"
+			},
+			"replacement": {
+				"action": "Pesan ulang",
+				"label": "Pesanan pengganti"
 			}
 		},
 		"taxes": {
 			"pdfRow": "{{code}} ({{rate}}%)"
+		},
+		"shipping": {
+			"title": "Pengiriman",
+			"method": "Metode pengiriman",
+			"methodExample": "Angkutan darat",
+			"incoterm": "Syarat penyerahan",
+			"noIncoterm": "Tidak ada",
+			"carrier": "Pengangkut"
 		}
 	},
 	"lots": {
@@ -36821,6 +38005,14 @@
 				"mergedIntoNoQuantity": "menggabungkan lot ini ke {{lot}}",
 				"expiryCalculated": "menghitung tanggal kedaluwarsa dari tanggal pembuatan",
 				"expiryFromComponents": "menetapkan tanggal kedaluwarsa dari komponen yang paling cepat kedaluwarsa"
+			},
+			"scraps": {
+				"title": "Diafkir",
+				"where": "di {{place}} pada {{date}}",
+				"undo": "Batalkan afkir",
+				"undone": "Afkir dibatalkan: unitnya kembali.",
+				"failed": "Afkir tidak dapat dibatalkan.",
+				"note": "Afkir dibatalkan dari halaman lot"
 			},
 			"hold": {
 				"description": "Lot tetap ada di stok, tetapi tidak ada yang dapat menggunakan atau mengirimnya sampai dilepaskan.",
@@ -37117,6 +38309,7 @@
 				"machine": "Mesin",
 				"material": "Material",
 				"other": "Biaya lain",
+				"outside": "Pekerjaan eksternal",
 				"overhead": "Biaya overhead"
 			},
 			"machineRan": "Mesin {{value}}",
@@ -37284,6 +38477,7 @@
 				"assigned": "Ditugaskan kepada Anda",
 				"nothing": "Tidak ada yang ditugaskan kepada Anda. Ambil pekerjaan dari stasiun Anda, atau pindai kartu kerja.",
 				"recent": "Baru saja dikerjakan",
+				"stationToday": "Stasiun Anda hari ini: {{name}}",
 				"running": "Sedang berjalan",
 				"toStation": "Buka antrean stasiun"
 			},
@@ -37383,6 +38577,7 @@
 				"down": "Berhenti",
 				"empty": "Tidak ada antrean di sini.",
 				"later": "Menunggu pekerjaan sebelumnya",
+				"fromPlan": "Rencana penempatan staf hari ini menempatkan Anda di sini.",
 				"maintained": "Dalam pemeliharaan",
 				"next": "Berikutnya",
 				"none": "Belum ada pusat kerja. Tambahkan di Pemeliharaan.",
@@ -37406,6 +38601,7 @@
 			},
 			"tabs": {
 				"details": "Detail",
+				"model": "Model 3D",
 				"files": "File",
 				"instruction": "Instruksi",
 				"label": "Operasi",
@@ -37421,6 +38617,10 @@
 			},
 			"unit": {
 				"back": "Kembali ke lantai produksi",
+				"stock": "Di stok",
+				"scrap": "Afkir unit ini",
+				"convert": "Ubah menjadi barang lain",
+				"builtInto": "Dirakit ke dalam",
 				"goneDescription": "Unit ini bukan bagian dari perintah kerja, atau Anda tidak dapat melihat perintahnya.",
 				"goneTitle": "Unit ini tidak ada di sini",
 				"history": "Yang sudah dikerjakan",
@@ -37464,7 +38664,14 @@
 				"title": "Lot inspeksi {{number}}",
 				"samples_other": "{{count}} sampel untuk diperiksa",
 				"inReview": "Sedang ditinjau",
-				"record": "Catat hasil ukur"
+				"record": "Catat hasil ukur",
+				"hide": "Sembunyikan hasil ukur",
+				"decide": "Buka lot untuk memutuskan",
+				"unavailable": "Hasil ukur tidak dapat ditampilkan di sini. Minta seseorang di bagian mutu untuk membuka lotnya."
+			},
+			"model": {
+				"title": "Model 3D komponen",
+				"pick": "Pilih model"
 			}
 		},
 		"instructions": {
@@ -37614,7 +38821,21 @@
 				"unavailable": "Tampilan 3D tidak dapat ditampilkan di perangkat ini.",
 				"replay": "Putar ulang",
 				"resetView": "Atur ulang tampilan",
-				"summary_other": "Tampilan 3D pada {{file}}, {{count}} bagian ditandai"
+				"summary_other": "Tampilan 3D pada {{file}}, {{count}} bagian ditandai",
+				"order": {
+					"tab": "Urutan",
+					"title": "Urutan langkah",
+					"help": "Mengusulkan urutan dari model: komponen suatu rakitan didahulukan sebelum langkah yang memasang rakitan utuh, lalu mengikuti urutan model itu sendiri. Langkah tanpa tampilan 3D pada file ini tetap di tempatnya. Tidak ada yang berpindah sampai Anda memakainya.",
+					"suggest": "Usulkan urutan",
+					"openModel": "Buka modelnya dulu agar komponennya dapat dibaca.",
+					"tooFew": "Setidaknya dua langkah perlu memiliki tampilan 3D pada file ini.",
+					"same": "Langkah Anda sudah mengikuti model.",
+					"preview": "Urutan yang diusulkan",
+					"was": "sebelumnya {{number}}",
+					"use": "Pakai urutan ini",
+					"keep": "Pertahankan urutan saya",
+					"used": "Urutan langkah diubah"
+				}
 			},
 			"historyActions": {
 				"archived": "mengarsipkannya",
@@ -38089,7 +39310,9 @@
 				"noSite": "Tanpa fasilitas",
 				"submit": "Simpan",
 				"title": "Ubah {{number}}",
-				"usualBin": "Lokasi biasa barang ini"
+				"usualBin": "Lokasi biasa barang ini",
+				"customerTyped": "Bukan data pelanggan",
+				"customerName": "Nama pelanggan"
 			},
 			"failed": "Tindakan itu tidak berhasil. Coba lagi.",
 			"fields": {
@@ -38144,7 +39367,8 @@
 				"outsideOrdered": "mengirim \"{{operation}}\" ke {{supplier}} pada {{number}}",
 				"outsideCancelled": "menarik \"{{operation}}\" kembali untuk dikerjakan sendiri",
 				"partsScrapped": "mengafkirkan {{quantity}} {{item}} pada \"{{operation}}\"",
-				"partsScrapReversed": "membatalkan pengafkiran komponen sebanyak {{quantity}}"
+				"partsScrapReversed": "membatalkan pengafkiran komponen sebanyak {{quantity}}",
+				"methodSaved": "menyimpan metodenya ke barang sebagai versi draf {{version}}"
 			},
 			"itemPicker": {
 				"none": "Barang tidak ditemukan",
@@ -38317,6 +39541,7 @@
 				"limits": "Batas",
 				"operation": "{{number}}. {{name}}",
 				"print": "Cetak kartu kerja",
+				"withNote": "Cetak kartu kerja dengan catatan…",
 				"result": "Hasil",
 				"scan": "Pindai untuk membuka {{number}}. {{name}}",
 				"setting": "Perkakas dan pengaturan",
@@ -38351,6 +39576,33 @@
 				"save": "Simpan alasan",
 				"showAll_other": "Tampilkan semua {{count}} penghentian",
 				"title": "Penghentian"
+			},
+			"saveMethod": {
+				"action": "Simpan metode ke barang",
+				"title": "Simpan metode perintah ini ke {{item}}?",
+				"description": "Operasi dan bahan dari {{number}} menjadi versi draf baru dari metode barang tersebut.",
+				"keeps": "Dimulai dari versi asal perintah ini, sehingga langkah, perkakas, parameter, dan kit tetap ada. Lalu ditambahkan apa yang diubah, ditambahkan, atau dihapus pada perintah.",
+				"rework": "Operasi pengerjaan ulang tetap berada di perintah ini.",
+				"draft": "Draf tidak dipakai sampai seseorang yang berwenang merilis metode mengaktifkannya.",
+				"submit": "Simpan sebagai draf",
+				"saved": "Disimpan sebagai versi draf {{version}} dari metode barang",
+				"open": "Buka metode"
+			},
+			"expedite": {
+				"action": "Percepat",
+				"title": "Percepat {{number}}?",
+				"description": "Inilah hasil jadwal jika perintah ini didahulukan. Tidak ada yang berubah sampai Anda mempercepatnya: setelah itu perintah menjadi Mendesak dan didahulukan dari setiap perintah yang tidak mendesak.",
+				"asking": "Menanyakan jadwal…",
+				"submit": "Percepat",
+				"done": "{{number}} sekarang mendesak"
+			},
+			"deadline": {
+				"label": "Jatuh tempo bersifat",
+				"soft": "Target",
+				"hard": "Tetap",
+				"softHint": "Rencana boleh selesai lebih lambat; perintah akan ditandai terlambat.",
+				"hardHint": "Harus selesai pada tanggal itu, misalnya pengiriman yang dijanjikan kepada pelanggan.",
+				"hardShort": "Tetap"
 			}
 		},
 		"output": {
@@ -38504,6 +39756,18 @@
 				"reviewed": "meninjau versi {{version}} dari catatan produksi",
 				"saved": "menyimpan versi {{version}} dari catatan produksi"
 			},
+			"csv": {
+				"section": "Bagian",
+				"what": "Apa",
+				"value": "Nilai"
+			},
+			"download": {
+				"label": "Unduh",
+				"version": "Unduh versi {{version}}",
+				"csv": "CSV untuk spreadsheet",
+				"json": "JSON, sesuai yang disimpan",
+				"error": "Catatan tidak dapat diunduh."
+			},
 			"kinds": {
 				"labour": "Tenaga kerja",
 				"machine": "Mesin",
@@ -38526,7 +39790,6 @@
 			},
 			"pdf": "PDF",
 			"pdfError": "Tidak dapat membuat PDF.",
-			"pdfVersion": "Unduh versi {{version}} sebagai PDF",
 			"removedPerson": "Pengguna yang dihapus",
 			"review": "Tandai sudah ditinjau",
 			"reviewed": "Catatan sudah ditinjau",
@@ -38776,7 +40039,10 @@
 			"shortReason": "Mengapa hasilnya lebih sedikit",
 			"cancelTitle": "Batalkan batch {{number}}?",
 			"cancelPlanned": "Setelah itu operasinya dapat dijalankan satu per satu.",
-			"cancelRunning": "Waktu sejak batch dimulai tidak dicatat ke perintah kerja mana pun. Setelah itu operasinya dapat dijalankan satu per satu."
+			"cancelRunning": "Waktu sejak batch dimulai tidak dicatat ke perintah kerja mana pun. Setelah itu operasinya dapat dijalankan satu per satu.",
+			"started": "Batch {{number}} dimulai",
+			"startBatch": "Mulai batch",
+			"finishBatch": "Laporkan dan selesaikan batch"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -40255,7 +41521,20 @@
 			"toSend": "{{quantity}} belum dikirim",
 			"toShip": "Pesanan yang perlu dikirim",
 			"allIn": "Semua, dalam {{currency}}",
-			"noRate": "Tidak dihitung, karena sebagian dokumen tidak memiliki kurs: {{currencies}}."
+			"noRate": "Tidak dihitung, karena sebagian dokumen tidak memiliki kurs: {{currencies}}.",
+			"customer": "Pelanggan",
+			"allCustomers": "Semua pelanggan",
+			"myOrders": "Ditugaskan kepada saya",
+			"noMyOrders": "Tidak ada pesanan terbuka milik Anda.",
+			"recentOrders": "Pesanan terbaru",
+			"noRecentOrders": "Belum ada pesanan.",
+			"csv": {
+				"download": "Unduh CSV",
+				"month": "Bulan",
+				"currency": "Mata uang",
+				"shipped": "Dikirim",
+				"invoiced": "Difakturkan"
+			}
 		},
 		"invoices": {
 			"actions": {
@@ -40562,6 +41841,9 @@
 			"cancel": {
 				"description": "Belum ada yang dikirim. Tautan pelanggan tidak berfungsi lagi.",
 				"keep": "Pertahankan pesanan",
+				"workTitle": "Pekerjaan yang dibuat untuk pesanan ini",
+				"workHint": "Pilih tugas dan perintah kerja yang ikut dibatalkan. Sisanya tetap terbuka.",
+				"workNoRight": "Anda tidak boleh membatalkan yang ini",
 				"title": "Batalkan {{number}}?"
 			},
 			"close": {
@@ -40622,6 +41904,7 @@
 				"customerNotes": "Catatan untuk pelanggan",
 				"customerPo": "Nomor pesanan pelanggan",
 				"emailed": "Dikirim lewat email",
+				"shipping": "Pengiriman",
 				"internalNotes": "Catatan internal",
 				"number": "Nomor pesanan",
 				"orderDate": "Tanggal pesanan",
@@ -40814,7 +42097,9 @@
 				"workOpen_other": "{{count}} tugas atau perintah kerja untuk baris ini masih terbuka. Semuanya tetap seperti semula.",
 				"workOverOrder": "{{item}}: {{total}} akan dibuat atau dibeli, {{ordered}} dipesan.",
 				"optionsNotChosen": "{{item}}: belum ada opsi yang dipilih untuk baris ini, jadi perintah kerja memuat semua komponen dan langkah. Pilih opsinya di perintah kerja sebelum Anda merilisnya.",
-				"optionsOnRequest": "{{item}}: permintaan pembelian meminta barang tanpa opsi. Opsi yang dipilih hanya tertulis di deskripsinya."
+				"optionsOnRequest": "{{item}}: permintaan pembelian meminta barang tanpa opsi. Opsi yang dipilih hanya tertulis di deskripsinya.",
+				"taskWithoutCancelledColumn": "Tugas {{task}} tidak dapat dibatalkan: proyeknya tidak memiliki kolom batal.",
+				"ofWorkOrder": "{{order}}: {{text}}"
 			},
 			"promisedFor": "Dijanjikan {{date}}",
 			"quoteStatus": {
@@ -40912,6 +42197,7 @@
 				"exportCut": "File hanya berisi pesanan pertama. Persempit daftar untuk mengekspor sisanya.",
 				"exportFailed": "Ekspor gagal. Coba lagi.",
 				"failed": "Tidak berhasil. Coba lagi.",
+				"cancelledWithWork_other": "Pesanan dibatalkan, beserta {{count}} tugas atau perintah kerja",
 				"lineAdded": "Baris ditambahkan",
 				"lineClosedShort": "Sisa baris ditutup",
 				"lineNeedsApproval": "Baris ditambahkan. Pesanan perlu disetujui lagi.",
@@ -41579,7 +42865,15 @@
 				"outside": "Pekerjaan eksternal",
 				"markupOf": "Markup {{percent}}%",
 				"history": "menghitung biaya",
-				"historyPriced": "menghitung biaya dan menetapkan harga darinya"
+				"historyPriced": "menghitung biaya dan menetapkan harga darinya",
+				"byPart": "Markup untuk setiap bagian biaya",
+				"byPartHint": "Operasi mencakup tenaga kerja, mesin, dan overhead. Setiap bagian biaya mendapat markup sendiri, dan harganya adalah jumlah semuanya.",
+				"markupFor": {
+					"material": "Markup bahan",
+					"operations": "Markup operasi",
+					"outside": "Markup pekerjaan eksternal"
+				},
+				"markupsOf": "Markup {{material}}% bahan, {{operations}}% operasi, {{outside}}% pekerjaan eksternal"
 			}
 		},
 		"rules": {
@@ -42338,6 +43632,7 @@
 				"invoice": "Buat faktur",
 				"reopen": "Buka kembali",
 				"report": "Unduh laporan servis (PDF)",
+				"emailReport": "Kirim laporan servis lewat email",
 				"resume": "Lanjutkan pekerjaan",
 				"save": "Simpan",
 				"start": "Mulai pekerjaan"
@@ -42705,7 +44000,10 @@
 				"stocked": "Dari stok",
 				"take": "Ambil dari stok",
 				"title": "Suku cadang dan biaya",
-				"atFinish": "Keluar dari stok saat selesai"
+				"atFinish": "Keluar dari stok saat selesai",
+				"scan": "Pindai suku cadang dengan kamera",
+				"scanNoMatch": "Tidak ada suku cadang dengan kode {{code}}.",
+				"scanFailed": "Kode tidak dapat dicari. Coba lagi."
 			},
 			"problems": {
 				"emailOff": "Email nonaktif di server ini",
@@ -42733,7 +44031,12 @@
 				"signedBy": "Diterima oleh",
 				"title": "Laporan servis",
 				"used": "Suku cadang yang dipakai",
-				"signatureOutOfDate": "Pekerjaan atau komponennya berubah setelah ini ditandatangani."
+				"signatureOutOfDate": "Pekerjaan atau komponennya berubah setelah ini ditandatangani.",
+				"email": {
+					"subject": "Laporan servis {{number}} dari {{company}}",
+					"body": "Terlampir laporan servis untuk pekerjaan {{number}}.",
+					"footer": "Dikirim oleh {{company}}"
+				}
 			},
 			"rules": {
 				"completed": "pekerjaan servis selesai",
@@ -42828,7 +44131,8 @@
 				"slip": "Unduh slip retur",
 				"undo": "Tarik kembali keputusan",
 				"creditNote": "Buat nota kredit",
-				"replacementOrder": "Buat pesanan pengganti"
+				"replacementOrder": "Buat pesanan pengganti",
+				"emailSlip": "Kirim slip retur lewat email"
 			},
 			"audit": {
 				"category": "Retur pelanggan",
@@ -42881,6 +44185,7 @@
 				"order": "Pesanan penjualan",
 				"quantity": "Kuantitas",
 				"reason": "Alasan",
+				"restockFee": "Biaya restocking (%)",
 				"reference": "Referensi pelanggan",
 				"serialNumber": "Nomor seri",
 				"site": "Fasilitas",
@@ -42902,6 +44207,8 @@
 				"onePiece": "Satu unit selalu berjumlah satu buah.",
 				"orderHint": "Pesanan yang dipakai untuk mengirim barang tersebut.",
 				"reasonPlaceholder": "Misalnya: tidak mau menyala",
+				"restockFeeHint": "Dipotong dari nota kredit. Kosong: biaya dari pengaturan Servis.",
+				"reasonList": "Alasan retur",
 				"removeLine": "Hapus baris {{number}}",
 				"save": "Simpan",
 				"submit": "Buat retur",
@@ -42920,7 +44227,8 @@
 				"received": "menerima barang dengan {{receipt}}",
 				"sentBack": "mengirim balik baris {{line}} ke pelanggan",
 				"creditNoteMade": "membuat nota kredit {{invoice}}",
-				"replacementOrderMade": "membuat pesanan pengganti {{order}}"
+				"replacementOrderMade": "membuat pesanan pengganti {{order}}",
+				"creditNoteMadeWithFee": "membuat nota kredit {{invoice}}, dengan memotong biaya restocking {{percent}}%"
 			},
 			"list": {
 				"anyCustomer": "Semua pelanggan",
@@ -42957,7 +44265,8 @@
 					"return": "Retur"
 				},
 				"creditNote": "Nota kredit {{number}}",
-				"replacementOrder": "Pesanan pengganti {{number}}"
+				"replacementOrder": "Pesanan pengganti {{number}}",
+				"restockFeeValue": "{{percent}}% dari kredit"
 			},
 			"pdf": {
 				"cancelled": "Dibatalkan",
@@ -43007,6 +44316,12 @@
 				"hint": "Tetapkan proyek untuk pekerjaan baru di pengaturan Servis, maka ini tidak ditanyakan lagi.",
 				"label": "Proyek untuk pekerjaan perbaikan"
 			},
+			"slipEmail": {
+				"subject": "Retur {{number}}: slip retur Anda dari {{company}}",
+				"body": "Terlampir slip retur untuk retur {{number}}. Cetak, masukkan ke dalam kotak, dan tulis nomor retur di bagian luarnya.",
+				"footer": "Dikirim oleh {{company}}"
+			},
+			"restockFeeLine": "Biaya restocking ({{percent}}%)",
 			"rules": {
 				"authorized": "retur pelanggan diotorisasi",
 				"closed": "retur pelanggan ditutup",
@@ -43133,6 +44448,19 @@
 				"editFor": "Ubah batas untuk {{name}}",
 				"removeFor": "Hapus batas untuk {{name}}",
 				"removeDescription": "Retur tidak lagi diperiksa terhadap batas ini."
+			},
+			"returns": {
+				"title": "Retur",
+				"description": "Apa yang ditawarkan dan dipotong pada retur pelanggan.",
+				"restockFee": "Biaya restocking",
+				"restockFeeHint": "Dipotong dari nota kredit retur, dalam persen dari nilai yang dikreditkan. Retur baru dimulai dengan nilai ini; 0 jika tidak ada.",
+				"feeRange": "Persen dari 0 sampai 100",
+				"reasons": "Alasan retur",
+				"reasonsHint": "Ditawarkan di setiap baris retur, agar alasan ditulis dengan cara yang sama. Baris tetap dapat berisi alasan lain.",
+				"noReasons": "Belum ada alasan.",
+				"reasonPlaceholder": "Misalnya: tiba dalam keadaan rusak",
+				"addReason": "Tambah alasan",
+				"removeReason": "Hapus {{reason}}"
 			}
 		},
 		"tabs": {
@@ -43424,7 +44752,8 @@
 			"history": {
 				"renewed": "memperpanjangnya sampai {{date}}",
 				"cancelled": "membatalkannya",
-				"restarted": "memulainya lagi"
+				"restarted": "memulainya lagi",
+				"feeInvoiced": "menagih biaya {{from}} sampai {{to}} pada {{invoice}}"
 			},
 			"toast": {
 				"created": "Kontrak {{number}} dibuat",
@@ -43444,6 +44773,32 @@
 				"created": "Kontrak servis dibuat",
 				"changed": "Kontrak servis diubah",
 				"category": "Kontrak servis"
+			},
+			"fee": {
+				"title": "Biaya berulang",
+				"amount": "Biaya per periode",
+				"amountHint": "Dalam mata uang pelanggan. Kosongkan jika tanpa biaya.",
+				"frequency": "Ditagih",
+				"frequencies": {
+					"monthly": "Bulanan",
+					"quarterly": "Triwulanan",
+					"yearly": "Tahunan"
+				},
+				"nextBillingOn": "Hari penagihan berikutnya",
+				"nextBillingHint": "Hari pertama periode berikutnya yang akan ditagih.",
+				"invoiceNow": "Tagih sekarang",
+				"invoicedToast": "Draf faktur {{number}} dibuat",
+				"invoicedLabel": "Sudah ditagih",
+				"valueLabel": "Nilai kontrak",
+				"planned": "Faktur terencana",
+				"nothingPlanned": "Tidak ada periode tersisa untuk ditagih sebelum kontrak berakhir.",
+				"invoices": "Faktur",
+				"period": "{{from}} sampai {{to}}",
+				"voided": "Dibatalkan",
+				"hint": "Setiap periode menjadi draf faktur pada hari penagihannya. Periksa dan kirimkan dari Penjualan.",
+				"invoicedOf": "Ditagih {{invoiced}} dari {{value}}",
+				"invoiced": "Ditagih {{invoiced}}",
+				"line": "{{number}} {{name}}: {{from}} sampai {{to}}"
 			}
 		},
 		"plans": {
@@ -44506,7 +45861,12 @@
 			"serial": "Nomor seri",
 			"bin": "Lokasi penyimpanan",
 			"handling_unit": "Unit penanganan",
-			"shipping": "Pengiriman"
+			"shipping": "Pengiriman",
+			"work_order": "Perintah kerja",
+			"operation": "Operasi",
+			"asset": "Aset",
+			"gauge": "Alat ukur",
+			"tool": "Perkakas"
 		},
 		"fields": {
 			"number": "Nomor",
@@ -44529,7 +45889,19 @@
 			"reference": "Referensi",
 			"carrier": "Pengangkut",
 			"tracking": "Nomor pelacakan",
-			"date": "Tanggal"
+			"date": "Tanggal",
+			"quantity": "Kuantitas",
+			"due_date": "Tenggat",
+			"customer": "Pelanggan",
+			"link": "Tautan ke halamannya",
+			"operation": "Operasi",
+			"work_center": "Pusat kerja",
+			"order_number": "Nomor pesanan",
+			"location": "Lokasi",
+			"next_due": "Kalibrasi berikutnya",
+			"serial": "Nomor seri",
+			"gtin": "Kode GTIN",
+			"gs1": "Data GS1 (GTIN, batch, kedaluwarsa, nomor seri, SSCC)"
 		},
 		"pdf": {
 			"title": "Tata letak PDF",
@@ -44587,7 +45959,30 @@
 			"discardTitle": "Buang perubahan Anda?",
 			"discardDescription": "Tata letak ini memiliki perubahan yang belum disimpan. Perubahan itu hilang jika Anda membuka dokumen lain.",
 			"discard": "Buang perubahan",
-			"keepEditing": "Lanjutkan mengedit"
+			"keepEditing": "Lanjutkan mengedit",
+			"variables": {
+				"workspace": "Nama ruang kerja",
+				"document": "Nama dokumen",
+				"reference": "Nomor catatan",
+				"date": "Tanggal cetak"
+			},
+			"variablesHeader": "Tambahkan ke teks header:",
+			"variablesFooter": "Tambahkan ke teks footer:",
+			"sectionsHint": "Hapus centang bagian untuk tidak menyertakannya, ketik judul Anda sendiri, atau pindahkan ke atas atau ke bawah. Judul buatan Anda dicetak persis seperti yang diketik di setiap bahasa.",
+			"showSection": "Tampilkan {{name}}",
+			"sectionWording": "Judul untuk {{name}}",
+			"moveUp": "Pindahkan {{name}} ke atas",
+			"moveDown": "Pindahkan {{name}} ke bawah",
+			"showWatermark": "Tampilkan tanda air",
+			"watermark": {
+				"title": "Tanda air",
+				"alt": "Tanda air PDF Anda",
+				"none": "Tanpa tanda air",
+				"add": "Tambah tanda air",
+				"remove": "Hapus tanda air",
+				"saved": "Tanda air disimpan",
+				"hint": "PNG atau JPEG, maksimal 512 KB. Dicetak samar di tengah setiap halaman. Atur di tata letak default; nonaktifkan untuk dokumen tertentu."
+			}
 		},
 		"labels": {
 			"title": "Desain label",
@@ -44618,7 +46013,8 @@
 				"barcode": "Barcode",
 				"qr": "Kode QR",
 				"line": "Garis",
-				"box": "Kotak"
+				"box": "Kotak",
+				"datamatrix": "DataMatrix"
 			},
 			"types": {
 				"text": "Teks",
@@ -44626,7 +46022,8 @@
 				"barcode": "Barcode",
 				"qr": "Kode QR",
 				"line": "Garis",
-				"box": "Kotak"
+				"box": "Kotak",
+				"datamatrix": "DataMatrix"
 			},
 			"snap": "Tempelkan",
 			"canvas": "Kanvas label",
@@ -44703,7 +46100,10 @@
 			"empty": "Belum ada printer",
 			"emptyHint": "Tanpa printer, label diunduh sebagai file PDF untuk Anda cetak sendiri.",
 			"hostRefused": "Server ini tidak mencetak ke alamat ini. Gunakan alamat printer itu sendiri di jaringan Anda.",
-			"portRefused": "Server ini tidak mencetak ke port ini. Gunakan port dari 9100 sampai 9109, atau tanyakan kepada admin server."
+			"portRefused": "Server ini tidak mencetak ke port ini. Gunakan port dari 9100 sampai 9109, atau tanyakan kepada admin server.",
+			"printOn": "Mencetak otomatis",
+			"printOnHint": "Label yang dicetak printer ini tanpa diminta, saat printer ini menjadi printer untuk tempat tersebut. Tidak ada yang dicentang: hanya yang dikirim orang ke printer.",
+			"printsOn": "Mencetak otomatis: {{triggers}}"
 		},
 		"allowList": {
 			"title": "Alamat printer yang diizinkan",
@@ -44731,7 +46131,8 @@
 				"failed": "Gagal"
 			},
 			"ownDescription": "Label yang Anda kirim ke printer dalam 30 hari terakhir. Kirim ulang label yang gagal setelah printer kembali berfungsi.",
-			"ownEmptyHint": "Label yang Anda kirim ke printer muncul di sini."
+			"ownEmptyHint": "Label yang Anda kirim ke printer muncul di sini.",
+			"automatic": "Dicetak otomatis"
 		},
 		"print": {
 			"button": "Cetak label",
@@ -44745,16 +46146,60 @@
 			"copies": "Salinan",
 			"print": "Cetak",
 			"sent": "Label dikirim ke {{printer}}",
-			"downloadFailed": "Tidak dapat mengunduh label."
+			"downloadFailed": "Tidak dapat mengunduh label.",
+			"manyRecords_other": "Satu label untuk masing-masing dari {{count}} catatan.",
+			"copiesEach": "Salinan per item",
+			"labelsAction": "Cetak label",
+			"allUnitLabels": "Cetak semua label unit",
+			"unitLabels_other": "Cetak {{count}} label"
 		},
 		"errors": {
 			"HOST_NOT_ALLOWED": "Alamat ini tidak ada di daftar alamat printer yang diizinkan.",
 			"PRINTER_UNAVAILABLE": "Printer dinonaktifkan atau sudah dihapus.",
 			"NO_PRINTER": "Tidak ada printer yang disiapkan untuk label ini. Unduh sebagai PDF saja.",
 			"other": "Label tidak dapat dikirim ke printer.",
-			"PRINTER_UNREACHABLE": "Tidak dapat menjangkau printer. Periksa alamatnya dan pastikan printer menyala dan terhubung."
+			"PRINTER_UNREACHABLE": "Tidak dapat menjangkau printer. Periksa alamatnya dan pastikan printer menyala dan terhubung.",
+			"TOO_MANY_LABELS": "Itu lebih dari 1000 label sekaligus. Cetak lebih sedikit salinan atau catatan."
 		},
-		"changedElsewhere": "Orang lain mengubah ini saat Anda sedang mengedit. Jika Anda menyimpan, perubahan mereka akan tergantikan."
+		"changedElsewhere": "Orang lain mengubah ini saat Anda sedang mengedit. Jika Anda menyimpan, perubahan mereka akan tergantikan.",
+		"printOn": {
+			"receipt_posted": {
+				"short": "penerimaan",
+				"long": "Label batch dan nomor seri saat penerimaan diposting"
+			},
+			"work_order_released": {
+				"short": "perintah yang dirilis",
+				"long": "Label kartu kerja saat perintah kerja dirilis"
+			},
+			"shipment_posted": {
+				"short": "pengiriman",
+				"long": "Label pengiriman saat pengiriman diposting"
+			},
+			"handling_unit_created": {
+				"short": "unit penanganan baru",
+				"long": "Label unit penanganan saat kotak atau palet dimulai"
+			}
+		},
+		"gs1": {
+			"label": "Pindai label GS1",
+			"placeholder": "Pindai, atau ketik (01)…(10)…(17)…",
+			"hint": "Mengisi barang, batch atau nomor seri, dan tanggal dari label pemasok.",
+			"notGs1": "Itu bukan kode GS1. Ketik batch di bawah sebagai gantinya.",
+			"noItem": "Belum ada barang dengan GTIN {{gtin}}. Pilih barangnya, lalu tambahkan GTIN di halamannya.",
+			"failed": "Kode tidak dapat dibaca. Coba lagi."
+		},
+		"gtins": {
+			"title": "Daftar GTIN",
+			"add": "Tambah GTIN",
+			"label": "Kode GTIN",
+			"placeholder": "8, 12, 13, atau 14 digit",
+			"empty": "Tidak ada GTIN. Tambahkan nomor pada barcode-nya agar pemindaian label GS1 menemukan barang ini.",
+			"remove": "Hapus {{gtin}}",
+			"invalid": "Itu bukan GTIN: 8, 12, 13, atau 14 digit yang diakhiri digit periksa yang benar.",
+			"taken": "Barang lain sudah memakai GTIN ini.",
+			"tooMany": "Maksimal 20 GTIN.",
+			"saveFailed": "GTIN tidak dapat disimpan."
+		}
 	},
 	"signatures": {
 		"title": "Tanda tangan elektronik",
@@ -44778,7 +46223,15 @@
 			"inspection_review": "Peninjauan inspeksi",
 			"inspection_reviewHint": "Meninjau hasil inspeksi memerlukan tanda tangan.",
 			"supplier_bill": "Persetujuan tagihan pemasok",
-			"supplier_billHint": "Menyetujui tagihan pemasok untuk dibayar memerlukan tanda tangan."
+			"supplier_billHint": "Menyetujui tagihan pemasok untuk dibayar memerlukan tanda tangan.",
+			"quality_issue_close": "Penutupan NCR",
+			"quality_issue_closeHint": "Menutup laporan ketidaksesuaian memerlukan tanda tangan orang yang menutupnya.",
+			"quality_disposition": "Disposisi MRB",
+			"quality_dispositionHint": "Memutuskan nasib material yang tidak sesuai memerlukan tanda tangan.",
+			"calibration_record": "Catatan kalibrasi",
+			"calibration_recordHint": "Mencatat kalibrasi alat ukur memerlukan tanda tangan.",
+			"inspection_decision": "Keputusan inspeksi",
+			"inspection_decisionHint": "Menerima atau menolak lot inspeksi memerlukan tanda tangan."
 		},
 		"settings": {
 			"title": "Tanda tangan elektronik",
@@ -44792,7 +46245,7 @@
 			"turnedOn": "Tanda tangan diaktifkan",
 			"turnedOff": "Tanda tangan dinonaktifkan",
 			"noKinds": "Belum ada yang perlu ditandatangani",
-			"noKindsHint": "Tanda tangan tersedia untuk permintaan perubahan, instruksi kerja, dokumen mutu, dan tagihan pemasok setelah aplikasinya aktif."
+			"noKindsHint": "Tanda tangan tersedia untuk permintaan perubahan, instruksi kerja, catatan mutu, dan tagihan pemasok setelah aplikasinya aktif."
 		},
 		"image": {
 			"title": "Gambar tanda tangan Anda",
@@ -44819,12 +46272,30 @@
 			"password": "Kata sandi",
 			"comment": "Komentar (opsional)",
 			"sign": "Tanda tangani",
-			"cancel": "Batal"
+			"cancel": "Batal",
+			"usePasskey": "Tanda tangani dengan kunci sandi",
+			"usePassword": "Gunakan kata sandi saya saja",
+			"passkeyHint": "Perangkat Anda meminta PIN, sidik jari, atau wajah untuk memastikan bahwa itu Anda.",
+			"passkeyWaiting": "Menunggu kunci sandi Anda…",
+			"passkeyConfirmed": "Dikonfirmasi dengan kunci sandi Anda.",
+			"descriptionPasskey": "Menandatangani sebagai {{name}}. Konfirmasi dengan kata sandi atau kunci sandi Anda; nama Anda, waktu, makna, dan sidik catatan akan disimpan."
 		},
 		"list": {
 			"title": "Tanda tangan",
 			"loadFailed": "Tidak dapat memuat tanda tangan.",
-			"hashHint": "Sidik dari yang ditandatangani: {{hash}}"
+			"hashHint": "Sidik dari yang ditandatangani: {{hash}}",
+			"method": "Ditandatangani dengan: {{method}}",
+			"for": {
+				"change_request": "Perilisan perubahan",
+				"work_instruction": "Instruksi kerja",
+				"controlled_document": "Persetujuan dokumen",
+				"inspection_review": "Peninjauan inspeksi",
+				"supplier_bill": "Persetujuan tagihan",
+				"quality_issue_close": "Penutupan NCR",
+				"quality_disposition": "Disposisi",
+				"calibration_record": "Kalibrasi",
+				"inspection_decision": "Keputusan inspeksi"
+			}
 		},
 		"errors": {
 			"invalid": "Kata sandi salah. Tidak ada yang ditandatangani.",
@@ -44834,7 +46305,13 @@
 			"sessionRequired": "Masuk untuk menandatangani. Kunci API dan alat yang terhubung tidak dapat menandatangani.",
 			"tooMany": "Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.",
 			"settingsFailed": "Tidak dapat memeriksa apakah ini memerlukan tanda tangan.",
-			"retry": "Coba lagi"
+			"retry": "Coba lagi",
+			"passkeyInvalid": "Kunci sandi itu tidak dapat memastikan bahwa itu Anda. Tidak ada yang ditandatangani.",
+			"noPasskey": "Anda tidak memiliki kunci sandi. Tambahkan di Akun → Keamanan.",
+			"passkeyCancelled": "Permintaan kunci sandi ditutup. Tidak ada yang ditandatangani."
+		},
+		"methods": {
+			"passkey": "Kunci sandi"
 		}
 	},
 	"configurator": {
