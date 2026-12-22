@@ -698,12 +698,18 @@ export async function maintenanceScoreboard(
     items: workCenters.map((wc) => {
       const c = countsOf.get(wc.id);
       const last = lastOf.get(wc.id);
-      const isDown = down.has(wc.id);
+      const machine = machines.get(wc.id) ?? null;
+      // A machine that reports down stops the work center too, with or
+      // without an order, as it does in the schedule.
+      const machineDown = machine?.state === "down";
+      const isDown = down.has(wc.id) || machineDown;
       const overdue = c?.overdue ?? 0;
       return {
         workCenter: { id: wc.id, name: wc.name },
         down: isDown,
-        downSince: isDown ? wc.downSince : null,
+        downSince: isDown
+          ? (wc.downSince ?? (machineDown ? machine.since : null))
+          : null,
         overdue,
         dueToday: c?.dueToday ?? 0,
         dueSoon: c?.dueSoon ?? 0,
@@ -717,7 +723,7 @@ export async function maintenanceScoreboard(
             }
           : null,
         state: (isDown || overdue > 0 ? "alert" : "good") as "alert" | "good",
-        machine: machines.get(wc.id) ?? null,
+        machine,
       };
     }),
   };

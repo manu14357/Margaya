@@ -561,6 +561,12 @@ describe("what other screens show", () => {
     );
     const tile = board.items.find((one: Json) => one.workCenter.id === s.saw);
     expect(tile.machine.state).toBe("down");
+    // Down with no order raised, since the machine said so.
+    expect(tile).toMatchObject({
+      down: true,
+      downSince: tile.machine.since,
+      state: "alert",
+    });
     const history = await ok(
       await s.call(s.owner, "GET", `/machines/${s.saw}/history?days=2`),
     );
