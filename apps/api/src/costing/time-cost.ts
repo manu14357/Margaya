@@ -32,12 +32,11 @@ import { getCostingSettings } from "./settings";
 
 // Labour cost from time entries. When an entry ends, or a finished entry is
 // edited, it is priced at the rate in force on the entry's own day (its
-// start, in the workspace time zone), never at today's rate (00 rule 13; the
-// reference re-prices edits at today's rate, 20 H-95). A change that alters
-// nothing costed posts nothing; a costed change reverses the live row and
-// posts a new one. Only while the Costing app is on, or for an entry that
-// already has a priced row, so the ledger never goes stale when the app is
-// switched off.
+// start, in the workspace time zone), never at today's rate, edits
+// included. A change that alters nothing costed posts nothing; a costed
+// change reverses the live row and posts a new one. Only while the Costing
+// app is on, or for an entry that already has a priced row, so the ledger
+// never goes stale when the app is switched off.
 
 type EntryContext = {
   id: string;

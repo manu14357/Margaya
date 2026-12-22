@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// peak season readiness. The creator picks the peak start date; every
-// workstream counts back from it (forecast about 120 days out, labour,
-// carriers and equipment about 60, the system freeze 45, the dry run 21),
-// and the daily peak reviews start on the day itself.
+// Peak season readiness. The creator picks the peak start date; every
+// workstream counts back from it (forecast about 120 days out, labour, carriers
+// and equipment about 60, the system freeze 45, the dry run 21), and the daily
+// peak reviews start on the day itself.
 
 const P = "projectTemplates:content.peak-season-readiness";
 const C = "projectTemplates:common";

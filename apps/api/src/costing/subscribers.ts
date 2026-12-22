@@ -3,7 +3,7 @@ import { broadcastToProject } from "../ws";
 import { broadcastToWorkspace } from "../ws/workspace-hints";
 
 // Realtime hints for the Costing app and project hold. Like every hint they
-// carry a type and ids only, never amounts, rates or hours (D4): a client
+// carry a type and ids only, never amounts, rates or hours: a client
 // refetches through the cost routes, which check cost:read. Both fan out
 // through the Redis adapter when one is configured.
 

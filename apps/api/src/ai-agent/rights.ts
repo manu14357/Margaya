@@ -8,7 +8,7 @@ import { userTable, workspaceUserTable } from "../database/schema";
 import { projectReach } from "../project/visibility";
 import { roleStatements, splitRoles } from "../utils/role-ceiling";
 
-// The delegation ceiling (report 02, §4.7): a run may do only what BOTH the
+// The delegation ceiling: a run may do only what BOTH the
 // agent's role and the invoking person's current rights allow. The API still
 // checks the agent itself on every call; this module computes the cap and
 // re-checks the person, so an agent can never do more than its invoker.

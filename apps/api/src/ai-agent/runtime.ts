@@ -93,7 +93,7 @@ export { ASSIGN_REQUEST };
  */
 const reachesRecords = (agent: AgentRow) => agent.projectIds === null;
 
-// One agent run, end to end (report 02, §4.7–4.8):
+// One agent run, end to end:
 //   1. checks AI is on, the agent is enabled and both the agent and the
 //      invoker are still members; the invoker needs ai:use;
 //   2. caps the run's rights at agent role ∩ invoker, and its reach at

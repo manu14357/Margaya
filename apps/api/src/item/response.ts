@@ -10,7 +10,7 @@ import {
   TASK_ITEM_ROLES,
 } from "./types";
 
-// Responses of the Items app. No cost or price appears in any of them (D4).
+// Responses of the Items app. No cost or price appears in any of them.
 
 const kind = z.enum(ITEM_KINDS);
 const supply = z.enum(ITEM_SUPPLIES);

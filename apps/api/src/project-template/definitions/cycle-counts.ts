@@ -1,11 +1,10 @@
 import type { ProjectTemplate, TextKey } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// a cycle count programme and its variance investigations. Count waves
-// repeat by ABC class; a Variance % beyond the tolerance opens an
-// investigation through a number threshold rule. Counts and adjustments are
-// posted in the warehouse system; this project holds the schedule and the
-// investigations, never the stock balances.
+// A cycle count programme and its variance investigations. Count waves repeat
+// by ABC class; a Variance % beyond the tolerance opens an investigation
+// through a number threshold rule. Counts and adjustments are posted in the
+// warehouse system; this project holds the schedule and the investigations,
+// never the stock balances.
 
 const P = "projectTemplates:content.cycle-counts";
 const C = "projectTemplates:common";

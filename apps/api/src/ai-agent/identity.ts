@@ -20,7 +20,7 @@ import { removeUserFromAllAssignments } from "../task/assignee-writes";
 import { roleCeilingError, roleStatements } from "../utils/role-ceiling";
 import { AGENT_AVATAR, agentEmail } from "./avatar";
 
-// Agents are users with kind "agent" (report 02, §4.7): a workspace_member
+// Agents are users with kind "agent": a workspace_member
 // row with a role, so mentions, assignee pickers and permissions work
 // unchanged. They have no account row (no password, no OAuth link), so they
 // can't sign in; Better Auth refuses their sessions too (ai-agent/guards).

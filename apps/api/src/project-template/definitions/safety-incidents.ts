@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": safety incidents
-// and near misses. Reporting is blame-free and may be anonymous. Injury
-// details are health data and a project has no field-level privacy, so the
-// project starts restricted, the public form asks only where it happened,
-// and no view shows the Recordable field. Margaya never decides
+// Safety incidents and near misses. Reporting is blame-free and may be
+// anonymous. Injury details are health data and a project has no field-level
+// privacy, so the project starts restricted, the public form asks only where it
+// happened, and no view shows the Recordable field. Margaya never decides
 // recordability or files reports; a rule only reminds people to check.
 // Version 2: incident, near miss and safety inspection task templates, and a
 // short site safety checklist the weekly safety walk runs.

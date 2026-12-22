@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("NCR templates in Quality settings (E-5)", () => {
+describe("NCR templates in Quality settings", () => {
   it("shows loading, error and empty states", () => {
     m.list = { isPending: true };
     const { container } = show();

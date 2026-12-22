@@ -2,7 +2,7 @@ import { notifySystem } from "../notification/system";
 import { memberIdsWith } from "../utils/member-ids-with";
 import type { SupplierRow } from "./lookup";
 
-// P3-3: without an approval policy for suppliers nobody is asked on a task,
+// Without an approval policy for suppliers nobody is asked on a task,
 // so a supplier sent for approval would wait unseen. Everyone who may
 // approve suppliers gets an inbox notice instead; never the sender.
 

@@ -74,7 +74,7 @@ export const API_KEY_AREAS = [
   "skill",
   "attendance",
   "schedule",
-  // What machines do now and did (P5-13). Read only: machine sources and
+  // What machines do now and did. Read only: machine sources and
   // their keys are managed in the app.
   "machine_signal",
   // Material planning, controlled documents, the risk register, inspection

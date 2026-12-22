@@ -1,12 +1,11 @@
 import type { ProjectTemplate, TextKey } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// tiered daily accountability meetings and shift handover. Issues raised at
-// a Tier 1 board move up a tier when nobody picks them up within a shift
+// Tiered daily accountability meetings and shift handover. Issues raised at a
+// Tier 1 board move up a tier when nobody picks them up within a shift
 // (minute-level escalation), daily meetings repeat on working days, and a
-// schedule rule opens the shift handover task at a fixed time. A wallboard
-// and the AI handover agent can't be created by a template; the first page
-// says where to set them up.
+// schedule rule opens the shift handover task at a fixed time. A wallboard and
+// the AI handover agent can't be created by a template; the first page says
+// where to set them up.
 
 const P = "projectTemplates:content.tier-meetings";
 const C = "projectTemplates:common";

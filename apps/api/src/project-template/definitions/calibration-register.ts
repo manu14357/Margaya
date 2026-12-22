@@ -1,11 +1,10 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave: a
-// calibration register for small and mid-size plants. One task per gauge
-// or instrument stays open while it is in service; its due date is the
-// next calibration, set by its owner. "Next due" is a formula helper
-// (last calibrated + interval) people can compare against, never a decided
-// deadline. Out of tolerance opens an impact assessment.
+// A calibration register for small and mid-size plants. One task per gauge or
+// instrument stays open while it is in service; its due date is the next
+// calibration, set by its owner. "Next due" is a formula helper (last
+// calibrated + interval) people can compare against, never a decided deadline.
+// Out of tolerance opens an impact assessment.
 
 const P = "projectTemplates:content.calibration-register";
 const C = "projectTemplates:common";

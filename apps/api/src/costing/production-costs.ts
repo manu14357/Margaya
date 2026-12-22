@@ -8,7 +8,7 @@ import {
 } from "../database/schema";
 import { currencyDecimals } from "./money";
 
-// Production time as Costing sees it (P4-8): setup, labour, machine time and
+// Production time as Costing sees it: setup, labour, machine time and
 // overhead on work orders are priced once, in each order's own ledger
 // (work-order-cost), and Costing reads them from there instead of pricing
 // the same hours again. Read in Costing's currency: a row in it counts as

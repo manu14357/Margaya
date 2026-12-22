@@ -103,7 +103,7 @@ export async function handleIssueOpened(payload: IssueOpenedPayload) {
         tx,
       );
       // Only a project without columns falls back to a status:archived
-      // label; the task is then created planned and archived (D7).
+      // label; the task is then created planned and archived.
       const archived = parseStatusInput(resolvedStatus).archive;
       const targetStatus = archived ? PLANNED_STATUS : resolvedStatus;
       const targetColumn = await tx.query.columnTable.findFirst({

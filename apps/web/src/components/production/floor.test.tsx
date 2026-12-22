@@ -376,7 +376,7 @@ describe("the controls of an operation", () => {
     );
   });
 
-  it("passes a work instruction's required steps only for a supervisor (P4-2)", async () => {
+  it("passes a work instruction's required steps only for a supervisor", async () => {
     const problems = [
       {
         code: "instruction_not_finished",
@@ -751,7 +751,7 @@ describe("the queue board", () => {
     ).toHaveLength(4);
   });
 
-  it("reads which status a card was dropped on (P4-9)", () => {
+  it("reads which status a card was dropped on", () => {
     const status = (id: string, over: string) => statusDrop(columns, id, over);
     expect(status("a", "d")).toBe("laser");
     expect(status("a", "column:laser")).toBe("laser");
@@ -761,7 +761,7 @@ describe("the queue board", () => {
     expect(status("x", "d")).toBeNull();
   });
 
-  it("drags between statuses only for someone who may report (P4-9)", () => {
+  it("drags between statuses only for someone who may report", () => {
     withClient(
       <QueueBoard
         workspaceId="w1"

@@ -1,7 +1,7 @@
 // The BOM cost roll-up, as pure arithmetic over a loaded tree (unit tested
 // on its own). Report-only: nothing here writes an item cost.
 //
-// Margaya's rules, fixing the reference's (20 A-115 to A-122):
+// Rules:
 // - material is the component's cost times the BOM quantity WITH scrap;
 // - a made component rolls up its own method (bottom-up, recursively); a
 //   bought or stocked one uses the cost assumed for this run, else it is

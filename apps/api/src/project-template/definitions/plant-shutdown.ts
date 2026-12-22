@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// plant shutdown, turnaround, capital project and commissioning. Planned
-// back from the shutdown start the creator picks, with a binding scope
-// freeze and late additions that need approval. The board plans permitted
-// work; it is never the permit or the isolation record.
+// Plant shutdown, turnaround, capital project and commissioning. Planned back
+// from the shutdown start the creator picks, with a binding scope freeze and
+// late additions that need approval. The board plans permitted work; it is
+// never the permit or the isolation record.
 
 const P = "projectTemplates:content.plant-shutdown";
 const C = "projectTemplates:common";

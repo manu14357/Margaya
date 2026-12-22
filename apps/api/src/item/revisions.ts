@@ -26,7 +26,7 @@ import { ITEM_RECORD_TYPE } from "./types";
 import { moveUsesToRevision } from "./use-in-boms";
 
 // Revisions: one item row per revision of a number, with status draft,
-// released or obsolete. Rules (stricter than the reference, 20 A-11 to A-15):
+// released or obsolete. Rules:
 // - A new revision and its method copy are written in ONE transaction, so a
 //   revision never stands with an empty method when the copy fails.
 // - The current-revision flag moves only on release, never on create.

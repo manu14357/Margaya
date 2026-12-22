@@ -1,11 +1,10 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": maintenance
-// requests and planned maintenance, for small and mid-size sites without a
-// maintenance system. The planned rounds are real repeating tasks the
+// Maintenance requests and planned maintenance, for small and mid-size sites
+// without a maintenance system. The planned rounds are real repeating tasks the
 // template installs, so they run from day one; time tracking is on so
-// technicians can log wrench time. Its pages say when to move to a
-// maintenance system and that this board never authorises work.
+// technicians can log wrench time. Its pages say when to move to a maintenance
+// system and that this board never authorises work.
 
 const P = "projectTemplates:content.maintenance";
 const C = "projectTemplates:common";

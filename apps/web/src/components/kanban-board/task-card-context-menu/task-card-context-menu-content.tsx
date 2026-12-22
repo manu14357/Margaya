@@ -120,7 +120,7 @@ export default function TaskCardContextMenuContent({
     void copyTaskKey(formatTaskKey(taskSlug, task.number), t);
   };
 
-  // Archiving keeps the task's column (D7); restoring brings it back there.
+  // Archiving keeps the task's column; restoring brings it back there.
   const handleArchive = async (archived: boolean) => {
     try {
       await setArchived({

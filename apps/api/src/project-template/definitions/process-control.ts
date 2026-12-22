@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
 // plans/create-flow-and-templates/03-templates/catalog/process-control.md
-// Version 2 (research report "Manufacturing and warehouse templates"): kaizen
-// events as a task template, 30- and 90-day sustain checks opened when an
-// event is standardized, and an idea form, instead of a separate kaizen
-// template.
+// Version 2: kaizen events as a task template, 30- and 90-day sustain checks
+// opened when an event is standardized, and an idea form, instead of a separate
+// kaizen template.
 
 const template: ProjectTemplate = {
   id: "process-control",

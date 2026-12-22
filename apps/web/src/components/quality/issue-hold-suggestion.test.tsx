@@ -73,7 +73,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("an NCR that suggests holding its lots (P4-3)", () => {
+describe("an NCR that suggests holding its lots", () => {
   it("lets someone with lot:hold hold them", () => {
     show([line()]);
     expect(screen.getByRole("status")).toHaveTextContent(

@@ -35,8 +35,8 @@ import {
 // - a purchase or a work order's output averages its cost with what is on
 //   hand (recordPurchaseCost, recordProductionCost). Nothing on hand, or less
 //   than nothing: the new cost counts alone. Taking a receipt back replays
-//   the average without it, as if it never arrived (takeBackReceiptCost,
-//   P3-11), from the history in item_cost_entry;
+//   the average without it, as if it never arrived (takeBackReceiptCost),
+//   from the history in item_cost_entry;
 // - a person writes it (setItemCost) and may lock it, so receipts leave it
 //   alone until someone unlocks or clears it.
 //
@@ -359,8 +359,8 @@ async function replayEntries(
 
 /**
  * Takes a receipt back out of the average, before its stock moves back: the
- * average is replayed from its history as if the receipt never arrived
- * (P3-11), whatever came after it. A cost a person locked stays; the
+ * average is replayed from its history as if the receipt never arrived,
+ * whatever came after it. A cost a person locked stays; the
  * takeback is still written, so a later replay knows. A receipt from before
  * the history was kept is taken out only while it is what the cost stands on.
  */

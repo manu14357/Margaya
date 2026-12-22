@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": nonconformance and
-// material review. The daily-volume quality queue: inspectors and operators
-// report through the public form without a project seat, and use-as-is or
-// repair decisions always get a sub-task asking for the engineering approval
-// to be written down.
+// Nonconformance and material review. The daily-volume quality queue:
+// inspectors and operators report through the public form without a project
+// seat, and use-as-is or repair decisions always get a sub-task asking for the
+// engineering approval to be written down.
 
 const P = "projectTemplates:content.nonconformance";
 const C = "projectTemplates:common";

@@ -21,7 +21,7 @@ import type { ProcessType, SkillPolicy, TimeUnit } from "./types";
 // assembly, inspection) runs on at least one work center while it is active;
 // an outside process is done by a supplier and names none. Requiring a skill
 // is stored now and enforced once skills arrive with People (Block by
-// default, house rule 11).
+// default).
 
 export type ProcessRow = typeof processTable.$inferSelect;
 

@@ -51,7 +51,7 @@ import {
   satisfies,
 } from "./rights";
 
-// The agent's tools (report 02, §4.8). Reads go through the AI context
+// The agent's tools. Reads go through the AI context
 // loaders under the run's scope (the invoker's visibility ∩ the agent's,
 // AI-on projects only); writes become typed change-set operations that the
 // runtime applies through the API with the run's key, or holds for

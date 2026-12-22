@@ -38,8 +38,8 @@ import { completedCycleDays, type InsightTaskRef, taskKey } from "./shared";
 
 // Facts-first retrospectives (#15): a deterministic fact sheet of a cycle,
 // computed from its membership history (cycle_changed activity), status
-// history and relations. Team-level only: no fact is ever about a person
-// (report 03, §5.1). The optional AI narrative (insight/ai.ts) only retells
+// history and relations. Team-level only: no fact is ever about a person.
+// The optional AI narrative (insight/ai.ts) only retells
 // these facts.
 
 /** Tasks listed per fact; the totals count all of them. */

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-// What gets embedded (D1). Tasks and comments are one chunk each; pages are
+// What gets embedded. Tasks and comments are one chunk each; pages are
 // split into chunks of about 800 tokens at paragraph or sentence breaks,
 // with a little overlap so a thought cut in two is still found.
 

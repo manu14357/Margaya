@@ -44,7 +44,8 @@ export function isRecordSequence(key: string): boolean {
   );
 }
 
-// Wave-1 sequences (quality issues, gauges, maintenance orders).
+// Quality and Maintenance sequences (quality issues, gauges, maintenance
+// orders).
 registerSequence({
   key: "quality_issue",
   appKey: "quality",

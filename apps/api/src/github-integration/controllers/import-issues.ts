@@ -64,7 +64,7 @@ type ImportedStatus = {
   status: string;
   columnId: string | null;
   group: TaskGroup;
-  /** The legacy status:archived label: archive, keeping the column (D7). */
+  /** The legacy status:archived label: archive, keeping the column. */
   archive: boolean;
 };
 async function resolveImportedStatus(

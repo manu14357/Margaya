@@ -31,7 +31,7 @@ async function getProjectStatistics(
   // scoped by workspace through a join so the statement size stays constant.
   // Groups come from each task's column: a custom completed column counts as
   // done and cancelled work leaves the denominator. Archived tasks keep their
-  // column (D7): archived open work counts as done, archived cancelled work
+  // column: archived open work counts as done, archived cancelled work
   // stays cancelled. Triage tasks belong to intake and are not counted.
   const rows = await db
     .select({

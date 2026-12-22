@@ -665,7 +665,7 @@ export async function aiCompleteJson<T>(
   return { value: value as T, result };
 }
 
-// --- Embeddings (D1) ---
+// --- Embeddings ---
 
 export type AiEmbedInput = {
   workspaceId: string;

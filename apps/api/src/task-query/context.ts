@@ -66,7 +66,7 @@ export type QueryContext = {
   today: string;
   /**
    * The workspace's calendar day in its own time zone (UTC by default),
-   * which cycle status uses (D2). The name predates workspace time zones.
+   * which cycle status uses. The name predates workspace time zones.
    */
   utcToday: string;
   /** Scope projects in sidebar order. */

@@ -23,7 +23,7 @@ import {
 } from "./chunk";
 import { ensureVectorIndex, ensureVectorStore } from "./vector-store";
 
-// The background indexer (D1): embeds new and changed tasks, pages and
+// The background indexer: embeds new and changed tasks, pages and
 // comments of workspaces with semantic search on, in small batches under a
 // job lease. A row is a candidate when it has no embedding yet, was embedded
 // with another model, or changed since (`source_updated_at`); a candidate

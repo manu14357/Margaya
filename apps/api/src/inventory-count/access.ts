@@ -55,7 +55,7 @@ export async function requireStockFloor(c: Context, next: Next) {
  * - A blind count hides it from the people who count while they count, on
  *   the count and on the floor Scan page; the stock list stays open to
  *   people with stock:read. Managers, who may post counts (stock:adjust),
- *   still see it (P3-7). Once posted everyone with stock:read sees it: the
+ *   still see it. Once posted everyone with stock:read sees it: the
  *   difference is then a movement like any other.
  */
 export function maySeeExpected(

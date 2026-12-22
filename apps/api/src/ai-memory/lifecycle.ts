@@ -14,7 +14,7 @@ import {
   type VectorStoreStatus,
 } from "./vector-store";
 
-// Semantic search (D1) at boot, in AI settings, and when a workspace admin
+// Semantic search at boot, in AI settings, and when a workspace admin
 // turns it on or off.
 
 /**

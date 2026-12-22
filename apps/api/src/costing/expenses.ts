@@ -25,7 +25,7 @@ import { getCostingSettings } from "./settings";
 // Expense claims. Submitting records the claim only; approving posts it to
 // the cost ledger, voiding posts the reversal. Every step locks the claim
 // row in its transaction and checks its state, so a repeated click, a
-// replay or two approvers at once post at most once (00 rule 12).
+// replay or two approvers at once post at most once.
 
 export const EXPENSE_NOT_FOUND = "Expense not found";
 type ExpenseStatus = (typeof expenseTable.$inferSelect)["status"];
@@ -410,6 +410,6 @@ async function publishExpense(
   expenseId: string,
   userId: string,
 ) {
-  // Ids only, never the amount or description (D4).
+  // Ids only, never the amount or description.
   await publishEvent(type, { workspaceId, projectId, expenseId, userId });
 }

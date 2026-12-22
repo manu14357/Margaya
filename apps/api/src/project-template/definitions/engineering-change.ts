@@ -1,11 +1,10 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": engineering
-// changes (request, order, notice). Sources order the steps differently, so
-// the statuses use plain words. Effectivity (when and from which serial or
-// lot the change cuts in) is a field; the task's due date is the cut-in date.
-// The step that sorts new requests is called "Classifying" so it never clashes
-// with the intake triage column.
+// Engineering changes (request, order, notice). Sources order the steps
+// differently, so the statuses use plain words. Effectivity (when and from
+// which serial or lot the change cuts in) is a field; the task's due date is
+// the cut-in date. The step that sorts new requests is called "Classifying" so
+// it never clashes with the intake triage column.
 
 const P = "projectTemplates:content.engineering-change";
 const C = "projectTemplates:common";

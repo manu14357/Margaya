@@ -178,7 +178,7 @@ const lockPreviewRoute = createRoute({
   },
 });
 
-// --- Exchange rates (P4-1) --------------------------------------------------
+// --- Exchange rates ---------------------------------------------------------
 
 const listExchangeRatesRoute = createRoute({
   method: "get",

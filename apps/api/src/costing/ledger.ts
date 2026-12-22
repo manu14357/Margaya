@@ -111,7 +111,7 @@ export async function reverseCostEntry(
 
 /**
  * Publishes a committed ledger change: ids only, never amounts, rates or
- * hours (D4). The WebSocket hint built from it tells clients to refetch
+ * hours. The WebSocket hint built from it tells clients to refetch
  * through the permission-checked routes.
  */
 export async function publishLedgerChange(

@@ -897,7 +897,7 @@ export async function publishItemEvent(
   userId: string | null,
   extra: Record<string, unknown> = {},
 ) {
-  // Ids, the number and changed field names only: never costs (D4).
+  // Ids, the number and changed field names only: never costs.
   await publishEvent(type, {
     workspaceId: row.workspaceId,
     itemId: row.id,

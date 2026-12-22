@@ -19,8 +19,7 @@ import { getCostingSettings, saveCostingSettings } from "./settings";
 // keeps no general ledger; the file is what the accounting system imports.
 // Labour is costing rate x hours (absorbed cost), not wages paid. Before the
 // file is returned the detail and summary totals must tie out exactly (one
-// rule, integer minor units, no tolerance; the reference checks balances
-// with different tolerances in different places, 20 G-15, G-22).
+// rule everywhere: integer minor units, no tolerance).
 
 export const MAX_EXPORT_DAYS = 366 * 2;
 

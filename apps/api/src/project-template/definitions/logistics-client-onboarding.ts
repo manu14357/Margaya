@@ -1,8 +1,7 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": 3PL client
-// onboarding. One project per new client, dated back from the go-live date
-// the creator picks.
+// 3PL client onboarding. One project per new client, dated back from the
+// go-live date the creator picks.
 
 const P = "projectTemplates:content.logistics-client-onboarding";
 

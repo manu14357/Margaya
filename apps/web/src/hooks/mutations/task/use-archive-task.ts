@@ -39,7 +39,7 @@ export function invalidateAfterArchive(
 }
 
 /**
- * Archives or restores one task (D7): archived tasks keep their column and
+ * Archives or restores one task: archived tasks keep their column and
  * position, and leave the board until restored.
  */
 export function useArchiveTask() {

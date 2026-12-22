@@ -1,9 +1,8 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": warehouse system
-// go-live (WMS/TMS implementation, cutover and hypercare). Test cases,
-// defects, cutover steps, risks and decisions share one project, told apart
-// by labels. The system itself is configured elsewhere.
+// Warehouse system go-live (WMS/TMS implementation, cutover and hypercare).
+// Test cases, defects, cutover steps, risks and decisions share one project,
+// told apart by labels. The system itself is configured elsewhere.
 
 const P = "projectTemplates:content.warehouse-go-live";
 const OPEN = ["unstarted", "started"] as const;

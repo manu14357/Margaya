@@ -8,7 +8,7 @@ import { createOrder } from "../maintenance/orders";
 import { MAINTENANCE_APP_KEY } from "../maintenance/types";
 import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 
-// Someone at the machine says it is down (E-7). It raises the same "down"
+// Someone at the machine says it is down. It raises the same "down"
 // maintenance order a floor report raises, in the request project, so the
 // floor refuses new work there, the plan leaves it out and the maintenance
 // people are told, until that order is completed or cancelled. The floor

@@ -67,7 +67,7 @@ import type { InsightTaskRef } from "./shared";
 // estimate suggestion (feature "estimate"), a retrospective narrative with
 // discussion questions (feature "retro") and a My brief summary (feature
 // "my_brief"). The model only retells facts computed in this folder; it
-// never computes a number (report 03, §5.4). Task titles are untrusted.
+// never computes a number. Task titles are untrusted.
 
 const TAGS = ["AI"];
 

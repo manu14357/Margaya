@@ -1911,7 +1911,7 @@ export function registerMcpTools(
 
   // Costing app: the one costing tool. It submits a claim for
   // approval and answers only the new claim's id and status, never an
-  // amount: money stays out of MCP output (owner decision D4).
+  // amount: money stays out of MCP output.
   registerTool(
     "add_expense",
     {

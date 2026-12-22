@@ -8,7 +8,7 @@ import {
 } from "../database/schema";
 import { PIN_MIN_LENGTH, pinProblem } from "../shared-device/pin";
 
-// Floor operators (D5): people who work only on the workspace's shared
+// Floor operators: people who work only on the workspace's shared
 // devices. They have a name, a role and a PIN, and no email, password,
 // sign-in method, API key or connection. Their user row is an ordinary
 // person's (kind "human"), so assignee pickers, @mentions and history work

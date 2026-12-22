@@ -22,14 +22,13 @@ import {
 // Supersession: an item gives way to a successor. It covers the item's
 // number and kind (every revision), so a new revision can't slip past it.
 // Until Inventory and Production exist it only warns on new use (task
-// links here, BOM lines through `supersessionProblems`). Rules, stricter
-// than the reference (20 A-75 to A-83):
+// links here, BOM lines through `supersessionProblems`). Rules:
 // - Every mode but consume_first needs a discontinuation date; every mode
 //   but no_stock needs a successor; never the item's own number.
 // - The successor takes effect on or after the discontinuation date.
 // - Chains are walked at most MAX_SUPERSESSION_HOPS steps; a loop or a
 //   longer chain is refused.
-// - Saving never clears it: clearing is its own call (A-76).
+// - Saving never clears it: clearing is its own call.
 
 export type SupersessionInput = {
   mode: ItemSupersessionMode;

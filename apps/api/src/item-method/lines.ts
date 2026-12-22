@@ -29,11 +29,10 @@ import {
 } from "./types";
 import { withMethodWrite } from "./write";
 
-// BOM lines. Block by default (00 rule 11):
+// BOM lines. Block by default:
 // - the component is a part, material or consumable of the workspace, active
 //   when first used, and never the parent (nor anything above it);
-// - the quantity is above zero (the reference allows zero and drops it on
-//   copy) and the scrap allowance is 0 to below 100 %;
+// - the quantity is above zero and the scrap allowance is 0 to below 100 %;
 // - a line in another unit than the component's own needs a conversion
 //   factor (component units per line unit): units are never mixed silently;
 // - how the line is supplied follows the component: made components are a

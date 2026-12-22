@@ -35,10 +35,11 @@ import {
   ROLLUP_NOT_FOUND,
 } from "./types";
 
-// Runs the report-only roll-up and saves a snapshot per run (the reference
-// keeps none). It reads the Costing app's `cost_rate` rows valid today in
-// the workspace's time zone. It never writes an item cost, and no amount
-// leaves through events, sockets, webhooks or MCP: reads need cost:read.
+// Runs the report-only roll-up and saves a snapshot per run, so every run
+// can be read again later. It reads the Costing app's `cost_rate` rows
+// valid today in the workspace's time zone. It never writes an item cost,
+// and no amount leaves through events, sockets, webhooks or MCP: reads need
+// cost:read.
 
 const MAX_ASSUMED = 1000;
 const MAX_MINOR = 1e13;

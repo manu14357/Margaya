@@ -13,7 +13,7 @@ import type { Executor } from "./catalog";
 // Reading stock. Two figures, never mixed up: "on hand" is everything
 // physically there; "available" leaves out bins marked not available
 // (quarantine, inspection), lots on hold or rejected, and lots past their
-// expiry date (P4-5). Stock in no bin is available. Expired stock is shown
+// expiry date. Stock in no bin is available. Expired stock is shown
 // apart as "expired": a policy may still let a person use it, with a
 // reason, but nothing counts on it. "Today" is the workspace's.
 

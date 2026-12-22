@@ -54,8 +54,8 @@ async function deleteColumn(id: string, userId: string) {
       });
     }
 
-    // Archived tasks keep their column (D7) but never block deleting it, as
-    // before D7. They move to where a restore can land, so their status never
+    // Archived tasks keep their column but never block deleting it: they
+    // move to where a restore can land, so their status never
     // names a column that no longer exists: the first other column in the
     // same group, else the entry column, else planned. Clients refetch tasks
     // on column.deleted; no per-task event, so integrations and

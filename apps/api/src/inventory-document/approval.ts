@@ -406,7 +406,7 @@ async function lastSubmit(workspaceId: string, documentId: string) {
 }
 
 /**
- * An approved adjustment posts by itself, as the approver (P3-4), through
+ * An approved adjustment posts by itself, as the approver, through
  * the same checks as Post and with only the warnings the submitter accepted:
  * stock may have changed since. When the checks refuse, it stays approved
  * and waiting, its history says why and the submitter is told, so somebody

@@ -20,7 +20,7 @@ import {
 
 // Item categories: groups for filters and for the defaults a new item
 // starts with (kind, supply, tracking, unit). Never a ledger posting group,
-// and nothing is created as a side effect of setting one (20 A-22).
+// and nothing is created as a side effect of setting one.
 
 export type CategoryRow = typeof itemCategoryTable.$inferSelect;
 

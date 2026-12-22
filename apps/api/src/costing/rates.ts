@@ -544,7 +544,7 @@ async function publishRateChange(
   userId: string,
   action: "created" | "updated" | "deleted",
 ) {
-  // Ids only: a rate reveals pay (D4).
+  // Ids only: a rate reveals pay.
   await publishEvent("costing.rate_changed", {
     workspaceId,
     rateId,

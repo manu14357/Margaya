@@ -54,8 +54,8 @@ import {
   workspaceRuleDefinitionSchema,
 } from "./vocabulary";
 
-// The workspace rule engine (owner decision D9, canvas and runtime in wave
-// 8). Module subscribers hand it a record event; it finds the workspace's
+// The workspace rule engine. Module subscribers hand it a record event; it
+// finds the workspace's
 // enabled rules for that trigger and walks each rule's steps as
 // "Automation", after the change was committed and outside its request, so
 // a failing run never undoes a person's work. A rule without a canvas walks

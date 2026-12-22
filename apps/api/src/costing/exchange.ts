@@ -7,7 +7,7 @@ import { companyCurrency } from "../item-cost/service";
 import { announceExchangeRatesChanged } from "../ws/settings-hints";
 import type { Executor } from "./db";
 
-// The workspace's exchange rates (P4-1). A row says what one unit of a
+// The workspace's exchange rates. A row says what one unit of a
 // currency was worth in the company currency from a day on. Conversions go
 // through the company currency; whoever converts stores the rate it used,
 // so a rate added or removed later never changes a cost already written.

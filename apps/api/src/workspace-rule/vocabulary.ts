@@ -1,7 +1,7 @@
 import { z } from "../openapi";
 import { VALID_PRIORITIES } from "../task/validate-task-fields";
 
-// The workspace rule language (owner decision D9): one trigger from a
+// The workspace rule language: one trigger from a
 // module record, up to five actions. Plain data checked with Zod; the
 // engine (engine.ts) runs it without a model. Project rules have their own
 // language (automation-rule/vocabulary.ts) and are not affected.

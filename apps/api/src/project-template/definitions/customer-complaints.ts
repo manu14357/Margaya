@@ -1,12 +1,11 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// customer complaints and supplier corrective action requests. It pairs
-// with the corrective actions (8D) template: a supplier-caused complaint
-// opens a supplier request task (in this project, as templates must; the
-// first page says how to point the rule at the corrective actions project),
-// and a repeat complaint asks for an 8D there. Response dates come from the
-// customer or the contract, so the due date is set by hand, never computed.
+// Customer complaints and supplier corrective action requests. It pairs with
+// the corrective actions (8D) template: a supplier-caused complaint opens a
+// supplier request task (in this project, as templates must; the first page
+// says how to point the rule at the corrective actions project), and a repeat
+// complaint asks for an 8D there. Response dates come from the customer or the
+// contract, so the due date is set by hand, never computed.
 
 const P = "projectTemplates:content.customer-complaints";
 const C = "projectTemplates:common";

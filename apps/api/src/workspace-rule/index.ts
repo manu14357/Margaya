@@ -36,7 +36,7 @@ import {
 import "./subscribers";
 import { listAutomationTemplates, switchOnTemplate } from "./templates";
 
-// Workspace automation rules (owner decision D9): Settings → Workspace →
+// Workspace automation rules: Settings → Workspace →
 // Automation. Every route needs workspace:manage_settings. Project rules
 // (automation-rule/) are separate and unchanged.
 

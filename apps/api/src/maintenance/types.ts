@@ -18,7 +18,7 @@ export type ProcessType = (typeof PROCESS_TYPES)[number];
 
 /**
  * What happens when the person doing the work lacks the process's skill.
- * Block is the default (house rule 11); skills arrive with People (phase 5),
+ * Block is the default; skills arrive with People (phase 5),
  * so nothing enforces it yet.
  */
 export const SKILL_POLICIES = ["block", "warn"] as const;

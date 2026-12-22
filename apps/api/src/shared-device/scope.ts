@@ -218,7 +218,7 @@ const FLOOR_WORKSPACE_READS = [
   /^\/api\/production\/[^/]+\/floor\/units\/[^/]+$/,
 ];
 const END_SHIFT = /^\/api\/production\/[^/]+\/floor\/end-shift$/;
-// Marking a machine down: a work center belongs to no project (E-7).
+// Marking a machine down: a work center belongs to no project.
 const MACHINE_DOWN =
   /^\/api\/production\/[^/]+\/floor\/work-centers\/[^/]+\/down$/;
 const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [

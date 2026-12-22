@@ -95,7 +95,7 @@ export function replayStart(
 
 /**
  * The moving average replayed from its history, every receipt taken back
- * left out as if it never arrived (P3-11):
+ * left out as if it never arrived:
  *
  * - a receipt counts only with what is left of it after its takebacks;
  * - what was on hand before a later receipt loses what a takeback took

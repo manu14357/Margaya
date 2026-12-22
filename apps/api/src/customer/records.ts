@@ -93,7 +93,7 @@ registerAppRecordType({
   icon: "tags",
   permissions: {
     read: { customer: ["read"], sales_price: ["read"] },
-    // Price lists are sales data (P5-2): their fields, tags, files and
+    // Price lists are sales data: their fields, tags, files and
     // comments are written with sales_price:update, like the list itself.
     update: { sales_price: ["read", "update"] },
   },

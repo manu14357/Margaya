@@ -32,7 +32,7 @@ import {
   workspaceIdParam,
 } from "./schema";
 
-// Floor operators (D5): workspace members with a name, a role and a PIN, and
+// Floor operators: workspace members with a name, a role and a PIN, and
 // no email or sign-in of their own. They work only by unlocking the
 // workspace's enrolled shared devices, inside the device ceiling
 // (shared-device/scope.ts), and Better Auth refuses them every other session

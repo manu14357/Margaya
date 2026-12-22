@@ -460,7 +460,7 @@ describe("the absence calendar", () => {
   });
 });
 
-describe("skill passes on the work order page (P5-9)", () => {
+describe("skill passes on the work order page", () => {
   const order = {
     operations: [
       { id: "op1", name: "Weld frame", status: "ready" },

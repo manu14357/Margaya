@@ -312,7 +312,7 @@ function StockListRow({
                   t("inventory:stock.availableOf", {
                     quantity: format(item.available),
                   }),
-                // Past its expiry date: not available, shown apart (P4-5).
+                // Past its expiry date: not available, shown apart.
                 Number(item.expired) > 0 &&
                   t("inventory:stock.expiredOf", {
                     quantity: format(item.expired),

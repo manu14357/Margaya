@@ -1,6 +1,6 @@
 import { percentile } from "../delivery/stats";
 
-// Calibrated estimates (report 03, #9): pure maths over the team's own
+// Calibrated estimates: pure maths over the team's own
 // completed work. Cycle time is first start → completion, in days, rebuilt
 // from task history (delivery/flow-intervals.ts). No model computes these.
 

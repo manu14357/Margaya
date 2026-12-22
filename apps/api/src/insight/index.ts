@@ -32,7 +32,7 @@ import {
   workspaceIdQuery,
 } from "./schema";
 
-// Planning insights (report 03, #9, #10, #15, #18), computed without any
+// Planning insights, computed without any
 // model: estimate suggestions and calibration, the cycle capacity check,
 // retrospective facts and My brief. Read-only; nothing here publishes
 // events. The optional AI narration of these facts lives in insight/ai.ts.

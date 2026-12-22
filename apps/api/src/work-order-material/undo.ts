@@ -5,7 +5,7 @@ import { type DocumentRef, voidDocument } from "../inventory-document/post";
 import { findDocument } from "../inventory-document/store";
 import { WORK_ORDER_RECORD_TYPE } from "../production/types";
 
-// Undoing one's own material issue (P4-7). A person who issued material to
+// Undoing one's own material issue. A person who issued material to
 // a work order may take that issue back for an hour, without stock:adjust:
 // a wrong quantity or lot is caught at once, and nobody waits for a manager.
 // After the hour, someone else's issue, a return or a backflush is a void

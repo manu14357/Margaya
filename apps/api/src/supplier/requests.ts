@@ -773,7 +773,7 @@ export async function orderFromRequest(input: {
         taskId,
         lines,
       });
-      // P3-2: when the setting says so, the request reads as done once it is
+      // When the setting says so, the request reads as done once it is
       // ordered. The order stays linked either way; a column that asks for
       // an approval is never entered this way.
       const settings = await loadPurchasingSettings(tx, workspaceId);

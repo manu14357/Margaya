@@ -148,7 +148,7 @@ export async function updateWorkspaceAiSettings(
   }
   if (patch.embeddingsEnabled) {
     // Semantic search needs an embeddings endpoint and pgvector; checking
-    // creates the vector store when the extension is available (D1).
+    // creates the vector store when the extension is available.
     const ready = await prepareSemanticSearch();
     if (!ready.ok) {
       throw new HTTPException(409, {

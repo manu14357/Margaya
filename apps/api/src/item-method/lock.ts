@@ -19,7 +19,7 @@ import {
 } from "./types";
 
 // The ONE guard every method write goes through: web, API keys, MCP, the AI
-// agent, change requests and revisions alike (00 rule 4). Unlike a lock that
+// agent, change requests and revisions alike. Unlike a lock that
 // stays open when it can't tell what it guards, an unknown id refuses.
 //
 // Lock order, the same on every path so two writers never deadlock:

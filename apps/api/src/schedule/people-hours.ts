@@ -101,7 +101,7 @@ const windowsOn = (
 /**
  * The hours an assignment stands for: its shift's, else the work center's own
  * on that day. A work center with no hours that day counts the person's own
- * usual shift of that day (P5-10). Overtime may be on a day nobody works
+ * usual shift of that day. Overtime may be on a day nobody works
  * otherwise.
  */
 export function assignedWindows(

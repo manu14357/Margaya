@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave: a
-// new site or distribution centre launch, or a move to a new building,
+// A new site or distribution centre launch, or a move to a new building,
 // planned back from the go-live date the creator picks. Ramp-up to normal
-// volume is part of the project, not after it. Stock, orders and the
-// location master stay in the warehouse system.
+// volume is part of the project, not after it. Stock, orders and the location
+// master stay in the warehouse system.
 
 const P = "projectTemplates:content.site-launch";
 const C = "projectTemplates:common";

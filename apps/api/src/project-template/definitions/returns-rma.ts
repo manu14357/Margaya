@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// returns and RMA cases (B2B returns, high-value or disputed returns,
-// vendor returns). Unit-level receipts and stock stay in the warehouse
-// system. A credit needs an approval record before the case can enter
-// "Credit approved" (column setting), and closed cases are read-only.
+// Returns and RMA cases (B2B returns, high-value or disputed returns, vendor
+// returns). Unit-level receipts and stock stay in the warehouse system. A
+// credit needs an approval record before the case can enter "Credit approved"
+// (column setting), and closed cases are read-only.
 
 const P = "projectTemplates:content.returns-rma";
 const C = "projectTemplates:common";

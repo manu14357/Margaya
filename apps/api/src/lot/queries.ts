@@ -211,7 +211,7 @@ async function summaries(
       supplierName: row.supplierName,
       createdAt: row.createdAt,
       onHand: amounts ? own.onHand : null,
-      // Past its expiry date nothing of it is available (P4-5).
+      // Past its expiry date nothing of it is available.
       available: amounts
         ? isExpired(row.expiresOn, today)
           ? "0"

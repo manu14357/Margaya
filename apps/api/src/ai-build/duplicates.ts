@@ -110,7 +110,7 @@ export async function checkDuplicates(
       can,
       limit: CANDIDATES,
     }),
-    // Worded differently but alike, when the workspace has semantic search (D1).
+    // Worded differently but alike, when the workspace has semantic search.
     semanticSimilarTasks({
       projectId: input.projectId,
       workspaceId,

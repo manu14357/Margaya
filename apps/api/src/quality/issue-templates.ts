@@ -9,7 +9,7 @@ import { publishEvent } from "../events";
 import { uniqueViolation } from "./issues";
 import type { IssueSeverity, IssueSource } from "./types";
 
-// NCR templates (E-5): presets that fill a new NCR. Creating an NCR with a
+// NCR templates: presets that fill a new NCR. Creating an NCR with a
 // templateId takes what the body leaves out from the template, so the web,
 // the API and MCP fill an NCR the same way. An NCR keeps its own values.
 

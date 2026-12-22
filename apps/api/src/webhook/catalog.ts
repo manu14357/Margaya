@@ -696,7 +696,7 @@ const heldSkillEntry = (name: string, hasActor = true): EntryInput => ({
 });
 
 // ---- wave7-B: start ----
-// Records of the manufacturing apps (decisions P3-9 and E-10): ids, numbers,
+// Records of the manufacturing apps: ids, numbers,
 // statuses and the names of changed fields, taken from the bus payload,
 // which never carries a price, a cost, a total or a quantity.
 

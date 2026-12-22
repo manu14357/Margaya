@@ -19,7 +19,7 @@ import {
   templateProblem,
 } from "./format";
 
-// The numbering service. Rules (G-161 to G-164, made stricter):
+// The numbering service. Rules:
 // - A number is taken inside the caller's transaction with one atomic
 //   UPDATE ... RETURNING, which holds the row lock until commit, so two
 //   callers never get the same number and a rolled-back insert rolls its

@@ -583,7 +583,7 @@ export function initializeScheduler(): void {
       withCheckIn("search-index-backfill", () => runSearchIndexBackfill()),
     ),
   );
-  // Optional semantic search (D1): embeds new and changed tasks, pages and
+  // Optional semantic search: embeds new and changed tasks, pages and
   // comments of workspaces that use it, under a job lease. Without AI or
   // a workspace using it each pass is a settings read. Offset from the
   // 5-minute jobs.

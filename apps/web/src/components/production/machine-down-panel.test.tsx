@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("marking a machine down from the floor (E-7)", () => {
+describe("marking a machine down from the floor", () => {
   it("needs a few words on what is wrong", () => {
     show();
     expect(send()).toBeDisabled();

@@ -21,8 +21,8 @@ import {
 
 // The ONE activation function. Every path that makes a version active (the
 // activate route, a copy that asks for "active", a change request's release)
-// calls it, so parent BOM lines are always repointed (the reference skips
-// that on one path). In the caller's transaction, under the item's version
+// calls it, so parent BOM lines are always repointed, whatever the path.
+// In the caller's transaction, under the item's version
 // locks: refuse a repeat, walk the loop guard again, archive the active
 // version, activate this one, repoint every live parent line.
 
