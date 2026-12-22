@@ -39,6 +39,11 @@ services:
       # (ms, 0 = the server's setting). Startup migrations have no limit.
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
       DATABASE_STATEMENT_TIMEOUT_MS: ${DATABASE_STATEMENT_TIMEOUT_MS:-300000}
+      # The optional geometry service (profile "geometry" below); empty is off.
+      GEOMETRY_SERVICE_URL: ${GEOMETRY_SERVICE_URL:-}
+      GEOMETRY_SERVICE_TOKEN: ${GEOMETRY_SERVICE_TOKEN:-}
+      GEOMETRY_SOURCE_URL: ${GEOMETRY_SOURCE_URL:-}
+      GEOMETRY_TIMEOUT_SECONDS: ${GEOMETRY_TIMEOUT_SECONDS:-600}
     volumes:
       - uploads_data:/app/apps/api/data/uploads
     depends_on:
@@ -51,6 +56,20 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
+
+  # Optional geometry service (profile "geometry"; never started by default):
+  # parts trees, sizes stored in CAD files, mass and pictures. Build it with
+  # docker build -t margaya-geometry services/geometry, then start it with
+  # docker compose --profile geometry up -d and set in .env:
+  # GEOMETRY_SERVICE_URL=http://geometry:8090, GEOMETRY_SOURCE_URL=http://margaya:5173
+  # and the same GEOMETRY_SERVICE_TOKEN (openssl rand -hex 32) for both.
+  geometry:
+    image: ${GEOMETRY_IMAGE:-margaya-geometry}
+    profiles: ["geometry"]
+    environment:
+      GEOMETRY_SERVICE_TOKEN: ${GEOMETRY_SERVICE_TOKEN:-}
+      GEOMETRY_ALLOWED_HOSTS: margaya:5173
+    restart: unless-stopped
 
   # Optional local AI model (profile "ai-local"; never started by default).
   # Start it with: docker compose --profile ai-local up -d

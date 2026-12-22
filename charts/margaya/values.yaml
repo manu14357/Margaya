@@ -214,6 +214,22 @@ margaya:
         existingSecret:
           name: ""
           key: embeddings-api-key
+    # The optional geometry service (off by default): reads CAD files into a
+    # parts tree, stored sizes, mass and pictures. Run its image
+    # (services/geometry) yourself and point the API at it.
+    geometry:
+      # e.g. http://margaya-geometry:8090. Empty keeps it off.
+      url: ""
+      # This API as the service reaches it, e.g. http://margaya:5173. The
+      # service fetches files from here with short-lived signed addresses.
+      sourceUrl: ""
+      # The longest one file may take.
+      timeoutSeconds: 600
+      # The bearer token both sides share; required with url.
+      token:
+        existingSecret:
+          name: ""
+          key: geometry-service-token
     # Operator settings (all off by default).
     observability:
       # One JSON line per request on stdout (MARGAYA_ACCESS_LOG): request ID,

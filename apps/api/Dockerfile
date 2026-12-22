@@ -125,6 +125,9 @@ RUN cd /app/apps/api && node -e "const fs=require('fs');for(const m of ['bcryptj
 # own unmodified files with their licences (LGPL-2.1: replaceable, see docs)
 RUN cd /app/apps/api && node -e "const fs=require('fs');const k='node_modules/occt-import-js/';for(const f of ['dist/model-conversion/worker.js',k+'LICENSE.md',k+'dist/occt-import-js.js',k+'dist/occt-import-js.wasm',k+'dist/license.occt.txt',k+'dist/license.occt-import-js.txt'])fs.accessSync(f)"
 
+# Reading documents: its worker, and the PDF engine as WebAssembly
+RUN cd /app/apps/api && node -e "const fs=require('fs');for(const f of ['dist/ai-extract/document-worker.js','node_modules/@embedpdf/pdfium/dist/pdfium.wasm'])fs.accessSync(f)"
+
 # Switch to non-root user
 USER appuser
 WORKDIR /app/apps/api

@@ -30,6 +30,11 @@
 {{- fail "margaya.env.redis.existingSecret.key must be set when margaya.env.redis.existingSecret.name is set" -}}
 {{- end -}}
 {{- end -}}
+{{- with .Values.margaya.env.geometry -}}
+{{- if and .url (or (not .token.existingSecret.name) (not .token.existingSecret.key)) -}}
+{{- fail "margaya.env.geometry.token.existingSecret.name and key are required when margaya.env.geometry.url is set" -}}
+{{- end -}}
+{{- end -}}
 {{- with .Values.margaya.env.s3 -}}
 {{- if and .endpoint (not .bucket) -}}
 {{- fail "margaya.env.s3.bucket is required when margaya.env.s3.endpoint is set" -}}

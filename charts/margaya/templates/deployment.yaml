@@ -160,6 +160,23 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+            {{- with .Values.margaya.env.geometry }}
+            {{- if .url }}
+            - name: GEOMETRY_SERVICE_URL
+              value: {{ .url | quote }}
+            - name: GEOMETRY_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .token.existingSecret.name }}
+                  key: {{ .token.existingSecret.key }}
+            - name: GEOMETRY_TIMEOUT_SECONDS
+              value: {{ .timeoutSeconds | default 600 | toString | quote }}
+            {{- with .sourceUrl }}
+            - name: GEOMETRY_SOURCE_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.margaya.env.s3 }}
             {{- if .endpoint }}
             - name: S3_ENDPOINT
