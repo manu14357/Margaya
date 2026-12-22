@@ -233,15 +233,33 @@ const planRoutes = apiRouter<Variables>()
     const { workspaceId } = c.req.valid("param");
     const body = c.req.valid("json");
     await assertTaskCreate(c, body.projectId);
-    return c.json(await createPlan(workspaceId, c.get("userId"), body), 200);
+    return c.json(
+      await createPlan(
+        workspaceId,
+        c.get("userId"),
+        body,
+        await requestHiddenProjectIds(c),
+      ),
+      200,
+    );
   })
-  .openapi(getPlanRoute, async (c) => c.json(await getPlan(c.get("plan")), 200))
+  .openapi(getPlanRoute, async (c) =>
+    c.json(await getPlan(c.get("plan"), await requestHiddenProjectIds(c)), 200),
+  )
   .openapi(updatePlanRoute, async (c) => {
     const body = c.req.valid("json");
     if (body.projectId && body.projectId !== c.get("plan").projectId) {
       await assertTaskCreate(c, body.projectId);
     }
-    return c.json(await updatePlan(c.get("plan"), c.get("userId"), body), 200);
+    return c.json(
+      await updatePlan(
+        c.get("plan"),
+        c.get("userId"),
+        body,
+        await requestHiddenProjectIds(c),
+      ),
+      200,
+    );
   })
   .openapi(deletePlanRoute, async (c) =>
     c.json(await deletePlan(c.get("plan"), c.get("userId")), 200),

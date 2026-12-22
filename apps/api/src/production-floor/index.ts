@@ -34,6 +34,7 @@ import {
   startOperation,
 } from "./operations";
 import "./records";
+import { operationModels } from "./models";
 import { reportUnits } from "./report-units";
 import {
   dispatchRoute,
@@ -41,6 +42,7 @@ import {
   finishRoute,
   machineDownRoute,
   mineRoute,
+  modelsRoute,
   operationRoute,
   orderStopsRoute,
   pauseRoute,
@@ -58,7 +60,7 @@ import {
 import { scanOnFloor } from "./scan";
 import { answerStep } from "./steps";
 import { explainStop, openStop, orderStops } from "./stops";
-import { unitTraveler } from "./traveler";
+import { unitInStock, unitTraveler } from "./traveler";
 
 // Mounted at /production. Paths: /{workspaceId}/floor….
 
@@ -186,8 +188,15 @@ const router = apiRouter<BaseVariables>()
   })
   .openapi(unitRoute, async (c) => {
     const { workspaceId, lotId } = c.req.valid("param");
+    const traveler = await unitTraveler(await readerOf(c, workspaceId), lotId);
+    const mayAdjust =
+      !c.get("apiKey")?.sharedDevice &&
+      (await hasWorkspacePermission(c, { stock: ["adjust"] }));
     return c.json(
-      await unitTraveler(await readerOf(c, workspaceId), lotId),
+      {
+        ...traveler,
+        inStock: await unitInStock(workspaceId, lotId, mayAdjust),
+      },
       200,
     );
   })
@@ -201,6 +210,13 @@ const router = apiRouter<BaseVariables>()
     ]);
     return c.json(
       await floorOperation(reader, operationId, { report, update }, documents),
+      200,
+    );
+  })
+  .openapi(modelsRoute, async (c) => {
+    const { workspaceId, operationId } = c.req.valid("param");
+    return c.json(
+      { files: await operationModels(c, workspaceId, operationId) },
       200,
     );
   })

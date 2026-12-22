@@ -65,6 +65,9 @@ type FormState = {
   leadDays: string;
   parts: string;
   startDate: string;
+  /** Empty: calendar only. */
+  usageMeter: "" | "run_hours" | "pieces";
+  usageEvery: string;
 };
 
 function initialState(plan: MaintenancePlan | null | undefined): FormState {
@@ -89,6 +92,8 @@ function initialState(plan: MaintenancePlan | null | undefined): FormState {
     parts: plan?.parts ?? "",
     // Editing shows when the next order is due; moving it re-anchors the plan.
     startDate: plan?.nextDueDate ?? "",
+    usageMeter: plan?.usage?.meter ?? "",
+    usageEvery: plan?.usage ? String(plan.usage.every) : "",
   };
 }
 
@@ -158,6 +163,11 @@ export function PlanFormDialog({
       setError(t("maintenance:planForm.offlineNeedsDuration"));
       return;
     }
+    const every = toInt(form.usageEvery, 0);
+    if (form.usageMeter && every < 1) {
+      setError(t("maintenance:planForm.usage.needsEvery"));
+      return;
+    }
     const body = {
       name: form.name.trim(),
       description: form.description.trim() || null,
@@ -177,6 +187,9 @@ export function PlanFormDialog({
       takesOffline: form.takesOffline,
       leadDays: Math.min(Math.max(toInt(form.leadDays, 0), 0), 90),
       parts: form.parts.trim() || null,
+      usage: form.usageMeter
+        ? { meter: form.usageMeter, every: Math.min(every, 1_000_000) }
+        : null,
       // Sent only when chosen or moved: an unchanged date keeps the anchor.
       ...(form.startDate && form.startDate !== (plan?.nextDueDate ?? "")
         ? { startDate: form.startDate }
@@ -412,6 +425,57 @@ export function PlanFormDialog({
                 ? t("maintenance:planForm.nextDueHint")
                 : t("maintenance:planForm.startHint")}
             </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor={id("usage")}>
+                  {t("maintenance:planForm.usage.label")}
+                </Label>
+                <OptionSelect
+                  id={id("usage")}
+                  value={form.usageMeter || null}
+                  onChange={(value) =>
+                    set(
+                      "usageMeter",
+                      (value as FormState["usageMeter"] | null) ?? "",
+                    )
+                  }
+                  noneLabel={t("maintenance:planForm.usage.none")}
+                  options={[
+                    {
+                      value: "run_hours",
+                      label: t("maintenance:planForm.usage.runHours"),
+                    },
+                    {
+                      value: "pieces",
+                      label: t("maintenance:planForm.usage.pieces"),
+                    },
+                  ]}
+                />
+              </div>
+              {form.usageMeter && (
+                <div className="space-y-1.5">
+                  <Label htmlFor={id("every")}>
+                    {form.usageMeter === "run_hours"
+                      ? t("maintenance:planForm.usage.everyHours")
+                      : t("maintenance:planForm.usage.everyPieces")}
+                  </Label>
+                  <Input
+                    id={id("every")}
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={1_000_000}
+                    value={form.usageEvery}
+                    onChange={(event) => set("usageEvery", event.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+            {form.usageMeter && (
+              <p className="text-muted-foreground text-xs">
+                {t("maintenance:planForm.usage.hint")}
+              </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor={id("priority")}>

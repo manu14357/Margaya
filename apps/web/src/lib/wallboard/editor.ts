@@ -43,6 +43,8 @@ export const BOARD_TARGET = "board";
 export const CENTER_TARGET = "center:";
 /** The target of the production schedule. */
 export const SCHEDULE_TARGET = "schedule";
+/** The target of the maintenance scoreboard. */
+export const MAINTENANCE_TARGET = "maintenance";
 export const MAX_SLIDES = 12;
 export const MAX_TILES = 8;
 export const MIN_DWELL = 10;
@@ -53,7 +55,7 @@ type ExistingWallboard = {
   theme: "dark" | "light";
   showClock: boolean;
   slides: {
-    source: "board" | "view" | "work_center" | "schedule";
+    source: "board" | "view" | "work_center" | "schedule" | "maintenance";
     viewId: string | null;
     workCenterId?: string;
     dwellSeconds: number;
@@ -115,7 +117,9 @@ export function draftFromWallboard(
             ? slide.viewId
             : slide.source === "schedule"
               ? SCHEDULE_TARGET
-              : BOARD_TARGET,
+              : slide.source === "maintenance"
+                ? MAINTENANCE_TARGET
+                : BOARD_TARGET,
       dwellSeconds: String(slide.dwellSeconds),
     })),
     tiles: wallboard.tiles.map((tile) => ({
@@ -202,6 +206,9 @@ export function draftToInput(draft: WallboardDraft) {
       }
       if (target === SCHEDULE_TARGET) {
         return { source: "schedule" as const, ...seconds };
+      }
+      if (target === MAINTENANCE_TARGET) {
+        return { source: "maintenance" as const, ...seconds };
       }
       return target.startsWith(CENTER_TARGET)
         ? {

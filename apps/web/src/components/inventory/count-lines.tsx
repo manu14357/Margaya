@@ -396,9 +396,11 @@ export function CountLines({
         onSaved={(result) => {
           setTarget(null);
           toast.success(
-            result.added
-              ? t("inventory:counts.lines.savedNew")
-              : t("inventory:counts.lines.saved"),
+            !result
+              ? t("inventory:savedOnDevice")
+              : result.added
+                ? t("inventory:counts.lines.savedNew")
+                : t("inventory:counts.lines.saved"),
           );
         }}
       />

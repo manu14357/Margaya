@@ -13,6 +13,7 @@ import {
   floorWorkCenterListSchema,
   machineDownSchema,
   mineSchema,
+  operationModelsSchema,
   operationStateSchema,
   pausedSchema,
   queueSchema,
@@ -180,6 +181,23 @@ export const operationRoute = createRoute({
   request: { params: operationParam },
   responses: {
     200: jsonResponse("The operation", floorOperationSchema),
+    403: denied("work_order:read"),
+    404: errorResponse(NOT_FOUND),
+  },
+});
+
+export const modelsRoute = createRoute({
+  method: "get",
+  operationId: "listOperationModels",
+  path: "/{workspaceId}/floor/operations/{operationId}/models",
+  tags: TAGS,
+  summary: "List the 3D models of what an operation makes",
+  description:
+    "The model files of the order's item, the ones the caller's role may open. A shared device opens these, and no other file of the item, while an order on the floor makes it. Needs work_order:read.",
+  middleware: at("read"),
+  request: { params: operationParam },
+  responses: {
+    200: jsonResponse("The models", operationModelsSchema),
     403: denied("work_order:read"),
     404: errorResponse(NOT_FOUND),
   },

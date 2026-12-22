@@ -211,6 +211,22 @@ export const planSchema = z
     parts: z.string().nullable(),
     anchorDate: z.string(),
     nextDueDate: z.string().nullable(),
+    usage: z
+      .object({
+        meter: z.enum(["run_hours", "pieces"]),
+        every: z.number(),
+        since: responseTimestamp,
+        used: z.number().openapi({
+          description:
+            "Hours run or pieces made since `since`, to one decimal. Pieces of projects the caller can't see are left out.",
+        }),
+        due: z.boolean(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "The usage count next to the calendar, or null for a calendar-only plan.",
+      }),
     lastGeneratedAt: nullableResponseTimestamp,
     active: z.boolean(),
     createdAt: responseTimestamp,

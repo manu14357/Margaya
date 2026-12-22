@@ -1,9 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRightLeft,
+  ClipboardList,
   ListChecks,
   type LucideIcon,
   Search,
+  SlidersHorizontal,
   Warehouse,
 } from "lucide-react";
 import { useState } from "react";
@@ -40,8 +42,10 @@ import {
   PRIMARY_BUTTON,
 } from "./scan-floor";
 import { type MovePlace, type MoveStart, ScanMove } from "./scan-move";
+import { ScanPick } from "./scan-pick";
+import { AdjustStockDialog, type StockDefaults } from "./stock-dialogs";
 
-const JOBS = ["lookup", "move", "count"] as const;
+const JOBS = ["lookup", "move", "count", "pick"] as const;
 type Job = (typeof JOBS)[number];
 
 type ScanPageProps = { workspaceId: string; search: ModuleSearch };
@@ -63,8 +67,17 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const onDevice = useSharedDeviceMode();
-  const { canReadStock, canMoveStock, canCountStock, isCheckingPermissions } =
-    useWorkspacePermission();
+  const {
+    canReadStock,
+    canMoveStock,
+    canCountStock,
+    canAdjustStock,
+    isCheckingPermissions,
+  } = useWorkspacePermission();
+  // A quick fix of what a place holds, for someone who may adjust stock.
+  // Never on a shared device, whose rights never include stock:adjust.
+  const [adjust, setAdjust] = useState<StockDefaults | null>(null);
+  const mayAdjust = !onDevice && canAdjustStock();
   // What a lookup hands to the move. Each visit to Move starts afresh.
   const [start, setStart] = useState<MoveStart>({});
   const [visit, setVisit] = useState(0);
@@ -74,6 +87,8 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
     lookup: canReadStock() || canCountStock() || canMoveStock(),
     move: canMoveStock(),
     count: canCountStock(),
+    // Lists are read with stock:read and picked with stock:move.
+    pick: canMoveStock() && canReadStock(),
   };
   const jobs = JOBS.filter((job) => allowed[job]);
   const job = jobs.find((known) => known === search.view) ?? jobs[0];
@@ -81,11 +96,13 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
     lookup: t("inventory:scan.jobs.lookup"),
     move: t("inventory:scan.jobs.move"),
     count: t("inventory:scan.jobs.count"),
+    pick: t("inventory:scan.jobs.pick"),
   };
   const icons: Record<Job, LucideIcon> = {
     lookup: Search,
     move: ArrowRightLeft,
     count: ListChecks,
+    pick: ClipboardList,
   };
   const go = (next: ModuleSearch, replace = false) =>
     void navigate({
@@ -165,13 +182,25 @@ function ScanFrame({ workspaceId, search }: ScanPageProps) {
               lotNumber={search.q}
               onOpen={(target) => go({ view: "lookup", ...target })}
               onMove={allowed.move ? openMove : undefined}
+              onAdjust={mayAdjust ? setAdjust : undefined}
             />
           )}
           {job === "move" && (
             <ScanMove key={visit} workspaceId={workspaceId} start={start} />
           )}
           {job === "count" && <ScanCount workspaceId={workspaceId} />}
+          {job === "pick" && <ScanPick workspaceId={workspaceId} />}
         </div>
+      )}
+      {mayAdjust && (
+        <AdjustStockDialog
+          workspaceId={workspaceId}
+          open={adjust !== null}
+          onOpenChange={(open) => {
+            if (!open) setAdjust(null);
+          }}
+          defaults={adjust ?? undefined}
+        />
       )}
     </WorkspaceLayout>
   );
@@ -185,6 +214,7 @@ function ScanLookup({
   lotNumber,
   onOpen,
   onMove,
+  onAdjust,
 }: {
   workspaceId: string;
   binId?: string;
@@ -194,6 +224,8 @@ function ScanLookup({
   onOpen: (target: { binId: string } | { itemId: string; q?: string }) => void;
   /** Left out when the person may not move stock. */
   onMove?: (start: MoveStart) => void;
+  /** Left out when the person may not adjust stock, and on a device. */
+  onAdjust?: (defaults: StockDefaults) => void;
 }) {
   const { t } = useTranslation();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -215,6 +247,7 @@ function ScanLookup({
           lotNumber={lotNumber}
           onBin={(id) => onOpen({ binId: id })}
           onMove={onMove}
+          onAdjust={onAdjust}
         />
       ) : binId ? (
         <BinResult
@@ -222,6 +255,7 @@ function ScanLookup({
           binId={binId}
           onItem={(id) => onOpen({ itemId: id })}
           onMove={onMove}
+          onAdjust={onAdjust}
         />
       ) : (
         <FloorEmpty>{t("inventory:scan.lookup.start")}</FloorEmpty>
@@ -235,11 +269,13 @@ function BinResult({
   binId,
   onItem,
   onMove,
+  onAdjust,
 }: {
   workspaceId: string;
   binId: string;
   onItem: (itemId: string) => void;
   onMove?: (start: MoveStart) => void;
+  onAdjust?: (defaults: StockDefaults) => void;
 }) {
   const { t } = useTranslation();
   const query = useFloorBin(workspaceId, binId);
@@ -271,6 +307,16 @@ function BinResult({
           {t("inventory:scan.lookup.moveFrom")}
         </Button>
       )}
+      {onAdjust && (
+        <Button
+          variant="outline"
+          className={PRIMARY_BUTTON}
+          onClick={() => onAdjust({ siteId: bin.site.id, binId: bin.id })}
+        >
+          <SlidersHorizontal aria-hidden />
+          {t("inventory:scan.lookup.adjustHere")}
+        </Button>
+      )}
     </FloorSection>
   );
 }
@@ -281,12 +327,14 @@ function ItemResult({
   lotNumber,
   onBin,
   onMove,
+  onAdjust,
 }: {
   workspaceId: string;
   itemId: string;
   lotNumber?: string;
   onBin: (binId: string) => void;
   onMove?: (start: MoveStart) => void;
+  onAdjust?: (defaults: StockDefaults) => void;
 }) {
   const { t } = useTranslation();
   const query = useFloorItem(workspaceId, itemId);
@@ -330,6 +378,25 @@ function ItemResult({
         >
           <ArrowRightLeft aria-hidden />
           {t("inventory:scan.lookup.moveItem")}
+        </Button>
+      )}
+      {onAdjust && item.stocked && (
+        <Button
+          variant="outline"
+          className={PRIMARY_BUTTON}
+          onClick={() => {
+            // One place: start there. Several: the person picks the place.
+            const [only] = places.length === 1 ? places : [];
+            onAdjust({
+              itemId: item.id,
+              siteId: only?.site.id ?? null,
+              binId: only?.bin?.id ?? null,
+              lotId: lot?.id ?? null,
+            });
+          }}
+        >
+          <SlidersHorizontal aria-hidden />
+          {t("inventory:scan.lookup.adjustItem")}
         </Button>
       )}
     </FloorSection>

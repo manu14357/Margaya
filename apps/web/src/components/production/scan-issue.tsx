@@ -136,10 +136,17 @@ export function ScanIssue({
     void posting.run(
       line,
       async (extra) => {
-        await issue.mutateAsync({ lines: [line], ...extra });
+        const sent = await issue.mutateAsync({
+          lines: [line],
+          ...extra,
+          summary: done,
+        });
         navigator.vibrate?.(60);
         setChosen(null);
-        setNotice({ tone: "success", text: done });
+        setNotice({
+          tone: "success",
+          text: sent.queued ? `${done} ${t("inventory:savedOnDevice")}` : done,
+        });
       },
       error,
     );

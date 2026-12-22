@@ -23,11 +23,14 @@ export function ConvertUnitDialog({
   lot,
   open,
   onOpenChange,
+  onDone,
 }: {
   workspaceId: string;
   lot: { id: string; number: string; item: { id: string } };
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Instead of opening the new unit's lot page, as the floor does. */
+  onDone?: () => void;
 }) {
   const { t } = useTranslation();
   const explain = useExplainPosting();
@@ -77,6 +80,10 @@ export function ConvertUnitDialog({
             onSuccess: (done) => {
               toast.success(t("lots:convert.done", { number: done.number }));
               close();
+              if (onDone) {
+                onDone();
+                return;
+              }
               void navigate({
                 to: "/dashboard/workspace/$workspaceId/lots/lot/$lotId",
                 params: { workspaceId, lotId: done.lotId },

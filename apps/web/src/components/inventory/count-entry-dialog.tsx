@@ -39,7 +39,8 @@ export function CountEntryDialog({
   /** Null: closed. */
   target: CountEntryTarget | null;
   onClose: () => void;
-  onSaved: (result: CountEntryResult) => void;
+  /** Null: saved on this device, sent once the connection is back. */
+  onSaved: (result: CountEntryResult | null) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();

@@ -15,6 +15,8 @@ import {
   workOrderTable,
   workOrderUnitTable,
 } from "../database/schema";
+import { isInventoryAppOn } from "../inventory/platform";
+import { lotAmounts } from "../lot/queries";
 import { walkLots } from "../lot-trace/walk";
 import { type FloorReader, visibleOrder } from "./cards";
 import { namesOf, shortOperations } from "./detail";
@@ -146,15 +148,75 @@ async function partsOf(workspaceId: string, lotId: string) {
   }));
 }
 
+const MAX_BUILT_INTO = 10;
+
+/**
+ * The units this one went into, one step forward: a unit built into another
+ * names it, else the units of the orders it was issued to. Only units of
+ * orders the reader may see, so each opens its own traveler.
+ */
+async function builtIntoOf(reader: FloorReader, lotId: string) {
+  const { links } = await walkLots(db, {
+    workspaceId: reader.workspaceId,
+    lotIds: [lotId],
+    direction: "down",
+    limits: { depth: 1, lots: 200 },
+  });
+  const named = links.flatMap((link) =>
+    "fromLotId" in link && link.kind === "consumed" && link.fromLotId === lotId
+      ? [link.toLotId]
+      : [],
+  );
+  const made = links.flatMap((link) =>
+    link.kind === "made" ? [link.lotId] : [],
+  );
+  const reached = [...new Set(named.length > 0 ? named : made)].filter(
+    (id) => id !== lotId,
+  );
+  if (reached.length === 0) return [];
+  const rows = await db
+    .select({
+      lotId: lotTable.id,
+      number: lotTable.number,
+      itemNumber: itemTable.number,
+      itemName: itemTable.name,
+    })
+    .from(workOrderUnitTable)
+    .innerJoin(lotTable, eq(lotTable.id, workOrderUnitTable.lotId))
+    .innerJoin(
+      workOrderTable,
+      eq(workOrderTable.id, workOrderUnitTable.workOrderId),
+    )
+    .innerJoin(itemTable, eq(itemTable.id, workOrderTable.itemId))
+    .innerJoin(taskTable, eq(taskTable.id, workOrderTable.taskId))
+    .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+    .where(
+      and(inArray(workOrderUnitTable.lotId, reached), visibleOrder(reader)),
+    )
+    .orderBy(asc(lotTable.number))
+    .limit(MAX_BUILT_INTO);
+  return rows.map((row) => ({
+    lotId: row.lotId,
+    number: row.number,
+    item: { number: row.itemNumber, name: row.itemName },
+  }));
+}
+
 export async function unitTraveler(reader: FloorReader, lotId: string) {
   const { unit, lot, order, item } = await loadUnit(reader, lotId);
-  const [around, reports, answers, parts, units] = await Promise.all([
-    shortOperations(order.id),
-    reportsOfUnit(lotId),
-    answersOfUnit(lotId),
-    partsOf(reader.workspaceId, lotId),
-    db.$count(workOrderUnitTable, eq(workOrderUnitTable.workOrderId, order.id)),
-  ]);
+  const [around, reports, answers, parts, builtInto, units] = await Promise.all(
+    [
+      shortOperations(order.id),
+      reportsOfUnit(lotId),
+      answersOfUnit(lotId),
+      partsOf(reader.workspaceId, lotId),
+      builtIntoOf(reader, lotId),
+      db.$count(
+        workOrderUnitTable,
+        eq(workOrderUnitTable.workOrderId, order.id),
+      ),
+    ],
+  );
   const person = await namesOf([
     ...reports.map(({ by }) => by),
     ...answers.map(({ by }) => by),
@@ -239,5 +301,21 @@ export async function unitTraveler(reader: FloorReader, lotId: string) {
     nextOperationId: next?.id ?? null,
     history,
     parts,
+    builtInto,
   };
+}
+
+/**
+ * Whether the unit is in stock, for the people who may change that from the
+ * floor (stock:adjust, at their own computer). Null for everyone else: for a
+ * serial unit it is its quantity, which a blind count keeps from counters.
+ */
+export async function unitInStock(
+  workspaceId: string,
+  lotId: string,
+  mayAdjust: boolean,
+): Promise<boolean | null> {
+  if (!mayAdjust || !(await isInventoryAppOn(workspaceId))) return null;
+  const amounts = await lotAmounts(db, [lotId]);
+  return compareDecimal(amounts.get(lotId)?.onHand ?? "0", "0") > 0;
 }

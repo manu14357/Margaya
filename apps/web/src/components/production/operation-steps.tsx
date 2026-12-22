@@ -3,10 +3,12 @@ import { Camera, Check, CircleAlert, ClipboardCheck, X } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormatQuantity } from "@/components/inventory/quantity";
+import { ReadingsGrid } from "@/components/quality/inspection/lot-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import type {
   FloorOperation,
@@ -16,9 +18,11 @@ import type {
 import { useCreateInspection } from "@/hooks/mutations/inspection/use-inspection-mutations";
 import type { OperationActions } from "@/hooks/mutations/production/use-floor-mutations";
 import { useUploadRecordFile } from "@/hooks/mutations/record-file/use-record-service-mutations";
+import { useInspectionLot } from "@/hooks/queries/quality/use-inspection";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import { BIG_BUTTON, type FloorPosting } from "./floor-ui";
 
 /** The record type of an operation: its photos and notes. */
@@ -345,8 +349,8 @@ function StepCard({
 }
 
 /**
- * The quality inspection lot the operation opened: readings go in on the
- * lot's page, and the operation finishes once the lot is decided.
+ * The quality inspection lot the operation opened: readings go in right
+ * here, and the operation finishes once the lot is decided on its page.
  */
 function InspectionLotStep({
   workspaceId,
@@ -356,8 +360,21 @@ function InspectionLotStep({
   lot: NonNullable<FloorOperation["inspectionLot"]>;
 }) {
   const { t } = useTranslation();
+  const onDevice = useSharedDeviceMode();
+  const {
+    canCreateQualityIssues,
+    canReadInspectionPlans,
+    canUpdateQualityIssues,
+  } = useWorkspacePermission();
+  const [open, setOpen] = useState(false);
   const decided = lot.status === "accepted" || lot.status === "rejected";
   const rejected = lot.status === "rejected";
+  // Recording a reading needs these two, as on the lot's own page.
+  const mayRecord =
+    !decided &&
+    lot.status !== "in_review" &&
+    canCreateQualityIssues() &&
+    canReadInspectionPlans();
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -392,21 +409,73 @@ function InspectionLotStep({
                 : t("production:floor.inspection.passed")}
         </Badge>
       </div>
-      <Button
-        variant={decided ? "outline" : "default"}
-        className={BIG_BUTTON}
-        render={
-          <Link
-            to="/dashboard/workspace/$workspaceId/quality/lots/$lotId"
-            params={{ workspaceId, lotId: lot.id }}
-          />
-        }
-      >
-        {decided
-          ? t("production:floor.inspection.view")
-          : t("production:floor.inspectionLot.record")}
-      </Button>
+      {mayRecord && (
+        <Button
+          variant={open ? "outline" : "default"}
+          className={BIG_BUTTON}
+          aria-expanded={open}
+          onClick={() => setOpen((shown) => !shown)}
+        >
+          {open
+            ? t("production:floor.inspectionLot.hide")
+            : t("production:floor.inspectionLot.record")}
+        </Button>
+      )}
+      {open && mayRecord && (
+        <FloorLotReadings workspaceId={workspaceId} lotId={lot.id} />
+      )}
+      {/* Deciding and the lot's history are office work, never a device's. */}
+      {!onDevice && (decided || canUpdateQualityIssues()) && (
+        <Button
+          variant="outline"
+          className={BIG_BUTTON}
+          render={
+            <Link
+              to="/dashboard/workspace/$workspaceId/quality/lots/$lotId"
+              params={{ workspaceId, lotId: lot.id }}
+            />
+          }
+        >
+          {decided
+            ? t("production:floor.inspection.view")
+            : t("production:floor.inspectionLot.decide")}
+        </Button>
+      )}
     </section>
+  );
+}
+
+/**
+ * The lot's measurement grid at the operation: readings go in here, on a
+ * shared device too; the decision is someone else's.
+ */
+function FloorLotReadings({
+  workspaceId,
+  lotId,
+}: {
+  workspaceId: string;
+  lotId: string;
+}) {
+  const { t } = useTranslation();
+  const query = useInspectionLot(workspaceId, lotId);
+  const [, setDirty] = useState(false);
+  if (query.isError) {
+    return (
+      <p className="text-muted-foreground text-sm" role="alert">
+        {t("production:floor.inspectionLot.unavailable")}
+      </p>
+    );
+  }
+  if (!query.data) return <Skeleton className="h-32 w-full" />;
+  const lot = query.data;
+  return (
+    <ReadingsGrid
+      floor
+      workspaceId={workspaceId}
+      lot={lot}
+      editable={lot.status === "pending" || lot.status === "in_progress"}
+      onDirtyChange={setDirty}
+    />
   );
 }
 

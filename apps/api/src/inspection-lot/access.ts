@@ -19,6 +19,11 @@ export function lotAccess(idKey = "lotId") {
     const id = c.req.param(idKey);
     const lot = id ? await findLot(id) : null;
     if (!lot) throw new HTTPException(404, { message: LOT_NOT_FOUND });
+    // A shared device records the lot of an operation at the floor and no
+    // other: goods-in, final and manual lots name suppliers and receipts.
+    if (c.get("apiKey")?.sharedDevice && lot.source !== "operation") {
+      throw new HTTPException(404, { message: LOT_NOT_FOUND });
+    }
     try {
       await validateWorkspaceAccess(
         userId,

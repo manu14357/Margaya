@@ -231,6 +231,28 @@ const scheduleSlideSchema = z
   })
   .openapi("WallboardSchedule");
 
+const scoreboardSlideSchema = z
+  .object({
+    hiddenCount: z.number().int().openapi({
+      description: "Work centers that have no room on the slide.",
+    }),
+    workCenters: z.array(
+      z.object({
+        name: z.string(),
+        down: z.boolean(),
+        overdue: z.number().int(),
+        dueToday: z.number().int(),
+        dueSoon: z.number().int(),
+        unplanned: z.number().int().openapi({
+          description: "Repair orders raised in the last 30 days.",
+        }),
+        lastCompletedAt: nullableResponseTimestamp,
+        state: z.enum(["alert", "good"]),
+      }),
+    ),
+  })
+  .openapi("WallboardMaintenanceScoreboard");
+
 export const wallboardSlideContentSchema = z
   .object({
     index: z.number().int(),
@@ -262,6 +284,9 @@ export const wallboardSlideContentSchema = z
     }),
     schedule: scheduleSlideSchema.optional().openapi({
       description: "Only for layout schedule; groups is then empty.",
+    }),
+    scoreboard: scoreboardSlideSchema.optional().openapi({
+      description: "Only for layout scoreboard; groups is then empty.",
     }),
   })
   .openapi("WallboardSlideContent");

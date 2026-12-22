@@ -65,7 +65,8 @@ export function CountEntry({
   /** False: not on the count's list for this bin yet. Null: not known. */
   listed: boolean | null;
   floor?: boolean;
-  onSaved: (result: CountEntryResult) => void;
+  /** Null: saved on this device, sent once the connection is back. */
+  onSaved: (result: CountEntryResult | null) => void;
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -108,12 +109,17 @@ export function CountEntry({
           : {}),
     };
     try {
-      const result = await record.mutateAsync({
+      const sent = await record.mutateAsync({
         ...body,
         idempotencyKey: submission.keyFor(JSON.stringify(body)),
+        summary: [
+          [item.number, item.revision].filter(Boolean).join(" "),
+          bin ? bin.code : t("inventory:counts.noBin"),
+          value,
+        ].join(" · "),
       });
       submission.settle();
-      onSaved(result);
+      onSaved(sent.data);
     } catch (caught) {
       submission.settle(caught);
       const before = readAlreadyCounted(caught);

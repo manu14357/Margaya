@@ -46,6 +46,7 @@ import {
   workspaceParam,
 } from "./schema";
 import {
+  assertRecordFileType,
   canReadFile,
   canWriteFile,
   createRecordFileUpload,
@@ -347,7 +348,11 @@ const recordFile = apiRouter<Variables>()
   .openapi(uploadRoute, async (c) => {
     const params = c.req.valid("param");
     const body = c.req.valid("json");
-    await assertRecordWriteAccess(c, { ...params, need: "update" });
+    const access = await assertRecordWriteAccess(c, {
+      ...params,
+      need: "update",
+    });
+    assertRecordFileType(access.definition.fileTypes, body.contentType);
     const upload = await createRecordFileUpload(params, body);
     return c.json(upload, 200);
   })
@@ -358,6 +363,7 @@ const recordFile = apiRouter<Variables>()
       ...params,
       need: "update",
     });
+    assertRecordFileType(access.definition.fileTypes, body.contentType);
     const userId = c.get("userId");
     const { row, created } = await finalizeRecordFile(params, {
       ...body,
@@ -478,20 +484,25 @@ const recordFile = apiRouter<Variables>()
   })
   .openapi(webModelRoute, async (c) => {
     const { workspaceId, fileId } = c.req.valid("param");
-    const row = await openableFile(c, workspaceId, fileId);
-    const { webKey, version } = modelKeysOf(row);
     const { download } = c.req.valid("query");
+    const saving = download === "1" || download === "true";
+    const row = await openableFile(c, workspaceId, fileId, {
+      floorModel: saving ? undefined : "view",
+    });
+    const { webKey, version } = modelKeysOf(row);
     return sendWebModel(c, {
       key: webKey,
       version: `${row.id}-${version}`,
       missing: NO_WEB_MODEL,
       fileName: row.fileName,
-      download: download === "1" || download === "true",
+      download: saving,
     });
   })
   .openapi(posterRoute, async (c) => {
     const { workspaceId, fileId } = c.req.valid("param");
-    const row = await openableFile(c, workspaceId, fileId);
+    const row = await openableFile(c, workspaceId, fileId, {
+      floorModel: "view",
+    });
     const { posterKey, version } = modelKeysOf(row);
     return sendPoster(c, {
       key: posterKey,
@@ -501,7 +512,11 @@ const recordFile = apiRouter<Variables>()
   })
   .openapi(downloadRoute, async (c) => {
     const { workspaceId, fileId } = c.req.valid("param");
-    const row = await openableFile(c, workspaceId, fileId);
+    const download = c.req.valid("query").download;
+    const saving = download === "1" || download === "true";
+    const row = await openableFile(c, workspaceId, fileId, {
+      floorModel: saving ? undefined : "bytes",
+    });
     let object: Awaited<ReturnType<typeof getPrivateObject>>;
     try {
       object = await getPrivateObject(row.objectKey);
@@ -513,11 +528,7 @@ const recordFile = apiRouter<Variables>()
         .toLowerCase()
         .split(";")[0]
         ?.trim() ?? "";
-    const download = c.req.valid("query").download;
-    const { inline, contentType } = assetResponseType(
-      stored,
-      download === "1" || download === "true",
-    );
+    const { inline, contentType } = assetResponseType(stored, saving);
     const framable = inline && contentType === PDF_TYPE;
     return new Response(object.body as BodyInit, {
       headers: {

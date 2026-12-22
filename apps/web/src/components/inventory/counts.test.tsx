@@ -26,6 +26,7 @@ import { ScanPage } from "./scan-page";
 
 const m = vi.hoisted(() => ({
   can: {} as Record<string, boolean>,
+  onDevice: false,
   navigate: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
   api: {
@@ -97,6 +98,19 @@ vi.mock("@/components/app-record/export-csv-button", () => ({
 }));
 vi.mock("@/hooks/queries/site/use-sites", () => ({
   useSites: () => ({ data: [{ id: "s1", code: "MAIN", name: "Main" }] }),
+}));
+vi.mock("@/lib/shared-device", async (importOriginal) => ({
+  ...((await importOriginal()) as object),
+  useSharedDeviceMode: () => m.onDevice,
+}));
+vi.mock("./stock-dialogs", () => ({
+  AdjustStockDialog: ({
+    open,
+    defaults,
+  }: {
+    open: boolean;
+    defaults?: object;
+  }) => (open ? <p>adjust {JSON.stringify(defaults)}</p> : null),
 }));
 vi.mock("./count-form-dialog", () => ({
   CountFormDialog: ({ open }: { open: boolean }) =>
@@ -181,6 +195,7 @@ const member = { canReadStock: true, canMoveStock: true, canCountStock: true };
 
 beforeEach(() => {
   m.can = { ...member };
+  m.onDevice = false;
   m.api.listCounts.mockResolvedValue({ counts: [count()], nextCursor: null });
   m.api.getCount.mockResolvedValue(count());
   m.api.listCountLines.mockResolvedValue({ lines: [line()], nextCursor: null });
@@ -413,6 +428,61 @@ describe("the Scan page", () => {
       screen.queryByRole("button", { name: "inventory:scan.jobs.move" }),
     ).toBeNull();
     expect(screen.getByText("inventory:scan.lookup.start")).toBeInTheDocument();
+  });
+
+  it("adjusts what a place holds, only with stock:adjust and never on a device", async () => {
+    m.can = { ...member, canAdjustStock: true };
+    const view = show(
+      <ScanPage workspaceId="w1" search={{ view: "lookup", binId: "b1" }} />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "inventory:scan.lookup.adjustHere",
+      }),
+    );
+    expect(
+      screen.getByText('adjust {"siteId":"s1","binId":"b1"}'),
+    ).toBeInTheDocument();
+    view.unmount();
+
+    show(
+      <ScanPage workspaceId="w1" search={{ view: "lookup", itemId: "i1" }} />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "inventory:scan.lookup.adjustItem",
+      }),
+    );
+    expect(
+      screen.getByText(
+        'adjust {"itemId":"i1","siteId":"s1","binId":"b1","lotId":null}',
+      ),
+    ).toBeInTheDocument();
+    cleanup();
+
+    m.onDevice = true;
+    show(
+      <ScanPage workspaceId="w1" search={{ view: "lookup", binId: "b1" }} />,
+    );
+    await screen.findByText("Bracket");
+    expect(
+      screen.queryByRole("button", {
+        name: "inventory:scan.lookup.adjustHere",
+      }),
+    ).toBeNull();
+    cleanup();
+
+    m.onDevice = false;
+    m.can = member;
+    show(
+      <ScanPage workspaceId="w1" search={{ view: "lookup", binId: "b1" }} />,
+    );
+    await screen.findByText("Bracket");
+    expect(
+      screen.queryByRole("button", {
+        name: "inventory:scan.lookup.adjustHere",
+      }),
+    ).toBeNull();
   });
 
   it("says when a code is unknown", async () => {

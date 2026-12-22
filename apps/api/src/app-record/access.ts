@@ -153,13 +153,15 @@ export async function readableRecordTypes(
   const can = await workspacePermissionChecker(c);
   // A shared device holds stock rights for the floor Scan page alone, which
   // has its own routes; stock documents and counts stay out of its search.
-  // It reads controlled documents for the floor's panel alone, likewise.
+  // It reads controlled documents for the floor's panel alone, likewise,
+  // and inspection plans only to record the readings of an operation's lot.
   const onDevice = Boolean(c.get("apiKey")?.sharedDevice);
   return definitions.filter(
     (definition) =>
       !(
         onDevice &&
         (definition.appKey === "inventory" ||
+          definition.appKey === "quality" ||
           definition.type === "controlled_document")
       ) &&
       isTypeInApps(definition, enabledApps) &&

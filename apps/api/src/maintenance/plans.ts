@@ -1,4 +1,14 @@
-import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -42,6 +52,11 @@ import {
   planProblem,
   ruleChanges,
 } from "./plan-schedule";
+import {
+  assertUsageTarget,
+  type PlanUsageInput,
+  planUsage,
+} from "./plan-usage";
 import { recordEvent, removeRecordData } from "./platform";
 import {
   assertAsset,
@@ -77,7 +92,8 @@ export async function loadPlan(id: string) {
   return row ?? null;
 }
 
-async function shapePlans(rows: readonly PlanRow[]) {
+/** `hidden`: the reader's hidden projects, left out of the usage count shown. */
+async function shapePlans(rows: readonly PlanRow[], hidden: readonly string[]) {
   const ids = (pick: (row: PlanRow) => string | null) =>
     [...new Set(rows.map(pick))].filter((id): id is string => Boolean(id));
   const [projects, workCenters, assets, checklists, people] = await Promise.all(
@@ -151,6 +167,14 @@ async function shapePlans(rows: readonly PlanRow[]) {
   const asset = new Map(assets.map((row) => [row.id, row]));
   const checklist = new Map(checklists.map((row) => [row.id, row.name]));
   const person = new Map(people.map((row) => [row.id, row.name]));
+  // Only usage plans count, one sum each.
+  const usage = new Map(
+    await Promise.all(
+      rows.map(
+        async (row) => [row.id, await planUsage(row, { hidden })] as const,
+      ),
+    ),
+  );
   return rows.map((row) => ({
     id: row.id,
     workspaceId: row.workspaceId,
@@ -176,6 +200,7 @@ async function shapePlans(rows: readonly PlanRow[]) {
     parts: row.parts,
     anchorDate: row.anchorDate,
     nextDueDate: row.nextDueDate,
+    usage: usage.get(row.id) ?? null,
     lastGeneratedAt: row.lastGeneratedAt,
     active: row.active,
     createdAt: row.createdAt,
@@ -183,8 +208,8 @@ async function shapePlans(rows: readonly PlanRow[]) {
   }));
 }
 
-async function shapePlan(row: PlanRow) {
-  const [shaped] = await shapePlans([row]);
+async function shapePlan(row: PlanRow, hidden: readonly string[]) {
+  const [shaped] = await shapePlans([row], hidden);
   return shaped as NonNullable<typeof shaped>;
 }
 
@@ -223,11 +248,11 @@ export async function listPlans(
       asc(maintenancePlanTable.nextDueDate),
       asc(maintenancePlanTable.name),
     );
-  return { items: await shapePlans(rows) };
+  return { items: await shapePlans(rows, hidden) };
 }
 
-export async function getPlan(row: PlanRow) {
-  return shapePlan(row);
+export async function getPlan(row: PlanRow, hidden: readonly string[]) {
+  return shapePlan(row, hidden);
 }
 
 async function workspaceCalendar(workspaceId: string) {
@@ -269,6 +294,7 @@ export type PlanInput = {
   parts?: string | null;
   startDate?: string;
   active?: boolean;
+  usage?: PlanUsageInput;
 };
 
 async function checkPlanRefs(
@@ -313,8 +339,14 @@ export async function createPlan(
     projectId: string;
     frequency: PlanFrequency;
   },
+  hidden: readonly string[],
 ) {
   await checkPlanRefs(workspaceId, input, input.projectId);
+  await assertUsageTarget(input.usage, {
+    workspaceId,
+    workCenterId: input.workCenterId ?? null,
+    registerItemId: input.assetId ?? null,
+  });
   const { tz, calendar } = await workspaceCalendar(workspaceId);
   const today = todayInTimezone(tz);
   if (input.startDate && input.startDate < today) {
@@ -359,6 +391,9 @@ export async function createPlan(
         parts: cleanText(input.parts, MAX_PARTS),
         anchorDate,
         nextDueDate,
+        usageMeter: input.usage?.meter ?? null,
+        usageEvery: input.usage?.every ?? null,
+        usageSince: input.usage ? new Date() : null,
         createdBy: userId,
       })
       .returning();
@@ -387,13 +422,14 @@ export async function createPlan(
   });
   // Saving runs the generator once (a lead time may make the first one due).
   await generatePlan(row.id, { actorId: userId });
-  return shapePlan((await loadPlan(row.id)) ?? row);
+  return shapePlan((await loadPlan(row.id)) ?? row, hidden);
 }
 
 export async function updatePlan(
   current: PlanRow,
   userId: string,
   input: PlanInput,
+  hidden: readonly string[],
 ) {
   const projectId = input.projectId ?? current.projectId;
   await checkPlanRefs(current.workspaceId, input, projectId, current);
@@ -433,6 +469,21 @@ export async function updatePlan(
   };
   const problem = planProblem(merged);
   if (problem) bad(problem);
+  const usage =
+    input.usage !== undefined
+      ? input.usage
+      : current.usageMeter && current.usageEvery
+        ? { meter: current.usageMeter, every: current.usageEvery }
+        : null;
+  await assertUsageTarget(usage, {
+    workspaceId: current.workspaceId,
+    workCenterId:
+      input.workCenterId !== undefined
+        ? input.workCenterId
+        : current.workCenterId,
+    registerItemId:
+      input.assetId !== undefined ? input.assetId : current.registerItemId,
+  });
 
   const set: Partial<typeof maintenancePlanTable.$inferInsert> = {};
   if (input.name !== undefined) set.name = cleanName(input.name);
@@ -450,6 +501,25 @@ export async function updatePlan(
   if (input.leadDays !== undefined) set.leadDays = input.leadDays;
   if (input.parts !== undefined) set.parts = cleanText(input.parts, MAX_PARTS);
   if (input.active !== undefined) set.active = input.active;
+  // A new meter or step counts from now; the same one keeps its count.
+  if (
+    input.usage !== undefined &&
+    (input.usage?.meter ?? null) !== current.usageMeter
+  ) {
+    set.usageMeter = input.usage?.meter ?? null;
+    set.usageEvery = input.usage?.every ?? null;
+    set.usageSince = input.usage ? new Date() : null;
+  } else if (input.usage && input.usage.every !== current.usageEvery) {
+    set.usageEvery = input.usage.every;
+  }
+  // Another machine counts from now as well.
+  const moved =
+    (input.workCenterId !== undefined &&
+      input.workCenterId !== current.workCenterId) ||
+    (input.assetId !== undefined && input.assetId !== current.registerItemId);
+  if (moved && usage && set.usageSince === undefined) {
+    set.usageSince = new Date();
+  }
 
   // A form sends the whole rule with every save: only a real difference may
   // move the next due date, or editing the notes would skip an occurrence.
@@ -519,7 +589,7 @@ export async function updatePlan(
   await generatePlan(current.id, { actorId: userId });
   const fresh = await loadPlan(current.id);
   if (!fresh) throw new HTTPException(404, { message: PLAN_NOT_FOUND });
-  return shapePlan(fresh);
+  return shapePlan(fresh, hidden);
 }
 
 /** Deletes the plan; its orders stay (their plan link clears). */
@@ -617,6 +687,10 @@ export async function generatePlan(
     const { tz, calendar } = await workspaceCalendar(plan.workspaceId);
     const today = todayInTimezone(tz, now);
     const due = dueOccurrences(plan, today, calendar);
+    // Used up before its day: an order for today, next to the calendar's.
+    // The machine's real wear: every project's pieces count here.
+    const used = await planUsage(plan, { executor: tx, now });
+    if (used?.due && !due.days.includes(today)) due.days.push(today);
     if (due.days.length === 0) {
       return { created: [] as Created[], nextDueDate: plan.nextDueDate };
     }
@@ -725,7 +799,15 @@ export async function generatePlan(
     }
     await tx
       .update(maintenancePlanTable)
-      .set({ nextDueDate: due.nextDueDate, lastGeneratedAt: now })
+      .set({
+        nextDueDate: due.nextDueDate,
+        lastGeneratedAt: now,
+        // Any order of the plan, or one there already today, starts the
+        // count again.
+        ...(used && (created.length > 0 || used.due)
+          ? { usageSince: now }
+          : {}),
+      })
       .where(eq(maintenancePlanTable.id, plan.id));
     return { created, nextDueDate: due.nextDueDate };
   });
@@ -763,9 +845,13 @@ export async function runMaintenancePlans(now = new Date()) {
         .where(
           and(
             eq(maintenancePlanTable.active, true),
-            lte(
-              maintenancePlanTable.nextDueDate,
-              sql`(${shiftDate(todayUtc(now), 1)}::date + ${maintenancePlanTable.leadDays})`,
+            or(
+              lte(
+                maintenancePlanTable.nextDueDate,
+                sql`(${shiftDate(todayUtc(now), 1)}::date + ${maintenancePlanTable.leadDays})`,
+              ),
+              // Usage plans are counted on every pass.
+              isNotNull(maintenancePlanTable.usageMeter),
             ),
           ),
         )

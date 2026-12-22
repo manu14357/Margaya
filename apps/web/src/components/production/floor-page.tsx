@@ -82,6 +82,13 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
     useWorkspaceApps(workspaceId).isEnabled("scheduling") && canReadSchedule();
   const views = VIEWS.filter((known) => known !== "schedule" || scheduled);
   const [station, setStation] = useState(() => readStation(workspaceId));
+  // A person who chose no station gets the one the staffing plan gives them
+  // today, until they choose another. A device keeps its own.
+  const [planDismissed, setPlanDismissed] = useState(false);
+  const planned = useMyWork(workspaceId, !onDevice && !station).data
+    ?.stationToday;
+  const stationId =
+    station ?? (onDevice || planDismissed ? null : (planned?.id ?? null));
   // A device that knows its station opens there; a person opens at theirs.
   const view =
     views.find((known) => known === search.view) ??
@@ -96,6 +103,7 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
   const chooseStation = (id: string | null) => {
     rememberStation(workspaceId, id);
     setStation(id);
+    if (id === null) setPlanDismissed(true);
   };
   const labels: Record<View, string> = {
     mine: t("production:floor.views.mine"),
@@ -169,7 +177,8 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
           ) : (
             <Station
               workspaceId={workspaceId}
-              stationId={station}
+              stationId={stationId}
+              fromPlan={!station && stationId !== null}
               onChoose={chooseStation}
             />
           )}
@@ -290,7 +299,7 @@ export function MyWork({
       <CardsSkeleton />
     );
   }
-  const { running, assigned, recent, todaySeconds } = query.data;
+  const { running, assigned, recent, todaySeconds, stationToday } = query.data;
   const above = new Set([...running, ...assigned].map(({ id }) => id));
   const lately = recent.filter(({ id }) => !above.has(id));
   const stop = async () => {
@@ -333,11 +342,23 @@ export function MyWork({
           running.length === 0 ? t("production:floor.mine.nothing") : undefined
         }
       />
-      {assigned.length === 0 && running.length === 0 && (
+      {stationToday ? (
         <Button variant="outline" className={BIG_BUTTON} onClick={onStation}>
           <Factory aria-hidden />
-          {t("production:floor.mine.toStation")}
+          <span className="truncate">
+            {t("production:floor.mine.stationToday", {
+              name: stationToday.name,
+            })}
+          </span>
         </Button>
+      ) : (
+        assigned.length === 0 &&
+        running.length === 0 && (
+          <Button variant="outline" className={BIG_BUTTON} onClick={onStation}>
+            <Factory aria-hidden />
+            {t("production:floor.mine.toStation")}
+          </Button>
+        )
       )}
       <FloorCards
         workspaceId={workspaceId}
@@ -393,10 +414,13 @@ function StationState({ center }: { center: FloorWorkCenter }) {
 function Station({
   workspaceId,
   stationId,
+  fromPlan = false,
   onChoose,
 }: {
   workspaceId: string;
   stationId: string | null;
+  /** The station is the one the staffing plan gives the person today. */
+  fromPlan?: boolean;
   onChoose: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
@@ -467,6 +491,11 @@ function Station({
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="break-words font-semibold text-xl">{center.name}</h2>
           <StationState center={center} />
+          {fromPlan && (
+            <p className="basis-full text-muted-foreground text-sm">
+              {t("production:floor.station.fromPlan")}
+            </p>
+          )}
           {center.machine && (
             <MachineStateBadge
               state={center.machine.state}

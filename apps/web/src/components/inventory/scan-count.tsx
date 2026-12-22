@@ -233,16 +233,18 @@ function Counting({
               navigator.vibrate?.(60);
               setNotice({
                 tone: "success",
-                text: t("inventory:scan.count.saved", {
-                  quantity: format(
-                    result.line.countedQuantity ?? "0",
-                    result.line.item.unit,
-                  ),
-                  item: [result.line.item.name, result.line.lot?.number]
-                    .filter(Boolean)
-                    .join(", "),
-                  bin: placeName(place.bin),
-                }),
+                text: !result
+                  ? t("inventory:savedOnDevice")
+                  : t("inventory:scan.count.saved", {
+                      quantity: format(
+                        result.line.countedQuantity ?? "0",
+                        result.line.item.unit,
+                      ),
+                      item: [result.line.item.name, result.line.lot?.number]
+                        .filter(Boolean)
+                        .join(", "),
+                      bin: placeName(place.bin),
+                    }),
               });
               close();
             }}

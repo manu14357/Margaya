@@ -31,6 +31,10 @@ export type UnitTraveler = InferResponseType<
   200
 >;
 export type FloorOperation = InferResponseType<Operation["$get"], 200>;
+export type OperationModels = InferResponseType<
+  Operation["models"]["$get"],
+  200
+>;
 export type FloorUnit = FloorOperation["units"][number];
 export type FloorStep = FloorOperation["steps"][number];
 export type FloorReport = FloorOperation["reports"][number];
@@ -111,6 +115,11 @@ export async function getUnitTraveler(workspaceId: string, lotId: string) {
 
 export async function getFloorOperation(param: OperationRef) {
   return json<FloorOperation>(await operation().$get({ param }));
+}
+
+/** The 3D models of what the operation makes, as the caller may open them. */
+export async function listOperationModels(param: OperationRef) {
+  return json<OperationModels>(await operation().models.$get({ param }));
 }
 
 export async function startOperation(

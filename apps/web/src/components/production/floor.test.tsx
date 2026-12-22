@@ -31,6 +31,8 @@ const m = vi.hoisted(() => ({
   /** What the outbox answers: null lets the action go out directly. */
   queue: false,
   supervise: true,
+  onDevice: false,
+  lock: vi.fn(),
   changes: [] as { kind: string; payload: Record<string, unknown> }[],
   api: {
     getFloorQueue: vi.fn(),
@@ -49,10 +51,16 @@ const m = vi.hoisted(() => ({
     answerOperationStep: vi.fn(),
     endShift: vi.fn(),
     dispatchOperation: vi.fn(),
+    listOperationModels: vi.fn(),
   },
 }));
 
 vi.mock("@/fetchers/production/floor", () => m.api);
+vi.mock("@/lib/lock-shared-device", () => ({ lockSharedDevice: m.lock }));
+vi.mock("@/lib/shared-device", async (actual) => ({
+  ...(await actual<typeof import("@/lib/shared-device")>()),
+  isSharedDeviceMode: () => m.onDevice,
+}));
 vi.mock("@/components/common/workspace-layout", () => ({
   default: ({ children }: { children?: ReactNode }) => <>{children}</>,
 }));
@@ -106,9 +114,15 @@ vi.mock("./instruction-player", () => ({
   ),
 }));
 vi.mock("./scan-issue", () => ({ ScanIssue: () => null }));
+vi.mock("./operation-model", () => ({
+  OperationModel: ({ files }: { files: { fileName: string }[] }) => (
+    <p>model {files.map(({ fileName }) => fileName).join(",")}</p>
+  ),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReportWorkOrders: () => true,
+    canReadPrinting: () => false,
     canSuperviseWorkOrders: () => m.supervise,
     canInProject: () => true,
   }),
@@ -215,8 +229,10 @@ const press = (name: RegExp | string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.api.listOperationModels.mockResolvedValue({ files: [] });
   m.queue = false;
   m.supervise = true;
+  m.onDevice = false;
   m.changes = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
@@ -537,6 +553,45 @@ describe("why work stopped", () => {
   });
 });
 
+describe("the part in 3D", () => {
+  const show = (view?: string) =>
+    withClient(
+      <OperationScreen
+        workspaceId="w1"
+        operation={operation({
+          steps: [],
+          inspection: null,
+          instruction: null,
+          tools: [],
+          parameters: [],
+          workInstruction: null,
+        } as unknown as Partial<FloorOperation>)}
+        search={view ? { view } : {}}
+      />,
+    );
+
+  it("has a tab only when the part has a model to open", async () => {
+    show();
+    await waitFor(() =>
+      expect(m.api.listOperationModels).toHaveBeenCalledWith({
+        workspaceId: "w1",
+        operationId: expect.any(String),
+      }),
+    );
+    expect(screen.queryByText("production:floor.tabs.model")).toBeNull();
+    cleanup();
+    client.clear();
+    m.api.listOperationModels.mockResolvedValue({
+      files: [{ id: "f1", fileName: "part.step" }],
+    });
+    show("model");
+    expect(await screen.findByText("model part.step")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("production:floor.tabs.model").length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe("the piece in hand", () => {
   const unit = (lotId: string, status = "in_progress") => ({
     lotId,
@@ -629,6 +684,59 @@ describe("my work", () => {
       "b",
       "done",
     ]);
+  });
+
+  const endShift = async () => {
+    m.api.endShift.mockResolvedValue({ stopped: 1 });
+    await show({ running: [card("a")] });
+    press("production:floor.shift.end");
+    await screen.findByText(/floor.shift.ended|floor.savedOnDevice/);
+  };
+
+  it("locks a shared device once the shift has ended", async () => {
+    m.onDevice = true;
+    await endShift();
+    expect(m.changes.map(({ kind }) => kind)).toEqual(["floor.end_shift"]);
+    await waitFor(() => expect(m.lock).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps a person's own device open, and never locks on a queued end", async () => {
+    await endShift();
+    expect(m.lock).not.toHaveBeenCalled();
+    cleanup();
+    client.clear();
+    m.onDevice = true;
+    m.queue = true;
+    await endShift();
+    expect(screen.getByText("production:floor.savedOnDevice")).toBeVisible();
+    expect(m.lock).not.toHaveBeenCalled();
+  });
+
+  it("leaves the device open when the server refuses the end", async () => {
+    m.onDevice = true;
+    m.api.endShift.mockRejectedValue(new HttpError(409, "nope"));
+    await show({ running: [card("a")] });
+    press("production:floor.shift.end");
+    await screen.findByText(/floor.failed|floor.unreachable|nope/);
+    expect(m.lock).not.toHaveBeenCalled();
+  });
+
+  it("offers the station the staffing plan gives the person today", async () => {
+    await show({ assigned: [card("a")] });
+    expect(
+      screen.queryByRole("button", { name: /floor.mine.stationToday/ }),
+    ).toBeNull();
+    cleanup();
+    client.clear();
+    await show({
+      assigned: [card("a")],
+      stationToday: { id: "wc1", name: "Saw 1" },
+    });
+    expect(
+      screen.getByRole("button", {
+        name: 'production:floor.mine.stationToday {"name":"Saw 1"}',
+      }),
+    ).toBeVisible();
   });
 
   it("says that nothing is assigned only when nothing runs", async () => {

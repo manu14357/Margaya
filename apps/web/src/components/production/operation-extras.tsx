@@ -2,7 +2,6 @@ import { compareDecimal } from "@margaya/apps";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpenCheck,
-  Layers,
   PackagePlus,
   Recycle,
   Truck,
@@ -45,6 +44,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 import { useExplainPosting } from "./explain-posting";
+import { OperationBatchCard } from "./operation-batch";
 import { orNull } from "./order-ui";
 import { useWhen } from "./use-when";
 
@@ -117,10 +117,7 @@ export function OperationExtrasPanel({
         />
       )}
       {data.batch && (
-        <p className="flex items-center gap-2 text-sm">
-          <Layers aria-hidden className="size-4 text-muted-foreground" />
-          {t("production:extras.inBatch", { number: data.batch.number })}
-        </p>
+        <OperationBatchCard workspaceId={workspaceId} batch={data.batch} />
       )}
       {data.isOutside && (
         <OutsideCard

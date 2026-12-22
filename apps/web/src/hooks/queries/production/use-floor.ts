@@ -7,6 +7,7 @@ import {
   getMyWork,
   getOrderStops,
   getUnitTraveler,
+  listOperationModels,
   type QueueQuery,
 } from "@/fetchers/production/floor";
 import { learnServerTime } from "@/lib/production-floor";
@@ -24,6 +25,8 @@ export const floorKeys = {
     ["production", workspaceId, "floor", "work-centers"] as const,
   operation: (workspaceId: string, operationId: string) =>
     ["production", workspaceId, "floor", "operation", operationId] as const,
+  models: (workspaceId: string, operationId: string) =>
+    ["production", workspaceId, "floor", "models", operationId] as const,
   stops: (workspaceId: string, orderId: string) =>
     ["production", workspaceId, "floor", "stops", orderId] as const,
   unit: (workspaceId: string, lotId: string) =>
@@ -89,5 +92,18 @@ export function useUnitTraveler(workspaceId: string, lotId: string) {
     queryKey: floorKeys.unit(workspaceId, lotId),
     queryFn: () => getUnitTraveler(workspaceId, lotId),
     enabled: Boolean(workspaceId && lotId),
+  });
+}
+
+/** The models of what an operation makes; asked for when its tab opens. */
+export function useOperationModels(
+  workspaceId: string,
+  operationId: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: floorKeys.models(workspaceId, operationId),
+    queryFn: () => listOperationModels({ workspaceId, operationId }),
+    enabled: Boolean(workspaceId && operationId) && enabled,
   });
 }

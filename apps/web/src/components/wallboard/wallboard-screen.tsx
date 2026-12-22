@@ -30,6 +30,7 @@ import {
   formatTileValue,
   nextPosition,
 } from "@/lib/wallboard/rotation";
+import { MaintenanceSlide } from "./maintenance-slide";
 import { ScheduleSlide } from "./schedule-slide";
 
 // The wall screen: read-only, no interaction needed. It rotates through the
@@ -699,6 +700,15 @@ function SlideBody({
   if (content.schedule) {
     return <ScheduleSlide schedule={content.schedule} locale={locale} />;
   }
+  if (content.scoreboard) {
+    return (
+      <MaintenanceSlide
+        scoreboard={content.scoreboard}
+        timeZone={timeZone}
+        locale={locale}
+      />
+    );
+  }
   if (content.totalCount === 0 && content.layout !== "board") {
     return (
       <p className="m-auto text-muted-foreground">
@@ -802,7 +812,9 @@ export default function WallboardScreen({ token }: { token: string }) {
                 {current.name ??
                   (current.source === "schedule"
                     ? t("wallboard:screen.schedule.title")
-                    : t("wallboard:screen.projectBoard"))}
+                    : current.source === "maintenance"
+                      ? t("wallboard:screen.scoreboard.title")
+                      : t("wallboard:screen.projectBoard"))}
               </>
             )}
           </p>

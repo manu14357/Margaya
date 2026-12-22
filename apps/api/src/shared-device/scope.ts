@@ -45,6 +45,12 @@ export const SHARED_DEVICE_PERMISSIONS: Record<string, string[]> = {
   // The People app's clock: clocking in and out, for oneself. The routes
   // below name it; nobody's profile, hours or absences open on a device.
   people: ["read"],
+  // An operation's inspection lot: reading it and recording its readings,
+  // which the API asks quality_issue:create for. The routes below name
+  // exactly those two; deciding, reviewing, cancelling, opening an NCR and
+  // every other quality route stay off, so a device never decides a lot.
+  inspection_plan: ["read"],
+  quality_issue: ["create"],
 };
 
 export type SharedDeviceRef = {
@@ -165,16 +171,22 @@ function maintenanceAllowed(upper: string, path: string, safe: boolean) {
 
 // Stock: exactly the calls of the floor Scan page, in the device's own
 // workspace. Reads: what a code names, what a bin holds, where an item is,
-// the counts and their places. Writes: one move between bins and one count
-// result. Everything else of the Inventory and Purchasing apps answers 403,
-// also where the person's own role could: documents, adjustments, voids,
+// the counts and their places, the picking lists. Writes: one move between
+// bins, one count result and one picked line. Everything else of the
+// Inventory and Purchasing apps answers 403, also where the person's own
+// role could: documents, adjustments, voids,
 // starting, finishing or posting a count, CSV files in or out (a download
 // stays on the tablet for the next person), bins, rules and settings.
 const STOCK_FLOOR_READS = [
   /^\/scan(?:\/(?:bins|items)\/[^/]+)?$/,
   /^\/counts(?:\/[^/]+(?:\/lines)?)?$/,
+  // The floor's picking screen: the open lists and one list, line by line.
+  /^\/picking-lists(?:\/[^/]+)?$/,
 ];
 const STOCK_FLOOR_WRITES = [/^\/moves$/, /^\/counts\/[^/]+\/entries$/];
+// One picked, short or not-found line of a picking list. Not making,
+// assigning, finishing or voiding a list, nor taking a line back.
+const STOCK_FLOOR_PUTS = [/^\/picking-lists\/[^/]+\/lines\/[^/]+$/];
 // Stock belongs to no project. A device limited to some projects may still
 // look up where an item is and bring it to the line, and nothing more: moving
 // changes no total and leaves a transfer anyone can trace. It holds
@@ -182,6 +194,11 @@ const STOCK_FLOOR_WRITES = [/^\/moves$/, /^\/counts\/[^/]+\/entries$/];
 // (inventory-count/floor.ts), refusals included. Counts stay off: their list
 // is the stock of a whole site, and a result changes what the books say.
 const PROJECT_LIMITED_STOCK = ["move"];
+// Batches and inspection lots name no project either: a batch may hold
+// orders of other projects, and a lot is found by its id. A device limited
+// to projects gets neither; its ceiling drops the lot's rights too, so
+// nothing else that reads them (search) finds Quality records.
+const PROJECT_LIMITED_DROPPED = ["inspection_plan", "quality_issue"];
 const STOCK_LOOKUPS =
   /^\/api\/inventory\/[^/]+\/scan(?:\/(?:bins|items)\/[^/]+)?$/;
 const STOCK_MOVE = /^\/api\/inventory\/[^/]+\/moves$/;
@@ -201,7 +218,9 @@ function stockAllowed(
     ? STOCK_FLOOR_READS
     : upper === "POST"
       ? STOCK_FLOOR_WRITES
-      : [];
+      : upper === "PUT"
+        ? STOCK_FLOOR_PUTS
+        : [];
   return routes.some((pattern) => pattern.test(route));
 }
 
@@ -225,7 +244,8 @@ const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
   // One operation: its timers, pieces, steps and finish. Taking a report
   // back is for the person's own ones; the route checks whose it is.
   {
-    read: [floorRoute(`floor/operations/${FLOOR_ID}`)],
+    // With the 3D models of the part it makes (production-floor/models.ts).
+    read: [floorRoute(`floor/operations/${FLOOR_ID}(?:/models)?`)],
     write: [
       floorRoute(
         `floor/operations/${FLOOR_ID}/(?:start|pause|stop-reason|reports|finish)`,
@@ -248,6 +268,13 @@ const FLOOR_ROUTES: readonly { read: RegExp[]; write: RegExp[] }[] = [
   {
     read: [floorRoute(`orders/${FLOOR_ID}/materials(?:/scan)?`)],
     write: [floorRoute(`orders/${FLOOR_ID}/materials/(?:issue|return)`)],
+  },
+  // The batch an operation runs in: the list, starting it and reporting
+  // and finishing it (work_order:report). Planning and cancelling a batch
+  // need work_order:update and stay off.
+  {
+    read: [floorRoute("batches")],
+    write: [floorRoute(`batches/${FLOOR_ID}/(?:start|finish)`)],
   },
 ];
 function floorRoute(path: string) {
@@ -311,6 +338,18 @@ const FLOOR_SCHEDULE = /^\/api\/scheduling\/([^/]+)\/floor$/;
 // a device for the revision in force only. Never the list or a document.
 const DOCUMENT_TEXT =
   /^\/api\/quality\/controlled-document\/[^/]+\/revisions\/[^/]+\/text$/;
+
+// An operation's inspection lot: reading it, and putting its readings in.
+// Never the lot list, deciding, review, cancelling or an NCR from it, nor a
+// lot's PDF (a download stays on the tablet).
+const INSPECTION_LOT_READ = /^\/api\/quality\/inspection-lot\/[^/]+$/;
+const INSPECTION_LOT_READINGS =
+  /^\/api\/quality\/inspection-lot\/[^/]+\/readings$/;
+
+function inspectionLotAllowed(upper: string, path: string, safe: boolean) {
+  if (safe) return INSPECTION_LOT_READ.test(path);
+  return upper === "PUT" && INSPECTION_LOT_READINGS.test(path);
+}
 
 // The instruction of an operation or a task, followed step by step. Never
 // writing one, or the list of them.
@@ -452,6 +491,9 @@ export function sharedDeviceRouteAllowed(
   const schedule = FLOOR_SCHEDULE.exec(path);
   if (schedule) return safe && schedule[1] === device.workspaceId;
   if (DOCUMENT_TEXT.test(path)) return safe;
+  if (path.startsWith("/api/quality/inspection-lot/")) {
+    return inspectionLotAllowed(upper, path, safe);
+  }
   if (recordFileAllowed(upper, path, safe, device)) return true;
   if (MODEL_READS.test(path)) return safe;
   if (TASK_PANEL_READS.test(path)) return safe;
@@ -565,7 +607,14 @@ export function sharedDeviceKey(userId: string, device: SharedDeviceRef) {
     userId,
     enabled: true,
     permissions: projectIds
-      ? { ...SHARED_DEVICE_PERMISSIONS, stock: PROJECT_LIMITED_STOCK }
+      ? {
+          ...Object.fromEntries(
+            Object.entries(SHARED_DEVICE_PERMISSIONS).filter(
+              ([resource]) => !PROJECT_LIMITED_DROPPED.includes(resource),
+            ),
+          ),
+          stock: PROJECT_LIMITED_STOCK,
+        }
       : SHARED_DEVICE_PERMISSIONS,
     projectIds,
     readOnly: false,

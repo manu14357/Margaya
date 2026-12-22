@@ -173,12 +173,27 @@ export function MaterialIssueDialog({
       what,
       async (extra) => {
         const call = mode === "issue" ? issue : giveBack;
-        const { number } = await call.mutateAsync({ lines: what, ...extra });
-        toast.success(
-          mode === "issue"
-            ? t("production:materials.move.issued", { number })
-            : t("production:materials.move.returned", { number }),
-        );
+        const sent = await call.mutateAsync({
+          lines: what,
+          ...extra,
+          summary:
+            mode === "issue"
+              ? t("production:materials.move.issueTitle", {
+                  number: order.number,
+                })
+              : t("production:materials.move.returnTitle", {
+                  number: order.number,
+                }),
+        });
+        if (sent.queued) toast.success(t("inventory:savedOnDevice"));
+        else {
+          const { number } = sent.data;
+          toast.success(
+            mode === "issue"
+              ? t("production:materials.move.issued", { number })
+              : t("production:materials.move.returned", { number }),
+          );
+        }
         onOpenChange(false);
       },
       setError,

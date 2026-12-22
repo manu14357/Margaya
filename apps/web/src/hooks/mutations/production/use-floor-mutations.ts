@@ -29,6 +29,7 @@ import { invalidateTimeEntries } from "@/hooks/mutations/time-entry/invalidate-t
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { floorKeys } from "@/hooks/queries/production/use-floor";
 import { HttpError } from "@/lib/http-error";
+import { lockSharedDevice } from "@/lib/lock-shared-device";
 import { sendOrQueue } from "@/lib/offline-tasks/runtime";
 import type { OutboxKind } from "@/lib/offline-tasks/store";
 import {
@@ -40,6 +41,7 @@ import {
   withStart,
   withStopReason,
 } from "@/lib/production-floor";
+import { isSharedDeviceMode } from "@/lib/shared-device";
 
 // What people do at the floor. Each action carries the time of the tap and a
 // key, so it counts once: now, or later from the outbox of a device that has
@@ -272,7 +274,10 @@ export function useExplainStop(workspaceId: string) {
   });
 }
 
-/** Stops all of one's own timers at the floor. */
+/**
+ * Stops all of one's own timers at the floor. On a shared device the person
+ * is done there, so the device locks once the server has the end of shift.
+ */
 export function useEndShift(workspaceId: string) {
   const { send } = useFloorSender(workspaceId);
   return useMutation({
@@ -284,6 +289,11 @@ export function useEndShift(workspaceId: string) {
         input: {} as Dated,
         send: (input, key) => endShift(workspaceId, input, key),
       }),
+    onSuccess: (sent) => {
+      // A device session has no outbox, so the end is never queued there;
+      // a queued one waits on the person's own device, which stays open.
+      if (!sent.queued && isSharedDeviceMode()) void lockSharedDevice();
+    },
   });
 }
 

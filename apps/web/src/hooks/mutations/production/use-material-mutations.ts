@@ -1,23 +1,28 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
+import { useSubmissionKey } from "@/components/inventory/count-errors";
 import { voidDocument } from "@/fetchers/inventory/documents";
 import {
   type AddMaterialInput,
   addOrderMaterial,
   createPickingList,
   type IssueInput,
-  issueMaterial,
+  type issueMaterial,
   type PickingListInput,
   type ReceiveOutputInput,
   type ReturnInput,
   receiveOrderOutput,
   removeOrderMaterial,
-  returnMaterial,
+  type returnMaterial,
   type UpdateMaterialInput,
   undoOwnIssue,
   updateOrderMaterial,
 } from "@/fetchers/production/materials";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { sendStockOrQueue } from "@/lib/offline-tasks/stock";
+
+/** What the outbox lists for a queued issue or return. */
+type Summed = { summary: string };
 
 /** The record type the shared history knows work orders by. */
 const WORK_ORDER_RECORD = "work_order";
@@ -34,6 +39,21 @@ export function useMaterialMutations(workspaceId: string, orderId: string) {
       appRecordKeys.history(WORK_ORDER_RECORD, orderId),
     ]) {
       void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+  // A resend after an answer lost on bad wifi carries the same key.
+  const submission = useSubmissionKey();
+  const queueable = async <T>(
+    content: unknown,
+    send: (key: string) => Promise<T>,
+  ): Promise<T> => {
+    try {
+      const sent = await send(submission.keyFor(JSON.stringify(content)));
+      submission.settle();
+      return sent;
+    } catch (error) {
+      submission.settle(error);
+      throw error;
     }
   };
   // A fast second press shares the answer of the first.
@@ -55,12 +75,40 @@ export function useMaterialMutations(workspaceId: string, orderId: string) {
   });
 
   return {
-    issue: useMutation(
-      write("issue", (input: IssueInput) => issueMaterial(param, input)),
-    ),
-    giveBack: useMutation(
-      write("return", (input: ReturnInput) => returnMaterial(param, input)),
-    ),
+    // Issue and return also work without a connection: they wait on this
+    // device and post once it is back (data is null meanwhile).
+    issue: useMutation({
+      ...write("issue", ({ summary, ...input }: IssueInput & Summed) =>
+        queueable(["issue", input], (key) =>
+          sendStockOrQueue<
+            "stock.issue",
+            Awaited<ReturnType<typeof issueMaterial>>
+          >({
+            kind: "stock.issue",
+            summary,
+            payload: { workspaceId, orderId, input },
+            idempotencyKey: input.idempotencyKey ?? key,
+          }),
+        ),
+      ),
+      networkMode: "always",
+    }),
+    giveBack: useMutation({
+      ...write("return", ({ summary, ...input }: ReturnInput & Summed) =>
+        queueable(["return", input], (key) =>
+          sendStockOrQueue<
+            "stock.return",
+            Awaited<ReturnType<typeof returnMaterial>>
+          >({
+            kind: "stock.return",
+            summary,
+            payload: { workspaceId, orderId, input },
+            idempotencyKey: input.idempotencyKey ?? key,
+          }),
+        ),
+      ),
+      networkMode: "always",
+    }),
     add: useMutation(
       write("add", (input: AddMaterialInput) => addOrderMaterial(param, input)),
     ),

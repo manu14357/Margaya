@@ -10,6 +10,10 @@ import {
   MessageSquare,
   MoveRight,
   Package,
+  PackageCheck,
+  PackageMinus,
+  PackagePlus,
+  ScanBarcode,
   Timer,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -74,6 +78,12 @@ const KIND_ICON: Record<OutboxKind, ReactNode> = {
   "service.part": <Package aria-hidden className="size-4" />,
   "service.time": <Timer aria-hidden className="size-4" />,
   "service.complete": <CheckCheck aria-hidden className="size-4" />,
+  "stock.issue": <PackageMinus aria-hidden className="size-4" />,
+  "stock.return": <PackagePlus aria-hidden className="size-4" />,
+  "stock.move": <MoveRight aria-hidden className="size-4" />,
+  "stock.count": <ScanBarcode aria-hidden className="size-4" />,
+  "stock.pick": <PackageCheck aria-hidden className="size-4" />,
+  "stock.receipt": <PackagePlus aria-hidden className="size-4" />,
 };
 
 export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
@@ -123,7 +133,37 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.serviceTime")}</>;
     case "service.complete":
       return <>{t("offline:outbox.kinds.serviceComplete")}</>;
+    case "stock.issue":
+      return <>{t("offline:outbox.kinds.stockIssue")}</>;
+    case "stock.return":
+      return <>{t("offline:outbox.kinds.stockReturn")}</>;
+    case "stock.move":
+      return <>{t("offline:outbox.kinds.stockMove")}</>;
+    case "stock.count":
+      return <>{t("offline:outbox.kinds.stockCount")}</>;
+    case "stock.pick":
+      return <>{t("offline:outbox.kinds.stockPick")}</>;
+    case "stock.receipt":
+      return <>{t("offline:outbox.kinds.stockReceipt")}</>;
   }
+}
+
+/**
+ * A stock write the server refused on replay: what was there when it was
+ * saved has changed since (taken, moved, counted or received by someone
+ * else), so the person decides again.
+ */
+export function isStockConflict(item: OutboxItem): boolean {
+  return (
+    item.kind.startsWith("stock.") &&
+    item.state === "attention" &&
+    item.error?.status !== null &&
+    item.error?.status !== undefined &&
+    item.error.status >= 400 &&
+    item.error.status < 500 &&
+    item.error.status !== 403 &&
+    item.error.status !== 404
+  );
 }
 
 /** The sync state, in words and with an icon (never colour alone). */
@@ -201,6 +241,11 @@ function OutboxRow({
       {blocker && (
         <p className="text-muted-foreground text-xs">
           {t("offline:outbox.waitingFor")}
+        </p>
+      )}
+      {isStockConflict(item) && (
+        <p className="font-medium text-sm">
+          {t("offline:outbox.stockConflict")}
         </p>
       )}
       {item.error && item.state !== "synced" && (

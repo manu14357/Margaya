@@ -31,6 +31,7 @@ import createTaskAttachmentUpload from "@/fetchers/task-attachment/create-task-a
 import { HttpError } from "@/lib/http-error";
 import { StorageUploadError } from "@/lib/upload-task-attachment";
 import type { SendContext } from "./outbox";
+import { sendStockChange } from "./stock";
 import type { OutboxItem } from "./store";
 
 // How each kind of queued change reaches the API: the same routes the app
@@ -459,5 +460,12 @@ export async function sendOutboxItem(
     case "service.time":
     case "service.complete":
       return sendServiceJobChange(item);
+    case "stock.issue":
+    case "stock.return":
+    case "stock.move":
+    case "stock.count":
+    case "stock.pick":
+    case "stock.receipt":
+      return sendStockChange(item);
   }
 }

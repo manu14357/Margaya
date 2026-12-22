@@ -427,7 +427,7 @@ function NewBatchDialog({
 }
 
 /** What each order made; open pieces are filled in. */
-function FinishBatchDialog({
+export function FinishBatchDialog({
   workspaceId,
   batch,
   onClose,

@@ -129,6 +129,10 @@ describe("what a shared device may call", () => {
       ["POST", "/api/inventory/w1/counts/c1/entries"],
       ["POST", "/api/inventory/w1/moves"],
       ["GET", "/api/lots/w1/items/i1/lots"],
+      // The floor's picking screen: the lists, one list, one line at a time.
+      ["GET", "/api/inventory/w1/picking-lists"],
+      ["GET", "/api/inventory/w1/picking-lists/d1"],
+      ["PUT", "/api/inventory/w1/picking-lists/d1/lines/l1"],
     ]) {
       expect(allowed(method, path), `${method} ${path}`).toBe(true);
       const elsewhere = path.replace("/w1/", "/w2/");
@@ -178,6 +182,20 @@ describe("what a shared device may call", () => {
       ["GET", "/api/workspace/w1/scan"],
       ["GET", "/api/workspace/w1/records/inventory_count/export"],
       ["GET", "/api/workspace/w1/records/inventory_count/c1/history"],
+      // Picking: making, assigning, finishing and taking back are not a
+      // device's, and a list opens only as a picking list.
+      ["POST", "/api/inventory/w1/picking-lists"],
+      ["PATCH", "/api/inventory/w1/picking-lists/d1"],
+      ["PUT", "/api/inventory/w1/picking-lists/d1"],
+      ["POST", "/api/inventory/w1/picking-lists/d1/lines/l1"],
+      ["GET", "/api/inventory/w1/picking-lists/d1/lines/l1"],
+      ["POST", "/api/inventory/w1/documents/d1/finish"],
+      ["POST", "/api/inventory/w1/documents/d1/lines/l1/undo"],
+      ["POST", "/api/inventory/w1/documents/d1/lines/l1/pick"],
+      [
+        "GET",
+        "/api/workspace/w1/records/inventory_document/d1/pdf/picking-list",
+      ],
     ]) {
       expect(allowed(method, path), `${method} ${path}`).toBe(false);
     }
@@ -200,6 +218,7 @@ describe("what a shared device may call", () => {
       ["GET", `${floor}/scan`],
       ["GET", `${floor}/units/l1`],
       ["GET", `${floor}/operations/op1`],
+      ["GET", `${floor}/operations/op1/models`],
       ["POST", `${floor}/operations/op1/start`],
       ["POST", `${floor}/operations/op1/pause`],
       ["POST", `${floor}/operations/op1/reports`],
@@ -214,6 +233,10 @@ describe("what a shared device may call", () => {
       ["GET", `${order}/materials/scan`],
       ["POST", `${order}/materials/issue`],
       ["POST", `${order}/materials/return`],
+      // The batch it runs in: started, reported and finished together.
+      ["GET", batches],
+      ["POST", `${batches}/b1/start`],
+      ["POST", `${batches}/b1/finish`],
       ["GET", `${guide}/operations/op1`],
       ["POST", `${guide}/operations/op1/runs`],
       ["GET", `${guide}/tasks/t1`],
@@ -233,6 +256,8 @@ describe("what a shared device may call", () => {
       ["POST", `${floor}/queue`],
       ["DELETE", `${floor}/operations/op1`],
       ["PUT", `${floor}/operations/op1/start`],
+      ["POST", `${floor}/operations/op1/models`],
+      ["GET", `${floor}/operations/op1/models/m1`],
       ["PATCH", "/api/production/w1/operations/op1"],
       ["POST", "/api/production/w1/operations/op1/send-back"],
       ["DELETE", "/api/production/w1/operations/op1"],
@@ -244,11 +269,11 @@ describe("what a shared device may call", () => {
       ["POST", `${operation}/reworks/r1/apply`],
       ["POST", `${operation}/outside`],
       ["DELETE", `${operation}/outside`],
-      ["GET", batches],
+      // Planning and cancelling a batch are a planner's.
       ["POST", batches],
-      ["POST", `${batches}/b1/start`],
-      ["POST", `${batches}/b1/finish`],
       ["POST", `${batches}/b1/cancel`],
+      ["GET", `${batches}/b1`],
+      ["PUT", `${batches}/b1/start`],
       ["GET", requests],
       ["POST", `${requests}/r1/deliver`],
       ["POST", `${requests}/r1/cancel`],
@@ -339,6 +364,38 @@ describe("what a shared device may call", () => {
     ]) {
       expect(allowed("GET", path), path).toBe(false);
       expect(allowed("POST", path), path).toBe(false);
+    }
+  });
+
+  it("records an inspection lot's readings and never decides it", () => {
+    const lot = "/api/quality/inspection-lot/l1";
+    expect(allowed("GET", lot)).toBe(true);
+    expect(allowed("PUT", `${lot}/readings`)).toBe(true);
+    expect(SHARED_DEVICE_PERMISSIONS.inspection_plan).toEqual(["read"]);
+    expect(SHARED_DEVICE_PERMISSIONS.quality_issue).toEqual(["create"]);
+    for (const [method, path] of [
+      ["POST", `${lot}/readings`],
+      ["PATCH", `${lot}/readings`],
+      ["GET", `${lot}/readings`],
+      ["POST", `${lot}/decide`],
+      ["POST", `${lot}/review`],
+      ["POST", `${lot}/cancel`],
+      ["POST", `${lot}/issue`],
+      ["PUT", lot],
+      ["PATCH", lot],
+      ["DELETE", lot],
+      ["GET", `${lot}/pdf`],
+      ["GET", "/api/quality/inspection-lot/l1/readings/x"],
+      ["GET", "/api/quality/workspace/w1/inspection-lots"],
+      ["POST", "/api/quality/workspace/w1/inspection-lots"],
+      // Raising an NCR stays a signed-in person's, as before.
+      ["POST", "/api/quality/workspace/w1/issues"],
+      ["POST", "/api/quality/issue"],
+      ["GET", "/api/quality/workspace/w1/inspection-plans"],
+      ["GET", "/api/quality/inspection-plan/p1"],
+      ["GET", "/api/quality/workspace/w1/gauges"],
+    ]) {
+      expect(allowed(method, path), `${method} ${path}`).toBe(false);
     }
   });
 
@@ -598,10 +655,11 @@ describe("what a shared device may call", () => {
     expect(whole.permissions).toBe(SHARED_DEVICE_PERMISSIONS);
     // Stock is no project's: a device limited to projects only moves it.
     expect(SHARED_DEVICE_PERMISSIONS.stock).toEqual(["read", "move", "count"]);
-    expect(key.permissions).toEqual({
-      ...SHARED_DEVICE_PERMISSIONS,
-      stock: ["move"],
-    });
+    // Nor batches' or lots' Quality rights: they name no project.
+    const { inspection_plan, quality_issue, ...rest } =
+      SHARED_DEVICE_PERMISSIONS;
+    expect(inspection_plan && quality_issue).toBeTruthy();
+    expect(key.permissions).toEqual({ ...rest, stock: ["move"] });
     // Routine work only: nothing that deletes, manages or administers.
     expect(SHARED_DEVICE_PERMISSIONS.task).not.toContain("delete");
     expect(SHARED_DEVICE_PERMISSIONS.workspace).toEqual(["read"]);
@@ -797,5 +855,25 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/task-approval/mine", undefined, "POST")).toBe(false);
     expect(read("/api/label/workspace/w1", undefined, "POST")).toBe(false);
     expect(read("/api/project", undefined, "OPTIONS")).toBe(false);
+  });
+
+  it("keeps batches and inspection lots off: they name no project", () => {
+    // A batch may hold orders of other projects, and a lot is found by id.
+    expect(read("/api/production/w1/batches")).toBe(false);
+    expect(read("/api/production/w1/batches/b1/start", undefined, "POST")).toBe(
+      false,
+    );
+    expect(
+      read("/api/production/w1/batches/b1/finish", undefined, "POST"),
+    ).toBe(false);
+    expect(read("/api/inventory/w1/picking-lists")).toBe(false);
+    expect(read("/api/inventory/w1/picking-lists/d1")).toBe(false);
+    expect(
+      read("/api/inventory/w1/picking-lists/d1/lines/l1", undefined, "PUT"),
+    ).toBe(false);
+    expect(read("/api/quality/inspection-lot/l1")).toBe(false);
+    expect(
+      read("/api/quality/inspection-lot/l1/readings", undefined, "PUT"),
+    ).toBe(false);
   });
 });

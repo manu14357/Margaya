@@ -2,6 +2,7 @@ import { compareDecimal } from "@margaya/apps";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BookOpenCheck,
+  Box,
   ClipboardCheck,
   Factory,
   History,
@@ -25,6 +26,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { OperationSkillPanel } from "@/components/people/operation-skills";
+import { PrintLabelButton } from "@/components/printing/print-label-button";
 import { FloorDocuments } from "@/components/quality/documents/documents-in-force";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
@@ -33,7 +35,10 @@ import { Label } from "@/components/ui/label";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type { FloorOperation } from "@/fetchers/production/floor";
 import { useOperationActions } from "@/hooks/mutations/production/use-floor-mutations";
-import { useFloorOperation } from "@/hooks/queries/production/use-floor";
+import {
+  useFloorOperation,
+  useOperationModels,
+} from "@/hooks/queries/production/use-floor";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
@@ -44,6 +49,7 @@ import { OperationInstruction } from "./instruction-player";
 import { OperationControls } from "./operation-controls";
 import { OperationDetails, OperationReports } from "./operation-details";
 import { OperationExtrasPanel } from "./operation-extras";
+import { OperationModel } from "./operation-model";
 import {
   OPERATION_RECORD,
   OperationSteps,
@@ -163,6 +169,9 @@ export function OperationScreen({
     operation.parameters.length > 0 ||
     operation.documents.length > 0;
   const stepsOpen = openStepCount(operation.steps);
+  // The part in 3D, when its item has a model the caller may open.
+  const models = useOperationModels(workspaceId, operation.id);
+  const modelFiles = models.data?.files ?? [];
   const tab = (
     value: string,
     label: string,
@@ -200,6 +209,10 @@ export function OperationScreen({
         ]
       : []),
     tab("material", t("production:floor.tabs.material"), Package),
+    // After Material: the viewer is heavy, so it never opens by default.
+    ...(modelFiles.length > 0
+      ? [tab("model", t("production:floor.tabs.model"), Box)]
+      : []),
     tab("reports", t("production:floor.tabs.reports"), History),
     tab("files", t("production:floor.tabs.files"), Paperclip),
     tab("notes", t("production:floor.tabs.notes"), StickyNote),
@@ -237,6 +250,13 @@ export function OperationScreen({
               order.dueDate && <DueText key="due" order={order} />,
             ]}
           />
+          {!onDevice && (
+            <OperationLabels
+              workspaceId={workspaceId}
+              operation={operation}
+              lotId={lotId}
+            />
+          )}
         </div>
         <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0">
@@ -331,6 +351,7 @@ export function OperationScreen({
             posting={posting}
           />
         )}
+        {current === "model" && <OperationModel files={modelFiles} />}
         {current === "files" && (
           <OperationFiles
             workspaceId={workspaceId}
@@ -396,6 +417,49 @@ function OperationFiles({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * The labels of what this operation makes, printed at its work center: the
+ * chosen unit's, else every unit's, else the item's.
+ */
+function OperationLabels({
+  workspaceId,
+  operation,
+  lotId,
+}: {
+  workspaceId: string;
+  operation: FloorOperation;
+  lotId: string | null;
+}) {
+  const { t } = useTranslation();
+  const tracked =
+    operation.itemTracking === "serial" || operation.itemTracking === "batch";
+  const units = operation.units
+    .filter(({ status }) => status !== "scrapped")
+    .map((unit) => unit.lotId);
+  const recordIds = !tracked ? [operation.item.id] : lotId ? [lotId] : units;
+  return (
+    <PrintLabelButton
+      workspaceId={workspaceId}
+      kind={
+        !tracked
+          ? "item"
+          : operation.itemTracking === "serial"
+            ? "serial"
+            : "lot"
+      }
+      recordIds={recordIds}
+      fileName={`${operation.order.number}-labels`}
+      workCenterId={operation.workCenter?.id}
+      label={
+        recordIds.length > 1
+          ? t("printing:print.unitLabels", { count: recordIds.length })
+          : undefined
+      }
+      className="ms-auto"
+    />
   );
 }
 

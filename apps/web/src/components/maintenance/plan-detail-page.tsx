@@ -280,6 +280,19 @@ function PlanView({
                   ? formatDay(plan.nextDueDate, i18n.language)
                   : t("maintenance:plans.paused")}
               </PropertyRow>
+              {plan.usage && (
+                <PropertyRow label={t("maintenance:planForm.usage.label")}>
+                  {plan.usage.meter === "run_hours"
+                    ? t("maintenance:plans.usageHours", {
+                        used: plan.usage.used,
+                        every: plan.usage.every,
+                      })
+                    : t("maintenance:plans.usagePieces", {
+                        used: plan.usage.used,
+                        every: plan.usage.every,
+                      })}
+                </PropertyRow>
+              )}
               <PropertyRow label={t("maintenance:planForm.assignee")}>
                 {plan.assigneeName ?? t("maintenance:orders.unassigned")}
               </PropertyRow>

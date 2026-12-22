@@ -10,6 +10,7 @@ import {
 } from "../database/schema";
 import { machineNowSchema } from "../machine-signal/response";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { recordFileSchema } from "../record-file/response";
 import { postingProblemSchema } from "../utils/posting";
 
 // No cost, rate or price in any answer here.
@@ -106,6 +107,13 @@ export const mineSchema = z
     todaySeconds: z.number().openapi({
       description: "The caller's production time today, running timers too.",
     }),
+    stationToday: z
+      .object({ id: z.string(), name: z.string() })
+      .nullable()
+      .openapi({
+        description:
+          "The work center the staffing plan puts the caller at today; null when unplanned.",
+      }),
     serverTime,
   })
   .openapi("FloorMyWork");
@@ -387,6 +395,10 @@ export const travelerSchema = z
       quantity: quantity.openapi({ description: "Pieces it stands for." }),
     }),
     unitStatus: z.enum(WORK_ORDER_UNIT_STATUSES),
+    inStock: z.boolean().nullable().openapi({
+      description:
+        "Whether the unit is in stock. Null unless the caller holds stock:adjust and Inventory is on; always null on a shared device.",
+    }),
     position: z.number(),
     unitCount: z.number(),
     order: z.object({
@@ -436,6 +448,18 @@ export const travelerSchema = z
         }),
       )
       .openapi({ description: "Tracked parts that went into it." }),
+    builtInto: z
+      .array(
+        z.object({
+          lotId: z.string(),
+          number: z.string(),
+          item: z.object({ number: z.string(), name: z.string() }),
+        }),
+      )
+      .openapi({
+        description:
+          "The units it went into, one step forward (at most 10), of orders the caller can see.",
+      }),
   })
   .openapi("UnitTraveler");
 
@@ -453,3 +477,7 @@ export const floorScanSchema = z
   .openapi("FloorScan");
 
 export type FloorCard = z.input<typeof floorCardSchema>;
+
+export const operationModelsSchema = z
+  .object({ files: z.array(recordFileSchema) })
+  .openapi("FloorOperationModels");

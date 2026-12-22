@@ -29,7 +29,13 @@ export type OutboxKind =
   | "service.work"
   | "service.part"
   | "service.time"
-  | "service.complete";
+  | "service.complete"
+  | "stock.issue"
+  | "stock.return"
+  | "stock.move"
+  | "stock.count"
+  | "stock.pick"
+  | "stock.receipt";
 
 export type OutboxError = {
   /** The server's HTTP status; null when the request never got an answer. */

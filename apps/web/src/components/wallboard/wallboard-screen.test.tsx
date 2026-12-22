@@ -303,6 +303,66 @@ describe("WallboardScreen", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows the maintenance scoreboard, what needs someone said in words", () => {
+    setScreen({
+      data: {
+        ...DATA,
+        slides: [
+          {
+            index: 0,
+            source: "maintenance",
+            name: null,
+            layout: "scoreboard",
+            dwellSeconds: 10,
+          },
+        ],
+      },
+    });
+    m.content = {
+      ...content(0),
+      layout: "scoreboard",
+      groups: [],
+      scoreboard: {
+        hiddenCount: 1,
+        workCenters: [
+          {
+            name: "Press",
+            down: true,
+            overdue: 2,
+            dueToday: 1,
+            dueSoon: 0,
+            unplanned: 3,
+            lastCompletedAt: null,
+            state: "alert",
+          },
+          {
+            name: "Saw",
+            down: false,
+            overdue: 0,
+            dueToday: 0,
+            dueSoon: 4,
+            unplanned: 0,
+            lastCompletedAt: "2026-12-01T10:00:00.000Z",
+            state: "good",
+          },
+        ],
+      },
+    } as unknown as WallboardSlideContent;
+    render(<WallboardScreen token="t" />);
+    expect(
+      screen.getByText(/wallboard:screen\.scoreboard\.title/),
+    ).toBeInTheDocument();
+    const press = screen.getByText("Press").closest("li") as HTMLElement;
+    expect(press).toHaveTextContent("wallboard:screen.scoreboard.down");
+    expect(press).toHaveTextContent("wallboard:screen.scoreboard.neverDone");
+    const saw = screen.getByText("Saw").closest("li") as HTMLElement;
+    expect(saw).toHaveTextContent("wallboard:screen.scoreboard.ok");
+    expect(saw).toHaveTextContent("wallboard:screen.scoreboard.lastDone");
+    expect(
+      screen.getByText('wallboard:screen.scoreboard.moreCenters {"count":1}'),
+    ).toBeInTheDocument();
+  });
+
   it("counts next rows the card has no room for in its more figure", () => {
     const card = {
       order: "WO-7",

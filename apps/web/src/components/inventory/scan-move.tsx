@@ -7,7 +7,7 @@ import {
 } from "@/components/app-record/preflight-dialog";
 import { Button } from "@/components/ui/button";
 import type { FloorBin, FloorItem } from "@/fetchers/inventory/counts";
-import { useMoveStock } from "@/hooks/mutations/inventory/use-count-mutations";
+import { useMoveStockOrQueue } from "@/hooks/mutations/inventory/use-count-mutations";
 import {
   useFloorBin,
   useFloorItem,
@@ -70,7 +70,7 @@ export function ScanMove({
   const id = useId();
   const format = useFormatQuantity();
   const problemText = useCountProblemText();
-  const move = useMoveStock(workspaceId);
+  const move = useMoveStockOrQueue(workspaceId);
   const preflight = usePreflight();
   const submission = useSubmissionKey();
   const [from, setFrom] = useState<MovePlace | null>(start.from ?? null);
@@ -227,27 +227,33 @@ export function ScanMove({
     const idempotencyKey = submission.keyFor(JSON.stringify(what));
     preflight
       .run(async (acknowledgedWarnings) => {
-        const result = await move.mutateAsync({
+        const where = {
+          quantity: format(moving, item.unit),
+          item: item.name,
+          from: nameOf(from),
+          to: nameOf(to),
+        };
+        const sent = await move.mutateAsync({
           ...what,
           acknowledgedWarnings,
           idempotencyKey,
+          summary: t("inventory:scan.move.queued", where),
         });
         submission.settle();
         navigator.vibrate?.(60);
         setNotice({
           tone: "success",
-          text: t("inventory:scan.move.done", {
-            quantity: format(moving, item.unit),
-            item: item.name,
-            from: nameOf(from),
-            to: nameOf(to),
-            number: result.number,
-          }),
+          text: sent.queued
+            ? `${t("inventory:scan.move.queued", where)} ${t("inventory:savedOnDevice")}`
+            : t("inventory:scan.move.done", {
+                ...where,
+                number: sent.data.number,
+              }),
         });
         // The next one usually leaves the same place.
         clearItem();
         setTo(null);
-        return result;
+        return sent;
       })
       .catch((caught: unknown) => {
         submission.settle(caught);

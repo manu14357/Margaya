@@ -30,6 +30,7 @@ import {
   readViewFilters,
 } from "../view/normalize";
 import type { ViewDisplay, ViewDisplayProperties } from "../view/types";
+import { canShowMaintenance, maintenanceSlide } from "./maintenance-slide";
 import { canShowSchedule, scheduleSlide } from "./schedule-slide";
 import { tileStatus, tileValues } from "./tiles";
 import { hashWallboardToken, isWallboardTokenShape } from "./token";
@@ -238,15 +239,22 @@ async function availableSlides(
 ): Promise<AvailableSlide[]> {
   const { slides, workspaceId } = screen.wallboard;
   const owner = { workspaceId, ownerId: screen.ownerId };
-  const [views, centers, schedule] = await Promise.all([
+  const [views, centers, schedule, maintenance] = await Promise.all([
     slideViews(screen),
     slideWorkCenters(slides, owner),
     canShowSchedule(slides, owner),
+    canShowMaintenance(slides, {
+      ...owner,
+      projectId: screen.wallboard.projectId,
+    }),
   ]);
   return slides.flatMap((slide, index): AvailableSlide[] => {
     if (slide.source === "board") return [{ index, slide, view: null }];
     if (slide.source === "schedule") {
       return schedule ? [{ index, slide, view: null }] : [];
+    }
+    if (slide.source === "maintenance") {
+      return maintenance ? [{ index, slide, view: null }] : [];
     }
     if (slide.source === "work_center") {
       const workCenter = centers.get(slide.workCenterId ?? "");
@@ -295,7 +303,9 @@ export async function getScreen(screen: ResolvedScreen) {
             ? ("queue" as const)
             : slide.source === "schedule"
               ? ("schedule" as const)
-              : layoutOf(view),
+              : slide.source === "maintenance"
+                ? ("scoreboard" as const)
+                : layoutOf(view),
           dwellSeconds: slide.dwellSeconds,
         })),
         tiles: tiles.map((tile) => {
@@ -509,6 +519,23 @@ export async function getScreenSlide(screen: ResolvedScreen, index: number) {
           columns: [],
           groups: [],
           queue,
+        };
+      }
+      if (found.slide.source === "maintenance") {
+        const { total, scoreboard } = await maintenanceSlide({
+          ...wallboard,
+          ownerId: screen.ownerId,
+        });
+        return {
+          index,
+          name: null,
+          layout: "scoreboard" as const,
+          groupBy: null,
+          today: zonedDay(new Date(), screen.timeZone),
+          totalCount: total,
+          columns: [],
+          groups: [],
+          scoreboard,
         };
       }
       if (found.slide.source === "schedule") {

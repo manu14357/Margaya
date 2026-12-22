@@ -58,6 +58,19 @@ export const orderStatusSchema = z.enum(ORDER_STATUSES).openapi({
 });
 export const planFrequencySchema = z.enum(PLAN_FREQUENCIES);
 
+export const planUsageSchema = z
+  .object({
+    meter: z.enum(["run_hours", "pieces"]).openapi({
+      description:
+        "run_hours: running time of the work center's machine, from machine signals. pieces: good and scrapped pieces reported at the work center.",
+    }),
+    every: z.number().int().min(1).max(1_000_000),
+  })
+  .openapi("MaintenancePlanUsage", {
+    description:
+      "Next to the calendar: an order once this much was used since the plan's last order, whichever comes first. Needs the plan's work center, or an asset on one. Null turns it off.",
+  });
+
 // --- work centers -----------------------------------------------------------
 
 const workCenterFields = {
@@ -262,6 +275,7 @@ const planFields = {
     description:
       "The first occurrence, today or later; left out, one interval from today.",
   }),
+  usage: planUsageSchema.nullable().optional(),
 };
 
 export const createPlanBody = z

@@ -459,6 +459,11 @@ function afterSynced(item: OutboxItem, data: unknown) {
       queryKey: ["production", item.workspaceId],
     });
   }
+  if (item.kind.startsWith("stock.")) {
+    for (const area of ["inventory", "production", "lots", "purchasing"]) {
+      void client.invalidateQueries({ queryKey: [area, item.workspaceId] });
+    }
+  }
   if (item.kind === "task.create" && item.payload.parentId) {
     void client.invalidateQueries({ queryKey: ["task-relations"] });
   }

@@ -13,7 +13,7 @@ import {
   moveStock,
   type PostCountInput,
   postCount,
-  recordCountEntry,
+  type recordCountEntry,
   removeCountLine,
   reopenCount,
   type StockCount,
@@ -25,6 +25,7 @@ import {
 } from "@/fetchers/inventory/counts";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { countKeys } from "@/hooks/queries/inventory/use-counts";
+import { sendStockOrQueue } from "@/lib/offline-tasks/stock";
 import { saveFile } from "@/lib/save-file";
 
 // A write answers with the count, which goes straight into the cache; the
@@ -121,13 +122,29 @@ export function useCountActions(workspaceId: string, countId: string) {
   };
 }
 
+/**
+ * A count result. Without a connection it waits on this device and is sent
+ * once the server can be reached (data is null meanwhile).
+ */
 export function useRecordCountEntry(workspaceId: string, countId: string) {
   const refresh = useRefresh(workspaceId);
   return useMutation({
-    mutationFn: (input: CountEntryInput) =>
-      recordCountEntry(workspaceId, countId, input),
-    onSuccess: () => {
-      void refresh();
+    networkMode: "always",
+    mutationFn: ({
+      summary,
+      ...input
+    }: CountEntryInput & { summary: string }) =>
+      sendStockOrQueue<
+        "stock.count",
+        Awaited<ReturnType<typeof recordCountEntry>>
+      >({
+        kind: "stock.count",
+        summary,
+        payload: { workspaceId, countId, input },
+        idempotencyKey: input.idempotencyKey,
+      }),
+    onSuccess: ({ queued }) => {
+      if (!queued) void refresh();
     },
   });
 }
@@ -170,6 +187,27 @@ export function useImportCount(workspaceId: string, countId: string) {
       importCount(workspaceId, countId, input),
     onSuccess: (report) => {
       if (report.committed) void refresh();
+    },
+  });
+}
+
+/**
+ * A move from the floor Scan page. Without a connection it waits on this
+ * device and is sent once the server can be reached (data is null meanwhile).
+ */
+export function useMoveStockOrQueue(workspaceId: string) {
+  const refresh = useRefresh(workspaceId);
+  return useMutation({
+    networkMode: "always",
+    mutationFn: ({ summary, ...input }: MoveStockInput & { summary: string }) =>
+      sendStockOrQueue<"stock.move", Awaited<ReturnType<typeof moveStock>>>({
+        kind: "stock.move",
+        summary,
+        payload: { workspaceId, input },
+        idempotencyKey: input.idempotencyKey,
+      }),
+    onSuccess: ({ queued }) => {
+      if (!queued) void refresh();
     },
   });
 }

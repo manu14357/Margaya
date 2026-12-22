@@ -100,6 +100,19 @@ describe("a work center slide", () => {
       { source: "schedule", dwellSeconds: 45 },
     ]);
   });
+
+  it("keeps the maintenance scoreboard's slide", () => {
+    const slides = [
+      { source: "maintenance" as const, viewId: null, dwellSeconds: 30 },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([
+      { target: "maintenance", dwellSeconds: "30" },
+    ]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "maintenance", dwellSeconds: 30 },
+    ]);
+  });
 });
 
 describe("parseNumber", () => {

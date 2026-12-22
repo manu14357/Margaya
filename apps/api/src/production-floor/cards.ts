@@ -21,6 +21,7 @@ import {
   processTable,
   projectTable,
   siteTable,
+  staffingAssignmentTable,
   taskTable,
   timeEntryTable,
   unitTable,
@@ -340,7 +341,7 @@ export async function myWork(reader: FloorReader) {
     if (id) last.set(id, Math.max(last.get(id) ?? 0, at.getTime()));
   }
   const named = [...new Set([...now, ...last.keys()])];
-  const [known, assigned, todaySeconds] = await Promise.all([
+  const [known, assigned, todaySeconds, stationToday] = await Promise.all([
     named.length > 0
       ? cardRows().where(
           and(visibleOrder(reader), inArray(operations.id, named)),
@@ -358,6 +359,7 @@ export async function myWork(reader: FloorReader) {
       .orderBy(...QUEUE_ORDER)
       .limit(100),
     secondsToday(reader),
+    stationOfToday(reader),
   ]);
   const lastAt = (row: CardRow) => last.get(row.operation.id) ?? 0;
   const runs = known.filter(({ operation }) => now.has(operation.id));
@@ -378,8 +380,37 @@ export async function myWork(reader: FloorReader) {
     assigned: assignedCards,
     recent: recentCards,
     todaySeconds,
+    stationToday,
     serverTime: new Date(),
   };
+}
+
+/**
+ * Where the staffing plan puts the caller today: the first place when there
+ * are several, as the floor schedule reads it. Null when unplanned.
+ */
+async function stationOfToday(
+  reader: FloorReader,
+): Promise<{ id: string; name: string } | null> {
+  const today = await workspaceToday(reader.workspaceId);
+  const [row] = await db
+    .select({ id: workCenterTable.id, name: workCenterTable.name })
+    .from(staffingAssignmentTable)
+    .innerJoin(
+      workCenterTable,
+      eq(workCenterTable.id, staffingAssignmentTable.workCenterId),
+    )
+    .where(
+      and(
+        eq(staffingAssignmentTable.workspaceId, reader.workspaceId),
+        eq(staffingAssignmentTable.userId, reader.userId),
+        eq(staffingAssignmentTable.day, today),
+        eq(workCenterTable.active, true),
+      ),
+    )
+    .orderBy(staffingAssignmentTable.createdAt, staffingAssignmentTable.id)
+    .limit(1);
+  return row ?? null;
 }
 
 /** Seconds of these entries with their corrections, up to now while one runs. */

@@ -101,7 +101,10 @@ async function openModel(c: Context, id: string): Promise<ModelSource> {
     // The permission checks below read it from the request.
     c.set("workspaceId", model.workspaceId);
     if (file) {
-      await openableFile(c, model.workspaceId, file.id);
+      // A floor model is only looked at: nothing made again from it.
+      await openableFile(c, model.workspaceId, file.id, {
+        floorModel: c.req.method === "GET" ? "view" : undefined,
+      });
       return {
         model,
         file: {

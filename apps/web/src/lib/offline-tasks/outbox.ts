@@ -89,12 +89,28 @@ export type Failure =
 
 const STILL_PROCESSING = /still being processed/i;
 
+/** A JSON refusal's own sentence (a stock conflict names who and what). */
+function jsonMessage(body: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const message =
+      parsed && typeof parsed === "object"
+        ? (parsed as { message?: unknown }).message
+        : null;
+    return typeof message === "string" && message.trim()
+      ? message.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function messageOf(error: HttpError) {
   // A posting names its problems as data; their sentences are the reason.
   const problems = readPreflight(error)?.problems;
   const text = problems
     ? problems.map((problem) => problem.message).join(" ")
-    : error.message.trim();
+    : (jsonMessage(error.message) ?? error.message.trim());
   return text.length > 500 ? `${text.slice(0, 500)}…` : text;
 }
 
@@ -144,9 +160,14 @@ export function chainKeys(
   else if (item.kind !== "attachment.upload" && item.taskId) {
     keys.push(`task:${item.taskId}`);
   }
-  const { runId, operationId } = item.payload;
+  const { runId, operationId, workspaceId } = item.payload;
   if (typeof runId === "string") keys.push(`run:${runId}`);
   if (typeof operationId === "string") keys.push(`operation:${operationId}`);
+  // Stock writes replay in the order they were made: a move out of a place
+  // may need the receipt into it, a return the issue before it.
+  if (item.kind.startsWith("stock.") && typeof workspaceId === "string") {
+    keys.push(`stock:${workspaceId}`);
+  }
   return keys;
 }
 

@@ -9,6 +9,8 @@ import {
   itemTable,
   registerItemTable,
   siteTable,
+  taskItemTable,
+  taskTable,
   unitTable,
   workspaceAppTable,
   workspaceTable,
@@ -232,6 +234,9 @@ const SCAN_PAGE_ROUTES = [
   "GET /counts/:countId/lines",
   "POST /counts/:countId/entries",
   "POST /moves",
+  "GET /picking-lists",
+  "GET /picking-lists/:documentId",
+  "PUT /picking-lists/:documentId/lines/:lineId",
 ];
 
 describe("stock on a shared device", () => {
@@ -313,6 +318,119 @@ describe("stock on a shared device", () => {
       .from(inventoryLedgerTable)
       .where(eq(inventoryLedgerTable.itemId, itemId));
     expect(rows.map((row) => Number(row.quantity)).sort()).toEqual([-2, 10, 2]);
+  });
+
+  it("picks a list line by line as the person, and only picks", async () => {
+    const { project, columns } = await createProjectFixture({ workspaceId });
+    const [task] = await db
+      .insert(taskTable)
+      .values({
+        projectId: project.id,
+        title: "Assemble frame",
+        status: "to-do",
+        columnId: columns.todo.id,
+        priority: "medium",
+        number: 1,
+        position: 1,
+      })
+      .returning();
+    await db
+      .insert(taskItemTable)
+      .values({ taskId: task?.id ?? "", itemId, workspaceId, quantity: "3" });
+    const base = `/api/inventory/${workspaceId}`;
+    const made = await request(ownerCookie, "POST", `${base}/picking-lists`, {
+      taskId: task?.id,
+      toBinId: binB,
+      assigneeId: ownerId,
+    });
+    expect(made.status).toBe(201);
+    const { documentId } = (await made.json()) as Json;
+    // A blind count covers the site: the device learns no quantity held.
+    await openCount();
+    const device = await unlockedDevice();
+
+    const mine = await request(
+      device,
+      "GET",
+      `${base}/picking-lists?assignee=me`,
+    );
+    expect(mine.status).toBe(200);
+    expect(((await mine.json()) as Json).lists).toMatchObject([
+      { id: documentId, toPick: 1 },
+    ]);
+    const read = await request(
+      device,
+      "GET",
+      `${base}/picking-lists/${documentId}`,
+    );
+    expect(read.status).toBe(200);
+    const readText = await read.text();
+    expect(readText).not.toMatch(/"onHand":"/);
+    const list = JSON.parse(readText) as Json;
+    expect(list.purpose).toBe("picking");
+    for (const action of ["edit", "delete", "post", "finish", "undo_line"]) {
+      expect(list.allowedActions).not.toContain(action);
+    }
+    const lineId = list.lines[0].id as string;
+    const path = `${base}/picking-lists/${documentId}/lines/${lineId}`;
+
+    // Taken from an empty place: refused without saying what it holds.
+    const empty = await request(device, "PUT", path, {
+      result: "picked",
+      fromBinId: await bin("C"),
+    });
+    expect(empty.status).toBe(422);
+    const refusal = (await empty.json()) as Json;
+    expect(refusal.problems[0]).toMatchObject({
+      code: "negative_stock",
+      values: { onHand: null },
+    });
+    expect(refusal.problems[0].message).not.toContain("on hand");
+
+    const pick = { result: "picked", idempotencyKey: `outbox-${randomUUID()}` };
+    const picked = await request(device, "PUT", path, pick);
+    expect(picked.status).toBe(200);
+    const pickedText = await picked.text();
+    expect(pickedText).not.toMatch(/"onHand":"/);
+    expect((JSON.parse(pickedText) as Json).status).toBe("posted");
+    // Sent again after a lost answer: nothing more moves.
+    expect((await request(device, "PUT", path, pick)).status).toBe(200);
+    const rows = await db
+      .select({ quantity: inventoryLedgerTable.quantity })
+      .from(inventoryLedgerTable)
+      .where(eq(inventoryLedgerTable.itemId, itemId));
+    expect(rows.map((row) => Number(row.quantity)).sort()).toEqual([-3, 10, 3]);
+
+    // Making, giving away and closing lists stay the office's, and the
+    // picking route opens no other stock document.
+    const moved = await request(ownerCookie, "POST", `${base}/moves`, {
+      itemId,
+      siteId,
+      fromBinId: binB,
+      toBinId: binA,
+      quantity: "1",
+    });
+    const { id: other } = (await moved.json()) as Json;
+    expect(
+      (await request(device, "GET", `${base}/picking-lists/${other}`)).status,
+    ).toBe(404);
+    expect(
+      (
+        await request(device, "PUT", `${base}/picking-lists/${other}/lines/x`, {
+          result: "no_stock",
+        })
+      ).status,
+    ).toBe(404);
+    for (const [method, url, body] of [
+      ["POST", "/picking-lists", { taskId: task?.id, toBinId: binB }],
+      ["PATCH", `/picking-lists/${documentId}`, { assigneeId: null }],
+      ["GET", `/documents/${documentId}`],
+      ["POST", `/documents/${documentId}/finish`, {}],
+      ["POST", `/documents/${documentId}/void`, {}],
+    ] as [string, string, Json?][]) {
+      const response = await request(device, method, `${base}${url}`, body);
+      expect([response.status, url]).toEqual([403, url]);
+    }
   });
 
   it("refuses every other stock and purchasing route", async () => {
@@ -423,6 +541,10 @@ describe("stock on a shared device", () => {
       ["GET", `/documents/${document}`],
       ["POST", `/documents/${document}/void`, {}],
       ["POST", "/adjustments", { ...move, quantity: "1" }],
+      // A list names no project: a device limited to projects picks none.
+      ["GET", "/picking-lists"],
+      ["GET", `/picking-lists/${document}`],
+      ["PUT", `/picking-lists/${document}/lines/x`, { result: "picked" }],
     ] as [string, string, Json?][]) {
       const response = await request(device, method, `${base}${path}`, body);
       expect([response.status, path]).toEqual([403, path]);

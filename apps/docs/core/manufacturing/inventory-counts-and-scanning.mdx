@@ -26,7 +26,7 @@ Starting writes down what Margaya expects in each place. You don't have to stop 
 Enter the number next to each place in the list, or scan a location and an item on the [Scan page](#the-scan-page). Filter the list by what is counted and what isn't.
 
 - **Add a found item** records something that wasn't on the list.
-- If a place already has a result, choose **Add to it** or **Replace it**.
+- If a place already has a result, choose **Add to it: N** or **Replace it: N**.
 - A place without a result is not counted. Enter `0` when the shelf is empty.
 
 <Screenshot src="inventory/count" alt="A stock count in progress with the places to count, the results entered so far and the Finish counting button" caption="A count in progress" />
@@ -77,8 +77,9 @@ The **Scan** page is made for a phone, a tablet or a hand scanner. Open it from 
 | **Look up** | Shows what is in a location, or where an item is | **View stock**, **Count stock** or **Move stock**. Without **View stock**, it shows where things are but no quantities |
 | **Move** | Moves an item to another location of the same site | **Move stock** |
 | **Count** | Enters results for a running count | **Count stock** |
+| **Pick** | Picks an open picking list line by line | **View stock** and **Move stock** |
 
-<Screenshot src="inventory/scan" alt="The Scan page on a phone with the Look up, Move and Count jobs and the contents of a scanned location" caption="The Scan page on a phone" />
+<Screenshot src="inventory/scan" alt="The Scan page on a phone with the Look up, Move, Count and Pick jobs, and a scanned shelf with the two items on it" caption="The Scan page on a phone" />
 
 ### Scan a code
 
@@ -92,9 +93,13 @@ The page reads location codes, item numbers and the QR codes on Margaya labels. 
 
 ### Move stock
 
-Scan the item, the place it comes from and the place it goes to, in any order. Enter the quantity, or tap **All of it**, and select **Move**. For a move to another site, use a [transfer](/core/manufacturing/inventory#transfers).
+Scan the item, the place it comes from and the place it goes to, in any order. Enter the quantity, or tap **All of it: N**, and select **Move**. For a move to another site, use a [transfer](/core/manufacturing/inventory#transfers).
 
 For an item with batches, scan the batch label, or choose the batch on the page. For an item with serial numbers, scan one number after the other from the same place, and move them all at once.
+
+### Fix a quantity
+
+People who may **Adjust stock** see **Adjust stock here** under a looked-up location and **Adjust this item** under an item. It opens the same adjustment as in Inventory, with the place or item filled in, so a wrong quantity found at the shelf can be fixed there. Where an approval policy covers adjustments, it goes for approval first. A shared device never offers it.
 
 ### Count on the floor
 
@@ -108,8 +113,20 @@ For an item with batches or serial numbers, scan the label of the batch or the p
 
 Starting, finishing and posting a count happen on the count's own page.
 
+### Pick a list
+
+1. Choose **Pick**. It shows the open [picking lists](/core/manufacturing/inventory#picking-lists) given to you; select **Everyone** to see all of them. Pick a list.
+2. The lines left to pick are in the order you walk them: by location, then by item. Scan a location, an item or a batch, or tap a line.
+3. Take what the line asks for and select **Picked all**. If there is less, select **Short** and enter what you found. If there is none, select **None here**.
+
+When you scan a location first, the line takes the stock from there. A scanned batch or serial number replaces the one the line named. Once every line moved, the list is done. Lines found short or not at all stay on the list, which someone finishes in Inventory; lines that never moved are dropped.
+
+### When the connection drops
+
+If the connection drops after you scanned, select **Move**, save the count or mark the picked line anyway. The page says **Saved on this device**, and the move, count result or picked line is sent when you're back online, in the order you made them. If the stock changed in the meantime, it waits in your offline changes for you to check. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention). A shared device keeps nothing offline, so there the move or count needs a connection.
+
 ## On a shared device
 
-On a [shared device](/core/manufacturing/shared-devices), Inventory has only the **Scan** page. People can look up and move stock and enter count results, as far as their role allows. Documents, adjustments, settings and the rest of a count need their own sign-in.
+On a [shared device](/core/manufacturing/shared-devices), Inventory has only the **Scan** page. People can look up and move stock, enter count results and pick picking lists, as far as their role allows. The device never shows what a location holds while picking. Documents, adjustments, settings and the rest of a count need their own sign-in.
 
-A device that is limited to some projects can still look up where an item is and move stock to another location, because stock doesn't belong to a project. It sees no quantities, and the page says **Quantities are not shown here. You can still see where things are and move them.** Counting stays off on such a device: a count's list is the stock of a whole site.
+A device that is limited to some projects can still look up where an item is and move stock to another location, because stock doesn't belong to a project. It sees no quantities, and the page says **Quantities are not shown here. You can still see where things are and move them.** Counting and picking stay off on such a device: a count's list is the stock of a whole site, and a picking list belongs to no project.
