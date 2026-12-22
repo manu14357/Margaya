@@ -116,6 +116,12 @@ describe("childrenSpill", () => {
     expect(childrenSpill(box(570, 808, [box(600, 808), box(0, 0)]))).toBe(0);
     expect(childrenSpill(null)).toBe(0);
   });
+
+  it("ignores the fixed focus guards an open menu puts beside its button", () => {
+    const guard = box(-1, 0);
+    guard.style.position = "fixed";
+    expect(childrenSpill(box(1220, 1290, [guard, box(1262, 1290)]))).toBe(0);
+  });
 });
 
 describe("truncatedText", () => {

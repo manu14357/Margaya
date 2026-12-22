@@ -94,6 +94,8 @@ function spill(element: HTMLElement | null) {
  * cluster that packs its children at the end (`justify-content: flex-end`)
  * spills over its start edge, which `scrollWidth` never counts: the actions
  * then slide under the command field instead of stepping the bar denser.
+ * Fixed children take no room: an open menu puts its focus guards beside its
+ * button, at the window's corner, and counting them left the bar tight.
  */
 export function childrenSpill(cluster: HTMLElement | null) {
   if (!cluster) return 0;
@@ -101,7 +103,8 @@ export function childrenSpill(cluster: HTMLElement | null) {
   let spilled = 0;
   for (const child of cluster.children) {
     const rect = child.getBoundingClientRect();
-    if (rect.width <= 0) continue;
+    if (rect.width <= 0 || getComputedStyle(child).position === "fixed")
+      continue;
     spilled = Math.max(spilled, box.left - rect.left, rect.right - box.right);
   }
   return Math.max(0, spilled);
