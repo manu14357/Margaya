@@ -10,7 +10,12 @@ import {
   type TestProject,
 } from "../../../helpers/task-data";
 import { uniqueName } from "../../../helpers/ui";
-import { expect, projectPath, workspaceSectionPath } from "./_support";
+import {
+  dragWindow,
+  expect,
+  projectPath,
+  workspaceSectionPath,
+} from "./_support";
 
 // The desktop app's window buttons against the app: minimize, maximize and
 // close drawn by the web app at the top right (Windows, Linux) and the macOS
@@ -476,12 +481,13 @@ test.describe("an element in full screen", () => {
       expectClear(result, platform, "whiteboard full screen");
       expect(result.dragPoints).toBeGreaterThan(60);
 
-      // The bar moves the window, a double-click maximizes, and its
-      // buttons work.
-      await page.mouse.click(400, height / 2);
+      // The bar moves the window, a double-click maximizes (and moves
+      // nothing), and its buttons work.
+      await dragWindow(page, 400, height / 2);
+      expect((await calls(page)).startDragging).toBe(1);
       await page.mouse.dblclick(400, height / 2);
       const after = await calls(page);
-      expect(after.startDragging).toBeGreaterThan(0);
+      expect(after.startDragging).toBe(1);
       expect(after.toggleMaximize).toBe(1);
       if (platform !== "macos") {
         await bar.getByRole("button", { name: "Minimize" }).click();

@@ -16,7 +16,7 @@ import {
 } from "../../../helpers/task-data";
 import { signInViaUI, uniqueName } from "../../../helpers/ui";
 import { SEED_USERS } from "../../../seed/data";
-import { expect, projectPath } from "./_support";
+import { expect, needsBoardStorage, projectPath } from "./_support";
 
 // Whiteboards in the browser: the project section, creating boards, drawing
 // every kind of element with the mouse, selection and transforms, undo, text
@@ -131,12 +131,23 @@ async function moreTool(page: Page, name: string) {
     .getByRole("toolbar", { name: "Tools" })
     .getByRole("button", { name: "More tools", exact: true })
     .click();
-  await page.getByRole("menuitem", { name, exact: true }).click();
+  // An item's name ends with its shortcut ("Sticky note S").
+  await page.getByRole("menuitem", { name: new RegExp(`^${name}`) }).click();
 }
 
-/** Picks a shape for the Shapes button from the shape library. */
-async function pickShape(page: Page, name: string) {
-  await tool(page, "Shape library").click();
+/**
+ * Picks a shape for the Shapes button from the shape library. A phone has no
+ * chevron: a second press of the shape tool opens the library.
+ */
+async function pickShape(page: Page, name: string, { phone = false } = {}) {
+  if (phone) {
+    const shape = tool(page, "Rounded rectangle");
+    await shape.click();
+    await expect(shape).toHaveAttribute("aria-pressed", "true");
+    await shape.click();
+  } else {
+    await tool(page, "Shape library").click();
+  }
   await page
     .getByRole("region", { name: "Basic" })
     .getByRole("button", { name, exact: true })
@@ -158,9 +169,19 @@ async function drag(
   await page.mouse.up();
 }
 
-/** Types into the text editor the board opens for a new or edited element. */
-async function typeText(page: Page, text: string, { replace = false } = {}) {
-  const editor = page.getByRole("textbox", { name: "Text", exact: true });
+/**
+ * Types into the text editor the board opens for a new or edited element:
+ * the formatted one for free text, a plain one for sticky notes and labels.
+ */
+async function typeText(
+  page: Page,
+  text: string,
+  { replace = false, formatted = false } = {},
+) {
+  const editor = page.getByRole("textbox", {
+    name: formatted ? "Formatted text" : "Text",
+    exact: true,
+  });
   await expect(editor).toBeFocused();
   if (replace) await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type(text);
@@ -227,6 +248,9 @@ test("the Whiteboards section lists boards and creates them blank or from a temp
   page,
   api,
 }) => {
+  // Wide enough for every section's tab; in a narrower window the last ones
+  // wait in "More" (header-layout.spec.ts).
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(projectPath(project.id, "board"));
   await page
     .getByRole("navigation", { name: "Project sections" })
@@ -290,7 +314,7 @@ test("draw every kind of element, select, move, resize, undo, edit text and colo
   await drag(page, at(440, 170), at(720, 170));
   await tool(page, "Text").click();
   await page.mouse.click(...at(350, 300));
-  await typeText(page, "Hello board");
+  await typeText(page, "Hello board", { formatted: true });
   await moreTool(page, "Sticky note");
   await page.mouse.click(...at(700, 360));
   await typeText(page, "Sticky idea");
@@ -458,7 +482,7 @@ test("two people see each other's cursor and edits live", async ({
   // And the owner's edit reaches the member.
   await tool(page, "Text").click();
   await page.mouse.click(...owner.at(400, 450));
-  await typeText(page, "Reply from Olivia");
+  await typeText(page, "Reply from Olivia", { formatted: true });
   await expectOnBoard(memberPage, "Reply from Olivia");
   expect(memberProblems).toEqual([]);
 });
@@ -632,10 +656,13 @@ test("insert an image, crop it, and the crop survives a reload", async ({
   api,
 }) => {
   const board = await createBoard(api);
+  await needsBoardStorage(api, board.id);
   const { box } = await openBoard(page, board.id);
+  await tool(page, "Media").click();
+  const dialog = page.getByRole("dialog", { name: "Add media" });
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    tool(page, "Media").click(),
+    dialog.getByRole("button", { name: "Image", exact: true }).click(),
   ]);
   await chooser.setFiles({
     name: "green.png",
@@ -796,7 +823,7 @@ test("the History sheet lists what happened to the board", async ({
   );
   await openBoard(page, board.id);
   await page.getByRole("button", { name: "More board options" }).click();
-  await page.getByRole("menuitem", { name: "History" }).click();
+  await page.getByRole("menuitem", { name: "History", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Board history" });
   await expect(sheet).toBeVisible();
   const entries = sheet.getByRole("list", { name: "Board history" });
@@ -1068,8 +1095,7 @@ test("the toolbar works on a 390px phone", async ({ pageAs, api }) => {
   expect(bar?.width ?? 0).toBeLessThanOrEqual(390);
   expect((bar?.x ?? -1) >= 0).toBe(true);
 
-  // On a phone the shape button opens the library.
-  await pickShape(phone, "Rectangle");
+  await pickShape(phone, "Rectangle", { phone: true });
   await drag(phone, at(box.width / 2 - 60, 200), at(box.width / 2 + 60, 300));
   await expect
     .poll(

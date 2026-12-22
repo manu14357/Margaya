@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { test } from "../../../fixtures";
 import { loadSeedManifest } from "../../../helpers/auth";
 import { projectBoardPath } from "../../../helpers/ui";
-import { expect } from "./_support";
+import { dragWindow, expect } from "./_support";
 
 // The top of a side panel (SheetHeaderBar), on the task panel. In the
 // desktop app's frameless window a side panel runs the full height: row 1
@@ -221,7 +221,7 @@ for (const platform of ["windows", "linux", "macos"] as const) {
           if (last === undefined) throw new Error("empty identity");
           return { x: (last + end) / 2, y: 24 };
         });
-      await page.mouse.click(point.x, point.y);
+      await dragWindow(page, point.x, point.y);
       expect(
         await page.evaluate(
           () =>

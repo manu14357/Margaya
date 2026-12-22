@@ -1,5 +1,5 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
-import { expect as baseExpect } from "../../../fixtures";
+import { expect as baseExpect, test } from "../../../fixtures";
 import { eventually } from "../../../helpers/api-kit";
 import { loadSeedManifest } from "../../../helpers/auth";
 import { readJson } from "../../../helpers/http";
@@ -26,6 +26,22 @@ export function workspaceSectionPath(section: string): string {
   return `/dashboard/workspace/${workspaceId()}/${section}`;
 }
 
+/**
+ * Drags the desktop window from a point, as a person does: the title bar
+ * hands the window to the system on the first real move of a held press, not
+ * on the press itself, so a double-click still maximizes.
+ */
+export async function dragWindow(
+  page: Page,
+  x: number,
+  y: number,
+): Promise<void> {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 12, y + 4, { steps: 3 });
+  await page.mouse.up();
+}
+
 export async function setFeatures(
   api: APIRequestContext,
   projectId: string,
@@ -34,6 +50,24 @@ export async function setFeatures(
   await readJson(
     await api.patch(`/api/project/${projectId}/features`, { data: features }),
     "update project features",
+  );
+}
+
+/**
+ * Skips a test that uploads to a board when the API has no file storage. The
+ * API this suite starts has none (helpers/env.ts), so these tests run only
+ * against an API started with storage on the suite's port.
+ */
+export async function needsBoardStorage(
+  api: APIRequestContext,
+  boardId: string,
+): Promise<void> {
+  const upload = await api.post(`/api/whiteboard/${boardId}/assets`, {
+    data: { filename: "probe.png", contentType: "image/png", size: 70 },
+  });
+  test.skip(
+    upload.status() === 503,
+    "Needs file storage; the e2e API answers 503 without it.",
   );
 }
 

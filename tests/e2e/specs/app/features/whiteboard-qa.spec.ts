@@ -12,7 +12,7 @@ import {
 } from "../../../helpers/task-data";
 import { uniqueName } from "../../../helpers/ui";
 import { solidPng } from "../core/_support";
-import { expect, projectPath } from "./_support";
+import { expect, needsBoardStorage, projectPath } from "./_support";
 
 // Whiteboard fixes found in exploratory testing: text boxes that fit a new
 // font, input methods, the text field that must not scroll, the Style panel
@@ -98,7 +98,8 @@ async function moreTool(page: Page, name: string) {
     .getByRole("toolbar", { name: "Tools" })
     .getByRole("button", { name: "More tools", exact: true })
     .click();
-  await page.getByRole("menuitem", { name, exact: true }).click();
+  // An item's name ends with its shortcut ("Sticky note S").
+  await page.getByRole("menuitem", { name: new RegExp(`^${name}`) }).click();
 }
 
 function stylePanel(page: Page): Locator {
@@ -106,14 +107,20 @@ function stylePanel(page: Page): Locator {
 }
 
 async function selectAll(page: Page) {
-  await page.getByRole("application", { name: "Whiteboard canvas" }).focus();
-  await page.keyboard.press("ControlOrMeta+a");
+  // On a board still loading its elements there is nothing to select yet.
+  await expect(async () => {
+    await page.getByRole("application", { name: "Whiteboard canvas" }).focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(stylePanel(page)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 function watchConsole(page: Page): string[] {
   const problems: string[] = [];
   page.on("console", (message) => {
     const text = message.text();
+    // The dev server's sockets close on the strict-mode remount.
+    if (/WebSocket is closed before the connection/.test(text)) return;
     if (/willReadFrequently/.test(text)) return;
     if (message.type() === "error" || message.type() === "warning") {
       problems.push(`[${message.type()}] ${text}`);
@@ -157,12 +164,20 @@ async function dropFile(
   );
 }
 
-/** An image uploaded to the board through the toolbar's Image button. */
-async function addImage(page: Page, api: APIRequestContext, boardId: string) {
+/** Opens the file picker for an image from the toolbar's Media button. */
+async function pickMediaImage(page: Page) {
+  await tool(page, "Media").click();
+  const dialog = page.getByRole("dialog", { name: "Add media" });
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    tool(page, "Media").click(),
+    dialog.getByRole("button", { name: "Image", exact: true }).click(),
   ]);
+  return chooser;
+}
+
+/** An image uploaded to the board through the toolbar's Media button. */
+async function addImage(page: Page, api: APIRequestContext, boardId: string) {
+  const chooser = await pickMediaImage(page);
   await chooser.setFiles({
     name: "square.png",
     mimeType: "image/png",
@@ -221,40 +236,47 @@ test("a new font size or font refits a text box to its words", async ({
   expect(after.height).toBe(50);
 });
 
-test("Escape that cancels an input method's composition keeps the text editor open", async ({
-  page,
-  api,
-  context,
-}) => {
-  const board = await createBoard(api);
-  const { box } = await openBoard(page, board.id);
-  await tool(page, "Text").click();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  const editor = page.getByRole("textbox", { name: "Text", exact: true });
-  await expect(editor).toBeFocused();
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("Input.imeSetComposition", {
-    text: "にほんご",
-    selectionStart: 4,
-    selectionEnd: 4,
+// Free text is written in the formatted editor, a sticky note in the plain one.
+for (const { kind, name } of [
+  { kind: "free text", name: "Formatted text" },
+  { kind: "a sticky note", name: "Text" },
+]) {
+  test(`Escape that cancels an input method's composition keeps the text editor open (${kind})`, async ({
+    page,
+    api,
+    context,
+  }) => {
+    const board = await createBoard(api);
+    const { box } = await openBoard(page, board.id);
+    if (kind === "free text") await tool(page, "Text").click();
+    else await moreTool(page, "Sticky note");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const editor = page.getByRole("textbox", { name, exact: true });
+    await expect(editor).toBeFocused();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.imeSetComposition", {
+      text: "にほんご",
+      selectionStart: 4,
+      selectionEnd: 4,
+    });
+    // The key an input method reports while it composes.
+    await cdp.send("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: "Escape",
+      code: "Escape",
+      windowsVirtualKeyCode: 229,
+      nativeVirtualKeyCode: 229,
+    });
+    await expect(editor).toBeVisible();
+    await cdp.send("Input.insertText", { text: "日本語" });
+    await page.keyboard.insertText(" हिंदी 😀");
+    await page.keyboard.press("Escape");
+    await expect(editor).toBeHidden();
+    await expect
+      .poll(async () => (await content(api, board.id))[0]?.text)
+      .toBe("日本語 हिंदी 😀");
   });
-  // The key an input method reports while it composes.
-  await cdp.send("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    key: "Escape",
-    code: "Escape",
-    windowsVirtualKeyCode: 229,
-    nativeVirtualKeyCode: 229,
-  });
-  await expect(editor).toBeVisible();
-  await cdp.send("Input.insertText", { text: "日本語" });
-  await page.keyboard.insertText(" हिंदी 😀");
-  await page.keyboard.press("Escape");
-  await expect(editor).toBeHidden();
-  await expect
-    .poll(async () => (await content(api, board.id))[0]?.text)
-    .toBe("日本語 हिंदी 😀");
-});
+}
 
 test("the text editor of a sticky note never scrolls its words", async ({
   page,
@@ -308,16 +330,38 @@ test("the Style panel on a shape and a sticky note changes only what each option
       text: "note",
     },
   ]);
-  await openBoard(page, board.id);
+  const { box } = await openBoard(page, board.id);
   await selectAll(page);
   const panel = stylePanel(page);
-  // The note has no outline of its own, so the shape's width shows.
+  const find = async (type: string) =>
+    (await content(api, board.id)).find((element) => element.type === type);
+  const rectBefore = await find("rectangle");
+  const noteBefore = await find("sticky");
+  // Together they share the text style, so only that is offered: a note has
+  // no outline and no background of its own.
+  await expect(panel.getByRole("group", { name: "Font size" })).not.toHaveCount(
+    0,
+  );
+  for (const name of ["Stroke", "Background", "Stroke width"])
+    await expect(panel.getByRole("group", { name })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Mono", exact: true }).click();
+  await expect
+    .poll(async () => (await content(api, board.id)).map((e) => e.fontFamily))
+    .toEqual(["mono", "mono"]);
+  expect((await find("rectangle"))?.strokeColor).toBe(rectBefore?.strokeColor);
+  expect((await find("rectangle"))?.fillColor).toBe(rectBefore?.fillColor);
+
+  // The shape alone, picked by its left edge, has its outline and
+  // background too. The board opened fitted at 100%, so the 380x160 pair is
+  // centred.
+  await page.keyboard.press("Escape");
+  await page.mouse.click(
+    box.x + box.width / 2 - 190,
+    box.y + box.height / 2 - 30,
+  );
   await expect(
     panel.getByRole("button", { name: "Bold", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  const noteBefore = (await content(api, board.id)).find(
-    (element) => element.type === "sticky",
-  );
   await panel
     .getByRole("group", { name: "Background" })
     .getByRole("button", { name: "Red" })
@@ -328,27 +372,39 @@ test("the Style panel on a shape and a sticky note changes only what each option
     .click();
   await eventually(
     async () => {
-      const rect = (await content(api, board.id)).find(
-        (element) => element.type === "rectangle",
-      );
+      const rect = await find("rectangle");
       return (
         rect?.fillColor !== "transparent" && rect?.strokeColor === "#2563eb"
       );
     },
     { what: "the restyled shape" },
   );
-  const note = (await content(api, board.id)).find(
-    (element) => element.type === "sticky",
-  );
+  const note = await find("sticky");
   expect(note?.fillColor).toBe(noteBefore?.fillColor);
   expect(note?.strokeColor).toBe(noteBefore?.strokeColor);
 });
 
-test("dropped files: a plain PNG becomes an image quietly, a PDF is refused clearly", async ({
+test("a PDF picked as an image is refused clearly", async ({ page, api }) => {
+  const board = await createBoard(api);
+  await openBoard(page, board.id);
+  const chooser = await pickMediaImage(page);
+  await chooser.setFiles({
+    name: "notes.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4"),
+  });
+  await expect(
+    page.getByText("Only PNG, JPEG, GIF and WebP images can go on a board"),
+  ).toBeVisible();
+  expect(await content(api, board.id)).toHaveLength(0);
+});
+
+test("dropped files: a plain PNG becomes an image quietly, a PDF becomes a file card", async ({
   page,
   api,
 }) => {
   const board = await createBoard(api);
+  await needsBoardStorage(api, board.id);
   await openBoard(page, board.id);
   await dropFile(page, {
     name: "photo.png",
@@ -370,10 +426,15 @@ test("dropped files: a plain PNG becomes an image quietly, a PDF is refused clea
     type: "application/pdf",
     bytes: Buffer.from("%PDF-1.4"),
   });
-  await expect(
-    page.getByText("Only PNG, JPEG, GIF and WebP images can go on a board"),
-  ).toBeVisible();
-  expect(await content(api, board.id)).toHaveLength(1);
+  const card = await eventually(
+    async () =>
+      (await content(api, board.id)).find(
+        (element) => element.type === "attachment" && element.assetId,
+      ),
+    { what: "the file card" },
+  );
+  expect(card.name).toBe("notes.pdf");
+  expect(await content(api, board.id)).toHaveLength(2);
 });
 
 test("an image copied to another board is uploaded there and shows", async ({
@@ -382,6 +443,7 @@ test("an image copied to another board is uploaded there and shows", async ({
 }) => {
   const source = await createBoard(api);
   const target = await createBoard(api);
+  await needsBoardStorage(api, source.id);
   await openBoard(page, source.id);
   const original = await addImage(page, api, source.id);
   await selectAll(page);
@@ -406,6 +468,7 @@ test("a board file carries its images to another board, with one message", async
 }) => {
   const source = await createBoard(api);
   const target = await createBoard(api);
+  await needsBoardStorage(api, source.id);
   await openBoard(page, source.id);
   const original = await addImage(page, api, source.id);
   await page.getByRole("button", { name: "Export" }).click();
@@ -493,8 +556,9 @@ test("the Text tool edits the text it clicks instead of stacking a new one", asy
   await tool(page, "Text").click();
   // A board with one element is fitted around it, in the middle.
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  const editor = page.getByRole("textbox", { name: "Text", exact: true });
-  await expect(editor).toHaveValue("existing words");
+  const editor = page.getByRole("textbox", { name: "Formatted text" });
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveText("existing words");
   await page.keyboard.press("End");
   await page.keyboard.type(" here");
   await page.keyboard.press("Escape");

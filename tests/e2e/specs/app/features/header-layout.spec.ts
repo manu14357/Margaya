@@ -280,16 +280,26 @@ for (const shell of ["browser", "desktop"] as const) {
         await settle(page);
         const tabs = page.locator("[data-slot=view-tabs]");
         const more = tabs.getByRole("button", { name: "More tabs" });
-        // Tabs in "More" stay in the row, hidden.
-        const allTabs = await tabs.locator("[role=tab]").count();
-        const shownTabs = await tabs.getByRole("tab").count();
         // Six layouts plus eight sections: never all on a phone.
         if (viewport.width < 640) await expect(more).toBeVisible();
         if (!(await more.isVisible())) return;
         await more.click();
         const items = page.getByRole("menuitem");
-        expect(shownTabs + (await items.count())).toBe(allTabs);
-        expect(allTabs).toBeGreaterThan(shownTabs);
+        await expect(items.first()).toBeVisible();
+        // Tabs in "More" stay in the row, hidden. The menu holds exactly
+        // those, in order. Both are read again on each try, because a
+        // section can arrive after the first ones.
+        await expect(async () => {
+          const waiting = await tabs
+            .locator("[role=tab]")
+            .evaluateAll((els) =>
+              els
+                .filter((el) => el.getClientRects().length === 0)
+                .map((el) => el.textContent),
+            );
+          expect(waiting.length).toBeGreaterThan(0);
+          expect(await items.allTextContents()).toEqual(waiting);
+        }).toPass({ timeout: 10_000 });
         await items.last().click();
         await expect(page).not.toHaveURL(/\/board$/);
       });

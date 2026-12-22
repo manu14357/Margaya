@@ -704,9 +704,14 @@ test("on a 390px phone the shape library and the background are within reach", a
     const problems = watchConsole(phone);
     await openBoard(phone, boardPath(board.id));
 
-    // The toolbar's shape button opens the library directly.
-    await tool(phone, "Shape library").tap();
+    // A phone has no chevron: a tap picks the shape tool, and a second tap
+    // opens the library.
+    const shape = tool(phone, "Rounded rectangle");
+    await shape.tap();
+    await expect(shape).toHaveAttribute("aria-pressed", "true");
     const search = phone.getByRole("searchbox", { name: "Search shapes" });
+    await expect(search).toBeHidden();
+    await shape.tap();
     await expect(search).toBeVisible();
     // Measure once the popover has finished scaling in.
     await waitUntilSettled(search);
@@ -727,7 +732,7 @@ test("on a 390px phone the shape library and the background are within reach", a
       .getByRole("button", { name: "Octagon", exact: true })
       .tap();
     await expect(search).toBeHidden();
-    await expect(tool(phone, "Shape library")).toHaveAttribute(
+    await expect(tool(phone, "Octagon")).toHaveAttribute(
       "aria-pressed",
       "true",
     );

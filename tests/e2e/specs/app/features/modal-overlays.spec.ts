@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { test } from "../../../fixtures";
 import { loadSeedManifest } from "../../../helpers/auth";
 import { projectBoardPath } from "../../../helpers/ui";
-import { expect } from "./_support";
+import { dragWindow, expect } from "./_support";
 
 // Modal overlays (dialogs, confirms, sheets, the command palette) dim the
 // whole window evenly: one backdrop over the rail, the panel, the top bar and
@@ -204,13 +204,11 @@ for (const platform of ["windows", "linux", "macos"] as const) {
       expect(hit.topInBar).toBe(false);
       expect(hit.top).toBe("div[desktop-overlay-drag]");
 
-      // A press on the dimmed bar moves the window; the dialog stays and the
+      // A drag on the dimmed bar moves the window; the dialog stays and the
       // bar's own controls (the command field) do not react.
       const bar = await page.locator("[data-slot=top-bar]").boundingBox();
       if (!bar) throw new Error("no top bar");
-      await page.mouse.move(bar.x + bar.width * 0.4, bar.y + bar.height / 2);
-      await page.mouse.down();
-      await page.mouse.up();
+      await dragWindow(page, bar.x + bar.width * 0.4, bar.y + bar.height / 2);
       await expect(dialog).toBeVisible();
       await expect(
         page.locator("[data-slot=command-dialog-popup]"),
@@ -342,8 +340,8 @@ for (const platform of ["windows", "linux", "macos"] as const) {
         return (last + end) / 2;
       });
       if (emptyX === null) throw new Error("no empty space in the title row");
-      await page.mouse.click(emptyX, header.y + header.height / 2);
-      await page.mouse.click(panel.x / 2, 20);
+      await dragWindow(page, emptyX, header.y + header.height / 2);
+      await dragWindow(page, panel.x / 2, 20);
       expect((await calls()).startDragging).toBe(2);
       await expect(sheet).toBeVisible();
 

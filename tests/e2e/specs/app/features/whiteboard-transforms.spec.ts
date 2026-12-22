@@ -393,9 +393,18 @@ function heartScene(groupId = "heart") {
 test("the user's heart: a grouped drawing scales like a picture, in one undo step, for everyone", async ({
   page,
   api,
+  apiAs,
   pageAs,
 }) => {
   const board = await createBoard(api);
+  // A board is painted in its viewer's theme, and an earlier spec may have
+  // changed one: the same theme for both, so the pictures can be compared.
+  for (const user of [api, await apiAs("admin")]) {
+    await readJson(
+      await user.patch("/api/user/preferences", { data: { theme: "light" } }),
+      "use the light theme",
+    );
+  }
   // A second user watches the same empty board, so both views start alike.
   const peer = await pageAs("admin");
   const peerProblems = watchConsole(peer);
