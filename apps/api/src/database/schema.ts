@@ -73,6 +73,7 @@ import type {
   ProjectUpdateFacts,
   ProjectUpdateHealth,
 } from "../project-update/types";
+import type { MsaMethod, MsaReadings, MsaResult } from "../quality/msa";
 import type {
   TaskExportFormat,
   TaskExportKind,
@@ -737,7 +738,7 @@ export const taskTable = pgTable(
     // leaves one; archiving never touches it. See task/scope.ts.
     completedAt: timestamp("completed_at", { mode: "date" }),
     // Set while the task is archived. Orthogonal to the column: `status` and
-    // `columnId` keep the task's column (D7). `status = 'archived'` is only
+    // `columnId` keep the task's column. `status = 'archived'` is only
     // a legacy input alias; the boot migration converts old rows.
     archivedAt: timestamp("archived_at", { mode: "date" }),
     // Who created the task; null for integration-made tasks and deleted
@@ -7524,7 +7525,7 @@ export const unitConversionTable = pgTable(
   ],
 );
 
-// A floor operator (D5): a workspace member with a PIN and no email who works
+// A floor operator: a workspace member with a PIN and no email who works
 // only on the workspace's shared devices. The user row is a plain person
 // (kind "human") with an address that can never receive mail; this row marks
 // it so sign-in, invitations and manager roles refuse it
@@ -7660,7 +7661,7 @@ export const qualityIssueTypeTable = pgTable(
   ],
 );
 
-// A preset that fills a new NCR (wave 7, E-5). Nothing points back at it: an
+// A preset that fills a new NCR. Nothing points back at it: an
 // NCR keeps the values it was made with, so a template is simply deleted.
 export const qualityIssueTemplateTable = pgTable(
   "quality_issue_template",
@@ -7685,6 +7686,30 @@ export const qualityIssueTemplateTable = pgTable(
     ),
     // The affected material line it starts with, when there is one.
     lineDescription: text("line_description"),
+    // Actions a new NCR opens as typed sub-tasks, in this order. dueInDays
+    // counts from the day the NCR is created.
+    actions: jsonb("actions")
+      .$type<
+        {
+          kind:
+            | "containment"
+            | "correction"
+            | "root_cause"
+            | "corrective"
+            | "preventive"
+            | "verification"
+            | "communication";
+          title: string;
+          dueInDays: number | null;
+        }[]
+      >()
+      .notNull()
+      .default([]),
+    // People asked to approve a new NCR's task. Those who can't approve on
+    // that project when the NCR is created are left out.
+    reviewerIds: jsonb("reviewer_ids").$type<string[]>().notNull().default([]),
+    // Reviewers decide one after another, in the order listed.
+    reviewersOrdered: boolean("reviewers_ordered").notNull().default(false),
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -7874,6 +7899,13 @@ export const qualityIssueLineTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    // The stock document that carries the decision out: the scrap
+    // adjustment, or the shipment back to the customer. The step counts as
+    // done once it is posted; voiding it opens the step again.
+    stockDocumentId: text("stock_document_id").references(
+      (): AnyPgColumn => inventoryDocumentTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -7888,6 +7920,7 @@ export const qualityIssueLineTable = pgTable(
   },
   (table) => [
     index("quality_issue_line_issueId_idx").on(table.issueId, table.createdAt),
+    index("quality_issue_line_stockDocumentId_idx").on(table.stockDocumentId),
     index("quality_issue_line_reworkDoneBy_idx").on(table.reworkDoneBy),
     index("quality_issue_line_workspaceId_idx").on(table.workspaceId),
     index("quality_issue_line_decidedBy_idx").on(table.decidedBy),
@@ -7924,7 +7957,7 @@ export const qualityIssueLinkTable = pgTable(
         onUpdate: "cascade",
       }),
     targetType: text("target_type")
-      .$type<"project" | "asset" | "inspection_run" | "reference">()
+      .$type<"project" | "asset" | "inspection_run" | "record" | "reference">()
       .notNull(),
     projectId: text("project_id").references(() => projectTable.id, {
       onDelete: "cascade",
@@ -7938,9 +7971,14 @@ export const qualityIssueLinkTable = pgTable(
       () => inspectionRunTable.id,
       { onDelete: "cascade", onUpdate: "cascade" },
     ),
-    // reference only: what it will link to once its app exists (item,
-    // supplier, receipt_line, po_line, work_order_operation, lot, customer,
-    // so_line) and the free text that names it today.
+    // record only: an app record (work order, operation, purchase or sales
+    // order, stock document, customer, ...) by its registered type and id.
+    // The record may live in any app, so record_id is no foreign key; a link
+    // whose record is gone or hidden reads as such.
+    recordType: text("record_type"),
+    recordId: text("record_id"),
+    // reference only: free text naming what the NCR is about, kept readable
+    // for links written before records could be linked.
     referenceKind: text("reference_kind"),
     referenceText: text("reference_text"),
     createdBy: text("created_by").references(() => userTable.id, {
@@ -7967,14 +8005,20 @@ export const qualityIssueLinkTable = pgTable(
     uniqueIndex("quality_issue_link_target_unique").on(
       table.issueId,
       table.targetType,
-      sql`coalesce(${table.projectId}, ${table.registerItemId}, ${table.inspectionRunId}, lower(${table.referenceKind} || ':' || ${table.referenceText}))`,
+      sql`coalesce(${table.projectId}, ${table.registerItemId}, ${table.inspectionRunId}, ${table.recordType} || ':' || ${table.recordId}, lower(${table.referenceKind} || ':' || ${table.referenceText}))`,
     ),
+    // "The NCRs about this record" on the record's own page.
+    index("quality_issue_link_record_idx")
+      .on(table.recordType, table.recordId)
+      .where(sql`${table.recordId} is not null`),
     check(
       "quality_issue_link_target_check",
-      sql`(${table.targetType} = 'project' and ${table.projectId} is not null and ${table.registerItemId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
+      sql`((${table.targetType} = 'project' and ${table.projectId} is not null and ${table.registerItemId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
         or (${table.targetType} = 'asset' and ${table.registerItemId} is not null and ${table.projectId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
         or (${table.targetType} = 'inspection_run' and ${table.inspectionRunId} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.referenceText} is null)
-        or (${table.targetType} = 'reference' and ${table.referenceKind} is not null and ${table.referenceText} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.inspectionRunId} is null)`,
+        or (${table.targetType} = 'record' and ${table.recordType} is not null and ${table.recordId} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.inspectionRunId} is null and ${table.referenceText} is null)
+        or (${table.targetType} = 'reference' and ${table.referenceKind} is not null and ${table.referenceText} is not null and ${table.projectId} is null and ${table.registerItemId} is null and ${table.inspectionRunId} is null))
+        and (${table.targetType} = 'record' or (${table.recordType} is null and ${table.recordId} is null))`,
     ),
   ],
 );
@@ -8038,6 +8082,43 @@ export const qualityActionTable = pgTable(
 // Gauge fields on a register item (1:1 side table, so register_item stays
 // free of calibration columns). The calibration status is derived on read
 // from lastResult and nextCalibrationDue, never stored.
+// Kinds of gauge (caliper, micrometer, CMM ...), managed in the Quality
+// settings. Never deleted: archived ones stay on their gauges.
+export const gaugeTypeTable = pgTable(
+  "gauge_type",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    archivedAt: timestamp("archived_at", { mode: "date", withTimezone: true }),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("gauge_type_workspace_name_unique").on(
+      table.workspaceId,
+      sql`lower(${table.name})`,
+    ),
+    index("gauge_type_createdBy_idx").on(table.createdBy),
+  ],
+);
+
 export const gaugeTable = pgTable(
   "gauge",
   {
@@ -8059,6 +8140,10 @@ export const gaugeTable = pgTable(
       .$type<"master" | "working">()
       .notNull()
       .default("working"),
+    gaugeTypeId: text("gauge_type_id").references(() => gaugeTypeTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     calibrationIntervalDays: integer("calibration_interval_days")
       .notNull()
       .default(180),
@@ -8109,6 +8194,7 @@ export const gaugeTable = pgTable(
       table.nextCalibrationDue,
     ),
     index("gauge_ownerId_idx").on(table.ownerId),
+    index("gauge_gaugeTypeId_idx").on(table.gaugeTypeId),
     index("gauge_dueTaskId_idx").on(table.dueTaskId),
     index("gauge_createdBy_idx").on(table.createdBy),
     check("gauge_role_check", sql`${table.gaugeRole} in ('master', 'working')`),
@@ -8205,6 +8291,10 @@ export const calibrationRecordTable = pgTable(
       table.calibratedAt.desc(),
     ),
     index("calibration_record_workspaceId_idx").on(table.workspaceId),
+    index("calibration_record_workspace_calibrated_idx").on(
+      table.workspaceId,
+      table.calibratedAt,
+    ),
     index("calibration_record_performedBy_idx").on(table.performedBy),
     index("calibration_record_certificate_idx").on(
       table.certificateAttachmentId,
@@ -8214,6 +8304,79 @@ export const calibrationRecordTable = pgTable(
     check(
       "calibration_record_result_check",
       sql`${table.result} in ('pass', 'fail')`,
+    ),
+  ],
+);
+
+// A gauge R&R study on a gauge: every operator measures every part the same
+// number of times. Readings are [operator][part][trial]; results are worked
+// out on save, null while readings are missing.
+export const gaugeStudyTable = pgTable(
+  "gauge_study",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    registerItemId: text("register_item_id")
+      .notNull()
+      .references(() => registerItemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    method: text("method").$type<MsaMethod>().notNull().default("anova"),
+    studiedOn: date("studied_on", { mode: "string" }).notNull(),
+    // Names as written: operators need not be members.
+    operators: jsonb("operators").$type<string[]>().notNull(),
+    partCount: integer("part_count").notNull(),
+    trialCount: integer("trial_count").notNull(),
+    readings: jsonb("readings").$type<MsaReadings>().notNull(),
+    unit: text("unit"),
+    // The whole tolerance band (upper minus lower limit).
+    tolerance: doublePrecision("tolerance"),
+    results: jsonb("results").$type<MsaResult>(),
+    note: text("note"),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("gauge_study_item_studied_idx").on(
+      table.registerItemId,
+      table.studiedOn.desc(),
+    ),
+    index("gauge_study_workspaceId_idx").on(table.workspaceId),
+    index("gauge_study_createdBy_idx").on(table.createdBy),
+    index("gauge_study_updatedBy_idx").on(table.updatedBy),
+    check(
+      "gauge_study_method_check",
+      sql`${table.method} in ('average_range', 'anova')`,
+    ),
+    check(
+      "gauge_study_size_check",
+      sql`${table.partCount} between 2 and 30 and ${table.trialCount} between 2 and 10`,
+    ),
+    check(
+      "gauge_study_tolerance_check",
+      sql`${table.tolerance} is null or ${table.tolerance} > 0`,
     ),
   ],
 );
@@ -8479,6 +8642,11 @@ export const maintenancePlanTable = pgTable(
       mode: "date",
       withTimezone: true,
     }),
+    // Usage next to the calendar: an order once the work center's machine
+    // ran this many hours, or made this many pieces, since usage_since.
+    usageMeter: text("usage_meter").$type<"run_hours" | "pieces">(),
+    usageEvery: integer("usage_every"),
+    usageSince: timestamp("usage_since", { mode: "date", withTimezone: true }),
     active: boolean("active").notNull().default(true),
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
@@ -8510,6 +8678,13 @@ export const maintenancePlanTable = pgTable(
     check(
       "maintenance_plan_interval_check",
       sql`${table.interval} between 1 and 365`,
+    ),
+    index("maintenance_plan_usage_idx")
+      .on(table.id)
+      .where(sql`${table.usageMeter} is not null and ${table.active}`),
+    check(
+      "maintenance_plan_usage_check",
+      sql`(${table.usageMeter} is null and ${table.usageEvery} is null) or (${table.usageMeter} in ('run_hours', 'pieces') and ${table.usageEvery} between 1 and 1000000)`,
     ),
     check(
       "maintenance_plan_lead_days_check",
@@ -8713,11 +8888,22 @@ export const maintenanceSettingsTable = pgTable(
 // minor units of the workspace currency (cents for USD). Margaya keeps no
 // general ledger: these tables explain cost per project and task and feed an
 // export to the customer's accounting system. Amounts never travel in
-// events, WebSocket hints, webhooks or MCP output (owner decision D4).
+// events, WebSocket hints, webhooks or MCP output.
 
 // One row per workspace, created on first write. `lockDate`: cost rows dated
 // on or before it are refused (time entries and expenses there can no longer
 // change). `currency` locks once the first cost row exists.
+// The kinds of cost a workspace maps to accounts of its outside books.
+export const COST_ACCOUNT_KINDS = [
+  "labour",
+  "machine",
+  "overhead",
+  "expense",
+  "material",
+] as const;
+export type CostAccountKind = (typeof COST_ACCOUNT_KINDS)[number];
+export type CostAccountCodes = Partial<Record<CostAccountKind, string>>;
+
 export const costingSettingsTable = pgTable("costing_settings", {
   workspaceId: text("workspace_id")
     .primaryKey()
@@ -8729,6 +8915,12 @@ export const costingSettingsTable = pgTable("costing_settings", {
   lockDate: date("lock_date", { mode: "string" }),
   // Whether new time entries start billable when the logger doesn't say.
   defaultBillable: boolean("default_billable").notNull().default(false),
+  // The account code of each kind of cost in the outside books, written on
+  // every line of the cost export. Margaya keeps no chart of accounts.
+  accountCodes: jsonb("account_codes")
+    .$type<CostAccountCodes>()
+    .notNull()
+    .default({}),
   updatedBy: text("updated_by").references(() => userTable.id, {
     onDelete: "set null",
     onUpdate: "cascade",
@@ -8798,7 +8990,7 @@ export const costRateTable = pgTable(
   ],
 );
 
-// Exchange rates of the workspace (wave 7, P4-1): one row says what one unit
+// Exchange rates of the workspace: one row says what one unit
 // of `currency` was worth in the company currency (item-cost companyCurrency)
 // from `validFrom` on, until a later row of the same currency. Used where two
 // currencies meet (Costing rates pricing a work order kept in the company
@@ -8843,7 +9035,7 @@ export const exchangeRateTable = pgTable(
 // on the original's date) plus a new row. Each row keeps its source
 // (`sourceType` time_entry | expense, `sourceId`), so a re-post negates
 // exactly what was posted. Labour rows come from time entries priced at the
-// rate valid on the entry's own date, never today's (00 rule 13).
+// rate valid on the entry's own date, never today's.
 export const costEntryTable = pgTable(
   "cost_entry",
   {
@@ -9193,6 +9385,77 @@ export const recordTaskLinkTable = pgTable(
   ],
 );
 
+// Which record a CSV import made from a row of another system's file, by
+// that system's own number (record-import/source.ts). A second import of
+// the same number is skipped, so a file can be imported again safely. The
+// record is any type, so `record_id` is no foreign key; a row whose record
+// is gone no longer counts.
+export const recordImportSourceTable = pgTable(
+  "record_import_source",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    recordType: text("record_type").notNull(),
+    sourceKey: text("source_key").notNull(),
+    recordId: text("record_id").notNull(),
+    createdBy: text("created_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("record_import_source_key_unique").on(
+      table.workspaceId,
+      table.recordType,
+      sql`lower(${table.sourceKey})`,
+    ),
+    index("record_import_source_record_idx").on(
+      table.recordType,
+      table.recordId,
+    ),
+    index("record_import_source_createdBy_idx").on(table.createdBy),
+  ],
+);
+
+// Which workspace groups hear of a module event (notify-group/): a gauge
+// that falls due, a new maintenance order, a finished work order. One row
+// per workspace and topic; no row means nobody beyond the usual people.
+export const notifyGroupSettingTable = pgTable(
+  "notify_group_setting",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    topic: text("topic").notNull(),
+    groupIds: jsonb("group_ids").$type<string[]>().notNull().default([]),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.topic] }),
+    index("notify_group_setting_updatedBy_idx").on(table.updatedBy),
+  ],
+);
+
 // Append-only history of app records (record-event/). Never updated; rows
 // go with their record (removeRecordData) or their workspace. An app may
 // write one "deleted" entry after removeRecordData; it stays until the
@@ -9271,9 +9534,8 @@ export const postingKeyTable = pgTable(
   ],
 );
 
-// ---- wave2-J: start ----
 // Engineering changes (change requests). A change request is a task with a
-// side row (decision D7): only tasks with a `change_request` row get stage
+// side row: only tasks with a `change_request` row get stage
 // rules and the engineering freeze. Lane M's method lock reads `stage`.
 export const CHANGE_REQUEST_STAGES = [
   "draft",
@@ -9525,14 +9787,12 @@ export const changeRequestSettingsTable = pgTable(
     index("change_request_settings_projectId_idx").on(table.projectId),
   ],
 );
-// ---- wave2-J: end ----
 
-// ---- wave2-G: start ----
 // The Items app: the item master. One row per item revision; every revision
 // of a part shares its number, and `is_current_revision` marks the one lists
 // show (moved only when a revision is released). Items are workspace records:
 // tasks link to them through `task_item`, never the reverse, so the task and
-// board paths gain no column or join. No cost or price lives here (D4).
+// board paths gain no column or join. No cost or price lives here.
 export const ITEM_KINDS = [
   "part",
   "material",
@@ -9916,9 +10176,7 @@ export const itemSupersessionTable = pgTable(
     ),
   ],
 );
-// ---- wave2-G: end ----
 
-// ---- wave2-M: start ----
 // The Items app's make methods (item-method/): how an item is made, as
 // numbered versions holding its BOM lines and its routing operations. Only a
 // draft is edited; activating one archives the active version and repoints
@@ -10446,9 +10704,7 @@ export const itemCostRollupTable = pgTable(
     check("item_cost_rollup_lot_check", sql`${table.lotSize} > 0`),
   ],
 );
-// ---- wave2-M: end ----
 
-// ---- wave2-K: start ----
 // Sample data a module loaded on request ("Load sample data" on the
 // module's intro card), one row per record it created, so "Remove sample
 // data" deletes exactly those and nothing a person made. A row with
@@ -10487,9 +10743,7 @@ export const moduleSampleRecordTable = pgTable(
     index("module_sample_record_createdBy_idx").on(table.createdBy),
   ],
 );
-// ---- wave2-K: end ----
 
-// ---- wave2-L: start ----
 // Workspace restores (workspace-backup/restore/): one row per upload of a
 // backup archive, a dry run (reads and reports, writes nothing) or a restore
 // into a NEW workspace. The run goes on in the process that received the
@@ -10552,7 +10806,7 @@ export const workspaceRestoreTable = pgTable(
   ],
 );
 
-// Workspace automation rules (workspace-rule/, owner decision D9): rules of
+// Workspace automation rules (workspace-rule/): rules of
 // the whole workspace that react to module records (an NCR raised or closed,
 // an inspection failed, a maintenance order down or completed, an item
 // method activated, a change request released). Project rules
@@ -10618,6 +10872,55 @@ export const workspaceAutomationRuleTable = pgTable(
   ],
 );
 
+// Earlier saves of a workspace rule: its name, trigger, actions and canvas
+// as they were, newest kept (workspace-rule/versions.ts). Turning a rule on
+// or off is not a version. Rows go with their rule.
+export const workspaceAutomationRuleVersionTable = pgTable(
+  "workspace_automation_rule_version",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    ruleId: text("rule_id").notNull(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    version: integer("version").notNull(),
+    name: text("name").notNull(),
+    trigger: jsonb("trigger").$type<Record<string, unknown>>().notNull(),
+    actions: jsonb("actions").$type<Record<string, unknown>[]>().notNull(),
+    flow: jsonb("flow").$type<Record<string, unknown>>(),
+    savedBy: text("saved_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // Named by hand: the generated name is longer than PostgreSQL keeps.
+    foreignKey({
+      name: "workspace_automation_rule_version_rule_fk",
+      columns: [table.ruleId],
+      foreignColumns: [workspaceAutomationRuleTable.id],
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
+    uniqueIndex("workspace_automation_rule_version_rule_idx").on(
+      table.ruleId,
+      table.version,
+    ),
+    index("workspace_automation_rule_version_workspaceId_idx").on(
+      table.workspaceId,
+    ),
+    index("workspace_automation_rule_version_savedBy_idx").on(table.savedBy),
+  ],
+);
+
 // One workspace rule run: a rule whose trigger matched a record, or a run
 // the guards skipped. Kept for WORKSPACE_RULE_RUN_RETENTION_DAYS. Holds the
 // record's type and id only, never its fields.
@@ -10672,9 +10975,7 @@ export const workspaceAutomationRunTable = pgTable(
     index("workspace_automation_run_created_idx").on(table.createdAt),
   ],
 );
-// ---- wave2-L: end ----
 
-// ---- wave2-I: start ----
 // Approval policies: "records of type X (at or above amount Y) need approval
 // by these people or roles". A policy only picks approvers; the approval
 // itself is the record task's ordinary approval request (task-approval), so
@@ -10709,6 +11010,11 @@ export const approvalPolicyTable = pgTable(
       .default([]),
     // Departments of the People app: everyone in them is asked.
     approverDepartmentIds: jsonb("approver_department_ids")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    // Workspace groups: every person in them is asked.
+    approverGroupIds: jsonb("approver_group_ids")
       .$type<string[]>()
       .notNull()
       .default([]),
@@ -10749,9 +11055,7 @@ export const approvalPolicyTable = pgTable(
     ),
   ],
 );
-// ---- wave2-I: end ----
 
-// ---- wave2-H: start ----
 // Files on app records (items first): a workspace-level link table, because
 // `asset.project_id` is NOT NULL and records belong to no project. Bytes go
 // through the storage service like task attachments (presign, finalize,
@@ -10861,7 +11165,6 @@ export const itemFileMetaTable = pgTable(
   ],
 );
 
-// ---- wave3-P: start ----
 // The web model of a 3D or CAD record file: what the server made of it (a
 // compact GLB, a picture, its size) and how far that got. Rebuildable from
 // the file, so backups leave it out. One row per file, gone with the file;
@@ -10920,7 +11223,6 @@ export const recordFileModelTable = pgTable(
     ),
   ],
 );
-// ---- wave3-P: end ----
 
 // Custom fields on app records (2+), per workspace and record type. The type
 // is fixed once created; `options` holds the choices of list types.
@@ -11083,9 +11385,7 @@ export const recordCommentTable = pgTable(
     index("record_comment_user_idx").on(table.userId),
   ],
 );
-// ---- wave2-H: end ----
 
-// ---- phase3: start ----
 // The Inventory and Purchasing apps, the guard rules both read, and the
 // platform share links. Quantities are numeric(18, 6) in the item's own unit
 // and handled as decimal strings (@margaya/apps precision). Prices are
@@ -11359,6 +11659,26 @@ export const inventoryReasonTable = pgTable(
   ],
 );
 
+// The kinds of place a location can be (cold, hazmat, bulk...). Locations
+// and storage rules pick from this list; names are kept in lower case, as
+// the rules compare them by text.
+export const inventoryStorageTypeTable = pgTable(
+  "inventory_storage_type",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    name: text("name").notNull(),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("inventory_storage_type_workspace_name_unique").on(
+      table.workspaceId,
+      table.name,
+    ),
+  ],
+);
+
 export const INVENTORY_DOCUMENT_KINDS = [
   "receipt",
   "shipment",
@@ -11420,6 +11740,9 @@ export const inventoryDocumentTable = pgTable(
     purpose: text("purpose"),
     reference: text("reference"),
     partnerName: text("partner_name"),
+    // Shipments: how they travel and on what delivery terms, from the order.
+    shippingMethod: text("shipping_method"),
+    incoterm: text("incoterm").$type<Incoterm>(),
     carrier: text("carrier"),
     trackingNumber: text("tracking_number"),
     notes: text("notes"),
@@ -11451,12 +11774,18 @@ export const inventoryDocumentTable = pgTable(
       (): AnyPgColumn => inventoryDocumentTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    // Picking lists: who picks it.
+    assigneeId: p3User("assignee_id"),
     createdBy: p3User("created_by"),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
   },
   (table) => [
     index("inventory_document_linkedDocumentId_idx").on(table.linkedDocumentId),
+    index("inventory_document_assigneeId_idx").on(table.assigneeId),
+    index("inventory_document_picking_idx")
+      .on(table.workspaceId, table.status, table.createdAt)
+      .where(sql`${table.purpose} = 'picking'`),
     // Each kind counts on its own, and two kinds may share a prefix.
     uniqueIndex("inventory_document_workspace_number_unique").on(
       table.workspaceId,
@@ -11516,6 +11845,9 @@ export const INVENTORY_LINE_INSPECTIONS = [
 export type InventoryLineInspection =
   (typeof INVENTORY_LINE_INSPECTIONS)[number];
 
+export const PICK_LINE_MARKS = ["short", "no_stock"] as const;
+export type PickLineMark = (typeof PICK_LINE_MARKS)[number];
+
 export const inventoryDocumentLineTable = pgTable(
   "inventory_document_line",
   {
@@ -11557,6 +11889,9 @@ export const inventoryDocumentLineTable = pgTable(
       () => qualityIssueTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    // Picking lists: the picker found less than asked ("short") or none
+    // ("no_stock"). A line that moved is picked whatever this says.
+    pickStatus: text("pick_status").$type<PickLineMark>(),
     position: integer("position").notNull().default(0),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
@@ -11590,6 +11925,10 @@ export const inventoryDocumentLineTable = pgTable(
     check(
       "inventory_document_line_inspection_check",
       sql`${table.inspection} is null or ${table.inspection} in ('pending', 'passed', 'failed')`,
+    ),
+    check(
+      "inventory_document_line_pick_status_check",
+      sql`${table.pickStatus} is null or ${table.pickStatus} in ('short', 'no_stock')`,
     ),
   ],
 );
@@ -11683,6 +12022,10 @@ export const inventoryLedgerTable = pgTable(
     index("inventory_ledger_lot_created_idx")
       .on(table.lotId, table.createdAt, table.entryNumber)
       .where(sql`${table.lotId} is not null`),
+    // Use per item over the last days, for supply and demand next to stock.
+    index("inventory_ledger_item_use_idx")
+      .on(table.itemId, table.postingDate)
+      .where(sql`${table.entryType} in ('issue', 'issue_return', 'shipment')`),
     index("inventory_ledger_documentId_idx").on(table.documentId),
     index("inventory_ledger_countId_idx").on(table.countId),
     index("inventory_ledger_reasonId_idx").on(table.reasonId),
@@ -12191,6 +12534,22 @@ export const SUPPLIER_STATUSES = [
 ] as const;
 export type SupplierStatus = (typeof SUPPLIER_STATUSES)[number];
 
+/** Delivery terms a supplier or customer works on, copied onto orders. */
+export const INCOTERMS = [
+  "EXW",
+  "FCA",
+  "FAS",
+  "FOB",
+  "CFR",
+  "CIF",
+  "CPT",
+  "CIP",
+  "DAP",
+  "DPU",
+  "DDP",
+] as const;
+export type Incoterm = (typeof INCOTERMS)[number];
+
 export const supplierTable = pgTable(
   "supplier",
   {
@@ -12205,6 +12564,10 @@ export const supplierTable = pgTable(
     phone: text("phone"),
     email: text("email"),
     paymentTerms: text("payment_terms"),
+    // How goods usually travel; new orders start with these.
+    shippingMethod: text("shipping_method"),
+    incoterm: text("incoterm").$type<Incoterm>(),
+    carrier: text("carrier"),
     leadTimeDays: integer("lead_time_days"),
     // Our account number at the supplier, printed on orders.
     accountNumber: text("account_number"),
@@ -12428,6 +12791,10 @@ export const purchaseOrderTable = pgTable(
     shipToSiteId: p3Site("ship_to_site_id"),
     shipToText: text("ship_to_text"),
     paymentTerms: text("payment_terms"),
+    // Copied from the supplier when the order is made.
+    shippingMethod: text("shipping_method"),
+    incoterm: text("incoterm").$type<Incoterm>(),
+    carrier: text("carrier"),
     internalNotes: text("internal_notes"),
     supplierNotes: text("supplier_notes"),
     shippingCost: p3Amount("shipping_cost").notNull().default("0"),
@@ -12874,9 +13241,7 @@ export const itemCostTable = pgTable(
     ),
   ],
 );
-// ---- phase3: end ----
 
-// ---- phase4: start ----
 // The Lots app and the Production app. Same rules as phase 3: quantities are
 // numeric(18, 6) in the item's own unit, money is in the company's currency,
 // history is append-only, and references history needs use "no action".
@@ -13572,6 +13937,9 @@ export const WORK_ORDER_PRIORITIES = [
   "urgent",
 ] as const;
 export type WorkOrderPriority = (typeof WORK_ORDER_PRIORITIES)[number];
+/** soft: a target the plan may move past; hard: the day it must be done. */
+export const WORK_ORDER_DEADLINE_TYPES = ["soft", "hard"] as const;
+export type WorkOrderDeadlineType = (typeof WORK_ORDER_DEADLINE_TYPES)[number];
 
 // Where the order's task goes when the order's status changes.
 export const productionStatusColumnTable = pgTable(
@@ -13651,6 +14019,16 @@ export const workOrderTable = pgTable(
     methodCopiedAt: p3Time("method_copied_at"),
     reference: text("reference"),
     customerName: text("customer_name"),
+    // The customer record the name belongs to; set by orders made for a
+    // sales order. Free text keeps working without one.
+    customerId: text("customer_id").references(() => customerTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    deadlineType: text("deadline_type")
+      .$type<WorkOrderDeadlineType>()
+      .notNull()
+      .default("soft"),
     notes: text("notes"),
     releasedBy: p3User("released_by"),
     releasedAt: p3Time("released_at"),
@@ -13687,6 +14065,7 @@ export const workOrderTable = pgTable(
     index("work_order_outputBinId_idx").on(table.outputBinId),
     index("work_order_parentWorkOrderId_idx").on(table.parentWorkOrderId),
     index("work_order_methodId_idx").on(table.methodId),
+    index("work_order_customerId_idx").on(table.customerId),
     index("work_order_releasedBy_idx").on(table.releasedBy),
     index("work_order_completedBy_idx").on(table.completedBy),
     index("work_order_closedBy_idx").on(table.closedBy),
@@ -13706,6 +14085,10 @@ export const workOrderTable = pgTable(
     check(
       "work_order_priority_check",
       sql`${table.priority} in ('low', 'normal', 'high', 'urgent')`,
+    ),
+    check(
+      "work_order_deadline_type_check",
+      sql`${table.deadlineType} in ('soft', 'hard')`,
     ),
     check(
       "work_order_quantity_check",
@@ -14134,6 +14517,8 @@ export const WORK_ORDER_COST_KINDS = [
   "overhead",
   "material",
   "other",
+  // Outside work at its purchase line's price, from the receipt line.
+  "outside",
   // Finished goods moved to stock, the rest at close, and a cancelled
   // order's leftovers: negative, they take cost out of the order.
   "output",
@@ -14199,7 +14584,7 @@ export const workOrderCostTable = pgTable(
     }).onDelete("cascade"),
     check(
       "work_order_cost_kind_check",
-      sql`${table.kind} in ('labour', 'machine', 'overhead', 'material', 'other', 'output', 'variance', 'write_off')`,
+      sql`${table.kind} in ('labour', 'machine', 'overhead', 'material', 'other', 'outside', 'output', 'variance', 'write_off')`,
     ),
     check(
       "work_order_cost_source_check",
@@ -14402,9 +14787,7 @@ export const workInstructionStepRecordTable = pgTable(
     index("work_instruction_step_record_recordedBy_idx").on(table.recordedBy),
   ],
 );
-// ---- phase4: end ----
 
-// ---- phase5: start ----
 // Customers, Sales, Service, People, Scheduling and machine signals. Same
 // rules as phases 3 and 4: quantities are numeric(18, 6) in the item's own
 // unit, prices numeric(18, 6) and totals numeric(18, 4) in one currency per
@@ -14522,6 +14905,10 @@ export const customerTable = pgTable(
     paymentTerms: text("payment_terms"),
     // Days until an invoice is due; null: the Sales setting.
     paymentDays: integer("payment_days"),
+    // How goods usually travel to this customer.
+    shippingMethod: text("shipping_method"),
+    incoterm: text("incoterm").$type<Incoterm>(),
+    carrier: text("carrier"),
     priceListId: text("price_list_id").references(() => priceListTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -15032,6 +15419,13 @@ export const salesQuoteBreakTable = pgTable(
       outside: string;
     }>(),
     markupPercent: p3Percent("markup_percent"),
+    // The markup on each part of the cost when they differ; markupPercent
+    // then holds what the price comes to over the whole cost.
+    markups: jsonb("markups").$type<{
+      material: string;
+      operations: string;
+      outside: string;
+    }>(),
   },
   (table) => [
     uniqueIndex("sales_quote_break_quantity_unique").on(
@@ -15087,6 +15481,10 @@ export const salesOrderTable = pgTable(
     // The site it ships from.
     siteId: p3Site(),
     terms: text("terms"),
+    // How the goods travel; the customer's when the order was made.
+    shippingMethod: text("shipping_method"),
+    incoterm: text("incoterm").$type<Incoterm>(),
+    carrier: text("carrier"),
     customerNotes: text("customer_notes"),
     internalNotes: text("internal_notes"),
     // The task its approval runs on, the request, and the total approved.
@@ -15419,6 +15817,35 @@ export const salesInvoiceLineTable = pgTable(
   ],
 );
 
+// A billable cost row (time or an expense) a billing run put on a draft
+// invoice. The ledger row itself never changes; deleting or voiding the
+// invoice frees the row to be billed again.
+export const billedCostTable = pgTable(
+  "billed_cost",
+  {
+    costEntryId: text("cost_entry_id")
+      .primaryKey()
+      .references(() => costEntryTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    workspaceId: p3Workspace(),
+    invoiceId: text("invoice_id")
+      .notNull()
+      .references(() => salesInvoiceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("billed_cost_invoiceId_idx").on(table.invoiceId),
+    index("billed_cost_workspaceId_idx").on(table.workspaceId),
+    index("billed_cost_createdBy_idx").on(table.createdBy),
+  ],
+);
+
 // ---- Service ----
 export const serviceSettingsTable = pgTable(
   "service_settings",
@@ -15446,11 +15873,27 @@ export const serviceSettingsTable = pgTable(
       .$type<"use" | "complete">()
       .notNull()
       .default("use"),
+    // The reasons a return line offers; free text stays possible.
+    returnReasons: text("return_reasons")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    // What a new return starts with, in percent of what is credited.
+    restockFeePercent: numeric("restock_fee_percent", {
+      precision: 5,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
     updatedBy: p3User("updated_by"),
     updatedAt: p3UpdatedAt(),
   },
   (table) => [
     index("service_settings_jobProjectId_idx").on(table.jobProjectId),
+    check(
+      "service_settings_restock_fee_check",
+      sql`${table.restockFeePercent} between 0 and 100`,
+    ),
     index("service_settings_updatedBy_idx").on(table.updatedBy),
     check(
       "service_settings_values_check",
@@ -15839,12 +16282,23 @@ export const serviceReturnTable = pgTable(
     closedBy: p3User("closed_by"),
     closedAt: p3Time("closed_at"),
     cancelReason: text("cancel_reason"),
+    // Kept back from what a credit note gives, in percent.
+    restockFeePercent: numeric("restock_fee_percent", {
+      precision: 5,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
     createdBy: p3User("created_by"),
     updatedBy: p3User("updated_by"),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
   },
   (table) => [
+    check(
+      "service_return_restock_fee_check",
+      sql`${table.restockFeePercent} between 0 and 100`,
+    ),
     uniqueIndex("service_return_workspace_number_unique").on(
       table.workspaceId,
       sql`lower(${table.number})`,
@@ -17036,12 +17490,10 @@ export const workOrderStopTable = pgTable(
     ),
   ],
 );
-// ---- phase5: end ----
 
-// ---- wave7-B: start ----
 // The moving average's own history: every receipt that averaged into an
 // item's cost, every cost a person set or cleared, and every receipt taken
-// back. Voiding a receipt replays it without that receipt (P3-11), so the
+// back. Voiding a receipt replays it without that receipt, so the
 // cost is what it would be had the receipt never happened. Amounts stay
 // here; they never leave through events, history, logs or webhooks.
 export const ITEM_COST_ENTRY_KINDS = [
@@ -17095,7 +17547,6 @@ export const itemCostEntryTable = pgTable(
     ),
   ],
 );
-// ---- wave7-B: end ----
 
 // Material planning (MRP). Planning only suggests: a run writes planned
 // orders and a worklist of actions, and people turn them into real orders.
@@ -17906,6 +18357,8 @@ export const INSPECTION_SAMPLING_RULES = [
   "aql",
 ] as const;
 
+export type InspectionPlanParameter = { name: string; value: string };
+
 export const inspectionPlanTable = pgTable(
   "inspection_plan",
   {
@@ -17921,7 +18374,14 @@ export const inspectionPlanTable = pgTable(
     // The family's readable number (inspection_plan sequence).
     number: text("number").notNull(),
     name: text("name").notNull(),
+    // Instructions for the inspector, in Markdown.
     description: text("description"),
+    // Fixed settings the inspection runs with (name and value), in order,
+    // such as a CMM program or a test temperature.
+    parameters: jsonb("parameters")
+      .$type<InspectionPlanParameter[]>()
+      .notNull()
+      .default([]),
     usage: text("usage")
       .$type<(typeof INSPECTION_PLAN_USAGES)[number]>()
       .notNull(),
@@ -18181,6 +18641,15 @@ export const inspectionLotTable = pgTable(
     reviewRequired: boolean("review_required").notNull().default(false),
     // While in review: the decision waiting for approval.
     proposedResult: text("proposed_result").$type<"accepted" | "rejected">(),
+    // A partial acceptance: how much of the lot is accepted (the rest is
+    // rejected). Null: the whole lot follows its result.
+    acceptedQuantity: p3Quantity("accepted_quantity"),
+    // The piece each sample is: sample number (as text) to the serial or
+    // label scanned for it. A sample without one has no entry.
+    sampleLabels: jsonb("sample_labels")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
     decidedBy: p3User("decided_by"),
     decidedAt: p3Time("decided_at"),
     decisionNote: text("decision_note"),
@@ -18338,6 +18807,12 @@ export const controlledDocumentTable = pgTable(
       .notNull()
       .default("procedure"),
     ownerId: p3User("owner_id"),
+    // Periodic review: every so many months after the revision in force took
+    // effect or was last reviewed, the document is due for review. Null: no
+    // periodic review.
+    reviewIntervalMonths: integer("review_interval_months"),
+    lastReviewedAt: p3Time("last_reviewed_at"),
+    lastReviewedBy: p3User("last_reviewed_by"),
     createdBy: p3User("created_by"),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
@@ -18349,9 +18824,14 @@ export const controlledDocumentTable = pgTable(
     ),
     index("controlled_document_ownerId_idx").on(table.ownerId),
     index("controlled_document_createdBy_idx").on(table.createdBy),
+    index("controlled_document_lastReviewedBy_idx").on(table.lastReviewedBy),
     check(
       "controlled_document_kind_check",
       sql`${table.kind} in ('procedure', 'work_instruction', 'form', 'specification', 'policy', 'other')`,
+    ),
+    check(
+      "controlled_document_review_interval_check",
+      sql`${table.reviewIntervalMonths} is null or ${table.reviewIntervalMonths} between 1 and 120`,
     ),
   ],
 );
@@ -18578,6 +19058,9 @@ export const RISK_TARGET_TYPES = [
   "project",
 ] as const;
 export type RiskTargetType = (typeof RISK_TARGET_TYPES)[number];
+// An opportunity is scored the same way: likelihood x benefit.
+export const RISK_KINDS = ["risk", "opportunity"] as const;
+export type RiskKind = (typeof RISK_KINDS)[number];
 
 export const riskTable = pgTable(
   "risk",
@@ -18587,6 +19070,7 @@ export const riskTable = pgTable(
     number: text("number").notNull(),
     title: text("title").notNull(),
     description: text("description"),
+    kind: text("kind").$type<RiskKind>().notNull().default("risk"),
     likelihood: integer("likelihood").notNull().default(3),
     severity: integer("severity").notNull().default(3),
     status: text("status").$type<RiskStatus>().notNull().default("open"),
@@ -18628,6 +19112,7 @@ export const riskTable = pgTable(
     index("risk_workCenterId_idx").on(table.workCenterId),
     index("risk_projectId_idx").on(table.projectId),
     index("risk_createdBy_idx").on(table.createdBy),
+    check("risk_kind_check", sql`${table.kind} in ('risk', 'opportunity')`),
     check("risk_likelihood_check", sql`${table.likelihood} between 1 and 5`),
     check("risk_severity_check", sql`${table.severity} between 1 and 5`),
     check(
@@ -18912,10 +19397,13 @@ export type PdfTemplateSettings = {
   accent?: string;
   font?: string;
   showLogo?: boolean;
+  showWatermark?: boolean;
   headerText?: string | null;
   footerText?: string | null;
   hiddenSections?: string[];
   hiddenColumns?: string[];
+  sectionTitles?: Record<string, string>;
+  sectionOrder?: string[];
 };
 
 export const pdfTemplateTable = pgTable(
@@ -18930,6 +19418,9 @@ export const pdfTemplateTable = pgTable(
       .default({}),
     logoMimeType: text("logo_mime_type"),
     logoData: bytea("logo_data"),
+    // A faint picture behind every page (the default row only, like the logo).
+    watermarkMimeType: text("watermark_mime_type"),
+    watermarkData: bytea("watermark_data"),
     updatedBy: p3User("updated_by"),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
@@ -18952,12 +19443,28 @@ export const LABEL_KINDS = [
   "bin",
   "handling_unit",
   "shipping",
+  "work_order",
+  "operation",
+  "asset",
+  "gauge",
+  "tool",
 ] as const;
 export type LabelKind = (typeof LABEL_KINDS)[number];
 
+// What a printer prints by itself, each with the label kind it prints:
+// a posted receipt's batch and serial labels, a released work order's
+// traveler label, a posted shipment's shipping label, a new handling unit's.
+export const PRINT_TRIGGERS = [
+  "receipt_posted",
+  "work_order_released",
+  "shipment_posted",
+  "handling_unit_created",
+] as const;
+export type PrintTrigger = (typeof PRINT_TRIGGERS)[number];
+
 export type LabelElement = {
   id: string;
-  type: "text" | "field" | "barcode" | "qr" | "line" | "box";
+  type: "text" | "field" | "barcode" | "qr" | "datamatrix" | "line" | "box";
   x: number;
   y: number;
   w: number;
@@ -18998,12 +19505,40 @@ export const labelTemplateTable = pgTable(
     index("label_template_updatedBy_idx").on(table.updatedBy),
     check(
       "label_template_kind_check",
-      sql`${table.kind} in ('item', 'lot', 'serial', 'bin', 'handling_unit', 'shipping')`,
+      sql`${table.kind} in ('item', 'lot', 'serial', 'bin', 'handling_unit', 'shipping', 'work_order', 'operation', 'asset', 'gauge', 'tool')`,
     ),
     check(
       "label_template_size_check",
       sql`${table.widthMm} > 0 and ${table.widthMm} <= 300 and ${table.heightMm} > 0 and ${table.heightMm} <= 300`,
     ),
+  ],
+);
+
+// The GTINs (GS1 trade item numbers) an item goes by, one per pack level,
+// stored as 14 digits. A scanned GS1 code finds its item by them.
+export const itemGtinTable = pgTable(
+  "item_gtin",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itemTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    gtin: text("gtin").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    uniqueIndex("item_gtin_workspace_gtin_unique").on(
+      table.workspaceId,
+      table.gtin,
+    ),
+    index("item_gtin_itemId_idx").on(table.itemId),
+    index("item_gtin_createdBy_idx").on(table.createdBy),
+    check("item_gtin_gtin_check", sql`${table.gtin} ~ '^[0-9]{14}$'`),
   ],
 );
 
@@ -19030,6 +19565,12 @@ export const printerTable = pgTable(
     labelKinds: text("label_kinds")
       .array()
       .$type<LabelKind[]>()
+      .notNull()
+      .default([]),
+    // What it prints by itself; empty: only what someone sends it.
+    printOn: text("print_on")
+      .array()
+      .$type<PrintTrigger[]>()
       .notNull()
       .default([]),
     active: boolean("active").notNull().default(true),
@@ -19096,8 +19637,14 @@ export const printJobTable = pgTable(
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
     finishedAt: p3Time("finished_at"),
+    // A print the server made by itself: trigger, record and printer. Unique,
+    // so an event heard twice never prints twice.
+    autoKey: text("auto_key"),
   },
   (table) => [
+    uniqueIndex("print_job_auto_key_unique")
+      .on(table.workspaceId, table.autoKey)
+      .where(sql`${table.autoKey} is not null`),
     index("print_job_workspace_created_idx").on(
       table.workspaceId,
       table.createdAt,
@@ -20411,6 +20958,14 @@ export const supplierReturnTable = pgTable(
     notes: text("notes"),
     carrier: text("carrier"),
     trackingNumber: text("tracking_number"),
+    // What the supplier keeps for taking the goods back, in the order's
+    // currency (the supplier's without an order). Shown with price rights.
+    restockingFee: p3Amount("restocking_fee"),
+    // The order that buys the goods again.
+    replacementOrderId: text("replacement_order_id").references(
+      () => purchaseOrderTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     // The posted shipment; cleared again when it is voided.
     documentId: text("document_id").references(
       () => inventoryDocumentTable.id,
@@ -20439,6 +20994,9 @@ export const supplierReturnTable = pgTable(
     index("supplier_return_qualityIssueId_idx").on(table.qualityIssueId),
     index("supplier_return_supplierCarId_idx").on(table.supplierCarId),
     index("supplier_return_documentId_idx").on(table.documentId),
+    index("supplier_return_replacementOrderId_idx").on(
+      table.replacementOrderId,
+    ),
     index("supplier_return_shippedBy_idx").on(table.shippedBy),
     index("supplier_return_cancelledBy_idx").on(table.cancelledBy),
     index("supplier_return_createdBy_idx").on(table.createdBy),
@@ -21082,6 +21640,16 @@ export const toolTable = pgTable(
       .notNull()
       .default("active"),
     notes: text("notes"),
+    // Tool life: uses (cycles, pieces) counted since it was new or last
+    // reground. Null limit: no limit. At 90 % of the limit a notice goes out
+    // once (life_noticed_at); at the limit it can't go out again until it
+    // is reset, or someone who manages tools allows it past with a reason.
+    lifeLimit: integer("life_limit"),
+    lifeUsed: integer("life_used").notNull().default(0),
+    lifeNoticedAt: p3Time("life_noticed_at"),
+    lifeOverrideReason: text("life_override_reason"),
+    lifeOverrideBy: p3User("life_override_by"),
+    lifeOverrideAt: p3Time("life_override_at"),
     createdBy: p3User("created_by"),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
@@ -21105,6 +21673,53 @@ export const toolTable = pgTable(
     check(
       "tool_status_check",
       sql`${table.status} in ('active', 'lost', 'retired')`,
+    ),
+    check(
+      "tool_life_check",
+      sql`${table.lifeUsed} >= 0 and (${table.lifeLimit} is null or ${table.lifeLimit} > 0)`,
+    ),
+    index("tool_lifeOverrideBy_idx").on(table.lifeOverrideBy),
+  ],
+);
+
+export const TOOL_LIFE_ENTRY_KINDS = ["use", "reset", "override"] as const;
+export type ToolLifeEntryKind = (typeof TOOL_LIFE_ENTRY_KINDS)[number];
+
+// A tool's life log: uses counted by hand or from an operation's reported
+// pieces (a correction counts back), resets (reground or replaced, with the
+// count before) and allowing it past its limit (with the reason).
+export const toolLifeEntryTable = pgTable(
+  "tool_life_entry",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    toolId: text("tool_id")
+      .notNull()
+      .references(() => toolTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    kind: text("kind").$type<ToolLifeEntryKind>().notNull(),
+    // use: the uses added (negative: a correction); reset: the count before.
+    quantity: integer("quantity").notNull().default(0),
+    usedAfter: integer("used_after").notNull(),
+    workOrderId: text("work_order_id").references(() => workOrderTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    operationId: text("operation_id"),
+    note: text("note"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("tool_life_entry_tool_idx").on(table.toolId, table.createdAt),
+    index("tool_life_entry_workspaceId_idx").on(table.workspaceId),
+    index("tool_life_entry_workOrderId_idx").on(table.workOrderId),
+    index("tool_life_entry_createdBy_idx").on(table.createdBy),
+    check(
+      "tool_life_entry_kind_check",
+      sql`${table.kind} in ('use', 'reset', 'override')`,
     ),
   ],
 );
@@ -21162,6 +21777,12 @@ export const SERVICE_CONTRACT_STATUSES = ["active", "cancelled"] as const;
 export type ServiceContractStatus = (typeof SERVICE_CONTRACT_STATUSES)[number];
 export const SERVICE_CONTRACT_BILLING = ["included", "contract_rate"] as const;
 export type ServiceContractBilling = (typeof SERVICE_CONTRACT_BILLING)[number];
+export const CONTRACT_FEE_FREQUENCIES = [
+  "monthly",
+  "quarterly",
+  "yearly",
+] as const;
+export type ContractFeeFrequency = (typeof CONTRACT_FEE_FREQUENCIES)[number];
 
 // A service or project contract with one customer. It covers the units and
 // sites listed in service_contract_cover, or all of the customer's units
@@ -21199,6 +21820,12 @@ export const serviceContractTable = pgTable(
       .notNull()
       .default("included"),
     contractRate: p3Price("contract_rate"),
+    // A fee billed every period, in the customer's currency, on a draft
+    // invoice dated the period's first day. Null: no recurring fee.
+    feeAmount: p3Price("fee_amount"),
+    feeFrequency: text("fee_frequency").$type<ContractFeeFrequency>(),
+    // The first day of the next period to bill; moves on when it is billed.
+    nextBillingOn: p5Date("next_billing_on"),
     renewalNoticeDays: integer("renewal_notice_days").notNull().default(30),
     // The end date whose renewal reminder went out; each end date once.
     renewalNoticedFor: p5Date("renewal_noticed_for"),
@@ -21228,6 +21855,49 @@ export const serviceContractTable = pgTable(
       "service_contract_values_check",
       sql`${table.status} in ('active', 'cancelled') and ${table.billing} in ('included', 'contract_rate') and (${table.endsOn} is null or ${table.endsOn} >= ${table.startsOn}) and (${table.responseHours} is null or ${table.responseHours} > 0) and (${table.includedVisits} is null or ${table.includedVisits} >= 0) and (${table.includedHours} is null or ${table.includedHours} >= 0) and (${table.contractRate} is null or ${table.contractRate} >= 0) and ${table.renewalNoticeDays} between 0 and 365`,
     ),
+    check(
+      "service_contract_fee_check",
+      sql`(${table.feeAmount} is null and ${table.feeFrequency} is null and ${table.nextBillingOn} is null) or (${table.feeAmount} > 0 and ${table.feeFrequency} in ('monthly', 'quarterly', 'yearly') and ${table.nextBillingOn} is not null)`,
+    ),
+    index("service_contract_next_billing_idx")
+      .on(table.nextBillingOn)
+      .where(sql`${table.nextBillingOn} is not null`),
+  ],
+);
+
+// One period of a contract's fee and the draft invoice that bills it.
+// Deleting the invoice removes the row; a voided invoice stays and counts
+// for nothing in what was invoiced.
+export const serviceContractBillTable = pgTable(
+  "service_contract_bill",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    contractId: text("contract_id")
+      .notNull()
+      .references(() => serviceContractTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    invoiceId: text("invoice_id")
+      .notNull()
+      .references(() => salesInvoiceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    periodStart: p5Date("period_start").notNull(),
+    periodEnd: p5Date("period_end").notNull(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+  },
+  (table) => [
+    index("service_contract_bill_contract_idx").on(
+      table.contractId,
+      table.periodStart,
+    ),
+    index("service_contract_bill_invoiceId_idx").on(table.invoiceId),
+    index("service_contract_bill_workspaceId_idx").on(table.workspaceId),
+    index("service_contract_bill_createdBy_idx").on(table.createdBy),
   ],
 );
 
@@ -21718,6 +22388,42 @@ export const implementationStepCheckTable = pgTable(
   ],
 );
 
+// Who looks after a hub step and by when (implementation/plan.ts). Any step
+// may have one, module steps included; a step without either has no row.
+export const implementationStepPlanTable = pgTable(
+  "implementation_step_plan",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    sectionKey: text("section_key").notNull(),
+    stepKey: text("step_key").notNull(),
+    ownerId: text("owner_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    dueOn: date("due_on", { mode: "string" }),
+    updatedBy: text("updated_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.workspaceId, table.sectionKey, table.stepKey],
+    }),
+    index("implementation_step_plan_ownerId_idx").on(table.ownerId),
+    index("implementation_step_plan_updatedBy_idx").on(table.updatedBy),
+  ],
+);
+
 // Extensions (workspace-extension/): a workspace's own small apps, shown as
 // a project tab or a task button that opens `url` in a sandboxed frame.
 // The frame gets a short-lived context token signed with `secret` (sealed
@@ -21775,10 +22481,6 @@ export const workspaceExtensionTable = pgTable(
   ],
 );
 
-// ---- w9-a: start ----
-// ---- w9-a: end ----
-
-// ---- w9-b: start ----
 // A supplier's or customer's document read into fields for a person to check
 // (ai-extract/). Private to the person who gave it. The file and the answer
 // go a while after the draft is made; the row stays, so the same file twice
@@ -21854,9 +22556,7 @@ export const documentReadingTable = pgTable(
     ),
   ],
 );
-// ---- w9-b: end ----
 
-// ---- w9-b2: start ----
 // Drawings to inspect by (drawing/): a sheet or a 3D model with numbered
 // balloons, each one characteristic to check. Revisions share a family and
 // keep the numbers that still match; only the newest is edited. The file is
@@ -22059,18 +22759,7 @@ export const drawingBalloonTable = pgTable(
     ),
   ],
 );
-// ---- w9-b2: end ----
 
-// ---- w9-c: start ----
-// ---- w9-c: end ----
-
-// ---- w9-d: start ----
-// ---- w9-d: end ----
-
-// ---- w9-e: start ----
-// ---- w9-e: end ----
-
-// ---- w9-g2: start ----
 // What the geometry service made of a 3D or CAD file: a web model, a
 // picture, the parts tree and the dimensions written in the model. The row
 // is also its place in the queue (geometry/runner.ts). The source is a
@@ -22132,10 +22821,46 @@ export const geometryModelTable = pgTable(
     ),
   ],
 );
-// ---- w9-g2: end ----
 
-// ---- w9-g3: start ----
-// ---- w9-g3: end ----
-
-// ---- w9-h: start ----
-// ---- w9-h: end ----
+// Saved views of the app lists (items, purchase orders, sales orders, ...):
+// a named set of the list's address filters, its sort and the columns shown.
+// Private to the owner unless shared with the workspace. `list` is one of
+// LIST_KEYS in list-view/lists.ts; `filters` holds the list's own address
+// values (short text), so applying a view just writes them to the address.
+export const listViewTable = pgTable(
+  "list_view",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Null once the owner's account is gone: a shared view stays.
+    ownerId: text("owner_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    list: text("list").notNull(),
+    name: text("name").notNull(),
+    filters: jsonb("filters")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    // Columns hidden by the view; null keeps the viewer's own choice.
+    hiddenColumns: jsonb("hidden_columns").$type<string[]>(),
+    shared: boolean("shared").notNull().default(false),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("list_view_workspace_list_idx").on(table.workspaceId, table.list),
+    index("list_view_owner_idx").on(table.ownerId),
+  ],
+);

@@ -2220,7 +2220,6 @@ export const costExportTableRelations = relations(
   }),
 );
 
-// ---- wave2-G: start ----
 // The Items lane keeps its own import so parallel lanes never edit one list.
 import {
   itemCategoryTable as wave2GItemCategoryTable,
@@ -2308,9 +2307,6 @@ export const itemSupersessionTableRelations = relations(
   }),
 );
 
-// ---- wave2-G: end ----
-
-// ---- wave2-M: start ----
 // Make methods keep their own import so parallel lanes never edit one list.
 import {
   inspectionChecklistTable as wave2MInspectionChecklistTable,
@@ -2446,9 +2442,6 @@ export const itemCostRollupTableRelations = relations(
   }),
 );
 
-// ---- wave2-M: end ----
-
-// ---- wave2-J: start ----
 // Change requests keep their own import so parallel lanes never edit one list.
 import {
   changeRequestCategoryTable as wave2JChangeRequestCategoryTable,
@@ -2543,9 +2536,6 @@ export const changeRequestSettingsTableRelations = relations(
   }),
 );
 
-// ---- wave2-J: end ----
-
-// ---- wave2-I: start ----
 import {
   approvalPolicyTable as wave2IApprovalPolicyTable,
   userTable as wave2IUserTable,
@@ -2566,9 +2556,6 @@ export const approvalPolicyTableRelations = relations(
   }),
 );
 
-// ---- wave2-I: end ----
-
-// ---- wave2-L: start ----
 import {
   userTable as wave2LUserTable,
   workspaceAutomationRuleTable as wave2LWorkspaceAutomationRuleTable,
@@ -2612,9 +2599,6 @@ export const workspaceAutomationRunTableRelations = relations(
   }),
 );
 
-// ---- wave2-L: end ----
-
-// ---- wave2-H: start ----
 import {
   itemFileMetaTable as wave2HItemFileMetaTable,
   recordAttachmentTable as wave2HRecordAttachmentTable,
@@ -2690,8 +2674,6 @@ export const recordCommentTableRelations = relations(
     }),
   }),
 );
-
-// ---- wave2-H: end ----
 
 import {
   costLayerTable as w8FCostLayerTable,
@@ -3001,10 +2983,6 @@ export const workspaceExtensionTableRelations = relations(
   }),
 );
 
-// ---- w9-a: start ----
-// ---- w9-a: end ----
-
-// ---- w9-b: start ----
 import { documentReadingTable } from "./schema";
 
 export const documentReadingTableRelations = relations(
@@ -3025,9 +3003,6 @@ export const documentReadingTableRelations = relations(
   }),
 );
 
-// ---- w9-b: end ----
-
-// ---- w9-b2: start ----
 import {
   drawingBalloonTable as w9B2DrawingBalloonTable,
   drawingTable as w9B2DrawingTable,
@@ -3048,18 +3023,6 @@ export const drawingBalloonTableRelations = relations(
   }),
 );
 
-// ---- w9-b2: end ----
-
-// ---- w9-c: start ----
-// ---- w9-c: end ----
-
-// ---- w9-d: start ----
-// ---- w9-d: end ----
-
-// ---- w9-e: start ----
-// ---- w9-e: end ----
-
-// ---- w9-g2: start ----
 import { geometryModelTable } from "./schema";
 
 export const geometryModelTableRelations = relations(
@@ -3075,10 +3038,3 @@ export const geometryModelTableRelations = relations(
     }),
   }),
 );
-// ---- w9-g2: end ----
-
-// ---- w9-g3: start ----
-// ---- w9-g3: end ----
-
-// ---- w9-h: start ----
-// ---- w9-h: end ----

@@ -568,6 +568,13 @@
 			"when": 1797876675336,
 			"tag": "0080_manufacturing_wave9",
 			"breakpoints": true
+		},
+		{
+			"idx": 81,
+			"version": "7",
+			"when": 1797960080369,
+			"tag": "0081_manufacturing_wave12",
+			"breakpoints": true
 		}
 	]
 }
