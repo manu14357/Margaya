@@ -6,6 +6,7 @@ import {
   type LabelElement,
   type LabelKind,
   labelTemplateTable,
+  type PrintTrigger,
   printerTable,
   printingSettingsTable,
   printJobTable,
@@ -191,6 +192,7 @@ export type PrinterInput = {
   siteId: string | null;
   workCenterId: string | null;
   labelKinds: LabelKind[];
+  printOn: PrintTrigger[];
   active: boolean;
 };
 
@@ -676,10 +678,9 @@ async function send(job: PrintJobRow, printer: PrinterRow | null) {
   return row ?? { ...job, status, error };
 }
 
-/** Queues a print and sends it at once; failures stay listed for a retry. */
-export async function queuePrint(input: {
+type QueueInput = {
   workspaceId: string;
-  userId: string;
+  userId: string | null;
   printer: PrinterRow;
   labelTemplateId: string | null;
   labelKind: LabelKind;
@@ -687,7 +688,29 @@ export async function queuePrint(input: {
   recordLabel: string | null;
   copies: number;
   payload: string;
-}): Promise<PrintJobRow> {
+};
+
+/** Queues a print and sends it at once; failures stay listed for a retry. */
+export async function queuePrint(
+  input: QueueInput & { userId: string },
+): Promise<PrintJobRow> {
+  const job = await insertJob(input, null);
+  if (!job) throw new Error("Failed to queue the print");
+  return send(job, input.printer);
+}
+
+/**
+ * Queues and sends a print the server makes by itself, once per key: null
+ * when a job with this key exists already (the event was heard before).
+ */
+export async function queueAutoPrint(
+  input: QueueInput & { autoKey: string },
+): Promise<PrintJobRow | null> {
+  const job = await insertJob(input, input.autoKey);
+  return job ? send(job, input.printer) : null;
+}
+
+async function insertJob(input: QueueInput, autoKey: string | null) {
   await db
     .delete(printJobTable)
     .where(
@@ -714,16 +737,19 @@ export async function queuePrint(input: {
       attempts: 1,
       payload: input.payload,
       createdBy: input.userId,
+      autoKey,
     })
+    // Only the auto-print key is unique besides the id.
+    .onConflictDoNothing()
     .returning();
-  if (!job) throw new Error("Failed to queue the print");
+  if (!job) return null;
   publishPrintJobChange({
     workspaceId: input.workspaceId,
     jobId: job.id,
     status: "sending",
     userId: input.userId,
   });
-  return send(job, input.printer);
+  return job;
 }
 
 export async function loadPrintJob(workspaceId: string, jobId: string) {

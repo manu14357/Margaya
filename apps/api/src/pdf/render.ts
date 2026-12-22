@@ -20,11 +20,13 @@ import type {
 import {
   applyPdfLayout,
   DEFAULT_PDF_LAYOUT,
+  fillPdfVariables,
   layoutFor,
   outlineOf,
   PDF_ACCENTS,
   type PdfLayout,
   reportOutline,
+  sectionTitle,
 } from "./template";
 import { type PdfTranslate, pdfLocale, pdfTranslator } from "./text";
 
@@ -100,6 +102,8 @@ class Layout {
   readonly locale: string;
   readonly timeZone: string;
   readonly design: PdfLayout;
+  /** What {{name}} in the layout's header and footer text prints. */
+  variables: Record<string, string> = {};
   private registered = new Set<string>();
   private hasCjk: boolean | null = null;
   y = MARGIN;
@@ -655,7 +659,10 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
         layout.lineHeight(style) + 8 + layout.lineHeight(bodyStyle) * 2,
       );
       layout.y += 6;
-      layout.flow(layout.text(block.text), style);
+      layout.flow(
+        sectionTitle(layout.design, block.text) ?? layout.text(block.text),
+        style,
+      );
       layout.rule(layout.y + 1);
       layout.y += 6;
       return;
@@ -771,7 +778,13 @@ function drawSignatures(
     const textLeft = layout.left + imageBox.width + 12;
     const textWidth = layout.width - imageBox.width - 12;
     const lines = [
-      `${row.name} · ${layout.text(row.meaning)}`,
+      [
+        row.name,
+        layout.text(row.meaning),
+        row.method && layout.text(row.method),
+      ]
+        .filter(Boolean)
+        .join(" · "),
       layout.text({ date: row.signedAt, time: true }),
       layout.t("pdf:signatures.hash", { hash: row.hash.slice(0, 16) }),
       ...(row.comment ? [row.comment] : []),
@@ -811,6 +824,30 @@ function drawSignatures(
   layout.y += 4;
 }
 
+/** The layout's watermark, faint and centred, before the page's own ink. */
+function drawWatermark(layout: Layout) {
+  const { doc, design } = layout;
+  if (!design.watermark) return;
+  const size = imageSize(doc, design.watermark);
+  if (!size) return;
+  const { width: pageWidth, height: pageHeight } = doc.page;
+  const scale = Math.min(
+    (pageWidth * 0.6) / size.width,
+    (pageHeight * 0.5) / size.height,
+  );
+  const width = size.width * scale;
+  const height = size.height * scale;
+  doc.save();
+  doc.opacity(0.08);
+  doc.image(
+    Buffer.from(design.watermark),
+    (pageWidth - width) / 2,
+    (pageHeight - height) / 2,
+    { width, height },
+  );
+  doc.restore();
+}
+
 /** The layout's logo and header text, above the title. */
 function drawBrandBand(layout: Layout) {
   const { doc, design } = layout;
@@ -832,7 +869,11 @@ function drawBrandBand(layout: Layout) {
   if (design.headerText) {
     const width = layout.width - (logoWidth ? logoWidth + 16 : 0);
     const lines = layout
-      .lines(design.headerText, width, labelStyle)
+      .lines(
+        fillPdfVariables(design.headerText, layout.variables),
+        width,
+        labelStyle,
+      )
       .slice(0, 5);
     textHeight = layout.drawLines(
       lines,
@@ -928,7 +969,11 @@ function drawFooters(
       ?.width as number;
     if (layout.design.footerText) {
       const footer = layout
-        .lines(layout.design.footerText, layout.width, labelStyle)
+        .lines(
+          fillPdfVariables(layout.design.footerText, layout.variables),
+          layout.width,
+          labelStyle,
+        )
         .slice(0, 1);
       const width = footer[0]?.width ?? 0;
       layout.drawLines(
@@ -1024,6 +1069,19 @@ export async function renderPdf(
   });
 
   const layout = new Layout(doc, t, locale, options.timeZone || "UTC", design);
+  layout.variables = {
+    workspace: options.workspaceName,
+    document: t(spec.title.t, spec.title.values),
+    reference: spec.subtitle ?? "",
+    date: new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeZone: options.timeZone || "UTC",
+    }).format(options.now ?? new Date()),
+  };
+  if (design.watermark) {
+    drawWatermark(layout);
+    doc.on("pageAdded", () => drawWatermark(layout));
+  }
   await drawHeader(layout, spec);
   for (const block of spec.blocks) await drawBlock(layout, block);
   drawFooters(layout, spec, options, locale);

@@ -29,6 +29,9 @@ export type UpdateLabelTemplateInput = InferRequestType<
 export type PrintOptions = InferResponseType<Api["print-options"]["$get"], 200>;
 export type PrintInput = InferRequestType<Api["print"]["$post"]>["json"];
 export type PrintJob = InferResponseType<Api["print"]["$post"], 200>;
+export type PrintManyInput = InferRequestType<
+  Api["print-many"]["$post"]
+>["json"];
 export type PrintJobList = InferResponseType<Api["jobs"]["$get"], 200>;
 export type PdfTemplateList = InferResponseType<
   Api["pdf-templates"]["$get"],
@@ -184,6 +187,34 @@ export async function downloadLabelPdf(
   return response.blob();
 }
 
+export const printLabels = (workspaceId: string, input: PrintManyInput) =>
+  json<PrintJob>(
+    api()["print-many"].$post({ param: { workspaceId }, json: input }),
+  );
+
+/** The labels of several records as one PDF, one page per label. */
+export async function downloadLabelsPdf(
+  workspaceId: string,
+  input: {
+    kind: LabelKind;
+    recordIds: string[];
+    templateId?: string | null;
+    copies?: number;
+  },
+): Promise<Blob> {
+  const response = await api().labels[":kind"].$post({
+    param: { workspaceId, kind: input.kind },
+    json: {
+      recordIds: input.recordIds,
+      templateId: input.templateId ?? null,
+      copies: input.copies ?? 1,
+      format: "pdf",
+    },
+  });
+  await ok(response);
+  return response.blob();
+}
+
 export const listPrintJobs = (workspaceId: string) =>
   json<PrintJobList>(api().jobs.$get({ param: { workspaceId } }));
 
@@ -228,25 +259,65 @@ export const previewPdfTemplate = (
     }),
   );
 
+/** The default layout's pictures: the header logo and the page watermark. */
+export type PdfLogoSlot = "logo" | "watermark";
+
 export const uploadPdfLogo = (
   workspaceId: string,
   input: { contentType: "image/png" | "image/jpeg"; data: string },
+  slot: PdfLogoSlot = "logo",
 ) =>
   json<unknown>(
-    api()["pdf-templates"].logo.$put({ param: { workspaceId }, json: input }),
+    api()["pdf-templates"].logo.$put({
+      param: { workspaceId },
+      query: { slot },
+      json: input,
+    }),
   );
 
-export const deletePdfLogo = (workspaceId: string) =>
+export const deletePdfLogo = (
+  workspaceId: string,
+  slot: PdfLogoSlot = "logo",
+) =>
   json<unknown>(
-    api()["pdf-templates"].logo.$delete({ param: { workspaceId } }),
+    api()["pdf-templates"].logo.$delete({
+      param: { workspaceId },
+      query: { slot },
+    }),
   );
 
-/** The logo as an object URL for an <img>, or null when none is set. */
-export async function fetchPdfLogo(workspaceId: string): Promise<Blob | null> {
+/** The picture as a blob for an <img>, or null when none is set. */
+export async function fetchPdfLogo(
+  workspaceId: string,
+  slot: PdfLogoSlot = "logo",
+): Promise<Blob | null> {
   const response = await api()["pdf-templates"].logo.$get({
     param: { workspaceId },
+    query: { slot },
   });
   if (response.status === 404) return null;
   await ok(response);
   return response.blob();
 }
+
+export type ItemGtins = InferResponseType<
+  Api["items"][":itemId"]["gtins"]["$get"],
+  200
+>;
+
+export const listItemGtins = (workspaceId: string, itemId: string) =>
+  json<ItemGtins>(
+    api().items[":itemId"].gtins.$get({ param: { workspaceId, itemId } }),
+  );
+
+export const saveItemGtins = (
+  workspaceId: string,
+  itemId: string,
+  gtins: string[],
+) =>
+  json<ItemGtins>(
+    api().items[":itemId"].gtins.$put({
+      param: { workspaceId, itemId },
+      json: { gtins },
+    }),
+  );

@@ -19,9 +19,14 @@ import {
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { listItemGtins, saveItemGtins } from "./gtins";
 import { labelSource, loadLabelData } from "./label-data";
 import { LABEL_FIELDS, LABEL_SAMPLES } from "./label-fields";
-import { renderLabelPdf, renderLabelZpl } from "./label-render";
+import {
+  renderLabelPdf,
+  renderLabelsPdf,
+  renderLabelZpl,
+} from "./label-render";
 import {
   cleanSettings,
   DEFAULT_DOCUMENT,
@@ -36,6 +41,7 @@ import {
   toLayout,
 } from "./pdf-templates";
 import {
+  itemGtinsSchema,
   labelTemplateListSchema,
   labelTemplateSchema,
   okSchema,
@@ -50,18 +56,25 @@ import {
 } from "./response";
 import {
   createLabelTemplateBody,
+  itemGtinParam,
+  itemGtinsBody,
   jobParam,
   labelFileQuery,
+  labelKindParam,
   labelParam,
   labelPreviewBody,
+  labelsFileBody,
   labelTemplateParam,
   logoBody,
+  logoSlotQuery,
+  MAX_LABELS,
   pdfDocumentParam,
   pdfPreviewBody,
   pdfTemplateSettingsSchema,
   printBody,
   printerBody,
   printerParam,
+  printManyBody,
   printOptionsQuery,
   settingsBody,
   updateLabelTemplateBody,
@@ -91,7 +104,9 @@ import {
   updateLabelTemplate,
   updatePrinter,
 } from "./service";
+import "./label-sources";
 import "./subscribers";
+import "./auto-print";
 
 // Documents and printing (tag "Printing"), mounted at /printing: PDF
 // layouts, label designs, network label printers with their allow-list,
@@ -124,6 +139,11 @@ const LABEL_APPS = {
   bin: "inventory",
   handling_unit: "inventory",
   shipping: "inventory",
+  work_order: "production",
+  operation: "production",
+  asset: null,
+  gauge: "quality",
+  tool: "maintenance",
 } as const;
 
 function refusal(status: 404 | 409, code: string, message: string) {
@@ -158,6 +178,7 @@ const jobOut = (row: PrintJobRow) => ({
   attempts: row.attempts,
   error: row.error,
   createdBy: row.createdBy,
+  automatic: row.autoKey !== null,
   createdAt: row.createdAt,
   finishedAt: row.finishedAt,
 });
@@ -502,6 +523,95 @@ const labelFileRoute = createRoute({
   },
 });
 
+const printManyRoute = createRoute({
+  method: "post",
+  operationId: "printLabels",
+  path: "/workspace/{workspaceId}/print-many",
+  tags: TAGS,
+  summary: "Print the labels of several records",
+  description:
+    "Like printing one label, for up to 200 records of one kind in the order given (every unit of a work order, say): one print job with all the labels. At most 1000 labels with copies. Needs printing:read and the read right of every record.",
+  middleware: [ws, read] as const,
+  request: { params: workspaceParam, ...json(printManyBody) },
+  responses: {
+    200: jsonResponse("The print job", printJobSchema),
+    403: errorResponse(
+      "Missing printing:read or a record's read right, or its app is off",
+    ),
+    404: errorResponse("Unknown record, design or printer"),
+    409: errorResponse(
+      "No printer for this label (code NO_PRINTER), or the printer is off or not allowed (code PRINTER_UNAVAILABLE)",
+    ),
+    422: errorResponse("More than 1000 labels (code TOO_MANY_LABELS)"),
+  },
+});
+
+const labelsFileRoute = createRoute({
+  method: "post",
+  operationId: "downloadLabels",
+  path: "/workspace/{workspaceId}/labels/{kind}",
+  tags: TAGS,
+  summary: "Download the labels of several records",
+  description:
+    "The labels of up to 200 records of one kind as one PDF (one page per label) or one ZPL file, in the order given. At most 1000 labels with copies. Needs printing:read and the read right of every record.",
+  middleware: [ws, read] as const,
+  request: { params: labelKindParam, ...json(labelsFileBody) },
+  responses: {
+    200: {
+      description: "The label file",
+      content: {
+        "application/pdf": {
+          schema: { type: "string" as const, format: "binary" },
+        },
+        "text/plain": { schema: { type: "string" as const } },
+      },
+    },
+    403: errorResponse(
+      "Missing printing:read or a record's read right, or its app is off",
+    ),
+    404: errorResponse("Unknown record or design"),
+    422: errorResponse("More than 1000 labels (code TOO_MANY_LABELS)"),
+  },
+});
+
+// --- GTINs of an item ----------------------------------------------------------------
+
+const getGtinsRoute = createRoute({
+  method: "get",
+  operationId: "listItemGtins",
+  path: "/workspace/{workspaceId}/items/{itemId}/gtins",
+  tags: TAGS,
+  summary: "An item's GTINs",
+  description:
+    "The GS1 trade item numbers the item goes by, as 14 digits; a scanned GS1 code finds the item by them. Needs the item's read right.",
+  middleware: [ws] as const,
+  request: { params: itemGtinParam },
+  responses: {
+    200: jsonResponse("The GTINs", itemGtinsSchema),
+    403: errorResponse("No workspace access, or the Items app is off"),
+    404: errorResponse("Unknown item"),
+  },
+});
+
+const putGtinsRoute = createRoute({
+  method: "put",
+  operationId: "saveItemGtins",
+  path: "/workspace/{workspaceId}/items/{itemId}/gtins",
+  tags: TAGS,
+  summary: "Set an item's GTINs",
+  description:
+    "Replaces the item's GTINs. Each must have the right check digit and belong to no other item of the workspace. Needs the item's update right.",
+  middleware: [ws] as const,
+  request: { params: itemGtinParam, ...json(itemGtinsBody) },
+  responses: {
+    200: jsonResponse("The GTINs", itemGtinsSchema),
+    403: errorResponse("Missing the item's update right, or its app is off"),
+    404: errorResponse("Unknown item"),
+    409: errorResponse("A GTIN belongs to another item (code GTIN_TAKEN)"),
+    422: errorResponse("Not a GTIN (code INVALID_GTIN), or more than 20"),
+  },
+});
+
 // --- The print queue ----------------------------------------------------------------
 
 const listJobsRoute = createRoute({
@@ -562,9 +672,10 @@ const getLogoRoute = createRoute({
   path: "/workspace/{workspaceId}/pdf-templates/logo",
   tags: TAGS,
   summary: "The PDF logo",
-  description: "The logo PDFs print in their header. Needs printing:read.",
+  description:
+    "The logo PDFs print in their header, or with slot=watermark the picture printed faintly behind every page. Needs printing:read.",
   middleware: [ws, read] as const,
-  request: { params: workspaceParam },
+  request: { params: workspaceParam, query: logoSlotQuery },
   responses: {
     200: {
       description: "The logo",
@@ -587,9 +698,13 @@ const putLogoRoute = createRoute({
   tags: TAGS,
   summary: "Upload the PDF logo",
   description:
-    "A PNG or JPEG (base64, up to 512 KB) printed at the top of every PDF whose layout shows the logo. Needs printing:manage.",
+    "A PNG or JPEG (base64, up to 512 KB) printed at the top of every PDF whose layout shows the logo, or with slot=watermark faintly behind every page of PDFs whose layout shows the watermark. Needs printing:manage.",
   middleware: [ws, manage] as const,
-  request: { params: workspaceParam, ...json(logoBody) },
+  request: {
+    params: workspaceParam,
+    query: logoSlotQuery,
+    ...json(logoBody),
+  },
   responses: {
     200: jsonResponse("Stored", okSchema),
     400: errorResponse("Not a PNG or JPEG, or too big"),
@@ -603,9 +718,10 @@ const deleteLogoRoute = createRoute({
   path: "/workspace/{workspaceId}/pdf-templates/logo",
   tags: TAGS,
   summary: "Remove the PDF logo",
-  description: "PDFs print without a logo. Needs printing:manage.",
+  description:
+    "PDFs print without the logo, or with slot=watermark without the watermark. Needs printing:manage.",
   middleware: [ws, manage] as const,
-  request: { params: workspaceParam },
+  request: { params: workspaceParam, query: logoSlotQuery },
   responses: {
     200: jsonResponse("Removed", okSchema),
     403: noManage,
@@ -683,6 +799,7 @@ async function pdfTemplateList(workspaceId: string) {
     defaultSettings: cleanSettings(own.get(DEFAULT_DOCUMENT)?.settings),
     templates,
     hasLogo: Boolean(own.get(DEFAULT_DOCUMENT)?.logoData),
+    hasWatermark: Boolean(own.get(DEFAULT_DOCUMENT)?.watermarkData),
     accents: Object.entries(PDF_ACCENTS).map(([key, value]) => ({
       key,
       ...value,
@@ -722,15 +839,129 @@ async function recordLabelData(
 ) {
   const source = labelSource(kind);
   if (!source) throw refusal(404, "NOT_FOUND", "Unknown record.");
-  await assertRecordAccess(c, {
-    workspaceId,
-    recordType: source.recordType,
-    recordId,
-    need: "read",
-  });
+  if (source.recordType) {
+    await assertRecordAccess(c, {
+      workspaceId,
+      recordType: source.recordType,
+      recordId,
+      need: "read",
+    });
+  } else if (
+    !source.permission ||
+    !(await hasWorkspacePermission(c, source.permission))
+  ) {
+    throw new HTTPException(403, {
+      message: "Not allowed to read this record",
+    });
+  }
   const data = await loadLabelData(kind, workspaceId, recordId);
   if (!data) throw refusal(404, "NOT_FOUND", "Unknown record.");
   return data;
+}
+
+/** Every record's label data, in order; one refusal refuses them all. */
+async function recordsLabelData(
+  c: Parameters<typeof assertRecordAccess>[0],
+  workspaceId: string,
+  kind: Parameters<typeof loadLabelData>[0],
+  recordIds: readonly string[],
+) {
+  const records = [];
+  for (const recordId of recordIds) {
+    records.push({
+      recordId,
+      ...(await recordLabelData(c, workspaceId, kind, recordId)),
+    });
+  }
+  return records;
+}
+
+function checkLabelCount(records: number, copies: number) {
+  if (records * copies > MAX_LABELS) {
+    throw new HTTPException(422, {
+      res: new Response(
+        JSON.stringify({
+          code: "TOO_MANY_LABELS",
+          message: `At most ${MAX_LABELS} labels at once.`,
+        }),
+        { status: 422, headers: { "content-type": "application/json" } },
+      ),
+    });
+  }
+}
+
+/** The label (or labels) of records of one kind, as one job on one printer. */
+async function printRecords(
+  c: Context,
+  workspaceId: string,
+  body: {
+    kind: Parameters<typeof loadLabelData>[0];
+    recordIds: readonly string[];
+    templateId?: string | null;
+    printerId?: string | null;
+    siteId?: string | null;
+    workCenterId?: string | null;
+    copies: number;
+  },
+) {
+  const recordIds = [...new Set(body.recordIds)];
+  checkLabelCount(recordIds.length, body.copies);
+  const records = await recordsLabelData(c, workspaceId, body.kind, recordIds);
+  const { design, templateId } = await labelDesignFor(
+    workspaceId,
+    body.kind,
+    body.templateId,
+  );
+  const printer = body.printerId
+    ? await loadPrinter(workspaceId, body.printerId)
+    : await routePrinter(workspaceId, body.kind, body);
+  if (body.printerId && !printer) {
+    throw refusal(404, "NOT_FOUND", "Unknown printer.");
+  }
+  if (!printer) {
+    throw refusal(409, "NO_PRINTER", "No printer prints this label here.");
+  }
+  if (
+    !printer.active ||
+    !isHostAllowed(
+      printer.host,
+      printer.port,
+      await loadAllowedHosts(workspaceId),
+    )
+  ) {
+    throw refusal(
+      409,
+      "PRINTER_UNAVAILABLE",
+      "This printer is turned off or its host is not allowed.",
+    );
+  }
+  const parts = await Promise.all(
+    records.map((record) =>
+      renderLabelZpl(design, record.fields, {
+        dpi: printer.dpi,
+        copies: body.copies,
+      }),
+    ),
+  );
+  const [first] = records;
+  return queuePrint({
+    workspaceId,
+    userId: c.get("userId"),
+    printer,
+    labelTemplateId: templateId,
+    labelKind: body.kind,
+    recordId: first?.recordId ?? recordIds[0] ?? "",
+    recordLabel: manyLabel(records.map((record) => record.label)),
+    copies: body.copies,
+    payload: parts.join(""),
+  });
+}
+
+/** How the queue names a job of several records: the first and how many more. */
+export function manyLabel(labels: readonly string[]): string | null {
+  const [first] = labels;
+  if (first === undefined) return null;
+  return labels.length > 1 ? `${first} +${labels.length - 1}` : first;
 }
 
 const printing = apiRouter<BaseVariables & { workspaceId: string }>()
@@ -929,57 +1160,59 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(printRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
-    const body = c.req.valid("json");
-    const data = await recordLabelData(
-      c,
-      workspaceId,
-      body.kind,
-      body.recordId,
-    );
-    const { design, templateId } = await labelDesignFor(
-      workspaceId,
-      body.kind,
-      body.templateId,
-    );
-    const printer = body.printerId
-      ? await loadPrinter(workspaceId, body.printerId)
-      : await routePrinter(workspaceId, body.kind, body);
-    if (body.printerId && !printer) {
-      throw refusal(404, "NOT_FOUND", "Unknown printer.");
-    }
-    if (!printer) {
-      throw refusal(409, "NO_PRINTER", "No printer prints this label here.");
-    }
-    if (
-      !printer.active ||
-      !isHostAllowed(
-        printer.host,
-        printer.port,
-        await loadAllowedHosts(workspaceId),
-      )
-    ) {
-      throw refusal(
-        409,
-        "PRINTER_UNAVAILABLE",
-        "This printer is turned off or its host is not allowed.",
-      );
-    }
-    const payload = await renderLabelZpl(design, data.fields, {
-      dpi: printer.dpi,
-      copies: body.copies,
-    });
-    const job = await queuePrint({
-      workspaceId,
-      userId: c.get("userId"),
-      printer,
-      labelTemplateId: templateId,
-      labelKind: body.kind,
-      recordId: body.recordId,
-      recordLabel: data.label,
-      copies: body.copies,
-      payload,
+    const { recordId, ...body } = c.req.valid("json");
+    const job = await printRecords(c, workspaceId, {
+      ...body,
+      recordIds: [recordId],
     });
     return c.json(jobOut(job), 200);
+  })
+  .openapi(printManyRoute, async (c) => {
+    const { workspaceId } = c.req.valid("param");
+    const job = await printRecords(c, workspaceId, c.req.valid("json"));
+    return c.json(jobOut(job), 200);
+  })
+  .openapi(labelsFileRoute, async (c) => {
+    const { workspaceId, kind } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const recordIds = [...new Set(body.recordIds)];
+    checkLabelCount(recordIds.length, body.copies);
+    const records = await recordsLabelData(c, workspaceId, kind, recordIds);
+    const { design } = await labelDesignFor(workspaceId, kind, body.templateId);
+    const stem = `labels-${records[0]?.label ?? kind}`
+      .replace(/[^\w.-]+/g, "-")
+      .slice(0, 100);
+    if (body.format === "zpl") {
+      const parts = await Promise.all(
+        records.map((record) =>
+          renderLabelZpl(design, record.fields, {
+            dpi: body.dpi,
+            copies: body.copies,
+          }),
+        ),
+      );
+      return new Response(parts.join(""), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${stem}.zpl"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    const bytes = await renderLabelsPdf(
+      design,
+      records.map((record) => record.fields),
+      body.copies,
+    );
+    return new Response(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${stem}.pdf"`,
+        "Cache-Control": "no-store",
+      },
+    });
   })
   .openapi(labelFileRoute, async (c) => {
     const { workspaceId, kind, recordId } = c.req.valid("param");
@@ -1015,6 +1248,32 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
       },
     });
   })
+  .openapi(getGtinsRoute, async (c) => {
+    const { workspaceId, itemId } = c.req.valid("param");
+    await assertRecordAccess(c, {
+      workspaceId,
+      recordType: "item",
+      recordId: itemId,
+      need: "read",
+    });
+    return c.json({ gtins: await listItemGtins(workspaceId, itemId) }, 200);
+  })
+  .openapi(putGtinsRoute, async (c) => {
+    const { workspaceId, itemId } = c.req.valid("param");
+    await assertRecordAccess(c, {
+      workspaceId,
+      recordType: "item",
+      recordId: itemId,
+      need: "update",
+    });
+    const gtins = await saveItemGtins({
+      workspaceId,
+      itemId,
+      userId: c.get("userId"),
+      gtins: c.req.valid("json").gtins,
+    });
+    return c.json({ gtins }, 200);
+  })
   .openapi(listJobsRoute, async (c) => {
     const jobs = await listPrintJobs(
       c.req.valid("param").workspaceId,
@@ -1038,7 +1297,10 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
     c.json(await pdfTemplateList(c.req.valid("param").workspaceId), 200),
   )
   .openapi(getLogoRoute, async (c) => {
-    const logo = await loadPdfLogo(c.req.valid("param").workspaceId);
+    const logo = await loadPdfLogo(
+      c.req.valid("param").workspaceId,
+      c.req.valid("query").slot,
+    );
     if (!logo) throw new HTTPException(404, { message: "No logo" });
     return new Response(new Uint8Array(logo.data), {
       status: 200,
@@ -1058,6 +1320,7 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
       userId: c.get("userId"),
       mimeType: decoded.mimeType,
       bytes: decoded.bytes,
+      slot: c.req.valid("query").slot,
     });
     return c.json({ ok: true as const }, 200);
   })
@@ -1067,6 +1330,7 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
       userId: c.get("userId"),
       mimeType: null,
       bytes: null,
+      slot: c.req.valid("query").slot,
     });
     return c.json({ ok: true as const }, 200);
   })
@@ -1091,8 +1355,15 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
     const { workspaceId, document } = c.req.valid("param");
     knownDocument(document);
     const { settings } = c.req.valid("json");
-    const logo = await loadPdfLogo(workspaceId);
-    const layout = toLayout(settings, logo ? new Uint8Array(logo.data) : null);
+    const [logo, watermark] = await Promise.all([
+      loadPdfLogo(workspaceId),
+      loadPdfLogo(workspaceId, "watermark"),
+    ]);
+    const layout = toLayout(
+      settings,
+      logo ? new Uint8Array(logo.data) : null,
+      watermark ? new Uint8Array(watermark.data) : null,
+    );
     const locale = await requestLocale(c, undefined);
     const preview =
       document === DEFAULT_DOCUMENT

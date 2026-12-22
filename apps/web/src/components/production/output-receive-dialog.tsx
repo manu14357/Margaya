@@ -43,12 +43,15 @@ export function OutputReceiveDialog({
   output,
   open,
   onOpenChange,
+  onPrintLabels,
 }: {
   workspaceId: string;
   order: MaterialOrder;
   output: OrderOutput;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Offered after receiving: the batches or serial numbers that came in. */
+  onPrintLabels?: (received: { lotIds: string[]; quantity: string }) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -109,10 +112,30 @@ export function OutputReceiveDialog({
           ...what,
           ...extra,
         });
+        // The lots known before posting; a batch numbered here by hand is
+        // printed from its own page or with all unit labels.
+        const lotIds = serial
+          ? [...units]
+          : batch
+            ? lots
+              ? lots.flatMap((line) => line.lotId ?? [])
+              : planned
+                ? [planned.lotId]
+                : []
+            : [];
         toast.success(
           t("production:output.receivedToast", {
             quantity: format(received, output.unit),
           }),
+          onPrintLabels &&
+            (lotIds.length > 0 || !byLot(output, output.tracking))
+            ? {
+                action: {
+                  label: t("printing:print.labelsAction"),
+                  onClick: () => onPrintLabels({ lotIds, quantity: received }),
+                },
+              }
+            : undefined,
         );
         onOpenChange(false);
       },

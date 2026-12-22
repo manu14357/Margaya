@@ -9,6 +9,10 @@ import {
   RecordSection,
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
+import {
+  PrintLabelButton,
+  PrintLabelDialog,
+} from "@/components/printing/print-label-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,28 +31,60 @@ const SHOWN = 24;
 export function OrderOutputSection({
   workspaceId,
   order,
+  workCenterId,
 }: {
   workspaceId: string;
   order: MaterialOrder;
+  /** Where the goods are finished: its printer prints their labels first. */
+  workCenterId?: string | null;
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
   const query = useOrderOutput(workspaceId, order.id);
-  const { canCompleteWorkOrders } = useWorkspacePermission();
+  const { canCompleteWorkOrders, canReadPrinting } = useWorkspacePermission();
   const [open, setOpen] = useState(false);
+  const [printing, setPrinting] = useState<{
+    kind: "item" | "lot" | "serial";
+    recordIds: string[];
+    copies: number;
+  } | null>(null);
   const { data } = query;
   const waits = data ? above(data.waiting) : false;
   const receives = waits && isMovable(order) && canCompleteWorkOrders();
+  const unitKind = data?.tracking === "serial" ? "serial" : "lot";
+  const printable =
+    data && (data.tracking === "serial" || data.tracking === "batch")
+      ? data.units
+          .filter((unit) => unit.status !== "scrapped")
+          .map((unit) => unit.lotId)
+      : [];
   return (
     <RecordSection
       id="order-output"
       title={t("production:output.title")}
       actions={
-        receives && (
-          <Button size="xs" variant="outline" onClick={() => setOpen(true)}>
-            <PackagePlus aria-hidden />
-            {t("production:output.receive")}
-          </Button>
+        (receives || printable.length > 0) && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {printable.length > 0 && (
+              <PrintLabelButton
+                workspaceId={workspaceId}
+                kind={unitKind}
+                recordIds={printable}
+                fileName={`${order.number}-labels`}
+                siteId={order.site?.id}
+                workCenterId={workCenterId}
+                label={t("printing:print.allUnitLabels")}
+                size="xs"
+                variant="outline"
+              />
+            )}
+            {receives && (
+              <Button size="xs" variant="outline" onClick={() => setOpen(true)}>
+                <PackagePlus aria-hidden />
+                {t("production:output.receive")}
+              </Button>
+            )}
+          </div>
         )
       }
     >
@@ -93,6 +129,36 @@ export function OrderOutputSection({
           output={data}
           open={open}
           onOpenChange={setOpen}
+          onPrintLabels={
+            canReadPrinting()
+              ? ({ lotIds, quantity }) =>
+                  setPrinting(
+                    lotIds.length > 0
+                      ? { kind: unitKind, recordIds: lotIds, copies: 1 }
+                      : {
+                          // Pieces without numbers: one item label each.
+                          kind: "item",
+                          recordIds: [order.item.id],
+                          copies: Math.min(
+                            500,
+                            Math.max(1, Math.ceil(Number(quantity) || 1)),
+                          ),
+                        },
+                  )
+              : undefined
+          }
+        />
+      )}
+      {printing && (
+        <PrintLabelDialog
+          workspaceId={workspaceId}
+          kind={printing.kind}
+          recordIds={printing.recordIds}
+          copies={printing.copies}
+          fileName={`${order.number}-labels`}
+          siteId={order.site?.id}
+          workCenterId={workCenterId ?? undefined}
+          onClose={() => setPrinting(null)}
         />
       )}
     </RecordSection>

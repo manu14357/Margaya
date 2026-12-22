@@ -13,7 +13,8 @@ import {
 import { withSignatureManifest } from "../signature/pdf";
 import { toPdfPaper, workspacePaperSize } from "./paper";
 import { defaultPaper, pdfFileName, renderPdf } from "./render";
-import type { PdfPaper } from "./spec";
+import type { PdfPaper, PdfSpec } from "./spec";
+import { NOTE_HEADING } from "./template";
 import { pdfLocale } from "./text";
 
 // Builds and renders one record's PDF document. The caller has already
@@ -78,11 +79,14 @@ export async function renderRecordPdf(input: {
   recordType?: string;
   locale: string;
   paper?: PdfPaper;
+  /** Printed on this copy only, first under the heading; never stored. */
+  note?: string;
 }): Promise<RenderedPdf> {
-  const [built, workspace] = await Promise.all([
+  const [document, workspace] = await Promise.all([
     input.document.build(input.viewer, input.recordId),
     workspacePrintInfo(input.viewer.workspaceId),
   ]);
+  const built = withNote(document, input.note);
   const spec = input.recordType
     ? await withSignatureManifest(built, {
         workspaceId: input.viewer.workspaceId,
@@ -98,4 +102,18 @@ export async function renderRecordPdf(input: {
     paper: input.paper ?? workspace.paper ?? defaultPaper(input.locale),
   });
   return { bytes, fileName: pdfFileName(spec.fileName) };
+}
+
+/** The spec with a one-off note as its first block, when there is one. */
+export function withNote(spec: PdfSpec, note: string | undefined): PdfSpec {
+  const text = note?.trim();
+  if (!text) return spec;
+  return {
+    ...spec,
+    blocks: [
+      { type: "heading", text: { t: NOTE_HEADING } },
+      { type: "text", text },
+      ...spec.blocks,
+    ],
+  };
 }

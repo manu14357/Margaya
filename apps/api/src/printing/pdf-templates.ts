@@ -28,6 +28,7 @@ import {
   DEFAULT_PDF_LAYOUT,
   MAX_FOOTER_TEXT,
   MAX_HEADER_TEXT,
+  MAX_SECTION_TITLE,
   PDF_ACCENT_KEYS,
   PDF_FONTS,
   type PdfAccent,
@@ -386,30 +387,45 @@ export function cleanSettings(
     [
       ...new Set((values ?? []).filter((v) => /^[\w:.-]{1,120}$/.test(v))),
     ].slice(0, 100);
+  const titles: Record<string, string> = {};
+  for (const [key, value] of Object.entries(settings?.sectionTitles ?? {})) {
+    const title =
+      typeof value === "string" ? text(value, MAX_SECTION_TITLE) : null;
+    if (title && keys([key]).length === 1 && Object.keys(titles).length < 100) {
+      titles[key] = title.replace(/\s+/g, " ");
+    }
+  }
   return {
     accent,
     font,
     showLogo: settings?.showLogo !== false,
+    showWatermark: settings?.showWatermark !== false,
     headerText: text(settings?.headerText, MAX_HEADER_TEXT),
     footerText: text(settings?.footerText, MAX_FOOTER_TEXT),
     hiddenSections: keys(settings?.hiddenSections),
     hiddenColumns: keys(settings?.hiddenColumns),
+    sectionTitles: titles,
+    sectionOrder: keys(settings?.sectionOrder),
   };
 }
 
 export function toLayout(
   settings: PdfTemplateSettings | null | undefined,
   logo: Uint8Array | null,
+  watermark: Uint8Array | null = null,
 ): PdfLayout {
   const clean = cleanSettings(settings);
   return {
     accent: clean.accent as PdfAccent,
     font: clean.font as PdfFont,
     logo: clean.showLogo ? logo : null,
+    watermark: clean.showWatermark ? watermark : null,
     headerText: clean.headerText,
     footerText: clean.footerText,
     hiddenSections: new Set(clean.hiddenSections),
     hiddenColumns: new Set(clean.hiddenColumns),
+    sectionTitles: new Map(Object.entries(clean.sectionTitles)),
+    sectionOrder: clean.sectionOrder,
   };
 }
 
@@ -435,7 +451,10 @@ export async function layoutForDocument(
   const chosen = own ?? fallback;
   if (!chosen) return null;
   const logo = fallback?.logoData ? new Uint8Array(fallback.logoData) : null;
-  return toLayout(chosen.settings, logo);
+  const watermark = fallback?.watermarkData
+    ? new Uint8Array(fallback.watermarkData)
+    : null;
+  return toLayout(chosen.settings, logo, watermark);
 }
 
 setPdfTemplateLoader(layoutForDocument);
@@ -505,30 +524,31 @@ export async function resetPdfTemplate(input: {
   });
 }
 
+export type LogoSlot = "logo" | "watermark";
+
 export async function savePdfLogo(input: {
   workspaceId: string;
   userId: string;
   mimeType: string | null;
   bytes: Buffer | null;
+  slot?: LogoSlot;
 }) {
+  const picture =
+    input.slot === "watermark"
+      ? { watermarkMimeType: input.mimeType, watermarkData: input.bytes }
+      : { logoMimeType: input.mimeType, logoData: input.bytes };
   await db
     .insert(pdfTemplateTable)
     .values({
       workspaceId: input.workspaceId,
       document: DEFAULT_DOCUMENT,
       settings: {},
-      logoMimeType: input.mimeType,
-      logoData: input.bytes,
+      ...picture,
       updatedBy: input.userId,
     })
     .onConflictDoUpdate({
       target: [pdfTemplateTable.workspaceId, pdfTemplateTable.document],
-      set: {
-        logoMimeType: input.mimeType,
-        logoData: input.bytes,
-        updatedBy: input.userId,
-        updatedAt: new Date(),
-      },
+      set: { ...picture, updatedBy: input.userId, updatedAt: new Date() },
     });
   publishPrintingChange({
     workspaceId: input.workspaceId,
@@ -540,11 +560,16 @@ export async function savePdfLogo(input: {
   });
 }
 
-export async function loadPdfLogo(workspaceId: string) {
+export async function loadPdfLogo(
+  workspaceId: string,
+  slot: LogoSlot = "logo",
+) {
   const [row] = await db
     .select({
-      mimeType: pdfTemplateTable.logoMimeType,
-      data: pdfTemplateTable.logoData,
+      logoMimeType: pdfTemplateTable.logoMimeType,
+      logoData: pdfTemplateTable.logoData,
+      watermarkMimeType: pdfTemplateTable.watermarkMimeType,
+      watermarkData: pdfTemplateTable.watermarkData,
     })
     .from(pdfTemplateTable)
     .where(
@@ -554,9 +579,11 @@ export async function loadPdfLogo(workspaceId: string) {
       ),
     )
     .limit(1);
-  return row?.data && row.mimeType
-    ? { mimeType: row.mimeType, data: row.data }
-    : null;
+  const [mimeType, data] =
+    slot === "watermark"
+      ? [row?.watermarkMimeType, row?.watermarkData]
+      : [row?.logoMimeType, row?.logoData];
+  return data && mimeType ? { mimeType, data } : null;
 }
 
 export type PdfPreview = {

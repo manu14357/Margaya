@@ -1,4 +1,8 @@
-import { LABEL_KINDS, PRINT_JOB_STATUSES } from "../database/schema";
+import {
+  LABEL_KINDS,
+  PRINT_JOB_STATUSES,
+  PRINT_TRIGGERS,
+} from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { labelElementSchema, pdfTemplateSettingsSchema } from "./schema";
 
@@ -20,6 +24,7 @@ export const printerSchema = z
     workCenterId: z.string().nullable(),
     workCenterName: z.string().nullable(),
     labelKinds: z.array(z.enum(LABEL_KINDS)),
+    printOn: z.array(z.enum(PRINT_TRIGGERS)),
     active: z.boolean(),
     allowed: z.boolean().openapi({
       description: "Whether its host is on the allow-list now.",
@@ -77,6 +82,9 @@ export const printJobSchema = z
         "Why it failed, as a code: PRINTER_UNREACHABLE (any network failure), HOST_NOT_ALLOWED or PRINTER_UNAVAILABLE.",
     }),
     createdBy: z.string().nullable(),
+    automatic: z.boolean().openapi({
+      description: "Printed by itself, on a printer's print-on choice.",
+    }),
     createdAt: responseTimestamp,
     finishedAt: nullableResponseTimestamp,
   })
@@ -110,6 +118,7 @@ export const pdfTemplateListSchema = z
     defaultSettings: pdfTemplateSettingsSchema,
     templates: z.record(z.string(), pdfTemplateSettingsSchema),
     hasLogo: z.boolean(),
+    hasWatermark: z.boolean(),
     accents: z.array(
       z.object({ key: z.string(), text: z.string(), tint: z.string() }),
     ),
@@ -129,3 +138,7 @@ export const pdfPreviewSchema = z
   .openapi("PdfTemplatePreview");
 
 export const okSchema = z.object({ ok: z.literal(true) }).openapi("PrintingOk");
+
+export const itemGtinsSchema = z
+  .object({ gtins: z.array(z.string()) })
+  .openapi("ItemGtins");

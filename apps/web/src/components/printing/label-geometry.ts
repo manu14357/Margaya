@@ -136,7 +136,10 @@ export function fillPlaceholders(
   text: string,
   data: Record<string, string>,
 ): string {
-  return text.replace(/\{([a-z_]+)\}/g, (_, name: string) => data[name] ?? "");
+  return text.replace(
+    /\{([a-z][a-z0-9_]*)\}/g,
+    (_, name: string) => data[name] ?? "",
+  );
 }
 
 /** What an element shows: its field's value or its text with fields filled. */
@@ -180,6 +183,8 @@ export function newElement(
       return { ...base, ...sized(60, 14), field: keyField };
     case "qr":
       return { ...base, ...sized(20, 20), field: keyField };
+    case "datamatrix":
+      return { ...base, ...sized(16, 16), field: keyField };
     case "line":
       return { ...base, ...sized(40, 0.4), thickness: 0.4 };
     case "box":

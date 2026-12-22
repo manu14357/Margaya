@@ -64,10 +64,18 @@ import {
   usePrintingSettings,
 } from "@/hooks/queries/printing/use-printing";
 import { useSites } from "@/hooks/queries/site/use-sites";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { errorCode } from "@/lib/ai/schedules";
+import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
-import { KIND_KEYS, printErrorKey } from "./printing-labels";
+import {
+  KIND_KEYS,
+  PRINT_TRIGGER_KEYS,
+  PRINT_TRIGGERS,
+  type PrintTrigger,
+  printErrorKey,
+} from "./printing-labels";
 
 const ALL_KINDS: LabelKind[] = [
   "item",
@@ -76,6 +84,11 @@ const ALL_KINDS: LabelKind[] = [
   "bin",
   "handling_unit",
   "shipping",
+  "work_order",
+  "operation",
+  "asset",
+  "gauge",
+  "tool",
 ];
 
 /**
@@ -267,6 +280,17 @@ function PrinterList({
                   : printer.labelKinds
                       .map((kind) => t(KIND_KEYS[kind]))
                       .join(", "),
+                ...(printer.printOn.length > 0
+                  ? [
+                      t("printing:printers.printsOn", {
+                        triggers: printer.printOn
+                          .map((trigger) =>
+                            t(PRINT_TRIGGER_KEYS[trigger].short),
+                          )
+                          .join(", "),
+                      }),
+                    ]
+                  : []),
               ].join(" · ")}
             >
               {canManage && (
@@ -369,8 +393,16 @@ function PrinterDialog({
   const { t } = useTranslation();
   const save = useSavePrinter(workspaceId);
   const { canReadWorkCenters } = useWorkspacePermission();
+  const { isEnabled } = useWorkspaceApps(workspaceId);
+  // Work centers are listed by Maintenance: while it is off the API refuses
+  // the list, so the field is left out and a saved one is kept as it is.
+  const withCenters = isEnabled("maintenance");
   const sites = useSites(workspaceId);
-  const centers = useWorkCenters(workspaceId, {}, canReadWorkCenters());
+  const centers = useWorkCenters(
+    workspaceId,
+    {},
+    withCenters && canReadWorkCenters(),
+  );
   const [name, setName] = useState(printer?.name ?? "");
   const [host, setHost] = useState(printer?.host ?? "");
   const [port, setPort] = useState(String(printer?.port ?? 9100));
@@ -382,6 +414,9 @@ function PrinterDialog({
     printer?.workCenterId ?? NONE,
   );
   const [kinds, setKinds] = useState<LabelKind[]>(printer?.labelKinds ?? []);
+  const [printOn, setPrintOn] = useState<PrintTrigger[]>(
+    printer?.printOn ?? [],
+  );
   const [active, setActive] = useState(printer?.active ?? true);
   const [error, setError] = useState<string | null>(null);
   const ids = {
@@ -417,6 +452,7 @@ function PrinterDialog({
       siteId: siteId === NONE ? null : siteId,
       workCenterId: workCenterId === NONE ? null : workCenterId,
       labelKinds: kinds,
+      printOn,
       active,
     };
     save.mutate(
@@ -505,7 +541,7 @@ function PrinterDialog({
                 </Select>
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={cn("grid gap-3", withCenters && "sm:grid-cols-2")}>
               <div className="space-y-1.5">
                 <Label htmlFor={ids.site}>{t("printing:printers.site")}</Label>
                 <Select
@@ -535,37 +571,39 @@ function PrinterDialog({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={ids.center}>
-                  {t("printing:printers.workCenter")}
-                </Label>
-                <Select
-                  value={workCenterId}
-                  onValueChange={(value) => setWorkCenterId(String(value))}
-                >
-                  <SelectTrigger id={ids.center} className="w-full">
-                    <SelectValue>
-                      {workCenterId === NONE
-                        ? t("printing:printers.anyWorkCenter")
-                        : (centerList.find(
-                            (center) => center.id === workCenterId,
-                          )?.name ??
-                          printer?.workCenterName ??
-                          "")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NONE}>
-                      {t("printing:printers.anyWorkCenter")}
-                    </SelectItem>
-                    {centerList.map((center) => (
-                      <SelectItem key={center.id} value={center.id}>
-                        {center.name}
+              {withCenters && (
+                <div className="space-y-1.5">
+                  <Label htmlFor={ids.center}>
+                    {t("printing:printers.workCenter")}
+                  </Label>
+                  <Select
+                    value={workCenterId}
+                    onValueChange={(value) => setWorkCenterId(String(value))}
+                  >
+                    <SelectTrigger id={ids.center} className="w-full">
+                      <SelectValue>
+                        {workCenterId === NONE
+                          ? t("printing:printers.anyWorkCenter")
+                          : (centerList.find(
+                              (center) => center.id === workCenterId,
+                            )?.name ??
+                            printer?.workCenterName ??
+                            "")}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE}>
+                        {t("printing:printers.anyWorkCenter")}
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                      {centerList.map((center) => (
+                        <SelectItem key={center.id} value={center.id}>
+                          {center.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
             <fieldset className="space-y-2">
               <legend className="font-medium text-sm">
@@ -591,6 +629,35 @@ function PrinterDialog({
                       }
                     />
                     {t(KIND_KEYS[kind])}
+                  </Label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="space-y-2">
+              <legend className="font-medium text-sm">
+                {t("printing:printers.printOn")}
+              </legend>
+              <p className="text-muted-foreground text-xs">
+                {t("printing:printers.printOnHint")}
+              </p>
+              <div className="flex flex-col gap-2">
+                {PRINT_TRIGGERS.map((trigger) => (
+                  <Label
+                    key={trigger}
+                    className="flex items-start gap-2 font-normal"
+                  >
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={printOn.includes(trigger)}
+                      onCheckedChange={(checked) =>
+                        setPrintOn((current) =>
+                          checked
+                            ? [...current, trigger]
+                            : current.filter((entry) => entry !== trigger),
+                        )
+                      }
+                    />
+                    {t(PRINT_TRIGGER_KEYS[trigger].long)}
                   </Label>
                 ))}
               </div>

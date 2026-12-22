@@ -1,13 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrintQueueTab } from "./print-queue-tab";
 import { PrintersTab } from "./printers-tab";
 import { printErrorKey } from "./printing-labels";
 
-const { printers, jobs, settings } = vi.hoisted(() => ({
+const { printers, jobs, settings, centers, appOn } = vi.hoisted(() => ({
   printers: vi.fn(),
   jobs: vi.fn(),
   settings: vi.fn(),
+  centers: vi.fn(() => ({ data: undefined })),
+  appOn: vi.fn((_key: string) => true),
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -36,13 +38,16 @@ vi.mock("@/hooks/mutations/printing/use-printing-mutations", () => {
   };
 });
 vi.mock("@/hooks/queries/maintenance/use-maintenance", () => ({
-  useWorkCenters: () => ({ data: undefined }),
+  useWorkCenters: centers,
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({ isEnabled: appOn }),
 }));
 vi.mock("@/hooks/queries/site/use-sites", () => ({
   useSites: () => ({ data: [] }),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({ canReadWorkCenters: () => false }),
+  useWorkspacePermission: () => ({ canReadWorkCenters: () => true }),
 }));
 
 afterEach(() => {
@@ -60,6 +65,7 @@ const dock = {
   workCenterId: null,
   workCenterName: null,
   labelKinds: [],
+  printOn: [],
   active: true,
   allowed: true,
 };
@@ -85,6 +91,31 @@ describe("printers", () => {
     render(<PrintersTab workspaceId="w" canManage />);
     expect(screen.getByText(/10\.0\.0\.25:9100/)).toBeTruthy();
     expect(screen.getByText("printing:allowList.title")).toBeTruthy();
+  });
+});
+
+describe("the printer form", () => {
+  const openForm = () => {
+    printers.mockReturnValue(loaded({ printers: [] }));
+    settings.mockReturnValue(loaded({ allowedHosts: [] }));
+    render(<PrintersTab workspaceId="w" canManage />);
+    fireEvent.click(screen.getAllByText("printing:printers.add")[0]);
+  };
+
+  it("asks for work centers only while Maintenance is on", () => {
+    appOn.mockImplementation((key: string) => key !== "maintenance");
+    openForm();
+    // The API refuses the list while the app is off: not asked, not shown.
+    expect(centers).toHaveBeenCalledWith("w", {}, false);
+    expect(screen.queryByText("printing:printers.workCenter")).toBeNull();
+    expect(screen.getByText("printing:printers.site")).toBeTruthy();
+  });
+
+  it("offers the work centers when Maintenance is on", () => {
+    appOn.mockImplementation(() => true);
+    openForm();
+    expect(centers).toHaveBeenCalledWith("w", {}, true);
+    expect(screen.getByText("printing:printers.workCenter")).toBeTruthy();
   });
 });
 

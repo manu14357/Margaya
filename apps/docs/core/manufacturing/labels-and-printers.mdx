@@ -1,9 +1,9 @@
 ---
 title: Labels and printers
-description: Design labels for items, batches, serial numbers, storage locations, handling units and shipments, and send them straight to label printers on your network or download them as PDF
+description: Design labels for items, batches, serial numbers, storage locations, handling units, shipments, work orders, operations, assets, gauges and tools, and send them straight to label printers on your network or download them as PDF
 ---
 
-Margaya prints labels for items, batches, serial numbers, storage locations, handling units and shipments. Each kind of label has a standard layout, so **Print label** works before you set anything up. Design your own labels, add the label printers on your network, and Margaya sends labels straight to them. Without a printer, labels download as PDF files that you print yourself.
+Margaya prints labels for items, batches, serial numbers, storage locations, handling units, shipments, work orders, operations, assets, gauges and tools. Each kind of label has a standard layout, so **Print label** works before you set anything up. Design your own labels, add the label printers on your network, and Margaya sends labels straight to them. Without a printer, labels download as PDF files that you print yourself.
 
 Everything is under **Settings** > **Workspace** > **Printing**, which is listed once a manufacturing app is on. It has four tabs: **PDF layouts** (see [Print records as PDF](/core/manufacturing/record-pdfs#change-how-pdfs-look)), **Labels**, **Printers** and **Print queue**.
 
@@ -11,7 +11,7 @@ Anyone in the workspace can see these tabs (`printing:read`), without the printe
 
 ## Print a label
 
-1. Open the record: an item, a batch or serial number, a storage location, a handling unit or a shipment.
+1. Open the record: an item, a batch or serial number, a storage location, a handling unit, a shipment, a work order, an asset, a gauge or a tool.
 2. Choose **Print label** from the record's menu. It appears once the workspace has a design for that kind of label or a printer; until then the menu offers the QR label instead.
 3. Choose the **Design**, the **Printer** and the number of **Copies**. The printer set up for the record's site and work center is picked for you. To print the label yourself, choose **Download PDF** as the printer.
 4. Click **Print** (or **Download PDF**).
@@ -19,6 +19,19 @@ Anyone in the workspace can see these tabs (`printing:read`), without the printe
 Anyone who can see the record can print its label. The label never shows costs or prices.
 
 To print a whole sheet of QR labels, use **Print labels** in the items, lots or locations list. See [QR codes and labels](/core/functional/qr-codes-and-labels).
+
+## Print labels from production
+
+- On a work order, **Print all unit labels** under its output prints the label of every serial number or batch the order made, as one print at the printer of the order's last work center. After you receive output, the confirmation offers **Print labels** for what you just received.
+- On an operation, **Print label** prints the operation's label, with its work center, order and a QR code that opens the operation on the shop floor.
+- On a unit's page, **Print label** prints that serial number's label.
+- On a work order, **Print label** in the menu prints the order's traveler label, with a QR code that opens the order.
+
+One print holds up to 1,000 labels (records times copies). In **Copies of each**, choose how many labels each record gets. Shared shop-floor devices don't show these buttons.
+
+## Print with a note
+
+The traveler, packing slip, material issue and nonconformance report can carry a one-off note, such as "Rush order, ship by Friday". Choose **Print traveler with a note…** (or **Print with a note…**, **Report with a note…**) from the record's menu, type the note and download. The note prints at the top of that copy only and isn't saved on the record.
 
 ## Design a label
 
@@ -28,7 +41,7 @@ To print a whole sheet of QR labels, use **Print labels** in the items, lots or 
 
 In the designer:
 
-- **Add to the label** adds **Text**, a **Field** (a value from the record, such as its number), a **Barcode** (Code 128), a **QR code**, a **Line** or a **Box**.
+- **Add to the label** adds **Text**, a **Field** (a value from the record, such as its number), a **Barcode** (Code 128), a **QR code**, a **DataMatrix**, a **Line** or a **Box**. A DataMatrix starts with the record's **GS1 data**; see [GS1 barcodes](#gs1-barcodes).
 - Drag elements on the canvas to move them and drag their corners to resize them. They snap to a 1 mm grid and to each other's edges and centers, and guides show where they line up. Turn **Snap** off to place them freely.
 - Select an element to change it under **Properties** on the right: position, size, what it shows, type size, alignment and bold. In text, put a field in braces to print its value, for example `{number}`.
 - With the keyboard, <Kbd>Tab</Kbd> goes from element to element and selects it. Arrow keys move the selected element by 1 mm (5 mm with <Kbd>Shift</Kbd>), and <Kbd>Delete</Kbd> removes it.
@@ -39,13 +52,26 @@ A label holds up to 60 elements. Each design prints the same way as a PDF and on
 
 | Label for | Fields |
 | --- | --- |
-| Item | Number, revision, name, description, unit |
-| Batch or serial number | Number, item number, item name, made on, expires on, supplier batch |
+| Item | Number, revision, name, description, unit, GTIN, GS1 data |
+| Batch or serial number | Number, item number, item name, made on, expires on, supplier batch, GTIN, GS1 data |
 | Storage location | Code, name, site |
-| Handling unit | Number, type, contents, destination |
+| Handling unit | Number, type, contents, destination, GS1 data |
 | Shipment | Number, customer or supplier, reference, carrier, tracking number, site, date |
+| Work order | Number, item number, item name, quantity, unit, due date, customer, site, link to its page |
+| Operation | Number, operation, work center, order number, item, quantity, link to its page |
+| Asset | Code, name, location, link to its page |
+| Gauge | Number, code, name, next calibration, link to its page |
+| Tool | Number, name, serial number, location, site, link to its page |
 
-Every label can also print today's date.
+Every label can also print today's date. Work order and operation labels start with a QR code of the link, so a scan opens the page.
+
+## GS1 barcodes
+
+GS1 barcodes carry an item's GTIN together with its batch or serial number and dates, in a form suppliers and customers read.
+
+- **GTINs on items**: on an item's page, under **GTINs**, add the GTIN-8, -12, -13 or -14 printed on its barcodes. Margaya checks the check digit and keeps each GTIN as 14 digits; a GTIN belongs to one item. You need the right to edit the item.
+- **Printing**: the **GS1 data** field of an item, batch or serial number holds its GTIN (01), expiry date (17) and batch (10) or serial number (21); a handling unit's holds its SSCC (00) when its number has 18 digits. Put it in a **DataMatrix** element to print a GS1 DataMatrix. A record without a GTIN prints an empty field.
+- **Scanning**: when you scan a GS1 code, Margaya finds the item by its GTIN, the batch or serial number, and the handling unit by its SSCC. On a receipt line, **Scan a GS1 label** fills in the item, the batch or serial number and the dates from the supplier's label. Scanners that send the code with or without its symbology prefix, and codes typed as `(01)…(10)…`, all work.
 
 ## Add a printer
 
@@ -56,6 +82,15 @@ Margaya sends labels in ZPL straight to network label printers, over a raw TCP c
 3. Choose its **Site** and **Work center**, and tick the **Labels it prints**. With none ticked, it prints every kind.
 4. Click **Test** on the printer to send a test label.
 
+Under **Prints by itself**, tick what the printer prints without anyone asking:
+
+- **Batch and serial labels when a receipt is posted**
+- **The traveler label when a work order is released**
+- **The shipping label when a shipment is posted**
+- **The handling unit label when a box or pallet is started**
+
+Each prints once, at the printer that would be picked for the record's place, and shows **Printed by itself** in the print queue. With nothing ticked, the printer prints only what people send it.
+
 When you print, Margaya picks a turned-on printer for the label's kind, preferring the record's work center, then its site, then a printer for the whole workspace. A printer whose address is no longer on the allow-list shows **Address not allowed** and gets no labels.
 
 <Note>
@@ -64,7 +99,7 @@ Printers can be on your private network, but Margaya never sends labels to the s
 
 ## Print queue
 
-The **Print queue** tab lists the labels sent to printers in the last 30 days, with their status: **Sending**, **Printed** or **Failed**. You see the labels you sent; admins see everyone's. If a label failed with **Could not reach the printer**, check the printer's address and that it's on and connected, then click **Send again**.
+The **Print queue** tab lists the labels sent to printers in the last 30 days, with their status: **Waiting**, **Sending**, **Printed** or **Failed**. You see the labels you sent; admins see everyone's. If a label failed with **Could not reach the printer**, check the printer's address and that it's on and connected, then click **Send again**.
 
 ## API
 
@@ -72,5 +107,7 @@ All routes are under `/api/printing/workspace/{workspaceId}`:
 
 - `GET /labels/{kind}/{recordId}` downloads a label as a PDF, or as ZPL with `?format=zpl`. Add `copies` and `templateId` if you need them.
 - `POST /print` with `{"kind": "item", "recordId": "…"}` sends a label to the routed printer, or to `printerId`, and returns the print job.
+- `POST /print-many` with `{"kind": "serial", "recordIds": ["…"]}` sends one label for each record as one print job, and `POST /labels/{kind}` with the same `recordIds` downloads them as one PDF or ZPL file.
+- `GET` and `PUT /items/{itemId}/gtins` read and replace an item's GTINs.
 - `GET /jobs` lists the print jobs you sent (everyone's with `printing:manage`), and `POST /jobs/{jobId}/retry` sends a failed job again.
 - `GET /label-templates` and `/printers` read designs and printers. A printer's `host` and `port` are null without `printing:manage`, which `GET /settings` (the allow-list) also needs.

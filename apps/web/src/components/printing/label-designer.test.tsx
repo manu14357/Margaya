@@ -48,6 +48,7 @@ vi.mock("@/hooks/mutations/printing/use-printing-mutations", () => ({
   useUpdateLabelTemplate: () => ({ mutate: state.mutate, isPending: false }),
   useDeleteLabelTemplate: () => ({ mutate: vi.fn(), isPending: false }),
   usePrintLabel: () => ({ mutate: state.mutate, isPending: false }),
+  usePrintLabels: () => ({ mutate: state.mutate, isPending: false }),
 }));
 
 import { LabelDesigner } from "./label-designer";

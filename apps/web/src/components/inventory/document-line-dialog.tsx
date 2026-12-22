@@ -16,10 +16,12 @@ import type {
   StockDocument,
   StockDocumentLine,
 } from "@/fetchers/inventory/documents";
+import type { ScanGs1 } from "@/fetchers/scan/resolve-scan";
 import { useDocumentActions } from "@/hooks/mutations/inventory/use-document-mutations";
 import { toast } from "@/lib/toast";
 import { type LotLine, LotLinesField, lotInputs } from "../lots/lot-fields";
 import { OptionSelect } from "../maintenance/maintenance-common";
+import { Gs1ScanField } from "../printing/gs1-scan-field";
 import { inventoryErrorText } from "./count-errors";
 import {
   FormField,
@@ -110,6 +112,33 @@ export function DocumentLineDialog({
   const pending = addLines.isPending || updateLine.isPending;
   const ready = Boolean(itemId && isQuantity(quantity));
 
+  /** A scanned GS1 label: its item, batch or serial number and dates. */
+  const readGs1 = (gs1: ScanGs1) => {
+    const sameItem = !gs1.itemId || gs1.itemId === itemId;
+    if (gs1.itemId && !sameItem) {
+      setItemId(gs1.itemId);
+      setUnitId(null);
+    }
+    const dates = {
+      expiresOn: gs1.expiresOn,
+      manufacturedOn: gs1.producedOn,
+    };
+    if (gs1.serial) {
+      const serial = gs1.serial;
+      const before = sameItem ? lots : [];
+      if (before.some((entry) => entry.number === serial)) return;
+      const next = [...before, { number: serial, quantity: "1", ...dates }];
+      setLots(next);
+      // Each serial number scanned is one more piece.
+      setQuantity(String(next.length));
+    } else if (gs1.batch) {
+      if (gs1.count && (!sameItem || !quantity)) setQuantity(gs1.count);
+      setLots([{ number: gs1.batch, quantity: "", ...dates }]);
+    } else if (gs1.count && !quantity) {
+      setQuantity(gs1.count);
+    }
+  };
+
   const save = async (another: boolean) => {
     if (!ready || pending) return;
     setError(null);
@@ -169,6 +198,9 @@ export function DocumentLineDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-4">
+            {kind === "receipt" && !(line && document.source) && (
+              <Gs1ScanField workspaceId={workspaceId} onRead={readGs1} />
+            )}
             <FormField
               id={`${base}-item`}
               label={t("inventory:documents.line.item")}

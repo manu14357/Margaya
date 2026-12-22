@@ -9,6 +9,12 @@ import type { PdfBlock, PdfColumn, PdfSpec } from "./spec";
 // its header key. Documents are named by their title key, so every document
 // gets its layout without knowing about layouts.
 //
+//
+// A layout can also rename a section's heading, print sections in its own
+// order, and put a few variables ({{workspace}}, {{document}},
+// {{reference}}, {{date}}) in its header and footer text. Renamed headings
+// are the workspace's own words and print as written in every language.
+//
 // The printing module loads a workspace's layouts (setPdfTemplateLoader);
 // the editor's preview renders a draft layout through the real document
 // code inside withPdfTemplate(), which also reports the document's sections
@@ -32,6 +38,33 @@ export type PdfFont = (typeof PDF_FONTS)[number];
 
 /** The heading of a record's signature manifest; never hidden. */
 export const SIGNATURES_HEADING = "pdf:signatures.title";
+/** The heading of a one-off note printed on a single copy (pdf/service.ts). */
+export const NOTE_HEADING = "pdf:note.title";
+// Sections a layout can't hide, rename or move: the note stays on top and
+// the signatures where the document put them.
+const PINNED = new Set([SIGNATURES_HEADING, NOTE_HEADING]);
+
+export const MAX_SECTION_TITLE = 120;
+
+/** What header and footer text may print, as {{name}}. */
+export const PDF_VARIABLES = [
+  "workspace",
+  "document",
+  "reference",
+  "date",
+] as const;
+export type PdfVariable = (typeof PDF_VARIABLES)[number];
+
+/** Text with each known {{name}} replaced; unknown names print as written. */
+export function fillPdfVariables(
+  text: string,
+  values: Partial<Record<string, string>>,
+): string {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => {
+    const value = values[name];
+    return value === undefined ? match : value;
+  });
+}
 
 export const MAX_HEADER_TEXT = 300;
 export const MAX_FOOTER_TEXT = 200;
@@ -41,20 +74,29 @@ export type PdfLayout = {
   accent: PdfAccent;
   font: PdfFont;
   logo: Uint8Array | null;
+  /** Drawn faintly in the middle of every page, behind the text. */
+  watermark: Uint8Array | null;
   headerText: string | null;
   footerText: string | null;
   hiddenSections: ReadonlySet<string>;
   hiddenColumns: ReadonlySet<string>;
+  /** Own wording per section key; {{name}} reads the heading's values. */
+  sectionTitles: ReadonlyMap<string, string>;
+  /** Section keys in print order; sections not listed follow, as they were. */
+  sectionOrder: readonly string[];
 };
 
 export const DEFAULT_PDF_LAYOUT: PdfLayout = {
   accent: "slate",
   font: "sans",
   logo: null,
+  watermark: null,
   headerText: null,
   footerText: null,
   hiddenSections: new Set(),
   hiddenColumns: new Set(),
+  sectionTitles: new Map(),
+  sectionOrder: [],
 };
 
 /** What a document has that a layout can hide. */
@@ -137,7 +179,7 @@ export function outlineOf(spec: PdfSpec): PdfOutline {
   for (const block of spec.blocks) {
     if (
       block.type === "heading" &&
-      block.text.t !== SIGNATURES_HEADING &&
+      !PINNED.has(block.text.t) &&
       !sections.includes(block.text.t)
     ) {
       sections.push(block.text.t);
@@ -149,19 +191,75 @@ export function outlineOf(spec: PdfSpec): PdfOutline {
   return { sections, columns };
 }
 
-/** The spec without the sections and columns the layout hides. */
+/** A heading as the layout words it, or null to print the document's own. */
+export function sectionTitle(
+  layout: PdfLayout,
+  heading: { t: string; values?: Record<string, unknown> },
+): string | null {
+  if (PINNED.has(heading.t)) return null;
+  const own = layout.sectionTitles.get(heading.t);
+  if (!own) return null;
+  const values: Record<string, string> = {};
+  for (const [name, value] of Object.entries(heading.values ?? {})) {
+    if (typeof value === "string" || typeof value === "number") {
+      values[name] = String(value);
+    }
+  }
+  return fillPdfVariables(own, values);
+}
+
+/**
+ * The blocks with their sections in the layout's order. Blocks before the
+ * first heading stay on top and pinned sections keep their place; the other
+ * sections fill the remaining places in order.
+ */
+function orderSections(blocks: PdfBlock[], order: readonly string[]) {
+  if (order.length === 0) return blocks;
+  const head: PdfBlock[] = [];
+  const sections: { key: string; blocks: PdfBlock[] }[] = [];
+  for (const block of blocks) {
+    if (block.type === "heading") {
+      sections.push({ key: block.text.t, blocks: [block] });
+    } else if (sections.length === 0) {
+      head.push(block);
+    } else {
+      sections[sections.length - 1]?.blocks.push(block);
+    }
+  }
+  const rank = (key: string) => {
+    const index = order.indexOf(key);
+    return index === -1 ? order.length : index;
+  };
+  const movable = sections
+    .map((section, index) => ({ section, index }))
+    .filter(({ section }) => !PINNED.has(section.key));
+  // A stable sort: repeated headings and unlisted sections keep their order.
+  const sorted = [...movable].sort(
+    (a, b) => rank(a.section.key) - rank(b.section.key) || a.index - b.index,
+  );
+  const placed = [...sections];
+  movable.forEach(({ index }, slot) => {
+    placed[index] = (sorted[slot] as (typeof movable)[number]).section;
+  });
+  return [...head, ...placed.flatMap((section) => section.blocks)];
+}
+
+/** The spec without the sections and columns the layout hides, in its order. */
 export function applyPdfLayout(spec: PdfSpec, layout: PdfLayout): PdfSpec {
-  if (layout.hiddenSections.size === 0 && layout.hiddenColumns.size === 0) {
+  if (
+    layout.hiddenSections.size === 0 &&
+    layout.hiddenColumns.size === 0 &&
+    layout.sectionOrder.length === 0
+  ) {
     return spec;
   }
   const blocks: PdfBlock[] = [];
   let hiding = false;
   for (const block of spec.blocks) {
     if (block.type === "heading") {
-      // A record's signatures always print.
+      // A record's signatures and a one-off note always print.
       hiding =
-        block.text.t !== SIGNATURES_HEADING &&
-        layout.hiddenSections.has(block.text.t);
+        !PINNED.has(block.text.t) && layout.hiddenSections.has(block.text.t);
     }
     if (hiding) continue;
     if (block.type === "table" && layout.hiddenColumns.size > 0) {
@@ -179,5 +277,5 @@ export function applyPdfLayout(spec: PdfSpec, layout: PdfLayout): PdfSpec {
     }
     blocks.push(block);
   }
-  return { ...spec, blocks };
+  return { ...spec, blocks: orderSections(blocks, layout.sectionOrder) };
 }

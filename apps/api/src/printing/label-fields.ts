@@ -4,7 +4,16 @@ import type { LabelElement, LabelKind } from "../database/schema";
 // standard layout a kind prints with until someone designs their own.
 
 export const LABEL_FIELDS: Record<LabelKind, readonly string[]> = {
-  item: ["number", "revision", "name", "description", "unit", "today"],
+  item: [
+    "number",
+    "revision",
+    "name",
+    "description",
+    "unit",
+    "gtin",
+    "gs1",
+    "today",
+  ],
   lot: [
     "number",
     "item_number",
@@ -12,6 +21,8 @@ export const LABEL_FIELDS: Record<LabelKind, readonly string[]> = {
     "manufactured_on",
     "expires_on",
     "supplier_lot",
+    "gtin",
+    "gs1",
     "today",
   ],
   serial: [
@@ -20,10 +31,12 @@ export const LABEL_FIELDS: Record<LabelKind, readonly string[]> = {
     "item_name",
     "manufactured_on",
     "expires_on",
+    "gtin",
+    "gs1",
     "today",
   ],
   bin: ["code", "name", "site", "today"],
-  handling_unit: ["number", "type", "contents", "destination", "today"],
+  handling_unit: ["number", "type", "contents", "destination", "gs1", "today"],
   shipping: [
     "number",
     "partner",
@@ -34,6 +47,33 @@ export const LABEL_FIELDS: Record<LabelKind, readonly string[]> = {
     "date",
     "today",
   ],
+  work_order: [
+    "number",
+    "item_number",
+    "item_name",
+    "quantity",
+    "unit",
+    "due_date",
+    "customer",
+    "site",
+    "link",
+    "today",
+  ],
+  operation: [
+    "number",
+    "operation",
+    "work_center",
+    "order_number",
+    "item_number",
+    "item_name",
+    "quantity",
+    "unit",
+    "link",
+    "today",
+  ],
+  asset: ["code", "name", "location", "link", "today"],
+  gauge: ["number", "code", "name", "next_due", "link", "today"],
+  tool: ["number", "name", "serial", "location", "site", "link", "today"],
 };
 
 export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
@@ -43,6 +83,8 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     name: "Bracket, steel",
     description: "Laser cut, 3 mm",
     unit: "pcs",
+    gtin: "09501101530003",
+    gs1: "(01)09501101530003",
   },
   lot: {
     number: "L-24051",
@@ -51,6 +93,8 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     manufactured_on: "2026-12-01",
     expires_on: "2027-12-01",
     supplier_lot: "S-88812",
+    gtin: "09501101530003",
+    gs1: "(01)09501101530003(17)271201(10)L-24051",
   },
   serial: {
     number: "SN-000123",
@@ -58,6 +102,8 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     item_name: "Pump assembly",
     manufactured_on: "2026-12-01",
     expires_on: "",
+    gtin: "09501101530010",
+    gs1: "(01)09501101530010(21)SN-000123",
   },
   bin: { code: "A-01-03", name: "Aisle A, shelf 1", site: "MAIN" },
   handling_unit: {
@@ -65,6 +111,7 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     type: "Pallet",
     contents: "40 × P-1001",
     destination: "Customer dock 2",
+    gs1: "(00)003123456789012345",
   },
   shipping: {
     number: "SHP-0042",
@@ -74,6 +121,49 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     tracking: "TRK123456",
     site: "MAIN",
     date: "2026-12-12",
+  },
+  work_order: {
+    number: "WO-0107",
+    item_number: "A-2000",
+    item_name: "Pump assembly",
+    quantity: "25",
+    unit: "pcs",
+    due_date: "2026-12-20",
+    customer: "Northwind Supply",
+    site: "MAIN",
+    link: "https://margaya.example/wo/WO-0107",
+  },
+  operation: {
+    number: "WO-0107 · 2",
+    operation: "Weld",
+    work_center: "Welding cell 2",
+    order_number: "WO-0107",
+    item_number: "A-2000",
+    item_name: "Pump assembly",
+    quantity: "25",
+    unit: "pcs",
+    link: "https://margaya.example/op/WO-0107-20",
+  },
+  asset: {
+    code: "CNC-04",
+    name: "5-axis mill",
+    location: "Hall B",
+    link: "https://margaya.example/asset/CNC-04",
+  },
+  gauge: {
+    number: "G-0031",
+    code: "CAL-031",
+    name: "Micrometer 0-25 mm",
+    next_due: "2027-03-01",
+    link: "https://margaya.example/gauge/G-0031",
+  },
+  tool: {
+    number: "T-0450",
+    name: "Drill 8.5 mm",
+    serial: "DR-88412",
+    location: "Crib A, drawer 3",
+    site: "MAIN",
+    link: "https://margaya.example/tool/T-0450",
   },
 };
 
@@ -85,6 +175,17 @@ export const LABEL_KEY_FIELD: Record<LabelKind, string> = {
   bin: "code",
   handling_unit: "number",
   shipping: "number",
+  work_order: "number",
+  operation: "number",
+  asset: "code",
+  gauge: "number",
+  tool: "number",
+};
+
+/** What a kind's QR code carries when it differs from the key field. */
+const LABEL_QR_FIELD: Partial<Record<LabelKind, string>> = {
+  work_order: "link",
+  operation: "link",
 };
 
 const el = (
@@ -116,6 +217,11 @@ export function starterLabel(kind: LabelKind): {
     bin: "name",
     handling_unit: "contents",
     shipping: "partner",
+    work_order: "item_name",
+    operation: "operation",
+    asset: "name",
+    gauge: "name",
+    tool: "name",
   };
   const detail: Record<LabelKind, string> = {
     item: "{revision} · {unit}",
@@ -124,6 +230,11 @@ export function starterLabel(kind: LabelKind): {
     bin: "{site}",
     handling_unit: "{type} · {destination}",
     shipping: "{reference} · {carrier}",
+    work_order: "{item_number} · {quantity} {unit} · {due_date}",
+    operation: "{work_center} · {item_number}",
+    asset: "{location}",
+    gauge: "{code} · {next_due}",
+    tool: "{serial} · {location}",
   };
   return {
     widthMm: 100,
@@ -136,11 +247,43 @@ export function starterLabel(kind: LabelKind): {
       }),
       el("key", "field", [4, 13, 64, 7], { field: key, size: 11 }),
       el("detail", "text", [4, 21, 64, 6], { text: detail[kind], size: 8 }),
-      el("qr", "qr", [72, 4, 24, 24], { field: key }),
+      el("qr", "qr", [72, 4, 24, 24], { field: LABEL_QR_FIELD[kind] ?? key }),
       el("rule", "line", [4, 30, 92, 0.4], { thickness: 0.4 }),
       el("barcode", "barcode", [4, 33, 92, 14], { field: key }),
     ],
   };
+}
+
+// What a GS1 batch or serial value may hold: letters, digits and the
+// punctuation every GS1 symbol carries, brackets left out so that the
+// written form reads back. At most 20 characters.
+const GS1_TEXT = /^[A-Za-z0-9!"%&'*+,\-./:;<=>?_]{1,20}$/;
+
+/** "YYYY-MM-DD" as GS1's YYMMDD, or null. */
+const gs1Day = (value: string | undefined) =>
+  value && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? `${value.slice(2, 4)}${value.slice(5, 7)}${value.slice(8, 10)}`
+    : null;
+
+/**
+ * The label's GS1 element string with AIs in brackets, "" when the record
+ * has none: a unit's SSCC (00); an item's GTIN (01) and, for a batch or a
+ * serial number, its expiry (17) and number (10 or 21).
+ */
+export function gs1Field(kind: LabelKind, data: Record<string, string>) {
+  if (kind === "handling_unit") {
+    return /^\d{18}$/.test(data.number ?? "") ? `(00)${data.number}` : "";
+  }
+  if (!["item", "lot", "serial"].includes(kind) || !data.gtin) return "";
+  const parts = [`(01)${data.gtin}`];
+  if (kind === "item") return parts.join("");
+  const expires = gs1Day(data.expires_on);
+  if (expires) parts.push(`(17)${expires}`);
+  const number = data.number ?? "";
+  if (GS1_TEXT.test(number)) {
+    parts.push(`(${kind === "serial" ? "21" : "10"})${number}`);
+  }
+  return parts.join("");
 }
 
 /** `text` with {field} placeholders filled from `data` ("" when missing). */
@@ -148,7 +291,10 @@ export function fillPlaceholders(
   text: string,
   data: Record<string, string>,
 ): string {
-  return text.replace(/\{([a-z_]+)\}/g, (_, name: string) => data[name] ?? "");
+  return text.replace(
+    /\{([a-z][a-z0-9_]*)\}/g,
+    (_, name: string) => data[name] ?? "",
+  );
 }
 
 /** What an element prints: its field's value, or its text with fields filled. */

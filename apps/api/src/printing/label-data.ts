@@ -1,9 +1,10 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import db from "../database";
 import {
   inventoryDocumentTable,
   inventoryLocationTable,
+  itemGtinTable,
   itemTable,
   type LabelKind,
   lotTable,
@@ -12,15 +13,19 @@ import {
   unitTable,
 } from "../database/schema";
 import { workspaceToday } from "../utils/timezone";
+import { gs1Field } from "./label-fields";
 
 // Where a label's values come from: per kind, the app record type whose
-// read right and visibility the print checks (app-record/access.ts), and a
-// loader that returns the label's fields for one record of the workspace.
-// Display text only: never costs or prices. Logistics registers handling
-// units with registerLabelSource.
+// read right and visibility the print checks (app-record/access.ts), or for
+// records of no app the permission it takes, and a loader that returns the
+// label's fields for one record of the workspace. Display text only: never
+// costs or prices. Logistics registers handling units with
+// registerLabelSource.
 
 export type LabelSource = {
-  recordType: string;
+  recordType: string | null;
+  /** Checked instead when there is no record type. */
+  permission?: Record<string, string[]>;
   load: (
     workspaceId: string,
     recordId: string,
@@ -37,7 +42,10 @@ export function labelSource(kind: LabelKind): LabelSource | undefined {
   return sources.get(kind);
 }
 
-/** The label's fields, with today's date in the workspace's zone. */
+/**
+ * The label's fields, with today's date in the workspace's zone and the GS1
+ * element string (gs1) its codes can carry.
+ */
 export async function loadLabelData(
   kind: LabelKind,
   workspaceId: string,
@@ -49,8 +57,28 @@ export async function loadLabelData(
   if (!loaded) return null;
   return {
     label: loaded.label,
-    fields: { ...loaded.fields, today: await workspaceToday(workspaceId) },
+    fields: {
+      ...loaded.fields,
+      gs1: gs1Field(kind, loaded.fields),
+      today: await workspaceToday(workspaceId),
+    },
   };
+}
+
+/** The item's first GTIN, "" when it has none. */
+async function firstGtin(workspaceId: string, itemId: string) {
+  const [row] = await db
+    .select({ gtin: itemGtinTable.gtin })
+    .from(itemGtinTable)
+    .where(
+      and(
+        eq(itemGtinTable.workspaceId, workspaceId),
+        eq(itemGtinTable.itemId, itemId),
+      ),
+    )
+    .orderBy(asc(itemGtinTable.createdAt), asc(itemGtinTable.gtin))
+    .limit(1);
+  return row?.gtin ?? "";
 }
 
 const text = (value: string | null | undefined) => value ?? "";
@@ -81,6 +109,7 @@ registerLabelSource("item", {
         name: row.name,
         description: text(row.description),
         unit: row.unit,
+        gtin: await firstGtin(workspaceId, recordId),
       },
     };
   },
@@ -94,6 +123,7 @@ async function loadLot(workspaceId: string, recordId: string) {
       manufacturedOn: lotTable.manufacturedOn,
       expiresOn: lotTable.expiresOn,
       supplierLot: lotTable.supplierLot,
+      itemId: itemTable.id,
       itemNumber: itemTable.number,
       itemName: itemTable.name,
     })
@@ -113,6 +143,7 @@ async function loadLot(workspaceId: string, recordId: string) {
       manufactured_on: text(row.manufacturedOn),
       expires_on: text(row.expiresOn),
       supplier_lot: text(row.supplierLot),
+      gtin: await firstGtin(workspaceId, row.itemId),
     },
   };
 }

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Barcode,
   Eye,
+  Grid3x3,
   Minus,
   QrCode,
   Square,
@@ -100,6 +101,11 @@ const ELEMENT_TYPES: {
   { type: "field", icon: Variable, key: "printing:designer.add.field" },
   { type: "barcode", icon: Barcode, key: "printing:designer.add.barcode" },
   { type: "qr", icon: QrCode, key: "printing:designer.add.qr" },
+  {
+    type: "datamatrix",
+    icon: Grid3x3,
+    key: "printing:designer.add.datamatrix",
+  },
   { type: "line", icon: Minus, key: "printing:designer.add.line" },
   { type: "box", icon: Square, key: "printing:designer.add.box" },
 ];
@@ -109,6 +115,7 @@ const TYPE_KEYS: Record<LabelElement["type"], string> = {
   field: "printing:designer.types.field",
   barcode: "printing:designer.types.barcode",
   qr: "printing:designer.types.qr",
+  datamatrix: "printing:designer.types.datamatrix",
   line: "printing:designer.types.line",
   box: "printing:designer.types.box",
 };
@@ -137,7 +144,10 @@ export function LabelDesigner({
   canManage: boolean;
 }) {
   const { t } = useTranslation();
-  const template = useLabelTemplate(workspaceId, templateId);
+  // Once deleted, nothing may ask for the design again (a realtime refresh
+  // would only answer 404) while the page leaves.
+  const [deleted, setDeleted] = useState(false);
+  const template = useLabelTemplate(workspaceId, templateId, !deleted);
   const list = useLabelTemplates(workspaceId);
   const back = (
     <Button
@@ -193,6 +203,7 @@ export function LabelDesigner({
       sample={kindInfo?.sample ?? {}}
       canManage={canManage}
       back={back}
+      onDeleted={() => setDeleted(true)}
     />
   );
 }
@@ -204,6 +215,7 @@ function DesignerBody({
   sample,
   canManage,
   back,
+  onDeleted,
 }: {
   workspaceId: string;
   template: LabelTemplate;
@@ -211,6 +223,7 @@ function DesignerBody({
   sample: Record<string, string>;
   canManage: boolean;
   back: React.ReactNode;
+  onDeleted: () => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -278,7 +291,10 @@ function DesignerBody({
       toast.error(t("printing:designer.tooMany"));
       return;
     }
-    const element = newElement(type, label, draft.elements, keyField);
+    // A DataMatrix carries the GS1 string where the kind has one.
+    const field =
+      type === "datamatrix" && fields.includes("gs1") ? "gs1" : keyField;
+    const element = newElement(type, label, draft.elements, field);
     setElements((elements) => [...elements, element]);
     setSelectedId(element.id);
   };
@@ -418,6 +434,7 @@ function DesignerBody({
   const deleteDesign = () =>
     remove.mutate(template.id, {
       onSuccess: () => {
+        onDeleted();
         toast.success(t("printing:designer.deleted"));
         void navigate({ to: PRINTING_PATH, search: { tab: "labels" } });
       },
@@ -722,6 +739,8 @@ function CanvasElement({
     );
   } else if (element.type === "qr") {
     body = <QrCode className="size-full" strokeWidth={1.25} aria-hidden />;
+  } else if (element.type === "datamatrix") {
+    body = <Grid3x3 className="size-full" strokeWidth={1.25} aria-hidden />;
   } else if (element.type === "line") {
     body = (
       <span
@@ -952,7 +971,8 @@ function ElementProperties({
   const usesField =
     element.type === "field" ||
     element.type === "barcode" ||
-    element.type === "qr";
+    element.type === "qr" ||
+    element.type === "datamatrix";
   const fieldName = (name: string) =>
     FIELD_KEYS[name] ? t(FIELD_KEYS[name]) : name;
   return (

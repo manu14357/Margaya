@@ -2,7 +2,9 @@ import PDFDocument from "pdfkit";
 import type { LabelElement } from "../database/schema";
 import { bundledFont } from "../pdf/fonts";
 import { qrMatrix } from "../pdf/qr";
+import { gs1ElementString, parseGs1 } from "../scan/gs1";
 import { code128FieldData, code128Runs, code128Width } from "./code128";
+import { type DataMatrix, dataMatrix, dataMatrixZpl } from "./datamatrix";
 import { elementValue } from "./label-fields";
 
 // One label design, two outputs: a PDF with one page per label (any office
@@ -22,9 +24,31 @@ const BARCODE_TEXT_MM = 3.2;
 
 const pt = (mm: number) => mm * PT_PER_MM;
 
+/**
+ * The DataMatrix of a value: GS1 when it is written with AIs in brackets
+ * ("(01)09501101530003(10)L-1"), plain otherwise.
+ */
+export function labelDataMatrix(value: string): DataMatrix | null {
+  if (value.startsWith("(")) {
+    const gs1 = parseGs1(value);
+    // Fixed-length fields first, so that only variable ones need FNC1.
+    if (gs1) return dataMatrix(gs1ElementString(gs1.elements), true);
+  }
+  return dataMatrix(value);
+}
+
 export async function renderLabelPdf(
   design: LabelDesign,
   data: Record<string, string>,
+  copies = 1,
+): Promise<Buffer> {
+  return renderLabelsPdf(design, [data], copies);
+}
+
+/** One page per label: each record's labels in turn, `copies` of each. */
+export async function renderLabelsPdf(
+  design: LabelDesign,
+  records: readonly Record<string, string>[],
   copies = 1,
 ): Promise<Buffer> {
   const doc = new PDFDocument({
@@ -42,15 +66,22 @@ export async function renderLabelPdf(
     doc.on("error", reject);
   });
   const qrs = new Map<string, Awaited<ReturnType<typeof qrMatrix>>>();
-  for (const element of design.elements) {
-    if (element.type !== "qr") continue;
-    const value = elementValue(element, data);
-    if (value && !qrs.has(value)) qrs.set(value, await qrMatrix(value));
-  }
-  for (let copy = 0; copy < Math.max(1, copies); copy += 1) {
-    doc.addPage({ size: [pt(design.widthMm), pt(design.heightMm)], margin: 0 });
+  for (const data of records) {
     for (const element of design.elements) {
-      drawElement(doc, element, data, qrs);
+      if (element.type !== "qr") continue;
+      const value = elementValue(element, data);
+      if (value && !qrs.has(value)) qrs.set(value, await qrMatrix(value));
+    }
+  }
+  for (const data of records) {
+    for (let copy = 0; copy < Math.max(1, copies); copy += 1) {
+      doc.addPage({
+        size: [pt(design.widthMm), pt(design.heightMm)],
+        margin: 0,
+      });
+      for (const element of design.elements) {
+        drawElement(doc, element, data, qrs);
+      }
     }
   }
   doc.end();
@@ -117,6 +148,19 @@ function drawElement(
       if (!matrix) return;
       const size = Math.min(w, h);
       const cell = size / matrix.size;
+      matrix.data.forEach((row, rowIndex) => {
+        row.forEach((dark, column) => {
+          if (dark) {
+            doc.rect(x + column * cell, y + rowIndex * cell, cell, cell).fill();
+          }
+        });
+      });
+      return;
+    }
+    case "datamatrix": {
+      const matrix = labelDataMatrix(elementValue(element, data));
+      if (!matrix) return;
+      const cell = Math.min(w, h) / matrix.size;
       matrix.data.forEach((row, rowIndex) => {
         row.forEach((dark, column) => {
           if (dark) {
@@ -219,6 +263,13 @@ export async function renderLabelZpl(
         lines.push(
           `^FO${x},${y}^BQN,2,${magnification}^FH\\^FDQA,${zplText(value)}^FS`,
         );
+        break;
+      }
+      case "datamatrix": {
+        const matrix = labelDataMatrix(elementValue(element, data));
+        if (!matrix) break;
+        const scale = Math.max(1, Math.floor(Math.min(w, h) / matrix.size));
+        lines.push(`^FO${x},${y}${dataMatrixZpl(matrix, scale)}^FS`);
         break;
       }
       case "line": {

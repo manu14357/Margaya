@@ -4,6 +4,7 @@ import { subscribeToEvent } from "../events";
 import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToUser } from "../ws";
 import { hintRecordReaders } from "../ws/record-hints";
+import { ITEM_GTINS_EVENT } from "./gtins";
 import {
   PRINT_JOB_CHANGED_EVENT,
   PRINTING_CHANGED_EVENT,
@@ -83,5 +84,23 @@ void subscribeToEvent<PrintJobChangedEvent>(
     if (readers.includes(data.userId) && !managers.includes(data.userId)) {
       broadcastToUser(data.userId, hint);
     }
+  },
+);
+
+// An item's GTINs: to those who may read items, under the printing hint
+// (the GTIN field lives with labels and barcodes).
+void subscribeToEvent<{ workspaceId: string; itemId: string }>(
+  ITEM_GTINS_EVENT,
+  async (data) => {
+    if (!data?.workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "PRINTING_CHANGED",
+        recordType: "item_gtin",
+        recordId: data.itemId,
+      },
+      { item: ["read"] },
+    );
   },
 );

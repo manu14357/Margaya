@@ -94,6 +94,7 @@ export function PrintQueueTab({
                 <p className="text-muted-foreground text-xs">
                   {[
                     t(KIND_KEYS[job.labelKind]),
+                    ...(job.automatic ? [t("printing:queue.automatic")] : []),
                     job.printerName,
                     t("printing:queue.copies", { count: job.copies }),
                     formatDateTime(job.createdAt, i18n.language),

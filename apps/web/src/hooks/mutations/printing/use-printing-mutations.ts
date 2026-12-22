@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { hashKey, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type CreateLabelTemplateInput,
   createLabelTemplate,
@@ -6,12 +6,16 @@ import {
   deleteLabelTemplate,
   deletePdfLogo,
   deletePrinter,
+  type PdfLogoSlot,
   type PdfTemplateSettings,
   type PrinterInput,
   type PrintInput,
+  type PrintManyInput,
   printLabel,
+  printLabels,
   resetPdfTemplate,
   retryPrintJob,
+  saveItemGtins,
   savePdfTemplate,
   savePrintingSettings,
   testPrinter,
@@ -85,11 +89,19 @@ export function useUpdateLabelTemplate(workspaceId: string) {
 }
 
 export function useDeleteLabelTemplate(workspaceId: string) {
-  const invalidate = useInvalidate(workspaceId);
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (templateId: string) =>
       deleteLabelTemplate(workspaceId, templateId),
-    onSuccess: invalidate,
+    onSuccess: (_data, templateId) => {
+      // The designer that deleted it is still open until it navigates away:
+      // asking for the design again would only answer 404.
+      const gone = hashKey(printingKeys.template(workspaceId, templateId));
+      return queryClient.invalidateQueries({
+        queryKey: printingKeys.all(workspaceId),
+        predicate: (query) => query.queryHash !== gone,
+      });
+    },
   });
 }
 
@@ -98,6 +110,14 @@ export function usePrintLabel(workspaceId: string) {
   return useMutation({
     mutationFn: (input: PrintInput) => printLabel(workspaceId, input),
     // A failed send is listed too, for a retry.
+    onSettled: invalidate,
+  });
+}
+
+export function usePrintLabels(workspaceId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: (input: PrintManyInput) => printLabels(workspaceId, input),
     onSettled: invalidate,
   });
 }
@@ -127,21 +147,37 @@ export function useResetPdfTemplate(workspaceId: string) {
   });
 }
 
-export function useUploadPdfLogo(workspaceId: string) {
+export function useUploadPdfLogo(
+  workspaceId: string,
+  slot: PdfLogoSlot = "logo",
+) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (input: {
       contentType: "image/png" | "image/jpeg";
       data: string;
-    }) => uploadPdfLogo(workspaceId, input),
+    }) => uploadPdfLogo(workspaceId, input, slot),
     onSuccess: invalidate,
   });
 }
 
-export function useDeletePdfLogo(workspaceId: string) {
+export function useDeletePdfLogo(
+  workspaceId: string,
+  slot: PdfLogoSlot = "logo",
+) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
-    mutationFn: () => deletePdfLogo(workspaceId),
+    mutationFn: () => deletePdfLogo(workspaceId, slot),
     onSuccess: invalidate,
+  });
+}
+
+export function useSaveItemGtins(workspaceId: string, itemId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (gtins: string[]) => saveItemGtins(workspaceId, itemId, gtins),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(printingKeys.gtins(workspaceId, itemId), saved);
+    },
   });
 }

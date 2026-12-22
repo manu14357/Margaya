@@ -1,13 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { renderPdf } from "../../../apps/api/src/pdf/render";
 import type { PdfSpec } from "../../../apps/api/src/pdf/spec";
 import {
   applyPdfLayout,
   DEFAULT_PDF_LAYOUT,
+  fillPdfVariables,
   layoutFor,
+  NOTE_HEADING,
   outlineOf,
   type PdfLayout,
   reportOutline,
   SIGNATURES_HEADING,
+  sectionTitle,
   setPdfTemplateLoader,
   withPdfTemplate,
 } from "../../../apps/api/src/pdf/template";
@@ -110,5 +114,94 @@ describe("PDF layouts", () => {
     });
     expect(result).toBe("red");
     expect(outline?.sections).toEqual(["a:lines", "a:notes"]);
+  });
+
+  it("prints sections in the layout's order, pinned ones in place", () => {
+    const withHead = {
+      ...spec,
+      blocks: [{ type: "text", text: "Top" }, ...spec.blocks],
+    } as PdfSpec;
+    const out = applyPdfLayout(
+      withHead,
+      layout({ sectionOrder: ["a:notes", SIGNATURES_HEADING, "a:lines"] }),
+    );
+    const heads = out.blocks.map((block) =>
+      block.type === "heading" ? block.text.t : block.type,
+    );
+    expect(heads).toEqual([
+      "text",
+      "a:notes",
+      "text",
+      "a:lines",
+      "table",
+      SIGNATURES_HEADING,
+      "signatures",
+    ]);
+  });
+
+  it("keeps unlisted sections after listed ones, as they were", () => {
+    const out = applyPdfLayout(spec, layout({ sectionOrder: ["a:notes"] }));
+    const heads = out.blocks
+      .filter((block) => block.type === "heading")
+      .map((block) => (block.type === "heading" ? block.text.t : ""));
+    expect(heads).toEqual(["a:notes", "a:lines", SIGNATURES_HEADING]);
+  });
+
+  it("words headings the layout's way, never the note or signatures", () => {
+    const own = layout({
+      sectionTitles: new Map([
+        ["a:lines", "Parts"],
+        ["a:op", "Step {{number}}: {{name}}"],
+        [NOTE_HEADING, "x"],
+        [SIGNATURES_HEADING, "x"],
+      ]),
+    });
+    expect(sectionTitle(own, { t: "a:lines" })).toBe("Parts");
+    expect(
+      sectionTitle(own, { t: "a:op", values: { number: 2, name: "Saw" } }),
+    ).toBe("Step 2: Saw");
+    expect(sectionTitle(own, { t: "a:notes" })).toBeNull();
+    expect(sectionTitle(own, { t: NOTE_HEADING })).toBeNull();
+    expect(sectionTitle(own, { t: SIGNATURES_HEADING })).toBeNull();
+  });
+
+  it("fills header and footer variables, leaving unknown ones", () => {
+    expect(
+      fillPdfVariables("{{document}} {{ reference }} · {{nope}}", {
+        document: "Traveler",
+        reference: "WO-7",
+      }),
+    ).toBe("Traveler WO-7 · {{nope}}");
+  });
+
+  it("prints the watermark faintly behind every page", async () => {
+    const png = Uint8Array.from(
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    );
+    const long = {
+      title: { t: "sales:quotes.pdf.title" },
+      fileName: "long",
+      blocks: Array.from({ length: 120 }, (_, index) => ({
+        type: "text",
+        text: `Line ${index}`,
+      })),
+    } as unknown as PdfSpec;
+    const options = { locale: "en-US", workspaceName: "W", workspaceId: "w" };
+    const plain = await withPdfTemplate(layout({}), () =>
+      renderPdf(long, options),
+    );
+    const marked = await withPdfTemplate(layout({ watermark: png }), () =>
+      renderPdf(long, options),
+    );
+    const text = (pdf: Buffer) => pdf.toString("latin1");
+    expect(text(plain.result)).not.toContain("/Subtype /Image");
+    const pages = text(marked.result).match(/\/Type \/Page\b/g)?.length ?? 0;
+    expect(pages).toBeGreaterThan(1);
+    // One picture object, drawn on every page at 8% opacity.
+    expect(text(marked.result)).toContain("/Subtype /Image");
+    expect(text(marked.result)).toMatch(/\/ca 0\.08/);
   });
 });

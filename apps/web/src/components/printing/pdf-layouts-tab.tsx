@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowDown,
+  ArrowUp,
   ExternalLink,
   FileText,
   ImagePlus,
@@ -45,6 +47,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   fetchPdfLogo,
+  type PdfLogoSlot,
   type PdfPreview,
   type PdfTemplateList,
   type PdfTemplateSettings,
@@ -78,6 +81,14 @@ const ACCENT_KEYS: Record<string, string> = {
   amber: "printing:pdf.accents.amber",
 };
 
+/** What header and footer text may print, as {{name}} (pdf/template.ts). */
+const VARIABLES = [
+  { name: "workspace", key: "printing:pdf.variables.workspace" },
+  { name: "document", key: "printing:pdf.variables.document" },
+  { name: "reference", key: "printing:pdf.variables.reference" },
+  { name: "date", key: "printing:pdf.variables.date" },
+] as const;
+
 const FONT_KEYS: Record<string, string> = {
   sans: "printing:pdf.fonts.sans",
   serif: "printing:pdf.fonts.serif",
@@ -92,8 +103,24 @@ export function settingsFor(
   const own = list.templates[document];
   if (own) return own;
   if (document === DEFAULT_DOCUMENT) return list.defaultSettings;
-  // A document's own sections and columns start all shown.
-  return { ...list.defaultSettings, hiddenSections: [], hiddenColumns: [] };
+  // A document's own sections and columns start all shown, worded and
+  // ordered as the document has them.
+  return {
+    ...list.defaultSettings,
+    hiddenSections: [],
+    hiddenColumns: [],
+    sectionTitles: {},
+    sectionOrder: [],
+  };
+}
+
+/** The document's sections in the layout's order; unlisted ones follow. */
+export function orderedSections(
+  keys: readonly string[],
+  order: readonly string[],
+): string[] {
+  const listed = order.filter((key) => keys.includes(key));
+  return [...listed, ...keys.filter((key) => !listed.includes(key))];
 }
 
 function base64ToBlob(base64: string, type: string) {
@@ -166,6 +193,10 @@ function LayoutEditor({
     useServerDraft<PdfTemplateSettings>(settingsFor(list, document));
   /** The document to open once the unsaved changes may go. */
   const [leavingTo, setLeavingTo] = useState<string | null>(null);
+  /** The text field a variable goes into. */
+  const [textField, setTextField] = useState<"headerText" | "footerText">(
+    "headerText",
+  );
   const isDefault = document === DEFAULT_DOCUMENT;
   const info = list.documents.find((entry) => entry.id === document);
   const ids = {
@@ -174,6 +205,7 @@ function LayoutEditor({
     header: useId(),
     footer: useId(),
     showLogo: useId(),
+    showWatermark: useId(),
   };
 
   const set = (patch: Partial<PdfTemplateSettings>) =>
@@ -353,6 +385,7 @@ function LayoutEditor({
 
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-3">
           <LogoField
+            slot="logo"
             workspaceId={workspaceId}
             hasLogo={list.hasLogo}
             canManage={canManage && isDefault}
@@ -371,6 +404,29 @@ function LayoutEditor({
               onCheckedChange={(checked) => set({ showLogo: Boolean(checked) })}
             />
           </Label>
+          <LogoField
+            slot="watermark"
+            workspaceId={workspaceId}
+            hasLogo={list.hasWatermark}
+            canManage={canManage && isDefault}
+            onChanged={() => void refresh()}
+          />
+          {list.hasWatermark && (
+            <Label
+              htmlFor={ids.showWatermark}
+              className="flex items-center justify-between gap-2 font-normal"
+            >
+              {t("printing:pdf.showWatermark")}
+              <Switch
+                id={ids.showWatermark}
+                checked={draft.showWatermark}
+                disabled={!canManage}
+                onCheckedChange={(checked) =>
+                  set({ showWatermark: Boolean(checked) })
+                }
+              />
+            </Label>
+          )}
           <fieldset className="space-y-2">
             <legend className="font-medium text-sm">
               {t("printing:pdf.accent")}
@@ -430,6 +486,7 @@ function LayoutEditor({
               rows={3}
               disabled={!canManage}
               placeholder={t("printing:pdf.headerPlaceholder")}
+              onFocus={() => setTextField("headerText")}
               onChange={(event) =>
                 set({ headerText: event.target.value || null })
               }
@@ -443,18 +500,48 @@ function LayoutEditor({
               maxLength={200}
               disabled={!canManage}
               placeholder={t("printing:pdf.footerPlaceholder")}
+              onFocus={() => setTextField("footerText")}
               onChange={(event) =>
                 set({ footerText: event.target.value || null })
               }
             />
           </div>
+          {canManage && (
+            <div className="space-y-1.5">
+              <p className="text-muted-foreground text-xs">
+                {textField === "headerText"
+                  ? t("printing:pdf.variablesHeader")
+                  : t("printing:pdf.variablesFooter")}
+              </p>
+              <div className="flex flex-wrap gap-1">
+                {VARIABLES.map((variable) => (
+                  <Button
+                    key={variable.name}
+                    size="xs"
+                    variant="outline"
+                    title={`{{${variable.name}}}`}
+                    onClick={() => {
+                      const current = draft[textField] ?? "";
+                      const max = textField === "headerText" ? 300 : 200;
+                      const next = `${current}${current && !current.endsWith(" ") ? " " : ""}{{${variable.name}}}`;
+                      if (next.length > max) return;
+                      if (textField === "headerText") set({ headerText: next });
+                      else set({ footerText: next });
+                    }}
+                  >
+                    {t(variable.key)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
           {!isDefault && preview && preview.sections.length > 0 && (
-            <KeyList
-              legend={t("printing:pdf.sections")}
+            <SectionList
               keys={preview.sections}
-              hidden={draft.hiddenSections}
+              settings={draft}
               disabled={!canManage}
               onToggle={(key, shown) => toggleKey("hiddenSections", key, shown)}
+              onChange={set}
             />
           )}
           {!isDefault && preview && preview.columns.length > 0 && (
@@ -583,24 +670,138 @@ function KeyList({
   );
 }
 
+/**
+ * A document's sections: shown or hidden, the workspace's own wording, and
+ * the order they print in.
+ */
+function SectionList({
+  keys,
+  settings,
+  disabled,
+  onToggle,
+  onChange,
+}: {
+  keys: readonly string[];
+  settings: PdfTemplateSettings;
+  disabled: boolean;
+  onToggle: (key: string, shown: boolean) => void;
+  onChange: (patch: Partial<PdfTemplateSettings>) => void;
+}) {
+  const { t } = useTranslation();
+  const ordered = orderedSections(keys, settings.sectionOrder);
+  const move = (index: number, delta: number) => {
+    const next = [...ordered];
+    const [key] = next.splice(index, 1);
+    if (key === undefined) return;
+    next.splice(index + delta, 0, key);
+    onChange({ sectionOrder: next });
+  };
+  const rename = (key: string, value: string) => {
+    const titles = { ...settings.sectionTitles };
+    if (value.trim()) titles[key] = value;
+    else delete titles[key];
+    onChange({ sectionTitles: titles });
+  };
+  return (
+    <fieldset className="space-y-2">
+      <legend className="font-medium text-sm">
+        {t("printing:pdf.sections")}
+      </legend>
+      <p className="text-muted-foreground text-xs">
+        {t("printing:pdf.sectionsHint")}
+      </p>
+      <ol className="flex flex-col gap-1.5">
+        {ordered.map((key, index) => {
+          const name = t(key);
+          return (
+            <li key={key} className="flex items-center gap-1.5">
+              <Checkbox
+                checked={!settings.hiddenSections.includes(key)}
+                disabled={disabled}
+                aria-label={t("printing:pdf.showSection", { name })}
+                onCheckedChange={(checked) => onToggle(key, Boolean(checked))}
+              />
+              <Input
+                size="sm"
+                value={settings.sectionTitles[key] ?? ""}
+                placeholder={name}
+                maxLength={120}
+                disabled={disabled}
+                aria-label={t("printing:pdf.sectionWording", { name })}
+                className="min-w-0 flex-1"
+                onChange={(event) => rename(key, event.target.value)}
+              />
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                disabled={disabled || index === 0}
+                aria-label={t("printing:pdf.moveUp", { name })}
+                title={t("printing:pdf.moveUp", { name })}
+                onClick={() => move(index, -1)}
+              >
+                <ArrowUp aria-hidden />
+              </Button>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                disabled={disabled || index === ordered.length - 1}
+                aria-label={t("printing:pdf.moveDown", { name })}
+                title={t("printing:pdf.moveDown", { name })}
+                onClick={() => move(index, 1)}
+              >
+                <ArrowDown aria-hidden />
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+    </fieldset>
+  );
+}
+
+// Static keys per picture of the default layout (the i18n check reads them).
+const SLOT_KEYS = {
+  logo: {
+    title: "printing:pdf.logo",
+    alt: "printing:pdf.logoAlt",
+    none: "printing:pdf.noLogo",
+    add: "printing:pdf.addLogo",
+    remove: "printing:pdf.removeLogo",
+    saved: "printing:pdf.logoSaved",
+    hint: "printing:pdf.logoHint",
+  },
+  watermark: {
+    title: "printing:pdf.watermark.title",
+    alt: "printing:pdf.watermark.alt",
+    none: "printing:pdf.watermark.none",
+    add: "printing:pdf.watermark.add",
+    remove: "printing:pdf.watermark.remove",
+    saved: "printing:pdf.watermark.saved",
+    hint: "printing:pdf.watermark.hint",
+  },
+} as const;
+
 function LogoField({
+  slot,
   workspaceId,
   hasLogo,
   canManage,
   onChanged,
 }: {
+  slot: PdfLogoSlot;
   workspaceId: string;
   hasLogo: boolean;
   canManage: boolean;
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
-  const upload = useUploadPdfLogo(workspaceId);
-  const remove = useDeletePdfLogo(workspaceId);
+  const keys = SLOT_KEYS[slot];
+  const upload = useUploadPdfLogo(workspaceId, slot);
+  const remove = useDeletePdfLogo(workspaceId, slot);
   const inputRef = useRef<HTMLInputElement>(null);
   const logo = useQuery({
-    queryKey: printingKeys.logo(workspaceId),
-    queryFn: () => fetchPdfLogo(workspaceId),
+    queryKey: printingKeys.logo(workspaceId, slot),
+    queryFn: () => fetchPdfLogo(workspaceId, slot),
     enabled: hasLogo,
   });
   const url = useMemo(
@@ -630,7 +831,7 @@ function LogoField({
       { contentType: file.type, data: await readAsDataUrl(file) },
       {
         onSuccess: () => {
-          toast.success(t("printing:pdf.logoSaved"));
+          toast.success(t(keys.saved));
           onChanged();
         },
         onError: () => toast.error(t("printing:saveFailed")),
@@ -640,18 +841,16 @@ function LogoField({
 
   return (
     <div className="space-y-1.5">
-      <p className="font-medium text-sm">{t("printing:pdf.logo")}</p>
+      <p className="font-medium text-sm">{t(keys.title)}</p>
       <div className="flex flex-wrap items-center gap-2">
         {url ? (
           <img
             src={url}
-            alt={t("printing:pdf.logoAlt")}
+            alt={t(keys.alt)}
             className="h-10 max-w-40 rounded border bg-white object-contain p-1"
           />
         ) : (
-          <span className="text-muted-foreground text-xs">
-            {t("printing:pdf.noLogo")}
-          </span>
+          <span className="text-muted-foreground text-xs">{t(keys.none)}</span>
         )}
         {canManage && (
           <>
@@ -670,15 +869,13 @@ function LogoField({
               onClick={() => inputRef.current?.click()}
             >
               <ImagePlus aria-hidden />
-              {hasLogo
-                ? t("printing:pdf.replaceLogo")
-                : t("printing:pdf.addLogo")}
+              {hasLogo ? t("printing:pdf.replaceLogo") : t(keys.add)}
             </Button>
             {hasLogo && (
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label={t("printing:pdf.removeLogo")}
+                aria-label={t(keys.remove)}
                 loading={remove.isPending}
                 onClick={() =>
                   remove.mutate(undefined, {
@@ -693,9 +890,7 @@ function LogoField({
           </>
         )}
       </div>
-      <p className="text-muted-foreground text-xs">
-        {t("printing:pdf.logoHint")}
-      </p>
+      <p className="text-muted-foreground text-xs">{t(keys.hint)}</p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   getPrintingSettings,
   getPrintOptions,
   type LabelKind,
+  listItemGtins,
   listLabelTemplates,
   listPdfTemplates,
   listPrinters,
@@ -39,9 +40,23 @@ export const printingKeys = {
   jobs: (workspaceId: string) => ["printing", workspaceId, "jobs"] as const,
   pdfTemplates: (workspaceId: string) =>
     ["printing", workspaceId, "pdf-templates"] as const,
-  logo: (workspaceId: string) =>
-    ["printing", workspaceId, "pdf-templates", "logo"] as const,
+  logo: (workspaceId: string, slot: "logo" | "watermark" = "logo") =>
+    ["printing", workspaceId, "pdf-templates", slot] as const,
+  gtins: (workspaceId: string, itemId: string) =>
+    ["printing", workspaceId, "gtins", itemId] as const,
 };
+
+export function useItemGtins(
+  workspaceId: string,
+  itemId: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: printingKeys.gtins(workspaceId, itemId),
+    queryFn: () => listItemGtins(workspaceId, itemId),
+    enabled: Boolean(workspaceId && itemId) && enabled,
+  });
+}
 
 export function usePrintingSettings(workspaceId: string, enabled = true) {
   return useQuery({
@@ -67,11 +82,15 @@ export function useLabelTemplates(workspaceId: string) {
   });
 }
 
-export function useLabelTemplate(workspaceId: string, templateId: string) {
+export function useLabelTemplate(
+  workspaceId: string,
+  templateId: string,
+  enabled = true,
+) {
   return useQuery({
     queryKey: printingKeys.template(workspaceId, templateId),
     queryFn: () => getLabelTemplate(workspaceId, templateId),
-    enabled: Boolean(workspaceId && templateId),
+    enabled: Boolean(workspaceId && templateId) && enabled,
   });
 }
 

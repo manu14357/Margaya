@@ -21,4 +21,8 @@ export const recordPdfQuery = z.object({
     description:
       "Language to print in, for example de-DE. Your saved language, then the Accept-Language header, when left out.",
   }),
+  note: z.string().trim().max(1000).optional().openapi({
+    description:
+      "Text printed under the heading of this copy only, for example a word for the shop floor. Not saved.",
+  }),
 });

@@ -1,15 +1,22 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import {
   type AppRecordType,
   type RecordViewer,
   visibleSummaries,
 } from "../app-record/registry";
 import db from "../database";
-import { inventoryLocationTable, registerItemTable } from "../database/schema";
+import {
+  inventoryLocationTable,
+  itemGtinTable,
+  itemTable,
+  lotTable,
+  registerItemTable,
+} from "../database/schema";
 import { BIN_RECORD_TYPE } from "../inventory-stock/types";
 import { findTaskByKey } from "../search/sources";
 import { parseTextQuery } from "../search/text-query";
 import { formatTaskKey } from "../task-activity/task-snapshot";
+import { type Gs1Data, parseGs1 } from "./gs1";
 
 // Scan lookup: what a scanned code opens. Read-only by design ("a scan
 // opens, a tap writes"): resolving never starts a timer, moves stock or
@@ -22,7 +29,10 @@ import { formatTaskKey } from "../task-activity/task-snapshot";
 // - an asset or location code from the register; a location that holds stock
 //   opens its stock page for whoever may read stock;
 // - an app record's number (QI-0042, MO-0007), for apps that are on and
-//   whose read permission the caller holds.
+//   whose read permission the caller holds;
+// - a GS1 code (gs1.ts): its handling unit by SSCC, its item by GTIN (the
+//   item's GTINs, or an item numbered with the GTIN), and that item's batch
+//   or serial number. Nothing else is looked up for a GS1 code.
 
 export const MAX_SCAN_CODE = 512;
 
@@ -118,6 +128,110 @@ export function allowedOrigins(origin: string | undefined): string[] {
   return [...origins];
 }
 
+type RecordLookup = {
+  workspaceId: string;
+  recordTypes: readonly AppRecordType[];
+  viewer: RecordViewer;
+};
+
+/** The records of `type` among `ids` the viewer may open, as matches. */
+async function recordMatches(
+  input: RecordLookup,
+  type: string,
+  ids: readonly string[],
+): Promise<ScanMatch[]> {
+  const definition = input.recordTypes.find((entry) => entry.type === type);
+  if (!definition || ids.length === 0) return [];
+  const summaries = await visibleSummaries(
+    definition,
+    input.viewer,
+    (await definition.load(input.workspaceId, ids)).values(),
+  );
+  return summaries.map((summary) => ({
+    kind: "record",
+    recordType: definition.type,
+    recordId: summary.id,
+    label: summary.number
+      ? `${summary.number} ${summary.title}`
+      : summary.title,
+    path: summary.path,
+  }));
+}
+
+/** The GTIN in the forms an item may be numbered with: 14, 13, 12 or 8 digits. */
+export function gtinForms(gtin: string): string[] {
+  const forms = new Set([gtin]);
+  for (const length of [13, 12, 8]) {
+    const cut = gtin.slice(gtin.length - length);
+    if (/^0+$/.test(gtin.slice(0, gtin.length - length))) forms.add(cut);
+  }
+  return [...forms];
+}
+
+/**
+ * What a GS1 code names: its handling unit (SSCC), its item (GTIN) and that
+ * item's batch or serial number, each only where the viewer may open it.
+ */
+export async function resolveGs1(
+  input: RecordLookup,
+  data: Gs1Data,
+): Promise<ScanMatch[]> {
+  const matches: ScanMatch[] = [];
+  const units = input.recordTypes.find(
+    (entry) => entry.type === "handling_unit",
+  );
+  if (data.sscc && units?.findByNumber) {
+    const ids = await units.findByNumber(input.workspaceId, data.sscc);
+    matches.push(...(await recordMatches(input, "handling_unit", ids)));
+  }
+  const gtin = data.gtin ?? data.contentGtin;
+  if (!gtin) return matches;
+  const forms = gtinForms(gtin);
+  const items = await db
+    .selectDistinct({ id: itemTable.id })
+    .from(itemTable)
+    .leftJoin(itemGtinTable, eq(itemGtinTable.itemId, itemTable.id))
+    .where(
+      and(
+        eq(itemTable.workspaceId, input.workspaceId),
+        or(eq(itemGtinTable.gtin, gtin), inArray(itemTable.number, forms)),
+      ),
+    )
+    .limit(5);
+  const itemMatches = await recordMatches(
+    input,
+    "item",
+    items.map((row) => row.id),
+  );
+  matches.push(...itemMatches);
+  const lotNumber = data.serial ?? data.batch;
+  if (lotNumber && itemMatches.length > 0) {
+    const lots = await db
+      .select({ id: lotTable.id })
+      .from(lotTable)
+      .where(
+        and(
+          eq(lotTable.workspaceId, input.workspaceId),
+          inArray(
+            lotTable.itemId,
+            itemMatches.flatMap((match) => match.recordId ?? []),
+          ),
+          sql`lower(${lotTable.number}) = lower(${lotNumber})`,
+        ),
+      )
+      .limit(5);
+    // The batch or serial first: it is what the code is most about.
+    matches.unshift(
+      ...(await recordMatches(
+        input,
+        "inventory_lot",
+        lots.map((row) => row.id),
+      )),
+    );
+  }
+  return matches;
+}
+
 export async function resolveScanCode(input: {
   workspaceId: string;
   code: string;
@@ -128,6 +242,8 @@ export async function resolveScanCode(input: {
   viewer: RecordViewer;
   allowedOrigins: readonly string[];
 }): Promise<ScanMatch[]> {
+  const gs1 = parseGs1(input.code);
+  if (gs1) return resolveGs1(input, gs1);
   const code = normalizeScanCode(input.code);
   if (!code) return [];
 

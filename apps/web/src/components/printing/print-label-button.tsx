@@ -27,8 +27,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { downloadLabelPdf, type LabelKind } from "@/fetchers/printing/printing";
-import { usePrintLabel } from "@/hooks/mutations/printing/use-printing-mutations";
+import {
+  downloadLabelPdf,
+  downloadLabelsPdf,
+  type LabelKind,
+  type PrintJob,
+} from "@/fetchers/printing/printing";
+import {
+  usePrintLabel,
+  usePrintLabels,
+} from "@/hooks/mutations/printing/use-printing-mutations";
 import { usePrintOptions } from "@/hooks/queries/printing/use-printing";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { errorCode } from "@/lib/ai/schedules";
@@ -42,43 +50,59 @@ const STANDARD = "standard";
 
 /**
  * "Print label" on a record: sends the label to the printer routed for the
- * kind and place, or downloads it as a PDF when there is no printer.
+ * kind and place, or downloads it as a PDF when there is no printer. With
+ * `recordIds`, one label for each record, as one print.
  */
 export function PrintLabelButton({
   workspaceId,
   kind,
   recordId,
+  recordIds,
   fileName,
   siteId,
   workCenterId,
+  label,
   size = "sm",
   variant = "outline",
+  className,
 }: {
   workspaceId: string;
   kind: LabelKind;
-  recordId: string;
+  recordId?: string;
+  recordIds?: readonly string[];
   /** The PDF's name without extension, e.g. the record's number. */
   fileName?: string;
   siteId?: string | null;
   workCenterId?: string | null;
-  size?: "sm" | "default";
+  /** The button's text; "Print label" when left out. */
+  label?: string;
+  size?: "xs" | "sm" | "default" | "lg";
   variant?: "outline" | "ghost";
+  className?: string;
 }) {
   const { t } = useTranslation();
   const { canReadPrinting, isCheckingPermissions } = useWorkspacePermission();
   const [open, setOpen] = useState(false);
-  if (isCheckingPermissions || !canReadPrinting()) return null;
+  const ids = recordIds ?? (recordId ? [recordId] : []);
+  if (isCheckingPermissions || !canReadPrinting() || ids.length === 0) {
+    return null;
+  }
   return (
     <>
-      <Button size={size} variant={variant} onClick={() => setOpen(true)}>
+      <Button
+        size={size}
+        variant={variant}
+        className={className}
+        onClick={() => setOpen(true)}
+      >
         <Printer aria-hidden />
-        {t("printing:print.button")}
+        {label ?? t("printing:print.button")}
       </Button>
       {open && (
         <PrintLabelDialog
           workspaceId={workspaceId}
           kind={kind}
-          recordId={recordId}
+          recordIds={ids}
           fileName={fileName}
           siteId={siteId ?? undefined}
           workCenterId={workCenterId ?? undefined}
@@ -152,6 +176,8 @@ export function PrintLabelDialog({
   workspaceId,
   kind,
   recordId,
+  recordIds,
+  copies: initialCopies = 1,
   fileName,
   siteId,
   workCenterId,
@@ -159,12 +185,18 @@ export function PrintLabelDialog({
 }: {
   workspaceId: string;
   kind: LabelKind;
-  recordId: string;
+  recordId?: string;
+  /** Several records: one label each, as one print or one PDF. */
+  recordIds?: readonly string[];
+  /** How many of each to start with. */
+  copies?: number;
   fileName?: string;
   siteId?: string;
   workCenterId?: string;
   onClose: () => void;
 }) {
+  const ids = recordIds ?? (recordId ? [recordId] : []);
+  const many = ids.length > 1;
   const { t } = useTranslation();
   const options = usePrintOptions(
     workspaceId,
@@ -172,12 +204,14 @@ export function PrintLabelDialog({
     { siteId, workCenterId },
     true,
   );
-  const print = usePrintLabel(workspaceId);
+  const printOne = usePrintLabel(workspaceId);
+  const printMany = usePrintLabels(workspaceId);
+  const pending = printOne.isPending || printMany.isPending;
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [target, setTarget] = useState<string>(PDF);
-  const [copies, setCopies] = useState("1");
+  const [copies, setCopies] = useState(String(initialCopies));
   const [downloading, setDownloading] = useState(false);
-  const ids = { design: useId(), printer: useId(), copies: useId() };
+  const fieldIds = { design: useId(), printer: useId(), copies: useId() };
 
   const data = options.data;
   useEffect(() => {
@@ -204,13 +238,20 @@ export function PrintLabelDialog({
   const download = async () => {
     setDownloading(true);
     try {
-      const blob = await downloadLabelPdf(workspaceId, {
-        kind,
-        recordId,
-        templateId,
-        copies: count,
-      });
-      saveFile(blob, `${fileName ?? recordId}.pdf`);
+      const blob = many
+        ? await downloadLabelsPdf(workspaceId, {
+            kind,
+            recordIds: [...ids],
+            templateId,
+            copies: count,
+          })
+        : await downloadLabelPdf(workspaceId, {
+            kind,
+            recordId: ids[0] ?? "",
+            templateId,
+            copies: count,
+          });
+      saveFile(blob, `${fileName ?? ids[0] ?? kind}.pdf`);
       onClose();
     } catch {
       toast.error(t("printing:print.downloadFailed"));
@@ -225,30 +266,28 @@ export function PrintLabelDialog({
       void download();
       return;
     }
-    print.mutate(
-      {
-        kind,
-        recordId,
-        templateId,
-        printerId: target,
-        siteId: siteId ?? null,
-        workCenterId: workCenterId ?? null,
-        copies: count,
+    const where = {
+      kind,
+      templateId,
+      printerId: target,
+      siteId: siteId ?? null,
+      workCenterId: workCenterId ?? null,
+      copies: count,
+    };
+    const callbacks = {
+      onSuccess: (job: PrintJob) => {
+        if (job.status === "printed") {
+          toast.success(t("printing:print.sent", { printer: job.printerName }));
+          onClose();
+        } else {
+          toast.error(t(printErrorKey(job.error)));
+        }
       },
-      {
-        onSuccess: (job) => {
-          if (job.status === "printed") {
-            toast.success(
-              t("printing:print.sent", { printer: job.printerName }),
-            );
-            onClose();
-          } else {
-            toast.error(t(printErrorKey(job.error)));
-          }
-        },
-        onError: (error) => toast.error(t(printErrorKey(errorCode(error)))),
-      },
-    );
+      onError: (error: unknown) =>
+        toast.error(t(printErrorKey(errorCode(error)))),
+    };
+    if (many) printMany.mutate({ ...where, recordIds: [...ids] }, callbacks);
+    else printOne.mutate({ ...where, recordId: ids[0] ?? "" }, callbacks);
   };
 
   return (
@@ -261,6 +300,11 @@ export function PrintLabelDialog({
               {printers.length === 0 && data
                 ? t("printing:print.noPrinterHint")
                 : t("printing:print.description")}
+              {many && (
+                <span className="mt-1 block">
+                  {t("printing:print.manyRecords", { count: ids.length })}
+                </span>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-4">
@@ -275,7 +319,7 @@ export function PrintLabelDialog({
                 {(templates.length > 1 ||
                   (templates.length === 1 && !hasDefault)) && (
                   <div className="space-y-1.5">
-                    <Label htmlFor={ids.design}>
+                    <Label htmlFor={fieldIds.design}>
                       {t("printing:print.design")}
                     </Label>
                     <Select
@@ -284,7 +328,7 @@ export function PrintLabelDialog({
                         setTemplateId(value === STANDARD ? null : String(value))
                       }
                     >
-                      <SelectTrigger id={ids.design} className="w-full">
+                      <SelectTrigger id={fieldIds.design} className="w-full">
                         <SelectValue>{templateName}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -304,14 +348,14 @@ export function PrintLabelDialog({
                 )}
                 {printers.length > 0 && (
                   <div className="space-y-1.5">
-                    <Label htmlFor={ids.printer}>
+                    <Label htmlFor={fieldIds.printer}>
                       {t("printing:print.printer")}
                     </Label>
                     <Select
                       value={target}
                       onValueChange={(value) => setTarget(String(value))}
                     >
-                      <SelectTrigger id={ids.printer} className="w-full">
+                      <SelectTrigger id={fieldIds.printer} className="w-full">
                         <SelectValue>{targetName}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -328,11 +372,13 @@ export function PrintLabelDialog({
                   </div>
                 )}
                 <div className="flex flex-col items-start gap-1.5">
-                  <Label htmlFor={ids.copies}>
-                    {t("printing:print.copies")}
+                  <Label htmlFor={fieldIds.copies}>
+                    {many
+                      ? t("printing:print.copiesEach")
+                      : t("printing:print.copies")}
                   </Label>
                   <Input
-                    id={ids.copies}
+                    id={fieldIds.copies}
                     inputMode="numeric"
                     value={copies}
                     onChange={(event) => setCopies(event.target.value)}
@@ -348,7 +394,7 @@ export function PrintLabelDialog({
             </Button>
             <Button
               type="submit"
-              loading={print.isPending || downloading}
+              loading={pending || downloading}
               disabled={options.isPending}
             >
               {target === PDF ? (
