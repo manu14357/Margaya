@@ -20,6 +20,7 @@ vi.mock("react-i18next", () => ({
     t: (key: string) => key,
     i18n: { language: "de-DE" },
   }),
+  initReactI18next: { type: "3rdParty", init: vi.fn() },
 }));
 vi.mock("@/fetchers/pdf/record-pdf", () => ({ downloadRecordPdf: m.download }));
 vi.mock("@/lib/save-file", () => ({ saveFile: m.save }));

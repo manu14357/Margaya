@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PublishDialog } from "./instruction-page";
@@ -26,15 +27,18 @@ afterEach(cleanup);
 
 it("keeps no signing password and no note after it is closed", () => {
   const publish = vi.fn();
+  const queries = new QueryClient();
   const dialog = (open: boolean) => (
-    <PublishDialog
-      workspaceId="w1"
-      version={2}
-      open={open}
-      onOpenChange={vi.fn()}
-      pending={false}
-      onPublish={publish}
-    />
+    <QueryClientProvider client={queries}>
+      <PublishDialog
+        workspaceId="w1"
+        version={2}
+        open={open}
+        onOpenChange={vi.fn()}
+        pending={false}
+        onPublish={publish}
+      />
+    </QueryClientProvider>
   );
   const { rerender } = render(dialog(true));
   const password = () =>
