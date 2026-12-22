@@ -264,6 +264,8 @@ const CAPABILITIES = {
   removeMembers: { member: ["delete"] },
   // Workspace groups (people picked together in assignments).
   manageGroups: { team: ["create", "update", "delete"] },
+  // Settings → Roles: the API checks ac:update for the role editor.
+  manageRoles: { ac: ["update"] },
 } as const satisfies Record<string, Record<string, string[]>>;
 
 export type Capability = keyof typeof CAPABILITIES;
@@ -283,6 +285,7 @@ const WORKSPACE_CAPABILITIES: ReadonlySet<Capability> = new Set([
   "manageTeam",
   "removeMembers",
   "manageGroups",
+  "manageRoles",
   // Rates are workspace-wide, never per project.
   "readCostRates",
   "manageCostRates",
@@ -753,6 +756,7 @@ export function useWorkspacePermission() {
       canManageTeam: () => can.manageTeam,
       canRemoveMembers: () => can.removeMembers,
       canManageGroups: () => can.manageGroups,
+      canManageRoles: () => can.manageRoles,
       // Escape hatch for ad-hoc permission checks, answered from the same
       // cached permissions. Prefer adding a capability above.
       hasPermission: async (permissions: Record<string, string[]>) => {

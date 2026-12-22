@@ -7,15 +7,21 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { FC } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CustomRoleEditor,
   DraftEditor,
   PermissionList,
+  Route,
   rolesCsvName,
 } from "./roles";
 
-const m = vi.hoisted(() => ({ update: vi.fn(), create: vi.fn() }));
+const m = vi.hoisted(() => ({
+  update: vi.fn(),
+  create: vi.fn(),
+  permission: {} as Record<string, unknown>,
+}));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
 }));
@@ -32,13 +38,14 @@ vi.mock("@/hooks/queries/workspace/use-workspace-roles", () => ({
   default: () => ({}),
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
-  useWorkspacePermission: () => ({}),
+  useWorkspacePermission: () => m.permission,
 }));
 vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
   useWorkspaceApps: () => ({ data: undefined }),
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
     t: (key: string, options?: { defaultValue?: string }) =>
       options?.defaultValue ?? key,
@@ -50,6 +57,38 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.update.mockResolvedValue({ success: true });
   m.create.mockResolvedValue({ success: true });
+});
+
+describe("who may open Roles", () => {
+  const Page = (Route as unknown as { options: { component: FC } }).options
+    .component;
+
+  it("turns away a reader without ac:update, whatever their role name", () => {
+    m.permission = {
+      workspace: { id: "w1", name: "Plant" },
+      role: "admin",
+      isAdmin: true,
+      canManageRoles: () => false,
+      isCheckingPermissions: false,
+    };
+    render(<Page />);
+    expect(screen.getByText("settings:workspaceRoles.noAccess")).toBeTruthy();
+    m.permission = {};
+  });
+
+  it("opens the editor for a custom role that grants ac:update", () => {
+    m.permission = {
+      workspace: { id: "w1", name: "Plant" },
+      role: "role-keeper",
+      isAdmin: false,
+      canManageRoles: () => true,
+      isCheckingPermissions: false,
+    };
+    render(<Page />);
+    expect(screen.queryByText("settings:workspaceRoles.noAccess")).toBeNull();
+    expect(screen.getByText("settings:workspaceRoles.subtitle")).toBeTruthy();
+    m.permission = {};
+  });
 });
 
 // Better Auth's organization rights the editor shows (workspace, members,

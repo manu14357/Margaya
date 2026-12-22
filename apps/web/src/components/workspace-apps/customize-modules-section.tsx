@@ -29,7 +29,7 @@ import {
   APP_ICONS,
   APP_NAME_KEYS,
 } from "@/lib/workspace-apps";
-import { useAppSwitch } from "./use-app-switch";
+import { appNameList, useAppSwitch } from "./use-app-switch";
 
 type ModulesSectionProps = {
   workspaceId: string;
@@ -165,14 +165,14 @@ function ModuleRow({
   onSwitch: (next: boolean) => void;
   onOpenSettings: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const name = t(APP_NAME_KEYS[appKey]);
   const Icon = APP_ICONS[appKey];
   const color = isModuleDestination(appKey)
     ? DESTINATION_META[appKey].color
     : "var(--muted-foreground)";
   const names = (keys: readonly AppKey[]) =>
-    keys.map((key) => t(APP_NAME_KEYS[key])).join(", ");
+    appNameList(keys, t, i18n.language);
   const missing = missingRequirements(appKey, enabled);
   const dependents = enabledDependents(appKey, enabled);
   // The server refuses these too; the row says why up front.
@@ -225,7 +225,10 @@ function ModuleRow({
       {blocked ? (
         <p className="ps-10.5 text-warning-foreground text-xs">
           {on
-            ? t("apps:settings.requiredBy", { apps: names(dependents) })
+            ? t("apps:settings.requiredBy", {
+                apps: names(dependents),
+                count: dependents.length,
+              })
             : t("apps:settings.requiresFirst", { apps: names(missing) })}
         </p>
       ) : null}

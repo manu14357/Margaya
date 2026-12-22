@@ -89,7 +89,6 @@ const TAGS = ["Maintenance"];
 const app = requireWorkspaceApp(MAINTENANCE_APP_KEY);
 const APP_OFF = "The Maintenance app is off in this workspace";
 const ASSET_NOT_FOUND = "Asset not found, or not in a workspace you can reach";
-const NO_ORDER = "This task is not a maintenance order";
 
 type Variables = BaseVariables & {
   workspaceId: string;
@@ -237,7 +236,8 @@ const getTaskOrderRoute = createRoute({
   path: "/task/{taskId}",
   tags: TAGS,
   summary: "Get a task's maintenance order",
-  description: "The order whose task this is. Needs maintenance:read.",
+  description:
+    "The order whose task this is, or null when the task is not a maintenance order (most tasks are not, so this is an answer, not an error). Needs maintenance:read.",
   middleware: [
     workspaceAccess.fromTaskId(),
     requireWorkspacePermission({ maintenance: ["read"] }),
@@ -245,9 +245,12 @@ const getTaskOrderRoute = createRoute({
   ] as const,
   request: { params: taskIdParam },
   responses: {
-    200: jsonResponse("The order", orderSchema),
+    200: jsonResponse(
+      "The order, or null when the task is not a maintenance order",
+      orderSchema.nullable(),
+    ),
     403: errorResponse(`Missing maintenance:read, or ${APP_OFF}`),
-    404: errorResponse("Task not found, or not a maintenance order"),
+    404: errorResponse("Task not found"),
   },
 });
 
@@ -588,7 +591,7 @@ const orderRoutes = apiRouter<Variables>()
   .openapi(getTaskOrderRoute, async (c) => {
     const { taskId } = c.req.valid("param");
     const id = await orderIdOfTask(taskId);
-    if (!id) throw new HTTPException(404, { message: NO_ORDER });
+    if (!id) return c.json(null, 200);
     return c.json(await getOrder(id, await rightsOf(c)), 200);
   })
   .openapi(updateOrderRoute, async (c) => {

@@ -2,6 +2,7 @@ import { CornerLeftUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import useGetTaskRelations from "@/hooks/queries/task-relation/use-get-task-relations";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { formatTaskKey } from "@/lib/task-key";
 import type { TaskPropertySlotProps } from "@/lib/task-property-slots";
@@ -21,6 +22,9 @@ export default function TaskParentProperty({
   const parent = oldestParent(relations, task.id)?.sourceTask ?? null;
   const key = parent ? formatTaskKey(parent.projectSlug, parent.number) : null;
   const stack = layout === "stack";
+  // Someone who can't change the parent sees "None", not an offer to add one.
+  const { canUpdateTasks } = useWorkspacePermission();
+  const editable = canUpdateTasks();
 
   return (
     <TaskParentPopover task={task}>
@@ -48,7 +52,11 @@ export default function TaskParentProperty({
           </>
         ) : (
           <span className="font-semibold text-muted-foreground text-xs">
-            {stack ? t("tasks:parent.add") : t("tasks:parent.chip")}
+            {!stack
+              ? t("tasks:parent.chip")
+              : editable
+                ? t("tasks:parent.add")
+                : t("tasks:parent.none")}
           </span>
         )}
       </Button>

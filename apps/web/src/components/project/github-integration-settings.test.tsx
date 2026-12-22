@@ -103,7 +103,7 @@ describe("GitHub account verification flow", () => {
     });
     show();
     const button = await screen.findByRole("button", {
-      name: "settings:githubIntegration.connect GitHub",
+      name: "settings:githubIntegration.connectGithub",
     });
     fireEvent.click(button);
     await waitFor(() =>
@@ -130,7 +130,7 @@ describe("GitHub account verification flow", () => {
     show();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "settings:githubIntegration.connect GitHub",
+        name: "settings:githubIntegration.connectGithub",
       }),
     );
     expect(openExternal).toHaveBeenCalledWith(window.location.href);
@@ -152,7 +152,7 @@ describe("GitHub account verification flow", () => {
     });
     show();
     await screen.findByRole("button", {
-      name: "settings:githubIntegration.connect GitHub",
+      name: "settings:githubIntegration.connectGithub",
     });
     expect(
       screen.queryByRole("button", {
@@ -225,7 +225,7 @@ describe("GitHub account verification flow", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: "settings:githubIntegration.connect GitHub",
+        name: "settings:githubIntegration.connectGithub",
       }),
     ).not.toBeInTheDocument();
   });

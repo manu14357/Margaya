@@ -287,11 +287,11 @@ export async function getOrder(id: string) {
   );
 }
 
+/** The task's maintenance order; null for the many tasks that aren't one. */
 export async function getTaskOrder(taskId: string) {
-  const response = await api().task[":taskId"].$get({ param: { taskId } });
-  // Most tasks are not orders: a 404 is an answer, not a failure.
-  if (response.status === 404) return null;
-  return json<MaintenanceOrder>(response);
+  return json<MaintenanceOrder | null>(
+    await api().task[":taskId"].$get({ param: { taskId } }),
+  );
 }
 
 export async function createOrder(input: CreateOrderInput) {

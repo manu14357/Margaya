@@ -109,6 +109,20 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.inspection_plan");
       case "inspection_lot":
         return t("records:numbering.sequences.inspection_lot");
+      case "controlled_document":
+        return t("records:numbering.sequences.controlled_document");
+      case "supplier_bill":
+        return t("records:numbering.sequences.supplier_bill");
+      case "risk":
+        return t("records:numbering.sequences.risk");
+      case "fmea":
+        return t("records:numbering.sequences.fmea");
+      case "supplier_car":
+        return t("records:numbering.sequences.supplier_car");
+      case "supplier_return":
+        return t("records:numbering.sequences.supplier_return");
+      case "tool":
+        return t("records:numbering.sequences.tool");
       default:
         return key;
     }

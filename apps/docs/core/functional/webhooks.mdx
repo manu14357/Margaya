@@ -120,7 +120,7 @@ function verify(secret, timestamp, rawBody, header) {
 
 **Rotate secret**, on the webhook's **Settings** tab, creates a new secret, shown once. Choose how long the previous secret stays valid (up to 72 hours, 24 by default): meanwhile every request carries both signatures, the new one first, so you can deploy the new secret without dropping events.
 
-Secrets are stored encrypted with a key derived from the instance's `AUTH_SECRET`. If an administrator changes `AUTH_SECRET`, the webhook shows that its secret can't be read and deliveries fail with **Secret unavailable** until you rotate it.
+Secrets are stored encrypted with a key derived from the instance's `AUTH_SECRET`. If an administrator changes `AUTH_SECRET`, the webhook shows that its secret can't be read and deliveries fail with **Signing secret unavailable** until you rotate it.
 
 ## Retries, ordering and auto-disable
 

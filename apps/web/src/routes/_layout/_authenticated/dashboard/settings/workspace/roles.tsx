@@ -1004,7 +1004,10 @@ function permissionCount(permissions: Record<string, string[] | undefined>) {
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { workspace, isAdmin } = useWorkspacePermission();
+  // The API guards the role editor with ac:update, not with a role name, so a
+  // custom role that grants it may open the page too.
+  const { workspace, canManageRoles, isCheckingPermissions } =
+    useWorkspacePermission();
   const workspaceId = workspace?.id ?? "";
   const {
     data: customRoles = [],
@@ -1081,12 +1084,16 @@ function RouteComponent() {
     );
   };
 
-  if (!isAdmin) {
+  if (!canManageRoles()) {
     return (
       <SettingsPage
         title={t("settings:workspaceRoles.title")}
         documentTitle={t("settings:workspaceRoles.pageTitle")}
-        description={t("settings:workspaceRoles.noAccess")}
+        description={
+          isCheckingPermissions
+            ? undefined
+            : t("settings:workspaceRoles.noAccess")
+        }
       />
     );
   }
