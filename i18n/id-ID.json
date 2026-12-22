@@ -42492,7 +42492,7 @@
 			},
 			"warehouse": {
 				"name": "Gudang",
-				"description": "Menerima, memindahkan, menghitung, dan mengirim stok."
+				"description": "Menerima, memindahkan, menghitung, dan mengirim stok, serta menerima barang jadi."
 			},
 			"buyer": {
 				"name": "Pembeli",
@@ -42509,6 +42509,10 @@
 			"quality_inspector": {
 				"name": "Inspektur mutu",
 				"description": "Membuka dan memutuskan NCR, menahan lot, dan mengalibrasi alat ukur."
+			},
+			"finance": {
+				"name": "Keuangan",
+				"description": "Menagih pelanggan, memeriksa dan menyetujui tagihan pemasok, serta memantau biaya."
 			},
 			"plant_manager": {
 				"name": "Manajer pabrik",

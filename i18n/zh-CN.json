@@ -42492,7 +42492,7 @@
 			},
 			"warehouse": {
 				"name": "仓库",
-				"description": "收货、移库、盘点和发货。"
+				"description": "接收、移动、盘点和发运库存，并接收成品。"
 			},
 			"buyer": {
 				"name": "采购员",
@@ -42509,6 +42509,10 @@
 			"quality_inspector": {
 				"name": "质检员",
 				"description": "开立和处置 NCR、扣留批次并校准量具。"
+			},
+			"finance": {
+				"name": "财务",
+				"description": "向客户开票，审核并批准供应商账单，并关注成本。"
 			},
 			"plant_manager": {
 				"name": "厂长",

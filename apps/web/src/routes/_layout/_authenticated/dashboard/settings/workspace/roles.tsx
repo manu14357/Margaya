@@ -1432,6 +1432,10 @@ const TEMPLATE_KEYS = {
     name: "roles:templates.quality_inspector.name",
     description: "roles:templates.quality_inspector.description",
   },
+  finance: {
+    name: "roles:templates.finance.name",
+    description: "roles:templates.finance.description",
+  },
   plant_manager: {
     name: "roles:templates.plant_manager.name",
     description: "roles:templates.plant_manager.description",

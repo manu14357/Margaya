@@ -44428,7 +44428,7 @@
 			},
 			"warehouse": {
 				"name": "Magazynier",
-				"description": "Przyjmuje, przesuwa, liczy i wysyła zapas."
+				"description": "Przyjmuje, przenosi, liczy i wysyła zapasy oraz przyjmuje wyroby gotowe."
 			},
 			"buyer": {
 				"name": "Kupiec",
@@ -44445,6 +44445,10 @@
 			"quality_inspector": {
 				"name": "Kontroler jakości",
 				"description": "Otwiera niezgodności i decyduje o nich, wstrzymuje partie i wzorcuje przyrządy pomiarowe."
+			},
+			"finance": {
+				"name": "Finanse",
+				"description": "Wystawia faktury klientom, sprawdza i zatwierdza faktury dostawców oraz pilnuje kosztów."
 			},
 			"plant_manager": {
 				"name": "Kierownik zakładu",

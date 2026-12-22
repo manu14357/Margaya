@@ -43132,7 +43132,7 @@
 			},
 			"warehouse": {
 				"name": "Depo",
-				"description": "Stoku teslim alır, taşır, sayar ve sevk eder."
+				"description": "Stoku teslim alır, taşır, sayar ve sevk eder; bitmiş ürünleri teslim alır."
 			},
 			"buyer": {
 				"name": "Satın almacı",
@@ -43149,6 +43149,10 @@
 			"quality_inspector": {
 				"name": "Kalite kontrolcüsü",
 				"description": "NCR açar ve karara bağlar, partileri beklemeye alır ve ölçü aletlerini kalibre eder."
+			},
+			"finance": {
+				"name": "Finans",
+				"description": "Müşterilere fatura keser, tedarikçi faturalarını kontrol edip onaylar ve maliyetleri izler."
 			},
 			"plant_manager": {
 				"name": "Fabrika müdürü",

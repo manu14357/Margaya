@@ -691,6 +691,7 @@ export const ROLE_TEMPLATE_KEYS = [
   "sales",
   "technician",
   "quality_inspector",
+  "finance",
   "plant_manager",
 ] as const;
 export type RoleTemplateKey = (typeof ROLE_TEMPLATE_KEYS)[number];
@@ -718,6 +719,12 @@ const TEMPLATE_WORK = {
   asset: ["read"],
   // Approved procedures are for everyone who works by them.
   controlled_document: ["read"],
+  // Everyone clocks in, takes the courses they are assigned, prints labels
+  // and can send in an idea.
+  people: ["read"],
+  training: ["read"],
+  printing: ["read"],
+  suggestion: ["create", "read"],
 } satisfies PermissionStatements;
 
 /** Every action of the resource, as the vocabulary lists them. */
@@ -740,11 +747,11 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     calendar: ["manage"],
     stock: ["read"],
     lot: ["read"],
-    purchase_order: ["read"],
+    // Applying a planned order for a bought item creates its purchase order.
+    purchase_order: ["create", "read"],
     sales_order: ["read"],
     maintenance: ["read"],
     machine_signal: ["read"],
-    people: ["read"],
     skill: ["read"],
     planning: all("planning"),
   },
@@ -759,13 +766,14 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     schedule: ["read"],
     stock: ["read", "move"],
     lot: ["read"],
+    // Recording a reading on an inspection lot needs both.
     quality_issue: ["read", "create"],
+    inspection_plan: ["read"],
+    gauge: ["read"],
     maintenance: ["create", "read"],
     machine_signal: ["read"],
     skill: ["read"],
     tool: ["read", "issue"],
-    training: ["read"],
-    suggestion: ["create", "read"],
   },
   // Receives, moves, counts and ships stock.
   warehouse: {
@@ -775,17 +783,22 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     lot: ["read", "update"],
     supplier: ["read"],
     purchase_order: ["read", "receive"],
-    sales_order: ["read"],
-    work_order: ["read"],
+    // Shipping an order needs confirm; receiving finished goods, complete.
+    sales_order: ["read", "confirm"],
+    customer: ["read"],
+    work_order: ["read", "complete"],
     work_center: ["read"],
+    quality_issue: ["read", "create"],
   },
   // Buys from suppliers.
   buyer: {
     ...TEMPLATE_WORK,
     item: ["read"],
-    stock: ["read"],
+    // Receiving on a purchase order moves stock when Inventory is on.
+    stock: ["read", "move"],
     lot: ["read"],
     work_order: ["read"],
+    quality_issue: ["read"],
     supplier: ["create", "read", "update"],
     purchase_order: all("purchase_order"),
     rfq: all("rfq"),
@@ -795,8 +808,11 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
   sales: {
     ...TEMPLATE_WORK,
     item: ["read"],
-    stock: ["read"],
+    // Shipping an order moves stock when Inventory is on.
+    stock: ["read", "move"],
     work_order: ["read"],
+    // The delivery date check and what is ready to ship.
+    planning: ["read"],
     customer: ["create", "read", "update", "share"],
     sales_price: ["read", "update"],
     sales_quote: all("sales_quote"),
@@ -839,6 +855,26 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     controlled_document: ["create", "read", "update"],
     risk: ["create", "read", "update"],
   },
+  // Bills customers, checks and approves supplier bills, watches costs.
+  finance: {
+    ...TEMPLATE_WORK,
+    analytics: ["read"],
+    customer: ["read"],
+    supplier: ["read"],
+    item: ["read"],
+    stock: ["read"],
+    work_order: ["read"],
+    purchase_order: ["read"],
+    sales_price: ["read"],
+    sales_order: ["read"],
+    sales_invoice: all("sales_invoice"),
+    supplier_bill: all("supplier_bill"),
+    cost: ["read"],
+    budget: ["read"],
+    expense: ["read", "approve"],
+    service_job: ["read", "bill"],
+    service_contract: ["read"],
+  },
   // Runs the plant: every plant right, but not the workspace's members,
   // roles, settings, rates or invoices.
   plant_manager: {
@@ -869,7 +905,6 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     gauge: all("gauge"),
     maintenance: all("maintenance"),
     machine_signal: all("machine_signal"),
-    people: ["read"],
     skill: all("skill"),
     attendance: ["read"],
     time_week: all("time_week"),
@@ -878,7 +913,6 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
     risk: all("risk"),
     inspection_plan: all("inspection_plan"),
     configurator: all("configurator"),
-    printing: ["read"],
     training: all("training"),
     tool: all("tool"),
     suggestion: all("suggestion"),
@@ -893,6 +927,7 @@ const TEMPLATE_ROLE_NAMES: Record<RoleTemplateKey, string> = {
   sales: "sales",
   technician: "technician",
   quality_inspector: "quality inspector",
+  finance: "finance",
   plant_manager: "plant manager",
 };
 

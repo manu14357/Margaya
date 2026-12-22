@@ -43132,7 +43132,7 @@
 			},
 			"warehouse": {
 				"name": "Magazijn",
-				"description": "Ontvangt, verplaatst, telt en verzendt voorraad."
+				"description": "Ontvangt, verplaatst, telt en verzendt voorraad, en ontvangt gereed product."
 			},
 			"buyer": {
 				"name": "Inkoper",
@@ -43149,6 +43149,10 @@
 			"quality_inspector": {
 				"name": "Kwaliteitsinspecteur",
 				"description": "Opent en beoordeelt afwijkingsrapporten, blokkeert partijen en kalibreert meetmiddelen."
+			},
+			"finance": {
+				"name": "Financiën",
+				"description": "Factureert klanten, controleert en keurt leveranciersfacturen goed en houdt de kosten in de gaten."
 			},
 			"plant_manager": {
 				"name": "Fabrieksmanager",

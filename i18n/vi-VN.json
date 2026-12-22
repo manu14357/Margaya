@@ -42492,7 +42492,7 @@
 			},
 			"warehouse": {
 				"name": "Kho",
-				"description": "Nhập, chuyển, kiểm kê và xuất hàng."
+				"description": "Nhận, di chuyển, kiểm đếm và xuất hàng tồn kho, đồng thời nhận thành phẩm."
 			},
 			"buyer": {
 				"name": "Người mua hàng",
@@ -42509,6 +42509,10 @@
 			"quality_inspector": {
 				"name": "Nhân viên kiểm tra chất lượng",
 				"description": "Mở và quyết định NCR, giữ lại lô và hiệu chuẩn dụng cụ đo."
+			},
+			"finance": {
+				"name": "Tài chính",
+				"description": "Lập hóa đơn cho khách hàng, kiểm tra và duyệt hóa đơn nhà cung cấp, theo dõi chi phí."
 			},
 			"plant_manager": {
 				"name": "Quản đốc nhà máy",

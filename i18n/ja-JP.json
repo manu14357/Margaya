@@ -42487,7 +42487,7 @@
 			},
 			"warehouse": {
 				"name": "倉庫",
-				"description": "在庫の入庫、移動、棚卸、出庫を行います。"
+				"description": "在庫の受け入れ、移動、棚卸し、出荷と、完成品の受け入れを行います。"
 			},
 			"buyer": {
 				"name": "購買担当者",
@@ -42504,6 +42504,10 @@
 			"quality_inspector": {
 				"name": "品質検査員",
 				"description": "NCR を起票して判定し、ロットを保留し、ゲージを校正します。"
+			},
+			"finance": {
+				"name": "経理",
+				"description": "顧客への請求、仕入先の請求書の確認と承認、コストの管理を行います。"
 			},
 			"plant_manager": {
 				"name": "工場長",

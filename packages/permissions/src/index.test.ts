@@ -723,7 +723,7 @@ describe("areas for the roles editor", () => {
 });
 
 describe("role templates", () => {
-  it("has the eight plant templates, none named like a built-in role", () => {
+  it("has the nine plant templates, none named like a built-in role", () => {
     expect(roleTemplates.map((template) => template.key)).toEqual([
       "planner",
       "operator",
@@ -732,6 +732,7 @@ describe("role templates", () => {
       "sales",
       "technician",
       "quality_inspector",
+      "finance",
       "plant_manager",
     ]);
     for (const template of roleTemplates) {
@@ -772,11 +773,58 @@ describe("role templates", () => {
     expect(editors).toEqual(["sales"]);
   });
 
-  it("sees and sets budgets only as a plant manager", () => {
+  it("sees budgets in finance, and sets them only as a plant manager", () => {
     const holders = roleTemplates
       .filter((template) => template.permissions.budget)
       .map((template) => [template.key, template.permissions.budget]);
-    expect(holders).toEqual([["plant_manager", ["read", "update"]]]);
+    expect(holders).toEqual([
+      ["finance", ["read"]],
+      ["plant_manager", ["read", "update"]],
+    ]);
+  });
+
+  it("lets each role do its own daily work", () => {
+    const can = (key: string, needs: Record<string, string[]>) =>
+      grantsWithin(
+        needs,
+        roleTemplates.find((template) => template.key === key)?.permissions ??
+          {},
+      );
+    // Clock in, take an assigned course, print a label, send in an idea.
+    for (const { key } of roleTemplates)
+      expect(
+        can(key, {
+          people: ["read"],
+          training: ["read"],
+          printing: ["read"],
+          suggestion: ["create"],
+        }),
+        key,
+      ).toBe(true);
+    const record = { inspection_plan: ["read"], quality_issue: ["create"] };
+    const ship = { sales_order: ["confirm"], stock: ["move"] };
+    const receive = { purchase_order: ["receive"], stock: ["move"] };
+    expect(can("operator", record)).toBe(true);
+    expect(can("warehouse", { ...ship, ...receive })).toBe(true);
+    expect(can("sales", ship)).toBe(true);
+    expect(can("buyer", receive)).toBe(true);
+    expect(
+      can("planner", { planning: ["apply"], purchase_order: ["create"] }),
+    ).toBe(true);
+    expect(
+      can("finance", { sales_invoice: ["send"], supplier_bill: ["approve"] }),
+    ).toBe(true);
+  });
+
+  it("keeps money out of the roles that don't handle it", () => {
+    const holders = (resource: string) =>
+      roleTemplates
+        .filter((template) => template.permissions[resource])
+        .map((template) => template.key);
+    expect(holders("cost")).toEqual(["finance", "plant_manager"]);
+    expect(holders("supplier_bill")).toEqual(["finance"]);
+    expect(holders("sales_price")).toEqual(["sales", "finance"]);
+    expect(holders("attendance")).toEqual(["plant_manager"]);
   });
 
   it("never shares arrays with the vocabulary", () => {

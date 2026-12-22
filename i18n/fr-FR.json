@@ -43780,7 +43780,7 @@
 			},
 			"warehouse": {
 				"name": "Magasin",
-				"description": "Réceptionne, déplace, compte et expédie le stock."
+				"description": "Réceptionne, déplace, compte et expédie le stock, et réceptionne les produits finis."
 			},
 			"buyer": {
 				"name": "Acheteur",
@@ -43797,6 +43797,10 @@
 			"quality_inspector": {
 				"name": "Inspecteur qualité",
 				"description": "Ouvre et tranche les NC, bloque les lots et étalonne les instruments de mesure."
+			},
+			"finance": {
+				"name": "Finance",
+				"description": "Facture les clients, vérifie et approuve les factures fournisseurs, et suit les coûts."
 			},
 			"plant_manager": {
 				"name": "Directeur d'usine",

@@ -19,7 +19,7 @@ describe("pdfTranslator", () => {
 
   it("picks the plural form for counts", () => {
     const t = pdfTranslator("en-US");
-    expect(t("pdf:bom.truncated", { count: 1 })).toMatch(/first 1 line is/);
+    expect(t("pdf:bom.truncated", { count: 1 })).toMatch(/first line is/);
     expect(t("pdf:bom.truncated", { count: 2000 })).toMatch(
       /first 2000 lines are/,
     );

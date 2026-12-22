@@ -43780,7 +43780,7 @@
 			},
 			"warehouse": {
 				"name": "Magazziniere",
-				"description": "Riceve, movimenta, conta e spedisce le scorte."
+				"description": "Riceve, sposta, conta e spedisce le scorte e riceve i prodotti finiti."
 			},
 			"buyer": {
 				"name": "Responsabile acquisti",
@@ -43797,6 +43797,10 @@
 			"quality_inspector": {
 				"name": "Ispettore qualità",
 				"description": "Apre e decide le NC, blocca i lotti e tara gli strumenti di misura."
+			},
+			"finance": {
+				"name": "Finanza",
+				"description": "Fattura ai clienti, controlla e approva le fatture dei fornitori e tiene d'occhio i costi."
 			},
 			"plant_manager": {
 				"name": "Direttore di stabilimento",

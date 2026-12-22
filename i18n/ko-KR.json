@@ -42487,7 +42487,7 @@
 			},
 			"warehouse": {
 				"name": "창고",
-				"description": "재고를 입고, 이동, 실사, 출고합니다."
+				"description": "재고를 입고, 이동, 실사, 출고하고 완제품을 입고합니다."
 			},
 			"buyer": {
 				"name": "구매 담당자",
@@ -42504,6 +42504,10 @@
 			"quality_inspector": {
 				"name": "품질 검사원",
 				"description": "NCR을 등록하고 판정하며, 로트를 보류하고 계측기를 교정합니다."
+			},
+			"finance": {
+				"name": "재무",
+				"description": "고객에게 청구하고, 공급업체 청구서를 확인해 승인하며, 비용을 관리합니다."
 			},
 			"plant_manager": {
 				"name": "공장장",

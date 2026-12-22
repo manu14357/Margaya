@@ -43780,7 +43780,7 @@
 			},
 			"warehouse": {
 				"name": "Almacén",
-				"description": "Recibe, mueve, cuenta y envía stock."
+				"description": "Recibe, mueve, cuenta y envía el stock, y recibe los productos terminados."
 			},
 			"buyer": {
 				"name": "Comprador",
@@ -43797,6 +43797,10 @@
 			"quality_inspector": {
 				"name": "Inspector de calidad",
 				"description": "Abre y resuelve no conformidades, retiene lotes y calibra instrumentos de medida."
+			},
+			"finance": {
+				"name": "Finanzas",
+				"description": "Factura a los clientes, revisa y aprueba las facturas de proveedores y vigila los costes."
 			},
 			"plant_manager": {
 				"name": "Director de planta",

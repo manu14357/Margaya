@@ -43780,7 +43780,7 @@
 			},
 			"warehouse": {
 				"name": "Almoxarifado",
-				"description": "Recebe, movimenta, conta e expede estoque."
+				"description": "Recebe, movimenta, conta e expede o estoque, e recebe os produtos acabados."
 			},
 			"buyer": {
 				"name": "Comprador",
@@ -43797,6 +43797,10 @@
 			"quality_inspector": {
 				"name": "Inspetor de qualidade",
 				"description": "Abre e decide RNCs, retém lotes e calibra instrumentos de medição."
+			},
+			"finance": {
+				"name": "Financeiro",
+				"description": "Fatura os clientes, confere e aprova as faturas de fornecedores e acompanha os custos."
 			},
 			"plant_manager": {
 				"name": "Gerente de fábrica",

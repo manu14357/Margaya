@@ -43132,7 +43132,7 @@
 			},
 			"warehouse": {
 				"name": "Anbar",
-				"description": "Ehtiyatı qəbul edir, köçürür, sayır və göndərir."
+				"description": "Ehtiyatı qəbul edir, köçürür, sayır və göndərir, hazır məhsulu qəbul edir."
 			},
 			"buyer": {
 				"name": "Alıcı",
@@ -43149,6 +43149,10 @@
 			"quality_inspector": {
 				"name": "Keyfiyyət müfəttişi",
 				"description": "NCR-ləri açır və onlar üzrə qərar verir, partiyaları bloklayır və ölçü alətlərini kalibrləyir."
+			},
+			"finance": {
+				"name": "Maliyyə",
+				"description": "Müştərilərə hesab-faktura kəsir, təchizatçı hesablarını yoxlayıb təsdiqləyir və xərcləri izləyir."
 			},
 			"plant_manager": {
 				"name": "Zavod rəhbəri",

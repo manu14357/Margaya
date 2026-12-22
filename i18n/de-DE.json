@@ -43132,7 +43132,7 @@
 			},
 			"warehouse": {
 				"name": "Lager",
-				"description": "Nimmt Bestand an, lagert um, zählt und versendet ihn."
+				"description": "Nimmt Bestand an, lagert um, zählt und versendet ihn und nimmt Fertigware an."
 			},
 			"buyer": {
 				"name": "Einkäufer",
@@ -43149,6 +43149,10 @@
 			"quality_inspector": {
 				"name": "Qualitätsprüfer",
 				"description": "Legt Abweichungsberichte an und entscheidet sie, sperrt Chargen und kalibriert Prüfmittel."
+			},
+			"finance": {
+				"name": "Finanzen",
+				"description": "Stellt Kunden Rechnungen, prüft und genehmigt Lieferantenrechnungen und behält die Kosten im Blick."
 			},
 			"plant_manager": {
 				"name": "Werksleiter",

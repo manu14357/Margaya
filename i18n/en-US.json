@@ -1129,7 +1129,7 @@
 				"summaryTitle": "Summary",
 				"scale": "Scale",
 				"period": "Period",
-				"lastDays_one": "Last {{count}} day",
+				"lastDays_one": "Last day",
 				"lastDays_other": "Last {{count}} days",
 				"answers": "Answers",
 				"average": "Average",
@@ -12348,7 +12348,7 @@
 		},
 		"outbound": {
 			"within": "Within",
-			"days_one": "Next {{count}} day",
+			"days_one": "Next day",
 			"days_other": "Next {{count}} days",
 			"ready": "Ready",
 			"short": "Short",
@@ -28554,15 +28554,15 @@
 			"add": "Add plan",
 			"emptyTitle": "No preventive plans yet",
 			"emptyDescription": "A plan creates a maintenance order on a schedule, once per due date, so routine care never gets missed.",
-			"everyDays_one": "Every {{count}} day",
+			"everyDays_one": "Every day",
 			"everyDays_other": "Every {{count}} days",
-			"everyWeeks_one": "Every {{count}} week",
+			"everyWeeks_one": "Every week",
 			"everyWeeks_other": "Every {{count}} weeks",
-			"everyMonths_one": "Every {{count}} month",
+			"everyMonths_one": "Every month",
 			"everyMonths_other": "Every {{count}} months",
-			"everyQuarters_one": "Every {{count}} quarter",
+			"everyQuarters_one": "Every quarter",
 			"everyQuarters_other": "Every {{count}} quarters",
-			"everyYears_one": "Every {{count}} year",
+			"everyYears_one": "Every year",
 			"everyYears_other": "Every {{count}} years",
 			"paused": "Paused",
 			"noProject": "No project",
@@ -29672,10 +29672,10 @@
 				"every_nth_lot": "Every few lots",
 				"first_piece": "First piece only"
 			},
-			"everyNth_one": "Every {{count}} lot",
+			"everyNth_one": "Every lot",
 			"everyNth_other": "Every {{count}} lots",
 			"samplingAql": "AQL {{aql}}, inspection level {{level}}",
-			"samplingFirstN_one": "The first {{count}} piece",
+			"samplingFirstN_one": "The first piece",
 			"samplingFirstN_other": "The first {{count}} pieces",
 			"samplingPercent": "{{percent}}% of the lot",
 			"reviewOn": "A second person reviews each decision.",
@@ -30382,7 +30382,7 @@
 			"lotCount_other": "{{count}} lots",
 			"back": "All characteristics",
 			"lots": "Lots shown",
-			"newestLots_one": "Newest {{count}} lot",
+			"newestLots_one": "Newest lot",
 			"newestLots_other": "Newest {{count}} lots",
 			"goneTitle": "Characteristic not found",
 			"goneDescription": "It was removed from the plan, or you can't see it.",
@@ -30435,7 +30435,7 @@
 			"showAll_one": "Show {{count}} result",
 			"showAll_other": "Show all {{count}} results",
 			"showLess": "Show fewer",
-			"more_one": "The newest {{count}} result is listed. There are more.",
+			"more_one": "The newest result is listed. There are more.",
 			"more_other": "The newest {{count}} results are listed. There are more.",
 			"ncrTitle": "Failed calibration of {{gauge}}",
 			"ncrDescription_one": "{{gauge}} failed calibration on {{date}}. {{count}} result measured with it is in doubt: {{records}}",
@@ -30535,7 +30535,7 @@
 			"noMethod": "This item has no method yet, so there is nothing to list.",
 			"noLines": "The method has no lines.",
 			"noOperations": "The method has no operations.",
-			"truncated_one": "Only the first {{count}} line is printed. Download the CSV for the full list.",
+			"truncated_one": "Only the first line is printed. Download the CSV for the full list.",
 			"truncated_other": "Only the first {{count}} lines are printed. Download the CSV for the full list."
 		},
 		"ui": {
@@ -38205,7 +38205,7 @@
 		"analysis": {
 			"title": "Actual minutes per order, by operation",
 			"period": "Period",
-			"lastDays_one": "Last {{count}} day",
+			"lastDays_one": "Last day",
 			"lastDays_other": "Last {{count}} days",
 			"actual": "Actual",
 			"planned": "Planned",
@@ -42167,7 +42167,7 @@
 				"expired": "Ran out",
 				"emptyTitle": "Nothing to show",
 				"emptyDescription": "Add skills and people to see who can do what.",
-				"truncated_one": "Showing the first {{count}} person. Filter by department or work center to see others.",
+				"truncated_one": "Showing the first person. Filter by department or work center to see others.",
 				"truncated_other": "Showing the first {{count}} people. Filter by department or work center to see others."
 			},
 			"needs": {
@@ -43132,7 +43132,7 @@
 			},
 			"warehouse": {
 				"name": "Warehouse",
-				"description": "Receives, moves, counts and ships stock."
+				"description": "Receives, moves, counts and ships stock, and receives finished goods."
 			},
 			"buyer": {
 				"name": "Buyer",
@@ -43153,6 +43153,10 @@
 			"plant_manager": {
 				"name": "Plant manager",
 				"description": "Runs the plant, without members, roles or workspace settings."
+			},
+			"finance": {
+				"name": "Finance",
+				"description": "Bills customers, checks and approves supplier bills, and watches costs."
 			}
 		},
 		"matrix": {
