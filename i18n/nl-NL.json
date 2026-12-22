@@ -10146,6 +10146,10 @@
 					"aiData": {
 						"question": "Welke AI-modellen kan ik gebruiken, en waar gaat mijn data naartoe?",
 						"answer": "Gebruik Claude, of elk OpenAI-compatibel model dat je zelf draait, zoals Ollama of vLLM. Met alleen-lokale routering verlaat niets je netwerk. Margaya stuurt alleen wat de vragensteller al kan zien, bewaart geen prompts of antwoorden tenzij je geschiedenis op de server inschakelt, en registreert gebruiksaantallen voor budgetten."
+					},
+					"manufacturing": {
+						"question": "Kan ik een fabriek runnen met Margaya?",
+						"answer": "Ja. Een werkruimte kan apps inschakelen voor artikelen, voorraad, inkoop, productie, kwaliteit, onderhoud, verkoop en service, één voor één. Ze delen dezelfde taken, pagina's, aanmelding en rechten. Een team dat niets maakt, ziet ze nooit."
 					}
 				},
 				"title": "Vragen, helder beantwoord"
@@ -10190,6 +10194,14 @@
 					"live": {
 						"title": "Live schermen op de werkvloer",
 						"body": "Borden, dashboards en wandschermen veranderen zodra iemand werk meldt of een machine stopt."
+					},
+					"models": {
+						"title": "3D-modellen",
+						"body": "Open STEP- en andere CAD-bestanden in de browser, controleer gewicht en afmetingen en maak een stuklijst van de onderdelen."
+					},
+					"ai": {
+						"title": "Optionele AI",
+						"body": "Uit tot je het voor een app aanzet. Het maakt concepten van je documenten en planningen, en een mens keurt elke wijziging goed."
 					},
 					"server": {
 						"title": "Op je eigen server",
@@ -10253,7 +10265,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "Bekijk wat erbij zit"
 			},
 			"hero": {
 				"title": "Plan het werk.",
@@ -10339,6 +10352,10 @@
 						"description": "Docker, Helm en een database die je zelf beheert",
 						"title": "Zelf hosten"
 					},
+					"manufacturing": {
+						"title": "Maakindustrie",
+						"description": "Voorraad, productie, kwaliteit, machines en verkoop"
+					},
 					"views": {
 						"description": "Bord, lijst, spreadsheet, kalender en Gantt",
 						"title": "Weergaven"
@@ -10353,7 +10370,7 @@
 				"openMenu": "Menu openen",
 				"signIn": "Inloggen",
 				"explore": "Ontdekken",
-				"featuresIntro": "Zes korte rondleidingen door Margaya. Elk heeft een live demo die je zelf kunt overnemen.",
+				"featuresIntro": "Zeven korte rondleidingen door Margaya. Elk heeft een live demo die je zelf kunt overnemen.",
 				"newTab": "(opent in een nieuw tabblad)",
 				"download": "Downloaden"
 			},
@@ -10634,6 +10651,59 @@
 					}
 				},
 				"title": "Draai het zelf, houd alles."
+			},
+			"manufacturing": {
+				"metaTitle": "Maakindustrie: productie, voorraad, kwaliteit en onderhoud",
+				"metaDescription": "Plan de productie, stuur de werkvloer aan, volg voorraad en partijen, beheer kwaliteit en machines, en verkoop en onderhoud wat je maakt. Open source en zelf gehost, met elke app optioneel.",
+				"eyebrow": "Maakindustrie",
+				"title": "Van de eerste order tot het afgewerkte onderdeel.",
+				"description": "Zet de fabrieksapps aan die je nodig hebt en laat de rest uit. Ze werken met dezelfde artikelen, partijen en orders, zodat niemand iets twee keer intypt.",
+				"sections": {
+					"floor": {
+						"title": "Een werkvloer die zichzelf meldt",
+						"body": "Operators starten een opdracht, volgen de stappen en melden goede en afgekeurde stuks op een telefoon, een tablet of een gedeeld scherm. Voorraad, werkplanning en elk open scherm worden meteen bijgewerkt."
+					},
+					"plan": {
+						"title": "Plannen met echte cijfers",
+						"body": "Artikelen hebben hun onderdelen, stappen en revisies bij zich. De planning kijkt naar vraag, voorraad en levertijden, zegt wat je moet maken en kopen, en de werkplanning zet opdrachten in de uren die elke werkplek echt heeft."
+					},
+					"trace": {
+						"title": "Elke partij en elk serienummer, traceerbaar",
+						"body": "Scan voorraad in, verplaats, tel en verzend hem. Vanuit elke partij ga je terug naar de levering van de leverancier of vooruit naar elke klant die hem heeft ontvangen."
+					},
+					"quality": {
+						"title": "Kwaliteit als onderdeel van het werk",
+						"body": "Inspectieplannen vragen om metingen bij de juiste stap. Een probleem houdt het geraakte materiaal tegen tot iemand beslist, en oorzaken, maatregelen en handtekeningen blijven bij het record."
+					},
+					"machines": {
+						"title": "Machines die blijven draaien",
+						"body": "Plan preventief onderhoud op datum, op draaiuren of op een meterstand. Als een machine stilvalt, gaat er een reparatieorder open en toont de werkplanning wat er geraakt wordt."
+					},
+					"business": {
+						"title": "Inkoop, verkoop en kosten",
+						"body": "Maak offertes op basis van de echte kosten van een onderdeel, neem de order aan, koop wat ontbreekt, verzend, factureer en verleen daarna service. Prijzen en kosten zijn alleen zichtbaar voor mensen die ze mogen zien."
+					},
+					"people": {
+						"title": "Vaardigheden, opleiding en beheerste documenten",
+						"body": "Geef elke stap de vaardigheden die nodig zijn, leid mensen op met cursussen en toetsen, en zorg dat iedereen werkt met de goedgekeurde revisie van een document."
+					},
+					"models": {
+						"title": "3D-modellen in de browser",
+						"body": "Open STEP- en andere CAD-bestanden in de browser en bekijk de onderdelenboom, het gewicht en de afmetingen. Maak een concept-stuklijst van de onderdelen en toon de stappen van de werkinstructie op het model. Een aparte geometrieservice op je eigen server doet het zware werk."
+					},
+					"ai": {
+						"title": "AI maakt concepten, mensen beslissen",
+						"body": "AI staat standaard uit en je zet het per app aan. Het leest documenten zoals leveranciersfacturen en certificaten in als concepten die jij controleert, legt late orders en planningen uit met de eigen planningscijfers van Margaya, en schrijft concepten voor afwijkingsrapporten, ploegoverdrachten en quizvragen. Een mens keurt elke wijziging goed, en wijzigingen kun je ongedaan maken."
+					},
+					"optional": {
+						"title": "Eén app tegelijk",
+						"body": "Begin met voorraad of met onderhoud en voeg de volgende app toe als je er klaar voor bent. Importeer je artikelen, klanten en voorraad uit CSV-bestanden en probeer alles eerst uit in een voorbeeldfabriek."
+					}
+				},
+				"cta": {
+					"title": "Probeer het met een voorbeeldfabriek.",
+					"description": "Maak een productiewerkruimte aan, vul die met voorbeeldgegevens en kijk rond voordat je je eigen gegevens toevoegt."
+				}
 			},
 			"views": {
 				"cta": {
@@ -11479,7 +11549,8 @@
 			"needed": "Nodig",
 			"coming": "Onderweg",
 			"plannedOrders": "Geplande orders",
-			"none": "Niets deze week"
+			"none": "Niets deze week",
+			"draft": "Concept"
 		},
 		"forecast": {
 			"add": "Artikel toevoegen",
@@ -14284,7 +14355,8 @@
 				"redis": "Redis",
 				"storage": "Bestandsopslag",
 				"email": "E-mail",
-				"ai": "AI-provider"
+				"ai": "AI-provider",
+				"geometry": "3D-geometrieservice"
 			},
 			"codes": {
 				"ok": "Reageert.",
@@ -14307,7 +14379,8 @@
 				"smtpAuth": "De mailserver weigerde de gebruikersnaam of het wachtwoord.",
 				"smtpConnection": "Kan geen verbinding maken met de mailserver.",
 				"smtpTls": "De beveiligde verbinding met de mailserver is mislukt.",
-				"smtpUnknown": "De controle van de mailserver is mislukt. Details staan in het serverlog."
+				"smtpUnknown": "De controle van de mailserver is mislukt. Details staan in het serverlog.",
+				"geometryNotConfigured": "Niet ingesteld. 3D-bestanden worden ook zonder getoond; de service voegt onderdelenlijsten, gewichten en afmetingen toe."
 			},
 			"activity": {
 				"title": "Wachtrijen en verbindingen",
@@ -14322,7 +14395,9 @@
 				"metricsOff": "uit",
 				"metricsToken": "aan, op /api/metrics met een token",
 				"metricsPort": "aan, op /metrics via poort {{port}}",
-				"metricsNoEndpoint": "aan, maar er is geen token en geen poort ingesteld"
+				"metricsNoEndpoint": "aan, maar er is geen token en geen poort ingesteld",
+				"geometryPending": "Wachtende 3D-bestanden",
+				"geometryBytes": "Opgeslagen 3D-gegevens"
 			},
 			"jobs": {
 				"title": "Achtergrondtaken",
@@ -15436,7 +15511,10 @@
 				"recent": "Wat is er deze week veranderd?",
 				"summarize": "Vat dit project samen",
 				"chart": "Toon taken per status als grafiek",
-				"cycleBlockers": "Wat blokkeert de huidige cyclus?"
+				"cycleBlockers": "Wat blokkeert de huidige cyclus?",
+				"lateOrders": "Welke orders zijn te laat, en waarom?",
+				"canBuild": "Wat kunnen we vandaag maken?",
+				"runsOut": "Wat raakt volgende week op?"
 			},
 			"history": {
 				"title": "Geschiedenis",
@@ -15485,7 +15563,7 @@
 			"removeChip": "{{name}} verwijderen",
 			"contextChips": "Context voor deze vraag",
 			"contextPicker": "Context toevoegen",
-			"contextHint": "Typ om taken, pagina's, projecten, cyclussen, modules, personen of agents te vinden",
+			"contextHint": "Typ om taken, pagina's, projecten, cyclussen, modules, records, personen of agents te vinden",
 			"contextEmpty": "Niets gevonden",
 			"contextSearching": "Zoeken…",
 			"commandMenu": "Opdrachten",
@@ -15497,7 +15575,8 @@
 				"cycle": "Cyclus",
 				"module": "Module",
 				"user": "Persoon",
-				"agent": "Agent"
+				"agent": "Agent",
+				"record": "Record"
 			},
 			"modes": {
 				"label": "Modus",
@@ -15784,7 +15863,24 @@
 			"my_brief": "Mijn briefing",
 			"embedding": "Zoekindexering",
 			"coding_handoff": "Briefings voor codeeragents",
-			"whiteboard": "AI voor tekenborden"
+			"whiteboard": "AI voor tekenborden",
+			"document_extract": "Documenten lezen",
+			"drawing_read": "Tekeningen lezen",
+			"planning_assist": "Hulp bij planning",
+			"sales_assist": "Hulp bij verkoop",
+			"purchasing_assist": "Hulp bij inkoop",
+			"production_assist": "Hulp bij productie",
+			"quality_assist": "Hulp bij kwaliteit",
+			"maintenance_assist": "Hulp bij onderhoud",
+			"service_assist": "Hulp bij service",
+			"people_assist": "Hulp bij personeel",
+			"training_assist": "Hulp bij opleiding",
+			"import_assist": "Hulp bij importeren",
+			"page_help": "Hulp bij de pagina",
+			"build_chat": "Bouwen met AI in de chat",
+			"nl_filter": "Filters in gewone taal",
+			"inbox_digest": "Samenvatting van de inbox",
+			"speech": "Spraak naar tekst"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -15841,7 +15937,9 @@
 			"feedbackOverall": "{{percent}}% positief van {{total}} beoordelingen",
 			"feedbackUp": "Duim omhoog",
 			"feedbackDown": "Duim omlaag",
-			"feedbackRate": "Positief"
+			"feedbackRate": "Positief",
+			"byApp": "Per module",
+			"noApp": "Buiten modules"
 		},
 		"instance": {
 			"title": "AI",
@@ -16014,7 +16112,9 @@
 			"storeConversationsHint": "De gesprekken van iedereen worden in de werkruimte opgeslagen, zodat ze die op elk apparaat kunnen heropenen. Uit: ze blijven alleen op het eigen apparaat.",
 			"allowAutopilot": "Automatische piloot toestaan",
 			"allowAutopilotHint": "De modus Bouwen mag wijzigingen doorvoeren zonder bevestiging. Elke wijziging wordt nog steeds vastgelegd en kan ongedaan worden gemaakt.",
-			"storesPrompts": "Prompts bewaard"
+			"storesPrompts": "Prompts bewaard",
+			"appsTitle": "AI in de modules",
+			"appsDescription": "Kies waar AI mag helpen. Als een module hier uit staat, worden de AI-knoppen ervan verborgen en leest AI de records ervan niet meer."
 		},
 		"governance": {
 			"navLabel": "AI-governance",
@@ -16169,7 +16269,15 @@
 				"ask_person": "Vraag stellen",
 				"web_search": "Zoeken op het web",
 				"connector": "Externe dienst: {{tool}}",
-				"update_page": "Pagina bewerken"
+				"update_page": "Pagina bewerken",
+				"find_records": "Records zoeken",
+				"read_record": "Record lezen",
+				"ask_planning": "Planning raadplegen",
+				"draft_record": "Een conceptrecord maken",
+				"edit_record": "Record bewerken",
+				"add_record_lines": "Regels toevoegen",
+				"comment_on_record": "Opmerking bij record plaatsen",
+				"link_record_to_task": "Record aan taak koppelen"
 			},
 			"runErrors": {
 				"AGENT_GONE": "De agent is verwijderd.",
@@ -16225,9 +16333,47 @@
 					"cycle": "Cyclus",
 					"modulesAdded": "Toegevoegd aan modules",
 					"modulesRemoved": "Verwijderd uit modules",
-					"customField": "Aangepast veld {{field}}"
+					"customField": "Aangepast veld {{field}}",
+					"draft": "Nieuw concept",
+					"item": "Artikel",
+					"quantity": "Aantal",
+					"startDate": "Startdatum",
+					"requiredDate": "Nodig op",
+					"promisedDate": "Toegezegd voor",
+					"expiresOn": "Geldig tot",
+					"plannedStart": "Geplande start",
+					"plannedEnd": "Gepland einde",
+					"reference": "Referentie",
+					"notes": "Notities",
+					"owner": "Verantwoordelijke",
+					"supplier": "Leverancier",
+					"customer": "Klant",
+					"workCenter": "Werkplek",
+					"severity": "Ernst",
+					"source": "Bron",
+					"line": "Regel {{number}}",
+					"linkedTask": "Gekoppelde taak",
+					"otherField": "Veld {{field}}"
 				},
-				"undoPageError": "Kan deze bewerking niet ongedaan maken. De pagina is intussen gewijzigd; herstel in plaats daarvan een eerdere versie uit de geschiedenis."
+				"undoPageError": "Kan deze bewerking niet ongedaan maken. De pagina is intussen gewijzigd; herstel in plaats daarvan een eerdere versie uit de geschiedenis.",
+				"openRecord": "Record openen",
+				"records": {
+					"work_order": "Werkorder",
+					"purchase_order": "Inkooporder",
+					"sales_order": "Verkooporder",
+					"sales_quote": "Offerte",
+					"quality_issue": "Kwaliteitsafwijking",
+					"maintenance_order": "Onderhoudsorder",
+					"service_job": "Serviceopdracht"
+				},
+				"values": {
+					"minor": "Klein",
+					"major": "Groot",
+					"critical": "Kritiek",
+					"internal": "Intern",
+					"supplier": "Leverancier",
+					"customer": "Klant"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} heeft je goedkeuring nodig",
@@ -16443,6 +16589,22 @@
 					"schedule": "Planning",
 					"automation": "Automatisering",
 					"intake": "Intake"
+				},
+				"planner": {
+					"name": "Productieplanner",
+					"description": "Controleert elke ochtend te late orders, tekorten en planningsacties, en stelt werkorders op die jij kunt accepteren."
+				},
+				"buyer": {
+					"name": "Inkoper",
+					"description": "Zet te late leveringen en onderdelen die opraken op een rij, en stelt inkooporders op die jij kunt accepteren."
+				},
+				"qualityEngineer": {
+					"name": "Kwaliteitsingenieur",
+					"description": "Bekijkt elke week openstaande kwaliteitsafwijkingen en afgekeurde inspecties, en stelt een afwijking op uit wat jij meldt."
+				},
+				"maintenancePlanner": {
+					"name": "Onderhoudsplanner",
+					"description": "Zet machines die stilstaan en achterstallig onderhoud op een rij, en stelt onderhoudsorders op die jij kunt accepteren."
 				}
 			},
 			"intakeTrigger": {
@@ -16660,6 +16822,610 @@
 			"loadError": "Kan de notities niet laden.",
 			"adminsOnly": "Alleen AI-beheerders kunnen hier notities toevoegen.",
 			"noAccess": "Je hebt toestemming nodig om AI in deze werkruimte te gebruiken."
+		},
+		"commercial": {
+			"explain": "Uitleggen",
+			"writing": "Bezig met schrijven…",
+			"nothing": "Er kwam geen antwoord. Probeer het opnieuw.",
+			"checkNumbers": "Controleer deze getallen, ze staan niet in de gegevens: {{numbers}}",
+			"use": "Dit gebruiken",
+			"copy": "Kopiëren",
+			"copied": "Gekopieerd",
+			"copyFailed": "Dat kon niet worden gekopieerd.",
+			"again": "Opnieuw proberen",
+			"stop": "Stoppen",
+			"close": "Sluiten",
+			"undo": "Ongedaan maken",
+			"draftMessage": "Het bericht opstellen",
+			"draftScope": "De scope opstellen",
+			"draftLate": "Een bericht over de te late regels opstellen",
+			"compare": "In woorden vergelijken",
+			"review": {
+				"title": "Leveranciersevaluatie",
+				"hint": "Een samenvatting van leveringen, kwaliteit en openstaande orders voor een evaluatiegesprek. Niemand anders ziet het, tenzij je het kopieert.",
+				"write": "Een samenvatting schrijven"
+			},
+			"demand": {
+				"suggest": "Verwachte vraag naar {{item}} voorstellen",
+				"title": "Voorgestelde vraag naar {{item}}",
+				"description": "Berekend uit eerdere verkooporders die vanuit {{site}} zijn verzonden. Het raster verandert pas als je de cijfers gebruikt.",
+				"take": "Deze cijfers gebruiken",
+				"taken": "Verwachte vraag naar {{item}} ingevuld",
+				"movingAverage_one": "Het gemiddelde van de afgelopen week.",
+				"movingAverage_other": "Het gemiddelde van de afgelopen {{count}} weken.",
+				"smoothing": "Een gemiddelde waarin recente weken zwaarder tellen.",
+				"lastYear": "Dezelfde weken van vorig jaar.",
+				"error_one": "Deze methode zat er in het verleden het dichtst bij: {{error}} {{unit}} per week ernaast over {{count}} week, bij {{average}} {{unit}} verkocht per week.",
+				"error_other": "Deze methode zat er in het verleden het dichtst bij: {{error}} {{unit}} per week ernaast over de afgelopen {{count}} weken, bij {{average}} {{unit}} verkocht per week.",
+				"week": "Week",
+				"now": "Nu",
+				"suggested": "Voorgesteld",
+				"past": "Deze weken zijn voorbij. Ga naar deze week voor een voorstel.",
+				"tooLittle": "Er is te weinig historie voor een voorstel: weken sinds de eerste verkoop: {{weeks}} van {{needed}} nodig, weken met verkopen: {{sales}} van {{neededSales}} nodig."
+			},
+			"checklist": {
+				"title": "Voordat je verstuurt",
+				"hint": "Wat deze offerte nog openlaat",
+				"there": "Aanwezig:",
+				"missing": "Ontbreekt:",
+				"lines": "De offerte heeft regels",
+				"noLines": "Er is nog niets aangeboden",
+				"quantities": "Elke regel heeft een aantal",
+				"noQuantities_one": "{{count}} regel heeft geen aantal",
+				"noQuantities_other": "{{count}} regels hebben geen aantal",
+				"prices": "Elke regel heeft een prijs",
+				"noPrices_one": "{{count}} regel heeft geen prijs",
+				"noPrices_other": "{{count}} regels hebben geen prijs",
+				"leadTimes": "Elke regel heeft een levertijd",
+				"noLeadTimes_one": "{{count}} regel heeft geen levertijd",
+				"noLeadTimes_other": "{{count}} regels hebben geen levertijd",
+				"contact": "De contactpersoon heeft een e-mailadres",
+				"noContact": "Geen contactpersoon met e-mailadres",
+				"shipTo": "Er is een afleveradres",
+				"noShipTo": "Geen afleveradres",
+				"reference": "De referentie van de klant is ingevuld",
+				"noReference": "Geen referentie van de klant",
+				"validUntil": "De offerte is nog geldig",
+				"expired": "De geldigheidsdatum is verstreken",
+				"terms": "De voorwaarden zijn ingevuld",
+				"noTerms": "Geen voorwaarden"
+			},
+			"request": {
+				"label": "Wat laat de aanvraag van de klant open?",
+				"paste": "Plak hier de aanvraag van de klant",
+				"fromTask": "Leest {{task}}, of plak hier een andere tekst",
+				"check": "De aanvraag controleren",
+				"leftOut_one": "{{count}} punt dat de aanvraag niet noemt",
+				"leftOut_other": "{{count}} punten die de aanvraag niet noemt",
+				"complete": "De aanvraag dekt alles op de lijst.",
+				"copy": "Kopiëren als vragen",
+				"ask": "Om uw offerte voor te bereiden, moeten we nog weten:",
+				"topics": {
+					"quantity": "Hoeveel stuks er nodig zijn",
+					"material": "Het materiaal of de kwaliteit ervan",
+					"drawing": "Een tekening of model, met de revisie",
+					"dimensions": "Maten en toleranties",
+					"finish": "Oppervlak, coating of kleur",
+					"deliveryDate": "Wanneer het nodig is",
+					"deliveryPlace": "Waar te leveren, en onder welke voorwaarden",
+					"certificates": "Certificaten of inspectierapporten",
+					"packaging": "Verpakking en markering",
+					"repeatOrders": "Eén order, of orders die terugkomen"
+				}
+			},
+			"similar": {
+				"title": "Vergelijkbare offertes",
+				"hint": "Eerdere offertes voor hetzelfde of vergelijkbaar werk, en hoe ze afliepen",
+				"none": "Geen eerdere offerte lijkt op deze.",
+				"sameItem": "Zelfde artikel",
+				"samePart": "Zelfde klantartikelnummer",
+				"sameWords": "Vergelijkbare omschrijving",
+				"revision": "{{number}} rev. {{revision}}",
+				"lost": "Verloren: {{reason}}",
+				"days_one": "{{count}} dag",
+				"days_other": "{{count}} dagen",
+				"more_one": "En nog {{count}} overeenkomende regel",
+				"more_other": "En nog {{count}} overeenkomende regels"
+			}
+		},
+		"people": {
+			"check": "Controleren",
+			"help": {
+				"menu": "Vraag iets over deze pagina",
+				"title": "Vraag iets over deze pagina",
+				"description": "Het antwoord komt uit de handleidingen. Het wijzigt geen instelling en leest geen van je records.",
+				"question": "Je vraag",
+				"placeholder": "Hoe kan ik …?",
+				"ask": "Vragen",
+				"looking": "Handleidingen worden doorzocht…",
+				"nothing": "De handleidingen behandelen dit niet.",
+				"allGuides": "De documentatie openen",
+				"sources": "Uit de handleidingen"
+			},
+			"ideas": {
+				"group": "Vergelijkbare groeperen",
+				"title": "Vergelijkbare ideeën",
+				"description": "Open ideeën die ongeveer hetzelfde vragen. Er wordt niets gewijzigd of verstuurd.",
+				"none": "Geen ideeën lijken genoeg op elkaar om te groeperen.",
+				"leftOut_one": "{{count}} ouder idee is niet bekeken.",
+				"leftOut_other": "{{count}} oudere ideeën zijn niet bekeken.",
+				"draft": "Een antwoord opstellen"
+			},
+			"import": {
+				"match": "Hulp bij het koppelen van de kolommen",
+				"hint": "Controleer wat elke kolom van je bestand is. Er wordt nog niets geïmporteerd.",
+				"unreadable": "Dit bestand kan niet als tabel worden gelezen. Controleer of het een CSV-bestand met een kopregel is.",
+				"unnamed": "Kolom {{number}}",
+				"columnOf": "Wat {{name}} is",
+				"leaveOut": "Weglaten",
+				"words": "Woorden in je bestand",
+				"wordOf": "Wat {{word}} betekent in {{column}}",
+				"asIs": "Laten zoals het is",
+				"missing": "Nog nodig: {{columns}}",
+				"use": "Deze koppeling gebruiken",
+				"applied": "De kolommen zijn gekoppeld. Controleer nu het bestand.",
+				"undo": "Ongedaan maken"
+			},
+			"job": {
+				"draft": "Opstellen uit de notities van de opdracht",
+				"hint": "Vink de notities aan waarover de klant mag lezen. Alleen die worden gebruikt.",
+				"none": "Deze opdracht heeft nog geen notities.",
+				"pick": "Vink minstens één notitie aan.",
+				"write": "Het concept schrijven",
+				"public": "Al gedeeld",
+				"kinds": {
+					"problem": "Probleem",
+					"findings": "Wat er gevonden is",
+					"resolution": "Wat er gedaan is",
+					"comment": "Opmerking"
+				}
+			},
+			"quiz": {
+				"draft": "Vragen opstellen",
+				"title": "Toetsvragen opstellen",
+				"description": "Jij beslist over elke vraag. Niets komt in de toets totdat je die opslaat.",
+				"count": "Hoeveel",
+				"write": "De vragen schrijven",
+				"none": "Uit deze tekst konden geen goede vragen worden gemaakt.",
+				"proof": "„{{quote}}” ({{title}})",
+				"noProof": "Geen enkele zin in de tekst laat dit zien. Controleer het goed.",
+				"approve": "Goedkeuren",
+				"skip": "Overslaan",
+				"left_one": "{{count}} vraag om over te beslissen",
+				"left_other": "{{count}} vragen om over te beslissen",
+				"add_one": "{{count}} vraag toevoegen",
+				"add_other": "{{count}} vragen toevoegen"
+			},
+			"page": {
+				"draft": "Een pagina opstellen",
+				"title": "Een cursuspagina opstellen",
+				"description": "Geschreven op basis van een document of een pagina. Lees hem voordat je hem aan de cursus toevoegt.",
+				"focus": "Waar het over moet gaan",
+				"focusHint": "Laat leeg om de hele tekst te behandelen.",
+				"write": "De pagina schrijven",
+				"pageTitle": "Paginatitel",
+				"text": "Paginatekst",
+				"project": "Opslaan in",
+				"projectHint": "Iedereen die dit project kan openen, kan de pagina lezen.",
+				"create": "Aan de cursus toevoegen"
+			},
+			"source": {
+				"label": "Geschreven op basis van",
+				"course": "De pagina's van deze cursus",
+				"page": "Een pagina",
+				"document": "Een beheerst document",
+				"documentLabel": "Document",
+				"noDocuments": "Er is nog geen document van kracht.",
+				"noPages": "Dit project heeft geen pagina's om te gebruiken.",
+				"noText": "Er is geen tekst om mee te werken. Kies iets anders.",
+				"truncated": "De tekst was te lang, dus alleen het eerste deel is gebruikt."
+			}
+		},
+		"plant": {
+			"close": "Sluiten",
+			"back": "Terug",
+			"copy": "Kopiëren",
+			"copied": "Gekopieerd",
+			"copyFailed": "Dat kon niet worden gekopieerd.",
+			"undo": "Ongedaan maken",
+			"undone": "Ongedaan gemaakt",
+			"add": "Toevoegen",
+			"addedShort": "Toegevoegd",
+			"saveFailed": "Dat kon niet worden opgeslagen. Probeer het opnieuw.",
+			"reading": "Records worden gelezen…",
+			"unsure": "Niet zeker",
+			"basedOn": "Gebaseerd op {{sources}}",
+			"basis": {
+				"operation": "bewerking {{number}}",
+				"photo": "foto {{number}}",
+				"item": "artikel {{number}}",
+				"materials": "de stuklijst",
+				"text": "je tekst",
+				"description": "de beschrijving",
+				"comments": "de opmerkingen",
+				"affected": "het geraakte materiaal",
+				"actions": "de maatregelen",
+				"failures": "eerdere storingen",
+				"work": "de werkomschrijving",
+				"ncr": "dit afwijkingsrapport"
+			},
+			"gaps": "Ontbreekt nog",
+			"unknownNumbers": "Controleer deze getallen, ze staan niet in je bronnen: {{numbers}}",
+			"valueLeftOut": "Er is een grens weggelaten omdat geen enkel record die bevat. Vul hem in.",
+			"checkNumber": "Controleer het getal: het staat niet in de cijfers hieronder.",
+			"originalKept": "De vertaling had andere getallen, dus deze stap wordt getoond zoals hij is geschreven.",
+			"showFact": "Gegeven {{number}} tonen",
+			"toCheck": "Het controleren waard",
+			"factsTitle": "Onderliggende cijfers en records",
+			"instruction": {
+				"button": "Opstellen met AI",
+				"moreButton": "Ontbrekende stappen opstellen",
+				"title": "Een werkinstructie opstellen",
+				"moreTitle": "Ontbrekende stappen opstellen",
+				"description": "Begin bij de bewerkingsvolgorde van een artikel, een tekst, foto's of alle drie. Je controleert elke stap voordat er iets wordt opgeslagen.",
+				"review": "Vink uit wat je niet wilt. De stappen komen in een concept dat niemand gebruikt tot het is gepubliceerd.",
+				"item": "Artikel",
+				"itemHint": "De bewerkingsvolgorde en materialen ervan worden gelezen.",
+				"text": "Notities of een oud document",
+				"textPlaceholder": "Plak de tekst of beschrijf het werk…",
+				"photos": "Foto's toevoegen",
+				"draft": "Stappen opstellen",
+				"drafting": "Stappen worden opgesteld…",
+				"none": "Er was niets om stappen van te maken.",
+				"create": "Concept aanmaken",
+				"created": "{{number}} aangemaakt als concept",
+				"add_one": "{{count}} stap toevoegen",
+				"add_other": "{{count}} stappen toevoegen",
+				"added_one": "{{count}} stap toegevoegd",
+				"added_other": "{{count}} stappen toegevoegd",
+				"saveFailed": "Niet alle stappen konden worden opgeslagen. Controleer het concept."
+			},
+			"plain": {
+				"button": "Eenvoudige woorden gebruiken",
+				"title": "In eenvoudige woorden schrijven",
+				"description": "Korte zinnen en eenvoudige woorden voor de mensen die het werk doen. Grenzen, controles en afbeeldingen blijven zoals ze zijn.",
+				"rewriting": "Stappen worden herschreven…",
+				"none": "Deze stappen staan al in eenvoudige woorden.",
+				"before": "Tekst van eerst tonen",
+				"numbersChanged": "De getallen zijn niet dezelfde als eerst. Vergelijk de twee teksten.",
+				"partly": "De eerste {{checked}} van {{total}} stappen zijn gelezen.",
+				"use_one": "{{count}} stap gebruiken",
+				"use_other": "{{count}} stappen gebruiken",
+				"saved_one": "{{count}} stap herschreven",
+				"saved_other": "{{count}} stappen herschreven"
+			},
+			"handover": {
+				"button": "Dienst samenvatten",
+				"title": "Dienstoverdracht",
+				"quiet": "In deze periode is niets vastgelegd.",
+				"span": "Periode om samen te vatten",
+				"lastHours_one": "Afgelopen {{count}} uur",
+				"lastHours_other": "Afgelopen {{count}} uur",
+				"period": "{{from}} tot {{to}}"
+			},
+			"spc": {
+				"button": "Deze regelkaart uitleggen",
+				"empty": "Er zijn geen meetwaarden om uit te leggen."
+			},
+			"oee": {
+				"button": "Deze cijfers uitleggen",
+				"empty": "Er zijn in deze periode geen cijfers om uit te leggen."
+			},
+			"life": {
+				"button": "Deze machine samenvatten",
+				"empty": "Voor deze machine is nog niets vastgelegd."
+			},
+			"ncr": {
+				"similar": "Vergelijkbare afwijkingsrapporten zoeken",
+				"similarTitle": "Vergelijkbare afwijkingsrapporten",
+				"searching": "Eerdere afwijkingsrapporten worden doorzocht…",
+				"noSimilar": "Er is geen vergelijkbaar afwijkingsrapport gevonden onder de rapporten die je kunt openen.",
+				"investigate": "Te controleren oorzaken voorstellen",
+				"investigateTitle": "Vragen en maatregelen",
+				"questions": "Vragen om de oorzaak te vinden",
+				"actions": "Maatregelen die je kunt toevoegen",
+				"noIdeas": "Het afwijkingsrapport zegt te weinig voor een voorstel. Voeg eerst een beschrijving toe.",
+				"sameItem": "zelfde artikel",
+				"sameSupplier": "zelfde leverancier",
+				"sameType": "zelfde soort",
+				"sameWords": "vergelijkbare tekst",
+				"done": "Klaar",
+				"addNamed": "Maatregel toevoegen: {{title}}",
+				"actionAdded": "Maatregel toegevoegd"
+			},
+			"report": {
+				"button": "Een 8D-rapport opstellen",
+				"title": "8D-rapport voor {{number}}",
+				"description": "Geschreven op basis van wat dit afwijkingsrapport bevat. Vul de lege delen in en controleer de rest.",
+				"drafting": "Rapport wordt geschreven…",
+				"empty": "Staat niet in het record. Vul dit in.",
+				"missing": "Nog in te vullen",
+				"team": "Teamleden",
+				"problem": "Probleem",
+				"containment": "Inperking",
+				"rootCause": "Grondoorzaak",
+				"chosenActions": "Gekozen corrigerende maatregelen",
+				"implementedActions": "Uitgevoerde corrigerende maatregelen",
+				"prevention": "Voorkomen dat het terugkomt",
+				"closure": "Afsluiting",
+				"pageTitle": "8D-rapport {{number}}",
+				"save": "Opslaan als pagina",
+				"saved": "Rapport opgeslagen als pagina"
+			},
+			"fmea": {
+				"button": "Faalwijzen voorstellen",
+				"title": "Voorgestelde faalwijzen",
+				"hint": "Toevoegen opent de regel zodat je team de scores kan geven.",
+				"none": "Er is niets nieuws gevonden in het artikel, de bewerkingsvolgorde of eerdere afwijkingsrapporten.",
+				"useNamed": "Faalwijze toevoegen: {{name}}",
+				"added": "Faalwijze toegevoegd"
+			},
+			"characteristics": {
+				"button": "Kenmerken voorstellen",
+				"title": "Voorgestelde kenmerken",
+				"hint": "Toegevoegde kenmerken tellen mee zodra je het plan opslaat.",
+				"none": "Er is niets nieuws gevonden in het artikel, de bewerkingsvolgorde of eerdere afwijkingsrapporten.",
+				"nominal": "Nominaal {{value}}",
+				"addNamed": "Kenmerk toevoegen: {{name}}",
+				"added": "{{name}} toegevoegd aan het concept"
+			},
+			"causes": {
+				"button": "Waarschijnlijke oorzaken voorstellen",
+				"title": "Waarschijnlijke oorzaken",
+				"none": "De eerdere orders zeggen te weinig om een oorzaak te noemen.",
+				"noHistory": "Deze machine heeft geen eerdere orders om van te leren.",
+				"check": "Controleer:",
+				"failures": "Eerder gevonden op deze machine: {{list}}",
+				"read_one": "{{count}} eerdere order is gelezen.",
+				"read_other": "{{count}} eerdere orders zijn gelezen."
+			},
+			"checklist": {
+				"button": "Een checklist opstellen",
+				"title": "Een checklist opstellen",
+				"orderDescription": "Houd de punten die je wilt. Ze worden een checklist van dit project en worden aan deze order toegevoegd.",
+				"planDescription": "Houd de punten die je wilt. Ze worden een checklist van dit project, en de volgende orders van het plan gebruiken die.",
+				"drafting": "Checklist wordt opgesteld…",
+				"none": "Er was te weinig om een checklist van op te stellen.",
+				"name": "Naam",
+				"save": "Checklist opslaan",
+				"saved": "Checklist {{name}} opgeslagen"
+			},
+			"facts": {
+				"oee": "OEE {{oee}} (beschikbaarheid {{availability}}, prestatie {{performance}}, kwaliteit {{quality}})",
+				"failures_one": "{{count}} storing",
+				"failures_other": "{{count}} storingen",
+				"downHours": "{{hours}} u stilstand",
+				"mttr": "Gemiddeld {{hours}} u tot reparatie",
+				"mtbf": "Gemiddeld {{hours}} u tussen storingen",
+				"good": "{{amount}} goed",
+				"scrap": "{{amount}} afgekeurd",
+				"rework": "{{amount}} te herbewerken",
+				"finished": "{{name}} afgerond",
+				"stopped": "{{place}} stond {{time}} stil",
+				"noReason": "geen reden opgegeven",
+				"stillStopped": "staat nog stil",
+				"down": "{{machine}} staat stil sinds {{time}}",
+				"machine": "Machine",
+				"requestOpen": "Materiaalaanvraag {{number}} staat nog open",
+				"ncrOpened": "Afwijkingsrapport geopend: {{title}}",
+				"orderRaised": "Onderhoudsorder aangemaakt: {{title}}",
+				"readings_one": "{{count}} meetwaarde",
+				"readings_other": "{{count}} meetwaarden",
+				"mean": "gemiddelde {{value}}",
+				"limits": "regelgrenzen {{lower}} tot {{upper}}",
+				"above": "{{value}}, boven de bovengrens {{limit}}",
+				"below": "{{value}}, onder de ondergrens {{limit}}",
+				"runAbove_one": "{{count}} punt op rij boven het gemiddelde",
+				"runAbove_other": "{{count}} punten op rij boven het gemiddelde",
+				"runBelow_one": "{{count}} punt op rij onder het gemiddelde",
+				"runBelow_other": "{{count}} punten op rij onder het gemiddelde",
+				"since": "sinds {{time}}",
+				"goesOn": "nog bezig",
+				"spread": "Spreiding van {{value}}, boven de grens {{limit}}",
+				"noSignal": "Geen enkele regel overtreden",
+				"fewReadings_one": "Pas {{count}} meetwaarde",
+				"fewReadings_other": "Pas {{count}} meetwaarden",
+				"planRevised": "Revisie {{revision}} van het inspectieplan werd actief",
+				"calibrated": "Meetmiddel gekalibreerd",
+				"calibrationFailed": "Meetmiddel afgekeurd bij kalibratie",
+				"maintenanceDone": "Onderhoud aan {{machine}} afgerond: {{title}}",
+				"maintenanceRaised": "Onderhoud aan {{machine}} aangevraagd: {{title}}",
+				"methodChanged": "Versie {{version}} van de productiemethode werd actief",
+				"period": "{{from}} tot {{to}}",
+				"periodBefore": "De periode ervoor, {{from}} tot {{to}}",
+				"downFor": "{{time}} stilstand voor onderhoud",
+				"stoppedFor": "{{time}} aan geregistreerde stops",
+				"oeeBefore": "OEE ervoor: {{oee}}",
+				"stops_one": "{{count}} stop",
+				"stops_other": "{{count}} stops",
+				"heldDown": "{{machine}} stilgelegd voor onderhoud",
+				"isDown": "{{machine}} staat nu stil",
+				"isRunning": "{{machine}} draait nu",
+				"openOrders_one": "{{count}} openstaande order",
+				"openOrders_other": "{{count}} openstaande orders",
+				"found_one": "{{count}} keer gevonden",
+				"found_other": "{{count}} keer gevonden",
+				"nextPlanned": "Volgende gepland: {{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "Een document lezen",
+				"title": "Een document lezen",
+				"description": {
+					"supplier_bill": "Upload een factuur van een leverancier als pdf of afbeelding. AI leest hem, en jij controleert elk veld voordat het factuurconcept wordt gemaakt.",
+					"supplier_quote": "Upload een offerte van een leverancier als pdf of afbeelding. AI leest hem, en jij controleert elk veld voordat de offerte wordt toegevoegd.",
+					"customer_request": "Upload een offerteaanvraag van een klant. AI leest hem, en jij controleert elke regel voordat het offerteconcept wordt gemaakt.",
+					"customer_order": "Upload de inkooporder van een klant. AI leest hem, en jij controleert elke regel voordat het concept van de verkooporder wordt gemaakt.",
+					"certificate": "Upload een materiaal- of testcertificaat van een leverancier. AI leest het, en jij kiest de partijen waar het bij hoort.",
+					"packing_slip": "Upload de pakbon van een leverancier. AI leest hem, en jij controleert elke regel voordat het ontvangstconcept wordt gemaakt."
+				},
+				"choose": "Kies een bestand of zet het hier neer",
+				"limits": "PDF, PNG, JPEG of WebP, tot 20 MB. De eerste 10 pagina's worden gelezen.",
+				"reading": "Document wordt gelezen…",
+				"readFailed": "Het document kon niet worden gelezen. Probeer het opnieuw vanaf de pagina ervan.",
+				"uploadFailed": "Het bestand kon niet worden geüpload.",
+				"unfinished": "Nog niet klaar",
+				"remove": "{{name}} verwijderen",
+				"cancel": "Sluiten"
+			},
+			"file": {
+				"action": "Lezen met AI",
+				"title": "Lezen met AI",
+				"description": "Wat is {{name}}? AI leest het, en jij controleert elk veld voordat er iets wordt gemaakt.",
+				"kind": "Soort document",
+				"read": "Lezen"
+			},
+			"kind": {
+				"supplier_bill": "Leveranciersfactuur",
+				"supplier_quote": "Leveranciersofferte",
+				"customer_request": "Offerteaanvraag van klant",
+				"customer_order": "Inkooporder van klant",
+				"certificate": "Materiaalcertificaat",
+				"packing_slip": "Pakbon"
+			},
+			"party": {
+				"supplier": "Leverancier",
+				"customer": "Klant"
+			},
+			"source": {
+				"exact": "Gekoppeld",
+				"suggested": "Voorgesteld"
+			},
+			"order": {
+				"supplier_bill": "Inkooporder",
+				"supplier_quote": "Offerteaanvraag",
+				"customer_request": "Aan een offerte toevoegen",
+				"customer_order": "Order",
+				"certificate": "Inkooporder",
+				"packing_slip": "Inkooporder",
+				"none": "Geen",
+				"slipOnOrder": "De pakbon wordt bij de order bewaard. Ontvang de goederen zoals gewoonlijk op de order."
+			},
+			"review": {
+				"back": "Terug",
+				"fields": "Wat er is gelezen",
+				"alike": "Lijkt op:",
+				"noParty": "Niet in de lijst",
+				"site": "Ontvangen op",
+				"chooseSite": "Kies een vestiging",
+				"lots": "Partijen waar het bij hoort",
+				"noLots": "Geen partijen van deze leverancier komen overeen. Ontvang eerst de partijen.",
+				"lines_one": "{{count}} regel",
+				"lines_other": "{{count}} regels",
+				"noLines": "Er zijn geen regels gelezen.",
+				"line": "Regel {{number}}",
+				"showOnPage": "Op de pagina tonen",
+				"item": "Artikel",
+				"noItem": "Geen artikel",
+				"orderLine": "Orderregel",
+				"noOrderLine": "Geen orderregel",
+				"notes": "Notities",
+				"printed": "Gedrukt: {{text}}",
+				"fixFields": "Corrigeer eerst de gemarkeerde velden.",
+				"missing": "Kies van wie het komt en houd minstens één regel over.",
+				"created": "Concept gemaakt",
+				"createFailed": "Het concept kon niet worden gemaakt.",
+				"notRead": "Dit document is nog niet gelezen.",
+				"read": "Lezen met AI",
+				"page": "Pagina {{page}} van {{total}}",
+				"pageAlt": "Pagina {{page}} van het document",
+				"previousPage": "Vorige pagina",
+				"nextPage": "Volgende pagina",
+				"pageFailed": "De pagina kon niet worden getoond.",
+				"noAccessTitle": "Geen toegang",
+				"noAccessDescription": "Je kunt hier geen documenten lezen.",
+				"notFoundTitle": "Document niet gevonden",
+				"notFoundDescription": "Het is verwijderd, of iemand anders heeft het geüpload."
+			},
+			"create": {
+				"supplier_bill": "Factuurconcept maken",
+				"supplier_quote": "Offerte toevoegen",
+				"customer_request": "Offerteconcept maken",
+				"customer_order": "Orderconcept maken",
+				"certificate": "Bij partijen opslaan",
+				"packing_slip": "Ontvangstconcept maken"
+			},
+			"done": {
+				"title": "Concept gemaakt",
+				"hidden": "Het record bestaat niet meer, of je kunt het niet openen.",
+				"undo": "Ongedaan maken",
+				"undoTitle": "Concept terugdraaien?",
+				"undoDescription": "Wat er uit dit document is gemaakt, wordt verwijderd, en je kunt het document opnieuw controleren.",
+				"undoBill": "De factuur wordt geannuleerd en bewaard voor de administratie. Daarna kun je het document opnieuw controleren.",
+				"reason": "Reden",
+				"undoFailed": "Het concept kon niet worden teruggedraaid.",
+				"undone": "Concept teruggedraaid"
+			},
+			"notice": {
+				"notThisKind": "Dit is misschien geen document van het type {{kind}}. Controleer de velden zorgvuldig.",
+				"truncated": "Slechts een deel van het document is gelezen: de eerste 10 pagina's en 200 regels.",
+				"existing": "Al gemaakt uit een document met dit nummer:",
+				"earlier": "Dit bestand is al eerder gelezen en heeft dit opgeleverd:"
+			},
+			"check": {
+				"not_found": "Niet op de pagina",
+				"unreadable": "Onleesbaar",
+				"ambiguous": "Onduidelijk",
+				"unsure": "Controleren"
+			},
+			"problem": {
+				"number": "Voer een getal in zoals 1234,50",
+				"date": "Voer een datum in",
+				"days": "Voer hele dagen in",
+				"currency": "Voer een code van drie letters in, zoals EUR"
+			},
+			"totals": {
+				"title": "Totalen",
+				"what": "Totaal",
+				"printed": "Gedrukt",
+				"computed": "Uit de regels",
+				"lines": "Regels",
+				"subtotal": "Subtotaal",
+				"tax_total": "Btw",
+				"total": "Totaal",
+				"differs": "Wijkt af:",
+				"check": "Een gedrukt totaal wijkt af van de regels. Controleer de aantallen en prijzen.",
+				"lineDiffers": "Aantal × prijs is {{computed}}, niet het gedrukte bedrag."
+			},
+			"field": {
+				"party_name": "Naam op het document",
+				"party_tax_id": "Btw-nummer",
+				"party_email": "E-mail",
+				"reference": "Documentnummer",
+				"bill_date": "Factuurdatum",
+				"due_date": "Vervaldatum",
+				"order_number": "Ons ordernummer",
+				"currency": "Valuta",
+				"subtotal": "Subtotaal",
+				"tax_total": "Btw",
+				"total": "Totaal",
+				"valid_until": "Geldig tot",
+				"shipping_cost": "Verzendkosten",
+				"needed_by": "Gewenst op",
+				"order_date": "Orderdatum",
+				"promised_date": "Leverdatum",
+				"certificate_date": "Certificaatdatum",
+				"material": "Materiaal",
+				"standard": "Norm",
+				"ship_date": "Verzenddatum",
+				"carrier": "Vervoerder",
+				"tracking_number": "Trackingnummer",
+				"part_number": "Hun artikelnummer",
+				"our_part_number": "Ons artikelnummer",
+				"description": "Omschrijving",
+				"quantity": "Aantal",
+				"unit": "Eenheid",
+				"unit_price": "Stukprijs",
+				"amount": "Bedrag",
+				"tax_percent": "Btw %",
+				"setup_price": "Instelkosten",
+				"lead_time_days": "Levertijd (dagen)",
+				"revision": "Revisie",
+				"note": "Notitie",
+				"discount_percent": "Korting %",
+				"lot_number": "Partijnummer"
+			}
 		}
 	},
 	"inspections": {
@@ -17155,7 +17921,18 @@
 			},
 			"emailTitle": "Mijn overzicht aan de samenvatting toevoegen",
 			"emailDescription": "Je samenvatting toont dan ook je geblokkeerde taken en wijzigingen in taken die je volgt. Vereist een dagelijkse of wekelijkse samenvatting.",
-			"emailError": "Deze instelling kon niet worden opgeslagen."
+			"emailError": "Deze instelling kon niet worden opgeslagen.",
+			"plant": {
+				"lateWorkOrders": "Te late werkorders ({{total}})",
+				"lateSalesOrders": "Te laat verzonden ({{total}})",
+				"lateDeliveries": "Te laat van leveranciers ({{total}})",
+				"orderNow": "Nu bestellen of maken ({{total}})",
+				"belowMinimum": "Onder minimumvoorraad ({{total}})",
+				"approvals": "Wacht op jouw goedkeuring ({{total}})",
+				"due": "Uiterlijk {{day}}",
+				"since": "Sinds {{day}}",
+				"by": "Vóór {{day}}"
+			}
 		}
 	},
 	"emails": {
@@ -28902,7 +29679,8 @@
 				"documentRetired": "Heeft een beheerst document ingetrokken",
 				"documentDeleted": "Heeft een beheerst document verwijderd",
 				"riskDeleted": "Heeft een risico verwijderd",
-				"fmeaDeleted": "Heeft een FMEA verwijderd"
+				"fmeaDeleted": "Heeft een FMEA verwijderd",
+				"drawingDeleted": "Heeft een tekening met ballonnen verwijderd"
 			},
 			"categories": {
 				"inspection": "Inspecties",
@@ -28911,7 +29689,8 @@
 			"targets": {
 				"inspectionPlan": "Inspectieplan",
 				"inspectionLot": "Inspectiepartij",
-				"scar": "SCAR"
+				"scar": "SCAR",
+				"drawing": "Tekening"
 			}
 		},
 		"calibration": {
@@ -28950,7 +29729,8 @@
 			"openActions": "Sommige maatregelen staan nog open.",
 			"openVerification": "De verificatiemaatregel is nog niet afgerond.",
 			"pendingLines": "Elke regel met getroffen materiaal heeft een bestemming nodig.",
-			"warns": "Na bevestiging kun je toch sluiten."
+			"warns": "Na bevestiging kun je toch sluiten.",
+			"reworkOpen": "Een geblokkeerde partij wacht op herbewerking. Markeer de herbewerking eerst als klaar."
 		},
 		"containment": {
 			"contained": "Ingeperkt",
@@ -29169,7 +29949,23 @@
 			"holdSuggestedAsk": "Het materiaal hier zou geblokkeerd moeten worden. Vraag iemand die partijen mag blokkeren om het te blokkeren.",
 			"holdSuggestedBadge": "Blokkeren aanbevolen",
 			"holdLots": "Partijen blokkeren",
-			"lotsHeld": "Partijen geblokkeerd"
+			"lotsHeld": "Partijen geblokkeerd",
+			"step": {
+				"reworkWaiting": "De partij blijft geblokkeerd tot de herbewerking klaar is.",
+				"reworkDone": "Herbewerking als klaar markeren",
+				"reworkDoneOn": "Herbewerking klaar op {{date}}, blokkade opgeheven",
+				"reworkReopen": "Ongedaan maken",
+				"reworkDoneToast": "Herbewerking als klaar gemarkeerd. De blokkade is opgeheven.",
+				"reworkReopenedToast": "Herbewerking heropend. De partij is weer geblokkeerd.",
+				"scrap": "De voorraad afkeuren",
+				"return": "Retour naar leverancier starten",
+				"returnTitle": "Een retour naar de leverancier starten",
+				"returnDescription": "Maakt een conceptretour dat aan dit afwijkingsrapport is gekoppeld. Controleer de regels en verzend het vanaf de pagina van het retour.",
+				"supplier": "Leverancier",
+				"site": "Vestiging van vertrek",
+				"quantity": "Aantal",
+				"returnStart": "Retour starten"
+			}
 		},
 		"links": {
 			"add": "Koppelen",
@@ -29332,7 +30128,11 @@
 			"lineAddedNamed": "heeft getroffen materiaal toegevoegd: {{name}}",
 			"lineRemovedNamed": "heeft getroffen materiaal verwijderd: {{name}}",
 			"lineUpdatedNamed": "heeft getroffen materiaal gewijzigd: {{name}}",
-			"lotsHeld": "heeft de opgegeven partijen geblokkeerd"
+			"lotsHeld": "heeft de opgegeven partijen geblokkeerd",
+			"reworkDone": "heeft een herbewerking als klaar gemarkeerd",
+			"reworkDoneNamed": "heeft de herbewerking van {{name}} als klaar gemarkeerd",
+			"reworkReopened": "heeft een herbewerking heropend",
+			"reworkReopenedNamed": "heeft de herbewerking van {{name}} heropend"
 		},
 		"list": {
 			"clearFilters": "Filters wissen",
@@ -30208,6 +31008,220 @@
 			"ncrTitle": "Afgekeurde kalibratie van {{gauge}}",
 			"ncrDescription_one": "{{gauge}} is bij de kalibratie op {{date}} afgekeurd. {{count}} resultaat dat ermee is gemeten, is twijfelachtig: {{records}}",
 			"ncrDescription_other": "{{gauge}} is bij de kalibratie op {{date}} afgekeurd. {{count}} resultaten die ermee zijn gemeten, zijn twijfelachtig: {{records}}"
+		},
+		"drawings": {
+			"title": "Tekeningen",
+			"search": "Tekeningen zoeken",
+			"characteristics": "Kenmerken",
+			"revisions": "Revisies",
+			"revisionOf": "Revisie {{revision}}",
+			"older": "Dit is een oudere revisie. Je kunt hem lezen, maar niet wijzigen.",
+			"openNewest": "Nieuwste revisie openen",
+			"noPlans": "Nog geen inspectieplan gebruikt deze tekening.",
+			"noFile": "Deze tekening heeft nog geen bestand.",
+			"chooseFile": "Kies een bestand",
+			"fileHint": "PDF, PNG of JPEG. Een 3D-bestand werkt ook, als lijst zonder blad.",
+			"balloonCount_one": "{{count}} ballon",
+			"balloonCount_other": "{{count}} ballonnen",
+			"empty": "Nog niets ingevuld",
+			"emptyHint": "Nog geen ballonnen. Kies Ballon plaatsen en tik op een maat op de tekening, of laat Maten zoeken de tekst van de tekening lezen.",
+			"emptyReader": "Nog geen ballonnen.",
+			"now": "De oude maat is behouden. Op het blad staat nu {{text}}",
+			"was": "Voorheen {{text}}",
+			"unsure": "Goed nakijken",
+			"takeOffNumber": "Akkoord en ballon {{number}} weghalen",
+			"keepNumber": "Ballon {{number}} behouden",
+			"keepOldNumber": "Oude maat van ballon {{number}} behouden",
+			"dismissNumber": "Ballon {{number}} negeren",
+			"removeNumber": "Ballon {{number}} verwijderen",
+			"openBalloon": "Ballon {{number}}: tekening openen",
+			"formLabel": "Ballon {{number}}",
+			"calloutExample": "Bijvoorbeeld 25 ±0,1",
+			"toCheck_one": "{{count}} te controleren",
+			"toCheck_other": "{{count}} te controleren",
+			"acceptAll_one": "{{count}} accepteren",
+			"acceptAll_other": "{{count}} accepteren",
+			"dismissAll": "Alles negeren",
+			"selected_one": "{{count}} geselecteerd",
+			"selected_other": "{{count}} geselecteerd",
+			"merge": "Samenvoegen",
+			"toleranceHint": "Gebruikt voor maten zonder eigen tolerantie.",
+			"problems": {
+				"count": "Het nummer en het aantal zijn gehele getallen vanaf 1."
+			},
+			"fields": {
+				"title": "Titel",
+				"file": "Bestand",
+				"item": "Artikel",
+				"revision": "Revisie",
+				"revisionLabel": "Gedrukte revisie",
+				"unit": "Eenheid",
+				"tolerance": "Algemene tolerantie (ISO 2768-1)",
+				"number": "Nummer",
+				"callout": "Tekst op de tekening",
+				"feature": "Soort",
+				"check": "Hoe het wordt gecontroleerd",
+				"quantity": "Aantal",
+				"name": "Naam",
+				"note": "Notitie"
+			},
+			"feature": {
+				"linear": "Lengte",
+				"diameter": "Diameter",
+				"radius": "Straal",
+				"angle": "Hoek",
+				"chamfer": "Afschuining",
+				"thread": "Schroefdraad",
+				"roughness": "Oppervlakteruwheid",
+				"geometric": "Vorm- en plaatstolerantie",
+				"note": "Notitie",
+				"other": "Overig"
+			},
+			"change": {
+				"added": "Nieuw",
+				"changed": "Gewijzigd",
+				"removed": "Niet op dit blad",
+				"check": "Plaats controleren"
+			},
+			"source": {
+				"hand": "Met de hand geplaatst",
+				"text": "Gelezen uit de tekst van de tekening",
+				"ai": "Gelezen door AI",
+				"model": "Uit het 3D-model"
+			},
+			"tolerance": {
+				"none": "Niet vermeld",
+				"f": "Fijn (f)",
+				"m": "Middel (m)",
+				"c": "Grof (c)",
+				"v": "Zeer grof (v)"
+			},
+			"filter": {
+				"label": "Tonen",
+				"all": "Alle",
+				"open": "Te controleren"
+			},
+			"list": {
+				"emptyTitle": "Nog geen tekeningen",
+				"emptyDescription": "Voeg een tekening toe, nummer de maten met ballonnen en maak er een inspectieplan van.",
+				"noMatch": "Geen tekening gevonden",
+				"noMatchDescription": "Probeer een andere titel, een ander nummer of een ander artikel."
+			},
+			"new": {
+				"title": "Nieuwe tekening",
+				"description": "Voeg het bestand van de tekening toe. Daarna komen de ballonnen erop.",
+				"fromFile": "Maakt een kopie van {{file}} om ballonnen op te zetten. Het bestand van het artikel blijft zoals het is.",
+				"create": "Tekening toevoegen"
+			},
+			"revise": {
+				"title": "Nieuwe revisie",
+				"description": "Voeg de gewijzigde tekening toe. Ballonnen die nog kloppen, houden hun nummer; nieuwe, gewijzigde en ontbrekende wachten tot jij ze controleert.",
+				"create": "Vergelijken"
+			},
+			"details": {
+				"title": "Gegevens bewerken",
+				"description": "De eenheid en de algemene tolerantie worden vanaf nu gebruikt als er maten worden gelezen.",
+				"noItem": "Artikel loskoppelen"
+			},
+			"actions": {
+				"pdf": "PDF met ballonnen",
+				"csv": "Kenmerken als CSV",
+				"renumber": "Opnieuw nummeren vanaf 1"
+			},
+			"tools": {
+				"place": "Ballon plaatsen",
+				"add": "Kenmerk toevoegen",
+				"find": "Maten zoeken",
+				"ai": "Lezen met AI",
+				"aiPage": "Deze pagina",
+				"aiArea": "Een deel van de pagina",
+				"placeHint": "Tik op een maat op de tekening.",
+				"areaHint": "Sleep over het deel dat gelezen moet worden.",
+				"done": "Klaar"
+			},
+			"read": {
+				"noText": "Dit bestand bevat geen tekst om te lezen, alleen een afbeelding. Plaats de ballonnen met de hand.",
+				"nothing": "Niets nieuws gevonden.",
+				"found_one": "{{count}} maat gevonden om te controleren",
+				"found_other": "{{count}} maten gevonden om te controleren",
+				"leftOut_one": "Nog {{count}} paste niet op de tekening.",
+				"leftOut_other": "Nog {{count}} pasten niet op de tekening."
+			},
+			"toast": {
+				"accepted_one": "{{count}} ballon geaccepteerd",
+				"accepted_other": "{{count}} ballonnen geaccepteerd",
+				"dismissed_one": "{{count}} ballon genegeerd",
+				"dismissed_other": "{{count}} ballonnen genegeerd",
+				"removed_one": "{{count}} ballon verwijderd",
+				"removed_other": "{{count}} ballonnen verwijderd",
+				"merged": "Samengevoegd in ballon {{number}}",
+				"renumbered": "Ballonnen opnieuw genummerd"
+			},
+			"plan": {
+				"title": "Aan plan toevoegen",
+				"description": "De ballonnen worden kenmerken van een inspectieplan in concept. Voor inspecteurs verandert er niets tot iemand het activeert.",
+				"choose": "Inspectieplan",
+				"new": "Nieuw plan",
+				"openFirst": "Controleer eerst de open ballonnen: behoud of negeer ze een voor een.",
+				"preview": "Wat er verandert",
+				"newRevision": "Het plan is in gebruik, dus dit maakt er een nieuwe conceptrevisie van.",
+				"draftOnly": "Gaat naar het concept van het plan.",
+				"nothing": "Het plan bevat dit allemaal al.",
+				"same_one": "{{count}} blijft hetzelfde.",
+				"same_other": "{{count}} blijven hetzelfde.",
+				"noLimits_one": "{{count}} gemeten kenmerk heeft geen grenzen. Elke meetwaarde wordt goedgekeurd tot ze zijn ingevuld.",
+				"noLimits_other": "{{count}} gemeten kenmerken hebben geen grenzen. Elke meetwaarde wordt goedgekeurd tot ze zijn ingevuld.",
+				"action": {
+					"add": "Nieuw",
+					"update": "Gewijzigd",
+					"drop": "Eruit gehaald"
+				},
+				"add": "Toevoegen",
+				"done": "Toegevoegd aan {{plan}}",
+				"undone": "Het plan is weer zoals het was"
+			},
+			"deleteDescription": "De tekening en de ballonnen worden verwijderd. Kenmerken die al in een plan staan, blijven daar, zonder de tekening.",
+			"deleteRevision": "Deze revisie en de ballonnen ervan worden verwijderd. De vorige revisie wordt weer de nieuwste.",
+			"fromItem": {
+				"add": "Ballonnen toevoegen",
+				"open": "Ballonnen openen"
+			},
+			"reading": {
+				"label": "Waar meten",
+				"show": "Tekening tonen",
+				"hide": "Tekening verbergen",
+				"showBalloon": "Ballon {{number}} op de tekening tonen"
+			},
+			"sheet": {
+				"previousPage": "Vorige pagina",
+				"nextPage": "Volgende pagina",
+				"page": "{{page}} van {{total}}",
+				"zoomIn": "Inzoomen",
+				"zoomOut": "Uitzoomen",
+				"fit": "Pagina passend maken",
+				"label": "Tekening, pagina {{page}} van {{total}}",
+				"failed": "De tekening kon niet worden getoond.",
+				"retry": "Opnieuw proberen",
+				"balloon": "Ballon {{number}}: {{text}}"
+			},
+			"print": {
+				"title": "Tekening met ballonnen",
+				"open_one": "{{count}} ballon wacht nog op controle en staat niet in de lijst.",
+				"open_other": "{{count}} ballonnen wachten nog op controle en staan niet in de lijst.",
+				"none": "Nog geen ballonnen."
+			},
+			"history": {
+				"revised": "heeft een nieuwe revisie gemaakt",
+				"fileSet": "heeft het bestand van de tekening toegevoegd",
+				"found_one": "heeft {{count}} maat gevonden om te controleren",
+				"found_other": "heeft {{count}} maten gevonden om te controleren",
+				"checked": "heeft ballonnen gecontroleerd",
+				"merged": "heeft ballonnen {{from}} samengevoegd in {{into}}",
+				"removed": "heeft ballonnen {{numbers}} verwijderd",
+				"renumbered": "heeft de ballonnen opnieuw genummerd",
+				"addedToPlan": "heeft de ballonnen aan {{plan}} toegevoegd",
+				"planUndone": "heeft de ballonnen weer uit {{plan}} gehaald"
+			}
 		}
 	},
 	"records": {
@@ -30308,7 +31322,8 @@
 				"material_request": "Materiaalaanvragen",
 				"inspection_plan": "Inspectieplannen",
 				"inspection_lot": "Inspectiepartijen",
-				"service_contract": "Servicecontracten"
+				"service_contract": "Servicecontracten",
+				"drawing": "Tekeningen met ballonnen"
 			},
 			"suffix": "Achtervoegsel",
 			"title": "Nummering",
@@ -31530,6 +32545,13 @@
 			"removeTitle": "{{name}} verwijderen?",
 			"removeDescription": "De herbewerkingsroute wordt niet meer aangeboden als stuks worden teruggestuurd.",
 			"removeAction": "Verwijderen"
+		},
+		"import": {
+			"action": "CSV importeren",
+			"linesTitle": "Stuklijstregels importeren",
+			"linesDescription": "Eén rij per component. Een component die al in dit concept staat, verandert in de kolommen die het bestand heeft; andere rijen worden aan het eind toegevoegd. Regels die het bestand weglaat, blijven staan. Componenten met een waarschuwing die moet worden geaccepteerd, voeg je met de hand toe.",
+			"operationsTitle": "Bewerkingen van de bewerkingsvolgorde importeren",
+			"operationsDescription": "Eén rij per bewerking. Een bewerking met dezelfde naam verandert in de kolommen die het bestand heeft; andere rijen worden aan het eind toegevoegd. Bewerkingen die het bestand weglaat, blijven staan."
 		}
 	},
 	"items": {
@@ -31596,7 +32618,8 @@
 			"supply": "Verwerving",
 			"tracking": "Tracering",
 			"unit": "Eenheid",
-			"picture": "Afbeelding"
+			"picture": "Afbeelding",
+			"weightKg": "Gewicht (kg)"
 		},
 		"flags": {
 			"archived": "Gearchiveerd",
@@ -31674,6 +32697,7 @@
 			"allDetails": "Alle gegevens tonen",
 			"changeValue": "{{label}} wijzigen",
 			"fewerDetails": "Minder gegevens tonen",
+			"weightInvalid": "Voer een gewicht boven 0 in, in kilogram.",
 			"linkInvalid": "Voer een link in die begint met https:// of http://",
 			"locked": "Kan niet worden gewijzigd bij een vrijgegeven revisie"
 		},
@@ -31884,7 +32908,8 @@
 			"structure": "Structuur",
 			"overview": "Overzicht",
 			"revisions": "Revisies",
-			"stock": "Voorraad"
+			"stock": "Voorraad",
+			"model": "3D-model"
 		},
 		"boms": {
 			"move": "Deze revisie gebruiken",
@@ -31896,6 +32921,86 @@
 		"webhookFamily": {
 			"label": "Artikelen",
 			"description": "Artikelen die worden toegevoegd, gewijzigd, vrijgegeven of verwijderd, en nieuwe productiemethoden. Nooit kosten."
+		},
+		"model3d": {
+			"materials": {
+				"steel": "Staal",
+				"stainless": "Roestvast staal",
+				"castIron": "Gietijzer",
+				"aluminium": "Aluminium",
+				"brass": "Messing",
+				"copper": "Koper",
+				"titanium": "Titanium",
+				"nylon": "Nylon (PA)",
+				"abs": "ABS",
+				"acetal": "Polyacetaal (POM)",
+				"other": "Andere dichtheid"
+			},
+			"weight": {
+				"title": "Gewicht uit het model",
+				"description": "Het volume van het model maal de dichtheid van het materiaal. Het hele model telt als één materiaal.",
+				"noVolume": "Het model is niet rondom gesloten, dus volume en gewicht kunnen niet worden berekend.",
+				"material": "Materiaal",
+				"density": "Dichtheid (kg/m³)",
+				"save": "Opslaan als gewicht van het artikel",
+				"saveValue": "{{weight}} opslaan als gewicht van het artikel",
+				"value": "{{weight}} kg",
+				"none": "Het artikel heeft nog geen gewicht.",
+				"current": "Het artikel weegt {{weight}}."
+			},
+			"dimensions": {
+				"title": "Maten in het model",
+				"description": "Maten en toleranties die het ontwerpprogramma in het bestand heeft opgeslagen.",
+				"descriptionInspect": "Maten en toleranties die het ontwerpprogramma in het bestand heeft opgeslagen. Controleer ze op een tekening om ze in een inspectieplan te gebruiken.",
+				"kinds": {
+					"dimension": "Maat",
+					"tolerance": "Tolerantie",
+					"datum": "Referentievlak",
+					"note": "Notitie"
+				},
+				"draw": "Controleren voor inspectie",
+				"drawFailed": "Er kon geen tekening van het model worden gemaakt",
+				"drawings": "Tekeningen van dit artikel:",
+				"all": "Alles tonen ({{count}})",
+				"fewer": "Minder tonen"
+			},
+			"bom": {
+				"title": "Stuklijst uit het model",
+				"description": "Loop de onderdelen van het model door en sla ze op als conceptmethode.",
+				"start": "Onderdelen opsommen",
+				"levels": "Op te sommen onderdelen",
+				"levelsTop": "Directe onderdelen en subassemblages",
+				"levelsParts": "Elk afzonderlijk onderdeel",
+				"empty": "Het model heeft geen onderdelen om op te sommen.",
+				"truncated": "Het model heeft meer verschillende onderdelen dan één stuklijst kan bevatten. Alleen de eerste worden opgesomd.",
+				"save_one": "{{count}} regel opslaan als concept",
+				"save_other": "{{count}} regels opslaan als concept",
+				"draftHint": "Er verandert niets aan de actieve methode tot je het concept activeert.",
+				"saved": "Conceptversie {{version}} opgeslagen. Nieuwe artikelen: {{count}}.",
+				"use": "{{name}} gebruiken",
+				"quantity": "Aantal van {{name}}",
+				"assembly": "Subassemblage",
+				"newItem": "Nieuw artikel · {{supply}}",
+				"makeNew": "Nieuw artikel aanmaken",
+				"chooseItem": "Kies een artikel",
+				"itemOf": "Artikel voor {{name}}: {{item}}"
+			},
+			"compare": {
+				"title": "Vergelijken met een andere versie",
+				"with": "Vergelijken met",
+				"choose": "Kies een versie",
+				"description": "Zie welke onderdelen zijn toegevoegd, verwijderd, gewijzigd of verplaatst.",
+				"added": "Toegevoegd",
+				"removed": "Verwijderd",
+				"changed": "Vorm gewijzigd",
+				"moved": "Gedraaid",
+				"movedBy": "{{distance}} mm verplaatst",
+				"same": "Er is geen onderdeel toegevoegd, verwijderd, gewijzigd of verplaatst.",
+				"summary": "Gewijzigde onderdelen: {{changed}}. Ongewijzigd: {{same}}. Kies er een om het alleen te zien.",
+				"unnamed": "Onderdeel zonder naam",
+				"noModel": "Deze versie heeft geen 3D-model.",
+				"failed": "Een van de modellen kon niet worden getoond, dus ze kunnen niet worden vergeleken."
+			}
 		}
 	},
 	"moduleIntro": {
@@ -32121,6 +33226,25 @@
 			"metres": "m",
 			"modelActivate": "Klik of tik om te draaien en te zoomen",
 			"modelFailed": "Dit model kon niet worden getoond. Het is misschien beschadigd of gebruikt iets wat de viewer niet ondersteunt. Je kunt het nog wel downloaden.",
+			"modelNoWebgl": "Deze browser of dit apparaat kan geen 3D-modellen weergeven. Je kunt het bestand wel downloaden.",
+			"onlyThisPart": "Alleen dit onderdeel",
+			"searchParts": "Een onderdeel zoeken",
+			"noPartFound": "Geen onderdeel heeft deze naam.",
+			"morePartsHidden": "De eerste {{count}} worden getoond. Zoek om de andere te vinden.",
+			"foldPart": "Onderdelen van {{name}}",
+			"closeParts": "Onderdelen sluiten",
+			"selectedPart": "Geselecteerd: {{name}}",
+			"section": "Doorsnede",
+			"sectionAxis": "Doorsnijden langs",
+			"sectionPosition": "Positie van de doorsnede",
+			"sectionFlip": "De andere kant tonen",
+			"measure": "Meten",
+			"measureFirst": "Kies een punt op het model. Druk met het toetsenbord op Enter voor het punt in het midden.",
+			"measureSecond": "Kies het tweede punt.",
+			"measureClear": "Wissen",
+			"explode": "Opengewerkte weergave",
+			"explodeAmount": "Hoe ver uit elkaar",
+			"closeTool": "{{name}} sluiten",
 			"modelKeys": "{{name}}: 3D-weergave. Draai met de pijltoetsen, zoom met plus en min, en herstel de weergave met 0.",
 			"modelRotate": "Draaien en zoomen",
 			"preparingModel": "Het 3D-model voorbereiden…",
@@ -32287,6 +33411,9 @@
 				"parent_loop": "De bovenliggende items vormen een kring",
 				"part_number_ambiguous_one": "{{count}} artikel van deze leverancier heeft het artikelnummer {{value}}; geef het item_number op",
 				"part_number_ambiguous_other": "{{count}} artikelen van deze leverancier hebben het artikelnummer {{value}}; geef het item_number op",
+				"operation_unknown": "Deze methode heeft geen bewerking met de naam \"{{value}}\"",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} Voeg deze regel toe op de pagina van het artikel om de waarschuwing te accepteren",
 				"part_number_unknown": "Geen artikel van deze leverancier heeft het artikelnummer {{value}}; geef het item_number op",
 				"percent": "Een percentage van 0 tot 100",
 				"place_repeated": "{{item}} staat op deze plek al in een eerdere rij; zet het totaal in één rij",
@@ -32332,7 +33459,8 @@
 				"whole_number": "Een heel getal van {{min}} tot {{max}}",
 				"yes_no": "Schrijf yes of no",
 				"zero_or_more": "Voer een getal in, nul of meer, met een punt voor decimalen, of laat het leeg"
-			}
+			},
+			"template": "Een sjabloon downloaden"
 		},
 		"open": "Openen",
 		"sample": {
@@ -36999,6 +38127,63 @@
 				"finishedEarlyOnOrder": "heeft {{instruction}} bij {{operation}} afgerond met open stappen: {{reason}}",
 				"finishedOnOrder": "heeft {{instruction}} bij {{operation}} afgerond"
 			},
+			"model": {
+				"menu": "3D-weergave",
+				"title": "3D-weergave van stap {{number}}",
+				"save": "Weergave opslaan",
+				"remove": "3D-weergave verwijderen",
+				"saved": "3D-weergave opgeslagen",
+				"removed": "3D-weergave verwijderd",
+				"loading": "Bestanden worden geladen…",
+				"noModel": "Upload een 3D-model, of gebruik het model van het artikel, om deze stap erop te tonen.",
+				"file": "Model",
+				"useItem": "Model van het artikel gebruiken",
+				"upload": "Een model uploaden",
+				"notModel": "Kies een 3D-model of CAD-bestand.",
+				"stepTab": "Deze stap",
+				"partsTab": "Onderdelen en stuklijst",
+				"camera": "Weergave",
+				"cameraSaved": "De stap opent vanuit de opgeslagen weergave.",
+				"cameraFree": "Geen opgeslagen weergave: de stap opent met het hele model in beeld.",
+				"keepView": "Deze weergave behouden",
+				"clearView": "Weergave wissen",
+				"move": "Beweging",
+				"moveHelp": "De onderdelen van de stap beginnen op deze afstand en bewegen in een rechte lijn naar hun plaats.",
+				"direction": "Komt van",
+				"noMove": "Geen beweging",
+				"fromAxis": "{{axis}}-kant",
+				"custom": "Andere richting",
+				"distance": "Afstand (mm)",
+				"suggest": "Voorstellen",
+				"play": "Afspelen",
+				"pickFirst": "Markeer eerst de onderdelen van deze stap.",
+				"suggestBoxes": "Voorgesteld op basis van de afmetingen van de onderdelen: er lijkt niets in de weg te zitten. Speel het af om te controleren.",
+				"suggestChecked": "Gecontroleerd met de echte vormen: de onderdelen bewegen naar binnen zonder iets te raken.",
+				"suggestBlocked": "Elke richting raakt een ander onderdeel. Dit is de beste; controleer hem en pas hem zo nodig aan.",
+				"parts": "Onderdelen",
+				"partsHelp": "Vink hier onderdelen aan of klik erop in het model, en kies dan hoe ze worden getoond.",
+				"partsEmpty": "De onderdelen verschijnen hier zodra het model open is.",
+				"fromOrder": "Latere onderdelen verbergen",
+				"stateStep": "Deze stap",
+				"stateGhosted": "Doorzichtig",
+				"stateHidden": "Verborgen",
+				"stateNormal": "Normaal",
+				"unusedParts": "Onderdelen die door geen stap worden gebruikt",
+				"allPartsUsed": "Elk onderdeel wordt door een stap gebruikt.",
+				"bomLines": "Stuklijstregels",
+				"noItem": "De instructie hoort bij geen artikel, dus er is geen stuklijst om te vergelijken.",
+				"noBom": "Het artikel heeft geen stuklijstregels.",
+				"inSteps": "Stappen {{steps}}",
+				"inNoStep": "In geen enkele stap",
+				"stillName": "Weergave stap {{number}}.png",
+				"still": "Afbeelding van de 3D-weergave voor {{title}}",
+				"label": "3D-weergave voor {{title}}",
+				"unavailable": "De 3D-weergave kan op dit apparaat niet worden getoond.",
+				"replay": "Opnieuw afspelen",
+				"resetView": "Weergave herstellen",
+				"summary_one": "3D-weergave op {{file}}, {{count}} onderdeel gemarkeerd",
+				"summary_other": "3D-weergave op {{file}}, {{count}} onderdelen gemarkeerd"
+			},
 			"historyActions": {
 				"archived": "heeft dit gearchiveerd",
 				"published": "heeft versie {{version}} in gebruik genomen",
@@ -37237,6 +38422,7 @@
 					"content": "Tekst",
 					"media": "Bestanden",
 					"required": "Verplicht",
+					"model": "3D-weergave",
 					"title": "Titel",
 					"video": "Videolink"
 				},
@@ -40619,6 +41805,11 @@
 			"turnOff": "Uitschakelen",
 			"turnOn": "Inschakelen",
 			"typeCustomers": "Klanten van soort {{type}} zonder eigen lijst",
+			"import": {
+				"action": "CSV importeren",
+				"title": "Prijzen importeren",
+				"description": "Eén rij per artikel en staffel, prijzen in {{currency}}. Elk artikel in het bestand krijgt precies de staffels die het bestand ervoor geeft; artikelen die ontbreken, houden hun prijzen."
+			},
 			"validBetween": "{{from}} tot {{to}}",
 			"validFrom": "Vanaf {{from}}",
 			"validity": "Geldig",
@@ -43792,6 +44983,9 @@
 			},
 			"qualitySpc": {
 				"tab": "Regelkaarten van alles wat je inspectieplannen meten. Punten die aandacht vragen, zijn gemarkeerd."
+			},
+			"readDocument": {
+				"page": "Klik op een veld om te zien waar het op de pagina is gelezen. Corrigeer wat niet klopt; er wordt niets gemaakt tot je het concept aanmaakt."
 			}
 		}
 	},
@@ -44810,7 +46004,9 @@
 			"dueOn": "Einddatum",
 			"note": "Notitie",
 			"completedOn": "Afgerond op",
-			"passMarkHint": "Voor de toets"
+			"passMarkHint": "Voor de toets",
+			"retrain": "Mensen opnieuw laten volgen als een beheerst document verandert",
+			"retrainHint": "Als een beheerst document dat deze cursus leest een nieuwe goedgekeurde revisie krijgt, wordt de cursus opnieuw toegewezen aan iedereen die hem heeft afgerond, met een termijn van 30 dagen."
 		},
 		"pages": {
 			"title": "Pagina's om te lezen",
@@ -44826,7 +46022,8 @@
 			"restrictedHint": "In een beperkt project: alleen mensen die het kunnen openen, lezen deze pagina",
 			"addHint": "Kies een gedeelde pagina van een project. Wie het project niet kan openen, kan de pagina ook in de cursus niet lezen.",
 			"unavailable": "Pagina niet beschikbaar",
-			"unavailableHint": "Verwijderd, privé gemaakt of in een project dat je niet kunt openen"
+			"unavailableHint": "Verwijderd, privé gemaakt of in een project dat je niet kunt openen",
+			"controlled": "Goedgekeurde versie: {{number}}, revisie {{revision}}"
 		},
 		"quiz": {
 			"title": "Toets",

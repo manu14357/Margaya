@@ -43223,6 +43223,19 @@
 												}
 											},
 											"required": ["title", "description"]
+										},
+										"manufacturing": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "description"]
 										}
 									},
 									"required": [
@@ -43231,7 +43244,8 @@
 										"docs",
 										"automate",
 										"ai",
-										"selfHost"
+										"selfHost",
+										"manufacturing"
 									]
 								},
 								"explore": {
@@ -43655,6 +43669,19 @@
 												}
 											},
 											"required": ["question", "answer"]
+										},
+										"manufacturing": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"question": {
+													"type": "string"
+												},
+												"answer": {
+													"type": "string"
+												}
+											},
+											"required": ["question", "answer"]
 										}
 									},
 									"required": [
@@ -43667,7 +43694,8 @@
 										"jira",
 										"api",
 										"ai",
-										"aiData"
+										"aiData",
+										"manufacturing"
 									]
 								}
 							},
@@ -43812,6 +43840,32 @@
 											},
 											"required": ["title", "body"]
 										},
+										"models": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"ai": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
 										"server": {
 											"type": "object",
 											"additionalProperties": false,
@@ -43834,6 +43888,8 @@
 										"maintenance",
 										"sell",
 										"live",
+										"models",
+										"ai",
 										"server"
 									]
 								},
@@ -44058,6 +44114,9 @@
 										"toast",
 										"queue"
 									]
+								},
+								"tour": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -44067,7 +44126,8 @@
 								"cta",
 								"items",
 								"scene",
-								"demo"
+								"demo",
+								"tour"
 							]
 						}
 					},
@@ -44783,6 +44843,197 @@
 								"sections",
 								"cta"
 							]
+						},
+						"manufacturing": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"metaTitle": {
+									"type": "string"
+								},
+								"metaDescription": {
+									"type": "string"
+								},
+								"eyebrow": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"sections": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"floor": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"plan": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"trace": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"quality": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"machines": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"business": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"people": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"models": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"ai": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										},
+										"optional": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"title": {
+													"type": "string"
+												},
+												"body": {
+													"type": "string"
+												}
+											},
+											"required": ["title", "body"]
+										}
+									},
+									"required": [
+										"floor",
+										"plan",
+										"trace",
+										"quality",
+										"machines",
+										"business",
+										"people",
+										"models",
+										"ai",
+										"optional"
+									]
+								},
+								"cta": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"required": ["title", "description"]
+								}
+							},
+							"required": [
+								"metaTitle",
+								"metaDescription",
+								"eyebrow",
+								"title",
+								"description",
+								"sections",
+								"cta"
+							]
 						}
 					},
 					"required": [
@@ -44792,7 +45043,8 @@
 						"docs",
 						"automate",
 						"ai",
-						"selfHost"
+						"selfHost",
+						"manufacturing"
 					]
 				}
 			},
@@ -50911,6 +51163,9 @@
 						},
 						"none": {
 							"type": "string"
+						},
+						"draft": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -50930,7 +51185,8 @@
 						"needed",
 						"coming",
 						"plannedOrders",
-						"none"
+						"none",
+						"draft"
 					]
 				},
 				"forecast": {
@@ -59586,6 +59842,9 @@
 								},
 								"ai": {
 									"type": "string"
+								},
+								"geometry": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -59595,7 +59854,8 @@
 								"redis",
 								"storage",
 								"email",
-								"ai"
+								"ai",
+								"geometry"
 							]
 						},
 						"codes": {
@@ -59676,6 +59936,9 @@
 								},
 								"smtpUnknown": {
 									"type": "string"
+								},
+								"geometryNotConfigured": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -59697,7 +59960,8 @@
 								"smtpAuth",
 								"smtpConnection",
 								"smtpTls",
-								"smtpUnknown"
+								"smtpUnknown",
+								"geometryNotConfigured"
 							]
 						},
 						"activity": {
@@ -59742,6 +60006,12 @@
 								},
 								"metricsNoEndpoint": {
 									"type": "string"
+								},
+								"geometryPending": {
+									"type": "string"
+								},
+								"geometryBytes": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -59757,7 +60027,9 @@
 								"metricsOff",
 								"metricsToken",
 								"metricsPort",
-								"metricsNoEndpoint"
+								"metricsNoEndpoint",
+								"geometryPending",
+								"geometryBytes"
 							]
 						},
 						"jobs": {
@@ -63856,6 +64128,15 @@
 								},
 								"cycleBlockers": {
 									"type": "string"
+								},
+								"lateOrders": {
+									"type": "string"
+								},
+								"canBuild": {
+									"type": "string"
+								},
+								"runsOut": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -63865,7 +64146,10 @@
 								"recent",
 								"summarize",
 								"chart",
-								"cycleBlockers"
+								"cycleBlockers",
+								"lateOrders",
+								"canBuild",
+								"runsOut"
 							]
 						},
 						"history": {
@@ -64071,6 +64355,9 @@
 								},
 								"agent": {
 									"type": "string"
+								},
+								"record": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -64080,7 +64367,8 @@
 								"cycle",
 								"module",
 								"user",
-								"agent"
+								"agent",
+								"record"
 							]
 						},
 						"modes": {
@@ -65250,6 +65538,57 @@
 						},
 						"whiteboard": {
 							"type": "string"
+						},
+						"document_extract": {
+							"type": "string"
+						},
+						"drawing_read": {
+							"type": "string"
+						},
+						"planning_assist": {
+							"type": "string"
+						},
+						"sales_assist": {
+							"type": "string"
+						},
+						"purchasing_assist": {
+							"type": "string"
+						},
+						"production_assist": {
+							"type": "string"
+						},
+						"quality_assist": {
+							"type": "string"
+						},
+						"maintenance_assist": {
+							"type": "string"
+						},
+						"service_assist": {
+							"type": "string"
+						},
+						"people_assist": {
+							"type": "string"
+						},
+						"training_assist": {
+							"type": "string"
+						},
+						"import_assist": {
+							"type": "string"
+						},
+						"page_help": {
+							"type": "string"
+						},
+						"build_chat": {
+							"type": "string"
+						},
+						"nl_filter": {
+							"type": "string"
+						},
+						"inbox_digest": {
+							"type": "string"
+						},
+						"speech": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -65272,7 +65611,24 @@
 						"my_brief",
 						"embedding",
 						"coding_handoff",
-						"whiteboard"
+						"whiteboard",
+						"document_extract",
+						"drawing_read",
+						"planning_assist",
+						"sales_assist",
+						"purchasing_assist",
+						"production_assist",
+						"quality_assist",
+						"maintenance_assist",
+						"service_assist",
+						"people_assist",
+						"training_assist",
+						"import_assist",
+						"page_help",
+						"build_chat",
+						"nl_filter",
+						"inbox_digest",
+						"speech"
 					]
 				},
 				"providers": {
@@ -65467,6 +65823,12 @@
 						},
 						"feedbackRate": {
 							"type": "string"
+						},
+						"byApp": {
+							"type": "string"
+						},
+						"noApp": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -65495,7 +65857,9 @@
 						"feedbackOverall",
 						"feedbackUp",
 						"feedbackDown",
-						"feedbackRate"
+						"feedbackRate",
+						"byApp",
+						"noApp"
 					]
 				},
 				"instance": {
@@ -66134,6 +66498,12 @@
 						},
 						"storesPrompts": {
 							"type": "string"
+						},
+						"appsTitle": {
+							"type": "string"
+						},
+						"appsDescription": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -66214,7 +66584,9 @@
 						"storeConversationsHint",
 						"allowAutopilot",
 						"allowAutopilotHint",
-						"storesPrompts"
+						"storesPrompts",
+						"appsTitle",
+						"appsDescription"
 					]
 				},
 				"governance": {
@@ -66784,6 +67156,30 @@
 								},
 								"update_page": {
 									"type": "string"
+								},
+								"find_records": {
+									"type": "string"
+								},
+								"read_record": {
+									"type": "string"
+								},
+								"ask_planning": {
+									"type": "string"
+								},
+								"draft_record": {
+									"type": "string"
+								},
+								"edit_record": {
+									"type": "string"
+								},
+								"add_record_lines": {
+									"type": "string"
+								},
+								"comment_on_record": {
+									"type": "string"
+								},
+								"link_record_to_task": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -66806,7 +67202,15 @@
 								"ask_person",
 								"web_search",
 								"connector",
-								"update_page"
+								"update_page",
+								"find_records",
+								"read_record",
+								"ask_planning",
+								"draft_record",
+								"edit_record",
+								"add_record_lines",
+								"comment_on_record",
+								"link_record_to_task"
 							]
 						},
 						"runErrors": {
@@ -66991,6 +67395,66 @@
 										},
 										"customField": {
 											"type": "string"
+										},
+										"draft": {
+											"type": "string"
+										},
+										"item": {
+											"type": "string"
+										},
+										"quantity": {
+											"type": "string"
+										},
+										"startDate": {
+											"type": "string"
+										},
+										"requiredDate": {
+											"type": "string"
+										},
+										"promisedDate": {
+											"type": "string"
+										},
+										"expiresOn": {
+											"type": "string"
+										},
+										"plannedStart": {
+											"type": "string"
+										},
+										"plannedEnd": {
+											"type": "string"
+										},
+										"reference": {
+											"type": "string"
+										},
+										"notes": {
+											"type": "string"
+										},
+										"owner": {
+											"type": "string"
+										},
+										"supplier": {
+											"type": "string"
+										},
+										"customer": {
+											"type": "string"
+										},
+										"workCenter": {
+											"type": "string"
+										},
+										"severity": {
+											"type": "string"
+										},
+										"source": {
+											"type": "string"
+										},
+										"line": {
+											"type": "string"
+										},
+										"linkedTask": {
+											"type": "string"
+										},
+										"otherField": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -67012,11 +67476,102 @@
 										"cycle",
 										"modulesAdded",
 										"modulesRemoved",
-										"customField"
+										"customField",
+										"draft",
+										"item",
+										"quantity",
+										"startDate",
+										"requiredDate",
+										"promisedDate",
+										"expiresOn",
+										"plannedStart",
+										"plannedEnd",
+										"reference",
+										"notes",
+										"owner",
+										"supplier",
+										"customer",
+										"workCenter",
+										"severity",
+										"source",
+										"line",
+										"linkedTask",
+										"otherField"
 									]
 								},
 								"undoPageError": {
 									"type": "string"
+								},
+								"openRecord": {
+									"type": "string"
+								},
+								"records": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"work_order": {
+											"type": "string"
+										},
+										"purchase_order": {
+											"type": "string"
+										},
+										"sales_order": {
+											"type": "string"
+										},
+										"sales_quote": {
+											"type": "string"
+										},
+										"quality_issue": {
+											"type": "string"
+										},
+										"maintenance_order": {
+											"type": "string"
+										},
+										"service_job": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"work_order",
+										"purchase_order",
+										"sales_order",
+										"sales_quote",
+										"quality_issue",
+										"maintenance_order",
+										"service_job"
+									]
+								},
+								"values": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"minor": {
+											"type": "string"
+										},
+										"major": {
+											"type": "string"
+										},
+										"critical": {
+											"type": "string"
+										},
+										"internal": {
+											"type": "string"
+										},
+										"supplier": {
+											"type": "string"
+										},
+										"customer": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"minor",
+										"major",
+										"critical",
+										"internal",
+										"supplier",
+										"customer"
+									]
 								}
 							},
 							"required": [
@@ -67039,7 +67594,10 @@
 								"openLinked",
 								"empty",
 								"fields",
-								"undoPageError"
+								"undoPageError",
+								"openRecord",
+								"records",
+								"values"
 							]
 						},
 						"inbox": {
@@ -67914,6 +68472,58 @@
 										"automation",
 										"intake"
 									]
+								},
+								"planner": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"required": ["name", "description"]
+								},
+								"buyer": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"required": ["name", "description"]
+								},
+								"qualityEngineer": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"required": ["name", "description"]
+								},
+								"maintenancePlanner": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"required": ["name", "description"]
 								}
 							},
 							"required": [
@@ -67926,7 +68536,11 @@
 								"deliveryRisk",
 								"feedback",
 								"shiftHandover",
-								"triggers"
+								"triggers",
+								"planner",
+								"buyer",
+								"qualityEngineer",
+								"maintenancePlanner"
 							]
 						},
 						"intakeTrigger": {
@@ -68921,6 +69535,2668 @@
 						"adminsOnly",
 						"noAccess"
 					]
+				},
+				"commercial": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"explain": {
+							"type": "string"
+						},
+						"writing": {
+							"type": "string"
+						},
+						"nothing": {
+							"type": "string"
+						},
+						"checkNumbers": {
+							"type": "string"
+						},
+						"use": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"copied": {
+							"type": "string"
+						},
+						"copyFailed": {
+							"type": "string"
+						},
+						"again": {
+							"type": "string"
+						},
+						"stop": {
+							"type": "string"
+						},
+						"close": {
+							"type": "string"
+						},
+						"undo": {
+							"type": "string"
+						},
+						"draftMessage": {
+							"type": "string"
+						},
+						"draftScope": {
+							"type": "string"
+						},
+						"draftLate": {
+							"type": "string"
+						},
+						"compare": {
+							"type": "string"
+						},
+						"review": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"write": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "hint", "write"]
+						},
+						"demand": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"suggest": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"take": {
+									"type": "string"
+								},
+								"taken": {
+									"type": "string"
+								},
+								"movingAverage_one": {
+									"type": "string"
+								},
+								"movingAverage_zero": {
+									"type": "string"
+								},
+								"movingAverage_two": {
+									"type": "string"
+								},
+								"movingAverage_few": {
+									"type": "string"
+								},
+								"movingAverage_many": {
+									"type": "string"
+								},
+								"movingAverage_other": {
+									"type": "string"
+								},
+								"smoothing": {
+									"type": "string"
+								},
+								"lastYear": {
+									"type": "string"
+								},
+								"error_one": {
+									"type": "string"
+								},
+								"error_zero": {
+									"type": "string"
+								},
+								"error_two": {
+									"type": "string"
+								},
+								"error_few": {
+									"type": "string"
+								},
+								"error_many": {
+									"type": "string"
+								},
+								"error_other": {
+									"type": "string"
+								},
+								"week": {
+									"type": "string"
+								},
+								"now": {
+									"type": "string"
+								},
+								"suggested": {
+									"type": "string"
+								},
+								"past": {
+									"type": "string"
+								},
+								"tooLittle": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"suggest",
+								"title",
+								"description",
+								"take",
+								"taken",
+								"smoothing",
+								"lastYear",
+								"week",
+								"now",
+								"suggested",
+								"past",
+								"tooLittle"
+							]
+						},
+						"checklist": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"there": {
+									"type": "string"
+								},
+								"missing": {
+									"type": "string"
+								},
+								"lines": {
+									"type": "string"
+								},
+								"noLines": {
+									"type": "string"
+								},
+								"quantities": {
+									"type": "string"
+								},
+								"noQuantities_one": {
+									"type": "string"
+								},
+								"noQuantities_zero": {
+									"type": "string"
+								},
+								"noQuantities_two": {
+									"type": "string"
+								},
+								"noQuantities_few": {
+									"type": "string"
+								},
+								"noQuantities_many": {
+									"type": "string"
+								},
+								"noQuantities_other": {
+									"type": "string"
+								},
+								"prices": {
+									"type": "string"
+								},
+								"noPrices_one": {
+									"type": "string"
+								},
+								"noPrices_zero": {
+									"type": "string"
+								},
+								"noPrices_two": {
+									"type": "string"
+								},
+								"noPrices_few": {
+									"type": "string"
+								},
+								"noPrices_many": {
+									"type": "string"
+								},
+								"noPrices_other": {
+									"type": "string"
+								},
+								"leadTimes": {
+									"type": "string"
+								},
+								"noLeadTimes_one": {
+									"type": "string"
+								},
+								"noLeadTimes_zero": {
+									"type": "string"
+								},
+								"noLeadTimes_two": {
+									"type": "string"
+								},
+								"noLeadTimes_few": {
+									"type": "string"
+								},
+								"noLeadTimes_many": {
+									"type": "string"
+								},
+								"noLeadTimes_other": {
+									"type": "string"
+								},
+								"contact": {
+									"type": "string"
+								},
+								"noContact": {
+									"type": "string"
+								},
+								"shipTo": {
+									"type": "string"
+								},
+								"noShipTo": {
+									"type": "string"
+								},
+								"reference": {
+									"type": "string"
+								},
+								"noReference": {
+									"type": "string"
+								},
+								"validUntil": {
+									"type": "string"
+								},
+								"expired": {
+									"type": "string"
+								},
+								"terms": {
+									"type": "string"
+								},
+								"noTerms": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"hint",
+								"there",
+								"missing",
+								"lines",
+								"noLines",
+								"quantities",
+								"prices",
+								"leadTimes",
+								"contact",
+								"noContact",
+								"shipTo",
+								"noShipTo",
+								"reference",
+								"noReference",
+								"validUntil",
+								"expired",
+								"terms",
+								"noTerms"
+							]
+						},
+						"request": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"paste": {
+									"type": "string"
+								},
+								"fromTask": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								},
+								"leftOut_one": {
+									"type": "string"
+								},
+								"leftOut_zero": {
+									"type": "string"
+								},
+								"leftOut_two": {
+									"type": "string"
+								},
+								"leftOut_few": {
+									"type": "string"
+								},
+								"leftOut_many": {
+									"type": "string"
+								},
+								"leftOut_other": {
+									"type": "string"
+								},
+								"complete": {
+									"type": "string"
+								},
+								"copy": {
+									"type": "string"
+								},
+								"ask": {
+									"type": "string"
+								},
+								"topics": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"quantity": {
+											"type": "string"
+										},
+										"material": {
+											"type": "string"
+										},
+										"drawing": {
+											"type": "string"
+										},
+										"dimensions": {
+											"type": "string"
+										},
+										"finish": {
+											"type": "string"
+										},
+										"deliveryDate": {
+											"type": "string"
+										},
+										"deliveryPlace": {
+											"type": "string"
+										},
+										"certificates": {
+											"type": "string"
+										},
+										"packaging": {
+											"type": "string"
+										},
+										"repeatOrders": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"quantity",
+										"material",
+										"drawing",
+										"dimensions",
+										"finish",
+										"deliveryDate",
+										"deliveryPlace",
+										"certificates",
+										"packaging",
+										"repeatOrders"
+									]
+								}
+							},
+							"required": [
+								"label",
+								"paste",
+								"fromTask",
+								"check",
+								"complete",
+								"copy",
+								"ask",
+								"topics"
+							]
+						},
+						"similar": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"sameItem": {
+									"type": "string"
+								},
+								"samePart": {
+									"type": "string"
+								},
+								"sameWords": {
+									"type": "string"
+								},
+								"revision": {
+									"type": "string"
+								},
+								"lost": {
+									"type": "string"
+								},
+								"days_one": {
+									"type": "string"
+								},
+								"days_zero": {
+									"type": "string"
+								},
+								"days_two": {
+									"type": "string"
+								},
+								"days_few": {
+									"type": "string"
+								},
+								"days_many": {
+									"type": "string"
+								},
+								"days_other": {
+									"type": "string"
+								},
+								"more_one": {
+									"type": "string"
+								},
+								"more_zero": {
+									"type": "string"
+								},
+								"more_two": {
+									"type": "string"
+								},
+								"more_few": {
+									"type": "string"
+								},
+								"more_many": {
+									"type": "string"
+								},
+								"more_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"hint",
+								"none",
+								"sameItem",
+								"samePart",
+								"sameWords",
+								"revision",
+								"lost"
+							]
+						}
+					},
+					"required": [
+						"explain",
+						"writing",
+						"nothing",
+						"checkNumbers",
+						"use",
+						"copy",
+						"copied",
+						"copyFailed",
+						"again",
+						"stop",
+						"close",
+						"undo",
+						"draftMessage",
+						"draftScope",
+						"draftLate",
+						"compare",
+						"review",
+						"demand",
+						"checklist",
+						"request",
+						"similar"
+					]
+				},
+				"people": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"check": {
+							"type": "string"
+						},
+						"help": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"menu": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"question": {
+									"type": "string"
+								},
+								"placeholder": {
+									"type": "string"
+								},
+								"ask": {
+									"type": "string"
+								},
+								"looking": {
+									"type": "string"
+								},
+								"nothing": {
+									"type": "string"
+								},
+								"allGuides": {
+									"type": "string"
+								},
+								"sources": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"menu",
+								"title",
+								"description",
+								"question",
+								"placeholder",
+								"ask",
+								"looking",
+								"nothing",
+								"allGuides",
+								"sources"
+							]
+						},
+						"ideas": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"group": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"leftOut_one": {
+									"type": "string"
+								},
+								"leftOut_zero": {
+									"type": "string"
+								},
+								"leftOut_two": {
+									"type": "string"
+								},
+								"leftOut_few": {
+									"type": "string"
+								},
+								"leftOut_many": {
+									"type": "string"
+								},
+								"leftOut_other": {
+									"type": "string"
+								},
+								"draft": {
+									"type": "string"
+								}
+							},
+							"required": ["group", "title", "description", "none", "draft"]
+						},
+						"import": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"match": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"unreadable": {
+									"type": "string"
+								},
+								"unnamed": {
+									"type": "string"
+								},
+								"columnOf": {
+									"type": "string"
+								},
+								"leaveOut": {
+									"type": "string"
+								},
+								"words": {
+									"type": "string"
+								},
+								"wordOf": {
+									"type": "string"
+								},
+								"asIs": {
+									"type": "string"
+								},
+								"missing": {
+									"type": "string"
+								},
+								"use": {
+									"type": "string"
+								},
+								"applied": {
+									"type": "string"
+								},
+								"undo": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"match",
+								"hint",
+								"unreadable",
+								"unnamed",
+								"columnOf",
+								"leaveOut",
+								"words",
+								"wordOf",
+								"asIs",
+								"missing",
+								"use",
+								"applied",
+								"undo"
+							]
+						},
+						"job": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"draft": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"pick": {
+									"type": "string"
+								},
+								"write": {
+									"type": "string"
+								},
+								"public": {
+									"type": "string"
+								},
+								"kinds": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"problem": {
+											"type": "string"
+										},
+										"findings": {
+											"type": "string"
+										},
+										"resolution": {
+											"type": "string"
+										},
+										"comment": {
+											"type": "string"
+										}
+									},
+									"required": ["problem", "findings", "resolution", "comment"]
+								}
+							},
+							"required": [
+								"draft",
+								"hint",
+								"none",
+								"pick",
+								"write",
+								"public",
+								"kinds"
+							]
+						},
+						"quiz": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"draft": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"count": {
+									"type": "string"
+								},
+								"write": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"proof": {
+									"type": "string"
+								},
+								"noProof": {
+									"type": "string"
+								},
+								"approve": {
+									"type": "string"
+								},
+								"skip": {
+									"type": "string"
+								},
+								"left_one": {
+									"type": "string"
+								},
+								"left_zero": {
+									"type": "string"
+								},
+								"left_two": {
+									"type": "string"
+								},
+								"left_few": {
+									"type": "string"
+								},
+								"left_many": {
+									"type": "string"
+								},
+								"left_other": {
+									"type": "string"
+								},
+								"add_one": {
+									"type": "string"
+								},
+								"add_zero": {
+									"type": "string"
+								},
+								"add_two": {
+									"type": "string"
+								},
+								"add_few": {
+									"type": "string"
+								},
+								"add_many": {
+									"type": "string"
+								},
+								"add_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"draft",
+								"title",
+								"description",
+								"count",
+								"write",
+								"none",
+								"proof",
+								"noProof",
+								"approve",
+								"skip"
+							]
+						},
+						"page": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"draft": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"focus": {
+									"type": "string"
+								},
+								"focusHint": {
+									"type": "string"
+								},
+								"write": {
+									"type": "string"
+								},
+								"pageTitle": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								},
+								"project": {
+									"type": "string"
+								},
+								"projectHint": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"draft",
+								"title",
+								"description",
+								"focus",
+								"focusHint",
+								"write",
+								"pageTitle",
+								"text",
+								"project",
+								"projectHint",
+								"create"
+							]
+						},
+						"source": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"course": {
+									"type": "string"
+								},
+								"page": {
+									"type": "string"
+								},
+								"document": {
+									"type": "string"
+								},
+								"documentLabel": {
+									"type": "string"
+								},
+								"noDocuments": {
+									"type": "string"
+								},
+								"noPages": {
+									"type": "string"
+								},
+								"noText": {
+									"type": "string"
+								},
+								"truncated": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"label",
+								"course",
+								"page",
+								"document",
+								"documentLabel",
+								"noDocuments",
+								"noPages",
+								"noText",
+								"truncated"
+							]
+						}
+					},
+					"required": [
+						"check",
+						"help",
+						"ideas",
+						"import",
+						"job",
+						"quiz",
+						"page",
+						"source"
+					]
+				},
+				"plant": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"close": {
+							"type": "string"
+						},
+						"back": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"copied": {
+							"type": "string"
+						},
+						"copyFailed": {
+							"type": "string"
+						},
+						"undo": {
+							"type": "string"
+						},
+						"undone": {
+							"type": "string"
+						},
+						"add": {
+							"type": "string"
+						},
+						"addedShort": {
+							"type": "string"
+						},
+						"saveFailed": {
+							"type": "string"
+						},
+						"reading": {
+							"type": "string"
+						},
+						"unsure": {
+							"type": "string"
+						},
+						"basedOn": {
+							"type": "string"
+						},
+						"basis": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"operation": {
+									"type": "string"
+								},
+								"photo": {
+									"type": "string"
+								},
+								"item": {
+									"type": "string"
+								},
+								"materials": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"comments": {
+									"type": "string"
+								},
+								"affected": {
+									"type": "string"
+								},
+								"actions": {
+									"type": "string"
+								},
+								"failures": {
+									"type": "string"
+								},
+								"work": {
+									"type": "string"
+								},
+								"ncr": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"operation",
+								"photo",
+								"item",
+								"materials",
+								"text",
+								"description",
+								"comments",
+								"affected",
+								"actions",
+								"failures",
+								"work",
+								"ncr"
+							]
+						},
+						"gaps": {
+							"type": "string"
+						},
+						"unknownNumbers": {
+							"type": "string"
+						},
+						"valueLeftOut": {
+							"type": "string"
+						},
+						"checkNumber": {
+							"type": "string"
+						},
+						"originalKept": {
+							"type": "string"
+						},
+						"showFact": {
+							"type": "string"
+						},
+						"toCheck": {
+							"type": "string"
+						},
+						"factsTitle": {
+							"type": "string"
+						},
+						"instruction": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"moreButton": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"moreTitle": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"review": {
+									"type": "string"
+								},
+								"item": {
+									"type": "string"
+								},
+								"itemHint": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								},
+								"textPlaceholder": {
+									"type": "string"
+								},
+								"photos": {
+									"type": "string"
+								},
+								"draft": {
+									"type": "string"
+								},
+								"drafting": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								},
+								"created": {
+									"type": "string"
+								},
+								"add_one": {
+									"type": "string"
+								},
+								"add_zero": {
+									"type": "string"
+								},
+								"add_two": {
+									"type": "string"
+								},
+								"add_few": {
+									"type": "string"
+								},
+								"add_many": {
+									"type": "string"
+								},
+								"add_other": {
+									"type": "string"
+								},
+								"added_one": {
+									"type": "string"
+								},
+								"added_zero": {
+									"type": "string"
+								},
+								"added_two": {
+									"type": "string"
+								},
+								"added_few": {
+									"type": "string"
+								},
+								"added_many": {
+									"type": "string"
+								},
+								"added_other": {
+									"type": "string"
+								},
+								"saveFailed": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"moreButton",
+								"title",
+								"moreTitle",
+								"description",
+								"review",
+								"item",
+								"itemHint",
+								"text",
+								"textPlaceholder",
+								"photos",
+								"draft",
+								"drafting",
+								"none",
+								"create",
+								"created",
+								"saveFailed"
+							]
+						},
+						"plain": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"rewriting": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"before": {
+									"type": "string"
+								},
+								"numbersChanged": {
+									"type": "string"
+								},
+								"partly": {
+									"type": "string"
+								},
+								"use_one": {
+									"type": "string"
+								},
+								"use_zero": {
+									"type": "string"
+								},
+								"use_two": {
+									"type": "string"
+								},
+								"use_few": {
+									"type": "string"
+								},
+								"use_many": {
+									"type": "string"
+								},
+								"use_other": {
+									"type": "string"
+								},
+								"saved_one": {
+									"type": "string"
+								},
+								"saved_zero": {
+									"type": "string"
+								},
+								"saved_two": {
+									"type": "string"
+								},
+								"saved_few": {
+									"type": "string"
+								},
+								"saved_many": {
+									"type": "string"
+								},
+								"saved_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"description",
+								"rewriting",
+								"none",
+								"before",
+								"numbersChanged",
+								"partly"
+							]
+						},
+						"handover": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"quiet": {
+									"type": "string"
+								},
+								"span": {
+									"type": "string"
+								},
+								"lastHours_one": {
+									"type": "string"
+								},
+								"lastHours_zero": {
+									"type": "string"
+								},
+								"lastHours_two": {
+									"type": "string"
+								},
+								"lastHours_few": {
+									"type": "string"
+								},
+								"lastHours_many": {
+									"type": "string"
+								},
+								"lastHours_other": {
+									"type": "string"
+								},
+								"period": {
+									"type": "string"
+								}
+							},
+							"required": ["button", "title", "quiet", "span", "period"]
+						},
+						"spc": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								}
+							},
+							"required": ["button", "empty"]
+						},
+						"oee": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								}
+							},
+							"required": ["button", "empty"]
+						},
+						"life": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								}
+							},
+							"required": ["button", "empty"]
+						},
+						"ncr": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"similar": {
+									"type": "string"
+								},
+								"similarTitle": {
+									"type": "string"
+								},
+								"searching": {
+									"type": "string"
+								},
+								"noSimilar": {
+									"type": "string"
+								},
+								"investigate": {
+									"type": "string"
+								},
+								"investigateTitle": {
+									"type": "string"
+								},
+								"questions": {
+									"type": "string"
+								},
+								"actions": {
+									"type": "string"
+								},
+								"noIdeas": {
+									"type": "string"
+								},
+								"sameItem": {
+									"type": "string"
+								},
+								"sameSupplier": {
+									"type": "string"
+								},
+								"sameType": {
+									"type": "string"
+								},
+								"sameWords": {
+									"type": "string"
+								},
+								"done": {
+									"type": "string"
+								},
+								"addNamed": {
+									"type": "string"
+								},
+								"actionAdded": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"similar",
+								"similarTitle",
+								"searching",
+								"noSimilar",
+								"investigate",
+								"investigateTitle",
+								"questions",
+								"actions",
+								"noIdeas",
+								"sameItem",
+								"sameSupplier",
+								"sameType",
+								"sameWords",
+								"done",
+								"addNamed",
+								"actionAdded"
+							]
+						},
+						"report": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"drafting": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"missing": {
+									"type": "string"
+								},
+								"team": {
+									"type": "string"
+								},
+								"problem": {
+									"type": "string"
+								},
+								"containment": {
+									"type": "string"
+								},
+								"rootCause": {
+									"type": "string"
+								},
+								"chosenActions": {
+									"type": "string"
+								},
+								"implementedActions": {
+									"type": "string"
+								},
+								"prevention": {
+									"type": "string"
+								},
+								"closure": {
+									"type": "string"
+								},
+								"pageTitle": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"description",
+								"drafting",
+								"empty",
+								"missing",
+								"team",
+								"problem",
+								"containment",
+								"rootCause",
+								"chosenActions",
+								"implementedActions",
+								"prevention",
+								"closure",
+								"pageTitle",
+								"save",
+								"saved"
+							]
+						},
+						"fmea": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"useNamed": {
+									"type": "string"
+								},
+								"added": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"hint",
+								"none",
+								"useNamed",
+								"added"
+							]
+						},
+						"characteristics": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"hint": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"nominal": {
+									"type": "string"
+								},
+								"addNamed": {
+									"type": "string"
+								},
+								"added": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"hint",
+								"none",
+								"nominal",
+								"addNamed",
+								"added"
+							]
+						},
+						"causes": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"noHistory": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								},
+								"failures": {
+									"type": "string"
+								},
+								"read_one": {
+									"type": "string"
+								},
+								"read_zero": {
+									"type": "string"
+								},
+								"read_two": {
+									"type": "string"
+								},
+								"read_few": {
+									"type": "string"
+								},
+								"read_many": {
+									"type": "string"
+								},
+								"read_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"none",
+								"noHistory",
+								"check",
+								"failures"
+							]
+						},
+						"checklist": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"orderDescription": {
+									"type": "string"
+								},
+								"planDescription": {
+									"type": "string"
+								},
+								"drafting": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"orderDescription",
+								"planDescription",
+								"drafting",
+								"none",
+								"name",
+								"save",
+								"saved"
+							]
+						},
+						"facts": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"oee": {
+									"type": "string"
+								},
+								"failures_one": {
+									"type": "string"
+								},
+								"failures_zero": {
+									"type": "string"
+								},
+								"failures_two": {
+									"type": "string"
+								},
+								"failures_few": {
+									"type": "string"
+								},
+								"failures_many": {
+									"type": "string"
+								},
+								"failures_other": {
+									"type": "string"
+								},
+								"downHours": {
+									"type": "string"
+								},
+								"mttr": {
+									"type": "string"
+								},
+								"mtbf": {
+									"type": "string"
+								},
+								"good": {
+									"type": "string"
+								},
+								"scrap": {
+									"type": "string"
+								},
+								"rework": {
+									"type": "string"
+								},
+								"finished": {
+									"type": "string"
+								},
+								"stopped": {
+									"type": "string"
+								},
+								"noReason": {
+									"type": "string"
+								},
+								"stillStopped": {
+									"type": "string"
+								},
+								"down": {
+									"type": "string"
+								},
+								"machine": {
+									"type": "string"
+								},
+								"requestOpen": {
+									"type": "string"
+								},
+								"ncrOpened": {
+									"type": "string"
+								},
+								"orderRaised": {
+									"type": "string"
+								},
+								"readings_one": {
+									"type": "string"
+								},
+								"readings_zero": {
+									"type": "string"
+								},
+								"readings_two": {
+									"type": "string"
+								},
+								"readings_few": {
+									"type": "string"
+								},
+								"readings_many": {
+									"type": "string"
+								},
+								"readings_other": {
+									"type": "string"
+								},
+								"mean": {
+									"type": "string"
+								},
+								"limits": {
+									"type": "string"
+								},
+								"above": {
+									"type": "string"
+								},
+								"below": {
+									"type": "string"
+								},
+								"runAbove_one": {
+									"type": "string"
+								},
+								"runAbove_zero": {
+									"type": "string"
+								},
+								"runAbove_two": {
+									"type": "string"
+								},
+								"runAbove_few": {
+									"type": "string"
+								},
+								"runAbove_many": {
+									"type": "string"
+								},
+								"runAbove_other": {
+									"type": "string"
+								},
+								"runBelow_one": {
+									"type": "string"
+								},
+								"runBelow_zero": {
+									"type": "string"
+								},
+								"runBelow_two": {
+									"type": "string"
+								},
+								"runBelow_few": {
+									"type": "string"
+								},
+								"runBelow_many": {
+									"type": "string"
+								},
+								"runBelow_other": {
+									"type": "string"
+								},
+								"since": {
+									"type": "string"
+								},
+								"goesOn": {
+									"type": "string"
+								},
+								"spread": {
+									"type": "string"
+								},
+								"noSignal": {
+									"type": "string"
+								},
+								"fewReadings_one": {
+									"type": "string"
+								},
+								"fewReadings_zero": {
+									"type": "string"
+								},
+								"fewReadings_two": {
+									"type": "string"
+								},
+								"fewReadings_few": {
+									"type": "string"
+								},
+								"fewReadings_many": {
+									"type": "string"
+								},
+								"fewReadings_other": {
+									"type": "string"
+								},
+								"planRevised": {
+									"type": "string"
+								},
+								"calibrated": {
+									"type": "string"
+								},
+								"calibrationFailed": {
+									"type": "string"
+								},
+								"maintenanceDone": {
+									"type": "string"
+								},
+								"maintenanceRaised": {
+									"type": "string"
+								},
+								"methodChanged": {
+									"type": "string"
+								},
+								"period": {
+									"type": "string"
+								},
+								"periodBefore": {
+									"type": "string"
+								},
+								"downFor": {
+									"type": "string"
+								},
+								"stoppedFor": {
+									"type": "string"
+								},
+								"oeeBefore": {
+									"type": "string"
+								},
+								"stops_one": {
+									"type": "string"
+								},
+								"stops_zero": {
+									"type": "string"
+								},
+								"stops_two": {
+									"type": "string"
+								},
+								"stops_few": {
+									"type": "string"
+								},
+								"stops_many": {
+									"type": "string"
+								},
+								"stops_other": {
+									"type": "string"
+								},
+								"heldDown": {
+									"type": "string"
+								},
+								"isDown": {
+									"type": "string"
+								},
+								"isRunning": {
+									"type": "string"
+								},
+								"openOrders_one": {
+									"type": "string"
+								},
+								"openOrders_zero": {
+									"type": "string"
+								},
+								"openOrders_two": {
+									"type": "string"
+								},
+								"openOrders_few": {
+									"type": "string"
+								},
+								"openOrders_many": {
+									"type": "string"
+								},
+								"openOrders_other": {
+									"type": "string"
+								},
+								"found_one": {
+									"type": "string"
+								},
+								"found_zero": {
+									"type": "string"
+								},
+								"found_two": {
+									"type": "string"
+								},
+								"found_few": {
+									"type": "string"
+								},
+								"found_many": {
+									"type": "string"
+								},
+								"found_other": {
+									"type": "string"
+								},
+								"nextPlanned": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"oee",
+								"downHours",
+								"mttr",
+								"mtbf",
+								"good",
+								"scrap",
+								"rework",
+								"finished",
+								"stopped",
+								"noReason",
+								"stillStopped",
+								"down",
+								"machine",
+								"requestOpen",
+								"ncrOpened",
+								"orderRaised",
+								"mean",
+								"limits",
+								"above",
+								"below",
+								"since",
+								"goesOn",
+								"spread",
+								"noSignal",
+								"planRevised",
+								"calibrated",
+								"calibrationFailed",
+								"maintenanceDone",
+								"maintenanceRaised",
+								"methodChanged",
+								"period",
+								"periodBefore",
+								"downFor",
+								"stoppedFor",
+								"oeeBefore",
+								"heldDown",
+								"isDown",
+								"isRunning",
+								"nextPlanned"
+							]
+						}
+					},
+					"required": [
+						"close",
+						"back",
+						"copy",
+						"copied",
+						"copyFailed",
+						"undo",
+						"undone",
+						"add",
+						"addedShort",
+						"saveFailed",
+						"reading",
+						"unsure",
+						"basedOn",
+						"basis",
+						"gaps",
+						"unknownNumbers",
+						"valueLeftOut",
+						"checkNumber",
+						"originalKept",
+						"showFact",
+						"toCheck",
+						"factsTitle",
+						"instruction",
+						"plain",
+						"handover",
+						"spc",
+						"oee",
+						"life",
+						"ncr",
+						"report",
+						"fmea",
+						"characteristics",
+						"causes",
+						"checklist",
+						"facts"
+					]
+				},
+				"extract": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"entry": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"button": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"supplier_bill": {
+											"type": "string"
+										},
+										"supplier_quote": {
+											"type": "string"
+										},
+										"customer_request": {
+											"type": "string"
+										},
+										"customer_order": {
+											"type": "string"
+										},
+										"certificate": {
+											"type": "string"
+										},
+										"packing_slip": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"supplier_bill",
+										"supplier_quote",
+										"customer_request",
+										"customer_order",
+										"certificate",
+										"packing_slip"
+									]
+								},
+								"choose": {
+									"type": "string"
+								},
+								"limits": {
+									"type": "string"
+								},
+								"reading": {
+									"type": "string"
+								},
+								"readFailed": {
+									"type": "string"
+								},
+								"uploadFailed": {
+									"type": "string"
+								},
+								"unfinished": {
+									"type": "string"
+								},
+								"remove": {
+									"type": "string"
+								},
+								"cancel": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"button",
+								"title",
+								"description",
+								"choose",
+								"limits",
+								"reading",
+								"readFailed",
+								"uploadFailed",
+								"unfinished",
+								"remove",
+								"cancel"
+							]
+						},
+						"file": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"action": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"kind": {
+									"type": "string"
+								},
+								"read": {
+									"type": "string"
+								}
+							},
+							"required": ["action", "title", "description", "kind", "read"]
+						},
+						"kind": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"supplier_bill": {
+									"type": "string"
+								},
+								"supplier_quote": {
+									"type": "string"
+								},
+								"customer_request": {
+									"type": "string"
+								},
+								"customer_order": {
+									"type": "string"
+								},
+								"certificate": {
+									"type": "string"
+								},
+								"packing_slip": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"supplier_bill",
+								"supplier_quote",
+								"customer_request",
+								"customer_order",
+								"certificate",
+								"packing_slip"
+							]
+						},
+						"party": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"supplier": {
+									"type": "string"
+								},
+								"customer": {
+									"type": "string"
+								}
+							},
+							"required": ["supplier", "customer"]
+						},
+						"source": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"exact": {
+									"type": "string"
+								},
+								"suggested": {
+									"type": "string"
+								}
+							},
+							"required": ["exact", "suggested"]
+						},
+						"order": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"supplier_bill": {
+									"type": "string"
+								},
+								"supplier_quote": {
+									"type": "string"
+								},
+								"customer_request": {
+									"type": "string"
+								},
+								"customer_order": {
+									"type": "string"
+								},
+								"certificate": {
+									"type": "string"
+								},
+								"packing_slip": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"slipOnOrder": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"supplier_bill",
+								"supplier_quote",
+								"customer_request",
+								"customer_order",
+								"certificate",
+								"packing_slip",
+								"none",
+								"slipOnOrder"
+							]
+						},
+						"review": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"back": {
+									"type": "string"
+								},
+								"fields": {
+									"type": "string"
+								},
+								"alike": {
+									"type": "string"
+								},
+								"noParty": {
+									"type": "string"
+								},
+								"site": {
+									"type": "string"
+								},
+								"chooseSite": {
+									"type": "string"
+								},
+								"lots": {
+									"type": "string"
+								},
+								"noLots": {
+									"type": "string"
+								},
+								"lines_one": {
+									"type": "string"
+								},
+								"lines_zero": {
+									"type": "string"
+								},
+								"lines_two": {
+									"type": "string"
+								},
+								"lines_few": {
+									"type": "string"
+								},
+								"lines_many": {
+									"type": "string"
+								},
+								"lines_other": {
+									"type": "string"
+								},
+								"noLines": {
+									"type": "string"
+								},
+								"line": {
+									"type": "string"
+								},
+								"showOnPage": {
+									"type": "string"
+								},
+								"item": {
+									"type": "string"
+								},
+								"noItem": {
+									"type": "string"
+								},
+								"orderLine": {
+									"type": "string"
+								},
+								"noOrderLine": {
+									"type": "string"
+								},
+								"notes": {
+									"type": "string"
+								},
+								"printed": {
+									"type": "string"
+								},
+								"fixFields": {
+									"type": "string"
+								},
+								"missing": {
+									"type": "string"
+								},
+								"created": {
+									"type": "string"
+								},
+								"createFailed": {
+									"type": "string"
+								},
+								"notRead": {
+									"type": "string"
+								},
+								"read": {
+									"type": "string"
+								},
+								"page": {
+									"type": "string"
+								},
+								"pageAlt": {
+									"type": "string"
+								},
+								"previousPage": {
+									"type": "string"
+								},
+								"nextPage": {
+									"type": "string"
+								},
+								"pageFailed": {
+									"type": "string"
+								},
+								"noAccessTitle": {
+									"type": "string"
+								},
+								"noAccessDescription": {
+									"type": "string"
+								},
+								"notFoundTitle": {
+									"type": "string"
+								},
+								"notFoundDescription": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"back",
+								"fields",
+								"alike",
+								"noParty",
+								"site",
+								"chooseSite",
+								"lots",
+								"noLots",
+								"noLines",
+								"line",
+								"showOnPage",
+								"item",
+								"noItem",
+								"orderLine",
+								"noOrderLine",
+								"notes",
+								"printed",
+								"fixFields",
+								"missing",
+								"created",
+								"createFailed",
+								"notRead",
+								"read",
+								"page",
+								"pageAlt",
+								"previousPage",
+								"nextPage",
+								"pageFailed",
+								"noAccessTitle",
+								"noAccessDescription",
+								"notFoundTitle",
+								"notFoundDescription"
+							]
+						},
+						"create": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"supplier_bill": {
+									"type": "string"
+								},
+								"supplier_quote": {
+									"type": "string"
+								},
+								"customer_request": {
+									"type": "string"
+								},
+								"customer_order": {
+									"type": "string"
+								},
+								"certificate": {
+									"type": "string"
+								},
+								"packing_slip": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"supplier_bill",
+								"supplier_quote",
+								"customer_request",
+								"customer_order",
+								"certificate",
+								"packing_slip"
+							]
+						},
+						"done": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"hidden": {
+									"type": "string"
+								},
+								"undo": {
+									"type": "string"
+								},
+								"undoTitle": {
+									"type": "string"
+								},
+								"undoDescription": {
+									"type": "string"
+								},
+								"undoBill": {
+									"type": "string"
+								},
+								"reason": {
+									"type": "string"
+								},
+								"undoFailed": {
+									"type": "string"
+								},
+								"undone": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"hidden",
+								"undo",
+								"undoTitle",
+								"undoDescription",
+								"undoBill",
+								"reason",
+								"undoFailed",
+								"undone"
+							]
+						},
+						"notice": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"notThisKind": {
+									"type": "string"
+								},
+								"truncated": {
+									"type": "string"
+								},
+								"existing": {
+									"type": "string"
+								},
+								"earlier": {
+									"type": "string"
+								}
+							},
+							"required": ["notThisKind", "truncated", "existing", "earlier"]
+						},
+						"check": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"not_found": {
+									"type": "string"
+								},
+								"unreadable": {
+									"type": "string"
+								},
+								"ambiguous": {
+									"type": "string"
+								},
+								"unsure": {
+									"type": "string"
+								}
+							},
+							"required": ["not_found", "unreadable", "ambiguous", "unsure"]
+						},
+						"problem": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"number": {
+									"type": "string"
+								},
+								"date": {
+									"type": "string"
+								},
+								"days": {
+									"type": "string"
+								},
+								"currency": {
+									"type": "string"
+								}
+							},
+							"required": ["number", "date", "days", "currency"]
+						},
+						"totals": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"what": {
+									"type": "string"
+								},
+								"printed": {
+									"type": "string"
+								},
+								"computed": {
+									"type": "string"
+								},
+								"lines": {
+									"type": "string"
+								},
+								"subtotal": {
+									"type": "string"
+								},
+								"tax_total": {
+									"type": "string"
+								},
+								"total": {
+									"type": "string"
+								},
+								"differs": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								},
+								"lineDiffers": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"what",
+								"printed",
+								"computed",
+								"lines",
+								"subtotal",
+								"tax_total",
+								"total",
+								"differs",
+								"check",
+								"lineDiffers"
+							]
+						},
+						"field": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"party_name": {
+									"type": "string"
+								},
+								"party_tax_id": {
+									"type": "string"
+								},
+								"party_email": {
+									"type": "string"
+								},
+								"reference": {
+									"type": "string"
+								},
+								"bill_date": {
+									"type": "string"
+								},
+								"due_date": {
+									"type": "string"
+								},
+								"order_number": {
+									"type": "string"
+								},
+								"currency": {
+									"type": "string"
+								},
+								"subtotal": {
+									"type": "string"
+								},
+								"tax_total": {
+									"type": "string"
+								},
+								"total": {
+									"type": "string"
+								},
+								"valid_until": {
+									"type": "string"
+								},
+								"shipping_cost": {
+									"type": "string"
+								},
+								"needed_by": {
+									"type": "string"
+								},
+								"order_date": {
+									"type": "string"
+								},
+								"promised_date": {
+									"type": "string"
+								},
+								"certificate_date": {
+									"type": "string"
+								},
+								"material": {
+									"type": "string"
+								},
+								"standard": {
+									"type": "string"
+								},
+								"ship_date": {
+									"type": "string"
+								},
+								"carrier": {
+									"type": "string"
+								},
+								"tracking_number": {
+									"type": "string"
+								},
+								"part_number": {
+									"type": "string"
+								},
+								"our_part_number": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"quantity": {
+									"type": "string"
+								},
+								"unit": {
+									"type": "string"
+								},
+								"unit_price": {
+									"type": "string"
+								},
+								"amount": {
+									"type": "string"
+								},
+								"tax_percent": {
+									"type": "string"
+								},
+								"setup_price": {
+									"type": "string"
+								},
+								"lead_time_days": {
+									"type": "string"
+								},
+								"revision": {
+									"type": "string"
+								},
+								"note": {
+									"type": "string"
+								},
+								"discount_percent": {
+									"type": "string"
+								},
+								"lot_number": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"party_name",
+								"party_tax_id",
+								"party_email",
+								"reference",
+								"bill_date",
+								"due_date",
+								"order_number",
+								"currency",
+								"subtotal",
+								"tax_total",
+								"total",
+								"valid_until",
+								"shipping_cost",
+								"needed_by",
+								"order_date",
+								"promised_date",
+								"certificate_date",
+								"material",
+								"standard",
+								"ship_date",
+								"carrier",
+								"tracking_number",
+								"part_number",
+								"our_part_number",
+								"description",
+								"quantity",
+								"unit",
+								"unit_price",
+								"amount",
+								"tax_percent",
+								"setup_price",
+								"lead_time_days",
+								"revision",
+								"note",
+								"discount_percent",
+								"lot_number"
+							]
+						}
+					},
+					"required": [
+						"entry",
+						"file",
+						"kind",
+						"party",
+						"source",
+						"order",
+						"review",
+						"create",
+						"done",
+						"notice",
+						"check",
+						"problem",
+						"totals",
+						"field"
+					]
 				}
 			},
 			"required": [
@@ -68950,7 +72226,11 @@
 				"filters",
 				"budget",
 				"skills",
-				"memory"
+				"memory",
+				"commercial",
+				"people",
+				"plant",
+				"extract"
 			]
 		},
 		"inspections": {
@@ -71111,6 +74391,50 @@
 						},
 						"emailError": {
 							"type": "string"
+						},
+						"plant": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"lateWorkOrders": {
+									"type": "string"
+								},
+								"lateSalesOrders": {
+									"type": "string"
+								},
+								"lateDeliveries": {
+									"type": "string"
+								},
+								"orderNow": {
+									"type": "string"
+								},
+								"belowMinimum": {
+									"type": "string"
+								},
+								"approvals": {
+									"type": "string"
+								},
+								"due": {
+									"type": "string"
+								},
+								"since": {
+									"type": "string"
+								},
+								"by": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"lateWorkOrders",
+								"lateSalesOrders",
+								"lateDeliveries",
+								"orderNow",
+								"belowMinimum",
+								"approvals",
+								"due",
+								"since",
+								"by"
+							]
 						}
 					},
 					"required": [
@@ -71129,7 +74453,8 @@
 						"kinds",
 						"emailTitle",
 						"emailDescription",
-						"emailError"
+						"emailError",
+						"plant"
 					]
 				}
 			},
@@ -112727,6 +116052,9 @@
 								},
 								"service_contract": {
 									"type": "string"
+								},
+								"drawing": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -112756,7 +116084,8 @@
 								"material_request",
 								"inspection_plan",
 								"inspection_lot",
-								"service_contract"
+								"service_contract",
+								"drawing"
 							]
 						}
 					},
@@ -118885,6 +122214,9 @@
 						},
 						"warns": {
 							"type": "string"
+						},
+						"reworkOpen": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -118895,7 +122227,8 @@
 						"openActions",
 						"noLines",
 						"blocks",
-						"warns"
+						"warns",
+						"reworkOpen"
 					]
 				},
 				"reopen": {
@@ -119004,6 +122337,70 @@
 						},
 						"lotsHeld": {
 							"type": "string"
+						},
+						"step": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"reworkWaiting": {
+									"type": "string"
+								},
+								"reworkDone": {
+									"type": "string"
+								},
+								"reworkDoneOn": {
+									"type": "string"
+								},
+								"reworkReopen": {
+									"type": "string"
+								},
+								"reworkDoneToast": {
+									"type": "string"
+								},
+								"reworkReopenedToast": {
+									"type": "string"
+								},
+								"scrap": {
+									"type": "string"
+								},
+								"return": {
+									"type": "string"
+								},
+								"returnTitle": {
+									"type": "string"
+								},
+								"returnDescription": {
+									"type": "string"
+								},
+								"supplier": {
+									"type": "string"
+								},
+								"site": {
+									"type": "string"
+								},
+								"quantity": {
+									"type": "string"
+								},
+								"returnStart": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"reworkWaiting",
+								"reworkDone",
+								"reworkDoneOn",
+								"reworkReopen",
+								"reworkDoneToast",
+								"reworkReopenedToast",
+								"scrap",
+								"return",
+								"returnTitle",
+								"returnDescription",
+								"supplier",
+								"site",
+								"quantity",
+								"returnStart"
+							]
 						}
 					},
 					"required": [
@@ -119034,7 +122431,8 @@
 						"holdSuggestedAsk",
 						"holdSuggestedBadge",
 						"holdLots",
-						"lotsHeld"
+						"lotsHeld",
+						"step"
 					]
 				},
 				"actions": {
@@ -119984,6 +123382,9 @@
 								},
 								"fmeaDeleted": {
 									"type": "string"
+								},
+								"drawingDeleted": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -120009,7 +123410,8 @@
 								"documentRetired",
 								"documentDeleted",
 								"riskDeleted",
-								"fmeaDeleted"
+								"fmeaDeleted",
+								"drawingDeleted"
 							]
 						},
 						"targets": {
@@ -120024,9 +123426,12 @@
 								},
 								"scar": {
 									"type": "string"
+								},
+								"drawing": {
+									"type": "string"
 								}
 							},
-							"required": ["inspectionPlan", "inspectionLot", "scar"]
+							"required": ["inspectionPlan", "inspectionLot", "scar", "drawing"]
 						}
 					},
 					"required": ["categories", "actions", "targets"]
@@ -120130,6 +123535,18 @@
 						},
 						"lotsHeld": {
 							"type": "string"
+						},
+						"reworkDone": {
+							"type": "string"
+						},
+						"reworkDoneNamed": {
+							"type": "string"
+						},
+						"reworkReopened": {
+							"type": "string"
+						},
+						"reworkReopenedNamed": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -120153,7 +123570,11 @@
 						"actionAddedNamed",
 						"actionUpdatedNamed",
 						"actionRemovedNamed",
-						"lotsHeld"
+						"lotsHeld",
+						"reworkDone",
+						"reworkDoneNamed",
+						"reworkReopened",
+						"reworkReopenedNamed"
 					]
 				},
 				"report": {
@@ -123690,6 +127111,954 @@
 						"showLess",
 						"ncrTitle"
 					]
+				},
+				"drawings": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"search": {
+							"type": "string"
+						},
+						"characteristics": {
+							"type": "string"
+						},
+						"revisions": {
+							"type": "string"
+						},
+						"revisionOf": {
+							"type": "string"
+						},
+						"older": {
+							"type": "string"
+						},
+						"openNewest": {
+							"type": "string"
+						},
+						"noPlans": {
+							"type": "string"
+						},
+						"noFile": {
+							"type": "string"
+						},
+						"chooseFile": {
+							"type": "string"
+						},
+						"fileHint": {
+							"type": "string"
+						},
+						"balloonCount_one": {
+							"type": "string"
+						},
+						"balloonCount_zero": {
+							"type": "string"
+						},
+						"balloonCount_two": {
+							"type": "string"
+						},
+						"balloonCount_few": {
+							"type": "string"
+						},
+						"balloonCount_many": {
+							"type": "string"
+						},
+						"balloonCount_other": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"emptyHint": {
+							"type": "string"
+						},
+						"emptyReader": {
+							"type": "string"
+						},
+						"now": {
+							"type": "string"
+						},
+						"was": {
+							"type": "string"
+						},
+						"unsure": {
+							"type": "string"
+						},
+						"takeOffNumber": {
+							"type": "string"
+						},
+						"keepNumber": {
+							"type": "string"
+						},
+						"keepOldNumber": {
+							"type": "string"
+						},
+						"dismissNumber": {
+							"type": "string"
+						},
+						"removeNumber": {
+							"type": "string"
+						},
+						"openBalloon": {
+							"type": "string"
+						},
+						"formLabel": {
+							"type": "string"
+						},
+						"calloutExample": {
+							"type": "string"
+						},
+						"toCheck_one": {
+							"type": "string"
+						},
+						"toCheck_zero": {
+							"type": "string"
+						},
+						"toCheck_two": {
+							"type": "string"
+						},
+						"toCheck_few": {
+							"type": "string"
+						},
+						"toCheck_many": {
+							"type": "string"
+						},
+						"toCheck_other": {
+							"type": "string"
+						},
+						"acceptAll_one": {
+							"type": "string"
+						},
+						"acceptAll_zero": {
+							"type": "string"
+						},
+						"acceptAll_two": {
+							"type": "string"
+						},
+						"acceptAll_few": {
+							"type": "string"
+						},
+						"acceptAll_many": {
+							"type": "string"
+						},
+						"acceptAll_other": {
+							"type": "string"
+						},
+						"dismissAll": {
+							"type": "string"
+						},
+						"selected_one": {
+							"type": "string"
+						},
+						"selected_zero": {
+							"type": "string"
+						},
+						"selected_two": {
+							"type": "string"
+						},
+						"selected_few": {
+							"type": "string"
+						},
+						"selected_many": {
+							"type": "string"
+						},
+						"selected_other": {
+							"type": "string"
+						},
+						"merge": {
+							"type": "string"
+						},
+						"toleranceHint": {
+							"type": "string"
+						},
+						"problems": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"count": {
+									"type": "string"
+								}
+							},
+							"required": ["count"]
+						},
+						"fields": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"file": {
+									"type": "string"
+								},
+								"item": {
+									"type": "string"
+								},
+								"revision": {
+									"type": "string"
+								},
+								"revisionLabel": {
+									"type": "string"
+								},
+								"unit": {
+									"type": "string"
+								},
+								"tolerance": {
+									"type": "string"
+								},
+								"number": {
+									"type": "string"
+								},
+								"callout": {
+									"type": "string"
+								},
+								"feature": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								},
+								"quantity": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"note": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"file",
+								"item",
+								"revision",
+								"revisionLabel",
+								"unit",
+								"tolerance",
+								"number",
+								"callout",
+								"feature",
+								"check",
+								"quantity",
+								"name",
+								"note"
+							]
+						},
+						"feature": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"linear": {
+									"type": "string"
+								},
+								"diameter": {
+									"type": "string"
+								},
+								"radius": {
+									"type": "string"
+								},
+								"angle": {
+									"type": "string"
+								},
+								"chamfer": {
+									"type": "string"
+								},
+								"thread": {
+									"type": "string"
+								},
+								"roughness": {
+									"type": "string"
+								},
+								"geometric": {
+									"type": "string"
+								},
+								"note": {
+									"type": "string"
+								},
+								"other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"linear",
+								"diameter",
+								"radius",
+								"angle",
+								"chamfer",
+								"thread",
+								"roughness",
+								"geometric",
+								"note",
+								"other"
+							]
+						},
+						"change": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"added": {
+									"type": "string"
+								},
+								"changed": {
+									"type": "string"
+								},
+								"removed": {
+									"type": "string"
+								},
+								"check": {
+									"type": "string"
+								}
+							},
+							"required": ["added", "changed", "removed", "check"]
+						},
+						"source": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"hand": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								},
+								"ai": {
+									"type": "string"
+								},
+								"model": {
+									"type": "string"
+								}
+							},
+							"required": ["hand", "text", "ai", "model"]
+						},
+						"tolerance": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"none": {
+									"type": "string"
+								},
+								"f": {
+									"type": "string"
+								},
+								"m": {
+									"type": "string"
+								},
+								"c": {
+									"type": "string"
+								},
+								"v": {
+									"type": "string"
+								}
+							},
+							"required": ["none", "f", "m", "c", "v"]
+						},
+						"filter": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"all": {
+									"type": "string"
+								},
+								"open": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "all", "open"]
+						},
+						"list": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"emptyTitle": {
+									"type": "string"
+								},
+								"emptyDescription": {
+									"type": "string"
+								},
+								"noMatch": {
+									"type": "string"
+								},
+								"noMatchDescription": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"emptyTitle",
+								"emptyDescription",
+								"noMatch",
+								"noMatchDescription"
+							]
+						},
+						"new": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"fromFile": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "description", "fromFile", "create"]
+						},
+						"revise": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"create": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "description", "create"]
+						},
+						"details": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"noItem": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "description", "noItem"]
+						},
+						"actions": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"pdf": {
+									"type": "string"
+								},
+								"csv": {
+									"type": "string"
+								},
+								"renumber": {
+									"type": "string"
+								}
+							},
+							"required": ["pdf", "csv", "renumber"]
+						},
+						"tools": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"place": {
+									"type": "string"
+								},
+								"add": {
+									"type": "string"
+								},
+								"find": {
+									"type": "string"
+								},
+								"ai": {
+									"type": "string"
+								},
+								"aiPage": {
+									"type": "string"
+								},
+								"aiArea": {
+									"type": "string"
+								},
+								"placeHint": {
+									"type": "string"
+								},
+								"areaHint": {
+									"type": "string"
+								},
+								"done": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"place",
+								"add",
+								"find",
+								"ai",
+								"aiPage",
+								"aiArea",
+								"placeHint",
+								"areaHint",
+								"done"
+							]
+						},
+						"read": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"noText": {
+									"type": "string"
+								},
+								"nothing": {
+									"type": "string"
+								},
+								"found_one": {
+									"type": "string"
+								},
+								"found_zero": {
+									"type": "string"
+								},
+								"found_two": {
+									"type": "string"
+								},
+								"found_few": {
+									"type": "string"
+								},
+								"found_many": {
+									"type": "string"
+								},
+								"found_other": {
+									"type": "string"
+								},
+								"leftOut_one": {
+									"type": "string"
+								},
+								"leftOut_zero": {
+									"type": "string"
+								},
+								"leftOut_two": {
+									"type": "string"
+								},
+								"leftOut_few": {
+									"type": "string"
+								},
+								"leftOut_many": {
+									"type": "string"
+								},
+								"leftOut_other": {
+									"type": "string"
+								}
+							},
+							"required": ["noText", "nothing"]
+						},
+						"toast": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"accepted_one": {
+									"type": "string"
+								},
+								"accepted_zero": {
+									"type": "string"
+								},
+								"accepted_two": {
+									"type": "string"
+								},
+								"accepted_few": {
+									"type": "string"
+								},
+								"accepted_many": {
+									"type": "string"
+								},
+								"accepted_other": {
+									"type": "string"
+								},
+								"dismissed_one": {
+									"type": "string"
+								},
+								"dismissed_zero": {
+									"type": "string"
+								},
+								"dismissed_two": {
+									"type": "string"
+								},
+								"dismissed_few": {
+									"type": "string"
+								},
+								"dismissed_many": {
+									"type": "string"
+								},
+								"dismissed_other": {
+									"type": "string"
+								},
+								"removed_one": {
+									"type": "string"
+								},
+								"removed_zero": {
+									"type": "string"
+								},
+								"removed_two": {
+									"type": "string"
+								},
+								"removed_few": {
+									"type": "string"
+								},
+								"removed_many": {
+									"type": "string"
+								},
+								"removed_other": {
+									"type": "string"
+								},
+								"merged": {
+									"type": "string"
+								},
+								"renumbered": {
+									"type": "string"
+								}
+							},
+							"required": ["merged", "renumbered"]
+						},
+						"plan": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"choose": {
+									"type": "string"
+								},
+								"new": {
+									"type": "string"
+								},
+								"openFirst": {
+									"type": "string"
+								},
+								"preview": {
+									"type": "string"
+								},
+								"newRevision": {
+									"type": "string"
+								},
+								"draftOnly": {
+									"type": "string"
+								},
+								"nothing": {
+									"type": "string"
+								},
+								"same_one": {
+									"type": "string"
+								},
+								"same_zero": {
+									"type": "string"
+								},
+								"same_two": {
+									"type": "string"
+								},
+								"same_few": {
+									"type": "string"
+								},
+								"same_many": {
+									"type": "string"
+								},
+								"same_other": {
+									"type": "string"
+								},
+								"noLimits_one": {
+									"type": "string"
+								},
+								"noLimits_zero": {
+									"type": "string"
+								},
+								"noLimits_two": {
+									"type": "string"
+								},
+								"noLimits_few": {
+									"type": "string"
+								},
+								"noLimits_many": {
+									"type": "string"
+								},
+								"noLimits_other": {
+									"type": "string"
+								},
+								"action": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"add": {
+											"type": "string"
+										},
+										"update": {
+											"type": "string"
+										},
+										"drop": {
+											"type": "string"
+										}
+									},
+									"required": ["add", "update", "drop"]
+								},
+								"add": {
+									"type": "string"
+								},
+								"done": {
+									"type": "string"
+								},
+								"undone": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"choose",
+								"new",
+								"openFirst",
+								"preview",
+								"newRevision",
+								"draftOnly",
+								"nothing",
+								"action",
+								"add",
+								"done",
+								"undone"
+							]
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"deleteRevision": {
+							"type": "string"
+						},
+						"fromItem": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"add": {
+									"type": "string"
+								},
+								"open": {
+									"type": "string"
+								}
+							},
+							"required": ["add", "open"]
+						},
+						"reading": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"show": {
+									"type": "string"
+								},
+								"hide": {
+									"type": "string"
+								},
+								"showBalloon": {
+									"type": "string"
+								}
+							},
+							"required": ["label", "show", "hide", "showBalloon"]
+						},
+						"sheet": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"previousPage": {
+									"type": "string"
+								},
+								"nextPage": {
+									"type": "string"
+								},
+								"page": {
+									"type": "string"
+								},
+								"zoomIn": {
+									"type": "string"
+								},
+								"zoomOut": {
+									"type": "string"
+								},
+								"fit": {
+									"type": "string"
+								},
+								"label": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								},
+								"retry": {
+									"type": "string"
+								},
+								"balloon": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"previousPage",
+								"nextPage",
+								"page",
+								"zoomIn",
+								"zoomOut",
+								"fit",
+								"label",
+								"failed",
+								"retry",
+								"balloon"
+							]
+						},
+						"print": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"open_one": {
+									"type": "string"
+								},
+								"open_zero": {
+									"type": "string"
+								},
+								"open_two": {
+									"type": "string"
+								},
+								"open_few": {
+									"type": "string"
+								},
+								"open_many": {
+									"type": "string"
+								},
+								"open_other": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "none"]
+						},
+						"history": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"revised": {
+									"type": "string"
+								},
+								"fileSet": {
+									"type": "string"
+								},
+								"found_one": {
+									"type": "string"
+								},
+								"found_zero": {
+									"type": "string"
+								},
+								"found_two": {
+									"type": "string"
+								},
+								"found_few": {
+									"type": "string"
+								},
+								"found_many": {
+									"type": "string"
+								},
+								"found_other": {
+									"type": "string"
+								},
+								"checked": {
+									"type": "string"
+								},
+								"merged": {
+									"type": "string"
+								},
+								"removed": {
+									"type": "string"
+								},
+								"renumbered": {
+									"type": "string"
+								},
+								"addedToPlan": {
+									"type": "string"
+								},
+								"planUndone": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"revised",
+								"fileSet",
+								"checked",
+								"merged",
+								"removed",
+								"renumbered",
+								"addedToPlan",
+								"planUndone"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"search",
+						"characteristics",
+						"revisions",
+						"revisionOf",
+						"older",
+						"openNewest",
+						"noPlans",
+						"noFile",
+						"chooseFile",
+						"fileHint",
+						"empty",
+						"emptyHint",
+						"emptyReader",
+						"now",
+						"was",
+						"unsure",
+						"takeOffNumber",
+						"keepNumber",
+						"keepOldNumber",
+						"dismissNumber",
+						"removeNumber",
+						"openBalloon",
+						"formLabel",
+						"calloutExample",
+						"dismissAll",
+						"merge",
+						"toleranceHint",
+						"problems",
+						"fields",
+						"feature",
+						"change",
+						"source",
+						"tolerance",
+						"filter",
+						"list",
+						"new",
+						"revise",
+						"details",
+						"actions",
+						"tools",
+						"read",
+						"toast",
+						"plan",
+						"deleteDescription",
+						"deleteRevision",
+						"fromItem",
+						"reading",
+						"sheet",
+						"print",
+						"history"
+					]
 				}
 			},
 			"required": [
@@ -123747,7 +128116,8 @@
 				"scorecard",
 				"publicScar",
 				"spc",
-				"calibrationImpact"
+				"calibrationImpact",
+				"drawings"
 			]
 		},
 		"pdf": {
@@ -125686,6 +130056,15 @@
 								},
 								"part_number_ambiguous_other": {
 									"type": "string"
+								},
+								"operation_unknown": {
+									"type": "string"
+								},
+								"method_refused": {
+									"type": "string"
+								},
+								"warning_on_page": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -125788,8 +130167,14 @@
 								"too_deep",
 								"holds_items",
 								"asset_has_work_center",
-								"item_number_unknown"
+								"item_number_unknown",
+								"operation_unknown",
+								"method_refused",
+								"warning_on_page"
 							]
+						},
+						"template": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -125810,7 +130195,8 @@
 						"gauges",
 						"failureModes",
 						"cell",
-						"reasons"
+						"reasons",
+						"template"
 					]
 				}
 			},
@@ -128222,6 +132608,34 @@
 						"removeDescription",
 						"removeAction"
 					]
+				},
+				"import": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"action": {
+							"type": "string"
+						},
+						"linesTitle": {
+							"type": "string"
+						},
+						"linesDescription": {
+							"type": "string"
+						},
+						"operationsTitle": {
+							"type": "string"
+						},
+						"operationsDescription": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"action",
+						"linesTitle",
+						"linesDescription",
+						"operationsTitle",
+						"operationsDescription"
+					]
 				}
 			},
 			"required": [
@@ -128248,7 +132662,8 @@
 				"rollup",
 				"summary",
 				"runTimeUnit",
-				"reworks"
+				"reworks",
+				"import"
 			]
 		},
 		"items": {
@@ -128546,6 +132961,9 @@
 						},
 						"picture": {
 							"type": "string"
+						},
+						"weightKg": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -128562,7 +132980,8 @@
 						"status",
 						"externalRef",
 						"externalUrl",
-						"picture"
+						"picture",
+						"weightKg"
 					]
 				},
 				"list": {
@@ -129209,6 +133628,9 @@
 						},
 						"fewerDetails": {
 							"type": "string"
+						},
+						"weightInvalid": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -129240,7 +133662,8 @@
 						"activeWithChange",
 						"addDescription",
 						"allDetails",
-						"fewerDetails"
+						"fewerDetails",
+						"weightInvalid"
 					]
 				},
 				"views": {
@@ -129273,6 +133696,9 @@
 						},
 						"stock": {
 							"type": "string"
+						},
+						"model": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -129284,7 +133710,8 @@
 						"files",
 						"history",
 						"cost",
-						"stock"
+						"stock",
+						"model"
 					]
 				},
 				"revisions": {
@@ -129774,6 +134201,365 @@
 						}
 					},
 					"required": ["label", "description"]
+				},
+				"model3d": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"materials": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"steel": {
+									"type": "string"
+								},
+								"stainless": {
+									"type": "string"
+								},
+								"castIron": {
+									"type": "string"
+								},
+								"aluminium": {
+									"type": "string"
+								},
+								"brass": {
+									"type": "string"
+								},
+								"copper": {
+									"type": "string"
+								},
+								"titanium": {
+									"type": "string"
+								},
+								"nylon": {
+									"type": "string"
+								},
+								"abs": {
+									"type": "string"
+								},
+								"acetal": {
+									"type": "string"
+								},
+								"other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"steel",
+								"stainless",
+								"castIron",
+								"aluminium",
+								"brass",
+								"copper",
+								"titanium",
+								"nylon",
+								"abs",
+								"acetal",
+								"other"
+							]
+						},
+						"weight": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"noVolume": {
+									"type": "string"
+								},
+								"material": {
+									"type": "string"
+								},
+								"density": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"saveValue": {
+									"type": "string"
+								},
+								"value": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								},
+								"current": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"noVolume",
+								"material",
+								"density",
+								"save",
+								"saveValue",
+								"value",
+								"none",
+								"current"
+							]
+						},
+						"dimensions": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"descriptionInspect": {
+									"type": "string"
+								},
+								"kinds": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"dimension": {
+											"type": "string"
+										},
+										"tolerance": {
+											"type": "string"
+										},
+										"datum": {
+											"type": "string"
+										},
+										"note": {
+											"type": "string"
+										}
+									},
+									"required": ["dimension", "tolerance", "datum", "note"]
+								},
+								"draw": {
+									"type": "string"
+								},
+								"drawFailed": {
+									"type": "string"
+								},
+								"drawings": {
+									"type": "string"
+								},
+								"all": {
+									"type": "string"
+								},
+								"all_zero": {
+									"type": "string"
+								},
+								"all_one": {
+									"type": "string"
+								},
+								"all_two": {
+									"type": "string"
+								},
+								"all_few": {
+									"type": "string"
+								},
+								"all_many": {
+									"type": "string"
+								},
+								"all_other": {
+									"type": "string"
+								},
+								"fewer": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"descriptionInspect",
+								"kinds",
+								"draw",
+								"drawFailed",
+								"drawings",
+								"fewer"
+							]
+						},
+						"bom": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"start": {
+									"type": "string"
+								},
+								"levels": {
+									"type": "string"
+								},
+								"levelsTop": {
+									"type": "string"
+								},
+								"levelsParts": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"truncated": {
+									"type": "string"
+								},
+								"save_one": {
+									"type": "string"
+								},
+								"save_zero": {
+									"type": "string"
+								},
+								"save_two": {
+									"type": "string"
+								},
+								"save_few": {
+									"type": "string"
+								},
+								"save_many": {
+									"type": "string"
+								},
+								"save_other": {
+									"type": "string"
+								},
+								"draftHint": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"saved_zero": {
+									"type": "string"
+								},
+								"saved_one": {
+									"type": "string"
+								},
+								"saved_two": {
+									"type": "string"
+								},
+								"saved_few": {
+									"type": "string"
+								},
+								"saved_many": {
+									"type": "string"
+								},
+								"saved_other": {
+									"type": "string"
+								},
+								"use": {
+									"type": "string"
+								},
+								"quantity": {
+									"type": "string"
+								},
+								"assembly": {
+									"type": "string"
+								},
+								"newItem": {
+									"type": "string"
+								},
+								"makeNew": {
+									"type": "string"
+								},
+								"chooseItem": {
+									"type": "string"
+								},
+								"itemOf": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"start",
+								"levels",
+								"levelsTop",
+								"levelsParts",
+								"empty",
+								"truncated",
+								"draftHint",
+								"use",
+								"quantity",
+								"assembly",
+								"newItem",
+								"makeNew",
+								"chooseItem",
+								"itemOf"
+							]
+						},
+						"compare": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"with": {
+									"type": "string"
+								},
+								"choose": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"added": {
+									"type": "string"
+								},
+								"removed": {
+									"type": "string"
+								},
+								"changed": {
+									"type": "string"
+								},
+								"moved": {
+									"type": "string"
+								},
+								"movedBy": {
+									"type": "string"
+								},
+								"same": {
+									"type": "string"
+								},
+								"summary": {
+									"type": "string"
+								},
+								"unnamed": {
+									"type": "string"
+								},
+								"noModel": {
+									"type": "string"
+								},
+								"failed": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"with",
+								"choose",
+								"description",
+								"added",
+								"removed",
+								"changed",
+								"moved",
+								"movedBy",
+								"same",
+								"summary",
+								"unnamed",
+								"noModel",
+								"failed"
+							]
+						}
+					},
+					"required": ["materials", "weight", "dimensions", "bom", "compare"]
 				}
 			},
 			"required": [
@@ -129810,7 +134596,8 @@
 				"picker",
 				"task",
 				"boms",
-				"webhookFamily"
+				"webhookFamily",
+				"model3d"
 			]
 		},
 		"workspaceBackup": {
@@ -132872,6 +137659,81 @@
 						},
 						"modelFailed": {
 							"type": "string"
+						},
+						"modelNoWebgl": {
+							"type": "string"
+						},
+						"onlyThisPart": {
+							"type": "string"
+						},
+						"searchParts": {
+							"type": "string"
+						},
+						"noPartFound": {
+							"type": "string"
+						},
+						"morePartsHidden": {
+							"type": "string"
+						},
+						"morePartsHidden_zero": {
+							"type": "string"
+						},
+						"morePartsHidden_one": {
+							"type": "string"
+						},
+						"morePartsHidden_two": {
+							"type": "string"
+						},
+						"morePartsHidden_few": {
+							"type": "string"
+						},
+						"morePartsHidden_many": {
+							"type": "string"
+						},
+						"morePartsHidden_other": {
+							"type": "string"
+						},
+						"foldPart": {
+							"type": "string"
+						},
+						"closeParts": {
+							"type": "string"
+						},
+						"selectedPart": {
+							"type": "string"
+						},
+						"section": {
+							"type": "string"
+						},
+						"sectionAxis": {
+							"type": "string"
+						},
+						"sectionPosition": {
+							"type": "string"
+						},
+						"sectionFlip": {
+							"type": "string"
+						},
+						"measure": {
+							"type": "string"
+						},
+						"measureFirst": {
+							"type": "string"
+						},
+						"measureSecond": {
+							"type": "string"
+						},
+						"measureClear": {
+							"type": "string"
+						},
+						"explode": {
+							"type": "string"
+						},
+						"explodeAmount": {
+							"type": "string"
+						},
+						"closeTool": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -132895,7 +137757,25 @@
 						"modelActivate",
 						"modelRotate",
 						"modelKeys",
-						"modelFailed"
+						"modelFailed",
+						"modelNoWebgl",
+						"onlyThisPart",
+						"searchParts",
+						"noPartFound",
+						"foldPart",
+						"closeParts",
+						"selectedPart",
+						"section",
+						"sectionAxis",
+						"sectionPosition",
+						"sectionFlip",
+						"measure",
+						"measureFirst",
+						"measureSecond",
+						"measureClear",
+						"explode",
+						"explodeAmount",
+						"closeTool"
 					]
 				},
 				"library": {
@@ -153614,6 +158494,9 @@
 										},
 										"required": {
 											"type": "string"
+										},
+										"model": {
+											"type": "string"
 										}
 									},
 									"required": [
@@ -153622,7 +158505,8 @@
 										"media",
 										"video",
 										"check",
-										"required"
+										"required",
+										"model"
 									]
 								}
 							},
@@ -154280,6 +159164,244 @@
 								}
 							},
 							"required": ["finishedOnOrder", "finishedEarlyOnOrder"]
+						},
+						"model": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"menu": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"remove": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"removed": {
+									"type": "string"
+								},
+								"loading": {
+									"type": "string"
+								},
+								"noModel": {
+									"type": "string"
+								},
+								"file": {
+									"type": "string"
+								},
+								"useItem": {
+									"type": "string"
+								},
+								"upload": {
+									"type": "string"
+								},
+								"notModel": {
+									"type": "string"
+								},
+								"stepTab": {
+									"type": "string"
+								},
+								"partsTab": {
+									"type": "string"
+								},
+								"camera": {
+									"type": "string"
+								},
+								"cameraSaved": {
+									"type": "string"
+								},
+								"cameraFree": {
+									"type": "string"
+								},
+								"keepView": {
+									"type": "string"
+								},
+								"clearView": {
+									"type": "string"
+								},
+								"move": {
+									"type": "string"
+								},
+								"moveHelp": {
+									"type": "string"
+								},
+								"direction": {
+									"type": "string"
+								},
+								"noMove": {
+									"type": "string"
+								},
+								"fromAxis": {
+									"type": "string"
+								},
+								"custom": {
+									"type": "string"
+								},
+								"distance": {
+									"type": "string"
+								},
+								"suggest": {
+									"type": "string"
+								},
+								"play": {
+									"type": "string"
+								},
+								"pickFirst": {
+									"type": "string"
+								},
+								"suggestBoxes": {
+									"type": "string"
+								},
+								"suggestChecked": {
+									"type": "string"
+								},
+								"suggestBlocked": {
+									"type": "string"
+								},
+								"parts": {
+									"type": "string"
+								},
+								"partsHelp": {
+									"type": "string"
+								},
+								"partsEmpty": {
+									"type": "string"
+								},
+								"fromOrder": {
+									"type": "string"
+								},
+								"stateStep": {
+									"type": "string"
+								},
+								"stateGhosted": {
+									"type": "string"
+								},
+								"stateHidden": {
+									"type": "string"
+								},
+								"stateNormal": {
+									"type": "string"
+								},
+								"unusedParts": {
+									"type": "string"
+								},
+								"allPartsUsed": {
+									"type": "string"
+								},
+								"bomLines": {
+									"type": "string"
+								},
+								"noItem": {
+									"type": "string"
+								},
+								"noBom": {
+									"type": "string"
+								},
+								"inSteps": {
+									"type": "string"
+								},
+								"inNoStep": {
+									"type": "string"
+								},
+								"stillName": {
+									"type": "string"
+								},
+								"still": {
+									"type": "string"
+								},
+								"label": {
+									"type": "string"
+								},
+								"unavailable": {
+									"type": "string"
+								},
+								"replay": {
+									"type": "string"
+								},
+								"resetView": {
+									"type": "string"
+								},
+								"summary_one": {
+									"type": "string"
+								},
+								"summary_zero": {
+									"type": "string"
+								},
+								"summary_two": {
+									"type": "string"
+								},
+								"summary_few": {
+									"type": "string"
+								},
+								"summary_many": {
+									"type": "string"
+								},
+								"summary_other": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"menu",
+								"title",
+								"save",
+								"remove",
+								"saved",
+								"removed",
+								"loading",
+								"noModel",
+								"file",
+								"useItem",
+								"upload",
+								"notModel",
+								"stepTab",
+								"partsTab",
+								"camera",
+								"cameraSaved",
+								"cameraFree",
+								"keepView",
+								"clearView",
+								"move",
+								"moveHelp",
+								"direction",
+								"noMove",
+								"fromAxis",
+								"custom",
+								"distance",
+								"suggest",
+								"play",
+								"pickFirst",
+								"suggestBoxes",
+								"suggestChecked",
+								"suggestBlocked",
+								"parts",
+								"partsHelp",
+								"partsEmpty",
+								"fromOrder",
+								"stateStep",
+								"stateGhosted",
+								"stateHidden",
+								"stateNormal",
+								"unusedParts",
+								"allPartsUsed",
+								"bomLines",
+								"noItem",
+								"noBom",
+								"inSteps",
+								"inNoStep",
+								"stillName",
+								"still",
+								"label",
+								"unavailable",
+								"replay",
+								"resetView"
+							]
 						}
 					},
 					"required": [
@@ -154330,7 +159452,8 @@
 						"webhookFamily",
 						"fileLibrary",
 						"download",
-						"history"
+						"history",
+						"model"
 					]
 				},
 				"floor": {
@@ -161431,6 +166554,22 @@
 						},
 						"typeCustomers": {
 							"type": "string"
+						},
+						"import": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"action": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								}
+							},
+							"required": ["action", "title", "description"]
 						}
 					},
 					"required": [
@@ -161476,7 +166615,8 @@
 						"breaks",
 						"item",
 						"audit",
-						"typeCustomers"
+						"typeCustomers",
+						"import"
 					]
 				},
 				"rules": {
@@ -176484,6 +181624,19 @@
 								}
 							},
 							"required": ["name", "description"]
+						},
+						"finance": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								}
+							},
+							"required": ["name", "description"]
 						}
 					},
 					"required": [
@@ -176496,7 +181649,8 @@
 						"sales",
 						"technician",
 						"quality_inspector",
-						"plant_manager"
+						"plant_manager",
+						"finance"
 					]
 				},
 				"matrix": {
@@ -178600,6 +183754,16 @@
 								}
 							},
 							"required": ["tab"]
+						},
+						"readDocument": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"page": {
+									"type": "string"
+								}
+							},
+							"required": ["page"]
 						}
 					},
 					"required": [
@@ -178780,7 +183944,8 @@
 						"qualityFmea",
 						"qualitySuppliers",
 						"qualityScar",
-						"qualitySpc"
+						"qualitySpc",
+						"readDocument"
 					]
 				}
 			},
@@ -182848,6 +188013,12 @@
 						},
 						"passMarkHint": {
 							"type": "string"
+						},
+						"retrain": {
+							"type": "string"
+						},
+						"retrainHint": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -182866,7 +188037,9 @@
 						"dueOn",
 						"note",
 						"completedOn",
-						"passMarkHint"
+						"passMarkHint",
+						"retrain",
+						"retrainHint"
 					]
 				},
 				"pages": {
@@ -182914,6 +188087,9 @@
 						},
 						"unavailableHint": {
 							"type": "string"
+						},
+						"controlled": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -182930,7 +188106,8 @@
 						"restrictedHint",
 						"addHint",
 						"unavailable",
-						"unavailableHint"
+						"unavailableHint",
+						"controlled"
 					]
 				},
 				"quiz": {

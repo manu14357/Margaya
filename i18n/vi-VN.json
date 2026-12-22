@@ -9982,6 +9982,10 @@
 					"aiData": {
 						"question": "Tôi có thể dùng mô hình AI nào, và dữ liệu của tôi đi đâu?",
 						"answer": "Dùng Claude, hoặc bất kỳ mô hình tương thích OpenAI nào bạn tự chạy, như Ollama hay vLLM. Ở chế độ chỉ cục bộ, không có gì rời khỏi mạng của bạn. Margaya chỉ gửi những gì người hỏi vốn đã xem được, không lưu prompt hay câu trả lời trừ khi bạn bật lịch sử trên máy chủ, và ghi lại số lượt sử dụng để tính ngân sách."
+					},
+					"manufacturing": {
+						"question": "Tôi có thể vận hành một nhà máy bằng Margaya không?",
+						"answer": "Có. Một không gian làm việc có thể bật từng ứng dụng cho mặt hàng, tồn kho, mua hàng, sản xuất, chất lượng, bảo trì, bán hàng và dịch vụ. Tất cả dùng chung công việc, trang, đăng nhập và quyền. Nhóm không sản xuất gì sẽ không bao giờ thấy chúng."
 					}
 				},
 				"title": "Câu hỏi, trả lời thẳng thắn"
@@ -10026,6 +10030,14 @@
 					"live": {
 						"title": "Màn hình xưởng trực tiếp",
 						"body": "Bảng, bảng điều khiển và màn hình treo tường thay đổi ngay khi có người báo cáo công việc hoặc một máy dừng lại."
+					},
+					"models": {
+						"title": "Mô hình 3D",
+						"body": "Mở tệp STEP và các tệp CAD khác trên trình duyệt, kiểm tra khối lượng và kích thước, rồi lập định mức vật tư từ các chi tiết."
+					},
+					"ai": {
+						"title": "AI tùy chọn",
+						"body": "Tắt cho đến khi bạn bật cho một ứng dụng. AI soạn nháp từ tài liệu và kế hoạch của bạn, và mọi thay đổi đều do một người phê duyệt."
 					},
 					"server": {
 						"title": "Trên máy chủ của riêng bạn",
@@ -10089,7 +10101,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "Xem những gì có sẵn"
 			},
 			"hero": {
 				"title": "Lên kế hoạch công việc.",
@@ -10175,6 +10188,10 @@
 						"description": "Docker, Helm và cơ sở dữ liệu do bạn kiểm soát",
 						"title": "Tự lưu trữ"
 					},
+					"manufacturing": {
+						"title": "Sản xuất",
+						"description": "Tồn kho, sản xuất, chất lượng, máy móc và bán hàng"
+					},
 					"views": {
 						"description": "Bảng, danh sách, bảng tính, lịch và Gantt",
 						"title": "Chế độ xem"
@@ -10189,7 +10206,7 @@
 				"openMenu": "Mở menu",
 				"signIn": "Đăng nhập",
 				"explore": "Khám phá",
-				"featuresIntro": "Sáu chuyến tham quan ngắn về Margaya. Mỗi chuyến đều có bản demo trực tiếp mà bạn có thể tự điều khiển.",
+				"featuresIntro": "Bảy chuyến tham quan ngắn về Margaya. Mỗi chuyến có một bản demo trực tiếp để bạn tự thao tác.",
 				"newTab": "(mở trong thẻ mới)",
 				"download": "Tải xuống"
 			},
@@ -10470,6 +10487,59 @@
 					}
 				},
 				"title": "Tự vận hành, giữ trọn mọi thứ."
+			},
+			"manufacturing": {
+				"metaTitle": "Sản xuất: sản xuất, tồn kho, chất lượng và bảo trì",
+				"metaDescription": "Lập kế hoạch sản xuất, điều hành xưởng, theo dõi tồn kho và lô, quản lý chất lượng và máy móc, đồng thời bán và bảo hành những gì bạn làm ra. Mã nguồn mở, tự lưu trữ, mọi ứng dụng đều tùy chọn.",
+				"eyebrow": "Sản xuất",
+				"title": "Từ đơn hàng đầu tiên đến chi tiết hoàn chỉnh.",
+				"description": "Bật các ứng dụng nhà máy bạn cần và để tắt phần còn lại. Chúng làm việc trên cùng mặt hàng, lô và đơn hàng, nên không ai phải nhập lại thứ gì hai lần.",
+				"sections": {
+					"floor": {
+						"title": "Xưởng sản xuất tự báo cáo",
+						"body": "Công nhân bắt đầu một công việc, làm theo các bước và báo cáo số chi tiết đạt và phế phẩm trên điện thoại, máy tính bảng hoặc màn hình dùng chung. Tồn kho, lịch trình và mọi màn hình đang mở cập nhật ngay lập tức."
+					},
+					"plan": {
+						"title": "Lập kế hoạch bằng số liệu thật",
+						"body": "Mặt hàng mang theo linh kiện, công đoạn và bản sửa đổi của chúng. Hoạch định xem xét nhu cầu, tồn kho và thời gian giao hàng, cho biết cần sản xuất và mua gì, còn lịch trình xếp công việc vào số giờ mà mỗi trung tâm sản xuất thực sự có."
+					},
+					"trace": {
+						"title": "Truy xuất mọi lô và số sê-ri",
+						"body": "Quét để nhập kho, chuyển, kiểm đếm và xuất hàng. Từ bất kỳ lô nào, bạn có thể truy ngược về lần giao hàng của nhà cung cấp hoặc truy xuôi đến từng khách hàng đã nhận lô đó."
+					},
+					"quality": {
+						"title": "Chất lượng là một phần của công việc",
+						"body": "Kế hoạch kiểm tra yêu cầu đo đạc ở đúng bước. Khi có sự cố, vật tư liên quan bị giữ lại cho đến khi có người quyết định, và nguyên nhân, hành động, chữ ký đều được lưu cùng hồ sơ."
+					},
+					"machines": {
+						"title": "Máy móc luôn hoạt động",
+						"body": "Lập kế hoạch bảo trì phòng ngừa theo ngày, theo giờ chạy hoặc theo chỉ số đồng hồ. Khi một máy dừng, lệnh sửa chữa được mở và lịch trình cho thấy những gì bị ảnh hưởng."
+					},
+					"business": {
+						"title": "Mua hàng, bán hàng và chi phí",
+						"body": "Báo giá dựa trên chi phí thực của chi tiết, nhận đơn, mua những gì còn thiếu, giao hàng, xuất hóa đơn và bảo hành về sau. Giá và chi phí chỉ hiển thị với người được phép xem."
+					},
+					"people": {
+						"title": "Kỹ năng, đào tạo và tài liệu được kiểm soát",
+						"body": "Gán cho mỗi bước các kỹ năng cần thiết, đào tạo mọi người bằng khóa học và bài kiểm tra, và bảo đảm ai cũng làm việc theo bản sửa đổi đã được phê duyệt của tài liệu."
+					},
+					"models": {
+						"title": "Mô hình 3D ngay trên trình duyệt",
+						"body": "Mở tệp STEP và các tệp CAD khác trên trình duyệt để xem cây chi tiết, khối lượng và kích thước. Lập bản nháp định mức vật tư từ các chi tiết và hiển thị các bước hướng dẫn công việc ngay trên mô hình. Phần việc nặng do một dịch vụ hình học riêng trên máy chủ của chính bạn đảm nhận."
+					},
+					"ai": {
+						"title": "AI soạn nháp, con người quyết định",
+						"body": "AI tắt theo mặc định và bạn bật riêng cho từng ứng dụng. AI đọc các tài liệu như hóa đơn nhà cung cấp và chứng chỉ thành bản nháp để bạn kiểm tra, giải thích đơn hàng trễ và kế hoạch dựa trên chính số liệu lập kế hoạch của Margaya, đồng thời soạn nháp báo cáo không phù hợp, bàn giao ca và câu hỏi trắc nghiệm. Mọi thay đổi đều do một người phê duyệt và có thể hoàn tác."
+					},
+					"optional": {
+						"title": "Từng ứng dụng một",
+						"body": "Bắt đầu với tồn kho hoặc bảo trì, rồi thêm ứng dụng tiếp theo khi bạn sẵn sàng. Nhập mặt hàng, khách hàng và tồn kho từ tệp CSV, và dùng thử mọi thứ trong một nhà máy mẫu trước."
+					}
+				},
+				"cta": {
+					"title": "Dùng thử với một nhà máy mẫu.",
+					"description": "Tạo một không gian làm việc sản xuất, điền dữ liệu mẫu và xem qua trước khi thêm dữ liệu của riêng bạn."
+				}
 			},
 			"views": {
 				"cta": {
@@ -11274,7 +11344,8 @@
 			"needed": "Cần",
 			"coming": "Sắp về",
 			"plannedOrders": "Lệnh kế hoạch",
-			"none": "Không có gì trong tuần này"
+			"none": "Không có gì trong tuần này",
+			"draft": "Bản nháp"
 		},
 		"forecast": {
 			"add": "Thêm mặt hàng",
@@ -14047,7 +14118,8 @@
 				"redis": "Redis",
 				"storage": "Lưu trữ tệp",
 				"email": "Dịch vụ email",
-				"ai": "Nhà cung cấp AI"
+				"ai": "Nhà cung cấp AI",
+				"geometry": "Dịch vụ hình học 3D"
 			},
 			"codes": {
 				"ok": "Đang phản hồi.",
@@ -14069,7 +14141,8 @@
 				"smtpAuth": "Máy chủ thư đã từ chối tên người dùng hoặc mật khẩu.",
 				"smtpConnection": "Không thể kết nối tới máy chủ thư.",
 				"smtpTls": "Kết nối bảo mật tới máy chủ thư thất bại.",
-				"smtpUnknown": "Kiểm tra máy chủ thư thất bại. Chi tiết có trong nhật ký máy chủ."
+				"smtpUnknown": "Kiểm tra máy chủ thư thất bại. Chi tiết có trong nhật ký máy chủ.",
+				"geometryNotConfigured": "Chưa thiết lập. Tệp 3D vẫn hiển thị khi không có dịch vụ này; khi có, nó bổ sung danh sách linh kiện, khối lượng và kích thước."
 			},
 			"activity": {
 				"title": "Hàng đợi và kết nối",
@@ -14084,7 +14157,9 @@
 				"metricsOff": "tắt",
 				"metricsToken": "bật, tại /api/metrics với token",
 				"metricsPort": "bật, tại /metrics trên cổng {{port}}",
-				"metricsNoEndpoint": "bật, nhưng chưa đặt token hay cổng"
+				"metricsNoEndpoint": "bật, nhưng chưa đặt token hay cổng",
+				"geometryPending": "Tệp 3D đang chờ",
+				"geometryBytes": "Dữ liệu 3D đã lưu"
 			},
 			"jobs": {
 				"title": "Tác vụ nền",
@@ -15172,7 +15247,10 @@
 				"recent": "Tuần này có gì thay đổi?",
 				"summarize": "Tóm tắt dự án này",
 				"chart": "Hiển thị công việc theo trạng thái dưới dạng biểu đồ",
-				"cycleBlockers": "Điều gì đang chặn chu kỳ hiện tại?"
+				"cycleBlockers": "Điều gì đang chặn chu kỳ hiện tại?",
+				"lateOrders": "Những đơn hàng nào đang trễ, và vì sao?",
+				"canBuild": "Hôm nay chúng ta có thể sản xuất gì?",
+				"runsOut": "Thứ gì sẽ hết vào tuần sau?"
 			},
 			"history": {
 				"title": "Lịch sử",
@@ -15221,7 +15299,7 @@
 			"removeChip": "Xóa {{name}}",
 			"contextChips": "Ngữ cảnh cho câu hỏi này",
 			"contextPicker": "Thêm ngữ cảnh",
-			"contextHint": "Nhập để tìm công việc, trang, dự án, chu kỳ, mô-đun, người dùng hoặc tác tử",
+			"contextHint": "Nhập để tìm công việc, trang, dự án, chu kỳ, mô-đun, bản ghi, người dùng hoặc tác tử",
 			"contextEmpty": "Không tìm thấy gì",
 			"contextSearching": "Đang tìm…",
 			"commandMenu": "Lệnh",
@@ -15233,7 +15311,8 @@
 				"cycle": "Chu kỳ",
 				"module": "Mô-đun",
 				"user": "Người dùng",
-				"agent": "Tác tử"
+				"agent": "Tác tử",
+				"record": "Bản ghi"
 			},
 			"modes": {
 				"label": "Chế độ",
@@ -15520,7 +15599,24 @@
 			"my_brief": "Bản tóm lược của tôi",
 			"embedding": "Lập chỉ mục tìm kiếm",
 			"coding_handoff": "Bản giao việc cho tác tử lập trình",
-			"whiteboard": "AI cho bảng trắng"
+			"whiteboard": "AI cho bảng trắng",
+			"document_extract": "Đọc tài liệu",
+			"drawing_read": "Đọc bản vẽ",
+			"planning_assist": "Hỗ trợ hoạch định",
+			"sales_assist": "Hỗ trợ bán hàng",
+			"purchasing_assist": "Hỗ trợ mua hàng",
+			"production_assist": "Hỗ trợ sản xuất",
+			"quality_assist": "Hỗ trợ chất lượng",
+			"maintenance_assist": "Hỗ trợ bảo trì",
+			"service_assist": "Hỗ trợ dịch vụ",
+			"people_assist": "Hỗ trợ nhân sự",
+			"training_assist": "Hỗ trợ đào tạo",
+			"import_assist": "Hỗ trợ nhập dữ liệu",
+			"page_help": "Trợ giúp trang",
+			"build_chat": "Xây dựng với AI trong trò chuyện",
+			"nl_filter": "Bộ lọc bằng lời thường",
+			"inbox_digest": "Tóm tắt hộp thư đến",
+			"speech": "Chuyển giọng nói thành văn bản"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -15576,7 +15672,9 @@
 			"feedbackOverall": "{{percent}}% tích cực trên {{total}} lượt đánh giá",
 			"feedbackUp": "Thích",
 			"feedbackDown": "Không thích",
-			"feedbackRate": "Tích cực"
+			"feedbackRate": "Tích cực",
+			"byApp": "Theo mô-đun",
+			"noApp": "Ngoài các mô-đun"
 		},
 		"instance": {
 			"title": "AI",
@@ -15749,7 +15847,9 @@
 			"storeConversationsHint": "Cuộc trò chuyện của mỗi người được lưu trong không gian làm việc để họ mở lại trên mọi thiết bị. Khi tắt: chúng chỉ nằm trên từng thiết bị.",
 			"allowAutopilot": "Cho phép Tự động lái",
 			"allowAutopilotHint": "Chế độ Xây dựng có thể áp dụng thay đổi mà không cần xác nhận. Mọi thay đổi vẫn được ghi lại và có thể hoàn tác.",
-			"storesPrompts": "Đang lưu prompt"
+			"storesPrompts": "Đang lưu prompt",
+			"appsTitle": "AI trong các mô-đun",
+			"appsDescription": "Chọn nơi AI được phép hỗ trợ. Khi một mô-đun bị tắt ở đây, các nút AI của nó bị ẩn và AI không còn đọc bản ghi của nó nữa."
 		},
 		"governance": {
 			"navLabel": "Quản trị AI",
@@ -15904,7 +16004,15 @@
 				"ask_person": "Đặt câu hỏi",
 				"web_search": "Tìm kiếm web",
 				"connector": "Dịch vụ bên ngoài: {{tool}}",
-				"update_page": "Sửa trang"
+				"update_page": "Sửa trang",
+				"find_records": "Tìm bản ghi",
+				"read_record": "Đọc bản ghi",
+				"ask_planning": "Hỏi phần hoạch định",
+				"draft_record": "Soạn thảo bản ghi",
+				"edit_record": "Sửa bản ghi",
+				"add_record_lines": "Thêm dòng",
+				"comment_on_record": "Bình luận về bản ghi",
+				"link_record_to_task": "Liên kết bản ghi với công việc"
 			},
 			"runErrors": {
 				"AGENT_GONE": "Tác tử đã bị xóa.",
@@ -15960,9 +16068,47 @@
 					"cycle": "Chu kỳ",
 					"modulesAdded": "Đã thêm vào mô-đun",
 					"modulesRemoved": "Đã xóa khỏi mô-đun",
-					"customField": "Trường tùy chỉnh {{field}}"
+					"customField": "Trường tùy chỉnh {{field}}",
+					"draft": "Bản nháp mới",
+					"item": "Mặt hàng",
+					"quantity": "Số lượng",
+					"startDate": "Ngày bắt đầu",
+					"requiredDate": "Cần trước ngày",
+					"promisedDate": "Ngày đã hứa",
+					"expiresOn": "Có hiệu lực đến",
+					"plannedStart": "Bắt đầu theo kế hoạch",
+					"plannedEnd": "Kết thúc theo kế hoạch",
+					"reference": "Tham chiếu",
+					"notes": "Ghi chú",
+					"owner": "Người phụ trách",
+					"supplier": "Nhà cung cấp",
+					"customer": "Khách hàng",
+					"workCenter": "Trung tâm sản xuất",
+					"severity": "Mức độ nghiêm trọng",
+					"source": "Nguồn",
+					"line": "Dòng {{number}}",
+					"linkedTask": "Công việc liên kết",
+					"otherField": "Trường {{field}}"
 				},
-				"undoPageError": "Không thể hoàn tác chỉnh sửa này. Trang đã thay đổi kể từ đó; hãy khôi phục một phiên bản trước từ lịch sử của trang."
+				"undoPageError": "Không thể hoàn tác chỉnh sửa này. Trang đã thay đổi kể từ đó; hãy khôi phục một phiên bản trước từ lịch sử của trang.",
+				"openRecord": "Mở bản ghi",
+				"records": {
+					"work_order": "Lệnh sản xuất",
+					"purchase_order": "Đơn mua hàng",
+					"sales_order": "Đơn bán hàng",
+					"sales_quote": "Báo giá",
+					"quality_issue": "Vấn đề chất lượng",
+					"maintenance_order": "Lệnh bảo trì",
+					"service_job": "Phiếu dịch vụ"
+				},
+				"values": {
+					"minor": "Nhỏ",
+					"major": "Lớn",
+					"critical": "Nghiêm trọng",
+					"internal": "Nội bộ",
+					"supplier": "Nhà cung cấp",
+					"customer": "Khách hàng"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} cần bạn phê duyệt",
@@ -16178,6 +16324,22 @@
 					"schedule": "Lịch",
 					"automation": "Tự động hóa",
 					"intake": "Tiếp nhận"
+				},
+				"planner": {
+					"name": "Người lập kế hoạch sản xuất",
+					"description": "Mỗi sáng kiểm tra đơn hàng trễ, thiếu hụt và các hành động hoạch định, rồi soạn thảo lệnh sản xuất để bạn chấp nhận."
+				},
+				"buyer": {
+					"name": "Người mua hàng",
+					"description": "Liệt kê các lần giao hàng trễ và linh kiện sắp hết, rồi soạn thảo đơn mua hàng để bạn chấp nhận."
+				},
+				"qualityEngineer": {
+					"name": "Kỹ sư chất lượng",
+					"description": "Mỗi tuần xem xét các vấn đề chất lượng đang mở và các lần kiểm tra bị loại, rồi soạn thảo một vấn đề từ những gì bạn báo cáo."
+				},
+				"maintenancePlanner": {
+					"name": "Người lập kế hoạch bảo trì",
+					"description": "Liệt kê các máy đang dừng và việc bảo trì quá hạn, rồi soạn thảo lệnh bảo trì để bạn chấp nhận."
 				}
 			},
 			"intakeTrigger": {
@@ -16395,6 +16557,584 @@
 			"loadError": "Không thể tải các ghi chú.",
 			"adminsOnly": "Chỉ quản trị viên AI mới có thể thêm ghi chú ở đây.",
 			"noAccess": "Bạn cần có quyền dùng AI trong không gian làm việc này."
+		},
+		"commercial": {
+			"explain": "Giải thích",
+			"writing": "Đang viết…",
+			"nothing": "Không có câu trả lời. Hãy thử lại.",
+			"checkNumbers": "Hãy kiểm tra các số này, chúng không có trong dữ liệu: {{numbers}}",
+			"use": "Dùng nội dung này",
+			"copy": "Sao chép",
+			"copied": "Đã sao chép",
+			"copyFailed": "Không sao chép được.",
+			"again": "Thử lại",
+			"stop": "Dừng",
+			"close": "Đóng",
+			"undo": "Hoàn tác",
+			"draftMessage": "Soạn thảo tin nhắn",
+			"draftScope": "Soạn thảo phạm vi công việc",
+			"draftLate": "Soạn thảo tin nhắn về các dòng bị trễ",
+			"compare": "So sánh bằng lời",
+			"review": {
+				"title": "Đánh giá nhà cung cấp",
+				"hint": "Bản tóm tắt về giao hàng, chất lượng và đơn hàng đang mở cho cuộc họp đánh giá. Không ai khác thấy nó trừ khi bạn sao chép.",
+				"write": "Viết bản tóm tắt"
+			},
+			"demand": {
+				"suggest": "Đề xuất nhu cầu dự kiến của {{item}}",
+				"title": "Nhu cầu đề xuất của {{item}}",
+				"description": "Được tính từ các đơn bán hàng trước đây đã giao từ {{site}}. Bảng chỉ thay đổi khi bạn dùng các số này.",
+				"take": "Dùng các số này",
+				"taken": "Đã điền nhu cầu dự kiến của {{item}}",
+				"movingAverage_other": "Trung bình của {{count}} tuần gần nhất.",
+				"smoothing": "Trung bình trong đó các tuần gần đây có trọng số lớn hơn.",
+				"lastYear": "Cùng các tuần của năm ngoái.",
+				"error_other": "Phương pháp này sát thực tế nhất trong quá khứ: lệch {{error}} {{unit}} mỗi tuần trong {{count}} tuần gần nhất, với {{average}} {{unit}} bán ra mỗi tuần.",
+				"week": "Tuần",
+				"now": "Hiện tại",
+				"suggested": "Đề xuất",
+				"past": "Các tuần này đã qua. Hãy chuyển đến tuần này để nhận đề xuất.",
+				"tooLittle": "Lịch sử quá ít để đề xuất: số tuần kể từ lần bán đầu tiên: {{weeks}} trên {{needed}} cần có, số tuần có bán hàng: {{sales}} trên {{neededSales}} cần có."
+			},
+			"checklist": {
+				"title": "Trước khi gửi",
+				"hint": "Những gì báo giá này còn để ngỏ",
+				"there": "Đã có:",
+				"missing": "Còn thiếu:",
+				"lines": "Báo giá có các dòng",
+				"noLines": "Chưa báo giá gì",
+				"quantities": "Mọi dòng đều có số lượng",
+				"noQuantities_other": "{{count}} dòng chưa có số lượng",
+				"prices": "Mọi dòng đều có giá",
+				"noPrices_other": "{{count}} dòng chưa có giá",
+				"leadTimes": "Mọi dòng đều có thời gian giao hàng",
+				"noLeadTimes_other": "{{count}} dòng chưa có thời gian giao hàng",
+				"contact": "Người liên hệ có địa chỉ email",
+				"noContact": "Không có người liên hệ nào có địa chỉ email",
+				"shipTo": "Đã có địa chỉ giao hàng",
+				"noShipTo": "Chưa có địa chỉ giao hàng",
+				"reference": "Đã điền mã tham chiếu của khách hàng",
+				"noReference": "Chưa có mã tham chiếu của khách hàng",
+				"validUntil": "Báo giá vẫn còn hiệu lực",
+				"expired": "Đã quá ngày hết hiệu lực",
+				"terms": "Đã điền điều khoản",
+				"noTerms": "Chưa có điều khoản"
+			},
+			"request": {
+				"label": "Yêu cầu của khách hàng còn bỏ sót điều gì?",
+				"paste": "Dán yêu cầu của khách hàng vào đây",
+				"fromTask": "Đọc {{task}}, hoặc dán văn bản khác vào đây",
+				"check": "Kiểm tra yêu cầu",
+				"leftOut_other": "{{count}} điều mà yêu cầu chưa nêu",
+				"complete": "Yêu cầu đã bao quát mọi mục trong danh sách.",
+				"copy": "Sao chép dưới dạng câu hỏi",
+				"ask": "Để chuẩn bị báo giá, chúng tôi cần biết thêm:",
+				"topics": {
+					"quantity": "Cần bao nhiêu",
+					"material": "Vật liệu hoặc mác vật liệu",
+					"drawing": "Bản vẽ hoặc mô hình, kèm bản sửa đổi",
+					"dimensions": "Kích thước và dung sai",
+					"finish": "Bề mặt, lớp phủ hoặc màu sắc",
+					"deliveryDate": "Khi nào cần",
+					"deliveryPlace": "Giao đến đâu và theo điều kiện nào",
+					"certificates": "Chứng chỉ hoặc báo cáo kiểm tra",
+					"packaging": "Đóng gói và ghi nhãn",
+					"repeatOrders": "Một đơn hàng hay các đơn hàng lặp lại"
+				}
+			},
+			"similar": {
+				"title": "Báo giá tương tự",
+				"hint": "Các báo giá trước đây cho công việc giống hoặc tương tự, và kết quả của chúng",
+				"none": "Không có báo giá trước đây nào giống báo giá này.",
+				"sameItem": "Cùng mặt hàng",
+				"samePart": "Cùng mã chi tiết của khách hàng",
+				"sameWords": "Mô tả tương tự",
+				"revision": "{{number}} bản sửa đổi {{revision}}",
+				"lost": "Mất đơn: {{reason}}",
+				"days_other": "{{count}} ngày",
+				"more_other": "Và thêm {{count}} dòng khớp"
+			}
+		},
+		"people": {
+			"check": "Kiểm tra",
+			"help": {
+				"menu": "Hỏi về trang này",
+				"title": "Hỏi về trang này",
+				"description": "Câu trả lời lấy từ các hướng dẫn. Nó không thay đổi cài đặt nào và không đọc bản ghi nào của bạn.",
+				"question": "Câu hỏi của bạn",
+				"placeholder": "Làm thế nào để …?",
+				"ask": "Hỏi",
+				"looking": "Đang tìm trong các hướng dẫn…",
+				"nothing": "Các hướng dẫn không đề cập đến điều này.",
+				"allGuides": "Mở tài liệu",
+				"sources": "Từ các hướng dẫn"
+			},
+			"ideas": {
+				"group": "Nhóm các ý tưởng giống nhau",
+				"title": "Ý tưởng tương tự",
+				"description": "Các ý tưởng đang mở có nội dung gần như giống nhau. Không có gì bị thay đổi hay gửi đi.",
+				"none": "Không có ý tưởng nào đủ giống nhau để nhóm lại.",
+				"leftOut_other": "{{count}} ý tưởng cũ hơn chưa được xem xét.",
+				"draft": "Soạn thảo câu trả lời"
+			},
+			"import": {
+				"match": "Hỗ trợ ghép cột",
+				"hint": "Kiểm tra xem mỗi cột trong tệp của bạn là gì. Chưa có gì được nhập.",
+				"unreadable": "Không thể đọc tệp này dưới dạng bảng. Hãy kiểm tra xem đó có phải tệp CSV có dòng tiêu đề không.",
+				"unnamed": "Cột {{number}}",
+				"columnOf": "{{name}} là gì",
+				"leaveOut": "Bỏ qua",
+				"words": "Các từ trong tệp của bạn",
+				"wordOf": "{{word}} trong {{column}} là gì",
+				"asIs": "Giữ nguyên",
+				"missing": "Vẫn cần: {{columns}}",
+				"use": "Dùng cách ghép này",
+				"applied": "Đã ghép các cột. Tiếp theo hãy kiểm tra tệp.",
+				"undo": "Hoàn tác"
+			},
+			"job": {
+				"draft": "Soạn thảo từ ghi chú của phiếu dịch vụ",
+				"hint": "Đánh dấu các ghi chú mà khách hàng có thể được biết. Chỉ những ghi chú đó được sử dụng.",
+				"none": "Phiếu dịch vụ này chưa có ghi chú nào.",
+				"pick": "Hãy đánh dấu ít nhất một ghi chú.",
+				"write": "Viết bản nháp",
+				"public": "Đã chia sẻ",
+				"kinds": {
+					"problem": "Vấn đề",
+					"findings": "Những gì phát hiện được",
+					"resolution": "Những gì đã làm",
+					"comment": "Bình luận"
+				}
+			},
+			"quiz": {
+				"draft": "Soạn thảo câu hỏi",
+				"title": "Soạn thảo câu hỏi cho bài kiểm tra",
+				"description": "Bạn quyết định từng câu hỏi. Không có gì được thêm vào bài kiểm tra cho đến khi bạn lưu.",
+				"count": "Số lượng",
+				"write": "Viết câu hỏi",
+				"none": "Không thể tạo câu hỏi tốt từ văn bản này.",
+				"proof": "“{{quote}}” ({{title}})",
+				"noProof": "Không có câu nào trong văn bản cho thấy điều này. Hãy kiểm tra kỹ.",
+				"approve": "Phê duyệt",
+				"skip": "Bỏ qua",
+				"left_other": "Còn {{count}} câu hỏi cần quyết định",
+				"add_other": "Thêm {{count}} câu hỏi"
+			},
+			"page": {
+				"draft": "Soạn thảo trang",
+				"title": "Soạn thảo trang khóa học",
+				"description": "Được viết từ một tài liệu hoặc một trang. Hãy đọc trước khi thêm vào khóa học.",
+				"focus": "Trang nên nói về điều gì",
+				"focusHint": "Để trống để bao quát toàn bộ văn bản.",
+				"write": "Viết trang",
+				"pageTitle": "Tiêu đề trang",
+				"text": "Nội dung trang",
+				"project": "Lưu vào",
+				"projectHint": "Mọi người có thể mở dự án này đều đọc được trang.",
+				"create": "Thêm vào khóa học"
+			},
+			"source": {
+				"label": "Viết từ",
+				"course": "Các trang của khóa học này",
+				"page": "Một trang",
+				"document": "Một tài liệu được kiểm soát",
+				"documentLabel": "Tài liệu",
+				"noDocuments": "Chưa có tài liệu nào có hiệu lực.",
+				"noPages": "Dự án này không có trang nào để dùng.",
+				"noText": "Không có văn bản để làm việc. Hãy chọn thứ khác.",
+				"truncated": "Văn bản quá dài nên chỉ phần đầu được sử dụng."
+			}
+		},
+		"plant": {
+			"close": "Đóng",
+			"back": "Quay lại",
+			"copy": "Sao chép",
+			"copied": "Đã sao chép",
+			"copyFailed": "Không sao chép được.",
+			"undo": "Hoàn tác",
+			"undone": "Đã hoàn tác",
+			"add": "Thêm",
+			"addedShort": "Đã thêm",
+			"saveFailed": "Không lưu được. Hãy thử lại.",
+			"reading": "Đang đọc các bản ghi…",
+			"unsure": "Không chắc chắn",
+			"basedOn": "Dựa trên {{sources}}",
+			"basis": {
+				"operation": "công đoạn {{number}}",
+				"photo": "ảnh {{number}}",
+				"item": "mặt hàng {{number}}",
+				"materials": "danh mục vật tư",
+				"text": "văn bản của bạn",
+				"description": "phần mô tả",
+				"comments": "các bình luận",
+				"affected": "vật tư bị ảnh hưởng",
+				"actions": "các hành động",
+				"failures": "các lần hỏng hóc trước đây",
+				"work": "phần mô tả công việc",
+				"ncr": "NCR này"
+			},
+			"gaps": "Vẫn còn thiếu",
+			"unknownNumbers": "Hãy kiểm tra các số này, chúng không có trong nguồn của bạn: {{numbers}}",
+			"valueLeftOut": "Một giới hạn đã bị bỏ trống vì không có bản ghi nào chứa giá trị đó. Hãy điền vào.",
+			"checkNumber": "Hãy kiểm tra số này: nó không có trong các số liệu bên dưới.",
+			"originalKept": "Bản dịch có các số khác, nên bước này được hiển thị như bản gốc.",
+			"showFact": "Hiện số liệu {{number}}",
+			"toCheck": "Nên kiểm tra",
+			"factsTitle": "Số liệu và bản ghi làm căn cứ",
+			"instruction": {
+				"button": "Soạn thảo bằng AI",
+				"moreButton": "Soạn thảo các bước còn thiếu",
+				"title": "Soạn thảo hướng dẫn công việc",
+				"moreTitle": "Soạn thảo các bước còn thiếu",
+				"description": "Bắt đầu từ quy trình công nghệ của một mặt hàng, một đoạn văn bản, ảnh, hoặc cả ba. Bạn xem lại từng bước trước khi lưu bất cứ thứ gì.",
+				"review": "Bỏ chọn những gì bạn không muốn. Các bước sẽ vào một bản nháp mà không ai dùng cho đến khi được xuất bản.",
+				"item": "Mặt hàng",
+				"itemHint": "Quy trình công nghệ và vật tư của mặt hàng sẽ được đọc.",
+				"text": "Ghi chú hoặc tài liệu cũ",
+				"textPlaceholder": "Dán văn bản hoặc mô tả công việc…",
+				"photos": "Thêm ảnh",
+				"draft": "Soạn thảo các bước",
+				"drafting": "Đang soạn thảo các bước…",
+				"none": "Không có gì để tạo các bước.",
+				"create": "Tạo bản nháp",
+				"created": "Đã tạo {{number}} dưới dạng bản nháp",
+				"add_other": "Thêm {{count}} bước",
+				"added_other": "Đã thêm {{count}} bước",
+				"saveFailed": "Không lưu được tất cả các bước. Hãy kiểm tra bản nháp."
+			},
+			"plain": {
+				"button": "Dùng lời lẽ đơn giản",
+				"title": "Viết lại bằng lời lẽ đơn giản",
+				"description": "Câu ngắn và từ ngữ đơn giản cho những người trực tiếp làm việc. Giới hạn, mục kiểm tra và hình ảnh được giữ nguyên.",
+				"rewriting": "Đang viết lại các bước…",
+				"none": "Các bước này đã dùng lời lẽ đơn giản.",
+				"before": "Hiện văn bản trước đó",
+				"numbersChanged": "Các số không giống như trước. Hãy so sánh hai văn bản.",
+				"partly": "Đã đọc {{checked}} bước đầu tiên trong tổng số {{total}} bước.",
+				"use_other": "Dùng {{count}} bước",
+				"saved_other": "Đã viết lại {{count}} bước"
+			},
+			"handover": {
+				"button": "Tóm tắt ca làm việc",
+				"title": "Bàn giao ca",
+				"quiet": "Không có gì được ghi nhận trong khoảng thời gian này.",
+				"span": "Khoảng thời gian cần tóm tắt",
+				"lastHours_other": "{{count}} giờ qua",
+				"period": "{{from}} đến {{to}}"
+			},
+			"spc": {
+				"button": "Giải thích biểu đồ này",
+				"empty": "Không có số đo nào để giải thích."
+			},
+			"oee": {
+				"button": "Giải thích các số liệu này",
+				"empty": "Không có số liệu nào để giải thích trong khoảng thời gian này."
+			},
+			"life": {
+				"button": "Tóm tắt máy này",
+				"empty": "Chưa có gì được ghi nhận cho máy này."
+			},
+			"ncr": {
+				"similar": "Tìm NCR tương tự",
+				"similarTitle": "NCR tương tự",
+				"searching": "Đang tìm các NCR trước đây…",
+				"noSimilar": "Không tìm thấy NCR tương tự nào trong số những NCR bạn có thể mở.",
+				"investigate": "Đề xuất nguyên nhân cần kiểm tra",
+				"investigateTitle": "Câu hỏi và hành động",
+				"questions": "Câu hỏi để tìm nguyên nhân",
+				"actions": "Hành động bạn có thể thêm",
+				"noIdeas": "NCR có quá ít thông tin để đề xuất. Hãy thêm mô tả trước.",
+				"sameItem": "cùng mặt hàng",
+				"sameSupplier": "cùng nhà cung cấp",
+				"sameType": "cùng loại",
+				"sameWords": "văn bản tương tự",
+				"done": "Xong",
+				"addNamed": "Thêm hành động: {{title}}",
+				"actionAdded": "Đã thêm hành động"
+			},
+			"report": {
+				"button": "Soạn thảo báo cáo 8D",
+				"title": "Báo cáo 8D cho {{number}}",
+				"description": "Được viết từ nội dung của NCR này. Hãy điền các phần còn trống và kiểm tra phần còn lại.",
+				"drafting": "Đang viết báo cáo…",
+				"empty": "Không có trong hồ sơ. Hãy điền vào.",
+				"missing": "Cần điền",
+				"team": "Nhóm",
+				"problem": "Vấn đề",
+				"containment": "Khoanh vùng",
+				"rootCause": "Nguyên nhân gốc",
+				"chosenActions": "Hành động khắc phục đã chọn",
+				"implementedActions": "Hành động khắc phục đã thực hiện",
+				"prevention": "Ngăn ngừa tái diễn",
+				"closure": "Lời kết",
+				"pageTitle": "Báo cáo 8D {{number}}",
+				"save": "Lưu thành trang",
+				"saved": "Đã lưu báo cáo thành trang"
+			},
+			"fmea": {
+				"button": "Đề xuất dạng hỏng hóc",
+				"title": "Dạng hỏng hóc được đề xuất",
+				"hint": "Nhấn Thêm sẽ mở dòng đó để nhóm của bạn chấm điểm.",
+				"none": "Không tìm thấy gì mới trong mặt hàng, quy trình công nghệ của nó hay các NCR trước đây.",
+				"useNamed": "Thêm dạng hỏng hóc: {{name}}",
+				"added": "Đã thêm dạng hỏng hóc"
+			},
+			"characteristics": {
+				"button": "Đề xuất đặc tính",
+				"title": "Đặc tính được đề xuất",
+				"hint": "Các đặc tính đã thêm có hiệu lực khi bạn lưu kế hoạch.",
+				"none": "Không tìm thấy gì mới trong mặt hàng, quy trình công nghệ của nó hay các NCR trước đây.",
+				"nominal": "Danh định {{value}}",
+				"addNamed": "Thêm đặc tính: {{name}}",
+				"added": "Đã thêm {{name}} vào bản nháp"
+			},
+			"causes": {
+				"button": "Đề xuất nguyên nhân có thể",
+				"title": "Nguyên nhân có thể",
+				"none": "Các lệnh trước đây có quá ít thông tin để chỉ ra nguyên nhân.",
+				"noHistory": "Máy này chưa có lệnh nào trước đây để tham khảo.",
+				"check": "Kiểm tra:",
+				"failures": "Đã từng phát hiện trên máy này: {{list}}",
+				"read_other": "Đã đọc {{count}} lệnh trước đây."
+			},
+			"checklist": {
+				"button": "Soạn thảo danh sách kiểm tra",
+				"title": "Soạn thảo danh sách kiểm tra",
+				"orderDescription": "Giữ lại các mục bạn muốn. Chúng trở thành một danh sách kiểm tra của dự án này và được thêm vào lệnh này.",
+				"planDescription": "Giữ lại các mục bạn muốn. Chúng trở thành một danh sách kiểm tra của dự án này, và các lệnh tiếp theo của kế hoạch sẽ dùng nó.",
+				"drafting": "Đang soạn thảo danh sách kiểm tra…",
+				"none": "Có quá ít thông tin để soạn thảo danh sách kiểm tra.",
+				"name": "Tên",
+				"save": "Lưu danh sách kiểm tra",
+				"saved": "Đã lưu danh sách kiểm tra {{name}}"
+			},
+			"facts": {
+				"oee": "OEE {{oee}} (mức sẵn sàng {{availability}}, hiệu suất {{performance}}, chất lượng {{quality}})",
+				"failures_other": "{{count}} lần hỏng hóc",
+				"downHours": "Dừng máy {{hours}} giờ",
+				"mttr": "Trung bình {{hours}} giờ để sửa chữa",
+				"mtbf": "Trung bình {{hours}} giờ giữa các lần hỏng hóc",
+				"good": "{{amount}} đạt",
+				"scrap": "{{amount}} phế phẩm",
+				"rework": "{{amount}} cần làm lại",
+				"finished": "{{name}} đã hoàn thành",
+				"stopped": "{{place}} dừng trong {{time}}",
+				"noReason": "không nêu lý do",
+				"stillStopped": "vẫn đang dừng",
+				"down": "{{machine}} dừng máy từ {{time}}",
+				"machine": "Máy",
+				"requestOpen": "Yêu cầu vật tư {{number}} vẫn đang mở",
+				"ncrOpened": "Đã mở NCR: {{title}}",
+				"orderRaised": "Đã tạo lệnh bảo trì: {{title}}",
+				"readings_other": "{{count}} số đo",
+				"mean": "trung bình {{value}}",
+				"limits": "giới hạn kiểm soát từ {{lower}} đến {{upper}}",
+				"above": "{{value}}, trên giới hạn trên {{limit}}",
+				"below": "{{value}}, dưới giới hạn dưới {{limit}}",
+				"runAbove_other": "{{count}} điểm liên tiếp trên trung bình",
+				"runBelow_other": "{{count}} điểm liên tiếp dưới trung bình",
+				"since": "từ {{time}}",
+				"goesOn": "vẫn đang tiếp diễn",
+				"spread": "Độ phân tán {{value}}, vượt giới hạn {{limit}}",
+				"noSignal": "Không có quy tắc nào bị vi phạm",
+				"fewReadings_other": "Đến nay mới có {{count}} số đo",
+				"planRevised": "Bản sửa đổi {{revision}} của kế hoạch kiểm tra đã có hiệu lực",
+				"calibrated": "Dụng cụ đo đã được hiệu chuẩn",
+				"calibrationFailed": "Dụng cụ đo không đạt hiệu chuẩn",
+				"maintenanceDone": "Đã hoàn thành bảo trì trên {{machine}}: {{title}}",
+				"maintenanceRaised": "Đã tạo yêu cầu bảo trì trên {{machine}}: {{title}}",
+				"methodChanged": "Phiên bản {{version}} của phương pháp sản xuất đã có hiệu lực",
+				"period": "{{from}} đến {{to}}",
+				"periodBefore": "Khoảng thời gian trước, {{from}} đến {{to}}",
+				"downFor": "Dừng máy {{time}} để bảo trì",
+				"stoppedFor": "{{time}} dừng máy được ghi nhận",
+				"oeeBefore": "OEE trước đó: {{oee}}",
+				"stops_other": "{{count}} lần dừng",
+				"heldDown": "{{machine}} đang dừng do bảo trì",
+				"isDown": "{{machine}} hiện đang dừng",
+				"isRunning": "{{machine}} hiện đang chạy",
+				"openOrders_other": "{{count}} lệnh đang mở",
+				"found_other": "phát hiện {{count}} lần",
+				"nextPlanned": "Kế hoạch tiếp theo: {{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "Đọc tài liệu",
+				"title": "Đọc tài liệu",
+				"description": {
+					"supplier_bill": "Tải lên hóa đơn của nhà cung cấp dưới dạng PDF hoặc ảnh. AI sẽ đọc, và bạn kiểm tra từng trường trước khi bản nháp hóa đơn được tạo.",
+					"supplier_quote": "Tải lên báo giá của nhà cung cấp dưới dạng PDF hoặc ảnh. AI sẽ đọc, và bạn kiểm tra từng trường trước khi báo giá được thêm.",
+					"customer_request": "Tải lên yêu cầu báo giá của khách hàng. AI sẽ đọc, và bạn kiểm tra từng dòng trước khi bản nháp báo giá được tạo.",
+					"customer_order": "Tải lên đơn mua hàng của khách hàng. AI sẽ đọc, và bạn kiểm tra từng dòng trước khi bản nháp đơn bán hàng được tạo.",
+					"certificate": "Tải lên chứng chỉ vật liệu hoặc chứng chỉ thử nghiệm của nhà cung cấp. AI sẽ đọc, và bạn chọn các lô mà nó thuộc về.",
+					"packing_slip": "Tải lên phiếu đóng gói của nhà cung cấp. AI sẽ đọc, và bạn kiểm tra từng dòng trước khi bản nháp phiếu nhập kho được tạo."
+				},
+				"choose": "Chọn tệp hoặc thả vào đây",
+				"limits": "PDF, PNG, JPEG hoặc WebP, tối đa 20 MB. 10 trang đầu tiên được đọc.",
+				"reading": "Đang đọc tài liệu…",
+				"readFailed": "Không đọc được tài liệu. Hãy thử lại từ trang của nó.",
+				"uploadFailed": "Không tải lên được tệp.",
+				"unfinished": "Chưa hoàn tất",
+				"remove": "Xóa {{name}}",
+				"cancel": "Đóng"
+			},
+			"file": {
+				"action": "Đọc bằng AI",
+				"title": "Đọc bằng AI",
+				"description": "{{name}} là tài liệu gì? AI sẽ đọc, và bạn kiểm tra từng trường trước khi bất cứ thứ gì được tạo.",
+				"kind": "Loại tài liệu",
+				"read": "Đọc"
+			},
+			"kind": {
+				"supplier_bill": "Hóa đơn nhà cung cấp",
+				"supplier_quote": "Báo giá của nhà cung cấp",
+				"customer_request": "Yêu cầu báo giá của khách hàng",
+				"customer_order": "Đơn mua hàng của khách hàng",
+				"certificate": "Chứng chỉ vật liệu",
+				"packing_slip": "Phiếu đóng gói"
+			},
+			"party": {
+				"supplier": "Nhà cung cấp",
+				"customer": "Khách hàng"
+			},
+			"source": {
+				"exact": "Đã khớp",
+				"suggested": "Đề xuất"
+			},
+			"order": {
+				"supplier_bill": "Đơn mua hàng",
+				"supplier_quote": "Yêu cầu báo giá",
+				"customer_request": "Thêm vào báo giá",
+				"customer_order": "Đơn hàng",
+				"certificate": "Đơn mua hàng",
+				"packing_slip": "Đơn mua hàng",
+				"none": "Không có",
+				"slipOnOrder": "Phiếu đóng gói được lưu trên đơn hàng. Hãy nhận hàng trên đơn hàng như thường lệ."
+			},
+			"review": {
+				"back": "Quay lại",
+				"fields": "Những gì đã đọc",
+				"alike": "Tương tự:",
+				"noParty": "Không có trong danh sách",
+				"site": "Nhận tại",
+				"chooseSite": "Chọn địa điểm",
+				"lots": "Các lô liên quan",
+				"noLots": "Không có lô nào của nhà cung cấp này khớp. Hãy nhận các lô trước.",
+				"lines_other": "{{count}} dòng",
+				"noLines": "Không đọc được dòng nào.",
+				"line": "Dòng {{number}}",
+				"showOnPage": "Hiện trên trang",
+				"item": "Mặt hàng",
+				"noItem": "Không có mặt hàng",
+				"orderLine": "Dòng đơn hàng",
+				"noOrderLine": "Không có dòng đơn hàng",
+				"notes": "Ghi chú",
+				"printed": "In trên tài liệu: {{text}}",
+				"fixFields": "Hãy sửa các trường được đánh dấu trước.",
+				"missing": "Chọn bên gửi và giữ lại ít nhất một dòng.",
+				"created": "Đã tạo bản nháp",
+				"createFailed": "Không tạo được bản nháp.",
+				"notRead": "Tài liệu này chưa được đọc.",
+				"read": "Đọc bằng AI",
+				"page": "Trang {{page}} / {{total}}",
+				"pageAlt": "Trang {{page}} của tài liệu",
+				"previousPage": "Trang trước",
+				"nextPage": "Trang sau",
+				"pageFailed": "Không thể hiển thị trang.",
+				"noAccessTitle": "Không có quyền truy cập",
+				"noAccessDescription": "Bạn không thể đọc tài liệu ở đây.",
+				"notFoundTitle": "Không tìm thấy tài liệu",
+				"notFoundDescription": "Tài liệu đã bị xóa hoặc do người khác tải lên."
+			},
+			"create": {
+				"supplier_bill": "Tạo bản nháp hóa đơn",
+				"supplier_quote": "Thêm báo giá",
+				"customer_request": "Tạo bản nháp báo giá",
+				"customer_order": "Tạo bản nháp đơn hàng",
+				"certificate": "Lưu vào các lô",
+				"packing_slip": "Tạo bản nháp phiếu nhập kho"
+			},
+			"done": {
+				"title": "Đã tạo bản nháp",
+				"hidden": "Bản ghi không còn nữa, hoặc bạn không thể mở nó.",
+				"undo": "Hoàn tác",
+				"undoTitle": "Rút lại bản nháp?",
+				"undoDescription": "Những gì được tạo từ tài liệu này sẽ bị xóa, và bạn có thể kiểm tra lại tài liệu.",
+				"undoBill": "Hóa đơn sẽ bị hủy và được lưu lại làm hồ sơ. Sau đó bạn có thể kiểm tra lại tài liệu.",
+				"reason": "Lý do",
+				"undoFailed": "Không rút lại được bản nháp.",
+				"undone": "Đã rút lại bản nháp"
+			},
+			"notice": {
+				"notThisKind": "Đây có thể không phải là {{kind}}. Hãy kiểm tra kỹ các trường.",
+				"truncated": "Chỉ một phần tài liệu được đọc: 10 trang đầu tiên và 200 dòng.",
+				"existing": "Đã được tạo từ một tài liệu có số này:",
+				"earlier": "Tệp này đã được đọc trước đây và đã tạo:"
+			},
+			"check": {
+				"not_found": "Không có trên trang",
+				"unreadable": "Không đọc được",
+				"ambiguous": "Không rõ ràng",
+				"unsure": "Kiểm tra"
+			},
+			"problem": {
+				"number": "Nhập một số như 1234.50",
+				"date": "Nhập ngày",
+				"days": "Nhập số ngày nguyên",
+				"currency": "Nhập mã ba chữ cái như EUR"
+			},
+			"totals": {
+				"title": "Tổng cộng",
+				"what": "Khoản tổng",
+				"printed": "In trên tài liệu",
+				"computed": "Tính từ các dòng",
+				"lines": "Các dòng",
+				"subtotal": "Tạm tính",
+				"tax_total": "Thuế",
+				"total": "Tổng",
+				"differs": "Chênh lệch:",
+				"check": "Một tổng in trên tài liệu khác với các dòng. Hãy kiểm tra số lượng và giá.",
+				"lineDiffers": "Số lượng × giá là {{computed}}, không phải số tiền in trên tài liệu."
+			},
+			"field": {
+				"party_name": "Tên trên tài liệu",
+				"party_tax_id": "Mã số thuế",
+				"party_email": "Email",
+				"reference": "Số tài liệu",
+				"bill_date": "Ngày hóa đơn",
+				"due_date": "Ngày đến hạn",
+				"order_number": "Số đơn hàng của chúng tôi",
+				"currency": "Tiền tệ",
+				"subtotal": "Tạm tính",
+				"tax_total": "Thuế",
+				"total": "Tổng",
+				"valid_until": "Có hiệu lực đến",
+				"shipping_cost": "Phí vận chuyển",
+				"needed_by": "Cần trước ngày",
+				"order_date": "Ngày đặt hàng",
+				"promised_date": "Ngày giao hàng",
+				"certificate_date": "Ngày chứng chỉ",
+				"material": "Vật liệu",
+				"standard": "Tiêu chuẩn",
+				"ship_date": "Ngày gửi hàng",
+				"carrier": "Hãng vận chuyển",
+				"tracking_number": "Mã vận đơn",
+				"part_number": "Mã chi tiết của họ",
+				"our_part_number": "Mã chi tiết của chúng tôi",
+				"description": "Mô tả",
+				"quantity": "Số lượng",
+				"unit": "Đơn vị",
+				"unit_price": "Đơn giá",
+				"amount": "Thành tiền",
+				"tax_percent": "Thuế %",
+				"setup_price": "Phí thiết lập",
+				"lead_time_days": "Thời gian giao hàng (ngày)",
+				"revision": "Bản sửa đổi",
+				"note": "Ghi chú",
+				"discount_percent": "Chiết khấu %",
+				"lot_number": "Số lô"
+			}
 		}
 	},
 	"inspections": {
@@ -16866,7 +17606,18 @@
 			},
 			"emailTitle": "Thêm Bản tin của tôi vào bản tóm tắt",
 			"emailDescription": "Bản tóm tắt sẽ liệt kê cả công việc bị chặn và thay đổi trên công việc bạn theo dõi. Cần bản tóm tắt hằng ngày hoặc hằng tuần.",
-			"emailError": "Không lưu được cài đặt này."
+			"emailError": "Không lưu được cài đặt này.",
+			"plant": {
+				"lateWorkOrders": "Lệnh sản xuất trễ ({{total}})",
+				"lateSalesOrders": "Trễ giao hàng ({{total}})",
+				"lateDeliveries": "Nhà cung cấp giao trễ ({{total}})",
+				"orderNow": "Cần đặt mua hoặc sản xuất ngay ({{total}})",
+				"belowMinimum": "Dưới mức tồn kho tối thiểu ({{total}})",
+				"approvals": "Đang chờ bạn phê duyệt ({{total}})",
+				"due": "Hạn {{day}}",
+				"since": "Từ {{day}}",
+				"by": "Trước {{day}}"
+			}
 		}
 	},
 	"emails": {
@@ -28540,7 +29291,8 @@
 				"documentRetired": "Đã ngừng dùng một tài liệu được kiểm soát",
 				"documentDeleted": "Đã xóa một tài liệu được kiểm soát",
 				"riskDeleted": "Đã xóa một rủi ro",
-				"fmeaDeleted": "Đã xóa một FMEA"
+				"fmeaDeleted": "Đã xóa một FMEA",
+				"drawingDeleted": "Đã xóa một bản vẽ có bóng chú thích"
 			},
 			"categories": {
 				"inspection": "Kiểm tra",
@@ -28549,7 +29301,8 @@
 			"targets": {
 				"inspectionPlan": "Kế hoạch kiểm tra",
 				"inspectionLot": "Lô kiểm tra",
-				"scar": "SCAR"
+				"scar": "SCAR",
+				"drawing": "Bản vẽ"
 			}
 		},
 		"calibration": {
@@ -28588,7 +29341,8 @@
 			"openActions": "Một số hành động vẫn đang mở.",
 			"openVerification": "Hành động xác minh chưa hoàn tất.",
 			"pendingLines": "Mỗi dòng vật tư bị ảnh hưởng cần có hướng xử lý.",
-			"warns": "Bạn vẫn có thể đóng sau khi xác nhận."
+			"warns": "Bạn vẫn có thể đóng sau khi xác nhận.",
+			"reworkOpen": "Một lô đang bị giữ đang chờ làm lại. Hãy đánh dấu hoàn thành làm lại trước."
 		},
 		"containment": {
 			"contained": "Đã ngăn chặn",
@@ -28806,7 +29560,23 @@
 			"holdSuggestedAsk": "Vật tư ở đây nên được giữ lại. Hãy nhờ người có quyền giữ lại lô thực hiện.",
 			"holdSuggestedBadge": "Đề xuất giữ lại",
 			"holdLots": "Giữ lại lô",
-			"lotsHeld": "Đã giữ lại lô"
+			"lotsHeld": "Đã giữ lại lô",
+			"step": {
+				"reworkWaiting": "Lô vẫn bị giữ cho đến khi làm lại xong.",
+				"reworkDone": "Đánh dấu đã làm lại xong",
+				"reworkDoneOn": "Đã làm lại xong vào {{date}}, đã gỡ giữ",
+				"reworkReopen": "Hoàn tác",
+				"reworkDoneToast": "Đã đánh dấu làm lại xong. Lô đã được gỡ giữ.",
+				"reworkReopenedToast": "Đã mở lại việc làm lại. Lô bị giữ trở lại.",
+				"scrap": "Hủy bỏ tồn kho",
+				"return": "Bắt đầu trả hàng nhà cung cấp",
+				"returnTitle": "Bắt đầu trả hàng cho nhà cung cấp",
+				"returnDescription": "Tạo một bản nháp trả hàng liên kết với NCR này. Kiểm tra các dòng của nó và gửi hàng từ trang trả hàng.",
+				"supplier": "Nhà cung cấp",
+				"site": "Địa điểm xuất hàng",
+				"quantity": "Số lượng",
+				"returnStart": "Bắt đầu trả hàng"
+			}
 		},
 		"links": {
 			"add": "Liên kết",
@@ -28968,7 +29738,11 @@
 			"lineAddedNamed": "đã thêm vật tư bị ảnh hưởng: {{name}}",
 			"lineRemovedNamed": "đã xóa vật tư bị ảnh hưởng: {{name}}",
 			"lineUpdatedNamed": "đã thay đổi vật tư bị ảnh hưởng: {{name}}",
-			"lotsHeld": "đã giữ lại các lô được nêu"
+			"lotsHeld": "đã giữ lại các lô được nêu",
+			"reworkDone": "đã đánh dấu một việc làm lại là xong",
+			"reworkDoneNamed": "đã đánh dấu việc làm lại {{name}} là xong",
+			"reworkReopened": "đã mở lại một việc làm lại",
+			"reworkReopenedNamed": "đã mở lại việc làm lại {{name}}"
 		},
 		"list": {
 			"clearFilters": "Xóa bộ lọc",
@@ -29831,6 +30605,207 @@
 			"more_other": "Đang liệt kê {{count}} kết quả mới nhất. Vẫn còn kết quả khác.",
 			"ncrTitle": "Hiệu chuẩn không đạt: {{gauge}}",
 			"ncrDescription_other": "{{gauge}} hiệu chuẩn không đạt vào {{date}}. {{count}} kết quả được đo bằng dụng cụ này bị nghi ngờ: {{records}}"
+		},
+		"drawings": {
+			"title": "Bản vẽ",
+			"search": "Tìm bản vẽ",
+			"characteristics": "Đặc tính",
+			"revisions": "Bản sửa đổi",
+			"revisionOf": "Bản sửa đổi {{revision}}",
+			"older": "Đây là bản sửa đổi cũ. Có thể đọc nhưng không thể thay đổi.",
+			"openNewest": "Mở bản sửa đổi mới nhất",
+			"noPlans": "Chưa có kế hoạch kiểm tra nào dùng bản vẽ này.",
+			"noFile": "Bản vẽ này chưa có tệp.",
+			"chooseFile": "Chọn tệp",
+			"fileHint": "PDF, PNG hoặc JPEG. Tệp 3D cũng được, hiển thị dưới dạng danh sách không có trang vẽ.",
+			"balloonCount_other": "{{count}} bóng chú thích",
+			"empty": "Chưa điền gì",
+			"emptyHint": "Chưa có bóng chú thích nào. Chọn Đặt bóng chú thích rồi chạm vào một kích thước trên bản vẽ, hoặc để Tìm kích thước đọc văn bản của bản vẽ.",
+			"emptyReader": "Chưa có bóng chú thích nào.",
+			"now": "Đã giữ kích thước cũ. Trang vẽ hiện ghi {{text}}",
+			"was": "Trước đây là {{text}}",
+			"unsure": "Xem lại lần nữa",
+			"takeOffNumber": "Đồng ý và gỡ bóng chú thích {{number}}",
+			"keepNumber": "Giữ bóng chú thích {{number}}",
+			"keepOldNumber": "Giữ kích thước cũ của bóng chú thích {{number}}",
+			"dismissNumber": "Bỏ qua bóng chú thích {{number}}",
+			"removeNumber": "Xóa bóng chú thích {{number}}",
+			"openBalloon": "Bóng chú thích {{number}}: mở bản vẽ",
+			"formLabel": "Bóng chú thích {{number}}",
+			"calloutExample": "Ví dụ 25 ±0.1",
+			"toCheck_other": "{{count}} cần kiểm tra",
+			"acceptAll_other": "Chấp nhận {{count}}",
+			"dismissAll": "Bỏ qua tất cả",
+			"selected_other": "Đã chọn {{count}}",
+			"merge": "Gộp",
+			"toleranceHint": "Dùng cho các kích thước không có dung sai riêng.",
+			"problems": {
+				"count": "Số thứ tự và số lượng phải là số nguyên từ 1 trở lên."
+			},
+			"fields": {
+				"title": "Tiêu đề",
+				"file": "Tệp",
+				"item": "Mặt hàng",
+				"revision": "Bản sửa đổi",
+				"revisionLabel": "Bản sửa đổi in trên bản vẽ",
+				"unit": "Đơn vị",
+				"tolerance": "Dung sai chung (ISO 2768-1)",
+				"number": "Số thứ tự",
+				"callout": "Văn bản trên bản vẽ",
+				"feature": "Loại",
+				"check": "Cách kiểm tra",
+				"quantity": "Số lượng",
+				"name": "Tên",
+				"note": "Ghi chú"
+			},
+			"feature": {
+				"linear": "Chiều dài",
+				"diameter": "Đường kính",
+				"radius": "Bán kính",
+				"angle": "Góc",
+				"chamfer": "Vát mép",
+				"thread": "Ren",
+				"roughness": "Độ nhám bề mặt",
+				"geometric": "Dung sai hình học",
+				"note": "Ghi chú",
+				"other": "Khác"
+			},
+			"change": {
+				"added": "Mới",
+				"changed": "Đã thay đổi",
+				"removed": "Không có trên trang vẽ này",
+				"check": "Kiểm tra vị trí"
+			},
+			"source": {
+				"hand": "Đặt thủ công",
+				"text": "Đọc từ văn bản của bản vẽ",
+				"ai": "Do AI đọc",
+				"model": "Từ mô hình 3D"
+			},
+			"tolerance": {
+				"none": "Không ghi",
+				"f": "Tinh (f)",
+				"m": "Trung bình (m)",
+				"c": "Thô (c)",
+				"v": "Rất thô (v)"
+			},
+			"filter": {
+				"label": "Hiển thị",
+				"all": "Tất cả",
+				"open": "Cần kiểm tra"
+			},
+			"list": {
+				"emptyTitle": "Chưa có bản vẽ nào",
+				"emptyDescription": "Thêm một bản vẽ, đánh số các kích thước bằng bóng chú thích và biến chúng thành kế hoạch kiểm tra.",
+				"noMatch": "Không có bản vẽ nào khớp",
+				"noMatchDescription": "Hãy thử tiêu đề, số hoặc mặt hàng khác."
+			},
+			"new": {
+				"title": "Bản vẽ mới",
+				"description": "Thêm tệp của bản vẽ. Sau đó đặt bóng chú thích lên.",
+				"fromFile": "Tạo một bản sao của {{file}} để đặt bóng chú thích. Tệp của mặt hàng được giữ nguyên.",
+				"create": "Thêm bản vẽ"
+			},
+			"revise": {
+				"title": "Bản sửa đổi mới",
+				"description": "Thêm bản vẽ đã thay đổi. Các bóng chú thích vẫn khớp giữ nguyên số; những bóng mới, đã thay đổi và bị thiếu sẽ chờ bạn kiểm tra.",
+				"create": "So sánh"
+			},
+			"details": {
+				"title": "Sửa thông tin",
+				"description": "Đơn vị và dung sai chung sẽ được dùng khi đọc kích thước từ nay về sau.",
+				"noItem": "Gỡ liên kết mặt hàng"
+			},
+			"actions": {
+				"pdf": "PDF có bóng chú thích",
+				"csv": "Đặc tính dưới dạng CSV",
+				"renumber": "Đánh số lại từ 1"
+			},
+			"tools": {
+				"place": "Đặt bóng chú thích",
+				"add": "Thêm đặc tính",
+				"find": "Tìm kích thước",
+				"ai": "Đọc bằng AI",
+				"aiPage": "Trang này",
+				"aiArea": "Một phần của trang",
+				"placeHint": "Chạm vào một kích thước trên bản vẽ.",
+				"areaHint": "Kéo qua phần cần đọc.",
+				"done": "Xong"
+			},
+			"read": {
+				"noText": "Tệp này không có văn bản để đọc, chỉ có hình ảnh. Hãy đặt bóng chú thích thủ công.",
+				"nothing": "Không tìm thấy gì mới.",
+				"found_other": "Đã tìm thấy {{count}} kích thước cần kiểm tra",
+				"leftOut_other": "Còn {{count}} kích thước không vừa trên bản vẽ."
+			},
+			"toast": {
+				"accepted_other": "Đã chấp nhận {{count}} bóng chú thích",
+				"dismissed_other": "Đã bỏ qua {{count}} bóng chú thích",
+				"removed_other": "Đã xóa {{count}} bóng chú thích",
+				"merged": "Đã gộp vào bóng chú thích {{number}}",
+				"renumbered": "Đã đánh số lại các bóng chú thích"
+			},
+			"plan": {
+				"title": "Thêm vào kế hoạch",
+				"description": "Các bóng chú thích trở thành đặc tính của một bản nháp kế hoạch kiểm tra. Người kiểm tra không thấy thay đổi gì cho đến khi có người kích hoạt nó.",
+				"choose": "Kế hoạch kiểm tra",
+				"new": "Kế hoạch mới",
+				"openFirst": "Hãy kiểm tra các bóng chú thích đang chờ trước: giữ hoặc bỏ qua từng cái.",
+				"preview": "Những gì sẽ thay đổi",
+				"newRevision": "Kế hoạch đang được sử dụng, nên thao tác này tạo một bản sửa đổi nháp mới của nó.",
+				"draftOnly": "Đưa vào bản nháp của kế hoạch.",
+				"nothing": "Kế hoạch đã có tất cả những thứ này.",
+				"same_other": "{{count}} mục giữ nguyên.",
+				"noLimits_other": "{{count}} đặc tính đo lường chưa có giới hạn. Mọi số đo sẽ đạt cho đến khi giới hạn được điền.",
+				"action": {
+					"add": "Mới",
+					"update": "Đã thay đổi",
+					"drop": "Đã loại bỏ"
+				},
+				"add": "Thêm",
+				"done": "Đã thêm vào {{plan}}",
+				"undone": "Kế hoạch đã trở lại như trước"
+			},
+			"deleteDescription": "Bản vẽ và các bóng chú thích của nó sẽ bị xóa. Các đặc tính đã có trong kế hoạch vẫn ở đó, nhưng không còn bản vẽ.",
+			"deleteRevision": "Bản sửa đổi này và các bóng chú thích của nó sẽ bị xóa. Bản sửa đổi trước đó sẽ lại trở thành bản mới nhất.",
+			"fromItem": {
+				"add": "Thêm bóng chú thích",
+				"open": "Mở các bóng chú thích"
+			},
+			"reading": {
+				"label": "Vị trí cần đo",
+				"show": "Hiện bản vẽ",
+				"hide": "Ẩn bản vẽ",
+				"showBalloon": "Hiện bóng chú thích {{number}} trên bản vẽ"
+			},
+			"sheet": {
+				"previousPage": "Trang trước",
+				"nextPage": "Trang sau",
+				"page": "{{page}} / {{total}}",
+				"zoomIn": "Phóng to",
+				"zoomOut": "Thu nhỏ",
+				"fit": "Vừa trang",
+				"label": "Bản vẽ, trang {{page}} / {{total}}",
+				"failed": "Không thể hiển thị bản vẽ.",
+				"retry": "Thử lại",
+				"balloon": "Bóng chú thích {{number}}: {{text}}"
+			},
+			"print": {
+				"title": "Bản vẽ có bóng chú thích",
+				"open_other": "{{count}} bóng chú thích vẫn đang chờ kiểm tra và không có trong danh sách.",
+				"none": "Chưa có bóng chú thích nào."
+			},
+			"history": {
+				"revised": "đã tạo một bản sửa đổi mới",
+				"fileSet": "đã thêm tệp của bản vẽ",
+				"found_other": "đã tìm thấy {{count}} kích thước cần kiểm tra",
+				"checked": "đã kiểm tra các bóng chú thích",
+				"merged": "đã gộp các bóng chú thích {{from}} vào {{into}}",
+				"removed": "đã xóa các bóng chú thích {{numbers}}",
+				"renumbered": "đã đánh số lại các bóng chú thích",
+				"addedToPlan": "đã thêm các bóng chú thích vào {{plan}}",
+				"planUndone": "đã gỡ các bóng chú thích khỏi {{plan}}"
+			}
 		}
 	},
 	"records": {
@@ -29931,7 +30906,8 @@
 				"material_request": "Yêu cầu vật tư",
 				"inspection_plan": "Kế hoạch kiểm tra",
 				"inspection_lot": "Lô kiểm tra",
-				"service_contract": "Hợp đồng dịch vụ"
+				"service_contract": "Hợp đồng dịch vụ",
+				"drawing": "Bản vẽ có bóng chú thích"
 			},
 			"suffix": "Hậu tố",
 			"title": "Đánh số",
@@ -31141,6 +32117,13 @@
 			"removeTitle": "Gỡ {{name}}?",
 			"removeDescription": "Quy trình này sẽ không còn để chọn khi gửi sản phẩm đi làm lại.",
 			"removeAction": "Gỡ"
+		},
+		"import": {
+			"action": "Nhập CSV",
+			"linesTitle": "Nhập các dòng BOM",
+			"linesDescription": "Mỗi hàng là một linh kiện. Linh kiện đã có trong bản nháp này chỉ thay đổi ở các cột có trong tệp; các hàng khác được thêm vào cuối. Các dòng mà tệp bỏ qua vẫn được giữ nguyên. Linh kiện có cảnh báo cần chấp nhận phải được thêm thủ công.",
+			"operationsTitle": "Nhập các công đoạn của quy trình công nghệ",
+			"operationsDescription": "Mỗi hàng là một công đoạn. Công đoạn cùng tên chỉ thay đổi ở các cột có trong tệp; các hàng khác được thêm vào cuối. Các công đoạn mà tệp bỏ qua vẫn được giữ nguyên."
 		}
 	},
 	"items": {
@@ -31203,7 +32186,8 @@
 			"supply": "Nguồn cung",
 			"tracking": "Theo dõi",
 			"unit": "Đơn vị",
-			"picture": "Hình ảnh"
+			"picture": "Hình ảnh",
+			"weightKg": "Khối lượng (kg)"
 		},
 		"flags": {
 			"archived": "Đã lưu trữ",
@@ -31279,6 +32263,7 @@
 			"allDetails": "Hiển thị mọi chi tiết",
 			"changeValue": "Thay đổi {{label}}",
 			"fewerDetails": "Hiển thị ít chi tiết hơn",
+			"weightInvalid": "Nhập khối lượng lớn hơn 0, tính bằng kilôgam.",
 			"linkInvalid": "Nhập liên kết bắt đầu bằng https:// hoặc http://",
 			"locked": "Không thể thay đổi trên bản sửa đổi đã phát hành"
 		},
@@ -31485,7 +32470,8 @@
 			"structure": "Cấu trúc",
 			"overview": "Tổng quan",
 			"revisions": "Bản sửa đổi",
-			"stock": "Tồn kho"
+			"stock": "Tồn kho",
+			"model": "3D"
 		},
 		"boms": {
 			"move": "Dùng bản sửa đổi này",
@@ -31495,6 +32481,85 @@
 		"webhookFamily": {
 			"label": "Mặt hàng",
 			"description": "Mặt hàng được thêm, thay đổi, phát hành hoặc xóa, và phương pháp sản xuất mới. Không bao giờ có chi phí."
+		},
+		"model3d": {
+			"materials": {
+				"steel": "Thép",
+				"stainless": "Thép không gỉ",
+				"castIron": "Gang",
+				"aluminium": "Nhôm",
+				"brass": "Đồng thau",
+				"copper": "Đồng",
+				"titanium": "Titan",
+				"nylon": "Nhựa nylon (PA)",
+				"abs": "Nhựa ABS",
+				"acetal": "Nhựa acetal (POM)",
+				"other": "Khối lượng riêng khác"
+			},
+			"weight": {
+				"title": "Khối lượng tính từ mô hình",
+				"description": "Thể tích của mô hình nhân với khối lượng riêng của vật liệu. Toàn bộ mô hình được tính là một vật liệu.",
+				"noVolume": "Mô hình không kín hoàn toàn, nên không thể tính thể tích và khối lượng.",
+				"material": "Vật liệu",
+				"density": "Khối lượng riêng (kg/m³)",
+				"save": "Lưu làm khối lượng của mặt hàng",
+				"saveValue": "Lưu {{weight}} làm khối lượng của mặt hàng",
+				"value": "{{weight}} kg",
+				"none": "Mặt hàng chưa có khối lượng.",
+				"current": "Khối lượng của mặt hàng là {{weight}}."
+			},
+			"dimensions": {
+				"title": "Kích thước trong mô hình",
+				"description": "Kích thước và dung sai mà phần mềm thiết kế đã lưu trong tệp.",
+				"descriptionInspect": "Kích thước và dung sai mà phần mềm thiết kế đã lưu trong tệp. Hãy kiểm tra chúng trên bản vẽ để dùng trong kế hoạch kiểm tra.",
+				"kinds": {
+					"dimension": "Kích thước",
+					"tolerance": "Dung sai",
+					"datum": "Chuẩn",
+					"note": "Ghi chú"
+				},
+				"draw": "Kiểm tra để dùng cho kiểm định",
+				"drawFailed": "Không tạo được bản vẽ của mô hình",
+				"drawings": "Bản vẽ của mặt hàng này:",
+				"all": "Hiện tất cả ({{count}})",
+				"fewer": "Hiện ít hơn"
+			},
+			"bom": {
+				"title": "Danh mục vật tư từ mô hình",
+				"description": "Xem qua các chi tiết của mô hình và lưu chúng thành bản nháp phương pháp sản xuất.",
+				"start": "Liệt kê chi tiết",
+				"levels": "Chi tiết cần liệt kê",
+				"levelsTop": "Chi tiết trực tiếp và cụm lắp ráp con",
+				"levelsParts": "Từng chi tiết đơn lẻ",
+				"empty": "Mô hình không có chi tiết nào để liệt kê.",
+				"truncated": "Mô hình có nhiều loại chi tiết hơn số mà một danh mục vật tư có thể chứa. Chỉ những chi tiết đầu tiên được liệt kê.",
+				"save_other": "Lưu {{count}} dòng thành bản nháp",
+				"draftHint": "Phương pháp đang hiệu lực không thay đổi gì cho đến khi bạn kích hoạt bản nháp.",
+				"saved": "Đã lưu bản nháp phiên bản {{version}}. Mặt hàng mới: {{count}}.",
+				"use": "Dùng {{name}}",
+				"quantity": "Số lượng của {{name}}",
+				"assembly": "Cụm lắp ráp con",
+				"newItem": "Mặt hàng mới · {{supply}}",
+				"makeNew": "Tạo mặt hàng mới",
+				"chooseItem": "Chọn mặt hàng",
+				"itemOf": "Mặt hàng cho {{name}}: {{item}}"
+			},
+			"compare": {
+				"title": "So sánh với phiên bản khác",
+				"with": "So sánh với",
+				"choose": "Chọn phiên bản",
+				"description": "Xem chi tiết nào đã được thêm, xóa, thay đổi hoặc di chuyển.",
+				"added": "Đã thêm",
+				"removed": "Đã xóa",
+				"changed": "Đã đổi hình dạng",
+				"moved": "Đã xoay",
+				"movedBy": "Đã dịch chuyển {{distance}} mm",
+				"same": "Không có chi tiết nào được thêm, xóa, thay đổi hoặc di chuyển.",
+				"summary": "Chi tiết đã thay đổi: {{changed}}. Không đổi: {{same}}. Chọn một chi tiết để xem riêng.",
+				"unnamed": "Chi tiết không có tên",
+				"noModel": "Phiên bản này không có mô hình 3D.",
+				"failed": "Một trong hai mô hình không hiển thị được, nên không thể so sánh."
+			}
 		}
 	},
 	"moduleIntro": {
@@ -31719,6 +32784,25 @@
 			"metres": "m",
 			"modelActivate": "Nhấp hoặc chạm để xoay và thu phóng",
 			"modelFailed": "Không thể hiển thị mô hình này. Tệp có thể bị hỏng hoặc dùng tính năng mà trình xem không hỗ trợ. Bạn vẫn có thể tải tệp xuống.",
+			"modelNoWebgl": "Trình duyệt hoặc thiết bị này không thể vẽ mô hình 3D. Bạn vẫn có thể tải tệp xuống.",
+			"onlyThisPart": "Chỉ chi tiết này",
+			"searchParts": "Tìm chi tiết",
+			"noPartFound": "Không có chi tiết nào tên này.",
+			"morePartsHidden": "Đang hiện {{count}} chi tiết đầu tiên. Hãy tìm kiếm để thấy các chi tiết khác.",
+			"foldPart": "Các chi tiết của {{name}}",
+			"closeParts": "Đóng danh sách chi tiết",
+			"selectedPart": "Đã chọn: {{name}}",
+			"section": "Mặt cắt",
+			"sectionAxis": "Cắt theo",
+			"sectionPosition": "Vị trí mặt cắt",
+			"sectionFlip": "Hiện phía bên kia",
+			"measure": "Đo",
+			"measureFirst": "Chọn một điểm trên mô hình. Với bàn phím, nhấn Enter để chọn điểm ở giữa.",
+			"measureSecond": "Chọn điểm thứ hai.",
+			"measureClear": "Xóa",
+			"explode": "Hình tách rời",
+			"explodeAmount": "Khoảng tách",
+			"closeTool": "Đóng {{name}}",
 			"modelKeys": "{{name}}: chế độ xem 3D. Phím mũi tên để xoay, phím cộng và trừ để thu phóng, phím 0 để đặt lại chế độ xem.",
 			"modelRotate": "Xoay và thu phóng",
 			"preparingModel": "Đang chuẩn bị mô hình 3D…",
@@ -31882,6 +32966,9 @@
 				"parent_is_asset": "“{{value}}” là tài sản; chỉ vị trí mới chứa được các mục khác",
 				"parent_loop": "Các mục cha tạo thành vòng lặp",
 				"part_number_ambiguous_other": "{{count}} mặt hàng của nhà cung cấp này có mã hàng {{value}}; hãy ghi item_number",
+				"operation_unknown": "Phương pháp này không có công đoạn nào tên “{{value}}”",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} Hãy thêm dòng này trên trang của mặt hàng để chấp nhận cảnh báo",
 				"part_number_unknown": "Không có mặt hàng nào của nhà cung cấp này có mã hàng {{value}}; hãy ghi item_number",
 				"percent": "Phần trăm từ 0 đến 100",
 				"place_repeated": "{{item}} ở chỗ này đã có trên một hàng trước; hãy ghi tổng trên một hàng",
@@ -31927,7 +33014,8 @@
 				"whole_number": "Số nguyên từ {{min}} đến {{max}}",
 				"yes_no": "Hãy ghi yes hoặc no",
 				"zero_or_more": "Nhập số từ không trở lên, dùng dấu chấm cho phần thập phân, hoặc để trống"
-			}
+			},
+			"template": "Tải xuống mẫu"
 		},
 		"open": "Mở",
 		"sample": {
@@ -36472,6 +37560,62 @@
 				"finishedEarlyOnOrder": "đã hoàn tất {{instruction}} tại {{operation}} khi còn bước chưa làm: {{reason}}",
 				"finishedOnOrder": "đã hoàn tất {{instruction}} tại {{operation}}"
 			},
+			"model": {
+				"menu": "Chế độ xem 3D",
+				"title": "Chế độ xem 3D của bước {{number}}",
+				"save": "Lưu góc nhìn",
+				"remove": "Xóa chế độ xem 3D",
+				"saved": "Đã lưu chế độ xem 3D",
+				"removed": "Đã xóa chế độ xem 3D",
+				"loading": "Đang tải tệp…",
+				"noModel": "Tải lên một mô hình 3D, hoặc dùng mô hình của mặt hàng, để hiển thị bước này trên đó.",
+				"file": "Mô hình",
+				"useItem": "Dùng mô hình của mặt hàng",
+				"upload": "Tải lên mô hình",
+				"notModel": "Hãy chọn một mô hình 3D hoặc tệp CAD.",
+				"stepTab": "Bước này",
+				"partsTab": "Chi tiết và BOM",
+				"camera": "Góc nhìn",
+				"cameraSaved": "Bước này mở từ góc nhìn đã lưu.",
+				"cameraFree": "Chưa lưu góc nhìn: bước này mở ra hiển thị toàn bộ mô hình.",
+				"keepView": "Giữ góc nhìn này",
+				"clearView": "Xóa góc nhìn",
+				"move": "Di chuyển",
+				"moveHelp": "Các chi tiết của bước bắt đầu ở khoảng cách này và di chuyển theo đường thẳng vào vị trí.",
+				"direction": "Đi vào từ",
+				"noMove": "Không di chuyển",
+				"fromAxis": "Phía {{axis}}",
+				"custom": "Hướng khác",
+				"distance": "Khoảng cách (mm)",
+				"suggest": "Đề xuất",
+				"play": "Phát",
+				"pickFirst": "Hãy đánh dấu các chi tiết của bước này trước.",
+				"suggestBoxes": "Đề xuất dựa trên kích thước chi tiết: có vẻ không có gì cản đường. Hãy phát để kiểm tra.",
+				"suggestChecked": "Đã kiểm tra với hình dạng thực: các chi tiết đi vào mà không chạm vào thứ gì.",
+				"suggestBlocked": "Hướng nào cũng chạm vào chi tiết khác. Đây là hướng gần nhất; hãy kiểm tra và thay đổi nếu cần.",
+				"parts": "Chi tiết",
+				"partsHelp": "Đánh dấu chi tiết ở đây hoặc nhấp vào chúng trên mô hình, rồi chọn cách hiển thị.",
+				"partsEmpty": "Các chi tiết sẽ hiện ở đây khi mô hình được mở.",
+				"fromOrder": "Ẩn các chi tiết của bước sau",
+				"stateStep": "Bước này",
+				"stateGhosted": "Trong suốt",
+				"stateHidden": "Ẩn",
+				"stateNormal": "Bình thường",
+				"unusedParts": "Chi tiết không được bước nào dùng",
+				"allPartsUsed": "Mọi chi tiết đều được một bước sử dụng.",
+				"bomLines": "Các dòng BOM",
+				"noItem": "Hướng dẫn này không gắn với mặt hàng nào, nên không có BOM để so sánh.",
+				"noBom": "Mặt hàng không có dòng BOM nào.",
+				"inSteps": "Các bước {{steps}}",
+				"inNoStep": "Không thuộc bước nào",
+				"stillName": "Góc nhìn bước {{number}}.png",
+				"still": "Ảnh chế độ xem 3D của {{title}}",
+				"label": "Chế độ xem 3D của {{title}}",
+				"unavailable": "Không thể hiển thị chế độ xem 3D trên thiết bị này.",
+				"replay": "Phát lại",
+				"resetView": "Đặt lại góc nhìn",
+				"summary_other": "Chế độ xem 3D trên {{file}}, đã đánh dấu {{count}} chi tiết"
+			},
 			"historyActions": {
 				"archived": "đã lưu trữ hướng dẫn",
 				"published": "đã đưa phiên bản {{version}} vào sử dụng",
@@ -36708,6 +37852,7 @@
 					"content": "Văn bản",
 					"media": "Tệp",
 					"required": "Bắt buộc",
+					"model": "Chế độ xem 3D",
 					"title": "Tiêu đề",
 					"video": "Liên kết video"
 				},
@@ -40020,6 +41165,11 @@
 			"turnOff": "Tắt",
 			"turnOn": "Bật",
 			"typeCustomers": "Khách hàng loại {{type}} không có bảng giá riêng",
+			"import": {
+				"action": "Nhập CSV",
+				"title": "Nhập giá",
+				"description": "Mỗi hàng là một mặt hàng và một bậc giá theo số lượng, giá tính bằng {{currency}}. Mỗi mặt hàng trong tệp nhận đúng các bậc mà tệp đưa ra; các mặt hàng không có trong tệp giữ nguyên giá."
+			},
 			"validBetween": "{{from}} đến {{to}}",
 			"validFrom": "Từ {{from}}",
 			"validity": "Hiệu lực",
@@ -43152,6 +44302,9 @@
 			},
 			"qualitySpc": {
 				"tab": "Biểu đồ kiểm soát của mọi thứ mà kế hoạch kiểm tra đo. Các điểm cần xem được đánh dấu."
+			},
+			"readDocument": {
+				"page": "Nhấp vào một trường để xem nó được đọc ở đâu trên trang. Sửa bất cứ điều gì sai; không có gì được tạo cho đến khi bạn tạo bản nháp."
 			}
 		}
 	},
@@ -44157,7 +45310,9 @@
 			"dueOn": "Ngày đến hạn",
 			"note": "Ghi chú",
 			"completedOn": "Hoàn thành ngày",
-			"passMarkHint": "Cho bài kiểm tra"
+			"passMarkHint": "Cho bài kiểm tra",
+			"retrain": "Yêu cầu học lại khi tài liệu được kiểm soát thay đổi",
+			"retrainHint": "Khi một tài liệu được kiểm soát mà khóa học này sử dụng có bản sửa đổi mới được phê duyệt, mọi người đã hoàn thành khóa học sẽ được giao lại, hạn trong 30 ngày."
 		},
 		"pages": {
 			"title": "Các trang cần đọc",
@@ -44173,7 +45328,8 @@
 			"restrictedHint": "Trong dự án hạn chế: chỉ những người mở được dự án mới đọc được trang này",
 			"addHint": "Chọn một trang được chia sẻ của dự án. Người không mở được dự án cũng không đọc được trang này trong khóa học.",
 			"unavailable": "Trang không khả dụng",
-			"unavailableHint": "Đã bị xóa, chuyển thành riêng tư hoặc thuộc dự án bạn không thể mở"
+			"unavailableHint": "Đã bị xóa, chuyển thành riêng tư hoặc thuộc dự án bạn không thể mở",
+			"controlled": "Bản được phê duyệt: {{number}}, bản sửa đổi {{revision}}"
 		},
 		"quiz": {
 			"title": "Bài kiểm tra",

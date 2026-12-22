@@ -10553,10 +10553,14 @@
 					"selfHost": {
 						"title": "Self-host",
 						"description": "Docker, Helm and a database you control"
+					},
+					"manufacturing": {
+						"title": "Manufacturing",
+						"description": "Stock, production, quality, machines and sales"
 					}
 				},
 				"explore": "Explore",
-				"featuresIntro": "Six short tours of Margaya. Each has a live demo you can take over.",
+				"featuresIntro": "Seven short tours of Margaya. Each has a live demo you can take over.",
 				"newTab": "(opens in a new tab)",
 				"download": "Download"
 			},
@@ -10670,6 +10674,10 @@
 					"aiData": {
 						"question": "Which AI models can I use, and where does my data go?",
 						"answer": "Use Claude, or any OpenAI-compatible model you run yourself, such as Ollama or vLLM. With local-only routing nothing leaves your network. Margaya only sends what the person asking can already see, keeps no prompts or answers unless you turn on server history, and records usage counts for budgets."
+					},
+					"manufacturing": {
+						"question": "Can I run a factory with Margaya?",
+						"answer": "Yes. A workspace can turn on apps for items, stock, purchasing, production, quality, maintenance, sales and service, one at a time. They share the same tasks, pages, sign-in and permissions. A team that doesn't make anything never sees them."
 					}
 				}
 			},
@@ -10713,6 +10721,14 @@
 					"live": {
 						"title": "Live floor screens",
 						"body": "Boards, dashboards and wall screens change the moment someone reports work or a machine stops."
+					},
+					"models": {
+						"title": "3D models",
+						"body": "Open STEP and other CAD files in the browser, check weight and size, and draft a bill of materials from the parts."
+					},
+					"ai": {
+						"title": "Optional AI",
+						"body": "Off until you turn it on for an app. It drafts from your documents and plans, and a person approves every change."
 					},
 					"server": {
 						"title": "On your own server",
@@ -10776,7 +10792,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "See what's included"
 			}
 		},
 		"pages": {
@@ -10971,6 +10988,59 @@
 				"cta": {
 					"title": "Have it running in minutes.",
 					"description": "Follow the install guide and run Margaya on your own server."
+				}
+			},
+			"manufacturing": {
+				"metaTitle": "Manufacturing: production, stock, quality and maintenance",
+				"metaDescription": "Plan production, run the shop floor, track stock and lots, manage quality and machines, and sell and service what you make. Open source and self-hosted, with every app optional.",
+				"eyebrow": "Manufacturing",
+				"title": "From the first order to the finished part.",
+				"description": "Turn on the plant apps you need and leave the rest off. They work on the same items, lots and orders, so nobody types anything twice.",
+				"sections": {
+					"floor": {
+						"title": "A shop floor that reports itself",
+						"body": "Operators start a job, follow its steps and report good and scrapped pieces on a phone, a tablet or a shared screen. Stock, the schedule and every open screen update at once."
+					},
+					"plan": {
+						"title": "Plan with real numbers",
+						"body": "Items carry their parts, steps and revisions. Planning looks at demand, stock and lead times, says what to make and buy, and the schedule places jobs in the hours each work center really has."
+					},
+					"trace": {
+						"title": "Every lot and serial number, traced",
+						"body": "Scan stock in, move it, count it and ship it. From any lot you can go back to the supplier's delivery or forward to every customer who received it."
+					},
+					"quality": {
+						"title": "Quality that is part of the job",
+						"body": "Inspection plans ask for measurements at the right step. A problem holds the material it touched until someone decides, and causes, actions and signatures stay with the record."
+					},
+					"machines": {
+						"title": "Machines that stay running",
+						"body": "Plan preventive work by date, by hours or by a meter reading. When a machine stops, a repair order opens and the schedule shows what is affected."
+					},
+					"business": {
+						"title": "Buying, selling and costs",
+						"body": "Quote from the real cost of a part, take the order, buy what is missing, ship, invoice and service it afterwards. Prices and costs show only to people allowed to see them."
+					},
+					"people": {
+						"title": "Skills, training and controlled documents",
+						"body": "Give each step the skills it needs, train people with courses and tests, and make sure everyone works from the approved revision of a document."
+					},
+					"models": {
+						"title": "3D models in the browser",
+						"body": "Open STEP and other CAD files in the browser and see the parts tree, weight and dimensions. Draft a bill of materials from the parts and show work instruction steps on the model. A separate geometry service on your own server does the heavy work."
+					},
+					"ai": {
+						"title": "AI drafts, people decide",
+						"body": "AI is off by default, and you turn it on one app at a time. It reads documents such as supplier bills and certificates into drafts you check, explains late orders and plans from Margaya's own planning numbers, and drafts problem reports, shift handovers and quiz questions. A person approves every change, and changes can be undone."
+					},
+					"optional": {
+						"title": "One app at a time",
+						"body": "Start with stock, or with maintenance, and add the next app when you are ready. Import your items, customers and stock from CSV files, and try it all in a sample plant first."
+					}
+				},
+				"cta": {
+					"title": "Try it with a sample plant.",
+					"description": "Create a manufacturing workspace, fill it with sample data and look around before you add your own."
 				}
 			}
 		}
@@ -12307,7 +12377,8 @@
 			"needed": "Needed",
 			"coming": "Coming",
 			"plannedOrders": "Planned orders",
-			"none": "Nothing this week"
+			"none": "Nothing this week",
+			"draft": "Draft"
 		},
 		"forecast": {
 			"add": "Add item",
@@ -14442,7 +14513,8 @@
 				"redis": "Redis",
 				"storage": "File storage",
 				"email": "Email",
-				"ai": "AI provider"
+				"ai": "AI provider",
+				"geometry": "3D geometry service"
 			},
 			"codes": {
 				"ok": "Answering.",
@@ -14465,7 +14537,8 @@
 				"smtpAuth": "The mail server refused the user name or password.",
 				"smtpConnection": "Can't connect to the mail server.",
 				"smtpTls": "The secure connection to the mail server failed.",
-				"smtpUnknown": "The mail server check failed. Details are in the server log."
+				"smtpUnknown": "The mail server check failed. Details are in the server log.",
+				"geometryNotConfigured": "Not set up. 3D files are shown without it; it adds parts lists, weights and dimensions."
 			},
 			"activity": {
 				"title": "Queues and connections",
@@ -14480,7 +14553,9 @@
 				"metricsOff": "off",
 				"metricsToken": "on, at /api/metrics with a token",
 				"metricsPort": "on, at /metrics on port {{port}}",
-				"metricsNoEndpoint": "on, but neither a token nor a port is set"
+				"metricsNoEndpoint": "on, but neither a token nor a port is set",
+				"geometryPending": "3D files waiting",
+				"geometryBytes": "Stored 3D data"
 			},
 			"jobs": {
 				"title": "Background jobs",
@@ -15436,7 +15511,10 @@
 				"recent": "What changed this week?",
 				"summarize": "Summarize this project",
 				"chart": "Show tasks by status as a chart",
-				"cycleBlockers": "What's blocking the current cycle?"
+				"cycleBlockers": "What's blocking the current cycle?",
+				"lateOrders": "Which orders are late, and why?",
+				"canBuild": "What can we build today?",
+				"runsOut": "What runs out next week?"
 			},
 			"history": {
 				"title": "History",
@@ -15485,7 +15563,7 @@
 			"removeChip": "Remove {{name}}",
 			"contextChips": "Context for this question",
 			"contextPicker": "Add context",
-			"contextHint": "Type to find tasks, pages, projects, cycles, modules, people or agents",
+			"contextHint": "Type to find tasks, pages, projects, cycles, modules, records, people or agents",
 			"contextEmpty": "Nothing found",
 			"contextSearching": "Searching…",
 			"commandMenu": "Commands",
@@ -15497,7 +15575,8 @@
 				"cycle": "Cycle",
 				"module": "Module",
 				"user": "Person",
-				"agent": "Agent"
+				"agent": "Agent",
+				"record": "Record"
 			},
 			"modes": {
 				"label": "Mode",
@@ -15784,7 +15863,24 @@
 			"my_brief": "My brief",
 			"embedding": "Search indexing",
 			"coding_handoff": "Coding agent briefs",
-			"whiteboard": "Whiteboard AI"
+			"whiteboard": "Whiteboard AI",
+			"document_extract": "Reading documents",
+			"drawing_read": "Reading drawings",
+			"planning_assist": "Planning help",
+			"sales_assist": "Sales help",
+			"purchasing_assist": "Purchasing help",
+			"production_assist": "Production help",
+			"quality_assist": "Quality help",
+			"maintenance_assist": "Maintenance help",
+			"service_assist": "Service help",
+			"people_assist": "People help",
+			"training_assist": "Training help",
+			"import_assist": "Import help",
+			"page_help": "Page help",
+			"build_chat": "Build with AI in chat",
+			"nl_filter": "Filters in plain words",
+			"inbox_digest": "Inbox digest",
+			"speech": "Speech to text"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -15841,7 +15937,9 @@
 			"feedbackOverall": "{{percent}}% positive of {{total}} ratings",
 			"feedbackUp": "Thumbs up",
 			"feedbackDown": "Thumbs down",
-			"feedbackRate": "Positive"
+			"feedbackRate": "Positive",
+			"byApp": "By module",
+			"noApp": "Outside modules"
 		},
 		"instance": {
 			"title": "AI",
@@ -16014,7 +16112,9 @@
 			"storeConversationsHint": "Each person's conversations are saved in the workspace so they can reopen them on any device. Off: they stay on each device only.",
 			"allowAutopilot": "Allow Autopilot",
 			"allowAutopilotHint": "Build mode may apply changes without a confirmation. Every change is still logged and can be undone.",
-			"storesPrompts": "Prompts kept"
+			"storesPrompts": "Prompts kept",
+			"appsTitle": "AI in modules",
+			"appsDescription": "Choose where AI may help. When a module is off here, its AI buttons are hidden and AI no longer reads its records."
 		},
 		"governance": {
 			"navLabel": "AI governance",
@@ -16169,7 +16269,15 @@
 				"ask_person": "Ask a question",
 				"web_search": "Web search",
 				"connector": "Outside service: {{tool}}",
-				"update_page": "Edit page"
+				"update_page": "Edit page",
+				"find_records": "Find records",
+				"read_record": "Read record",
+				"ask_planning": "Ask planning",
+				"draft_record": "Draft a record",
+				"edit_record": "Edit record",
+				"add_record_lines": "Add lines",
+				"comment_on_record": "Comment on record",
+				"link_record_to_task": "Link record to task"
 			},
 			"runErrors": {
 				"AGENT_GONE": "The agent was deleted.",
@@ -16225,9 +16333,47 @@
 					"cycle": "Cycle",
 					"modulesAdded": "Added to modules",
 					"modulesRemoved": "Removed from modules",
-					"customField": "Custom field {{field}}"
+					"customField": "Custom field {{field}}",
+					"draft": "New draft",
+					"item": "Item",
+					"quantity": "Quantity",
+					"startDate": "Start date",
+					"requiredDate": "Needed by",
+					"promisedDate": "Promised for",
+					"expiresOn": "Valid until",
+					"plannedStart": "Planned start",
+					"plannedEnd": "Planned end",
+					"reference": "Reference",
+					"notes": "Notes",
+					"owner": "Responsible person",
+					"supplier": "Supplier",
+					"customer": "Customer",
+					"workCenter": "Work center",
+					"severity": "Severity",
+					"source": "Source",
+					"line": "Line {{number}}",
+					"linkedTask": "Linked task",
+					"otherField": "Field {{field}}"
 				},
-				"undoPageError": "Couldn't undo this edit. The page was changed since; restore an earlier version from its history instead."
+				"undoPageError": "Couldn't undo this edit. The page was changed since; restore an earlier version from its history instead.",
+				"openRecord": "Open record",
+				"records": {
+					"work_order": "Work order",
+					"purchase_order": "Purchase order",
+					"sales_order": "Sales order",
+					"sales_quote": "Quote",
+					"quality_issue": "Quality issue",
+					"maintenance_order": "Maintenance order",
+					"service_job": "Service job"
+				},
+				"values": {
+					"minor": "Minor",
+					"major": "Major",
+					"critical": "Critical",
+					"internal": "Internal",
+					"supplier": "Supplier",
+					"customer": "Customer"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} needs your approval",
@@ -16443,6 +16589,22 @@
 					"schedule": "Schedule",
 					"automation": "Automation",
 					"intake": "Intake"
+				},
+				"planner": {
+					"name": "Production planner",
+					"description": "Checks late orders, shortages and planning actions every morning, and drafts work orders for you to accept."
+				},
+				"buyer": {
+					"name": "Buyer",
+					"description": "Lists late deliveries and parts that run out, and drafts purchase orders for you to accept."
+				},
+				"qualityEngineer": {
+					"name": "Quality engineer",
+					"description": "Reviews open quality issues and rejected inspections every week, and drafts an issue from what you report."
+				},
+				"maintenancePlanner": {
+					"name": "Maintenance planner",
+					"description": "Lists machines that are down and overdue maintenance, and drafts maintenance orders for you to accept."
 				}
 			},
 			"intakeTrigger": {
@@ -16660,6 +16822,610 @@
 			"loadError": "Couldn't load the notes.",
 			"adminsOnly": "Only AI admins can add notes here.",
 			"noAccess": "You need permission to use AI in this workspace."
+		},
+		"commercial": {
+			"explain": "Explain",
+			"writing": "Writing…",
+			"nothing": "There was no answer. Try again.",
+			"checkNumbers": "Check these numbers, they are not in the data: {{numbers}}",
+			"use": "Use this",
+			"copy": "Copy",
+			"copied": "Copied",
+			"copyFailed": "That couldn't be copied.",
+			"again": "Try again",
+			"stop": "Stop",
+			"close": "Close",
+			"undo": "Undo",
+			"draftMessage": "Draft the message",
+			"draftScope": "Draft the scope",
+			"draftLate": "Draft a message about the late lines",
+			"compare": "Compare in words",
+			"review": {
+				"title": "Supplier review",
+				"hint": "A summary of deliveries, quality and open orders for a review meeting. Nobody else sees it unless you copy it.",
+				"write": "Write a summary"
+			},
+			"demand": {
+				"suggest": "Suggest expected demand of {{item}}",
+				"title": "Suggested demand of {{item}}",
+				"description": "Worked out from past sales orders shipped from {{site}}. The grid changes only when you use the numbers.",
+				"take": "Use these numbers",
+				"taken": "Expected demand of {{item}} filled in",
+				"movingAverage_one": "The average of the last week.",
+				"movingAverage_other": "The average of the last {{count}} weeks.",
+				"smoothing": "An average in which recent weeks count more.",
+				"lastYear": "The same weeks of last year.",
+				"error_one": "It came closest in the past: off by {{error}} {{unit}} a week over {{count}} week, with {{average}} {{unit}} sold a week.",
+				"error_other": "It came closest in the past: off by {{error}} {{unit}} a week over the last {{count}} weeks, with {{average}} {{unit}} sold a week.",
+				"week": "Week",
+				"now": "Now",
+				"suggested": "Suggested",
+				"past": "These weeks are over. Go to this week to get a suggestion.",
+				"tooLittle": "There is too little history for a suggestion: weeks since the first sale: {{weeks}} of {{needed}} needed, weeks with sales: {{sales}} of {{neededSales}} needed."
+			},
+			"checklist": {
+				"title": "Before you send",
+				"hint": "What this quote still leaves open",
+				"there": "There:",
+				"missing": "Missing:",
+				"lines": "The quote has lines",
+				"noLines": "Nothing is quoted yet",
+				"quantities": "Every line has a quantity",
+				"noQuantities_one": "{{count}} line has no quantity",
+				"noQuantities_other": "{{count}} lines have no quantity",
+				"prices": "Every line has a price",
+				"noPrices_one": "{{count}} line has no price",
+				"noPrices_other": "{{count}} lines have no price",
+				"leadTimes": "Every line has a lead time",
+				"noLeadTimes_one": "{{count}} line has no lead time",
+				"noLeadTimes_other": "{{count}} lines have no lead time",
+				"contact": "The contact has an email address",
+				"noContact": "No contact with an email address",
+				"shipTo": "There is a delivery address",
+				"noShipTo": "No delivery address",
+				"reference": "The customer's reference is filled in",
+				"noReference": "No customer reference",
+				"validUntil": "The quote is still valid",
+				"expired": "The valid-until date is over",
+				"terms": "Terms are filled in",
+				"noTerms": "No terms"
+			},
+			"request": {
+				"label": "What did the customer's request leave out?",
+				"paste": "Paste the customer's request here",
+				"fromTask": "Reads {{task}}, or paste another text here",
+				"check": "Check the request",
+				"leftOut_one": "{{count}} thing the request doesn't say",
+				"leftOut_other": "{{count}} things the request doesn't say",
+				"complete": "The request covers everything on the list.",
+				"copy": "Copy as questions",
+				"ask": "To prepare your quote we still need to know:",
+				"topics": {
+					"quantity": "How many are wanted",
+					"material": "The material or its grade",
+					"drawing": "A drawing or model, with its revision",
+					"dimensions": "Sizes and tolerances",
+					"finish": "Surface, coating or colour",
+					"deliveryDate": "When it is wanted",
+					"deliveryPlace": "Where to deliver, and on what terms",
+					"certificates": "Certificates or inspection reports",
+					"packaging": "Packing and marking",
+					"repeatOrders": "One order, or orders that repeat"
+				}
+			},
+			"similar": {
+				"title": "Similar quotes",
+				"hint": "Earlier quotes for the same or similar work, and how they ended",
+				"none": "No earlier quote looks like this one.",
+				"sameItem": "Same item",
+				"samePart": "Same customer part number",
+				"sameWords": "Similar description",
+				"revision": "{{number}} rev. {{revision}}",
+				"lost": "Lost: {{reason}}",
+				"days_one": "{{count}} day",
+				"days_other": "{{count}} days",
+				"more_one": "And {{count}} more matching line",
+				"more_other": "And {{count}} more matching lines"
+			}
+		},
+		"people": {
+			"check": "Check",
+			"help": {
+				"menu": "Ask about this page",
+				"title": "Ask about this page",
+				"description": "The answer comes from the guides. It changes no setting and reads none of your records.",
+				"question": "Your question",
+				"placeholder": "How do I …?",
+				"ask": "Ask",
+				"looking": "Looking in the guides…",
+				"nothing": "The guides don't cover this.",
+				"allGuides": "Open the documentation",
+				"sources": "From the guides"
+			},
+			"ideas": {
+				"group": "Group similar",
+				"title": "Similar ideas",
+				"description": "Open ideas that ask for much the same. Nothing is changed or sent.",
+				"none": "No ideas are alike enough to group.",
+				"leftOut_one": "{{count}} older idea was not looked at.",
+				"leftOut_other": "{{count}} older ideas were not looked at.",
+				"draft": "Draft an answer"
+			},
+			"import": {
+				"match": "Help match the columns",
+				"hint": "Check what each column of your file is. Nothing is imported yet.",
+				"unreadable": "This file can't be read as a table. Check that it is a CSV file with a header line.",
+				"unnamed": "Column {{number}}",
+				"columnOf": "What {{name}} is",
+				"leaveOut": "Leave out",
+				"words": "Words in your file",
+				"wordOf": "What {{word}} is in {{column}}",
+				"asIs": "Leave as it is",
+				"missing": "Still needed: {{columns}}",
+				"use": "Use this match",
+				"applied": "The columns are matched. Check the file next.",
+				"undo": "Undo"
+			},
+			"job": {
+				"draft": "Draft from the job's notes",
+				"hint": "Tick the notes the customer may read about. Only those are used.",
+				"none": "This job has no notes yet.",
+				"pick": "Tick at least one note.",
+				"write": "Write the draft",
+				"public": "Already shared",
+				"kinds": {
+					"problem": "Problem",
+					"findings": "What was found",
+					"resolution": "What was done",
+					"comment": "Comment"
+				}
+			},
+			"quiz": {
+				"draft": "Draft questions",
+				"title": "Draft quiz questions",
+				"description": "You decide on every question. Nothing is in the quiz until you save it.",
+				"count": "How many",
+				"write": "Write the questions",
+				"none": "No good questions could be made from this text.",
+				"proof": "“{{quote}}” ({{title}})",
+				"noProof": "No sentence in the text shows this. Check it well.",
+				"approve": "Approve",
+				"skip": "Skip",
+				"left_one": "{{count}} question to decide",
+				"left_other": "{{count}} questions to decide",
+				"add_one": "Add {{count}} question",
+				"add_other": "Add {{count}} questions"
+			},
+			"page": {
+				"draft": "Draft a page",
+				"title": "Draft a course page",
+				"description": "Written from a document or a page. Read it before you add it to the course.",
+				"focus": "What it should be about",
+				"focusHint": "Leave empty to cover the whole text.",
+				"write": "Write the page",
+				"pageTitle": "Page title",
+				"text": "Page text",
+				"project": "Save it in",
+				"projectHint": "Everyone who can open this project can read the page.",
+				"create": "Add to the course"
+			},
+			"source": {
+				"label": "Written from",
+				"course": "This course's pages",
+				"page": "A page",
+				"document": "A controlled document",
+				"documentLabel": "Document",
+				"noDocuments": "No document is in force yet.",
+				"noPages": "This project has no pages to use.",
+				"noText": "There is no text to work from. Pick something else.",
+				"truncated": "The text was too long, so only its first part was used."
+			}
+		},
+		"plant": {
+			"close": "Close",
+			"back": "Back",
+			"copy": "Copy",
+			"copied": "Copied",
+			"copyFailed": "That couldn't be copied.",
+			"undo": "Undo",
+			"undone": "Undone",
+			"add": "Add",
+			"addedShort": "Added",
+			"saveFailed": "That couldn't be saved. Try again.",
+			"reading": "Reading the records…",
+			"unsure": "Not sure",
+			"basedOn": "Based on {{sources}}",
+			"basis": {
+				"operation": "operation {{number}}",
+				"photo": "photo {{number}}",
+				"item": "item {{number}}",
+				"materials": "the bill of materials",
+				"text": "your text",
+				"description": "the description",
+				"comments": "the comments",
+				"affected": "the affected material",
+				"actions": "the actions",
+				"failures": "past failures",
+				"work": "the work description",
+				"ncr": "this NCR"
+			},
+			"gaps": "Still missing",
+			"unknownNumbers": "Check these numbers, they are not in your sources: {{numbers}}",
+			"valueLeftOut": "A limit was left out because no record holds it. Fill it in.",
+			"checkNumber": "Check the number: it is not in the figures below.",
+			"originalKept": "The translation had other numbers, so this step is shown as it was written.",
+			"showFact": "Show figure {{number}}",
+			"toCheck": "Worth checking",
+			"factsTitle": "Figures and records behind this",
+			"instruction": {
+				"button": "Draft with AI",
+				"moreButton": "Draft missing steps",
+				"title": "Draft a work instruction",
+				"moreTitle": "Draft missing steps",
+				"description": "Start from an item's routing, a text, photos, or all three. You review every step before anything is saved.",
+				"review": "Untick what you don't want. The steps go into a draft that nobody uses until it is published.",
+				"item": "Item",
+				"itemHint": "Its routing and materials are read.",
+				"text": "Notes or an old document",
+				"textPlaceholder": "Paste the text or describe the work…",
+				"photos": "Add photos",
+				"draft": "Draft steps",
+				"drafting": "Drafting the steps…",
+				"none": "There was nothing to make steps from.",
+				"create": "Create draft",
+				"created": "{{number}} created as a draft",
+				"add_one": "Add {{count}} step",
+				"add_other": "Add {{count}} steps",
+				"added_one": "{{count}} step added",
+				"added_other": "{{count}} steps added",
+				"saveFailed": "Not all steps could be saved. Check the draft."
+			},
+			"plain": {
+				"button": "Use plain words",
+				"title": "Write it in plain words",
+				"description": "Short sentences and simple words for the people who do the work. Limits, checks and pictures stay as they are.",
+				"rewriting": "Rewriting the steps…",
+				"none": "These steps are already in plain words.",
+				"before": "Show the text before",
+				"numbersChanged": "The numbers are not the same as before. Compare the two texts.",
+				"partly": "The first {{checked}} of {{total}} steps were read.",
+				"use_one": "Use {{count}} step",
+				"use_other": "Use {{count}} steps",
+				"saved_one": "{{count}} step rewritten",
+				"saved_other": "{{count}} steps rewritten"
+			},
+			"handover": {
+				"button": "Summarize the shift",
+				"title": "Shift handover",
+				"quiet": "Nothing was recorded in this time.",
+				"span": "Time to summarize",
+				"lastHours_one": "Last {{count}} hour",
+				"lastHours_other": "Last {{count}} hours",
+				"period": "{{from}} to {{to}}"
+			},
+			"spc": {
+				"button": "Explain this chart",
+				"empty": "There are no readings to explain."
+			},
+			"oee": {
+				"button": "Explain these figures",
+				"empty": "There are no figures to explain in this period."
+			},
+			"life": {
+				"button": "Summarize this machine",
+				"empty": "There is nothing recorded for this machine yet."
+			},
+			"ncr": {
+				"similar": "Find similar NCRs",
+				"similarTitle": "Similar NCRs",
+				"searching": "Searching past NCRs…",
+				"noSimilar": "No similar NCR was found among those you can open.",
+				"investigate": "Suggest causes to check",
+				"investigateTitle": "Questions and actions",
+				"questions": "Questions to find the cause",
+				"actions": "Actions you could add",
+				"noIdeas": "The NCR says too little for a suggestion. Add a description first.",
+				"sameItem": "same item",
+				"sameSupplier": "same supplier",
+				"sameType": "same type",
+				"sameWords": "similar text",
+				"done": "Done",
+				"addNamed": "Add action: {{title}}",
+				"actionAdded": "Action added"
+			},
+			"report": {
+				"button": "Draft an 8D report",
+				"title": "8D report for {{number}}",
+				"description": "Written from what this NCR holds. Fill in the empty parts and check the rest.",
+				"drafting": "Writing the report…",
+				"empty": "Not in the record. Fill this in.",
+				"missing": "To be filled in",
+				"team": "Team",
+				"problem": "Problem",
+				"containment": "Containment",
+				"rootCause": "Root cause",
+				"chosenActions": "Chosen corrective actions",
+				"implementedActions": "Corrective actions carried out",
+				"prevention": "Preventing it from coming back",
+				"closure": "Closing words",
+				"pageTitle": "8D report {{number}}",
+				"save": "Save as page",
+				"saved": "Report saved as a page"
+			},
+			"fmea": {
+				"button": "Suggest failure modes",
+				"title": "Suggested failure modes",
+				"hint": "Add opens the row so your team can give the scores.",
+				"none": "Nothing new was found in the item, its routing or past NCRs.",
+				"useNamed": "Add failure mode: {{name}}",
+				"added": "Failure mode added"
+			},
+			"characteristics": {
+				"button": "Suggest characteristics",
+				"title": "Suggested characteristics",
+				"hint": "Added ones count when you save the plan.",
+				"none": "Nothing new was found in the item, its routing or past NCRs.",
+				"nominal": "Nominal {{value}}",
+				"addNamed": "Add characteristic: {{name}}",
+				"added": "{{name}} added to the draft"
+			},
+			"causes": {
+				"button": "Suggest likely causes",
+				"title": "Likely causes",
+				"none": "The past orders say too little to name a cause.",
+				"noHistory": "This machine has no past orders to learn from.",
+				"check": "Check:",
+				"failures": "Found on this machine before: {{list}}",
+				"read_one": "{{count}} past order was read.",
+				"read_other": "{{count}} past orders were read."
+			},
+			"checklist": {
+				"button": "Draft a checklist",
+				"title": "Draft a checklist",
+				"orderDescription": "Keep the points you want. They become a checklist of this project and are added to this order.",
+				"planDescription": "Keep the points you want. They become a checklist of this project, and the plan's next orders use it.",
+				"drafting": "Drafting the checklist…",
+				"none": "There was too little to draft a checklist from.",
+				"name": "Name",
+				"save": "Save checklist",
+				"saved": "Checklist {{name}} saved"
+			},
+			"facts": {
+				"oee": "OEE {{oee}} (availability {{availability}}, performance {{performance}}, quality {{quality}})",
+				"failures_one": "{{count}} failure",
+				"failures_other": "{{count}} failures",
+				"downHours": "{{hours}} h down",
+				"mttr": "{{hours}} h to repair on average",
+				"mtbf": "{{hours}} h between failures on average",
+				"good": "{{amount}} good",
+				"scrap": "{{amount}} scrapped",
+				"rework": "{{amount}} to rework",
+				"finished": "{{name}} finished",
+				"stopped": "{{place}} stopped for {{time}}",
+				"noReason": "no reason given",
+				"stillStopped": "still stopped",
+				"down": "{{machine}} down since {{time}}",
+				"machine": "Machine",
+				"requestOpen": "Material request {{number}} still open",
+				"ncrOpened": "NCR opened: {{title}}",
+				"orderRaised": "Maintenance order raised: {{title}}",
+				"readings_one": "{{count}} reading",
+				"readings_other": "{{count}} readings",
+				"mean": "mean {{value}}",
+				"limits": "control limits {{lower}} to {{upper}}",
+				"above": "{{value}}, above the upper limit {{limit}}",
+				"below": "{{value}}, below the lower limit {{limit}}",
+				"runAbove_one": "{{count}} point in a row above the mean",
+				"runAbove_other": "{{count}} points in a row above the mean",
+				"runBelow_one": "{{count}} point in a row below the mean",
+				"runBelow_other": "{{count}} points in a row below the mean",
+				"since": "since {{time}}",
+				"goesOn": "still going on",
+				"spread": "Spread of {{value}}, above its limit {{limit}}",
+				"noSignal": "No rule is broken",
+				"fewReadings_one": "Only {{count}} reading so far",
+				"fewReadings_other": "Only {{count}} readings so far",
+				"planRevised": "Inspection plan revision {{revision}} became active",
+				"calibrated": "Gauge calibrated",
+				"calibrationFailed": "Gauge failed its calibration",
+				"maintenanceDone": "Maintenance finished on {{machine}}: {{title}}",
+				"maintenanceRaised": "Maintenance raised on {{machine}}: {{title}}",
+				"methodChanged": "Make method version {{version}} became active",
+				"period": "{{from}} to {{to}}",
+				"periodBefore": "The period before, {{from}} to {{to}}",
+				"downFor": "{{time}} down for maintenance",
+				"stoppedFor": "{{time}} of recorded stops",
+				"oeeBefore": "OEE before: {{oee}}",
+				"stops_one": "{{count}} stop",
+				"stops_other": "{{count}} stops",
+				"heldDown": "{{machine}} held down by maintenance",
+				"isDown": "{{machine}} is down now",
+				"isRunning": "{{machine}} is running now",
+				"openOrders_one": "{{count}} open order",
+				"openOrders_other": "{{count}} open orders",
+				"found_one": "found {{count}} time",
+				"found_other": "found {{count}} times",
+				"nextPlanned": "Next planned: {{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "Read a document",
+				"title": "Read a document",
+				"description": {
+					"supplier_bill": "Upload a supplier's invoice as a PDF or picture. AI reads it, and you check every field before the bill draft is made.",
+					"supplier_quote": "Upload a supplier's quote as a PDF or picture. AI reads it, and you check every field before the quote is added.",
+					"customer_request": "Upload a customer's request for a quote. AI reads it, and you check every line before the quote draft is made.",
+					"customer_order": "Upload a customer's purchase order. AI reads it, and you check every line before the sales order draft is made.",
+					"certificate": "Upload a supplier's material or test certificate. AI reads it, and you choose the lots it belongs to.",
+					"packing_slip": "Upload a supplier's packing slip. AI reads it, and you check every line before the receipt draft is made."
+				},
+				"choose": "Choose a file or drop it here",
+				"limits": "PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages are read.",
+				"reading": "Reading the document…",
+				"readFailed": "The document couldn't be read. Try again from its page.",
+				"uploadFailed": "The file couldn't be uploaded.",
+				"unfinished": "Not finished yet",
+				"remove": "Remove {{name}}",
+				"cancel": "Close"
+			},
+			"file": {
+				"action": "Read with AI",
+				"title": "Read with AI",
+				"description": "What is {{name}}? AI reads it, and you check every field before anything is made.",
+				"kind": "Kind of document",
+				"read": "Read"
+			},
+			"kind": {
+				"supplier_bill": "Supplier invoice",
+				"supplier_quote": "Supplier quote",
+				"customer_request": "Customer request for a quote",
+				"customer_order": "Customer purchase order",
+				"certificate": "Material certificate",
+				"packing_slip": "Packing slip"
+			},
+			"party": {
+				"supplier": "Supplier",
+				"customer": "Customer"
+			},
+			"source": {
+				"exact": "Matched",
+				"suggested": "Suggested"
+			},
+			"order": {
+				"supplier_bill": "Purchase order",
+				"supplier_quote": "Request for quotes",
+				"customer_request": "Add to a quote",
+				"customer_order": "Order",
+				"certificate": "Purchase order",
+				"packing_slip": "Purchase order",
+				"none": "None",
+				"slipOnOrder": "The packing slip is kept on the order. Receive the goods on the order as usual."
+			},
+			"review": {
+				"back": "Back",
+				"fields": "What was read",
+				"alike": "Alike:",
+				"noParty": "Not in the list",
+				"site": "Received at",
+				"chooseSite": "Choose a site",
+				"lots": "Lots it belongs to",
+				"noLots": "No lots of this supplier match. Receive the lots first.",
+				"lines_one": "{{count}} line",
+				"lines_other": "{{count}} lines",
+				"noLines": "No lines were read.",
+				"line": "Line {{number}}",
+				"showOnPage": "Show on page",
+				"item": "Item",
+				"noItem": "No item",
+				"orderLine": "Order line",
+				"noOrderLine": "No order line",
+				"notes": "Notes",
+				"printed": "Printed: {{text}}",
+				"fixFields": "Fix the marked fields first.",
+				"missing": "Choose who it is from and keep at least one line.",
+				"created": "Draft made",
+				"createFailed": "The draft couldn't be made.",
+				"notRead": "This document hasn't been read yet.",
+				"read": "Read with AI",
+				"page": "Page {{page}} of {{total}}",
+				"pageAlt": "Page {{page}} of the document",
+				"previousPage": "Previous page",
+				"nextPage": "Next page",
+				"pageFailed": "The page couldn't be shown.",
+				"noAccessTitle": "No access",
+				"noAccessDescription": "You can't read documents here.",
+				"notFoundTitle": "Document not found",
+				"notFoundDescription": "It was removed, or someone else uploaded it."
+			},
+			"create": {
+				"supplier_bill": "Create bill draft",
+				"supplier_quote": "Add quote",
+				"customer_request": "Create quote draft",
+				"customer_order": "Create order draft",
+				"certificate": "File on lots",
+				"packing_slip": "Create receipt draft"
+			},
+			"done": {
+				"title": "Draft made",
+				"hidden": "The record is no longer there, or you can't open it.",
+				"undo": "Undo",
+				"undoTitle": "Take the draft back?",
+				"undoDescription": "What was made from this document is removed, and you can check the document again.",
+				"undoBill": "The bill is voided and kept for the record. You can check the document again afterwards.",
+				"reason": "Reason",
+				"undoFailed": "The draft couldn't be taken back.",
+				"undone": "Draft taken back"
+			},
+			"notice": {
+				"notThisKind": "This may not be a {{kind}}. Check the fields carefully.",
+				"truncated": "Only part of the document was read: the first 10 pages and 200 lines.",
+				"existing": "Already made from a document with this number:",
+				"earlier": "This file was read before and made:"
+			},
+			"check": {
+				"not_found": "Not on the page",
+				"unreadable": "Couldn't read",
+				"ambiguous": "Unclear",
+				"unsure": "Check"
+			},
+			"problem": {
+				"number": "Enter a number like 1234.50",
+				"date": "Enter a date",
+				"days": "Enter whole days",
+				"currency": "Enter a three-letter code like EUR"
+			},
+			"totals": {
+				"title": "Totals",
+				"what": "Total",
+				"printed": "Printed",
+				"computed": "From the lines",
+				"lines": "Lines",
+				"subtotal": "Subtotal",
+				"tax_total": "Tax",
+				"total": "Total",
+				"differs": "Differs:",
+				"check": "A printed total differs from the lines. Check the quantities and prices.",
+				"lineDiffers": "Quantity × price is {{computed}}, not the printed amount."
+			},
+			"field": {
+				"party_name": "Name on the document",
+				"party_tax_id": "Tax number",
+				"party_email": "Email",
+				"reference": "Document number",
+				"bill_date": "Invoice date",
+				"due_date": "Due date",
+				"order_number": "Our order number",
+				"currency": "Currency",
+				"subtotal": "Subtotal",
+				"tax_total": "Tax",
+				"total": "Total",
+				"valid_until": "Valid until",
+				"shipping_cost": "Shipping",
+				"needed_by": "Wanted by",
+				"order_date": "Order date",
+				"promised_date": "Delivery date",
+				"certificate_date": "Certificate date",
+				"material": "Material",
+				"standard": "Standard",
+				"ship_date": "Ship date",
+				"carrier": "Carrier",
+				"tracking_number": "Tracking number",
+				"part_number": "Their part number",
+				"our_part_number": "Our part number",
+				"description": "Description",
+				"quantity": "Quantity",
+				"unit": "Unit",
+				"unit_price": "Unit price",
+				"amount": "Amount",
+				"tax_percent": "Tax %",
+				"setup_price": "Setup",
+				"lead_time_days": "Lead time (days)",
+				"revision": "Revision",
+				"note": "Note",
+				"discount_percent": "Discount %",
+				"lot_number": "Lot number"
+			}
 		}
 	},
 	"inspections": {
@@ -17155,7 +17921,18 @@
 			},
 			"emailTitle": "Add My brief to the digest",
 			"emailDescription": "Your digest also lists your blocked tasks and changes on tasks you follow. Needs a daily or weekly digest.",
-			"emailError": "Couldn't save this setting."
+			"emailError": "Couldn't save this setting.",
+			"plant": {
+				"lateWorkOrders": "Late work orders ({{total}})",
+				"lateSalesOrders": "Late to ship ({{total}})",
+				"lateDeliveries": "Late from suppliers ({{total}})",
+				"orderNow": "To order or make now ({{total}})",
+				"belowMinimum": "Below minimum stock ({{total}})",
+				"approvals": "Waiting for your approval ({{total}})",
+				"due": "Due {{day}}",
+				"since": "Since {{day}}",
+				"by": "By {{day}}"
+			}
 		}
 	},
 	"emails": {
@@ -27770,7 +28547,8 @@
 				"material_request": "Material requests",
 				"inspection_plan": "Inspection plans",
 				"inspection_lot": "Inspection lots",
-				"service_contract": "Service contracts"
+				"service_contract": "Service contracts",
+				"drawing": "Ballooned drawings"
 			}
 		},
 		"page": {
@@ -29253,7 +30031,8 @@
 			"openActions": "Some actions are still open.",
 			"noLines": "No affected material is recorded.",
 			"blocks": "Required before closing.",
-			"warns": "You can close anyway after confirming."
+			"warns": "You can close anyway after confirming.",
+			"reworkOpen": "A held lot waits for its rework. Mark the rework done first."
 		},
 		"reopen": {
 			"title": "Reopen NCR",
@@ -29289,7 +30068,23 @@
 			"holdSuggestedAsk": "Material here should be on hold. Ask someone who may hold lots to hold it.",
 			"holdSuggestedBadge": "Hold suggested",
 			"holdLots": "Hold lots",
-			"lotsHeld": "Lots held"
+			"lotsHeld": "Lots held",
+			"step": {
+				"reworkWaiting": "The lot stays on hold until the rework is done.",
+				"reworkDone": "Mark rework done",
+				"reworkDoneOn": "Rework done on {{date}}, hold released",
+				"reworkReopen": "Undo",
+				"reworkDoneToast": "Rework marked done. The hold is released.",
+				"reworkReopenedToast": "Rework reopened. The lot is on hold again.",
+				"scrap": "Scrap the stock",
+				"return": "Start supplier return",
+				"returnTitle": "Start a supplier return",
+				"returnDescription": "Makes a draft return linked to this NCR. Check its lines and ship it from the return's page.",
+				"supplier": "Supplier",
+				"site": "Site it leaves from",
+				"quantity": "Quantity",
+				"returnStart": "Start return"
+			}
 		},
 		"actions": {
 			"title": "Actions",
@@ -29529,12 +30324,14 @@
 				"documentRetired": "Retired a controlled document",
 				"documentDeleted": "Deleted a controlled document",
 				"riskDeleted": "Deleted a risk",
-				"fmeaDeleted": "Deleted an FMEA"
+				"fmeaDeleted": "Deleted an FMEA",
+				"drawingDeleted": "Deleted a ballooned drawing"
 			},
 			"targets": {
 				"inspectionPlan": "Inspection plan",
 				"inspectionLot": "Inspection lot",
-				"scar": "SCAR"
+				"scar": "SCAR",
+				"drawing": "Drawing"
 			}
 		},
 		"webhookFamilies": {
@@ -29568,7 +30365,11 @@
 			"actionAddedNamed": "added the action \"{{name}}\"",
 			"actionUpdatedNamed": "changed the action \"{{name}}\"",
 			"actionRemovedNamed": "removed the action \"{{name}}\"",
-			"lotsHeld": "held the named lots"
+			"lotsHeld": "held the named lots",
+			"reworkDone": "marked a rework done",
+			"reworkDoneNamed": "marked the rework of {{name}} done",
+			"reworkReopened": "reopened a rework",
+			"reworkReopenedNamed": "reopened the rework of {{name}}"
 		},
 		"report": {
 			"title": "Nonconformance report",
@@ -30440,6 +31241,220 @@
 			"ncrTitle": "Failed calibration of {{gauge}}",
 			"ncrDescription_one": "{{gauge}} failed calibration on {{date}}. {{count}} result measured with it is in doubt: {{records}}",
 			"ncrDescription_other": "{{gauge}} failed calibration on {{date}}. {{count}} results measured with it are in doubt: {{records}}"
+		},
+		"drawings": {
+			"title": "Drawings",
+			"search": "Search drawings",
+			"characteristics": "Characteristics",
+			"revisions": "Revisions",
+			"revisionOf": "Revision {{revision}}",
+			"older": "This is an older revision. It can be read, not changed.",
+			"openNewest": "Open the newest revision",
+			"noPlans": "No inspection plan uses this drawing yet.",
+			"noFile": "This drawing has no file yet.",
+			"chooseFile": "Choose a file",
+			"fileHint": "PDF, PNG or JPEG. A 3D file works too, as a list without a sheet.",
+			"balloonCount_one": "{{count}} balloon",
+			"balloonCount_other": "{{count}} balloons",
+			"empty": "Nothing filled in yet",
+			"emptyHint": "No balloons yet. Choose Place balloon and tap a size on the drawing, or let Find sizes read the drawing's text.",
+			"emptyReader": "No balloons yet.",
+			"now": "Kept the old size. The sheet now says {{text}}",
+			"was": "Was {{text}}",
+			"unsure": "Look twice",
+			"takeOffNumber": "Agree and take off balloon {{number}}",
+			"keepNumber": "Keep balloon {{number}}",
+			"keepOldNumber": "Keep the old size of balloon {{number}}",
+			"dismissNumber": "Dismiss balloon {{number}}",
+			"removeNumber": "Remove balloon {{number}}",
+			"openBalloon": "Balloon {{number}}: open the drawing",
+			"formLabel": "Balloon {{number}}",
+			"calloutExample": "For example 25 ±0.1",
+			"toCheck_one": "{{count}} to check",
+			"toCheck_other": "{{count}} to check",
+			"acceptAll_one": "Accept {{count}}",
+			"acceptAll_other": "Accept {{count}}",
+			"dismissAll": "Dismiss all",
+			"selected_one": "{{count}} selected",
+			"selected_other": "{{count}} selected",
+			"merge": "Merge",
+			"toleranceHint": "Used for sizes without a tolerance of their own.",
+			"problems": {
+				"count": "The number and the quantity are whole numbers from 1."
+			},
+			"fields": {
+				"title": "Title",
+				"file": "File",
+				"item": "Item",
+				"revision": "Revision",
+				"revisionLabel": "Printed revision",
+				"unit": "Unit",
+				"tolerance": "General tolerance (ISO 2768-1)",
+				"number": "Number",
+				"callout": "Text on the drawing",
+				"feature": "Type",
+				"check": "How it's checked",
+				"quantity": "Quantity",
+				"name": "Name",
+				"note": "Note"
+			},
+			"feature": {
+				"linear": "Length",
+				"diameter": "Diameter",
+				"radius": "Radius",
+				"angle": "Angle",
+				"chamfer": "Chamfer",
+				"thread": "Thread",
+				"roughness": "Surface roughness",
+				"geometric": "Geometric tolerance",
+				"note": "Note",
+				"other": "Other"
+			},
+			"change": {
+				"added": "New",
+				"changed": "Changed",
+				"removed": "Not on this sheet",
+				"check": "Check its place"
+			},
+			"source": {
+				"hand": "Placed by hand",
+				"text": "Read from the drawing's text",
+				"ai": "Read by AI",
+				"model": "From the 3D model"
+			},
+			"tolerance": {
+				"none": "Not stated",
+				"f": "Fine (f)",
+				"m": "Medium (m)",
+				"c": "Coarse (c)",
+				"v": "Very coarse (v)"
+			},
+			"filter": {
+				"label": "Show",
+				"all": "All",
+				"open": "To check"
+			},
+			"list": {
+				"emptyTitle": "No drawings yet",
+				"emptyDescription": "Add a drawing, number its sizes with balloons, and turn them into an inspection plan.",
+				"noMatch": "No drawing matches",
+				"noMatchDescription": "Try another title, number or item."
+			},
+			"new": {
+				"title": "New drawing",
+				"description": "Add the drawing's file. Balloons go on it next.",
+				"fromFile": "Makes a copy of {{file}} to put balloons on. The item's file stays as it is.",
+				"create": "Add drawing"
+			},
+			"revise": {
+				"title": "New revision",
+				"description": "Add the changed drawing. Balloons that still match keep their numbers; new, changed and missing ones wait for you to check.",
+				"create": "Compare"
+			},
+			"details": {
+				"title": "Edit details",
+				"description": "The unit and the general tolerance are used when sizes are read from now on.",
+				"noItem": "Take the item off"
+			},
+			"actions": {
+				"pdf": "Ballooned PDF",
+				"csv": "Characteristics as CSV",
+				"renumber": "Number again from 1"
+			},
+			"tools": {
+				"place": "Place balloon",
+				"add": "Add characteristic",
+				"find": "Find sizes",
+				"ai": "Read with AI",
+				"aiPage": "This page",
+				"aiArea": "A part of the page",
+				"placeHint": "Tap a size on the drawing.",
+				"areaHint": "Drag over the part to read.",
+				"done": "Done"
+			},
+			"read": {
+				"noText": "This file has no text to read, only a picture. Place the balloons by hand.",
+				"nothing": "Nothing new was found.",
+				"found_one": "Found {{count}} size to check",
+				"found_other": "Found {{count}} sizes to check",
+				"leftOut_one": "{{count}} more did not fit on the drawing.",
+				"leftOut_other": "{{count}} more did not fit on the drawing."
+			},
+			"toast": {
+				"accepted_one": "Accepted {{count}} balloon",
+				"accepted_other": "Accepted {{count}} balloons",
+				"dismissed_one": "Dismissed {{count}} balloon",
+				"dismissed_other": "Dismissed {{count}} balloons",
+				"removed_one": "Removed {{count}} balloon",
+				"removed_other": "Removed {{count}} balloons",
+				"merged": "Merged into balloon {{number}}",
+				"renumbered": "Balloons numbered again"
+			},
+			"plan": {
+				"title": "Add to plan",
+				"description": "The balloons become characteristics of a draft inspection plan. Nothing changes for inspectors until somebody activates it.",
+				"choose": "Inspection plan",
+				"new": "New plan",
+				"openFirst": "Check the open balloons first: keep or dismiss each one.",
+				"preview": "What will change",
+				"newRevision": "The plan is in use, so this makes a new draft revision of it.",
+				"draftOnly": "Goes into the plan's draft.",
+				"nothing": "The plan already has all of this.",
+				"same_one": "{{count}} stays the same.",
+				"same_other": "{{count}} stay the same.",
+				"noLimits_one": "{{count}} measured characteristic has no limits. Any reading will pass until they are filled in.",
+				"noLimits_other": "{{count}} measured characteristics have no limits. Any reading will pass until they are filled in.",
+				"action": {
+					"add": "New",
+					"update": "Changed",
+					"drop": "Taken out"
+				},
+				"add": "Add",
+				"done": "Added to {{plan}}",
+				"undone": "The plan is back as it was"
+			},
+			"deleteDescription": "The drawing and its balloons are deleted. Characteristics already in a plan stay there, without the drawing.",
+			"deleteRevision": "This revision and its balloons are deleted. The revision before it becomes the newest again.",
+			"fromItem": {
+				"add": "Add balloons",
+				"open": "Open its balloons"
+			},
+			"reading": {
+				"label": "Where to measure",
+				"show": "Show drawing",
+				"hide": "Hide drawing",
+				"showBalloon": "Show balloon {{number}} on the drawing"
+			},
+			"sheet": {
+				"previousPage": "Previous page",
+				"nextPage": "Next page",
+				"page": "{{page}} of {{total}}",
+				"zoomIn": "Zoom in",
+				"zoomOut": "Zoom out",
+				"fit": "Fit the page",
+				"label": "Drawing, page {{page}} of {{total}}",
+				"failed": "The drawing could not be shown.",
+				"retry": "Try again",
+				"balloon": "Balloon {{number}}: {{text}}"
+			},
+			"print": {
+				"title": "Ballooned drawing",
+				"open_one": "{{count}} balloon still waits to be checked and is not in the list.",
+				"open_other": "{{count}} balloons still wait to be checked and are not in the list.",
+				"none": "No balloons yet."
+			},
+			"history": {
+				"revised": "made a new revision",
+				"fileSet": "added the drawing's file",
+				"found_one": "found {{count}} size to check",
+				"found_other": "found {{count}} sizes to check",
+				"checked": "checked balloons",
+				"merged": "merged balloons {{from}} into {{into}}",
+				"removed": "removed balloons {{numbers}}",
+				"renumbered": "numbered the balloons again",
+				"addedToPlan": "added the balloons to {{plan}}",
+				"planUndone": "took the balloons out of {{plan}} again"
+			}
 		}
 	},
 	"pdf": {
@@ -30964,8 +31979,12 @@
 				"more_problems_other": "{{count}} more problems are not shown",
 				"item_number_unknown": "No item has the number {{value}}",
 				"part_number_ambiguous_one": "{{count}} item of this supplier has the part number {{value}}; give the item_number",
-				"part_number_ambiguous_other": "{{count}} items of this supplier have the part number {{value}}; give the item_number"
-			}
+				"part_number_ambiguous_other": "{{count}} items of this supplier have the part number {{value}}; give the item_number",
+				"operation_unknown": "This method has no operation called \"{{value}}\"",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} Add this line on the item's page to accept the warning"
+			},
+			"template": "Download a template"
 		}
 	},
 	"glossary": {
@@ -31601,6 +32620,13 @@
 			"removeTitle": "Remove {{name}}?",
 			"removeDescription": "It is no longer offered when pieces are sent back.",
 			"removeAction": "Remove"
+		},
+		"import": {
+			"action": "Import CSV",
+			"linesTitle": "Import BOM lines",
+			"linesDescription": "One row per component. A component already on this draft changes in the columns the file has; other rows are added at the end. Lines the file leaves out stay. Components with a warning to accept are added by hand.",
+			"operationsTitle": "Import routing operations",
+			"operationsDescription": "One row per operation. An operation with the same name changes in the columns the file has; other rows are added at the end. Operations the file leaves out stay."
 		}
 	},
 	"items": {
@@ -31693,7 +32719,8 @@
 			"status": "Status",
 			"externalRef": "Outside reference",
 			"externalUrl": "Outside link",
-			"picture": "Picture"
+			"picture": "Picture",
+			"weightKg": "Weight (kg)"
 		},
 		"list": {
 			"new": "New item",
@@ -31846,7 +32873,8 @@
 			"activeWithChange": "Becomes active when its change request is released",
 			"addDescription": "Add a description",
 			"allDetails": "Show all details",
-			"fewerDetails": "Show fewer details"
+			"fewerDetails": "Show fewer details",
+			"weightInvalid": "Enter a weight above 0, in kilograms."
 		},
 		"views": {
 			"overview": "Overview",
@@ -31857,7 +32885,8 @@
 			"files": "Files",
 			"history": "History",
 			"cost": "Cost",
-			"stock": "Stock"
+			"stock": "Stock",
+			"model": "3D"
 		},
 		"revisions": {
 			"new": "New revision",
@@ -31967,6 +32996,86 @@
 		"webhookFamily": {
 			"label": "Items",
 			"description": "Items added, changed, released or deleted, and new make methods. Never costs."
+		},
+		"model3d": {
+			"materials": {
+				"steel": "Steel",
+				"stainless": "Stainless steel",
+				"castIron": "Cast iron",
+				"aluminium": "Aluminum",
+				"brass": "Brass",
+				"copper": "Copper",
+				"titanium": "Titanium",
+				"nylon": "Nylon (PA)",
+				"abs": "ABS",
+				"acetal": "Acetal (POM)",
+				"other": "Other density"
+			},
+			"weight": {
+				"title": "Weight from the model",
+				"description": "The volume of the model times the density of its material. The whole model counts as one material.",
+				"noVolume": "The model isn't closed all around, so its volume and weight can't be worked out.",
+				"material": "Material",
+				"density": "Density (kg/m³)",
+				"save": "Save as the item's weight",
+				"saveValue": "Save {{weight}} as the item's weight",
+				"value": "{{weight}} kg",
+				"none": "The item has no weight yet.",
+				"current": "The item's weight is {{weight}}."
+			},
+			"dimensions": {
+				"title": "Sizes in the model",
+				"description": "Dimensions and tolerances the design program stored in the file.",
+				"descriptionInspect": "Dimensions and tolerances the design program stored in the file. Check them on a drawing to use them in an inspection plan.",
+				"kinds": {
+					"dimension": "Dimension",
+					"tolerance": "Tolerance",
+					"datum": "Datum",
+					"note": "Note"
+				},
+				"draw": "Check for inspection",
+				"drawFailed": "Couldn't make a drawing of the model",
+				"drawings": "Drawings of this item:",
+				"all": "Show all ({{count}})",
+				"fewer": "Show fewer"
+			},
+			"bom": {
+				"title": "Bill of materials from the model",
+				"description": "Go through the parts of the model and save them as a draft method.",
+				"start": "List the parts",
+				"levels": "Parts to list",
+				"levelsTop": "Direct parts and sub-assemblies",
+				"levelsParts": "Every single part",
+				"empty": "The model has no parts to list.",
+				"truncated": "The model has more different parts than one bill of materials can hold. Only the first ones are listed.",
+				"save_one": "Save {{count}} line as a draft",
+				"save_other": "Save {{count}} lines as a draft",
+				"draftHint": "Nothing changes in the active method until you activate the draft.",
+				"saved": "Draft version {{version}} saved. New items: {{count}}.",
+				"use": "Use {{name}}",
+				"quantity": "Quantity of {{name}}",
+				"assembly": "Sub-assembly",
+				"newItem": "New item · {{supply}}",
+				"makeNew": "Create a new item",
+				"chooseItem": "Choose an item",
+				"itemOf": "Item for {{name}}: {{item}}"
+			},
+			"compare": {
+				"title": "Compare with another version",
+				"with": "Compare with",
+				"choose": "Choose a version",
+				"description": "See which parts were added, removed, changed or moved.",
+				"added": "Added",
+				"removed": "Removed",
+				"changed": "Shape changed",
+				"moved": "Turned",
+				"movedBy": "Moved {{distance}} mm",
+				"same": "No part was added, removed, changed or moved.",
+				"summary": "Changed parts: {{changed}}. Unchanged: {{same}}. Choose one to see it alone.",
+				"unnamed": "Part without a name",
+				"noModel": "This version has no 3D model.",
+				"failed": "One of the models couldn't be shown, so the two can't be compared."
+			}
 		}
 	},
 	"workspaceBackup": {
@@ -32701,7 +33810,26 @@
 			"modelActivate": "Click or tap to rotate and zoom",
 			"modelRotate": "Rotate and zoom",
 			"modelKeys": "{{name}}: 3D view. Arrow keys rotate, plus and minus zoom, 0 resets the view.",
-			"modelFailed": "This model couldn't be shown. It may be damaged or use something the viewer doesn't support. You can still download it."
+			"modelFailed": "This model couldn't be shown. It may be damaged or use something the viewer doesn't support. You can still download it.",
+			"modelNoWebgl": "This browser or device can't draw 3D models. You can still download the file.",
+			"onlyThisPart": "Only this part",
+			"searchParts": "Find a part",
+			"noPartFound": "No part has this name.",
+			"morePartsHidden": "Showing the first {{count}}. Search to find the others.",
+			"foldPart": "Parts of {{name}}",
+			"closeParts": "Close parts",
+			"selectedPart": "Selected: {{name}}",
+			"section": "Section cut",
+			"sectionAxis": "Cut across",
+			"sectionPosition": "Position of the cut",
+			"sectionFlip": "Show the other side",
+			"measure": "Measure",
+			"measureFirst": "Choose a point on the model. With the keyboard, press Enter for the point in the middle.",
+			"measureSecond": "Choose the second point.",
+			"measureClear": "Clear",
+			"explode": "Exploded view",
+			"explodeAmount": "How far apart",
+			"closeTool": "Close {{name}}"
 		},
 		"library": "All files",
 		"model": {
@@ -37629,7 +38757,8 @@
 					"media": "Files",
 					"video": "Video link",
 					"check": "Check",
-					"required": "Required"
+					"required": "Required",
+					"model": "3D view"
 				}
 			},
 			"use": {
@@ -37781,6 +38910,63 @@
 			"history": {
 				"finishedOnOrder": "finished {{instruction}} at {{operation}}",
 				"finishedEarlyOnOrder": "finished {{instruction}} at {{operation}} with steps open: {{reason}}"
+			},
+			"model": {
+				"menu": "3D view",
+				"title": "3D view of step {{number}}",
+				"save": "Save view",
+				"remove": "Remove 3D view",
+				"saved": "3D view saved",
+				"removed": "3D view removed",
+				"loading": "Loading files…",
+				"noModel": "Upload a 3D model, or use the item's model, to show this step on it.",
+				"file": "Model",
+				"useItem": "Use the item's model",
+				"upload": "Upload a model",
+				"notModel": "Choose a 3D model or CAD file.",
+				"stepTab": "This step",
+				"partsTab": "Parts and BOM",
+				"camera": "View",
+				"cameraSaved": "The step opens from the saved view.",
+				"cameraFree": "No saved view: the step opens showing the whole model.",
+				"keepView": "Keep this view",
+				"clearView": "Clear view",
+				"move": "Move",
+				"moveHelp": "The step's parts start this far away and move into place in a straight line.",
+				"direction": "Comes from",
+				"noMove": "No move",
+				"fromAxis": "{{axis}} side",
+				"custom": "Other direction",
+				"distance": "Distance (mm)",
+				"suggest": "Suggest",
+				"play": "Play",
+				"pickFirst": "Mark the parts of this step first.",
+				"suggestBoxes": "Suggested from the part sizes: nothing seems to stand in the way. Play it to check.",
+				"suggestChecked": "Checked against the real shapes: the parts move in without touching anything.",
+				"suggestBlocked": "Every direction touches another part. This is the closest; check it and change it if needed.",
+				"parts": "Parts",
+				"partsHelp": "Tick parts here or click them in the model, then choose how they are shown.",
+				"partsEmpty": "The parts show here once the model is open.",
+				"fromOrder": "Hide later parts",
+				"stateStep": "This step",
+				"stateGhosted": "See-through",
+				"stateHidden": "Hidden",
+				"stateNormal": "Normal",
+				"unusedParts": "Parts used by no step",
+				"allPartsUsed": "Every part is used by a step.",
+				"bomLines": "BOM lines",
+				"noItem": "The instruction is for no item, so there is no BOM to compare.",
+				"noBom": "The item has no BOM lines.",
+				"inSteps": "Steps {{steps}}",
+				"inNoStep": "In no step",
+				"stillName": "Step {{number}} view.png",
+				"still": "Picture of the 3D view for {{title}}",
+				"label": "3D view for {{title}}",
+				"unavailable": "The 3D view can't be shown on this device.",
+				"replay": "Replay",
+				"resetView": "Reset view",
+				"summary_one": "3D view on {{file}}, {{count}} part marked",
+				"summary_other": "3D view on {{file}}, {{count}} parts marked"
 			}
 		},
 		"floor": {
@@ -39483,7 +40669,12 @@
 				"category": "Prices",
 				"changed": "Price list changed"
 			},
-			"typeCustomers": "{{type}} customers without a list of their own"
+			"typeCustomers": "{{type}} customers without a list of their own",
+			"import": {
+				"action": "Import CSV",
+				"title": "Import prices",
+				"description": "One row per item and quantity break, prices in {{currency}}. Each item in the file gets exactly the breaks the file gives it; items left out keep their prices."
+			}
 		},
 		"rules": {
 			"problems": {
@@ -43792,6 +44983,9 @@
 			},
 			"qualitySpc": {
 				"tab": "Control charts of everything your inspection plans measure. Points that need a look are marked."
+			},
+			"readDocument": {
+				"page": "Click a field to see where it was read on the page. Fix anything that is wrong; nothing is made until you create the draft."
 			}
 		}
 	},
@@ -44810,7 +46004,9 @@
 			"dueOn": "Due date",
 			"note": "Note",
 			"completedOn": "Finished on",
-			"passMarkHint": "For the quiz"
+			"passMarkHint": "For the quiz",
+			"retrain": "Ask people again when a controlled document changes",
+			"retrainHint": "When a controlled document this course reads gets a new approved revision, everyone who completed the course is assigned it again, due in 30 days."
 		},
 		"pages": {
 			"title": "Pages to read",
@@ -44826,7 +46022,8 @@
 			"restrictedHint": "In a restricted project: only people who can open it read this",
 			"addHint": "Pick a shared page of a project. People who can't open the project can't read the page in the course either.",
 			"unavailable": "Page not available",
-			"unavailableHint": "Deleted, made private or in a project you can't open"
+			"unavailableHint": "Deleted, made private or in a project you can't open",
+			"controlled": "Approved copy: {{number}}, revision {{revision}}"
 		},
 		"quiz": {
 			"title": "Quiz",

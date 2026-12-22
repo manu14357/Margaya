@@ -9982,6 +9982,10 @@
 					"aiData": {
 						"question": "我可以使用哪些 AI 模型？我的数据会去哪里？",
 						"answer": "可以使用 Claude，或任何你自行运行的 OpenAI 兼容模型，例如 Ollama 或 vLLM。在仅本地模式下，任何数据都不会离开你的网络。Margaya 只发送提问者本来就能看到的内容；除非你开启服务器历史，否则不保留任何提示词或回答；并会记录用量以便核算预算。"
+					},
+					"manufacturing": {
+						"question": "我能用 Margaya 管理工厂吗？",
+						"answer": "可以。工作区可以逐个开启物料、库存、采购、生产、质量、维护、销售和服务等应用。它们共享同样的任务、页面、登录和权限。不做生产的团队完全看不到它们。"
 					}
 				},
 				"title": "常见问题，坦诚作答"
@@ -10026,6 +10030,14 @@
 					"live": {
 						"title": "实时车间屏幕",
 						"body": "只要有人报工或设备停机，看板、仪表盘和大屏就会立即更新。"
+					},
+					"models": {
+						"title": "3D 模型",
+						"body": "在浏览器中打开 STEP 等 CAD 文件，查看重量和尺寸，并根据零件起草物料清单。"
+					},
+					"ai": {
+						"title": "可选 AI",
+						"body": "在你为某个应用开启之前一直关闭。它根据你的文件和计划起草内容，每项更改都由人审批。"
 					},
 					"server": {
 						"title": "部署在你自己的服务器上",
@@ -10089,7 +10101,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "看看包含哪些功能"
 			},
 			"hero": {
 				"title": "专注规划工作，",
@@ -10175,6 +10188,10 @@
 						"description": "Docker、Helm，以及由你掌控的数据库",
 						"title": "自托管"
 					},
+					"manufacturing": {
+						"title": "制造",
+						"description": "库存、生产、质量、设备和销售"
+					},
 					"views": {
 						"description": "看板、列表、电子表格、日历和甘特图",
 						"title": "视图"
@@ -10189,7 +10206,7 @@
 				"openMenu": "打开菜单",
 				"signIn": "登录",
 				"explore": "探索",
-				"featuresIntro": "六个简短的 Margaya 导览，每个都附带可亲自上手操作的在线演示。",
+				"featuresIntro": "七段简短的 Margaya 导览。每段都有可以亲自上手操作的在线演示。",
 				"newTab": "（在新标签页中打开）",
 				"download": "下载"
 			},
@@ -10470,6 +10487,59 @@
 					}
 				},
 				"title": "自己运行，一切尽在掌握。"
+			},
+			"manufacturing": {
+				"metaTitle": "制造：生产、库存、质量与维护",
+				"metaDescription": "计划生产、管理车间、跟踪库存和批次、把控质量与设备，还能销售并服务你生产的产品。开源、自托管，每个应用都可选。",
+				"eyebrow": "制造",
+				"title": "从第一张订单到成品零件。",
+				"description": "只开启你需要的工厂应用，其余保持关闭。它们基于同样的物料、批次和订单工作，没有人需要重复录入任何内容。",
+				"sections": {
+					"floor": {
+						"title": "自动汇报的车间",
+						"body": "操作员在手机、平板或共享屏幕上开始作业、按步骤操作，并报告合格品和报废数量。库存、排程和所有打开的屏幕都会同时更新。"
+					},
+					"plan": {
+						"title": "用真实数据做计划",
+						"body": "物料包含零部件、工序和修订版。计划会结合需求、库存和交货周期，告诉你要生产什么、采购什么；排程则把作业安排进每个工作中心真正可用的工时里。"
+					},
+					"trace": {
+						"title": "每个批次和序列号都可追溯",
+						"body": "扫码入库、移库、盘点和发货。从任意批次都可以向前追溯到供应商的到货，也可以向后追踪到收到它的每一位客户。"
+					},
+					"quality": {
+						"title": "质量是工作的一部分",
+						"body": "检验计划会在合适的工序要求测量。一旦发现问题，相关物料会被冻结，直到有人做出处置决定；原因、措施和签名都随记录保存。"
+					},
+					"machines": {
+						"title": "让设备持续运转",
+						"body": "按日期、运行小时数或计量读数安排预防性维护。设备停机时会自动创建维修工单，排程中会显示受影响的内容。"
+					},
+					"business": {
+						"title": "采购、销售与成本",
+						"body": "根据零件的真实成本报价、接单、采购缺料、发货、开票，并提供后续服务。价格和成本只对有权查看的人显示。"
+					},
+					"people": {
+						"title": "技能、培训与受控文件",
+						"body": "为每个工序设定所需技能，通过课程和测试培训员工，并确保每个人都按已批准修订版的文件工作。"
+					},
+					"models": {
+						"title": "在浏览器中查看 3D 模型",
+						"body": "在浏览器中打开 STEP 等 CAD 文件，查看零件树、重量和尺寸。根据零件起草物料清单，并在模型上展示作业指导的步骤。繁重的计算由你自己服务器上一个独立的几何服务完成。"
+					},
+					"ai": {
+						"title": "AI 起草，人来决定",
+						"body": "AI 默认关闭，由你按应用逐个开启。它把供应商账单、证书等文件读成草稿供你核对，依据 Margaya 自身的计划数据解释订单为何延误、计划为何如此安排，还能起草不合格报告、交接班记录和测验题目。每项更改都由人审批，并且可以撤销。"
+					},
+					"optional": {
+						"title": "一次一个应用",
+						"body": "可以从库存开始，也可以从维护开始，准备好了再添加下一个应用。从 CSV 文件导入物料、客户和库存，还可以先在示例工厂里全部试一遍。"
+					}
+				},
+				"cta": {
+					"title": "用示例工厂试一试。",
+					"description": "创建一个制造工作区，填入示例数据，在添加你自己的数据之前先四处看看。"
+				}
 			},
 			"views": {
 				"cta": {
@@ -11274,7 +11344,8 @@
 			"needed": "需求",
 			"coming": "到货",
 			"plannedOrders": "计划订单",
-			"none": "本周没有内容"
+			"none": "本周没有内容",
+			"draft": "草稿"
 		},
 		"forecast": {
 			"add": "添加物料",
@@ -14047,7 +14118,8 @@
 				"redis": "Redis",
 				"storage": "文件存储",
 				"email": "邮件",
-				"ai": "AI 提供商"
+				"ai": "AI 提供商",
+				"geometry": "3D 几何服务"
 			},
 			"codes": {
 				"ok": "响应正常。",
@@ -14069,7 +14141,8 @@
 				"smtpAuth": "邮件服务器拒绝了用户名或密码。",
 				"smtpConnection": "无法连接到邮件服务器。",
 				"smtpTls": "与邮件服务器建立安全连接失败。",
-				"smtpUnknown": "邮件服务器检查失败，详情见服务器日志。"
+				"smtpUnknown": "邮件服务器检查失败，详情见服务器日志。",
+				"geometryNotConfigured": "未设置。没有它也能显示 3D 文件；设置后可增加零件清单、重量和尺寸。"
 			},
 			"activity": {
 				"title": "队列与连接",
@@ -14084,7 +14157,9 @@
 				"metricsOff": "已关闭",
 				"metricsToken": "已开启，位于 /api/metrics，需要令牌",
 				"metricsPort": "已开启，位于端口 {{port}} 的 /metrics",
-				"metricsNoEndpoint": "已开启，但未设置令牌和端口"
+				"metricsNoEndpoint": "已开启，但未设置令牌和端口",
+				"geometryPending": "等待处理的 3D 文件",
+				"geometryBytes": "已存储的 3D 数据"
 			},
 			"jobs": {
 				"title": "后台任务",
@@ -15172,7 +15247,10 @@
 				"recent": "本周有什么变化？",
 				"summarize": "总结这个项目",
 				"chart": "用图表按状态显示任务",
-				"cycleBlockers": "当前迭代被什么阻塞了？"
+				"cycleBlockers": "当前迭代被什么阻塞了？",
+				"lateOrders": "哪些订单逾期了，原因是什么？",
+				"canBuild": "今天我们能生产什么？",
+				"runsOut": "下周什么会用完？"
 			},
 			"history": {
 				"title": "历史",
@@ -15221,7 +15299,7 @@
 			"removeChip": "移除 {{name}}",
 			"contextChips": "此问题的上下文",
 			"contextPicker": "添加上下文",
-			"contextHint": "输入以查找任务、页面、项目、迭代、模块、人员或智能体",
+			"contextHint": "输入以查找任务、页面、项目、迭代、模块、记录、人员或智能体",
 			"contextEmpty": "未找到任何内容",
 			"contextSearching": "正在搜索…",
 			"commandMenu": "命令",
@@ -15233,7 +15311,8 @@
 				"cycle": "迭代",
 				"module": "模块",
 				"user": "人员",
-				"agent": "智能体"
+				"agent": "智能体",
+				"record": "记录"
 			},
 			"modes": {
 				"label": "模式",
@@ -15520,7 +15599,24 @@
 			"my_brief": "我的简报",
 			"embedding": "搜索索引",
 			"coding_handoff": "编码智能体任务简报",
-			"whiteboard": "白板 AI"
+			"whiteboard": "白板 AI",
+			"document_extract": "读取文档",
+			"drawing_read": "读取图纸",
+			"planning_assist": "计划助手",
+			"sales_assist": "销售助手",
+			"purchasing_assist": "采购助手",
+			"production_assist": "生产助手",
+			"quality_assist": "质量助手",
+			"maintenance_assist": "维护助手",
+			"service_assist": "服务助手",
+			"people_assist": "人员助手",
+			"training_assist": "培训助手",
+			"import_assist": "导入助手",
+			"page_help": "页面帮助",
+			"build_chat": "在聊天中用 AI 构建",
+			"nl_filter": "用日常语言筛选",
+			"inbox_digest": "收件箱摘要",
+			"speech": "语音转文字"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -15576,7 +15672,9 @@
 			"feedbackOverall": "{{total}} 条评分中 {{percent}}% 为好评",
 			"feedbackUp": "赞",
 			"feedbackDown": "踩",
-			"feedbackRate": "好评率"
+			"feedbackRate": "好评率",
+			"byApp": "按模块",
+			"noApp": "模块之外"
 		},
 		"instance": {
 			"title": "AI",
@@ -15749,7 +15847,9 @@
 			"storeConversationsHint": "每个人的对话都保存在工作区中，可以在任何设备上重新打开。关闭时：对话只保留在各自的设备上。",
 			"allowAutopilot": "允许自动驾驶",
 			"allowAutopilotHint": "构建模式可以无需确认直接应用更改。每项更改仍会被记录，并且可以撤销。",
-			"storesPrompts": "保存提示词"
+			"storesPrompts": "保存提示词",
+			"appsTitle": "模块中的 AI",
+			"appsDescription": "选择 AI 可以在哪里提供帮助。在这里关闭某个模块后，其 AI 按钮会隐藏，AI 也不再读取该模块的记录。"
 		},
 		"governance": {
 			"navLabel": "AI 治理",
@@ -15904,7 +16004,15 @@
 				"ask_person": "提问",
 				"web_search": "网络搜索",
 				"connector": "外部服务：{{tool}}",
-				"update_page": "编辑页面"
+				"update_page": "编辑页面",
+				"find_records": "查找记录",
+				"read_record": "读取记录",
+				"ask_planning": "询问计划",
+				"draft_record": "起草记录",
+				"edit_record": "编辑记录",
+				"add_record_lines": "添加行",
+				"comment_on_record": "评论记录",
+				"link_record_to_task": "将记录关联到任务"
 			},
 			"runErrors": {
 				"AGENT_GONE": "该智能体已被删除。",
@@ -15960,9 +16068,47 @@
 					"cycle": "迭代",
 					"modulesAdded": "添加到模块",
 					"modulesRemoved": "从模块中移除",
-					"customField": "自定义字段 {{field}}"
+					"customField": "自定义字段 {{field}}",
+					"draft": "新草稿",
+					"item": "物料",
+					"quantity": "数量",
+					"startDate": "开始日期",
+					"requiredDate": "需求日期",
+					"promisedDate": "承诺日期",
+					"expiresOn": "有效期至",
+					"plannedStart": "计划开始",
+					"plannedEnd": "计划结束",
+					"reference": "参考号",
+					"notes": "备注",
+					"owner": "负责人",
+					"supplier": "供应商",
+					"customer": "客户",
+					"workCenter": "工作中心",
+					"severity": "严重程度",
+					"source": "来源",
+					"line": "第 {{number}} 行",
+					"linkedTask": "关联任务",
+					"otherField": "字段 {{field}}"
 				},
-				"undoPageError": "无法撤销此编辑。页面在此之后已被修改；请改为从其历史记录中恢复较早的版本。"
+				"undoPageError": "无法撤销此编辑。页面在此之后已被修改；请改为从其历史记录中恢复较早的版本。",
+				"openRecord": "打开记录",
+				"records": {
+					"work_order": "生产工单",
+					"purchase_order": "采购订单",
+					"sales_order": "销售订单",
+					"sales_quote": "报价单",
+					"quality_issue": "质量问题",
+					"maintenance_order": "维护工单",
+					"service_job": "服务工单"
+				},
+				"values": {
+					"minor": "轻微",
+					"major": "主要",
+					"critical": "严重",
+					"internal": "内部",
+					"supplier": "供应商",
+					"customer": "客户"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} 需要你的审批",
@@ -16178,6 +16324,22 @@
 					"schedule": "计划",
 					"automation": "自动化",
 					"intake": "收集箱"
+				},
+				"planner": {
+					"name": "生产计划员",
+					"description": "每天早上检查逾期订单、缺料和计划行动，并起草生产工单供你确认。"
+				},
+				"buyer": {
+					"name": "采购员",
+					"description": "列出逾期到货和即将用完的零件，并起草采购订单供你确认。"
+				},
+				"qualityEngineer": {
+					"name": "质量工程师",
+					"description": "每周审查未关闭的质量问题和不合格的检验，并根据你的报告起草问题记录。"
+				},
+				"maintenancePlanner": {
+					"name": "维护计划员",
+					"description": "列出停机的设备和逾期的维护，并起草维护工单供你确认。"
 				}
 			},
 			"intakeTrigger": {
@@ -16395,6 +16557,584 @@
 			"loadError": "无法加载笔记。",
 			"adminsOnly": "只有 AI 管理员可以在此添加笔记。",
 			"noAccess": "你需要在此工作区使用 AI 的权限。"
+		},
+		"commercial": {
+			"explain": "解释",
+			"writing": "正在撰写…",
+			"nothing": "没有得到回答。请重试。",
+			"checkNumbers": "请核对这些数字，它们不在数据中：{{numbers}}",
+			"use": "使用此内容",
+			"copy": "复制",
+			"copied": "已复制",
+			"copyFailed": "无法复制。",
+			"again": "重试",
+			"stop": "停止",
+			"close": "关闭",
+			"undo": "撤销",
+			"draftMessage": "起草消息",
+			"draftScope": "起草工作范围",
+			"draftLate": "就逾期的行起草一条消息",
+			"compare": "用文字比较",
+			"review": {
+				"title": "供应商评审",
+				"hint": "为评审会议汇总交货、质量和未完成订单。除非你复制出去，否则其他人看不到。",
+				"write": "撰写摘要"
+			},
+			"demand": {
+				"suggest": "为 {{item}} 建议预期需求",
+				"title": "{{item}} 的建议需求",
+				"description": "根据从 {{site}} 发货的历史销售订单计算得出。只有在你使用这些数字时，表格才会改变。",
+				"take": "使用这些数字",
+				"taken": "已填入 {{item}} 的预期需求",
+				"movingAverage_other": "最近 {{count}} 周的平均值。",
+				"smoothing": "近几周权重更高的平均值。",
+				"lastYear": "去年同期的这几周。",
+				"error_other": "它在过去最接近实际：最近 {{count}} 周平均每周偏差 {{error}} {{unit}}，每周销量为 {{average}} {{unit}}。",
+				"week": "周",
+				"now": "当前",
+				"suggested": "建议",
+				"past": "这些周已经过去。请转到本周以获取建议。",
+				"tooLittle": "历史数据太少，无法给出建议：自首次销售以来的周数为 {{weeks}}，需要 {{needed}}；有销售的周数为 {{sales}}，需要 {{neededSales}}。"
+			},
+			"checklist": {
+				"title": "发送之前",
+				"hint": "这份报价单还有哪些未定事项",
+				"there": "已有：",
+				"missing": "缺少：",
+				"lines": "报价单有明细行",
+				"noLines": "尚未报价任何内容",
+				"quantities": "每一行都有数量",
+				"noQuantities_other": "{{count}} 行没有数量",
+				"prices": "每一行都有价格",
+				"noPrices_other": "{{count}} 行没有价格",
+				"leadTimes": "每一行都有交货周期",
+				"noLeadTimes_other": "{{count}} 行没有交货周期",
+				"contact": "联系人有电子邮件地址",
+				"noContact": "没有带电子邮件地址的联系人",
+				"shipTo": "已有收货地址",
+				"noShipTo": "没有收货地址",
+				"reference": "已填写客户参考号",
+				"noReference": "没有客户参考号",
+				"validUntil": "报价单仍在有效期内",
+				"expired": "有效期已过",
+				"terms": "已填写条款",
+				"noTerms": "没有条款"
+			},
+			"request": {
+				"label": "客户的询价遗漏了什么？",
+				"paste": "在此粘贴客户的询价",
+				"fromTask": "读取 {{task}}，也可以在此粘贴其他文本",
+				"check": "检查询价",
+				"leftOut_other": "询价中未说明的事项有 {{count}} 项",
+				"complete": "询价涵盖了清单上的所有内容。",
+				"copy": "复制为问题",
+				"ask": "为了准备报价，我们还需要了解：",
+				"topics": {
+					"quantity": "需要多少数量",
+					"material": "材料或其牌号",
+					"drawing": "图纸或模型及其修订版",
+					"dimensions": "尺寸和公差",
+					"finish": "表面处理、涂层或颜色",
+					"deliveryDate": "需要的时间",
+					"deliveryPlace": "交货地点及交货条款",
+					"certificates": "证书或检验报告",
+					"packaging": "包装和标识",
+					"repeatOrders": "一次性订单还是重复订单"
+				}
+			},
+			"similar": {
+				"title": "相似的报价单",
+				"hint": "相同或相似工作的过往报价单及其结果",
+				"none": "没有与此报价单相似的过往报价单。",
+				"sameItem": "相同物料",
+				"samePart": "相同的客户零件号",
+				"sameWords": "相似的描述",
+				"revision": "{{number}} 修订版 {{revision}}",
+				"lost": "丢单：{{reason}}",
+				"days_other": "{{count}} 天",
+				"more_other": "另有 {{count}} 个匹配行"
+			}
+		},
+		"people": {
+			"check": "检查",
+			"help": {
+				"menu": "询问有关本页的问题",
+				"title": "询问有关本页的问题",
+				"description": "回答来自指南。它不会更改任何设置，也不会读取你的任何记录。",
+				"question": "你的问题",
+				"placeholder": "我该如何……？",
+				"ask": "提问",
+				"looking": "正在查阅指南…",
+				"nothing": "指南中没有涉及这一点。",
+				"allGuides": "打开文档",
+				"sources": "来自指南"
+			},
+			"ideas": {
+				"group": "归类相似项",
+				"title": "相似的想法",
+				"description": "提出的诉求大致相同的未关闭想法。不会更改或发送任何内容。",
+				"none": "没有足够相似、可以归为一组的想法。",
+				"leftOut_other": "有 {{count}} 个较早的想法没有被查看。",
+				"draft": "起草回复"
+			},
+			"import": {
+				"match": "帮忙匹配列",
+				"hint": "检查文件中每一列代表什么。目前尚未导入任何内容。",
+				"unreadable": "无法将此文件读取为表格。请检查它是否为带有标题行的 CSV 文件。",
+				"unnamed": "第 {{number}} 列",
+				"columnOf": "{{name}} 的含义",
+				"leaveOut": "不导入",
+				"words": "文件中的词语",
+				"wordOf": "{{word}} 在 {{column}} 中的含义",
+				"asIs": "保持原样",
+				"missing": "仍需要：{{columns}}",
+				"use": "使用此匹配",
+				"applied": "列已匹配。接下来请检查文件。",
+				"undo": "撤销"
+			},
+			"job": {
+				"draft": "根据工单备注起草",
+				"hint": "勾选可以让客户了解的备注。只会使用勾选的备注。",
+				"none": "此工单还没有备注。",
+				"pick": "请至少勾选一条备注。",
+				"write": "撰写草稿",
+				"public": "已共享",
+				"kinds": {
+					"problem": "问题",
+					"findings": "发现的情况",
+					"resolution": "采取的措施",
+					"comment": "评论"
+				}
+			},
+			"quiz": {
+				"draft": "起草题目",
+				"title": "起草测验题目",
+				"description": "每道题都由你决定。保存之前，题目不会加入测验。",
+				"count": "数量",
+				"write": "编写题目",
+				"none": "无法从这段文本中出出好的题目。",
+				"proof": "“{{quote}}”（{{title}}）",
+				"noProof": "文本中没有句子能证明这一点。请仔细核对。",
+				"approve": "批准",
+				"skip": "跳过",
+				"left_other": "还有 {{count}} 道题待决定",
+				"add_other": "添加 {{count}} 道题"
+			},
+			"page": {
+				"draft": "起草页面",
+				"title": "起草课程页面",
+				"description": "根据文档或页面撰写。添加到课程之前请先通读。",
+				"focus": "内容重点",
+				"focusHint": "留空则涵盖整篇文本。",
+				"write": "撰写页面",
+				"pageTitle": "页面标题",
+				"text": "页面正文",
+				"project": "保存到",
+				"projectHint": "所有能打开此项目的人都可以阅读该页面。",
+				"create": "添加到课程"
+			},
+			"source": {
+				"label": "撰写依据",
+				"course": "本课程的页面",
+				"page": "页面",
+				"document": "受控文件",
+				"documentLabel": "文件",
+				"noDocuments": "目前还没有生效的文件。",
+				"noPages": "此项目没有可用的页面。",
+				"noText": "没有可供使用的文本。请另选一项。",
+				"truncated": "文本太长，只使用了开头部分。"
+			}
+		},
+		"plant": {
+			"close": "关闭",
+			"back": "返回",
+			"copy": "复制",
+			"copied": "已复制",
+			"copyFailed": "无法复制。",
+			"undo": "撤销",
+			"undone": "已撤销",
+			"add": "添加",
+			"addedShort": "已添加",
+			"saveFailed": "无法保存。请重试。",
+			"reading": "正在读取记录…",
+			"unsure": "不确定",
+			"basedOn": "依据：{{sources}}",
+			"basis": {
+				"operation": "工序 {{number}}",
+				"photo": "照片 {{number}}",
+				"item": "物料 {{number}}",
+				"materials": "物料清单",
+				"text": "你的文本",
+				"description": "描述",
+				"comments": "评论",
+				"affected": "受影响的物料",
+				"actions": "措施",
+				"failures": "过往故障",
+				"work": "工作描述",
+				"ncr": "此 NCR"
+			},
+			"gaps": "仍缺少",
+			"unknownNumbers": "请核对这些数字，它们不在你的来源中：{{numbers}}",
+			"valueLeftOut": "由于没有任何记录包含该限值，它被省略了。请补填。",
+			"checkNumber": "请核对该数字：它不在下面的数据中。",
+			"originalKept": "译文中出现了不同的数字，因此此步骤按原文显示。",
+			"showFact": "显示数据 {{number}}",
+			"toCheck": "值得核对",
+			"factsTitle": "背后的数据和记录",
+			"instruction": {
+				"button": "用 AI 起草",
+				"moreButton": "起草缺少的步骤",
+				"title": "起草作业指导书",
+				"moreTitle": "起草缺少的步骤",
+				"description": "可以从物料的工艺路线、一段文本、照片开始，或三者兼用。保存之前你会逐一审阅每个步骤。",
+				"review": "取消勾选你不需要的内容。这些步骤会进入草稿，在发布之前没有人会使用。",
+				"item": "物料",
+				"itemHint": "会读取其工艺路线和物料。",
+				"text": "笔记或旧文档",
+				"textPlaceholder": "粘贴文本或描述这项工作…",
+				"photos": "添加照片",
+				"draft": "起草步骤",
+				"drafting": "正在起草步骤…",
+				"none": "没有可用来生成步骤的内容。",
+				"create": "创建草稿",
+				"created": "已将 {{number}} 创建为草稿",
+				"add_other": "添加 {{count}} 个步骤",
+				"added_other": "已添加 {{count}} 个步骤",
+				"saveFailed": "部分步骤未能保存。请检查草稿。"
+			},
+			"plain": {
+				"button": "改用浅白文字",
+				"title": "用浅白的文字改写",
+				"description": "为实际操作的人使用简短的句子和简单的词语。限值、检查项和图片保持不变。",
+				"rewriting": "正在改写步骤…",
+				"none": "这些步骤已经很浅白了。",
+				"before": "显示改写前的文本",
+				"numbersChanged": "数字与改写前不一致。请对比两段文本。",
+				"partly": "已读取 {{total}} 个步骤中的前 {{checked}} 个。",
+				"use_other": "使用 {{count}} 个步骤",
+				"saved_other": "已改写 {{count}} 个步骤"
+			},
+			"handover": {
+				"button": "总结本班次",
+				"title": "交接班",
+				"quiet": "这段时间内没有任何记录。",
+				"span": "总结的时间范围",
+				"lastHours_other": "最近 {{count}} 小时",
+				"period": "{{from}} 至 {{to}}"
+			},
+			"spc": {
+				"button": "解读此图表",
+				"empty": "没有可解读的读数。"
+			},
+			"oee": {
+				"button": "解读这些数据",
+				"empty": "此期间没有可解读的数据。"
+			},
+			"life": {
+				"button": "总结这台设备",
+				"empty": "这台设备还没有任何记录。"
+			},
+			"ncr": {
+				"similar": "查找相似的 NCR",
+				"similarTitle": "相似的 NCR",
+				"searching": "正在搜索过往 NCR…",
+				"noSimilar": "在你可以打开的 NCR 中没有找到相似的。",
+				"investigate": "建议要排查的原因",
+				"investigateTitle": "问题与措施",
+				"questions": "找出原因的问题",
+				"actions": "可以添加的措施",
+				"noIdeas": "此 NCR 信息太少，无法给出建议。请先添加描述。",
+				"sameItem": "相同物料",
+				"sameSupplier": "相同供应商",
+				"sameType": "相同类型",
+				"sameWords": "相似文本",
+				"done": "完成",
+				"addNamed": "添加措施：{{title}}",
+				"actionAdded": "已添加措施"
+			},
+			"report": {
+				"button": "起草 8D 报告",
+				"title": "{{number}} 的 8D 报告",
+				"description": "根据此 NCR 中的内容撰写。请填写空白部分并核对其余内容。",
+				"drafting": "正在撰写报告…",
+				"empty": "记录中没有。请补填。",
+				"missing": "待填写",
+				"team": "团队",
+				"problem": "问题",
+				"containment": "遏制措施",
+				"rootCause": "根本原因",
+				"chosenActions": "选定的纠正措施",
+				"implementedActions": "已实施的纠正措施",
+				"prevention": "防止再次发生",
+				"closure": "结案说明",
+				"pageTitle": "8D 报告 {{number}}",
+				"save": "保存为页面",
+				"saved": "报告已保存为页面"
+			},
+			"fmea": {
+				"button": "建议故障模式",
+				"title": "建议的故障模式",
+				"hint": "点击添加会打开该行，供你的团队打分。",
+				"none": "从物料、其工艺路线或过往 NCR 中没有发现新内容。",
+				"useNamed": "添加故障模式：{{name}}",
+				"added": "已添加故障模式"
+			},
+			"characteristics": {
+				"button": "建议特性",
+				"title": "建议的特性",
+				"hint": "添加的特性会在你保存计划时生效。",
+				"none": "从物料、其工艺路线或过往 NCR 中没有发现新内容。",
+				"nominal": "标称值 {{value}}",
+				"addNamed": "添加特性：{{name}}",
+				"added": "已将 {{name}} 添加到草稿"
+			},
+			"causes": {
+				"button": "建议可能的原因",
+				"title": "可能的原因",
+				"none": "过往工单的信息太少，无法指出原因。",
+				"noHistory": "这台设备没有可供参考的过往工单。",
+				"check": "检查：",
+				"failures": "这台设备以前发现过：{{list}}",
+				"read_other": "已读取 {{count}} 张过往工单。"
+			},
+			"checklist": {
+				"button": "起草检查清单",
+				"title": "起草检查清单",
+				"orderDescription": "保留你需要的条目。它们会成为此项目的检查清单，并添加到此工单。",
+				"planDescription": "保留你需要的条目。它们会成为此项目的检查清单，该计划后续的工单都会使用它。",
+				"drafting": "正在起草检查清单…",
+				"none": "内容太少，无法起草检查清单。",
+				"name": "名称",
+				"save": "保存检查清单",
+				"saved": "已保存检查清单 {{name}}"
+			},
+			"facts": {
+				"oee": "OEE {{oee}}（可用率 {{availability}}，性能率 {{performance}}，质量 {{quality}}）",
+				"failures_other": "{{count}} 次故障",
+				"downHours": "停机 {{hours}} 小时",
+				"mttr": "平均修复时间 {{hours}} 小时",
+				"mtbf": "平均故障间隔 {{hours}} 小时",
+				"good": "合格 {{amount}}",
+				"scrap": "报废 {{amount}}",
+				"rework": "待返工 {{amount}}",
+				"finished": "{{name}} 已完成",
+				"stopped": "{{place}} 停止了 {{time}}",
+				"noReason": "未填写原因",
+				"stillStopped": "仍处于停止状态",
+				"down": "{{machine}} 自 {{time}} 起停机",
+				"machine": "设备",
+				"requestOpen": "物料申请 {{number}} 仍未完成",
+				"ncrOpened": "已创建 NCR：{{title}}",
+				"orderRaised": "已创建维护工单：{{title}}",
+				"readings_other": "{{count}} 个读数",
+				"mean": "均值 {{value}}",
+				"limits": "控制限 {{lower}} 至 {{upper}}",
+				"above": "{{value}}，高于控制上限 {{limit}}",
+				"below": "{{value}}，低于控制下限 {{limit}}",
+				"runAbove_other": "连续 {{count}} 个点高于均值",
+				"runBelow_other": "连续 {{count}} 个点低于均值",
+				"since": "自 {{time}} 起",
+				"goesOn": "仍在持续",
+				"spread": "离散度 {{value}}，超出其限值 {{limit}}",
+				"noSignal": "没有违反任何规则",
+				"fewReadings_other": "目前只有 {{count}} 个读数",
+				"planRevised": "检验计划修订版 {{revision}} 已生效",
+				"calibrated": "量具已校准",
+				"calibrationFailed": "量具校准不合格",
+				"maintenanceDone": "{{machine}} 的维护已完成：{{title}}",
+				"maintenanceRaised": "已为 {{machine}} 发起维护：{{title}}",
+				"methodChanged": "制造方法版本 {{version}} 已生效",
+				"period": "{{from}} 至 {{to}}",
+				"periodBefore": "上一期间：{{from}} 至 {{to}}",
+				"downFor": "因维护停机 {{time}}",
+				"stoppedFor": "记录的停机 {{time}}",
+				"oeeBefore": "之前的 OEE：{{oee}}",
+				"stops_other": "{{count}} 次停机",
+				"heldDown": "{{machine}} 因维护而停机",
+				"isDown": "{{machine}} 目前停机",
+				"isRunning": "{{machine}} 目前正在运行",
+				"openOrders_other": "{{count}} 张未完成工单",
+				"found_other": "发现 {{count}} 次",
+				"nextPlanned": "下次计划：{{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "读取文档",
+				"title": "读取文档",
+				"description": {
+					"supplier_bill": "上传供应商发票的 PDF 或图片。AI 读取后，在生成账单草稿之前由你核对每个字段。",
+					"supplier_quote": "上传供应商报价单的 PDF 或图片。AI 读取后，在添加报价之前由你核对每个字段。",
+					"customer_request": "上传客户的询价单。AI 读取后，在生成报价单草稿之前由你核对每一行。",
+					"customer_order": "上传客户的采购订单。AI 读取后，在生成销售订单草稿之前由你核对每一行。",
+					"certificate": "上传供应商的材质证书或检测证书。AI 读取后，由你选择它所属的批次。",
+					"packing_slip": "上传供应商的装箱单。AI 读取后，在生成收货单草稿之前由你核对每一行。"
+				},
+				"choose": "选择文件或拖放到此处",
+				"limits": "PDF、PNG、JPEG 或 WebP，最大 20 MB。只读取前 10 页。",
+				"reading": "正在读取文档…",
+				"readFailed": "无法读取该文档。请在文档页面重试。",
+				"uploadFailed": "无法上传该文件。",
+				"unfinished": "尚未完成",
+				"remove": "移除 {{name}}",
+				"cancel": "关闭"
+			},
+			"file": {
+				"action": "用 AI 读取",
+				"title": "用 AI 读取",
+				"description": "{{name}} 是什么文档？AI 读取后，在生成任何内容之前由你核对每个字段。",
+				"kind": "文档类型",
+				"read": "读取"
+			},
+			"kind": {
+				"supplier_bill": "供应商发票",
+				"supplier_quote": "供应商报价单",
+				"customer_request": "客户询价单",
+				"customer_order": "客户采购订单",
+				"certificate": "材质证书",
+				"packing_slip": "装箱单"
+			},
+			"party": {
+				"supplier": "供应商",
+				"customer": "客户"
+			},
+			"source": {
+				"exact": "已匹配",
+				"suggested": "建议"
+			},
+			"order": {
+				"supplier_bill": "采购订单",
+				"supplier_quote": "询价单",
+				"customer_request": "添加到报价单",
+				"customer_order": "订单",
+				"certificate": "采购订单",
+				"packing_slip": "采购订单",
+				"none": "无",
+				"slipOnOrder": "装箱单会保存在订单上。请照常在订单上收货。"
+			},
+			"review": {
+				"back": "返回",
+				"fields": "读取的内容",
+				"alike": "相似：",
+				"noParty": "不在列表中",
+				"site": "收货站点",
+				"chooseSite": "选择站点",
+				"lots": "所属批次",
+				"noLots": "没有匹配的该供应商批次。请先接收这些批次。",
+				"lines_other": "{{count}} 行",
+				"noLines": "没有读取到任何行。",
+				"line": "第 {{number}} 行",
+				"showOnPage": "在页面上显示",
+				"item": "物料",
+				"noItem": "无物料",
+				"orderLine": "订单行",
+				"noOrderLine": "无订单行",
+				"notes": "备注",
+				"printed": "印刷值：{{text}}",
+				"fixFields": "请先修正标记的字段。",
+				"missing": "请选择发件方，并至少保留一行。",
+				"created": "草稿已生成",
+				"createFailed": "无法生成草稿。",
+				"notRead": "该文档尚未读取。",
+				"read": "用 AI 读取",
+				"page": "第 {{page}} 页，共 {{total}} 页",
+				"pageAlt": "文档第 {{page}} 页",
+				"previousPage": "上一页",
+				"nextPage": "下一页",
+				"pageFailed": "无法显示该页。",
+				"noAccessTitle": "无权访问",
+				"noAccessDescription": "你无法在此读取文档。",
+				"notFoundTitle": "未找到文档",
+				"notFoundDescription": "它已被移除，或是由其他人上传的。"
+			},
+			"create": {
+				"supplier_bill": "创建账单草稿",
+				"supplier_quote": "添加报价",
+				"customer_request": "创建报价单草稿",
+				"customer_order": "创建订单草稿",
+				"certificate": "归档到批次",
+				"packing_slip": "创建收货单草稿"
+			},
+			"done": {
+				"title": "草稿已生成",
+				"hidden": "该记录已不存在，或你无法打开它。",
+				"undo": "撤销",
+				"undoTitle": "撤回草稿？",
+				"undoDescription": "根据此文档生成的内容将被移除，你可以重新核对该文档。",
+				"undoBill": "账单将被作废并保留存档。之后你可以重新核对该文档。",
+				"reason": "原因",
+				"undoFailed": "无法撤回草稿。",
+				"undone": "草稿已撤回"
+			},
+			"notice": {
+				"notThisKind": "这可能不是{{kind}}。请仔细核对各字段。",
+				"truncated": "只读取了文档的一部分：前 10 页和 200 行。",
+				"existing": "已根据具有此编号的文档生成过：",
+				"earlier": "此文件之前已读取过，并生成了："
+			},
+			"check": {
+				"not_found": "页面上没有",
+				"unreadable": "无法读取",
+				"ambiguous": "不明确",
+				"unsure": "请核对"
+			},
+			"problem": {
+				"number": "请输入数字，例如 1234.50",
+				"date": "请输入日期",
+				"days": "请输入整数天数",
+				"currency": "请输入三个字母的代码，例如 EUR"
+			},
+			"totals": {
+				"title": "合计",
+				"what": "合计项",
+				"printed": "印刷值",
+				"computed": "按行计算",
+				"lines": "行",
+				"subtotal": "小计",
+				"tax_total": "税额",
+				"total": "总计",
+				"differs": "不一致：",
+				"check": "印刷的合计与各行不一致。请核对数量和价格。",
+				"lineDiffers": "数量 × 价格为 {{computed}}，与印刷的金额不符。"
+			},
+			"field": {
+				"party_name": "文档上的名称",
+				"party_tax_id": "税号",
+				"party_email": "邮箱",
+				"reference": "文档编号",
+				"bill_date": "发票日期",
+				"due_date": "到期日",
+				"order_number": "我方订单号",
+				"currency": "币种",
+				"subtotal": "小计",
+				"tax_total": "税额",
+				"total": "总计",
+				"valid_until": "有效期至",
+				"shipping_cost": "运费",
+				"needed_by": "需求日期",
+				"order_date": "订单日期",
+				"promised_date": "交货日期",
+				"certificate_date": "证书日期",
+				"material": "材料",
+				"standard": "标准",
+				"ship_date": "发货日期",
+				"carrier": "承运商",
+				"tracking_number": "运单号",
+				"part_number": "对方零件号",
+				"our_part_number": "我方零件号",
+				"description": "描述",
+				"quantity": "数量",
+				"unit": "单位",
+				"unit_price": "单价",
+				"amount": "金额",
+				"tax_percent": "税率 %",
+				"setup_price": "开机费",
+				"lead_time_days": "交货周期（天）",
+				"revision": "修订版",
+				"note": "备注",
+				"discount_percent": "折扣 %",
+				"lot_number": "批次号"
+			}
 		}
 	},
 	"inspections": {
@@ -16866,7 +17606,18 @@
 			},
 			"emailTitle": "将我的简报加入摘要邮件",
 			"emailDescription": "摘要邮件还会列出你被阻塞的任务和你关注的任务的变更。需要开启每日或每周摘要。",
-			"emailError": "无法保存此设置。"
+			"emailError": "无法保存此设置。",
+			"plant": {
+				"lateWorkOrders": "逾期的生产工单（{{total}}）",
+				"lateSalesOrders": "逾期未发货（{{total}}）",
+				"lateDeliveries": "供应商逾期到货（{{total}}）",
+				"orderNow": "需立即采购或生产（{{total}}）",
+				"belowMinimum": "低于最低库存（{{total}}）",
+				"approvals": "等待你审批（{{total}}）",
+				"due": "{{day}} 到期",
+				"since": "自 {{day}} 起",
+				"by": "{{day}} 前"
+			}
 		}
 	},
 	"emails": {
@@ -28540,7 +29291,8 @@
 				"documentRetired": "停用了受控文件",
 				"documentDeleted": "删除了受控文件",
 				"riskDeleted": "删除了风险",
-				"fmeaDeleted": "删除了 FMEA"
+				"fmeaDeleted": "删除了 FMEA",
+				"drawingDeleted": "删除了一张带气泡的图纸"
 			},
 			"categories": {
 				"inspection": "检验",
@@ -28549,7 +29301,8 @@
 			"targets": {
 				"inspectionPlan": "检验计划",
 				"inspectionLot": "检验批",
-				"scar": "SCAR"
+				"scar": "SCAR",
+				"drawing": "图纸"
 			}
 		},
 		"calibration": {
@@ -28588,7 +29341,8 @@
 			"openActions": "部分措施仍未完成。",
 			"openVerification": "验证措施尚未完成。",
 			"pendingLines": "每一条受影响物料明细都需要处置。",
-			"warns": "确认后仍可关闭。"
+			"warns": "确认后仍可关闭。",
+			"reworkOpen": "有一个被冻结的批次正在等待返工。请先将返工标记为完成。"
 		},
 		"containment": {
 			"contained": "已遏制",
@@ -28806,7 +29560,23 @@
 			"holdSuggestedAsk": "此处的物料应被扣留。请让有权扣留批次的人进行扣留。",
 			"holdSuggestedBadge": "建议扣留",
 			"holdLots": "扣留批次",
-			"lotsHeld": "批次已扣留"
+			"lotsHeld": "批次已扣留",
+			"step": {
+				"reworkWaiting": "返工完成前，该批次将保持冻结。",
+				"reworkDone": "标记返工完成",
+				"reworkDoneOn": "已于 {{date}} 完成返工，冻结已解除",
+				"reworkReopen": "撤销",
+				"reworkDoneToast": "已将返工标记为完成。冻结已解除。",
+				"reworkReopenedToast": "返工已重新打开。该批次再次被冻结。",
+				"scrap": "报废库存",
+				"return": "发起供应商退货",
+				"returnTitle": "发起供应商退货",
+				"returnDescription": "创建一张关联到此 NCR 的退货草稿。请核对其中的行，并在退货页面上发货。",
+				"supplier": "供应商",
+				"site": "发出站点",
+				"quantity": "数量",
+				"returnStart": "发起退货"
+			}
 		},
 		"links": {
 			"add": "关联",
@@ -28968,7 +29738,11 @@
 			"lineAddedNamed": "添加了受影响物料：{{name}}",
 			"lineRemovedNamed": "移除了受影响物料：{{name}}",
 			"lineUpdatedNamed": "修改了受影响物料：{{name}}",
-			"lotsHeld": "扣留了所列批次"
+			"lotsHeld": "扣留了所列批次",
+			"reworkDone": "将一项返工标记为完成",
+			"reworkDoneNamed": "将 {{name}} 的返工标记为完成",
+			"reworkReopened": "重新打开了一项返工",
+			"reworkReopenedNamed": "重新打开了 {{name}} 的返工"
 		},
 		"list": {
 			"clearFilters": "清除筛选",
@@ -29831,6 +30605,207 @@
 			"more_other": "此处列出最近的 {{count}} 个结果，还有更多。",
 			"ncrTitle": "{{gauge}} 校准不合格",
 			"ncrDescription_other": "{{gauge}} 于 {{date}} 校准不合格。用它测量的 {{count}} 个结果存疑：{{records}}"
+		},
+		"drawings": {
+			"title": "图纸",
+			"search": "搜索图纸",
+			"characteristics": "特性",
+			"revisions": "修订版",
+			"revisionOf": "修订版 {{revision}}",
+			"older": "这是旧的修订版。只能查看，不能更改。",
+			"openNewest": "打开最新修订版",
+			"noPlans": "还没有检验计划使用这张图纸。",
+			"noFile": "这张图纸还没有文件。",
+			"chooseFile": "选择文件",
+			"fileHint": "PDF、PNG 或 JPEG。也可以使用 3D 文件，它会以列表形式显示，不带图纸页。",
+			"balloonCount_other": "{{count}} 个气泡",
+			"empty": "尚未填写任何内容",
+			"emptyHint": "还没有气泡。选择“放置气泡”并点按图纸上的尺寸，或者让“查找尺寸”读取图纸上的文字。",
+			"emptyReader": "还没有气泡。",
+			"now": "已保留旧尺寸。图纸现在标注为 {{text}}",
+			"was": "原为 {{text}}",
+			"unsure": "请再看一眼",
+			"takeOffNumber": "同意并移除气泡 {{number}}",
+			"keepNumber": "保留气泡 {{number}}",
+			"keepOldNumber": "保留气泡 {{number}} 的旧尺寸",
+			"dismissNumber": "忽略气泡 {{number}}",
+			"removeNumber": "删除气泡 {{number}}",
+			"openBalloon": "气泡 {{number}}：打开图纸",
+			"formLabel": "气泡 {{number}}",
+			"calloutExample": "例如 25 ±0.1",
+			"toCheck_other": "{{count}} 个待检查",
+			"acceptAll_other": "接受 {{count}} 个",
+			"dismissAll": "全部忽略",
+			"selected_other": "已选择 {{count}} 个",
+			"merge": "合并",
+			"toleranceHint": "用于没有单独标注公差的尺寸。",
+			"problems": {
+				"count": "编号和数量必须是从 1 开始的整数。"
+			},
+			"fields": {
+				"title": "标题",
+				"file": "文件",
+				"item": "物料",
+				"revision": "修订版",
+				"revisionLabel": "图纸上标注的修订版",
+				"unit": "单位",
+				"tolerance": "一般公差（ISO 2768-1）",
+				"number": "编号",
+				"callout": "图纸上的文字",
+				"feature": "类型",
+				"check": "检验方式",
+				"quantity": "数量",
+				"name": "名称",
+				"note": "备注"
+			},
+			"feature": {
+				"linear": "长度",
+				"diameter": "直径",
+				"radius": "半径",
+				"angle": "角度",
+				"chamfer": "倒角",
+				"thread": "螺纹",
+				"roughness": "表面粗糙度",
+				"geometric": "几何公差",
+				"note": "注释",
+				"other": "其他"
+			},
+			"change": {
+				"added": "新增",
+				"changed": "已更改",
+				"removed": "不在此图纸上",
+				"check": "检查其位置"
+			},
+			"source": {
+				"hand": "手动放置",
+				"text": "从图纸文字中读取",
+				"ai": "由 AI 读取",
+				"model": "来自 3D 模型"
+			},
+			"tolerance": {
+				"none": "未注明",
+				"f": "精密级（f）",
+				"m": "中等级（m）",
+				"c": "粗糙级（c）",
+				"v": "最粗级（v）"
+			},
+			"filter": {
+				"label": "显示",
+				"all": "全部",
+				"open": "待检查"
+			},
+			"list": {
+				"emptyTitle": "还没有图纸",
+				"emptyDescription": "添加一张图纸，用气泡为尺寸编号，再把它们转成检验计划。",
+				"noMatch": "没有匹配的图纸",
+				"noMatchDescription": "换个标题、编号或物料试试。"
+			},
+			"new": {
+				"title": "新建图纸",
+				"description": "添加图纸文件。接下来在上面放置气泡。",
+				"fromFile": "会复制一份 {{file}} 来放置气泡。物料的文件保持不变。",
+				"create": "添加图纸"
+			},
+			"revise": {
+				"title": "新建修订版",
+				"description": "添加修改后的图纸。仍然匹配的气泡保留编号；新增、更改和缺失的气泡会等待你检查。",
+				"create": "比较"
+			},
+			"details": {
+				"title": "编辑详情",
+				"description": "此后读取尺寸时会使用该单位和一般公差。",
+				"noItem": "解除与物料的关联"
+			},
+			"actions": {
+				"pdf": "带气泡的 PDF",
+				"csv": "将特性导出为 CSV",
+				"renumber": "从 1 重新编号"
+			},
+			"tools": {
+				"place": "放置气泡",
+				"add": "添加特性",
+				"find": "查找尺寸",
+				"ai": "用 AI 读取",
+				"aiPage": "此页",
+				"aiArea": "页面的一部分",
+				"placeHint": "点按图纸上的尺寸。",
+				"areaHint": "拖动框选要读取的部分。",
+				"done": "完成"
+			},
+			"read": {
+				"noText": "此文件没有可读取的文字，只有图片。请手动放置气泡。",
+				"nothing": "没有发现新内容。",
+				"found_other": "发现 {{count}} 个待检查的尺寸",
+				"leftOut_other": "另有 {{count}} 个无法放在图纸上。"
+			},
+			"toast": {
+				"accepted_other": "已接受 {{count}} 个气泡",
+				"dismissed_other": "已忽略 {{count}} 个气泡",
+				"removed_other": "已删除 {{count}} 个气泡",
+				"merged": "已合并到气泡 {{number}}",
+				"renumbered": "已重新为气泡编号"
+			},
+			"plan": {
+				"title": "添加到计划",
+				"description": "气泡会成为检验计划草稿中的特性。在有人启用之前，检验员那边不会有任何变化。",
+				"choose": "检验计划",
+				"new": "新建计划",
+				"openFirst": "请先检查待处理的气泡：逐个保留或忽略。",
+				"preview": "将要发生的变更",
+				"newRevision": "该计划正在使用中，因此会为它新建一个草稿修订版。",
+				"draftOnly": "进入该计划的草稿。",
+				"nothing": "计划中已经包含所有这些内容。",
+				"same_other": "{{count}} 个保持不变。",
+				"noLimits_other": "{{count}} 个计量特性没有限值。在填写之前，任何读数都会判为合格。",
+				"action": {
+					"add": "新增",
+					"update": "已更改",
+					"drop": "移除"
+				},
+				"add": "添加",
+				"done": "已添加到 {{plan}}",
+				"undone": "计划已恢复原状"
+			},
+			"deleteDescription": "图纸及其气泡将被删除。已经在计划中的特性会保留下来，但不再关联图纸。",
+			"deleteRevision": "此修订版及其气泡将被删除。上一个修订版将重新成为最新修订版。",
+			"fromItem": {
+				"add": "添加气泡",
+				"open": "打开其气泡"
+			},
+			"reading": {
+				"label": "测量位置",
+				"show": "显示图纸",
+				"hide": "隐藏图纸",
+				"showBalloon": "在图纸上显示气泡 {{number}}"
+			},
+			"sheet": {
+				"previousPage": "上一页",
+				"nextPage": "下一页",
+				"page": "{{page}} / {{total}}",
+				"zoomIn": "放大",
+				"zoomOut": "缩小",
+				"fit": "适合页面",
+				"label": "图纸，第 {{page}} 页，共 {{total}} 页",
+				"failed": "无法显示图纸。",
+				"retry": "重试",
+				"balloon": "气泡 {{number}}：{{text}}"
+			},
+			"print": {
+				"title": "带气泡的图纸",
+				"open_other": "{{count}} 个气泡仍在等待检查，未列入清单。",
+				"none": "还没有气泡。"
+			},
+			"history": {
+				"revised": "创建了新修订版",
+				"fileSet": "添加了图纸文件",
+				"found_other": "发现了 {{count}} 个待检查的尺寸",
+				"checked": "检查了气泡",
+				"merged": "将气泡 {{from}} 合并到了 {{into}}",
+				"removed": "删除了气泡 {{numbers}}",
+				"renumbered": "重新为气泡编号",
+				"addedToPlan": "将气泡添加到了 {{plan}}",
+				"planUndone": "将气泡从 {{plan}} 中撤回"
+			}
 		}
 	},
 	"records": {
@@ -29931,7 +30906,8 @@
 				"material_request": "物料申请",
 				"inspection_plan": "检验计划",
 				"inspection_lot": "检验批",
-				"service_contract": "服务合同"
+				"service_contract": "服务合同",
+				"drawing": "带气泡的图纸"
 			},
 			"suffix": "后缀",
 			"title": "编号",
@@ -31141,6 +32117,13 @@
 			"removeTitle": "移除 {{name}}？",
 			"removeDescription": "退回零件时将不再提供此工艺路线。",
 			"removeAction": "移除"
+		},
+		"import": {
+			"action": "导入 CSV",
+			"linesTitle": "导入物料清单行",
+			"linesDescription": "每个组件占一行。此草稿中已有的组件只会更新文件中包含的列；其他行会添加到末尾。文件中未包含的行保持不变。需要接受警告的组件请手动添加。",
+			"operationsTitle": "导入工艺路线工序",
+			"operationsDescription": "每道工序占一行。同名工序只会更新文件中包含的列；其他行会添加到末尾。文件中未包含的工序保持不变。"
 		}
 	},
 	"items": {
@@ -31203,7 +32186,8 @@
 			"supply": "供应方式",
 			"tracking": "追踪方式",
 			"unit": "单位",
-			"picture": "图片"
+			"picture": "图片",
+			"weightKg": "重量（kg）"
 		},
 		"flags": {
 			"archived": "已归档",
@@ -31279,6 +32263,7 @@
 			"allDetails": "显示全部详情",
 			"changeValue": "更改{{label}}",
 			"fewerDetails": "收起部分详情",
+			"weightInvalid": "请输入大于 0 的重量，单位为千克。",
 			"linkInvalid": "请输入以 https:// 或 http:// 开头的链接",
 			"locked": "已发布的修订版无法更改此项"
 		},
@@ -31485,7 +32470,8 @@
 			"structure": "结构",
 			"overview": "概览",
 			"revisions": "修订版",
-			"stock": "库存"
+			"stock": "库存",
+			"model": "3D"
 		},
 		"boms": {
 			"move": "使用此修订版",
@@ -31495,6 +32481,85 @@
 		"webhookFamily": {
 			"label": "物料",
 			"description": "物料的添加、更改、发布或删除，以及新的制造方法。不含成本。"
+		},
+		"model3d": {
+			"materials": {
+				"steel": "钢",
+				"stainless": "不锈钢",
+				"castIron": "铸铁",
+				"aluminium": "铝",
+				"brass": "黄铜",
+				"copper": "铜",
+				"titanium": "钛",
+				"nylon": "尼龙（PA）",
+				"abs": "ABS 塑料",
+				"acetal": "聚甲醛（POM）",
+				"other": "其他密度"
+			},
+			"weight": {
+				"title": "根据模型计算的重量",
+				"description": "模型体积乘以材料密度。整个模型按一种材料计算。",
+				"noVolume": "模型没有完全封闭，因此无法计算体积和重量。",
+				"material": "材料",
+				"density": "密度（kg/m³）",
+				"save": "保存为物料重量",
+				"saveValue": "将 {{weight}} 保存为物料重量",
+				"value": "{{weight}} kg",
+				"none": "该物料还没有重量。",
+				"current": "该物料的重量为 {{weight}}。"
+			},
+			"dimensions": {
+				"title": "模型中的尺寸",
+				"description": "设计软件在文件中保存的尺寸和公差。",
+				"descriptionInspect": "设计软件在文件中保存的尺寸和公差。要在检验计划中使用，请先在图纸上核对。",
+				"kinds": {
+					"dimension": "尺寸",
+					"tolerance": "公差",
+					"datum": "基准",
+					"note": "注释"
+				},
+				"draw": "核对用于检验",
+				"drawFailed": "无法为模型生成图纸",
+				"drawings": "此物料的图纸：",
+				"all": "显示全部（{{count}}）",
+				"fewer": "收起"
+			},
+			"bom": {
+				"title": "根据模型生成的物料清单",
+				"description": "逐一检查模型中的零件，并保存为制造方法草稿。",
+				"start": "列出零件",
+				"levels": "要列出的零件",
+				"levelsTop": "直接零件和子装配件",
+				"levelsParts": "每一个单独零件",
+				"empty": "模型中没有可列出的零件。",
+				"truncated": "模型中不同零件的数量超出了一份物料清单的容量。只列出了前面的部分。",
+				"save_other": "将 {{count}} 行保存为草稿",
+				"draftHint": "在你启用草稿之前，当前生效的制造方法不会有任何变化。",
+				"saved": "已保存草稿版本 {{version}}。新物料：{{count}} 个。",
+				"use": "使用 {{name}}",
+				"quantity": "{{name}} 的数量",
+				"assembly": "子装配件",
+				"newItem": "新物料 · {{supply}}",
+				"makeNew": "新建物料",
+				"chooseItem": "选择物料",
+				"itemOf": "{{name}} 对应的物料：{{item}}"
+			},
+			"compare": {
+				"title": "与其他版本比较",
+				"with": "比较对象",
+				"choose": "选择版本",
+				"description": "查看哪些零件被添加、移除、更改或移动。",
+				"added": "已添加",
+				"removed": "已移除",
+				"changed": "形状已更改",
+				"moved": "已旋转",
+				"movedBy": "移动了 {{distance}} mm",
+				"same": "没有零件被添加、移除、更改或移动。",
+				"summary": "已更改的零件：{{changed}}。未更改：{{same}}。选择一个可单独查看。",
+				"unnamed": "未命名零件",
+				"noModel": "此版本没有 3D 模型。",
+				"failed": "其中一个模型无法显示，因此无法比较两者。"
+			}
 		}
 	},
 	"moduleIntro": {
@@ -31719,6 +32784,25 @@
 			"metres": "米",
 			"modelActivate": "点击或轻触即可旋转和缩放",
 			"modelFailed": "无法显示此模型。它可能已损坏，或使用了查看器不支持的内容。你仍可下载它。",
+			"modelNoWebgl": "此浏览器或设备无法绘制 3D 模型。你仍可下载该文件。",
+			"onlyThisPart": "仅此零件",
+			"searchParts": "查找零件",
+			"noPartFound": "没有这个名称的零件。",
+			"morePartsHidden": "正在显示前 {{count}} 个。搜索以查找其他零件。",
+			"foldPart": "{{name}} 的零件",
+			"closeParts": "关闭零件列表",
+			"selectedPart": "已选择：{{name}}",
+			"section": "剖切",
+			"sectionAxis": "剖切方向",
+			"sectionPosition": "剖切位置",
+			"sectionFlip": "显示另一侧",
+			"measure": "测量",
+			"measureFirst": "在模型上选择一个点。使用键盘时，按 Enter 选择中间的点。",
+			"measureSecond": "选择第二个点。",
+			"measureClear": "清除",
+			"explode": "爆炸视图",
+			"explodeAmount": "分开距离",
+			"closeTool": "关闭{{name}}",
 			"modelKeys": "{{name}}：3D 视图。方向键旋转，加号和减号缩放，0 重置视图。",
 			"modelRotate": "旋转和缩放",
 			"preparingModel": "正在准备 3D 模型…",
@@ -31882,6 +32966,9 @@
 				"parent_is_asset": "“{{value}}”是资产；只有位置才能存放物品",
 				"parent_loop": "上级关系形成了循环",
 				"part_number_ambiguous_other": "此供应商有 {{count}} 个物料使用零件号 {{value}}；请填写 item_number",
+				"operation_unknown": "此制造方法中没有名为“{{value}}”的工序",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} 请在物料页面上添加此行以接受警告",
 				"part_number_unknown": "此供应商没有物料使用零件号 {{value}}；请填写 item_number",
 				"percent": "0 到 100 之间的百分比",
 				"place_repeated": "{{item}} 在前面某行中已位于此处；请将合计数填在一行中",
@@ -31927,7 +33014,8 @@
 				"whole_number": "{{min}} 到 {{max}} 之间的整数",
 				"yes_no": "请填写 yes 或 no",
 				"zero_or_more": "请输入大于或等于零的数字，用小数点表示小数，或留空"
-			}
+			},
+			"template": "下载模板"
 		},
 		"open": "打开",
 		"sample": {
@@ -36472,6 +37560,62 @@
 				"finishedEarlyOnOrder": "在 {{operation}} 完成了 {{instruction}}，但仍有步骤未完成：{{reason}}",
 				"finishedOnOrder": "在 {{operation}} 完成了 {{instruction}}"
 			},
+			"model": {
+				"menu": "3D 视图",
+				"title": "步骤 {{number}} 的 3D 视图",
+				"save": "保存视图",
+				"remove": "移除 3D 视图",
+				"saved": "3D 视图已保存",
+				"removed": "3D 视图已移除",
+				"loading": "正在加载文件…",
+				"noModel": "上传 3D 模型或使用物料的模型，即可在模型上展示此步骤。",
+				"file": "模型",
+				"useItem": "使用物料的模型",
+				"upload": "上传模型",
+				"notModel": "请选择 3D 模型或 CAD 文件。",
+				"stepTab": "此步骤",
+				"partsTab": "零件和物料清单",
+				"camera": "视角",
+				"cameraSaved": "此步骤会以保存的视角打开。",
+				"cameraFree": "没有保存的视角：此步骤打开时显示整个模型。",
+				"keepView": "保留此视角",
+				"clearView": "清除视角",
+				"move": "移动",
+				"moveHelp": "此步骤的零件从这个距离之外开始，沿直线移动到位。",
+				"direction": "来自方向",
+				"noMove": "不移动",
+				"fromAxis": "{{axis}} 侧",
+				"custom": "其他方向",
+				"distance": "距离（mm）",
+				"suggest": "建议",
+				"play": "播放",
+				"pickFirst": "请先标记此步骤的零件。",
+				"suggestBoxes": "根据零件尺寸给出建议：看起来没有阻挡。请播放以确认。",
+				"suggestChecked": "已按真实形状核对：零件移入时不会碰到任何东西。",
+				"suggestBlocked": "每个方向都会碰到其他零件。这是最接近的方向；请检查并按需修改。",
+				"parts": "零件",
+				"partsHelp": "在此勾选零件或在模型中点击它们，然后选择显示方式。",
+				"partsEmpty": "打开模型后，零件会显示在这里。",
+				"fromOrder": "隐藏后续零件",
+				"stateStep": "此步骤",
+				"stateGhosted": "半透明",
+				"stateHidden": "隐藏",
+				"stateNormal": "正常",
+				"unusedParts": "未被任何步骤使用的零件",
+				"allPartsUsed": "每个零件都已被某个步骤使用。",
+				"bomLines": "物料清单行",
+				"noItem": "此作业指导书未关联物料，因此没有可比较的物料清单。",
+				"noBom": "该物料没有物料清单行。",
+				"inSteps": "步骤 {{steps}}",
+				"inNoStep": "不在任何步骤中",
+				"stillName": "步骤 {{number}} 视图.png",
+				"still": "{{title}} 的 3D 视图图片",
+				"label": "{{title}} 的 3D 视图",
+				"unavailable": "此设备无法显示 3D 视图。",
+				"replay": "重新播放",
+				"resetView": "重置视角",
+				"summary_other": "基于 {{file}} 的 3D 视图，已标记 {{count}} 个零件"
+			},
 			"historyActions": {
 				"archived": "将其归档",
 				"published": "将版本 {{version}} 投入使用",
@@ -36708,6 +37852,7 @@
 					"content": "文本",
 					"media": "文件",
 					"required": "必做",
+					"model": "3D 视图",
 					"title": "标题",
 					"video": "视频链接"
 				},
@@ -40020,6 +41165,11 @@
 			"turnOff": "停用",
 			"turnOn": "启用",
 			"typeCustomers": "没有专属价目表的 {{type}} 客户",
+			"import": {
+				"action": "导入 CSV",
+				"title": "导入价格",
+				"description": "每个物料和数量阶梯占一行，价格以 {{currency}} 计。文件中的每个物料将恰好获得文件给出的阶梯；未包含的物料保留原有价格。"
+			},
 			"validBetween": "{{from}} 至 {{to}}",
 			"validFrom": "自 {{from}} 起",
 			"validity": "有效期",
@@ -43152,6 +44302,9 @@
 			},
 			"qualitySpc": {
 				"tab": "检验计划所测量的所有内容的控制图。需要关注的点会被标记。"
+			},
+			"readDocument": {
+				"page": "点击某个字段，可查看它是从页面上哪里读取的。修正任何错误；在你创建草稿之前不会生成任何内容。"
 			}
 		}
 	},
@@ -44157,7 +45310,9 @@
 			"dueOn": "截止日期",
 			"note": "备注",
 			"completedOn": "完成日期",
-			"passMarkHint": "用于测验"
+			"passMarkHint": "用于测验",
+			"retrain": "受控文件变更时要求重新学习",
+			"retrainHint": "当本课程引用的受控文件有新的已批准修订版时，所有已完成课程的人都会被重新分配该课程，期限为 30 天。"
 		},
 		"pages": {
 			"title": "需要阅读的页面",
@@ -44173,7 +45328,8 @@
 			"restrictedHint": "位于受限项目中：只有能打开该项目的人员才能阅读",
 			"addHint": "选择项目中的共享页面。无法打开该项目的人员在课程中也无法阅读该页面。",
 			"unavailable": "页面不可用",
-			"unavailableHint": "已删除、已设为私有，或位于你无法打开的项目中"
+			"unavailableHint": "已删除、已设为私有，或位于你无法打开的项目中",
+			"controlled": "已批准副本：{{number}}，修订版 {{revision}}"
 		},
 		"quiz": {
 			"title": "测验",

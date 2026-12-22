@@ -9982,6 +9982,10 @@
 					"aiData": {
 						"question": "どの AI モデルを使えますか？データはどこに送られますか？",
 						"answer": "Claude のほか、Ollama や vLLM など、自分で運用する OpenAI 互換のモデルを使えます。ローカル専用のルーティングなら、データがネットワークの外に出ることはありません。Margaya が送るのは質問した本人がすでに閲覧できる情報だけで、サーバー履歴を有効にしない限りプロンプトも回答も保存せず、予算のために利用回数だけを記録します。"
+					},
+					"manufacturing": {
+						"question": "Margaya で工場を運営できますか？",
+						"answer": "はい。ワークスペースでは、品目、在庫、購買、生産、品質、保全、販売、サービスのアプリを 1 つずつオンにできます。どれも同じタスク、ページ、サインイン、権限を共有します。ものづくりをしないチームには表示されません。"
 					}
 				},
 				"title": "よくある質問に、率直にお答えします"
@@ -10026,6 +10030,14 @@
 					"live": {
 						"title": "リアルタイムの現場画面",
 						"body": "誰かが実績を報告したり設備が止まったりした瞬間に、ボード、ダッシュボード、壁面ディスプレイが更新されます。"
+					},
+					"models": {
+						"title": "3D モデル",
+						"body": "STEP などの CAD ファイルをブラウザで開き、重量とサイズを確認して、部品から部品表をつくれます。"
+					},
+					"ai": {
+						"title": "必要なときだけ AI",
+						"body": "アプリごとにオンにするまではオフのままです。書類や計画から下書きを作成し、変更はすべて人が承認します。"
 					},
 					"server": {
 						"title": "自社のサーバーで",
@@ -10089,7 +10101,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "含まれる機能を見る"
 			},
 			"hero": {
 				"title": "仕事を計画しよう。",
@@ -10175,6 +10188,10 @@
 						"description": "Docker、Helm、そして自分で管理するデータベース",
 						"title": "セルフホスト"
 					},
+					"manufacturing": {
+						"title": "製造",
+						"description": "在庫、生産、品質、設備、販売"
+					},
 					"views": {
 						"description": "ボード、リスト、スプレッドシート、カレンダー、ガント",
 						"title": "ビュー"
@@ -10189,7 +10206,7 @@
 				"openMenu": "メニューを開く",
 				"signIn": "サインイン",
 				"explore": "詳しく見る",
-				"featuresIntro": "Margaya を紹介する 6 つの短いツアーです。どれもライブデモを実際に操作できます。",
+				"featuresIntro": "Margaya を紹介する 7 つの短いツアーです。どれもライブデモを実際に操作できます。",
 				"newTab": "（新しいタブで開きます）",
 				"download": "ダウンロード"
 			},
@@ -10470,6 +10487,59 @@
 					}
 				},
 				"title": "自分で運用して、すべてを手元に。"
+			},
+			"manufacturing": {
+				"metaTitle": "製造：生産、在庫、品質、保全",
+				"metaDescription": "生産を計画し、現場を動かし、在庫とロットを追跡し、品質と設備を管理し、つくった製品の販売とサービスまで行えます。オープンソースでセルフホスト、どのアプリも任意です。",
+				"eyebrow": "製造",
+				"title": "最初の注文から、完成した部品まで。",
+				"description": "必要な工場向けアプリだけをオンにし、残りはオフのままにできます。どのアプリも同じ品目、ロット、オーダーを扱うので、同じ内容を二度入力する人はいません。",
+				"sections": {
+					"floor": {
+						"title": "自分で報告してくれる現場",
+						"body": "作業者はスマートフォン、タブレット、共有画面から作業を開始し、手順に沿って進め、良品数と廃棄数を報告します。在庫、スケジュール、開いているすべての画面が即座に更新されます。"
+					},
+					"plan": {
+						"title": "実際の数字で計画する",
+						"body": "品目には部品、工程、リビジョンが含まれます。計画は需要、在庫、リードタイムを見て、何をつくり何を買うかを示し、スケジュールは各作業区に実際にある時間に作業を割り当てます。"
+					},
+					"trace": {
+						"title": "すべてのロットとシリアル番号を追跡",
+						"body": "在庫をスキャンして受け入れ、移動し、棚卸しし、出荷します。どのロットからでも、仕入先の納品までさかのぼることも、それを受け取ったすべての顧客までたどることもできます。"
+					},
+					"quality": {
+						"title": "作業の一部としての品質",
+						"body": "検査計画は適切な工程で測定を求めます。問題が見つかると、関係する資材は誰かが判断するまで保留され、原因、処置、署名は記録に残ります。"
+					},
+					"machines": {
+						"title": "止まらない設備",
+						"body": "予防保全を日付、稼働時間、メーター値で計画できます。設備が止まると修理オーダーが作成され、スケジュールに影響範囲が表示されます。"
+					},
+					"business": {
+						"title": "購買、販売、コスト",
+						"body": "部品の実際のコストから見積もり、注文を受け、足りないものを購入し、出荷、請求し、その後のサービスまで行えます。価格とコストは閲覧を許可された人にだけ表示されます。"
+					},
+					"people": {
+						"title": "スキル、教育、管理文書",
+						"body": "各工程に必要なスキルを設定し、コースとテストで人を育て、全員が承認済みリビジョンの文書で作業するようにします。"
+					},
+					"models": {
+						"title": "ブラウザで見る 3D モデル",
+						"body": "STEP などの CAD ファイルをブラウザで開き、部品ツリー、重量、寸法を確認できます。部品から部品表の下書きをつくり、作業指示の手順をモデル上に表示できます。重い処理は、自社サーバー上の独立したジオメトリサービスが担当します。"
+					},
+					"ai": {
+						"title": "AI が下書きし、人が決める",
+						"body": "AI は初期設定でオフになっており、アプリごとにオンにします。仕入先の請求書や証明書などの書類を読み取って確認用の下書きにし、遅れているオーダーや計画を Margaya 自身の計画データから説明し、不適合報告、シフトの引き継ぎ、クイズの問題の下書きを作成します。変更はすべて人が承認し、元に戻すこともできます。"
+					},
+					"optional": {
+						"title": "アプリは 1 つずつ",
+						"body": "在庫から、あるいは保全から始めて、準備ができたら次のアプリを追加できます。品目、顧客、在庫は CSV ファイルから取り込めます。まずはサンプル工場ですべて試してみてください。"
+					}
+				},
+				"cta": {
+					"title": "サンプル工場で試してみましょう。",
+					"description": "製造ワークスペースを作成し、サンプルデータを入れて、自社のデータを追加する前に見て回れます。"
+				}
 			},
 			"views": {
 				"cta": {
@@ -11274,7 +11344,8 @@
 			"needed": "必要数",
 			"coming": "入庫予定",
 			"plannedOrders": "計画オーダー",
-			"none": "この週は何もありません"
+			"none": "この週は何もありません",
+			"draft": "下書き"
 		},
 		"forecast": {
 			"add": "品目を追加",
@@ -14046,7 +14117,8 @@
 				"redis": "Redis",
 				"storage": "ファイルストレージ",
 				"email": "メール",
-				"ai": "AI プロバイダー"
+				"ai": "AI プロバイダー",
+				"geometry": "3D ジオメトリサービス"
 			},
 			"codes": {
 				"ok": "応答しています。",
@@ -14068,7 +14140,8 @@
 				"smtpAuth": "メールサーバーがユーザー名またはパスワードを拒否しました。",
 				"smtpConnection": "メールサーバーに接続できません。",
 				"smtpTls": "メールサーバーへの安全な接続に失敗しました。",
-				"smtpUnknown": "メールサーバーのチェックに失敗しました。詳細はサーバーログにあります。"
+				"smtpUnknown": "メールサーバーのチェックに失敗しました。詳細はサーバーログにあります。",
+				"geometryNotConfigured": "未設定です。3D ファイルはこれがなくても表示されます。設定すると部品リスト、重量、寸法が追加されます。"
 			},
 			"activity": {
 				"title": "キューと接続",
@@ -14083,7 +14156,9 @@
 				"metricsOff": "オフ",
 				"metricsToken": "オン（トークン付きの /api/metrics）",
 				"metricsPort": "オン（ポート {{port}} の /metrics）",
-				"metricsNoEndpoint": "オン（ただしトークンもポートも未設定）"
+				"metricsNoEndpoint": "オン（ただしトークンもポートも未設定）",
+				"geometryPending": "処理待ちの 3D ファイル",
+				"geometryBytes": "保存済みの 3D データ"
 			},
 			"jobs": {
 				"title": "バックグラウンドジョブ",
@@ -15171,7 +15246,10 @@
 				"recent": "今週は何が変わった?",
 				"summarize": "このプロジェクトを要約して",
 				"chart": "ステータス別のタスクをグラフで表示して",
-				"cycleBlockers": "現在のサイクルを妨げているものは?"
+				"cycleBlockers": "現在のサイクルを妨げているものは?",
+				"lateOrders": "遅れているオーダーとその理由は?",
+				"canBuild": "今日つくれるものは?",
+				"runsOut": "来週なくなるものは?"
 			},
 			"history": {
 				"title": "履歴",
@@ -15220,7 +15298,7 @@
 			"removeChip": "{{name}} を削除",
 			"contextChips": "この質問のコンテキスト",
 			"contextPicker": "コンテキストを追加",
-			"contextHint": "入力してタスク、ページ、プロジェクト、サイクル、モジュール、メンバー、エージェントを検索",
+			"contextHint": "入力してタスク、ページ、プロジェクト、サイクル、モジュール、レコード、メンバー、エージェントを検索",
 			"contextEmpty": "見つかりませんでした",
 			"contextSearching": "検索しています…",
 			"commandMenu": "コマンド",
@@ -15232,7 +15310,8 @@
 				"cycle": "サイクル",
 				"module": "モジュール",
 				"user": "メンバー",
-				"agent": "エージェント"
+				"agent": "エージェント",
+				"record": "レコード"
 			},
 			"modes": {
 				"label": "モード",
@@ -15519,7 +15598,24 @@
 			"my_brief": "自分のブリーフ",
 			"embedding": "検索インデックス作成",
 			"coding_handoff": "コーディングエージェント向けブリーフ",
-			"whiteboard": "ホワイトボード AI"
+			"whiteboard": "ホワイトボード AI",
+			"document_extract": "文書の読み取り",
+			"drawing_read": "図面の読み取り",
+			"planning_assist": "計画の支援",
+			"sales_assist": "販売の支援",
+			"purchasing_assist": "購買の支援",
+			"production_assist": "製造の支援",
+			"quality_assist": "品質の支援",
+			"maintenance_assist": "保全の支援",
+			"service_assist": "サービスの支援",
+			"people_assist": "人材の支援",
+			"training_assist": "教育の支援",
+			"import_assist": "インポートの支援",
+			"page_help": "ページのヘルプ",
+			"build_chat": "チャットで AI と構築",
+			"nl_filter": "ふつうの言葉でフィルター",
+			"inbox_digest": "受信トレイのダイジェスト",
+			"speech": "音声入力"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -15575,7 +15671,9 @@
 			"feedbackOverall": "{{total}} 件の評価のうち {{percent}}% が高評価",
 			"feedbackUp": "高評価",
 			"feedbackDown": "低評価",
-			"feedbackRate": "高評価率"
+			"feedbackRate": "高評価率",
+			"byApp": "モジュール別",
+			"noApp": "モジュール外"
 		},
 		"instance": {
 			"title": "AI",
@@ -15748,7 +15846,9 @@
 			"storeConversationsHint": "各メンバーの会話をワークスペースに保存し、どのデバイスからでも開き直せるようにします。オフ: 会話は各デバイスにのみ保存されます。",
 			"allowAutopilot": "オートパイロットを許可",
 			"allowAutopilotHint": "作成モードで確認なしに変更を適用できるようにします。すべての変更は記録され、元に戻すことができます。",
-			"storesPrompts": "プロンプトを保存中"
+			"storesPrompts": "プロンプトを保存中",
+			"appsTitle": "モジュールでの AI",
+			"appsDescription": "AI に手伝わせる場所を選びます。ここでオフにしたモジュールでは AI ボタンが非表示になり、AI はそのレコードを読み取らなくなります。"
 		},
 		"governance": {
 			"navLabel": "AI ガバナンス",
@@ -15903,7 +16003,15 @@
 				"ask_person": "質問する",
 				"web_search": "Web 検索",
 				"connector": "外部サービス: {{tool}}",
-				"update_page": "ページを編集"
+				"update_page": "ページを編集",
+				"find_records": "レコードを検索",
+				"read_record": "レコードを読む",
+				"ask_planning": "計画に問い合わせる",
+				"draft_record": "レコードの下書きを作成",
+				"edit_record": "レコードを編集",
+				"add_record_lines": "明細を追加",
+				"comment_on_record": "レコードにコメント",
+				"link_record_to_task": "レコードをタスクにリンク"
 			},
 			"runErrors": {
 				"AGENT_GONE": "エージェントは削除されました。",
@@ -15959,9 +16067,47 @@
 					"cycle": "サイクル",
 					"modulesAdded": "モジュールに追加",
 					"modulesRemoved": "モジュールから削除",
-					"customField": "カスタムフィールド {{field}}"
+					"customField": "カスタムフィールド {{field}}",
+					"draft": "新しい下書き",
+					"item": "品目",
+					"quantity": "数量",
+					"startDate": "開始日",
+					"requiredDate": "必要日",
+					"promisedDate": "回答納期",
+					"expiresOn": "有効期限",
+					"plannedStart": "計画開始",
+					"plannedEnd": "計画終了",
+					"reference": "参照",
+					"notes": "メモ",
+					"owner": "責任者",
+					"supplier": "仕入先",
+					"customer": "顧客",
+					"workCenter": "作業区",
+					"severity": "重大度",
+					"source": "発生源",
+					"line": "明細 {{number}}",
+					"linkedTask": "リンクされたタスク",
+					"otherField": "フィールド {{field}}"
 				},
-				"undoPageError": "この編集を元に戻せませんでした。その後ページが変更されています。代わりに履歴から以前のバージョンを復元してください。"
+				"undoPageError": "この編集を元に戻せませんでした。その後ページが変更されています。代わりに履歴から以前のバージョンを復元してください。",
+				"openRecord": "レコードを開く",
+				"records": {
+					"work_order": "製造オーダー",
+					"purchase_order": "発注",
+					"sales_order": "受注",
+					"sales_quote": "見積書",
+					"quality_issue": "品質問題",
+					"maintenance_order": "保全オーダー",
+					"service_job": "サービス案件"
+				},
+				"values": {
+					"minor": "軽微",
+					"major": "主要",
+					"critical": "重大",
+					"internal": "社内",
+					"supplier": "仕入先",
+					"customer": "顧客"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} があなたの承認を待っています",
@@ -16177,6 +16323,22 @@
 					"schedule": "スケジュール",
 					"automation": "オートメーション",
 					"intake": "受付"
+				},
+				"planner": {
+					"name": "生産計画担当",
+					"description": "毎朝、遅れているオーダー、欠品、計画上の対応を確認し、あなたが承認する製造オーダーの下書きを作成します。"
+				},
+				"buyer": {
+					"name": "購買担当",
+					"description": "納入遅れと在庫切れになる部品を一覧にし、あなたが承認する発注の下書きを作成します。"
+				},
+				"qualityEngineer": {
+					"name": "品質エンジニア",
+					"description": "毎週、未解決の品質問題と不合格の検査を見直し、あなたの報告から問題の下書きを作成します。"
+				},
+				"maintenancePlanner": {
+					"name": "保全計画担当",
+					"description": "停止中の機械と期限切れの保全を一覧にし、あなたが承認する保全オーダーの下書きを作成します。"
 				}
 			},
 			"intakeTrigger": {
@@ -16394,6 +16556,584 @@
 			"loadError": "メモを読み込めませんでした。",
 			"adminsOnly": "ここにメモを追加できるのは AI 管理者だけです。",
 			"noAccess": "このワークスペースで AI を使用するには権限が必要です。"
+		},
+		"commercial": {
+			"explain": "説明",
+			"writing": "作成中…",
+			"nothing": "回答がありませんでした。もう一度お試しください。",
+			"checkNumbers": "次の数値はデータにありません。確認してください：{{numbers}}",
+			"use": "これを使う",
+			"copy": "コピー",
+			"copied": "コピーしました",
+			"copyFailed": "コピーできませんでした。",
+			"again": "もう一度試す",
+			"stop": "停止",
+			"close": "閉じる",
+			"undo": "元に戻す",
+			"draftMessage": "メッセージの下書きを作成",
+			"draftScope": "作業範囲の下書きを作成",
+			"draftLate": "遅れている明細についてメッセージの下書きを作成",
+			"compare": "文章で比較",
+			"review": {
+				"title": "仕入先レビュー",
+				"hint": "レビュー会議用に、納入、品質、未完了の注文をまとめます。コピーしない限り、ほかの人には表示されません。",
+				"write": "要約を作成"
+			},
+			"demand": {
+				"suggest": "{{item}} の予測需要を提案",
+				"title": "{{item}} の需要の提案",
+				"description": "{{site}} から出荷された過去の受注をもとに算出しています。数値を使うまでグリッドは変わりません。",
+				"take": "この数値を使う",
+				"taken": "{{item}} の予測需要を入力しました",
+				"movingAverage_other": "直近 {{count}} 週間の平均です。",
+				"smoothing": "最近の週ほど重みを大きくした平均です。",
+				"lastYear": "前年の同じ週です。",
+				"error_other": "過去に最も近かった方法です：直近 {{count}} 週間で 1 週あたり {{error}} {{unit}} の誤差、販売数は 1 週あたり {{average}} {{unit}} でした。",
+				"week": "週",
+				"now": "現在",
+				"suggested": "提案",
+				"past": "これらの週は終わっています。提案を得るには今週に移動してください。",
+				"tooLittle": "提案するには履歴が足りません。最初の販売からの週数：{{weeks}}（必要数 {{needed}}）、販売があった週数：{{sales}}（必要数 {{neededSales}}）。"
+			},
+			"checklist": {
+				"title": "送信する前に",
+				"hint": "この見積書でまだ決まっていないこと",
+				"there": "あり：",
+				"missing": "不足：",
+				"lines": "見積書に明細がある",
+				"noLines": "まだ何も見積もられていません",
+				"quantities": "すべての明細に数量がある",
+				"noQuantities_other": "数量のない明細が {{count}} 件あります",
+				"prices": "すべての明細に価格がある",
+				"noPrices_other": "価格のない明細が {{count}} 件あります",
+				"leadTimes": "すべての明細にリードタイムがある",
+				"noLeadTimes_other": "リードタイムのない明細が {{count}} 件あります",
+				"contact": "担当者にメールアドレスがある",
+				"noContact": "メールアドレスのある担当者がいません",
+				"shipTo": "お届け先住所がある",
+				"noShipTo": "お届け先住所がありません",
+				"reference": "顧客の参照番号が入力されている",
+				"noReference": "顧客の参照番号がありません",
+				"validUntil": "見積書はまだ有効",
+				"expired": "有効期限が過ぎています",
+				"terms": "条件が入力されている",
+				"noTerms": "条件がありません"
+			},
+			"request": {
+				"label": "顧客の依頼に抜けているものは？",
+				"paste": "顧客の依頼をここに貼り付けてください",
+				"fromTask": "{{task}} を読み取ります。別の文章をここに貼り付けることもできます",
+				"check": "依頼を確認",
+				"leftOut_other": "依頼に書かれていないことが {{count}} 件あります",
+				"complete": "依頼はリストのすべての項目を満たしています。",
+				"copy": "質問としてコピー",
+				"ask": "お見積もりの準備のため、次の点を教えてください：",
+				"topics": {
+					"quantity": "必要な数量",
+					"material": "材料またはその等級",
+					"drawing": "図面またはモデルとそのリビジョン",
+					"dimensions": "寸法と公差",
+					"finish": "表面処理、コーティング、色",
+					"deliveryDate": "希望納期",
+					"deliveryPlace": "納入場所と納入条件",
+					"certificates": "証明書または検査報告書",
+					"packaging": "梱包と表示",
+					"repeatOrders": "1 回限りの注文か、繰り返しの注文か"
+				}
+			},
+			"similar": {
+				"title": "類似の見積書",
+				"hint": "同じまたは似た作業の過去の見積書と、その結果",
+				"none": "この見積書に似た過去の見積書はありません。",
+				"sameItem": "同じ品目",
+				"samePart": "同じ顧客品番",
+				"sameWords": "似た説明",
+				"revision": "{{number}} リビジョン {{revision}}",
+				"lost": "失注：{{reason}}",
+				"days_other": "{{count}} 日",
+				"more_other": "ほかに一致する明細が {{count}} 件"
+			}
+		},
+		"people": {
+			"check": "確認",
+			"help": {
+				"menu": "このページについて質問",
+				"title": "このページについて質問",
+				"description": "回答はガイドから作成されます。設定を変更することも、あなたのレコードを読むこともありません。",
+				"question": "質問",
+				"placeholder": "…するにはどうすればよいですか？",
+				"ask": "質問する",
+				"looking": "ガイドを調べています…",
+				"nothing": "ガイドにはこの内容が載っていません。",
+				"allGuides": "ドキュメントを開く",
+				"sources": "ガイドから"
+			},
+			"ideas": {
+				"group": "似たものをまとめる",
+				"title": "似たアイデア",
+				"description": "ほぼ同じことを求めている未対応のアイデアです。何も変更・送信されません。",
+				"none": "まとめられるほど似ているアイデアはありません。",
+				"leftOut_other": "古いアイデア {{count}} 件は確認されていません。",
+				"draft": "回答の下書きを作成"
+			},
+			"import": {
+				"match": "列の対応付けを手伝う",
+				"hint": "ファイルの各列が何かを確認してください。まだ何も取り込まれていません。",
+				"unreadable": "このファイルは表として読み取れません。ヘッダー行のある CSV ファイルか確認してください。",
+				"unnamed": "列 {{number}}",
+				"columnOf": "{{name}} の内容",
+				"leaveOut": "取り込まない",
+				"words": "ファイル内の語句",
+				"wordOf": "{{column}} の {{word}} の意味",
+				"asIs": "そのままにする",
+				"missing": "まだ必要な列：{{columns}}",
+				"use": "この対応付けを使う",
+				"applied": "列を対応付けました。次にファイルを確認してください。",
+				"undo": "元に戻す"
+			},
+			"job": {
+				"draft": "案件のメモから下書きを作成",
+				"hint": "顧客に伝えてよいメモにチェックを入れてください。チェックしたメモだけが使われます。",
+				"none": "この案件にはまだメモがありません。",
+				"pick": "メモを 1 つ以上選んでください。",
+				"write": "下書きを作成",
+				"public": "共有済み",
+				"kinds": {
+					"problem": "問題",
+					"findings": "わかったこと",
+					"resolution": "対応内容",
+					"comment": "コメント"
+				}
+			},
+			"quiz": {
+				"draft": "問題の下書きを作成",
+				"title": "小テストの問題の下書きを作成",
+				"description": "どの問題を使うかはあなたが決めます。保存するまで小テストには追加されません。",
+				"count": "問題数",
+				"write": "問題を作成",
+				"none": "この文章からは良い問題を作れませんでした。",
+				"proof": "「{{quote}}」（{{title}}）",
+				"noProof": "文章にはこれを示す文がありません。よく確認してください。",
+				"approve": "承認",
+				"skip": "スキップ",
+				"left_other": "未決定の問題が {{count}} 問あります",
+				"add_other": "{{count}} 問を追加"
+			},
+			"page": {
+				"draft": "ページの下書きを作成",
+				"title": "コースページの下書きを作成",
+				"description": "文書またはページをもとに作成します。コースに追加する前に読んでください。",
+				"focus": "テーマ",
+				"focusHint": "空欄のままにすると文章全体を扱います。",
+				"write": "ページを作成",
+				"pageTitle": "ページのタイトル",
+				"text": "ページの本文",
+				"project": "保存先",
+				"projectHint": "このプロジェクトを開けるすべての人がページを読めます。",
+				"create": "コースに追加"
+			},
+			"source": {
+				"label": "作成元",
+				"course": "このコースのページ",
+				"page": "ページ",
+				"document": "管理文書",
+				"documentLabel": "文書",
+				"noDocuments": "有効な文書はまだありません。",
+				"noPages": "このプロジェクトには使えるページがありません。",
+				"noText": "元になる文章がありません。別のものを選んでください。",
+				"truncated": "文章が長すぎるため、最初の部分だけを使いました。"
+			}
+		},
+		"plant": {
+			"close": "閉じる",
+			"back": "戻る",
+			"copy": "コピー",
+			"copied": "コピーしました",
+			"copyFailed": "コピーできませんでした。",
+			"undo": "元に戻す",
+			"undone": "元に戻しました",
+			"add": "追加",
+			"addedShort": "追加済み",
+			"saveFailed": "保存できませんでした。もう一度お試しください。",
+			"reading": "レコードを読み取っています…",
+			"unsure": "不確か",
+			"basedOn": "根拠：{{sources}}",
+			"basis": {
+				"operation": "工程 {{number}}",
+				"photo": "写真 {{number}}",
+				"item": "品目 {{number}}",
+				"materials": "部品表",
+				"text": "入力したテキスト",
+				"description": "説明",
+				"comments": "コメント",
+				"affected": "影響を受けた資材",
+				"actions": "処置",
+				"failures": "過去の故障",
+				"work": "作業内容",
+				"ncr": "この NCR"
+			},
+			"gaps": "まだ足りないもの",
+			"unknownNumbers": "次の数値は元の資料にありません。確認してください：{{numbers}}",
+			"valueLeftOut": "どのレコードにも値がないため、限界値が省かれました。入力してください。",
+			"checkNumber": "数値を確認してください。下の数値に含まれていません。",
+			"originalKept": "翻訳に別の数値が含まれていたため、この手順は元の文のまま表示しています。",
+			"showFact": "数値 {{number}} を表示",
+			"toCheck": "確認するとよい点",
+			"factsTitle": "根拠となる数値とレコード",
+			"instruction": {
+				"button": "AI で下書き",
+				"moreButton": "足りない手順の下書きを作成",
+				"title": "作業指示書の下書きを作成",
+				"moreTitle": "足りない手順の下書きを作成",
+				"description": "品目の工程順序、テキスト、写真のいずれか、またはすべてから始めます。保存する前にすべての手順を確認できます。",
+				"review": "不要なものはチェックを外してください。手順は下書きに入り、公開されるまで誰も使いません。",
+				"item": "品目",
+				"itemHint": "工程順序と資材を読み取ります。",
+				"text": "メモまたは古い文書",
+				"textPlaceholder": "テキストを貼り付けるか、作業内容を説明してください…",
+				"photos": "写真を追加",
+				"draft": "手順の下書きを作成",
+				"drafting": "手順の下書きを作成しています…",
+				"none": "手順を作れる材料がありませんでした。",
+				"create": "下書きを作成",
+				"created": "{{number}} を下書きとして作成しました",
+				"add_other": "{{count}} 件の手順を追加",
+				"added_other": "{{count}} 件の手順を追加しました",
+				"saveFailed": "一部の手順を保存できませんでした。下書きを確認してください。"
+			},
+			"plain": {
+				"button": "やさしい言葉にする",
+				"title": "やさしい言葉で書き直す",
+				"description": "作業をする人のために、短い文と簡単な言葉にします。限界値、チェック、画像はそのまま残ります。",
+				"rewriting": "手順を書き直しています…",
+				"none": "これらの手順はすでにやさしい言葉で書かれています。",
+				"before": "元のテキストを表示",
+				"numbersChanged": "数値が元と同じではありません。2 つのテキストを比べてください。",
+				"partly": "全 {{total}} 件の手順のうち、最初の {{checked}} 件を読み取りました。",
+				"use_other": "{{count}} 件の手順を使う",
+				"saved_other": "{{count}} 件の手順を書き直しました"
+			},
+			"handover": {
+				"button": "シフトを要約",
+				"title": "シフト引き継ぎ",
+				"quiet": "この時間には何も記録されていません。",
+				"span": "要約する時間",
+				"lastHours_other": "直近 {{count}} 時間",
+				"period": "{{from}}～{{to}}"
+			},
+			"spc": {
+				"button": "このグラフを説明",
+				"empty": "説明できる測定値がありません。"
+			},
+			"oee": {
+				"button": "これらの数値を説明",
+				"empty": "この期間には説明できる数値がありません。"
+			},
+			"life": {
+				"button": "この機械を要約",
+				"empty": "この機械にはまだ何も記録されていません。"
+			},
+			"ncr": {
+				"similar": "類似の NCR を探す",
+				"similarTitle": "類似の NCR",
+				"searching": "過去の NCR を検索しています…",
+				"noSimilar": "開くことができる NCR の中に類似のものは見つかりませんでした。",
+				"investigate": "確認すべき原因を提案",
+				"investigateTitle": "質問と処置",
+				"questions": "原因を突き止めるための質問",
+				"actions": "追加できる処置",
+				"noIdeas": "NCR の情報が少なすぎて提案できません。先に説明を追加してください。",
+				"sameItem": "同じ品目",
+				"sameSupplier": "同じ仕入先",
+				"sameType": "同じ種類",
+				"sameWords": "似たテキスト",
+				"done": "完了",
+				"addNamed": "処置を追加：{{title}}",
+				"actionAdded": "処置を追加しました"
+			},
+			"report": {
+				"button": "8D レポートの下書きを作成",
+				"title": "{{number}} の 8D レポート",
+				"description": "この NCR の内容から作成しています。空欄を埋め、残りを確認してください。",
+				"drafting": "レポートを作成しています…",
+				"empty": "記録にありません。入力してください。",
+				"missing": "要入力",
+				"team": "チーム",
+				"problem": "問題",
+				"containment": "封じ込め",
+				"rootCause": "根本原因",
+				"chosenActions": "選定した是正処置",
+				"implementedActions": "実施した是正処置",
+				"prevention": "再発防止",
+				"closure": "完了のことば",
+				"pageTitle": "8D レポート {{number}}",
+				"save": "ページとして保存",
+				"saved": "レポートをページとして保存しました"
+			},
+			"fmea": {
+				"button": "故障モードを提案",
+				"title": "提案された故障モード",
+				"hint": "追加すると行が開き、チームが評点を付けられます。",
+				"none": "品目、その工程順序、過去の NCR から新しいものは見つかりませんでした。",
+				"useNamed": "故障モードを追加：{{name}}",
+				"added": "故障モードを追加しました"
+			},
+			"characteristics": {
+				"button": "特性を提案",
+				"title": "提案された特性",
+				"hint": "追加した特性は計画を保存したときに反映されます。",
+				"none": "品目、その工程順序、過去の NCR から新しいものは見つかりませんでした。",
+				"nominal": "公称値 {{value}}",
+				"addNamed": "特性を追加：{{name}}",
+				"added": "{{name}} を下書きに追加しました"
+			},
+			"causes": {
+				"button": "考えられる原因を提案",
+				"title": "考えられる原因",
+				"none": "過去のオーダーからは原因を特定できる情報が足りません。",
+				"noHistory": "この機械には参考にできる過去のオーダーがありません。",
+				"check": "確認：",
+				"failures": "この機械で過去に見つかったもの：{{list}}",
+				"read_other": "過去のオーダー {{count}} 件を読み取りました。"
+			},
+			"checklist": {
+				"button": "チェックリストの下書きを作成",
+				"title": "チェックリストの下書きを作成",
+				"orderDescription": "残したい項目を選んでください。このプロジェクトのチェックリストになり、このオーダーに追加されます。",
+				"planDescription": "残したい項目を選んでください。このプロジェクトのチェックリストになり、計画の次回以降のオーダーで使われます。",
+				"drafting": "チェックリストの下書きを作成しています…",
+				"none": "チェックリストを作るには情報が少なすぎました。",
+				"name": "名前",
+				"save": "チェックリストを保存",
+				"saved": "チェックリスト {{name}} を保存しました"
+			},
+			"facts": {
+				"oee": "OEE {{oee}}（時間稼働率 {{availability}}、性能稼働率 {{performance}}、品質 {{quality}}）",
+				"failures_other": "故障 {{count}} 件",
+				"downHours": "停止 {{hours}} 時間",
+				"mttr": "平均修理時間 {{hours}} 時間",
+				"mtbf": "平均故障間隔 {{hours}} 時間",
+				"good": "良品 {{amount}}",
+				"scrap": "廃棄 {{amount}}",
+				"rework": "手直し対象 {{amount}}",
+				"finished": "{{name}} 完了",
+				"stopped": "{{place}} が {{time}} 停止",
+				"noReason": "理由の記載なし",
+				"stillStopped": "停止中",
+				"down": "{{machine}} は {{time}} から停止中",
+				"machine": "機械",
+				"requestOpen": "資材依頼 {{number}} が未完了",
+				"ncrOpened": "NCR を作成：{{title}}",
+				"orderRaised": "保全オーダーを作成：{{title}}",
+				"readings_other": "測定値 {{count}} 件",
+				"mean": "平均 {{value}}",
+				"limits": "管理限界 {{lower}}～{{upper}}",
+				"above": "{{value}}、上方管理限界 {{limit}} を超過",
+				"below": "{{value}}、下方管理限界 {{limit}} を下回る",
+				"runAbove_other": "平均より上に {{count}} 点連続",
+				"runBelow_other": "平均より下に {{count}} 点連続",
+				"since": "{{time}} から",
+				"goesOn": "継続中",
+				"spread": "ばらつき {{value}}、限界値 {{limit}} を超過",
+				"noSignal": "違反しているルールはありません",
+				"fewReadings_other": "測定値はまだ {{count}} 件だけです",
+				"planRevised": "検査計画のリビジョン {{revision}} が有効になりました",
+				"calibrated": "ゲージを校正しました",
+				"calibrationFailed": "ゲージが校正に不合格でした",
+				"maintenanceDone": "{{machine}} の保全が完了：{{title}}",
+				"maintenanceRaised": "{{machine}} の保全を作成：{{title}}",
+				"methodChanged": "製造方法のバージョン {{version}} が有効になりました",
+				"period": "{{from}}～{{to}}",
+				"periodBefore": "前の期間：{{from}}～{{to}}",
+				"downFor": "保全による停止 {{time}}",
+				"stoppedFor": "記録された停止 {{time}}",
+				"oeeBefore": "以前の OEE：{{oee}}",
+				"stops_other": "停止 {{count}} 回",
+				"heldDown": "{{machine}} は保全のため停止中",
+				"isDown": "{{machine}} は現在停止中",
+				"isRunning": "{{machine}} は現在稼働中",
+				"openOrders_other": "未完了のオーダー {{count}} 件",
+				"found_other": "{{count}} 回発見",
+				"nextPlanned": "次回予定：{{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "文書を読み取る",
+				"title": "文書を読み取る",
+				"description": {
+					"supplier_bill": "仕入先の請求書を PDF または画像でアップロードしてください。AI が読み取り、仕入請求書の下書きを作成する前にすべての項目を確認できます。",
+					"supplier_quote": "仕入先の見積書を PDF または画像でアップロードしてください。AI が読み取り、見積書を追加する前にすべての項目を確認できます。",
+					"customer_request": "顧客の見積依頼をアップロードしてください。AI が読み取り、見積書の下書きを作成する前にすべての明細を確認できます。",
+					"customer_order": "顧客の注文書をアップロードしてください。AI が読み取り、受注の下書きを作成する前にすべての明細を確認できます。",
+					"certificate": "仕入先の材料証明書または試験成績書をアップロードしてください。AI が読み取り、対象のロットはあなたが選びます。",
+					"packing_slip": "仕入先の納品書をアップロードしてください。AI が読み取り、入庫伝票の下書きを作成する前にすべての明細を確認できます。"
+				},
+				"choose": "ファイルを選択するか、ここにドロップしてください",
+				"limits": "PDF、PNG、JPEG、WebP、最大 20 MB。最初の 10 ページを読み取ります。",
+				"reading": "文書を読み取っています…",
+				"readFailed": "文書を読み取れませんでした。文書のページからもう一度お試しください。",
+				"uploadFailed": "ファイルをアップロードできませんでした。",
+				"unfinished": "未完了",
+				"remove": "{{name}} を削除",
+				"cancel": "閉じる"
+			},
+			"file": {
+				"action": "AI で読み取る",
+				"title": "AI で読み取る",
+				"description": "{{name}} はどんな文書ですか？AI が読み取り、何かを作成する前にすべての項目を確認できます。",
+				"kind": "文書の種類",
+				"read": "読み取る"
+			},
+			"kind": {
+				"supplier_bill": "仕入先の請求書",
+				"supplier_quote": "仕入先の見積書",
+				"customer_request": "顧客の見積依頼",
+				"customer_order": "顧客の注文書",
+				"certificate": "材料証明書",
+				"packing_slip": "納品書"
+			},
+			"party": {
+				"supplier": "仕入先",
+				"customer": "顧客"
+			},
+			"source": {
+				"exact": "一致",
+				"suggested": "候補"
+			},
+			"order": {
+				"supplier_bill": "発注",
+				"supplier_quote": "見積依頼",
+				"customer_request": "見積書に追加",
+				"customer_order": "受注",
+				"certificate": "発注",
+				"packing_slip": "発注",
+				"none": "なし",
+				"slipOnOrder": "納品書は発注に保存されます。いつもどおり発注から入庫してください。"
+			},
+			"review": {
+				"back": "戻る",
+				"fields": "読み取った内容",
+				"alike": "類似：",
+				"noParty": "一覧にない",
+				"site": "受入拠点",
+				"chooseSite": "拠点を選択",
+				"lots": "対象のロット",
+				"noLots": "この仕入先のロットで一致するものがありません。先にロットを入庫してください。",
+				"lines_other": "明細 {{count}} 件",
+				"noLines": "明細は読み取られませんでした。",
+				"line": "明細 {{number}}",
+				"showOnPage": "ページ上に表示",
+				"item": "品目",
+				"noItem": "品目なし",
+				"orderLine": "注文明細",
+				"noOrderLine": "注文明細なし",
+				"notes": "メモ",
+				"printed": "記載：{{text}}",
+				"fixFields": "先に印の付いた項目を修正してください。",
+				"missing": "差出人を選び、明細を 1 件以上残してください。",
+				"created": "下書きを作成しました",
+				"createFailed": "下書きを作成できませんでした。",
+				"notRead": "この文書はまだ読み取られていません。",
+				"read": "AI で読み取る",
+				"page": "{{total}} ページ中 {{page}} ページ目",
+				"pageAlt": "文書の {{page}} ページ目",
+				"previousPage": "前のページ",
+				"nextPage": "次のページ",
+				"pageFailed": "ページを表示できませんでした。",
+				"noAccessTitle": "アクセス権がありません",
+				"noAccessDescription": "ここでは文書を読み取れません。",
+				"notFoundTitle": "文書が見つかりません",
+				"notFoundDescription": "削除されたか、別の人がアップロードしたものです。"
+			},
+			"create": {
+				"supplier_bill": "仕入請求書の下書きを作成",
+				"supplier_quote": "見積書を追加",
+				"customer_request": "見積書の下書きを作成",
+				"customer_order": "受注の下書きを作成",
+				"certificate": "ロットに保存",
+				"packing_slip": "入庫伝票の下書きを作成"
+			},
+			"done": {
+				"title": "下書きを作成しました",
+				"hidden": "レコードはもう存在しないか、あなたには開けません。",
+				"undo": "元に戻す",
+				"undoTitle": "下書きを取り消しますか？",
+				"undoDescription": "この文書から作成されたものは削除され、文書をもう一度確認できます。",
+				"undoBill": "仕入請求書は無効にされ、記録として残ります。その後、文書をもう一度確認できます。",
+				"reason": "理由",
+				"undoFailed": "下書きを取り消せませんでした。",
+				"undone": "下書きを取り消しました"
+			},
+			"notice": {
+				"notThisKind": "これは{{kind}}ではない可能性があります。項目を注意深く確認してください。",
+				"truncated": "文書の一部だけを読み取りました：最初の 10 ページと 200 行です。",
+				"existing": "この番号の文書からすでに作成されています：",
+				"earlier": "このファイルは以前に読み取られ、次のものが作成されています："
+			},
+			"check": {
+				"not_found": "ページにない",
+				"unreadable": "読み取れない",
+				"ambiguous": "不明確",
+				"unsure": "要確認"
+			},
+			"problem": {
+				"number": "1234.50 のような数値を入力してください",
+				"date": "日付を入力してください",
+				"days": "日数を整数で入力してください",
+				"currency": "EUR のような 3 文字のコードを入力してください"
+			},
+			"totals": {
+				"title": "合計",
+				"what": "合計",
+				"printed": "記載値",
+				"computed": "明細から計算",
+				"lines": "明細",
+				"subtotal": "小計",
+				"tax_total": "税額",
+				"total": "合計",
+				"differs": "差異：",
+				"check": "記載の合計が明細と一致しません。数量と価格を確認してください。",
+				"lineDiffers": "数量 × 価格は {{computed}} で、記載の金額と異なります。"
+			},
+			"field": {
+				"party_name": "文書上の名前",
+				"party_tax_id": "税番号",
+				"party_email": "メール",
+				"reference": "文書番号",
+				"bill_date": "請求日",
+				"due_date": "支払期日",
+				"order_number": "当社の発注番号",
+				"currency": "通貨",
+				"subtotal": "小計",
+				"tax_total": "税額",
+				"total": "合計",
+				"valid_until": "有効期限",
+				"shipping_cost": "送料",
+				"needed_by": "希望納期",
+				"order_date": "注文日",
+				"promised_date": "納期",
+				"certificate_date": "証明書の日付",
+				"material": "材料",
+				"standard": "規格",
+				"ship_date": "出荷日",
+				"carrier": "運送会社",
+				"tracking_number": "追跡番号",
+				"part_number": "相手先品番",
+				"our_part_number": "当社品番",
+				"description": "説明",
+				"quantity": "数量",
+				"unit": "単位",
+				"unit_price": "単価",
+				"amount": "金額",
+				"tax_percent": "税率 %",
+				"setup_price": "段取り費",
+				"lead_time_days": "リードタイム（日）",
+				"revision": "リビジョン",
+				"note": "メモ",
+				"discount_percent": "値引き %",
+				"lot_number": "ロット番号"
+			}
 		}
 	},
 	"inspections": {
@@ -16865,7 +17605,18 @@
 			},
 			"emailTitle": "マイブリーフをダイジェストに追加",
 			"emailDescription": "ダイジェストに、ブロック中のタスクとフォロー中のタスクの変更も表示します。毎日または毎週のダイジェストが必要です。",
-			"emailError": "この設定を保存できませんでした。"
+			"emailError": "この設定を保存できませんでした。",
+			"plant": {
+				"lateWorkOrders": "遅れている製造オーダー（{{total}}）",
+				"lateSalesOrders": "出荷遅れ（{{total}}）",
+				"lateDeliveries": "仕入先からの納入遅れ（{{total}}）",
+				"orderNow": "今すぐ発注または製造（{{total}}）",
+				"belowMinimum": "最低在庫を下回っている（{{total}}）",
+				"approvals": "あなたの承認待ち（{{total}}）",
+				"due": "期限 {{day}}",
+				"since": "{{day}} から",
+				"by": "{{day}} まで"
+			}
 		}
 	},
 	"emails": {
@@ -28539,7 +29290,8 @@
 				"documentRetired": "管理文書を廃止しました",
 				"documentDeleted": "管理文書を削除しました",
 				"riskDeleted": "リスクを削除しました",
-				"fmeaDeleted": "FMEA を削除しました"
+				"fmeaDeleted": "FMEA を削除しました",
+				"drawingDeleted": "バルーン付き図面を削除しました"
 			},
 			"categories": {
 				"inspection": "検査",
@@ -28548,7 +29300,8 @@
 			"targets": {
 				"inspectionPlan": "検査計画",
 				"inspectionLot": "検査ロット",
-				"scar": "SCAR"
+				"scar": "SCAR",
+				"drawing": "図面"
 			}
 		},
 		"calibration": {
@@ -28587,7 +29340,8 @@
 			"openActions": "未完了の処置があります。",
 			"openVerification": "効果確認の処置がまだ完了していません。",
 			"pendingLines": "影響を受けるすべての材料の明細に処置が必要です。",
-			"warns": "確認すればそのままクローズできます。"
+			"warns": "確認すればそのままクローズできます。",
+			"reworkOpen": "保留中のロットが手直しを待っています。先に手直しを完了にしてください。"
 		},
 		"containment": {
 			"contained": "封じ込め済み",
@@ -28805,7 +29559,23 @@
 			"holdSuggestedAsk": "ここにある材料は保留にすべきです。ロットを保留できる人に保留を依頼してください。",
 			"holdSuggestedBadge": "保留を推奨",
 			"holdLots": "ロットを保留",
-			"lotsHeld": "ロットを保留しました"
+			"lotsHeld": "ロットを保留しました",
+			"step": {
+				"reworkWaiting": "手直しが完了するまで、ロットは保留のままです。",
+				"reworkDone": "手直しを完了にする",
+				"reworkDoneOn": "{{date}} に手直し完了、保留を解除",
+				"reworkReopen": "元に戻す",
+				"reworkDoneToast": "手直しを完了にしました。保留が解除されました。",
+				"reworkReopenedToast": "手直しを再開しました。ロットは再び保留中です。",
+				"scrap": "在庫を廃棄",
+				"return": "仕入先への返品を開始",
+				"returnTitle": "仕入先への返品を開始",
+				"returnDescription": "この NCR にリンクされた返品の下書きを作成します。明細を確認し、返品のページから出荷してください。",
+				"supplier": "仕入先",
+				"site": "出荷元の拠点",
+				"quantity": "数量",
+				"returnStart": "返品を開始"
+			}
 		},
 		"links": {
 			"add": "リンク",
@@ -28967,7 +29737,11 @@
 			"lineAddedNamed": "が影響を受ける材料を追加しました: {{name}}",
 			"lineRemovedNamed": "が影響を受ける材料を削除しました: {{name}}",
 			"lineUpdatedNamed": "が影響を受ける材料を変更しました: {{name}}",
-			"lotsHeld": "が指定されたロットを保留しました"
+			"lotsHeld": "が指定されたロットを保留しました",
+			"reworkDone": "が手直しを完了にしました",
+			"reworkDoneNamed": "が {{name}} の手直しを完了にしました",
+			"reworkReopened": "が手直しを再開しました",
+			"reworkReopenedNamed": "が {{name}} の手直しを再開しました"
 		},
 		"list": {
 			"clearFilters": "フィルターをクリア",
@@ -29830,6 +30604,207 @@
 			"more_other": "最新の {{count}} 件の結果を表示しています。他にもあります。",
 			"ncrTitle": "{{gauge}} の校正不合格",
 			"ncrDescription_other": "{{gauge}} が {{date}} の校正で不合格になりました。このゲージで測定された {{count}} 件の結果が疑わしい状態です: {{records}}"
+		},
+		"drawings": {
+			"title": "図面",
+			"search": "図面を検索",
+			"characteristics": "特性",
+			"revisions": "リビジョン",
+			"revisionOf": "リビジョン {{revision}}",
+			"older": "これは古いリビジョンです。閲覧はできますが、変更はできません。",
+			"openNewest": "最新のリビジョンを開く",
+			"noPlans": "この図面を使っている検査計画はまだありません。",
+			"noFile": "この図面にはまだファイルがありません。",
+			"chooseFile": "ファイルを選択",
+			"fileHint": "PDF、PNG、JPEG に対応しています。3D ファイルも使えますが、シートのない一覧として表示されます。",
+			"balloonCount_other": "バルーン {{count}} 個",
+			"empty": "まだ何も入力されていません",
+			"emptyHint": "バルーンはまだありません。「バルーンを配置」を選んで図面上の寸法をタップするか、「寸法を検出」で図面のテキストを読み取ってください。",
+			"emptyReader": "バルーンはまだありません。",
+			"now": "古い寸法を残しました。シートの現在の記載は {{text}} です",
+			"was": "以前は {{text}}",
+			"unsure": "要再確認",
+			"takeOffNumber": "同意してバルーン {{number}} を外す",
+			"keepNumber": "バルーン {{number}} を残す",
+			"keepOldNumber": "バルーン {{number}} の古い寸法を残す",
+			"dismissNumber": "バルーン {{number}} を却下",
+			"removeNumber": "バルーン {{number}} を削除",
+			"openBalloon": "バルーン {{number}}：図面を開く",
+			"formLabel": "バルーン {{number}}",
+			"calloutExample": "例：25 ±0.1",
+			"toCheck_other": "確認待ち {{count}} 件",
+			"acceptAll_other": "{{count}} 件を承認",
+			"dismissAll": "すべて却下",
+			"selected_other": "{{count}} 件を選択中",
+			"merge": "統合",
+			"toleranceHint": "個別の公差がない寸法に使われます。",
+			"problems": {
+				"count": "番号と数量は 1 以上の整数にしてください。"
+			},
+			"fields": {
+				"title": "タイトル",
+				"file": "ファイル",
+				"item": "品目",
+				"revision": "リビジョン",
+				"revisionLabel": "図面記載のリビジョン",
+				"unit": "単位",
+				"tolerance": "普通公差（ISO 2768-1）",
+				"number": "番号",
+				"callout": "図面上のテキスト",
+				"feature": "種類",
+				"check": "検査方法",
+				"quantity": "数量",
+				"name": "名前",
+				"note": "メモ"
+			},
+			"feature": {
+				"linear": "長さ",
+				"diameter": "直径",
+				"radius": "半径",
+				"angle": "角度",
+				"chamfer": "面取り",
+				"thread": "ねじ",
+				"roughness": "表面粗さ",
+				"geometric": "幾何公差",
+				"note": "注記",
+				"other": "その他"
+			},
+			"change": {
+				"added": "新規",
+				"changed": "変更",
+				"removed": "このシートにはない",
+				"check": "位置を確認"
+			},
+			"source": {
+				"hand": "手動で配置",
+				"text": "図面のテキストから読み取り",
+				"ai": "AI で読み取り",
+				"model": "3D モデルから"
+			},
+			"tolerance": {
+				"none": "指定なし",
+				"f": "精級（f）",
+				"m": "中級（m）",
+				"c": "粗級（c）",
+				"v": "極粗級（v）"
+			},
+			"filter": {
+				"label": "表示",
+				"all": "すべて",
+				"open": "確認待ち"
+			},
+			"list": {
+				"emptyTitle": "図面はまだありません",
+				"emptyDescription": "図面を追加し、寸法にバルーンで番号を付けて、検査計画にしましょう。",
+				"noMatch": "一致する図面はありません",
+				"noMatchDescription": "別のタイトル、番号、品目で試してください。"
+			},
+			"new": {
+				"title": "新しい図面",
+				"description": "図面のファイルを追加します。次にバルーンを配置します。",
+				"fromFile": "{{file}} のコピーを作成してバルーンを配置します。品目のファイルはそのまま残ります。",
+				"create": "図面を追加"
+			},
+			"revise": {
+				"title": "新しいリビジョン",
+				"description": "変更された図面を追加します。まだ一致するバルーンは番号を引き継ぎ、新規、変更、欠落したバルーンはあなたの確認を待ちます。",
+				"create": "比較"
+			},
+			"details": {
+				"title": "詳細を編集",
+				"description": "単位と普通公差は、今後寸法を読み取るときに使われます。",
+				"noItem": "品目の紐付けを外す"
+			},
+			"actions": {
+				"pdf": "バルーン付き PDF",
+				"csv": "特性を CSV で出力",
+				"renumber": "1 から番号を振り直す"
+			},
+			"tools": {
+				"place": "バルーンを配置",
+				"add": "特性を追加",
+				"find": "寸法を検出",
+				"ai": "AI で読み取る",
+				"aiPage": "このページ",
+				"aiArea": "ページの一部",
+				"placeHint": "図面上の寸法をタップしてください。",
+				"areaHint": "読み取る部分をドラッグで囲んでください。",
+				"done": "完了"
+			},
+			"read": {
+				"noText": "このファイルには読み取れるテキストがなく、画像だけです。バルーンは手動で配置してください。",
+				"nothing": "新しいものは見つかりませんでした。",
+				"found_other": "確認が必要な寸法が {{count}} 件見つかりました",
+				"leftOut_other": "ほかに {{count}} 件が図面に収まりませんでした。"
+			},
+			"toast": {
+				"accepted_other": "バルーン {{count}} 個を承認しました",
+				"dismissed_other": "バルーン {{count}} 個を却下しました",
+				"removed_other": "バルーン {{count}} 個を削除しました",
+				"merged": "バルーン {{number}} に統合しました",
+				"renumbered": "バルーンの番号を振り直しました"
+			},
+			"plan": {
+				"title": "計画に追加",
+				"description": "バルーンは下書きの検査計画の特性になります。誰かが有効化するまで、検査員には何も変わりません。",
+				"choose": "検査計画",
+				"new": "新しい計画",
+				"openFirst": "先に確認待ちのバルーンを確認してください。それぞれ残すか却下します。",
+				"preview": "変更内容",
+				"newRevision": "この計画は使用中のため、新しい下書きリビジョンが作成されます。",
+				"draftOnly": "計画の下書きに入ります。",
+				"nothing": "計画にはすでにすべて含まれています。",
+				"same_other": "{{count}} 件は変わりません。",
+				"noLimits_other": "限界値のない測定特性が {{count}} 件あります。入力されるまで、どの測定値も合格になります。",
+				"action": {
+					"add": "新規",
+					"update": "変更",
+					"drop": "削除"
+				},
+				"add": "追加",
+				"done": "{{plan}} に追加しました",
+				"undone": "計画を元の状態に戻しました"
+			},
+			"deleteDescription": "図面とそのバルーンが削除されます。すでに計画に入っている特性は、図面なしでそのまま残ります。",
+			"deleteRevision": "このリビジョンとそのバルーンが削除されます。1 つ前のリビジョンが再び最新になります。",
+			"fromItem": {
+				"add": "バルーンを追加",
+				"open": "バルーンを開く"
+			},
+			"reading": {
+				"label": "測定箇所",
+				"show": "図面を表示",
+				"hide": "図面を非表示",
+				"showBalloon": "図面上でバルーン {{number}} を表示"
+			},
+			"sheet": {
+				"previousPage": "前のページ",
+				"nextPage": "次のページ",
+				"page": "{{page}} / {{total}}",
+				"zoomIn": "拡大",
+				"zoomOut": "縮小",
+				"fit": "ページに合わせる",
+				"label": "図面、{{total}} ページ中 {{page}} ページ目",
+				"failed": "図面を表示できませんでした。",
+				"retry": "再試行",
+				"balloon": "バルーン {{number}}：{{text}}"
+			},
+			"print": {
+				"title": "バルーン付き図面",
+				"open_other": "バルーン {{count}} 個がまだ確認待ちのため、一覧に含まれていません。",
+				"none": "バルーンはまだありません。"
+			},
+			"history": {
+				"revised": "が新しいリビジョンを作成しました",
+				"fileSet": "が図面のファイルを追加しました",
+				"found_other": "が確認が必要な寸法を {{count}} 件見つけました",
+				"checked": "がバルーンを確認しました",
+				"merged": "がバルーン {{from}} を {{into}} に統合しました",
+				"removed": "がバルーン {{numbers}} を削除しました",
+				"renumbered": "がバルーンの番号を振り直しました",
+				"addedToPlan": "がバルーンを {{plan}} に追加しました",
+				"planUndone": "がバルーンを {{plan}} から取り除きました"
+			}
 		}
 	},
 	"records": {
@@ -29930,7 +30905,8 @@
 				"material_request": "資材依頼",
 				"inspection_plan": "検査計画",
 				"inspection_lot": "検査ロット",
-				"service_contract": "サービス契約"
+				"service_contract": "サービス契約",
+				"drawing": "バルーン付き図面"
 			},
 			"suffix": "接尾辞",
 			"title": "採番",
@@ -31140,6 +32116,13 @@
 			"removeTitle": "{{name}} を削除しますか？",
 			"removeDescription": "品物を手直しに戻すときに選べなくなります。",
 			"removeAction": "削除"
+		},
+		"import": {
+			"action": "CSV をインポート",
+			"linesTitle": "部品表の明細をインポート",
+			"linesDescription": "1 行につき 1 つの構成部品です。この下書きにすでにある構成部品は、ファイルにある列だけが変更されます。それ以外の行は末尾に追加されます。ファイルにない明細はそのまま残ります。承認が必要な警告のある構成部品は手動で追加してください。",
+			"operationsTitle": "工程順序の工程をインポート",
+			"operationsDescription": "1 行につき 1 つの工程です。同じ名前の工程は、ファイルにある列だけが変更されます。それ以外の行は末尾に追加されます。ファイルにない工程はそのまま残ります。"
 		}
 	},
 	"items": {
@@ -31202,7 +32185,8 @@
 			"supply": "調達区分",
 			"tracking": "追跡方法",
 			"unit": "単位",
-			"picture": "画像"
+			"picture": "画像",
+			"weightKg": "重量（kg）"
 		},
 		"flags": {
 			"archived": "アーカイブ済み",
@@ -31278,6 +32262,7 @@
 			"allDetails": "すべての詳細を表示",
 			"changeValue": "{{label}}を変更",
 			"fewerDetails": "詳細を減らす",
+			"weightInvalid": "0 より大きい重量をキログラムで入力してください。",
 			"linkInvalid": "https:// または http:// で始まるリンクを入力してください",
 			"locked": "リリース済みのリビジョンでは変更できません"
 		},
@@ -31482,7 +32467,8 @@
 			"structure": "構成",
 			"overview": "概要",
 			"revisions": "リビジョン",
-			"stock": "在庫"
+			"stock": "在庫",
+			"model": "3D"
 		},
 		"boms": {
 			"move": "このリビジョンを使用",
@@ -31492,6 +32478,85 @@
 		"webhookFamily": {
 			"label": "品目",
 			"description": "品目の追加、変更、リリース、削除と、新しい製造方法。コストは含みません。"
+		},
+		"model3d": {
+			"materials": {
+				"steel": "鋼",
+				"stainless": "ステンレス鋼",
+				"castIron": "鋳鉄",
+				"aluminium": "アルミニウム",
+				"brass": "黄銅",
+				"copper": "銅",
+				"titanium": "チタン",
+				"nylon": "ナイロン（PA）",
+				"abs": "ABS 樹脂",
+				"acetal": "ポリアセタール（POM）",
+				"other": "その他の密度"
+			},
+			"weight": {
+				"title": "モデルから求めた重量",
+				"description": "モデルの体積に材料の密度を掛けた値です。モデル全体を 1 つの材料として計算します。",
+				"noVolume": "モデルが完全に閉じていないため、体積と重量を計算できません。",
+				"material": "材料",
+				"density": "密度（kg/m³）",
+				"save": "品目の重量として保存",
+				"saveValue": "{{weight}} を品目の重量として保存",
+				"value": "{{weight}} kg",
+				"none": "品目にはまだ重量がありません。",
+				"current": "品目の重量は {{weight}} です。"
+			},
+			"dimensions": {
+				"title": "モデル内の寸法",
+				"description": "設計ソフトがファイルに保存した寸法と公差です。",
+				"descriptionInspect": "設計ソフトがファイルに保存した寸法と公差です。検査計画で使うには、図面上で確認してください。",
+				"kinds": {
+					"dimension": "寸法",
+					"tolerance": "公差",
+					"datum": "データム",
+					"note": "注記"
+				},
+				"draw": "検査用に確認",
+				"drawFailed": "モデルから図面を作成できませんでした",
+				"drawings": "この品目の図面：",
+				"all": "すべて表示（{{count}}）",
+				"fewer": "表示を減らす"
+			},
+			"bom": {
+				"title": "モデルから作る部品表",
+				"description": "モデルの部品を確認し、製造方法の下書きとして保存します。",
+				"start": "部品を一覧にする",
+				"levels": "一覧にする部品",
+				"levelsTop": "直下の部品とサブアセンブリ",
+				"levelsParts": "すべての単品部品",
+				"empty": "モデルには一覧にできる部品がありません。",
+				"truncated": "モデルには 1 つの部品表に収まらないほど多くの種類の部品があります。最初のものだけを一覧にしています。",
+				"save_other": "{{count}} 件の明細を下書きとして保存",
+				"draftHint": "下書きを有効化するまで、有効な製造方法は何も変わりません。",
+				"saved": "下書きバージョン {{version}} を保存しました。新しい品目：{{count}} 件。",
+				"use": "{{name}} を使う",
+				"quantity": "{{name}} の数量",
+				"assembly": "サブアセンブリ",
+				"newItem": "新しい品目 · {{supply}}",
+				"makeNew": "新しい品目を作成",
+				"chooseItem": "品目を選択",
+				"itemOf": "{{name}} の品目：{{item}}"
+			},
+			"compare": {
+				"title": "別のバージョンと比較",
+				"with": "比較対象",
+				"choose": "バージョンを選択",
+				"description": "どの部品が追加、削除、変更、移動されたかを確認できます。",
+				"added": "追加",
+				"removed": "削除",
+				"changed": "形状変更",
+				"moved": "回転",
+				"movedBy": "{{distance}} mm 移動",
+				"same": "追加、削除、変更、移動された部品はありません。",
+				"summary": "変更された部品：{{changed}}。変更なし：{{same}}。1 つ選ぶとその部品だけを表示します。",
+				"unnamed": "名前のない部品",
+				"noModel": "このバージョンには 3D モデルがありません。",
+				"failed": "一方のモデルを表示できなかったため、比較できません。"
+			}
 		}
 	},
 	"moduleIntro": {
@@ -31716,6 +32781,25 @@
 			"metres": "m",
 			"modelActivate": "クリックまたはタップして回転・ズーム",
 			"modelFailed": "このモデルを表示できませんでした。破損しているか、ビューアーが対応していない機能が使われている可能性があります。ダウンロードは引き続きできます。",
+			"modelNoWebgl": "このブラウザーまたはデバイスでは 3D モデルを描画できません。ファイルのダウンロードは引き続きできます。",
+			"onlyThisPart": "この部品だけ",
+			"searchParts": "部品を検索",
+			"noPartFound": "この名前の部品はありません。",
+			"morePartsHidden": "最初の {{count}} 件を表示しています。ほかの部品は検索してください。",
+			"foldPart": "{{name}} の部品",
+			"closeParts": "部品を閉じる",
+			"selectedPart": "選択中：{{name}}",
+			"section": "断面",
+			"sectionAxis": "切断方向",
+			"sectionPosition": "切断位置",
+			"sectionFlip": "反対側を表示",
+			"measure": "測定",
+			"measureFirst": "モデル上の点を選んでください。キーボードでは Enter を押すと中央の点を選べます。",
+			"measureSecond": "2 つ目の点を選んでください。",
+			"measureClear": "クリア",
+			"explode": "分解図",
+			"explodeAmount": "分解の距離",
+			"closeTool": "{{name}} を閉じる",
 			"modelKeys": "{{name}}: 3Dビュー。矢印キーで回転、プラスとマイナスでズーム、0で表示をリセットします。",
 			"modelRotate": "回転とズーム",
 			"preparingModel": "3Dモデルを準備中…",
@@ -31879,6 +32963,9 @@
 				"parent_is_asset": "「{{value}}」は資産です。他のものを入れられるのはロケーションだけです",
 				"parent_loop": "親子関係がループしています",
 				"part_number_ambiguous_other": "この仕入先の {{count}} 件の品目が品番 {{value}} を持っています。item_number を指定してください",
+				"operation_unknown": "この製造方法には「{{value}}」という工程がありません",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} 警告を承認するには、品目のページでこの明細を追加してください",
 				"part_number_unknown": "この仕入先に品番 {{value}} の品目はありません。item_number を指定してください",
 				"percent": "0～100のパーセント",
 				"place_repeated": "{{item}} はこの場所で前の行にもあります。合計を1行にまとめてください",
@@ -31924,7 +33011,8 @@
 				"whole_number": "{{min}}～{{max}} の整数",
 				"yes_no": "yes または no と入力してください",
 				"zero_or_more": "小数点にピリオドを使って0以上の数値を入力するか、空欄にしてください"
-			}
+			},
+			"template": "テンプレートをダウンロード"
 		},
 		"open": "開く",
 		"sample": {
@@ -36469,6 +37557,62 @@
 				"finishedEarlyOnOrder": "が {{operation}} で、未完了の手順を残したまま {{instruction}} を終了しました: {{reason}}",
 				"finishedOnOrder": "が {{operation}} で {{instruction}} を終了しました"
 			},
+			"model": {
+				"menu": "3D ビュー",
+				"title": "手順 {{number}} の 3D ビュー",
+				"save": "ビューを保存",
+				"remove": "3D ビューを削除",
+				"saved": "3D ビューを保存しました",
+				"removed": "3D ビューを削除しました",
+				"loading": "ファイルを読み込んでいます…",
+				"noModel": "3D モデルをアップロードするか品目のモデルを使うと、この手順をモデル上に表示できます。",
+				"file": "モデル",
+				"useItem": "品目のモデルを使う",
+				"upload": "モデルをアップロード",
+				"notModel": "3D モデルまたは CAD ファイルを選んでください。",
+				"stepTab": "この手順",
+				"partsTab": "部品と部品表",
+				"camera": "視点",
+				"cameraSaved": "手順は保存した視点で開きます。",
+				"cameraFree": "保存した視点はありません。手順はモデル全体を表示して開きます。",
+				"keepView": "この視点を保持",
+				"clearView": "視点をクリア",
+				"move": "移動",
+				"moveHelp": "この手順の部品は、この距離だけ離れた位置から直線で所定の位置に移動します。",
+				"direction": "移動元",
+				"noMove": "移動なし",
+				"fromAxis": "{{axis}} 側",
+				"custom": "その他の方向",
+				"distance": "距離（mm）",
+				"suggest": "提案",
+				"play": "再生",
+				"pickFirst": "先にこの手順の部品を指定してください。",
+				"suggestBoxes": "部品のサイズから提案しました。邪魔になるものはなさそうです。再生して確認してください。",
+				"suggestChecked": "実際の形状で確認しました。部品は何にも触れずに入ります。",
+				"suggestBlocked": "どの方向でもほかの部品に触れます。これが最も近い方向です。確認し、必要なら変更してください。",
+				"parts": "部品",
+				"partsHelp": "ここで部品にチェックを入れるかモデル上でクリックし、表示方法を選んでください。",
+				"partsEmpty": "モデルを開くと、ここに部品が表示されます。",
+				"fromOrder": "後の手順の部品を隠す",
+				"stateStep": "この手順",
+				"stateGhosted": "半透明",
+				"stateHidden": "非表示",
+				"stateNormal": "通常",
+				"unusedParts": "どの手順でも使われていない部品",
+				"allPartsUsed": "すべての部品がいずれかの手順で使われています。",
+				"bomLines": "部品表の明細",
+				"noItem": "この作業指示書には品目がないため、比較する部品表がありません。",
+				"noBom": "品目に部品表の明細がありません。",
+				"inSteps": "手順 {{steps}}",
+				"inNoStep": "どの手順にもない",
+				"stillName": "手順 {{number}} ビュー.png",
+				"still": "{{title}} の 3D ビューの画像",
+				"label": "{{title}} の 3D ビュー",
+				"unavailable": "このデバイスでは 3D ビューを表示できません。",
+				"replay": "もう一度再生",
+				"resetView": "視点をリセット",
+				"summary_other": "{{file}} 上の 3D ビュー、指定した部品 {{count}} 個"
+			},
 			"historyActions": {
 				"archived": "がアーカイブしました",
 				"published": "がバージョン {{version}} を使用中にしました",
@@ -36705,6 +37849,7 @@
 					"content": "本文",
 					"media": "ファイル",
 					"required": "必須",
+					"model": "3D ビュー",
 					"title": "タイトル",
 					"video": "動画リンク"
 				},
@@ -40016,6 +41161,11 @@
 			"turnOff": "オフにする",
 			"turnOn": "オンにする",
 			"typeCustomers": "専用の価格表がない {{type}} の顧客",
+			"import": {
+				"action": "CSV をインポート",
+				"title": "価格をインポート",
+				"description": "品目と数量区分ごとに 1 行、価格は {{currency}} で指定します。ファイル内の各品目には、ファイルに書かれた数量区分だけが設定されます。ファイルにない品目の価格はそのまま残ります。"
+			},
 			"validBetween": "{{from}} ～ {{to}}",
 			"validFrom": "{{from}} から",
 			"validity": "有効期間",
@@ -43147,6 +44297,9 @@
 			},
 			"qualitySpc": {
 				"tab": "検査計画で測定するすべての項目の管理図です。確認が必要な点には印が付きます。"
+			},
+			"readDocument": {
+				"page": "項目をクリックすると、ページ上で読み取られた場所が表示されます。間違っているものは修正してください。下書きを作成するまで何も作られません。"
 			}
 		}
 	},
@@ -44151,7 +45304,9 @@
 			"dueOn": "期限",
 			"note": "メモ",
 			"completedOn": "修了日",
-			"passMarkHint": "小テスト用"
+			"passMarkHint": "小テスト用",
+			"retrain": "管理文書が変更されたら再受講を求める",
+			"retrainHint": "このコースが参照する管理文書に新しい承認済みリビジョンができると、コースを修了した全員に期限 30 日で再度割り当てられます。"
 		},
 		"pages": {
 			"title": "読むページ",
@@ -44167,7 +45322,8 @@
 			"restrictedHint": "制限付きプロジェクトのページ: プロジェクトを開ける人だけが読めます",
 			"addHint": "プロジェクトの共有ページを選びます。プロジェクトを開けない人は、コース内でもこのページを読めません。",
 			"unavailable": "ページを利用できません",
-			"unavailableHint": "削除されたか、非公開になったか、開けないプロジェクトにあります"
+			"unavailableHint": "削除されたか、非公開になったか、開けないプロジェクトにあります",
+			"controlled": "承認済みの写し：{{number}}、リビジョン {{revision}}"
 		},
 		"quiz": {
 			"title": "小テスト",

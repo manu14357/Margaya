@@ -10312,6 +10312,10 @@
 					"aiData": {
 						"question": "¿Qué modelos de IA puedo usar y adónde van mis datos?",
 						"answer": "Usa Claude o cualquier modelo compatible con OpenAI que ejecutes tú mismo, como Ollama o vLLM. Con el enrutamiento solo local, nada sale de tu red. Margaya solo envía lo que la persona que pregunta ya puede ver, no guarda prompts ni respuestas salvo que actives el historial en el servidor y registra el uso para los presupuestos."
+					},
+					"manufacturing": {
+						"question": "¿Puedo gestionar una fábrica con Margaya?",
+						"answer": "Sí. Un espacio de trabajo puede activar apps de artículos, stock, compras, producción, calidad, mantenimiento, ventas y servicio, de una en una. Comparten las mismas tareas, páginas, inicio de sesión y permisos. Un equipo que no fabrica nada nunca las ve."
 					}
 				},
 				"title": "Preguntas, respuestas claras"
@@ -10356,6 +10360,14 @@
 					"live": {
 						"title": "Pantallas de planta en vivo",
 						"body": "Tableros, paneles y pantallas murales cambian en cuanto alguien registra trabajo o una máquina se para."
+					},
+					"models": {
+						"title": "Modelos 3D",
+						"body": "Abre archivos STEP y otros archivos CAD en el navegador, comprueba el peso y el tamaño y prepara una lista de materiales a partir de las piezas."
+					},
+					"ai": {
+						"title": "IA opcional",
+						"body": "Desactivada hasta que la actives en una app. Prepara borradores a partir de tus documentos y planes, y una persona aprueba cada cambio."
 					},
 					"server": {
 						"title": "En tu propio servidor",
@@ -10419,7 +10431,8 @@
 							}
 						}
 					}
-				}
+				},
+				"tour": "Ver qué incluye"
 			},
 			"hero": {
 				"title": "Planifica el trabajo.",
@@ -10505,6 +10518,10 @@
 						"description": "Docker, Helm y una base de datos bajo tu control",
 						"title": "Autoalojamiento"
 					},
+					"manufacturing": {
+						"title": "Fabricación",
+						"description": "Stock, producción, calidad, máquinas y ventas"
+					},
 					"views": {
 						"description": "Tablero, lista, hoja de cálculo, calendario y Gantt",
 						"title": "Vistas"
@@ -10519,7 +10536,7 @@
 				"openMenu": "Abrir menú",
 				"signIn": "Iniciar sesión",
 				"explore": "Explorar",
-				"featuresIntro": "Seis recorridos breves por Margaya. Cada uno incluye una demo en vivo que puedes manejar tú mismo.",
+				"featuresIntro": "Siete recorridos breves por Margaya. Cada uno incluye una demo en vivo que puedes manejar tú mismo.",
 				"newTab": "(se abre en una pestaña nueva)",
 				"download": "Descargar"
 			},
@@ -10800,6 +10817,59 @@
 					}
 				},
 				"title": "Ejecútalo tú y quédate con todo."
+			},
+			"manufacturing": {
+				"metaTitle": "Fabricación: producción, stock, calidad y mantenimiento",
+				"metaDescription": "Planifica la producción, dirige la planta, controla el stock y los lotes, gestiona la calidad y las máquinas, y vende y da servicio a lo que fabricas. De código abierto y autoalojado, con todas las apps opcionales.",
+				"eyebrow": "Fabricación",
+				"title": "Del primer pedido a la pieza terminada.",
+				"description": "Activa las apps de planta que necesites y deja el resto desactivado. Trabajan con los mismos artículos, lotes y órdenes, así que nadie escribe nada dos veces.",
+				"sections": {
+					"floor": {
+						"title": "Una planta que informa por sí sola",
+						"body": "Los operarios inician un trabajo, siguen sus pasos y registran las piezas buenas y desechadas en un móvil, una tableta o una pantalla compartida. El stock, la programación y cada pantalla abierta se actualizan al instante."
+					},
+					"plan": {
+						"title": "Planifica con cifras reales",
+						"body": "Los artículos llevan sus componentes, pasos y revisiones. La planificación tiene en cuenta la demanda, el stock y los plazos de entrega, indica qué fabricar y qué comprar, y la programación coloca los trabajos en las horas que cada centro de trabajo tiene de verdad."
+					},
+					"trace": {
+						"title": "Cada lote y número de serie, trazado",
+						"body": "Escanea la entrada de stock, muévelo, cuéntalo y envíalo. Desde cualquier lote puedes volver a la entrega del proveedor o avanzar hasta cada cliente que lo recibió."
+					},
+					"quality": {
+						"title": "La calidad, parte del trabajo",
+						"body": "Los planes de inspección piden mediciones en el paso adecuado. Un problema retiene el material afectado hasta que alguien decide, y las causas, las acciones y las firmas quedan en el registro."
+					},
+					"machines": {
+						"title": "Máquinas que siguen funcionando",
+						"body": "Planifica el mantenimiento preventivo por fecha, por horas de funcionamiento o por lectura de contador. Cuando una máquina se para, se abre una orden de reparación y la programación muestra lo que se ve afectado."
+					},
+					"business": {
+						"title": "Compras, ventas y costes",
+						"body": "Presupuesta a partir del coste real de una pieza, acepta el pedido, compra lo que falta, envía, factura y da servicio después. Los precios y los costes solo los ven las personas autorizadas."
+					},
+					"people": {
+						"title": "Competencias, formación y documentos controlados",
+						"body": "Asigna a cada paso las competencias que necesita, forma a las personas con cursos y pruebas, y asegúrate de que todos trabajen con la revisión aprobada de un documento."
+					},
+					"models": {
+						"title": "Modelos 3D en el navegador",
+						"body": "Abre archivos STEP y otros archivos CAD en el navegador y consulta el árbol de piezas, el peso y las dimensiones. Prepara un borrador de lista de materiales a partir de las piezas y muestra los pasos de las instrucciones de trabajo sobre el modelo. Un servicio de geometría independiente, en tu propio servidor, hace el trabajo pesado."
+					},
+					"ai": {
+						"title": "La IA propone, las personas deciden",
+						"body": "La IA viene desactivada y la activas app por app. Convierte documentos como facturas de proveedores y certificados en borradores que tú revisas, explica órdenes retrasadas y planes con las cifras de planificación del propio Margaya, y redacta informes de no conformidad, relevos de turno y preguntas de test. Una persona aprueba cada cambio, y los cambios se pueden deshacer."
+					},
+					"optional": {
+						"title": "Una app cada vez",
+						"body": "Empieza por el stock o por el mantenimiento y añade la siguiente app cuando estés listo. Importa tus artículos, clientes y stock desde archivos CSV, y pruébalo todo antes en una planta de ejemplo."
+					}
+				},
+				"cta": {
+					"title": "Pruébalo con una planta de ejemplo.",
+					"description": "Crea un espacio de trabajo de fabricación, llénalo con datos de ejemplo y échale un vistazo antes de añadir los tuyos."
+				}
 			},
 			"views": {
 				"cta": {
@@ -11686,7 +11756,8 @@
 			"needed": "Necesario",
 			"coming": "Por llegar",
 			"plannedOrders": "Órdenes planificadas",
-			"none": "Nada esta semana"
+			"none": "Nada esta semana",
+			"draft": "Borrador"
 		},
 		"forecast": {
 			"add": "Añadir artículo",
@@ -14524,7 +14595,8 @@
 				"redis": "Redis",
 				"storage": "Almacenamiento de archivos",
 				"email": "Correo electrónico",
-				"ai": "Proveedor de IA"
+				"ai": "Proveedor de IA",
+				"geometry": "Servicio de geometría 3D"
 			},
 			"codes": {
 				"ok": "Responde.",
@@ -14548,7 +14620,8 @@
 				"smtpAuth": "El servidor de correo rechazó el nombre de usuario o la contraseña.",
 				"smtpConnection": "No se puede conectar con el servidor de correo.",
 				"smtpTls": "Falló la conexión segura con el servidor de correo.",
-				"smtpUnknown": "La comprobación del servidor de correo falló. Los detalles están en el registro del servidor."
+				"smtpUnknown": "La comprobación del servidor de correo falló. Los detalles están en el registro del servidor.",
+				"geometryNotConfigured": "No configurado. Los archivos 3D se muestran sin él; añade listas de piezas, pesos y dimensiones."
 			},
 			"activity": {
 				"title": "Colas y conexiones",
@@ -14563,7 +14636,9 @@
 				"metricsOff": "desactivadas",
 				"metricsToken": "activadas, en /api/metrics con un token",
 				"metricsPort": "activadas, en /metrics en el puerto {{port}}",
-				"metricsNoEndpoint": "activadas, pero no hay token ni puerto configurado"
+				"metricsNoEndpoint": "activadas, pero no hay token ni puerto configurado",
+				"geometryPending": "Archivos 3D en espera",
+				"geometryBytes": "Datos 3D almacenados"
 			},
 			"jobs": {
 				"title": "Trabajos en segundo plano",
@@ -15703,7 +15778,10 @@
 				"recent": "¿Qué ha cambiado esta semana?",
 				"summarize": "Resume este proyecto",
 				"chart": "Muestra las tareas por estado en un gráfico",
-				"cycleBlockers": "¿Qué está bloqueando el ciclo actual?"
+				"cycleBlockers": "¿Qué está bloqueando el ciclo actual?",
+				"lateOrders": "¿Qué pedidos van con retraso y por qué?",
+				"canBuild": "¿Qué podemos fabricar hoy?",
+				"runsOut": "¿Qué se agota la semana que viene?"
 			},
 			"history": {
 				"title": "Historial",
@@ -15752,7 +15830,7 @@
 			"removeChip": "Quitar {{name}}",
 			"contextChips": "Contexto para esta pregunta",
 			"contextPicker": "Añadir contexto",
-			"contextHint": "Escribe para buscar tareas, páginas, proyectos, ciclos, módulos, personas o agentes",
+			"contextHint": "Escribe para buscar tareas, páginas, proyectos, ciclos, módulos, registros, personas o agentes",
 			"contextEmpty": "No se ha encontrado nada",
 			"contextSearching": "Buscando…",
 			"commandMenu": "Comandos",
@@ -15764,7 +15842,8 @@
 				"cycle": "Ciclo",
 				"module": "Módulo",
 				"user": "Persona",
-				"agent": "Agente"
+				"agent": "Agente",
+				"record": "Registro"
 			},
 			"modes": {
 				"label": "Modo",
@@ -16051,7 +16130,24 @@
 			"my_brief": "Mi resumen",
 			"embedding": "Indexación de búsqueda",
 			"coding_handoff": "Instrucciones para agentes de código",
-			"whiteboard": "IA de pizarra"
+			"whiteboard": "IA de pizarra",
+			"document_extract": "Lectura de documentos",
+			"drawing_read": "Lectura de planos",
+			"planning_assist": "Ayuda de planificación",
+			"sales_assist": "Ayuda de ventas",
+			"purchasing_assist": "Ayuda de compras",
+			"production_assist": "Ayuda de producción",
+			"quality_assist": "Ayuda de calidad",
+			"maintenance_assist": "Ayuda de mantenimiento",
+			"service_assist": "Ayuda de servicio",
+			"people_assist": "Ayuda de personal",
+			"training_assist": "Ayuda de formación",
+			"import_assist": "Ayuda de importación",
+			"page_help": "Ayuda de la página",
+			"build_chat": "Crear con IA en el chat",
+			"nl_filter": "Filtros con palabras sencillas",
+			"inbox_digest": "Resumen de la bandeja de entrada",
+			"speech": "Voz a texto"
 		},
 		"providers": {
 			"anthropic": "Anthropic (Claude)",
@@ -16109,7 +16205,9 @@
 			"feedbackOverall": "{{percent}} % positivas de {{total}} valoraciones",
 			"feedbackUp": "Pulgar arriba",
 			"feedbackDown": "Pulgar abajo",
-			"feedbackRate": "Positivas"
+			"feedbackRate": "Positivas",
+			"byApp": "Por módulo",
+			"noApp": "Fuera de los módulos"
 		},
 		"instance": {
 			"title": "IA",
@@ -16283,7 +16381,9 @@
 			"storeConversationsHint": "Las conversaciones de cada persona se guardan en el espacio de trabajo para que pueda volver a abrirlas en cualquier dispositivo. Desactivado: se quedan solo en cada dispositivo.",
 			"allowAutopilot": "Permitir el piloto automático",
 			"allowAutopilotHint": "El modo Crear puede aplicar cambios sin confirmación. Todos los cambios se siguen registrando y se pueden deshacer.",
-			"storesPrompts": "Prompts conservados"
+			"storesPrompts": "Prompts conservados",
+			"appsTitle": "IA en los módulos",
+			"appsDescription": "Elige dónde puede ayudar la IA. Cuando un módulo está desactivado aquí, sus botones de IA se ocultan y la IA deja de leer sus registros."
 		},
 		"governance": {
 			"navLabel": "Gobernanza de IA",
@@ -16438,7 +16538,15 @@
 				"ask_person": "Hacer una pregunta",
 				"web_search": "Búsqueda web",
 				"connector": "Servicio externo: {{tool}}",
-				"update_page": "Editar página"
+				"update_page": "Editar página",
+				"find_records": "Buscar registros",
+				"read_record": "Leer registro",
+				"ask_planning": "Consultar la planificación",
+				"draft_record": "Crear un registro en borrador",
+				"edit_record": "Editar registro",
+				"add_record_lines": "Añadir líneas",
+				"comment_on_record": "Comentar el registro",
+				"link_record_to_task": "Vincular registro a tarea"
 			},
 			"runErrors": {
 				"AGENT_GONE": "El agente se ha eliminado.",
@@ -16494,9 +16602,47 @@
 					"cycle": "Ciclo",
 					"modulesAdded": "Añadida a módulos",
 					"modulesRemoved": "Quitada de módulos",
-					"customField": "Campo personalizado {{field}}"
+					"customField": "Campo personalizado {{field}}",
+					"draft": "Nuevo borrador",
+					"item": "Artículo",
+					"quantity": "Cantidad",
+					"startDate": "Fecha de inicio",
+					"requiredDate": "Necesario para",
+					"promisedDate": "Prometido para",
+					"expiresOn": "Válido hasta",
+					"plannedStart": "Inicio previsto",
+					"plannedEnd": "Fin previsto",
+					"reference": "Referencia",
+					"notes": "Notas",
+					"owner": "Responsable",
+					"supplier": "Proveedor",
+					"customer": "Cliente",
+					"workCenter": "Centro de trabajo",
+					"severity": "Gravedad",
+					"source": "Origen",
+					"line": "Línea {{number}}",
+					"linkedTask": "Tarea vinculada",
+					"otherField": "Campo {{field}}"
 				},
-				"undoPageError": "No se pudo deshacer esta edición. La página ha cambiado desde entonces; restaura una versión anterior desde su historial."
+				"undoPageError": "No se pudo deshacer esta edición. La página ha cambiado desde entonces; restaura una versión anterior desde su historial.",
+				"openRecord": "Abrir registro",
+				"records": {
+					"work_order": "Orden de trabajo",
+					"purchase_order": "Pedido de compra",
+					"sales_order": "Pedido de venta",
+					"sales_quote": "Presupuesto",
+					"quality_issue": "Incidencia de calidad",
+					"maintenance_order": "Orden de mantenimiento",
+					"service_job": "Intervención"
+				},
+				"values": {
+					"minor": "Menor",
+					"major": "Mayor",
+					"critical": "Crítica",
+					"internal": "Interno",
+					"supplier": "Proveedor",
+					"customer": "Cliente"
+				}
 			},
 			"inbox": {
 				"title": "{{agentName}} necesita tu aprobación",
@@ -16712,6 +16858,22 @@
 					"schedule": "Programación",
 					"automation": "Automatización",
 					"intake": "Recepción"
+				},
+				"planner": {
+					"name": "Planificador de producción",
+					"description": "Revisa cada mañana los pedidos con retraso, las faltas de material y las acciones de planificación, y prepara órdenes de trabajo en borrador para que las aceptes."
+				},
+				"buyer": {
+					"name": "Comprador",
+					"description": "Enumera las entregas con retraso y las piezas que se agotan, y prepara pedidos de compra en borrador para que los aceptes."
+				},
+				"qualityEngineer": {
+					"name": "Ingeniero de calidad",
+					"description": "Revisa cada semana las incidencias de calidad abiertas y las inspecciones rechazadas, y prepara una incidencia a partir de lo que comunicas."
+				},
+				"maintenancePlanner": {
+					"name": "Planificador de mantenimiento",
+					"description": "Enumera las máquinas paradas y el mantenimiento atrasado, y prepara órdenes de mantenimiento en borrador para que las aceptes."
 				}
 			},
 			"intakeTrigger": {
@@ -16929,6 +17091,636 @@
 			"loadError": "No se pudieron cargar las notas.",
 			"adminsOnly": "Solo los administradores de IA pueden añadir notas aquí.",
 			"noAccess": "Necesitas permiso para usar la IA en este espacio de trabajo."
+		},
+		"commercial": {
+			"explain": "Explicar",
+			"writing": "Redactando…",
+			"nothing": "No hubo respuesta. Inténtalo de nuevo.",
+			"checkNumbers": "Comprueba estas cifras, no están en los datos: {{numbers}}",
+			"use": "Usar esto",
+			"copy": "Copiar",
+			"copied": "Copiado",
+			"copyFailed": "No se pudo copiar.",
+			"again": "Reintentar",
+			"stop": "Detener",
+			"close": "Cerrar",
+			"undo": "Deshacer",
+			"draftMessage": "Redactar el mensaje",
+			"draftScope": "Redactar el alcance",
+			"draftLate": "Redactar un mensaje sobre las líneas con retraso",
+			"compare": "Comparar con palabras",
+			"review": {
+				"title": "Revisión del proveedor",
+				"hint": "Un resumen de entregas, calidad y pedidos abiertos para una reunión de revisión. Nadie más lo ve a menos que lo copies.",
+				"write": "Redactar un resumen"
+			},
+			"demand": {
+				"suggest": "Sugerir la demanda prevista de {{item}}",
+				"title": "Demanda sugerida de {{item}}",
+				"description": "Calculada a partir de pedidos de venta anteriores enviados desde {{site}}. La cuadrícula solo cambia cuando usas las cifras.",
+				"take": "Usar estas cifras",
+				"taken": "Demanda prevista de {{item}} rellenada",
+				"movingAverage_one": "La media de la última semana.",
+				"movingAverage_many": "La media de las últimas {{count}} semanas.",
+				"movingAverage_other": "La media de las últimas {{count}} semanas.",
+				"smoothing": "Una media en la que las semanas recientes cuentan más.",
+				"lastYear": "Las mismas semanas del año pasado.",
+				"error_one": "Es el método que más se acercó en el pasado: un desvío de {{error}} {{unit}} por semana a lo largo de {{count}} semana, con {{average}} {{unit}} vendidas por semana.",
+				"error_many": "Es el método que más se acercó en el pasado: un desvío de {{error}} {{unit}} por semana en las últimas {{count}} semanas, con {{average}} {{unit}} vendidas por semana.",
+				"error_other": "Es el método que más se acercó en el pasado: un desvío de {{error}} {{unit}} por semana en las últimas {{count}} semanas, con {{average}} {{unit}} vendidas por semana.",
+				"week": "Semana",
+				"now": "Ahora",
+				"suggested": "Sugerido",
+				"past": "Estas semanas ya han pasado. Ve a la semana actual para obtener una sugerencia.",
+				"tooLittle": "Hay muy poco historial para una sugerencia: semanas desde la primera venta: {{weeks}} de {{needed}} necesarias; semanas con ventas: {{sales}} de {{neededSales}} necesarias."
+			},
+			"checklist": {
+				"title": "Antes de enviar",
+				"hint": "Lo que este presupuesto aún deja abierto",
+				"there": "Está:",
+				"missing": "Falta:",
+				"lines": "El presupuesto tiene líneas",
+				"noLines": "Aún no hay nada presupuestado",
+				"quantities": "Cada línea tiene cantidad",
+				"noQuantities_one": "{{count}} línea no tiene cantidad",
+				"noQuantities_many": "{{count}} líneas no tienen cantidad",
+				"noQuantities_other": "{{count}} líneas no tienen cantidad",
+				"prices": "Cada línea tiene precio",
+				"noPrices_one": "{{count}} línea no tiene precio",
+				"noPrices_many": "{{count}} líneas no tienen precio",
+				"noPrices_other": "{{count}} líneas no tienen precio",
+				"leadTimes": "Cada línea tiene plazo de entrega",
+				"noLeadTimes_one": "{{count}} línea no tiene plazo de entrega",
+				"noLeadTimes_many": "{{count}} líneas no tienen plazo de entrega",
+				"noLeadTimes_other": "{{count}} líneas no tienen plazo de entrega",
+				"contact": "El contacto tiene dirección de correo electrónico",
+				"noContact": "Ningún contacto con dirección de correo electrónico",
+				"shipTo": "Hay una dirección de entrega",
+				"noShipTo": "Sin dirección de entrega",
+				"reference": "La referencia del cliente está rellenada",
+				"noReference": "Sin referencia del cliente",
+				"validUntil": "El presupuesto sigue siendo válido",
+				"expired": "La fecha de validez ya ha pasado",
+				"terms": "Las condiciones están rellenadas",
+				"noTerms": "Sin condiciones"
+			},
+			"request": {
+				"label": "¿Qué dejó fuera la solicitud del cliente?",
+				"paste": "Pega aquí la solicitud del cliente",
+				"fromTask": "Lee {{task}}, o pega aquí otro texto",
+				"check": "Revisar la solicitud",
+				"leftOut_one": "{{count}} punto que la solicitud no indica",
+				"leftOut_many": "{{count}} puntos que la solicitud no indica",
+				"leftOut_other": "{{count}} puntos que la solicitud no indica",
+				"complete": "La solicitud cubre todo lo de la lista.",
+				"copy": "Copiar como preguntas",
+				"ask": "Para preparar su presupuesto aún necesitamos saber:",
+				"topics": {
+					"quantity": "Cuántas unidades se necesitan",
+					"material": "El material o su calidad",
+					"drawing": "Un plano o modelo, con su revisión",
+					"dimensions": "Medidas y tolerancias",
+					"finish": "Acabado superficial, recubrimiento o color",
+					"deliveryDate": "Para cuándo se necesita",
+					"deliveryPlace": "Dónde entregar y en qué condiciones",
+					"certificates": "Certificados o informes de inspección",
+					"packaging": "Embalaje y marcado",
+					"repeatOrders": "Un solo pedido o pedidos recurrentes"
+				}
+			},
+			"similar": {
+				"title": "Presupuestos similares",
+				"hint": "Presupuestos anteriores para el mismo trabajo o uno similar, y cómo terminaron",
+				"none": "Ningún presupuesto anterior se parece a este.",
+				"sameItem": "Mismo artículo",
+				"samePart": "Mismo número de pieza del cliente",
+				"sameWords": "Descripción similar",
+				"revision": "{{number}} rev. {{revision}}",
+				"lost": "Perdido: {{reason}}",
+				"days_one": "{{count}} día",
+				"days_many": "{{count}} días",
+				"days_other": "{{count}} días",
+				"more_one": "Y {{count}} línea coincidente más",
+				"more_many": "Y {{count}} líneas coincidentes más",
+				"more_other": "Y {{count}} líneas coincidentes más"
+			}
+		},
+		"people": {
+			"check": "Comprobar",
+			"help": {
+				"menu": "Preguntar sobre esta página",
+				"title": "Preguntar sobre esta página",
+				"description": "La respuesta sale de las guías. No cambia ningún ajuste ni lee ninguno de tus registros.",
+				"question": "Tu pregunta",
+				"placeholder": "¿Cómo puedo…?",
+				"ask": "Preguntar",
+				"looking": "Buscando en las guías…",
+				"nothing": "Las guías no tratan este tema.",
+				"allGuides": "Abrir la documentación",
+				"sources": "De las guías"
+			},
+			"ideas": {
+				"group": "Agrupar similares",
+				"title": "Ideas similares",
+				"description": "Ideas abiertas que piden más o menos lo mismo. No se cambia ni se envía nada.",
+				"none": "No hay ideas lo bastante parecidas para agruparlas.",
+				"leftOut_one": "No se revisó {{count}} idea más antigua.",
+				"leftOut_many": "No se revisaron {{count}} ideas más antiguas.",
+				"leftOut_other": "No se revisaron {{count}} ideas más antiguas.",
+				"draft": "Redactar una respuesta"
+			},
+			"import": {
+				"match": "Ayuda para asignar las columnas",
+				"hint": "Comprueba qué contiene cada columna de tu archivo. Todavía no se importa nada.",
+				"unreadable": "Este archivo no se puede leer como tabla. Comprueba que sea un archivo CSV con una línea de encabezado.",
+				"unnamed": "Columna {{number}}",
+				"columnOf": "Qué es {{name}}",
+				"leaveOut": "Omitir",
+				"words": "Palabras de tu archivo",
+				"wordOf": "Qué significa {{word}} en {{column}}",
+				"asIs": "Dejar como está",
+				"missing": "Aún se necesita: {{columns}}",
+				"use": "Usar esta asignación",
+				"applied": "Las columnas están asignadas. Ahora revisa el archivo.",
+				"undo": "Deshacer"
+			},
+			"job": {
+				"draft": "Redactar a partir de las notas de la intervención",
+				"hint": "Marca las notas de las que el cliente puede enterarse. Solo se usan esas.",
+				"none": "Esta intervención aún no tiene notas.",
+				"pick": "Marca al menos una nota.",
+				"write": "Redactar el borrador",
+				"public": "Ya compartida",
+				"kinds": {
+					"problem": "Problema",
+					"findings": "Lo que se encontró",
+					"resolution": "Lo que se hizo",
+					"comment": "Comentario"
+				}
+			},
+			"quiz": {
+				"draft": "Redactar preguntas",
+				"title": "Redactar preguntas del cuestionario",
+				"description": "Tú decides sobre cada pregunta. Nada entra en el cuestionario hasta que lo guardes.",
+				"count": "Cuántas",
+				"write": "Redactar las preguntas",
+				"none": "No se pudieron sacar buenas preguntas de este texto.",
+				"proof": "«{{quote}}» ({{title}})",
+				"noProof": "Ninguna frase del texto lo demuestra. Revísalo bien.",
+				"approve": "Aprobar",
+				"skip": "Omitir",
+				"left_one": "{{count}} pregunta por decidir",
+				"left_many": "{{count}} preguntas por decidir",
+				"left_other": "{{count}} preguntas por decidir",
+				"add_one": "Añadir {{count}} pregunta",
+				"add_many": "Añadir {{count}} preguntas",
+				"add_other": "Añadir {{count}} preguntas"
+			},
+			"page": {
+				"draft": "Redactar una página",
+				"title": "Redactar una página del curso",
+				"description": "Redactada a partir de un documento o una página. Léela antes de añadirla al curso.",
+				"focus": "De qué debe tratar",
+				"focusHint": "Déjalo vacío para cubrir todo el texto.",
+				"write": "Redactar la página",
+				"pageTitle": "Título de la página",
+				"text": "Texto de la página",
+				"project": "Guardar en",
+				"projectHint": "Todas las personas que pueden abrir este proyecto pueden leer la página.",
+				"create": "Añadir al curso"
+			},
+			"source": {
+				"label": "Redactado a partir de",
+				"course": "Las páginas de este curso",
+				"page": "Una página",
+				"document": "Un documento controlado",
+				"documentLabel": "Documento",
+				"noDocuments": "Todavía no hay ningún documento en vigor.",
+				"noPages": "Este proyecto no tiene páginas que usar.",
+				"noText": "No hay texto con el que trabajar. Elige otra cosa.",
+				"truncated": "El texto era demasiado largo, así que solo se usó su primera parte."
+			}
+		},
+		"plant": {
+			"close": "Cerrar",
+			"back": "Atrás",
+			"copy": "Copiar",
+			"copied": "Copiado",
+			"copyFailed": "No se pudo copiar.",
+			"undo": "Deshacer",
+			"undone": "Deshecho",
+			"add": "Añadir",
+			"addedShort": "Añadido",
+			"saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+			"reading": "Leyendo los registros…",
+			"unsure": "No es seguro",
+			"basedOn": "Fuentes: {{sources}}",
+			"basis": {
+				"operation": "operación {{number}}",
+				"photo": "foto {{number}}",
+				"item": "artículo {{number}}",
+				"materials": "la lista de materiales",
+				"text": "tu texto",
+				"description": "la descripción",
+				"comments": "los comentarios",
+				"affected": "el material afectado",
+				"actions": "las acciones",
+				"failures": "las averías anteriores",
+				"work": "la descripción del trabajo",
+				"ncr": "esta no conformidad"
+			},
+			"gaps": "Aún falta",
+			"unknownNumbers": "Comprueba estas cifras, no están en tus fuentes: {{numbers}}",
+			"valueLeftOut": "Se omitió un límite porque ningún registro lo contiene. Rellénalo.",
+			"checkNumber": "Comprueba la cifra: no está en los datos de abajo.",
+			"originalKept": "La traducción tenía otras cifras, así que este paso se muestra tal como se escribió.",
+			"showFact": "Mostrar el dato {{number}}",
+			"toCheck": "Conviene revisar",
+			"factsTitle": "Datos y registros en los que se basa",
+			"instruction": {
+				"button": "Redactar con IA",
+				"moreButton": "Redactar los pasos que faltan",
+				"title": "Redactar una instrucción de trabajo",
+				"moreTitle": "Redactar los pasos que faltan",
+				"description": "Parte de la ruta de fabricación de un artículo, de un texto, de fotos o de las tres cosas. Revisas cada paso antes de que se guarde nada.",
+				"review": "Desmarca lo que no quieras. Los pasos van a un borrador que nadie usa hasta que se publica.",
+				"item": "Artículo",
+				"itemHint": "Se leen su ruta de fabricación y sus materiales.",
+				"text": "Notas o un documento antiguo",
+				"textPlaceholder": "Pega el texto o describe el trabajo…",
+				"photos": "Añadir fotos",
+				"draft": "Redactar pasos",
+				"drafting": "Redactando los pasos…",
+				"none": "No había nada a partir de lo que crear pasos.",
+				"create": "Crear borrador",
+				"created": "{{number}} creada como borrador",
+				"add_one": "Añadir {{count}} paso",
+				"add_many": "Añadir {{count}} pasos",
+				"add_other": "Añadir {{count}} pasos",
+				"added_one": "{{count}} paso añadido",
+				"added_many": "{{count}} pasos añadidos",
+				"added_other": "{{count}} pasos añadidos",
+				"saveFailed": "No se pudieron guardar todos los pasos. Revisa el borrador."
+			},
+			"plain": {
+				"button": "Usar palabras sencillas",
+				"title": "Escribirlo con palabras sencillas",
+				"description": "Frases cortas y palabras sencillas para las personas que hacen el trabajo. Los límites, las comprobaciones y las imágenes se quedan como están.",
+				"rewriting": "Reescribiendo los pasos…",
+				"none": "Estos pasos ya están en palabras sencillas.",
+				"before": "Mostrar el texto anterior",
+				"numbersChanged": "Las cifras no son las mismas que antes. Compara los dos textos.",
+				"partly": "Se leyeron los primeros {{checked}} de {{total}} pasos.",
+				"use_one": "Usar {{count}} paso",
+				"use_many": "Usar {{count}} pasos",
+				"use_other": "Usar {{count}} pasos",
+				"saved_one": "{{count}} paso reescrito",
+				"saved_many": "{{count}} pasos reescritos",
+				"saved_other": "{{count}} pasos reescritos"
+			},
+			"handover": {
+				"button": "Resumir el turno",
+				"title": "Relevo de turno",
+				"quiet": "No se registró nada en este tiempo.",
+				"span": "Periodo que resumir",
+				"lastHours_one": "Última {{count}} hora",
+				"lastHours_many": "Últimas {{count}} horas",
+				"lastHours_other": "Últimas {{count}} horas",
+				"period": "De {{from}} a {{to}}"
+			},
+			"spc": {
+				"button": "Explicar este gráfico",
+				"empty": "No hay lecturas que explicar."
+			},
+			"oee": {
+				"button": "Explicar estas cifras",
+				"empty": "No hay cifras que explicar en este periodo."
+			},
+			"life": {
+				"button": "Resumir esta máquina",
+				"empty": "Todavía no hay nada registrado para esta máquina."
+			},
+			"ncr": {
+				"similar": "Buscar no conformidades similares",
+				"similarTitle": "No conformidades similares",
+				"searching": "Buscando en no conformidades anteriores…",
+				"noSimilar": "No se encontró ninguna no conformidad similar entre las que puedes abrir.",
+				"investigate": "Sugerir causas que comprobar",
+				"investigateTitle": "Preguntas y acciones",
+				"questions": "Preguntas para encontrar la causa",
+				"actions": "Acciones que podrías añadir",
+				"noIdeas": "La no conformidad dice demasiado poco para hacer una sugerencia. Añade primero una descripción.",
+				"sameItem": "mismo artículo",
+				"sameSupplier": "mismo proveedor",
+				"sameType": "mismo tipo",
+				"sameWords": "texto similar",
+				"done": "Listo",
+				"addNamed": "Añadir acción: {{title}}",
+				"actionAdded": "Acción añadida"
+			},
+			"report": {
+				"button": "Redactar un informe 8D",
+				"title": "Informe 8D de {{number}}",
+				"description": "Redactado a partir de lo que contiene esta no conformidad. Rellena las partes vacías y revisa el resto.",
+				"drafting": "Redactando el informe…",
+				"empty": "No está en el registro. Rellénalo.",
+				"missing": "Por rellenar",
+				"team": "Equipo",
+				"problem": "Problema",
+				"containment": "Contención",
+				"rootCause": "Causa raíz",
+				"chosenActions": "Acciones correctivas elegidas",
+				"implementedActions": "Acciones correctivas realizadas",
+				"prevention": "Evitar que vuelva a ocurrir",
+				"closure": "Cierre",
+				"pageTitle": "Informe 8D {{number}}",
+				"save": "Guardar como página",
+				"saved": "Informe guardado como página"
+			},
+			"fmea": {
+				"button": "Sugerir modos de fallo",
+				"title": "Modos de fallo sugeridos",
+				"hint": "Añadir abre la fila para que tu equipo ponga las puntuaciones.",
+				"none": "No se encontró nada nuevo en el artículo, su ruta de fabricación ni en no conformidades anteriores.",
+				"useNamed": "Añadir modo de fallo: {{name}}",
+				"added": "Modo de fallo añadido"
+			},
+			"characteristics": {
+				"button": "Sugerir características",
+				"title": "Características sugeridas",
+				"hint": "Las añadidas cuentan cuando guardas el plan.",
+				"none": "No se encontró nada nuevo en el artículo, su ruta de fabricación ni en no conformidades anteriores.",
+				"nominal": "Valor nominal {{value}}",
+				"addNamed": "Añadir característica: {{name}}",
+				"added": "{{name}} añadida al borrador"
+			},
+			"causes": {
+				"button": "Sugerir causas probables",
+				"title": "Causas probables",
+				"none": "Las órdenes anteriores dicen demasiado poco para señalar una causa.",
+				"noHistory": "Esta máquina no tiene órdenes anteriores de las que aprender.",
+				"check": "Comprobar:",
+				"failures": "Ya encontrado antes en esta máquina: {{list}}",
+				"read_one": "Se leyó {{count}} orden anterior.",
+				"read_many": "Se leyeron {{count}} órdenes anteriores.",
+				"read_other": "Se leyeron {{count}} órdenes anteriores."
+			},
+			"checklist": {
+				"button": "Redactar una lista de comprobación",
+				"title": "Redactar una lista de comprobación",
+				"orderDescription": "Quédate con los puntos que quieras. Se convierten en una lista de comprobación de este proyecto y se añaden a esta orden.",
+				"planDescription": "Quédate con los puntos que quieras. Se convierten en una lista de comprobación de este proyecto, y las próximas órdenes del plan la usarán.",
+				"drafting": "Redactando la lista de comprobación…",
+				"none": "Había demasiado poco para redactar una lista de comprobación.",
+				"name": "Nombre",
+				"save": "Guardar lista de comprobación",
+				"saved": "Lista de comprobación {{name}} guardada"
+			},
+			"facts": {
+				"oee": "OEE {{oee}} (disponibilidad {{availability}}, rendimiento {{performance}}, calidad {{quality}})",
+				"failures_one": "{{count}} avería",
+				"failures_many": "{{count}} averías",
+				"failures_other": "{{count}} averías",
+				"downHours": "{{hours}} h de parada",
+				"mttr": "{{hours}} h de reparación de media",
+				"mtbf": "{{hours}} h entre averías de media",
+				"good": "{{amount}} buenas",
+				"scrap": "{{amount}} desechadas",
+				"rework": "{{amount}} para reprocesar",
+				"finished": "{{name}} terminada",
+				"stopped": "{{place}} parado durante {{time}}",
+				"noReason": "sin motivo indicado",
+				"stillStopped": "sigue parado",
+				"down": "{{machine}} parada desde {{time}}",
+				"machine": "Máquina",
+				"requestOpen": "Solicitud de material {{number}} aún abierta",
+				"ncrOpened": "No conformidad abierta: {{title}}",
+				"orderRaised": "Orden de mantenimiento creada: {{title}}",
+				"readings_one": "{{count}} lectura",
+				"readings_many": "{{count}} lecturas",
+				"readings_other": "{{count}} lecturas",
+				"mean": "media {{value}}",
+				"limits": "límites de control de {{lower}} a {{upper}}",
+				"above": "{{value}}, por encima del límite superior {{limit}}",
+				"below": "{{value}}, por debajo del límite inferior {{limit}}",
+				"runAbove_one": "{{count}} punto seguido por encima de la media",
+				"runAbove_many": "{{count}} puntos seguidos por encima de la media",
+				"runAbove_other": "{{count}} puntos seguidos por encima de la media",
+				"runBelow_one": "{{count}} punto seguido por debajo de la media",
+				"runBelow_many": "{{count}} puntos seguidos por debajo de la media",
+				"runBelow_other": "{{count}} puntos seguidos por debajo de la media",
+				"since": "desde {{time}}",
+				"goesOn": "sigue en curso",
+				"spread": "Dispersión de {{value}}, por encima de su límite {{limit}}",
+				"noSignal": "No se incumple ninguna regla",
+				"fewReadings_one": "Solo {{count}} lectura por ahora",
+				"fewReadings_many": "Solo {{count}} lecturas por ahora",
+				"fewReadings_other": "Solo {{count}} lecturas por ahora",
+				"planRevised": "La revisión {{revision}} del plan de inspección pasó a estar activa",
+				"calibrated": "Instrumento de medida calibrado",
+				"calibrationFailed": "El instrumento de medida no superó su calibración",
+				"maintenanceDone": "Mantenimiento terminado en {{machine}}: {{title}}",
+				"maintenanceRaised": "Mantenimiento solicitado en {{machine}}: {{title}}",
+				"methodChanged": "La versión {{version}} del método de fabricación pasó a estar activa",
+				"period": "De {{from}} a {{to}}",
+				"periodBefore": "El periodo anterior, de {{from}} a {{to}}",
+				"downFor": "{{time}} de parada por mantenimiento",
+				"stoppedFor": "{{time}} de paradas registradas",
+				"oeeBefore": "OEE anterior: {{oee}}",
+				"stops_one": "{{count}} parada",
+				"stops_many": "{{count}} paradas",
+				"stops_other": "{{count}} paradas",
+				"heldDown": "{{machine}} detenida por mantenimiento",
+				"isDown": "{{machine}} está parada ahora",
+				"isRunning": "{{machine}} está en marcha ahora",
+				"openOrders_one": "{{count}} orden abierta",
+				"openOrders_many": "{{count}} órdenes abiertas",
+				"openOrders_other": "{{count}} órdenes abiertas",
+				"found_one": "encontrado {{count}} vez",
+				"found_many": "encontrado {{count}} veces",
+				"found_other": "encontrado {{count}} veces",
+				"nextPlanned": "Próximo previsto: {{name}}"
+			}
+		},
+		"extract": {
+			"entry": {
+				"button": "Leer un documento",
+				"title": "Leer un documento",
+				"description": {
+					"supplier_bill": "Sube la factura de un proveedor en PDF o imagen. La IA la lee y tú revisas cada campo antes de que se cree el borrador de factura.",
+					"supplier_quote": "Sube la oferta de un proveedor en PDF o imagen. La IA la lee y tú revisas cada campo antes de que se añada la oferta.",
+					"customer_request": "Sube la solicitud de presupuesto de un cliente. La IA la lee y tú revisas cada línea antes de que se cree el borrador de presupuesto.",
+					"customer_order": "Sube el pedido de compra de un cliente. La IA lo lee y tú revisas cada línea antes de que se cree el borrador del pedido de venta.",
+					"certificate": "Sube el certificado de material o de ensayo de un proveedor. La IA lo lee y tú eliges los lotes a los que pertenece.",
+					"packing_slip": "Sube el albarán de un proveedor. La IA lo lee y tú revisas cada línea antes de que se cree el borrador de recepción."
+				},
+				"choose": "Elige un archivo o suéltalo aquí",
+				"limits": "PDF, PNG, JPEG o WebP, hasta 20 MB. Se leen las 10 primeras páginas.",
+				"reading": "Leyendo el documento…",
+				"readFailed": "No se pudo leer el documento. Vuelve a intentarlo desde su página.",
+				"uploadFailed": "No se pudo subir el archivo.",
+				"unfinished": "Aún sin terminar",
+				"remove": "Quitar {{name}}",
+				"cancel": "Cerrar"
+			},
+			"file": {
+				"action": "Leer con IA",
+				"title": "Leer con IA",
+				"description": "¿Qué es {{name}}? La IA lo lee y tú revisas cada campo antes de que se cree nada.",
+				"kind": "Tipo de documento",
+				"read": "Leer"
+			},
+			"kind": {
+				"supplier_bill": "Factura de proveedor",
+				"supplier_quote": "Oferta de proveedor",
+				"customer_request": "Solicitud de presupuesto de cliente",
+				"customer_order": "Pedido de compra de cliente",
+				"certificate": "Certificado de material",
+				"packing_slip": "Albarán"
+			},
+			"party": {
+				"supplier": "Proveedor",
+				"customer": "Cliente"
+			},
+			"source": {
+				"exact": "Coincide",
+				"suggested": "Sugerido"
+			},
+			"order": {
+				"supplier_bill": "Pedido de compra",
+				"supplier_quote": "Solicitud de ofertas",
+				"customer_request": "Añadir a un presupuesto",
+				"customer_order": "Pedido",
+				"certificate": "Pedido de compra",
+				"packing_slip": "Pedido de compra",
+				"none": "Ninguno",
+				"slipOnOrder": "El albarán se guarda en el pedido. Recibe la mercancía en el pedido como siempre."
+			},
+			"review": {
+				"back": "Atrás",
+				"fields": "Lo que se leyó",
+				"alike": "Parecidos:",
+				"noParty": "No está en la lista",
+				"site": "Recibido en",
+				"chooseSite": "Elige un centro",
+				"lots": "Lotes a los que pertenece",
+				"noLots": "No coincide ningún lote de este proveedor. Recibe primero los lotes.",
+				"lines_one": "{{count}} línea",
+				"lines_many": "{{count}} líneas",
+				"lines_other": "{{count}} líneas",
+				"noLines": "No se leyó ninguna línea.",
+				"line": "Línea {{number}}",
+				"showOnPage": "Mostrar en la página",
+				"item": "Artículo",
+				"noItem": "Sin artículo",
+				"orderLine": "Línea de pedido",
+				"noOrderLine": "Sin línea de pedido",
+				"notes": "Notas",
+				"printed": "Impreso: {{text}}",
+				"fixFields": "Corrige primero los campos marcados.",
+				"missing": "Elige de quién es y conserva al menos una línea.",
+				"created": "Borrador creado",
+				"createFailed": "No se pudo crear el borrador.",
+				"notRead": "Este documento aún no se ha leído.",
+				"read": "Leer con IA",
+				"page": "Página {{page}} de {{total}}",
+				"pageAlt": "Página {{page}} del documento",
+				"previousPage": "Página anterior",
+				"nextPage": "Página siguiente",
+				"pageFailed": "No se pudo mostrar la página.",
+				"noAccessTitle": "Sin acceso",
+				"noAccessDescription": "Aquí no puedes leer documentos.",
+				"notFoundTitle": "Documento no encontrado",
+				"notFoundDescription": "Se eliminó, o lo subió otra persona."
+			},
+			"create": {
+				"supplier_bill": "Crear borrador de factura",
+				"supplier_quote": "Añadir oferta",
+				"customer_request": "Crear borrador de presupuesto",
+				"customer_order": "Crear borrador de pedido",
+				"certificate": "Archivar en los lotes",
+				"packing_slip": "Crear borrador de recepción"
+			},
+			"done": {
+				"title": "Borrador creado",
+				"hidden": "El registro ya no existe o no puedes abrirlo.",
+				"undo": "Deshacer",
+				"undoTitle": "¿Retirar el borrador?",
+				"undoDescription": "Lo que se creó a partir de este documento se elimina, y puedes volver a revisar el documento.",
+				"undoBill": "La factura se anula y se conserva como registro. Después puedes volver a revisar el documento.",
+				"reason": "Motivo",
+				"undoFailed": "No se pudo retirar el borrador.",
+				"undone": "Borrador retirado"
+			},
+			"notice": {
+				"notThisKind": "Puede que esto no sea un documento de tipo {{kind}}. Revisa los campos con cuidado.",
+				"truncated": "Solo se leyó una parte del documento: las 10 primeras páginas y 200 líneas.",
+				"existing": "Ya se creó a partir de un documento con este número:",
+				"earlier": "Este archivo ya se leyó antes y se creó:"
+			},
+			"check": {
+				"not_found": "No está en la página",
+				"unreadable": "No se pudo leer",
+				"ambiguous": "Poco claro",
+				"unsure": "Revisar"
+			},
+			"problem": {
+				"number": "Introduce un número como 1234,50",
+				"date": "Introduce una fecha",
+				"days": "Introduce días enteros",
+				"currency": "Introduce un código de tres letras como EUR"
+			},
+			"totals": {
+				"title": "Totales",
+				"what": "Importe",
+				"printed": "Impreso",
+				"computed": "Según las líneas",
+				"lines": "Líneas",
+				"subtotal": "Subtotal",
+				"tax_total": "Impuestos",
+				"total": "Total",
+				"differs": "Diferencia:",
+				"check": "Un total impreso no coincide con las líneas. Revisa las cantidades y los precios.",
+				"lineDiffers": "Cantidad × precio da {{computed}}, no el importe impreso."
+			},
+			"field": {
+				"party_name": "Nombre en el documento",
+				"party_tax_id": "NIF",
+				"party_email": "Correo electrónico",
+				"reference": "Número de documento",
+				"bill_date": "Fecha de factura",
+				"due_date": "Fecha de vencimiento",
+				"order_number": "Nuestro número de pedido",
+				"currency": "Moneda",
+				"subtotal": "Subtotal",
+				"tax_total": "Impuestos",
+				"total": "Total",
+				"valid_until": "Válido hasta",
+				"shipping_cost": "Envío",
+				"needed_by": "Necesario para",
+				"order_date": "Fecha del pedido",
+				"promised_date": "Fecha de entrega",
+				"certificate_date": "Fecha del certificado",
+				"material": "Material",
+				"standard": "Norma",
+				"ship_date": "Fecha de envío",
+				"carrier": "Transportista",
+				"tracking_number": "Número de seguimiento",
+				"part_number": "Su número de pieza",
+				"our_part_number": "Nuestro número de pieza",
+				"description": "Descripción",
+				"quantity": "Cantidad",
+				"unit": "Unidad",
+				"unit_price": "Precio unitario",
+				"amount": "Importe",
+				"tax_percent": "% de impuesto",
+				"setup_price": "Preparación",
+				"lead_time_days": "Plazo de entrega (días)",
+				"revision": "Revisión",
+				"note": "Nota",
+				"discount_percent": "% de descuento",
+				"lot_number": "Número de lote"
+			}
 		}
 	},
 	"inspections": {
@@ -17448,7 +18240,18 @@
 			},
 			"emailTitle": "Añadir Mi informe al resumen",
 			"emailDescription": "Tu resumen también incluirá tus tareas bloqueadas y los cambios en las tareas que sigues. Requiere un resumen diario o semanal.",
-			"emailError": "No se pudo guardar este ajuste."
+			"emailError": "No se pudo guardar este ajuste.",
+			"plant": {
+				"lateWorkOrders": "Órdenes de trabajo con retraso ({{total}})",
+				"lateSalesOrders": "Envíos con retraso ({{total}})",
+				"lateDeliveries": "Entregas de proveedores con retraso ({{total}})",
+				"orderNow": "Pedir o fabricar ya ({{total}})",
+				"belowMinimum": "Por debajo del stock mínimo ({{total}})",
+				"approvals": "Pendientes de tu aprobación ({{total}})",
+				"due": "Vence {{day}}",
+				"since": "Desde {{day}}",
+				"by": "Antes de {{day}}"
+			}
 		}
 	},
 	"emails": {
@@ -29268,7 +30071,8 @@
 				"documentRetired": "Retiró un documento controlado",
 				"documentDeleted": "Eliminó un documento controlado",
 				"riskDeleted": "Eliminó un riesgo",
-				"fmeaDeleted": "Eliminó un AMFE"
+				"fmeaDeleted": "Eliminó un AMFE",
+				"drawingDeleted": "Eliminó un plano con globos"
 			},
 			"categories": {
 				"inspection": "Inspecciones",
@@ -29277,7 +30081,8 @@
 			"targets": {
 				"inspectionPlan": "Plan de inspección",
 				"inspectionLot": "Lote de inspección",
-				"scar": "Acción correctiva (SCAR)"
+				"scar": "Acción correctiva (SCAR)",
+				"drawing": "Plano"
 			}
 		},
 		"calibration": {
@@ -29316,7 +30121,8 @@
 			"openActions": "Algunas acciones siguen abiertas.",
 			"openVerification": "La acción de verificación todavía no está hecha.",
 			"pendingLines": "Cada línea de material afectado necesita una disposición.",
-			"warns": "Puedes cerrar de todos modos tras confirmarlo."
+			"warns": "Puedes cerrar de todos modos tras confirmarlo.",
+			"reworkOpen": "Un lote retenido espera su reproceso. Marca primero el reproceso como hecho."
 		},
 		"containment": {
 			"contained": "Contenida",
@@ -29536,7 +30342,23 @@
 			"holdSuggestedAsk": "El material de aquí debería estar retenido. Pide que lo retenga alguien que pueda retener lotes.",
 			"holdSuggestedBadge": "Retención sugerida",
 			"holdLots": "Retener lotes",
-			"lotsHeld": "Lotes retenidos"
+			"lotsHeld": "Lotes retenidos",
+			"step": {
+				"reworkWaiting": "El lote sigue retenido hasta que se termine el reproceso.",
+				"reworkDone": "Marcar reproceso como hecho",
+				"reworkDoneOn": "Reproceso hecho el {{date}}, retención liberada",
+				"reworkReopen": "Deshacer",
+				"reworkDoneToast": "Reproceso marcado como hecho. La retención se ha liberado.",
+				"reworkReopenedToast": "Reproceso reabierto. El lote vuelve a estar retenido.",
+				"scrap": "Desechar el stock",
+				"return": "Iniciar devolución a proveedor",
+				"returnTitle": "Iniciar una devolución a proveedor",
+				"returnDescription": "Crea una devolución en borrador vinculada a esta no conformidad. Revisa sus líneas y envíala desde la página de la devolución.",
+				"supplier": "Proveedor",
+				"site": "Centro de salida",
+				"quantity": "Cantidad",
+				"returnStart": "Iniciar devolución"
+			}
 		},
 		"links": {
 			"add": "Vincular",
@@ -29700,7 +30522,11 @@
 			"lineAddedNamed": "añadió material afectado: {{name}}",
 			"lineRemovedNamed": "quitó material afectado: {{name}}",
 			"lineUpdatedNamed": "modificó material afectado: {{name}}",
-			"lotsHeld": "retuvo los lotes indicados"
+			"lotsHeld": "retuvo los lotes indicados",
+			"reworkDone": "marcó un reproceso como hecho",
+			"reworkDoneNamed": "marcó como hecho el reproceso de {{name}}",
+			"reworkReopened": "reabrió un reproceso",
+			"reworkReopenedNamed": "reabrió el reproceso de {{name}}"
 		},
 		"list": {
 			"clearFilters": "Borrar filtros",
@@ -30589,6 +31415,233 @@
 			"ncrDescription_one": "{{gauge}} no superó la calibración el {{date}}. {{count}} resultado medido con este instrumento está en duda: {{records}}",
 			"ncrDescription_many": "{{gauge}} no superó la calibración el {{date}}. {{count}} resultados medidos con este instrumento están en duda: {{records}}",
 			"ncrDescription_other": "{{gauge}} no superó la calibración el {{date}}. {{count}} resultados medidos con este instrumento están en duda: {{records}}"
+		},
+		"drawings": {
+			"title": "Planos",
+			"search": "Buscar planos",
+			"characteristics": "Características",
+			"revisions": "Revisiones",
+			"revisionOf": "Revisión {{revision}}",
+			"older": "Esta es una revisión anterior. Se puede leer, pero no cambiar.",
+			"openNewest": "Abrir la revisión más reciente",
+			"noPlans": "Ningún plan de inspección usa todavía este plano.",
+			"noFile": "Este plano aún no tiene archivo.",
+			"chooseFile": "Elegir un archivo",
+			"fileHint": "PDF, PNG o JPEG. También sirve un archivo 3D, como lista sin hoja.",
+			"balloonCount_one": "{{count}} globo",
+			"balloonCount_many": "{{count}} globos",
+			"balloonCount_other": "{{count}} globos",
+			"empty": "Aún no se ha rellenado nada",
+			"emptyHint": "Aún no hay globos. Elige Colocar globo y toca una cota en el plano, o deja que Buscar cotas lea el texto del plano.",
+			"emptyReader": "Aún no hay globos.",
+			"now": "Se mantuvo la cota anterior. La hoja ahora dice {{text}}",
+			"was": "Antes: {{text}}",
+			"unsure": "Revisar con atención",
+			"takeOffNumber": "Aceptar y quitar el globo {{number}}",
+			"keepNumber": "Mantener el globo {{number}}",
+			"keepOldNumber": "Mantener la cota anterior del globo {{number}}",
+			"dismissNumber": "Descartar el globo {{number}}",
+			"removeNumber": "Quitar el globo {{number}}",
+			"openBalloon": "Globo {{number}}: abrir el plano",
+			"formLabel": "Globo {{number}}",
+			"calloutExample": "Por ejemplo 25 ±0,1",
+			"toCheck_one": "{{count}} por revisar",
+			"toCheck_many": "{{count}} por revisar",
+			"toCheck_other": "{{count}} por revisar",
+			"acceptAll_one": "Aceptar {{count}}",
+			"acceptAll_many": "Aceptar {{count}}",
+			"acceptAll_other": "Aceptar {{count}}",
+			"dismissAll": "Descartar todos",
+			"selected_one": "{{count}} seleccionado",
+			"selected_many": "{{count}} seleccionados",
+			"selected_other": "{{count}} seleccionados",
+			"merge": "Combinar",
+			"toleranceHint": "Se usa para cotas sin tolerancia propia.",
+			"problems": {
+				"count": "El número y la cantidad son números enteros a partir de 1."
+			},
+			"fields": {
+				"title": "Título",
+				"file": "Archivo",
+				"item": "Artículo",
+				"revision": "Revisión",
+				"revisionLabel": "Revisión impresa",
+				"unit": "Unidad",
+				"tolerance": "Tolerancia general (ISO 2768-1)",
+				"number": "Número",
+				"callout": "Texto en el plano",
+				"feature": "Tipo",
+				"check": "Cómo se comprueba",
+				"quantity": "Cantidad",
+				"name": "Nombre",
+				"note": "Nota"
+			},
+			"feature": {
+				"linear": "Longitud",
+				"diameter": "Diámetro",
+				"radius": "Radio",
+				"angle": "Ángulo",
+				"chamfer": "Chaflán",
+				"thread": "Rosca",
+				"roughness": "Rugosidad superficial",
+				"geometric": "Tolerancia geométrica",
+				"note": "Nota",
+				"other": "Otro"
+			},
+			"change": {
+				"added": "Nuevo",
+				"changed": "Cambiado",
+				"removed": "No está en esta hoja",
+				"check": "Comprobar su posición"
+			},
+			"source": {
+				"hand": "Colocado a mano",
+				"text": "Leído del texto del plano",
+				"ai": "Leído por IA",
+				"model": "Del modelo 3D"
+			},
+			"tolerance": {
+				"none": "Sin indicar",
+				"f": "Fina (f)",
+				"m": "Media (m)",
+				"c": "Gruesa (c)",
+				"v": "Muy gruesa (v)"
+			},
+			"filter": {
+				"label": "Mostrar",
+				"all": "Todos",
+				"open": "Por revisar"
+			},
+			"list": {
+				"emptyTitle": "Aún no hay planos",
+				"emptyDescription": "Añade un plano, numera sus cotas con globos y conviértelos en un plan de inspección.",
+				"noMatch": "Ningún plano coincide",
+				"noMatchDescription": "Prueba con otro título, número o artículo."
+			},
+			"new": {
+				"title": "Nuevo plano",
+				"description": "Añade el archivo del plano. Después se colocan los globos sobre él.",
+				"fromFile": "Crea una copia de {{file}} para colocar globos en ella. El archivo del artículo se queda como está.",
+				"create": "Añadir plano"
+			},
+			"revise": {
+				"title": "Nueva revisión",
+				"description": "Añade el plano modificado. Los globos que siguen coincidiendo conservan su número; los nuevos, cambiados y desaparecidos esperan a que los revises.",
+				"create": "Comparar"
+			},
+			"details": {
+				"title": "Editar detalles",
+				"description": "La unidad y la tolerancia general se usan cuando se lean cotas a partir de ahora.",
+				"noItem": "Quitar el artículo"
+			},
+			"actions": {
+				"pdf": "PDF con globos",
+				"csv": "Características en CSV",
+				"renumber": "Volver a numerar desde 1"
+			},
+			"tools": {
+				"place": "Colocar globo",
+				"add": "Añadir característica",
+				"find": "Buscar cotas",
+				"ai": "Leer con IA",
+				"aiPage": "Esta página",
+				"aiArea": "Una parte de la página",
+				"placeHint": "Toca una cota en el plano.",
+				"areaHint": "Arrastra sobre la parte que quieres leer.",
+				"done": "Listo"
+			},
+			"read": {
+				"noText": "Este archivo no tiene texto que leer, solo una imagen. Coloca los globos a mano.",
+				"nothing": "No se encontró nada nuevo.",
+				"found_one": "Se encontró {{count}} cota por revisar",
+				"found_many": "Se encontraron {{count}} cotas por revisar",
+				"found_other": "Se encontraron {{count}} cotas por revisar",
+				"leftOut_one": "{{count}} más no cupo en el plano.",
+				"leftOut_many": "{{count}} más no cupieron en el plano.",
+				"leftOut_other": "{{count}} más no cupieron en el plano."
+			},
+			"toast": {
+				"accepted_one": "{{count}} globo aceptado",
+				"accepted_many": "{{count}} globos aceptados",
+				"accepted_other": "{{count}} globos aceptados",
+				"dismissed_one": "{{count}} globo descartado",
+				"dismissed_many": "{{count}} globos descartados",
+				"dismissed_other": "{{count}} globos descartados",
+				"removed_one": "{{count}} globo quitado",
+				"removed_many": "{{count}} globos quitados",
+				"removed_other": "{{count}} globos quitados",
+				"merged": "Combinados en el globo {{number}}",
+				"renumbered": "Globos numerados de nuevo"
+			},
+			"plan": {
+				"title": "Añadir al plan",
+				"description": "Los globos se convierten en características de un plan de inspección en borrador. Nada cambia para los inspectores hasta que alguien lo active.",
+				"choose": "Plan de inspección",
+				"new": "Nuevo plan",
+				"openFirst": "Revisa primero los globos abiertos: mantén o descarta cada uno.",
+				"preview": "Qué cambiará",
+				"newRevision": "El plan está en uso, así que esto crea una nueva revisión en borrador.",
+				"draftOnly": "Va al borrador del plan.",
+				"nothing": "El plan ya tiene todo esto.",
+				"same_one": "{{count}} se queda igual.",
+				"same_many": "{{count}} se quedan igual.",
+				"same_other": "{{count}} se quedan igual.",
+				"noLimits_one": "{{count}} característica medida no tiene límites. Cualquier lectura será aceptada hasta que se rellenen.",
+				"noLimits_many": "{{count}} características medidas no tienen límites. Cualquier lectura será aceptada hasta que se rellenen.",
+				"noLimits_other": "{{count}} características medidas no tienen límites. Cualquier lectura será aceptada hasta que se rellenen.",
+				"action": {
+					"add": "Nueva",
+					"update": "Cambiada",
+					"drop": "Retirada"
+				},
+				"add": "Añadir",
+				"done": "Añadido a {{plan}}",
+				"undone": "El plan ha vuelto a estar como antes"
+			},
+			"deleteDescription": "Se eliminan el plano y sus globos. Las características que ya están en un plan se quedan allí, sin el plano.",
+			"deleteRevision": "Se eliminan esta revisión y sus globos. La revisión anterior vuelve a ser la más reciente.",
+			"fromItem": {
+				"add": "Añadir globos",
+				"open": "Abrir sus globos"
+			},
+			"reading": {
+				"label": "Dónde medir",
+				"show": "Mostrar plano",
+				"hide": "Ocultar plano",
+				"showBalloon": "Mostrar el globo {{number}} en el plano"
+			},
+			"sheet": {
+				"previousPage": "Página anterior",
+				"nextPage": "Página siguiente",
+				"page": "{{page}} de {{total}}",
+				"zoomIn": "Acercar",
+				"zoomOut": "Alejar",
+				"fit": "Ajustar la página",
+				"label": "Plano, página {{page}} de {{total}}",
+				"failed": "No se pudo mostrar el plano.",
+				"retry": "Reintentar",
+				"balloon": "Globo {{number}}: {{text}}"
+			},
+			"print": {
+				"title": "Plano con globos",
+				"open_one": "{{count}} globo aún espera revisión y no está en la lista.",
+				"open_many": "{{count}} globos aún esperan revisión y no están en la lista.",
+				"open_other": "{{count}} globos aún esperan revisión y no están en la lista.",
+				"none": "Aún no hay globos."
+			},
+			"history": {
+				"revised": "creó una nueva revisión",
+				"fileSet": "añadió el archivo del plano",
+				"found_one": "encontró {{count}} cota por revisar",
+				"found_many": "encontró {{count}} cotas por revisar",
+				"found_other": "encontró {{count}} cotas por revisar",
+				"checked": "revisó globos",
+				"merged": "combinó los globos {{from}} en {{into}}",
+				"removed": "quitó los globos {{numbers}}",
+				"renumbered": "volvió a numerar los globos",
+				"addedToPlan": "añadió los globos a {{plan}}",
+				"planUndone": "volvió a sacar los globos de {{plan}}"
+			}
 		}
 	},
 	"records": {
@@ -30689,7 +31742,8 @@
 				"material_request": "Solicitudes de material",
 				"inspection_plan": "Planes de inspección",
 				"inspection_lot": "Lotes de inspección",
-				"service_contract": "Contratos de servicio"
+				"service_contract": "Contratos de servicio",
+				"drawing": "Planos con globos"
 			},
 			"suffix": "Sufijo",
 			"title": "Numeración",
@@ -31923,6 +32977,13 @@
 			"removeTitle": "¿Quitar {{name}}?",
 			"removeDescription": "Ya no se ofrecerá cuando se devuelvan piezas.",
 			"removeAction": "Quitar"
+		},
+		"import": {
+			"action": "Importar CSV",
+			"linesTitle": "Importar líneas de la lista de materiales",
+			"linesDescription": "Una fila por componente. Un componente que ya está en este borrador cambia en las columnas que tiene el archivo; las demás filas se añaden al final. Las líneas que el archivo no incluye se mantienen. Los componentes con un aviso que aceptar se añaden a mano.",
+			"operationsTitle": "Importar operaciones de la ruta",
+			"operationsDescription": "Una fila por operación. Una operación con el mismo nombre cambia en las columnas que tiene el archivo; las demás filas se añaden al final. Las operaciones que el archivo no incluye se mantienen."
 		}
 	},
 	"items": {
@@ -31993,7 +33054,8 @@
 			"supply": "Aprovisionamiento",
 			"tracking": "Trazabilidad",
 			"unit": "Unidad",
-			"picture": "Imagen"
+			"picture": "Imagen",
+			"weightKg": "Peso (kg)"
 		},
 		"flags": {
 			"archived": "Archivada",
@@ -32073,6 +33135,7 @@
 			"allDetails": "Mostrar todos los detalles",
 			"changeValue": "Cambiar {{label}}",
 			"fewerDetails": "Mostrar menos detalles",
+			"weightInvalid": "Introduce un peso mayor que 0, en kilogramos.",
 			"linkInvalid": "Introduce un enlace que empiece por https:// o http://",
 			"locked": "No se puede cambiar en una revisión liberada"
 		},
@@ -32289,7 +33352,8 @@
 			"structure": "Estructura",
 			"overview": "Resumen",
 			"revisions": "Revisiones",
-			"stock": "Stock"
+			"stock": "Stock",
+			"model": "Modelo 3D"
 		},
 		"boms": {
 			"move": "Usar esta revisión",
@@ -32303,6 +33367,87 @@
 		"webhookFamily": {
 			"label": "Artículos",
 			"description": "Artículos añadidos, cambiados, liberados o eliminados, y nuevos métodos de fabricación. Nunca costes."
+		},
+		"model3d": {
+			"materials": {
+				"steel": "Acero",
+				"stainless": "Acero inoxidable",
+				"castIron": "Fundición",
+				"aluminium": "Aluminio",
+				"brass": "Latón",
+				"copper": "Cobre",
+				"titanium": "Titanio",
+				"nylon": "Nailon (PA)",
+				"abs": "ABS",
+				"acetal": "Poliacetal (POM)",
+				"other": "Otra densidad"
+			},
+			"weight": {
+				"title": "Peso a partir del modelo",
+				"description": "El volumen del modelo por la densidad de su material. Todo el modelo cuenta como un solo material.",
+				"noVolume": "El modelo no está cerrado por completo, así que no se pueden calcular su volumen ni su peso.",
+				"material": "Material",
+				"density": "Densidad (kg/m³)",
+				"save": "Guardar como peso del artículo",
+				"saveValue": "Guardar {{weight}} como peso del artículo",
+				"value": "{{weight}} kg",
+				"none": "El artículo aún no tiene peso.",
+				"current": "El peso del artículo es {{weight}}."
+			},
+			"dimensions": {
+				"title": "Cotas del modelo",
+				"description": "Cotas y tolerancias que el programa de diseño guardó en el archivo.",
+				"descriptionInspect": "Cotas y tolerancias que el programa de diseño guardó en el archivo. Revísalas en un plano para usarlas en un plan de inspección.",
+				"kinds": {
+					"dimension": "Cota",
+					"tolerance": "Tolerancia",
+					"datum": "Referencia",
+					"note": "Nota"
+				},
+				"draw": "Revisar para inspección",
+				"drawFailed": "No se pudo crear un plano del modelo",
+				"drawings": "Planos de este artículo:",
+				"all": "Mostrar todo ({{count}})",
+				"fewer": "Mostrar menos"
+			},
+			"bom": {
+				"title": "Lista de materiales a partir del modelo",
+				"description": "Repasa las piezas del modelo y guárdalas como un método en borrador.",
+				"start": "Listar las piezas",
+				"levels": "Piezas que listar",
+				"levelsTop": "Piezas directas y subconjuntos",
+				"levelsParts": "Cada pieza individual",
+				"empty": "El modelo no tiene piezas que listar.",
+				"truncated": "El modelo tiene más piezas distintas de las que caben en una lista de materiales. Solo se listan las primeras.",
+				"save_one": "Guardar {{count}} línea como borrador",
+				"save_many": "Guardar {{count}} líneas como borrador",
+				"save_other": "Guardar {{count}} líneas como borrador",
+				"draftHint": "No cambia nada en el método activo hasta que actives el borrador.",
+				"saved": "Versión en borrador {{version}} guardada. Artículos nuevos: {{count}}.",
+				"use": "Usar {{name}}",
+				"quantity": "Cantidad de {{name}}",
+				"assembly": "Subconjunto",
+				"newItem": "Artículo nuevo · {{supply}}",
+				"makeNew": "Crear un artículo nuevo",
+				"chooseItem": "Elige un artículo",
+				"itemOf": "Artículo para {{name}}: {{item}}"
+			},
+			"compare": {
+				"title": "Comparar con otra versión",
+				"with": "Comparar con",
+				"choose": "Elige una versión",
+				"description": "Mira qué piezas se añadieron, quitaron, cambiaron o movieron.",
+				"added": "Añadida",
+				"removed": "Quitada",
+				"changed": "Forma cambiada",
+				"moved": "Girada",
+				"movedBy": "Movida {{distance}} mm",
+				"same": "No se añadió, quitó, cambió ni movió ninguna pieza.",
+				"summary": "Piezas cambiadas: {{changed}}. Sin cambios: {{same}}. Elige una para verla sola.",
+				"unnamed": "Pieza sin nombre",
+				"noModel": "Esta versión no tiene modelo 3D.",
+				"failed": "No se pudo mostrar uno de los modelos, así que no se pueden comparar."
+			}
 		}
 	},
 	"moduleIntro": {
@@ -32529,6 +33674,25 @@
 			"metres": "m",
 			"modelActivate": "Haz clic o toca para girar y hacer zoom",
 			"modelFailed": "No se pudo mostrar este modelo. Puede que esté dañado o que use algo que el visor no admite. Aun así, puedes descargarlo.",
+			"modelNoWebgl": "Este navegador o dispositivo no puede mostrar modelos 3D. Aun así, puedes descargar el archivo.",
+			"onlyThisPart": "Solo esta pieza",
+			"searchParts": "Buscar una pieza",
+			"noPartFound": "Ninguna pieza tiene este nombre.",
+			"morePartsHidden": "Se muestran las primeras {{count}}. Busca para encontrar las demás.",
+			"foldPart": "Piezas de {{name}}",
+			"closeParts": "Cerrar piezas",
+			"selectedPart": "Seleccionada: {{name}}",
+			"section": "Corte de sección",
+			"sectionAxis": "Cortar en el eje",
+			"sectionPosition": "Posición del corte",
+			"sectionFlip": "Mostrar el otro lado",
+			"measure": "Medir",
+			"measureFirst": "Elige un punto del modelo. Con el teclado, pulsa Enter para el punto del centro.",
+			"measureSecond": "Elige el segundo punto.",
+			"measureClear": "Borrar",
+			"explode": "Vista explosionada",
+			"explodeAmount": "Separación",
+			"closeTool": "Cerrar {{name}}",
 			"modelKeys": "{{name}}: vista 3D. Las flechas giran, más y menos acercan y alejan, y 0 restablece la vista.",
 			"modelRotate": "Girar y hacer zoom",
 			"preparingModel": "Preparando el modelo 3D…",
@@ -32698,6 +33862,9 @@
 				"part_number_ambiguous_many": "{{count}} artículos de este proveedor tienen el número de pieza {{value}}; indica el item_number",
 				"part_number_ambiguous_one": "{{count}} artículo de este proveedor tiene el número de pieza {{value}}; indica el item_number",
 				"part_number_ambiguous_other": "{{count}} artículos de este proveedor tienen el número de pieza {{value}}; indica el item_number",
+				"operation_unknown": "Este método no tiene ninguna operación llamada «{{value}}»",
+				"method_refused": "{{reason}}",
+				"warning_on_page": "{{reason}} Añade esta línea en la página del artículo para aceptar el aviso",
 				"part_number_unknown": "Ningún artículo de este proveedor tiene el número de pieza {{value}}; indica el item_number",
 				"percent": "Un porcentaje de 0 a 100",
 				"place_repeated": "{{item}} ya está en esta posición en una fila anterior; pon el total en una sola fila",
@@ -32743,7 +33910,8 @@
 				"whole_number": "Un número entero de {{min}} a {{max}}",
 				"yes_no": "Escribe «yes» o «no»",
 				"zero_or_more": "Introduce un número igual o mayor que cero, con punto para los decimales, o déjalo vacío"
-			}
+			},
+			"template": "Descargar una plantilla"
 		},
 		"open": "Abrir",
 		"sample": {
@@ -37532,6 +38700,64 @@
 				"finishedEarlyOnOrder": "terminó {{instruction}} en {{operation}} con pasos abiertos: {{reason}}",
 				"finishedOnOrder": "terminó {{instruction}} en {{operation}}"
 			},
+			"model": {
+				"menu": "Vista 3D",
+				"title": "Vista 3D del paso {{number}}",
+				"save": "Guardar vista",
+				"remove": "Quitar vista 3D",
+				"saved": "Vista 3D guardada",
+				"removed": "Vista 3D quitada",
+				"loading": "Cargando archivos…",
+				"noModel": "Sube un modelo 3D, o usa el modelo del artículo, para mostrar este paso sobre él.",
+				"file": "Modelo",
+				"useItem": "Usar el modelo del artículo",
+				"upload": "Subir un modelo",
+				"notModel": "Elige un modelo 3D o un archivo CAD.",
+				"stepTab": "Este paso",
+				"partsTab": "Piezas y lista de materiales",
+				"camera": "Vista",
+				"cameraSaved": "El paso se abre con la vista guardada.",
+				"cameraFree": "Sin vista guardada: el paso se abre mostrando todo el modelo.",
+				"keepView": "Mantener esta vista",
+				"clearView": "Borrar vista",
+				"move": "Movimiento",
+				"moveHelp": "Las piezas del paso empiezan a esta distancia y llegan a su sitio en línea recta.",
+				"direction": "Viene de",
+				"noMove": "Sin movimiento",
+				"fromAxis": "Lado {{axis}}",
+				"custom": "Otra dirección",
+				"distance": "Distancia (mm)",
+				"suggest": "Sugerir",
+				"play": "Reproducir",
+				"pickFirst": "Marca primero las piezas de este paso.",
+				"suggestBoxes": "Sugerido a partir del tamaño de las piezas: nada parece estorbar. Reprodúcelo para comprobarlo.",
+				"suggestChecked": "Comprobado con las formas reales: las piezas entran sin tocar nada.",
+				"suggestBlocked": "Todas las direcciones tocan otra pieza. Esta es la más cercana; revísala y cámbiala si hace falta.",
+				"parts": "Piezas",
+				"partsHelp": "Marca piezas aquí o haz clic en ellas en el modelo y luego elige cómo se muestran.",
+				"partsEmpty": "Las piezas aparecen aquí cuando el modelo está abierto.",
+				"fromOrder": "Ocultar piezas posteriores",
+				"stateStep": "Este paso",
+				"stateGhosted": "Transparente",
+				"stateHidden": "Oculta",
+				"stateNormal": "Normal",
+				"unusedParts": "Piezas que no usa ningún paso",
+				"allPartsUsed": "Todas las piezas se usan en algún paso.",
+				"bomLines": "Líneas de la lista de materiales",
+				"noItem": "La instrucción no es de ningún artículo, así que no hay lista de materiales que comparar.",
+				"noBom": "El artículo no tiene líneas en la lista de materiales.",
+				"inSteps": "Pasos {{steps}}",
+				"inNoStep": "En ningún paso",
+				"stillName": "Vista del paso {{number}}.png",
+				"still": "Imagen de la vista 3D de {{title}}",
+				"label": "Vista 3D de {{title}}",
+				"unavailable": "La vista 3D no se puede mostrar en este dispositivo.",
+				"replay": "Volver a reproducir",
+				"resetView": "Restablecer vista",
+				"summary_one": "Vista 3D sobre {{file}}, {{count}} pieza marcada",
+				"summary_many": "Vista 3D sobre {{file}}, {{count}} piezas marcadas",
+				"summary_other": "Vista 3D sobre {{file}}, {{count}} piezas marcadas"
+			},
 			"historyActions": {
 				"archived": "la archivó",
 				"published": "puso en uso la versión {{version}}",
@@ -37772,6 +38998,7 @@
 					"content": "Texto",
 					"media": "Archivos",
 					"required": "Obligatorio",
+					"model": "Vista 3D",
 					"title": "Título",
 					"video": "Enlace de vídeo"
 				},
@@ -41225,6 +42452,11 @@
 			"turnOff": "Desactivar",
 			"turnOn": "Activar",
 			"typeCustomers": "Clientes de tipo {{type}} sin lista propia",
+			"import": {
+				"action": "Importar CSV",
+				"title": "Importar precios",
+				"description": "Una fila por artículo y tramo de cantidad, con precios en {{currency}}. Cada artículo del archivo recibe exactamente los tramos que le da el archivo; los artículos que no aparecen conservan sus precios."
+			},
 			"validBetween": "Del {{from}} al {{to}}",
 			"validFrom": "Desde el {{from}}",
 			"validity": "Validez",
@@ -44440,6 +45672,9 @@
 			},
 			"qualitySpc": {
 				"tab": "Gráficos de control de todo lo que miden tus planes de inspección. Los puntos que conviene revisar aparecen marcados."
+			},
+			"readDocument": {
+				"page": "Haz clic en un campo para ver dónde se leyó en la página. Corrige lo que esté mal; no se crea nada hasta que crees el borrador."
 			}
 		}
 	},
@@ -45472,7 +46707,9 @@
 			"dueOn": "Fecha de vencimiento",
 			"note": "Nota",
 			"completedOn": "Terminado el",
-			"passMarkHint": "Para el cuestionario"
+			"passMarkHint": "Para el cuestionario",
+			"retrain": "Volver a pedirlo cuando cambie un documento controlado",
+			"retrainHint": "Cuando un documento controlado que lee este curso recibe una nueva revisión aprobada, el curso se vuelve a asignar a todos los que lo completaron, con vencimiento en 30 días."
 		},
 		"pages": {
 			"title": "Páginas que leer",
@@ -45488,7 +46725,8 @@
 			"restrictedHint": "En un proyecto restringido: solo la leen las personas que pueden abrirlo",
 			"addHint": "Elige una página compartida de un proyecto. Quien no pueda abrir el proyecto tampoco podrá leer la página en el curso.",
 			"unavailable": "Página no disponible",
-			"unavailableHint": "Eliminada, convertida en privada o en un proyecto que no puedes abrir"
+			"unavailableHint": "Eliminada, convertida en privada o en un proyecto que no puedes abrir",
+			"controlled": "Copia aprobada: {{number}}, revisión {{revision}}"
 		},
 		"quiz": {
 			"title": "Cuestionario",
