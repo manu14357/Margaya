@@ -27,7 +27,7 @@ Say what is wrong and how many, and add a photo. The rest can wait.
 
 **Who:** quality. The goal is that no bad piece goes further.
 
-1. On the NCR, add a line under **Affected material** for each item, and pick its batch or serial number.
+1. On the NCR, under **Affected material**, select **Add material** for each item, and pick its batch or serial number.
 2. The lot goes on hold. If the line shows **Hold suggested**, someone with the right to hold lots selects **Hold lots**.
 3. Did other batches come from the same material or machine? Look at the **Trace** tab of the lot, and add them too.
 4. Add a **Containment** action for what people must do now, such as *Sort the parts in B-01-3*, with an owner and a due date.
@@ -57,14 +57,19 @@ When the line covers only part of a batch, a rejecting decision keeps the whole 
 
 ## 4. Carry out the decision
 
-A disposition is a decision. It moves no stock. Someone does the rest:
+A disposition is a decision. By itself it moves no stock. Under each decided line of **Affected material**, the NCR offers the step that fits it, and nothing moves until you confirm it in that step's form:
 
 | Decision | Who | What to do |
 | --- | --- | --- |
-| **Scrap** | Someone with **Adjust stock** | On the lot's page, select **Scrap or adjust** next to the place where it lies |
-| **Return to supplier** | The buyer or the warehouse | On the purchase order, select **Return to supplier**, then **Ship return** |
-| **Rework** on an open work order | The planner or supervisor | On the operation, send the pieces back for rework, and pick a [rework routing](/core/manufacturing/outside-work-and-batches#rework-routings) if there is one |
-| **Rework** of goods in stock | Quality | Add a **Correction** action that says what to do, with an owner and a due date |
+| **Scrap** | Someone with **Adjust stock** | Select **Scrap the stock** on the line. The form has the item, lot and quantity filled in: pick where it is taken from and a scrap reason, then select **Scrap**. The adjustment is linked to the line, and the line shows its number. Where adjustments need approval, it counts once it is approved |
+| **Return to customer** | Someone with **Move stock** | Select **Return to customer** on the line, pick where it leaves from, optionally the customer and a tracking number, then **Ship back**. It leaves on a shipment with no invoice, linked to the line |
+| **Return to supplier** | Someone with **Edit purchase orders** | Select **Start supplier return** on the line, pick the supplier and the site it leaves from, then **Start return**. The draft return is linked to the NCR; check its lines and select **Ship return** on its page. You can also start the return on the purchase order |
+| **Use as is**, **Concession** | Nobody | The lot's hold is released when you decide |
+| **Rework**, **Repair** | The planner or supervisor, then quality | Do the work (on an open work order, send the pieces back for rework on the operation and pick a [rework routing](/core/manufacturing/outside-work-and-batches#rework-routings) if there is one; for goods in stock, add a **Correction** action). The lot stays on hold until someone who decides dispositions selects **Mark rework done** on the line. **Undo** holds it again |
+
+An NCR with a held lot that still waits for its rework can't be closed, and neither can one whose scrap or return is not posted yet. To change a decision that was carried out, void its stock document first. When none of the material is left in stock, the line says so and closing only asks you to confirm.
+
+<Screenshot src="guides/ncr-held-lot" alt="An NCR for torn seal kits: the held batch under Affected material decided as Return to supplier with a Start supplier return button, the containment, root cause, corrective and verification actions, and the supplier on the right" caption="A decided line offers its next step" />
 
 ## 5. Ask the supplier
 
@@ -75,6 +80,8 @@ A disposition is a decision. It moves no stock. Someone does the rest:
 3. Select **Send link**. The supplier answers on a private page.
 4. Read the answer. Select **Accept answer**, or **Send back** with a note.
 5. Select **Close request**.
+
+<Screenshot src="guides/scar-answer" alt="A corrective action request marked Answered, with what was asked, the supplier's containment, root cause and corrective action, and the Accept answer and Send back buttons" caption="The supplier's answer" />
 
 [Supplier quality](/core/manufacturing/quality#supplier-quality)
 

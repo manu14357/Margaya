@@ -18,7 +18,7 @@ Some operations, such as plating or heat treatment, are done by a supplier. Add 
 
 While the supplier has the work, the operation leaves the floor queue. The order's page lists its outside work and the purchase order's number.
 
-**Get it back.** Release the purchase order as usual, then receive it. Each receipt reports the pieces that came back as good pieces of the operation. When all of them are back, the operation finishes and the next one can start. If the floor can't take the pieces yet, for example because an earlier operation isn't done, the receipt is still booked and the operation's page says how many came back. The next receipt reports them too, or someone reports them by hand. A receipt never finishes an operation short: when pieces are missing, a person decides.
+**Get it back.** Release the purchase order as usual, then receive it. Each receipt reports the pieces that came back as good pieces of the operation. When all of them are back, the operation finishes and the next one can start. If the floor can't take the pieces yet, for example because an earlier operation isn't done, the receipt is still booked and the operation's page says how many came back. The next receipt reports them too, or someone reports them by hand. A receipt never finishes an operation short: when pieces are missing, a person decides. Each receipt also adds the pieces to the order's [costs](/core/manufacturing/production#costs) as **Outside work**, at the purchase line's price: the price per piece plus the setup price spread over the pieces ordered. Taking a receipt back, or correcting it down, takes that cost back.
 
 **Take work back in house.** Before anything comes back, **Take back** on the card cancels the outside work and the operation returns to the queue. The purchase order is left alone: cancel it in Purchasing if it is no longer needed. Once pieces came back, outside work can't be taken back.
 
@@ -38,6 +38,8 @@ Starting a batch checks every order the same way the floor does: an earlier oper
 
 An operation can be in one batch at a time. **Cancel batch** frees its operations; on a running batch, the time since it started is not booked. Planning and cancelling need **Edit work orders**; starting and finishing need **Report work**.
 
+On the shop floor, the operation of a batch shows **Start the batch** and **Report and finish the batch** too, also on a [shared device](/core/manufacturing/shared-devices).
+
 ## Material to the line
 
 **Pick lists.** On an order's **Materials** tab, a pick list can cover the whole order or one operation's material only.
@@ -56,7 +58,7 @@ To scrap a whole serial unit, report it as scrap with a reason on the floor as b
 
 A rework routing is a short set of correction operations kept on an item's method, such as "Grind, then check again". Add them under **Rework routings** in the method editor: give a name, the operation it corrects (or any operation), and the steps with their minutes per piece. A step can also have a process, a work center, a setup time and instructions, as in the routing. Like the rest of a method, routings change only on a draft.
 
-When pieces fail an operation or an inspection, **Send back** on the floor offers the routings for that operation. Pick one and the order gets its operations right after the failed one, for that many pieces. Without a routing, send back works as before with one rework operation. The time and cost of rework operations go to the order.
+When pieces fail an operation or an inspection, **Send back for rework** in the operation's menu on the [order's page](/core/manufacturing/production#change-the-operations) offers the routings for that operation under **Rework routing**. Pick one and the order gets its operations right after the failed one, for that many pieces. With **One rework operation**, send back works as before. The time and cost of rework operations go to the order.
 
 ## The order's flow
 
@@ -85,7 +87,7 @@ Choose the period at the top. Open a row to see the planned and actual minutes o
 
 ## New instruction versions
 
-When a new version of a [work instruction](/core/manufacturing/work-instructions) is published, operations that haven't started take it at once. An operation already running keeps its version, and its page offers **Use version** with the new number. Someone with **Edit work orders** can switch it when it suits the work.
+When a new version of a [work instruction](/core/manufacturing/work-instructions) is published, operations that haven't started take it at once. An operation already running keeps its version, and its page offers **Use version N** with the new number. Someone with **Edit work orders** can switch it when it suits the work.
 
 ## Permissions
 

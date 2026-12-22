@@ -22,9 +22,9 @@ You need the **Manage AI** permission (owners and admins have it).
 | **Instructions** | How the agent should work, for example "Split large tasks into sub-tasks and suggest a priority". Only admins write these. Text in tasks, comments and pages never counts as instructions. |
 | **Role** | The most the agent may do, such as **Member** or **Viewer**, or a custom role. Agents can never be owners or admins, and you can only pick a role within your own. |
 | **Model** | **Fast**, **Balanced** or **Deep**. Deeper models are slower and cost more. |
-| **Where it runs** | The workspace default, or **Local model only** when the server has a local model. |
-| **Monthly budget** | A spend limit in US dollars for the calendar month. Runs stop once it is reached, and **Run agent** refuses to start a run while it is used up. Workspace limits still apply. |
-| **Projects** | **All projects** its role reaches, or **Only these projects**. Outside them the agent refuses to work and says so on the task. |
+| **Where it runs** | **Workspace default**, or **Local model only** when the server has a local model. |
+| **Monthly budget (USD)** | A spend limit in US dollars for the calendar month. Leave it empty for no agent limit. Runs stop once it is reached, and **Run agent** refuses to start a run while it is used up. Workspace limits still apply. |
+| **Projects** | **All projects its role can reach**, or **Only these projects**. Outside them the agent refuses to work and says so on the task. |
 | **Skills** | Up to 10 shared [skills](/core/functional/ai-skills-and-memory) (saved prompts) the agent follows on every run, when they fit the request. |
 | **Web access** | Lets the agent search the web (when the server has web search and the workspace turned it on) and use [connectors](#connectors-mcp-servers). Off by default. |
 
@@ -40,6 +40,10 @@ Instead of a blank agent, pick a template. It fills in the name, instructions, r
 | **Delivery risk** | Reports overdue, blocked and unowned urgent work on a page, without changing anything. | A schedule every Monday at 9:00. |
 | **Customer feedback** | Groups feedback into themes with quotes and task keys. | An automation, or a weekly schedule. |
 | **Shift handover** | Writes an evidence-only handover note for the next shift: done, still open, blocked or failed checks, and changes. Never changes work. | A schedule at the end of each shift (06:00, 14:00 and 22:00). See [Shift handover](#shift-handover). |
+| **Production planner** | Reports late and short orders with the reasons the schedule gives, and can draft work orders and move their dates. Offered when Planning or Production is on. | A schedule every weekday at 7:00. |
+| **Buyer** | Reports what runs short and late purchase lines, and can draft purchase orders. Offered when Purchasing is on. | A schedule every weekday at 8:00. |
+| **Quality engineer** | Reports open quality records and can draft NCRs. Offered when Quality is on. | A schedule every Monday at 8:00. |
+| **Maintenance planner** | Reports machines that are down and overdue maintenance, and can draft maintenance orders. Offered when Maintenance is on. | A schedule every Monday at 7:00. |
 
 When a template suggests a schedule, Margaya offers to create it right after the agent.
 
@@ -76,8 +80,8 @@ Agents never start each other: a comment, assignment, intake request or other ch
 
 Run an agent on a timetable, for example a standup summary every weekday morning or a delivery-risk report every Monday. You need **Manage AI** and **Use AI**.
 
-1. In **Settings → Workspace → Agents**, choose **Schedules** on the agent.
-2. Choose **New schedule** and pick when: **Every weekday at 9:00**, **Every Monday at 9:00**, **First of the month**, or a custom cron expression with five fields (minute, hour, day, month, weekday).
+1. In **Settings → Workspace → Agents**, choose the calendar icon on the agent (**Schedules of …**).
+2. Choose **New schedule** and pick when: **Every weekday at 9:00**, **Every Monday at 9:00**, **First of the month at 9:00**, or **Custom (cron)** with a cron expression of five fields (minute, hour, day, month, weekday).
 3. Pick the time zone, the project and, if you like, a task. Without a task the run works on the whole project and puts reports on a project page.
 4. Write what the agent should do on each run and save.
 
@@ -111,7 +115,7 @@ The handover note helps people talk at shift change. It doesn't replace your sit
 
 An agent can run on every new [intake](/core/functional/intake) request, for example to triage it before a person looks. You need **Manage AI**, and to turn it on also **Use AI** and permission to read intake requests.
 
-1. In **Settings → Workspace → Agents**, choose **Intake requests** (the inbox icon) on the agent.
+1. In **Settings → Workspace → Agents**, choose the inbox icon on the agent (**New intake requests for …**).
 2. Turn on **Run on new intake requests**.
 3. Optionally, write what it should do, for example "suggest a priority and labels, and point out duplicates". Left empty, the agent triages: it posts one short comment on what the request asks for, how urgent it looks and what's missing, and doesn't change the request unless its instructions say so.
 4. Choose **Save**. The agent shows an **Intake** badge in the list.
@@ -143,6 +147,15 @@ If a mention or assignment ends without a comment on the task, for example becau
 
 An agent is only offered the tools its rights allow (see below). Moving a task to the trash needs permission to delete tasks, which the built-in **Member** role doesn't have, so a Member agent can't propose it; it can still move several tasks' status at once.
 
+### Records of the modules
+
+When the workspace uses the manufacturing modules, an agent can also work with their records:
+
+- **Read:** find records of a kind (items, stock and lots, work orders, purchase and sales orders, quotes, suppliers, customers, service jobs, maintenance orders, quality records, planning suggestions), read one record, and ask the planning questions *why is this order late*, *what can be built today* and *what runs out soon*. Answers come from Margaya's planning and scheduling, and the agent links every record it names.
+- **Change, always with approval:** create a draft work order, purchase order, quote, NCR, maintenance order or service job; change a draft's dates, owner, notes and similar fields that the normal form lets you edit; add lines to a draft; comment on a record; link a record to a task. Every one of these waits for the approval of the person who asked, even when **Approve AI changes** is off, and every applied one can be undone.
+
+An agent never posts stock, releases, approves, signs, sends or pays, and never sets a price. It reads a record only when the person who asked could open it: the module on, the right to read that kind of record, and the record's project visible. Prices, costs, pay, absence and people's scores never reach an agent, because what it reads could end up in a comment that others see. An agent limited to some projects gets no record tools.
+
 Without **Web access**, agents have no tools that reach outside Margaya. No agent has tools that touch members, roles, invitations, API keys, webhooks, sharing or publishing.
 
 ## Connectors (MCP servers)
@@ -151,7 +164,7 @@ Connectors let agents with **Web access** use outside services that offer an [MC
 
 In **Settings → Workspace → Agents**, under **Connectors**, choose **Add connector** and enter a name, the server's URL and, if it needs one, a header with a secret (for example `Authorization: Bearer …`). **Test** connects and lists the server's tools.
 
-- **Shared** connectors serve the whole workspace and need **Manage AI**. **Personal** connectors are yours: agents use them only in runs on your behalf.
+- **Shared** connectors (with **Share with the workspace** on) serve the whole workspace and need **Manage AI**. Connectors marked **Only you** are yours: agents use them only in runs on your behalf.
 - Secrets are stored encrypted and never shown again, only their last four characters. A secret stays with the host it was entered for: if you change a connector's URL to another host, enter the secret again.
 - The URL must lead to a public address (the same safety check as webhooks), redirects aren't followed, and answers are limited in size and time.
 - The agent sees each tool as `connector_<name>__<tool>`. Tools the server marks as read-only run right away; their answers are treated as untrusted data. Every other tool is an action in that service: it waits for your approval and can't be undone.

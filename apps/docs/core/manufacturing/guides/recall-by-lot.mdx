@@ -22,7 +22,9 @@ Use this guide when a lot turns out to be bad after it was used or shipped. The 
 **Who:** quality.
 
 1. In **Lots**, search the number. It can be your number, or the one on the supplier's label. If nothing shows, choose **Look in all lots**, because the lot may be used up.
-2. Open the **Trace** tab. **Went into** shows what was made from it and who it was **Sent out** to. **Made from** goes the other way, back to the supplier.
+2. Open the **Trace** tab. **Went into** shows what was made from it and who it was **Sent out** to. **Made from** goes the other way, back to the supplier. Select **Graph** to see the whole trace as one picture.
+
+<Screenshot src="guides/recall-trace-graph" alt="The Trace tab of a seal kit batch shown as a graph: the batch on the left, an arrow to the work order that used it, and an arrow to the finished batch it made" caption="A batch's trace as a graph" />
 
 If only this one lot is affected and nothing left the plant, **Put on hold** and an [NCR](/core/manufacturing/guides/nonconformance-to-corrective-action) are enough. Otherwise go on.
 
@@ -51,9 +53,11 @@ From now on nobody can use or ship the held lots.
 
 **Who:** sales or quality. Margaya doesn't contact anyone for you.
 
-1. On the recall, open **Who received it** and select **Export CSV**. The file lists the lots, the shipments and the customers.
+1. On the recall, the **Who received it** tab lists the customers. For a file, open **More actions** and select **Export CSV**. The file lists the lots, the shipments and the customers.
 2. Contact each customer. Give the lot or serial numbers they received.
 3. For goods that come back, create a [return](/core/manufacturing/service#returns) for each customer. Received goods wait on hold until you decide.
+
+<Screenshot src="guides/recall-who-received" alt="The Who received it tab of a recall: two lots, one still in stock and one sent out, received by two customers, with each shipment's number, date, batch and quantity" caption="Who received the recalled lots" />
 
 ## 5. Decide about each lot
 

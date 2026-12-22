@@ -486,6 +486,8 @@
   .docs-prose :not(pre) > code,
   .docs-operation :not(pre) > code {
     @apply rounded-[5px] bg-muted px-1.5 py-0.5 font-medium font-mono text-[0.875em] text-foreground;
+    /* Long URLs and paths in inline code would push the page wider than a phone. */
+    overflow-wrap: anywhere;
   }
 
   .docs-prose kbd {

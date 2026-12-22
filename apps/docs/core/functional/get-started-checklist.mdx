@@ -18,3 +18,9 @@ For a plant, [Set up a new plant](/core/manufacturing/set-up-a-new-plant) explai
 ## Ticked by hand or by itself
 
 Most steps tick themselves once the workspace has the thing: a second person, a project, a site, an issue type. Three steps can't be seen in the data, so an admin ticks them: **Review who can do what**, **Train your people** and **Go live**. Ticking needs the **workspace:manage_settings** permission; everyone else in the workspace sees the checklist read-only. Guests don't see it.
+
+## Owners and dates
+
+Give a step someone to look after it and a day it should be done by: select the calendar button beside the step, pick **Who looks after it** and **Done by**, then **Save**. **Clear** removes both. Any step can have them, app steps included. The owner must be a member of the workspace, not a guest.
+
+Everyone who sees the checklist sees the owner and the date under the step; a date that has passed while the step is still open shows as **was due**. Setting them needs the **workspace:manage_settings** permission, like ticking. An owner or a date never ticks a step.

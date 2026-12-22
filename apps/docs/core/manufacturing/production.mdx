@@ -52,7 +52,7 @@ You can also start an order from two other places:
 
 ### Split a large quantity
 
-Turn on **Split into several orders** to make one quantity in parts. Enter the **Total quantity**, the **First due date**, the **Pieces per order** and the **Days between due dates**. The last order takes the rest. You can make up to 100 orders at once. Either all of them are created or none.
+Turn on **Split into several orders** to make one quantity in parts. Enter the **Total quantity**, the **First due date**, the **Pieces per order** and the **Days between due dates**. **Start days before due** is optional: it gives each order a start date that many days before its due date. The last order takes the rest. Select **Create N orders**. You can make up to 100 orders at once. Either all of them are created or none.
 
 ### When the method changes later
 
@@ -90,7 +90,7 @@ It stops the release when:
 
 It warns you, and lets you go on, when material is short at the site, when the item isn't released or in use, or when a work center is switched off.
 
-Releasing fixes the cost estimate. It also sets the version of each work instruction; when a newer version is published before an operation starts, the operation takes that one. With [Lots](/core/manufacturing/lots) on, it also gives the order its batch number, or one serial number for each piece.
+Releasing fixes the cost estimate. It also sets the version of each work instruction; when a newer version is published before an operation starts, the operation takes that one. With [Lots](/core/manufacturing/lots) on, it also gives the order its batch number, or one serial number for each piece. When serial numbers are made is the **Make serial numbers** [setting](#new-work-orders); at release is the default.
 
 To release many drafts, open the menu on the **Work orders** tab and choose **Release drafts**. Each order is checked on its own. One that can't be released stays a draft.
 
@@ -132,11 +132,11 @@ On **Operations**, **Stops** lists each time work stood still, with the reason a
 
 <Screenshot src="production/order-page" alt="A work order in progress with its three operations, how many pieces each has finished, and its item, dates, customer and project beside them" caption="A work order" />
 
-**Edit** changes the quantity, dates, priority, customer and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
+**Edit** changes the quantity, the extra for scrap, dates, priority, site, where finished goods go, customer, reference and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
 
 **Duplicate** starts a new draft for the same item. It copies the item's current make method, not the changes you made on this order.
 
-**Print traveler** makes a PDF to hang on the job. It lists the operations, steps and materials, with a QR code for each operation. Scanning a code opens that operation on the floor.
+**Print traveler** makes a PDF to hang on the job. It lists the operations, steps and materials, with a QR code for each operation. Scanning a code opens that operation on the floor. Once pieces are finished, the more menu also has **Download certificate of conformance**.
 
 ### Change the operations
 
@@ -145,7 +145,7 @@ The operations belong to this order only. Changing them never changes how the it
 - **Add operation** adds one, for example an extra deburring step.
 - The menu on an operation has **Edit**, **Move up**, **Move down** and **Remove**. An operation with reported work can't be removed.
 - **Open on the floor** shows the operation the way people at the machine see it.
-- **Send back for rework** takes pieces that aren't good and adds a new rework operation right after this one. The pieces count here once the rework is done.
+- **Send back for rework** takes pieces that aren't good and adds a new rework operation right after this one, or the operations of a [rework routing](/core/manufacturing/outside-work-and-batches#rework-routings) when the item's method has one. The pieces count here once the rework is done.
 
 An operation starts after the one before it, unless you choose others under **Starts after**.
 
@@ -230,7 +230,8 @@ The **Costs** tab shows to people with **View costs** (`cost:read`). It sets the
 | --- | --- |
 | **Labour**, **Machine**, **Overhead** | The time at each operation, at the rates of its work center. Needs [Costing](/core/manufacturing/costing#rates) |
 | **Material** | What was issued, at the item's cost on that day |
-| **Other costs** | What you add by hand, such as a subcontractor |
+| **Outside work** | What a supplier did for an operation: each receipt of its purchase order, at the purchase line's price for the pieces received. Taking the receipt back takes the cost back too |
+| **Other costs** | What you add by hand |
 
 Below it you see the cost by operation and by material, and the **Cost per good piece**.
 
@@ -299,6 +300,8 @@ The **Settings** tab needs **workspace:manage_settings**.
 
 Choose the **Project** and the **Site** a new order starts with, or leave **Ask each time**.
 
+**Make serial numbers** says when an order of an item with serial numbers gets them: **At release** (the default), **When work starts** or **When pieces are received**.
+
 ### On the floor
 
 | Setting | What it does |
@@ -310,6 +313,10 @@ Choose the **Project** and the **Site** a new order starts with, or leave **Ask 
 | **Confirm the production record before closing** | An order can't close without a confirmed, current record |
 | **Always ask why work stopped** | When someone pauses work, the operation page asks for a reason before they go on. Stopping a timer is never blocked. See [When work stops](/core/manufacturing/production-floor#when-work-stops) |
 | **Take material for scrapped pieces** | Material that is [taken automatically](#let-material-be-taken-automatically) leaves stock for every piece made, scrap included. On by default. Off: only for the good pieces received |
+
+### Tell groups when orders are finished
+
+**Tell groups when a work order is finished** lists the [workspace groups](/core/functional/workspace-groups). Everyone in a ticked group who can see work orders gets a notice when an order is finished, except the person who finished it. People who can't see the order's project are left out.
 
 ### More than planned
 

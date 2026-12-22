@@ -190,4 +190,15 @@ docker compose -f compose.yml -f compose.pgvector.yml up -d
 
 Switching an existing database keeps your data. Run `REINDEX DATABASE <your database>;` once afterwards, because the two images sort text with different C libraries.
 
+## Optional geometry service
+
+The optional [geometry service](/core/installation/environment-variables#geometry-service) reads CAD files into a parts tree, their stored sizes, volume and a picture. The repository's `compose.yml` includes it as a `geometry` service in the `geometry` profile, which never starts unless you ask for it. Build its image from a checkout of the repository, then start it:
+
+```bash
+docker build -t margaya-geometry services/geometry
+docker compose --profile geometry up -d
+```
+
+Set `GEOMETRY_SERVICE_URL=http://geometry:8090` and `GEOMETRY_SOURCE_URL=http://margaya:5173` in `.env`, and the same `GEOMETRY_SERVICE_TOKEN` (generate it with `openssl rand -hex 32`) for both containers.
+
 After creating the compose file, the next step is to set up the environment variables.

@@ -45,6 +45,8 @@ If your file has other column names, see [A file with other column names](/core/
 
 An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
+When the file names a unit or a category that doesn't exist yet, the check lists it under **Not in this workspace yet**. Tick **Create them while importing** to make them as part of the import; the check runs again. A new unit gets the code from the file and counts whole pieces; change its name or decimals in the unit settings later. Making units needs **Manage workspace settings**, and making categories needs **Manage Items settings**. Without the right, those rows stay listed as problems.
+
 ### Print labels
 
 Select items and choose **Print labels** to print QR codes on label sheets. Each code opens the item's page for people who are signed in. An item's own page has **Print labels** in its more menu.
@@ -55,18 +57,22 @@ Open an item to see its page. The tabs are:
 
 <Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
-- **Overview**: the item at a glance: its [3D model](/core/manufacturing/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/manufacturing/purchasing#items-and-prices) is on, then custom fields, what replaces it, tags and comments.
+- **Overview**: the item at a glance: its [3D model](/core/manufacturing/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/manufacturing/purchasing#items-and-prices) is on, its **Quality** when [Quality](/core/manufacturing/quality) is on (the control plan, the inspection plans and the open nonconformances, each for people who can read them), then custom fields, what replaces it, tags and comments.
 - **3D**: the item's 3D model, large, for items that have one. See [The 3D tab](#the-3d-tab).
+- **Stock**: what you have of the item at each site, its minimum and its latest movements, for people with **View stock** when [Inventory](/core/manufacturing/inventory) is on and the item keeps stock.
 - **Method**: how the item is made (its bill of materials and operations), for people who can read make methods.
 - **Structure**: the whole bill of materials level by level, and where the item is used, for people who can read make methods.
-- **Stock**: what you have of the item at each site, its minimum and its latest movements, for people with **View stock** when [Inventory](/core/manufacturing/inventory) is on and the item keeps stock.
 - **Revisions**: every revision of the item, with **New revision**, **Release** and **Make obsolete**.
 - **Changes**: the engineering changes that touch the item, for people who can read them.
-- **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
 - **Files**: drawings, models and other files of the item.
 - **History**: every change to the item, with who made it and when.
-- **Configure**: the questions and rules of an item customers can configure. See [Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items).
+- **Configure**: the questions and rules of a made item customers can configure, for people who can read the configurator. See [Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items).
 - **Engineering**: the item's material, engineering BOM, compliance and formula. See [Configurator and engineering](/core/manufacturing/configurator-and-engineering).
+- **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
+
+The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask its suppliers**. Each shows only with its app on and the right to create one.
+
+Below the tasks, **GTINs** lists the GTINs on the item's barcodes, so that scanning a GS1 label finds the item. See [GS1 barcodes](/core/manufacturing/labels-and-printers#gs1-barcodes).
 
 The item's details are beside the tabs (above them on a narrow screen, where **Show all details** opens the rest). If you can edit items, change them in place:
 
@@ -74,7 +80,7 @@ The item's details are beside the tabs (above them on a narrow screen, where **S
 - Select the name at the top, the outside reference or the outside link and type. **Enter** saves and **Escape** leaves it as it was.
 - A lock marks what can't change on a released revision (see [Changes to released items](#changes-to-released-items)).
 
-The item's picture, when it has one, is at the top of the details. The top bar offers the next step: **Release** for a draft, **New revision** otherwise. The rest is in the more menu; **Delete** is offered only for draft revisions that no task or make method uses, and asks first.
+The item's picture, when it has one, is at the top of the details. It also shows beside the item on BOM lines, quote lines and the cards on the floor. A picture limited to some roles shows only on the item's own page. The top bar offers the next step: **Release** for a draft, **New revision** otherwise. The rest is in the more menu; **Delete** is offered only for draft revisions that no task or make method uses, and asks first.
 
 ### The 3D tab
 
@@ -93,7 +99,7 @@ Where the browser can't draw 3D, the model's picture is shown instead. Below the
 
 When your administrator runs the [geometry service](/core/installation/environment-variables#geometry-service), CAD files are also read on the server, and two more sections appear:
 
-- **Bill of materials from the model**: select **List the parts**, choose for each line an existing item or a new one (made, bought or from stock), and select **Save lines as a draft**. This makes a draft version of the item's method; nothing in the active method changes until you activate it. Needs the right to change make methods, and to create items for new ones.
+- **Bill of materials from the model**: select **List the parts**, choose for each line an existing item or a new one (made, bought or from stock), and select **Save N lines as a draft**. This makes a draft version of the item's method; nothing in the active method changes until you activate it. Needs the right to change make methods, and to create items for new ones.
 - **Sizes in the model**: the dimensions and tolerances the design program stored in the file. With [Quality](/core/manufacturing/quality) on, **Check for inspection** makes a drawing of the model where each size waits as a balloon for you to keep or dismiss before it goes into an inspection plan.
 
 ## Revisions
@@ -109,13 +115,13 @@ A revision is a version of an item. The first revision has no label; the next on
 - **New revision** copies the item's details, its [3D models and picture](/core/manufacturing/record-files#files-and-new-revisions), and a draft copy of its make method, into a new draft revision. Other files stay with their revision. The current revision stays current until the new one is released.
 - **Release** checks first: a made item without an active make method shows a warning to confirm. If the revision it replaces was never released, that draft becomes **Obsolete**, and its history records the change. A draft that an engineering change owns is left to that change.
 - **Make obsolete** warns when bills of materials still use the revision. They keep it until you change them.
-- Releasing and making obsolete need **Release make methods** (`item_method:release`).
+- Releasing and making obsolete need **Activate make methods** (`item_method:release`).
 
 ### Use a new revision in bills of materials
 
-When bills of materials use an older revision of the number, **Release** asks first, with **Use this revision in the BOM lines that use an older one** ticked. Leave it ticked to release and move those lines in one step; untick it to keep them on the older revision for now.
+When bills of materials use an older revision of the number, **Release** asks first, with **Use this revision in the N BOM lines that use an older one** ticked. Leave it ticked to release and move those lines in one step; untick it to keep them on the older revision for now.
 
-Lines that still use an older revision are marked **Older revision**. The item's page says how many there are, and **Use this revision** moves them in one step, after showing how many lines and items will change. It needs **Release make methods**. These lines are left as they are and counted:
+Lines that still use an older revision are marked **Older revision**. The item's page says how many there are, and **Use this revision** moves them in one step, after showing how many lines and items will change. It needs **Activate make methods**. These lines are left as they are and counted:
 
 - drafts that belong to an engineering change;
 - released parents, when **Changes to released items** is **Refuse**;

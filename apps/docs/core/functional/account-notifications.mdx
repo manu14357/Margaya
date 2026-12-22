@@ -15,9 +15,10 @@ The page runs from what you're told about to how it reaches you:
 
 1. **Notify me about**: which events notify you.
 2. **Delivery channels**: where notifications are delivered.
-3. **Email digest**: an optional summary email.
-4. **Sounds**: what plays when a notification arrives.
-5. **Workspace delivery rules**: which channels each workspace may use.
+3. **Email digest**: an optional summary email, and **Add My brief to the digest**.
+4. **Quiet hours and focus**: when notifications pause.
+5. **Sounds**: what plays when a notification arrives.
+6. **Workspace delivery rules**: which channels each workspace may use.
 
 ## Available channels
 
@@ -183,9 +184,11 @@ Only tasks and notifications you can still see are included, and workspaces you 
 
 The digest is separate from the email channel switch: you can turn per-notification emails off and still receive a daily digest. It needs an email address on your account and SMTP on the server.
 
+Below it, **Add My brief to the digest** (off by default) also lists your blocked tasks and changes on tasks you follow, as in [My brief](/core/functional/my-brief). It needs a daily or weekly digest.
+
 ## Notification sounds
 
-**Sounds**, below the email digest, plays a short sound when a new notification reaches you while Margaya is open in your browser, in any tab, even in the background.
+**Sounds**, below **Quiet hours and focus**, plays a short sound when a new notification reaches you while Margaya is open in your browser, in any tab, even in the background.
 
 - **Play sounds** turns them on or off for your account. They are on by default, for the notifications that need you.
 - **Volume** applies to every sound.
@@ -261,7 +264,7 @@ This lets a user receive notifications from one workspace in ntfy, another by em
 
 ## Supported notification sources
 
-V1 forwards the same notification types that currently create inbox notifications in Margaya.
+Channels forward the same notification types that create inbox notifications in Margaya.
 
 That includes:
 

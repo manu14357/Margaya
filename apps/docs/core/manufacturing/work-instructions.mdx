@@ -63,6 +63,24 @@ When [AI is on](/core/functional/ai-setup) for the workspace and for Production,
 
 A step marked **Not sure** has little behind it. A number that is in none of your sources is listed under the step, and that step starts unticked. **Still missing** lists what a good instruction needs and your sources don't say. After saving, **Undo** in the message takes it back.
 
+### Show a step on the 3D model
+
+A step can show the item's 3D model, with the parts of that step marked. On a draft, open the step's **⋯** menu and select **3D view**.
+
+1. Pick the **Model**. **Use the item's model** brings in the 3D file of the instruction's item; **Upload a model** adds another. The model becomes a file of the instruction, so published versions keep it even when the item's files change.
+2. Under **Parts**, tick parts, or click them in the model, then choose **This step** (drawn marked), **See-through** or **Hidden**. **Hide later parts** hides the parts that later steps put in, so the model looks as it does at this step.
+3. Turn the model to the view you want and select **Keep this view**. Without a saved view, the step shows the whole model.
+4. Under **Move**, pick the side the parts **Comes from** and the **Distance (mm)**: the parts start there and move into place in a straight line. **Suggest** proposes a side from the sizes of the parts. When your administrator runs the [geometry service](/core/installation/environment-variables#geometry-service), it also checks the real shapes along the move and says whether the parts touch anything. **Play** shows the move.
+5. Select **Save view**. A picture of the view is saved with it, for devices that can't draw 3D.
+
+**Parts and BOM** lists the parts that no step uses, and the item's BOM lines with the steps that use them. A part and a BOM line belong together when the part's name holds the item's number or name, such as `1001_Bracket` for item `1001`. **In no step** marks a BOM line that no step shows yet.
+
+While following the instruction, the 3D view comes first in the step, before its photos. **Replay** plays the move again and **Reset view** goes back to the saved view. The model and the pictures are read once when the instruction is opened, so the next steps still show them if the connection drops. Where 3D can't be drawn, the saved picture is shown.
+
+<Info>
+Margaya doesn't work out the order of the steps or the moves from the model by itself. Planning an assembly that way takes minutes of processor time for each model, and the result still needs steps fixed by hand. You write each step's view yourself, and **Suggest** helps with one move at a time.
+</Info>
+
 ## Versions
 
 People always follow a published version. You change an instruction by making a new one.

@@ -3,7 +3,7 @@ title: Who can do what
 description: Edit roles by area, start a custom role from a template, compare every role in the permission matrix, and see which members have a permission
 ---
 
-Roles decide what each member may do. Owners and admins manage them under **Settings** > **Workspace** > **Roles**: the page needs the **Edit roles** permission (`ac:update`). This page covers editing roles, role templates, the permission matrix and the **Who can do what** report.
+Roles decide what each member may do. Owners and admins manage them under **Settings** > **Workspace** > **Roles**; other members see that the page isn't open to them. Changing a role needs the **Change role permissions** permission (`ac:update`). This page covers editing roles, role templates, the permission matrix and the **Who can do what** report.
 
 ## Edit a role
 
@@ -49,7 +49,7 @@ The **Who can do what** report answers questions such as "who can delete tasks?"
 
 ### Open the report
 
-On the **Roles** page, scroll to **Who can do what**. Workspace **Owners** and **Admins** can use it: it needs the **Edit roles** permission (`ac:update`), like the rest of the roles page.
+On the **Roles** page, scroll to **Who can do what**. Workspace owners and admins can use it: it needs the **Change role permissions** permission (`ac:update`).
 
 1. Find the permission in the list, or search for it by name, such as "Delete tasks", or by its code, such as `task:delete`.
 2. Click it.
@@ -57,7 +57,8 @@ On the **Roles** page, scroll to **Who can do what**. Workspace **Owners** and *
 The report shows:
 
 - **Roles**: every role in the workspace, whether it grants the permission, and how many members hold it.
-- **Members**: everyone whose role grants it, with the role it comes through. Guests are marked **Only in projects they were added to**, and AI agents are marked **AI agent**. Email addresses show when you can see them (see [Who sees member emails](/core/functional/collaborate-with-team#who-sees-member-emails)).
+- The members (**N members have it**): everyone whose role grants it, with the role it comes through. Guests are marked **Only in projects they were added to**, and AI agents are marked **AI agent**. Email addresses show when you can see them (see [Who sees member emails](/core/functional/collaborate-with-team#who-sees-member-emails)).
+- **API keys** (**N API keys can do it too**): the working keys of those members whose own scope also allows the permission, with who each acts for, its access (full, read only or chosen areas), whether it is limited to chosen projects, and when it was last used. A key never does more than its owner, so a member without the permission has no key listed. Keys that are switched off or expired are left out, and the key itself never shows. See [API keys](/core/functional/account-security#api-keys).
 
 ### Permissions of the modules
 

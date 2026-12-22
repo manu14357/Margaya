@@ -44,6 +44,8 @@ A line is an **Item**, **Other goods or work** with your own description, or a *
 - **Our cost for one** is used only for the margin. Empty, the item's own cost counts. Costs and margins show only to people who may see costs, and never to the customer.
 - **Note to the customer** is printed under the line. **Internal note** is never printed or shared.
 
+With AI on, **Read a document** on the **Quotes** list turns a customer's request for a quote into a quote draft, or new lines on a quote you choose, and on the **Orders** list turns a customer's purchase order into a sales order draft. You check every field first. See [Read a document with AI](/core/manufacturing/purchasing#read-a-document-with-ai).
+
 **Update prices** looks up the price lists again, for example after you changed the currency. Prices you typed stay. When lines have several quantities, the total shows **Total from**, which counts the quantity with the lowest total of each line, so the quote list and the customer's page say "from" the lowest amount the customer could pay.
 
 ### Cost roll-up and markups
@@ -54,7 +56,7 @@ People who may see costs (`cost:read`) can work out what a draft's lines cost. S
 - **Operations**: people, machines and overhead at the rates in [Costing](/core/manufacturing/costing). Setup is spread over the quantity, so a larger quantity costs less.
 - **Outside work**: the lowest supplier price for the process, or the supplier's minimum spread over the quantity when that is more.
 
-To price from the cost, tick **Set the prices from the cost** and give a **Markup**. At 35%, a cost of 10.00 becomes a price of 13.50. This replaces the prices on those lines, typed ones too. Rolling up again without a markup keeps the markup each price was made with and moves the price to the new cost.
+To price from the cost, tick **Set the prices from the cost** and give a **Markup**. At 35%, a cost of 10.00 becomes a price of 13.50. This replaces the prices on those lines, typed ones too. To mark up each part on its own, also tick **A markup for each part of the cost** and give a **Material markup**, an **Operations markup** (people, machines and overhead) and an **Outside work markup**. The price is the sum of the parts, each with its markup: material 4.00 at 20%, operations 5.00 at 40% and outside work 1.00 at 10% make 4.80 + 7.00 + 1.10 = 12.90. Under the quantity you then see each part's markup. Rolling up again without a markup keeps the markups each price was made with and moves the price to the new cost.
 
 Margaya lists items without a cost and operations without a rate, because the result is too low until they have one. Costs in another currency use today's exchange rate; without one, the roll-up stops and says so. Changing a line's quantity or item, typing your own cost, or changing the quote's currency clears the rolled cost of that line or quote. The customer never sees costs or markups, and the history says only that the cost was rolled up.
 
@@ -77,7 +79,7 @@ Drafts never hold a price, a cost or an internal note, and nothing is saved or s
 
 Select **Send** and choose **How does it go out?**
 
-- **By email with the PDF**: check **To**, **Language**, **Subject** and **Message**. Keep the private link on and the customer can answer online. Answers to the email come to you.
+- **By email with the PDF**: check **To**, **Language**, **Subject** and **Message**. Put anyone who should get a copy in **Cc**; they see who else got it. Keep the private link on and the customer can answer online. Answers to the email come to you.
 - **As a private link I pass on**: you get a link to copy. It is shown only once.
 - **I send it myself**: the quote is marked as sent. Use **Download PDF** and send the file as you like.
 
@@ -141,7 +143,7 @@ Each order gets a number from the `SO-` sequence.
 2. Choose the **Customer**. Its contact, addresses, currency and tax come along.
 3. Select **Create order**, then **Add line** for each thing the customer ordered.
 
-A line is an **Item**, **Other goods or work**, or a **One-off charge** such as freight, which is billed but never shipped. A price left empty comes from the customer's price list, and **Use it** puts the list price back on a line where you typed another. Each line has its own **Promised** date; empty, the order's **Promised date** counts. **Where it comes from** says whether the line ships **From stock**, is **Made here** or is **Bought in**.
+A line is an **Item**, **Other goods or work**, or a **One-off charge** such as freight, which is billed but never shipped. A price left empty comes from the customer's price list, and **Use it** puts the list price back on a line where you typed another. Each line has its own **Promised** date; empty, the order's **Promised date** counts. With [Planning](/core/manufacturing/planning) on, the line checks that date by itself while you type: stock and open orders first, then the lead time, and for an item you make the work centers' free time when [Scheduling](/core/manufacturing/scheduling) is on. When the date can't be met it says so, with the earliest day, and **Promise** that day puts it on the line. A quote line does the same with its lead time in days. **Where it comes from** says whether the line ships **From stock**, is **Made here** or is **Bought in**.
 
 **Edit details** changes the **Customer's order number**, the **Owner**, the dates, **Ships from**, the terms and the notes. **Note to the customer** is printed on the order confirmation. **Internal notes** are never printed or shared.
 
@@ -169,7 +171,7 @@ Once confirmed, only the promised date and note of a line can change, with **Cha
 
 ### Send it to the customer
 
-**Email to customer** sends the order confirmation as a PDF. You can **Add a private link where the customer follows the order, without prices**. Use **Download confirmation** to send the file yourself.
+**Email to customer** sends the order confirmation as a PDF, with a **Cc** for copies. You can **Add a private link where the customer follows the order, without prices**. Use **Download confirmation** to send the file yourself.
 
 **Customer links** makes a link without an email, and lists the links with whether they were opened. Turn on **Show prices on this page** if the customer should see prices there; you need **View sales prices** for that. See [what the customer sees](#order-status-links).
 
@@ -201,7 +203,7 @@ With [Service](/core/manufacturing/service#units) on, each serial number you shi
 
 - **Close short** on a line: nothing more of it ships, and the customer pays only for what did. **Open the line again** undoes it.
 - **Close order**: nothing more is shipped or invoiced. Margaya warns about lines not fully shipped or invoiced, and work for the order that is still open. **Reopen** opens it again.
-- **Cancel order**: only while nothing has shipped or been invoiced. The customer's links stop working. Margaya doesn't tell the customer, so do that yourself.
+- **Cancel order**: only while nothing has shipped or been invoiced. The customer's links stop working. Margaya doesn't tell the customer, so do that yourself. The dialog lists the tasks and work orders still open for the order: tick the ones to cancel with it. A work order is cancelled the way its own **Cancel** does it, and needs **Cancel work orders**; a task moves to its project's cancelled column, and needs **Edit tasks** in its project. What you don't tick stays open.
 - **Delete draft**: only for a draft.
 
 **Copy to a new order** starts a new draft with the same customer, terms, prices and lines, without dates.
@@ -227,7 +229,7 @@ It needs the Purchasing app, and the rights to update sales orders and create pu
 
 Each invoice gets a number from the `INV-` sequence. By default only owners and admins see invoices.
 
-<Screenshot src="sales/invoice" alt="A sent invoice with the lines billed from an order, the total with tax, the due date and the order it bills" caption="An invoice" />
+<Screenshot src="sales/invoice" alt="A sent invoice with the lines billed from an order, the total, the due date and the order it bills" caption="An invoice" />
 
 ### Create an invoice
 
@@ -242,7 +244,7 @@ The **Due date** comes from the customer's **Days to pay**, else from the settin
 
 ### Send and get paid
 
-- **Email to customer** sends the invoice as a PDF. The invoice then counts as sent and can't be edited. **Email again** sends the same PDF again.
+- **Email to customer** sends the invoice as a PDF, with a **Cc** for copies. The invoice then counts as sent and can't be edited. **Email again** sends the same PDF again.
 - **Mark as sent** is for an invoice you sent yourself. Use **Download PDF** first.
 - **Mark as paid**, with the day it **Paid on** and a note such as the bank's reference, when all of the money has arrived. **Undo paid** opens it again.
 - **Void invoice**: nothing is owed on it any more. It stays in the list as voided, and what it billed of the order can be billed again. A paid invoice is marked unpaid first. Voiding can't be undone.

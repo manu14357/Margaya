@@ -3,7 +3,7 @@ title: Estimate Task Size
 description: Size tasks with points, categories, or time, and roll estimates up across the board
 ---
 
-Estimates let your team size tasks with a consistent set of values, then see totals roll up by column, assignee, or priority. A project can have several estimate systems saved, but only one is active at a time.
+Estimates let your team size tasks with a consistent set of values, then see totals in cycle and module progress and in analytics. A project can have several estimate systems saved, but only one is active at a time.
 
 ## Turn on Estimates
 
@@ -23,7 +23,7 @@ Estimates let your team size tasks with a consistent set of values, then see tot
    - Time: Hours, or Short tasks
 5. Adjust the values if needed, then create the system.
 
-Every system needs 2 to 10 distinct values. Points and time values are whole numbers or up to 2 decimals and are kept in ascending order; category values are plain text kept in the order you set.
+Every system needs 2 to 10 distinct values. Points are numbers with up to 2 decimals; time values are durations such as 90, 45m or 1h 30m. Both are kept in ascending order. Category values are plain text kept in the order you set.
 
 A new project can also start with an estimate system already in place. Build with AI does this when its plan has estimates, and the API's create project route takes an `estimate` with the same name, type and values. The system becomes active and Estimates is turned on. This is part of creating the project, so anyone who may create projects can do it.
 
@@ -40,7 +40,7 @@ When you open a task's estimate picker, Margaya may show a suggestion at the top
 - The suggestion comes from your own team's finished work in the same project: tasks whose titles match (full-text search, run with your permissions) or that share a label, that were completed and estimated with the active system.
 - The value is the one those tasks were given most often. Cycle time is measured from the moment a task first entered a started column until it was completed.
 - It needs at least 3 similar finished tasks; otherwise nothing is shown.
-- Click **Use** to apply it, or just pick another value. Nothing changes until you choose.
+- Click **Use …** (for example **Use 3 pts**) to apply it, or just pick another value. Nothing changes until you choose.
 - Open **Similar tasks** to see which tasks it was based on.
 - With AI turned on for the project, **Why?** writes a two- or three-sentence explanation from the same numbers, citing the similar tasks. The numbers themselves never come from the AI.
 
@@ -56,7 +56,7 @@ If bigger estimates took longer, the scale is working as intended. If they didn'
 
 ## See totals
 
-Estimate totals appear on the board and in cycle and module progress reports, broken down by column group (backlog, not started, started, completed, cancelled). Only visible tasks (not archived, not in triage) count toward totals.
+Each task card on the board shows its estimate, and you can group or sort tasks by it. Totals appear in a cycle's or module's side panel (**Estimate**, done of total; the chart can switch from **Tasks** to **Points** or **Time**) and in Analytics as **Estimate points**. Cancelled tasks are left out of the totals, and only visible tasks (not archived, not in triage) count.
 
 ## Switch systems
 

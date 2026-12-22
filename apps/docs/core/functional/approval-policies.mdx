@@ -9,7 +9,7 @@ Without a policy, a change request still needs approval: whoever sends it for re
 
 ## Who can manage policies
 
-Open **Settings** > **Workspace** > **Approvals**. You need the **Manage workspace settings** permission (`workspace:manage_settings`). Workspace **Owners** and **Admins** have it by default. The page and its API refuse everyone else.
+Open **Settings** > **Workspace** > **Approvals**. You need the workspace **Manage settings** permission (`workspace:manage_settings`). Workspace owners and admins have it by default. The page and its API refuse everyone else.
 
 ## Create a policy
 
@@ -19,16 +19,17 @@ Open **Settings** > **Workspace** > **Approvals**. You need the **Manage workspa
 4. Under **People**, tick the people who approve. They are asked in the order you tick them. AI agents can't approve.
 5. Under **Roles**, tick roles whose members are also asked, after the named people. Everyone holding the role when a record asks is included.
    With the [People](/core/manufacturing/people#departments-in-approval-policies) app on, tick **Departments** too: everyone in them and their leads are asked, after the named people.
+   Under **Groups**, tick [workspace groups](/core/functional/workspace-groups) whose people are asked, after the named people. Any one of them can approve, so a group such as **Quality leads** covers holidays and shifts.
 6. With more than one approver, choose **Approvals needed**: **Every approver**, or a number. Turn on **One at a time, in order** if each person should be asked only after the one before has approved.
 7. Leave **Policy on** turned on, and click **Create policy**.
 
-Up to 20 people, 10 roles and 10 departments fit in one policy. A policy needs at least one person, role or department. The person who asks for an approval is never asked to approve their own record; if that leaves nobody, the request is refused and says so.
+Up to 20 people, 10 roles, 10 departments and 10 groups fit in one policy. A policy needs at least one person, role, department or group. The person who asks for an approval is never asked to approve their own record; if that leaves nobody, the request is refused and says so.
 
 ## Which policy applies
 
 Each kind of record lists its policies on the page. For records with a total, a policy can start **From amount**, in a currency: the policy with the highest amount at or below the record's total applies, and a policy without an amount covers every record. Kinds of record without a total, such as change requests, use one policy for every record; when there are several, the oldest one that is turned on applies.
 
-A policy belongs to an app. While that app is off in the sidebar's **Customize** dialog, the page says so and its policies don't apply.
+A policy belongs to an app. While that app is off in **Customize sidebar**, the page says so and its policies don't apply.
 
 ## Change, turn off or delete
 

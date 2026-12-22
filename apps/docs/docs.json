@@ -1171,10 +1171,15 @@
 							"api-reference/endpoints/app-records/exportRecordList",
 							"api-reference/endpoints/app-records/getRecordHistory",
 							"api-reference/endpoints/app-records/getRecordPdf",
+							"api-reference/endpoints/app-records/getRecordPdfEmail",
+							"api-reference/endpoints/app-records/emailRecordPdf",
 							"api-reference/endpoints/app-records/linkRecordTask",
 							"api-reference/endpoints/app-records/listRecordTasks",
 							"api-reference/endpoints/app-records/listTaskRecords",
-							"api-reference/endpoints/app-records/unlinkRecordTask"
+							"api-reference/endpoints/app-records/unlinkRecordTask",
+							"api-reference/endpoints/app-records/findRecordFacts",
+							"api-reference/endpoints/app-records/readRecordFacts",
+							"api-reference/endpoints/app-records/answerPlantQuestion"
 						]
 					},
 					{
@@ -1262,10 +1267,12 @@
 							"api-reference/endpoints/item-methods/activateItemMethod",
 							"api-reference/endpoints/item-methods/copyItemMethod",
 							"api-reference/endpoints/item-methods/addItemMethodLine",
+							"api-reference/endpoints/item-methods/importItemMethodLines",
 							"api-reference/endpoints/item-methods/reorderItemMethodLines",
 							"api-reference/endpoints/item-methods/updateItemMethodLine",
 							"api-reference/endpoints/item-methods/deleteItemMethodLine",
 							"api-reference/endpoints/item-methods/addItemMethodOperation",
+							"api-reference/endpoints/item-methods/importItemMethodOperations",
 							"api-reference/endpoints/item-methods/reorderItemMethodOperations",
 							"api-reference/endpoints/item-methods/updateItemMethodOperation",
 							"api-reference/endpoints/item-methods/deleteItemMethodOperation",
@@ -1338,6 +1345,7 @@
 							"api-reference/endpoints/quality/updateQualityIssueLine",
 							"api-reference/endpoints/quality/deleteQualityIssueLine",
 							"api-reference/endpoints/quality/setQualityDisposition",
+							"api-reference/endpoints/quality/setQualityReworkDone",
 							"api-reference/endpoints/quality/addQualityIssueLink",
 							"api-reference/endpoints/quality/removeQualityIssueLink",
 							"api-reference/endpoints/quality/addQualityAction",
@@ -1417,7 +1425,27 @@
 							"api-reference/endpoints/quality/getSupplierScorecardTrend",
 							"api-reference/endpoints/quality/listSpcCharacteristics",
 							"api-reference/endpoints/quality/getSpcChart",
-							"api-reference/endpoints/quality/getCalibrationImpact"
+							"api-reference/endpoints/quality/getCalibrationImpact",
+							"api-reference/endpoints/quality/listDrawings",
+							"api-reference/endpoints/quality/createDrawing",
+							"api-reference/endpoints/quality/getDrawing",
+							"api-reference/endpoints/quality/updateDrawing",
+							"api-reference/endpoints/quality/deleteDrawing",
+							"api-reference/endpoints/quality/setDrawingFile",
+							"api-reference/endpoints/quality/reviseDrawing",
+							"api-reference/endpoints/quality/getDrawingCallouts",
+							"api-reference/endpoints/quality/parseDrawingCallout",
+							"api-reference/endpoints/quality/readDrawing",
+							"api-reference/endpoints/quality/readDrawingWithAi",
+							"api-reference/endpoints/quality/decideDrawingBalloons",
+							"api-reference/endpoints/quality/mergeDrawingBalloons",
+							"api-reference/endpoints/quality/removeDrawingBalloons",
+							"api-reference/endpoints/quality/renumberDrawingBalloons",
+							"api-reference/endpoints/quality/createDrawingBalloon",
+							"api-reference/endpoints/quality/updateDrawingBalloon",
+							"api-reference/endpoints/quality/addDrawingToInspectionPlan",
+							"api-reference/endpoints/quality/undoAddDrawingToInspectionPlan",
+							"api-reference/endpoints/quality/exportDrawingCharacteristics"
 						]
 					},
 					{
@@ -1494,6 +1522,8 @@
 						"group": "Costing",
 						"pages": [
 							"api-reference/endpoints/costing/getCostingSettings",
+							"api-reference/endpoints/costing/previewBilling",
+							"api-reference/endpoints/costing/runBilling",
 							"api-reference/endpoints/costing/updateCostingSettings",
 							"api-reference/endpoints/costing/previewCostingLock",
 							"api-reference/endpoints/costing/listExchangeRates",
@@ -1748,6 +1778,19 @@
 							"api-reference/endpoints/purchasing-quotes/changeSupplierQuoteStatus",
 							"api-reference/endpoints/purchasing-quotes/orderSupplierQuote",
 							"api-reference/endpoints/purchasing-quotes/saveSupplierQuotePrices"
+						]
+					},
+					{
+						"group": "3D models",
+						"pages": [
+							"api-reference/endpoints/3d-models/getGeometryModel",
+							"api-reference/endpoints/3d-models/listModelDimensions",
+							"api-reference/endpoints/3d-models/getGeometryWebModel",
+							"api-reference/endpoints/3d-models/getGeometryPoster",
+							"api-reference/endpoints/3d-models/rebuildGeometryModel",
+							"api-reference/endpoints/3d-models/proposeModelBom",
+							"api-reference/endpoints/3d-models/createDraftBomFromModel",
+							"api-reference/endpoints/3d-models/checkModelInterference"
 						]
 					},
 					{
@@ -2040,6 +2083,10 @@
 							"api-reference/endpoints/printing/getPrintOptions",
 							"api-reference/endpoints/printing/printLabel",
 							"api-reference/endpoints/printing/downloadLabel",
+							"api-reference/endpoints/printing/printLabels",
+							"api-reference/endpoints/printing/downloadLabels",
+							"api-reference/endpoints/printing/listItemGtins",
+							"api-reference/endpoints/printing/saveItemGtins",
 							"api-reference/endpoints/printing/listPrintJobs",
 							"api-reference/endpoints/printing/retryPrintJob",
 							"api-reference/endpoints/printing/listPdfTemplates",
@@ -2209,7 +2256,8 @@
 							"api-reference/endpoints/work-instructions/getWorkInstructionRun",
 							"api-reference/endpoints/work-instructions/discardWorkInstructionRun",
 							"api-reference/endpoints/work-instructions/answerWorkInstructionStep",
-							"api-reference/endpoints/work-instructions/finishWorkInstructionRun"
+							"api-reference/endpoints/work-instructions/finishWorkInstructionRun",
+							"api-reference/endpoints/work-instructions/useWorkInstructionItemModel"
 						]
 					},
 					{
@@ -2299,6 +2347,7 @@
 							"api-reference/endpoints/customers/deletePriceList",
 							"api-reference/endpoints/customers/listPriceListItems",
 							"api-reference/endpoints/customers/setPriceListItem",
+							"api-reference/endpoints/customers/importPriceListPrices",
 							"api-reference/endpoints/customers/getItemSalePrices",
 							"api-reference/endpoints/customers/setItemSalePrice",
 							"api-reference/endpoints/customers/getCustomerPrice",
@@ -2472,6 +2521,7 @@
 							"api-reference/endpoints/service/updateServiceContract",
 							"api-reference/endpoints/service/deleteServiceContract",
 							"api-reference/endpoints/service/renewServiceContract",
+							"api-reference/endpoints/service/invoiceServiceContract",
 							"api-reference/endpoints/service/cancelServiceContract",
 							"api-reference/endpoints/service/restartServiceContract",
 							"api-reference/endpoints/service/listServicePlans",
@@ -2874,7 +2924,55 @@
 							"api-reference/endpoints/ai/aiWhiteboardGroup",
 							"api-reference/endpoints/ai/aiWhiteboardMindMap",
 							"api-reference/endpoints/ai/aiWhiteboardSummarize",
-							"api-reference/endpoints/ai/getAiBudgetStatus"
+							"api-reference/endpoints/ai/getAiBudgetStatus",
+							"api-reference/endpoints/ai/uploadDocumentToRead",
+							"api-reference/endpoints/ai/listUnfinishedDocuments",
+							"api-reference/endpoints/ai/readRecordFile",
+							"api-reference/endpoints/ai/getDocumentReading",
+							"api-reference/endpoints/ai/deleteDocumentReading",
+							"api-reference/endpoints/ai/readDocument",
+							"api-reference/endpoints/ai/getDocumentPagePicture",
+							"api-reference/endpoints/ai/matchDocument",
+							"api-reference/endpoints/ai/draftFromDocument",
+							"api-reference/endpoints/ai/undoDocumentDraft",
+							"api-reference/endpoints/ai/aiExplainPlanningAction",
+							"api-reference/endpoints/ai/aiExplainDeliveryDate",
+							"api-reference/endpoints/ai/suggestExpectedDemand",
+							"api-reference/endpoints/ai/aiExplainExpectedDemand",
+							"api-reference/endpoints/ai/aiExplainScheduledOperation",
+							"api-reference/endpoints/ai/aiExplainScheduleChange",
+							"api-reference/endpoints/ai/listSimilarQuotes",
+							"api-reference/endpoints/ai/getQuoteChecklist",
+							"api-reference/endpoints/ai/aiCheckQuoteRequest",
+							"api-reference/endpoints/ai/aiDraftQuoteCover",
+							"api-reference/endpoints/ai/aiDraftQuoteScope",
+							"api-reference/endpoints/ai/aiCompareSupplierQuotes",
+							"api-reference/endpoints/ai/aiDraftLateOrderMessage",
+							"api-reference/endpoints/ai/aiSummarizeSupplierRecord",
+							"api-reference/endpoints/ai/aiDraftWorkInstruction",
+							"api-reference/endpoints/ai/aiRewriteWorkInstruction",
+							"api-reference/endpoints/ai/aiTranslateWorkInstruction",
+							"api-reference/endpoints/ai/listAiHandoverShifts",
+							"api-reference/endpoints/ai/aiShiftHandover",
+							"api-reference/endpoints/ai/aiSimilarNcrs",
+							"api-reference/endpoints/ai/aiInvestigateNcr",
+							"api-reference/endpoints/ai/aiDraft8dReport",
+							"api-reference/endpoints/ai/aiProposeFmeaRows",
+							"api-reference/endpoints/ai/aiProposeCharacteristics",
+							"api-reference/endpoints/ai/aiExplainSpc",
+							"api-reference/endpoints/ai/aiExplainOee",
+							"api-reference/endpoints/ai/aiLikelyCauses",
+							"api-reference/endpoints/ai/aiDraftOrderChecklist",
+							"api-reference/endpoints/ai/aiDraftPlanChecklist",
+							"api-reference/endpoints/ai/aiMachineLife",
+							"api-reference/endpoints/ai/listJobNotesForSummary",
+							"api-reference/endpoints/ai/aiJobSummary",
+							"api-reference/endpoints/ai/aiGroupIdeas",
+							"api-reference/endpoints/ai/aiIdeaAnswer",
+							"api-reference/endpoints/ai/aiQuestionDrafts",
+							"api-reference/endpoints/ai/aiCoursePageDraft",
+							"api-reference/endpoints/ai/aiMatchImport",
+							"api-reference/endpoints/ai/aiPageHelp"
 						]
 					},
 					{
@@ -3432,7 +3530,8 @@
 						"pages": [
 							"api-reference/endpoints/assets/getAsset",
 							"api-reference/endpoints/assets/getSignedAssetFile",
-							"api-reference/endpoints/assets/uploadStorageObject"
+							"api-reference/endpoints/assets/uploadStorageObject",
+							"api-reference/endpoints/assets/readStorageSource"
 						]
 					},
 					{

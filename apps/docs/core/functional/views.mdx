@@ -47,7 +47,7 @@ Blocking is information only. It never stops anyone from changing a blocked task
 
 When AI is on, the ✦ **Describe a filter…** button next to **Filter** turns a sentence into filters, for example "my overdue bugs in progress" or "urgent tasks created last week". The filters it understood appear as ordinary chips, which you can change or remove. Words that match nothing you can filter on, such as a cycle that doesn't exist, are listed as not understood instead of being guessed. The new filters replace the current ones.
 
-It works in every task list, board, spreadsheet, calendar, timeline and view, and only uses statuses, labels, people, cycles, modules and projects you can see. Status and module need a single project. Each use counts toward your AI limits as **Natural-language filters**. Over the API, use `POST /api/ai/filters/parse`.
+It works in every task list, board, spreadsheet, calendar, timeline and view, and only uses statuses, labels, people, cycles, modules and projects you can see. Status and module need a single project. Each use counts toward your AI limits as **Filters in plain words**. Over the API, use `POST /api/ai/filters/parse`.
 
 <Screenshot src="views/filter-menu" alt="The Filter menu listing Status, Group, Priority, Assignee, Created by, Labels, Cycle, Module, Estimate, the date properties, Parent, Subscribed, Mentions and Blocked, with the Archived options below" caption="Filter by any task property, or show archived tasks." />
 
@@ -201,7 +201,7 @@ From a view's menu you can also **Edit**, **Duplicate**, **Copy link**, **Delete
 
 ## Lock a view
 
-**Lock** makes a view read-only for everyone, its owner included, until someone **Unlocks** it. Lock shared views the team relies on so nobody changes them by accident.
+**Lock**, in a view's menu, makes the view read-only for everyone, its owner included, until someone chooses **Unlock**. Lock shared views the team relies on so nobody changes them by accident.
 
 ## Archived tasks
 

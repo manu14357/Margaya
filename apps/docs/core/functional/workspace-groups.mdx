@@ -1,13 +1,13 @@
 ---
 title: Workspace Groups
-description: Name sets of people, such as a shift or a crew, and assign them to a task in one click
+description: Name sets of people, such as a shift or a crew, to assign work, approve records and hear of module events
 ---
 
 A group is a named set of workspace members, such as **Night shift** or **Line 2 crew**. Groups save you picking the same people one by one each time you assign work.
 
 ## Add a group
 
-1. Open **Settings → Groups**.
+1. Open **Settings → Workspace → Groups**.
 2. Click **Add group**, give it a name and tick its people.
 3. Click **Add group** to save.
 
@@ -16,6 +16,11 @@ Use the pencil button on a group to rename it or change its people, and the bin 
 ## Assign a group
 
 In a task's **Assignees** picker, groups show at the top of the list. Click a group to add everyone in it who isn't assigned yet. People who can't see the project (for example in a [restricted project](/core/functional/restricted-projects)) are skipped, and the picker stops at the 20-assignee limit.
+
+## Approvers and notices
+
+- In an [approval policy](/core/functional/approval-policies), tick a group under **Groups**: everyone in it is asked, and any one of them can approve. You can't delete a group while a policy names it; take it out of the policy first.
+- In the settings of Quality, Maintenance and Production, tick groups to tell when a gauge falls due, when a maintenance order is opened, or when a work order is finished. Only people who can see those records are told, and never about something they did themselves. Changing these needs the right to manage workspace settings.
 
 ## Who can do what
 

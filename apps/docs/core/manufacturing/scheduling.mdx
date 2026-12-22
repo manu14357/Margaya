@@ -43,7 +43,7 @@ Days of a clock change are as long as they really are: eight hours of night shif
 
 Under **Holidays**, select **Add holiday**, choose the **Date**, give it a **Name** if you like, and choose **Where**: **Everywhere** or one site. Nothing is planned on these days. Holidays for everyone are the same list as in the workspace settings, so repeating tasks and maintenance plans skip them as well. A workspace keeps up to 500.
 
-<Screenshot src="scheduling/settings" alt="Scheduling settings with working hours and a plant shutdown holiday" caption="Working hours and holidays" />
+<Screenshot src="scheduling/settings" alt="Scheduling settings with the planning rules, the working hours, a site whose shifts set its hours, and the start of the holidays" caption="Working hours and holidays" />
 
 ## The plan
 
@@ -97,7 +97,7 @@ Work of orders in projects you can't see shows as **Other work you can't open**,
 
 ### Why then?
 
-Select a bar to open **Why then?**. It says why the operation doesn't start earlier, in one line, such as:
+Select a bar to open the operation's sheet. Its first box says when it runs and why it doesn't start earlier, in one line, such as:
 
 - an earlier operation, or another order's operation, has to finish first;
 - other work goes first at the work center;
@@ -127,7 +127,7 @@ The **Deadline** says how firm an order's due date is. The plan puts firmer orde
 
 ### Pin a start or a need-by date
 
-People with **Edit the schedule** (`schedule:update`) can steer one operation from **Why then?**:
+People with **Edit the schedule** (`schedule:update`) can steer one operation from its sheet:
 
 - **Keep a start time** pins the start. The plan works around it. **Let the plan choose** removes the pin.
 - **Needed by** is worked back from the order's due date. Select **Change** to set it by hand: the plan puts first what is needed first. **Use the plan's** goes back to the worked-out date.
@@ -154,11 +154,11 @@ When an order has **No deadline**, the plan would ignore its new date, so Margay
 
 With the keyboard: press Space to pick up an order, the arrow keys to choose a day, and Space again to drop it. Escape puts it back.
 
-<Screenshot src="scheduling/board" alt="The scheduling board with work orders in columns by state" caption="The board" />
+<Screenshot src="scheduling/board" alt="The scheduling board with work orders in a column for the day they are due" caption="The board" />
 
 ## Staffing
 
-The **Staffing** tab shows **Who works where**: work centers down the side, days across the top, and the people on the left with their hours this week. Each cell shows how much work the plan puts there that day.
+The **Staffing** tab shows **Who works where**: work centers down the side, days across the top, and the people above the grid with their hours this week. Each cell shows how much work the plan puts there that day.
 
 To put somebody on a work center, drag the person to a work center and a day, or select the empty cell. Then choose:
 

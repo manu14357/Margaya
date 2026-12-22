@@ -12,8 +12,8 @@ Customers need **Sales** or **Service** to be on. Both start on in a new Manufac
 ## Add a customer
 
 1. Open **Sales** or **Service**, then the **Customers** tab, and select **New customer**.
-2. Enter the **Name**. Only the name is needed. The rest can follow later.
-3. Open **More details** for the **Type**, the **Owner**, the **Currency**, the **Payment terms**, the **Days to pay**, the **Price list**, the **Tax ID** and the **Tax (%)**.
+2. Enter the **Name**. Only the name is needed. The rest can follow later. A **Contact person**, the **Type**, the **Email** and the **Phone** sit right below it.
+3. Open **More details** for the **Currency**, the **Price list**, the **Payment terms**, the **Days to pay**, the **Shipping method**, the **Delivery terms**, the **Carrier**, the **Tax (%)**, the **Tax ID**, the **Website**, the **Number in another system**, the **Owner** and the **Notes**.
 4. Select **Add customer**.
 
 Each customer gets a number from the `CU-` sequence, such as `CU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)). A name you already use is refused, and a name that looks like another customer's shows a warning first.
@@ -36,7 +36,7 @@ You can also add a customer while you work: the customer picker on a quote, an o
 | **On hold** | Quotes and orders can still be prepared, but not confirmed or shipped until you take the customer off hold |
 | **Turned off** | No new quotes, orders or jobs can name the customer. Everything done for them stays |
 
-On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Take off hold** or **Turn on**. A customer can go from any status to any other. A turned off customer's [portal](/core/manufacturing/sales#the-customer-portal) stops opening.
+On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Take off hold** or **Turn on**. A customer can go from any status to any other, except back to **Prospect**. A turned off customer's [portal](/core/manufacturing/sales#the-customer-portal) stops opening.
 
 ## The customer's page
 
@@ -104,7 +104,7 @@ What a customer pays for an item is looked up in this order:
 2. A price list for the customer's **Type**.
 3. The **Standard** list: the items' own sale prices.
 
-When a list doesn't price the item, or prices it only from a larger quantity, the next list is asked. A line with no price anywhere stays empty until somebody types one. A typed price always stays.
+When a list doesn't price the item, or prices it only from a larger quantity, the next list is asked. A line with no price anywhere stays empty until somebody types one. A typed price always stays. [Pricing rules](/core/manufacturing/sales#pricing-rules) can then take a discount off the list price or set a fixed price.
 
 Every list has one currency, and a customer gets the lists in the currency of the quote or order. Margaya never converts a price.
 
@@ -127,6 +127,8 @@ To give a list to one customer, choose it as the customer's **Price list**. When
 
 On the list, **Add item** puts an item on it. Each item has breaks: a price **From quantity** 1, a lower one from 100, and so on, up to 50 breaks. A line takes the price of the highest break its quantity reaches. **Take off** removes the item, and its customers pay its standard price again.
 
+**Import CSV**, next to **Add item**, sets many prices at once. The file has one row per item and break, with the columns `item` (the item number), `revision` (only when several revisions share the number), `min_quantity` (the break, 1 when empty) and `price`, in the list's currency. **Check file** lists every problem by row; nothing is saved while any row has one. Each item in the file gets exactly the breaks the file gives it; items the file leaves out keep their prices. It needs the same rights as changing the list.
+
 **Turn off** stops a list from being used without deleting it. **Delete** removes the list and its prices; its customers fall back to the list of their type, else the standard one. Quotes and orders always keep the prices they have.
 
 ### Who sees prices
@@ -139,7 +141,7 @@ Price lists need **View sales prices** to open. Changing a price list, its price
 
 The **Pipeline** tab of Sales shows your deals by stage. A deal is a task in one project, so people can comment, attach files and assign it like any other work. The columns of that project are the stages.
 
-<Screenshot src="customers/pipeline" alt="The Pipeline tab as a board, with deals in stages from new to won, each with its customer, value and expected close date" caption="Deals by stage" />
+<Screenshot src="customers/pipeline" alt="The Pipeline tab as a board, with deals in stages from lead to negotiation, each with its customer, value and expected close date" caption="Deals by stage" />
 
 ### Set up the pipeline
 

@@ -15,7 +15,7 @@ These integrations are outgoing only: Margaya posts to your URL when events occu
 2. Pick the project in the project switcher and open **Integrations**.
 3. Expand the integration you want under **Chat and webhooks**.
 
-<Screenshot src="integrations/overview" alt="The Integrations page of a project with GitHub and Gitea under Code hosting, and Discord, Generic webhooks, Slack, Mattermost and Telegram under Chat and webhooks" caption="Every integration is set up per project from its Integrations page." />
+<Screenshot src="integrations/overview" alt="The Integrations page of a project with GitHub, Gitea and Coding agents under Code hosting, and Discord, Generic webhooks, Slack, Mattermost and Telegram under Chat and webhooks" caption="Every integration is set up per project from its Integrations page." />
 
 ## Task links in notifications
 
@@ -34,7 +34,7 @@ Slack, Discord, Mattermost, Telegram and generic webhooks share these toggles un
 | **Description changes** | Off | Description edited |
 | **New comments** | On | New comment on a task |
 
-Generic webhooks have six more, all off by default: **Task deleted**, **Task moved**, **Due date changed**, **Assignee added**, **Assignee removed** and **Due-date reminders**.
+Generic webhooks have six more, all off by default: **Task deleted**, **Task moved**, **Due date changed**, **Assignee added**, **Assignee removed** and **Due-date reminders**. Slack has three more, all off by default: **Due date changes**, **Intake decisions (accepted, declined, duplicate)** and **Project updates**.
 
 Defaults apply when you first connect; you can change toggles anytime in project settings.
 
@@ -90,7 +90,7 @@ Each POST has `Content-Type: application/json`. Top-level fields:
 - `timestamp`: ISO 8601 time when Margaya sent the request
 - `integration`: `{ "type": "generic-webhook" }`
 - `project`: `id`, `name`, `workspaceId`
-- `task`: `id`, `number`, `title`, `status`, `priority`, `url` (link to the task in the web UI)
+- `task`: `id`, `number`, `title`, `status`, `statusName`, `priority`, `url` (link to the task in the web UI), `assigneeIds`
 - `actor`: `id` and `name` of the user when available, or nulls for automated actions
 - `data`: event-specific fields (for example `oldStatus` / `newStatus` for status changes, `comment` text for comments)
 

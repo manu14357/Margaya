@@ -5,11 +5,11 @@ description: Price logged time with hourly rates, set project budgets, approve e
 
 The **Costing** app turns logged time and approved expenses into a project's actual cost, and sets it against the project's budget. Money stays with the people allowed to see it: by default only owners and admins see costs and rates.
 
-Costing is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Rates**, **Price variance**, **Valuation** and **Exports**; you see the ones your role allows.
+Costing is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Costing** from the main navigation. Its tabs are **Projects**, **Expenses**, **Billing**, **Rates**, **Price variance**, **Valuation**, **Exports** and **Settings**; you see the ones your role allows.
 
 ## Settings
 
-Open **Customize sidebar** and select **Settings** on the Costing row under **Modules**. Changing these needs **workspace:manage_settings**.
+Open the **Settings** tab, or open **Customize sidebar** and select **Settings** on the Costing row under **Modules**. The tab and the changes need **workspace:manage_settings**.
 
 | Setting | What it does |
 | --- | --- |
@@ -18,6 +18,7 @@ Open **Customize sidebar** and select **Settings** on the Costing row under **Mo
 | **Lock date** | Time and expenses on or before this day can no longer change. See [Lock a period](#lock-a-period) |
 | **Costing method** | How stock is valued: **Average cost** or **First in, first out**. See [What the stock is worth](#what-the-stock-is-worth) |
 | **Over budget** | **Off**, **Warn, then allow** or **Block**. Off until an admin changes it. See [Going over budget](#going-over-budget) |
+| **Account codes** | The account each kind of cost goes to in your accounting system: **Labour**, **Machine time**, **Overhead**, **Expenses** and **Material**. Both export files write it in their last column. See [Export costs](#export-costs) |
 
 ## Rates
 
@@ -68,7 +69,8 @@ An expense claims a cost on a project: a purchase or a material.
 
 1. Open the **Expenses** tab and select **Add expense**.
 2. Choose the **Project**, say **What was it for?**, and enter the **Amount** (in the workspace currency), the **Date** and the **Kind** (**Expense** or **Material**).
-3. Select **Submit expense**.
+3. Optionally add a **Receipt (optional)**: a photo or a PDF.
+4. Select **Submit expense**.
 
 The expense waits for approval (**Waiting**) and counts toward the project's costs only once it is approved, on its own date.
 
@@ -82,6 +84,19 @@ The expense waits for approval (**Waiting**) and counts toward the project's cos
 An expense can't be submitted for a day on or before the lock date. Once its day is locked, a waiting expense can only be rejected or withdrawn.
 
 Use **Whose expenses** to switch between **Everyone** and **Mine**. People who may only submit expenses see their own.
+
+A claim with a receipt shows a **Receipt** button in the list; approvers open it there before they decide. While your claim is **Waiting**, select **Add receipt** to attach more files or remove one. Once someone decides, the receipt stays as it was. A receipt is seen by the person who submitted the claim and by people with **View expenses**; it takes only photos and PDFs.
+
+## Bill time and expenses
+
+The **Billing** tab turns billable time and expenses into draft [invoices](/core/manufacturing/sales#invoices). It shows when [Sales](/core/manufacturing/sales) is on, to people who can see costs, create invoices and see sales prices.
+
+1. Choose the **Customer**, tick the **Projects** to bill, and set **From** and **To**, up to two years.
+2. Under **Invoices**, choose **One invoice for all projects** or **One invoice per project**.
+3. Select **Preview** to see **What will be billed**: one line per person and hourly bill rate for time, and one line per expense, with the **Total before tax**.
+4. Select **Draft 1 invoice** (or **Draft 2 invoices**, and so on) to make them, then open each one from the list, check it and send it from Sales.
+
+Only billable rows with a bill amount are billed, and a row goes on one invoice only. Deleting a draft, or voiding a sent invoice, frees its rows for the next run. When a billed row is corrected later, the next run bills the difference. The invoice uses the customer's currency, converted from the costing currency at today's exchange rate; with no rate for the pair, nothing is drafted.
 
 ## What an item costs
 
@@ -108,7 +123,7 @@ Switching counts only for movements from then on. What was posted before keeps i
 
 ## Purchase price variance
 
-The **Price variance** tab lists the lines of approved [supplier bills](/core/manufacturing/purchasing#supplier-bills) whose price differs from the price the goods were received at, with the variance per line and the total in the company currency, converted at the bill's exchange rate. A positive variance means the bill cost more than received. Lines of a bill with no exchange rate for its date are left out of the total. Stock keeps the value it was received at. The tab needs **View costs**.
+The **Price variance** tab lists the lines of approved [supplier bills](/core/manufacturing/purchasing#supplier-bills) whose price differs from the price the goods were received at, with the variance per line and the total in the company currency, converted at the bill's exchange rate. A positive variance means the bill cost more than received. Lines of a bill with no exchange rate for its date are left out of the total. Stock keeps the value it was received at. The variance is split into the part **On stock still on hand** and the part **On stock already used**, worked out from the units received that are still in stock today: their first-in-first-out layers when there are any, or else the stock on hand of the item, counting the newest units as still there. Lines without an item, and receipts made while [Inventory](/core/manufacturing/inventory) was off, count as used. The tab needs **View costs**.
 
 ## Work orders
 
@@ -141,6 +156,8 @@ Set it in the Costing settings with **Lock date** and **Set lock date**. Before 
 
 The file is UTF-8 and covers the projects you can see. Labour is rate times hours, not wages paid. Rates appear in it only for people who can see rates. **Earlier exports** lists previous exports and who ran them.
 
+The last column, `account_code`, holds the account set for the cost's kind under **Account codes** in the [settings](#settings), so the file can go straight into your accounting system. It is empty for a kind without a code. Changing a code changes later exports only.
+
 ## Put a project on hold
 
 A project on hold takes no new time; everything else keeps working. Open the project's settings, and under **On hold** select **Put on hold**, with an optional **Reason**. The project shows **On hold since** with the reason.
@@ -154,6 +171,7 @@ Holding and resuming need the **Hold** project permission (`project:hold`). It d
 | Action | Permission | Viewer | Member | Admin | Owner |
 | --- | --- | --- | --- | --- | --- |
 | See costs, the ledger, stock value, price variance and exports | **View costs** (`cost:read`) | No | No | Yes | Yes |
+| Draft invoices from the **Billing** tab | **View costs**, with `sales_invoice:create` and `sales_price:read` | No | No | Yes | Yes |
 | See project budgets | `budget:read`, with **View costs** | No | No | Yes | Yes |
 | Set project budgets | `budget:update`, with **View costs** | No | No | Yes | Yes |
 | See rates | **View cost rates** (`cost_rate:read`) | No | No | Yes | Yes |

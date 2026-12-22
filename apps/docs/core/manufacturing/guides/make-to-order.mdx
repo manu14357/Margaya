@@ -22,7 +22,7 @@ Use this guide when you make a product only after a customer orders it. It follo
 
 1. In **Sales** → **Quotes**, select **New quote**, choose the **Customer** and select **Create quote**.
 2. Select **Add line** and choose the **Item**. Use **Add a quantity** to offer 50, 100 and 500 pieces on the same line.
-3. With [Planning](/core/manufacturing/planning#delivery-date-check) on, select **Check delivery date** on the line, then **Use N days** to take the suggested lead time. The check reserves nothing.
+3. With [Planning](/core/manufacturing/planning#delivery-date-check) on, select **Check delivery date** (the calendar beside **Days** on the line), then **Use N days** to take the suggested lead time. The check reserves nothing.
 4. If you may see costs, select **Roll up cost** to price the line from its material, time and outside work.
 5. Select **Send**.
 
@@ -32,8 +32,8 @@ The customer opens the link and selects **Accept quote**. When they answer by ph
 
 **Who:** sales.
 
-1. On the accepted quote, select **Create order**.
-2. Enter the **Promised date** and the **Customer's order number**.
+1. On the accepted quote, select **Create order**. The new draft order opens.
+2. Select **Edit details** and enter the **Promised date** and the **Customer's order number**.
 3. Select **Confirm**. Margaya lists what stops it and what to check. If an approval policy covers the order, the button is **Ask for approval**.
 
 A confirmed line can still change its date and note, but not its price or quantity. [Confirm it](/core/manufacturing/sales#confirm-it)
@@ -45,8 +45,10 @@ A confirmed line can still change its date and note, but not its price or quanti
 1. On the order line, select **Make or buy** and choose **Work order** under **How?**
 2. Set **Needed by** and select **Start**.
 3. Open the new work order. It is a draft with its own copy of the make method. Check the quantity, add **Extra for scrap** if some pieces will fail, and change operations or materials for this order only.
-4. Look at the **Materials** tab. Rows marked **Short** need buying: see [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay). Under **Parts made here**, select **Make it** for parts you make yourself.
+4. Look at the **Materials** tab. Rows marked **Short** need buying: see [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay). On the **Operations** tab, under **Parts made here**, select **Make it** for parts you make yourself.
 5. Select **Release**.
+
+<Screenshot src="guides/make-to-order-make-or-buy" alt="The Make or buy this line dialog on a sales order line for a guide roller, with Work order chosen under How?, the quantity, the Needed by date, the project and the Start button" caption="Start a work order from the order line" />
 
 Releasing puts the operations in the queue, and with Lots on it gives the order its batch or serial numbers. [Release](/core/manufacturing/production#release)
 
@@ -78,7 +80,7 @@ If an operation has an active **Operation** inspection plan, its lot must be dec
 
 - Finishing the last operation completes the order and receives the rest of the good pieces into stock.
 - With an active **Final** plan, an inspection lot opens. Quality opens it under **Quality** → **Inspections**, fills in the readings and selects **Accept** or **Reject**.
-- For a certificate, open the work order's **More** menu and select **Download certificate of conformance**.
+- For a certificate, open the work order's **More actions** menu and select **Download certificate of conformance**.
 
 <Warning>
 The final lot doesn't stop shipping by itself. When goods must wait for the result, put their lot on hold until then.
@@ -94,6 +96,8 @@ The final lot doesn't stop shipping by itself. When goods must wait for the resu
 4. Print the **Packing slip** from the **Shipments** tab.
 
 Ship in parts if you need to. The rest stays open and shows as **Partly shipped**. [Ship](/core/manufacturing/sales#ship)
+
+<Screenshot src="guides/make-to-order-order" alt="A partly shipped sales order: the made line shows its linked work order and that order's status, and the stock line shows 60 of 100 shipped" caption="An order with its work order and a partial shipment" />
 
 ## 8. Invoice
 

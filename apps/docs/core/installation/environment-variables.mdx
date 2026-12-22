@@ -59,8 +59,12 @@ Name | Description |
 | `POSTGRES_DB` | The name of the PostgreSQL database. Example: `margaya`.
 | `POSTGRES_USER` | The username for the PostgreSQL database. Example: `margaya`.
 | `POSTGRES_PASSWORD` | The password for the PostgreSQL database. Use a strong value in production.
+| `POSTGRES_HOST` | Optional. The database host used when `DATABASE_URL` is unset. Default: `postgres`, the Compose service name; use `localhost` when you run the API on the host.
+| `POSTGRES_PORT` | Optional. The database port used when `DATABASE_URL` is unset. Default: `5432`.
 | `DATABASE_POOL_MAX` | Optional. Database connections each Margaya instance keeps open. Default: `10`. With several instances, the instance count times this value must stay below the server's `max_connections` (100 by default), with one connection per instance to spare for startup migrations.
 | `DATABASE_STATEMENT_TIMEOUT_MS` | Optional. The longest a single query may run, in milliseconds, before PostgreSQL cancels it. Default: `300000` (5 minutes). `0` leaves the database server's own setting. Startup migrations have no limit.
+
+Without `DATABASE_URL`, Margaya builds the connection string from the `POSTGRES_*` values, but only when `POSTGRES_PASSWORD`, `POSTGRES_HOST` or `POSTGRES_PORT` is set, and it then needs `POSTGRES_PASSWORD`. With none of them set, it connects to `postgresql://localhost:5432/margaya`.
 
 ### Authentication
 
@@ -68,7 +72,8 @@ This section will cover all the variables related to the authentication.
 
 Name | Description |
 --- | --- |
-| `AUTH_SECRET` | Signs sessions and encrypts the SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app, so keep it stable. **Must be at least 32 characters long**. Example: use `openssl rand -base64 32` to generate a secure key in Linux/macOS. If blank, the bundled image generates one once and saves it on the uploads volume, with a startup warning if it can't; the separate API image refuses to start.
+| `AUTH_SECRET` | Signs sessions and encrypts the SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app, so keep it stable. **Must be at least 32 characters long**. Example: use `openssl rand -base64 32` to generate a secure key in Linux/macOS. If blank, the bundled image generates one once and saves it on the uploads volume, with a startup warning if it can't; the separate API image and running from source refuse to start.
+| `API_KEY_RATE_LIMIT_PER_MINUTE` | **Optional.** Requests each API key may make per minute. `0` turns the limit off. Responses to API key requests carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; over the limit the API answers 429 with `Retry-After`. Counted in memory per API instance, so with several instances a key can make up to that many times the limit. Sessions and MCP sign-ins are not limited by it. Default `600`. |
 | `COOKIE_DOMAIN` | **Optional.** Domain attribute for the sign-in cookies, such as `example.com`. Leave it unset for a bundled, same-origin deployment. Set it only when the web app and API run on different subdomains of one site and both must read the session cookie. |
 | `AUTH_COOKIE_HOST_PREFIX` | **Optional.** Set to `true` to name the session cookies `__Host-better-auth.*` instead of `__Secure-better-auth.*`. Browsers accept a `__Host-` cookie only when it is Secure, has no Domain and uses `Path=/`, so no other host on your domain can set or overwrite the sign-in. Works for bundled and separately hosted installs, but only when `MARGAYA_API_URL` is HTTPS and `COOKIE_DOMAIN` is unset; otherwise it is ignored with a startup warning. Turning it on (or off) changes the cookie name, so everyone signs in again once. Margaya Desktop and API keys use bearer tokens and are not affected. Default `false`. |
 | `DEVICE_AUTH_CLIENT_IDS` | **Optional.** Comma-separated list of allowed device authorization client IDs. When unset, Margaya implicitly allows `margaya-cli`, `margaya-mcp` and `margaya-desktop` by default, so no extra configuration is required for the CLI, MCP or the [desktop app](/core/installation/desktop-app). Override only when you need additional trusted clients, and keep the defaults you use in the list, for example `margaya-cli,margaya-mcp,margaya-desktop,my-client`. |
@@ -121,6 +126,16 @@ Name | Description | Default |
 | `WORKSPACE_RESTORE_MAX_MB` | The largest workspace backup, in megabytes, that can be uploaded to [restore a workspace](/core/functional/workspace-backup). At most `4000`, because a backup is a ZIP32 archive; a higher value is capped there. The upload goes to the API, with or without S3. | `2048` |
 
 The built-in store belongs to one machine. With several API instances, use S3-compatible storage or a volume they all share. Setting `S3_ENDPOINT` and `S3_BUCKET` switches new uploads to S3; files already stored are not moved.
+
+### Reading documents
+
+AI reads PDFs and photos of supplier and customer documents in a separate process with its own memory limit, at most two at a time per API instance.
+
+Name | Description | Default |
+--- | --- | --- |
+| `DOCUMENT_READ_TIMEOUT_SECONDS` | How long reading one file may take before it is given up. | `60` |
+
+PDFs are read by [PDFium](https://pdfium.googlesource.com/pdfium/) (Apache-2.0 and BSD), built as WebAssembly by `@embedpdf/pdfium` (MIT).
 
 ### 3D model conversion
 
@@ -214,6 +229,14 @@ textures, and `http:` in `media-src`, so audio and video play from an API served
 over plain HTTP; keep them if you serve the web app behind your own policy. TLS itself is
 handled by your reverse proxy.
 
+The combined Margaya image's policy also names `report-uri /api/csp-report`, so a browser
+that blocks something (a script, a frame, an image) tells the API, which writes one line to
+its log: `CSP enforce: frame-src blocked https://example.com on /dashboard`. The line holds
+the directive, the blocked address's origin and the page's path only, never a query string
+or a code sample. The endpoint needs no sign-in, takes bodies up to 16 KB and at most 30
+reports a minute from each address. Behind your own policy, add the same `report-uri` (or a
+`report-to` group pointing at `/api/csp-report`) to collect reports too.
+
 Name | Description | Default |
 --- | --- | --- |
 | `DISABLE_GUEST_ACCESS` | Disable anonymous/guest sign-in. Guests are also blocked before initial instance setup and when registration, local registration, or the local login form is disabled. | `false` |
@@ -254,6 +277,17 @@ the health checks; a link opened on any other address only downloads the file. T
 setting is ignored, with a warning at startup, when its host is the app's or the API's
 host or falls inside `COOKIE_DOMAIN`.
 
+### Instance settings
+
+Instance admins can change sign-up, sign-in, OAuth, SMTP, workspace creation and public board settings in the app, under **Settings** > **Instance** ([Instance administration](/core/installation/instance-admin)). A variable that is set (not blank) always wins and locks its setting in the panel; OAuth providers and SMTP lock as a group from their client ID or `SMTP_HOST`.
+
+Name | Description | Default |
+--- | --- | --- |
+| `MARGAYA_INSTANCE_NAME` | The name shown on the sign-in screen and on public boards, 1 to 80 characters. | `Margaya` |
+| `DISABLE_WORKSPACE_CREATION` | `true` lets only instance admins create workspaces. Everyone else can still join workspaces they are invited to. | `false` |
+| `DISABLE_PUBLIC_BOARDS` | `true` turns every [public board](/core/functional/publish-a-project-board) off: links answer 404 and publishing answers 409. Publications are kept, so setting it back to `false` brings them back. | `false` |
+| `MARGAYA_LOCK_INSTANCE_SETTINGS` | `true` ignores every value saved in the panel and makes it read-only, so only environment variables and defaults apply. | `false` |
+
 ### Proxies
 
 Name | Description | Default |
@@ -288,6 +322,9 @@ Name | Description | Default |
 | `EMAIL_NOTIFICATION_BATCH_WINDOW_SECONDS` | Seconds email notifications wait so the ones that arrive close together go out as one email per person, grouped by task (at most `86400`). `0` sends each notification email immediately. Only email is delayed; in-app, push, ntfy, Gotify and webhook notifications are immediate, and sign-in, password reset and invitation emails are never batched. See [batching and digests](/core/functional/account-notifications#batched-emails). | `300` |
 | `TRASH_RETENTION_DAYS` | Days a deleted task, page or project stays in the [trash](/core/functional/trash-and-restore), where it can be restored, before an hourly job deletes it permanently. `0` turns the automatic purge off. | `30` |
 | `WORKSPACE_DELETION_GRACE_DAYS` | Days a workspace scheduled for deletion stays read-only, with its API keys and webhooks paused, before an hourly job deletes it for good. Its owner can cancel until then. `0` deletes it at the next run. | `14` |
+| `EXPORT_RETENTION_DAYS` | Days a finished [task export](/core/functional/export-tasks) stays downloadable, from 1 to 30. Export files go to S3 storage when it is configured, otherwise to the database, where one file can be at most 25 MB. | `7` |
+| `WEBHOOK_DELIVERY_RETENTION_DAYS` | Days the [workspace webhook](/core/functional/webhooks) delivery log is kept, from 1 to 90. | `14` |
+| `AUTOMATION_RUN_RETENTION_DAYS` | Days the run history of project [automation rules](/core/functional/automations) is kept. `0` keeps it forever. | `30` |
 | `AUDIT_LOG_RETENTION_DAYS` | Days [audit log](/core/functional/audit-log) entries are kept. `0` keeps them forever. Entries hold client IP addresses, so match your privacy policy. | `365` |
 | `INSTANCE_AUDIT_LOG_RETENTION_DAYS` | Days [instance audit trail](/core/installation/instance-admin) entries are kept. `0` keeps them forever. | `365` |
 | `API_REQUEST_LOG_RETENTION_DAYS` | Days the per-key [API request log](/core/functional/account-security) is kept (at most 365). It stores the time, method, route template, status and duration of each request; never bodies, query strings, headers or IP addresses. | `14` |
@@ -525,8 +562,23 @@ Name | Description | Default |
 
 ## Authentication CAPTCHA
 
-When `TURNSTILE_SECRET_KEY` is configured on the API, deploy the matching `VITE_TURNSTILE_SITE_KEY` with the web app. The API validates the token at password signup, social/OIDC initiation, guest sign-in, OTP sending (including resend), and magic-link initiation. Tokens are single-use; clients must obtain a fresh token for each attempt. OAuth callbacks and OTP redemption validate their own state/code and do not redeem the CAPTCHA token again.
+When `TURNSTILE_SECRET_KEY` is configured on the API, set the matching site key as `MARGAYA_TURNSTILE_SITE_KEY` on the web container (or the bundled Margaya container); the container fills it into the app when it starts. When you run the web app from source with `pnpm dev`, set `VITE_TURNSTILE_SITE_KEY` in `apps/web/.env` instead. The API validates the token at password signup, social/OIDC/SSO initiation, guest sign-in, OTP sending (including resend), magic-link initiation and password reset requests. Tokens are single-use; clients must obtain a fresh token for each attempt. OAuth callbacks and OTP redemption validate their own state/code and do not redeem the CAPTCHA token again.
 
 The widget uses the action `auth`. The API requires that action and the exact frontend hostname from `MARGAYA_CLIENT_URL`, and rejects verification failures, redirects and timeouts. Update the API and web app together when adopting this check. Custom clients must include the token in the `x-turnstile-token` header. Automatic OIDC redirection pauses at the sign-in page when a CAPTCHA widget is configured so the user can complete it.
 
 No secret configured means CAPTCHA is disabled, as on self-hosted instances that opt out. This does not bypass registration or guest-access restrictions.
+
+`MARGAYA_CLOUD=true` adds protections meant only for hosted instances where strangers can sign up: sign-up with a disposable email address is refused, guest accounts can't send workspace invitations, and each address may send at most 5 invitations a minute. Leave it unset (`false`) on a self-hosted server.
+
+## Error tracking
+
+Margaya can report errors to Sentry. Nothing is reported until a DSN is set.
+
+Name | Description | Default |
+--- | --- | --- |
+| `SENTRY_DSN` | The DSN for API errors. Unset, the Sentry SDK never starts. | |
+| `SENTRY_ENVIRONMENT` | The environment tag on API events. | `NODE_ENV` |
+| `SENTRY_TRACES_SAMPLE_RATE` | The share of API requests traced for performance, from `0` to `1`. | `0` (off) |
+| `SENTRY_PROFILES_SAMPLE_RATE` | The share of traced requests that are also profiled, from `0` to `1`. | `0` (off) |
+| `SENTRY_RELEASE` | The release name events are tied to, such as a git commit, so they match the source maps. | The version in `package.json` |
+| `MARGAYA_SENTRY_DSN` | The DSN for browser errors. Set it on the web container (or the bundled Margaya container); `VITE_SENTRY_DSN` in `apps/web/.env` for `pnpm dev`. Unset, browsers never download the Sentry SDK. | |

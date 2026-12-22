@@ -9,7 +9,7 @@ Password, email verification and your signed-in devices live under **Settings ->
 
 When your server can send email and password sign-in is on, the sign-in screen shows **Forgot password?** next to the password field.
 
-1. Select **Forgot password?** and enter your account email.
+1. Select **Forgot password?**, enter your account email and select **Send reset link**.
 2. Open the email titled **Reset your Margaya password** and select **Reset password**.
 3. Enter a new password twice and select **Set new password**.
 4. Sign in with the new password.
@@ -52,8 +52,9 @@ Passwords can be up to 128 characters long, and every character counts. The serv
 You need email configured on the server. Guest accounts can't change their address.
 
 1. Go to **Settings -> Account -> Profile** and select **Change email** under your email address.
-2. Enter the new address and select **Send code**.
-3. Enter the 6-digit code sent to the **new** address (it expires after 5 minutes) and select **Change email**.
+2. Enter the **New email address** and select **Send code**. To check it's you asking, a code goes to your **current** address first.
+3. Enter that code in **Code from your current email** and select **Send code** again. A second code now goes to the **new** address.
+4. Enter the code from the new address in **Verification code** and select **Change email**. Each code has 6 digits and expires after 5 minutes.
 
 Your email changes only once the code is entered. Afterwards:
 
@@ -102,7 +103,7 @@ Select **Disconnect** on an app you no longer use or don't recognize. It loses a
 
 ## Two-factor authentication
 
-If you sign in with a password, you can ask for a second step: a 6-digit code from an authenticator app (any app that supports TOTP, such as 1Password, Bitwarden, Google Authenticator or Authy).
+If you sign in with a password, you can ask for a second step: a 6-digit code from an authenticator app (any app or password manager that supports TOTP codes).
 
 1. Go to **Settings -> Account -> Security** and select **Turn on** under **Two-factor authentication**.
 2. Confirm your password.
@@ -156,7 +157,7 @@ Create keys under **Settings -> Account -> API keys** with **Create API key**, t
 
 - **Full access**: everything you can do, in every workspace you belong to. Keys made before scoping work this way.
 - **Read-only**: it can read, and every request that would change something is refused (403).
-- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI, wallboards, assets and locations, locked tasks, and the Quality: NCRs, Quality: gauges, Maintenance and Maintenance: work centers areas of the [Quality](/core/manufacturing/quality) and [Maintenance](/core/manufacturing/maintenance) apps, Stock for [Inventory](/core/manufacturing/inventory), Work orders and Work instructions for [Production](/core/manufacturing/production), Lots for [Lots](/core/manufacturing/lots), Customers for [customers](/core/manufacturing/customers), Sales quotes, Sales orders and Invoices for [Sales](/core/manufacturing/sales), and Service jobs, Customer units, Returns and Service contracts for [Service](/core/manufacturing/service), and Planning, Controlled documents, Risks, Inspection plans, Configurator, Printing, Training, Tools and Suggestions). Areas you leave at **None** are refused. **Wallboards** is write-only: it lets a script send [wallboard](/core/functional/wallboards#send-values-from-a-script) tile values. **Locked tasks** is write-only too: it lets the key [reopen locked tasks](/core/functional/approvals#reopen-a-locked-task), when its owner may. **Machines** is read-only: it lets the key see what each [machine](/core/manufacturing/maintenance#machines) does now and did, for example for the MCP tools `list_machines` and `get_machine_state`. Adding machines and replacing their keys stays in the app. Costs, rates, expenses, sales prices, pricing rules, budgets and supplier bills are never offered: only a **Full access** key reaches them. With a read-only or custom key, sales quotes, sales orders and invoices come without prices; purchase orders show theirs only to a custom key that may write them.
+- **Custom**: pick **Read** or **Write** for each area (projects, tasks, labels, cycles, modules, views, intake, pages, whiteboards, analytics, workspace, audit log, AI, wallboards, assets and locations, locked tasks, and the Quality: NCRs, Quality: gauges, Maintenance and Maintenance: work centers areas of the [Quality](/core/manufacturing/quality) and [Maintenance](/core/manufacturing/maintenance) apps, Items, Change requests and Items: make methods for [Items](/core/manufacturing/items), Stock for [Inventory](/core/manufacturing/inventory), Suppliers, Purchase orders and Requests for quote for [Purchasing](/core/manufacturing/purchasing), Work orders and Work instructions for [Production](/core/manufacturing/production), Lots for [Lots](/core/manufacturing/lots), Customers for [customers](/core/manufacturing/customers), Sales quotes, Sales orders and Invoices for [Sales](/core/manufacturing/sales), Service jobs, Customer units, Returns and Service contracts for [Service](/core/manufacturing/service), People, Skills, Attendance and Schedule for [People](/core/manufacturing/people), and Machines, Planning, Controlled documents, Risks, Inspection plans, Configurator, Printing, Training, Tools and Suggestions). Areas you leave at **None** are refused. **Wallboards** is write-only: it lets a script send [wallboard](/core/functional/wallboards#send-values-from-a-script) tile values. **Locked tasks** is write-only too: it lets the key [reopen locked tasks](/core/functional/approvals#reopen-a-locked-task), when its owner may. **Machines** is read-only: it lets the key see what each [machine](/core/manufacturing/maintenance#machines) does now and did, for example for the MCP tools `list_machines` and `get_machine_state`. Adding machines and replacing their keys stays in the app. Costs, rates, expenses, sales prices, pricing rules, budgets and supplier bills are never offered: only a **Full access** key reaches them. With a read-only or custom key, sales quotes, sales orders and invoices come without prices; purchase orders show theirs only to a custom key that may write them.
 
 <Screenshot src="account/api-key-create" alt="The Create API key dialog with a name, the expiration, Custom access with None, Read or Write for each area from Projects to AI, and the Limit to specific projects option" caption="A custom key gets only the areas you choose." />
 
@@ -166,7 +167,7 @@ The key itself is shown once, right after you create it. It starts with `mgy_` a
 
 <Screenshot src="account/api-keys" alt="The API keys list with a read-only key Weekly report and a custom key CI pipeline limited to Website relaunch, each shown by its first ten characters starting with mgy_" caption="Your API keys and what each one may do." />
 
-The activity icon on a key opens its **request log**: the time, method, route (such as `/api/task/:id`), status and duration of recent requests. Request contents are never stored. Entries are kept 14 days by default.
+The activity icon on a key opens its request log, **Requests: …** with the key's name: the time, method, route (such as `/api/task/:id`), status and duration of recent requests. Request contents are never stored. Entries are kept 14 days by default.
 
 <Screenshot src="account/api-key-requests" alt="The request log of the Weekly report key with the time, method and route, status and duration of each request" caption="The request log shows what a key did, never the request contents." />
 

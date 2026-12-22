@@ -17,7 +17,7 @@ Ask opens as a chat window in the bottom-right corner. The page behind it stays 
 
 **Open full page** in the chat header opens the same conversation as a page of its own, with your history down the left side. Select the **×** in its header to go back to the page you opened it from, or to the workspace home. **Open full page** and **Expand** are hidden on phones, where the chat already fills the screen.
 
-The header shows the model your next question goes to, from the current AI settings, and whether it runs on a **local** model or in the **cloud**, for example `nemotron-3-ultra:cloud · Local`. After an admin changes the model or where private data goes, the header follows within a minute. While an answer is on its way, the chat window stays still: only the border of the question box gently pulses and the **Thinking…** label shimmers. Both stay still if your system asks for reduced motion.
+The header shows the model your next question goes to, from the current AI settings, and where it runs, **Local model** or **Cloud provider**, for example `nemotron-3-ultra:cloud · Local model`. After an admin changes the model or where private data goes, the header follows within a minute. While an answer is on its way, the chat window stays still: only the border of the question box gently pulses and the **Thinking…** label shimmers. Both stay still if your system asks for reduced motion.
 
 The **⋯** menu in the header renames or pins the conversation, exports it as a Markdown file, saves it as a page in a project you pick, or deletes it.
 
@@ -165,7 +165,7 @@ Use the thumbs up or down under an answer; a thumbs down asks for an optional sh
 
 ## Speak your question
 
-Select the microphone to dictate, and select it again to stop. While it records, a strip above the box shows **Listening…** with the time and a level meter, and **Discard** or **Stop**; then **Transcribing…** until the text appears. Depending on the server, the browser's own speech recognition is used (in your Margaya language), or the recording is sent to the server's speech-to-text endpoint and only the text comes back. The microphone is hidden when neither is available. You can edit the text before sending; dictation never sends by itself, and recordings are never stored.
+Select the microphone to dictate, and select it again to stop. While it records, a strip in the question box shows **Listening…** with the time and a level meter, and **Discard** or **Stop**; then **Transcribing…** until the text appears. Depending on the server, the browser's own speech recognition is used (in your Margaya language), or the recording is sent to the server's speech-to-text endpoint and only the text comes back. The microphone is hidden when neither is available. You can edit the text before sending; dictation never sends by itself, and recordings are never stored.
 
 ## Voice mode
 
@@ -175,7 +175,7 @@ Select **Voice mode** (the sound-wave button next to the microphone) to talk wit
 2. Your words are sent as your message, exactly as if you had typed them, so you can see what was heard.
 3. The answer appears as usual and is read aloud in your browser's voice. Citations, tables and code are left out of what is spoken; a chart is announced as being on screen, and a long answer stops after a few sentences.
 
-The strip above the box shows each step: **Listening…**, **Transcribing…**, **Working on it…**, **Speaking…** (with **Skip**). **End** stops voice mode at any time. Two switches in the strip are remembered in this browser:
+The strip in the question box shows each step: **Listening…**, **Transcribing…**, **Working on it…**, **Speaking…** (with **Skip**). **End** stops voice mode at any time. Two switches in the strip are remembered in this browser:
 
 - **Read answers aloud**: off shows answers without speaking them.
 - **Keep listening after each answer**: on, voice mode listens again for a follow-up after every answer, until you select **End** or stay silent.
@@ -184,7 +184,7 @@ Voice mode never listens while it speaks. Your browser's echo cancellation keeps
 
 In Build mode, voice mode reads the proposed changes and asks you to say **confirm** or **cancel** (or select the same buttons). Anything else you say is taken as a new request, and the proposal stays on screen. Deleting a task always needs a click on its card. See [Build mode](/core/functional/build-mode#build-by-voice).
 
-Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with **Local only** on, recordings never go to a cloud speech service. Spoken answers use the voices built into your browser and never leave your device.
+Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with the server's **Local-only mode** or the workspace's **Local model only** on, recordings never go to a cloud speech service. Spoken answers use the voices built into your browser and never leave your device.
 
 ## History
 
@@ -203,7 +203,7 @@ A workspace admin can turn on **Keep chat history on the server** instead. Your 
 
 ## Use Ask from the API
 
-`POST /api/ai/ask` takes `workspaceId` and `question`, plus optional `projectId`, `history` (earlier questions and answers of the conversation), `locale`, `context` (up to 10 `{kind, id}` items, where `kind` is `task`, `page`, `project`, `cycle`, `module`, `user` or `agent`), `webSearch`, `attachments` (up to 3 `{name, mediaType, data}` with base64 `data`) and `skillId`. It streams Server-Sent Events: `meta` carries `sources` and the `model`, `reasoning` events show that the model is thinking (with text only when the server shows reasoning), `delta` the answer text, and `done` the `citations` the answer uses, `noResults`, `followUps` (at most two suggested questions, often none) and `reasoningMs` (how long the model thought, or `null`). Send `Accept: application/json` (or `?stream=false`) to get one JSON body instead. If the model fails or writes nothing, the stream ends with an `error` event (`AI_PROVIDER_ERROR`), and the JSON form answers `502` with that code, never an empty `text`.
+`POST /api/ai/ask` takes `workspaceId` and `question`, plus optional `projectId`, `history` (earlier questions and answers of the conversation), `locale`, `context` (up to 10 `{kind, id}` items, where `kind` is `task`, `page`, `project`, `cycle`, `module`, `user`, `agent` or `record`; a `record` also needs its `recordType`, such as `work_order`), `webSearch`, `attachments` (up to 3 `{name, mediaType, data}` with base64 `data`) and `skillId`. It streams Server-Sent Events: `meta` carries `sources` and the `model`, `reasoning` events show that the model is thinking (with text only when the server shows reasoning), `delta` the answer text, and `done` the `citations` the answer uses, `noResults`, `followUps` (at most two suggested questions, often none) and `reasoningMs` (how long the model thought, or `null`). Send `Accept: application/json` (or `?stream=false`) to get one JSON body instead. If the model fails or writes nothing, the stream ends with an `error` event (`AI_PROVIDER_ERROR`), and the JSON form answers `502` with that code, never an empty `text`.
 
 Citation tokens look like `[T:WEB-12]` for a task, `[P:Release plan]` for a page, `[B:Launch map]` for a whiteboard, `[C:WEB-12/ab12cd]` for a comment, `[W:1]` for a web result and `[D:1]` for a section of Margaya's documentation (a `web` source whose `url` points to the docs site). Each token matches the `ref` of one entry in `sources`, which also gives its `url`.
 

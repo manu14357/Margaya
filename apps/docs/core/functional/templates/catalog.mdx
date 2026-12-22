@@ -333,7 +333,7 @@ Learn first, then build what's proven.
 - **Views:** Discovery board (board), Idea inbox (list), By evidence (list), Where ideas come from (list)
 - **Fields:** Evidence, Source, Target outcome
 - **Labels:** Customer request, Experiment
-- **Pages:** Discovery brief
+- **Pages:** Discovery brief; page template Customer interview notes
 - **Whiteboards:** Problem mapping, Flow sketches
 - **Features on:** Views, Pages, Whiteboards, Intake
 - **Also:** a request form (switched off), 2 automation rules, 2 task templates, 9 example tasks, suggested key `DISC`
@@ -524,7 +524,7 @@ Write, approve and publish policies, and never miss a yearly review.
 - **Views:** Policy register (spreadsheet), Reviews due soon (list), Review calendar (calendar)
 - **Fields:** Policy owner, Version, Acknowledgement needed
 - **Labels:** People, Security, Finance, Operations
-- **Pages:** How we manage policies
+- **Pages:** How we manage policies; page template Policy template
 - **Features on:** Views, Pages
 - **Also:** 2 automation rules, 2 task templates, 7 example tasks, suggested key `POL`
 
@@ -699,7 +699,7 @@ A **Customer 8D** gets a one-day containment deadline. Moving a case to **Preven
 
 Report, contain and decide what to do with parts that don't meet the requirement.
 
-- **Statuses:** Reported, Contained, Material review, Disposition in progress, Closed, Void
+- **Statuses:** Reported, Contained, Material review, Disposition in progress, Closed (locks tasks), Void
 - **Views:** Nonconformance board (board), Material review queue (list), Defects by type (spreadsheet), Held stock (spreadsheet)
 - **Fields:** Part and lot, Defect type, Severity, Disposition, Quantity held
 - **Labels:** Incoming, Customer return, Repeat, Safety
@@ -708,7 +708,7 @@ Report, contain and decide what to do with parts that don't meet the requirement
 - **Features on:** Views, Pages, Intake
 - **Also:** a request form (switched off), 5 automation rules, 2 task templates, 5 example tasks, suggested key `NCR`
 
-A **Critical** report becomes urgent, due the next day, with a sub-task to quarantine all suspect stock. A **Use as is** or **Repair** disposition adds a sub-task to record the engineering approval, **Return to supplier** adds one to ask the supplier for a corrective action, and the **Repeat** label asks you to open a case in your corrective actions project.
+A **Critical** report becomes urgent, due the next day, with a sub-task to quarantine all suspect stock. A **Use as is** or **Repair** disposition adds a sub-task to record the engineering approval, **Return to supplier** adds one to ask the supplier for a corrective action, and the **Repeat** label asks you to open a case in your corrective actions project. **Closed** [locks its tasks](/core/functional/approvals#lock-closed-tasks), so closed reports are read-only.
 
 ### Engineering changes
 
@@ -972,7 +972,7 @@ Open a new warehouse or move to a new building, planned back from the go-live da
 - **Pages:** Launch charter, Communication plan, Contingency plan
 - **Repeating tasks:** Weekly launch steering meeting (until go-live), Daily ramp-up check (every working day for four weeks after go-live)
 - **Features on:** Modules, Views, Pages
-- **Also:** 4 automation rules, 3 task templates (**Move weekend runbook**, **Day-one readiness** and **Permit or approval**), 20 example tasks, suggested key `SITE`
+- **Also:** 4 automation rules, 3 task templates (**Move weekend runbook**, **Day-one readiness** and **Permit or approval**), 18 example tasks, suggested key `SITE`
 
 A permit set to **Rejected** becomes urgent, gets a comment and tells the lead, and ticking **Go-live critical** raises a task to high priority. In the example tasks, the go/no-go decision finishes before the move weekend, which finishes before go-live. Stock, orders and location records stay in your warehouse system.
 

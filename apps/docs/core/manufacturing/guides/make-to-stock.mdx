@@ -35,7 +35,7 @@ Planning is only as good as what it reads. Check these first:
     | You decide by hand | **Manual (no suggestions)** |
 
 3. Set the **Safety stock**, and a **Minimum order** or **Order multiple** if you have one.
-4. On the Planning **Settings** tab, set the **Horizon** to look past your longest total lead time. Set the **Time fence** to the days you don't want to change any more.
+4. On the Planning **Settings** tab, set the **Horizon (weeks)** to look past your longest total lead time. Set the **Time fence (days)** to the days you don't want to change any more.
 
 ## 2. Enter what you expect to sell
 
@@ -49,6 +49,8 @@ On **Expected demand**, type a quantity per item and week, or select **Import CS
 
 Select **Run planning**, or turn on **Run every night** in the settings. Then open **Grids** and turn on **Needs attention**. Red is short, amber is below safety stock. Select a cell to see where its numbers come from.
 
+<Screenshot src="guides/make-to-stock-grids" alt="The Grids tab with Needs attention on: a guide roller week by week, with what is needed, coming and planned, and the first two weeks short in red" caption="A short week on the grid" />
+
 ## 4. Work through the worklist
 
 **Who:** the planner.
@@ -61,9 +63,11 @@ Select **Run planning**, or turn on **Run every night** in the settings. Then op
 | **Defer** | An open order comes too early | **Apply**, or move the date on the order |
 | **Cancel** | Nothing needs the order any more | Cancel it on the order itself |
 
+<Screenshot src="guides/make-to-stock-worklist" alt="The planning worklist with Order lines for bought parts and their supplier, and an Expedite line that brings a work order forward, each with the reason, the dates and the Create order or Apply button" caption="The worklist after a run" />
+
 - Tick several lines to handle them at once.
 - Select **Dismiss** for a line you don't agree with. It stays away until you select **Reopen**.
-- To keep a planned order as it is through the next runs, select **Firm it** on the **Planned orders** tab.
+- To keep a planned order as it is through the next runs, select its lock, **Firm it: runs keep it**, on the **Planned orders** tab.
 
 <Tip>
 One run already plans the parts too, level by level. Create the orders for the finished goods and for their parts from the same worklist.
@@ -103,6 +107,6 @@ Small plants often do well with less:
 
 **It suggests to buy an item we make.** The item's supply is set to **Buy**. Change it to **Make** on the item.
 
-**It suggests to make what I already have an order for.** An order someone wrote by hand counts only once it is released, and a purchase order once it is released or waiting for approval. Drafts that came from a planned order count at once.
+**It suggests to make what I already have an order for.** Every open order counts, drafts too, also those written by hand or made from **Make or buy**. Check that the order is for the same site, and select the week on **Grids** to see what is coming; drafts are marked **Draft**.
 
 **It wants to make parts we have.** The stock is on hold, expired, waiting for inspection, or in a location that doesn't count as available.

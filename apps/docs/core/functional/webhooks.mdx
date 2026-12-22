@@ -11,7 +11,7 @@ Workspace webhooks cover a whole workspace and are managed by workspace admins. 
 
 ## Create a webhook
 
-1. Open **Settings** > **Workspace** > **Webhooks**. You need the **manage settings** permission (workspace **Admins** and **Owners**).
+1. Open **Settings** > **Workspace** > **Webhooks**. You need the **Manage settings** permission (the built-in **Admin** and **Owner** roles have it).
 2. Select **Create webhook**.
 3. Optionally give it a **Name**, shown in the list instead of the URL. Enter the **Endpoint URL**. It must be `http` or `https`, carry no username or password, resolve to a public address and not point at this Margaya instance.
 4. Keep **All events**, or select **Choose events** to pick whole families (for example **Tasks**) or single events.
@@ -120,7 +120,7 @@ function verify(secret, timestamp, rawBody, header) {
 
 **Rotate secret**, on the webhook's **Settings** tab, creates a new secret, shown once. Choose how long the previous secret stays valid (up to 72 hours, 24 by default): meanwhile every request carries both signatures, the new one first, so you can deploy the new secret without dropping events.
 
-Secrets are stored encrypted with a key derived from the instance's `AUTH_SECRET`. If an administrator changes `AUTH_SECRET`, the webhook shows that its secret can't be read and deliveries fail with "Signing secret unavailable" until you rotate it.
+Secrets are stored encrypted with a key derived from the instance's `AUTH_SECRET`. If an administrator changes `AUTH_SECRET`, the webhook shows that its secret can't be read and deliveries fail with **Secret unavailable** until you rotate it.
 
 ## Retries, ordering and auto-disable
 
@@ -134,7 +134,7 @@ Secrets are stored encrypted with a key derived from the instance's `AUTH_SECRET
 
 A webhook opens on its **Deliveries** tab, which lists recent deliveries with their status, event, summary, response, attempts and age. Filter it by status or event.
 
-<Screenshot src="data/webhook-deliveries" alt="The Deliveries tab of the Release notifier webhook with task.created deliveries queued for retry after timeouts and a failed webhook.ping test" caption="The delivery log: retries show as Queued with their attempt count." />
+<Screenshot src="data/webhook-deliveries" alt="The Deliveries tab of the Release notifier webhook with status and event filters and a failed webhook.ping test that timed out" caption="The delivery log. A delivery waiting for a retry shows as Queued with its attempt count." />
 
 Open a delivery to see the request headers (with the signature masked), the body, every attempt and the first 2 KB of the last response.
 
@@ -142,14 +142,16 @@ Open a delivery to see the request headers (with the signature masked), the body
 
 The **Settings** tab changes the name, URL and events, has an **Active** switch that pauses or enables deliveries straight away (like **Pause** in the **…** menu), and holds the signing secret card.
 
-<Screenshot src="data/webhook-settings" alt="The Settings tab of a webhook with its endpoint fields, events, the Active switch and the Signing secret card with Rotate secret" caption="Edit the endpoint or rotate its secret on the Settings tab." /> **Redeliver** sends a finished delivery again as a new delivery. The log is kept for 14 days (`WEBHOOK_DELIVERY_RETENTION_DAYS` on self-hosted instances, 1 to 90).
+<Screenshot src="data/webhook-settings" alt="The Settings tab of a webhook with its endpoint fields, events, the Active switch and the Signing secret card with Rotate secret" caption="Edit the endpoint or rotate its secret on the Settings tab." />
+
+**Redeliver**, in a delivery's details, sends a finished delivery again as a new delivery. The log is kept for 14 days (`WEBHOOK_DELIVERY_RETENTION_DAYS` on self-hosted instances, 1 to 90).
 
 ## Limits and network rules
 
 - At most **20** webhooks per workspace, and one per URL.
 - Endpoints that resolve to private, loopback or link-local addresses are refused, when the webhook is saved and again before every attempt. Self-hosted instances that must reach internal receivers can set `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`.
-- Endpoints use port 80 or 443. An endpoint on another port is refused when it is saved, and a webhook saved earlier with one fails its deliveries with **Destination not allowed**. Instance admins can allow more ports with `MARGAYA_OUTBOUND_ALLOWED_PORTS` (for example `8443`).
+- Endpoints use port 80 or 443. An endpoint on another port is refused when it is saved, and a webhook saved earlier with one fails its deliveries with **Blocked destination**. Instance admins can allow more ports with `MARGAYA_OUTBOUND_ALLOWED_PORTS` (for example `8443`).
 
 ## Use the API
 
-Everything on the settings page is available with an API key whose role has **manage settings**: `GET/POST /api/webhook`, `PATCH/DELETE /api/webhook/{id}`, `POST /api/webhook/{id}/rotate-secret`, `POST /api/webhook/{id}/test` and the delivery routes under `/api/webhook/{id}/deliveries`. See the **Webhooks** section of the API reference.
+Everything on the settings page is available with an API key whose role has **Manage settings**: `GET/POST /api/webhook`, `PATCH/DELETE /api/webhook/{id}`, `POST /api/webhook/{id}/rotate-secret`, `POST /api/webhook/{id}/test` and the delivery routes under `/api/webhook/{id}/deliveries`. See the **Webhooks** section of the API reference.

@@ -20,7 +20,7 @@ Margaya ships a [Coolify-optimized Docker Compose file](https://github.com/manu1
    - `AUTH_SECRET` (auto-generated 64-character hex, editable).
    - PostgreSQL password (auto-generated, shared with both services).
    - **Do not set `MARGAYA_API_URL`** to `localhost` or an internal address. Leave it unset — the container derives it from `MARGAYA_CLIENT_URL` (`https://margaya.example.com/api`). The browser must reach the API over the same public domain, not a host-internal URL.
-   - `MARGAYA_IMAGE_TAG` (optional): the Margaya image version to deploy. It defaults to `latest`; set it to a release tag such as `2.20.0` to hold the deployment on a known version.
+   - `MARGAYA_IMAGE_TAG` (optional): the Margaya image version to deploy. It defaults to `latest`; set it to a release tag such as `1.5.0` to hold the deployment on a known version.
 6. **Deploy**.
 
 ## What the Compose File Sets Up

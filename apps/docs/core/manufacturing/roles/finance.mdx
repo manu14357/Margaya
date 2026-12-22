@@ -13,13 +13,15 @@ You bill what left, pay only for what arrived, and know what the stock and the w
 4. **Enter supplier bills.** In **Purchasing** → **Bills**, select **New bill**, then **Match**.
 5. **Approve.** Approve the bills others entered. You can't approve your own.
 
+<Screenshot src="roles/finance-owed" alt="The Invoices tab of Sales with what customers owe at the top, three open invoices and one overdue, and the invoices below with one overdue since an earlier date" caption="What customers owe" />
+
 ## At the end of the month
 
 1. In **Purchasing** → **Bills** → **Tie-out**, check the **Open receipts**: goods you have and nobody billed yet. Check the **Bills ahead** too.
 2. In **Costing** → **Price variance**, look at what cost more than expected.
 3. In **Costing** → **Valuation**, export what the stock is worth on the last day.
 4. In **Production** → **Dashboard**, look at **Work in progress**, and ask for finished orders to be closed.
-5. In **Costing** → **Exports**, export the costs and turn on **Lock exported costs**, so the month can't change any more.
+5. In **Costing** → **Exports**, export the costs. Ask an admin to export with **Lock exported costs** turned on, so the month can't change any more: only someone who may change workspace settings sees that box.
 
 ## Your pages
 
@@ -27,7 +29,7 @@ You bill what left, pay only for what arrived, and know what the stock and the w
 | --- | --- |
 | **Sales** → **Invoices** | Bill customers and follow payment |
 | **Purchasing** → **Bills** | Match, approve and mark bills as paid |
-| **Costing** → **Projects**, **Expenses**, **Rates** | Budgets, expenses and hourly rates |
+| **Costing** → **Projects**, **Expenses**, **Rates** | Budgets, expenses and hourly rates (**Rates** only with **View cost rates**) |
 | **Costing** → **Valuation**, **Price variance**, **Exports** | What stock is worth, price differences, files for your books |
 | A work order's **Costs** tab | What an order was meant to cost and what it did |
 
@@ -53,11 +55,11 @@ Give the role to at least two people, because nobody approves a bill they entere
 
 **The customer paid only a part.** Margaya knows paid and not paid, not parts. Leave it open until all the money is in, and add a note in your books.
 
-**How do I give money back?** Make an invoice with a line below zero. For returned goods, **Make credit note** on the return does it for you.
+**How do I give money back?** Make an invoice with a line below zero. For returned goods, **Make credit note** on the customer return does it for you. That also needs **Edit returns**, which the template doesn't include.
 
 **The bill is higher than the order.** The bill shows **Mismatch**. Ask the buyer. If it is right, **Approve anyway** with a reason.
 
-**Why has an order no labour cost?** The work center has no rate, or an exchange rate is missing. Set it, then select **Add the missing costs** on the order.
+**Why has an order no labour cost?** The work center has no rate, or an exchange rate is missing. Someone with **Manage cost rates** sets it, then someone with **Edit work orders** selects **Add the missing costs** on the order.
 
 **Which cost does stock have?** The workspace uses **Average cost** or **First in, first out**. It is one setting for all items. [What the stock is worth](/core/manufacturing/costing#what-the-stock-is-worth)
 

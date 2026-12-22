@@ -78,7 +78,7 @@ To scrape through the public address instead, set `MARGAYA_METRICS_TOKEN` and us
 | `margaya_job_runs_total` | counter | `job`, `outcome`: `ok`, `degraded`, `failed` |
 | `margaya_job_duration_seconds` | histogram | `job` |
 | `margaya_job_last_success_timestamp_seconds` | gauge | `job` |
-| `margaya_queue_backlog` | gauge | `queue`: `email`, `webhook_pending`, `webhook_failed_24h` |
+| `margaya_queue_backlog` | gauge | `queue`: `email`, `webhook_pending`, `webhook_failed_24h`, `geometry` |
 | `margaya_failures_total` | counter | `source`: `job`, `ai` |
 | `margaya_ai_calls_total` | counter | `feature`, `provider`, `status` |
 | `margaya_ai_tokens_total` | counter | `provider`, `kind`: `input`, `output`, `cache_read`, `cache_write` |
@@ -141,4 +141,4 @@ It logs the route template, never the path, query string, headers or body, so to
 
 ## Error reporting
 
-Sentry error reporting and job check-ins are separate and also opt-in. See [Environment variables](/core/installation/environment-variables).
+Sentry error reporting and job check-ins are separate and also opt-in. See [Error tracking](/core/installation/environment-variables#error-tracking).

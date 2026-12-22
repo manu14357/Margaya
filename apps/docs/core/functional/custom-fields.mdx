@@ -31,7 +31,7 @@ Adding a field needs **project:update**, which Admins and Owners have by default
 | **Date and time** | A day and a time of day |
 | **Formula** | A value Margaya calculates from other fields or the task's dates |
 
-A required field must have a default value. Person and formula fields have no default, so they can't be required.
+A required field must have a default value. A new task takes that default if you don't choose a value, and the value can't be cleared later. In the **New task** dialog, every field with a default starts filled in with it. Person and formula fields have no default, so they can't be required.
 
 ## Multi-select, person, link and date-time fields
 
@@ -40,7 +40,7 @@ A required field must have a default value. Person and formula fields have no de
 - **Link** opens in a new tab. Only `http://` and `https://` addresses are accepted, so a link can never run a script.
 - **Date and time** is shown in your own time zone, and stored as one moment, so everyone sees the same moment in their own time.
 
-<Screenshot src="tasks/custom-field-new-types" alt="The Custom fields section of a Hiring task: Skills set to Figma and Research, Interviewers set to Priya Raman and Sofia Duarte, a Portfolio link with an open button, Final interview on Dec 9 at 2:30 PM, and Interview hours showing 3 marked Calculated" caption="Multi-select, person, link, date-and-time and formula values on a task." />
+<Screenshot src="tasks/custom-field-new-types" alt="The Custom fields section of a Hiring task: Skills set to two options, Interviewers set to Priya Raman and Sofia Duarte, a Portfolio link with an open button, Final interview on Dec 9 at 2:30 PM, and Interview hours showing 3 marked Calculated" caption="Multi-select, person, link, date-and-time and formula values on a task." />
 
 ## Formula fields
 
@@ -50,13 +50,13 @@ A formula field fills itself in. Nobody types its value: Margaya calculates it f
 - **Days between dates:** the days from one date to another, in calendar or business days, for example how long a request waited.
 - **Calculation:** number fields and numbers with `+`, `-`, `*`, `/` and parentheses, such as `[Quantity] * [Unit cost] + 10`. Put field names in square brackets.
 
-Business days follow the workspace's working days and holidays in **Workspace settings**, and task dates are read in the workspace's time zone. Changing either recalculates the formulas that use them.
+Business days follow the workspace's [working days and holidays](/core/functional/personalize-your-workspace#working-days-and-holidays) under **Settings** → **Workspace** → **General**, and task dates are read in the workspace's time zone. Changing either recalculates the formulas that use them.
 
 <Screenshot src="tasks/custom-field-formula" alt="The Custom fields list with a formula field Interview hours reading [Interview rounds] * 1.5, and below it a new formula Offer deadline with Date plus days selected: Target start plus 10 Calendar days" caption="Build a formula below the new field's row: pick the kind, then its inputs." />
 
 A formula is left empty when a value it needs is empty, or when it would divide by zero. A formula can't use another formula field, and a field that a formula uses can't be deleted until the formula stops using it. Formula values can be filtered, grouped, sorted, exported and charted like any other value, but never typed in.
 
-<Note>Formulas count days; they don't know the rules of your contracts. A deadline you calculate is the date you set it up to give, so check it against the terms that apply to you.</Note> A new task takes that default if you don't choose a value, and the value can't be cleared later. In the **New task** dialog, every field with a default starts filled in with it.
+<Note>Formulas count days; they don't know the rules of your contracts. A deadline you calculate is the date you set it up to give, so check it against the terms that apply to you.</Note>
 
 ## Edit a field
 
@@ -97,7 +97,7 @@ In a project's task lists:
 - **Display** > **Group by** and **Sub-group by** list each field except links and date-times in the **List** and **Board** layouts. A task with several options or people appears in the group of each one. Tasks with no value go in a **No value** group at the end. Cards can't be dragged between these groups, so change the value on the task instead.
 - **Display** > **Order by** lists each field. Numbers and number formulas sort by value, dropdowns and multi-selects follow the order of their options with removed options after them, person fields sort by the first person's name, and text, links, dates and date-times sort alphabetically and by date.
 
-<Screenshot src="tasks/custom-field-group" alt="A list of the Hiring project's tasks grouped by Seniority, with Junior, Mid-level, Senior and Lead groups in the order of the field's options and a No value group last" caption="Group a list by a dropdown, with tasks without a value last." />
+<Screenshot src="tasks/custom-field-group" alt="The Hiring project's saved view By seniority, a list of tasks grouped by Seniority, with Junior, Mid-level, Senior and Lead groups in the order of the field's options and a No value group last" caption="Group a list by a dropdown, with tasks without a value last." />
 
 ## Show a field on Calendar and Gantt
 

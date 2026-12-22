@@ -56,6 +56,8 @@ On the item's **Stock** tab, **Shelf life** says where the expiry date of new st
 
 The expiry date is the last good day. A lot that is good until 30 June can still be used on 30 June.
 
+For an item you make, turn on **Expiry from components**: a lot made by a work order then expires no later than the earliest-expiring lot used to make it.
+
 **When stock has expired** decides what happens next. Set it for the whole workspace in the [settings](#settings), and change it on an item when needed:
 
 | Choice | What happens |
@@ -86,6 +88,8 @@ For serial numbers, type, paste or scan them one after the other. The ones you l
 
 The same fields show when you receive a [purchase order](/core/manufacturing/purchasing#receive-what-arrives).
 
+With AI on, **Read a document** on the lot list reads a supplier's material or test certificate and files it under **Files** on the lots you choose, with the role **Certificate**. See [Read a document with AI](/core/manufacturing/purchasing#read-a-document-with-ai).
+
 ### When stock goes out or moves
 
 Margaya fills in the batches for you, first the ones that expire first. Change them when you took something else. **First to expire** brings the suggestion back.
@@ -112,7 +116,7 @@ The **Lots** tab lists what is in stock. Switch the list to **Expires soon**, **
 
 <Screenshot src="lots/list" alt="The Lots tab with batches, the item each belongs to, how long it is good, which are on hold and how much is in stock" caption="The Lots tab" />
 
-To print labels, open the more menu at the top and choose **Print labels** for the lots in the list. Narrow the list first to print only some. A lot's own page has **Print a label**. Scanning a label with a barcode scanner opens the lot.
+To print labels, open the more menu at the top and choose **Print N labels** for the lots in the list. Narrow the list first to print only some. A lot's own page has **Print a label**. Scanning a label with a barcode scanner opens the lot.
 
 A lot's page has these tabs:
 
@@ -148,6 +152,8 @@ A lot can have more than one hold, for example from an NCR and from a recall. It
 
 Rejecting a lot doesn't remove it. Select **Scrap or adjust** next to the place where it lies. To send it back, post a shipment with the purpose **Return to a supplier**, or a return on the purchase order.
 
+Scrapped by mistake? The lot's page lists what was scrapped under **Scrapped**. **Undo scrap** puts the pieces back where they were scrapped by correcting the adjustment to zero for this lot; the adjustment's history keeps the change. It needs **Adjust stock** (`stock:adjust`). A scrap whose adjustment was corrected already is changed on the adjustment itself.
+
 ## Split and merge
 
 **Split off a part** gives some of a batch its own number, for example when one pallet got wet. Choose where it is and how much. The new lot keeps the same dates, details and holds.
@@ -155,6 +161,8 @@ Rejecting a lot doesn't remove it. Select **Scrap or adjust** next to the place 
 **Merge other lots in** does the opposite. The stock of the lots you pick moves into this one. Only available batches of the same item can be merged. If their expiry dates differ, the earliest one counts. Details that differ are dropped. Margaya warns you about both first.
 
 Serial numbers are single pieces, so they can't be split or merged. The trace still shows both lots after a split or a merge.
+
+With Production on, a serial number in stock can become a unit of another serial item with the same number: select **Convert to another item** on its page. It takes one stock adjustment, and the trace links the two. It needs **Edit work orders** and **Adjust stock**.
 
 ## Trace a lot
 

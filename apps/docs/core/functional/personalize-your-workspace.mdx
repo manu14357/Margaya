@@ -21,6 +21,7 @@ The **Appearance** section holds:
 - **First day of week** for calendars and weekly ranges: Sunday, Monday or Saturday.
 - **Default view** for tasks: **Board** or **List**.
 - **Sidebar default**: keep the sidebar expanded on startup.
+- **Understand dates and people in quick add**: words such as *tomorrow 3pm*, *@name*, *#label* and *!high* become chips when you add a task. Turn it off to keep the title exactly as typed.
 - **Customize sidebar** (see [below](#customize-the-sidebar)).
 
 <Screenshot src="account/preferences-appearance" alt="The Appearance section of Preferences with Theme, Language, Time zone, First day of week, Default view, Sidebar default and Customize sidebar" caption="Settings > Account > Preferences." />
@@ -60,7 +61,7 @@ Drag a row by its handle, or use the up and down arrow buttons, which work with 
 
 ## Set your time zone
 
-**Time zone** in **Account -> Preferences** is used for times the server writes for you: due-date reminders (which mention the due day) and email digests. Choose **Automatic (this device)** to save the time zone your device reports, or pick one from the searchable list. Until you choose, the server uses UTC. Task filters such as "due today" or "overdue", and analytics, count days in this time zone once you have chosen one (otherwise in your device's). Times on screen stay in this device's time zone.
+**Time zone** in **Account -> Preferences** is used for times the server writes for you: due-date reminders (which mention the due day) and email digests. Choose **Automatic (this device: …)** to save the time zone your device reports, or pick one from the searchable list. Until you choose, the server uses UTC. Task filters such as "due today" or "overdue", and analytics, count days in this time zone once you have chosen one (otherwise in your device's). Times on screen stay in this device's time zone.
 
 ## Configure task display options
 
@@ -96,7 +97,7 @@ Workspace admins set **Time zone** in **Settings -> Workspace -> General** (it n
 - [repeating tasks](/core/functional/repeating-tasks) that are created on their date
 - analytics, when a request does not name its own time zone
 
-Pick a zone from the searchable list, or select **Use this device's time zone** under it. Nothing changes until you save. Dates without a time, such as cycle start and end dates, keep their stored values.
+Pick a zone from the searchable list, or select **Use this device's time zone (…)** under it. Your pick is saved at once; the device's zone is only offered, never applied on its own. Dates without a time, such as cycle start and end dates, keep their stored values.
 
 Existing workspaces start on **UTC**, which is exactly how Margaya behaved before time zones existed.
 

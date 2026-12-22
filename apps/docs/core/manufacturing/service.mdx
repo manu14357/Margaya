@@ -38,8 +38,8 @@ You need **Create service jobs** (`service_job:create`) and permission to create
 1. On the **Jobs** tab, select **New job**. You can also select **New job** on a unit's page.
 2. Enter a **Title**, such as *Pump makes a noise*, and choose the **Customer**.
 3. Choose the **Unit**, or leave **No unit**. Write the **Problem**: what the customer says is wrong.
-4. Choose the **Project** if the settings don't name one.
-5. Open **More details** for **Where** (**In our shop** or **At the customer**), the **Coverage**, **Who** works on it, the **Contact**, the **Address**, the **Priority**, the **Due** date and the **Customer reference**.
+4. Choose the **Project** if the settings don't name one, **Where** the work happens (**In our shop** or **At the customer**) and the **Due** date.
+5. Open **More details** for **Who** works on it, the **Coverage**, the **Contact**, the **Address**, the **Priority** and the **Customer reference**.
 6. Select **Make job**.
 
 Jobs start in two more places:
@@ -98,14 +98,14 @@ When the findings, the resolution or the parts change after the signature, the j
 | **Cancelled** | Called off | Nothing |
 
 - **Put on hold** asks why the job waits. Only your team sees the reason.
-- **Complete** asks what was found and done. A job can't be completed without a **Resolution**. Enter **Taken over by**, the person who took the work over, for the service report. Running timers on the job are stopped, and Margaya warns when the estimate still waits for an answer.
+- **Complete** asks what was found and done. A job can't be completed without a **Resolution**. When the job has no signature yet, enter **Received by**: the customer's person who received the finished work, for the service report. Running timers on the job are stopped, and Margaya warns when the estimate still waits for an answer.
 - **Reopen** works while no invoice stands for the job. It takes the customer's signature off, after a question, so they sign again for the new work.
 - **Cancel job** stops it. Parts on it stay until you take them back, and its links stop working.
 - **Delete job** only works for a job with no time, parts or people on it. You can move its task to the trash at the same time.
 
 The job moves its card to the matching column of the board. Dragging the card never changes the job. The task of a job can't go to the trash unless the job was cancelled.
 
-**Download service report (PDF)** gives the customer a paper of what was wrong, what was done, the parts used and the hours, with **Taken over by** and a line for the signature. It never shows prices.
+**Download service report (PDF)** gives the customer a paper of what was wrong, what was done, the parts used and the hours, with **Received by** and a line for the signature. It never shows prices. **Email service report** sends it to the job's contact as a PDF, with your text and a **Cc** for copies; it needs **Edit service jobs**, and the job's history notes who got it.
 
 ## Contracts
 
@@ -127,6 +127,16 @@ On the contract's page, **Renew** sets a new end. The next term starts the day a
 | **Expired** | Its end has passed. **Renew** it to cover work again |
 | **Cancelled** | It covers no new jobs |
 
+### Recurring fee
+
+A contract can also bill a fixed fee each period. In the contract's form, set the **Fee per period** in the customer's currency, how often it is **Billed** (**Monthly**, **Quarterly** or **Yearly**) and the **Next billing day**, the first day of the next period to invoice. Leave the fee empty for no fee.
+
+On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on; the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
+
+The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the **Planned invoices** up to the end and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
+
+Drafts need [Sales](/core/manufacturing/sales) on. Setting a fee needs **View sales prices**, and **Invoice now** also needs the right to create invoices.
+
 ## Plans
 
 A plan is planned service on one customer unit, every few months, every so many running hours, or both (whichever comes first).
@@ -141,7 +151,7 @@ Every hour Margaya makes a job for each plan that falls due, never a second one 
 When the customer should agree to the cost first, write an estimate on the **Estimate** tab.
 
 1. Select **Add line** for each line: **Labour** in hours, a **Part** or a **Charge**, with its price.
-2. Select **Send estimate** and choose **By email** or **Only make a link**. By email, check **To**, **Language**, **Subject** and **Message**; the link goes under the message.
+2. Select **Send estimate** and choose **By email** or **Only make a link**. By email, check **To**, **Cc**, **Language**, **Subject** and **Message**; the link goes under the message.
 3. For a link only, copy it from **The estimate's link**. It is shown only once.
 
 The customer opens the link without signing in, sees the work and parts with their prices and the terms, and selects **Approve** or **Decline**. They can answer once. The person who made the job and the people on its task get a notification.
@@ -222,7 +232,7 @@ A return is what a customer sends back, with its own number from the `RMA-` sequ
 <Screenshot src="service/return" alt="A received return with two lines, what came back and why, a repair job for the unit and a credit for the other line" caption="A customer return" />
 
 1. On the **Returns** tab, select **New return**. Choose the **Customer**, and the **Sales order** the goods went out on if there is one. Under **What comes back**, add a line per unit or product, with the **Quantity** and the **Reason**. A unit is always one piece.
-2. Select **Authorize**. The customer gets its number. **Download return slip** gives the paper that goes in the box.
+2. Select **Authorize**. The customer gets its number. **Download return slip** gives the paper that goes in the box, and **Email return slip** sends it to the return's contact (with **Cc** for copies), for people who can edit returns.
 3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**.
 4. For each line, select **Decide** and choose what happens.
 5. Select **Close return** when every line is done.
@@ -329,10 +339,10 @@ The **Settings** tab needs **workspace:manage_settings**.
 | **View returns** (`service_return:read`) | Yes | Yes | Yes |
 | **Create returns** (`service_return:create`) and **Edit returns** (`service_return:update`): receive and decide | No | Yes | Yes |
 | **Delete returns** (`service_return:delete`): also accept a return past its limit | No | No | Yes |
-| **View service contracts** (`service_contract:read`) | Yes | Yes | Yes |
-| **Create**, **Edit** and **Delete service contracts** (`service_contract:create`, `:update`, `:delete`) | No | No | Yes |
+| **View contracts** (`service_contract:read`) | Yes | Yes | Yes |
+| **Create contracts**, **Edit contracts** and **Delete contracts** (`service_contract:create`, `:update`, `:delete`) | No | No | Yes |
 
-Plans and running hours need **Edit customer units**, and making a plan's job also **Create service jobs**. A signature needs **Edit service jobs**. Logging time on a job also needs **Edit tasks**. Prices on jobs, estimates and the contract rate also need **View sales prices** (`sales_price:read`), and costs need **View costs** (`cost:read`). With Inventory on, parts from stock and received goods also need the right to move stock. For customers, see [Customers](/core/manufacturing/customers#permissions). Guests don't see Service. Change roles under **Settings** > **Workspace** > **Roles**.
+Plans and running hours need **Edit customer units**, and making a plan's job also **Create service jobs**. A signature needs **Edit service jobs**. Logging time on a job also needs the right to update tasks (`task:update`). Prices on jobs, estimates and the contract rate also need **View sales prices** (`sales_price:read`), and costs need **View costs** (`cost:read`). With Inventory on, parts from stock and received goods also need the right to move stock. For customers, see [Customers](/core/manufacturing/customers#permissions). Guests don't see Service. Change roles under **Settings** > **Workspace** > **Roles**.
 
 A job follows its project. In a [restricted project](/core/functional/restricted-projects), only its people see the job.
 

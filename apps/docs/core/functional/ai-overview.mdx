@@ -25,7 +25,9 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 | **Autopilot** | A third chat mode that applies changes right away. Needs **Allow Autopilot** in the workspace. | [Build mode in chat](/core/functional/build-mode#autopilot) |
 | **Voice mode** | The sound-wave button next to the microphone. Speak, and the question is sent by itself and the answer read aloud; in Build mode say confirm or cancel. Needs a speech-to-text endpoint or a browser that recognizes speech. | [Ask AI](/core/functional/ask-ai#voice-mode) |
 | **Answers about Margaya** | Ask how to do something in Margaya and the answer comes from its own guides, with links to them. No extra setting. | [Ask AI](/core/functional/ask-ai#questions-about-using-margaya) |
+| **Orders, stock and planning** | Ask about module records, such as *Why is SO-00012 late?* or *What runs out next week?*. Answers come from planning and scheduling and link the records. Agents can draft orders, which always wait for approval. | [Ask AI](/core/functional/ask-ai#orders-stock-and-planning) |
 | **Skills and memory notes** | Saved prompts under **/** in the chat, and short facts AI keeps in mind. **Settings** > **Workspace** > **AI skills** and **AI memory**. | [AI skills and memory](/core/functional/ai-skills-and-memory) |
+| **Ask about this page** | **Help** > **Ask about this page**, on any page. A short answer from the guides, with links. It changes nothing. | [Help inside a module](/core/manufacturing/module-help#ask-about-this-page) |
 | **Web search** | The globe next to the question box. Needs a search provider on the instance and **Web search** in the workspace. | [Ask AI](/core/functional/ask-ai#search-the-web) |
 | **Semantic search** | Ask and the duplicate check also find items by meaning. Needs an embeddings endpoint, pgvector and **Semantic search** in the workspace. | [AI Setup](/core/functional/ai-setup#enable-semantic-search) |
 
@@ -39,7 +41,7 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 | **Triage suggestions** | **Suggest triage** on intake requests and new tasks, label suggestions in **Create task**, and optional **Auto-apply label suggestions** per project. | [AI Triage, Translation and Briefs](/core/functional/ai-triage-and-briefs) |
 | **Duplicate check** | **Check with AI** in the duplicate hints of **Create task**. | [Build with AI](/core/functional/build-with-ai#check-with-ai) |
 | **Translation** | **Translate** under comments, descriptions and pages in another language, and optional **Auto-translate comments**. | [AI Triage, Translation and Briefs](/core/functional/ai-triage-and-briefs#translate-comments-and-descriptions) |
-| **Stakeholder briefs** | **Brief** in a cycle's or module's header or on a project's **Delivery** analytics tab, or **/brief** in the chat. | [AI Triage, Translation and Briefs](/core/functional/ai-triage-and-briefs#stakeholder-briefs) |
+| **Stakeholder briefs** | **Brief** in a cycle's or module's header (in a cycle's **AI** menu on narrower screens) or on a project's **Delivery** analytics tab, or **/brief** in the chat. | [AI Triage, Translation and Briefs](/core/functional/ai-triage-and-briefs#stakeholder-briefs) |
 | **Filters from a sentence** | **Describe a filter…** next to **Filter**. | [Views](/core/functional/views#describe-a-filter-in-your-own-words) |
 | **Capture** | **Capture** in a project's Intake: requests from screenshots, a screen recording or meeting notes. | [Intake](/core/functional/intake#capture-requests-with-ai) |
 | **Estimate explanations** | **Why?** on an estimate suggestion. The numbers never come from AI. | [Estimates](/core/functional/estimates#suggestions-from-similar-tasks) |
@@ -53,6 +55,15 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 |---|---|---|
 | **Inbox digest** | **Summarize unread** above the inbox list. | [Inbox](/core/functional/inbox#summarize-unread-notifications) |
 | **My brief** | **Summarize** in the **My brief** widget on Home. The lists themselves need no AI. | [My Brief](/core/functional/my-brief#summarize-with-ai) |
+
+## Service, people and imports
+
+| Feature | Where you find it | Read more |
+|---|---|---|
+| **Message for the customer** | **Draft from the job's notes** when you edit a service job's message. You tick the notes it may use. | [Service](/core/manufacturing/service#draft-the-message-from-your-notes) |
+| **Similar ideas and answers** | **Group similar** above the open ideas in the suggestion box, and **Draft an answer** on an idea. | [People](/core/manufacturing/people#help-from-ai) |
+| **Course pages and questions** | **Draft a page** and **Draft questions** on a course. You approve every question. | [Training](/core/manufacturing/training#draft-with-ai) |
+| **Matching an import file** | **Help match the columns** in the import windows of the modules. | [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names) |
 
 ## Agents and outside tools
 
@@ -68,10 +79,10 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 
 Margaya tells people when they are dealing with AI, as the EU AI Act's transparency rules (Article 50) ask. There is nothing to turn on.
 
-- **Chat says it is AI.** The Ask AI panel says under its question box that you are chatting with an AI assistant, not a person, and that answers can be wrong. An agent's answer in your inbox carries an **AI-generated** label.
+- **Chat says it is AI.** The Ask AI panel says under its question box that you are chatting with an AI assistant, not a person, and asks you to check the sources before acting on an answer. An agent's answer in your inbox carries an **AI-generated** label.
 - **AI-written content is labelled.** A task description, comment or page that AI wrote shows a small **AI-generated** label. Hover it, or read it with a screen reader, to see how it was written: by which agent, or with which AI feature, and with which model when that is known.
 - **What counts.** Text an agent writes, and text a person accepts from an AI feature: **Writing help** in descriptions, comments and pages (including **AI block**), **Write with AI** in **Create task**, summaries saved as a comment or page, spec drafts, Ask answers saved as a page, stakeholder briefs, retrospectives with an AI narrative, and the tasks that **Build with AI** and Build mode create. A page is labelled as a whole, because several people can edit it at once.
-- **People's edits stay visible.** When a person changes AI-written text, the label reads **Edited by** and their name, **originally AI-generated**. When AI writes the text again, the label starts over.
+- **People's edits stay visible.** When a person changes AI-written text, the label reads **Edited by …, originally AI-generated**, with their name. When AI writes the text again, the label starts over.
 - **Machines can read it too.** Tasks, comments and pages carry an `aiProvenance` field in API responses, MCP results, outgoing webhooks (task and comment payloads) and exports: null for text a person wrote, otherwise `source` (`assist` or `agent`), `feature`, `model`, `agentId`, `agentName`, `requestedById`, `generatedAt` and, after a person's change, `editedById`, `editedByName` and `editedAt`. CSV and Excel exports add an **AI generated** column.
 
 Apps that write AI-generated text through the API label it by sending `aiAssist` with the feature name when they create or update a task, description, comment or page. Writes made by Margaya's own agents are labelled without it. Text a person writes, or text an outside tool sends without `aiAssist`, is not labelled.

@@ -19,7 +19,7 @@ Database migrations run automatically at container startup, so there is no separ
 - **Check your uploads are on a volume.** If your `compose.yml` has no `uploads_data` volume and you don't use S3, your files are inside the container and recreating it deletes them. [Move them first](#move-uploads-onto-a-volume).
 - **Take a backup.** [Back up the database, uploads and secrets](/core/installation/backup-and-restore). It's your rollback path if something goes wrong.
 - **Check the release notes** for the version you're upgrading to, in case a release calls out a required environment variable change or a breaking behavior change.
-- **Pin your image tag** in production (for example `ghcr.io/manu14357/margaya:1.2.0`) rather than tracking `latest`, so upgrades happen deliberately instead of on every restart.
+- **Pin your image tag** in production (for example `ghcr.io/manu14357/margaya:1.5.0`) rather than tracking `latest`, so upgrades happen deliberately instead of on every restart.
 
 ## Steps
 
@@ -114,7 +114,7 @@ If your own compose file already mounts a volume at `/app/data/uploads` without 
 - **Blank `AUTH_SECRET`.** The bundled image used to generate a new secret on every start. It now generates one once and saves it on the uploads volume, so sessions and saved secrets survive restarts. A value you set yourself is used as before. Saved secrets that were already unreadable stay that way: enter them again once.
 - **A custom role named `guest`.** `guest` is now a [built-in role](/core/functional/guest-access) limited to chosen projects. A custom role with that name is renamed `custom-guest`, along with everyone who holds it, so they keep the access they have today.
 - **Removing a member.** Removing someone from their last workspace now [signs them out and deletes their API keys](/core/functional/collaborate-with-team#remove-a-member). Keys limited to specific projects also lose that workspace's projects.
-- **Workspace time zones.** Workspaces gain a time zone setting that defines "today" for cycle status, automations and analytics. Every existing workspace starts on **UTC**, so behavior is unchanged until an admin picks another zone in **Settings -> Workspace -> General**. Users can also set their own time zone for reminders and email digests; until they do, UTC is used.
+- **Workspace time zones.** Workspaces gain a time zone setting that defines "today" for cycle status, automations and analytics. Every existing workspace starts on **UTC**, so behavior is unchanged until an admin picks another zone in **Settings** > **Workspace** > **General**. Users can also set their own time zone for reminders and email digests; until they do, UTC is used.
 
 ## Rollback
 

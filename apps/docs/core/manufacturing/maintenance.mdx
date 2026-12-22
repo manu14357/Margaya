@@ -94,6 +94,10 @@ A plan raises a maintenance order on a schedule, once per due date, so routine c
 - **Pause** stops a plan. **Resume** starts it again from the next occurrence after today: occurrences missed while it was paused are skipped. Changing the schedule does the same; editing anything else, such as the procedure or the assignee, keeps the next due date.
 - Deleting a plan stops it. Orders it already raised stay.
 
+### Tell groups about new orders
+
+In the **Settings** tab, **Tell groups about new maintenance orders** lists the [workspace groups](/core/functional/workspace-groups). Tick a group, such as **Maintenance crew**, and everyone in it who can see maintenance gets a notice for each new order, whoever or whatever raised it. Nobody hears of an order they opened themselves, and people who can't see the order's project are left out. Changing this needs **workspace:manage_settings**.
+
 ## Spare parts
 
 List the items a job uses under **Spare parts** on a maintenance order or a preventive plan. A plan's parts are copied onto each order it raises. The free-text **Parts** field of a plan still works and goes into the order's description.
@@ -260,7 +264,7 @@ The **Tools** tab lists the tools your crib lends out, with where each one is no
 - **Check out** hands a tool to a member, a contractor (with the People app on) or a work order (with the Production app on), with an optional **Due back** time and a note. A tool that is already out can't be checked out again until someone checks it in.
 - A tool linked to a gauge can't go out while the gauge is past its calibration due date, failed its last calibration, has never been calibrated or is retired.
 - **Check in** takes it back, with a note if something is wrong with it.
-- Set **Where** to **Who has it** to see every tool that is out and who has it, or to **Overdue** for the ones past their due-back time.
+- Set **Where** to **Checked out** to see every tool that is out and who has it, or to **Overdue** for the ones past their due-back time.
 - **Mark lost** and **Retire** take a tool out of use; a lost or retired tool can't be checked out. **Mark found** or **Put back in use** reverses it. A tool that is out has to come back first.
 - A tool that was never checked out can be deleted. Once it has a history, retire it instead.
 

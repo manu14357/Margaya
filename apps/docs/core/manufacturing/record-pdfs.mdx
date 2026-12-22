@@ -31,6 +31,10 @@ A [purchase order](/core/manufacturing/purchasing#send-it-to-the-supplier) has i
 
 A [production record](/core/manufacturing/production#production-record) has its own **PDF** button next to each saved version.
 
+## Email a document to the customer
+
+The [service report](/core/manufacturing/service#the-life-of-a-job) and the [return slip](/core/manufacturing/service#returns) can go straight to the customer: **Email service report** or **Email return slip** in the record's menu. The email starts addressed to the record's contact, with a text in the language you pick; add copies under **Cc**. Replies come to you, the record's history notes who got it, and sending to the same people again within two minutes asks first. You need the right to edit the record. If the server has no [email set up](/core/installation/instance-admin#email), download the PDF and send it yourself.
+
 Every PDF prints on the **Paper size** chosen in **Settings** > **Workspace** > **General**, under **Documents**: **A4**, **Letter** or **Automatic**, which follows the workspace time zone (and, with no time zone set, the reader's language: Letter for US English, A4 for the others). The company details printed on documents are kept there too. See [Company details and documents](/core/functional/settings-overview#company-details-and-documents).
 
 ## Change how PDFs look
@@ -38,13 +42,19 @@ Every PDF prints on the **Paper size** chosen in **Settings** > **Workspace** > 
 Admins can change the look of every PDF in **Settings** > **Workspace** > **Printing** > **PDF layouts**. Choose **Every document (default)** to set the look for all documents, or choose one document to give it its own layout. The preview on the left uses your newest record of that document when there is one, and sample data when there isn't.
 
 - **Logo**: a PNG or JPEG up to 512 KB, printed in the header of every document. Turn off **Show the logo** to leave it out of one document.
-- **Colour** and **Type**: a colour from a fixed list, and sans serif, serif or monospace. Serif and monospace apply to text in Latin letters; other scripts keep their own type.
-- **Header text** and **Footer text**: a short line, such as your address or tax number.
-- **Sections** and **Table columns**: untick the ones the document should leave out.
+- **Watermark**: a PNG or JPEG up to 512 KB, printed faintly in the middle of every page. Set it on the default layout; turn off **Show the watermark** to leave it out of one document.
+- **Colour** and **Font**: a colour from a fixed list, and **Sans serif**, **Serif** or **Monospace**. Serif and monospace apply to text in Latin letters; other scripts keep their own type.
+- **Header text** and **Footer text**: a short line, such as your address or tax number. The buttons under them add a variable that prints the **Workspace name**, the **Document name**, the **Record number** or the **Print date**, written as `{{workspace}}`, `{{document}}`, `{{reference}}` and `{{date}}`.
+- **Sections**: untick the ones the document should leave out, type your own heading for a section, and move sections up or down to print them in another order. Your own headings print as you typed them in every language. A heading such as an operation's can use the values of the original, for example `Step {{number}}: {{name}}`.
+- **Table columns**: untick the ones the document should leave out.
 
 **Use the default layout** removes a document's own layout. Layouts can't run code or HTML. Anyone in the workspace can see them (`printing:read`); changing and previewing them needs `printing:manage`.
 
-A signed record's PDF ends with its [electronic signatures](/core/manufacturing/electronic-signatures#see-who-signed).
+A signed record's PDF ends with its [electronic signatures](/core/manufacturing/electronic-signatures#see-who-signed); they can't be hidden, renamed or moved.
+
+## Print with a note
+
+The traveler, packing slip, material issue and nonconformance report can carry a one-off note: choose **Print traveler with a note…**, **Print with a note…** or **Report with a note…** in the record's menu. The note prints at the top of that copy only, under **Note**, and isn't saved.
 
 ## Languages and fonts
 
@@ -54,4 +64,6 @@ To keep the fonts elsewhere, set `MARGAYA_PDF_FONTS_DIR` to a folder that holds 
 
 ## API
 
-`GET /api/workspace/{workspaceId}/records/{recordType}/{recordId}/pdf/{document}` returns the PDF, for example `/records/item/{itemId}/pdf/sheet`. Add `?paper=a4` or `?paper=letter` to choose the paper, and `?locale=de-DE` to choose the language. See the [API reference](/api-reference/endpoints/app-records/getRecordPdf).
+`GET /api/workspace/{workspaceId}/records/{recordType}/{recordId}/pdf/{document}` returns the PDF, for example `/records/item/{itemId}/pdf/sheet`. Add `?paper=a4` or `?paper=letter` to choose the paper, `?locale=de-DE` to choose the language, and `?note=…` (up to 1,000 characters) to print a one-off note on top. See the [API reference](/api-reference/endpoints/app-records/getRecordPdf).
+
+`GET .../pdf/{document}/email` returns the draft of a customer document's email, and `POST .../pdf/{document}/email` sends it. See [getRecordPdfEmail](/api-reference/endpoints/app-records/getRecordPdfEmail) and [emailRecordPdf](/api-reference/endpoints/app-records/emailRecordPdf).

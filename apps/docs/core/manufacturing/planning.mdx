@@ -16,7 +16,7 @@ Everyone in the workspace may look at plans. Running planning, applying suggesti
 Select **Run planning** on any tab. A run:
 
 1. Explodes each made item's active [method](/core/manufacturing/item-methods) level by level, so a part used in several assemblies is planned once, after all of them.
-2. Nets, for each week of the horizon, what is needed against stock and what is already coming.
+2. Nets, for each week of the horizon, what is needed against stock and what is already coming. Draft work and purchase orders count as coming too, whoever wrote them; the week's details on **Grids** mark them **Draft**.
 3. Plans a make or buy order for each shortage, dated back from the week it is needed by the item's lead time.
 4. Compares each open order with the week it is really needed in, and suggests bringing it forward, pushing it back or cancelling it.
 
@@ -26,7 +26,7 @@ To run planning every night, turn on **Run every night** on the **Settings** tab
 
 ### How an item is planned
 
-Lead times, the reorder point, the maximum and the reorder quantity come from the item's [inventory settings](/core/manufacturing/inventory) at that site, then from its supplier, then from **Default lead time** in the settings.
+Lead times, the reorder point, the maximum and the reorder quantity come from the item's [inventory settings](/core/manufacturing/inventory) at that site, then from its supplier, then from **Default lead time (days)** in the settings.
 
 On the item's page, the **Planning** section has **How it is planned at this site**. Choose a **Reorder policy**:
 
@@ -54,12 +54,12 @@ With AI on, **Explain** under a suggestion says in a few sentences why it is the
 
 **Planned orders** lists what the run planned. A planned order is a suggestion, not an order.
 
-- **Firm it** to keep it as it is across runs. Changing its quantity, due date or supplier with **Change** firms it as well.
-- **Unfirm** hands it back to the next run.
+- The lock button (**Firm it: runs keep it**) keeps it as it is across runs. Changing its quantity, due date or supplier with **Change** firms it as well.
+- On a firm one, the open lock (**Unfirm: the next run may change it**) hands it back to the next run.
 - **Delete** removes it. The next run may plan it again.
-- Select planned orders, then **Create order** to turn them into work orders and purchase orders.
+- Tick planned orders, then select **Create orders for N** to turn them into work orders and purchase orders.
 
-Planned orders due inside the **Time fence** are left as they are; new ones go after it.
+Planned orders due inside the **Time fence (days)** in the settings are left as they are; new ones go after it.
 
 ## Grids
 
@@ -73,7 +73,7 @@ Sales orders promised in a week use up that week's expected demand. Only the res
 
 ### Suggested demand
 
-Add the item to the grid with **Add item**, then select the arrow at the end of its row to get a suggestion for the weeks on screen. Margaya works it out from past sales orders at that site, without AI. It tries three ways on your own past weeks and takes the one that came closest:
+Add the item to the grid with **Add item**, then select the trend button at the end of its row (**Suggest expected demand of …**) to get a suggestion for the weeks on screen. Margaya works it out from past sales orders at that site, without AI. It tries three ways on your own past weeks and takes the one that came closest:
 
 - the average of the last 4, 8 or 13 weeks
 - an average in which recent weeks count more

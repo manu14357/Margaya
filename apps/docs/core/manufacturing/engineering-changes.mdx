@@ -56,6 +56,7 @@ When a new part replaces an item, choose how to switch over (**Use up old stock 
 
 - **Changes** compares each draft with what is in use today: properties, bill of materials lines, operations (their order, process, checklist, steps with limits, tools and parameters) and files. **Preview** opens a file, and **Compare** opens the old and the new one.
 - **Where used** lists where each affected item is used, with the method version, the quantity and the change that holds a draft: bills of materials, tools on operations, tasks, inspection checklists and other open change requests. Places in projects you can't see are left out.
+- **Open work** shows, for each affected item, what is still going on with it: stock on hand per site, work orders that make or use it and how much is left, purchase order lines still to come with their due date, and sales order lines still to ship with their promised date. It never shows a price. Each part shows only with its app on and your right to read it (work orders, purchase orders, sales orders, stock); orders in projects you can't see are counted, not named. Use it to decide the cutover and what to finish first.
 
 An item's page shows **This item is on N open change requests** when it has some.
 
@@ -63,10 +64,10 @@ An item's page shows **This item is on N open change requests** when it has some
 
 Select **Release** on an approved change request. Margaya checks first:
 
-- **Blocks** stop the release: no items, a draft that is gone, or an invalid cutover.
-- **Warnings** need you to confirm: a draft with no changes or an empty one, a method activated since the draft was made, a new revision made from one that is no longer current, a made part without a method, a replaced item without a cutover, other bills of materials that stay on the old revision, sub-tasks that aren't done, or an item that is also on another open change request.
+- Problems under **Fix these first** stop the release: no items, a draft that is gone, or an invalid cutover.
+- Problems under **Check these before you release** need you to tick **I have checked these warnings**: a draft with no changes or an empty one, a method activated since the draft was made, a new revision made from one that is no longer current, a made part without a method, a replaced item without a cutover, other bills of materials that stay on the old revision, sub-tasks that aren't done, or an item that is also on another open change request.
 
-The release window also lists every change it is about to put in use.
+The release window also lists every change it is about to put in use, under **What this releases**.
 
 Release then applies every item in one go: new parts first, then new versions are activated and new revisions released, and the drafts stop belonging to the change. If anything fails, nothing is applied. Sending the same release again does nothing new. While one release runs, a second one is refused.
 
@@ -96,7 +97,7 @@ The **Changes** list shows open change requests by default; filter by stage, cat
 | Work on change requests (`change_request:update`) | No | Yes | Yes |
 | Release change requests (`change_request:release`) | No | No | Yes |
 
-Releasing also needs **Activate make methods** (`item_method:release`). Seeing what changes needs **View make methods** (`item_method:read`), and seeing where items are used needs **Read items** (`item:read`). Guests have none of them. Custom roles can grant each one, and API keys can be limited to them.
+Releasing also needs **Activate make methods** (`item_method:release`). Seeing what changes needs **View make methods** (`item_method:read`), and seeing where items are used needs **View items** (`item:read`). Guests have none of them. Custom roles can grant each one, and API keys can be limited to them.
 
 ## API and MCP
 

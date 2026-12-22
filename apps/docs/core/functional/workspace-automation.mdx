@@ -27,6 +27,8 @@ People who can manage workspace settings (Owners and Admins by default) manage w
 | A work order is released | Production | A work order is released |
 | A work order is completed | Production | A work order is completed |
 | A work order is cancelled | Production | A work order is cancelled |
+| The plan says a work order will be late | Scheduling | The schedule says a work order will finish late |
+| A late work order is back on time | Scheduling | The schedule says a late work order will finish on time again |
 | A quote is sent | Sales | A quote goes out, by email, as a link or marked as sent |
 | A quote is accepted | Sales | The customer accepts all or part of a quote, online or written down by someone |
 | A quote is lost or declined | Sales | The customer declines a quote, or someone marks it lost |
@@ -42,8 +44,22 @@ People who can manage workspace settings (Owners and Admins by default) manage w
 | A customer return is authorized | Service | A return is authorized |
 | A customer return is received | Service | Goods of a return come in |
 | A customer return is closed | Service | A return is closed |
+| A person's skill runs out soon | People | A skill of a person gets close to its expiry date |
+| A week of time is handed in | People | Someone hands in their week of time |
+| A week of time is approved | People | A handed-in week is approved |
+| A week of time is sent back | People | A handed-in week is sent back |
+| A purchase order is released | Purchasing | An order is released, after its approval if it needed one |
+| A supplier confirms a purchase order | Purchasing | The supplier's confirmation is recorded |
+| A purchase order is fully received | Purchasing | The last of an order comes in |
+| A supplier bill is entered | Purchasing | A supplier bill is created |
+| A supplier bill is approved | Purchasing | A supplier bill is approved |
+| A stock document is posted | Inventory | A receipt, issue, move or adjustment is posted |
+| An item falls below its minimum stock | Inventory | An item's stock at a site drops under its minimum. Once per drop: it fires again only after the stock was back up |
+| An inspection lot is accepted | Quality | A lot is accepted |
+| An inspection lot is rejected | Quality | A lot is rejected |
+| An invoice becomes overdue | Sales | A sent invoice passes its due date unpaid. Once per invoice |
 
-NCR, inspection, work order and service job triggers can be limited to some projects. A trigger whose app is turned off never fires.
+NCR, inspection, work order and service job triggers can be limited to some projects. A trigger whose app is turned off never fires. Triggers name the record only: never a cost, price, amount or pay.
 
 ## Actions
 
@@ -51,8 +67,12 @@ A rule runs one to five actions, in order:
 
 - **Create a task** in a project of the workspace, with a title, an optional description, priority and due date. The new task is linked to the record, so it shows under the record's tasks.
 - **Notify people**: chosen people and everyone with chosen workspace roles, with an optional message. Only people who can see the record are told.
-- **Set the record's task priority**, **due date** (days after the rule runs) or **column** (by column name). NCRs, maintenance orders, change requests, work orders and service jobs have a task of their own; items, lots, recalls, quotes, sales orders and customer returns do not, so these actions do nothing for their triggers.
+- **Set the record's task priority**, **Set the record's task due date** (days after the rule runs) or **Move the record's task to a column** (by column name). NCRs, maintenance orders, change requests, work orders and service jobs have a task of their own; items, lots, recalls, quotes, sales orders, customer returns, skills and weeks of time do not, so these actions do nothing for their triggers.
 - **Assign the record's task** to up to ten people. People who can't see the task's project are skipped, and people already on the task stay.
+- **Post to a chat**: one line to a Slack, Discord, Mattermost or Telegram chat that a project already has connected under its **Integrations** settings. You pick from the chats of projects you can see. Leave the message empty for the record's number and title and the rule's name.
+- **Send to a webhook**: a delivery to one of the workspace's [webhooks](/core/functional/webhooks) with the event `automation.rule_fired`, holding the rule's id and name and the record's type, id, number and title. It is signed with the webhook's secret, retried and listed in its deliveries like the webhook's other events, whatever events the webhook subscribes to.
+
+Rules never hold a chat's address or token, or a webhook's secret: they name the connection, and you change those where you connected them. Everyone in that chat, or the system behind the webhook, sees the record's number and title, so pick a destination whose readers may see the records the rule reacts to. When a chat or webhook is turned off or removed, the run history says so.
 
 Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
 
@@ -66,6 +86,18 @@ A list of actions runs top to bottom. For more, click **Open in canvas** in a ru
 
 **Back to list** turns the canvas back into a plain list when it has up to five actions and no conditions or waits.
 
+## Try a rule before it runs
+
+Under the editor, **Try it on a record** takes a record's number, such as `PO-00012` or an NCR number, and shows what the rule as it is in the editor would do with it, saved or not: which conditions hold, the path it takes, a wait and the steps after it, and for each action whether it would run, with its text filled in, or why it would fail (for example the record has no task, the chat is switched off, or the column doesn't exist). It also says when the rule wouldn't run at all, because the record's app is off or the trigger's project filter leaves it out.
+
+A try changes nothing, sends nothing and doesn't appear in the run history. It only finds records you can open yourself.
+
+## Versions
+
+Each save that changes a rule's name, trigger, actions or canvas is kept as a version; switching it on or off is not. Select **Versions** (the clock icon) on a rule to see the last 20, newest first, with who saved each and when.
+
+**Bring back** saves an earlier version as the rule now. It is checked like any save, against today's projects, people, chats and rights, makes you the person the rule acts for, and becomes the newest version. Whether the rule is on stays as it is. A version saved with a trigger or action rules no longer have can't be brought back.
+
 ## Ready-made automations
 
 Under **Ready-made automations** on the same page, pick a common rule, such as **When an NCR is opened, assign the quality lead** or **Three days after a service job, plan a follow-up call**, and click **Switch on**. Some ask for people or a project first. Each becomes a normal rule you can open and edit, acting for you like a rule you build yourself. Only automations for apps that are on are shown.
@@ -75,7 +107,7 @@ Under **Ready-made automations** on the same page, pick a common rule, such as *
 A rule acts as **Automation**, with the rights of whoever last saved its trigger or actions:
 
 - They need permission to create tasks in the project of a **Create a task** action, when they save the rule and on every run.
-- They need permission to edit tasks for the **Set the record's task** actions, when they save the rule and, in the task's project, on every run.
+- They need permission to edit tasks for the actions that set the record's task priority or due date, or move it to a column, when they save the rule and, in the task's project, on every run.
 - They need permission to assign tasks for **Assign the record's task**, when they save the rule and on every run.
 - When they can no longer manage workspace settings, or leave the workspace, the rule stops running until someone saves it again.
 - A rule never acts on, or tells anyone about, a record its owner can't see, for example an NCR of a restricted project they are not a member of.
@@ -84,7 +116,7 @@ Renaming a rule or switching it off keeps it acting for the same person.
 
 ## Run history
 
-Select **More actions** > **Show run history** to see the latest runs of the last 30 days: the rule, the record, whether it worked, and why a run was skipped. A record you can't see shows as hidden. Open **Show steps** on a run to see each step's result, including which path a condition took and whether the run is **Waiting**.
+Select **More actions** > **Show run history** to see the latest runs of the last 30 days: the rule, the record, whether it worked, and why a run was skipped. A record you can't see shows as hidden. Open **Show N steps** on a run to see each step's result, including which path a condition took and whether the run is **Waiting**.
 
 For a run that failed or partly failed:
 

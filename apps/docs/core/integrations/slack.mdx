@@ -51,7 +51,7 @@ Once connected, the section shows **Connected**. You can turn the integration of
 | **Description changes** | Off | A task's description is edited |
 | **New comments** | On | A new comment is added to a task |
 | **Due date changes** | Off | A task's due date is set, changed or cleared |
-| **Intake decisions** | Off | An intake request is accepted, declined or closed as a duplicate |
+| **Intake decisions (accepted, declined, duplicate)** | Off | An intake request is accepted, declined or closed as a duplicate |
 | **Project updates** | Off | A project status update is posted (labelled when drafted with AI) |
 
 You can toggle any combination of these events in the integration settings at any time. Requests still waiting in intake are never posted.
@@ -64,8 +64,8 @@ To search, capture and update tasks from Slack, and to get **Assign to me**, **C
 
 Margaya sends Slack Block Kit messages with:
 
-- A header describing the event (e.g. "Task Status Changed")
-- Task name with a clickable link to the task in Margaya
+- A bold title describing the event (e.g. "Task status changed") and a line on what changed
+- The task number and title, linked to the task in Margaya
 - Fields for project, status, and priority
 - The name of the user who triggered the event
 

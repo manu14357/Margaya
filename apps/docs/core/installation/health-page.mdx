@@ -25,6 +25,7 @@ Each check runs when you open the page, and again when you select **Check again*
 | **File storage** | For S3-compatible storage, asks the bucket whether it is reachable. For the built-in local store, checks that its folder is writable. **Off** means uploads are turned off. |
 | **Email** | Connects and signs in to the SMTP server **without sending a message**. To send one, use **Send test email** on the [Email](/core/installation/instance-admin#email) page. |
 | **AI provider** | Checks that AI is on and a model is set up (a cloud provider or a local model), and counts failed AI calls in the last 24 hours. It doesn't call the model, so it costs nothing. Use **Test connection** on the AI page for a live call. |
+| **3D geometry service** | Asks the optional [geometry service](/core/installation/environment-variables#geometry-service) whether it answers. **Off** means it isn't set up: 3D files are still shown, without parts lists, weights and stored sizes. |
 
 Each check shows **OK**, **Warning**, **Problem** or **Off**, with a short reason. The page never shows hosts, bucket names, paths, user names or server error text. Those stay in the server log.
 
@@ -36,6 +37,7 @@ If you run several servers, the page shows the server that answered. Background 
 
 - **Emails waiting**: notification emails waiting for their batch window or a retry.
 - **Webhooks waiting** and **Webhooks failed (24 h)**: workspace webhook deliveries not yet delivered, and those that used up their retries in the last day. Recent webhook failures, with their workspace and response, are on the [General](/core/installation/instance-admin#general) page.
+- **3D files waiting** and **Stored 3D data**: files queued for the geometry service, and the space taken by what it made.
 - **Board connections**, **App connections** and **Pages being co-edited**: open realtime connections on this server.
 - **Prometheus metrics**: whether [metrics](/core/installation/monitoring) are on and how they are served.
 

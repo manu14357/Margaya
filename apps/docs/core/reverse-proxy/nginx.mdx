@@ -10,8 +10,8 @@ This guide explains how to deploy Margaya using Nginx as a reverse proxy. This s
 ## Prerequisites
 
 - A domain name
-- A SSL certificate
-- A Nginx web server
+- An SSL certificate
+- An Nginx web server
 
 ## Installation
 
@@ -24,35 +24,40 @@ sudo apt install nginx
 
 ## Configuration
 
-The next step is to configure Nginx to proxy requests to the Margaya services. We will create two servers, one for the web application and one for the API.
+The next step is to configure Nginx to proxy requests to Margaya. The bundled Docker image from the [Docker Compose](/core/installation/docker-compose) install serves the app and the API on one port, `5173`, with the API under `/api`, so one server is enough.
 
-1. Create a new file in the `/etc/nginx/sites-available/margaya.conf` directory.
+1. Create the file `/etc/nginx/sites-available/margaya.conf`.
 
 ```nginx title="margaya.conf"
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
 server {
   listen 80;
   server_name margaya.your-domain.com;
- 
+
+  # Attachments up to the default 3D model limit (200 MB)
+  client_max_body_size 200m;
+
   location / {
     proxy_pass http://localhost:5173;
+    proxy_http_version 1.1;
+    # Live updates use WebSockets
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  }
-}
- 
-server {
-  listen 80;
-  server_name margaya-api.your-domain.com;
- 
-  location / {
-    proxy_pass http://localhost:1337;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
   }
 }
 ```
+
+Set `MARGAYA_CLIENT_URL` to the public address, such as `https://margaya.your-domain.com`. Leave `MARGAYA_API_URL` unset: it defaults to that address plus `/api`.
+
+If you run the API on its own address instead (the separate API and web images, listening on `1337` and `5173`), add a second `server` block for the API's domain with the same `location` settings and `proxy_pass http://localhost:1337;`, and set `MARGAYA_API_URL` to that domain.
 
 2. Enable the configuration by creating a symlink to the `sites-enabled` directory.
 
@@ -75,5 +80,6 @@ sudo systemctl restart nginx
 ## Key points
 
 - This configuration is for a single server, if you want to use a load balancer, you need to configure it accordingly.
-- This configuration is for a single domain, if you want to use a subdomain, you need to configure it accordingly.
-- Margaya sends its own `Permissions-Policy` header, which allows the microphone for the site itself so voice input in Ask AI works. If your proxy adds a `Permissions-Policy` header of its own, include `microphone=(self)`; `microphone=()` turns voice input off, and the chat then reports that microphone access is blocked.
+- Add HTTPS with `listen 443 ssl` and your certificate (`ssl_certificate` and `ssl_certificate_key`), and keep `X-Forwarded-Proto` so Margaya knows the request came over HTTPS.
+- Set [`TRUSTED_PROXIES`](/core/installation/environment-variables) to the default loopback ranges plus the address Nginx connects from, for example `127.0.0.0/8,::1/128,172.18.0.1` (for Docker, the network's gateway address). Otherwise every visitor looks like the proxy and shares one set of sign-in rate limits.
+- Margaya sends its own `Permissions-Policy` header, which allows the microphone and the camera for the site itself, so voice input in Ask AI and bar-code scanning work. If your proxy adds a `Permissions-Policy` header of its own, include `microphone=(self)` and `camera=(self)`; `microphone=()` turns voice input off, and the chat then reports that microphone access is blocked.

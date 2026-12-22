@@ -7,7 +7,7 @@ An OAuth app is a tool your team builds, such as a wall dashboard or a small mob
 
 ## Register an app
 
-1. Open **Settings → OAuth apps** (admins only).
+1. Open **Settings** → **Workspace** → **OAuth apps**. You need the **Manage settings** permission (admins have it).
 2. Select **Register app** and fill in:
    - **Name**: shown to people when they agree to connect.
    - **Redirect addresses**: where people come back with a code, one per line (up to 10). `https` only, `http` just for `localhost`.
@@ -25,6 +25,6 @@ The page lists the addresses your app needs under **Addresses for your app**. Th
 3. Exchange the code at the **Token address** with your client ID and secret (HTTP Basic or form fields) and the `code_verifier`. You get an access token and a refresh token.
 4. Call `GET /api/oauth/app-session` with `Authorization: Bearer <access token>` to learn who signed in, which workspace it is and whether changes are allowed.
 
-The token works at the project, task, planning and app routes of this workspace, with the person's own rights. It can read how the workspace is set up, such as which apps are on and the approval rules, but never change it. It can't reach another workspace, backups or account routes, and it never works as a sign-in. Turning **Allow changes** off makes every connection read-only at once. People see the app under **Settings -> Account -> Security** -> **Connected apps** and can disconnect it there.
+The token works at the project, task, planning and app routes of this workspace, with the person's own rights. It can read how the workspace is set up, such as which apps are on and the approval rules, but never change it. It can't reach another workspace, backups or account routes, and it never works as a sign-in. Turning **Allow changes** off ends the app's connections at once; people connect again read-only. People see the app under **Settings** → **Account** → **Security** → **Connected apps** and can disconnect it there.
 
 Registering, changing, connecting and deleting apps are recorded in the [audit log](/core/functional/audit-log).

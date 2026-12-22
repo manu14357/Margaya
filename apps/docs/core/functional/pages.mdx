@@ -67,7 +67,7 @@ A collection is your own saved list of pages from every project in the workspace
 
 - Choose **New page** in the Pages tab. A page created from the **Private** tab is private; otherwise it is public.
 - Choose the **+** in the page tree panel to add a page at the top level.
-- Use **New sub-page** in a page's menu to create one under it.
+- Use **New sub-page** in a page's menu in the page tree panel (or the **+** on its row) to create one under it.
 - Use **Create page** in the command palette.
 
 To bring in documents you already have as Markdown or HTML files, see [Import pages](/core/functional/import-pages).
@@ -110,7 +110,7 @@ A link to a private or deleted page shows as "Private or deleted page" for anyon
 
 ## Nest pages in the tree
 
-The page tree panel shows the project's pages. Toggle it with the tree button in the header.
+The page tree panel shows the project's pages in the sidebar, under the project's name. Show or hide it with the **Toggle panel** button at the top left.
 
 - Pages nest up to **5 levels** deep. A move that would push any sub-page past level 5 is refused.
 - **Drag and drop** a page to reorder it or move it under another page. A page can't be dropped inside itself. Invalid drops are announced as "can't go there".
@@ -123,7 +123,7 @@ Moving needs permission to manage the page, and the page must not be locked or a
 
 Click into the page and write. The placeholder reads "Write something, or press / for commands", and an empty line you are on shows "Type '/' for commands". Click (or tap) the space below the last block to keep writing at the end; when the page ends with a card, embed, database or table, that adds an empty line after it.
 
-The page header holds the page switcher (after the project name) and, on the right, who is here, the sync state, **Lock**, the favorite star, [**Watch page**](#watch-a-page), **Copy link** and the page menu.
+The page header holds the page switcher (after the project name) and, on the right, the **Page** / **Canvas** switch, who is here, the sync state, **Lock page**, the favorite star, [**Watch page**](#watch-a-page), **Copy link** and the page menu (**Page actions**). On narrow screens the star, **Watch page**, **Lock page** and **Copy link** move into the page menu.
 
 **Formatting toolbar.** On wider screens an editable page has a toolbar above the text: a **Text style** menu (Text and Heading 1 to 6), then **Bold**, **Italic**, **Underline**, **Strikethrough** and **Inline code**, the three lists, **Quote**, **Code block** and **Callout**, and **Link**, **Table**, **Image** and **Divider**. On narrower screens the blocks and inserts move into **More formatting**. Hover a button to see its keyboard shortcut. Use the arrow keys to move between the toolbar's buttons. To hide the toolbar, turn off **Formatting toolbar** in the page menu; your choice is saved to your account. The toolbar is not shown on read-only, locked or archived pages.
 
@@ -137,7 +137,7 @@ The page header holds the page switcher (after the project name) and, on the rig
 | List | Bulleted list, Numbered list, To-do list, Toggle list |
 | Style | Bold, Italic, Underline, Strikethrough, Inline code, Text colour, Highlight |
 | Align | Align left, Align center, Align right |
-| Page | Link to page, New sub-page, Link to task |
+| Page | Link to page, New sub-page, Link to task, Synced page |
 | Content & media | Table (3 by 3), File, Image, Bookmark, Embed, Equation, Inline equation, Mermaid diagram |
 | Date | Today, Tomorrow, Yesterday, Pick a date |
 | Database | Table view, Kanban view, Calendar view |
@@ -165,7 +165,7 @@ The AI, Whiteboard elements and Database groups appear when those features add c
 
 **Dates.** The Date group inserts **Today**, **Tomorrow** or **Yesterday** as a date chip, or **Pick a date** to choose one on a calendar. A chip shows the day in each reader's language and date format; click it to change the day. In markdown a chip is `<margaya-date date="2026-11-27"></margaya-date>`.
 
-**Uploads.** Choose **File** in the slash menu to attach a file. Images appear inline and other files appear as attachment cards. Uploads use the same size limits as task attachments. Click a card to [preview the file](/core/functional/file-preview) without leaving Margaya: PDFs, documents, spreadsheets, slides, pictures, code, archives, 3D models, audio and video all open in place. The arrows, or the Left and Right arrow keys, step through every image and file of the page. The preview also has **Open in new tab**, **Download** and **Copy link**; Ctrl-click (Cmd-click on a Mac) or middle-click a card to open the file in a new browser tab instead.
+**Uploads.** Choose **File** in the slash menu, or the paperclip (**Attach file**) at the bottom right of the page, to attach a file. Images appear inline and other files appear as attachment cards. Uploads use the same size limits as task attachments. Click a card to [preview the file](/core/functional/file-preview) without leaving Margaya: PDFs, documents, spreadsheets, slides, pictures, code, archives, 3D models, audio and video all open in place. The arrows, or the Left and Right arrow keys, step through every image and file of the page. The preview also has **Open in new tab**, **Download** and **Copy link**; Ctrl-click (Cmd-click on a Mac) or middle-click a card to open the file in a new browser tab instead.
 
 **Callouts.** Choose **Callout** in the slash menu to put the current block in a colored box. Click the callout's icon to switch its style: **Info**, **Warning**, **Success** or **Danger**. A callout holds paragraphs, lists and other blocks. In markdown a callout is a GitHub alert, so it reads the same on GitHub:
 
@@ -259,7 +259,7 @@ Every page can also show as a **canvas**: a whiteboard that belongs to the page.
 
 <Screenshot src="pages/canvas" alt="The Homepage messaging page in Canvas mode, with Canvas picked in the Page and Canvas switch and Open as board at the top: the page note shows the page's title, headings, list and to-dos, next to three sticky notes with headline ideas" caption="A page's canvas: the page note and the board around it." />
 
-- **The first switch** creates the canvas, titled after the page, with a **page note** on it: the page's own content, drawn on the board. Creating it needs permission to edit the page and to create whiteboards, with Whiteboards turned on for the project. Until someone creates it, others see **No canvas yet**. A locked page gets no canvas, its owner included: the message says so, with an **Unlock page** button for people who can unlock it.
+- **The first switch** creates the canvas, titled after the page, with a **page note** on it: the page's own content, drawn on the board. Creating it needs permission to edit the page and to create whiteboards, with Whiteboards turned on for the project. Until someone creates it, others see **No canvas yet**. If the canvas was deleted later, people who may create one get a **Create canvas** button instead. A locked page gets no canvas, its owner included: the message says so, with an **Unlock page** button for people who can unlock it.
 - **The page note is live.** It shows the page's current content and follows every edit, yours or anyone's, as it is typed. Move and resize it like any other element; what doesn't fit is cut off with an ellipsis. Headings, lists, to-dos, quotes and code show as they do in the page; tables show their rows as text, and images, databases, embeds and files show a short marker.
 - **Edit it in place.** Double-click the page note (or select it and press Enter) to edit the page right there, over the note, with the full editor. Your edits go into the page itself. Press Escape or click outside to close it. **Open in page view** switches to the page at the block you double-clicked or where your cursor is.
 - **Everything else is a normal board.** Draw, add shapes, notes, sticky notes, mind maps, tasks and other pages around the page note. If the page note was deleted, **Add page note** puts it back.
@@ -290,11 +290,11 @@ Pages that mention or link a task are tracked too. When the project has Pages tu
 
 When several people have a page open, edits merge as everyone types and each person's cursor and name show in their own color. The header shows avatars of who is on the page. Up to 100 connections can be open on one page at a time; beyond that you see "Too many people have this page open right now".
 
-A badge in the header shows the sync state:
+A badge in the header shows the sync state. While everything is stored, no badge shows.
 
-- **Saved**
-- **Not saved yet** - "We'll keep retrying. Don't close this tab."
-- **Offline** - "You can keep editing. Changes sync when the connection is back." With unsynced changes: "Your changes are saved on this device and sync when the connection is back."
+- **Saved** - for a moment after each save
+- **Not saved yet** - the server couldn't save your changes: "We'll keep retrying. Don't close this tab."
+- **Offline** - "You can keep editing. Changes sync when the connection is back." With unsynced changes: "Your changes are saved on this device and sync when the connection is back." (or, when the device can't store them, "Keep this tab open until then")
 - **Syncing…** - the changes you made offline are on their way, then **Synced** for a moment
 - **Can't connect**, with **Retry**
 
@@ -378,14 +378,14 @@ Still available on a locked page: reading, commenting, copying the link, markdow
 
 1. **Archive** hides a page, and all of its sub-pages, from the tree and moves it to the **Archived** tab. An archived page is read-only.
 2. **Restore** brings the page and its sub-pages back. If the page's parent is still archived, it returns at the top level.
-3. **Delete** moves the page to **Recently deleted**, where it can be restored until it is deleted permanently. **A page must be archived before it can be deleted.** Its sub-pages move to the top level and stay archived.
+3. **Delete…** moves the page to **Recently deleted**, where it can be restored until it is deleted permanently. **A page must be archived before it can be deleted.** Its sub-pages move to the top level and stay archived.
 
 Only the page owner or a page manager can archive or delete. See [Restore a deleted page](/core/functional/trash-and-restore#restore-a-deleted-page).
 
 ## Duplicate and move
 
 - **Duplicate** copies one page, without its sub-pages or version history, as "Title (copy)". You own the copy, and it appears right after the original with the same visibility. Duplicating needs permission to create pages.
-- **Move to project** moves the page and its sub-pages to another project. Only projects with Pages turned on are listed, and the target project must have room for them. The page can't be locked or archived.
+- **Move to project…** moves the page and its sub-pages to another project. Only projects with Pages turned on are listed, and the target project must have room for them. The page can't be locked or archived.
 
 ## Version history
 

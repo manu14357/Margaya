@@ -3,7 +3,7 @@ title: Configure Project Workflows
 description: Customize columns and automation rules for how your project moves
 ---
 
-Use workflow settings to match Margaya to your team's delivery process. The **Workflow** page holds a project's columns, custom fields, integration rules, [scheduled automations](/core/functional/automations) and [task templates](/core/functional/task-templates).
+Use workflow settings to match Margaya to your team's delivery process. The **Workflow** page holds a project's columns, [approvals and locking](/core/functional/approvals), custom fields, [automations](/core/functional/automations), integration rules, scheduled automations and [task templates](/core/functional/task-templates).
 
 ## Open workflow settings
 
@@ -19,6 +19,7 @@ In **Workflow -> Columns**:
 1. Add or rename columns to reflect your real stages: type a name in **New column name...**, pick its group and click **Add**.
 2. Drag the handle on the left of a column to reorder columns to match execution order.
 3. Pick each column's group (**Backlog**, **Not started**, **Started**, **Completed** or **Cancelled**) so Margaya knows which columns mean done. See [column groups](/core/functional/project-features-and-column-groups#column-groups).
+4. Optionally click a column's icon to pick another one, or click **Sort by group** to put the columns in the order of their groups.
 
 <Screenshot src="tasks/workflow-columns" alt="The Columns section of the Workflow settings with Backlog, To Do, In Progress, In Review and Done, each with its group, and a row to add a new column" caption="Each column has a name and a group." />
 
@@ -29,7 +30,7 @@ Common examples:
 
 ## Configure custom fields
 
-In **Workflow -> Custom fields**, add a field of type text, number, date, dropdown or boolean. Use the pencil on a field to rename it, edit its dropdown options or change its default value. A field's type, and whether it's required, can't change after it's created.
+In **Workflow -> Custom fields**, add a text, number, date, dropdown, boolean, multi-select, person, link, date and time or formula field. Use the pencil on a field to rename it, edit its options or change its default value. A field's type, and whether it's required, can't change after it's created.
 
 Task lists can then filter, group and sort by the field, and a spreadsheet can show it as a column you edit in place. See [Add custom fields to tasks](/core/functional/custom-fields) for what editing a dropdown does to saved values, and for what fields don't do.
 
@@ -37,7 +38,7 @@ Task lists can then filter, group and sort by the field, and a spreadsheet can s
 
 In **Workflow -> Integration rules**:
 
-1. For each connected integration (GitHub or Gitea), pick a column for the events you care about: **Branch push**, **PR opened**, **PR merged**, **Issue opened** and **Issue closed**.
+1. Under **GitHub** and **Gitea**, pick a column for the events you care about: **Branch push**, **PR opened**, **PR merged**, **Issue opened** and **Issue closed**.
 2. Leave an event on **Select column...** to ignore it. To stop an event you already mapped, click the **×** next to its column.
 3. Verify each event moves work to the expected stage.
 

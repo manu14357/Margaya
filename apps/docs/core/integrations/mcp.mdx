@@ -24,6 +24,8 @@ Point your MCP client at:
 https://your-margaya-instance.com/api/mcp
 ```
 
+Your own server's address is under **Settings** > **Account** > **API keys**, in **Connect your agent**. **Copy address** copies it, and **Copy prompt** copies a short setup prompt with the address in it, to paste into an AI agent that can add MCP servers itself. Neither holds a secret.
+
 On first connect, you will be redirected to Margaya to sign in and explicitly approve the MCP client. The page names the client, the address it will send you back to and the endpoint it connects to; select **Approve** only if you started the connection.
 
 A new connection is **read-only**: the client can read what you can see and nothing more. Tick **Also let it make changes** before you approve if it should create, edit or delete things as you. The box is never ticked for you, even when the client asks for write access. Either way the client never gets more than your own role and your restricted projects allow.
@@ -113,7 +115,7 @@ Margaya follows MCP revision `2026-07-28`, the current revision as of October
   list comes back as `{ "items": [...] }`. Tools with a stable shape also
   declare an `outputSchema`: `get_task`, `create_task`, `get_project`,
   `create_project`, `create_project_from_template`, `list_projects`,
-  `list_project_columns` and `list_project_templates`. The schemas name
+  `list_project_columns`, `list_project_templates` and `search_tools`. The schemas name
   only the fields every result has, and extra fields are allowed. Errors stay
   plain text with `isError: true`.
 - **Tool annotations.** Every tool has `readOnlyHint`, `destructiveHint`,
@@ -170,7 +172,8 @@ The HTTP OAuth endpoints accept bodies up to 32 KiB and URLs up to 8 KiB.
 Client registration accepts at most 10 redirect URIs. Request bodies must arrive
 within five seconds. Each API process allows up to 16 concurrent requests in
 each of the registration, authorization, and token endpoint groups (revocation
-counts with the token endpoint).
+counts with the token endpoint). Client registration is also limited to 20
+per address and 500 for the whole server each hour.
 
 Instances sharing a database also share OAuth storage and issuance limits:
 
@@ -198,7 +201,7 @@ The `@margaya/mcp` package runs a local stdio MCP server and authenticates with 
 - A running Margaya API
 - Access to the Margaya web app to approve device login
 
-By default, self-hosted Margaya allows both `margaya-cli` and `margaya-mcp` as device auth client IDs.
+By default, self-hosted Margaya allows `margaya-cli`, `margaya-mcp` and `margaya-desktop` as device auth client IDs.
 
 ### Install and register
 
@@ -270,10 +273,10 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Search: `search`
 - Find a tool: `search_tools` (describe the job in a few words; it returns the best-fitting tool names and whether each only reads, and reads no workspace data)
 - Projects: `list_projects`, `get_project`, `create_project`, `update_project`, `list_project_columns`, `list_project_templates`, `create_project_from_template`
-- Tasks: `list_tasks`, `get_task`, `create_task`, `update_task`, `delete_task` (moves the task to the [trash](/core/functional/trash-and-restore)), `restore_task`, `move_task`, `update_task_status`, `update_task_assignee`, `update_task_due_date`, `list_task_activity`
+- Tasks: `list_tasks`, `query_tasks` (filter, group and count tasks across a workspace's projects in one call), `get_task`, `create_task`, `update_task`, `delete_task` (moves the task to the [trash](/core/functional/trash-and-restore)), `restore_task`, `move_task`, `set_task_parent`, `update_task_status`, `update_task_assignee`, `set_task_assignees` (replaces the whole list), `update_task_assignees` (adds and removes people without touching the others), `update_task_due_date`, `list_task_activity`
 - Custom fields: `list_custom_fields`, `set_custom_field_value` (formula fields are calculated and can't be set; see [Custom fields](/core/functional/custom-fields))
 - Time entries: `list_task_time_entries`, `get_time_entry`, `create_time_entry`, `update_time_entry`
-- Comments: `list_task_comments`, `create_task_comment`
+- Comments: `list_task_comments`, `create_task_comment`, `update_task_comment` and `delete_task_comment` (your own comments only)
 - Labels: `list_workspace_labels`, `create_label`, `attach_label_to_task`, `detach_label_from_task`, `delete_label`
 - Task relations: `create_task_relation`, `get_task_relations`, `delete_task_relation`
 - Cycles: `list_cycles`, `get_cycle`, `create_cycle`, `update_cycle`, `delete_cycle`, `set_cycle_archived`, `update_cycle_tasks`, `set_task_cycle`, `transfer_cycle_tasks`
@@ -289,9 +292,11 @@ Both the HTTP endpoint and stdio package expose the same tools:
 - Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks` (see [Assets and locations](/core/functional/assets-and-locations))
 - Engineering change requests (read only): `get_change_request`, `get_change_request_diff`, `get_change_request_impact` (needs the Items app on; see [Engineering changes](/core/manufacturing/engineering-changes))
 - Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs; see [Items](/core/manufacturing/items))
+- Engineering import: `import_engineering_data` (items and BOM lines by another system's keys; new keys add items, known keys update only what differs, a changed BOM becomes a new draft; sending the same data again changes nothing; files are added in the app; needs the Items app on)
 - Stock (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations`, `list_stock_documents`, `get_stock_document` (needs the Inventory app on; never returns costs; see [Inventory](/core/manufacturing/inventory))
 - Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices; a person always releases and sends the order; see [Purchasing](/core/manufacturing/purchasing))
 - Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; never returns costs; see [Production](/core/manufacturing/production))
+- Records of the manufacturing apps (read only): `find_records` and `read_record` (one record type per call: items, stock, lots, orders, quotes, suppliers, customers, service, maintenance, quality, requests for quote and planning actions), `ask_planning` (why an order is late, what can be built, what runs out; needs the Planning app on; never returns prices, costs or contact details; see [Planning](/core/manufacturing/planning))
 - Work instructions (read only): `get_work_instruction` (needs the Production app on; see [Work instructions](/core/manufacturing/work-instructions))
 - Lots (read only): `search_lots`, `get_lot`, `trace_lot` (needs the Lots app on; see [Lots and serial numbers](/core/manufacturing/lots))
 - Customers (read only): `search_customers`, `get_customer` (needs the Sales or Service app on; never returns prices or tax details; see [Customers](/core/manufacturing/customers))

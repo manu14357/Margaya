@@ -19,7 +19,7 @@ A key acts as the person who created it, with that person's role in each workspa
 
 <Steps>
 <Step title="Create an API key">
-In Margaya, open **Settings → Account → API keys** and create a key.
+In Margaya, open **Settings** → **Account** → **API keys** and select **Create API key**.
 </Step>
 <Step title="Run the starter">
 From the repository root:
@@ -44,7 +44,7 @@ To follow another Margaya version, point `MARGAYA_OPENAPI` at that version's `op
 MARGAYA_WEBHOOK_SECRET=the-secret-shown-once PORT=8787 pnpm webhook
 ```
 
-Then add `https://your-host:8787/` as a workspace webhook. For each delivery, the receiver:
+Then add the receiver's public address as a workspace webhook. Webhooks only reach ports 80 and 443, so put the receiver behind your HTTPS proxy (for example `https://your-host/` forwarding to port 8787), or ask the instance admin to allow the port with `MARGAYA_OUTBOUND_ALLOWED_PORTS`. For each delivery, the receiver:
 
 1. reads the raw body before parsing it;
 2. checks `X-Margaya-Signature-256` against HMAC-SHA256 of `<X-Margaya-Timestamp>.<raw body>`, and accepts any of the `v1=` entries (there are two while a rotated secret is still valid);

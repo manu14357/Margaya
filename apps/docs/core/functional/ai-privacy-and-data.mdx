@@ -13,8 +13,28 @@ AI is off by default. Nothing is sent to any model until an instance admin allow
 
 - **Only what the person can see.** Every AI feature reads through the same permission checks as the rest of Margaya. Agents are capped at both their role and the rights of the person they work for.
 - **Projects with AI off** are never read, by any feature.
+- **Modules with AI off** are not read either. A workspace admin switches AI off per module under [AI in modules](/core/functional/ai-setup#turn-on-ai-for-a-workspace).
 - **Restricted projects** stay out, even for their members, until a workspace admin turns on **Include restricted projects**.
 - **Content is data, not instructions.** Task descriptions, comments, pages, whiteboard text, search results and attachments are passed to the model inside marked blocks, and the model is told never to follow instructions found there.
+
+## What the modules send
+
+These features send less than the record they are about:
+
+- **The suggestion box**: an idea's title and text, and nothing else. Never who sent it, whether it was anonymous, or when. Names of workspace members, email addresses and phone numbers in the text are replaced first. An idea can still give its writer away by what it says, such as "as the only welder on nights": Margaya can't take that out.
+- **Service job drafts**: only the notes somebody ticked, with names and amounts of money replaced.
+- **Import help**: the column names, and up to five sample cells of the columns Margaya didn't recognize itself. Never the whole file. Columns about money or pay, and personal ones such as names, emails and phone numbers, are sent as a column name only.
+- **Ask about this page**: your question, the name of the page and parts of these guides. No record of yours.
+- **Course drafts**: the text of the page or controlled document you picked, when you may open it.
+- **Shift handovers, NCRs and maintenance history**: names of workspace members in descriptions, notes and comments are replaced before anything is sent. Who did or reported the work is never sent.
+- **Control charts, OEE and machine summaries**: figures Margaya worked out itself and the titles of the records behind them. No single reading is linked to a person.
+- **Work instruction drafts**: the item, its routing and materials, and the text and photos you added. Prices and costs are never sent.
+- **Planning and Scheduling explanations**: the figures and dates on screen, with item, order and supplier names. How many people can do a job, never who.
+- **Quote drafts**: the customer, the contact's name, the lines with their quantities and lead times, your name and your company's name. Never a price, a cost or an internal note. The scope draft and **Check the request** also read the customer's request.
+- **Records in Ask and agents**: a record's number, name, status, dates, quantities and the people or companies it names, and for planning questions the reasons and figures Margaya worked out. Prices, costs and totals only in Ask, when the person asking sees them and asks for them; never to agents. Never pay, absence reasons, contact details, tax or bank data.
+- **Reading a document** (a supplier's bill, quote, certificate or packing slip, a customer's request or order): the text of its first 10 pages, or pictures of up to 6 pages that have no text. When the file is kept on a record in a restricted project, it goes only where restricted data may go. To match the document to your records, the names of up to 8 suppliers or customers and the numbers and names of items or order lines you may open, without prices. Margaya matches by number, tax ID, email address and name first; the model only picks among those, and its picks are shown as suggestions.
+- **Reading a drawing**: a picture of one page, or the part of it you chose, and the drawing's title. Only when you may open its file. Never the item's cost or the drawing's other records.
+- **Purchasing**: an order's late lines without prices, and a supplier's delivery and quality figures. A comparison of supplier quotes includes prices only when the person asking sees purchase prices.
 
 ## Where each request goes
 
@@ -41,7 +61,7 @@ With **Redact personal data** on (for the server, or for one workspace), emails,
 - **Prompts and answers.** By default Margaya doesn't keep what was sent to a model or what came back, for any feature. The exceptions are chat history that a workspace opts into, and agent run text when an instance admin turns on **Keep prompts and answers** (both below).
 - **Reasoning.** A reasoning model's thinking text is shown only to the person who asked, and only when the instance shows reasoning. It is never stored or logged.
 - **Attachments.** Files attached to an Ask question are used for that question only. Location and camera data are removed from PNG, JPEG and WebP images first.
-- **Recordings.** With the server's speech-to-text endpoint, a dictated question is turned into text and only the text comes back; neither the recording nor the text is stored. Only **Local-only mode** (on the instance or a workspace) keeps recordings away from a speech service in the cloud; where private data goes chooses the AI model, not the speech service, so a local model and a cloud speech service can be combined. In voice mode, answers are read aloud by the voices built into your browser, so the spoken text never leaves your device. When the browser's own speech recognition is used instead, nothing reaches Margaya until you send the question. With **Capture**, a screen recording stays on your device: only a few still frames are sent.
+- **Recordings.** With the server's speech-to-text endpoint, a dictated question is turned into text and only the text comes back; neither the recording nor the text is stored. Only **Local-only mode** on the instance, or **Local model only** in a workspace, keeps recordings away from a speech service in the cloud; where private data goes chooses the AI model, not the speech service, so a local model and a cloud speech service can be combined. In voice mode, answers are read aloud by the voices built into your browser, so the spoken text never leaves your device. When the browser's own speech recognition is used instead, nothing reaches Margaya until you send the question. With **Capture**, a screen recording stays on your device: only a few still frames are sent.
 - **Margaya's guides.** For questions about using Margaya, Ask searches the documentation that ships with your server. The guides are public text: searching them sends nothing anywhere, and links open the public documentation site.
 - **Agent run input.** What you asked an agent is kept only while the run works, and dropped when it ends, unless the instance keeps prompts.
 
@@ -57,6 +77,7 @@ With **Redact personal data** on (for the server, or for one workspace), emails,
 | **Stakeholder briefs** | The computed facts each brief was written from, so the next brief can show what changed. The brief's text is kept only if you save it as a page. | Shown as **What changed since the last brief**. |
 | **Translations** | One cached translation per text and language, so the next reader gets it without a new request. Replaced when the text changes, deleted with it. | Everyone who can see the text. |
 | **Search index** | With semantic search on: vectors of tasks, pages and comments, without their text. Deleted with the item, or when semantic search is turned off. | Used only for search, with the usual permission checks. |
+| **Documents read** | The file and what was read from it, until a draft is made and a week after (for undo), or 30 days when nobody finishes it. Afterwards only a fingerprint of the file and the record it became, to notice the same file again. Not part of a workspace backup, except that fingerprint. | Only the person who gave the document. |
 | **AI content labels** | On a task description, comment or page that AI wrote: how it was written (the feature or agent), the model when known, who accepted it or whom the agent worked for, when, and the last person who changed it since. No prompt or answer text. Deleted with the item. | Everyone who can see the item. See [AI transparency](/core/functional/ai-overview#ai-transparency). |
 
 Anything you choose to save, such as a summary saved as a page or comment, an applied suggestion or a created task, becomes ordinary workspace content.
