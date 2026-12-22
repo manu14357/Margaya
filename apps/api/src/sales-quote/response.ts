@@ -125,8 +125,20 @@ export const quoteLineSchema = z
           .nullable()
           .openapi({ description: "Per unit, in the quote's currency." }),
         markupPercent: cost.openapi({
-          description: "The markup that gave the price (cost:read).",
+          description:
+            "The markup that gave the price, over the whole cost (cost:read).",
         }),
+        markups: z
+          .object({
+            material: z.string(),
+            operations: z.string(),
+            outside: z.string(),
+          })
+          .nullable()
+          .openapi({
+            description:
+              "The markup on each part of the cost, when they differ (cost:read).",
+          }),
         priced: z.boolean().openapi({
           description: "False: nobody gave it a price yet.",
         }),

@@ -1,4 +1,4 @@
-import { Plus, Receipt } from "lucide-react";
+import { Paperclip, Plus, Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -35,6 +35,7 @@ import {
 } from "./costing-states";
 import { ExpenseDecisionDialog } from "./expense-decision-dialog";
 import { ExpenseFormDialog } from "./expense-form-dialog";
+import { ExpenseReceiptDialog } from "./expense-receipt-dialog";
 import {
   ExpenseStatusBadge,
   useExpenseStatusLabels,
@@ -81,6 +82,7 @@ export function ExpensesTab({
     expense: Expense;
     decision: "reject" | "void";
   } | null>(null);
+  const [receiptOf, setReceiptOf] = useState<Expense | null>(null);
   const query = useMemo(
     () => ({
       ...(status !== ALL ? { status } : {}),
@@ -231,7 +233,27 @@ export function ExpensesTab({
           // Four eyes: claimants withdraw their own claim instead, and the
           // API refuses to let them void it.
           const canDecide = !mine && canApproveExpenses();
+          // The claimant adds it while the claim waits; others open it.
+          const receiptEditable = waiting && mine && canCreateExpenses();
           const actions = [
+            (expense.receiptCount > 0 || receiptEditable) && (
+              <Button
+                key="receipt"
+                size="xs"
+                variant="ghost"
+                aria-label={t("costing:receipt.open", {
+                  description: expense.description,
+                })}
+                onClick={() => setReceiptOf(expense)}
+              >
+                <Paperclip aria-hidden />
+                {expense.receiptCount > 0
+                  ? t("costing:receipt.button", {
+                      count: expense.receiptCount,
+                    })
+                  : t("costing:receipt.add")}
+              </Button>
+            ),
             waiting && canDecide && (
               <Button
                 key="approve"
@@ -311,7 +333,7 @@ export function ExpensesTab({
               {/* Kept on wider screens so amounts line up across rows. */}
               <div
                 className={cn(
-                  "flex shrink-0 flex-wrap gap-1.5 sm:w-40 sm:justify-end",
+                  "flex shrink-0 flex-wrap gap-1.5 sm:w-56 sm:justify-end",
                   actions.length === 0 && "max-sm:hidden",
                 )}
               >
@@ -332,6 +354,21 @@ export function ExpensesTab({
         workspaceId={workspaceId}
         open={adding}
         onOpenChange={onAddingChange}
+      />
+      <ExpenseReceiptDialog
+        workspaceId={workspaceId}
+        expense={receiptOf}
+        canEdit={Boolean(
+          receiptOf &&
+            user &&
+            receiptOf.submittedBy === user.id &&
+            receiptOf.status === "submitted",
+        )}
+        onClose={() => {
+          setReceiptOf(null);
+          // The count on the row follows what was added or removed.
+          void list.refetch();
+        }}
       />
       <ExpenseDecisionDialog
         decision={deciding?.decision ?? null}

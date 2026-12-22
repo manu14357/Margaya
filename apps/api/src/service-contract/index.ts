@@ -7,8 +7,9 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { userLocale } from "../pdf/service";
 import { requestHiddenProjectIds } from "../project/visibility";
-import { maySeeSalesPrices } from "../sales/platform";
+import { maySeeSalesPrices, requireSalesApp } from "../sales/platform";
 import { requireServiceApp } from "../service/platform";
 import { assertProjectPermission } from "../utils/project-permission-probe";
 import {
@@ -16,6 +17,7 @@ import {
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { invoiceContractNow } from "./billing";
 import {
   cancelContract,
   createContract,
@@ -26,9 +28,14 @@ import {
 } from "./contracts";
 import { contractDetail, listContracts } from "./queries";
 import "./records";
-import { contractDetailSchema, contractListSchema } from "./response";
+import {
+  contractDetailSchema,
+  contractInvoiceSchema,
+  contractListSchema,
+} from "./response";
 import {
   cancelContractBody,
+  contractInvoiceBody,
   contractParam,
   createContractBody,
   listContractsQuery,
@@ -75,7 +82,7 @@ const listRoute = createRoute({
   tags: TAGS,
   summary: "List service contracts",
   description:
-    "Contracts with customers, those ending first at the top, with the visits and hours used so far. Needs service_contract:read.",
+    "Contracts with customers, those ending first at the top, with the visits and hours used so far. The fee, the contract's value and what was invoiced so far are null without sales_price:read. Needs service_contract:read.",
   middleware: [...READ] as const,
   request: { params: workspaceParam, query: listContractsQuery },
   responses: {
@@ -91,7 +98,7 @@ const getRoute = createRoute({
   tags: TAGS,
   summary: "Get a service contract",
   description:
-    "The contract with what it covers, what is used and the jobs it covered. The rate is null without sales_price:read.",
+    "The contract with what it covers, what is used and the jobs it covered, and its fee: the periods still to invoice and the invoices made. The rate and the fee are null without sales_price:read.",
   middleware: [...READ] as const,
   request: { params: contractParam },
   responses: {
@@ -108,7 +115,7 @@ const createContractRoute = createRoute({
   tags: TAGS,
   summary: "Create a service contract",
   description:
-    "A contract with one customer: its dates, what it covers, how soon you respond and what is included. Needs service_contract:create; a rate also needs sales_price:read.",
+    "A contract with one customer: its dates, what it covers, how soon you respond and what is included. Needs service_contract:create; a rate or a fee also needs sales_price:read.",
   middleware: [...CREATE] as const,
   request: { params: workspaceParam, body: body(createContractBody) },
   responses: {
@@ -126,7 +133,7 @@ const updateContractRoute = createRoute({
   tags: TAGS,
   summary: "Change a service contract",
   description:
-    "Only the fields sent change. Units and addresses sent replace the ones listed. Needs service_contract:update.",
+    "Only the fields sent change. Units and addresses sent replace the ones listed. Needs service_contract:update; a rate or a fee also needs sales_price:read.",
   middleware: [...UPDATE] as const,
   request: { params: contractParam, body: body(updateContractBody) },
   responses: {
@@ -211,6 +218,36 @@ const deleteRoute = createRoute({
   },
 });
 
+const invoiceRoute = createRoute({
+  method: "post",
+  operationId: "invoiceServiceContract",
+  path: "/{workspaceId}/contracts/{contractId}/invoice",
+  tags: TAGS,
+  summary: "Invoice a contract's next period now",
+  description:
+    "Drafts the invoice of the fee's next period at once, whatever its day, and moves the next billing day on by one period. The hourly watch does the same for periods whose day has come. The draft is a proposal a person checks and sends. Needs service_contract:update, sales_invoice:create and sales_price:read, with the Sales app on.",
+  middleware: [
+    ...UPDATE,
+    requireWorkspacePermission({
+      sales_invoice: ["create"],
+      sales_price: ["read"],
+    }),
+    requireSalesApp(),
+  ] as const,
+  request: { params: contractParam, body: body(contractInvoiceBody) },
+  responses: {
+    200: jsonResponse("The draft invoice", contractInvoiceSchema),
+    403: errorResponse(
+      "No workspace access, missing service_contract:update, sales_invoice:create or sales_price:read, or the Service or Sales app is off",
+    ),
+    404: gone,
+    409: errorResponse("The contract is cancelled"),
+    422: errorResponse(
+      "No fee, every period invoiced, or a customer that can't be billed",
+    ),
+  },
+});
+
 async function reader(c: Context) {
   const [hiddenProjectIds, can] = await Promise.all([
     requestHiddenProjectIds(c),
@@ -264,7 +301,7 @@ const serviceContract = apiRouter<Variables>()
   .openapi(createContractRoute, async (c) => {
     const { idempotencyKey, customerId, startsOn, name, ...fields } =
       c.req.valid("json");
-    await assertMayPrice(c, fields.contractRate != null);
+    await assertMayPrice(c, fields.contractRate != null || fields.fee != null);
     await assertSeesProject(c, fields.projectId);
     const { id } = await createContract({
       workspaceId: c.get("workspaceId"),
@@ -280,7 +317,10 @@ const serviceContract = apiRouter<Variables>()
   .openapi(updateContractRoute, async (c) => {
     const { contractId } = c.req.valid("param");
     const fields = c.req.valid("json");
-    await assertMayPrice(c, fields.contractRate !== undefined);
+    await assertMayPrice(
+      c,
+      fields.contractRate !== undefined || fields.fee !== undefined,
+    );
     await assertSeesProject(c, fields.projectId);
     await updateContract({ ...callOf(c, contractId), fields });
     return c.json(await contractDetail(await reader(c), contractId), 200);
@@ -299,6 +339,18 @@ const serviceContract = apiRouter<Variables>()
     const { contractId } = c.req.valid("param");
     await restartContract(callOf(c, contractId));
     return c.json(await contractDetail(await reader(c), contractId), 200);
+  })
+  .openapi(invoiceRoute, async (c) => {
+    const { contractId } = c.req.valid("param");
+    const userId = c.get("userId");
+    return c.json(
+      await invoiceContractNow({
+        ...callOf(c, contractId),
+        locale: await userLocale(userId),
+        idempotencyKey: c.req.valid("json").idempotencyKey ?? null,
+      }),
+      200,
+    );
   })
   .openapi(deleteRoute, async (c) => {
     await deleteContract(callOf(c, c.req.valid("param").contractId));

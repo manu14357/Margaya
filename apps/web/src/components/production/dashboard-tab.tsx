@@ -574,7 +574,14 @@ function Charts({
   );
 }
 
-const CHARGED = ["labour", "machine", "overhead", "material", "other"] as const;
+const CHARGED = [
+  "labour",
+  "machine",
+  "overhead",
+  "material",
+  "outside",
+  "other",
+] as const;
 
 /** Money, one currency at a time: two are never added. */
 function CostCards({
@@ -598,6 +605,7 @@ function CostCards({
     machine: t("production:costs.kinds.machine"),
     overhead: t("production:costs.kinds.overhead"),
     material: t("production:costs.kinds.material"),
+    outside: t("production:costs.kinds.outside"),
     other: t("production:costs.kinds.other"),
   };
   const of = (kind: Costs["byKind"][number]["kind"]) =>

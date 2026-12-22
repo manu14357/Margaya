@@ -24,9 +24,12 @@ import {
   taskTable,
 } from "../database/schema";
 import { notHiddenProject } from "../project/visibility";
+import { isSalesAppOn } from "../sales/platform";
 import { escapeLikePattern } from "../search/like-pattern";
 import { shiftDate } from "../utils/calendar-date";
 import { workspaceToday } from "../utils/timezone";
+import { contractBills, invoicedToDate } from "./billing";
+import { contractValue, plannedPeriods } from "./billing-math";
 import type { contractDetailSchema } from "./response";
 import type { CONTRACT_STATES } from "./schema";
 import {
@@ -37,8 +40,8 @@ import {
   termOn,
 } from "./service";
 
-// Reading contracts for the pages. Use is counted on the fly; the rate shows
-// only to people who may see prices.
+// Reading contracts for the pages. Use is counted on the fly; the rate, the
+// fee and what it was invoiced show only to people who may see prices.
 
 export type ContractReader = {
   workspaceId: string;
@@ -69,9 +72,9 @@ function stateFilter(state: State, today: string): SQL | undefined {
   }
 }
 
-async function summaries(rows: ContractRow[], today: string) {
+async function summaries(rows: ContractRow[], today: string, prices: boolean) {
   const ids = rows.map((row) => row.id);
-  const [customers, covers, use] = await Promise.all([
+  const [customers, covers, use, invoiced] = await Promise.all([
     ids.length === 0
       ? []
       : db
@@ -79,6 +82,7 @@ async function summaries(rows: ContractRow[], today: string) {
             id: customerTable.id,
             number: customerTable.number,
             name: customerTable.name,
+            currency: customerTable.currency,
           })
           .from(customerTable)
           .where(
@@ -99,6 +103,7 @@ async function summaries(rows: ContractRow[], today: string) {
           .where(inArray(serviceContractCoverTable.contractId, ids))
           .groupBy(serviceContractCoverTable.contractId),
     contractUse(db, rows, today),
+    prices ? invoicedToDate(db, ids) : new Map<string, string>(),
   ]);
   return rows.map((row) => {
     const customer = customers.find((entry) => entry.id === row.customerId);
@@ -128,6 +133,28 @@ async function summaries(rows: ContractRow[], today: string) {
         row.endsOn !== null &&
         shiftDate(row.endsOn, -row.renewalNoticeDays) <= today,
       covers: { units: cover?.units ?? 0, sites: cover?.sites ?? 0 },
+      fee:
+        prices &&
+        row.feeAmount !== null &&
+        row.feeFrequency !== null &&
+        row.nextBillingOn !== null
+          ? {
+              amount: roundDecimal(row.feeAmount),
+              currency: customer?.currency ?? "",
+              frequency: row.feeFrequency,
+              nextBillingOn: row.nextBillingOn,
+            }
+          : null,
+      contractValue:
+        prices && row.feeAmount !== null && row.feeFrequency !== null
+          ? contractValue(
+              roundDecimal(row.feeAmount),
+              row.feeFrequency,
+              row.startsOn,
+              row.endsOn,
+            )
+          : null,
+      invoicedToDate: prices ? (invoiced.get(row.id) ?? "0") : null,
     };
   });
 }
@@ -204,6 +231,7 @@ export async function listContracts(
     contracts: await summaries(
       rows.map((row) => row.contract),
       today,
+      reader.can({ sales_price: ["read"] }),
     ),
     total: total?.value ?? 0,
   };
@@ -216,74 +244,97 @@ export async function contractDetail(
   const { workspaceId, can } = reader;
   const contract = await loadContract(db, workspaceId, contractId);
   const today = await workspaceToday(workspaceId);
-  const [[summary], project, units, sites, jobs, [anyJob]] = await Promise.all([
-    summaries([contract], today),
-    contract.projectId && !reader.hiddenProjectIds.includes(contract.projectId)
-      ? db
-          .select({ id: projectTable.id, name: projectTable.name })
-          .from(projectTable)
-          .where(eq(projectTable.id, contract.projectId))
-          .limit(1)
-      : [],
-    db
-      .select({
-        id: serviceUnitTable.id,
-        name: serviceUnitTable.name,
-        serialNumber: serviceUnitTable.serialNumber,
-        customerId: serviceUnitTable.customerId,
-      })
-      .from(serviceContractCoverTable)
-      .innerJoin(
-        serviceUnitTable,
-        eq(serviceUnitTable.id, serviceContractCoverTable.unitId),
-      )
-      .where(eq(serviceContractCoverTable.contractId, contract.id))
-      .orderBy(asc(serviceUnitTable.name)),
-    db
-      .select({ id: customerSiteTable.id, name: customerSiteTable.name })
-      .from(serviceContractCoverTable)
-      .innerJoin(
-        customerSiteTable,
-        eq(customerSiteTable.id, serviceContractCoverTable.customerSiteId),
-      )
-      .where(eq(serviceContractCoverTable.contractId, contract.id))
-      .orderBy(asc(customerSiteTable.name)),
-    db
-      .select({
-        id: serviceJobTable.id,
-        number: serviceJobTable.number,
-        status: serviceJobTable.status,
-        title: taskTable.title,
-        coverage: serviceJobTable.coverage,
-        createdAt: serviceJobTable.createdAt,
-      })
-      .from(serviceJobTable)
-      .innerJoin(taskTable, eq(taskTable.id, serviceJobTable.taskId))
-      .where(
-        and(
-          eq(serviceJobTable.contractId, contract.id),
-          // A job in a project the reader can't see is counted, never named.
-          notHiddenProject(taskTable.projectId, reader.hiddenProjectIds),
-        ),
-      )
-      .orderBy(desc(serviceJobTable.createdAt))
-      .limit(50),
-    db
-      .select({ id: serviceJobTable.id })
-      .from(serviceJobTable)
-      .where(eq(serviceJobTable.contractId, contract.id))
-      .limit(1),
-  ]);
-  if (!summary) throw new Error("The contract's summary is missing");
   const prices = can({ sales_price: ["read"] });
+  const [[summary], project, units, sites, jobs, [anyJob], bills, salesOn] =
+    await Promise.all([
+      summaries([contract], today, prices),
+      contract.projectId &&
+      !reader.hiddenProjectIds.includes(contract.projectId)
+        ? db
+            .select({ id: projectTable.id, name: projectTable.name })
+            .from(projectTable)
+            .where(eq(projectTable.id, contract.projectId))
+            .limit(1)
+        : [],
+      db
+        .select({
+          id: serviceUnitTable.id,
+          name: serviceUnitTable.name,
+          serialNumber: serviceUnitTable.serialNumber,
+          customerId: serviceUnitTable.customerId,
+        })
+        .from(serviceContractCoverTable)
+        .innerJoin(
+          serviceUnitTable,
+          eq(serviceUnitTable.id, serviceContractCoverTable.unitId),
+        )
+        .where(eq(serviceContractCoverTable.contractId, contract.id))
+        .orderBy(asc(serviceUnitTable.name)),
+      db
+        .select({ id: customerSiteTable.id, name: customerSiteTable.name })
+        .from(serviceContractCoverTable)
+        .innerJoin(
+          customerSiteTable,
+          eq(customerSiteTable.id, serviceContractCoverTable.customerSiteId),
+        )
+        .where(eq(serviceContractCoverTable.contractId, contract.id))
+        .orderBy(asc(customerSiteTable.name)),
+      db
+        .select({
+          id: serviceJobTable.id,
+          number: serviceJobTable.number,
+          status: serviceJobTable.status,
+          title: taskTable.title,
+          coverage: serviceJobTable.coverage,
+          createdAt: serviceJobTable.createdAt,
+        })
+        .from(serviceJobTable)
+        .innerJoin(taskTable, eq(taskTable.id, serviceJobTable.taskId))
+        .where(
+          and(
+            eq(serviceJobTable.contractId, contract.id),
+            // A job in a project the reader can't see is counted, never named.
+            notHiddenProject(taskTable.projectId, reader.hiddenProjectIds),
+          ),
+        )
+        .orderBy(desc(serviceJobTable.createdAt))
+        .limit(50),
+      db
+        .select({ id: serviceJobTable.id })
+        .from(serviceJobTable)
+        .where(eq(serviceJobTable.contractId, contract.id))
+        .limit(1),
+      prices ? contractBills(db, contract.id) : [],
+      isSalesAppOn(workspaceId),
+    ]);
+  if (!summary) throw new Error("The contract's summary is missing");
   const update = can({ service_contract: ["update"] });
   const cancelled = contract.status === "cancelled";
-  const actions: ("update" | "renew" | "cancel" | "restart" | "delete")[] = [];
+  const actions: (
+    | "update"
+    | "renew"
+    | "cancel"
+    | "restart"
+    | "delete"
+    | "invoice"
+  )[] = [];
   if (update && !cancelled) actions.push("update", "cancel");
   if (update && !cancelled && contract.endsOn) actions.push("renew");
   if (update && cancelled) actions.push("restart");
   if (can({ service_contract: ["delete"] }) && !anyJob) {
     actions.push("delete");
+  }
+  const fee = summary.fee;
+  if (
+    update &&
+    !cancelled &&
+    prices &&
+    salesOn &&
+    fee &&
+    can({ sales_invoice: ["create"] }) &&
+    (contract.endsOn === null || fee.nextBillingOn <= contract.endsOn)
+  ) {
+    actions.push("invoice");
   }
   return {
     ...summary,
@@ -303,6 +354,15 @@ export async function contractDetail(
     })),
     sites,
     jobs: can({ service_job: ["read"] }) ? jobs : [],
+    plannedInvoices: fee
+      ? plannedPeriods(
+          fee.nextBillingOn,
+          fee.frequency,
+          contract.endsOn,
+          12,
+        ).map((period) => ({ ...period, amount: fee.amount }))
+      : [],
+    invoices: bills,
     allowedActions: actions,
     createdAt: contract.createdAt,
     updatedAt: contract.updatedAt,

@@ -5,6 +5,7 @@ import {
   FileSignature,
   History,
   Pencil,
+  ReceiptText,
   RotateCcw,
   SearchX,
   Trash2,
@@ -38,6 +39,8 @@ import {
   RecordPageShell,
   RecordPrimaryAction,
 } from "@/components/record-page/record-page-shell";
+import { invoiceLink, useInvoiceApp } from "@/components/sales/invoice-ui";
+import { SalesMoney } from "@/components/sales/money";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,6 +63,7 @@ import {
   ContractStateBadge,
   isPastAllowance,
   useBillingLabels,
+  useFeeFrequencyLabels,
   useUseText,
 } from "./contract-ui";
 import { ServiceJobStatusBadge } from "./status";
@@ -171,6 +175,14 @@ function ContractView({
       onSuccess: () => toast.success(t("service:contracts.toast.restarted")),
       onError: failed,
     });
+  const invoiceNow = () =>
+    mutations.invoice.mutate(undefined, {
+      onSuccess: (made) =>
+        toast.success(
+          t("service:contracts.fee.invoicedToast", { number: made.number }),
+        ),
+      onError: failed,
+    });
 
   const actions: (RecordPageAction | false)[] = [
     allows(contract, "update") && {
@@ -178,6 +190,12 @@ function ContractView({
       label: t("service:contracts.actions.edit"),
       icon: Pencil,
       onSelect: () => setStep("edit"),
+    },
+    allows(contract, "invoice") && {
+      id: "invoice",
+      label: t("service:contracts.fee.invoiceNow"),
+      icon: ReceiptText,
+      onSelect: invoiceNow,
     },
     allows(contract, "restart") && {
       id: "restart",
@@ -258,6 +276,13 @@ function ContractView({
         {view === "contract" && (
           <div className="flex min-w-0 flex-col gap-8">
             <ContractUse contract={contract} />
+            {contract.fee && (
+              <ContractFee
+                workspaceId={workspaceId}
+                contract={contract}
+                fee={contract.fee}
+              />
+            )}
             <ContractCovers workspaceId={workspaceId} contract={contract} />
             <ContractJobs workspaceId={workspaceId} contract={contract} />
             {contract.notes && (
@@ -518,6 +543,99 @@ function ContractJobs({
           ))}
         </SectionList>
       )}
+    </RecordSection>
+  );
+}
+
+/** The recurring fee: what it comes to, what is planned, what was invoiced. */
+function ContractFee({
+  workspaceId,
+  contract,
+  fee,
+}: {
+  workspaceId: string;
+  contract: ContractDetail;
+  fee: NonNullable<ContractDetail["fee"]>;
+}) {
+  const { t } = useTranslation();
+  const day = useDay();
+  const frequency = useFeeFrequencyLabels();
+  const app = useInvoiceApp(workspaceId);
+  const money = (value: string | null) => (
+    <SalesMoney value={value} currency={fee.currency} />
+  );
+  return (
+    <RecordSection id="contract-fee" title={t("service:contracts.fee.title")}>
+      <div className="flex flex-wrap gap-2 text-sm">
+        <span className="rounded-md border px-2.5 py-1.5">
+          {money(fee.amount)} · {frequency[fee.frequency]}
+        </span>
+        <span className="rounded-md border px-2.5 py-1.5">
+          {t("service:contracts.fee.invoicedLabel")}{" "}
+          {money(contract.invoicedToDate)}
+        </span>
+        {contract.contractValue !== null && (
+          <span className="rounded-md border px-2.5 py-1.5">
+            {t("service:contracts.fee.valueLabel")}{" "}
+            {money(contract.contractValue)}
+          </span>
+        )}
+      </div>
+      <h3 className="mt-4 mb-2 font-medium text-sm">
+        {t("service:contracts.fee.planned")}
+      </h3>
+      {contract.plannedInvoices.length === 0 ? (
+        <SectionEmpty>{t("service:contracts.fee.nothingPlanned")}</SectionEmpty>
+      ) : (
+        <SectionList>
+          {contract.plannedInvoices.slice(0, 6).map((period) => (
+            <li key={period.periodStart} className={`${ROW} text-sm`}>
+              <span className="min-w-0">
+                {t("service:contracts.fee.period", {
+                  from: day(period.periodStart),
+                  to: day(period.periodEnd),
+                })}
+              </span>
+              {money(period.amount)}
+            </li>
+          ))}
+        </SectionList>
+      )}
+      {contract.invoices.length > 0 && (
+        <>
+          <h3 className="mt-4 mb-2 font-medium text-sm">
+            {t("service:contracts.fee.invoices")}
+          </h3>
+          <SectionList>
+            {contract.invoices.map((invoice) => (
+              <li key={invoice.invoiceId} className={`${ROW} text-sm`}>
+                <span className="min-w-0">
+                  {invoiceLink(
+                    app,
+                    workspaceId,
+                    invoice.invoiceId,
+                    <span className={TEXT_LINK}>{invoice.number}</span>,
+                  )}{" "}
+                  <span className="text-muted-foreground">
+                    {t("service:contracts.fee.period", {
+                      from: day(invoice.periodStart),
+                      to: day(invoice.periodEnd),
+                    })}
+                  </span>
+                </span>
+                {invoice.status === "voided" && (
+                  <Badge variant="outline">
+                    {t("service:contracts.fee.voided")}
+                  </Badge>
+                )}
+              </li>
+            ))}
+          </SectionList>
+        </>
+      )}
+      <p className="mt-2 text-muted-foreground text-xs">
+        {t("service:contracts.fee.hint")}
+      </p>
     </RecordSection>
   );
 }

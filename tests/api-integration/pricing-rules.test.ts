@@ -439,6 +439,64 @@ describe("quote cost roll-up", () => {
     expect(JSON.stringify(rolled)).not.toMatch(/18\.4|27\.6|"50"/);
   });
 
+  it("marks up material, operations and outside work each on its own", async () => {
+    const s = await scene();
+    const plateId = await madePlate(s);
+    const quote = await s.quote([{ quantity: "10" }, { quantity: "100" }], {
+      itemId: plateId,
+    });
+    const markups = { material: "50", operations: "100", outside: "10" };
+    const res = await s.rollUp(quote.id, { markups });
+    expect(res.status, res.text).toBe(200);
+    const [ten, hundred] = (await s.read(quote.id)).lines[0].breaks;
+    // 2.40 + 50%, 6.00 + 100%, 10.00 + 10%.
+    expect(Number(ten.unitPrice)).toBe(26.6);
+    expect(Number(ten.markupPercent)).toBeCloseTo(44.565, 3);
+    expect(ten.markups).toEqual({
+      material: "50",
+      operations: "100",
+      outside: "10",
+    });
+    expect(ten.priceSource).toBe("markup");
+    expect(Number(hundred.unitPrice)).toBe(11.85);
+
+    // A new cost follows with the markups each part had.
+    await db
+      .update(itemCostTable)
+      .set({ unitCost: "2.2" })
+      .where(eq(itemCostTable.itemId, s.boltId));
+    await s.rollUp(quote.id);
+    const [again] = (await s.read(quote.id)).lines[0].breaks;
+    expect(Number(again.unitPrice)).toBe(29.6);
+    expect(again.markups).toEqual(ten.markups);
+
+    // One markup again: the parts share it.
+    await s.rollUp(quote.id, { markupPercent: "50" });
+    const [one] = (await s.read(quote.id)).lines[0].breaks;
+    expect(one.markups).toBeNull();
+    expect(Number(one.markupPercent)).toBe(50);
+
+    expect(
+      (await s.rollUp(quote.id, { markupPercent: "10", markups })).status,
+    ).toBe(400);
+    expect(
+      (
+        await s.rollUp(quote.id, {
+          markups: { ...markups, outside: "-5" },
+        })
+      ).status,
+    ).toBe(400);
+    expect((await s.rollUp(quote.id, { markups }, s.member)).status).toBe(403);
+    const seen = await s.read(quote.id, s.member);
+    expect(seen.lines[0].breaks[0].markups).toBeNull();
+
+    const history = await db
+      .select({ changes: recordEventTable.changes })
+      .from(recordEventTable)
+      .where(eq(recordEventTable.recordId, quote.id));
+    expect(JSON.stringify(history)).not.toMatch(/26\.6|44\.56/);
+  });
+
   it("costs a configured line by its own answers", async () => {
     const s = await scene();
     const plateId = await madePlate(s);

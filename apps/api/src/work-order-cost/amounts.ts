@@ -40,6 +40,30 @@ export function quantityAmount(quantity: string, unitCost: string): string {
   return multiplyDecimal(quantity, unitCost, AMOUNT_SCALE);
 }
 
+/**
+ * What `pieces` of outside work cost at their purchase line's price: the
+ * line's total (quantity times unit price, plus its setup charge) spread over
+ * the pieces ordered, so receiving every piece charges the whole line.
+ */
+export function outsideAmount(input: {
+  pieces: string;
+  lineQuantity: string;
+  unitPrice: string;
+  setupPrice: string;
+}): string {
+  if (compareDecimal(input.lineQuantity, "0") <= 0) return "0";
+  const lineTotal = addDecimal(
+    multiplyDecimal(input.lineQuantity, input.unitPrice, 12),
+    input.setupPrice,
+    12,
+  );
+  return divideDecimal(
+    multiplyDecimal(lineTotal, input.pieces, 12),
+    input.lineQuantity,
+    AMOUNT_SCALE,
+  );
+}
+
 export const isZero = (value: string, scale = AMOUNT_SCALE) =>
   compareDecimal(value, "0", scale) === 0;
 

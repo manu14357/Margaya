@@ -4,6 +4,7 @@ import {
   FolderKanban,
   type LucideIcon,
   Receipt,
+  ReceiptText,
   Scale,
   Settings2,
   Warehouse,
@@ -18,6 +19,7 @@ export const COSTING_TABS = [
   "variance",
   "valuation",
   "exports",
+  "billing",
   "settings",
 ] as const;
 export type CostingTab = (typeof COSTING_TABS)[number];
@@ -29,6 +31,7 @@ const TAB_ICONS: Record<CostingTab, LucideIcon> = {
   variance: Scale,
   valuation: Warehouse,
   exports: FileDown,
+  billing: ReceiptText,
   settings: Settings2,
 };
 
@@ -46,6 +49,8 @@ export function useCostingSections() {
     canReadExpenses,
     canApproveExpenses,
     canManageWebhooks,
+    canCreateSalesInvoices,
+    canReadSalesPrices,
     isCheckingPermissions,
   } = useWorkspacePermission();
 
@@ -58,6 +63,8 @@ export function useCostingSections() {
     // Stock value by item and site (the Inventory app must be on).
     valuation: canReadCosts(),
     exports: canReadCosts(),
+    // Draft invoices of billable work: costs, invoices and prices.
+    billing: canReadCosts() && canCreateSalesInvoices() && canReadSalesPrices(),
     // workspace:manage_settings, as on the app's settings page.
     settings: canManageWebhooks(),
   };
@@ -68,6 +75,7 @@ export function useCostingSections() {
     variance: t("costing:tabs.variance"),
     valuation: t("costing:tabs.valuation"),
     exports: t("costing:tabs.exports"),
+    billing: t("costing:tabs.billing"),
     settings: t("costing:tabs.settings"),
   };
   const sections = COSTING_TABS.filter((key) => allowed[key]).map((key) => ({

@@ -33,7 +33,11 @@ export const orderCostSchema = z
       overhead: decimal,
       material: decimal,
       other: decimal,
-      charged: decimal.openapi({ description: "The five kinds together." }),
+      outside: decimal.openapi({
+        description:
+          "Outside work: each receipt of a supplier's operation at its purchase line's price.",
+      }),
+      charged: decimal.openapi({ description: "The six kinds together." }),
       received: decimal.openapi({
         description: "Moved to stock with the finished goods.",
       }),
@@ -410,6 +414,7 @@ export const inProgressSchema = z
         overhead: decimal,
         material: decimal,
         other: decimal,
+        outside: decimal,
         movedToStock: decimal,
         inProgress: decimal,
       }),

@@ -9,6 +9,7 @@ import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { BillingTab } from "./billing-tab";
 import { CostingExportsTab } from "./costing-exports-tab";
 import { CostingProjectsTab } from "./costing-projects-tab";
 import { CostingRatesTab } from "./costing-rates-tab";
@@ -130,6 +131,7 @@ function CostingScreen({
         {current === "exports" && (
           <CostingExportsTab workspaceId={workspaceId} />
         )}
+        {current === "billing" && <BillingTab workspaceId={workspaceId} />}
         {current === "settings" && (
           <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
             <CostingSettingsSection

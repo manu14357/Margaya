@@ -116,9 +116,23 @@ export const quoteCostBody = z
     }),
     markupPercent: decimal.nullable().optional().openapi({
       description:
-        "Cost plus this percent becomes each quantity's price. Left out: prices stay, except those made by a markup before, which follow the new cost.",
+        "Cost plus this percent becomes each quantity's price. Left out (and no markups): prices stay, except those made by a markup before, which follow the new cost with the markups they had.",
       example: "35",
     }),
+    markups: z
+      .object({
+        material: decimal,
+        operations: decimal,
+        outside: decimal,
+      })
+      .strict()
+      .nullable()
+      .optional()
+      .openapi({
+        description:
+          "Instead of markupPercent: a percent on each part of the cost. Operations are people, machines and overhead. Each quantity's price becomes the parts plus their markups.",
+        example: { material: "20", operations: "40", outside: "10" },
+      }),
     acknowledgedWarnings: acknowledgedWarningsField,
   })
   .openapi("QuoteCostRollupRequest");

@@ -35,6 +35,12 @@ export function useContractHistory() {
           : t("service:contracts.history.cancelled");
       case "restarted":
         return t("service:contracts.history.restarted");
+      case "fee_invoiced":
+        return t("service:contracts.history.feeInvoiced", {
+          invoice: text(changes.invoice),
+          from: text(changes.from) ? day(text(changes.from)) : "",
+          to: text(changes.to) ? day(text(changes.to)) : "",
+        });
       default:
         return null;
     }
@@ -53,6 +59,7 @@ export function useContractHistory() {
     notes: t("service:contracts.fields.notes"),
     project: t("service:contracts.fields.project"),
     rate: t("service:contracts.fields.contractRate"),
+    fee: t("service:contracts.fee.amount"),
     covers: t("service:contracts.page.covers"),
     number: t("service:jobs.fields.number"),
     customer: t("service:contracts.fields.customer"),

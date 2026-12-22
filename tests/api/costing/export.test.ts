@@ -103,4 +103,39 @@ describe("cost export", () => {
       '"2026-12-02","expense","1","0","19.99","1999","USD"',
     );
   });
+
+  it("writes the mapped account code of each kind in the last column", () => {
+    const codes = { labour: "5100", expense: "6200" };
+    const lines = (csv: string) => csv.replace("\uFEFF", "").split("\r\n");
+    const detail = lines(detailCsv(rows, "USD", false, codes));
+    expect(detail[0]?.endsWith('"account_code"')).toBe(true);
+    expect(detail[1]?.endsWith('"5100"')).toBe(true);
+    expect(detail[4]?.endsWith('"6200"')).toBe(true);
+    const summary = lines(summaryCsv(summarize(rows), "USD", codes));
+    expect(summary[0]?.endsWith('"account_code"')).toBe(true);
+    expect(summary[1]).toBe(
+      '"2026-12-01","labour","3","2","80","8000","USD","5100"',
+    );
+    // A kind without a code gets an empty cell, never another kind's code.
+    const unmapped = lines(summaryCsv(summarize(rows), "USD", {}));
+    expect(unmapped[2]?.endsWith('"USD",""')).toBe(true);
+  });
+});
+
+describe("account codes", () => {
+  it("sets, keeps and removes codes per kind", async () => {
+    const { mergeAccountCodes } = await import(
+      "../../../apps/api/src/costing/settings"
+    );
+    const current = { labour: "5100", material: "5000" };
+    expect(
+      mergeAccountCodes(current, { labour: " 5110 ", material: null }),
+    ).toEqual({ labour: "5110" });
+    expect(mergeAccountCodes(current, { expense: "" })).toEqual(current);
+    expect(mergeAccountCodes(current, { overhead: "5300" })).toEqual({
+      labour: "5100",
+      overhead: "5300",
+      material: "5000",
+    });
+  });
 });

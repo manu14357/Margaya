@@ -164,6 +164,23 @@ export function validateRecordUpload(input: {
   return { name, type };
 }
 
+/** 400 unless the record type takes this kind of file (`fileTypes`). */
+export function assertRecordFileType(
+  fileTypes: readonly string[] | undefined,
+  contentType: string,
+) {
+  if (!fileTypes) return;
+  const type = normalizeAttachmentContentType(contentType).toLowerCase();
+  const taken = fileTypes.some((allowed) =>
+    allowed.endsWith("/*")
+      ? type.startsWith(allowed.slice(0, -1))
+      : type === allowed,
+  );
+  if (!taken) {
+    badRequest(`This record takes only these files: ${fileTypes.join(", ")}`);
+  }
+}
+
 function storageReady() {
   try {
     assertStorageConfigured();

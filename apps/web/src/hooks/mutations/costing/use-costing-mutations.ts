@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  type BillingRunInput,
   type CostingSettingsInput,
   type CreateExchangeRateInput,
   type CreateExpenseInput,
@@ -15,11 +16,13 @@ import {
   type ExpenseDecision,
   type ProjectBudgetInput,
   priceProjectTime,
+  runBilling,
   setProjectBudget,
   type UpdateRateInput,
   updateCostingSettings,
   updateCostRate,
 } from "@/fetchers/costing/costing";
+import { uploadRecordFile } from "@/fetchers/record-file/record-files";
 import { costingKeys } from "@/hooks/queries/costing/costing-query-keys";
 import { saveFile } from "@/lib/save-file";
 
@@ -111,6 +114,19 @@ export function useCreateExpense(workspaceId: string) {
   });
 }
 
+/** Adds the receipt (a photo or a PDF) to a claim the caller just made. */
+export function useAttachReceipt(workspaceId: string) {
+  const refresh = useRefreshCosting(workspaceId);
+  return useMutation({
+    mutationFn: (input: { expenseId: string; file: File }) =>
+      uploadRecordFile(
+        { workspaceId, recordType: "expense", recordId: input.expenseId },
+        input.file,
+      ),
+    onSettled: refresh,
+  });
+}
+
 export function useDecideExpense(workspaceId: string) {
   const refresh = useRefreshCosting(workspaceId);
   return useMutation({
@@ -140,5 +156,24 @@ export function useCreateCostExport(workspaceId: string) {
       return file.fileName;
     },
     onSuccess: refresh,
+  });
+}
+
+/** Drafts the invoices of a billing run; Sales shows them at once. */
+export function useRunBilling(workspaceId: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshCosting(workspaceId);
+  return useMutation({
+    mutationFn: ({
+      input,
+      idempotencyKey,
+    }: {
+      input: BillingRunInput;
+      idempotencyKey: string;
+    }) => runBilling(workspaceId, input, idempotencyKey),
+    onSuccess: () => {
+      refresh();
+      void queryClient.invalidateQueries({ queryKey: ["sales", workspaceId] });
+    },
   });
 }

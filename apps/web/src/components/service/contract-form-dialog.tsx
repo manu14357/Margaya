@@ -26,10 +26,16 @@ import { useUnitOptions } from "@/hooks/queries/service/use-units";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
-import { useBillingLabels } from "./contract-ui";
+import { useBillingLabels, useFeeFrequencyLabels } from "./contract-ui";
 import { today } from "./dispatch-days";
 
 type Billing = ContractDetail["billing"];
+type FeeFrequency = NonNullable<ContractDetail["fee"]>["frequency"];
+const FEE_FREQUENCIES: readonly FeeFrequency[] = [
+  "monthly",
+  "quarterly",
+  "yearly",
+];
 type CoverUnit = {
   id: string;
   name: string;
@@ -48,6 +54,10 @@ export type ContractDraft = {
   includedHours: string;
   billing: Billing;
   contractRate: string;
+  /** Empty: no recurring fee. */
+  feeAmount: string;
+  feeFrequency: FeeFrequency;
+  nextBillingOn: string;
   renewalNoticeDays: string;
   projectId: string | null;
   notes: string;
@@ -70,6 +80,9 @@ export const draftOf = (
   includedHours: contract?.includedHours ?? "",
   billing: contract?.billing ?? "included",
   contractRate: contract?.contractRate ?? "",
+  feeAmount: contract?.fee?.amount ?? "",
+  feeFrequency: contract?.fee?.frequency ?? "monthly",
+  nextBillingOn: contract?.fee?.nextBillingOn ?? contract?.startsOn ?? today(),
   renewalNoticeDays: String(contract?.renewalNoticeDays ?? 30),
   projectId: contract?.project?.id ?? null,
   notes: contract?.notes ?? "",
@@ -98,6 +111,22 @@ export function contractChanges(
   if (draft.billing !== before.billing) out.billing = draft.billing;
   if (prices && draft.contractRate !== before.contractRate) {
     out.contractRate = decimal(draft.contractRate);
+  }
+  if (
+    prices &&
+    (draft.feeAmount !== before.feeAmount ||
+      (draft.feeAmount &&
+        (draft.feeFrequency !== before.feeFrequency ||
+          draft.nextBillingOn !== before.nextBillingOn)))
+  ) {
+    const amount = decimal(draft.feeAmount);
+    out.fee = amount
+      ? {
+          amount,
+          frequency: draft.feeFrequency,
+          nextBillingOn: draft.nextBillingOn,
+        }
+      : null;
   }
   if (draft.renewalNoticeDays !== before.renewalNoticeDays) {
     out.renewalNoticeDays = Number(draft.renewalNoticeDays || 0);
@@ -140,6 +169,13 @@ export function draftProblems(draft: ContractDraft): string[] {
   ) {
     problems.push("contractRate");
   }
+  if (draft.feeAmount) {
+    const amount = typedDecimal(draft.feeAmount);
+    if (!/^\d{1,12}(\.\d{1,6})?$/.test(amount) || Number(amount) <= 0) {
+      problems.push("feeAmount");
+    }
+    if (!draft.nextBillingOn) problems.push("nextBillingOn");
+  }
   if (
     !/^\d{1,3}$/.test(draft.renewalNoticeDays) ||
     Number(draft.renewalNoticeDays) > 365
@@ -169,6 +205,7 @@ export function ContractFormDialog({
   const baseId = useId();
   const id = (field: string) => `${baseId}-${field}`;
   const billingLabels = useBillingLabels();
+  const frequencyLabels = useFeeFrequencyLabels();
   const { canReadSalesPrices } = useWorkspacePermission();
   const prices = canReadSalesPrices();
   const create = useCreateContract(workspaceId);
@@ -410,6 +447,54 @@ export function ContractFormDialog({
               onChange={(event) => set({ contractRate: event.target.value })}
             />
           </FormField>
+        )}
+        {prices && (
+          <FormField
+            id={id("fee")}
+            label={t("service:contracts.fee.amount")}
+            hint={t("service:contracts.fee.amountHint")}
+          >
+            <Input
+              id={id("fee")}
+              inputMode="decimal"
+              value={draft.feeAmount}
+              aria-invalid={invalid("feeAmount") || undefined}
+              onChange={(event) => set({ feeAmount: event.target.value })}
+            />
+          </FormField>
+        )}
+        {prices && draft.feeAmount && (
+          <>
+            <FormField
+              id={id("frequency")}
+              label={t("service:contracts.fee.frequency")}
+            >
+              <OptionSelect
+                id={id("frequency")}
+                value={draft.feeFrequency}
+                options={FEE_FREQUENCIES.map((value) => ({
+                  value,
+                  label: frequencyLabels[value],
+                }))}
+                onChange={(value) =>
+                  set({ feeFrequency: (value ?? "monthly") as FeeFrequency })
+                }
+              />
+            </FormField>
+            <FormField
+              id={id("next-billing")}
+              label={t("service:contracts.fee.nextBillingOn")}
+              hint={t("service:contracts.fee.nextBillingHint")}
+            >
+              <Input
+                id={id("next-billing")}
+                type="date"
+                value={draft.nextBillingOn}
+                aria-invalid={invalid("nextBillingOn") || undefined}
+                onChange={(event) => set({ nextBillingOn: event.target.value })}
+              />
+            </FormField>
+          </>
         )}
         <FormField
           id={id("notice")}

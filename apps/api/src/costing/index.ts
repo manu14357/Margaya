@@ -23,6 +23,7 @@ import {
   costingTaskAccess,
   expenseAccess,
 } from "./access";
+import billingRoutes from "./billing-routes";
 import {
   addExchangeRate,
   deleteExchangeRate,
@@ -84,6 +85,7 @@ import {
   taskCostSummary,
   workspaceProjectCosts,
 } from "./summary";
+import "./expense-records";
 import "./subscribers";
 
 // The Costing app (tag "Costing"): rates, the project cost ledger, budget
@@ -116,7 +118,7 @@ const getSettingsRoute = createRoute({
   tags: TAGS,
   summary: "Get costing settings",
   description:
-    "The workspace currency, lock date and billable default. Holds no amounts, so every member may read it.",
+    "The workspace currency, lock date, billable default and the account codes of the cost export. Holds no amounts, so every member may read it.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ workspace: ["read"] }),
@@ -136,7 +138,7 @@ const updateSettingsRoute = createRoute({
   tags: TAGS,
   summary: "Update costing settings",
   description:
-    "Change the currency (only before the first cost), the billable default or the lock date. Moving the lock date forward answers 409 with its warnings until every warning code is in acknowledgedWarnings. Needs workspace:manage_settings.",
+    "Change the currency (only before the first cost), the billable default, the account codes of the cost export or the lock date. Moving the lock date forward answers 409 with its warnings until every warning code is in acknowledgedWarnings. Needs workspace:manage_settings.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ workspace: ["manage_settings"] }),
@@ -703,6 +705,7 @@ const costingApi = apiRouter<Variables>()
         currency: body.currency,
         defaultBillable: body.defaultBillable,
         lockDate: body.lockDate,
+        accountCodes: body.accountCodes,
       }),
       200,
     );
@@ -942,7 +945,8 @@ const costingApi = apiRouter<Variables>()
       "Content-Disposition": `attachment; filename="${file.filename}"`,
       "Cache-Control": "no-store",
     });
-  });
+  })
+  .route("/", billingRoutes);
 
 /** Budget warnings the approver accepts. */
 function acknowledgedOf(c: { req: { valid: (target: "json") => unknown } }) {

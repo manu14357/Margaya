@@ -1,5 +1,6 @@
 import { compareDecimal } from "@margaya/apps";
 import { and, eq } from "drizzle-orm";
+import { releaseBilledCosts } from "../costing/billing";
 import { postalAddresses } from "../customer/service";
 import {
   customerTable,
@@ -223,7 +224,10 @@ export async function markUnpaid(call: InvoiceCall) {
   );
 }
 
-/** The invoice stays, marked void; its order can be invoiced again. */
+/**
+ * The invoice stays, marked void; its order, and the time and expenses a
+ * billing run put on it, can be invoiced again.
+ */
 export async function voidInvoice(call: InvoiceCall & { reason: string }) {
   const { userId, reason } = call;
   await onInvoice(
@@ -232,6 +236,8 @@ export async function voidInvoice(call: InvoiceCall & { reason: string }) {
     "invoice_void",
     async ({ invoice, lines, order }, context) => {
       await syncOrder(context, { order, userId, before: lines, after: [] });
+      // Time and expenses a billing run put on it can be billed again.
+      await releaseBilledCosts(context.tx, invoice.id);
       const voided = await saveInvoice(context, invoice, {
         status: "voided",
         voidedBy: userId,

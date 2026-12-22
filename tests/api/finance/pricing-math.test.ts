@@ -11,6 +11,7 @@ import {
   type PricingRuleFacts,
   priceByRules,
   priceFromMarkup,
+  quotePrice,
   ruleMatches,
 } from "../../../apps/api/src/finance/pricing-math";
 
@@ -151,6 +152,40 @@ describe("the numbers", () => {
     expect(Number(priceFromMarkup("18.4", "50"))).toBe(27.6);
     expect(Number(priceFromMarkup("0.333333", "33.333"))).toBe(0.444443);
     expect(Number(priceFromMarkup("7", "0"))).toBe(7);
+  });
+
+  it("prices each part of the cost with its own markup", () => {
+    const parts = { material: "10", operations: "6", outside: "4" };
+    const even = quotePrice("20", parts, {
+      material: "25",
+      operations: "25.0",
+      outside: "25",
+    });
+    expect(even.markups).toBeNull();
+    expect(Number(even.markupPercent)).toBe(25);
+    expect(Number(even.unitPrice)).toBe(25);
+
+    const split = quotePrice("20", parts, {
+      material: "20",
+      operations: "50",
+      outside: "0",
+    });
+    // 12 + 9 + 4 = 25, which is 25% over the cost of 20.
+    expect(Number(split.unitPrice)).toBe(25);
+    expect(Number(split.markupPercent)).toBe(25);
+    expect(split.markups).toEqual({
+      material: "20",
+      operations: "50",
+      outside: "0",
+    });
+
+    const free = quotePrice(
+      "0",
+      { material: "0", operations: "0", outside: "0" },
+      { material: "10", operations: "20", outside: "0" },
+    );
+    expect(Number(free.unitPrice)).toBe(0);
+    expect(free.markupPercent).toBeNull();
   });
 
   it("spreads a supplier's minimum over the lot", () => {

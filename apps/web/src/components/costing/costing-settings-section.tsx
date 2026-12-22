@@ -23,6 +23,7 @@ import type { AppSettingsSectionProps } from "@/lib/app-settings-registry";
 import { todayIso } from "@/lib/costing/money";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
+import { AccountCodesSection } from "./account-codes-section";
 import { FinanceSettingsSection } from "./finance-settings-section";
 import { lockWarningText } from "./lock-warning-text";
 import { useCostDate } from "./use-cost-date";
@@ -262,6 +263,11 @@ export function CostingSettingsSection({
           describe={(problem) => lockWarningText(t, problem)}
         />
       </SettingsSection>
+      <AccountCodesSection
+        workspaceId={workspaceId}
+        canManage={canManage}
+        codes={data.accountCodes}
+      />
       <FinanceSettingsSection workspaceId={workspaceId} canManage={canManage} />
     </div>
   );

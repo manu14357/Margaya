@@ -1,4 +1,5 @@
 import type {
+  BillingPreviewQuery,
   CostEntriesQuery,
   ExpensesQuery,
 } from "@/fetchers/costing/costing";
@@ -35,6 +36,8 @@ export const costingKeys = {
     ["costing", workspaceId, "expenses", query] as const,
   exports: (workspaceId: string) =>
     ["costing", workspaceId, "exports"] as const,
+  billing: (workspaceId: string, query: BillingPreviewQuery) =>
+    ["costing", workspaceId, "billing", query] as const,
 };
 
 /** Whether a costing query key is about the project (its pages, its tasks). */

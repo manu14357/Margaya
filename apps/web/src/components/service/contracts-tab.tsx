@@ -17,6 +17,7 @@ import {
   RowsSkeleton,
   ToolbarSearch,
 } from "@/components/maintenance/maintenance-common";
+import { formatAmount } from "@/components/purchasing/price";
 import { ListPager, useDay } from "@/components/purchasing/quote-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -208,9 +209,22 @@ function ContractRow({
   workspaceId: string;
   row: ContractSummary;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const day = useDay();
   const describeUse = useUseText();
+  const money = (value: string) =>
+    formatAmount(value, row.fee?.currency ?? "", i18n.resolvedLanguage);
+  const fee =
+    row.fee && row.invoicedToDate !== null
+      ? row.contractValue !== null
+        ? t("service:contracts.fee.invoicedOf", {
+            invoiced: money(row.invoicedToDate),
+            value: money(row.contractValue),
+          })
+        : t("service:contracts.fee.invoiced", {
+            invoiced: money(row.invoicedToDate),
+          })
+      : null;
   return (
     <ListRowLink
       link={contractLink(workspaceId, row.id)}
@@ -226,6 +240,7 @@ function ContractRow({
                 ? t("service:contracts.list.until", { date: day(row.endsOn) })
                 : t("service:contracts.list.noEnd"),
               ...describeUse(row),
+              ...(fee ? [fee] : []),
             ]}
           />
           {row.endingSoon && row.state === "active" && (

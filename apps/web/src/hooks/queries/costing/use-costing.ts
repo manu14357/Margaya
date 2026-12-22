@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
+  type BillingPreviewQuery,
   type CostEntriesQuery,
   type ExpensesQuery,
   getCostingSettings,
@@ -11,6 +12,7 @@ import {
   listExchangeRates,
   listExpenses,
   listProjectCostEntries,
+  previewBilling,
   previewCostingLock,
 } from "@/fetchers/costing/costing";
 import { costingKeys } from "./costing-query-keys";
@@ -122,5 +124,21 @@ export function useCostExports(workspaceId: string, enabled = true) {
     queryKey: costingKeys.exports(workspaceId),
     queryFn: () => listCostExports(workspaceId),
     enabled: enabled && Boolean(workspaceId),
+  });
+}
+
+/** What a billing run would draft; null query: nothing chosen yet. */
+export function useBillingPreview(
+  workspaceId: string,
+  query: BillingPreviewQuery | null,
+) {
+  return useQuery({
+    queryKey: costingKeys.billing(
+      workspaceId,
+      query ?? { customerId: "", projectIds: "", from: "", to: "" },
+    ),
+    queryFn: () => previewBilling(workspaceId, query as BillingPreviewQuery),
+    enabled: Boolean(workspaceId && query),
+    retry: false,
   });
 }

@@ -1,4 +1,7 @@
-import { SERVICE_CONTRACT_BILLING } from "../database/schema";
+import {
+  CONTRACT_FEE_FREQUENCIES,
+  SERVICE_CONTRACT_BILLING,
+} from "../database/schema";
 import { isCalendarDay } from "../lot/rules";
 import { z } from "../openapi";
 
@@ -77,6 +80,21 @@ const fields = {
   contractRate: decimal.nullable().optional().openapi({
     description: "Per hour. Needs sales_price:read.",
   }),
+  fee: z
+    .object({
+      amount: decimal.refine((value) => Number(value) > 0, "More than zero"),
+      frequency: z.enum(CONTRACT_FEE_FREQUENCIES),
+      nextBillingOn: day.openapi({
+        description: "The first day of the next period to invoice.",
+      }),
+    })
+    .strict()
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "A fee invoiced every period, in the customer's currency: each period becomes a draft invoice on its first day. Null: no fee. Needs sales_price:read.",
+    }),
   renewalNoticeDays: z.number().int().min(0).max(365).optional().openapi({
     description: "How many days before the end people are reminded.",
   }),
@@ -110,6 +128,10 @@ export const updateContractBody = z
 export const renewContractBody = z
   .object({ idempotencyKey, endsOn: day })
   .openapi("RenewServiceContractRequest");
+
+export const contractInvoiceBody = z
+  .object({ idempotencyKey })
+  .openapi("InvoiceServiceContractRequest");
 
 export const cancelContractBody = z
   .object({ idempotencyKey, reason: z.string().trim().min(1).max(1_000) })

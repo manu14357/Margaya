@@ -35,6 +35,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadExpenses: () => false,
     canApproveExpenses: () => false,
     canManageWebhooks: () => Boolean(m.can.manageSettings),
+    canCreateSalesInvoices: () => Boolean(m.can.invoice),
+    canReadSalesPrices: () => Boolean(m.can.salesPrices),
     isCheckingPermissions: false,
   }),
 }));
@@ -47,6 +49,7 @@ vi.mock("./costing-settings-section", () => ({
   CostingSettingsSection: () => <p>settings section</p>,
 }));
 vi.mock("./costing-rates-tab", () => ({ CostingRatesTab: () => null }));
+vi.mock("./billing-tab", () => ({ BillingTab: () => <p>billing tab</p> }));
 vi.mock("./expenses-tab", () => ({
   ExpensesTab: ({ adding }: { adding: boolean }) => {
     m.expensesAdding(adding);
@@ -76,6 +79,21 @@ describe("CostingPage", () => {
       screen.getByRole("tab", { name: "costing:tabs.settings" }),
     ).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("settings section")).toBeInTheDocument();
+  });
+
+  it("adds Billing only with costs, invoices and sales prices", () => {
+    m.can = { readCosts: true, invoice: true };
+    const { unmount } = render(<CostingPage workspaceId="w1" />);
+    expect(
+      screen.queryByRole("tab", { name: "costing:tabs.billing" }),
+    ).not.toBeInTheDocument();
+    unmount();
+    m.can = { readCosts: true, invoice: true, salesPrices: true };
+    render(<CostingPage workspaceId="w1" tab="billing" />);
+    expect(
+      screen.getByRole("tab", { name: "costing:tabs.billing" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("billing tab")).toBeInTheDocument();
   });
 
   it("puts the tab's create action in the top bar", () => {

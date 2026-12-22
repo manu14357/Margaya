@@ -30,7 +30,19 @@ export const hasRollUp = (line: Pick<QuoteLine, "item" | "noQuote">) =>
 const isPercent = (text: string) =>
   /^\d+(\.\d+)?$/.test(text) && Number(text) < 10_000;
 
-/** "Roll up cost": one line, or every line of goods; a markup is optional. */
+const PARTS = ["material", "operations", "outside"] as const;
+type Part = (typeof PARTS)[number];
+const NO_MARKUPS: Record<Part, string> = {
+  material: "",
+  operations: "",
+  outside: "",
+};
+
+/**
+ * "Roll up cost": one line, or every line of goods. A markup is optional:
+ * one on the whole cost, or one each on material, operations and outside
+ * work.
+ */
 export function QuoteCostDialog({
   workspaceId,
   quote,
@@ -50,17 +62,38 @@ export function QuoteCostDialog({
   const explain = useQuoteError();
   const rollUp = useRollUpQuoteCost(workspaceId, quote.id);
   const [pricing, setPricing] = useState(false);
+  const [byPart, setByPart] = useState(false);
   const [markup, setMarkup] = useState("");
+  const [markups, setMarkups] = useState(NO_MARKUPS);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QuoteCostResult | null>(null);
   const percent = typedDecimal(markup);
+  const percents = {
+    material: typedDecimal(markups.material),
+    operations: typedDecimal(markups.operations),
+    outside: typedDecimal(markups.outside),
+  };
+  const partLabel: Record<Part, string> = {
+    material: t("sales:quotes.costRollup.markupFor.material"),
+    operations: t("sales:quotes.costRollup.markupFor.operations"),
+    outside: t("sales:quotes.costRollup.markupFor.outside"),
+  };
+  const ready = !pricing
+    ? true
+    : byPart
+      ? PARTS.every((part) => isPercent(percents[part]))
+      : isPercent(percent);
 
   const submit = () => {
     setError(null);
     rollUp.mutate(
       {
         ...(line ? { lineId: line.id } : {}),
-        ...(pricing ? { markupPercent: percent } : {}),
+        ...(pricing
+          ? byPart
+            ? { markups: percents }
+            : { markupPercent: percent }
+          : {}),
       },
       {
         onSuccess: (made) => {
@@ -94,7 +127,7 @@ export function QuoteCostDialog({
           : t("sales:quotes.costRollup.action")
       }
       dismissLabel={result ? t("sales:quotes.costRollup.close") : undefined}
-      submitDisabled={pricing && !isPercent(percent)}
+      submitDisabled={!ready}
       pending={rollUp.isPending}
       error={error}
       onSubmit={submit}
@@ -113,6 +146,22 @@ export function QuoteCostDialog({
             </Label>
           </div>
           {pricing && (
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id={`${id}-by-part`}
+                className="mt-0.5"
+                checked={byPart}
+                onCheckedChange={(checked) => setByPart(checked === true)}
+              />
+              <Label
+                htmlFor={`${id}-by-part`}
+                className="font-normal leading-5"
+              >
+                {t("sales:quotes.costRollup.byPart")}
+              </Label>
+            </div>
+          )}
+          {pricing && !byPart && (
             <FormField
               id={`${id}-markup`}
               className="sm:max-w-60"
@@ -127,6 +176,35 @@ export function QuoteCostDialog({
                 onChange={setMarkup}
               />
             </FormField>
+          )}
+          {pricing && byPart && (
+            <fieldset className="space-y-2">
+              <legend className="sr-only">
+                {t("sales:quotes.costRollup.byPart")}
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {PARTS.map((part) => (
+                  <FormField
+                    key={part}
+                    id={`${id}-markup-${part}`}
+                    label={partLabel[part]}
+                  >
+                    <PriceInput
+                      id={`${id}-markup-${part}`}
+                      value={markups[part]}
+                      currency="%"
+                      placeholder="35"
+                      onChange={(value) =>
+                        setMarkups((current) => ({ ...current, [part]: value }))
+                      }
+                    />
+                  </FormField>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                {t("sales:quotes.costRollup.byPartHint")}
+              </p>
+            </fieldset>
           )}
         </div>
       )}
@@ -182,8 +260,14 @@ export function BreakCost({
         {label} {money(value)}
       </span>
     );
-  const markup =
-    entry.priceSource === "markup" && entry.markupPercent !== null
+  const byPart = entry.priceSource === "markup" ? entry.markups : null;
+  const markup = byPart
+    ? t("sales:quotes.costRollup.markupsOf", {
+        material: trimZeros(byPart.material),
+        operations: trimZeros(byPart.operations),
+        outside: trimZeros(byPart.outside),
+      })
+    : entry.priceSource === "markup" && entry.markupPercent !== null
       ? t("sales:quotes.costRollup.markupOf", {
           percent: trimZeros(entry.markupPercent),
         })

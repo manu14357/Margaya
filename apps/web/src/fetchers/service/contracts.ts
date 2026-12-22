@@ -72,6 +72,18 @@ export async function restartContract(param: ContractRef) {
   return json<ContractDetail>(await one().restart.$post({ param }));
 }
 
+export type ContractInvoice = InferResponseType<One["invoice"]["$post"], 200>;
+
+/** Drafts the invoice of the fee's next period now. */
+export async function invoiceContract(param: ContractRef) {
+  return json<ContractInvoice>(
+    await one().invoice.$post({
+      param,
+      json: { idempotencyKey: `contract-invoice-${crypto.randomUUID()}` },
+    }),
+  );
+}
+
 export async function deleteContract(param: ContractRef) {
   const response = await one().$delete({ param });
   if (!response.ok) {

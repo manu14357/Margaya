@@ -3,7 +3,9 @@ import {
   billLineAmount,
   billTotals,
   inCompanyCurrency,
+  inStockShare,
   matchLine,
+  splitVariance,
   tieOutLine,
   weightedReceiptPrice,
 } from "../../../apps/api/src/finance/bills/math";
@@ -204,5 +206,42 @@ describe("company currency", () => {
     same(inCompanyCurrency("10", true, null, 2), "10");
     same(inCompanyCurrency("10", false, "1.23456", 2), "12.35");
     expect(inCompanyCurrency("10", false, null, 2)).toBeNull();
+  });
+});
+
+describe("the variance split by stock", () => {
+  it("takes the share from the receipt's cost layers when there are some", () => {
+    same(
+      inStockShare({
+        received: "10",
+        layerQuantity: "10",
+        layerRemaining: "4",
+        onHand: "99",
+      }),
+      "0.4",
+    );
+  });
+
+  it("else counts the stock on hand, up to the units received", () => {
+    const share = (onHand: string, received = "10") =>
+      inStockShare({
+        received,
+        layerQuantity: "0",
+        layerRemaining: "0",
+        onHand,
+      });
+    same(share("3"), "0.3");
+    same(share("25"), "1");
+    same(share("-2"), "0");
+    same(share("5", "0"), "0");
+  });
+
+  it("splits so the parts add up to the variance", () => {
+    const parts = splitVariance("10.01", "0.333333", 2);
+    same(parts.inStock, "3.34");
+    same(parts.used, "6.67");
+    const negative = splitVariance("-7.5", "1", 2);
+    same(negative.inStock, "-7.5");
+    same(negative.used, "0");
   });
 });

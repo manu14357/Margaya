@@ -396,6 +396,17 @@ function KindTable({ data }: { data: OrderCost }) {
       actual: totals.material,
       missing: unpriced.items.length > 0,
     },
+    // Charged by supplier receipts; left out until there is one.
+    ...(isZero(totals.outside)
+      ? []
+      : [
+          {
+            label: t("production:costs.kinds.outside"),
+            planned: null,
+            actual: totals.outside,
+            missing: false,
+          },
+        ]),
     // Never estimated; left out until there is one.
     ...(isZero(totals.other)
       ? []

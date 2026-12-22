@@ -5,6 +5,7 @@ import {
   cancelContract,
   createContract,
   deleteContract,
+  invoiceContract,
   type RenewContractInput,
   renewContract,
   restartContract,
@@ -86,6 +87,16 @@ export function useContractMutations(workspaceId: string, contractId: string) {
     remove: useMutation({
       mutationFn: () => deleteContract(ref),
       onSuccess: changed,
+    }),
+    invoice: useMutation({
+      mutationFn: () => invoiceContract(ref),
+      onSuccess: () => {
+        changed();
+        // The draft shows in Sales at once.
+        void queryClient.invalidateQueries({
+          queryKey: ["sales", workspaceId],
+        });
+      },
     }),
   };
 }

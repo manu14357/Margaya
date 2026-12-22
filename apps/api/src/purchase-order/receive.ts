@@ -209,7 +209,7 @@ export async function receiveOrder(
     lines: readonly ReceiptLineInput[];
     acknowledgedWarnings?: readonly string[];
     /**
-     * P3-10: also keep the received lines' prices in the supplier's price
+     * Also keep the received lines' prices in the supplier's price
      * list. Off unless asked; the route checks the rights for it.
      */
     savePrices?: boolean;
@@ -342,11 +342,12 @@ export async function receiveOrder(
           })
           .where(eq(purchaseOrderLineTable.id, lineId));
       }
-      // Work sent to the supplier comes back to its order.
+      // Work sent to the supplier comes back to its order, with its cost.
       await receiveOutsideWork(context, {
         workspaceId,
         userId,
         lineIds: [...arriving.keys()],
+        documentId: receipt.documentId,
       });
       const { order: saved } = await saveOrder(tx, order, {
         updatedBy: userId,
@@ -457,7 +458,9 @@ registerDocumentSource(PURCHASE_ORDER_RECORD_TYPE, {
     }
     await recountOutsideWork(context, {
       workspaceId: input.workspaceId,
+      userId: input.userId,
       lineIds: [...touched].map((line) => line.id),
+      reversed: input.lines,
     });
     const { order: saved } = await saveOrder(tx, order, {
       updatedBy: input.userId,

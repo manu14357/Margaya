@@ -8,6 +8,8 @@ import {
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  inventoryDocumentLineTable,
+  inventoryDocumentTable,
   itemTable,
   processTable,
   purchaseOrderLineTable,
@@ -18,6 +20,7 @@ import {
   workOrderOutsideTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
+import { effectiveQuantity } from "../inventory-document/lines";
 import { publishWorkOrderEvent } from "../production/platform";
 import { WORK_ORDER_EVENTS } from "../production/types";
 import { announce, remember } from "../production-floor/notes";
@@ -29,12 +32,15 @@ import { createPurchaseOrder } from "../purchase-order/create";
 import { loadSupplier } from "../supplier/lookup";
 import type { PostingContext, PostingProblem } from "../utils/posting";
 import { lockOperation, type WorkOrderRow } from "../work-order/service";
+import { postOutsideCost, reverseCosts } from "../work-order-cost/ledger";
 
 // Outside processing. A supplier does one operation of an order: the
 // order's own task gets a purchase order with one service line, the
 // operation waits off the floor, and receiving that line reports the pieces
-// back and finishes the operation. Prices stay on the purchase order and
-// the supplier's process list; events carry pieces and names only.
+// back, finishes the operation and charges the order the line's price for
+// the pieces received (work-order-cost/ledger.ts). Prices stay on the
+// purchase order, the supplier's process list and the order's cost ledger;
+// events carry pieces and names only.
 
 const bad = (message: string): never => {
   throw new HTTPException(400, { message });
@@ -568,15 +574,52 @@ export function piecesToReport(input: {
   return more(pieces, "0");
 }
 
+/** The receipt's lines of these purchase lines, and the receipt's day. */
+async function receiptLines(
+  tx: PostingContext["tx"],
+  documentId: string | undefined,
+  lineIds: readonly string[],
+) {
+  if (!documentId) return { postingDate: null, lines: [] };
+  const lines = await tx
+    .select({
+      id: inventoryDocumentLineTable.id,
+      sourceLineId: inventoryDocumentLineTable.sourceLineId,
+      quantity: inventoryDocumentLineTable.quantity,
+      correctedQuantity: inventoryDocumentLineTable.correctedQuantity,
+      postingDate: inventoryDocumentTable.postingDate,
+    })
+    .from(inventoryDocumentLineTable)
+    .innerJoin(
+      inventoryDocumentTable,
+      eq(inventoryDocumentTable.id, inventoryDocumentLineTable.documentId),
+    )
+    .where(
+      and(
+        eq(inventoryDocumentLineTable.documentId, documentId),
+        inArray(inventoryDocumentLineTable.sourceLineId, [...lineIds]),
+      ),
+    );
+  return { postingDate: lines[0]?.postingDate ?? null, lines };
+}
+
 /**
  * Called by a purchase receipt after its lines are counted: the pieces
  * that came back are reported good on their operations, and the operation
  * finishes once all are back. Where the floor refuses (an earlier operation
  * still open, a required step), the count is kept and people finish by hand.
+ * With the receipt's document, each of its lines charges the order the
+ * purchase line's price for the pieces it booked.
  */
 export async function receiveOutsideWork(
   context: PostingContext,
-  input: { workspaceId: string; userId: string; lineIds: readonly string[] },
+  input: {
+    workspaceId: string;
+    userId: string;
+    lineIds: readonly string[];
+    /** The receipt: its lines are what the order is charged for. */
+    documentId?: string;
+  },
 ): Promise<void> {
   if (input.lineIds.length === 0) return;
   const { tx } = context;
@@ -584,7 +627,12 @@ export async function receiveOutsideWork(
     .select({
       id: workOrderOutsideTable.id,
       operationId: workOrderOutsideTable.operationId,
+      lineId: purchaseOrderLineTable.id,
       lineReceived: purchaseOrderLineTable.receivedQuantity,
+      lineQuantity: purchaseOrderLineTable.quantity,
+      unitPrice: purchaseOrderLineTable.unitPrice,
+      setupPrice: purchaseOrderLineTable.setupPrice,
+      currency: purchaseOrderTable.currency,
       supplier: supplierTable.name,
       purchaseOrderNumber: purchaseOrderTable.number,
     })
@@ -609,18 +657,40 @@ export async function receiveOutsideWork(
       ),
     )
     .orderBy(asc(workOrderOutsideTable.workOrderId));
+  const receipt = await receiptLines(tx, input.documentId, input.lineIds);
   for (const row of rows) {
     const { id, operationId, lineReceived, supplier, purchaseOrderNumber } =
       row;
     // The order's lock first, as everywhere on the floor; then the row as it
     // is now, for someone may have taken the work back meanwhile.
-    const { operation } = await lockOperation(
+    const { order, operation } = await lockOperation(
       context,
       input.workspaceId,
       operationId,
     );
     const outside = await lockOutside(tx, id);
     if (!outside || outside.status === "cancelled") continue;
+    // The supplier is paid for every piece the receipt booked, even past
+    // what the operation still needed.
+    if (receipt.postingDate) {
+      await postOutsideCost(context, {
+        order,
+        userId: input.userId,
+        entryDate: receipt.postingDate,
+        currency: row.currency,
+        lines: receipt.lines
+          .filter((line) => line.sourceLineId === row.lineId)
+          .map((line) => ({
+            documentLineId: line.id,
+            operationId: outside.operationId,
+            pieces: effectiveQuantity(line),
+            lineQuantity: row.lineQuantity,
+            unitPrice: row.unitPrice,
+            setupPrice: row.setupPrice,
+            note: `${supplier} · ${purchaseOrderNumber}`,
+          })),
+      });
+    }
     const back =
       compareDecimal(lineReceived, outside.quantity) > 0
         ? outside.quantity
@@ -693,14 +763,23 @@ export async function receiveOutsideWork(
 
 /**
  * A receipt was voided or corrected: the count follows the purchase line
- * again. What was reported on the floor stays; people take it back there.
+ * again, and what its lines charged the orders comes off (a corrected line
+ * by its share). What was reported on the floor stays; people take it back
+ * there.
  */
 export async function recountOutsideWork(
   context: PostingContext,
-  input: { workspaceId: string; lineIds: readonly string[] },
+  input: {
+    workspaceId: string;
+    userId?: string | null;
+    lineIds: readonly string[];
+    /** The receipt's lines taken back, with what each gives back. */
+    reversed?: readonly { lineId: string; quantity: string }[];
+  },
 ): Promise<void> {
   if (input.lineIds.length === 0) return;
   const { tx } = context;
+  await takeBackOutsideCost(context, input);
   const rows = await tx
     .select({
       id: workOrderOutsideTable.id,
@@ -738,5 +817,49 @@ export async function recountOutsideWork(
         updatedAt: new Date(),
       })
       .where(eq(workOrderOutsideTable.id, outside.id));
+  }
+}
+
+/** What voided or corrected receipt lines charged their orders comes off. */
+async function takeBackOutsideCost(
+  context: PostingContext,
+  input: {
+    workspaceId: string;
+    userId?: string | null;
+    reversed?: readonly { lineId: string; quantity: string }[];
+  },
+): Promise<void> {
+  const reversed = input.reversed ?? [];
+  if (reversed.length === 0) return;
+  const lines = new Map(
+    (
+      await context.tx
+        .select({
+          id: inventoryDocumentLineTable.id,
+          quantity: inventoryDocumentLineTable.quantity,
+          correctedQuantity: inventoryDocumentLineTable.correctedQuantity,
+        })
+        .from(inventoryDocumentLineTable)
+        .where(
+          inArray(
+            inventoryDocumentLineTable.id,
+            reversed.map((entry) => entry.lineId),
+          ),
+        )
+    ).map((line) => [line.id, line]),
+  );
+  for (const entry of reversed) {
+    const line = lines.get(entry.lineId);
+    if (!line) continue;
+    const before = effectiveQuantity(line);
+    await reverseCosts(context, {
+      workspaceId: input.workspaceId,
+      userId: input.userId ?? null,
+      sourceType: "document_line",
+      sourceIds: [line.id],
+      ...(compareDecimal(entry.quantity, before) < 0
+        ? { share: { quantity: entry.quantity, of: before } }
+        : {}),
+    });
   }
 }

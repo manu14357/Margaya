@@ -233,3 +233,50 @@ export function inCompanyCurrency(
   if (exchangeRate === null) return null;
   return roundDecimal(multiplyDecimal(amount, exchangeRate, 12), digits);
 }
+
+/**
+ * A variance split by where the received units are now: the share still
+ * in stock (a value from 0 to 1) and the rest, already used. The two parts
+ * add up to the variance exactly.
+ */
+export function splitVariance(
+  variance: string,
+  inStockShare: string,
+  digits: number,
+): { inStock: string; used: string } {
+  const inStock = roundDecimal(
+    multiplyDecimal(variance, inStockShare, 12),
+    digits,
+  );
+  return {
+    inStock,
+    used: roundDecimal(addDecimal(variance, negate(inStock)), digits),
+  };
+}
+
+/**
+ * The share of received units still in stock: from their cost layers when
+ * the receipt opened some (first in, first out), else the item's stock on
+ * hand now, up to the units received (the newest stock counts as still
+ * there). Nothing received: none.
+ */
+export function inStockShare(input: {
+  received: string;
+  layerQuantity: string;
+  layerRemaining: string;
+  onHand: string;
+}): string {
+  if (compareDecimal(input.layerQuantity, "0") > 0) {
+    return roundDecimal(
+      divideDecimal(input.layerRemaining, input.layerQuantity, 12),
+      6,
+    );
+  }
+  if (compareDecimal(input.received, "0") <= 0) return "0";
+  if (compareDecimal(input.onHand, "0") <= 0) return "0";
+  const kept =
+    compareDecimal(input.onHand, input.received) < 0
+      ? input.onHand
+      : input.received;
+  return roundDecimal(divideDecimal(kept, input.received, 12), 6);
+}

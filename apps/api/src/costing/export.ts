@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, lte, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  type CostAccountCodes,
   costEntryTable,
   costExportTable,
   projectTable,
@@ -12,14 +13,20 @@ import {
 import { publishEvent } from "../events";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { currencyDecimals, daysInclusive, toMajor } from "./money";
-import { getCostingSettings, saveCostingSettings } from "./settings";
+import {
+  getAccountCodes,
+  getCostingSettings,
+  saveCostingSettings,
+} from "./settings";
 
 // The cost export: one generic CSV of the append-only ledger for a date
 // range, as detail lines or a journal summary per day and kind. Margaya
 // keeps no general ledger; the file is what the accounting system imports.
 // Labour is costing rate x hours (absorbed cost), not wages paid. Before the
 // file is returned the detail and summary totals must tie out exactly (one
-// rule everywhere: integer minor units, no tolerance).
+// rule everywhere: integer minor units, no tolerance). Each line carries the
+// account code the workspace maps its kind to, in the last column, so files
+// read by column position before keep working.
 
 export const MAX_EXPORT_DAYS = 366 * 2;
 
@@ -100,10 +107,15 @@ function hours(seconds: number | null): number | null {
   return seconds === null ? null : Math.round((seconds / 3600) * 10000) / 10000;
 }
 
+/** The kind's account code, or empty when the workspace mapped none. */
+const accountOf = (codes: CostAccountCodes, kind: string) =>
+  codes[kind as keyof CostAccountCodes] ?? null;
+
 export function detailCsv(
   rows: readonly DetailRow[],
   currency: string,
   withRates: boolean,
+  accountCodes: CostAccountCodes = {},
 ): string {
   const decimals = currencyDecimals(currency);
   const money = (minor: number | null) =>
@@ -129,6 +141,7 @@ export function detailCsv(
     "bill_amount",
     "reverses_entry_id",
     "description",
+    "account_code",
   ]);
   for (const row of rows) {
     out += csvLine([
@@ -153,6 +166,7 @@ export function detailCsv(
       money(row.billAmountMinor),
       row.reversesId,
       row.description,
+      accountOf(accountCodes, row.kind),
     ]);
   }
   return out;
@@ -161,6 +175,7 @@ export function detailCsv(
 export function summaryCsv(
   summary: ReturnType<typeof summarize>,
   currency: string,
+  accountCodes: CostAccountCodes = {},
 ): string {
   const decimals = currencyDecimals(currency);
   let out = CSV_BOM;
@@ -172,6 +187,7 @@ export function summaryCsv(
     "amount",
     "amount_minor",
     "currency",
+    "account_code",
   ]);
   for (const group of summary) {
     out += csvLine([
@@ -182,6 +198,7 @@ export function summaryCsv(
       toMajor(group.amountMinor, decimals),
       group.amountMinor,
       currency,
+      accountOf(accountCodes, group.kind),
     ]);
   }
   return out;
@@ -316,10 +333,11 @@ export async function runCostExport(input: {
     lockedThrough,
   });
 
+  const accountCodes = await getAccountCodes(input.workspaceId);
   const body =
     input.format === "detail"
-      ? detailCsv(rows, currency, input.withRates)
-      : summaryCsv(summary, currency);
+      ? detailCsv(rows, currency, input.withRates, accountCodes)
+      : summaryCsv(summary, currency, accountCodes);
   return {
     body,
     filename: `costs-${input.from}-to-${input.to}-${input.format}.csv`,

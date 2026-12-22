@@ -1,7 +1,24 @@
 import { addDecimal, compareDecimal } from "@margaya/apps";
-import { and, desc, eq, gte, lte, notInArray, or, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import db from "../../database";
 import {
+  costLayerTable,
+  inventoryBalanceTable,
+  inventoryDocumentLineTable,
+  inventoryLedgerTable,
   itemTable,
   purchaseOrderLineTable,
   purchaseOrderTable,
@@ -11,7 +28,13 @@ import {
 } from "../../database/schema";
 import { companyCurrency } from "../../item-cost/service";
 import { currencyDigits } from "../../purchase-order/money";
-import { inCompanyCurrency, tieOutLine, weightedReceiptPrice } from "./math";
+import {
+  inCompanyCurrency,
+  inStockShare,
+  splitVariance,
+  tieOutLine,
+  weightedReceiptPrice,
+} from "./math";
 import { receiptPieces } from "./receipt-prices";
 import { type BillCaller, billedQuantities } from "./service";
 
@@ -149,10 +172,120 @@ export async function tieOut(
   };
 }
 
+type VarianceSource = {
+  lineId: string;
+  orderLineId: string | null;
+  receiptId: string | null;
+  itemId: string | null;
+};
+
+/**
+ * Per bill line, the share of its received units still in stock now (see
+ * inStockShare). A line without an item, or not received into stock, has
+ * none: its whole variance is spent.
+ */
+async function inStockShares(
+  workspaceId: string,
+  lines: readonly VarianceSource[],
+): Promise<Map<string, string>> {
+  const shares = new Map<string, string>();
+  const stocked = lines.filter((line) => line.itemId && line.orderLineId);
+  if (stocked.length === 0) return shares;
+  const reversal = alias(inventoryLedgerTable, "reversal");
+  const entries = await db
+    .select({
+      id: inventoryLedgerTable.id,
+      orderLineId: inventoryDocumentLineTable.sourceLineId,
+      documentId: inventoryLedgerTable.documentId,
+      itemId: inventoryLedgerTable.itemId,
+      quantity: inventoryLedgerTable.quantity,
+    })
+    .from(inventoryLedgerTable)
+    .innerJoin(
+      inventoryDocumentLineTable,
+      eq(inventoryDocumentLineTable.id, inventoryLedgerTable.documentLineId),
+    )
+    .leftJoin(reversal, eq(reversal.reversesId, inventoryLedgerTable.id))
+    .where(
+      and(
+        eq(inventoryLedgerTable.workspaceId, workspaceId),
+        inArray(inventoryDocumentLineTable.sourceLineId, [
+          ...new Set(stocked.map((line) => line.orderLineId as string)),
+        ]),
+        gt(inventoryLedgerTable.quantity, "0"),
+        isNull(inventoryLedgerTable.reversesId),
+        isNull(reversal.id),
+      ),
+    );
+  const layers =
+    entries.length === 0
+      ? []
+      : await db
+          .select({
+            ledgerEntryId: costLayerTable.ledgerEntryId,
+            quantity: costLayerTable.quantity,
+            remaining: costLayerTable.remaining,
+          })
+          .from(costLayerTable)
+          .where(
+            inArray(
+              costLayerTable.ledgerEntryId,
+              entries.map((entry) => entry.id),
+            ),
+          );
+  const balances = await db
+    .select({
+      itemId: inventoryBalanceTable.itemId,
+      onHand: sql<string>`coalesce(sum(${inventoryBalanceTable.onHand}), 0)::text`,
+    })
+    .from(inventoryBalanceTable)
+    .where(
+      and(
+        eq(inventoryBalanceTable.workspaceId, workspaceId),
+        inArray(inventoryBalanceTable.itemId, [
+          ...new Set(stocked.map((line) => line.itemId as string)),
+        ]),
+      ),
+    )
+    .groupBy(inventoryBalanceTable.itemId);
+  const onHand = new Map(balances.map((row) => [row.itemId, row.onHand]));
+  for (const line of stocked) {
+    const mine = entries.filter(
+      (entry) =>
+        entry.orderLineId === line.orderLineId &&
+        entry.itemId === line.itemId &&
+        (!line.receiptId || entry.documentId === line.receiptId),
+    );
+    const ids = new Set(mine.map((entry) => entry.id));
+    const opened = layers.filter((layer) => ids.has(layer.ledgerEntryId));
+    shares.set(
+      line.lineId,
+      inStockShare({
+        received: mine.reduce(
+          (sum, entry) => addDecimal(sum, entry.quantity),
+          "0",
+        ),
+        layerQuantity: opened.reduce(
+          (sum, layer) => addDecimal(sum, layer.quantity),
+          "0",
+        ),
+        layerRemaining: opened.reduce(
+          (sum, layer) => addDecimal(sum, layer.remaining),
+          "0",
+        ),
+        onHand: onHand.get(line.itemId as string) ?? "0",
+      }),
+    );
+  }
+  return shares;
+}
+
 /**
  * The price variance of approved bills dated in the range: per line, the
  * bill price against the receipt price on the received units, also in the
- * company currency through the bill's own rate (null when it had none).
+ * company currency through the bill's own rate (null when it had none),
+ * split into the part on units still in stock and the part on units
+ * already used.
  */
 export async function priceVariance(
   caller: BillCaller,
@@ -180,6 +313,8 @@ export async function priceVariance(
       unitPrice: supplierBillLineTable.unitPrice,
       receiptPrice: supplierBillLineTable.receiptPrice,
       priceVariance: supplierBillLineTable.priceVariance,
+      orderLineId: supplierBillLineTable.orderLineId,
+      receiptId: supplierBillLineTable.receiptId,
     })
     .from(supplierBillLineTable)
     .innerJoin(
@@ -218,9 +353,13 @@ export async function priceVariance(
     )
     .orderBy(desc(supplierBillTable.billDate), desc(supplierBillTable.number))
     .limit(MAX_ROWS + 1);
+  const shown = rows.slice(0, MAX_ROWS);
+  const shares = await inStockShares(caller.workspaceId, shown);
   let total = "0";
+  let totalInStock = "0";
+  let totalUsed = "0";
   let unconverted = 0;
-  const lines = rows.slice(0, MAX_ROWS).map((row) => {
+  const lines = shown.map(({ orderLineId: _o, receiptId: _r, ...row }) => {
     const variance = row.priceVariance ?? "0";
     const inCompany = inCompanyCurrency(
       variance,
@@ -228,15 +367,31 @@ export async function priceVariance(
       row.exchangeRate,
       digits,
     );
-    if (inCompany === null) unconverted += 1;
-    else total = addDecimal(total, inCompany);
-    return { ...row, priceVariance: variance, companyVariance: inCompany };
+    const share = shares.get(row.lineId) ?? "0";
+    const split =
+      inCompany === null ? null : splitVariance(inCompany, share, digits);
+    if (inCompany === null || split === null) unconverted += 1;
+    else {
+      total = addDecimal(total, inCompany);
+      totalInStock = addDecimal(totalInStock, split.inStock);
+      totalUsed = addDecimal(totalUsed, split.used);
+    }
+    return {
+      ...row,
+      priceVariance: variance,
+      companyVariance: inCompany,
+      inStockShare: share,
+      inStockVariance: split?.inStock ?? null,
+      usedVariance: split?.used ?? null,
+    };
   });
   return {
     companyCurrency: company,
     lines,
     truncated: rows.length > MAX_ROWS,
     total,
+    totalInStock,
+    totalUsed,
     unconverted,
   };
 }

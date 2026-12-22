@@ -3,6 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { loadCustomer } from "../customer/service";
 import {
+  type ContractFeeFrequency,
   customerSiteTable,
   customerTable,
   projectTable,
@@ -54,11 +55,25 @@ export type ContractFields = {
   includedHours?: string | null;
   billing?: ServiceContractBilling;
   contractRate?: string | null;
+  fee?: ContractFee | null;
   renewalNoticeDays?: number;
   notes?: string | null;
   unitIds?: string[];
   customerSiteIds?: string[];
 };
+
+export type ContractFee = {
+  amount: string;
+  frequency: ContractFeeFrequency;
+  nextBillingOn: string;
+};
+
+/** The fee's columns; null clears them together. */
+const feeColumns = (fee: ContractFee | null) => ({
+  feeAmount: fee?.amount ?? null,
+  feeFrequency: fee?.frequency ?? null,
+  nextBillingOn: fee?.nextBillingOn ?? null,
+});
 
 const text = (value: string | null | undefined) => value?.trim() || null;
 const bad = (message: string) => new HTTPException(400, { message });
@@ -281,6 +296,7 @@ export async function createContract(input: {
           includedHours: fields.includedHours ?? null,
           billing: fields.billing ?? "included",
           contractRate: fields.contractRate ?? null,
+          ...feeColumns(fields.fee ?? null),
           renewalNoticeDays: fields.renewalNoticeDays ?? 30,
           notes: text(fields.notes),
           createdBy: userId,
@@ -377,6 +393,20 @@ export function updateContract(
       patch.contractRate = fields.contractRate;
       // The rate is money: history says it changed, never to what.
       changes.rate = "changed";
+    }
+    if (fields.fee !== undefined) {
+      const next = feeColumns(fields.fee);
+      const same =
+        next.feeFrequency === contract.feeFrequency &&
+        next.nextBillingOn === contract.nextBillingOn &&
+        (next.feeAmount === null || contract.feeAmount === null
+          ? next.feeAmount === contract.feeAmount
+          : compareDecimal(next.feeAmount, contract.feeAmount) === 0);
+      if (!same) {
+        Object.assign(patch, next);
+        // Money again: only that the fee changed.
+        changes.fee = "changed";
+      }
     }
     if (patch.endsOn !== undefined) patch.renewalNoticedFor = null;
     if (patch.startsOn !== undefined || patch.endsOn !== undefined) {

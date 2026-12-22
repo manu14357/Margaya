@@ -49,6 +49,7 @@ const cost = (values: Partial<OrderCost> = {}): OrderCost => ({
     overhead: "12",
     material: "100",
     other: "40.5",
+    outside: "0",
     charged: "212.5",
     received: "85",
     variance: "0",
@@ -126,6 +127,14 @@ describe("OrderCostSection", () => {
     expect(m.asked).not.toHaveBeenCalled();
   });
 
+  it("shows outside work once a supplier's receipt charged it", () => {
+    m.data = cost({ totals: { ...cost().totals, outside: "33" } });
+    show();
+    expect(
+      screen.getByRole("row", { name: /kinds\.outside/ }).textContent,
+    ).toContain("$33.00");
+  });
+
   it("sets the estimate beside what happened", () => {
     show();
     const row = (name: RegExp) =>
@@ -133,6 +142,8 @@ describe("OrderCostSection", () => {
     expect(row(/kinds\.labour/)).toContain("$75.00$60.00−$15.00");
     expect(row(/kinds\.material/)).toContain("$90.00$100.00+$10.00");
     expect(row(/kinds\.other/)).toContain("$40.50");
+    // No supplier sent work back: no outside row.
+    expect(screen.queryByRole("row", { name: /kinds\.outside/ })).toBeNull();
     expect(row(/costs:total|costs\.total/)).toContain("$177.00$212.50+$35.50");
     expect(screen.getByText("$127.50")).toBeTruthy();
     // Nothing varied or was written off: those figures stay away.

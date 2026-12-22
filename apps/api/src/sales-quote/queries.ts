@@ -598,6 +598,7 @@ export async function quoteDetail(reader: QuoteReader, quoteId: string) {
             costs && entry.markupPercent !== null
               ? roundDecimal(entry.markupPercent, 3)
               : null,
+          markups: costs ? entry.markups : null,
           priced: entry.priceSource !== null,
           leadTimeDays: entry.leadTimeDays,
           marginPercent:

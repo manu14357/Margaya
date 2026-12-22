@@ -92,6 +92,27 @@ export function PriceVarianceTab({ workspaceId }: { workspaceId: string }) {
             <p className="font-semibold text-lg tabular-nums">
               {money(report.data.total, report.data.companyCurrency)}
             </p>
+            <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+              <div className="flex gap-1">
+                <dt className="text-muted-foreground">
+                  {t("costing:variance.inStock")}
+                </dt>
+                <dd className="tabular-nums">
+                  {money(report.data.totalInStock, report.data.companyCurrency)}
+                </dd>
+              </div>
+              <div className="flex gap-1">
+                <dt className="text-muted-foreground">
+                  {t("costing:variance.used")}
+                </dt>
+                <dd className="tabular-nums">
+                  {money(report.data.totalUsed, report.data.companyCurrency)}
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-1 text-muted-foreground text-xs">
+              {t("costing:variance.splitHint")}
+            </p>
             {report.data.unconverted > 0 && (
               <p className="text-muted-foreground text-xs">
                 {t("costing:variance.unconverted", {
@@ -205,13 +226,23 @@ function VarianceRow({
         money(line.priceVariance, line.currency),
         tone(line.priceVariance),
       )}
-      {cell(
-        t("costing:variance.inCompany", { currency: companyCurrency }),
-        line.companyVariance === null
-          ? t("costing:variance.noRate")
-          : money(line.companyVariance, companyCurrency),
-        tone(line.companyVariance),
-      )}
+      <div>
+        {cell(
+          t("costing:variance.inCompany", { currency: companyCurrency }),
+          line.companyVariance === null
+            ? t("costing:variance.noRate")
+            : money(line.companyVariance, companyCurrency),
+          tone(line.companyVariance),
+        )}
+        {line.inStockVariance !== null && line.usedVariance !== null && (
+          <p className="text-end text-muted-foreground text-xs tabular-nums">
+            {t("costing:variance.splitOf", {
+              inStock: money(line.inStockVariance, companyCurrency),
+              used: money(line.usedVariance, companyCurrency),
+            })}
+          </p>
+        )}
+      </div>
     </li>
   );
 }

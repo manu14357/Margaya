@@ -10,6 +10,18 @@ export const costingSettingsSchema = z
       description: "Costs dated on or before this day are locked.",
     }),
     defaultBillable: z.boolean(),
+    accountCodes: z
+      .object({
+        labour: z.string().optional(),
+        machine: z.string().optional(),
+        overhead: z.string().optional(),
+        expense: z.string().optional(),
+        material: z.string().optional(),
+      })
+      .openapi({
+        description:
+          "The outside account code of each kind of cost; a kind without one is left out. Written on every line of the cost export.",
+      }),
     currencyLocked: z.boolean().openapi({
       description: "True once a cost is recorded: the currency can't change.",
     }),
@@ -291,6 +303,10 @@ export const expenseSchema = z
     decidedBy: z.string().nullable(),
     decidedAt: nullableResponseTimestamp,
     decisionNote: z.string().nullable(),
+    receiptCount: z.number().int().openapi({
+      description:
+        "Receipt files on the claim (record type expense, a photo or a PDF). The claimant adds them while it waits; the claimant and holders of expense:read open them through the record file routes.",
+    }),
   })
   .openapi("Expense");
 
@@ -314,3 +330,45 @@ export const costExportSchema = z
   .openapi("CostExport");
 
 export const costExportListSchema = z.array(costExportSchema);
+
+// --- Billing runs --------------------------------------------------------
+
+export const billingPreviewSchema = z
+  .object({
+    currency: z.string().openapi({ description: "The customer's currency." }),
+    invoiceDate: z.string(),
+    projects: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        lines: z.array(
+          z.object({
+            kind: z.enum(["time", "expense"]),
+            description: z.string(),
+            quantity: z.string(),
+            unitPrice: z.string(),
+            amount: z.string(),
+          }),
+        ),
+        total: z.string(),
+        rows: z.number().int().openapi({
+          description: "Time and expense rows it bills.",
+        }),
+      }),
+    ),
+    total: z.string().openapi({ description: "Before tax." }),
+    rows: z.number().int(),
+  })
+  .openapi("BillingPreview");
+
+export const billingRunSchema = z
+  .object({
+    invoices: z.array(
+      z.object({
+        id: z.string(),
+        number: z.string(),
+        projectIds: z.array(z.string()),
+      }),
+    ),
+  })
+  .openapi("BillingRun");

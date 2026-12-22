@@ -1,4 +1,7 @@
-import { SERVICE_CONTRACT_BILLING } from "../database/schema";
+import {
+  CONTRACT_FEE_FREQUENCIES,
+  SERVICE_CONTRACT_BILLING,
+} from "../database/schema";
 import { responseTimestamp, z } from "../openapi";
 
 // Answers of the contract routes. The rate is null for people without
@@ -28,6 +31,26 @@ export const contractSummarySchema = z
     /** The end is within the renewal notice days. */
     endingSoon: z.boolean(),
     covers: z.object({ units: z.number().int(), sites: z.number().int() }),
+    fee: z
+      .object({
+        amount: z.string(),
+        currency: z.string(),
+        frequency: z.enum(CONTRACT_FEE_FREQUENCIES),
+        nextBillingOn: z.string(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "The fee invoiced every period. Null without one, or without sales_price:read.",
+      }),
+    contractValue: z.string().nullable().openapi({
+      description:
+        "The fee over the whole contract, one per period from its start to its end. Null without a fee or an end, or without sales_price:read.",
+    }),
+    invoicedToDate: z.string().nullable().openapi({
+      description:
+        "What the fee's invoices came to before tax, voided ones left out. Null without sales_price:read.",
+    }),
   })
   .openapi("ServiceContractSummary");
 
@@ -72,13 +95,43 @@ export const contractDetailSchema = contractSummarySchema
         createdAt: responseTimestamp,
       }),
     ),
+    plannedInvoices: z
+      .array(
+        z.object({
+          periodStart: z.string(),
+          periodEnd: z.string(),
+          amount: z.string(),
+        }),
+      )
+      .openapi({
+        description:
+          "The next periods of the fee still to invoice (at most 12). Empty without sales_price:read.",
+      }),
+    invoices: z
+      .array(
+        z.object({
+          invoiceId: z.string(),
+          number: z.string(),
+          status: z.string(),
+          periodStart: z.string(),
+          periodEnd: z.string(),
+        }),
+      )
+      .openapi({
+        description:
+          "The fee's invoices, newest first (at most 24). Empty without sales_price:read.",
+      }),
     allowedActions: z.array(
-      z.enum(["update", "renew", "cancel", "restart", "delete"]),
+      z.enum(["update", "renew", "cancel", "restart", "delete", "invoice"]),
     ),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })
   .openapi("ServiceContract");
+
+export const contractInvoiceSchema = z
+  .object({ invoiceId: z.string(), number: z.string() })
+  .openapi("ServiceContractInvoice");
 
 /** What a job shows of its contract. */
 export const jobContractSchema = z

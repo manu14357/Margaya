@@ -44,6 +44,7 @@ import { runSalesOrderWatch } from "../sales-order/jobs";
 import { runQuoteExpiry } from "../sales-quote/jobs";
 import { runNightlyPlans, runPlanWatch } from "../schedule/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
+import { runContractBilling } from "../service-contract/billing";
 import { runServiceWatch } from "../service-plan/watch";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
 import { runSkillNotices } from "../skill/notices";
@@ -358,6 +359,14 @@ export function initializeScheduler(): void {
     new Cron(
       "13 * * * *",
       withCheckIn("service-watch", () => runServiceWatch()),
+    ),
+  );
+  // Contract fees whose billing day has come become draft invoices.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "21 * * * *",
+      withCheckIn("contract-billing", () => runContractBilling()),
     ),
   );
   // Order lines promised for a day that passed tell the owner once per day

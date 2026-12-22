@@ -12,6 +12,7 @@ import {
 import { publishEvent } from "../events";
 import { assertExpenseWithinBudget } from "../finance/budget";
 import type { Transaction } from "./db";
+import { receiptCounts } from "./expense-records";
 import {
   assertOpen,
   emptyChange,
@@ -70,19 +71,21 @@ type ExpenseSelectRow = Awaited<ReturnType<typeof expenseSelect>>[number];
 function toExpense(
   { taskProjectId, ...row }: ExpenseSelectRow,
   hidden: readonly string[],
+  receipts: ReadonlyMap<string, number>,
 ) {
   const taskHidden = taskProjectId !== null && hidden.includes(taskProjectId);
   return {
     ...row,
     taskTitle: taskHidden ? null : row.taskTitle,
     amountMinor: Number(row.amountMinor),
+    receiptCount: receipts.get(row.id) ?? 0,
   };
 }
 
 async function expenseView(id: string, hidden: readonly string[]) {
   const [row] = await expenseSelect().where(eq(expenseTable.id, id)).limit(1);
   if (!row) throw new HTTPException(404, { message: EXPENSE_NOT_FOUND });
-  return toExpense(row, hidden);
+  return toExpense(row, hidden, await receiptCounts(row.workspaceId, [id]));
 }
 
 export async function loadExpenseScope(id: string) {
@@ -185,9 +188,15 @@ export async function listExpenses(input: {
     )
     .orderBy(desc(expenseTable.submittedAt))
     .limit(500);
+  const receipts = await receiptCounts(
+    input.workspaceId,
+    rows.map((row) => row.id),
+  );
   return {
     currency,
-    expenses: rows.map((row) => toExpense(row, input.hiddenProjectIds)),
+    expenses: rows.map((row) =>
+      toExpense(row, input.hiddenProjectIds, receipts),
+    ),
   };
 }
 

@@ -188,7 +188,7 @@ const priceVarianceRoute = createRoute({
   tags: ["Costing"],
   summary: "Get the purchase price variance",
   description:
-    "Lines of approved bills whose price differs from the receipt price, with the variance in the bill's currency and in the company currency through the bill's rate. Stock is not revalued. At most 500 lines. Needs cost:read and the Costing app.",
+    "Lines of approved bills whose price differs from the receipt price, with the variance in the bill's currency and in the company currency through the bill's rate, split into the part on units still in stock and the part on units already used. Stock is not revalued. At most 500 lines. Needs cost:read and the Costing app.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ cost: ["read"] }),

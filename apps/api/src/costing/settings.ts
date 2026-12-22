@@ -2,6 +2,9 @@ import { eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  COST_ACCOUNT_KINDS,
+  type CostAccountCodes,
+  type CostAccountKind,
   costEntryTable,
   costingSettingsTable,
   workspaceTable,
@@ -65,10 +68,40 @@ export async function workspaceTimezone(
   return resolveTimezone(row?.timezone);
 }
 
+/** The account code of each kind of cost; kinds without one are left out. */
+export async function getAccountCodes(
+  workspaceId: string,
+  executor: Executor = db,
+): Promise<CostAccountCodes> {
+  const [row] = await executor
+    .select({ accountCodes: costingSettingsTable.accountCodes })
+    .from(costingSettingsTable)
+    .where(eq(costingSettingsTable.workspaceId, workspaceId))
+    .limit(1);
+  return row?.accountCodes ?? {};
+}
+
+/**
+ * The map after a change: a code replaces the kind's, null or an empty code
+ * removes it, a kind left out keeps what it had.
+ */
+export function mergeAccountCodes(
+  current: CostAccountCodes,
+  change: Partial<Record<CostAccountKind, string | null>>,
+): CostAccountCodes {
+  const next: CostAccountCodes = {};
+  for (const kind of COST_ACCOUNT_KINDS) {
+    const value = kind in change ? change[kind]?.trim() : current[kind];
+    if (value) next[kind] = value;
+  }
+  return next;
+}
+
 export async function getSettingsView(workspaceId: string) {
   const settings = await getCostingSettings(workspaceId);
   return {
     ...settings,
+    accountCodes: await getAccountCodes(workspaceId),
     currencyLocked: await hasCostRows(workspaceId),
   };
 }
@@ -99,6 +132,7 @@ export async function saveCostingSettings({
   currency,
   defaultBillable,
   lockDate,
+  accountCodes,
 }: {
   workspaceId: string;
   userId: string;
@@ -106,6 +140,8 @@ export async function saveCostingSettings({
   defaultBillable?: boolean;
   /** undefined keeps it; null clears it. */
   lockDate?: string | null;
+  /** Per kind: a code sets it, null removes it, left out keeps it. */
+  accountCodes?: Partial<Record<CostAccountKind, string | null>>;
 }) {
   const next = await db.transaction(async (tx) => {
     await tx.execute(
@@ -127,10 +163,15 @@ export async function saveCostingSettings({
     }
     if (lockDate) await assertLockDateNotFuture(workspaceId, lockDate, tx);
 
+    const currentCodes = await getAccountCodes(workspaceId, tx);
+    const codes = accountCodes
+      ? mergeAccountCodes(currentCodes, accountCodes)
+      : currentCodes;
     const values = {
       currency: currency ?? current.currency,
       defaultBillable: defaultBillable ?? current.defaultBillable,
       lockDate: lockDate === undefined ? current.lockDate : lockDate,
+      accountCodes: codes,
       updatedBy: userId,
     };
     await tx
@@ -146,6 +187,9 @@ export async function saveCostingSettings({
         ? "defaultBillable"
         : null,
       values.lockDate !== current.lockDate ? "lockDate" : null,
+      JSON.stringify(codes) !== JSON.stringify(currentCodes)
+        ? "accountCodes"
+        : null,
     ].filter((name): name is string => name !== null);
     return {
       changedLock: values.lockDate !== current.lockDate,

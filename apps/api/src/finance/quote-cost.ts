@@ -39,11 +39,13 @@ import {
 import type { Transaction } from "../utils/posting";
 import { itemCostsIn } from "../work-order-cost/estimate";
 import {
+  COST_PARTS,
+  type CostParts,
   MARKUP_PRICE,
   minorToMajor,
   operationFactor,
   outsidePerUnit,
-  priceFromMarkup,
+  quotePrice,
 } from "./pricing-math";
 
 // The cost of a quote line at each of its quantities, from the item's
@@ -51,8 +53,10 @@ import {
 // and outside work. Setup is charged once per quantity: the quantity is the
 // lot. It reads the Costing app's rates and item costs in the costing
 // currency and converts at today's exchange rate. A markup turns the cost
-// into the price. Nothing here leaves through events: the history says the
-// cost was rolled up, never what it came to.
+// into the price: one on the whole cost, or one each on material, operations
+// (people, machines and overhead) and outside work. Nothing here leaves
+// through events: the history says the cost was rolled up, never what it
+// came to.
 //
 // A configured line costs its configuration: the materials and the steps its
 // answers left in, with their quantities and minutes, not every option of
@@ -75,19 +79,66 @@ export type QuoteCostResult = {
   missingRates: string[];
 };
 
-function checkedMarkup(value: string): string {
+function checkedMarkup(value: string, field = "markupPercent"): string {
   if (!isDecimalString(value) || value.startsWith("-")) {
     throw new HTTPException(400, {
-      message: "markupPercent: zero or more, as a decimal number",
+      message: `${field}: zero or more, as a decimal number`,
     });
   }
   const rounded = roundDecimal(value, 3);
   if (compareDecimal(rounded, MAX_MARKUP) > 0) {
     throw new HTTPException(400, {
-      message: `markupPercent: at most ${MAX_MARKUP}`,
+      message: `${field}: at most ${MAX_MARKUP}`,
     });
   }
   return rounded;
+}
+
+const evenly = (percent: string): CostParts => ({
+  material: percent,
+  operations: percent,
+  outside: percent,
+});
+
+/** The markups a call asks for, one per part; null: keep the prices. */
+export function requestedMarkups(call: {
+  markupPercent?: string | null;
+  markups?: CostParts | null;
+}): CostParts | null {
+  const one = call.markupPercent ?? null;
+  const parts = call.markups ?? null;
+  if (one !== null && parts !== null) {
+    throw new HTTPException(400, {
+      message: "Give markupPercent or markups, not both",
+    });
+  }
+  if (one !== null) return evenly(checkedMarkup(one));
+  if (parts === null) return null;
+  return {
+    material: checkedMarkup(parts.material, "markups.material"),
+    operations: checkedMarkup(parts.operations, "markups.operations"),
+    outside: checkedMarkup(parts.outside, "markups.outside"),
+  };
+}
+
+/** The markups that made a quantity's price, which a new cost follows. */
+function markupsOf(entry: {
+  priceSource: string | null;
+  markupPercent: string | null;
+  markups: CostParts | null;
+}): CostParts | null {
+  if (entry.priceSource !== MARKUP_PRICE) return null;
+  if (entry.markups) {
+    return Object.fromEntries(
+      COST_PARTS.map((part) => [
+        part,
+        roundDecimal(entry.markups?.[part] ?? "0", 3),
+      ]),
+    ) as CostParts;
+  }
+  return entry.markupPercent === null
+    ? null
+    : evenly(roundDecimal(entry.markupPercent, 3));
 }
 
 /** Outside work per process: the lowest supplier price, in costing minor. */
@@ -179,20 +230,19 @@ type BreakCost = {
 /**
  * Rolls up the cost of a draft quote's lines (one, or every line of goods)
  * at each quantity and stores it. With a markup, each quantity's price
- * becomes cost plus the markup; a quantity priced by markup before follows
- * its new cost with the markup it had.
+ * becomes cost plus the markup, or each part of the cost plus its own; a
+ * quantity priced by markup before follows its new cost with the markups it
+ * had.
  */
 export async function rollUpQuoteCost(
   call: QuoteCall & {
     userId: string;
     lineId?: string | null;
     markupPercent?: string | null;
+    markups?: CostParts | null;
   },
 ): Promise<QuoteCostResult> {
-  const markup =
-    call.markupPercent === undefined || call.markupPercent === null
-      ? null
-      : checkedMarkup(call.markupPercent);
+  const markup = requestedMarkups(call);
   const { result } = await onQuote(
     call,
     "quote_cost_rollup",
@@ -368,11 +418,7 @@ export async function rollUpQuoteCost(
               12,
             ),
           );
-          const follows =
-            markup ??
-            (entry.priceSource === MARKUP_PRICE && entry.markupPercent !== null
-              ? roundDecimal(entry.markupPercent, 3)
-              : null);
+          const follows = markup ?? markupsOf(entry);
           await tx
             .update(salesQuoteBreakTable)
             .set({
@@ -380,8 +426,7 @@ export async function rollUpQuoteCost(
               costBreakdown: breakdown,
               ...(follows !== null
                 ? {
-                    markupPercent: follows,
-                    unitPrice: priceFromMarkup(unitCost, follows),
+                    ...quotePrice(unitCost, breakdown, follows),
                     priceSource: MARKUP_PRICE,
                     pricingRuleId: null,
                     priceTrace: null,

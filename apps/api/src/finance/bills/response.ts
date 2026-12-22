@@ -217,10 +217,28 @@ export const priceVarianceSchema = z
           description:
             "The variance in the company currency through the bill's rate; null without a rate.",
         }),
+        inStockShare: z.string().openapi({
+          description:
+            "The share (0 to 1) of the line's received units still in stock now: from their cost layers under first in, first out, else the item's stock on hand up to the units received. 0 for a line without an item.",
+        }),
+        inStockVariance: z.string().nullable().openapi({
+          description:
+            "The part of companyVariance on units still in stock; null without a rate.",
+        }),
+        usedVariance: z.string().nullable().openapi({
+          description:
+            "The part of companyVariance on units already used; null without a rate.",
+        }),
       }),
     ),
     truncated: z.boolean(),
     total: money.openapi({ description: "In the company currency." }),
+    totalInStock: z.string().openapi({
+      description: "The part of the total on units still in stock.",
+    }),
+    totalUsed: z.string().openapi({
+      description: "The part of the total on units already used.",
+    }),
     unconverted: z.number().openapi({
       description:
         "Lines left out of the total because their bill had no rate.",

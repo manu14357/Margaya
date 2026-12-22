@@ -1,6 +1,7 @@
 import {
   addDecimal,
   compareDecimal,
+  divideDecimal,
   multiplyDecimal,
   roundDecimal,
 } from "@margaya/apps";
@@ -185,6 +186,75 @@ export function priceFromMarkup(unitCost: string, markupPercent: string) {
 
 /** priceSource of a quote price made from its cost and a markup. */
 export const MARKUP_PRICE = "markup";
+
+export const COST_PARTS = ["material", "operations", "outside"] as const;
+/** A unit cost in its parts, or one markup percent per part. */
+export type CostParts = Record<(typeof COST_PARTS)[number], string>;
+
+const MAX_PERCENT = "9999.999";
+
+/**
+ * A quote price from its cost and a markup per part. The same markup on every
+ * part is one markup on the whole cost, kept as before (markups null). Parts
+ * marked up apart give their own price, and markupPercent becomes what the
+ * price comes to over the whole cost: null at no cost, or past what a
+ * percent can hold.
+ */
+export function quotePrice(
+  unitCost: string,
+  parts: CostParts,
+  markups: CostParts,
+): {
+  unitPrice: string;
+  markupPercent: string | null;
+  markups: CostParts | null;
+} {
+  const rounded: CostParts = {
+    material: roundDecimal(markups.material, 3),
+    operations: roundDecimal(markups.operations, 3),
+    outside: roundDecimal(markups.outside, 3),
+  };
+  const first = rounded.material;
+  if (COST_PARTS.every((part) => compareDecimal(rounded[part], first) === 0)) {
+    return {
+      unitPrice: priceFromMarkup(unitCost, first),
+      markupPercent: first,
+      markups: null,
+    };
+  }
+  let total = "0";
+  for (const part of COST_PARTS) {
+    total = addDecimal(
+      total,
+      multiplyDecimal(
+        parts[part],
+        addDecimal("1", multiplyDecimal(markups[part], "0.01", 12), 12),
+        12,
+      ),
+      12,
+    );
+  }
+  const unitPrice = roundDecimal(total, PRICE_SCALE);
+  let overall: string | null = null;
+  if (compareDecimal(unitCost, "0") > 0) {
+    overall = roundDecimal(
+      multiplyDecimal(
+        addDecimal(divideDecimal(unitPrice, unitCost, 12), "-1", 12),
+        "100",
+        12,
+      ),
+      3,
+    );
+    if (compareDecimal(overall.replace("-", ""), MAX_PERCENT) > 0) {
+      overall = null;
+    }
+  }
+  return {
+    unitPrice,
+    markupPercent: overall,
+    markups: rounded,
+  };
+}
 
 /**
  * An outside operation's cost per piece for a lot: the supplier's price per

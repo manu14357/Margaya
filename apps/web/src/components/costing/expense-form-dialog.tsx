@@ -24,7 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCreateExpense } from "@/hooks/mutations/costing/use-costing-mutations";
+import {
+  useAttachReceipt,
+  useCreateExpense,
+} from "@/hooks/mutations/costing/use-costing-mutations";
 import { useCostingSettings } from "@/hooks/queries/costing/use-costing";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { parseMoneyInput, todayIso } from "@/lib/costing/money";
@@ -32,6 +35,7 @@ import { HttpError } from "@/lib/http-error";
 import { readPreflight } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
 import { budgetProblemText } from "./budget-problem-text";
+import { isReceiptFile, RECEIPT_ACCEPT } from "./expense-receipt-dialog";
 
 type Kind = "expense" | "material";
 
@@ -60,12 +64,15 @@ export function ExpenseFormDialog({
     date: useId(),
     kind: useId(),
     billable: useId(),
+    receipt: useId(),
+    receiptHint: useId(),
     error: useId(),
   };
   const settings = useCostingSettings(workspaceId, open);
   const currency = settings.data?.currency ?? "USD";
   const { data: projects } = useGetProjects({ workspaceId });
   const create = useCreateExpense(workspaceId);
+  const attach = useAttachReceipt(workspaceId);
   const preflight = usePreflight();
   const [projectId, setProjectId] = useState(fixedProjectId ?? "");
   const [description, setDescription] = useState("");
@@ -73,6 +80,7 @@ export function ExpenseFormDialog({
   const [date, setDate] = useState(todayIso());
   const [kind, setKind] = useState<Kind>("expense");
   const [billable, setBillable] = useState<boolean | null>(null);
+  const [receipt, setReceipt] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -84,6 +92,7 @@ export function ExpenseFormDialog({
       setDate(todayIso());
       setKind("expense");
       setBillable(null);
+      setReceipt(null);
       setError(null);
     }
   }
@@ -97,6 +106,9 @@ export function ExpenseFormDialog({
     const amountMinor = parseMoneyInput(amount, currency);
     if (!projectId) return setError(t("costing:expenseForm.projectRequired"));
     if (!amountMinor) return setError(t("costing:expenseForm.amountInvalid"));
+    if (receipt && !isReceiptFile(receipt)) {
+      return setError(t("costing:receipt.wrongType"));
+    }
     setError(null);
     void preflight
       .run((acknowledgedWarnings) =>
@@ -114,9 +126,19 @@ export function ExpenseFormDialog({
             },
           },
           {
-            onSuccess: () => {
+            onSuccess: (expense) => {
               toast.success(t("costing:expenseForm.submitted"));
               onOpenChange(false);
+              // The claim stands without it; the list offers to add it again.
+              if (receipt) {
+                attach.mutate(
+                  { expenseId: expense.id, file: receipt },
+                  {
+                    onError: () =>
+                      toast.error(t("costing:receipt.uploadFailed")),
+                  },
+                );
+              }
             },
             onError: (failure) => {
               // Over budget: the dialog below says it.
@@ -251,6 +273,26 @@ export function ExpenseFormDialog({
                     {t("costing:billable.label")}
                   </Label>
                 </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.receipt}>
+                  {t("costing:receipt.label")}
+                </Label>
+                <Input
+                  id={ids.receipt}
+                  type="file"
+                  accept={RECEIPT_ACCEPT}
+                  aria-describedby={ids.receiptHint}
+                  onChange={(event) =>
+                    setReceipt(event.target.files?.[0] ?? null)
+                  }
+                />
+                <p
+                  id={ids.receiptHint}
+                  className="text-muted-foreground text-xs"
+                >
+                  {t("costing:receipt.hint")}
+                </p>
               </div>
               {error && (
                 <p

@@ -33,6 +33,7 @@ const saved: QuoteLine = {
       unitCost: null,
       costBreakdown: null,
       markupPercent: null,
+      markups: null,
       marginPercent: "38",
     },
     {
@@ -48,6 +49,7 @@ const saved: QuoteLine = {
       unitCost: null,
       costBreakdown: null,
       markupPercent: null,
+      markups: null,
       marginPercent: "29",
     },
   ],

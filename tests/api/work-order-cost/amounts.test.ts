@@ -5,6 +5,7 @@ import {
 } from "../../../apps/api/src/item-cost/average";
 import {
   hourlyRate,
+  outsideAmount,
   receivedShare,
   timeAmount,
   uncoveredSeconds,
@@ -24,6 +25,38 @@ describe("the hourly rate of a work order", () => {
     expect(timeAmount(1, "60")).toBe("0.0167");
     expect(timeAmount(3600, "60")).toBe("60");
     expect(timeAmount(-5, "60")).toBe("0");
+  });
+});
+
+describe("outsideAmount", () => {
+  const line = { lineQuantity: "10", unitPrice: "2.5", setupPrice: "15" };
+  it("spreads the line's setup over the pieces ordered", () => {
+    expect(outsideAmount({ ...line, pieces: "4" })).toBe("16");
+    expect(outsideAmount({ ...line, pieces: "10" })).toBe("40");
+  });
+  it("charges pieces past the order at the same price", () => {
+    expect(outsideAmount({ ...line, pieces: "11" })).toBe("44");
+  });
+  it("rounds once, to the ledger's scale", () => {
+    expect(
+      outsideAmount({
+        pieces: "1",
+        lineQuantity: "3",
+        unitPrice: "1",
+        setupPrice: "0",
+      }),
+    ).toBe("1");
+    expect(
+      outsideAmount({
+        pieces: "1",
+        lineQuantity: "3",
+        unitPrice: "0",
+        setupPrice: "1",
+      }),
+    ).toBe("0.3333");
+    expect(outsideAmount({ ...line, lineQuantity: "0", pieces: "1" })).toBe(
+      "0",
+    );
   });
 });
 

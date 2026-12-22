@@ -398,6 +398,7 @@ export async function workInProgressList(
       overhead: sumOf("overhead"),
       material: sumOf("material"),
       other: sumOf("other"),
+      outside: sumOf("outside"),
       movedToStock: sql<string>`trim_scale(coalesce(-sum(${cost.amount}) filter (where ${cost.kind} = 'output'), 0))::text`,
       inProgress: sql<string>`trim_scale(${left})::text`,
     })
@@ -436,6 +437,7 @@ const COLUMNS = [
   "overhead",
   "material",
   "other",
+  "outside",
   "moved_to_stock",
   "in_progress",
 ] as const;
@@ -466,6 +468,7 @@ export async function workInProgressCsv(
       row.overhead,
       row.material,
       row.other,
+      row.outside,
       row.movedToStock,
       row.inProgress,
     ];

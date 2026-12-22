@@ -313,3 +313,40 @@ export async function createCostExport(
   );
   return { blob, fileName };
 }
+
+type Billing = Workspace["billing"];
+export type BillingPreview = InferResponseType<Billing["preview"]["$get"], 200>;
+export type BillingPreviewQuery = InferRequestType<
+  Billing["preview"]["$get"]
+>["query"];
+export type BillingRunInput = InferRequestType<
+  Billing["runs"]["$post"]
+>["json"];
+export type BillingRun = InferResponseType<Billing["runs"]["$post"], 200>;
+
+/** What a billing run would put on draft invoices. */
+export async function previewBilling(
+  workspaceId: string,
+  query: BillingPreviewQuery,
+) {
+  const response = await api().workspace[":workspaceId"].billing.preview.$get({
+    param: { workspaceId },
+    query,
+  });
+  await ok(response);
+  return (await response.json()) as BillingPreview;
+}
+
+/** Drafts the invoices; the key makes a retry of the same run count once. */
+export async function runBilling(
+  workspaceId: string,
+  json: BillingRunInput,
+  idempotencyKey: string,
+) {
+  const response = await api().workspace[":workspaceId"].billing.runs.$post(
+    { param: { workspaceId }, json },
+    { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+  await ok(response);
+  return (await response.json()) as BillingRun;
+}

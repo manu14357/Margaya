@@ -599,6 +599,11 @@ describe("tie-out and price variance", () => {
     const report = await s.ok(s.owner, "GET", path);
     expect(report.lines).toHaveLength(1);
     expect(Number(report.total)).toBe(-5);
+    // A line without an item keeps no stock: its whole variance is used.
+    expect(Number(report.lines[0].inStockShare)).toBe(0);
+    expect(Number(report.lines[0].usedVariance)).toBe(-5);
+    expect(Number(report.totalInStock)).toBe(0);
+    expect(Number(report.totalUsed)).toBe(-5);
     // No cost:read: no variance.
     expect((await s.request(s.reader, "GET", path)).status).toBe(403);
     // Costing off: no variance either.

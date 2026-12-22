@@ -233,6 +233,27 @@ describe("the cost roll-up", () => {
     ).toBeTruthy();
   });
 
+  it("shows a markup per part when the parts had their own", () => {
+    show(
+      <BreakCost
+        quote={quote}
+        entry={
+          {
+            ...entry,
+            markupPercent: "28.333",
+            markups: { material: "20", operations: "40", outside: "10" },
+          } as unknown as QuoteBreak
+        }
+      />,
+    );
+    expect(
+      screen.getByText(
+        'sales:quotes.costRollup.markupsOf {"material":"20","operations":"40","outside":"10"}',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/costRollup\.markupOf /)).toBeNull();
+  });
+
   it("is only for drafts and people who see costs", () => {
     expect(canRollUp(quote)).toBe(true);
     expect(canRollUp({ ...quote, costsHidden: true })).toBe(false);
@@ -265,6 +286,50 @@ describe("the cost roll-up", () => {
     expect(m.api.rollUpQuoteCost).toHaveBeenCalledWith(
       { workspaceId: "w1", quoteId: "q1" },
       {},
+    );
+  });
+
+  it("sends a markup for each part when asked", async () => {
+    m.api.rollUpQuoteCost.mockResolvedValue({
+      updated: 1,
+      missingCosts: [],
+      missingRates: [],
+    });
+    show(
+      <QuoteCostDialog
+        workspaceId="w1"
+        quote={quote}
+        line={null}
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "sales:quotes.costRollup.priceFromCost",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "sales:quotes.costRollup.byPart" }),
+    );
+    const action = screen.getByRole("button", {
+      name: "sales:quotes.costRollup.action",
+    }) as HTMLButtonElement;
+    expect(action.disabled).toBe(true);
+    const fill = (key: string, value: string) =>
+      fireEvent.change(
+        screen.getByLabelText(`sales:quotes.costRollup.markupFor.${key}`),
+        { target: { value } },
+      );
+    fill("material", "20");
+    fill("operations", "40");
+    fill("outside", "10");
+    fireEvent.click(action);
+    await waitFor(() =>
+      expect(m.api.rollUpQuoteCost).toHaveBeenCalledWith(
+        { workspaceId: "w1", quoteId: "q1" },
+        { markups: { material: "20", operations: "40", outside: "10" } },
+      ),
     );
   });
 });

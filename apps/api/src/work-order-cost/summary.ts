@@ -275,7 +275,14 @@ export async function orderCostSummary(order: WorkOrderRow) {
 
   const of = (...kinds: string[]) =>
     sum(byKind.filter((row) => kinds.includes(row.kind)).map((r) => r.amount));
-  const charged = of("labour", "machine", "overhead", "material", "other");
+  const charged = of(
+    "labour",
+    "machine",
+    "overhead",
+    "material",
+    "other",
+    "outside",
+  );
   const good = order.completedQuantity;
   const planned = estimate?.detail;
 
@@ -340,6 +347,7 @@ export async function orderCostSummary(order: WorkOrderRow) {
       overhead: of("overhead"),
       material: of("material"),
       other: of("other"),
+      outside: of("outside"),
       charged,
       received: negate(of("output"), AMOUNT_SCALE),
       variance: negate(of("variance"), AMOUNT_SCALE),
@@ -375,7 +383,7 @@ export async function orderCostSummary(order: WorkOrderRow) {
       const spent = byOperation.filter(
         (row) =>
           row.operationId === operation.id &&
-          ["labour", "machine", "overhead"].includes(row.kind),
+          ["labour", "machine", "overhead", "outside"].includes(row.kind),
       );
       return {
         ...operation,

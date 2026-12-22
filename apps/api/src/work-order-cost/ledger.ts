@@ -6,6 +6,7 @@ import {
 } from "@margaya/apps";
 import { createId } from "@paralleldrive/cuid2";
 import { and, eq, exists, sql } from "drizzle-orm";
+import { exchangeRateOn } from "../costing/exchange";
 import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
@@ -33,6 +34,7 @@ import {
   isZero,
   minDecimal,
   negate,
+  outsideAmount,
   quantityAmount,
   receivedShare,
 } from "./amounts";
@@ -224,6 +226,81 @@ export async function postMaterialCost(
   }
   await insertCosts(tx, order, currency, rows);
   await settleIfFinished(tx, order, input.userId);
+}
+
+/**
+ * Outside work a supplier sent back: each receipt line is charged at its
+ * purchase line's price for the pieces it booked (outsideAmount), in the
+ * order's currency at the exchange rate of the receipt's day. A line already
+ * charged is left alone, and without an exchange rate or a price nothing is
+ * charged: the order is never charged in two currencies. Voids and
+ * corrections take it back through reverseCosts on the document line.
+ */
+export async function postOutsideCost(
+  context: PostingContext,
+  input: {
+    order: WorkOrderRow;
+    userId: string | null;
+    entryDate: string;
+    /** The purchase order's currency. */
+    currency: string;
+    lines: {
+      documentLineId: string;
+      operationId: string;
+      pieces: string;
+      lineQuantity: string;
+      unitPrice: string;
+      setupPrice: string;
+      note: string;
+    }[];
+  },
+): Promise<void> {
+  const { tx } = context;
+  const { order } = input;
+  const charged = new Set(
+    (
+      await standingRows(
+        tx,
+        "document_line",
+        input.lines.map((line) => line.documentLineId),
+      )
+    ).map((row) => row.sourceId),
+  );
+  const lines = input.lines.filter(
+    (line) =>
+      !charged.has(line.documentLineId) && compareDecimal(line.pieces, "0") > 0,
+  );
+  if (lines.length === 0) return;
+  const currency = await orderCurrency(tx, order);
+  const rate = await exchangeRateOn(tx, {
+    workspaceId: order.workspaceId,
+    from: input.currency,
+    to: currency,
+    date: input.entryDate,
+  });
+  if (rate === null) return;
+  const rows: NewCost[] = [];
+  for (const line of lines) {
+    const amount = multiplyDecimal(outsideAmount(line), rate, AMOUNT_SCALE);
+    if (isZero(amount)) continue;
+    rows.push({
+      operationId: line.operationId,
+      kind: "outside",
+      entryDate: input.entryDate,
+      amount,
+      quantity: line.pieces,
+      unitCost: divideDecimal(amount, line.pieces),
+      sourceType: "document_line",
+      sourceId: line.documentLineId,
+      note: line.note,
+      exchangeRate: input.currency === currency ? null : rate,
+      createdBy: input.userId,
+    });
+  }
+  if (rows.length === 0) return;
+  await insertCosts(tx, order, currency, rows);
+  await settleIfFinished(tx, order, input.userId);
+  announceCosts(context, [order]);
 }
 
 /** The order's charges, split the way a receipt needs them. */

@@ -52,6 +52,17 @@ export function useBillingLabels(): Record<ContractSummary["billing"], string> {
   };
 }
 
+type FeeFrequency = NonNullable<ContractSummary["fee"]>["frequency"];
+
+export function useFeeFrequencyLabels(): Record<FeeFrequency, string> {
+  const { t } = useTranslation();
+  return {
+    monthly: t("service:contracts.fee.frequencies.monthly"),
+    quarterly: t("service:contracts.fee.frequencies.quarterly"),
+    yearly: t("service:contracts.fee.frequencies.yearly"),
+  };
+}
+
 export const contractLink = (
   workspaceId: string,
   contractId: string,

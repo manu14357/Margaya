@@ -1,3 +1,4 @@
+import { COST_ACCOUNT_KINDS, type CostAccountKind } from "../database/schema";
 import { z } from "../openapi";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
@@ -40,6 +41,18 @@ export const createExchangeRateBody = z
   })
   .openapi("CreateExchangeRateRequest");
 
+// Letters, digits and a few separators: a code an accounting system takes,
+// which no spreadsheet reads as a formula.
+const accountCode = z
+  .string()
+  .trim()
+  .max(40)
+  .regex(
+    /^$|^[A-Za-z0-9][A-Za-z0-9 ._:/-]*$/,
+    "Letters, digits, spaces and . _ : / -, starting with a letter or digit",
+  )
+  .nullable();
+
 export const costingSettingsBody = z.object({
   currency: z
     .string()
@@ -56,6 +69,19 @@ export const costingSettingsBody = z.object({
     description:
       "Costs dated on or before this day are locked: time entries and expenses there can no longer change. Not in the future. Null clears it. Moving it forward answers 409 with warnings (running timers, expenses awaiting a decision) until acknowledgedWarnings lists every warning code.",
   }),
+  accountCodes: z
+    .object(
+      Object.fromEntries(
+        COST_ACCOUNT_KINDS.map((kind) => [kind, accountCode]),
+      ) as Record<CostAccountKind, typeof accountCode>,
+    )
+    .partial()
+    .strict()
+    .optional()
+    .openapi({
+      description:
+        "The outside account code of each kind of cost (labour, machine, overhead, expense, material), written on every line of the cost export. A code sets it, null or an empty string removes it, a kind left out keeps its code.",
+    }),
   acknowledgedWarnings: acknowledgedWarningsField,
 });
 
@@ -164,3 +190,30 @@ export const createExportBody = z.object({
   }),
   acknowledgedWarnings: acknowledgedWarningsField,
 });
+
+// --- Billing runs --------------------------------------------------------
+
+const billingScope = {
+  customerId: z.string().min(1).openapi({ description: "Who is billed." }),
+  from: isoDate,
+  to: isoDate,
+};
+
+export const billingPreviewQuery = z.object({
+  ...billingScope,
+  projectIds: z
+    .string()
+    .min(1)
+    .openapi({ description: "The projects, comma separated (at most 50)." }),
+});
+
+export const billingRunBody = z
+  .object({
+    ...billingScope,
+    projectIds: z.array(z.string().min(1)).min(1).max(50),
+    split: z.enum(["customer", "project"]).openapi({
+      description:
+        "customer: one invoice for all the projects; project: one per project.",
+    }),
+  })
+  .strict();

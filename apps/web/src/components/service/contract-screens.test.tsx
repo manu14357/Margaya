@@ -276,3 +276,51 @@ describe("the renewal notice", () => {
     expect(content).not.toBe("2027-01-10");
   });
 });
+
+describe("the contract fee", () => {
+  const withFee = contract({
+    fee: {
+      amount: "100",
+      currency: "USD",
+      frequency: "monthly",
+      nextBillingOn: "2026-02-01",
+    },
+  } as Partial<ContractDetail>);
+
+  it("sends the fee whole, null to remove it, and nothing without prices", () => {
+    const before = draftOf(contract());
+    expect(before.feeAmount).toBe("");
+    expect(
+      contractChanges(
+        {
+          ...before,
+          feeAmount: "100",
+          feeFrequency: "quarterly",
+          nextBillingOn: "2026-02-01",
+        },
+        before,
+        true,
+      ).fee,
+    ).toEqual({
+      amount: "100",
+      frequency: "quarterly",
+      nextBillingOn: "2026-02-01",
+    });
+    const kept = draftOf(withFee);
+    expect(contractChanges({ ...kept, feeAmount: "" }, kept, true).fee).toBe(
+      null,
+    );
+    expect(
+      contractChanges({ ...kept, nextBillingOn: "2026-03-01" }, kept, true).fee,
+    ).toEqual({
+      amount: "100",
+      frequency: "monthly",
+      nextBillingOn: "2026-03-01",
+    });
+    expect(contractChanges(kept, kept, true).fee).toBeUndefined();
+    expect(
+      contractChanges({ ...before, feeAmount: "100" }, before, false).fee,
+    ).toBeUndefined();
+    expect(draftProblems({ ...before, feeAmount: "0" })).toContain("feeAmount");
+  });
+});

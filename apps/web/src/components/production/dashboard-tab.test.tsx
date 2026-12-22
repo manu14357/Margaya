@@ -79,6 +79,7 @@ vi.mock("@/hooks/queries/production/use-costs", () => ({
               overhead: "12",
               material: "100",
               other: "0",
+              outside: "0",
               movedToStock: "40",
               inProgress: "132",
             },

@@ -140,7 +140,7 @@ const quoteCostRoute = createRoute({
   tags: TAGS,
   summary: "Roll up a quote's cost",
   description:
-    "Works out each quantity's cost on a draft quote from the item's default method (material, operations and outside work; setup once per quantity) and stores it. With markupPercent, each quantity's price becomes cost plus the markup. Needs sales_quote:update and cost:read; a markup also needs sales_price:read.",
+    "Works out each quantity's cost on a draft quote from the item's default method (material, operations and outside work; setup once per quantity) and stores it. With markupPercent, each quantity's price becomes cost plus the markup; with markups, each part of the cost gets its own. Needs sales_quote:update and cost:read; a markup also needs sales_price:read.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ sales_quote: ["update"], cost: ["read"] }),
@@ -149,7 +149,7 @@ const quoteCostRoute = createRoute({
   request: { params: quoteCostParam, body: json(quoteCostBody) },
   responses: {
     200: jsonResponse("What was rolled up", quoteCostResultSchema),
-    400: errorResponse("An invalid markup"),
+    400: errorResponse("An invalid markup, or both markupPercent and markups"),
     403: errorResponse(
       `Missing sales_quote:update, cost:read or sales_price:read, or ${APP_OFF}`,
     ),
@@ -197,7 +197,7 @@ const pricingRouter = apiRouter<Variables>()
   .openapi(quoteCostRoute, async (c) => {
     const body = c.req.valid("json");
     if (
-      body.markupPercent != null &&
+      (body.markupPercent != null || body.markups != null) &&
       !(await hasWorkspacePermission(c, { sales_price: ["read"] }))
     ) {
       throw new HTTPException(403, {
@@ -211,6 +211,7 @@ const pricingRouter = apiRouter<Variables>()
         quoteId: c.req.valid("param").quoteId,
         lineId: body.lineId ?? null,
         markupPercent: body.markupPercent ?? null,
+        markups: body.markups ?? null,
         idempotencyKey: c.req.header("Idempotency-Key") ?? null,
       }),
       200,
