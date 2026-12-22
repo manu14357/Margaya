@@ -10,7 +10,7 @@ A feature lives in `src/<feature>/`. `src/label/` is a compact example:
 - `schema.ts` (request), `response.ts` (response), `controllers/<action>.ts` (one default-exported function each, using `db` and `HTTPException`).
 - Use `jsonResponse` and `errorResponse` from `src/openapi.ts`, and `responseTimestamp` / `nullableResponseTimestamp` for dates.
 
-Mounting a new router in `src/index.ts` takes three edits: `const fooApi = api.route("/foo", foo)` inside `createApp()`, add `fooApi` to the object `createApp()` returns and to the destructuring of `createdApp`, and add `| typeof fooApi` to `WorkAppType` (or `ManufacturingAppType` for ERP, MRP, MES and quality routers). Skipping the last one leaves the route out of the typed client in `@margaya/libs`. Skill: `api-endpoint`.
+Mounting a new router in `src/index.ts` takes three edits: `const fooApi = api.route("/foo", foo)` inside `createApp()`, add `fooApi` to the object `createApp()` returns and to the destructuring of `createdApp`, and add `| typeof fooApi` to the client piece it belongs to at the bottom of the file (`TaskAppType`, `WorkspaceAppType`, `PlatformAppType`, `SupplyAppType` or `OperationsAppType`; keep each under about 60 routers). Skipping the last one leaves the route out of the typed client in `@margaya/libs`. Skill: `api-endpoint`.
 
 ## Authorization
 

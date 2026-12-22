@@ -74,6 +74,7 @@ import companyProfile from "./company-profile";
 import config from "./config";
 import configurator from "./configurator";
 import costing from "./costing";
+import { cspReportRoutes } from "./csp-report";
 import customField from "./custom-field";
 import customer from "./customer";
 import publicPortal from "./customer-portal/public";
@@ -128,6 +129,7 @@ import itemCost from "./item-cost";
 import itemMethod from "./item-method";
 import jiraImport from "./jira-import";
 import label from "./label";
+import listView from "./list-view";
 import lot from "./lot";
 import lotTrace from "./lot-trace";
 import machineSignal from "./machine-signal";
@@ -148,6 +150,7 @@ import moduleHelp from "./module-help";
 import notification from "./notification";
 import notificationPreferences from "./notification-preferences";
 import { warnAboutPushSubject } from "./notification-preferences/web-push";
+import notifyGroups from "./notify-group";
 import numbering from "./numbering";
 import oauth from "./oauth";
 import {
@@ -211,6 +214,7 @@ import recentVisit from "./recent-visit";
 import recordComment from "./record-comment";
 import recordField from "./record-field";
 import recordFile from "./record-file";
+import recordImport from "./record-import/routes";
 import rfq from "./rfq";
 import roleReport from "./role-report";
 import sales from "./sales";
@@ -1251,12 +1255,15 @@ export function createApp() {
   api.route("/", mcpRoutes);
   // A2A authenticates like MCP (a2a/index.ts), before the session middleware.
   api.route("/", a2aRoutes);
+  // Browsers send policy reports signed out (csp-report/index.ts).
+  api.route("/", cspReportRoutes);
 
   api.use("*", async (c, next) => {
     const path = c.req.path;
     if (
       path.startsWith("/api/mcp") ||
       path === "/api/a2a" ||
+      path === "/api/csp-report" ||
       path.startsWith("/api/.well-known/") ||
       path === "/api/billing/webhook"
     ) {
@@ -1408,6 +1415,7 @@ export function createApp() {
   const recordFieldApi = api.route("/workspace", recordField);
   const recordCommentApi = api.route("/workspace", recordComment);
   const approvalPolicyApi = api.route("/workspace", approvalPolicy);
+  const notifyGroupApi = api.route("/workspace", notifyGroups);
   const roleReportApi = api.route("/workspace", roleReport);
   const moduleHelpApi = api.route("/workspace", moduleHelp);
   const scanApi = api.route("/workspace", scan);
@@ -1448,8 +1456,10 @@ export function createApp() {
   const salesQuoteApi = api.route("/sales", salesQuote);
   const salesOrderApi = api.route("/sales", salesOrder);
   const salesInvoiceApi = api.route("/sales", salesInvoice);
+  const listViewApi = api.route("/list-view", listView);
   const serviceApi = api.route("/service", service);
   const serviceUnitApi = api.route("/service", serviceUnit);
+  const recordImportApi = api.route("/record-import", recordImport);
   const serviceJobApi = api.route("/service", serviceJob);
   const serviceReturnApi = api.route("/service", serviceReturn);
   const peopleApi = api.route("/people", people);
@@ -1759,6 +1769,7 @@ export function createApp() {
     recordFieldApi,
     recordCommentApi,
     approvalPolicyApi,
+    notifyGroupApi,
     roleReportApi,
     moduleHelpApi,
     scanApi,
@@ -1789,8 +1800,10 @@ export function createApp() {
     salesQuoteApi,
     salesOrderApi,
     salesInvoiceApi,
+    listViewApi,
     serviceApi,
     serviceUnitApi,
+    recordImportApi,
     serviceJobApi,
     serviceReturnApi,
     peopleApi,
@@ -1883,7 +1896,7 @@ export async function runStartupTasks() {
         await migrateNotificationPreferencesSchema();
         await migrateGitHubIntegration();
         await migrateColumns();
-        // After the columns exist: archived tasks get their column back (D7).
+        // After the columns exist: archived tasks get their column back.
         await migrateTaskArchive();
         await migrateTaskAssignees();
         // After both: it needs task_assignee rows and task.created_by (B10).
@@ -2098,6 +2111,7 @@ const {
   recordFieldApi,
   recordCommentApi,
   approvalPolicyApi,
+  notifyGroupApi,
   roleReportApi,
   moduleHelpApi,
   scanApi,
@@ -2128,8 +2142,10 @@ const {
   salesQuoteApi,
   salesOrderApi,
   salesInvoiceApi,
+  listViewApi,
   serviceApi,
   serviceUnitApi,
+  recordImportApi,
   serviceJobApi,
   serviceReturnApi,
   peopleApi,
@@ -2200,10 +2216,13 @@ if (isMainModule) {
   void startServer(injectWebSocket);
 }
 
-// The typed client in @margaya/libs is built from these two halves and joined:
-// one client type over every route passes the compiler's instantiation limit
-// (TS2589). Add a router to the half it belongs to.
-export type WorkAppType =
+// The typed client in @margaya/libs is built from these pieces and joined:
+// a client type over more than about 70 routers passes the compiler's
+// instantiation limit (TS2589). Add a router to the piece it belongs to, and
+// split a piece in two before it grows past about 60.
+
+// Tasks and projects, with their chat and code integrations.
+export type TaskAppType =
   | typeof billingApi
   | typeof configApi
   | typeof projectApi
@@ -2235,7 +2254,10 @@ export type WorkAppType =
   | typeof externalImportApi
   | typeof externalLinkApi
   | typeof workflowRuleApi
-  | typeof taskApprovalApi
+  | typeof taskApprovalApi;
+
+// Workspaces, people, pages, whiteboards, intake and public forms.
+export type WorkspaceAppType =
   | typeof invitationApi
   | typeof workspaceApi
   | typeof customFieldApi
@@ -2284,7 +2306,10 @@ export type WorkAppType =
   | typeof pageCollectionApi
   | typeof pageJournalApi
   | typeof pageCanvasApi
-  | typeof whiteboardApi
+  | typeof whiteboardApi;
+
+// AI, webhooks, audit, backups, public links, API keys and instance admin.
+export type PlatformAppType =
   | typeof webhookApi
   | typeof auditLogApi
   | typeof aiApi
@@ -2329,8 +2354,8 @@ export type WorkAppType =
   | typeof instanceStatusApi
   | McpOAuthRoutes;
 
-// ERP, MRP, MES and quality routers.
-export type ManufacturingAppType =
+// Plant records, quality, maintenance, items, stock and purchasing.
+export type SupplyAppType =
   | typeof inspectionApi
   | typeof assetRegisterApi
   | typeof costingApi
@@ -2344,6 +2369,7 @@ export type ManufacturingAppType =
   | typeof recordFieldApi
   | typeof recordCommentApi
   | typeof approvalPolicyApi
+  | typeof notifyGroupApi
   | typeof roleReportApi
   | typeof moduleHelpApi
   | typeof scanApi
@@ -2363,7 +2389,10 @@ export type ManufacturingAppType =
   | typeof companyProfileApi
   | typeof shareLinkApi
   | typeof lotApi
-  | typeof lotTraceApi
+  | typeof lotTraceApi;
+
+// Production, sales, service, people, planning, finance and plant AI.
+export type OperationsAppType =
   | typeof workOrderApi
   | typeof workOrderMaterialApi
   | typeof productionFloorApi
@@ -2374,8 +2403,10 @@ export type ManufacturingAppType =
   | typeof salesQuoteApi
   | typeof salesOrderApi
   | typeof salesInvoiceApi
+  | typeof listViewApi
   | typeof serviceApi
   | typeof serviceUnitApi
+  | typeof recordImportApi
   | typeof serviceJobApi
   | typeof serviceReturnApi
   | typeof peopleApi
@@ -2398,6 +2429,8 @@ export type ManufacturingAppType =
   | typeof printingApi
   | typeof signatureApi;
 
+export type WorkAppType = TaskAppType | WorkspaceAppType | PlatformAppType;
+export type ManufacturingAppType = SupplyAppType | OperationsAppType;
 export type AppType = WorkAppType | ManufacturingAppType;
 
 export default app;

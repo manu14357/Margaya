@@ -1,6 +1,12 @@
 /// <reference types="vite/types/importMeta.d.ts" />
 
-import type { ManufacturingAppType, WorkAppType } from "@margaya/api";
+import type {
+  OperationsAppType,
+  PlatformAppType,
+  SupplyAppType,
+  TaskAppType,
+  WorkspaceAppType,
+} from "@margaya/api";
 import { hc } from "hono/client";
 import { resolveApiBaseUrl } from "./api-url";
 
@@ -9,15 +15,23 @@ const apiUrl = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 // Generate once per tab load
 export const windowId = Math.random().toString(36).substring(2, 11);
 
-// Built in two halves and joined: one client type over every route passes the
-// compiler's instantiation limit (TS2589). Named so declaration output can refer
-// to it, as the full type is more than the compiler will write out (TS7056).
-export type WorkClient = ReturnType<typeof hc<WorkAppType>>;
-export type ManufacturingClient = ReturnType<typeof hc<ManufacturingAppType>>;
-export type ApiClient = WorkClient & ManufacturingClient;
+// Built in pieces and joined: a client type over every route passes the
+// compiler's instantiation limit (TS2589). Named so declaration output can
+// refer to it, as the full type is more than the compiler will write out
+// (TS7056). The pieces are listed at the bottom of apps/api/src/index.ts.
+export type TaskClient = ReturnType<typeof hc<TaskAppType>>;
+export type WorkspaceClient = ReturnType<typeof hc<WorkspaceAppType>>;
+export type PlatformClient = ReturnType<typeof hc<PlatformAppType>>;
+export type SupplyClient = ReturnType<typeof hc<SupplyAppType>>;
+export type OperationsClient = ReturnType<typeof hc<OperationsAppType>>;
+export type ApiClient = TaskClient &
+  WorkspaceClient &
+  PlatformClient &
+  SupplyClient &
+  OperationsClient;
 
-// One client serves both halves: the routes differ only in type.
-export const client = hc<WorkAppType>(apiUrl, {
+// One client serves every piece: the routes differ only in type.
+export const client = hc<TaskAppType>(apiUrl, {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
     // A form upload (FormData) needs the browser's multipart Content-Type,
     // boundary included; forcing JSON would leave the server an empty form.
