@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  AQL_VALUES,
   aqlPlan,
   codeLetter,
   samplePlan,
@@ -96,6 +97,51 @@ describe("aqlPlan, normal inspection", () => {
   });
 });
 
+// The reduced single-sampling master table of MIL-STD-105E / Z1.4 with its
+// arrows followed: sample size / accept number for each AQL from 0.065 to 10.
+const REDUCED: [string, number, string][] = [
+  ["A", 8, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 3/0 2/0 2/0 2/0 2/0"],
+  ["B", 15, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 3/0 2/0 2/0 2/0 2/0"],
+  ["C", 25, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 3/0 2/0 2/0 3/0 2/0"],
+  ["D", 50, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 3/0 2/0 5/0 3/0 3/1"],
+  ["E", 90, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 3/0 8/0 5/0 5/1 5/1"],
+  ["F", 150, "80/0 50/0 32/0 20/0 13/0 8/0 5/0 13/0 8/0 8/1 8/1 8/2"],
+  ["G", 280, "80/0 50/0 32/0 20/0 13/0 8/0 20/0 13/0 13/1 13/1 13/2 13/3"],
+  ["H", 500, "80/0 50/0 32/0 20/0 13/0 32/0 20/0 20/1 20/1 20/2 20/3 20/5"],
+  ["J", 1_200, "80/0 50/0 32/0 20/0 50/0 32/0 32/1 32/1 32/2 32/3 32/5 32/7"],
+  ["K", 3_200, "80/0 50/0 32/0 80/0 50/0 50/1 50/1 50/2 50/3 50/5 50/7 50/10"],
+  [
+    "L",
+    10_000,
+    "80/0 50/0 125/0 80/0 80/1 80/1 80/2 80/3 80/5 80/7 80/10 50/10",
+  ],
+  [
+    "M",
+    35_000,
+    "80/0 200/0 125/0 125/1 125/1 125/2 125/3 125/5 125/7 125/10 80/10 50/10",
+  ],
+  [
+    "N",
+    150_000,
+    "315/0 200/0 200/1 200/1 200/2 200/3 200/5 200/7 200/10 125/10 80/10 50/10",
+  ],
+  [
+    "P",
+    500_000,
+    "315/0 315/1 315/1 315/2 315/3 315/5 315/7 315/10 200/10 125/10 80/10 50/10",
+  ],
+  [
+    "Q",
+    500_001,
+    "500/1 500/1 500/2 500/3 500/5 500/7 500/10 315/10 200/10 125/10 80/10 50/10",
+  ],
+  [
+    "R",
+    500_001,
+    "800/1 800/2 800/3 800/5 800/7 800/10 500/10 315/10 200/10 125/10 80/10 50/10",
+  ],
+];
+
 describe("aqlPlan, tightened and reduced", () => {
   it("tightened keeps the sample and accepts fewer", () => {
     expect(plan(2000, 1.0, "tightened")).toEqual([125, 2, 3]);
@@ -103,12 +149,33 @@ describe("aqlPlan, tightened and reduced", () => {
     expect(plan(3000, 2.5, "tightened")).toEqual([125, 5, 6]);
   });
 
-  it("reduced samples about 40% with the next-smaller plan", () => {
+  it("reduced samples about 40%", () => {
     expect(plan(2000, 1.0, "reduced")).toEqual([50, 1, 2]);
-    // J reduced uses the 32-piece plan, whose cell at 1.0 points down to 50.
-    expect(plan(1000, 1.0, "reduced")).toEqual([50, 1, 2]);
+    expect(plan(1000, 1.0, "reduced")).toEqual([32, 1, 2]);
     expect(plan(3000, 2.5, "reduced")).toEqual([50, 3, 4]);
   });
+
+  it.each(REDUCED)(
+    "reduced follows the published row of letter %s",
+    (letter, lot, row) => {
+      const level = letter === "R" ? "III" : "II";
+      expect(codeLetter(lot, level)).toBe(letter);
+      expect(
+        AQL_VALUES.map((aql) => {
+          const [n, ac] = plan(lot, aql, "reduced", level);
+          return `${n}/${ac}`;
+        }).join(" "),
+      ).toBe(
+        row
+          .split(" ")
+          .map((cell) => {
+            const [n, ac] = cell.split("/");
+            return `${Math.min(Number(n), lot)}/${ac}`;
+          })
+          .join(" "),
+      );
+    },
+  );
 
   it("tightened never accepts more than normal, reduced never samples more", () => {
     for (const lot of [10, 60, 300, 900, 2500, 20_000, 300_000]) {

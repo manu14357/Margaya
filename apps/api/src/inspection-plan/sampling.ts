@@ -39,6 +39,10 @@ export type CodeLetter = (typeof LETTERS)[number];
 const SAMPLE_SIZES = [
   2, 3, 5, 8, 13, 20, 32, 50, 80, 125, 200, 315, 500, 800, 1250, 2000,
 ];
+// Reduced inspection has its own, about 40% of the normal ones.
+const REDUCED_SAMPLE_SIZES = [
+  2, 2, 2, 3, 5, 8, 13, 20, 32, 50, 80, 125, 200, 315, 500, 800,
+];
 
 // Upper lot-size bound of each band, and the letter per level (S1, S2, S3,
 // S4, I, II, III) for that band.
@@ -82,22 +86,33 @@ function aqlIndex(aql: number): number {
 
 const NORMAL_STEPS = [1, 2, 3, 5, 7, 10, 14, 21];
 const TIGHTENED_STEPS = [1, 2, 3, 5, 8, 12, 18];
+const REDUCED_STEPS = [0, 1, 1, 2, 3, 5, 7, 10];
 
 type Cell = { ac: number } | "up" | "down";
 
 // Position along a row, counted from the row's 0/1 plan. Normal: 0/1, then
 // an arrow up, an arrow down, then 1/2, 2/3, 3/4, 5/6, 7/8, 10/11, 14/15,
 // 21/22, then arrows up. Tightened sits two AQL steps further right and has
-// no up arrow next to its 0/1 plan.
-function normalCell(letter: number, aql: number): Cell {
+// no up arrow next to its 0/1 plan. Reduced sits where normal does, with its
+// own accept numbers.
+function plainCell(
+  steps: readonly number[],
+  letter: number,
+  aql: number,
+): Cell {
   const offset = aql - (14 - letter);
   if (offset < 0) return "down";
   if (offset === 0) return { ac: 0 };
   if (offset === 1) return "up";
   if (offset === 2) return "down";
-  const step = NORMAL_STEPS[offset - 3];
+  const step = steps[offset - 3];
   return step === undefined ? "up" : { ac: step };
 }
+
+const normalCell = (letter: number, aql: number) =>
+  plainCell(NORMAL_STEPS, letter, aql);
+const reducedCell = (letter: number, aql: number) =>
+  plainCell(REDUCED_STEPS, letter, aql);
 
 function tightenedCell(letter: number, aql: number): Cell {
   const offset = aql - (16 - letter);
@@ -152,12 +167,13 @@ export function aqlPlan(input: {
   if (input.severity === "tightened") {
     found = resolve(letter, aql, tightenedCell);
   } else if (input.severity === "reduced") {
-    // Reduced inspection samples about 40%: the normal plan two letters up.
-    found = resolve(Math.max(0, letter - 2), aql, normalCell);
+    found = resolve(letter, aql, reducedCell);
   } else {
     found = resolve(letter, aql, normalCell);
   }
-  const size = SAMPLE_SIZES[found.letter] ?? 2;
+  const sizes =
+    input.severity === "reduced" ? REDUCED_SAMPLE_SIZES : SAMPLE_SIZES;
+  const size = sizes[found.letter] ?? 2;
   const lot = Math.max(1, Math.floor(input.lotSize));
   return {
     codeLetter: LETTERS[letter] ?? "A",
