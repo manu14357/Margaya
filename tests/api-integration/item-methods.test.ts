@@ -9,6 +9,7 @@ import {
   itemMethodTable,
   itemSettingsTable,
   itemTable,
+  processTable,
   projectMemberTable,
   taskItemTable,
   unitTable,
@@ -19,6 +20,7 @@ import { subscribeToEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
 import { activateMethod } from "../../apps/api/src/item-method/activate";
 import { assertNoCycle } from "../../apps/api/src/item-method/cycle";
+import { BOM_CSV_COLUMNS } from "../../apps/api/src/item-method/explode";
 import { assertMethodWritable } from "../../apps/api/src/item-method/lock";
 import { listWhereUsed } from "../../apps/api/src/item-method/where-used";
 import { mockAuthenticatedSession } from "./helpers/auth";
@@ -300,6 +302,351 @@ describe("BOM lines", () => {
         (line: { component: { name: string } }) => line.component.name,
       ),
     ).toEqual(["Y", "X"]);
+  });
+});
+
+describe("editing the rows of a draft", () => {
+  /** A draft with a line, and an operation with a step, a tool, a setting. */
+  async function drafted() {
+    const s = await scene();
+    const top = await s.item("Top");
+    const bolt = await s.item("Bolt", { supply: "buy" });
+    const nut = await s.item("Nut", { supply: "buy" });
+    const jig = await s.item("Jig", { kind: "tool", supply: "buy" });
+    const methodId = await s.draft(top.id);
+    await s.ok(s.addLine(methodId, bolt.id, { quantity: "4" }));
+    const made = await s.ok(
+      s.call(s.owner, "POST", `/method/${methodId}/operations`, {
+        name: "Weld",
+      }),
+    );
+    const at = `/method-operation/${made.operations[0].id}`;
+    const add = (part: string, body: unknown) =>
+      s.ok(s.call(s.owner, "POST", `${at}/${part}`, body));
+    await add("steps", { kind: "number", label: "Gap", min: "1", max: "2" });
+    await add("tools", { toolItemId: jig.id });
+    await add("parameters", { key: "Speed", value: "30" });
+    const detail = await add("parameters", { key: "Current", value: "120" });
+    const [operation] = detail.operations;
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    /** Viewers can't write, others can't find it, a used version is fixed. */
+    const guarded = async (method: string, path: string, body?: unknown) => {
+      expect((await s.call(s.viewer, method, path, body)).status).toBe(403);
+      expect((await s.call(stranger, method, path, body)).status).toBe(404);
+    };
+    const locked = async (method: string, path: string, body?: unknown) => {
+      const res = await s.call(s.owner, method, path, body);
+      expect(res.status, `${method} ${path}`).toBe(409);
+      expect((await res.json()).code).toBe("METHOD_LOCKED");
+    };
+    return {
+      s,
+      top,
+      bolt,
+      nut,
+      methodId,
+      line: detail.lines[0],
+      operation,
+      step: operation.steps[0],
+      tool: operation.tools[0],
+      speed: operation.parameters[0],
+      guarded,
+      locked,
+    };
+  }
+
+  it("changes and removes a BOM line", async () => {
+    const d = await drafted();
+    const { s } = d;
+    const path = `/method-line/${d.line.id}`;
+    await d.guarded("PATCH", path, { quantity: "9" });
+    await d.guarded("DELETE", path);
+
+    const changed = await s.ok(
+      s.call(s.member, "PATCH", path, {
+        componentItemId: d.nut.id,
+        quantity: "6",
+        scrapPercent: "2.5",
+        operationId: d.operation.id,
+        note: " Torque last ",
+        consume: "backflush",
+      }),
+    );
+    expect(changed.lines).toHaveLength(1);
+    expect(changed.lines[0]).toMatchObject({
+      id: d.line.id,
+      component: { id: d.nut.id },
+      quantity: "6",
+      scrapPercent: "2.5",
+      operationId: d.operation.id,
+      note: "Torque last",
+      consume: "backflush",
+    });
+    for (const body of [
+      { quantity: "0" },
+      { scrapPercent: "100" },
+      { componentItemId: d.top.id },
+      { operationId: "not-an-operation" },
+    ]) {
+      expect((await s.call(s.owner, "PATCH", path, body)).status).toBe(422);
+    }
+
+    await s.ok(s.activate(d.methodId));
+    await d.locked("PATCH", path, { quantity: "7" });
+    await d.locked("DELETE", path);
+    const [kept] = await db
+      .select()
+      .from(itemMethodLineTable)
+      .where(eq(itemMethodLineTable.id, d.line.id));
+    expect(Number(kept?.quantity)).toBe(6);
+
+    // A line of a draft goes, and only that line.
+    const copy = await s.ok(
+      s.call(s.owner, "POST", `/item/${d.top.id}/methods`, {
+        fromMethodId: d.methodId,
+      }),
+    );
+    const both = await s.ok(s.addLine(copy.method.id, d.bolt.id));
+    const removed = await s.ok(
+      s.call(s.member, "DELETE", `/method-line/${both.lines[0].id}`),
+    );
+    expect(removed.lines.map((row: { id: string }) => row.id)).toEqual([
+      both.lines[1].id,
+    ]);
+  });
+
+  it("changes and removes an operation's step, tool and setting", async () => {
+    const d = await drafted();
+    const { s } = d;
+    const step = `/operation-step/${d.step.id}`;
+    const tool = `/operation-tool/${d.tool.id}`;
+    const setting = `/operation-parameter/${d.speed.id}`;
+    for (const [path, body] of [
+      [step, { label: "x" }],
+      [tool, { quantity: "3" }],
+      [setting, { value: "x" }],
+    ] as const) {
+      await d.guarded("PATCH", path, body);
+      await d.guarded("DELETE", path);
+    }
+
+    // Only what is sent changes; the limits must still fit each other.
+    const [stepped] = (
+      await s.ok(
+        s.call(s.member, "PATCH", `/operation-step/${d.step.id}`, {
+          max: "3.5",
+          unit: "mm",
+          required: true,
+        }),
+      )
+    ).operations;
+    expect(stepped.steps).toMatchObject([
+      { label: "Gap", min: "1", max: "3.5", unit: "mm", required: true },
+    ]);
+    expect((await s.call(s.owner, "PATCH", step, { min: "4" })).status).toBe(
+      422,
+    );
+    expect(
+      (await s.call(s.owner, "PATCH", step, { kind: "list" })).status,
+    ).toBe(422);
+    // Another kind drops the limits it has no use for.
+    const [listed] = (
+      await s.ok(
+        s.call(s.owner, "PATCH", step, {
+          kind: "list",
+          options: ["Even", "Uneven"],
+        }),
+      )
+    ).operations;
+    expect(listed.steps).toMatchObject([
+      { kind: "list", options: ["Even", "Uneven"], min: null, unit: null },
+    ]);
+
+    const [tooled] = (
+      await s.ok(
+        s.call(s.member, "PATCH", `/operation-tool/${d.tool.id}`, {
+          quantity: "2",
+          note: "Left and right",
+        }),
+      )
+    ).operations;
+    expect(tooled.tools).toMatchObject([
+      { quantity: "2", note: "Left and right", tool: { name: "Jig" } },
+    ]);
+    expect(
+      (await s.call(s.owner, "PATCH", tool, { quantity: "0" })).status,
+    ).toBe(422);
+
+    // Names are unique per operation, ignoring case; its own name is fine.
+    expect(
+      (await s.call(s.owner, "PATCH", setting, { key: "CURRENT" })).status,
+    ).toBe(409);
+    const [tuned] = (
+      await s.ok(
+        s.call(s.member, "PATCH", `/operation-parameter/${d.speed.id}`, {
+          key: "SPEED",
+          value: "45",
+          unit: "cm/min",
+        }),
+      )
+    ).operations;
+    expect(tuned.parameters).toMatchObject([
+      { key: "SPEED", value: "45", unit: "cm/min" },
+      { key: "Current", value: "120" },
+    ]);
+
+    // A version in use is fixed; a copy of it is not.
+    const copy = (
+      await s.ok(
+        s.call(s.owner, "POST", `/item/${d.top.id}/methods`, {
+          fromMethodId: d.methodId,
+        }),
+      )
+    ).operations[0];
+    await s.ok(s.activate(d.methodId));
+    for (const [path, body] of [
+      [step, { label: "x" }],
+      [tool, { quantity: "3" }],
+      [setting, { value: "x" }],
+    ] as const) {
+      await d.locked("PATCH", path, body);
+      await d.locked("DELETE", path);
+    }
+    await s.ok(
+      s.call(s.member, "DELETE", `/operation-step/${copy.steps[0].id}`),
+    );
+    await s.ok(
+      s.call(s.member, "DELETE", `/operation-tool/${copy.tools[0].id}`),
+    );
+    const left = await s.ok(
+      s.call(
+        s.member,
+        "DELETE",
+        `/operation-parameter/${copy.parameters[0].id}`,
+      ),
+    );
+    expect(left.operations[0]).toMatchObject({
+      id: copy.id,
+      steps: [],
+      tools: [],
+      parameters: [{ key: "Current" }],
+    });
+    const [active] = (
+      await s.ok(s.call(s.viewer, "GET", `/method/${d.methodId}`))
+    ).operations;
+    expect(active).toMatchObject({
+      steps: [{ kind: "list" }],
+      tools: [{ quantity: "2" }],
+      parameters: [{ key: "SPEED" }, { key: "Current" }],
+    });
+  });
+});
+
+describe("the BOM file and the pickers", () => {
+  it("exports the exploded BOM as CSV, level by level", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const sub = await s.item("Leg");
+    const bolt = await s.item("=Bolt, long", { supply: "buy" });
+    const subId = await s.draft(sub.id);
+    await s.ok(s.addLine(subId, bolt.id, { quantity: "3" }));
+    await s.ok(s.activate(subId));
+    const topId = await s.draft(top.id);
+    await s.ok(s.addLine(topId, sub.id, { quantity: "4", scrapPercent: "20" }));
+
+    const res = await s.call(s.viewer, "GET", `/item/${top.id}/bom.csv`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/csv");
+    expect(res.headers.get("content-disposition")).toContain(
+      `bom-${top.id}.csv`,
+    );
+    const rows = (await res.text())
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split(/\r?\n/)
+      .map((row) => row.slice(1, -1).split('","'));
+    expect(rows).toEqual([
+      [...BOM_CSV_COLUMNS],
+      `1|${sub.number}||Leg|part|sub_assembly|4|ea|20.000|4|5||1`.split("|"),
+      // Text that a spreadsheet would run as a formula is made safe.
+      `2|${bolt.number}||'=Bolt, long|part|bought|3|ea|0.000|12|15||`.split(
+        "|",
+      ),
+    ]);
+    const shallow = await s.call(
+      s.viewer,
+      "GET",
+      `/item/${top.id}/bom.csv?depth=1`,
+    );
+    expect((await shallow.text()).trim().split(/\r?\n/)).toHaveLength(2);
+
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect(
+      (await s.call(stranger, "GET", `/item/${top.id}/bom.csv`)).status,
+    ).toBe(404);
+    expect(
+      (await s.call(s.owner, "GET", `/item/${top.id}/bom.csv?methodId=none`))
+        .status,
+    ).toBe(404);
+  });
+
+  it("offers active work centers and processes, and only checklists in sight", async () => {
+    const s = await scene();
+    const workspaceId = s.workspace.id;
+    await db.insert(workCenterTable).values([
+      { workspaceId, name: "Press 1" },
+      { workspaceId, name: "Old press", active: false },
+    ]);
+    await db.insert(processTable).values([
+      { workspaceId, name: "Welding" },
+      { workspaceId, name: "Riveting", active: false },
+    ]);
+    const { project: open } = await createProjectFixture({ workspaceId });
+    const { project: secret } = await createProjectFixture({ workspaceId });
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, secret.id));
+    await db.insert(inspectionChecklistTable).values([
+      { workspaceId, projectId: open.id, name: "Weld check" },
+      { workspaceId, projectId: secret.id, name: "Secret check" },
+      {
+        workspaceId,
+        projectId: open.id,
+        name: "Old check",
+        archivedAt: new Date(),
+      },
+    ]);
+    const options = (as: User) =>
+      s.call(as, "GET", `/workspace/${workspaceId}/method-options`);
+    const names = (rows: { name: string }[]) => rows.map((row) => row.name);
+
+    // Machines and processes belong to Maintenance: none while it is off.
+    const without = await s.ok(options(s.member));
+    expect(without).toMatchObject({ workCenters: [], processes: [] });
+    await db.insert(workspaceAppTable).values({
+      workspaceId,
+      appKey: "maintenance",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    const seen = await s.ok(options(s.member));
+    expect(names(seen.workCenters)).toEqual(["Press 1"]);
+    expect(names(seen.processes)).toEqual(["Welding"]);
+    expect(names(seen.inspectionChecklists)).toEqual(["Weld check"]);
+    expect(
+      names((await s.ok(options(s.owner))).inspectionChecklists),
+    ).toContain("Secret check");
+
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect((await options(stranger)).status).toBe(403);
+    await db.insert(schema.workspaceRoleTable).values({
+      workspaceId,
+      role: "no-methods",
+      permission: JSON.stringify({ workspace: ["read"], item: ["read"] }),
+    });
+    const outsider = await addWorkspaceMember(workspaceId, "no-methods");
+    expect((await options(outsider)).status).toBe(403);
   });
 });
 

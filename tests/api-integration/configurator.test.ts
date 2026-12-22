@@ -335,6 +335,94 @@ describe("roles and gates", () => {
     });
     expect(res.status).toBe(400);
   });
+
+  it("lists the configurable items with how much each asks", async () => {
+    const s = await scene();
+    const list = `${s.ws}/families`;
+    expect(await s.ok(s.call(s.viewer, "GET", list))).toEqual([]);
+    await configurable(s);
+    const families = await s.ok<Json[]>(s.call(s.viewer, "GET", list));
+    expect(families).toMatchObject([
+      {
+        itemId: s.itemId,
+        number: "BRACKET",
+        parameterCount: 2,
+        ruleCount: 3,
+      },
+    ]);
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect((await s.call(stranger, "GET", list)).status).toBe(403);
+    await s.ok(s.call(s.admin, "DELETE", `${s.c}/item/${s.itemId}`));
+    expect(await s.ok(s.call(s.admin, "GET", list))).toEqual([]);
+  });
+
+  it("adds, renames and deletes a question group, keeping its questions", async () => {
+    const s = await scene();
+    const groups = `${s.c}/item/${s.itemId}/groups`;
+    // Only on a configurable item.
+    expect((await s.call(s.admin, "PUT", groups, { name: "Size" })).ok).toBe(
+      false,
+    );
+    const path = await configurable(s);
+    await s.ok(s.call(s.admin, "PUT", groups, { name: "Size" }));
+    const made = await s.ok(
+      s.call(s.admin, "PUT", groups, { name: " Looks " }),
+    );
+    expect(made.groups).toMatchObject([
+      { name: "Size", position: 0 },
+      { name: "Looks", position: 1 },
+    ]);
+    const [size] = made.groups;
+    const renamed = await s.ok(
+      s.call(s.admin, "PUT", groups, {
+        groupId: size.id,
+        name: "Dimensions",
+        position: 5,
+      }),
+    );
+    expect(renamed.groups.map((group: Json) => group.name)).toEqual([
+      "Looks",
+      "Dimensions",
+    ]);
+    const length = made.parameters.find((p: Json) => p.key === "length");
+    const placed = await s.ok(
+      s.call(s.admin, "PUT", `${path}/parameters`, {
+        parameterId: length.id,
+        key: "length",
+        label: "Length",
+        type: "number",
+        groupId: size.id,
+      }),
+    );
+    const lengthOf = (family: Json) =>
+      family.parameters.find((p: Json) => p.id === length.id);
+    expect(lengthOf(placed).groupId).toBe(size.id);
+
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    const one = `${s.c}/item/${s.itemId}/groups/${size.id}`;
+    for (const [as, status] of [
+      [s.member, 403],
+      [stranger, 404],
+    ] as const) {
+      expect((await s.call(as, "PUT", groups, { name: "x" })).status).toBe(
+        status,
+      );
+      expect((await s.call(as, "DELETE", one)).status).toBe(status);
+    }
+    expect(
+      (await s.call(s.admin, "PUT", groups, { groupId: "none", name: "x" }))
+        .status,
+    ).toBe(404);
+    expect((await s.call(s.admin, "PUT", groups, { name: "  " })).status).toBe(
+      400,
+    );
+
+    const left = await s.ok(s.call(s.admin, "DELETE", one));
+    expect(left.groups.map((group: Json) => group.name)).toEqual(["Looks"]);
+    expect(left.parameters).toHaveLength(2);
+    expect(lengthOf(left).groupId).toBeNull();
+    expect((await s.call(s.admin, "DELETE", one)).status).toBe(404);
+  });
 });
 
 describe("configurations", () => {
@@ -1235,6 +1323,73 @@ describe("material numbers", () => {
     expect(await s.ok(s.call(s.admin, "PATCH", at, body(null)))).toEqual(
       body(null),
     );
+  });
+
+  it("makes a material item named and numbered after its properties", async () => {
+    const s = await scene();
+    const property = async (body: Json): Promise<string> =>
+      (
+        await s.ok<Json[]>(s.call(s.admin, "PUT", `${s.ws}/materials`, body))
+      ).find((row) => row.name === body.name)?.id;
+    const substanceId = await property({
+      kind: "substance",
+      code: "ST",
+      name: "Steel",
+    });
+    const formId = await property({ kind: "form", code: "SH", name: "Sheet" });
+    const dimensionId = await property({
+      kind: "dimension",
+      code: "2",
+      name: "2 mm",
+      parentId: formId,
+    });
+    const make = (as: User, body: Json) =>
+      s.call(as, "POST", `${s.ws}/material-items`, body);
+
+    // Without a pattern it takes the next item number.
+    const plain = await s.ok(make(s.member, { substanceId, formId }));
+    expect(plain.name).toBe("Steel Sheet");
+    expect(plain.number).toBeTruthy();
+    await s.ok(
+      s.call(s.admin, "PATCH", `${s.ws}/settings`, {
+        materialNumberPattern: "{substance}-{form}-{dimension}",
+      }),
+    );
+    const sheet = await s.ok(
+      make(s.member, { substanceId, formId, dimensionId }),
+    );
+    expect(sheet).toMatchObject({
+      number: "ST-SH-2",
+      name: "Steel Sheet 2 mm",
+    });
+    const [stored] = await db
+      .select()
+      .from(itemTable)
+      .where(eq(itemTable.id, sheet.id));
+    expect(stored).toMatchObject({
+      workspaceId: s.workspaceId,
+      kind: "material",
+      supply: "buy",
+    });
+    expect(
+      await s.ok(s.call(s.viewer, "GET", `${s.c}/item/${sheet.id}/material`)),
+    ).toMatchObject({ substanceId, formId, dimensionId });
+
+    // The number is taken, a property is missing, or it is the wrong kind.
+    expect(
+      (await make(s.member, { substanceId, formId, dimensionId })).status,
+    ).toBe(409);
+    for (const body of [
+      { substanceId, formId },
+      { substanceId },
+      { substanceId: formId, formId },
+    ]) {
+      expect((await make(s.member, body)).status).toBe(400);
+    }
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    for (const as of [s.viewer, stranger]) {
+      expect((await make(as, { substanceId, formId })).status).toBe(403);
+    }
   });
 });
 

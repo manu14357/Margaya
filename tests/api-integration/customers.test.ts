@@ -209,6 +209,186 @@ describe("customers", () => {
   });
 });
 
+describe("contacts, addresses and part numbers of a customer", () => {
+  it("adds, changes and removes contacts, always with one primary", async () => {
+    const s = await scene();
+    const customer = await s.made("Northwind");
+    const other = await s.made("Contoso");
+    const at = `${s.base}/customers/${customer.id}`;
+    const contacts = async () =>
+      (await s.ok(s.viewer, "GET", at)).contacts.map((row: Json) => [
+        row.name,
+        row.isPrimary,
+      ]);
+
+    const ann = await s.ok(s.member, "POST", `${at}/contacts`, {
+      name: " Ann ",
+      email: "ann@northwind.example",
+    });
+    expect(ann).toMatchObject({ name: "Ann", isPrimary: true });
+    const bob = await s.ok(s.member, "POST", `${at}/contacts`, {
+      name: "Bob",
+      role: "accounts",
+      isPrimary: true,
+    });
+    expect(bob).toMatchObject({ role: "accounts", isPrimary: true });
+    expect(await contacts()).toEqual(
+      expect.arrayContaining([
+        ["Ann", false],
+        ["Bob", true],
+      ]),
+    );
+
+    const annAt = `${at}/contacts/${ann.id}`;
+    const changed = await s.ok(s.member, "PATCH", `${at}/contacts/${ann.id}`, {
+      phone: "555-0100",
+      isPrimary: true,
+    });
+    expect(changed).toMatchObject({
+      name: "Ann",
+      email: "ann@northwind.example",
+      phone: "555-0100",
+      isPrimary: true,
+    });
+    for (const [method, path, body] of [
+      ["POST", `${at}/contacts`, { name: "Eve" }],
+      ["PATCH", annAt, { name: "Eve" }],
+      ["DELETE", annAt, undefined],
+    ] as const) {
+      expect((await s.request(s.viewer, method, path, body)).status).toBe(403);
+      expect((await s.request(s.stranger, method, path, body)).status).toBe(
+        403,
+      );
+    }
+    expect(
+      (await s.request(s.member, "POST", `${at}/contacts`, { name: "  " }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await s.request(s.member, "PATCH", annAt, { email: "not an email" }))
+        .status,
+    ).toBe(400);
+    // Not through another customer.
+    const wrong = `${s.base}/customers/${other.id}/contacts/${ann.id}`;
+    expect(
+      (await s.request(s.owner, "PATCH", wrong, { name: "Eve" })).status,
+    ).toBe(404);
+    expect((await s.request(s.owner, "DELETE", wrong)).status).toBe(404);
+
+    // Without the primary one, the oldest left takes over.
+    expect(
+      await s.ok(s.member, "DELETE", `${at}/contacts/${ann.id}`),
+    ).toMatchObject({ id: ann.id, deleted: true });
+    expect(await contacts()).toEqual([["Bob", true]]);
+    expect((await s.request(s.owner, "DELETE", annAt)).status).toBe(404);
+  });
+
+  it("adds, changes and removes addresses, passing on the ship-to and bill-to", async () => {
+    const s = await scene();
+    const customer = await s.made("Northwind");
+    const other = await s.made("Contoso");
+    const at = `${s.base}/customers/${customer.id}`;
+    const addresses = async () =>
+      Object.fromEntries(
+        (await s.ok(s.viewer, "GET", at)).addresses.map((row: Json) => [
+          row.name,
+          [row.isShipTo, row.isBillTo],
+        ]),
+      );
+
+    const office = await s.ok(s.member, "POST", `${at}/addresses`, {
+      name: "Office",
+      line1: "1 Main Road",
+      city: "Springfield",
+    });
+    expect(office).toMatchObject({ isShipTo: true, isBillTo: true });
+    const dock = await s.ok(s.member, "POST", `${at}/addresses`, {
+      name: "Dock",
+      isShipTo: true,
+    });
+    expect(await addresses()).toEqual({
+      Office: [false, true],
+      Dock: [true, false],
+    });
+
+    const dockAt = `${at}/addresses/${dock.id}`;
+    const changed = await s.ok(
+      s.member,
+      "PATCH",
+      `${at}/addresses/${dock.id}`,
+      { city: "Shelbyville", isBillTo: true },
+    );
+    expect(changed).toMatchObject({
+      name: "Dock",
+      city: "Shelbyville",
+      isShipTo: true,
+      isBillTo: true,
+    });
+    expect((await addresses()).Office).toEqual([false, false]);
+    for (const [method, path, body] of [
+      ["POST", `${at}/addresses`, { name: "Yard" }],
+      ["PATCH", dockAt, { name: "Yard" }],
+      ["DELETE", dockAt, undefined],
+    ] as const) {
+      expect((await s.request(s.viewer, method, path, body)).status).toBe(403);
+      expect((await s.request(s.stranger, method, path, body)).status).toBe(
+        403,
+      );
+    }
+    expect(
+      (await s.request(s.member, "PATCH", dockAt, { name: " " })).status,
+    ).toBe(400);
+    const wrong = `${s.base}/customers/${other.id}/addresses/${dock.id}`;
+    expect(
+      (await s.request(s.owner, "PATCH", wrong, { name: "Yard" })).status,
+    ).toBe(404);
+    expect((await s.request(s.owner, "DELETE", wrong)).status).toBe(404);
+
+    await s.ok(s.member, "DELETE", `${at}/addresses/${dock.id}`);
+    expect(await addresses()).toEqual({ Office: [true, true] });
+    expect((await s.request(s.owner, "DELETE", dockAt)).status).toBe(404);
+  });
+
+  it("lists what each customer calls an item", async () => {
+    const s = await scene();
+    const boltId = await s.item("BOLT");
+    const nutId = await s.item("NUT");
+    for (const [name, itemId, partNumber] of [
+      ["Northwind", boltId, "NW-1"],
+      ["Contoso", boltId, "C-77"],
+      ["Contoso", nutId, "C-78"],
+    ] as const) {
+      const found = await s.ok(s.owner, "GET", `${s.base}/customers?q=${name}`);
+      const customer = found.customers[0] ?? (await s.made(name));
+      await s.ok(
+        s.member,
+        "PUT",
+        `${s.base}/customers/${customer.id}/part-numbers/${itemId}`,
+        { partNumber },
+      );
+    }
+    const list = (as: User, query: string) =>
+      s.request(as, "GET", `${s.base}/customer-part-numbers?${query}`);
+    const { json } = await list(s.viewer, `itemId=${boltId}`);
+    expect(json.total).toBe(2);
+    expect(
+      json.partNumbers.map((row: Json) => [row.customer.name, row.partNumber]),
+    ).toEqual([
+      ["Contoso", "C-77"],
+      ["Northwind", "NW-1"],
+    ]);
+    const second = await list(s.viewer, `itemId=${boltId}&limit=1&offset=1`);
+    expect(second.json).toMatchObject({
+      total: 2,
+      partNumbers: [{ partNumber: "NW-1", item: { id: boltId } }],
+    });
+    expect((await list(s.viewer, "")).status).toBe(400);
+    expect((await list(s.stranger, `itemId=${boltId}`)).status).toBe(403);
+    const clerk = await s.role("no-customers", { item: ["read"] });
+    expect((await list(clerk, `itemId=${boltId}`)).status).toBe(403);
+  });
+});
+
 describe("prices", () => {
   it("finds the customer's own list, then its type's, then the standard one", async () => {
     const s = await scene();

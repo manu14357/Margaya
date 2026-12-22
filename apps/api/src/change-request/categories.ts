@@ -68,7 +68,7 @@ export async function createCategory(input: {
         .from(changeRequestCategoryTable)
         .where(eq(changeRequestCategoryTable.workspaceId, input.workspaceId));
       if (Number(total) >= MAX_CATEGORIES) {
-        throw new HTTPException(400, {
+        throw new HTTPException(409, {
           message: `A workspace can have up to ${MAX_CATEGORIES} categories`,
         });
       }

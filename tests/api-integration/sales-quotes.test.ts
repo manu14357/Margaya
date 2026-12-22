@@ -579,6 +579,44 @@ describe("sending", () => {
     ]);
     expect(results.map((res) => res.status).sort()).toEqual([200, 409]);
   });
+
+  it("drafts the email to the quote's contact, for people who may send", async () => {
+    const s = await scene();
+    const id = await s.draft();
+    const { number, contact } = await s.get(id);
+    expect(contact.name).toBe("Bo Buyer");
+    const path = `${s.quotes}/${id}/email-draft`;
+    const draft = await s.ok(s.member, "GET", path);
+    expect(draft).toMatchObject({
+      available: true,
+      to: ["bo@customer.example"],
+    });
+    expect(draft.subject).toContain(number);
+    expect(draft.message).toContain("Bo Buyer");
+    expect(draft.message).toContain(number);
+    // Another language writes other words around the same number.
+    const german = await s.ok(s.member, "GET", `${path}?locale=de-DE`);
+    expect(german.subject).toContain(number);
+    expect(german.message).not.toBe(draft.message);
+    // Reading it sends nothing.
+    expect(sentSupplierOrderEmails).toHaveLength(0);
+    expect((await s.get(id)).status).toBe("draft");
+
+    setSmtpConfiguredForTests(false);
+    expect((await s.ok(s.member, "GET", path)).available).toBe(false);
+    expect((await s.request(s.viewer, "GET", path)).status).toBe(403);
+    expect((await s.request(s.stranger, "GET", path)).status).toBe(403);
+    const other = await sellingScene({ apps: ["items", "sales"] });
+    expect(
+      (
+        await other.request(
+          other.owner,
+          "GET",
+          `/sales/${other.workspaceId}/quotes/${id}/email-draft`,
+        )
+      ).status,
+    ).toBe(404);
+  });
 });
 
 describe("the customer's page", () => {

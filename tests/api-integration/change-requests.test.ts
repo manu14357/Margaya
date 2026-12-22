@@ -1,10 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { storedCopyViewer } from "../../apps/api/src/app-record/access";
+import { MAX_CATEGORIES } from "../../apps/api/src/change-request/types";
 import db, { schema } from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
   auditLogTable,
+  changeRequestCategoryTable,
   changeRequestItemTable,
   changeRequestTable,
   favoriteTable,
@@ -370,6 +372,123 @@ describe("items named on a change", () => {
       .from(changeRequestItemTable)
       .where(eq(changeRequestItemTable.changeRequestId, change.id));
     expect(lines).toEqual([{ itemId: bracket.id }]);
+  });
+});
+
+describe("a task's change request", () => {
+  it("answers the change a task carries, null for a plain task", async () => {
+    const s = await scene();
+    const bracket = await s.item("Bracket");
+    const change = await s.create({
+      items: [{ itemId: bracket.id, changeType: "version" }],
+    });
+    const byTask = (as: User, taskId: string) =>
+      s.cr(as, "GET", `/by-task/${taskId}`);
+    const found = await s.ok(byTask(s.viewer, change.taskId));
+    expect(found.changeRequest).toMatchObject({
+      id: change.id,
+      number: change.number,
+      taskId: change.taskId,
+      stage: "draft",
+      items: [{ item: { id: bracket.id } }],
+    });
+
+    const [plain] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: change.projectId,
+        title: "Order steel",
+        status: "to-do",
+        number: 900,
+      })
+      .returning();
+    expect(await s.ok(byTask(s.viewer, plain?.id ?? ""))).toEqual({
+      changeRequest: null,
+    });
+
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect([403, 404]).toContain(
+      (await byTask(stranger, change.taskId)).status,
+    );
+    expect((await byTask(s.owner, "no-such-task")).status).toBe(404);
+    // Nor through the task once its project is hidden from the reader.
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, change.projectId));
+    expect([403, 404]).toContain(
+      (await byTask(s.viewer, change.taskId)).status,
+    );
+  });
+});
+
+describe("categories", () => {
+  it("adds, lists, renames and deletes one, keeping the change requests", async () => {
+    const s = await scene();
+    const list = `/workspace/${s.workspace.id}/categories`;
+    const add = (as: User, name: string) =>
+      s.cr(as, "POST", `/workspace/${s.workspace.id}/categories`, { name });
+    expect((await add(s.member, "Cost")).status).toBe(403);
+    await s.ok(add(s.owner, "Cost"));
+    const { categories } = await s.ok(add(s.owner, " Safety "));
+    expect(categories).toMatchObject([
+      { name: "Cost", position: 0, inUse: 0 },
+      { name: "Safety", position: 1, inUse: 0 },
+    ]);
+    expect((await add(s.owner, "safety")).status).toBe(409);
+    const [cost, safety] = categories;
+
+    const change = await s.create({ categoryId: safety.id });
+    expect(change.category).toMatchObject({ id: safety.id, name: "Safety" });
+    const read = await s.ok(s.cr(s.viewer, "GET", list));
+    expect(read.categories.map((row: Json) => row.inUse)).toEqual([0, 1]);
+
+    const one = `/categories/${safety.id}`;
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect((await s.cr(stranger, "GET", list)).status).toBe(403);
+    for (const [method, body] of [
+      ["PATCH", { name: "Mine" }],
+      ["DELETE", undefined],
+    ] as const) {
+      expect((await s.cr(s.member, method, one, body)).status).toBe(403);
+      expect((await s.cr(stranger, method, one, body)).status).toBe(404);
+    }
+    expect((await s.cr(s.owner, "PATCH", one, { name: "COST" })).status).toBe(
+      409,
+    );
+    const renamed = await s.ok(
+      s.cr(s.owner, "PATCH", `/categories/${safety.id}`, { name: "Safer" }),
+    );
+    expect(renamed.categories.map((row: Json) => row.name)).toEqual([
+      "Cost",
+      "Safer",
+    ]);
+    expect((await s.read(change.id)).category.name).toBe("Safer");
+
+    const rest = await s.ok(
+      s.cr(s.owner, "DELETE", `/categories/${safety.id}`),
+    );
+    expect(rest.categories.map((row: Json) => row.id)).toEqual([cost.id]);
+    expect((await s.read(change.id)).category).toBeNull();
+    expect((await s.cr(s.owner, "DELETE", one)).status).toBe(404);
+  });
+
+  it("stops at the most categories a workspace can have", async () => {
+    const s = await scene();
+    await db.insert(changeRequestCategoryTable).values(
+      Array.from({ length: MAX_CATEGORIES }, (_, position) => ({
+        workspaceId: s.workspace.id,
+        name: `Category ${position}`,
+        position,
+      })),
+    );
+    const res = await s.cr(
+      s.owner,
+      "POST",
+      `/workspace/${s.workspace.id}/categories`,
+      { name: "One more" },
+    );
+    expect(res.status).toBe(409);
   });
 });
 

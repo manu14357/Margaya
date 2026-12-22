@@ -271,6 +271,111 @@ describe("bill lifecycle", () => {
   });
 });
 
+describe("picking what to bill", () => {
+  it("lists a supplier's orders with what is left to bill", async () => {
+    const s = await scene();
+    const path = `/finance/workspace/${s.workspaceId}/billable-orders`;
+    const list = async (as: User = s.owner) =>
+      (await s.ok(as, "GET", `${path}?supplierId=${s.supplierId}`)).orders;
+    const figures = async () =>
+      (await list()).map((order: Json) => [
+        order.id,
+        ...["quantity", "received", "billed", "toBill"].map((key) =>
+          Number(order.lines[0][key]),
+        ),
+      ]);
+
+    const order = await s.released();
+    await s.released({ supplierId: await s.supplier("Other") });
+    // Nothing came in yet: listed, with nothing to bill.
+    expect(await figures()).toEqual([[order.id, 10, 0, 0, 0]]);
+    await s.receive(order, "6");
+    const { id: billId } = await s.billOf(order.lines[0].id, "4");
+    expect(await figures()).toEqual([[order.id, 10, 6, 4, 2]]);
+    // A void bill gives its quantity back; a fully billed order drops out.
+    const voided = await s.step(billId, "void", { reason: "Wrong" });
+    expect(voided.status, voided.text).toBe(200);
+    expect(await figures()).toEqual([[order.id, 10, 6, 0, 6]]);
+    await s.billOf(order.lines[0].id, "6");
+    expect(await list()).toEqual([]);
+
+    // Needs the right to enter bills, not just to read them.
+    const query = `?supplierId=${s.supplierId}`;
+    for (const as of [s.reader, s.member, s.stranger]) {
+      expect((await s.request(as, "GET", `${path}${query}`)).status).toBe(403);
+    }
+    expect((await s.request(s.owner, "GET", path)).status).toBe(400);
+  });
+
+  it("leaves out orders of projects the caller can't see", async () => {
+    const s = await scene();
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, project.id));
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "bill-clerk",
+      permission: JSON.stringify({ supplier_bill: ["read", "create"] }),
+    });
+    const clerk = await addWorkspaceMember(s.workspaceId, "bill-clerk");
+    const hidden = await s.released({ projectId: project.id });
+    const open = await s.released();
+    const seen = async (as: User) =>
+      (
+        await s.ok(
+          as,
+          "GET",
+          `/finance/workspace/${s.workspaceId}/billable-orders?supplierId=${s.supplierId}`,
+        )
+      ).orders.map((order: Json) => order.id);
+    expect(await seen(clerk)).toEqual([open.id]);
+    expect((await seen(s.owner)).sort()).toEqual([hidden.id, open.id].sort());
+  });
+
+  it("lists the receipts of the orders on a bill", async () => {
+    const s = await scene();
+    const order = await s.released();
+    const other = await s.released();
+    const first = await s.receive(order, "2");
+    const second = await s.receive(order, "3");
+    await s.receive(other, "5");
+    const empty = await s.ok(s.owner, "POST", s.bills, {
+      supplierId: s.supplierId,
+    });
+    expect(
+      await s.ok(s.reader, "GET", `${s.bills}/${empty.id}/receipts`),
+    ).toEqual({ receipts: [] });
+
+    const bill = await s.billOf(order.lines[0].id, "5");
+    const path = `${s.bills}/${bill.id}/receipts`;
+    const { receipts } = await s.ok(s.reader, "GET", path);
+    expect(receipts.map((row: Json) => row.id).sort()).toEqual(
+      [first.documentId, second.documentId].sort(),
+    );
+    for (const row of receipts) {
+      expect(row).toMatchObject({ orderId: order.id, status: "posted" });
+    }
+
+    for (const as of [s.member, s.stranger]) {
+      expect((await s.request(as, "GET", path)).status).toBe(403);
+    }
+    const elsewhere = await scene();
+    expect(
+      (
+        await elsewhere.request(
+          elsewhere.owner,
+          "GET",
+          `${elsewhere.bills}/${bill.id}/receipts`,
+        )
+      ).status,
+    ).toBe(404);
+  });
+});
+
 describe("three-way match", () => {
   it("blocks approval on a price mismatch unless a reason is given", async () => {
     const s = await scene();

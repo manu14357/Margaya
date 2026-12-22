@@ -14,6 +14,7 @@ import {
   siteTable,
   unitTable,
   workspaceAppTable,
+  workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { productionPlanFor } from "../../apps/api/src/inspection-plan/service";
@@ -321,6 +322,59 @@ describe("inspection plans", () => {
     const s = await scene({ quality: false });
     expect((await s.request(s.owner, "GET", s.plans)).status).toBe(403);
     expect((await s.request(s.owner, "GET", s.lots)).status).toBe(403);
+  });
+
+  it("previews the AQL sample of a lot at each severity", async () => {
+    const s = await scene();
+    const preview = (as: User, query: string) =>
+      s.request(
+        as,
+        "GET",
+        `/quality/workspace/${s.workspaceId}/inspection-sampling?${query}`,
+      );
+    // Lot of 1000 at level II is letter J in the public tables.
+    const res = await preview(s.viewer, "lotSize=1000&level=II&aql=1");
+    expect(res.status, res.text).toBe(200);
+    const [normal, tightened, reduced] = res.json as Json[];
+    const letterJ = { codeLetter: "J", sampleSize: 80 };
+    expect(normal).toEqual({
+      ...letterJ,
+      severity: "normal",
+      accept: 2,
+      reject: 3,
+    });
+    expect(tightened).toEqual({
+      ...letterJ,
+      severity: "tightened",
+      accept: 1,
+      reject: 2,
+    });
+    expect(reduced).toMatchObject({ severity: "reduced", codeLetter: "J" });
+    expect(reduced?.sampleSize).toBeLessThan(80);
+    // A sample as big as the lot means checking every piece.
+    const small = await preview(s.viewer, "lotSize=5&level=II&aql=0.65");
+    expect(small.json[0]).toMatchObject({ sampleSize: 5, accept: 0 });
+
+    for (const query of [
+      "lotSize=0&level=II&aql=1",
+      "lotSize=1000&level=IV&aql=1",
+      "lotSize=1000&level=II&aql=3",
+    ]) {
+      expect((await preview(s.owner, query)).status, query).toBe(400);
+    }
+    expect(
+      (await preview(s.stranger, "lotSize=1000&level=II&aql=1")).status,
+    ).toBe(403);
+    // A role without inspection_plan:read.
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "no-plans",
+      permission: JSON.stringify({ workspace: ["read"], item: ["read"] }),
+    });
+    const outsider = await addWorkspaceMember(s.workspaceId, "no-plans");
+    expect(
+      (await preview(outsider, "lotSize=1000&level=II&aql=1")).status,
+    ).toBe(403);
   });
 });
 

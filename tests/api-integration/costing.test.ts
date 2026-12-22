@@ -721,6 +721,58 @@ describe("lock date", () => {
       ).status,
     ).toBe(400);
   });
+
+  it("previews what a lock date would freeze, without moving it", async () => {
+    const s = await scene();
+    await s.addRate(s.owner, {
+      kind: "labour",
+      subjectType: "default",
+      rateMinor: 3000,
+      validFrom: "2026-01-01",
+    });
+    // One cost inside the lock and one after it.
+    await s.logTime(s.owner, "2026-03-02T09:00:00Z", "2026-03-02T10:00:00Z");
+    await s.logTime(s.owner, "2026-04-02T09:00:00Z", "2026-04-02T10:00:00Z");
+    expect(await s.ledger()).toHaveLength(2);
+    await db.insert(schema.timeEntryTable).values({
+      taskId: s.task.id,
+      userId: s.member.id,
+      startTime: new Date("2026-03-20T09:00:00Z"),
+    });
+    for (const entryDate of ["2026-03-12", "2026-04-12"]) {
+      const made = await s.call(
+        s.admin,
+        "POST",
+        `/costing/project/${s.project.id}/expenses`,
+        { description: "Gloves", amountMinor: 4321, entryDate },
+      );
+      expect(made.status).toBe(200);
+    }
+
+    const preview = (as: User, date: string) =>
+      s.call(as, "GET", `${s.w}/lock-preview?date=${date}`);
+    const res = await preview(s.owner, "2026-03-31");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({
+      date: "2026-03-31",
+      currentLockDate: null,
+      costEntries: 1,
+      warnings: [
+        { code: "running_timers", severity: "warn", values: { count: 1 } },
+        { code: "pending_expenses", severity: "warn", values: { count: 1 } },
+      ],
+    });
+    // Counts only.
+    expect(JSON.stringify(body)).not.toMatch(/amount|4321|3000/);
+    const settings = await s.call(s.owner, "GET", `${s.w}/settings`);
+    expect((await settings.json()).lockDate).toBeNull();
+
+    expect((await preview(s.member, "2026-03-31")).status).toBe(403);
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect((await preview(stranger, "2026-03-31")).status).toBe(403);
+    expect((await preview(s.owner, "2026-02-30")).status).toBe(400);
+  });
 });
 
 describe("expenses", () => {
@@ -881,6 +933,55 @@ describe("expenses", () => {
       { description: "Late", amountMinor: 100, entryDate: "2026-03-15" },
     );
     expect(res.status).toBe(422);
+  });
+
+  it("rejects a waiting expense once, with its note, and posts nothing", async () => {
+    const s = await scene();
+    const created = await s.call(
+      s.admin,
+      "POST",
+      `/costing/project/${s.project.id}/expenses`,
+      { description: "Lunch", amountMinor: 4321, entryDate: "2026-03-12" },
+    );
+    expect(created.status).toBe(200);
+    const { id } = await created.json();
+    const reject = (as: User, body: Record<string, unknown> = {}) =>
+      s.call(as, "POST", `/costing/expense/${id}/reject`, body);
+
+    expect((await reject(s.member)).status).toBe(403);
+    const { user: stranger } = await createWorkspaceMember({ role: "owner" });
+    expect((await reject(stranger)).status).toBe(404);
+
+    const res = await reject(s.owner, { note: " No receipt " });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      id,
+      status: "rejected",
+      decidedBy: s.owner.id,
+      decisionNote: "No receipt",
+    });
+    expect((await reject(s.owner)).status).toBe(409);
+    expect(
+      (await s.call(s.owner, "POST", `/costing/expense/${id}/approve`, {}))
+        .status,
+    ).toBe(409);
+    const [stored] = await db
+      .select()
+      .from(expenseTable)
+      .where(eq(expenseTable.id, id));
+    expect(stored).toMatchObject({
+      status: "rejected",
+      decisionNote: "No receipt",
+      costEntryId: null,
+    });
+    expect(await s.ledger()).toHaveLength(0);
+
+    const told = published.filter(
+      ({ type }) => type === "costing.expense_rejected",
+    );
+    expect(told).toHaveLength(1);
+    expect(JSON.stringify(told[0]?.data)).not.toMatch(MONEY_KEYS);
+    expect(JSON.stringify(told[0]?.data)).not.toMatch(/4321|Lunch|receipt/);
   });
 });
 
