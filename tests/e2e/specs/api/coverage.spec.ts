@@ -2,11 +2,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "../../fixtures";
-import { E2E_ROOT } from "../../helpers/env";
-import { liveOperationIds, loadOperations } from "../../helpers/openapi";
+import { E2E_ROOT, REPO_ROOT } from "../../helpers/env";
+import {
+  liveOperationIds,
+  loadOperations,
+  type Operation,
+} from "../../helpers/openapi";
 
 // Fails when an operation of the committed contract (apps/docs/openapi.json)
-// is not referenced by any API or notification spec through covers("...").
+// is tested nowhere: not referenced by an API or notification spec through
+// covers("..."), and not named by a test in tests/api-integration, where most
+// of the manufacturing API is tested against PostgreSQL.
 // The scan is static, so covers() must receive string literals.
 
 const SCANNED_DIRS = [
@@ -49,6 +55,20 @@ const ALLOWLIST: Record<string, string> = {
   getAsset: "Needs a stored asset, which needs S3-compatible storage.",
 };
 
+const INTEGRATION_DIR = path.join(REPO_ROOT, "tests", "api-integration");
+
+/** Tested in tests/api-integration through a helper that hides the path. */
+const TESTED_THROUGH_HELPERS: Record<string, string> = {
+  getPublicServiceJob: "service-job-links.test.ts",
+  getPublicServiceEstimate: "service-job-links.test.ts",
+  answerPublicServiceEstimate: "service-job-links.test.ts",
+  signPublicServiceJob: "service-contracts.test.ts",
+  listHolidays: "schedule-people.test.ts",
+  setHoliday: "schedule-people.test.ts",
+  deleteHoliday: "schedule-people.test.ts",
+  updateSiteCalendar: "schedule-people.test.ts",
+};
+
 type Reference = { operationId: string; file: string };
 
 function specFiles(dir: string): string[] {
@@ -87,17 +107,42 @@ function collectReferences(): Reference[] {
   return references;
 }
 
+/**
+ * True when an integration test names the operation's area and the last fixed
+ * part of its path. Those tests build paths from helpers and base variables,
+ * so this is a floor that catches a route nobody tests, not a proof.
+ */
+function integrationScan(): (operation: Operation) => boolean {
+  const sources = specFiles(INTEGRATION_DIR).map((file) =>
+    readFileSync(file, "utf8"),
+  );
+  return (operation) => {
+    const fixed = operation.path
+      .split("/")
+      .filter((part) => part && !part.startsWith("{"));
+    const area = fixed[0] ?? "";
+    const last = (fixed.at(-1) ?? "").replaceAll(".", "\\.");
+    const named = new RegExp(`["'\`/}]${last}(?=["'\`/?$])`);
+    return sources.some(
+      (source) => source.includes(area) && named.test(source),
+    );
+  };
+}
+
 test.describe("OpenAPI coverage", () => {
   const operations = loadOperations();
   const references = collectReferences();
   const covered = new Set(references.map((reference) => reference.operationId));
 
-  test("every operation in apps/docs/openapi.json is exercised by a spec", () => {
+  test("every operation in apps/docs/openapi.json is exercised by a test", () => {
+    const inIntegration = integrationScan();
     const missing = operations
       .filter(
         (operation) =>
           !covered.has(operation.operationId) &&
-          !(operation.operationId in ALLOWLIST),
+          !(operation.operationId in ALLOWLIST) &&
+          !(operation.operationId in TESTED_THROUGH_HELPERS) &&
+          !inIntegration(operation),
       )
       .map(
         (operation) =>
@@ -109,12 +154,12 @@ test.describe("OpenAPI coverage", () => {
     ).length;
     test.info().annotations.push({
       type: "coverage",
-      description: `${coveredCount}/${operations.length} operations covered; allowlist ${Object.keys(ALLOWLIST).length}`,
+      description: `${coveredCount}/${operations.length} operations covered by browser-stack specs; allowlist ${Object.keys(ALLOWLIST).length}`,
     });
 
     expect(
       missing,
-      `Operations with no covers("...") reference in specs/api or specs/notifications`,
+      `Operations with no covers("...") reference in specs/api or specs/notifications and no integration test`,
     ).toEqual([]);
   });
 
@@ -140,6 +185,13 @@ test.describe("OpenAPI coverage", () => {
         `${operationId} is not in the contract`,
       ).toBe(true);
       expect(reason.length).toBeGreaterThan(10);
+    }
+    for (const [operationId, file] of Object.entries(TESTED_THROUGH_HELPERS)) {
+      expect(
+        known.has(operationId),
+        `${operationId} is not in the contract`,
+      ).toBe(true);
+      expect(readdirSync(INTEGRATION_DIR), operationId).toContain(file);
     }
   });
 });

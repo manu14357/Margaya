@@ -755,6 +755,120 @@ describe("files", () => {
   });
 });
 
+describe("sharing a file with the customer", () => {
+  it("puts it on the portal and takes it off, for who may share", async () => {
+    const s = await scene();
+    const { token } = await s.link();
+    const files = `/customers/${s.workspaceId}/shared-files`;
+    const { fileId } = await s.file("customer", s.customerId, "terms.pdf", {
+      share: false,
+    });
+    const body = {
+      customerId: s.customerId,
+      recordType: "customer",
+      recordId: s.customerId,
+      fileKind: "record_file",
+      fileId,
+    };
+    const share = (as: typeof s.owner, change: Json = {}) =>
+      s.request(as, "POST", files, { ...body, ...change });
+    const listed = async (as: typeof s.owner, customerId = s.customerId) =>
+      (await s.ok(as, "GET", `${files}?customerId=${customerId}`))
+        .files as Json[];
+    const onPortal = async () =>
+      (await s.open(token)).json.files.map((file: Json) => file.name);
+
+    // A member works with customers but gives nothing out.
+    for (const person of [s.viewer, s.member]) {
+      expect((await share(person)).status).toBe(403);
+    }
+    expect([403, 404]).toContain((await share(s.stranger)).status);
+    expect(await onPortal()).toEqual([]);
+
+    const shared = await share(s.owner);
+    expect(shared.status, shared.text).toBe(200);
+    const [mark] = shared.json.files as Json[];
+    expect(shared.json.files).toHaveLength(1);
+    expect(mark).toMatchObject({
+      customerId: s.customerId,
+      recordType: "customer",
+      fileKind: "record_file",
+      fileId,
+      fileName: "terms.pdf",
+      mimeType: "application/pdf",
+      sharedBy: { id: s.owner.id },
+    });
+    // Twice is once.
+    expect((await share(s.owner)).json.files).toHaveLength(1);
+    expect((await listed(s.viewer)).map((file) => file.id)).toEqual([mark?.id]);
+    expect(await listed(s.owner, s.rivalId)).toEqual([]);
+    expect(await onPortal()).toEqual(["terms.pdf"]);
+
+    const one = `${files}/${mark?.id}`;
+    expect((await s.request(s.member, "DELETE", one)).status).toBe(403);
+    for (const method of ["GET", "DELETE"]) {
+      const path =
+        method === "GET" ? `${files}?customerId=${s.customerId}` : one;
+      expect([403, 404]).toContain(
+        (await s.request(s.stranger, method, path)).status,
+      );
+    }
+    expect(await s.ok(s.owner, "DELETE", one)).toEqual({
+      id: mark?.id,
+      deleted: true,
+    });
+    expect((await s.request(s.owner, "DELETE", one)).status).toBe(404);
+    expect(await listed(s.owner)).toEqual([]);
+    expect(await onPortal()).toEqual([]);
+    // The file itself stays on its record.
+    expect(
+      await db
+        .select()
+        .from(recordAttachmentTable)
+        .where(eq(recordAttachmentTable.id, fileId)),
+    ).toHaveLength(1);
+  });
+
+  it("takes only a picture or PDF of the customer's own record", async () => {
+    const s = await scene();
+    const files = `/customers/${s.workspaceId}/shared-files`;
+    const page = await s.file("customer", s.customerId, "page.html", {
+      type: "text/html",
+      share: false,
+    });
+    const theirs = await s.file("customer", s.rivalId, "rival.pdf", {
+      share: false,
+    });
+    const order = await s.newOrder(s.rivalId, [
+      { quantity: "1", unitPrice: "1" },
+    ]);
+    const own = { recordType: "customer", recordId: s.customerId };
+    for (const [change, status] of [
+      [{ ...own, fileId: page.fileId }, 400],
+      [{ ...own, fileId: theirs.fileId }, 404],
+      [{ ...own, recordId: s.rivalId, fileId: theirs.fileId }, 404],
+      [
+        {
+          recordType: "sales_order",
+          recordId: order.id,
+          fileId: theirs.fileId,
+        },
+        404,
+      ],
+      [{ ...own, customerId: "nope", fileId: page.fileId }, 404],
+      [{ ...own, recordType: "supplier", fileId: page.fileId }, 400],
+    ] as const) {
+      const res = await s.request(s.owner, "POST", files, {
+        customerId: s.customerId,
+        fileKind: "record_file",
+        ...change,
+      });
+      expect(res.status, `${JSON.stringify(change)} ${res.text}`).toBe(status);
+    }
+    expect(await db.select().from(customerSharedFileTable)).toEqual([]);
+  });
+});
+
 describe("the link", () => {
   it("answers one neutral 404 for anything but a live portal link", async () => {
     const s = await scene();

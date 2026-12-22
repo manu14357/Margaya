@@ -274,6 +274,32 @@ describe("drawings: who may do what", () => {
     );
   });
 
+  it("reads one typed callout for whoever may open the drawing", async () => {
+    const s = await scene();
+    const d = await s.drawing();
+    const parse = (as: User, text: string) =>
+      s.request(
+        as,
+        "GET",
+        `/drawings/${d.id}/parse?text=${encodeURIComponent(text)}`,
+      );
+    const read = await parse(s.viewer, "4x Ø8 ±0.1");
+    expect(read.status, read.text).toBe(200);
+    expect(read.json.dimension).toMatchObject({
+      nominal: 8,
+      lowerLimit: 7.9,
+      upperLimit: 8.1,
+      tolerance: "stated",
+    });
+    expect((await parse(s.viewer, "See note")).json).toEqual({
+      dimension: null,
+    });
+    expect((await parse(s.owner, "")).status).toBe(400);
+    expect((await parse(s.outsider, "Ø8")).status).toBe(404);
+    await restrict(s, d.file.id);
+    expect((await parse(s.member, "Ø8")).status).toBe(404);
+  });
+
   it("refuses while the Quality app is off", async () => {
     const s = await scene({ quality: false });
     const res = await s.request(

@@ -276,7 +276,7 @@ export const AUTH_ROUTES: AuthRoute[] = [
     path: "/auth/update-session",
     operationId: "authUpdateSession",
     summary: "Update the session",
-    description: `Update fields of the current session.${SESSION_NOTE}`,
+    description: `A session has no fields a caller may set, so this always answers 400.${SESSION_NOTE}`,
   },
   {
     method: "get",
@@ -382,7 +382,8 @@ export const AUTH_ROUTES: AuthRoute[] = [
     path: "/auth/send-verification-email",
     operationId: "authSendVerificationEmail",
     summary: "Send a verification email",
-    description: "Email a link that verifies the address. Needs SMTP.",
+    description:
+      "Not used by Margaya, which verifies addresses with emailed codes: always answers 400.",
     open: true,
   },
   {
@@ -526,13 +527,13 @@ export const AUTH_ROUTES: AuthRoute[] = [
         "send-otp",
         "authSendTwoFactorOtp",
         "Send a two-factor code by email",
-        "Email a second-step code during sign-in. Needs SMTP.",
+        "Not set up: the second step is an authenticator app or a backup code. Always answers 400.",
       ],
       [
         "verify-otp",
         "authVerifyTwoFactorOtp",
         "Verify an emailed two-factor code",
-        "Finish a password sign-in with an emailed second-step code.",
+        "Not set up, since no second-step code is ever emailed. Always refused.",
       ],
       [
         "verify-backup-code",

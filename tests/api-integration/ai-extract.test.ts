@@ -10,10 +10,12 @@ import type { ChatRequest } from "../../apps/api/src/ai/types";
 import { saveWorkspaceAiSettings } from "../../apps/api/src/ai/workspace-settings";
 import db from "../../apps/api/src/database";
 import {
+  documentReadingTable,
   recordAttachmentTable,
   supplierBillTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { putPrivateObject } from "../../apps/api/src/storage/s3";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -301,6 +303,81 @@ describe("reading a supplier's invoice", () => {
     expect(
       (await s.upload(s.owner, new TextEncoder().encode("hello"))).status,
     ).toBe(415);
+  });
+
+  it("starts from a file on a record, and shows its pages", async () => {
+    const s = await scene();
+    const keep = async (bytes: Uint8Array, fileName: string) => {
+      const objectKey = `test/${fileName}`;
+      await putPrivateObject(objectKey, bytes, "application/pdf");
+      const [row] = await db
+        .insert(recordAttachmentTable)
+        .values({
+          workspaceId: s.workspaceId,
+          recordType: "supplier",
+          recordId: s.supplierId,
+          objectKey,
+          fileName,
+          mimeType: "application/pdf",
+          size: bytes.byteLength,
+        })
+        .returning();
+      return row?.id ?? "";
+    };
+    const fileId = await keep(await invoicePdf(DOCUMENT), "inv-77.pdf");
+    const start = (as: User, id: string, workspaceId = s.workspaceId) =>
+      s.request(as, "POST", `/ai-extract/${workspaceId}/readings/from-file`, {
+        kind: "supplier_bill",
+        fileId: id,
+      });
+    expect((await start(s.member, fileId)).status).toBe(403);
+    expect((await start(s.stranger, fileId)).status).toBe(403);
+    expect((await start(s.owner, "nope")).status).toBe(404);
+    const text = await keep(new TextEncoder().encode("hello"), "note.pdf");
+    expect((await start(s.owner, text)).status).toBe(415);
+
+    const made = await start(s.owner, fileId);
+    expect(made.status, made.text).toBe(201);
+    expect(made.json).toMatchObject({
+      status: "uploaded",
+      fileName: "inv-77.pdf",
+      contentType: "application/pdf",
+    });
+    const [stored] = await db
+      .select()
+      .from(documentReadingTable)
+      .where(eq(documentReadingTable.id, made.json.id));
+    // The record's own file is read, not a copy of it.
+    expect(stored).toMatchObject({ sourceFileId: fileId, objectKey: null });
+
+    const page = (as: User, number: number, headers?: Record<string, string>) =>
+      s.request(
+        as,
+        "GET",
+        `/ai-extract/${s.workspaceId}/readings/${made.json.id}/pages/${number}`,
+        undefined,
+        headers,
+      );
+    const picture = await page(s.owner, 1);
+    expect(picture.status, picture.text.slice(0, 200)).toBe(200);
+    expect(picture.headers.get("content-type")).toBe("image/png");
+    expect(picture.headers.get("cache-control")).toContain("private");
+    expect(picture.text).toContain("PNG");
+    const etag = picture.headers.get("etag") ?? "";
+    expect((await page(s.owner, 1, { "if-none-match": etag })).status).toBe(
+      304,
+    );
+    expect((await page(s.owner, 2)).status).toBe(404);
+    expect((await page(s.owner, 0)).status).toBe(400);
+    // Theirs alone, whatever else the other may do here.
+    const admin = await addWorkspaceMember(s.workspaceId, "admin");
+    expect((await page(admin, 1)).status).toBe(404);
+    expect((await page(s.stranger, 1)).status).toBe(403);
+    // Taken off the record, there is nothing left to show.
+    await db
+      .delete(recordAttachmentTable)
+      .where(eq(recordAttachmentTable.id, fileId));
+    expect((await page(s.owner, 1)).status).toBe(410);
   });
 
   it("refuses an answer of the wrong shape and stays unread", async () => {

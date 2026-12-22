@@ -16,6 +16,7 @@ import { createApp } from "../../apps/api/src/index";
 import { printTransport } from "../../apps/api/src/printing/transport";
 import { hashPassword } from "../../apps/api/src/utils/password-hash";
 import { defaultRolePayloads } from "../../packages/permissions/src";
+import { createApiKey } from "./helpers/api-keys";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
@@ -32,6 +33,8 @@ type User = typeof schema.userTable.$inferSelect;
 type Json = Record<string, any>;
 
 const PASSWORD = "D-sign-pass!2026";
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
 const ALL_WARNINGS = [
   "change_request.draft_unchanged",
@@ -244,6 +247,44 @@ describe("signature settings", () => {
     ).toBe(400);
     const off = await s.ok(s.sig(s.admin, "PUT", "/settings", { kinds: [] }));
     expect(off.kinds.some((kind: Json) => kind.required)).toBe(false);
+  });
+});
+
+describe("my signature picture", () => {
+  it("is mine to upload, see and remove", async () => {
+    const s = await scene();
+    const file = (as: User) =>
+      s.request(as, "GET", "/signatures/me/image/file");
+    expect((await file(s.member)).status).toBe(404);
+    const bad = await s.request(s.member, "PUT", "/signatures/me/image", {
+      contentType: "image/png",
+      data: "bm90IGEgcG5n",
+    });
+    expect(bad.status).toBe(400);
+    const saved = await s.ok(
+      s.request(s.member, "PUT", "/signatures/me/image", {
+        contentType: "image/png",
+        data: PNG,
+      }),
+    );
+    expect(saved.image).toMatchObject({ mimeType: "image/png" });
+    const shown = await file(s.member);
+    expect(shown.status).toBe(200);
+    expect(shown.headers.get("cache-control")).toBe("no-store");
+    expect(Buffer.from(await shown.arrayBuffer()).toString("base64")).toBe(PNG);
+    // Not even the owner of the workspace gets someone else's.
+    expect((await file(s.owner)).status).toBe(404);
+
+    // A key acts for the person, but the picture asks for the person.
+    const key = await createApiKey(s.member);
+    vi.restoreAllMocks();
+    const withKey = await createApp().app.request(
+      "/api/signatures/me/image/file",
+      { headers: key.headers },
+    );
+    expect(withKey.status).toBe(403);
+    await s.ok(s.request(s.member, "DELETE", "/signatures/me/image"));
+    expect((await file(s.member)).status).toBe(404);
   });
 });
 
@@ -562,6 +603,92 @@ describe("printing", () => {
       .from(printJobTable)
       .where(eq(printJobTable.id, failed.id));
     expect(row?.payload).toContain("D-00001");
+  });
+
+  it("sends a test label to a printer, for those who set printers up", async () => {
+    const s = await scene();
+    const { pr, workspace } = s;
+    await s.ok(
+      pr(s.admin, "PUT", "/settings", { allowedHosts: ["10.0.0.25"] }),
+    );
+    const made = await s.ok(pr(s.admin, "POST", "/printers", printer));
+    const test = (as: User, printerId: string, workspaceId = workspace.id) =>
+      s.request(
+        as,
+        "POST",
+        `/printing/workspace/${workspaceId}/printers/${printerId}/test`,
+      );
+    const send = vi.spyOn(printTransport, "send").mockResolvedValue(undefined);
+    expect((await test(s.member, made.id)).status).toBe(403);
+    const { user: outsider, workspace: theirs } = await createWorkspaceMember({
+      role: "owner",
+    });
+    expect((await test(outsider, made.id)).status).toBe(403);
+    expect((await test(outsider, made.id, theirs.id)).status).toBe(404);
+    expect(send).not.toHaveBeenCalled();
+
+    const job = await s.ok(test(s.admin, made.id));
+    expect(job).toMatchObject({ status: "printed", recordLabel: made.name });
+    expect(send).toHaveBeenCalledTimes(1);
+    const [row] = await db
+      .select()
+      .from(printJobTable)
+      .where(eq(printJobTable.id, job.id));
+    expect(row?.payload).toContain(made.name);
+
+    // Off the list again: nothing leaves, and the queue says why.
+    await s.ok(pr(s.admin, "PUT", "/settings", { allowedHosts: [] }));
+    const refused = await s.ok(test(s.admin, made.id));
+    expect(refused.status).toBe("failed");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a logo and a watermark for PDFs, each on its own", async () => {
+    const s = await scene();
+    const logo = (
+      as: User,
+      method: string,
+      query = "",
+      body?: unknown,
+      workspaceId = s.workspace.id,
+    ) =>
+      s.request(
+        as,
+        method,
+        `/printing/workspace/${workspaceId}/pdf-templates/logo${query}`,
+        body,
+      );
+    const picture = { contentType: "image/png", data: PNG };
+    expect((await logo(s.viewer, "GET")).status).toBe(404);
+    expect((await logo(s.member, "PUT", "", picture)).status).toBe(403);
+    for (const body of [
+      { contentType: "image/png", data: "bm90IGEgcG5n" },
+      { contentType: "image/jpeg", data: PNG },
+      { contentType: "image/svg+xml", data: PNG },
+    ]) {
+      expect((await logo(s.admin, "PUT", "", body)).status).toBe(400);
+    }
+    await s.ok(logo(s.admin, "PUT", "", picture));
+    await s.ok(logo(s.admin, "PUT", "?slot=watermark", picture));
+    const shown = await logo(s.viewer, "GET");
+    expect(shown.status).toBe(200);
+    expect(shown.headers.get("content-type")).toBe("image/png");
+    expect(Buffer.from(await shown.arrayBuffer()).toString("base64")).toBe(PNG);
+
+    const { user: outsider, workspace: theirs } = await createWorkspaceMember({
+      role: "owner",
+    });
+    expect((await logo(outsider, "GET")).status).toBe(403);
+    expect((await logo(outsider, "DELETE")).status).toBe(403);
+    expect((await logo(outsider, "GET", "", undefined, theirs.id)).status).toBe(
+      404,
+    );
+    expect((await logo(s.member, "DELETE")).status).toBe(403);
+    await s.ok(logo(s.admin, "DELETE"));
+    expect((await logo(s.viewer, "GET")).status).toBe(404);
+    expect((await logo(s.viewer, "GET", "?slot=watermark")).status).toBe(200);
+    await s.ok(logo(s.admin, "DELETE", "?slot=watermark"));
+    expect((await logo(s.viewer, "GET", "?slot=watermark")).status).toBe(404);
   });
 
   it("previews only what the person may read: no estimate without prices", async () => {

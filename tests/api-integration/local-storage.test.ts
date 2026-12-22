@@ -8,6 +8,7 @@ import db from "../../apps/api/src/database";
 import { storageUploadTable } from "../../apps/api/src/database/schema";
 import { resolveLocalPath } from "../../apps/api/src/storage/local";
 import { sweepAbandonedUploads } from "../../apps/api/src/storage/upload-sweep";
+import { signSourceToken } from "../../apps/api/src/storage/upload-token";
 import { mockAnonymousSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import { json, taskDetailScene } from "./helpers/task-detail";
@@ -242,5 +243,47 @@ describe("abandoned upload sweep", () => {
       .select({ key: storageUploadTable.objectKey })
       .from(storageUploadTable);
     expect(rows.map((row) => row.key)).toEqual([fresh.key]);
+  });
+
+  it("hands one file to its own service with a signed link that runs out", async () => {
+    const s = await scene();
+    const upload = await s.createUpload();
+    await s.put(upload.uploadUrl, bytes);
+    mockAnonymousSession();
+    const read = (token: string) =>
+      s.app.request(`/api/storage/source/${token}`);
+    const soon = Date.now() + 60_000;
+
+    const token = signSourceToken(upload.key, soon);
+    const served = await read(token);
+    expect(served.status).toBe(200);
+    expect(new Uint8Array(await served.arrayBuffer())).toEqual(bytes);
+    // Never shown in a browser, never kept.
+    expect(served.headers.get("content-type")).toBe("application/octet-stream");
+    expect(served.headers.get("content-disposition")).toBe("attachment");
+    expect(served.headers.get("cache-control")).toBe("no-store");
+
+    const [, signature] = token.split(".");
+    const other = signSourceToken("workspace/other/x.pdf", soon).split(".")[0];
+    const uploadToken = upload.uploadUrl.split("/").pop() ?? "";
+    for (const bad of [
+      signSourceToken(upload.key, Date.now() - 1),
+      `${other}.${signature}`,
+      uploadToken,
+      "nonsense",
+    ]) {
+      const refused = await read(bad);
+      expect(refused.status).toBe(403);
+      expect(await refused.text()).toBe("This link is invalid or has expired");
+    }
+    // And a read link stores nothing.
+    expect(
+      (await s.put(`http://localhost/api/storage/upload/${token}`, bytes))
+        .status,
+    ).toBe(403);
+
+    expect((await read(signSourceToken("gone.pdf", soon))).status).toBe(404);
+    vi.stubEnv("MARGAYA_LOCAL_STORAGE", "false");
+    expect((await read(token)).status).toBe(404);
   });
 });

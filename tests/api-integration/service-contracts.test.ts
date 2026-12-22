@@ -7,6 +7,8 @@ import {
   salesInvoiceTable,
   serviceJobSignatureTable,
   servicePlanTable,
+  serviceVanTable,
+  siteTable,
   workspaceRoleTable,
   workspaceUserTable,
 } from "../../apps/api/src/database/schema";
@@ -558,6 +560,83 @@ describe("parts that leave stock at the finish", () => {
     expect(actions).toEqual(
       expect.arrayContaining(["parts_issued", "parts_returned"]),
     );
+  });
+
+  it("takes them from the van of the person who did the work", async () => {
+    const s = await jobScene({ stock: true });
+    await s.ok(s.owner, "PATCH", `${s.base}/settings`, {
+      issuePartsOn: "complete",
+    });
+    const vans = `/service/${s.workspaceId}/vans`;
+    const memberVan = `/service/${s.workspaceId}/vans/${s.member.id}`;
+    const [van] = await db
+      .insert(siteTable)
+      .values({ workspaceId: s.workspaceId, code: "VAN", name: "Van 1" })
+      .returning();
+    const siteId = van?.id ?? "";
+    const seal = await s.item("SEAL");
+    await s.stockUp(seal, "10");
+
+    // Set by whoever manages the workspace, and read by everyone in it.
+    const give = (body: Json, as = s.owner, path = memberVan) =>
+      s.request(as, "PUT", path, body);
+    expect((await give({ siteId }, s.member)).status).toBe(403);
+    expect((await give({ siteId }, s.stranger)).status).toBe(403);
+    const given = await give({ siteId: s.siteId, binId: s.shelf });
+    expect(given.json.vans).toEqual([
+      {
+        user: { id: s.member.id, name: s.member.name },
+        site: { id: s.siteId, name: "Main" },
+        bin: { id: s.shelf, name: "SHELF" },
+      },
+    ]);
+    expect(await s.ok(s.viewer, "GET", vans)).toEqual(given.json);
+    expect((await s.request(s.stranger, "GET", vans)).status).toBe(403);
+    // A shelf of another site, someone else's site, and people who don't
+    // work on jobs here.
+    const [abroad] = await db
+      .select({ id: workspaceUserTable.workspaceId })
+      .from(workspaceUserTable)
+      .where(eq(workspaceUserTable.userId, s.stranger.id));
+    const [theirs] = await db
+      .insert(siteTable)
+      .values({ workspaceId: abroad?.id ?? "", code: "X", name: "Theirs" })
+      .returning();
+    for (const body of [{ siteId, binId: s.shelf }, { siteId: theirs?.id }]) {
+      expect((await give(body)).status).toBe(400);
+    }
+    for (const person of [s.stranger, s.viewer]) {
+      expect(
+        (await give({ siteId }, s.owner, `${vans}/${person.id}`)).status,
+      ).toBe(400);
+    }
+
+    const job = await s.job();
+    await s.does(job.id, "parts", { itemId: seal, quantity: "3" }, s.member);
+    await s.does(job.id, "complete", { resolution: "Done" }, s.member);
+    expect(await s.inBin(seal, s.shelf)).toBe(7);
+
+    // An empty van has nothing to give, whatever the shelf holds.
+    expect((await give({ siteId })).json.vans).toMatchObject([
+      { site: { id: siteId }, bin: null },
+    ]);
+    const next = await s.job();
+    await s.does(next.id, "parts", { itemId: seal, quantity: "1" }, s.member);
+    const short = await s.act(
+      next.id,
+      "complete",
+      { resolution: "Done" },
+      s.member,
+    );
+    expect(short.status, short.text).toBeGreaterThanOrEqual(400);
+    expect(await s.inBin(seal, s.shelf)).toBe(7);
+
+    expect((await s.request(s.member, "DELETE", memberVan)).status).toBe(403);
+    expect((await s.request(s.stranger, "DELETE", memberVan)).status).toBe(403);
+    expect(await s.ok(s.owner, "DELETE", memberVan)).toEqual({ vans: [] });
+    expect(await db.select().from(serviceVanTable)).toEqual([]);
+    await s.appOff("service");
+    expect((await s.request(s.owner, "GET", vans)).status).toBe(403);
   });
 });
 

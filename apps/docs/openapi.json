@@ -150492,7 +150492,7 @@
         ],
         "operationId": "authUpdateSession",
         "summary": "Update the session",
-        "description": "Update fields of the current session. Needs a signed-in session; API keys and MCP tokens are refused.",
+        "description": "A session has no fields a caller may set, so this always answers 400. Needs a signed-in session; API keys and MCP tokens are refused.",
         "responses": {
           "200": {
             "description": "Answered by the sign-in service; see /api/auth/reference for the body"
@@ -150736,7 +150736,7 @@
         ],
         "operationId": "authSendVerificationEmail",
         "summary": "Send a verification email",
-        "description": "Email a link that verifies the address. Needs SMTP.",
+        "description": "Not used by Margaya, which verifies addresses with emailed codes: always answers 400.",
         "security": [],
         "responses": {
           "200": {
@@ -151028,7 +151028,7 @@
         ],
         "operationId": "authSendTwoFactorOtp",
         "summary": "Send a two-factor code by email",
-        "description": "Email a second-step code during sign-in. Needs SMTP.",
+        "description": "Not set up: the second step is an authenticator app or a backup code. Always answers 400.",
         "security": [],
         "responses": {
           "200": {
@@ -151044,7 +151044,7 @@
         ],
         "operationId": "authVerifyTwoFactorOtp",
         "summary": "Verify an emailed two-factor code",
-        "description": "Finish a password sign-in with an emailed second-step code.",
+        "description": "Not set up, since no second-step code is ever emailed. Always refused.",
         "security": [],
         "responses": {
           "200": {

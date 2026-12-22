@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import db from "../../apps/api/src/database";
 import {
   customerTable,
+  inventoryItemSettingsTable,
   plannedOrderTable,
   planningActionTable,
   projectMemberTable,
@@ -128,6 +129,86 @@ describe("planning rights and the app switch", () => {
     expect(
       (await s.call(s.owner, "POST", "/runs")).status,
     ).toBeGreaterThanOrEqual(400);
+  });
+
+  it("keeps how one item is planned at one site, beside Inventory's numbers", async () => {
+    const s = await planningScene();
+    await db.insert(inventoryItemSettingsTable).values({
+      workspaceId: s.workspaceId,
+      itemId: s.itemId,
+      siteId: s.siteId,
+      minQuantity: "4",
+      leadTimeDays: 9,
+    });
+    const path = `/items/${s.itemId}/sites/${s.siteId}`;
+    const fresh = {
+      itemId: s.itemId,
+      siteId: s.siteId,
+      policy: "lot_for_lot",
+      safetyStock: null,
+      minOrderQuantity: null,
+      orderMultiple: null,
+      periodWeeks: null,
+      timeFenceDays: null,
+      reorderPoint: "4",
+      maxQuantity: null,
+      reorderQuantity: null,
+      leadTimeDays: 9,
+    };
+    expect(await s.ok(s.viewer, "GET", path)).toEqual(fresh);
+    const change = { policy: "reorder_point", safetyStock: "3" };
+    for (const person of [s.viewer, s.member]) {
+      expect((await s.call(person, "PATCH", path, change)).status).toBe(403);
+    }
+    for (const body of [
+      {},
+      { policy: "guess" },
+      { safetyStock: "-1" },
+      { periodWeeks: 0 },
+      // Inventory's own number isn't changed here.
+      { reorderPoint: "9" },
+    ]) {
+      expect((await s.call(s.admin, "PATCH", path, body)).status).toBe(400);
+    }
+    expect(await s.ok(s.admin, "PATCH", path, change)).toEqual({
+      ...fresh,
+      ...change,
+    });
+    // Only what is sent changes, and null takes a value away.
+    await s.ok(s.admin, "PATCH", path, { orderMultiple: "5" });
+    await s.ok(s.admin, "PATCH", path, { safetyStock: null });
+    expect(await s.ok(s.member, "GET", path)).toEqual({
+      ...fresh,
+      policy: "reorder_point",
+      orderMultiple: "5",
+    });
+
+    // Another workspace's item or site is not found under either address.
+    const { user: stranger, workspace } = await createWorkspaceMember({
+      role: "owner",
+    });
+    await db.insert(workspaceAppTable).values({
+      workspaceId: workspace.id,
+      appKey: "planning",
+      enabled: true,
+      enabledBy: stranger.id,
+    });
+    for (const method of ["GET", "PATCH"]) {
+      const body = method === "PATCH" ? change : undefined;
+      expect([403, 404]).toContain(
+        (await s.call(stranger, method, path, body)).status,
+      );
+      const theirs = `/planning/${workspace.id}/items/${s.itemId}/sites/${s.siteId}`;
+      expect((await s.request(stranger, method, theirs, body)).status).toBe(
+        404,
+      );
+      for (const wrong of [
+        `/items/nope/sites/${s.siteId}`,
+        `/items/${s.itemId}/sites/nope`,
+      ]) {
+        expect((await s.call(s.admin, method, wrong, body)).status).toBe(404);
+      }
+    }
   });
 });
 

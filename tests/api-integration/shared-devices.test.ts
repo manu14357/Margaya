@@ -1048,10 +1048,8 @@ describe("API integration: shared devices", () => {
         ["DELETE", `${s.operation}/outside`],
         ["POST", `${s.operation}/instruction/accept`],
         ["POST", `${s.operation}/reworks/x/apply`],
-        ["GET", `${s.api}/batches`],
         ["POST", `${s.api}/batches`],
-        ["POST", `${s.api}/batches/x/start`],
-        ["POST", `${s.api}/batches/x/finish`],
+        ["POST", `${s.api}/batches/x/cancel`],
         ["GET", `${s.api}/material-requests`],
         ["POST", `${s.api}/material-requests/${asked?.id}/deliver`],
         ["POST", `${s.api}/material-requests/${asked?.id}/cancel`],
@@ -1067,6 +1065,12 @@ describe("API integration: shared devices", () => {
           method === "POST" ? {} : undefined,
         );
         expect([method, path, answer.status]).toEqual([method, path, 403]);
+      }
+      // The batch an operation runs in is worked here, not planned here.
+      expect((await s.tap("GET", `${s.api}/batches`)).status).toBe(200);
+      for (const step of ["start", "finish"]) {
+        const answer = await s.tap("POST", `${s.api}/batches/x/${step}`, {});
+        expect(answer.status, step).not.toBe(403);
       }
     });
 
@@ -1496,6 +1500,98 @@ describe("API integration: shared devices", () => {
         )
       ).status,
     ).toBe(401);
+  });
+
+  it("moves a device to another browser with a new setup link", async () => {
+    const { browser, deviceId } = await unlockedWorker();
+    const link = (cookie: string, id = deviceId) =>
+      request(`/api/shared-device/${id}/setup-link`, cookie, {
+        method: "POST",
+      });
+    expect((await link(workerCookie)).status).toBe(403);
+    expect((await link(browser.header)).status).toBe(403);
+    expect((await link(ownerCookie, "nope")).status).toBe(404);
+    const stranger = await signUpWithSession(app, "stranger@example.com");
+    expect((await link(stranger.cookie)).status).toBe(404);
+
+    const first = (await (await link(ownerCookie)).json()) as {
+      setupCode: string;
+    };
+    const response = await link(ownerCookie);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const { device, setupCode } = (await response.json()) as {
+      device: { id: string };
+      setupCode: string;
+    };
+    expect(device.id).toBe(deviceId);
+    const [row] = await db
+      .select()
+      .from(sharedDeviceTable)
+      .where(eq(sharedDeviceTable.id, deviceId));
+    expect(row?.setupCodeHash).toBeTruthy();
+    expect(row?.setupCodeHash).not.toBe(setupCode);
+    // The old browser works until the link is used, and only the newest
+    // link does.
+    expect(
+      (await request("/api/shared-device/device", browser.header)).status,
+    ).toBe(200);
+    expect(
+      (await authPost(app, "/shared-device/redeem", { code: first.setupCode }))
+        .status,
+    ).toBe(400);
+    const tablet = new Jar();
+    expect(
+      tablet.take(
+        await authPost(app, "/shared-device/redeem", { code: setupCode }),
+      ).status,
+    ).toBe(200);
+    expect(
+      (await request("/api/shared-device/device", tablet.header)).status,
+    ).toBe(200);
+    expect(
+      (await request("/api/shared-device/device", browser.header)).status,
+    ).toBe(401);
+    expect(await deviceSessions(worker.id)).toHaveLength(0);
+
+    await db
+      .update(schema.sessionTable)
+      .set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000) })
+      .where(eq(schema.sessionTable.userId, owner.id));
+    const stale = await link(ownerCookie);
+    expect(stale.status).toBe(403);
+    expect(await stale.text()).toMatch(/sign in again/i);
+  });
+
+  it("forgets the device in this browser and ends who was unlocked on it", async () => {
+    const { browser, deviceId } = await unlockedWorker();
+    const forget = (headers: Record<string, string>) =>
+      authPost(app, "/shared-device/forget", {}, headers);
+    const bearer = await forget({
+      Authorization: `Bearer ${browser.value("session_token")}`,
+    });
+    expect(bearer.status).toBe(401);
+    expect(await deviceSessions(worker.id)).toHaveLength(1);
+
+    const used = browser.header;
+    expect(browser.take(await forget({ cookie: used })).status).toBe(200);
+    expect(browser.value("shared_device")).toBeNull();
+    expect(browser.value("session_token")).toBeNull();
+    expect(await deviceSessions(worker.id)).toHaveLength(0);
+    expect(
+      (await request(`/api/project?workspaceId=${workspaceId}`, used)).status,
+    ).toBe(401);
+    // Only this browser forgot: the device is still enrolled, and the
+    // person's own sign-in elsewhere goes on.
+    const [row] = await db
+      .select()
+      .from(sharedDeviceTable)
+      .where(eq(sharedDeviceTable.id, deviceId));
+    expect(row?.secretHash).toBeTruthy();
+    expect((await request("/api/user/security", workerCookie)).status).toBe(
+      200,
+    );
+    // Nothing to forget is fine too.
+    expect((await forget({})).status).toBe(200);
   });
 
   it("locks people out when they remove their PIN or the workspace turns devices off", async () => {
