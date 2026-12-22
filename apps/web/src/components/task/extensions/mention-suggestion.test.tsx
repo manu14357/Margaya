@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it } from "vitest";
@@ -45,5 +51,13 @@ describe("MentionSuggestion", () => {
     expect(
       await screen.findByRole("button", { name: /Mia Member/ }),
     ).toBeInTheDocument();
+  });
+
+  it("leaves the focus in the text when a name is clicked", async () => {
+    render(<Harness getMembers={() => [MIA]} />);
+    await type("@mia");
+    const name = await screen.findByRole("button", { name: /Mia Member/ });
+    // A prevented mouse press never moves the focus to the button.
+    expect(fireEvent.mouseDown(name)).toBe(false);
   });
 });

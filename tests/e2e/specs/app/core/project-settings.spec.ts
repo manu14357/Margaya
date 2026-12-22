@@ -255,8 +255,9 @@ test.describe("features", () => {
     const { page, workspace, project } = await setUpProject(pageAs);
     await page.goto(boardPath(workspace.id, project.id));
     await expect(sectionStrip(page)).toBeVisible();
+    // Exact: "Whiteboards" is a tab too.
     await expect(
-      sectionStrip(page).getByRole("tab", { name: "Board" }),
+      sectionStrip(page).getByRole("tab", { name: "Board", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     await expect(
       sectionStrip(page).getByRole("tab", { name: "Cycles" }),
