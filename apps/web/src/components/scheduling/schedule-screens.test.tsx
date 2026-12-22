@@ -70,6 +70,7 @@ vi.mock("@/components/common/page-actions", () => ({
   PageActions: ({ children }: { children?: ReactNode }) => <>{children}</>,
 }));
 vi.mock("@tanstack/react-router", () => ({
+  useParams: () => ({ workspaceId: "w1" }),
   Link: ({
     children,
     to,

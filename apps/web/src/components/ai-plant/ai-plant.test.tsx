@@ -65,13 +65,16 @@ vi.mock("react-i18next", () => {
 });
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => m.navigate,
-  Link: ({ children, to, params = {} }: Record<string, never>) => (
-    <a
-      href={String(to).replace(
-        /\$(\w+)/g,
-        (_, key: string) => (params as Record<string, string>)[key] ?? "",
-      )}
-    >
+  Link: ({
+    children,
+    to,
+    params = {},
+  }: {
+    children?: ReactNode;
+    to: string;
+    params?: Record<string, string>;
+  }) => (
+    <a href={to.replace(/\$(\w+)/g, (_, key: string) => params[key] ?? "")}>
       {children}
     </a>
   ),

@@ -168,7 +168,10 @@ function ControlPlanView({
                   {t("quality:controlPlan.noCharacteristics")}
                 </p>
               ) : (
-                <CharacteristicTable rows={stage.characteristics} />
+                <CharacteristicTable
+                  workspaceId={workspaceId}
+                  rows={stage.characteristics}
+                />
               )}
             </div>
           </QualitySection>

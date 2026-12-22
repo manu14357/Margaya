@@ -18,6 +18,7 @@ import { groupIdeas, streamIdeaAnswer } from "@/fetchers/ai/people";
 import type { Suggestion } from "@/fetchers/people/suggestions";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { aiErrorKey } from "@/lib/ai/format";
+import { toUiLocale } from "@/lib/ai/locale";
 import { toast } from "@/lib/toast";
 
 /** Fewer ideas than this need no sorting. */
@@ -160,7 +161,7 @@ export function DraftIdeaAnswer({
             {
               workspaceId,
               suggestionId,
-              locale,
+              locale: toUiLocale(locale),
               ...(points.trim()
                 ? { points: points.trim().slice(0, 1000) }
                 : {}),

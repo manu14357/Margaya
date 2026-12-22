@@ -80,7 +80,8 @@ type Box = { min: Vec3; max: Vec3 };
 
 const boxOf = (part: ShownPart): Box => {
   const t = part.transform;
-  const centre: Vec3 = [t[12] ?? 0, t[13] ?? 0, t[14] ?? 0];
+  // No transform: the part sits where it was drawn, around the origin.
+  const centre: Vec3 = t ? [t[12] ?? 0, t[13] ?? 0, t[14] ?? 0] : [0, 0, 0];
   const half = part.size.map((value) => Math.abs(value) / 2);
   return {
     min: [0, 1, 2].map((i) => (centre[i] ?? 0) - (half[i] ?? 0)) as Vec3,

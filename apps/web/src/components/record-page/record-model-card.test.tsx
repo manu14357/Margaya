@@ -71,6 +71,7 @@ const model = (over: Partial<RecordFileModel> = {}): RecordFileModel => ({
   volume: 6000,
   triangles: 12,
   parts: 1,
+  geometry: null,
   ...over,
 });
 

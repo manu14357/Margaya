@@ -244,6 +244,7 @@ function ChangeRow({
     video: t("production:instructions.versions.fields.video"),
     check: t("production:instructions.versions.fields.check"),
     required: t("production:instructions.versions.fields.required"),
+    model: t("production:instructions.versions.fields.model"),
   };
   if (kind === "same") return null;
   const step = change.to ?? change.from;

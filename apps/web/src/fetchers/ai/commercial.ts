@@ -136,5 +136,5 @@ export async function checkQuoteRequest(
       param: { workspaceId, quoteId },
       json,
     }),
-  ) as Promise<RequestTopics>;
+  );
 }

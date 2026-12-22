@@ -32,7 +32,7 @@ describe("what is sent of an import file", () => {
 
   it("leaves long texts out of the words to match", () => {
     const [column] = sourceColumns(table(`Note\n${"x".repeat(300)}`));
-    expect(column?.samples[0]).toHaveLength(200);
+    expect(column?.samples?.[0]).toHaveLength(200);
     expect(column?.values).toEqual([]);
   });
 });

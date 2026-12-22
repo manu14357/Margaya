@@ -1,4 +1,8 @@
-import { ModelPoseViewer, type PreviewSource } from "@margaya/file-preview";
+import {
+  type ModelPoseHandle,
+  ModelPoseViewer,
+  type PreviewSource,
+} from "@margaya/file-preview";
 import { RotateCcw, Scan } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -137,7 +141,7 @@ export function StepModelView({
   const [round, setRound] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new round asks for the same pose again
   const pose = useMemo(() => stepPose(model, phase), [model, phase, round]);
-  const viewer = useRef<{ resetView: () => void } | null>(null);
+  const viewer = useRef<ModelPoseHandle>(null);
 
   // Held away first, then moved in; a replay does the same again.
   useEffect(() => {

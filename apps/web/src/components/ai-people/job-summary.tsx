@@ -14,6 +14,7 @@ import {
 } from "@/fetchers/ai/people";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { aiErrorKey } from "@/lib/ai/format";
+import { toUiLocale } from "@/lib/ai/locale";
 import { formatDateTime } from "@/lib/format";
 
 /**
@@ -162,7 +163,7 @@ function NotePicker({
               key: noteIds.join(" "),
               run: (locale, handlers) =>
                 streamJobSummary(
-                  { workspaceId, jobId, noteIds, locale },
+                  { workspaceId, jobId, noteIds, locale: toUiLocale(locale) },
                   handlers,
                 ),
             }}
