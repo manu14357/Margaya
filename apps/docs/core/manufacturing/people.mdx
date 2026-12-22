@@ -228,6 +228,15 @@ Reviewers see **All ideas**, filtered by **Open**, **Closed** or **All**, and ge
 An anonymous idea never says who sent it: not to reviewers, and not in notifications, the audit log, webhooks, workspace backups or the task it becomes. Only the person who sent it sees it as theirs.
 </Note>
 
+### Help from AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for People, reviewers have two more buttons:
+
+- **Group similar**, above the open ideas, shows ideas that ask for much the same. Select one to open it. Nothing is changed or sent.
+- **Draft an answer**, under the answer field, writes a first answer. Type a few words first, such as "yes, in March", and the draft says that. Read it, change it, then send it yourself.
+
+Only an idea's title and text go to the model: never who sent it, and not that it was anonymous. Names of members, email addresses and phone numbers in the text are replaced first. What an idea says can still point to its writer, so keep that in mind when you write one.
+
 ## Settings
 
 The **Settings** tab needs **Edit people**. Under **General**:
@@ -255,6 +264,8 @@ On the **People** tab, people with **Edit people** use **Export CSV** and, in th
 - Private notes are in neither file.
 
 On the **Skills** tab, everyone who can see skills can use **Export CSV**, and people with **Edit skills** find **Import** in the menu. Both use one row per person and skill: `email`, `skill`, `level` (1, 2 or 3), `trained_on`, `expires_on` and `note`. The import gives, renews and corrects skills. It never takes one away, creates a skill or invites anybody.
+
+If your file has other column names, see [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names).
 
 **Check file** lists every problem by row and column, in your language, and saves nothing. **Import** then writes every row, or none. A file holds up to 5,000 rows and 2 MB. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts.
 

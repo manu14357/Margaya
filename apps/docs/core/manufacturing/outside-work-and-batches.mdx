@@ -7,9 +7,9 @@ These parts of [Production](/core/manufacturing/production) help when work leave
 
 ## Send work to a supplier
 
-Some operations, such as plating or heat treatment, are done by a supplier. Give such a step a process of the **Outside** type in [Items](/core/manufacturing/item-methods).
+Some operations, such as plating or heat treatment, are done by a supplier. Add a process of the type **Outside (supplier)** in [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes), and choose it for the step in the item's [make method](/core/manufacturing/item-methods).
 
-**Say what a supplier does.** On the supplier's page in [Purchasing](/core/manufacturing/purchasing), open **Items** and find **Outside processes**. Select **Add process**, pick the process, and give its price per piece, a minimum charge and the lead time in days. Only people who may see prices see and set the price fields.
+**Say what a supplier does.** On the supplier's page in [Purchasing](/core/manufacturing/purchasing), open **Items and prices** and find **Outside processes**. Select **Add process**, pick the process, and give its price per piece, a minimum charge and the lead time in days. Only people who may see prices see and set the price fields.
 
 **Send the operation out.** On the operation's page on the shop floor, the **Outside work** card shows **Send to supplier**. Pick the supplier and, if you like, a quantity and a due date. Margaya writes a draft purchase order with one service line on the order's task:
 
@@ -85,7 +85,7 @@ Choose the period at the top. Open a row to see the planned and actual minutes o
 
 ## New instruction versions
 
-When a new version of a [work instruction](/core/manufacturing/work-instructions) is published, operations that haven't started take it at once. An operation already running keeps its version, and its page offers **Use version** so the person working can switch when it suits them.
+When a new version of a [work instruction](/core/manufacturing/work-instructions) is published, operations that haven't started take it at once. An operation already running keeps its version, and its page offers **Use version** with the new number. Someone with **Edit work orders** can switch it when it suits the work.
 
 ## Permissions
 

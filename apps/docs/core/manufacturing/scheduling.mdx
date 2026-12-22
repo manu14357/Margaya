@@ -112,6 +112,8 @@ When the plan is older than a change, the sheet says what changed.
 
 <Screenshot src="scheduling/why" alt="The sheet of an operation showing when it runs, why, what has to finish first and the work center's hours" caption="Why an operation is planned when it is" />
 
+With AI on, **Explain** in this panel puts the reason into a few sentences. How many people have the skill is all it is told about them: never a name, and never why somebody is away.
+
 ### Deadlines
 
 The **Deadline** says how firm an order's due date is. The plan puts firmer orders first.
@@ -135,6 +137,8 @@ Saving makes a new plan. Neither changes the work order.
 ### What if this order went first?
 
 Select **Try it** under **What if this order went first?**. Margaya makes the plan once more in memory with this order first. It shows when the order would finish, whether that is on time, and which other orders would finish later because of it, also how many in projects you can't see. Nothing changes. It works for draft orders too.
+
+**Explain** under the result sums up what would move and what would become late. Nothing changes until you change it.
 
 ### Use the suggested order
 
@@ -195,6 +199,8 @@ When a new plan finishes an order after its due date, Margaya tells once that th
 - A [workspace automation](/core/functional/workspace-automation) rule can react when **the plan says a work order will be late** or when **a late work order is back on time**. Webhooks send `work_order.late` and `work_order.back_on_time`.
 
 On a work order's page, **Planned finish** shows when the plan finishes it, marked when it is late. Select it to open the order on the timeline.
+
+With AI on, you can also ask [Ask AI](/core/functional/ask-ai#orders-stock-and-planning) *Why is SO-00012 late?*. The answer gives the same reasons the schedule gives, with links to the records.
 
 ## On the floor and on the wall
 

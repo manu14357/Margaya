@@ -5,7 +5,7 @@ description: Keep your suppliers and their prices, turn requests into purchase o
 
 The **Purchasing** app covers buying from the first request to the delivery: suppliers with their contacts and prices, purchase orders with approval and revisions, and receiving. Asking several suppliers for prices is described in [Supplier quotes](/core/manufacturing/supplier-quotes).
 
-Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Returns**, **Bills**, **Requests**, **Suppliers**, **Quotes**, **Dashboard** and **Settings**; you see the ones your role allows.
+Purchasing is one of the workspace [modules](/core/manufacturing/apps) and needs [Items](/core/manufacturing/items) to be on. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Purchasing under **Modules** and chooses **Turn on for the workspace**. Then open **Purchasing** from the main navigation. Its tabs are **Orders**, **Returns**, **Requests**, **Suppliers**, **Quotes**, **Bills**, **Dashboard** and **Settings**; you see the ones your role allows.
 
 It works with or without [Inventory](/core/manufacturing/inventory). With Inventory on, what you receive goes into stock. With it off, only the order's quantities change.
 
@@ -225,6 +225,12 @@ Margaya checks every hour for lines that haven't arrived by their promised date,
 The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 days, what isn't confirmed yet, and the late lines. People who can see prices also see **Spend** by month and by supplier, for one currency at a time.
 
 <Screenshot src="purchasing/dashboard" alt="The Purchasing dashboard with the counts of open and late orders, the late lines and the spend by month and supplier" caption="The Dashboard tab" />
+
+With AI on in Purchasing, the dialog that emails an order to its supplier offers **Draft a message about the late lines** when something is late. The draft names the late lines, what is still to come and when it was due, without prices. **Use this** puts it in the message field; you send it as usual.
+
+### Supplier review
+
+**Write a summary** on a supplier's page sums up its deliveries, quality and open orders for a review meeting, with a few questions to ask. It uses the same figures as the scorecard and the order list, leaves out what you can't read, and holds no prices. The summary isn't saved: use **Copy** to keep it.
 
 ## What an item costs
 

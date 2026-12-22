@@ -56,7 +56,7 @@ Both run on a task. Choose its project in **Purchasing** > **Settings** under **
 
 With the [Inventory](/core/manufacturing/inventory#approvals) app on, two more kinds of record can have policies:
 
-- **Stock adjustments**: an adjustment is sent for approval before it can be posted. Once it is approved, someone still posts it.
+- **Stock adjustments**: an adjustment is sent for approval before it can be posted. Once it is approved, it posts by itself. If the stock changed in the meantime and it can't be posted, it stays waiting, and someone with **Adjust stock** posts it.
 - **Stock counts**: a finished count is sent for approval and corrects the stock by itself once it is approved.
 
 Both run on a task. Choose its project in **Inventory** > **Settings** under **Project for approvals**; without one, approval can't be asked for.

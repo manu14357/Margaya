@@ -1,0 +1,92 @@
+---
+title: Maintenance, planned and unplanned
+description: Plan regular care so machines don't stop, and get a broken machine running again with the right parts and the cause on record
+---
+
+This guide covers both sides of maintenance: the work you plan (preventive) and the work you don't (a breakdown).
+
+<Info>
+**Modules:** Maintenance. **Better with:** Production (machine problems from the floor), Inventory (spare parts), Scheduling (the plan works around a machine that is down).
+</Info>
+
+## Set it up once
+
+**Who:** an admin or the head of maintenance.
+
+1. Add the **Work centers**. Name the **Machine (asset)** when you keep the machine in [Assets and locations](/core/functional/assets-and-locations).
+2. In **Settings**, choose the **Project for floor reports**. Until you do, the form says **Floor reports are off** and nobody can report a problem.
+3. Add **Failure modes**, such as *Bearing worn* or *Sensor dirty*, by hand or with **Import CSV**. Ten good ones are better than a hundred.
+4. Add spare parts as items, with a [minimum](/core/manufacturing/inventory#minimums-and-reorder-tasks) for the ones you can't wait for.
+5. In [workspace automation](/core/functional/workspace-automation), add a rule with the trigger **a problem is reported from the floor**, so the right people hear of it at once.
+6. If your machines can send signals, connect them. [Machines](/core/manufacturing/maintenance#machines)
+
+## Preventive maintenance
+
+### Make the plan
+
+**Who:** the head of maintenance, with **Work on maintenance**.
+
+1. On **Preventive plans**, select **Add plan**.
+2. Choose the work center, how often it **Repeats** and the **First due date**.
+3. Set **Lead days**, so the order appears in time to get parts.
+4. Add the **Procedure**, an **Inspection checklist** and the **Spare parts**.
+5. Turn on **Takes the work center offline** when the machine must stop, and enter the **Estimated minutes**. Scheduling then plans no work in that time.
+
+### Do the work
+
+**Who:** the technician.
+
+1. Open **Maintenance** → **Orders** and turn on **Assigned to me**.
+2. Open the order and select **Start work**. Your timer starts too, when the project tracks time.
+3. Follow the procedure and fill in the checklist.
+4. Under **Spare parts**, select **Issue** for what you use. Return what you didn't with **Bring back**.
+5. Select **Mark complete**.
+
+The plan makes the next order by itself. There is one order per due date, never two.
+
+## A breakdown
+
+### 1. Say it is down
+
+**Who:** the operator.
+
+- On the shop floor's **Station** view, select **Machine down**, write **What is wrong?** and select **Mark as down**.
+- Without the shop floor, use **Report a problem** in Maintenance, and answer **Has it stopped?** with **Yes, it's down**.
+
+At that moment the work center is **Down**: no new work starts there, and the schedule leaves it out. The operator pauses their timer and gives the reason, so the lost time is on record.
+
+### 2. Move the work
+
+**Who:** the planner.
+
+On the Production **Queue** tab, open the menu of a waiting card and choose **Move to a work center**, if another one runs the same process. In Scheduling, look at the **Timeline** for orders that are late now, and tell sales.
+
+### 3. Repair it
+
+**Who:** the technician.
+
+1. Open the order and select **Start work**. The repair time counts from here.
+2. Pick the **Suspected failure mode** if you have an idea.
+3. Issue the parts you use. If a part is missing, ask the buyer with a [purchase request](/core/manufacturing/purchasing#purchase-requests).
+4. Set the **Actual failure mode**, and write what you did in a comment.
+5. Select **Mark complete**. The work center is up again, and work can start.
+
+### 4. Learn from it
+
+**Who:** the head of maintenance, once a month.
+
+On **KPIs**, look at **Most downtime by work center** and **Failure modes**. When the same cause shows up again:
+
+- add or tighten a preventive plan
+- keep the part in stock
+- open an [NCR](/core/manufacturing/guides/nonconformance-to-corrective-action) if bad parts were made
+
+**Mean time between failures** should go up, **Mean time to repair** down. The **OEE** tab shows what the downtime did to the output.
+
+## Common questions
+
+**The machine works again, but it still shows Down.** The order is still open. Complete it. If there is more to do later, raise a second order with another **Impact**.
+
+**A plan made no order.** It is paused, or it isn't due within its lead days yet. **Create due orders now** checks at once.
+
+**Should every small stop be an order?** No. For short stops, the operator's reason for the pause is enough. Raise an order when maintenance has to act.

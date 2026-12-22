@@ -64,6 +64,20 @@ Ask also knows Margaya's own guides. Ask how to do something ("How do I turn on 
 
 Questions about your team's work are answered from your workspace only: the guides are added when a question is about using Margaya (it asks how, where or for help, or names Margaya). Searching the guides happens on your server and sends nothing anywhere.
 
+## Orders, stock and planning
+
+When the workspace uses the manufacturing modules, Ask also answers from their records: items and their bills of materials, stock and lots, work orders and their operations, purchase and sales orders, quotes, suppliers, customers, service jobs, maintenance orders, quality records and planning suggestions. Each record it used is a chip marked `R:` with its number, such as `R:SO-00012`, that opens the record.
+
+Three questions are answered by Margaya's own planning and scheduling, not by the model's guess:
+
+- **Why is SO-00012 late?** The reasons the schedule gives, such as a short part or a full work center, with the dates and quantities, and what was not checked.
+- **What can I build today?** How many of each item can be made from the stock on hand, and which part limits it.
+- **What runs out next week?** Items whose stock drops below what is needed in the coming days (two weeks unless you name a period).
+
+The model repeats those reasons and numbers as they are and adds none of its own. Inside a project, Ask reads records only when you point at one with **@**.
+
+Ask reads a record only when you could open it yourself: the module must be on, your role must let you read that kind of record, and records of projects you can't see stay out. Prices, costs and totals are sent only when your role shows them and your question asks for them. Pay, absence and people's scores are never sent. Ask never changes a record; to have a draft made, use an [agent](/core/functional/ai-agents#records-of-the-modules).
+
 ## Work with an answer
 
 Under each answer:
@@ -90,7 +104,8 @@ Type **@** in the question box to pick tasks, pages, projects, cycles, modules, 
 - a **task** or **page** is read in full and cited as usual;
 - a **project** brings its description and live counts, and narrows the search to that project;
 - a **cycle** or **module** brings its dates, its counts and up to 25 of its tasks (with the burn-up for a trend question);
-- a **person** or **agent** brings their open assigned tasks, earliest due first.
+- a **person** or **agent** brings their open assigned tasks, earliest due first;
+- a **record** of a module, such as a work order or a supplier, brings its main fields and is cited as `R:` (see [Orders, stock and planning](#orders-stock-and-planning)).
 
 Anything you can't see, or that AI may not read, is quietly left out.
 

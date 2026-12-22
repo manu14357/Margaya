@@ -5,7 +5,7 @@ description: What each manufacturing app does for a plant, in the order work flo
 
 Margaya starts as a place to plan and track work. The manufacturing apps add what a plant needs on top: items and how they are made, work orders, stock, buying, selling, quality, maintenance and people. Each app is a [module](/core/manufacturing/apps) that a workspace turns on only when it needs it. Tasks, projects and pages stay available the whole time, because a lot of plant work is still a task.
 
-New to the words? Keep the [manufacturing glossary](/core/manufacturing/glossary) open next to this page. Not sure which kind of workspace to make? Read [Choosing a workspace type](/core/functional/choose-a-workspace-type).
+Want to see how one order runs through all of them? Read [How the modules work together](/core/manufacturing/how-modules-work-together). New to the words? Keep the [manufacturing glossary](/core/manufacturing/glossary) open next to this page. Not sure which kind of workspace to make? Read [Choosing a workspace type](/core/functional/choose-a-workspace-type).
 
 ## How work flows through a plant
 
@@ -87,7 +87,7 @@ The apps share their records, so nobody types the same thing twice:
 - **Tasks stay tasks.** A sales deal, a service job and a reorder are tasks too. They sit on boards, have comments and people, and follow the same rules as any other task.
 - **Records link to each other.** Every app record has a number, a history and links to the records it came from. See [Record links](/core/manufacturing/app-records).
 
-Some apps need others first. Turn them on in this order: **Items**, then **Inventory**, **Purchasing**, **Production** or **Sales**; **Lots** after Inventory; **Scheduling** after Production; **Planning** after Items. Quality, Maintenance, Service, People and Costing need nothing else. [Modules that need other modules](/core/manufacturing/apps#modules-that-need-other-modules)
+Some apps need others first. Turn them on in this order: **Items**, then **Inventory**, **Purchasing**, **Production** or **Sales**; **Lots** after Inventory; **Scheduling** after Production; **Planning** after Items. Quality, Maintenance, Service, People, Training and Costing need nothing else. [Modules that need other modules](/core/manufacturing/apps#modules-that-need-other-modules)
 
 ## Screens for the floor
 
@@ -102,9 +102,34 @@ Screens update live: when someone moves stock or a machine goes down, everyone e
 
 Margaya runs on your own server, with Docker Compose or Helm. Your drawings, prices and production data stay there. Costs, prices and pay are shown only to people whose role allows it, and they are never put in notifications, webhooks or MCP tools. [Install Margaya](/core/installation/index)
 
+## Guides from start to finish
+
+Each guide follows one job through every app it touches, with the buttons to press and who presses them:
+
+- [Make to order](/core/manufacturing/guides/make-to-order): from the quote to the paid invoice
+- [Make to stock with planning](/core/manufacturing/guides/make-to-stock)
+- [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay)
+- [Configure or engineer to order](/core/manufacturing/guides/configure-or-engineer-to-order)
+- [Outside processing](/core/manufacturing/guides/outside-processing)
+- [A nonconformance, from finding to closed](/core/manufacturing/guides/nonconformance-to-corrective-action)
+- [A recall by lot](/core/manufacturing/guides/recall-by-lot)
+- [Maintenance, planned and unplanned](/core/manufacturing/guides/maintenance-planned-and-unplanned)
+- [A service job under a contract](/core/manufacturing/guides/service-job-under-contract)
+- [Change a procedure and train people](/core/manufacturing/guides/change-a-procedure-and-train)
+
+## Guides by role
+
+Short pages with your day, your pages, your rights and common questions: [planner](/core/manufacturing/roles/planner), [buyer](/core/manufacturing/roles/buyer), [operator](/core/manufacturing/roles/operator), [quality engineer](/core/manufacturing/roles/quality-engineer), [maintenance technician](/core/manufacturing/roles/maintenance-technician), [warehouse](/core/manufacturing/roles/warehouse), [sales](/core/manufacturing/roles/sales), [finance](/core/manufacturing/roles/finance) and [admin](/core/manufacturing/roles/admin).
+
 ## Where to start
 
 <CardGroup cols={2}>
+  <Card title="Set up a new plant" icon="factory" href="/core/manufacturing/set-up-a-new-plant">
+    What to do in which order, what to import first, and a checklist for the first week.
+  </Card>
+  <Card title="Common questions" icon="lightbulb" href="/core/manufacturing/common-questions">
+    The messages people meet most, and what to do about them.
+  </Card>
   <Card title="Choose a workspace type" icon="layers" href="/core/functional/choose-a-workspace-type">
     A Manufacturing workspace turns on the plant apps and opens on the plant dashboard.
   </Card>

@@ -1,0 +1,125 @@
+---
+title: Make to order
+description: Take one customer order from the quote to the paid invoice, through the work order, the floor, inspection and shipping
+---
+
+Use this guide when you make a product only after a customer orders it. It follows one order through Sales, Production, Inventory and Quality.
+
+<Info>
+**Modules:** Items, Sales, Production, Maintenance (for work centers), Inventory. **Better with:** Lots, Quality, Scheduling, Costing.
+</Info>
+
+## Before you start
+
+- The item has an **Active** [make method](/core/manufacturing/item-methods) with materials and operations, and each operation has a work center.
+- The item has a [sale price](/core/manufacturing/customers#sale-prices-of-an-item), or you type one on the quote.
+- The Production [settings](/core/manufacturing/production#new-work-orders) name a **Project** and a **Site** for new orders.
+- The customer has a contact with an email address.
+
+## 1. Quote
+
+**Who:** sales.
+
+1. In **Sales** → **Quotes**, select **New quote**, choose the **Customer** and select **Create quote**.
+2. Select **Add line** and choose the **Item**. Use **Add a quantity** to offer 50, 100 and 500 pieces on the same line.
+3. With [Planning](/core/manufacturing/planning#delivery-date-check) on, select **Check delivery date** on the line, then **Use N days** to take the suggested lead time. The check reserves nothing.
+4. If you may see costs, select **Roll up cost** to price the line from its material, time and outside work.
+5. Select **Send**.
+
+The customer opens the link and selects **Accept quote**. When they answer by phone, select **Record a yes** instead. [Quotes](/core/manufacturing/sales#quotes)
+
+## 2. Sales order
+
+**Who:** sales.
+
+1. On the accepted quote, select **Create order**.
+2. Enter the **Promised date** and the **Customer's order number**.
+3. Select **Confirm**. Margaya lists what stops it and what to check. If an approval policy covers the order, the button is **Ask for approval**.
+
+A confirmed line can still change its date and note, but not its price or quantity. [Confirm it](/core/manufacturing/sales#confirm-it)
+
+## 3. Work order
+
+**Who:** sales starts it, the planner takes over.
+
+1. On the order line, select **Make or buy** and choose **Work order** under **How?**
+2. Set **Needed by** and select **Start**.
+3. Open the new work order. It is a draft with its own copy of the make method. Check the quantity, add **Extra for scrap** if some pieces will fail, and change operations or materials for this order only.
+4. Look at the **Materials** tab. Rows marked **Short** need buying: see [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay). Under **Parts made here**, select **Make it** for parts you make yourself.
+5. Select **Release**.
+
+Releasing puts the operations in the queue, and with Lots on it gives the order its batch or serial numbers. [Release](/core/manufacturing/production#release)
+
+<Tip>
+Pull the date forward on purpose. Set **Needed by** a day or two before the promised date, so there is time to inspect and pack.
+</Tip>
+
+## 4. Plan the hours
+
+**Who:** the planner.
+
+- With [Scheduling](/core/manufacturing/scheduling) on, open the **Timeline** and check the order's finish. **Why then?** on a bar says what holds it up.
+- Without it, drag the cards on the Production **Queue** tab into the order you want.
+
+## 5. Make it
+
+**Who:** operators, with the warehouse bringing material.
+
+1. The warehouse brings what is needed. On the order, **Make a picking list** prepares the transfer to the line.
+2. Operators open the **Shop floor**, scan the code on the traveler (**Print traveler** on the order makes it) and select **Start work**.
+3. They issue material, follow the steps and the instruction, and report **Good**, **Scrap** or **Rework**.
+4. They select **Finish**. The next operation becomes ready.
+
+If an operation has an active **Operation** inspection plan, its lot must be decided before the operation can finish. [Shop floor](/core/manufacturing/production-floor)
+
+## 6. Check and put away
+
+**Who:** quality and the warehouse.
+
+- Finishing the last operation completes the order and receives the rest of the good pieces into stock.
+- With an active **Final** plan, an inspection lot opens. Quality opens it under **Quality** → **Inspections**, fills in the readings and selects **Accept** or **Reject**.
+- For a certificate, open the work order's **More** menu and select **Download certificate of conformance**.
+
+<Warning>
+The final lot doesn't stop shipping by itself. When goods must wait for the result, put their lot on hold until then.
+</Warning>
+
+## 7. Ship
+
+**Who:** sales or the warehouse. It needs **Confirm sales orders** and **Move stock**.
+
+1. On the sales order, select **Ship**.
+2. Check **Ships from**, fill in the **Carrier** and the **Tracking number**, and enter what leaves, or select **Everything**.
+3. Choose the batches or serial numbers, then select **Ship**.
+4. Print the **Packing slip** from the **Shipments** tab.
+
+Ship in parts if you need to. The rest stays open and shows as **Partly shipped**. [Ship](/core/manufacturing/sales#ship)
+
+## 8. Invoice
+
+**Who:** finance.
+
+1. On the sales order, select **Create invoice**. It starts with what shipped and isn't billed yet.
+2. Check the draft and select **Email to customer**, or send it yourself and select **Mark as sent**.
+3. When the money is in, select **Mark as paid**.
+
+[Invoices](/core/manufacturing/sales#invoices)
+
+## 9. Close
+
+**Who:** the planner and an admin.
+
+- On the work order, look at **Costs**: the estimate against what it really cost.
+- If you keep a production record, save and confirm it before you close.
+- Select **Close order** when everything is reported and received. Closing is final, and any cost that is left becomes the variance.
+
+## When it goes differently
+
+| What happens | What to do |
+| --- | --- |
+| The customer changes the quantity after you confirmed | Add a line for more, or **Close short** the line for less. Change the work order with **Edit** |
+| Too few good pieces | Report the scrap, then **Edit** the work order's quantity or make a second order for the rest |
+| The order is late | Change the promised date with **Change date or note**, so the customer's page shows the real day |
+| The product has choices | [Configure or engineer to order](/core/manufacturing/guides/configure-or-engineer-to-order) |
+| A step is done by a supplier | [Outside processing](/core/manufacturing/guides/outside-processing) |
+| A piece is bad | [A nonconformance, from finding to closed](/core/manufacturing/guides/nonconformance-to-corrective-action) |

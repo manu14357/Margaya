@@ -48,6 +48,8 @@ You only see names of orders you may open. Lines about orders in projects you ca
 
 New work orders go to the project for new orders in the Production settings, so you need the right to create work orders and tasks in that project. Moving a work order needs the right to change work orders in its project. A line that can't be applied stays where it is and says why; the others go through.
 
+With AI on, **Explain** under a suggestion says in a few sentences why it is there: what is short, since when, and which order needs it. The reason comes from the planning run; AI only words it. An order you can't see stays unnamed.
+
 ## Planned orders
 
 **Planned orders** lists what the run planned. A planned order is a suggestion, not an order.
@@ -69,6 +71,18 @@ On **Expected demand**, type what you expect to sell of an item per week, or sel
 
 Sales orders promised in a week use up that week's expected demand. Only the rest counts, so a sale is never counted twice.
 
+### Suggested demand
+
+Add the item to the grid with **Add item**, then select the arrow at the end of its row to get a suggestion for the weeks on screen. Margaya works it out from past sales orders at that site, without AI. It tries three ways on your own past weeks and takes the one that came closest:
+
+- the average of the last 4, 8 or 13 weeks
+- an average in which recent weeks count more
+- the same weeks of last year, once there is more than a year of sales
+
+The dialog says which way it took and how far off it was in the past, and shows each week next to what the grid holds now. The grid changes only when you select **Use these numbers**, and **Undo** in the message afterwards puts the old numbers back. Weeks that are over are left out.
+
+There is no suggestion until the first sale was at least 12 weeks ago and at least 4 weeks had sales. A guess from less would look better than it is.
+
 ## Outbound
 
 **Outbound** lists open sales order lines promised in the next 7, 14 or 30 days, late ones first. Each line shows whether it is **Ready** from stock, **Short**, or **Being made** by a work order. What a supplier ships straight to the customer is left out. It needs the right to read sales orders.
@@ -76,6 +90,8 @@ Sales orders promised in a week use up that week's expected demand. Only the res
 ## Buildable now and the build order
 
 The **Planning** section of an item's page shows how many are **Buildable now from stock**, and which part limits it. Enter a quantity and a date to see the **Build order**: which sub-assemblies to make, deepest first, when each must start, and which bought parts are short.
+
+With AI on, [Ask AI](/core/functional/ask-ai#orders-stock-and-planning) answers *What can I build today?* and *What runs out next week?* from the same figures.
 
 ## Delivery date check
 
@@ -85,4 +101,4 @@ On a sales quote line and a sales order line, select **Check delivery date**. Ma
 2. Otherwise, after the time to make or buy it.
 3. For a made item, when [Scheduling](/core/manufacturing/scheduling) is on, when the work centers have time for it.
 
-The chart shows what is still available to promise each week. On a quote line, select **Use N days** to take the suggested lead time. The check reserves nothing.
+The chart shows what is still available to promise each week. On a quote line, select **Use N days** to take the suggested lead time. The check reserves nothing. With AI on, **Explain** says in plain words where the date comes from.

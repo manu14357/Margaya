@@ -53,9 +53,9 @@ Jobs start in two more places:
 
 | Coverage | Meaning |
 | --- | --- |
-| **Billable** | The customer pays. Only these jobs can be [invoiced](#bill-the-customer) |
+| **Billable** | The customer pays, and the job can be [invoiced](#bill-the-customer) |
 | **Warranty** | Covered by the unit's warranty |
-| **Contract** | Covered by a [service contract](#contracts) |
+| **Contract** | Covered by a [service contract](#contracts). It can be invoiced only when the contract is **Billed at the contract rate** |
 
 With a unit, Margaya suggests the coverage from its warranty: **From the unit's warranty**. Out of warranty, a unit that an active contract covers gets **Contract**, and the job shows the contract under **Contract** with what is used and when to **Respond by**. Changing the coverage later asks **Why it changes**.
 
@@ -156,7 +156,7 @@ While the customer has the estimate, its lines and the job's prices can't change
 
 ## Bill the customer
 
-When a **Billable** job is completed, select **Make invoice**. For **Time and parts**, check the **Hours to bill**; they start with the hours logged on the job. Margaya makes a draft [invoice](/core/manufacturing/sales#invoices) with the hours at the job's hourly price and the parts and charges used, or with the fixed price. Check it, then send it like any other invoice.
+When a **Billable** job is completed, or a **Contract** job whose contract is **Billed at the contract rate**, select **Make invoice**. For **Time and parts**, check the **Hours to bill**; they start with the hours logged on the job. Margaya makes a draft [invoice](/core/manufacturing/sales#invoices) with the hours at the job's hourly price and the parts and charges used, or with the fixed price. Check it, then send it like any other invoice.
 
 A job has one invoice. Voiding the invoice lets you bill the job again. Billing needs **Bill service jobs** (`service_job:bill`) and **View sales prices** (`sales_price:read`).
 
@@ -284,6 +284,14 @@ Two kinds of link, both without signing in:
 
 - **Status page**: under **Status page links** on the job's **Customer** tab. It shows how far the job is (**Received**, **Being worked on**, **Waiting** or **Done**), when it was received, started and done, the **Message for the customer** and the files you [shared](/core/manufacturing/customers#share-files-with-the-customer). Never prices, names of your team or why the job waits.
 - **Estimate**: made by sending the [estimate](#estimates).
+
+### Draft the message from your notes
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Service, the window that edits the **Message for the customer** has **Draft from the job's notes**.
+
+1. Tick the notes the customer may read about: the problem, what was found, what was done, and comments on the job. Only comments that are already shared with the customer start ticked.
+2. Select **Write the draft**. Only the ticked notes are used. Names and amounts of money are left out.
+3. Select **Use this**, change what you want, and save. The customer sees nothing before that.
 
 Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Each time a link is opened, Margaya checks that the person who made it still may share the job and can still see its project; when they leave the workspace or lose that right, the link stops working. Jobs also show on the customer's [portal](/core/manufacturing/sales#the-customer-portal).
 

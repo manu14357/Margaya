@@ -5,12 +5,13 @@ description: Plan work orders from your items, give them material, follow them o
 
 The **Production** app turns "make 50 of these by Friday" into a work order. The order knows how the item is made, what material it needs and where each step is done. People report their work on the floor, finished goods go into stock, and you see what it cost.
 
-Production is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Instructions**, **Dashboard** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
+Production is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs the [Items](/core/manufacturing/items) module, so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Production** from the main navigation. Its tabs are **Work orders**, **Queue**, **Batches**, **Material requests**, **Instructions**, **Dashboard**, **Time analysis** and **Settings**. You see the ones your role allows. The **Shop floor** page is in the side panel.
 
-Two parts have their own guide:
+Three parts have their own guide:
 
 - [Work on the shop floor](/core/manufacturing/production-floor): the queue, timers and reporting pieces.
 - [Work instructions](/core/manufacturing/work-instructions): steps with photos and checks that people follow.
+- [Outside work, batches and material](/core/manufacturing/outside-work-and-batches): operations a supplier does, one operation for several orders, material requests, rework and time analysis.
 
 Production works on its own, and does more with other modules on:
 
@@ -89,7 +90,7 @@ It stops the release when:
 
 It warns you, and lets you go on, when material is short at the site, when the item isn't released or in use, or when a work center is switched off.
 
-Releasing fixes the version of each work instruction and the cost estimate. With [Lots](/core/manufacturing/lots) on, it also gives the order its batch number, or one serial number for each piece.
+Releasing fixes the cost estimate. It also sets the version of each work instruction; when a newer version is published before an operation starts, the operation takes that one. With [Lots](/core/manufacturing/lots) on, it also gives the order its batch number, or one serial number for each piece.
 
 To release many drafts, open the menu on the **Work orders** tab and choose **Release drafts**. Each order is checked on its own. One that can't be released stays a draft.
 
@@ -125,7 +126,7 @@ Return unused material before you cancel. What you don't return counts as used.
 
 ## The order's page
 
-An order opens on **Operations**. The other tabs are **Materials**, **Costs**, **Production record**, **Files** and **History**. History also has the comments.
+An order opens on **Operations**. The other tabs are **Flow**, **Materials**, **Costs**, **Production record**, **Files** and **History**. **Flow** draws the operations as a [chart](/core/manufacturing/outside-work-and-batches#the-orders-flow). History also has the comments.
 
 On **Operations**, **Stops** lists each time work stood still, with the reason and how long it lasted. With [Scheduling](/core/manufacturing/scheduling) on, the order's details show its **Planned finish**, marked when the plan finishes it after the due date.
 
@@ -281,6 +282,12 @@ The **Dashboard** tab shows what needs attention and how it went:
 - with **View costs**: **Work in progress**, what was charged, moved to stock and written off, and the variance
 
 Pieces are counted in one unit at a time. Choose it in **Unit**. **Export CSV** saves the orders that still hold cost, up to 5,000 rows.
+
+### Summarize the shift
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Production, **Summarize the shift** on the dashboard writes what the next shift should know: what was made and scrapped, what stopped, which machines are down, new NCRs and material requests that are still open. Choose the **Last 8 hours**, 12 or 24, or one of your [shifts](/core/manufacturing/people). A shift that is over is summarized as a whole, one that is going on up to now.
+
+Below the text are the **Figures and records behind this**. Margaya works them out itself, and each sentence links to the ones it rests on. The summary never names or rates a person, also when a note does. Machines and NCRs are in it only when you may see them. Nobody gets it on their own: select **Copy** to pass it on.
 
 The dashboard counts only orders in projects you can see.
 

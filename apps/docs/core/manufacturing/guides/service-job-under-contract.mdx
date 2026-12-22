@@ -1,0 +1,94 @@
+---
+title: A service job under a contract
+description: Sell a service contract, get the job made when it falls due, send a technician, and bill only what the contract doesn't cover
+---
+
+Use this guide when customers pay you to look after what they bought. It follows one contract from the start to the renewal, with a planned visit and an extra repair in between.
+
+<Info>
+**Modules:** Service. **Better with:** Sales (invoices, and units from shipments), Inventory (parts and vans), Costing.
+</Info>
+
+## Before you start
+
+- The Service settings name a **Project for jobs** and a **Usual hourly price**.
+- The customer's products are listed as [units](/core/manufacturing/service#units). Serial numbers you ship on a sales order become units by themselves. Add or import the others.
+
+## 1. Write the contract
+
+**Who:** an admin, or a role with the right to create service contracts.
+
+1. On **Service** → **Contracts**, select **New contract**. Choose the **Customer**, the **Name**, **Starts on** and **Ends on**.
+2. Enter the **Response time**, **Included visits** and **Included hours**. Empty means no limit.
+3. Choose what happens with **Covered work**:
+    - **Included, not billed**: the customer paid for it already
+    - **Billed at the contract rate**: you bill the hours at the **Contract rate**
+4. Pick the units it covers, or none for every unit of the customer.
+5. Select **Create contract**.
+
+The contract itself makes no invoice. Bill a yearly amount with **New invoice** and **A customer, without an order**.
+
+## 2. Plan the visits
+
+**Who:** the service planner. It needs the right to edit customer units.
+
+On **Plans**, select **New plan** for each unit: every so many months, running hours, or both. Set **Make the job days before**, so there is time to agree on a day. For plans by hours, someone selects **Read hours** on the unit now and then.
+
+## 3. A job comes up
+
+It starts in one of three ways:
+
+- the plan makes it when it falls due
+- the customer calls, and you select **New job**
+- someone scans the label on the machine and reports a problem, and you select **Make service job** on that task
+
+Choose the **Unit**, and Margaya sets the **Coverage**. A unit in warranty gets **Warranty**. Otherwise a unit under an active contract gets **Contract**. Everything else is **Billable**. The job shows the contract, what is used of it, and when to **Respond by**.
+
+## 4. Send someone
+
+**Who:** the service planner. It needs the right to dispatch service jobs.
+
+On **Dispatch**, look under **Jobs waiting for a visit** and select **Plan a visit**. Choose the person, the **Day** and the **Hours**. The board warns when the person is away or has too much planned.
+
+## 5. Do the work
+
+**Who:** the technician, on a phone or tablet.
+
+1. Open **My jobs** and select the job, or scan the unit's label.
+2. Select **Start work**.
+3. Use **Add part** for what you use, and **Log time** for your hours.
+4. Write what you found and did in the notes, and add photos.
+5. Select **Complete**.
+
+For a signature, open the job in **Service** and select **Get signature** when the notes and parts are final. The customer can also sign on the status page once the job is done.
+
+## 6. When the contract is used up
+
+If finishing the job goes past the included visits or hours, **Complete** asks first. Accept it, and the job becomes **Billable**.
+
+Is it a big repair outside the contract? Write an **Estimate** first, send it, and wait until the customer approves it. [Estimates](/core/manufacturing/service#estimates)
+
+## 7. Bill it
+
+**Who:** someone with the right to bill service jobs and to view sales prices.
+
+| Coverage | What to do |
+| --- | --- |
+| **Contract**, included | Nothing. The time counts against the contract |
+| **Contract**, billed at the contract rate | Select **Make invoice** |
+| **Billable** | Select **Make invoice** and check the **Hours to bill** |
+| **Warranty** | Nothing. Look at **Costs** to see what the warranty costs you |
+
+Then send the invoice as usual. [Invoices](/core/manufacturing/sales#invoices)
+
+## 8. Renew
+
+Admins get a notification before the contract ends. Open the contract, look at **Used** to see if the price still fits, and select **Renew** with a new end. Visits and hours start from zero with the next term.
+
+## Common questions
+
+**The job says Billable, but the customer has a contract.** The contract doesn't cover this unit, hasn't started, or has ended. Correct it, then change the coverage on the job and say why.
+
+**The customer wants to follow the job.** Make a link under **Status page links** on the job's **Customer** tab. It never shows prices.
+
+**The unit has to come to us.** Use a [return](/core/manufacturing/service#returns) and choose **Repair it** when it arrives. That makes the job, and **Send back** returns the unit when it is done.

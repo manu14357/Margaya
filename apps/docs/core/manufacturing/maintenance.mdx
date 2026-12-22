@@ -5,7 +5,7 @@ description: Raise maintenance orders, let people report problems from the floor
 
 The **Maintenance** app keeps machines running: orders for repairs, preventive plans that raise orders on a schedule, the work centers and processes your shop runs on, and the figures that show what fails most.
 
-Maintenance is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **KPIs**, **OEE** and **Settings**.
+Maintenance is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **Tools**, **KPIs**, **OEE** and **Settings**.
 
 ## Maintenance orders
 
@@ -45,6 +45,15 @@ An order's status follows its task's column: **Open**, **Assigned**, **In progre
 Under **History** you see who raised, changed, started and closed the order, and when.
 
 **Delete order** removes the maintenance details and keeps the task in its project; delete the task there if the work is gone too.
+
+### Help from AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Maintenance, an order has two more buttons:
+
+- **Suggest likely causes** reads the machine's past orders and says what it may be and what to check first. Each cause links to the orders it rests on.
+- **Draft a checklist** proposes points to check for this job. Untick what you don't want and select **Save checklist**. It becomes a checklist of the project and is added to the order. It needs [Inspections](/core/functional/inspections) in the project and the right to edit the project. On a preventive plan, the same button makes the checklist the plan's next orders use.
+
+Limits are filled in only when a record holds them. **Undo** takes a saved checklist back until somebody has used it.
 
 ### Find orders
 
@@ -119,6 +128,8 @@ Rates for work centers are kept in [Costing](/core/manufacturing/costing).
 - **Export CSV** downloads every work center. **Import CSV** takes a file of up to 1 MB: **Check file** shows what would change and lists any problem in your language, rows match existing work centers by name, and either every row is imported or none.
 
 The work center's page shows whether it is down, its open orders, its preventive plans, its last closed orders, the next preventive order, and its downtime and mean time to repair over 90 days. When a [machine](#machines) sends signals for it, the **Machine** section shows what it did.
+
+With [AI on](/core/functional/ai-setup) for Maintenance, **Summarize this machine** tells the machine's last year in a few sentences: its failures, repair times, what was found and what is planned, next to the year before. The figures it uses are listed below the text.
 
 A process is a kind of work and the work centers that can do it. Add one under **Processes** with a **Name**, a **Type** (**Process**, **Assembly**, **Inspection** or **Outside (supplier)**) and the **Work centers that run it**. An outside process is done by a supplier and runs on no work center; every other process needs at least one.
 
@@ -238,6 +249,8 @@ Each work center shows four figures, and the totals at the top add up all work c
 Performance and quality come from the pieces reported in [Production](/core/manufacturing/production-floor). While Production is off they show no data, and so does OEE; availability still shows. A work center that made different items adds their run times together, so performance is a guide, not an exact speed. OEE shows counts and minutes only, never costs. It updates by itself when orders, machine signals or reported pieces change.
 
 **Scoreboard** opens a page made for a wall display: each active work center with whether it is down and since when, its breakdowns in the last 30 days, its last completed order, and **Needs attention** or **On track**.
+
+With [AI on](/core/functional/ai-setup) for Maintenance, **Explain these figures** says what held OEE down in the period you chose and how it compares with the period before: which machines, which stop reasons and which repairs. Every figure in it is one from this page or is listed below the text.
 
 ## Tool crib
 

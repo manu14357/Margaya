@@ -319,9 +319,41 @@
 						"group": "Start here",
 						"pages": [
 							"core/manufacturing/index",
-							"core/manufacturing/glossary",
+							"core/manufacturing/how-modules-work-together",
+							"core/manufacturing/set-up-a-new-plant",
 							"core/manufacturing/apps",
-							"core/manufacturing/module-help"
+							"core/manufacturing/module-help",
+							"core/manufacturing/common-questions",
+							"core/manufacturing/glossary"
+						]
+					},
+					{
+						"group": "Guides from start to finish",
+						"pages": [
+							"core/manufacturing/guides/make-to-order",
+							"core/manufacturing/guides/make-to-stock",
+							"core/manufacturing/guides/buy-and-pay",
+							"core/manufacturing/guides/configure-or-engineer-to-order",
+							"core/manufacturing/guides/outside-processing",
+							"core/manufacturing/guides/nonconformance-to-corrective-action",
+							"core/manufacturing/guides/recall-by-lot",
+							"core/manufacturing/guides/maintenance-planned-and-unplanned",
+							"core/manufacturing/guides/service-job-under-contract",
+							"core/manufacturing/guides/change-a-procedure-and-train"
+						]
+					},
+					{
+						"group": "Guides by role",
+						"pages": [
+							"core/manufacturing/roles/planner",
+							"core/manufacturing/roles/buyer",
+							"core/manufacturing/roles/operator",
+							"core/manufacturing/roles/warehouse",
+							"core/manufacturing/roles/quality-engineer",
+							"core/manufacturing/roles/maintenance-technician",
+							"core/manufacturing/roles/sales",
+							"core/manufacturing/roles/finance",
+							"core/manufacturing/roles/admin"
 						]
 					},
 					{

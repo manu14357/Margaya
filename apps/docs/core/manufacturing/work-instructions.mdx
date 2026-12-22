@@ -53,6 +53,16 @@ A number outside the limits is saved and marked **Outside the limits**.
 A failed check or a number outside the limits doesn't stop anyone. It counts as an answer. If a bad result has to stop the work, use a step on the operation or an [inspection](/core/functional/inspections) instead.
 </Info>
 
+### Draft with AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Production, people who manage instructions have three more buttons. Nothing is saved before you say so, and what you save is always a draft that somebody still has to publish.
+
+- **Draft with AI**, on the **Instructions** tab: pick an **Item** to start from its routing and materials, paste **Notes or an old document**, add up to six photos, or combine them. Each proposed step says what it is based on. Untick the ones you don't want, then select **Create draft**. A photo becomes part of the instruction only when a step you keep shows it.
+- **Draft missing steps**, under a draft's steps, proposes only what the draft doesn't have yet.
+- **Use plain words** rewrites a draft's steps in short sentences. Compare each one with **Show the text before**. Limits, checks and pictures stay as they are.
+
+A step marked **Not sure** has little behind it. A number that is in none of your sources is listed under the step, and that step starts unticked. **Still missing** lists what a good instruction needs and your sources don't say. After saving, **Undo** in the message takes it back.
+
 ## Versions
 
 People always follow a published version. You change an instruction by making a new one.
@@ -62,7 +72,7 @@ People always follow a published version. You change an instruction by making a 
 - **Start a new version from this**, on the **Versions** tab, goes back to an older version.
 - **Delete draft** throws the draft away. Published versions stay.
 
-**New work starts with the newest version. Work that already started keeps the version it has.** A work order keeps the version that was published when the order was released.
+**Work that hasn't started takes the new version at once. Work that already started keeps the version it has.** This is also true for operations of orders that were released before. The page of an operation that is running offers to use the new version. Switching needs **Edit work orders**. See [New instruction versions](/core/manufacturing/outside-work-and-batches#new-instruction-versions).
 
 The **Versions** tab lists every version with who published it and when. Under **What changed**, choose two versions to see which steps were added, removed, changed or moved.
 
@@ -118,6 +128,10 @@ After that, **See the answers** shows the result, and **Follow it again** starts
 When an order makes pieces with serial numbers, each piece can have a run of its own.
 
 Following an instruction needs **Follow work instructions** (`work_instruction:run`), which members have. If the connection drops, keep going: your answers, photos and **Finish** are kept on the device and sent when you are back online. A photo waits on the device until it is sent. **Discard this run** needs a connection.
+
+### Read it in your language
+
+When AI is on and the instruction is written in another language than your Margaya, **Translate** shows its steps in yours, on the instruction's page and while you follow it. The page then says which language it was translated from, and **Show original** is one press away. The answers of a list stay in their own words, because that is what your answer is saved as. When a translated step has other numbers than the original, you see the step as it was written, with a note. The instruction itself doesn't change.
 
 ### Finish with steps open
 

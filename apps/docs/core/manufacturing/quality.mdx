@@ -64,6 +64,14 @@ Corrective and preventive actions are sub-tasks of the NCR's task, each with a k
 
 The **Actions** tab of the app lists the actions of every NCR you can see, open ones by default and the earliest due first. Filter them by owner (**Anyone's** or **Assigned to me**), **State** and **Kind**.
 
+### Help from AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Quality, an NCR has three more buttons above its **Actions**:
+
+- **Find similar NCRs** lists earlier ones with the same item or supplier or a similar text, and what was done about them. You only get NCRs you may open.
+- **Suggest causes to check** gives questions to find the cause and actions you could add. Select **Add** for each action you want. It becomes an ordinary action, and **Undo** takes it back.
+- **Draft an 8D report** fills in what the NCR says: the problem, containment, root cause, actions and prevention. Parts the NCR says nothing about stay empty for you to write, and so do the team and the closing words. Correct it, then select **Copy** or **Save as page**.
+
 ### Links
 
 Under **Links**, connect the NCR to a **Project**, an **Asset**, an inspection, or a **Reference**: a number or name of something kept outside Margaya, such as a supplier, a lot or a purchase order line. Linked items you can't see show as **Something you can't see**.
@@ -127,6 +135,8 @@ Mark a characteristic **Critical** when one failure should reject the whole lot.
 
 Turn on **Second-person review** when another person should approve each decision before it counts.
 
+With [AI on](/core/functional/ai-setup) for Quality, **Suggest characteristics** under a draft's characteristics proposes more to check, from the item, its routing, past NCRs, its FMEA and the values kept from its drawing. **Add** puts one into the draft; it counts when you save the plan. A limit is only filled in when one of those records holds it. Otherwise it is left out, and you are told so.
+
 ### Revisions
 
 A new plan is a **Draft**, and only a draft can be changed. **Activate** puts it to use. An item, operation or supplier has one active revision at a time, and activating a new revision archives the old one. To change an active plan, select **New revision**: it copies the newest revision into a new draft.
@@ -163,6 +173,23 @@ For goods-in lots, the decision settles the receipt line:
 After a rejection, select **Open NCR** to record it as a nonconformance.
 
 **Download report** makes a PDF with the lot, its characteristics, every reading and its signatures.
+
+### Drawings and balloons
+
+A balloon is a number on a drawing that names one thing to check, such as a size and its tolerance. Open **Inspections**, choose **Drawings**, and select **New drawing** to add a PDF, PNG or JPEG. On an item's **Files**, open a drawing's menu and choose **Add balloons**: Margaya makes a copy, and the item's file stays as it is.
+
+- **Place balloon**, then tap a size on the drawing. When the PDF has text, the balloon takes the size, its tolerance and its unit from it. Otherwise type the text on the drawing, for example `25 ±0.1` or `Ø12 H7`, and Margaya works out the limits, also from ISO 286 fits and from the general tolerance class (ISO 2768-1) set under **Edit details**.
+- Drag a balloon to move it, or choose it and use the arrow keys. Select several with Shift and **Merge** or **Remove** them. **Undo** puts things back.
+- **Find sizes** reads all the sizes of the PDF's text at once. Nothing is asked of an AI model. Found balloons wait as **To check** until you keep or dismiss them. **Accept** keeps every one Margaya is sure about; those marked **Look twice** stay for you.
+- **Read with AI** is there when AI is on for Quality. It reads a page, or a part of it you drag over, of a scan or a drawing whose letters are lines. The AI only copies out the text; the limits are worked out by Margaya, and nothing is kept until you keep it.
+
+**New revision** takes the changed drawing. Balloons that still match keep their numbers. New, changed and missing ones wait for you: keep the new size or the old one, and agree that a size is gone or keep it. Older revisions can be read, not changed.
+
+**Add to plan** turns the kept balloons into characteristics of a draft inspection plan, with their balloon numbers. It shows what will change first. An active plan gets a new draft revision, so inspectors see nothing until somebody activates it. **Undo** in the message takes it back for an hour. Doing it again after a change updates the same characteristics.
+
+On a lot, the reading grid shows each characteristic's balloon number. Select it, or type in its column, and the drawing above the grid shows where to measure.
+
+From the **…** menu, download the **Ballooned PDF** (the list, then the sheets with their numbers) or the **Characteristics as CSV**.
 
 ### Control plan
 
@@ -215,6 +242,8 @@ An FMEA lists how an item or an operation can fail. Select **New FMEA**, choose 
 
 The **RPN** is the three multiplied. Rows are marked **Act on this first** when their RPN or severity is high. Once the action is done, fill in the scores after it, and the row shows the new RPN with the old one beside it.
 
+With [AI on](/core/functional/ai-setup) for Quality, **Suggest failure modes** proposes rows the FMEA doesn't have yet, from the item, its routing and past NCRs. **Add** opens the row for you to change and save. It never proposes scores: those are for your team to give.
+
 ## Supplier quality
 
 This needs the [Purchasing](/core/manufacturing/purchasing) app and the right to see suppliers.
@@ -253,6 +282,8 @@ The limits come from the readings themselves, not from the plan. They say how mu
 **Cp** and **Cpk** compare the process with the plan's limits. A Cpk of 1.33 or more is marked **Capable**, 1 to 1.33 **Just fits**, and under 1 **Not capable**. With fewer than 25 readings, take the limits and Cpk as a first impression only.
 
 **Show the numbers** lists the same values in a table. Choose how many of the newest lots to chart at the top right.
+
+With [AI on](/core/functional/ai-setup) for Quality, **Explain this chart** says in words which rule was broken, since when, and what changed around that time: a new revision of the plan, a gauge that was calibrated, maintenance on the machine or a new version of the make method. The dates and values come from Margaya's own calculation and are listed below the text. Two things at the same time don't have to be cause and effect.
 
 ## Certificate of conformance
 
@@ -350,6 +381,8 @@ The **Settings** tab holds the **Quality settings**. Changing them needs **works
 | Add and remove gauges, record calibrations | **Manage gauges** (`gauge:update`) | No | No | Yes | Yes |
 | See inspection plans, control plans and SPC | **View inspection plans** (`inspection_plan:read`) | Yes | Yes | Yes | Yes |
 | Change inspection plans | **Edit inspection plans** (`inspection_plan:update`) | No | No | Yes | Yes |
+| Open inspection lots and record readings | **View inspection plans** and **Raise NCRs** (`quality_issue:create`) | No | Yes | Yes | Yes |
+| Accept, reject, review and cancel inspection lots | **View inspection plans** and **Edit NCRs** (`quality_issue:update`) | No | Yes | Yes | Yes |
 | See controlled documents | **View documents** (`controlled_document:read`) | Yes | Yes | Yes | Yes |
 | Write documents and revisions | **Create documents**, **Edit documents** (`controlled_document:create`, `controlled_document:update`) | No | Yes | Yes | Yes |
 | Approve, send back and retire documents | **Release documents** (`controlled_document:approve`) | No | No | Yes | Yes |

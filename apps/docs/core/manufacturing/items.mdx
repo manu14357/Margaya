@@ -41,6 +41,8 @@ Select rows with their checkboxes (or the checkbox above the list for every show
 - **Export** in the list's toolbar downloads the list as CSV, with the filters you set.
 - **Import from CSV** (in the top bar's more menu) reads a CSV file with the columns `number`, `revision`, `kind`, `name`, `description`, `unit`, `supply`, `tracking`, `category`, `status`, `active`, `external_ref` and `external_url`. Number and name are needed. A row for an item that already exists can leave `kind` empty.
 
+If your file has other column names, see [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names).
+
 An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
 ### Print labels
@@ -54,6 +56,7 @@ Open an item to see its page. The tabs are:
 <Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
 - **Overview**: the item at a glance: its [3D model](/core/manufacturing/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/manufacturing/purchasing#items-and-prices) is on, then custom fields, what replaces it, tags and comments.
+- **3D**: the item's 3D model, large, for items that have one. See [The 3D tab](#the-3d-tab).
 - **Method**: how the item is made (its bill of materials and operations), for people who can read make methods.
 - **Structure**: the whole bill of materials level by level, and where the item is used, for people who can read make methods.
 - **Stock**: what you have of the item at each site, its minimum and its latest movements, for people with **View stock** when [Inventory](/core/manufacturing/inventory) is on and the item keeps stock.
@@ -62,6 +65,8 @@ Open an item to see its page. The tabs are:
 - **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
 - **Files**: drawings, models and other files of the item.
 - **History**: every change to the item, with who made it and when.
+- **Configure**: the questions and rules of an item customers can configure. See [Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items).
+- **Engineering**: the item's material, engineering BOM, compliance and formula. See [Configurator and engineering](/core/manufacturing/configurator-and-engineering).
 
 The item's details are beside the tabs (above them on a narrow screen, where **Show all details** opens the rest). If you can edit items, change them in place:
 
@@ -70,6 +75,26 @@ The item's details are beside the tabs (above them on a narrow screen, where **S
 - A lock marks what can't change on a released revision (see [Changes to released items](#changes-to-released-items)).
 
 The item's picture, when it has one, is at the top of the details. The top bar offers the next step: **Release** for a draft, **New revision** otherwise. The rest is in the more menu; **Delete** is offered only for draft revisions that no task or make method uses, and asks first.
+
+### The 3D tab
+
+The **3D** tab shows the item's model with its parts list beside it (under **Parts** on a phone). Select **Rotate and zoom**, then:
+
+- **Parts**: find a part by name, hide or show it, or select **Only this part**. Selecting a part in the model selects it in the list.
+- **Section cut**: cut the model across one axis and move the cut; **Show the other side** flips it.
+- **Measure**: choose two points on the model to see the distance between them. With the keyboard, **Enter** takes the point in the middle of the view.
+- **Exploded view**: move the parts apart to see how they fit.
+- **Full screen** gives the model the whole screen.
+
+Where the browser can't draw 3D, the model's picture is shown instead. Below the model:
+
+- **Weight from the model**: pick a material, or type a density, and select **Save as the item's weight**. The whole model counts as one material. The item's weight is also in its details, where you can type it yourself.
+- **Compare with another version**: pick another revision of the item, or another model file, to see which parts were added, removed, changed or moved. Select a change to see that part alone in both.
+
+When your administrator runs the [geometry service](/core/installation/environment-variables#geometry-service), CAD files are also read on the server, and two more sections appear:
+
+- **Bill of materials from the model**: select **List the parts**, choose for each line an existing item or a new one (made, bought or from stock), and select **Save lines as a draft**. This makes a draft version of the item's method; nothing in the active method changes until you activate it. Needs the right to change make methods, and to create items for new ones.
+- **Sizes in the model**: the dimensions and tolerances the design program stored in the file. With [Quality](/core/manufacturing/quality) on, **Check for inspection** makes a drawing of the model where each size waits as a balloon for you to keep or dismiss before it goes into an inspection plan.
 
 ## Revisions
 
