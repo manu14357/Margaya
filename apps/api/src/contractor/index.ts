@@ -95,7 +95,23 @@ const TASK_RIGHTS: Record<
 async function taskFor(c: Context, taskId: string, action: "read" | "update") {
   const workspaceId = c.get("workspaceId") as string;
   const task = await taskForContractors(workspaceId, taskId);
-  const rights = TASK_RIGHTS[task.kind];
+  const { kind } = task;
+  if (!kind) {
+    // A task in a project the caller can't see answers like an unknown one.
+    await assertProjectPermission(
+      c,
+      task.projectId,
+      { task: ["read"] },
+      {
+        notFound: "Task not found",
+        forbidden: "Missing task:read in the task's project",
+      },
+    );
+    throw new HTTPException(422, {
+      message: "Contractors go on maintenance orders and service jobs only",
+    });
+  }
+  const rights = TASK_RIGHTS[kind];
   if (!(await isWorkspaceAppEnabled(workspaceId, rights.app))) {
     throw new HTTPException(404, { message: "Task not found" });
   }
@@ -108,7 +124,7 @@ async function taskFor(c: Context, taskId: string, action: "read" | "update") {
       forbidden: `Missing ${rights.resource}:${action} in the task's project`,
     },
   );
-  return task;
+  return { ...task, kind };
 }
 
 const listRoute = createRoute({
@@ -265,6 +281,7 @@ const taskLinkRoute = createRoute({
   request: { params: taskParam, body: json(linkTaskContractorBody) },
   responses: {
     200: jsonResponse("The contractors on the task", taskContractorListSchema),
+    400: errorResponse("An invalid field"),
     403: denied("people:read, or the order's or job's update right"),
     404: errorResponse("The task or the contractor was not found"),
     422: errorResponse("Not an order or job, or the contractor is inactive"),
@@ -285,6 +302,7 @@ const taskUnlinkRoute = createRoute({
     200: jsonResponse("The contractors on the task", taskContractorListSchema),
     403: denied("people:read, or the order's or job's update right"),
     404: errorResponse("The task, or the contractor on it, was not found"),
+    422: errorResponse("The task is not a maintenance order or service job"),
   },
 });
 

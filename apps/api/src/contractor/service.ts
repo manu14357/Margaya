@@ -545,8 +545,8 @@ export async function removeContractorSkill(
 export type TaskKind = "maintenance_order" | "service_job";
 
 /**
- * The task's project and what it is, or 404: missing, trashed, another
- * workspace's, or neither a maintenance order nor a service job.
+ * The task's project and what it is (null for a plain task), or 404: missing,
+ * trashed or another workspace's. The caller checks who may see the project.
  */
 export async function taskForContractors(workspaceId: string, taskId: string) {
   const [row] = await db
@@ -573,12 +573,11 @@ export async function taskForContractors(workspaceId: string, taskId: string) {
   if (!row || row.projectWorkspaceId !== workspaceId || row.deletedAt) {
     throw new HTTPException(404, { message: "Task not found" });
   }
-  if (!row.orderId && !row.jobId) {
-    throw new HTTPException(422, {
-      message: "Contractors go on maintenance orders and service jobs only",
-    });
-  }
-  const kind: TaskKind = row.orderId ? "maintenance_order" : "service_job";
+  const kind: TaskKind | null = row.orderId
+    ? "maintenance_order"
+    : row.jobId
+      ? "service_job"
+      : null;
   const planned = row.orderId
     ? row.plannedStart
     : (row.startDate ?? row.dueDate);

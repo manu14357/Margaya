@@ -70,6 +70,8 @@ export async function undoOwnIssue(input: {
     reason: input.reason?.trim() || "Undone by the person who issued it",
     // Checked again under the document's lock: the hour is measured there.
     allow: (document, lines) => {
+      // Pressed twice: the void itself answers that it is already undone.
+      if (document.status === "voided" && document.voidedBy === userId) return;
       if (!undoDeadline(document, lines, userId)) {
         throw new HTTPException(403, { message: UNDO_REFUSED });
       }

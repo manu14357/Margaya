@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
+import { workspaceAppTable } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { availableApps } from "../../packages/apps/src";
 import { mockAuthenticatedSession } from "./helpers/auth";
@@ -37,6 +38,18 @@ const ID_OF_SEGMENT: Record<string, Kind> = {
   page: "pageId",
   cycle: "cycleId",
   module: "moduleId",
+};
+
+// The few routes that read their body first need a valid one to get as far as
+// the id.
+const BODIES: Record<string, object> = {
+  "/purchasing/{workspaceId}/requests/{taskId}/purchase-order": {
+    supplierId: "other-supplier",
+  },
+  "/sales/{workspaceId}/pipeline/{taskId}/outcome": { outcome: "open" },
+  "/people/{workspaceId}/tasks/{taskId}/contractors": {
+    contractorId: "other-contractor",
+  },
 };
 
 function kindOf(path: string, param: string): string {
@@ -112,7 +125,7 @@ describe("API integration: unknown, trashed and hidden ids", () => {
     member = await addWorkspaceMember(scene.workspace.id, "member");
     const workspaceId = scene.workspace.id;
     // A module that is off answers 403 whatever the id is.
-    await db.insert(schema.workspaceAppTable).values(
+    await db.insert(workspaceAppTable).values(
       availableApps().map(({ key }) => ({
         workspaceId,
         appKey: key,
@@ -186,7 +199,7 @@ describe("API integration: unknown, trashed and hidden ids", () => {
               ...(writes
                 ? {
                     headers: { "content-type": "application/json" },
-                    body: "{}",
+                    body: JSON.stringify(BODIES[path] ?? {}),
                   }
                 : {}),
             });

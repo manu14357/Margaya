@@ -37,9 +37,11 @@ import {
 type App = ReturnType<typeof createApp>["app"];
 type Socket = NodeWebSocket["wss"]["clients"] extends Set<infer S> ? S : never;
 
-const nodeWsRequire = createRequire(
+const apiRequire = createRequire(
   new URL("../../apps/api/package.json", import.meta.url),
 );
+// The API has the socket library only through its server package.
+const nodeWsRequire = createRequire(apiRequire.resolve("@hono/node-ws"));
 const WebSocket: new (
   url: string,
   options: { headers: Record<string, string> },
