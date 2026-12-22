@@ -496,6 +496,74 @@ describe("drafts", () => {
     ).toBe(404);
   });
 
+  it("keeps a shipment's shipping method and delivery terms, editable until posted", async () => {
+    const s = await scene();
+    const itemId = await s.item("P-1");
+    await s.stock(itemId, null, "5");
+    const terms = (document: Json) => ({
+      shippingMethod: document.shippingMethod,
+      incoterm: document.incoterm,
+    });
+    const draft = await s.send(s.member, "/documents", {
+      kind: "shipment",
+      siteId: s.main,
+      shippingMethod: " Road freight ",
+      incoterm: "FCA",
+      lines: [{ itemId, quantity: "2" }],
+    });
+    expect(terms(draft)).toEqual({
+      shippingMethod: "Road freight",
+      incoterm: "FCA",
+    });
+    const url = `/documents/${draft.id}`;
+    expect(
+      (await s.call(s.member, "PATCH", url, { incoterm: "XYZ" })).status,
+    ).toBe(400);
+    // Only those who may ship change them.
+    expect(
+      (await s.call(s.viewer, "PATCH", url, { incoterm: "DAP" })).status,
+    ).toBe(403);
+    const changed = await ok(
+      await s.call(s.member, "PATCH", url, {
+        shippingMethod: "Sea freight",
+        incoterm: "CIF",
+      }),
+    );
+    expect(terms(changed)).toEqual({
+      shippingMethod: "Sea freight",
+      incoterm: "CIF",
+    });
+    // Left out, they stay; null clears.
+    expect(
+      terms(
+        await ok(await s.call(s.member, "PATCH", url, { notes: "Fragile" })),
+      ),
+    ).toEqual({ shippingMethod: "Sea freight", incoterm: "CIF" });
+    expect(
+      terms(await ok(await s.call(s.member, "PATCH", url, { incoterm: null }))),
+    ).toEqual({ shippingMethod: "Sea freight", incoterm: null });
+    await ok(await s.call(s.member, "PATCH", url, { incoterm: "CIF" }));
+
+    const posted = await s.send(s.member, `${url}/post`);
+    expect(terms(posted)).toEqual({
+      shippingMethod: "Sea freight",
+      incoterm: "CIF",
+    });
+    const late = await refused(
+      await s.call(s.owner, "PATCH", url, { incoterm: "DAP" }),
+    );
+    expect(late).toMatchObject({ status: 409, code: "STATUS_CONFLICT" });
+    expect(terms(await ok(await s.call(s.viewer, "GET", url)))).toEqual({
+      shippingMethod: "Sea freight",
+      incoterm: "CIF",
+    });
+    const changes = await db
+      .select({ changes: recordEventTable.changes })
+      .from(recordEventTable)
+      .where(eq(recordEventTable.recordId, draft.id));
+    expect(JSON.stringify(changes)).toContain("incoterm");
+  });
+
   it("lists by kind, status, site and text, page by page", async () => {
     const s = await scene();
     const itemId = await s.item("P-1");

@@ -23,6 +23,7 @@ import {
 } from "@/hooks/mutations/inventory/use-document-mutations";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { OptionSelect } from "../maintenance/maintenance-common";
+import { type Incoterm, IncotermSelect } from "../purchasing/shipping-terms";
 import { inventoryErrorText } from "./count-errors";
 import { FormField, useFormSite } from "./document-fields";
 import { PURPOSES, useDocumentLabels } from "./document-labels";
@@ -70,6 +71,8 @@ export function DocumentFormDialog({
   const [purpose, setPurpose] = useState<string | null>(null);
   const [partnerName, setPartnerName] = useState("");
   const [reference, setReference] = useState("");
+  const [shippingMethod, setShippingMethod] = useState("");
+  const [incoterm, setIncoterm] = useState<Incoterm | null>(null);
   const [carrier, setCarrier] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [notes, setNotes] = useState("");
@@ -88,6 +91,8 @@ export function DocumentFormDialog({
     setPurpose(document?.purpose ?? null);
     setPartnerName(document?.partnerName ?? "");
     setReference(document?.reference ?? "");
+    setShippingMethod(document?.shippingMethod ?? "");
+    setIncoterm((document?.incoterm as Incoterm | null | undefined) ?? null);
     setCarrier(document?.carrier ?? "");
     setTrackingNumber(document?.trackingNumber ?? "");
     setNotes(document?.notes ?? "");
@@ -97,6 +102,8 @@ export function DocumentFormDialog({
   const kind = document?.kind ?? kindChoice;
   const partner = kind === "receipt" || kind === "shipment";
   const travels = kind === "shipment" || (kind === "transfer" && toSiteId);
+  // Delivery terms are agreed with a customer, so only shipments carry them.
+  const shipment = kind === "shipment";
   // A document made for an order keeps its order's site and purpose.
   const fixed = Boolean(document?.source);
   const purposes: readonly string[] = PURPOSES[kind];
@@ -112,6 +119,8 @@ export function DocumentFormDialog({
       purpose: (purposes.includes(purpose ?? "") ? purpose : null) as Purpose,
       partnerName: partner ? partnerName.trim() || null : null,
       reference: reference.trim() || null,
+      shippingMethod: shipment ? shippingMethod.trim() || null : null,
+      incoterm: shipment ? incoterm : null,
       carrier: travels ? carrier.trim() || null : null,
       trackingNumber: travels ? trackingNumber.trim() || null : null,
       notes: notes.trim() || null,
@@ -266,6 +275,25 @@ export function DocumentFormDialog({
                   reference,
                   setReference,
                 )}
+              {shipment &&
+                textField(
+                  "shipping-method",
+                  t("purchasing:shipping.method"),
+                  shippingMethod,
+                  setShippingMethod,
+                )}
+              {shipment && (
+                <FormField
+                  id={id("incoterm")}
+                  label={t("purchasing:shipping.incoterm")}
+                >
+                  <IncotermSelect
+                    id={id("incoterm")}
+                    value={incoterm}
+                    onChange={setIncoterm}
+                  />
+                </FormField>
+              )}
               {travels &&
                 textField(
                   "carrier",

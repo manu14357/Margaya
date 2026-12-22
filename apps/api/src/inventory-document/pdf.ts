@@ -115,6 +115,12 @@ export async function buildPackingSlip(
           { label: t("shippedFrom"), value: document.site?.name ?? "" },
           { label: t("reference"), value: document.reference ?? "" },
           { label: t("order"), value: document.source?.number ?? "" },
+          {
+            label: { t: "purchasing:shipping.title" },
+            value: [document.shippingMethod, document.incoterm]
+              .filter(Boolean)
+              .join(" · "),
+          },
           { label: t("carrier"), value: document.carrier ?? "" },
           { label: t("tracking"), value: document.trackingNumber ?? "" },
         ]),

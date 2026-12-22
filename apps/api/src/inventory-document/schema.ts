@@ -1,5 +1,6 @@
 import { isDecimalString } from "@margaya/apps";
 import {
+  INCOTERMS,
   INVENTORY_DOCUMENT_KINDS,
   INVENTORY_DOCUMENT_STATUSES,
   INVENTORY_REASON_KINDS,
@@ -120,6 +121,10 @@ const headFields = {
   purpose: z.enum(DOCUMENT_PURPOSES).nullable().optional(),
   reference: shortText,
   partnerName: shortText,
+  shippingMethod: shortText.openapi({ description: "How the goods travel." }),
+  incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+    description: "Delivery terms.",
+  }),
   carrier: shortText,
   trackingNumber: shortText,
   notes: longText,

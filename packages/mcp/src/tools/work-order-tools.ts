@@ -45,11 +45,13 @@ const ORDER_FIELDS = [
   "receivedQuantity",
   "startDate",
   "dueDate",
+  "deadlineType",
   "late",
   "projected",
   "taskId",
   "reference",
   "customerName",
+  "customerId",
   "operationCount",
   "doneOperationCount",
   "currentOperation",
@@ -67,10 +69,12 @@ const DETAIL_FIELDS = [
   "receivedQuantity",
   "startDate",
   "dueDate",
+  "deadlineType",
   "late",
   "projected",
   "reference",
   "customerName",
+  "customerId",
   "notes",
   "newerMethodVersion",
   "createdAt",
@@ -214,7 +218,7 @@ export function registerWorkOrderTools<Result>({
     "search_work_orders",
     {
       description:
-        "Find work orders: number, item, status, quantities, dates, the operation being worked on now, project and task. status takes draft, released, in_progress, paused, completed, closed and cancelled, plus open (not finished yet) and late (past its due date), separated by commas. projected is when the plan finishes the order and whether that is after its due date; null without the Scheduling app. Quantities are decimal text in the item's own unit. Returns up to limit orders from offset, and total. Needs work_order:read; the Production app must be on.",
+        "Find work orders: number, item, status, quantities, dates, the operation being worked on now, project, task and customer. customerName is the customer as written on the order; customerId is the customer record behind it (open it with get_customer), or null. deadlineType hard means the due date may not move, soft that it may. status takes draft, released, in_progress, paused, completed, closed and cancelled, plus open (not finished yet) and late (past its due date), separated by commas. projected is when the plan finishes the order and whether that is after its due date; null without the Scheduling app. Quantities are decimal text in the item's own unit. Returns up to limit orders from offset, and total. Needs work_order:read; the Production app must be on.",
       inputSchema: z.object({
         workspaceId: id,
         q: z
@@ -225,6 +229,9 @@ export function registerWorkOrderTools<Result>({
           .describe("Number, item, reference or customer."),
         status: z.string().trim().max(200).optional(),
         itemId: id.optional(),
+        customerId: id
+          .optional()
+          .describe("Only orders for this customer record."),
         projectId: id.optional(),
         workCenterId: id.optional(),
         dueFrom: day.optional().describe("Due on this day or later."),
@@ -252,7 +259,7 @@ export function registerWorkOrderTools<Result>({
     "get_work_order",
     {
       description:
-        "One work order: what it makes, its quantities, dates and task, its operations in order with their work center, status, pieces done and scrapped, and the orders above and below it. Costs are never included. Needs work_order:read; the Production app must be on.",
+        "One work order: what it makes, its quantities, dates and task, its customer (customerName as written, customerId the customer record or null), whether its due date is hard (may not move) or soft, its operations in order with their work center, status, pieces done and scrapped, and the orders above and below it. Costs are never included. Needs work_order:read; the Production app must be on.",
       inputSchema: z.object({ workspaceId: id, orderId: id }),
     },
     ({ workspaceId, orderId }) =>

@@ -44,6 +44,8 @@ export type DocumentFields = Pick<
   | "purpose"
   | "reference"
   | "partnerName"
+  | "shippingMethod"
+  | "incoterm"
   | "carrier"
   | "trackingNumber"
   | "notes"
@@ -148,6 +150,7 @@ const HEADER_FIELDS = [
   "purpose",
   "reference",
   "partnerName",
+  "shippingMethod",
   "carrier",
   "trackingNumber",
   "notes",
@@ -179,6 +182,13 @@ export function updateDraft(input: {
         if (next === document[key]) continue;
         values[key] = next;
         changes[key] = { from: document[key], to: next };
+      }
+      if (
+        fields.incoterm !== undefined &&
+        fields.incoterm !== document.incoterm
+      ) {
+        values.incoterm = fields.incoterm;
+        changes.incoterm = { from: document.incoterm, to: fields.incoterm };
       }
       const siteId = fields.siteId ?? document.siteId ?? "";
       const asked =
