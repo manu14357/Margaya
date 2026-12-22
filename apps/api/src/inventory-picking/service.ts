@@ -495,7 +495,7 @@ export async function createTaskPickingList(call: {
   const bin = (await loadBins(db, call.workspaceId, [call.toBinId])).get(
     call.toBinId,
   );
-  if (!bin || !bin.active) {
+  if (!bin?.active) {
     throw new HTTPException(400, { message: "Stock location not found" });
   }
   const siteId = bin.siteId;

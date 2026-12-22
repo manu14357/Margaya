@@ -65,7 +65,6 @@ export function SalesOrderCancelDialog({
   const saving = useRef(false);
   const work = openWorkOf(order);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: emptied when the dialog opens, not when the order refetches under it
   useEffect(() => {
     if (!open) return;
     setReason("");

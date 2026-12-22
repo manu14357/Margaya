@@ -906,7 +906,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
       ? structuredTaskIds(input, structuredProjects, structuredQuery)
       : Promise.resolve([]),
     query && searchTypes.length > 0
-      ? // Full-text plus semantic neighbours when the workspace has them (D1).
+      ? // Full-text plus semantic neighbours when the workspace has them.
         hybridSearchWorkspace({
           userId: scope.userId,
           workspaceId: scope.workspaceId,

@@ -181,7 +181,7 @@ export async function undoLotScrap(call: {
       ),
     )
     .limit(1);
-  if (!line || line.kind !== "adjustment") {
+  if (line?.kind !== "adjustment") {
     throw new HTTPException(404, { message: "Scrap not found" });
   }
   if (line.corrected !== null) {
