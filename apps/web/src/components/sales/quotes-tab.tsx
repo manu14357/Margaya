@@ -412,7 +412,12 @@ export function QuoteRow({
               />
             </span>
           )}
-          {show("status") && <QuoteStatusBadge status={quote.status} />}
+          {show("status") && (
+            <QuoteStatusBadge
+              status={quote.status}
+              className="sm:min-w-28 sm:justify-start"
+            />
+          )}
         </>
       }
     />

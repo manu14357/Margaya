@@ -58,14 +58,16 @@ export function useOrderStatusLabels(): Record<OrderStatus, string> {
 /** The status, and that a released order is being changed. */
 export function OrderStatusBadge({
   order,
+  className,
 }: {
   order: Pick<OrderSummary, "status" | "amending">;
+  className?: string;
 }) {
   const { t } = useTranslation();
   const labels = useOrderStatusLabels();
   return (
     <>
-      <Badge variant="outline" className="gap-1.5 font-medium">
+      <Badge variant="outline" className={cn("gap-1.5 font-medium", className)}>
         <span
           aria-hidden
           className={cn("size-1.5 rounded-full", STATUS_DOT[order.status])}

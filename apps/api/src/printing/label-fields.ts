@@ -115,7 +115,7 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
   },
   shipping: {
     number: "SHP-0042",
-    partner: "Northwind Supply",
+    partner: "Harrow Valley Foods",
     reference: "SO-0107",
     carrier: "Road freight",
     tracking: "TRK123456",
@@ -129,7 +129,7 @@ export const LABEL_SAMPLES: Record<LabelKind, Record<string, string>> = {
     quantity: "25",
     unit: "pcs",
     due_date: "2026-12-20",
-    customer: "Northwind Supply",
+    customer: "Harrow Valley Foods",
     site: "MAIN",
     link: "https://margaya.example/wo/WO-0107",
   },

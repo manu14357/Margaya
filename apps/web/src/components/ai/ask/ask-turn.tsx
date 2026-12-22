@@ -290,7 +290,7 @@ function QuestionBubble({
           ))}
         </ul>
       )}
-      <div className="flex max-w-full items-start justify-end gap-1">
+      <div className="flex max-w-[85%] items-start justify-end gap-1">
         {editable && (
           <Button
             type="button"
@@ -307,7 +307,7 @@ function QuestionBubble({
             <Pencil aria-hidden />
           </Button>
         )}
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-ee-md bg-muted px-3.5 py-2 text-sm">
+        <p className="min-w-0 whitespace-pre-wrap break-words rounded-2xl rounded-ee-md bg-muted px-3.5 py-2 text-sm">
           <span className="sr-only">{t("ai:ask.you")}: </span>
           {turn.question}
         </p>

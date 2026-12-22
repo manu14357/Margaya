@@ -460,7 +460,12 @@ function OrderRow({
               className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
             />
           )}
-          {show("status") && <OrderStatusBadge order={order} />}
+          {show("status") && (
+            <OrderStatusBadge
+              order={order}
+              className="sm:min-w-28 sm:justify-start"
+            />
+          )}
         </>
       }
     />

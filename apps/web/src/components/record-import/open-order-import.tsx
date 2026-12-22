@@ -22,11 +22,11 @@ const COLUMNS: Record<OpenOrderKind, string> = {
 const TEMPLATES: Record<OpenOrderKind, { fileName: string; csv: string }> = {
   sales: {
     fileName: "open-sales-orders.csv",
-    csv: "order,customer,customer_po,item,description,quantity,unit_price,promised_date\n10234,Northwind,PO-77,P-100,,10,12.50,2027-01-15\n10234,,,P-200,,4,,2027-01-20\n",
+    csv: "order,customer,customer_po,item,description,quantity,unit_price,promised_date\n10234,Harrow Valley Foods,PO-77,P-100,,10,12.50,2027-01-15\n10234,,,P-200,,4,,2027-01-20\n",
   },
   purchase: {
     fileName: "open-purchase-orders.csv",
-    csv: "order,supplier,supplier_reference,item,quantity,unit_price,required_date\n4501,Acme Metals,AC-9921,STEEL-2MM,250,1.80,2027-01-12\n4501,,,BOLT-M8,1000,,2027-01-12\n",
+    csv: "order,supplier,supplier_reference,item,quantity,unit_price,required_date\n4501,Stonebridge Metals,AC-9921,STEEL-2MM,250,1.80,2027-01-12\n4501,,,BOLT-M8,1000,,2027-01-12\n",
   },
   work: {
     fileName: "open-work-orders.csv",
