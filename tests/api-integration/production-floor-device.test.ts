@@ -16,10 +16,15 @@ import {
   controlledDocumentLinkTable,
   controlledDocumentRevisionTable,
   controlledDocumentTable,
+  inspectionLotTable,
   inventoryDocumentTable,
+  itemMethodOperationTable,
+  lotLinkTable,
+  lotTable,
   maintenanceOrderTable,
   maintenanceSettingsTable,
   peopleSettingsTable,
+  staffingAssignmentTable,
   timeEntryTable,
   type WorkInstructionVersionStatus,
   workInstructionRunTable,
@@ -27,6 +32,8 @@ import {
   workInstructionTable,
   workInstructionVersionTable,
   workOrderOperationTable,
+  workOrderTable,
+  workOrderUnitTable,
   workspaceAppTable,
   workspaceUserTable,
 } from "../../apps/api/src/database/schema";
@@ -36,6 +43,7 @@ import { resetPinBudgetMemory } from "../../apps/api/src/shared-device/pin-budge
 import { resetLockoutAuditMemory } from "../../apps/api/src/shared-device/unlock";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { resetSignInLockoutMemory } from "../../apps/api/src/utils/sign-in-lockout";
+import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { createProjectFixture } from "./helpers/fixtures";
 import {
   authPost,
@@ -168,10 +176,66 @@ async function deviceScene(options: { otherProject?: boolean } = {}) {
     tap: (method: string, path: string, body?: unknown) =>
       request(cookie, method, path, body),
     /** The same person, signed in at their own computer. */
-    desk: (method: string, path: string) =>
-      request(signUp.cookie, method, path),
+    desk: (method: string, path: string, body?: unknown) =>
+      request(signUp.cookie, method, path, body),
     api: `/api/production/${workspaceId}`,
   };
+}
+
+/**
+ * The Quality app on, an operation plan on the Cut step, and the lot the
+ * operation opens when someone at their own computer starts it.
+ */
+async function operationLotOf(
+  s: Awaited<ReturnType<typeof deviceScene>>,
+  operationId: string,
+) {
+  await db
+    .insert(workspaceAppTable)
+    .values({ workspaceId: s.workspaceId, appKey: "quality", enabled: true })
+    .onConflictDoUpdate({
+      target: [workspaceAppTable.workspaceId, workspaceAppTable.appKey],
+      set: { enabled: true },
+    });
+  const [cut] = await db
+    .select({ id: itemMethodOperationTable.id })
+    .from(itemMethodOperationTable)
+    .where(eq(itemMethodOperationTable.name, "Cut"));
+  const plan = await ok(
+    await s.desk(
+      "POST",
+      `/api/quality/workspace/${s.workspaceId}/inspection-plans`,
+      {
+        name: "Cut check",
+        usage: "operation",
+        itemId: s.itemId,
+        operationId: cut?.id,
+        samplingRule: "first_n",
+        sampleCount: 2,
+        characteristics: [{ name: "Burr free", kind: "pass_fail" }],
+      },
+    ),
+  );
+  await ok(
+    await s.desk(
+      "POST",
+      `/api/quality/inspection-plan/${plan.id}/activate`,
+      {},
+    ),
+  );
+  await ok(
+    await s.desk("POST", `${s.api}/floor/operations/${operationId}/start`, {}),
+  );
+  // The lot opens from the operation's event, after the commit.
+  for (let i = 0; i < 50; i++) {
+    const [row] = await db
+      .select({ id: inspectionLotTable.id })
+      .from(inspectionLotTable)
+      .where(eq(inspectionLotTable.operationId, operationId));
+    if (row) return row.id;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error("No lot opened");
 }
 
 /** Each call the floor screens make, as the router names it. */
@@ -182,6 +246,7 @@ const FLOOR_SCREEN_ROUTES = [
   "GET /floor/scan",
   "GET /floor/units/:lotId",
   "GET /floor/operations/:operationId",
+  "GET /floor/operations/:operationId/models",
   "POST /floor/operations/:operationId/start",
   "POST /floor/operations/:operationId/pause",
   "POST /floor/operations/:operationId/reports",
@@ -198,6 +263,9 @@ const FLOOR_SCREEN_ROUTES = [
   "GET /orders/:orderId/materials/scan",
   "POST /orders/:orderId/materials/issue",
   "POST /orders/:orderId/materials/return",
+  "GET /batches",
+  "POST /batches/:batchId/start",
+  "POST /batches/:batchId/finish",
 ];
 
 let storageDir: string;
@@ -268,6 +336,48 @@ describe("production on a shared device", () => {
     expect(running).toEqual([]);
   });
 
+  it("names the station the staffing plan gives the person today", async () => {
+    const s = await deviceScene();
+    const mine = async () =>
+      ((await ok(await s.tap("GET", `${s.api}/floor/mine`))) as Json)
+        .stationToday;
+    expect(await mine()).toBeNull();
+    const today = await workspaceToday(s.workspaceId);
+    const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    // The first place planned counts, as on the floor schedule.
+    await db.insert(staffingAssignmentTable).values({
+      workspaceId: s.workspaceId,
+      userId: s.userId,
+      workCenterId: s.laser,
+      day: today,
+      hours: "2",
+    });
+    await db.insert(staffingAssignmentTable).values([
+      {
+        workspaceId: s.workspaceId,
+        userId: s.userId,
+        workCenterId: s.saw,
+        day: today,
+        createdAt: new Date(Date.now() + 60_000),
+      },
+      {
+        workspaceId: s.workspaceId,
+        userId: s.owner.id,
+        workCenterId: s.saw,
+        day: today,
+      },
+      {
+        workspaceId: s.workspaceId,
+        userId: s.userId,
+        workCenterId: s.saw,
+        day: tomorrow,
+      },
+    ]);
+    expect(await mine()).toEqual({ id: s.laser, name: "Laser" });
+  });
+
   it("refuses every other production route", async () => {
     const s = await deviceScene();
     // On, so that a refusal is the device's and not the app switch's.
@@ -317,6 +427,135 @@ describe("production on a shared device", () => {
     expect(refused).toContain("PATCH /floor/operations/:operationId/dispatch");
   }, 180_000);
 
+  it("starts and finishes a planned batch, and plans or cancels none", async () => {
+    const s = await deviceScene();
+    const second = await ok(
+      await s.desk("POST", `${s.api}/orders`, {
+        itemId: s.itemId,
+        quantity: "10",
+      }),
+    );
+    await ok(
+      await s.desk("POST", `${s.api}/orders/${second.id}/release`, {
+        acknowledgedWarnings: ["material_short", "item_not_released"],
+      }),
+    );
+    const [secondCut] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(
+        and(
+          eq(workOrderOperationTable.workOrderId, second.id),
+          eq(workOrderOperationTable.name, "Cut"),
+        ),
+      );
+    const operationIds = [s.first.cut, secondCut?.id ?? ""];
+    // Planning a batch is a planner's, also for an owner at the tablet.
+    expect(
+      (await s.tap("POST", `${s.api}/batches`, { operationIds })).status,
+    ).toBe(403);
+    const batch = await ok(
+      await s.desk("POST", `${s.api}/batches`, { operationIds }),
+    );
+    const listed = await ok(await s.tap("GET", `${s.api}/batches`));
+    expect(listed.batches.map((row: Json) => row.id)).toContain(batch.id);
+    await ok(await s.tap("POST", `${s.api}/batches/${batch.id}/start`, {}));
+    await ok(
+      await s.tap("POST", `${s.api}/batches/${batch.id}/finish`, {
+        reports: operationIds.map((operationId) => ({
+          operationId,
+          good: "10",
+        })),
+      }),
+    );
+    for (const id of operationIds) {
+      expect((await operationRow(id)).status).toBe("done");
+    }
+    expect(
+      (await s.tap("POST", `${s.api}/batches/${batch.id}/cancel`, {})).status,
+    ).toBe(403);
+  });
+
+  it("records an inspection lot's readings and never decides it", async () => {
+    const s = await deviceScene();
+    const quality = "/api/quality";
+    const lotId = await operationLotOf(s, s.first.cut);
+    const lot = `${quality}/inspection-lot/${lotId}`;
+    const shown = await ok(await s.tap("GET", lot));
+    const [check] = shown.characteristics;
+    const readings = [1, 2].map((sampleIndex) => ({
+      characteristicId: check.id,
+      sampleIndex,
+      result: "pass",
+    }));
+    const recorded = await ok(
+      await s.tap("PUT", `${lot}/readings`, { readings }),
+    );
+    expect(recorded.measurements).toHaveLength(2);
+    for (const [method, path, body] of [
+      ["POST", `${lot}/decide`, { result: "accepted" }],
+      ["POST", `${lot}/review`, { approve: true }],
+      ["POST", `${lot}/cancel`, { reason: "No" }],
+      ["POST", `${lot}/issue`, {}],
+      ["GET", `${lot}/pdf`, undefined],
+      [
+        "GET",
+        `${quality}/workspace/${s.workspaceId}/inspection-lots`,
+        undefined,
+      ],
+    ] as const) {
+      expect(
+        (await s.tap(method, path, body)).status,
+        `${method} ${path}`,
+      ).toBe(403);
+    }
+    // Search finds no Quality record from the tablet.
+    const found = await ok(
+      await s.tap(
+        "GET",
+        `/api/search?workspaceId=${s.workspaceId}&q=${encodeURIComponent(shown.number)}`,
+      ),
+    );
+    expect(JSON.stringify(found)).not.toContain(lotId);
+    // A lot that isn't an operation's (goods-in, final, manual) isn't found.
+    const manual = await ok(
+      await s.desk(
+        "POST",
+        `${quality}/workspace/${s.workspaceId}/inspection-lots`,
+        { planId: shown.plan.id, lotSize: "10" },
+      ),
+    );
+    const other = `${quality}/inspection-lot/${manual.id}`;
+    expect((await s.tap("GET", other)).status).toBe(404);
+    expect((await s.tap("PUT", `${other}/readings`, { readings })).status).toBe(
+      404,
+    );
+    // The decision stays with someone at their own computer.
+    const decided = await ok(
+      await s.desk("POST", `${lot}/decide`, { result: "accepted" }),
+    );
+    expect(decided.status).toBe("accepted");
+    // Decided, the lot takes no more readings, from anywhere.
+    expect((await s.tap("PUT", `${lot}/readings`, { readings })).status).toBe(
+      409,
+    );
+  });
+
+  it("keeps batches and lots off a device limited to projects", async () => {
+    const s = await deviceScene({ otherProject: true });
+    // The lot of an operation in the device's own project, even.
+    const lotId = await operationLotOf(s, s.other.cut);
+    const lot = `/api/quality/inspection-lot/${lotId}`;
+    expect((await s.tap("GET", lot)).status).not.toBe(200);
+    expect(
+      (await s.tap("PUT", `${lot}/readings`, { readings: [] })).status,
+    ).not.toBe(200);
+    expect((await s.tap("GET", `${s.api}/batches`)).status).toBe(403);
+    expect((await s.tap("POST", `${s.api}/batches/b1/start`, {})).status).toBe(
+      403,
+    );
+  });
+
   it("marks the machine down from the tablet, even one limited to a project (E-7)", async () => {
     for (const otherProject of [false, true]) {
       await resetInstanceState();
@@ -361,6 +600,82 @@ describe("production on a shared device", () => {
     expect(
       await db.select({ id: timeEntryTable.id }).from(timeEntryTable),
     ).toEqual([]);
+  });
+
+  it("opens a unit of its own project without stock facts, and none of another", async () => {
+    const s = await deviceScene({ otherProject: true });
+    for (const appKey of ["inventory", "lots"]) {
+      await db
+        .insert(workspaceAppTable)
+        .values({
+          workspaceId: s.workspaceId,
+          appKey,
+          enabled: true,
+          enabledBy: s.owner.id,
+        })
+        .onConflictDoNothing();
+    }
+    const pump = await s.item("PUMP-A", { tracking: "serial" });
+    const documents = `/api/inventory/${s.workspaceId}/documents`;
+    const draft = await ok(
+      await s.desk("POST", documents, {
+        kind: "receipt",
+        siteId: s.siteId,
+        lines: [
+          {
+            itemId: pump,
+            quantity: "2",
+            lots: [
+              { number: "SN-1", quantity: "1" },
+              { number: "SN-2", quantity: "1" },
+            ],
+          },
+        ],
+      }),
+    );
+    await ok(await s.desk("POST", `${documents}/${draft.id}/post`, {}));
+    const lots = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, pump));
+    const own = lots.find((lot) => lot.number === "SN-1")?.id ?? "";
+    const away = lots.find((lot) => lot.number === "SN-2")?.id ?? "";
+    // SN-1 was made for the device's project and built into SN-2, a unit
+    // of an order of another project.
+    await db.insert(workOrderUnitTable).values([
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: s.other.id,
+        lotId: own,
+        status: "completed",
+      },
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: s.first.id,
+        lotId: away,
+        status: "completed",
+      },
+    ]);
+    await db.insert(lotLinkTable).values({
+      workspaceId: s.workspaceId,
+      parentLotId: own,
+      childLotId: away,
+      kind: "consumed",
+      quantity: "1",
+      workOrderId: s.first.id,
+    });
+    const units = `${s.api}/floor/units`;
+    const onTablet = await ok(await s.tap("GET", `${units}/${own}`));
+    expect(onTablet).toMatchObject({ inStock: null, builtInto: [] });
+    expect(JSON.stringify(onTablet)).not.toContain(s.first.number);
+    // The same owner at their own computer sees both.
+    expect(await ok(await s.desk("GET", `${units}/${own}`))).toMatchObject({
+      inStock: true,
+      builtInto: [{ lotId: away, number: "SN-2" }],
+    });
+    const other = await s.tap("GET", `${units}/${away}`);
+    expect(other.status).not.toBe(200);
+    expect(await other.text()).not.toContain(s.first.number);
   });
 
   it("clocks the person in and out, and shows nobody's hours", async () => {
@@ -527,6 +842,143 @@ describe("production on a shared device", () => {
     );
     expect(found.status).toBe(200);
     expect(await found.text()).not.toContain("DOC-");
+  });
+
+  it("shows the 3D model of the part an order on the floor makes, nothing else of the item", async () => {
+    const s = await deviceScene();
+    const { workspaceId } = s;
+    const store = async (
+      fileName: string,
+      mimeType: string,
+      bytes: Uint8Array,
+    ) =>
+      (
+        await storeRecordFile({
+          workspaceId,
+          recordType: "item",
+          recordId: s.itemId,
+          fileName,
+          mimeType,
+          bytes,
+          actorId: s.userId,
+        })
+      ).fileId;
+    const model = await store(
+      "part.stl",
+      "model/stl",
+      new TextEncoder().encode("solid part\nendsolid part\n"),
+    );
+    const picture = await store("picture.png", "image/png", PNG);
+    const cad = await store(
+      "part.step",
+      "model/step",
+      new TextEncoder().encode("ISO-10303-21;\nEND-ISO-10303-21;\n"),
+    );
+    const models = `${s.api}/floor/operations/${s.first.cut}/models`;
+    const listed = (await ok(await s.tap("GET", models))) as Json;
+    expect(listed.files.map((file: Json) => file.id).sort()).toEqual(
+      [model, cad].sort(),
+    );
+    const open = (id: string, query = "") =>
+      s.tap("GET", `/api/workspace/${workspaceId}/record-files/${id}${query}`);
+    expect((await open(model)).status).toBe(200);
+    expect((await open(picture)).status).toBe(404);
+    // Looked at, never saved: no download, and no CAD source on the tablet.
+    expect((await open(model, "?download=1")).status).toBe(404);
+    expect((await open(cad)).status).toBe(404);
+    expect(
+      (await s.desk("GET", `/api/workspace/${workspaceId}/record-files/${cad}`))
+        .status,
+    ).toBe(200);
+    // The item's own files stay closed on the device.
+    expect(
+      (
+        await s.tap(
+          "GET",
+          `/api/workspace/${workspaceId}/records/item/${s.itemId}/files`,
+        )
+      ).status,
+    ).toBe(403);
+    // Once no order on the floor makes it, the model closes too.
+    await db
+      .update(workOrderTable)
+      .set({ status: "completed" })
+      .where(eq(workOrderTable.itemId, s.itemId));
+    expect((await open(model)).status).toBe(404);
+    expect(((await ok(await s.tap("GET", models))) as Json).files).toEqual([]);
+    // The Items app off closes it on the device as well.
+    await db
+      .update(workOrderTable)
+      .set({ status: "released" })
+      .where(eq(workOrderTable.itemId, s.itemId));
+    expect((await open(model)).status).toBe(200);
+    await db
+      .update(workspaceAppTable)
+      .set({ enabled: false })
+      .where(
+        and(
+          eq(workspaceAppTable.workspaceId, workspaceId),
+          eq(workspaceAppTable.appKey, "items"),
+        ),
+      );
+    expect((await open(model)).status).toBe(404);
+    expect(((await ok(await s.tap("GET", models))) as Json).files).toEqual([]);
+    await db
+      .update(workspaceAppTable)
+      .set({ enabled: true })
+      .where(
+        and(
+          eq(workspaceAppTable.workspaceId, workspaceId),
+          eq(workspaceAppTable.appKey, "items"),
+        ),
+      );
+    await db
+      .update(workOrderTable)
+      .set({ status: "completed" })
+      .where(eq(workOrderTable.itemId, s.itemId));
+    expect(
+      (
+        await s.desk(
+          "GET",
+          `/api/workspace/${workspaceId}/record-files/${model}`,
+        )
+      ).status,
+    ).toBe(200);
+  });
+
+  it("shows a device limited to projects only the models of its own orders", async () => {
+    const s = await deviceScene({ otherProject: true });
+    const { workspaceId } = s;
+    const { fileId: model } = await storeRecordFile({
+      workspaceId,
+      recordType: "item",
+      recordId: s.itemId,
+      fileName: "part.stl",
+      mimeType: "model/stl",
+      bytes: new TextEncoder().encode("solid part\nendsolid part\n"),
+      actorId: s.userId,
+    });
+    const open = () =>
+      s.tap("GET", `/api/workspace/${workspaceId}/record-files/${model}`);
+    // Only the order outside the device's projects is on the floor.
+    await db
+      .update(workOrderTable)
+      .set({ status: "draft" })
+      .where(eq(workOrderTable.id, s.other.id));
+    expect((await open()).status).toBe(404);
+    expect(
+      (await s.tap("GET", `${s.api}/floor/operations/${s.first.cut}/models`))
+        .status,
+    ).toBe(404);
+    await db
+      .update(workOrderTable)
+      .set({ status: "released" })
+      .where(eq(workOrderTable.id, s.other.id));
+    expect((await open()).status).toBe(200);
+    const listed = (await ok(
+      await s.tap("GET", `${s.api}/floor/operations/${s.other.cut}/models`),
+    )) as Json;
+    expect(listed.files.map((file: Json) => file.id)).toEqual([model]);
   });
 
   it("opens the files of the floor's records and of steps in use, no others", async () => {

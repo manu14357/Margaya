@@ -5,7 +5,10 @@ import {
   itemMethodOperationTable,
   itemMethodTable,
   itemTable,
+  machineSourceTable,
+  machineStateLogTable,
   maintenanceOrderTable,
+  maintenancePlanTable,
   processTable,
   projectMemberTable,
   recordEventTable,
@@ -17,6 +20,7 @@ import {
 import { subscribeToEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
 import { syncOrdersForTasks } from "../../apps/api/src/maintenance/orders";
+import { clearScreenCache } from "../../apps/api/src/wallboard/screen";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -208,6 +212,29 @@ describe("app gate and permissions", () => {
       `/workspace/${s.workspace.id}/orders`,
     );
     expect([403, 404]).toContain(res.status);
+  });
+
+  it("answers a plain task with null, an order's task with the order", async () => {
+    const s = await scene();
+    const order = await (await s.raise({})).json();
+    const [plain] = await db
+      .insert(schema.taskTable)
+      .values({ projectId: s.project.id, title: "Plain task", number: 900 })
+      .returning();
+    if (!plain) throw new Error("No task");
+
+    const ofOrder = await s.call(s.viewer, "GET", `/task/${order.task.id}`);
+    expect(ofOrder.status).toBe(200);
+    expect(((await ofOrder.json()) as { id: string }).id).toBe(order.id);
+
+    const ofPlain = await s.call(s.viewer, "GET", `/task/${plain.id}`);
+    expect(ofPlain.status).toBe(200);
+    expect(await ofPlain.json()).toBeNull();
+
+    // Another workspace still can't ask about it.
+    const other = await createWorkspaceMember({ role: "owner" });
+    const outsider = await s.call(other.user, "GET", `/task/${plain.id}`);
+    expect([403, 404]).toContain(outsider.status);
   });
 });
 
@@ -597,6 +624,121 @@ describe("preventive plans", () => {
     expect(weekly.nextDueDate).not.toBe(start);
   });
 
+  it("makes an order once the machine ran the plan's hours, and counts again", async () => {
+    const s = await scene();
+    const wc = await s.addWorkCenter("Press 1");
+    const start = new Date(Date.now() + 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const body = {
+      name: "Change the oil",
+      projectId: s.project.id,
+      frequency: "yearly",
+      startDate: start,
+      usage: { meter: "run_hours", every: 10 },
+    };
+    // Usage is counted at a work center.
+    expect((await s.call(s.owner, "POST", `${s.w}/plans`, body)).status).toBe(
+      400,
+    );
+    const created = await s.call(s.owner, "POST", `${s.w}/plans`, {
+      ...body,
+      workCenterId: wc.id,
+    });
+    expect(created.status, await created.clone().text()).toBe(200);
+    const plan = await created.json();
+    expect(plan.usage).toMatchObject({
+      meter: "run_hours",
+      every: 10,
+      used: 0,
+    });
+    const orders = () =>
+      db
+        .select()
+        .from(maintenanceOrderTable)
+        .where(eq(maintenanceOrderTable.planId, plan.id));
+    expect(await orders()).toHaveLength(0);
+
+    const hoursAgo = (hours: number) =>
+      new Date(Date.now() - hours * 3_600_000);
+    await db
+      .update(maintenancePlanTable)
+      .set({ usageSince: hoursAgo(12) })
+      .where(eq(maintenancePlanTable.id, plan.id));
+    const [source] = await db
+      .insert(machineSourceTable)
+      .values({
+        workspaceId: s.workspace.id,
+        workCenterId: wc.id,
+        name: "Press PLC",
+        keyHash: "hash",
+        keyPrefix: "mk_test",
+      })
+      .returning();
+    const run = (from: number, to: number | null, state = "running" as const) =>
+      db.insert(machineStateLogTable).values({
+        workspaceId: s.workspace.id,
+        sourceId: source?.id ?? "",
+        workCenterId: wc.id,
+        state,
+        startedAt: hoursAgo(from),
+        endedAt: to === null ? null : hoursAgo(to),
+      });
+    // Before the count began, idle time, and six hours that count.
+    await run(20, 14);
+    await db.insert(machineStateLogTable).values({
+      workspaceId: s.workspace.id,
+      sourceId: source?.id ?? "",
+      workCenterId: wc.id,
+      state: "idle",
+      startedAt: hoursAgo(14),
+      endedAt: hoursAgo(10),
+    });
+    await run(10, 4);
+    const read = async () =>
+      (await (await s.call(s.owner, "GET", `/plans/${plan.id}`)).json()).usage;
+    expect(await read()).toMatchObject({ used: 6, due: false });
+    await s.call(s.owner, "POST", `/plans/${plan.id}/generate-now`);
+    expect(await orders()).toHaveLength(0);
+    // Still running: four more hours make ten.
+    await run(4, null);
+    expect((await read()).due).toBe(true);
+    const made = await (
+      await s.call(s.owner, "POST", `/plans/${plan.id}/generate-now`)
+    ).json();
+    expect(made.created).toBe(1);
+    const [order] = await orders();
+    expect(order).toMatchObject({
+      severity: "preventive",
+      source: "scheduled",
+    });
+    // The count starts again, and the calendar's next day stays.
+    const after = await (
+      await s.call(s.owner, "GET", `/plans/${plan.id}`)
+    ).json();
+    expect(after.usage.used).toBeLessThan(1);
+    expect(after.nextDueDate).toBe(start);
+    expect(
+      (
+        await (
+          await s.call(s.owner, "POST", `/plans/${plan.id}/generate-now`)
+        ).json()
+      ).created,
+    ).toBe(0);
+    // A viewer can't change it; turning usage off clears it.
+    expect(
+      (
+        await s.call(s.viewer, "PATCH", `/plans/${plan.id}`, {
+          usage: { meter: "pieces", every: 5 },
+        })
+      ).status,
+    ).toBe(403);
+    const off = await (
+      await s.call(s.owner, "PATCH", `/plans/${plan.id}`, { usage: null })
+    ).json();
+    expect(off.usage).toBeNull();
+  });
+
   it("refuses a start date in the past, and members can't create plans", async () => {
     const s = await scene();
     const body = {
@@ -790,5 +932,179 @@ describe("KPIs and scoreboard", () => {
       await s.call(s.viewer, "GET", `${s.w}/scoreboard`)
     ).json();
     expect(board.items[0].lastCompleted.byName).toBe(s.member.name);
+  });
+});
+
+describe("the scoreboard on a wallboard", () => {
+  it("shows each work center for the wallboard's project alone, with no ids or names", async () => {
+    clearScreenCache();
+    const s = await scene();
+    const wc = await s.addWorkCenter("Press 1");
+    const { project: other } = await createProjectFixture({
+      workspaceId: s.workspace.id,
+      name: "Other upkeep",
+      slug: "OTH",
+    });
+    // Two repairs at the press: one in the wallboard's project, one not.
+    expect((await s.raise({ workCenterId: wc.id })).status).toBe(200);
+    expect(
+      (await s.raise({ workCenterId: wc.id, projectId: other.id })).status,
+    ).toBe(200);
+    const { app } = createApp();
+    const send = (method: string, path: string, body?: unknown) => {
+      mockAuthenticatedSession(s.owner);
+      return app.request(`/api${path}`, {
+        method,
+        headers: body ? { "content-type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    };
+    const created = await send("POST", `/wallboard/project/${s.project.id}`, {
+      name: "Upkeep",
+      slides: [
+        { source: "maintenance", dwellSeconds: 20 },
+        { source: "board", dwellSeconds: 20 },
+      ],
+    });
+    expect(created.status, await created.clone().text()).toBe(201);
+    const { token } = await created.json();
+    const get = async (path = "") => {
+      clearScreenCache();
+      return app.request(`/api/wallboard-screen/${token}${path}`);
+    };
+    const summary = await (await get()).json();
+    expect(summary.slides[0]).toMatchObject({
+      source: "maintenance",
+      name: null,
+      layout: "scoreboard",
+    });
+    const content = await (await get("/slides/0")).json();
+    expect(content.layout).toBe("scoreboard");
+    expect(content.scoreboard.workCenters).toEqual([
+      expect.objectContaining({ name: "Press 1", unplanned: 1, down: false }),
+    ]);
+    const text = JSON.stringify(content);
+    for (const secret of [wc.id, s.owner.id, s.project.id]) {
+      expect(text).not.toContain(secret);
+    }
+    expect(text).not.toContain(s.owner.name);
+    // The app off takes the slide away.
+    await db
+      .update(workspaceAppTable)
+      .set({ enabled: false })
+      .where(eq(workspaceAppTable.workspaceId, s.workspace.id));
+    expect((await (await get()).json()).slides).toEqual([
+      expect.objectContaining({ source: "board" }),
+    ]);
+    expect((await get("/slides/0")).status).toBe(404);
+  });
+
+  /**
+   * A wallboard made by someone with a custom role (owners and admins are
+   * never capped), with the scoreboard first and the board second.
+   */
+  async function keeperWallboard() {
+    clearScreenCache();
+    const s = await scene();
+    const wc = await s.addWorkCenter("Press 1");
+    expect((await s.raise({ workCenterId: wc.id })).status).toBe(200);
+    const role = (maintenance: boolean) =>
+      JSON.stringify({
+        project: ["read"],
+        task: ["read"],
+        wallboard: ["manage"],
+        ...(maintenance ? { maintenance: ["read"] } : {}),
+      });
+    await db.insert(schema.workspaceRoleTable).values([
+      {
+        workspaceId: s.workspace.id,
+        role: "wall-keeper",
+        permission: role(true),
+      },
+      // A project role that reads tasks but no maintenance.
+      {
+        workspaceId: s.workspace.id,
+        role: "no-upkeep",
+        permission: role(false),
+      },
+    ]);
+    const keeper = await addWorkspaceMember(s.workspace.id, "wall-keeper");
+    const { app } = createApp();
+    mockAuthenticatedSession(keeper);
+    const created = await app.request(
+      `/api/wallboard/project/${s.project.id}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Upkeep",
+          slides: [
+            { source: "maintenance", dwellSeconds: 20 },
+            { source: "board", dwellSeconds: 20 },
+          ],
+        }),
+      },
+    );
+    expect(created.status, await created.clone().text()).toBe(201);
+    const { token } = await created.json();
+    const get = async (path = "") => {
+      clearScreenCache();
+      return app.request(`/api/wallboard-screen/${token}${path}`);
+    };
+    const sources = async () =>
+      ((await (await get()).json()).slides as { source: string }[]).map(
+        (slide) => slide.source,
+      );
+    return { ...s, keeper, role, get, sources };
+  }
+
+  it("leaves the scoreboard out once the wallboard's owner may no longer read maintenance", async () => {
+    const s = await keeperWallboard();
+    expect(await s.sources()).toEqual(["maintenance", "board"]);
+    await db
+      .update(schema.workspaceRoleTable)
+      .set({ permission: s.role(false) })
+      .where(
+        and(
+          eq(schema.workspaceRoleTable.workspaceId, s.workspace.id),
+          eq(schema.workspaceRoleTable.role, "wall-keeper"),
+        ),
+      );
+    expect(await s.sources()).toEqual(["board"]);
+    // Slides keep their place: the scoreboard's no longer opens, the board's
+    // still does.
+    const gone = await s.get("/slides/0");
+    expect(gone.status).toBe(404);
+    expect(await gone.text()).not.toContain("Press 1");
+    expect((await s.get("/slides/1")).status).toBe(200);
+  });
+
+  it("leaves the scoreboard out when the owner's project role reads no maintenance", async () => {
+    const s = await keeperWallboard();
+    expect(await s.sources()).toEqual(["maintenance", "board"]);
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, s.project.id));
+    await db
+      .insert(projectMemberTable)
+      .values({
+        projectId: s.project.id,
+        userId: s.keeper.id,
+        role: "no-upkeep",
+      })
+      .onConflictDoUpdate({
+        target: [projectMemberTable.projectId, projectMemberTable.userId],
+        set: { role: "no-upkeep" },
+      });
+    expect(await s.sources()).toEqual(["board"]);
+    expect((await s.get("/slides/0")).status).toBe(404);
+    expect((await s.get("/slides/1")).status).toBe(200);
+    // A project role that reads maintenance gives it back.
+    await db
+      .update(projectMemberTable)
+      .set({ role: "wall-keeper" })
+      .where(eq(projectMemberTable.userId, s.keeper.id));
+    expect(await s.sources()).toEqual(["maintenance", "board"]);
   });
 });

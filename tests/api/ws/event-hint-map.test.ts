@@ -96,6 +96,9 @@ const PRIVATE: Record<string, string> = {
   "member_skill.expiring": "a reminder (notification)",
   "quality.gauge_due": "a reminder (notification); also refreshes Quality",
   "sales_order.late": "a reminder (notification)",
+  "sales_invoice.overdue": "a reminder (notification)",
+  "inventory.below_minimum":
+    "for workspace rules; the stock change before it hints",
   "work_order.late": "a reminder; the schedule's own change hints",
   "work_order.back_on_time": "a reminder; the schedule's own change hints",
   // The workspace is new or going away: nobody has it open yet, or its

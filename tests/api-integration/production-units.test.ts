@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db from "../../apps/api/src/database";
 import {
@@ -22,9 +22,15 @@ import {
   workspaceAppTable,
   workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
+import {
+  type PostSourceDocumentInput,
+  postSourceDocument,
+} from "../../apps/api/src/inventory-document/post-source";
 import { defaultRolePayloads } from "../../packages/permissions/src";
 import { addPerson } from "./helpers/assignees";
 import { resetTestDatabase } from "./helpers/database";
+import { createProjectFixture } from "./helpers/fixtures";
+import { posting } from "./helpers/production";
 import {
   floorScene,
   type Json,
@@ -214,6 +220,253 @@ describe("converting a unit", () => {
     expect(links).toMatchObject([{ parentLotId: unit?.id, kind: "consumed" }]);
     // It left stock as the old item, so it can't convert twice.
     expect((await convert(s.owner, newItem)).status).toBe(409);
+  });
+
+  it("tells the floor whether a unit is in stock, only to who may adjust stock", async () => {
+    const s = await floorScene();
+    await turnOn(s, "inventory", "lots");
+    const store = await bin(s, "STORE");
+    const pump = await s.item("PUMP-A", { tracking: "serial" });
+    const other = await s.item("PUMP-B", { tracking: "serial" });
+    await stock(s, pump, store, "1", [{ number: "SN-1", quantity: "1" }]);
+    const [unit] = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, pump));
+    // The order made it: its label opens the traveler.
+    await db.insert(workOrderUnitTable).values({
+      workspaceId: s.workspaceId,
+      workOrderId: s.first.id,
+      lotId: unit?.id ?? "",
+      status: "completed",
+    });
+    const traveler = async (as: User) =>
+      (await ok(
+        await s.request(
+          as,
+          "GET",
+          `/production/${s.workspaceId}/floor/units/${unit?.id}`,
+        ),
+      )) as Json;
+    // Where to take it from comes along, so a scrap starts at the right place.
+    expect(await traveler(s.owner)).toMatchObject({
+      inStock: true,
+      stockPlace: { siteId: s.siteId, binId: store },
+    });
+    const operator = await addPerson(s.workspaceId, "P Olga", "operator");
+    expect(await traveler(operator)).toMatchObject({
+      inStock: null,
+      stockPlace: null,
+    });
+    await ok(
+      await s.request(
+        s.owner,
+        "POST",
+        `/production/${s.workspaceId}/units/${unit?.id}/convert`,
+        { toItemId: other, note: "reworked" },
+      ),
+    );
+    expect(await traveler(s.owner)).toMatchObject({
+      inStock: false,
+      stockPlace: null,
+    });
+  });
+
+  it("names the unit a part was built into, when its order is in sight", async () => {
+    const s = await floorScene();
+    await turnOn(s, "inventory", "lots");
+    const store = await bin(s, "STORE");
+    const pump = await s.item("PUMP-A", { tracking: "serial" });
+    await stock(s, pump, store, "2", [
+      { number: "SN-1", quantity: "1" },
+      { number: "SN-9", quantity: "1" },
+    ]);
+    const lots = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, pump));
+    const part = lots.find((lot) => lot.number === "SN-1");
+    const frame = lots.find((lot) => lot.number === "SN-9");
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+      name: "Frames",
+      slug: "FRM",
+    });
+    const second = await s.order({ projectId: project.id });
+    await db.insert(workOrderUnitTable).values([
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: s.first.id,
+        lotId: part?.id ?? "",
+        status: "completed",
+      },
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: second.id,
+        lotId: frame?.id ?? "",
+        status: "completed",
+      },
+    ]);
+    await db.insert(lotLinkTable).values({
+      workspaceId: s.workspaceId,
+      parentLotId: part?.id ?? "",
+      childLotId: frame?.id ?? "",
+      kind: "consumed",
+      quantity: "1",
+      workOrderId: second.id,
+    });
+    const builtInto = async (as: User) =>
+      (
+        (await ok(
+          await s.request(
+            as,
+            "GET",
+            `/production/${s.workspaceId}/floor/units/${part?.id}`,
+          ),
+        )) as Json
+      ).builtInto;
+    const operator = await addPerson(s.workspaceId, "P Olga", "operator");
+    expect(await builtInto(operator)).toMatchObject([
+      { lotId: frame?.id, number: "SN-9" },
+    ]);
+    // A private project the person isn't in keeps its unit out of sight.
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, project.id));
+    expect(await builtInto(operator)).toEqual([]);
+    expect(await builtInto(s.owner)).toHaveLength(1);
+  });
+
+  it("says nothing of stock while Inventory is off", async () => {
+    const s = await floorScene();
+    await turnOn(s, "inventory", "lots");
+    const store = await bin(s, "STORE");
+    const pump = await s.item("PUMP-A", { tracking: "serial" });
+    await stock(s, pump, store, "1", [{ number: "SN-1", quantity: "1" }]);
+    const [unit] = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, pump));
+    await db.insert(workOrderUnitTable).values({
+      workspaceId: s.workspaceId,
+      workOrderId: s.first.id,
+      lotId: unit?.id ?? "",
+      status: "completed",
+    });
+    const inStock = async () =>
+      (
+        (await ok(
+          await s.request(
+            s.owner,
+            "GET",
+            `/production/${s.workspaceId}/floor/units/${unit?.id}`,
+          ),
+        )) as Json
+      ).inStock;
+    expect(await inStock()).toBe(true);
+    await db
+      .update(workspaceAppTable)
+      .set({ enabled: false })
+      .where(
+        and(
+          eq(workspaceAppTable.workspaceId, s.workspaceId),
+          eq(workspaceAppTable.appKey, "inventory"),
+        ),
+      );
+    expect(await inStock()).toBeNull();
+  });
+
+  it("names the units of the order a part was issued to, when no unit names it", async () => {
+    const s = await floorScene();
+    await turnOn(s, "inventory", "lots");
+    const store = await bin(s, "STORE");
+    const pump = await s.item("PUMP-A", { tracking: "serial" });
+    // Each bracket the orders make is a unit of its own.
+    await track(s.itemId, "serial");
+    await stock(s, pump, store, "1", [{ number: "SN-1", quantity: "1" }]);
+    const [part] = await db
+      .select()
+      .from(lotTable)
+      .where(eq(lotTable.itemId, pump));
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+      name: "Frames",
+      slug: "FRM",
+    });
+    const second = await s.order({ projectId: project.id });
+    // The pump's own order made it; the second order took it and made a
+    // bracket, with no link from the pump to the bracket.
+    const made = await posting(s.workspaceId, s.owner.id, async (context) => {
+      const source = (
+        kind: "issue" | "receipt",
+        lines: PostSourceDocumentInput["lines"],
+      ) =>
+        postSourceDocument(context, {
+          workspaceId: s.workspaceId,
+          userId: s.owner.id,
+          kind,
+          siteId: s.siteId,
+          postingDate: new Date().toISOString().slice(0, 10),
+          source: { type: "work_order", id: second.id },
+          lines,
+          postStock: true,
+        });
+      await source("issue", [
+        {
+          itemId: pump,
+          quantity: "1",
+          lots: [{ lotId: part?.id ?? "", quantity: "1" }],
+        },
+      ]);
+      const received = await source("receipt", [
+        {
+          itemId: s.itemId,
+          quantity: "1",
+          lots: [{ number: "BR-1", quantity: "1" }],
+        },
+      ]);
+      return received.lines[0]?.lots?.[0]?.lotId ?? "";
+    });
+    expect(made).not.toBe("");
+    await db.insert(workOrderUnitTable).values([
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: s.first.id,
+        lotId: part?.id ?? "",
+        status: "completed",
+      },
+      {
+        workspaceId: s.workspaceId,
+        workOrderId: second.id,
+        lotId: made,
+        status: "completed",
+      },
+    ]);
+    const builtInto = async (as: User) =>
+      (
+        (await ok(
+          await s.request(
+            as,
+            "GET",
+            `/production/${s.workspaceId}/floor/units/${part?.id}`,
+          ),
+        )) as Json
+      ).builtInto;
+    const operator = await addPerson(s.workspaceId, "P Olga", "operator");
+    expect(await builtInto(operator)).toEqual([
+      {
+        lotId: made,
+        number: "BR-1",
+        item: { number: "BRACKET", name: "BRACKET" },
+      },
+    ]);
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, project.id));
+    expect(await builtInto(operator)).toEqual([]);
+    expect(await builtInto(s.owner)).toHaveLength(1);
   });
 });
 

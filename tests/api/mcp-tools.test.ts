@@ -1484,3 +1484,188 @@ describe("record tools", () => {
     );
   });
 });
+
+describe("engineering import tool", () => {
+  it("sends items and BOM lines to the import route and keeps the named fields", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        summary: {
+          created: 1,
+          updated: 0,
+          boms: 1,
+          files: 0,
+          unchanged: 0,
+          failed: 0,
+        },
+        outcomes: [
+          { section: "item", key: "CAD-1", action: "created", extra: "x" },
+        ],
+      }),
+    );
+    const result = await call("import_engineering_data", {
+      workspaceId: "ws/1",
+      items: [{ key: "CAD-1", name: "Bracket", unit: "pcs" }],
+      bomLines: [{ parentKey: "CAD-1", componentKey: "CAD-2", quantity: "2" }],
+    });
+    expect(result.isError).toBeFalsy();
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/configurator/ws%2F1/import",
+      method: "POST",
+      body: {
+        items: [{ key: "CAD-1", name: "Bracket", unit: "pcs" }],
+        bomLines: [
+          { parentKey: "CAD-1", componentKey: "CAD-2", quantity: "2" },
+        ],
+      },
+    });
+    expect(lastRequest().body).not.toHaveProperty("files");
+    const answer = JSON.parse(result.content[0]?.text ?? "");
+    expect(answer.summary).toMatchObject({ created: 1, boms: 1 });
+    expect(answer.outcomes).toEqual([
+      { section: "item", key: "CAD-1", action: "created" },
+    ]);
+  });
+
+  it("refuses a bad quantity, a blank key or too many items before calling", async () => {
+    for (const args of [
+      { bomLines: [{ parentKey: "A", componentKey: "B", quantity: "-1" }] },
+      { items: [{ key: " ", name: "Bracket" }] },
+      {
+        items: Array.from({ length: 501 }, (_, index) => ({
+          key: `K${index}`,
+          name: "Part",
+        })),
+      },
+    ]) {
+      const result = await call("import_engineering_data", {
+        workspaceId: "ws1",
+        ...args,
+      });
+      expect(result.isError).toBe(true);
+    }
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("is a plain write, and the same file in the package", () => {
+    expect(mcpToolAnnotations("import_engineering_data")).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+    });
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/engineering-import-tools.ts")).toBe(
+      read("apps/api/src/mcp/engineering-import-tools.ts"),
+    );
+  });
+});
+
+describe("work order tools", () => {
+  it("finds orders by customer record and names their customer and deadline", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        orders: [
+          {
+            id: "wo1",
+            number: "WO-1",
+            status: "released",
+            dueDate: "2026-12-30",
+            deadlineType: "hard",
+            customerName: "Acme",
+            customerId: "c1",
+            materialCost: "812.40",
+            item: { id: "i1", number: "P-1", name: "Bracket", unit: "EA" },
+            project: { id: "p1", name: "Plant" },
+            site: null,
+          },
+        ],
+        total: 1,
+      }),
+    );
+    const result = await call("search_work_orders", {
+      workspaceId: "ws 1",
+      customerId: "c/1",
+      status: "open",
+    });
+    expect(lastRequest()).toMatchObject({
+      url: "http://api.test/api/production/ws%201/orders?status=open&customerId=c%2F1&limit=25&offset=0",
+      method: "GET",
+    });
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      orders: [
+        {
+          number: "WO-1",
+          deadlineType: "hard",
+          customerName: "Acme",
+          customerId: "c1",
+        },
+      ],
+      total: 1,
+    });
+    expect(text).not.toMatch(/812|materialCost/);
+  });
+
+  it("gives one order's customer record and deadline without costs", async () => {
+    apiFetch.mockResolvedValueOnce(
+      Response.json({
+        id: "wo1",
+        number: "WO-1",
+        status: "in_progress",
+        dueDate: "2026-12-30",
+        deadlineType: "soft",
+        customerName: "Acme Ltd (typed)",
+        customerId: null,
+        cost: { material: "99.10", labour: "45.20" },
+        item: { id: "i1", number: "P-1", name: "Bracket", unit: "EA" },
+        project: { id: "p1", name: "Plant" },
+        operations: [],
+        children: [],
+      }),
+    );
+    const result = await call("get_work_order", {
+      workspaceId: "ws1",
+      orderId: "wo/1",
+    });
+    expect(lastRequest().url).toBe(
+      "http://api.test/api/production/ws1/orders/wo%2F1",
+    );
+    const text = result.content[0]?.text ?? "{}";
+    expect(JSON.parse(text)).toMatchObject({
+      number: "WO-1",
+      deadlineType: "soft",
+      customerName: "Acme Ltd (typed)",
+      customerId: null,
+    });
+    expect(text).not.toMatch(/99\.10|45\.20|labour/);
+  });
+
+  it("refuses a customer id that is too long before calling the API", async () => {
+    const result = await call("search_work_orders", {
+      workspaceId: "ws1",
+      customerId: "c".repeat(65),
+    });
+    expect(result.isError).toBe(true);
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("only reads, and is the same file in the API and in the package", () => {
+    for (const name of [
+      "search_work_orders",
+      "get_work_order",
+      "list_work_center_queue",
+    ]) {
+      expect(mcpToolAnnotations(name).readOnlyHint, name).toBe(true);
+    }
+    const read = (file: string) =>
+      readFileSync(
+        fileURLToPath(new URL(`../../${file}`, import.meta.url)),
+        "utf8",
+      );
+    expect(read("packages/mcp/src/tools/work-order-tools.ts")).toBe(
+      read("apps/api/src/mcp/work-order-tools.ts"),
+    );
+  });
+});

@@ -51,6 +51,10 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
     "Customer link token; rechecks the maker's rights (share-link/public.ts)",
   ],
   ["/api/public-supplier/*", "Supplier link token"],
+  [
+    "POST /api/csp-report",
+    "Signed-out browser reports: size-capped, rate-limited, logged as fixed fields",
+  ],
   ["/api/public-form/*", "Public form token"],
   ["/api/public-page/*", "Public page token"],
   ["/api/public-project/*", "Published project only"],
@@ -338,7 +342,26 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
     "Socket routes check the session and project access themselves (ws/index.ts)",
   ],
 
+  [
+    "POST /api/signatures/passkey/challenge",
+    "requireUserSession; a challenge for the caller's own passkeys",
+  ],
+
+  // --- App lists: the list decides the right (list-view/lists.ts) -----------
+  [
+    "/api/list-view/*",
+    "workspaceAccess + assertList: the list's read right for views, its update right for a bulk change",
+  ],
+
   // --- App records: the record type decides the right (app-record/access.ts) -
+  [
+    "GET /api/printing/workspace/:workspaceId/items/:itemId/gtins",
+    "assertRecordAccess: the item's read right",
+  ],
+  [
+    "PUT /api/printing/workspace/:workspaceId/items/:itemId/gtins",
+    "assertRecordAccess: the item's update right",
+  ],
   [
     "GET /api/signatures/workspace/:workspaceId/records/:recordType/:recordId",
     "assertRecordAccess: the record type's read permission, app on, project visible",
