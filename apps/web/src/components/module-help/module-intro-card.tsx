@@ -1,3 +1,4 @@
+import { APP_DEFINITIONS } from "@margaya/apps";
 import { BookOpen, Check, ChevronRight, Database, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,9 +17,11 @@ import {
   useRemoveModuleSampleData,
 } from "@/hooks/mutations/module-help/use-module-sample-data";
 import { useModuleSetup } from "@/hooks/queries/module-help/use-module-setup";
+import { useMyWorkspacePermissions } from "@/hooks/queries/workspace/use-my-workspace-permissions";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
+import { holdsPermission } from "@/lib/workspace-apps";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import { GlossaryDialog } from "./glossary-dialog";
 import { type IntroModule, introContent } from "./module-intro-content";
@@ -55,7 +58,15 @@ export function ModuleIntroCard({
   const dismiss = useUserPreferencesStore((state) => state.dismissModuleIntro);
   const { canManageWorkspace, isCheckingPermissions } =
     useWorkspacePermission();
-  const setup = useModuleSetup(workspaceId, module, !dismissed);
+  // The checklist needs the module's own read permission (quality_issue:read
+  // for Quality). Someone who opens the module for another tab only, such as
+  // a technician on Gauges, would get a 403 for it.
+  const { data: mine } = useMyWorkspacePermissions();
+  const mayReadSetup = holdsPermission(
+    mine?.permissions,
+    APP_DEFINITIONS[module].readPermission,
+  );
+  const setup = useModuleSetup(workspaceId, module, !dismissed && mayReadSetup);
   const load = useLoadModuleSampleData(workspaceId, module);
   const remove = useRemoveModuleSampleData(workspaceId, module);
   const [glossaryOpen, setGlossaryOpen] = useState(false);

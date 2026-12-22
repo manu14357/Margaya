@@ -256,7 +256,9 @@ export function TimerButton({
 /** The time on the job's task: time logged later and each entry; the timer is in the header. */
 export function JobTimeSection({ workspaceId, job }: SectionProps) {
   const { t, i18n } = useTranslation();
-  const entries = useGetTimeEntriesByTaskId(job.task.id);
+  const entries = useGetTimeEntriesByTaskId(job.task.id, {
+    enabled: job.time.enabled,
+  });
   const { canUpdateTasks } = useWorkspacePermission();
   const [logging, setLogging] = useState(false);
   const rows = entries.data ?? [];
@@ -285,7 +287,7 @@ export function JobTimeSection({ workspaceId, job }: SectionProps) {
         )
       }
     >
-      {!job.time.enabled && rows.length === 0 ? (
+      {!job.time.enabled ? (
         <SectionEmpty>{t("service:jobs.time.off")}</SectionEmpty>
       ) : entries.isPending ? (
         <Skeleton className="h-12 w-full" />

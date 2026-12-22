@@ -9,6 +9,8 @@ import { ModuleIntroCard } from "./module-intro-card";
 const m = vi.hoisted(() => ({
   canManage: false,
   setup: undefined as unknown,
+  permissions: { quality_issue: ["read"] } as Record<string, string[]>,
+  setupEnabled: [] as boolean[],
   load: vi.fn(),
   remove: vi.fn(),
 }));
@@ -28,7 +30,13 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   }),
 }));
 vi.mock("@/hooks/queries/module-help/use-module-setup", () => ({
-  useModuleSetup: () => ({ data: m.setup }),
+  useModuleSetup: (_workspaceId: string, _module: string, enabled: boolean) => {
+    m.setupEnabled.push(enabled);
+    return { data: enabled ? m.setup : undefined };
+  },
+}));
+vi.mock("@/hooks/queries/workspace/use-my-workspace-permissions", () => ({
+  useMyWorkspacePermissions: () => ({ data: { permissions: m.permissions } }),
 }));
 vi.mock("@/hooks/mutations/module-help/use-module-sample-data", () => ({
   useLoadModuleSampleData: () => ({ mutate: m.load, isPending: false }),
@@ -54,6 +62,8 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
   m.canManage = false;
+  m.permissions = { quality_issue: ["read"] };
+  m.setupEnabled = [];
   useUserPreferencesStore.setState({ ...DEFAULT_USER_PREFERENCES });
   setup([
     ["issueType", true],
@@ -63,6 +73,17 @@ beforeEach(() => {
 });
 
 describe("ModuleIntroCard", () => {
+  // A technician opens Quality for its Gauges tab only: the checklist route
+  // needs quality_issue:read, so asking for it would only answer 403.
+  it("does not ask for the checklist without the module's read permission", () => {
+    m.permissions = { gauge: ["read", "calibrate"] };
+    const { container } = render(
+      <ModuleIntroCard module="quality" workspaceId="w1" />,
+    );
+    expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
+    expect(container.innerHTML).toBe("");
+  });
+
   it("shows the checklist with progress, and opens a step's tab", () => {
     const onOpenTab = vi.fn();
     render(

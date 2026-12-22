@@ -48,6 +48,8 @@ import { Switch } from "@/components/ui/switch";
 import { CustomizeModulesSection } from "@/components/workspace-apps/customize-modules-section";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useNavigableModules } from "@/hooks/use-navigable-modules";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { GUEST_DESTINATIONS } from "@/lib/guest-access";
 import { APP_GROUP_LABEL_KEYS, groupRailDestinations } from "@/lib/rail-groups";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import {
@@ -274,10 +276,24 @@ export function CustomizeSidebarDialog() {
   const navigableModules = useNavigableModules(workspace?.id);
   // Floor devices have no sidebar of their own to customize.
   const onDevice = useSharedDeviceMode();
-  // A module that is off (or that I can't open) keeps its saved place.
-  const shownRail = layout.railOrder.filter(
-    (id) => !isModuleDestination(id) || navigableModules.has(id),
-  );
+  const {
+    canReadAnalytics,
+    canReadWhiteboards,
+    isCheckingPermissions,
+    isGuest,
+  } = useWorkspacePermission();
+  // Only what the rail could show me, by the same rights (app-rail.tsx): a
+  // module that is off or that I can't open, Analytics or Whiteboards without
+  // their read right, keep their saved place but are not offered.
+  const mayShow = (id: RailItem) => {
+    if (isGuest) return (GUEST_DESTINATIONS as readonly string[]).includes(id);
+    if (isModuleDestination(id)) return navigableModules.has(id);
+    if (id === "analytics") return !isCheckingPermissions && canReadAnalytics();
+    if (id === "whiteboards")
+      return !isCheckingPermissions && canReadWhiteboards();
+    return true;
+  };
+  const shownRail = layout.railOrder.filter(mayShow);
   const setRailShown = (id: RailItem, shown: boolean) =>
     save({
       railHidden: shown
