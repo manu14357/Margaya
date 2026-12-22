@@ -41,6 +41,11 @@ import type {
 } from "../entity-reference/types";
 import type { EstimateType } from "../estimate/types";
 import type { FeedbackFeature, FeedbackPageType } from "../feedback/constants";
+import type {
+  GeometryFailure,
+  GeometryStatus,
+  GeometrySummary,
+} from "../geometry/types";
 import type { GitHubImportState } from "../github-integration/import-state";
 import type {
   ImportReport,
@@ -5240,6 +5245,8 @@ export const workspaceAiSettingTable = pgTable(
     allowedProviders: jsonb("allowed_providers").$type<string[]>(),
     allowedModels: jsonb("allowed_models").$type<string[]>(),
     dataRoutes: jsonb("data_routes").$type<AiDataRoutes>(),
+    // Apps AI is switched off for (ai/apps.ts); null or [] means none.
+    disabledApps: jsonb("disabled_apps").$type<string[]>(),
     runRetentionDays: integer("run_retention_days"),
     promptRetentionDays: integer("prompt_retention_days"),
     conversationRetentionDays: integer("conversation_retention_days"),
@@ -5296,6 +5303,8 @@ export const aiUsageTable = pgTable(
     agentId: text("agent_id"),
     runId: text("run_id"),
     feature: text("feature").notNull(),
+    // The app the call worked for; null outside the apps (ai/apps.ts).
+    app: text("app"),
     provider: text("provider").notNull(),
     model: text("model").notNull(),
     tier: text("tier").notNull(),
@@ -5350,6 +5359,8 @@ export const aiTranslationTable = pgTable(
       onDelete: "cascade",
       onUpdate: "cascade",
     }),
+    // The text is the JSON of the translated steps (ai-plant/translation.ts).
+    workInstructionVersionId: text("work_instruction_version_id"),
     targetLocale: text("target_locale").notNull(),
     contentHash: text("content_hash").notNull(),
     // ISO 639-1 code the model detected; null when it could not tell.
@@ -5362,7 +5373,18 @@ export const aiTranslationTable = pgTable(
   (table) => [
     check(
       "ai_translation_one_source_check",
-      sql`num_nonnulls(${table.commentId}, ${table.taskId}, ${table.pageId}) = 1`,
+      sql`num_nonnulls(${table.commentId}, ${table.taskId}, ${table.pageId}, ${table.workInstructionVersionId}) = 1`,
+    ),
+    foreignKey({
+      name: "ai_translation_instruction_version_fk",
+      columns: [table.workInstructionVersionId],
+      foreignColumns: [workInstructionVersionTable.id],
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
+    unique("ai_translation_instruction_version_locale_unique").on(
+      table.workInstructionVersionId,
+      table.targetLocale,
     ),
     unique("ai_translation_comment_locale_unique").on(
       table.commentId,
@@ -7842,6 +7864,16 @@ export const qualityIssueLineTable = pgTable(
     }),
     decidedAt: timestamp("decided_at", { mode: "date", withTimezone: true }),
     note: text("note"),
+    // Rework and repair keep the lot on hold until a person says the work
+    // is done; a new disposition clears it.
+    reworkDoneAt: timestamp("rework_done_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    reworkDoneBy: text("rework_done_by").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",
@@ -7856,6 +7888,7 @@ export const qualityIssueLineTable = pgTable(
   },
   (table) => [
     index("quality_issue_line_issueId_idx").on(table.issueId, table.createdAt),
+    index("quality_issue_line_reworkDoneBy_idx").on(table.reworkDoneBy),
     index("quality_issue_line_workspaceId_idx").on(table.workspaceId),
     index("quality_issue_line_decidedBy_idx").on(table.decidedBy),
     index("quality_issue_line_itemId_idx").on(table.itemId),
@@ -9631,6 +9664,8 @@ export const itemTable = pgTable(
       () => recordAttachmentTable.id,
       { onDelete: "set null", onUpdate: "cascade" },
     ),
+    // Of one unit of the item, in kilograms.
+    weightKg: numeric("weight_kg", { precision: 16, scale: 6 }),
     externalRef: text("external_ref"),
     externalUrl: text("external_url"),
     // Free key/value text properties; never costs.
@@ -13331,6 +13366,33 @@ export type WorkInstructionMedia = {
   caption?: string;
 };
 
+/**
+ * A step seen on the 3D model: which parts it is about, what stays
+ * see-through or hidden, from where it is seen, and how its parts come in.
+ * Part ids are those of the model's parts tree; lengths are millimetres
+ * along the file's own axes.
+ */
+export type WorkInstructionStepModel = {
+  /** A 3D file of the instruction. */
+  fileId: string;
+  /** A picture of this view, for where 3D can't be drawn. */
+  stillFileId: string | null;
+  /** The parts of this step, drawn marked. */
+  shown: string[];
+  ghosted: string[];
+  hidden: string[];
+  camera: {
+    position: [number, number, number];
+    target: [number, number, number];
+  } | null;
+  /** The parts start this far along `direction` and move into place. */
+  move: {
+    partIds: string[];
+    direction: [number, number, number];
+    distanceMm: number;
+  } | null;
+};
+
 export const workInstructionStepTable = pgTable(
   "work_instruction_step",
   {
@@ -13356,6 +13418,8 @@ export const workInstructionStepTable = pgTable(
     max: p3Quantity("max"),
     unit: text("unit"),
     options: jsonb("options").$type<string[]>().notNull().default([]),
+    // Null: the step has no 3D view.
+    model: jsonb("model").$type<WorkInstructionStepModel>(),
     createdAt: p3CreatedAt(),
     updatedAt: p3UpdatedAt(),
   },
@@ -18002,9 +18066,17 @@ export const inspectionPlanCharacteristicTable = pgTable(
     // A failed critical characteristic rejects the lot whatever the sample.
     critical: boolean("critical").notNull().default(false),
     reactionPlan: text("reaction_plan"),
+    // The balloon it came from: its number, and the drawing revision whose
+    // balloon carries the same key.
+    balloonNumber: integer("balloon_number"),
+    drawingId: text("drawing_id").references(
+      (): AnyPgColumn => drawingTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     createdAt: p3CreatedAt(),
   },
   (table) => [
+    index("inspection_plan_characteristic_drawingId_idx").on(table.drawingId),
     uniqueIndex("inspection_plan_characteristic_plan_key_unique").on(
       table.planId,
       table.key,
@@ -20601,6 +20673,9 @@ export const trainingCourseTable = pgTable(
     }),
     skillValidDays: integer("skill_valid_days"),
     estimatedMinutes: integer("estimated_minutes"),
+    // A new revision of a controlled document the course reads asks the
+    // people who completed it to take it again.
+    retrainOnRevision: boolean("retrain_on_revision").notNull().default(true),
     ownerId: p3User("owner_id"),
     createdBy: p3User("created_by"),
     createdAt: p3CreatedAt(),
@@ -21699,3 +21774,368 @@ export const workspaceExtensionTable = pgTable(
     ),
   ],
 );
+
+// ---- w9-a: start ----
+// ---- w9-a: end ----
+
+// ---- w9-b: start ----
+// A supplier's or customer's document read into fields for a person to check
+// (ai-extract/). Private to the person who gave it. The file and the answer
+// go a while after the draft is made; the row stays, so the same file twice
+// is noticed.
+export const DOCUMENT_READING_KINDS = [
+  "supplier_bill",
+  "supplier_quote",
+  "customer_request",
+  "customer_order",
+  "certificate",
+  "packing_slip",
+] as const;
+export type DocumentReadingKind = (typeof DOCUMENT_READING_KINDS)[number];
+export const DOCUMENT_READING_STATUSES = [
+  "uploaded",
+  "read",
+  "drafting",
+  "done",
+] as const;
+export type DocumentReadingStatus = (typeof DOCUMENT_READING_STATUSES)[number];
+
+export const documentReadingTable = pgTable(
+  "document_reading",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    kind: text("kind").$type<DocumentReadingKind>().notNull(),
+    status: text("status")
+      .$type<DocumentReadingStatus>()
+      .notNull()
+      .default("uploaded"),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    sha256: text("sha256").notNull(),
+    objectKey: text("object_key"),
+    // The record's file it was read from, when it wasn't uploaded for this.
+    sourceFileId: text("source_file_id").references(
+      () => recordAttachmentTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    pageCount: integer("page_count"),
+    // Page sizes, for the review's picture. The type lives with the feature.
+    pages: jsonb("pages").$type<unknown>(),
+    answer: jsonb("answer").$type<unknown>(),
+    resultRecordType: text("result_record_type"),
+    resultRecordId: text("result_record_id"),
+    // Empty once the person is gone: nobody sees it, and the clean-up takes
+    // its file away.
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    index("document_reading_workspace_sha_idx").on(
+      table.workspaceId,
+      table.sha256,
+    ),
+    index("document_reading_creator_idx").on(
+      table.createdBy,
+      table.workspaceId,
+      table.updatedAt,
+    ),
+    index("document_reading_source_file_idx").on(table.sourceFileId),
+    index("document_reading_updated_idx").on(table.updatedAt),
+    check(
+      "document_reading_kind_check",
+      sql`${table.kind} in ('supplier_bill', 'supplier_quote', 'customer_request', 'customer_order', 'certificate', 'packing_slip')`,
+    ),
+    check(
+      "document_reading_status_check",
+      sql`${table.status} in ('uploaded', 'read', 'drafting', 'done')`,
+    ),
+  ],
+);
+// ---- w9-b: end ----
+
+// ---- w9-b2: start ----
+// Drawings to inspect by (drawing/): a sheet or a 3D model with numbered
+// balloons, each one characteristic to check. Revisions share a family and
+// keep the numbers that still match; only the newest is edited. The file is
+// one of the drawing's own record files, so inspectors open it with
+// inspection_plan:read whatever record it was copied from.
+export const DRAWING_UNITS = ["mm", "in"] as const;
+
+export type DrawingPage = { width: number; height: number };
+
+export const drawingTable = pgTable(
+  "drawing",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    // The first revision's id; every revision of the drawing carries it.
+    familyId: text("family_id").notNull(),
+    revision: integer("revision").notNull().default(1),
+    // The family's readable number (drawing sequence).
+    number: text("number").notNull(),
+    title: text("title").notNull(),
+    // The revision printed on the sheet ("B").
+    revisionLabel: text("revision_label"),
+    itemId: text("item_id").references(() => itemTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    fileId: text("file_id").references(() => recordAttachmentTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Page sizes as shown, for the balloons' proportions; empty for a model.
+    pages: jsonb("pages").$type<DrawingPage[]>().notNull().default([]),
+    // What a bare number on the sheet is measured in.
+    unit: text("unit")
+      .$type<(typeof DRAWING_UNITS)[number]>()
+      .notNull()
+      .default("mm"),
+    // ISO 2768-1 class for sizes without a tolerance: f, m, c or v.
+    toleranceClass: text("tolerance_class").$type<"f" | "m" | "c" | "v">(),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drawing_family_revision_unique").on(
+      table.familyId,
+      table.revision,
+    ),
+    index("drawing_workspace_number_idx").on(table.workspaceId, table.number),
+    index("drawing_itemId_idx").on(table.itemId),
+    index("drawing_fileId_idx").on(table.fileId),
+    index("drawing_createdBy_idx").on(table.createdBy),
+    check("drawing_unit_check", sql`${table.unit} in ('mm', 'in')`),
+    check(
+      "drawing_tolerance_class_check",
+      sql`${table.toleranceClass} is null or ${table.toleranceClass} in ('f', 'm', 'c', 'v')`,
+    ),
+  ],
+);
+
+export const DRAWING_FEATURES = [
+  "linear",
+  "diameter",
+  "radius",
+  "angle",
+  "chamfer",
+  "thread",
+  "roughness",
+  "geometric",
+  "note",
+  "other",
+] as const;
+export const DRAWING_BALLOON_STATES = ["proposed", "kept", "removed"] as const;
+export const DRAWING_BALLOON_SOURCES = ["hand", "text", "ai", "model"] as const;
+export const DRAWING_BALLOON_KINDS = ["number", "pass_fail"] as const;
+export const DRAWING_BALLOON_CHANGES = [
+  "added",
+  "changed",
+  "removed",
+  "check",
+] as const;
+
+/** A callout's box, as shares (0 to 1) of its page. */
+export type DrawingBox = {
+  page: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+/** What a changed balloon said before; `restored` once a person put it back. */
+export type DrawingBalloonPrevious = {
+  text: string;
+  feature: (typeof DRAWING_FEATURES)[number];
+  kind: (typeof DRAWING_BALLOON_KINDS)[number];
+  quantity: number;
+  nominal: number | null;
+  lowerLimit: number | null;
+  upperLimit: number | null;
+  unit: string | null;
+  restored?: boolean;
+};
+
+// One balloon. `key` stays the same across revisions and becomes the key of
+// the inspection characteristic made from it, so results line up. "proposed"
+// waits for a person; "removed" keeps the number from being given again.
+export const drawingBalloonTable = pgTable(
+  "drawing_balloon",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    drawingId: text("drawing_id")
+      .notNull()
+      .references(() => drawingTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    key: text("key").notNull(),
+    number: integer("number").notNull(),
+    state: text("state")
+      .$type<(typeof DRAWING_BALLOON_STATES)[number]>()
+      .notNull()
+      .default("kept"),
+    // Who found it: a person, the file's own text, a model of the AI, or the
+    // tolerances stored in a 3D model.
+    source: text("source")
+      .$type<(typeof DRAWING_BALLOON_SOURCES)[number]>()
+      .notNull()
+      .default("hand"),
+    // 0 to 1, for what nobody typed.
+    confidence: doublePrecision("confidence"),
+    // Page (from 1) and the balloon's middle as shares of it; all three
+    // empty for a characteristic without a place on a sheet.
+    page: integer("page"),
+    x: doublePrecision("x"),
+    y: doublePrecision("y"),
+    boxes: jsonb("boxes").$type<DrawingBox[]>().notNull().default([]),
+    // The callout as written ("Ø12 ±0.05"), and a name when one was given.
+    text: text("text").notNull().default(""),
+    name: text("name"),
+    feature: text("feature")
+      .$type<(typeof DRAWING_FEATURES)[number]>()
+      .notNull()
+      .default("linear"),
+    kind: text("kind")
+      .$type<(typeof DRAWING_BALLOON_KINDS)[number]>()
+      .notNull()
+      .default("number"),
+    quantity: integer("quantity").notNull().default(1),
+    nominal: doublePrecision("nominal"),
+    lowerLimit: doublePrecision("lower_limit"),
+    upperLimit: doublePrecision("upper_limit"),
+    unit: text("unit"),
+    note: text("note"),
+    // Against the revision before: added, changed, removed, or "check" when
+    // the new sheet could not be read and nothing was compared.
+    change: text("change").$type<(typeof DRAWING_BALLOON_CHANGES)[number]>(),
+    previous: jsonb("previous").$type<DrawingBalloonPrevious>(),
+    // The finder's own id of what it found, so finding again adds nothing.
+    sourceRef: text("source_ref"),
+    createdBy: p3User("created_by"),
+    createdAt: p3CreatedAt(),
+    updatedAt: p3UpdatedAt(),
+  },
+  (table) => [
+    uniqueIndex("drawing_balloon_drawing_key_unique").on(
+      table.drawingId,
+      table.key,
+    ),
+    index("drawing_balloon_drawing_number_idx").on(
+      table.drawingId,
+      table.number,
+    ),
+    index("drawing_balloon_workspaceId_idx").on(table.workspaceId),
+    index("drawing_balloon_createdBy_idx").on(table.createdBy),
+    check(
+      "drawing_balloon_state_check",
+      sql`${table.state} in ('proposed', 'kept', 'removed')`,
+    ),
+    check(
+      "drawing_balloon_source_check",
+      sql`${table.source} in ('hand', 'text', 'ai', 'model')`,
+    ),
+    check(
+      "drawing_balloon_kind_check",
+      sql`${table.kind} in ('number', 'pass_fail')`,
+    ),
+    check(
+      "drawing_balloon_change_check",
+      sql`${table.change} is null or ${table.change} in ('added', 'changed', 'removed', 'check')`,
+    ),
+    check(
+      "drawing_balloon_place_check",
+      sql`num_nonnulls(${table.page}, ${table.x}, ${table.y}) in (0, 3)`,
+    ),
+    check(
+      "drawing_balloon_limits_check",
+      sql`${table.lowerLimit} is null or ${table.upperLimit} is null or ${table.lowerLimit} <= ${table.upperLimit}`,
+    ),
+  ],
+);
+// ---- w9-b2: end ----
+
+// ---- w9-c: start ----
+// ---- w9-c: end ----
+
+// ---- w9-d: start ----
+// ---- w9-d: end ----
+
+// ---- w9-e: start ----
+// ---- w9-e: end ----
+
+// ---- w9-g2: start ----
+// What the geometry service made of a 3D or CAD file: a web model, a
+// picture, the parts tree and the dimensions written in the model. The row
+// is also its place in the queue (geometry/runner.ts). The source is a
+// record file or a task attachment; when it is deleted the row stays with
+// neither, so the stored files are removed before the row goes. Rows of two
+// revisions may share one folder. `summary` is GeometrySummary
+// (geometry/types.ts). Rebuildable from the file, so backups leave it out.
+export const geometryModelTable = pgTable(
+  "geometry_model",
+  {
+    id: p3Id(),
+    workspaceId: p3Workspace(),
+    fileId: text("file_id").references(() => recordAttachmentTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    assetId: text("asset_id").references(() => assetTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    status: text("status").$type<GeometryStatus>().notNull().default("queued"),
+    // A code, never server detail.
+    reason: text("reason").$type<GeometryFailure>(),
+    attempts: integer("attempts").notNull().default(0),
+    // The claim of the instance running it, held until `lockedUntil`.
+    runId: text("run_id"),
+    lockedUntil: p3Time("locked_until"),
+    // Not before this moment: a retry waits longer each time.
+    availableAt: p3Time("available_at").defaultNow().notNull(),
+    requestedAt: p3Time("requested_at").defaultNow().notNull(),
+    finishedAt: p3Time("finished_at"),
+    // The folder of the stored files; a size is null when there is no such
+    // file (geometry/files.ts).
+    folderKey: text("folder_key"),
+    webBytes: bigint("web_bytes", { mode: "number" }),
+    posterBytes: bigint("poster_bytes", { mode: "number" }),
+    treeBytes: bigint("tree_bytes", { mode: "number" }),
+    pmiBytes: bigint("pmi_bytes", { mode: "number" }),
+    summary: jsonb("summary").$type<GeometrySummary>(),
+  },
+  (table) => [
+    uniqueIndex("geometry_model_file_id_unique").on(table.fileId),
+    uniqueIndex("geometry_model_asset_id_unique").on(table.assetId),
+    index("geometry_model_workspace_idx").on(table.workspaceId),
+    index("geometry_model_folder_idx").on(table.folderKey),
+    index("geometry_model_queue_idx")
+      .on(table.availableAt)
+      .where(sql`${table.status} in ('queued', 'running')`),
+    index("geometry_model_orphan_idx")
+      .on(table.requestedAt)
+      .where(sql`${table.fileId} is null and ${table.assetId} is null`),
+    check(
+      "geometry_model_status_check",
+      sql`${table.status} in ('queued', 'running', 'ready', 'failed')`,
+    ),
+    check(
+      "geometry_model_source_check",
+      sql`num_nonnulls(${table.fileId}, ${table.assetId}) <= 1`,
+    ),
+  ],
+);
+// ---- w9-g2: end ----
+
+// ---- w9-g3: start ----
+// ---- w9-g3: end ----
+
+// ---- w9-h: start ----
+// ---- w9-h: end ----

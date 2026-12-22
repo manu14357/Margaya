@@ -3000,3 +3000,85 @@ export const workspaceExtensionTableRelations = relations(
     }),
   }),
 );
+
+// ---- w9-a: start ----
+// ---- w9-a: end ----
+
+// ---- w9-b: start ----
+import { documentReadingTable } from "./schema";
+
+export const documentReadingTableRelations = relations(
+  documentReadingTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [documentReadingTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    sourceFile: one(wave2HRecordAttachmentTable, {
+      fields: [documentReadingTable.sourceFileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+    creator: one(userTable, {
+      fields: [documentReadingTable.createdBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+// ---- w9-b: end ----
+
+// ---- w9-b2: start ----
+import {
+  drawingBalloonTable as w9B2DrawingBalloonTable,
+  drawingTable as w9B2DrawingTable,
+} from "./schema";
+
+export const drawingTableRelations = relations(
+  w9B2DrawingTable,
+  ({ many }) => ({ balloons: many(w9B2DrawingBalloonTable) }),
+);
+
+export const drawingBalloonTableRelations = relations(
+  w9B2DrawingBalloonTable,
+  ({ one }) => ({
+    drawing: one(w9B2DrawingTable, {
+      fields: [w9B2DrawingBalloonTable.drawingId],
+      references: [w9B2DrawingTable.id],
+    }),
+  }),
+);
+
+// ---- w9-b2: end ----
+
+// ---- w9-c: start ----
+// ---- w9-c: end ----
+
+// ---- w9-d: start ----
+// ---- w9-d: end ----
+
+// ---- w9-e: start ----
+// ---- w9-e: end ----
+
+// ---- w9-g2: start ----
+import { geometryModelTable } from "./schema";
+
+export const geometryModelTableRelations = relations(
+  geometryModelTable,
+  ({ one }) => ({
+    file: one(wave2HRecordAttachmentTable, {
+      fields: [geometryModelTable.fileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+    asset: one(assetTable, {
+      fields: [geometryModelTable.assetId],
+      references: [assetTable.id],
+    }),
+  }),
+);
+// ---- w9-g2: end ----
+
+// ---- w9-g3: start ----
+// ---- w9-g3: end ----
+
+// ---- w9-h: start ----
+// ---- w9-h: end ----
