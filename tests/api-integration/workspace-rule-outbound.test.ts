@@ -244,6 +244,10 @@ describe("trying a rule on a record", () => {
       return realFetch(input, init);
     });
     const issue = await s.openIssue();
+    // The NCR and its task each queue a delivery of their own, a moment later.
+    await vi.waitFor(async () =>
+      expect(await db.select().from(webhookDeliveryTable)).toHaveLength(2),
+    );
     sent.length = 0;
     const deliveriesBefore = await db.select().from(webhookDeliveryTable);
 
