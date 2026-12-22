@@ -232,6 +232,18 @@ function CommandPalette() {
     openerRef.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
   }, []);
+  // A command may have opened a dialog (Search, Create task) that already took
+  // the focus; pulling it back would leave that dialog's field dead to typing.
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  const returnFocus = useCallback(() => {
+    const active = document.activeElement;
+    const isTaken =
+      active !== null &&
+      active !== document.body &&
+      active !== openerRef.current &&
+      !popupRef.current?.contains(active);
+    return isTaken ? false : openerRef.current;
+  }, []);
   const openWith = useCallback(
     (nextQuery: string) => {
       rememberOpener();
@@ -283,11 +295,7 @@ function CommandPalette() {
   }, [createRequest, canCreateWorkspace, openCreateProject]);
 
   useRegisterShortcuts({
-    shortcuts: {
-      [shortcuts.help.key]: () => {
-        document.dispatchEvent(new KeyboardEvent("keydown", { key: "?" }));
-      },
-    },
+    // "?" is not here: KeyboardShortcutsHelp listens for it itself.
     modifierShortcuts: {
       [shortcuts.palette.prefix]: {
         [shortcuts.palette.open]: () => {
@@ -1191,7 +1199,8 @@ function CommandPalette() {
       >
         <CommandDialogPopup
           instant
-          finalFocus={skipFocusReturn ? false : openerRef}
+          ref={popupRef}
+          finalFocus={skipFocusReturn ? false : returnFocus}
         >
           <Command
             items={paletteGroups}

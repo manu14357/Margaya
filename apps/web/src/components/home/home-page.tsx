@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetHomePreferences from "@/hooks/queries/home/use-get-home-preferences";
+import usePlantSummary from "@/hooks/queries/home/use-plant-summary";
 import { useWorkspaceKind } from "@/hooks/use-workspace-kind";
 import DueTodaySection from "./due-today-section";
 import GetStarted from "./get-started";
@@ -32,6 +33,7 @@ import {
   normalizeHomeWidgets,
 } from "./home-widgets";
 import ManageWidgetsDialog from "./manage-widgets-dialog";
+import { hasPlantTiles } from "./plant-dashboard";
 import PlantHomeSection from "./plant-home-section";
 import PlantWidget from "./plant-widget";
 import RecentsWidget from "./recents-widget";
@@ -110,6 +112,17 @@ export default function HomePage({
     (widget) => widget.enabled && (widget.key !== "plant" || kind === "both"),
   );
 
+  // The Plant widget draws nothing until a plant app is on, so on its own
+  // it would leave Home blank instead of showing the empty state.
+  const onlyPlant = enabled.length === 1 && enabled[0]?.key === "plant";
+  const { data: plantSummary } = usePlantSummary({
+    workspaceId,
+    enabled: onlyPlant,
+  });
+  const isEmpty =
+    enabled.length === 0 ||
+    (onlyPlant && plantSummary !== undefined && !hasPlantTiles(plantSummary));
+
   const manageLabel = t("home:manageWidgets");
 
   // The sheet keeps its project while it animates closed.
@@ -159,7 +172,7 @@ export default function HomePage({
           <GetStarted workspaceId={workspaceId} />
           {isLoading ? (
             <WidgetsSkeleton />
-          ) : enabled.length === 0 ? (
+          ) : isEmpty ? (
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">

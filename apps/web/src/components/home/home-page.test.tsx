@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     isError?: boolean;
   },
   kind: "projects" as "projects" | "manufacturing" | "both",
+  plantSummary: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -56,6 +57,11 @@ vi.mock("./pinned-reports-widget", () => ({
 vi.mock("@/components/project-update/project-updates-widget", () => ({
   default: () => <section>widget:project-updates</section>,
 }));
+vi.mock("@/hooks/queries/home/use-plant-summary", () => ({
+  default: ({ enabled }: { enabled: boolean }) => ({
+    data: enabled ? mocks.plantSummary : undefined,
+  }),
+}));
 vi.mock("./plant-widget", () => ({
   default: () => <section>widget:plant</section>,
 }));
@@ -91,6 +97,7 @@ const widgetOrder = () =>
 beforeEach(() => {
   mocks.preferences = { isLoading: false };
   mocks.kind = "projects";
+  mocks.plantSummary = undefined;
 });
 
 afterEach(() => {
@@ -211,6 +218,32 @@ describe("HomePage", () => {
     });
     fireEvent.click(buttons[buttons.length - 1]);
     expect(screen.getByRole("dialog")).toHaveTextContent("manage dialog");
+  });
+
+  it("shows the empty state when only a Plant widget without tiles is left", () => {
+    mocks.kind = "both";
+    mocks.preferences = {
+      isLoading: false,
+      data: {
+        widgets: [
+          { key: "quick-links", enabled: false },
+          { key: "recents", enabled: false },
+          { key: "stickies", enabled: false },
+          { key: "risks", enabled: false },
+          { key: "plant", enabled: true },
+        ],
+      },
+    };
+    mocks.plantSummary = {};
+    const { unmount } = renderHome();
+    expect(screen.getByText("home:empty.title")).toBeInTheDocument();
+    unmount();
+
+    // With a plant app on, the widget is Home's content.
+    mocks.plantSummary = { openNcrs: { count: 0 } };
+    renderHome();
+    expect(screen.queryByText("home:empty.title")).toBeNull();
+    expect(widgetOrder()).toEqual(["widget:plant"]);
   });
 
   it("falls back to the default widgets when preferences fail to load", () => {

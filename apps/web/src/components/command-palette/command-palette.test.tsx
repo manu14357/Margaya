@@ -14,6 +14,7 @@ import { openCommandPalette } from "./palette-store";
 type Handlers = Record<string, Record<string, () => void>>;
 const m = vi.hoisted(() => ({
   navigate: vi.fn(),
+  singleShortcuts: {} as Record<string, () => void>,
   modifierShortcuts: {} as Handlers,
   sequentialShortcuts: {} as Handlers,
   openView: vi.fn(),
@@ -144,9 +145,11 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/use-keyboard-shortcuts", () => ({
   useRegisterShortcuts: (options: {
+    shortcuts?: Record<string, () => void>;
     modifierShortcuts?: Handlers;
     sequentialShortcuts?: Handlers;
   }) => {
+    m.singleShortcuts = options.shortcuts ?? {};
     m.modifierShortcuts = options.modifierShortcuts ?? {};
     m.sequentialShortcuts = options.sequentialShortcuts ?? {};
   },
@@ -236,7 +239,11 @@ vi.mock("@/hooks/queries/search/use-global-search", () => ({
     };
   },
 }));
-vi.mock("@/components/search-command-menu", () => ({ default: () => null }));
+vi.mock("@/components/search-command-menu", () => ({
+  default: ({ open }: { open: boolean }) =>
+    // biome-ignore lint/a11y/noAutofocus: as the real search field does
+    open ? <input aria-label="global search" autoFocus /> : null,
+}));
 vi.mock("@/components/shared/modals/create-task-modal", () => ({
   default: () => null,
 }));
@@ -538,6 +545,33 @@ describe("CommandPalette", () => {
     );
     await waitFor(() => expect(field).toHaveFocus());
     field.remove();
+  });
+
+  it("leaves the focus in a dialog a command opened", async () => {
+    const field = document.createElement("button");
+    document.body.append(field);
+    render(<CommandPalette />);
+    field.focus();
+    act(() => openCommandPalette());
+    fireEvent.click(
+      screen.getByRole("option", { name: /^navigation:commandPalette.search/ }),
+    );
+
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-slot='command-dialog-popup']"),
+      ).toBeNull(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.getByLabelText("global search")).toHaveFocus();
+    field.remove();
+  });
+
+  // Sending "?" on from a shortcut made the shortcut fire again, for ever: the
+  // shortcut list reopened as soon as it closed.
+  it("leaves ? to the shortcut list", () => {
+    render(<CommandPalette />);
+    expect(m.singleShortcuts).not.toHaveProperty(["?"]);
   });
 
   it("stays as it was with no task open", () => {
