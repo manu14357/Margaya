@@ -352,6 +352,8 @@ test(
         { key: "my-brief", enabled: false },
         { key: "pinned-reports", enabled: false },
         { key: "project-updates", enabled: false },
+        // Shown only where a manufacturing app is on.
+        { key: "plant", enabled: true },
       ],
     });
 
@@ -362,6 +364,7 @@ test(
       { key: "my-brief", enabled: true },
       { key: "pinned-reports", enabled: false },
       { key: "project-updates", enabled: true },
+      { key: "plant", enabled: false },
       { key: "risks", enabled: false },
     ];
     const saved = await expectJson<HomePreferences>(
@@ -389,13 +392,23 @@ test(
       ).updatedAt,
     ).toBeNull();
 
-    // Every widget exactly once.
-    await expectStatus(
+    // An older client that knows fewer widgets: those it leaves out keep
+    // their setting, after the ones it lists.
+    const partial = await expectJson<HomePreferences>(
       await admin.put("/api/home/preferences", {
-        data: { workspaceId, widgets: [{ key: "stickies", enabled: true }] },
+        data: { workspaceId, widgets: [{ key: "risks", enabled: true }] },
       }),
-      400,
     );
+    expect(partial.widgets[0]).toEqual({ key: "risks", enabled: true });
+    expect(
+      partial.widgets.slice(1).sort((a, b) => a.key.localeCompare(b.key)),
+    ).toEqual(
+      widgets
+        .filter((widget) => widget.key !== "risks")
+        .sort((a, b) => a.key.localeCompare(b.key)),
+    );
+
+    // A widget twice, or an unknown one.
     await expectStatus(
       await admin.put("/api/home/preferences", {
         data: {

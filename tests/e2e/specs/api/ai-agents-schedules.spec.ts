@@ -166,6 +166,7 @@ test(
       "specWriter",
       "deliveryRisk",
       "feedback",
+      "shiftHandover",
     ]);
     for (const template of templates) {
       expect(template.name).toBeTruthy();
@@ -607,6 +608,7 @@ test(
       "standup",
       "deliveryRisk",
       "feedback",
+      "shiftHandover",
     ]);
     const agents: Agent[] = [];
     try {

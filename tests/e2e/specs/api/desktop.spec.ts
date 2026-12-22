@@ -135,12 +135,14 @@ test(
       tag: string;
     }>(await bearer.get(`/api/notification/${created.id}/desktop`));
     expect(Object.keys(alert).sort()).toEqual([
+      "actions",
       "body",
       "held",
       "id",
       "sound",
       "soundName",
       "tag",
+      "taskId",
       "title",
       "url",
       "volume",

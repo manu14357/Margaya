@@ -36,7 +36,7 @@ test(
     const catalog = await expectJson<Catalog>(
       await world.as("viewer").get("/api/project-template"),
     );
-    expect(catalog.categories.length).toBe(17);
+    expect(catalog.categories.length).toBe(19);
     expect(catalog.templates.map((t) => t.id)).toContain("kanban");
     await expectJson(
       await world.as("viewer").get("/api/project-template/kanban"),
