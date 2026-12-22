@@ -13,6 +13,7 @@
  */
 
 import { DEMO_USERS, DEMO_WORKSPACE, signIn } from "../../press/seed-demo.mjs";
+import { shareLink, workProject } from "../lib.mjs";
 
 const CUSTOMERS = [
   {
@@ -209,12 +210,7 @@ async function ensureSales() {
   const ids =
     (await findSales(press, id)) ?? (await createSales(press, priya, id));
 
-  // A link's address is shown once: new ones every run, ending after a day.
-  const link = (body) =>
-    press.call("POST", `/workspace/${id}/share-links`, {
-      expiresInDays: 1,
-      ...body,
-    });
+  const link = (body) => shareLink(press, id, body);
   const quote = await link({
     recordType: "sales_quote",
     recordId: ids.quote,
@@ -335,7 +331,7 @@ async function createSales(press, priya, id) {
       code: "LDS",
       name: "Leeds plant",
     }));
-  const projects = await press.get("/project", { workspaceId: id });
+  const project = await workProject(press, id, "service");
 
   // ------------------------------------------------------------- customers
   const customers = [];
@@ -443,22 +439,23 @@ async function createSales(press, priya, id) {
 
   // -------------------------------------------------------------- pipeline
   await press.call("POST", `${sales}/pipeline/setup`, {});
-  for (const [title, customer, value, days] of [
-    ["Second packing line", harrow, "48000", 45],
-    ["Spare parts contract", lindqvist, "12500", 20],
-    ["Bakery conveyor", customers[3], "8600", 60],
+  for (const [title, customer, value, days, stage] of [
+    ["Second packing line", harrow, "48000", 45, "proposal"],
+    ["Spare parts contract", lindqvist, "12500", 20, "negotiation"],
+    ["Bakery conveyor", customers[3], "8600", 60, "lead"],
   ]) {
     await press.call("POST", `${sales}/pipeline`, {
       title,
       customerId: customer.id,
       value,
+      stage,
       currency: "USD",
       expectedCloseOn: inDays(days),
       idempotencyKey: `docs-shots-deal-${title.replaceAll(" ", "-")}`,
     });
   }
   await press.call("PATCH", `${sales}/settings`, {
-    workProjectId: projects[0].id,
+    workProjectId: project.id,
   });
 
   // ----------------------------------------------------------------- stock
@@ -623,7 +620,7 @@ async function createSales(press, priya, id) {
 
   // --------------------------------------------------------------- service
   await press.call("PATCH", `${service}/settings`, {
-    jobProjectId: projects[0].id,
+    jobProjectId: project.id,
     defaultBillRate: "85",
   });
   const unit = (customer, part, serialNumber, days) =>
@@ -640,7 +637,7 @@ async function createSales(press, priya, id) {
 
   const job = (fields) =>
     go(`${service}/jobs`, {
-      projectId: projects[0].id,
+      projectId: project.id,
       customerId: harrow.id,
       ...fields,
     });
@@ -757,7 +754,7 @@ async function createSales(press, priya, id) {
   );
   await go(`${service}/returns/${rma.id}/receive`, {
     siteId: site.id,
-    jobProjectId: projects[0].id,
+    jobProjectId: project.id,
     lines: returnLines.map((line, index) => ({
       lineId: line.id,
       quantity: line.quantity,

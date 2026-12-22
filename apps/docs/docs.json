@@ -973,7 +973,11 @@
 							"api-reference/endpoints/workspace-automation/listWorkspaceRuleRuns",
 							"api-reference/endpoints/workspace-automation/retryWorkspaceRuleRun",
 							"api-reference/endpoints/workspace-automation/listAutomationTemplates",
-							"api-reference/endpoints/workspace-automation/switchOnAutomationTemplate"
+							"api-reference/endpoints/workspace-automation/switchOnAutomationTemplate",
+							"api-reference/endpoints/workspace-automation/testWorkspaceRule",
+							"api-reference/endpoints/workspace-automation/listWorkspaceRuleDestinations",
+							"api-reference/endpoints/workspace-automation/listWorkspaceRuleVersions",
+							"api-reference/endpoints/workspace-automation/restoreWorkspaceRuleVersion"
 						]
 					},
 					{
@@ -1131,7 +1135,8 @@
 							"api-reference/endpoints/apps/updateWorkspaceExtension",
 							"api-reference/endpoints/apps/deleteWorkspaceExtension",
 							"api-reference/endpoints/apps/rotateWorkspaceExtensionSecret",
-							"api-reference/endpoints/apps/launchWorkspaceExtension"
+							"api-reference/endpoints/apps/launchWorkspaceExtension",
+							"api-reference/endpoints/apps/planImplementationStep"
 						]
 					},
 					{
@@ -1243,6 +1248,7 @@
 							"api-reference/endpoints/items/getItemSupersession",
 							"api-reference/endpoints/items/setItemSupersession",
 							"api-reference/endpoints/items/clearItemSupersession",
+							"api-reference/endpoints/items/renumberItem",
 							"api-reference/endpoints/items/listItemCategories",
 							"api-reference/endpoints/items/createItemCategory",
 							"api-reference/endpoints/items/updateItemCategory",
@@ -1330,6 +1336,9 @@
 							"api-reference/endpoints/quality/listQualityIssueTypes",
 							"api-reference/endpoints/quality/createQualityIssueType",
 							"api-reference/endpoints/quality/updateQualityIssueType",
+							"api-reference/endpoints/quality/listGaugeTypes",
+							"api-reference/endpoints/quality/createGaugeType",
+							"api-reference/endpoints/quality/updateGaugeType",
 							"api-reference/endpoints/quality/listQualityIssues",
 							"api-reference/endpoints/quality/createQualityIssue",
 							"api-reference/endpoints/quality/createQualityIssueFromInspection",
@@ -1363,6 +1372,11 @@
 							"api-reference/endpoints/quality/removeGauge",
 							"api-reference/endpoints/quality/listCalibrations",
 							"api-reference/endpoints/quality/recordCalibration",
+							"api-reference/endpoints/quality/listGaugeStudies",
+							"api-reference/endpoints/quality/getGaugeStudy",
+							"api-reference/endpoints/quality/createGaugeStudy",
+							"api-reference/endpoints/quality/updateGaugeStudy",
+							"api-reference/endpoints/quality/deleteGaugeStudy",
 							"api-reference/endpoints/quality/listInspectionPlans",
 							"api-reference/endpoints/quality/createInspectionPlan",
 							"api-reference/endpoints/quality/getItemControlPlan",
@@ -1383,6 +1397,7 @@
 							"api-reference/endpoints/quality/openInspectionLotIssue",
 							"api-reference/endpoints/quality/listControlledDocuments",
 							"api-reference/endpoints/quality/createControlledDocument",
+							"api-reference/endpoints/quality/copyControlledDocument",
 							"api-reference/endpoints/quality/listControlledDocumentsInForce",
 							"api-reference/endpoints/quality/getControlledDocument",
 							"api-reference/endpoints/quality/updateControlledDocument",
@@ -1445,7 +1460,14 @@
 							"api-reference/endpoints/quality/updateDrawingBalloon",
 							"api-reference/endpoints/quality/addDrawingToInspectionPlan",
 							"api-reference/endpoints/quality/undoAddDrawingToInspectionPlan",
-							"api-reference/endpoints/quality/exportDrawingCharacteristics"
+							"api-reference/endpoints/quality/exportDrawingCharacteristics",
+							"api-reference/endpoints/quality/labelInspectionSample",
+							"api-reference/endpoints/quality/reviewControlledDocument",
+							"api-reference/endpoints/quality/splitQualityIssueLine",
+							"api-reference/endpoints/quality/listQualityIssueRecordLinks",
+							"api-reference/endpoints/quality/startQualityIssueChangeRequest",
+							"api-reference/endpoints/quality/carryOutQualityIssueLine",
+							"api-reference/endpoints/quality/listWorkspaceCalibrations"
 						]
 					},
 					{
@@ -1564,7 +1586,18 @@
 							"api-reference/endpoints/inventory/listStorageRules",
 							"api-reference/endpoints/inventory/createStorageRule",
 							"api-reference/endpoints/inventory/updateStorageRule",
-							"api-reference/endpoints/inventory/deleteStorageRule"
+							"api-reference/endpoints/inventory/deleteStorageRule",
+							"api-reference/endpoints/inventory/listPickingLists",
+							"api-reference/endpoints/inventory/createPickingList",
+							"api-reference/endpoints/inventory/assignPickingList",
+							"api-reference/endpoints/inventory/getPickingList",
+							"api-reference/endpoints/inventory/setPickingListLine",
+							"api-reference/endpoints/inventory/listStockSupply",
+							"api-reference/endpoints/inventory/getItemStockSupply",
+							"api-reference/endpoints/inventory/listStorageTypes",
+							"api-reference/endpoints/inventory/createStorageType",
+							"api-reference/endpoints/inventory/renameStorageType",
+							"api-reference/endpoints/inventory/deleteStorageType"
 						]
 					},
 					{
@@ -1685,7 +1718,8 @@
 							"api-reference/endpoints/purchasing/matchSupplierBill",
 							"api-reference/endpoints/purchasing/approveSupplierBill",
 							"api-reference/endpoints/purchasing/markSupplierBillPaid",
-							"api-reference/endpoints/purchasing/voidSupplierBill"
+							"api-reference/endpoints/purchasing/voidSupplierBill",
+							"api-reference/endpoints/purchasing/getSupplierPerformance"
 						]
 					},
 					{
@@ -1781,6 +1815,31 @@
 						]
 					},
 					{
+						"group": "Notification groups",
+						"pages": [
+							"api-reference/endpoints/notification-groups/listNotifyGroups",
+							"api-reference/endpoints/notification-groups/setNotifyGroups"
+						]
+					},
+					{
+						"group": "Import",
+						"pages": [
+							"api-reference/endpoints/import/importOpenSalesOrders",
+							"api-reference/endpoints/import/importOpenPurchaseOrders",
+							"api-reference/endpoints/import/importOpenWorkOrders"
+						]
+					},
+					{
+						"group": "List views",
+						"pages": [
+							"api-reference/endpoints/list-views/listListViews",
+							"api-reference/endpoints/list-views/createListView",
+							"api-reference/endpoints/list-views/updateListView",
+							"api-reference/endpoints/list-views/deleteListView",
+							"api-reference/endpoints/list-views/bulkUpdateListRows"
+						]
+					},
+					{
 						"group": "3D models",
 						"pages": [
 							"api-reference/endpoints/3d-models/getGeometryModel",
@@ -1852,7 +1911,10 @@
 							"api-reference/endpoints/maintenance-tools/updateTool",
 							"api-reference/endpoints/maintenance-tools/deleteTool",
 							"api-reference/endpoints/maintenance-tools/checkOutTool",
-							"api-reference/endpoints/maintenance-tools/checkInTool"
+							"api-reference/endpoints/maintenance-tools/checkInTool",
+							"api-reference/endpoints/maintenance-tools/recordToolUses",
+							"api-reference/endpoints/maintenance-tools/resetToolLife",
+							"api-reference/endpoints/maintenance-tools/overrideToolLife"
 						]
 					},
 					{
@@ -1894,7 +1956,8 @@
 							"api-reference/endpoints/supplier-returns/setSupplierReturnLines",
 							"api-reference/endpoints/supplier-returns/shipSupplierReturn",
 							"api-reference/endpoints/supplier-returns/cancelSupplierReturn",
-							"api-reference/endpoints/supplier-returns/reopenSupplierReturn"
+							"api-reference/endpoints/supplier-returns/reopenSupplierReturn",
+							"api-reference/endpoints/supplier-returns/orderSupplierReturnReplacement"
 						]
 					},
 					{
@@ -2107,7 +2170,8 @@
 							"api-reference/endpoints/signatures/getMySignatureImage",
 							"api-reference/endpoints/signatures/putMySignatureImage",
 							"api-reference/endpoints/signatures/deleteMySignatureImage",
-							"api-reference/endpoints/signatures/getMySignatureImageFile"
+							"api-reference/endpoints/signatures/getMySignatureImageFile",
+							"api-reference/endpoints/signatures/createSignaturePasskeyChallenge"
 						]
 					},
 					{
@@ -2125,6 +2189,7 @@
 							"api-reference/endpoints/production/getWorkOrderMadeParts",
 							"api-reference/endpoints/production/duplicateWorkOrder",
 							"api-reference/endpoints/production/copyWorkOrderMethod",
+							"api-reference/endpoints/production/saveWorkOrderMethod",
 							"api-reference/endpoints/production/releaseWorkOrder",
 							"api-reference/endpoints/production/pauseWorkOrder",
 							"api-reference/endpoints/production/resumeWorkOrder",
@@ -2163,7 +2228,8 @@
 							"api-reference/endpoints/production/scrapParts",
 							"api-reference/endpoints/production/reversePartScrap",
 							"api-reference/endpoints/production/convertUnit",
-							"api-reference/endpoints/production/getOperationTimeAnalysis"
+							"api-reference/endpoints/production/getOperationTimeAnalysis",
+							"api-reference/endpoints/production/listOperationModels"
 						]
 					},
 					{
@@ -2278,7 +2344,9 @@
 							"api-reference/endpoints/lots/getItemLotSettings",
 							"api-reference/endpoints/lots/updateItemLotSettings",
 							"api-reference/endpoints/lots/saveItemLotProperties",
-							"api-reference/endpoints/lots/listItemLots"
+							"api-reference/endpoints/lots/listItemLots",
+							"api-reference/endpoints/lots/listLotScraps",
+							"api-reference/endpoints/lots/undoLotScrap"
 						]
 					},
 					{
@@ -3330,7 +3398,8 @@
 						"pages": [
 							"api-reference/endpoints/instance/getInstanceStatus",
 							"api-reference/endpoints/instance/getReadiness",
-							"api-reference/endpoints/instance/getMetrics"
+							"api-reference/endpoints/instance/getMetrics",
+							"api-reference/endpoints/instance/reportCspViolation"
 						]
 					},
 					{

@@ -43,7 +43,7 @@ With [clocking in and out](/core/manufacturing/attendance-and-weeks#clock-in-and
 
 **My work** is for someone who moves between machines. It shows what is **Running now**, what is **Assigned to you** and what you **Worked on lately**.
 
-**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. When the work center's [machine sends signals](/core/manufacturing/maintenance#machines), its state shows too, such as **Running** or **Fault**. Use **Change work center** when the device moves.
+**Station** is for a device that stays at one machine. Answer **Where does this device stand?** once, and the device remembers it. You then see the queue of that work center: **Now**, **Next**, and what **Waits for earlier work**. A badge says when the machine is **Down** or **In maintenance**. When the work center's [machine sends signals](/core/manufacturing/maintenance#machines), its state shows too, such as **Running** or **Fault**. Use **Change work center** when the device moves. On your own phone or computer, when you haven't chosen a work center yet and the [staffing plan](/core/manufacturing/scheduling) puts you at one today, **Station** opens there and says **Today's staffing plan puts you here.** **My work** then offers **Your station today**, with its name. A shared device always keeps the work center it was given.
 
 Work centers come from [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes). Without that module, use **My work** and scanning.
 
@@ -60,6 +60,10 @@ Scan the code on a printed [traveler](/core/manufacturing/production#the-orders-
 Scanning only opens a page. It never starts a timer or changes anything.
 
 The label of a serial number opens the page of that one piece. It shows the next operation, the route with what is done, what was reported and which parts are in it.
+
+It also shows what the piece was built into, so you can open that unit next. Units of orders in projects you can't see stay out.
+
+Once a finished piece is in stock, people who can adjust stock see **Scrap this unit** and, for a serial number, **Convert to another item** on its page, at their own computer. Converting it also needs the right to change work orders. Neither shows on a shared device. A piece that is still being made is scrapped with **Scrap** at its operation.
 
 ## Work on an operation
 
@@ -97,7 +101,7 @@ The first start or report moves the order to **In progress**.
 ## Report pieces
 
 1. Select **Good**, **Scrap** or **Rework**.
-2. Enter how many on the number pad, or tap **All**. When the pieces have serial numbers, choose them or scan them.
+2. Enter how many on the number pad, or tap **All N**. When the pieces have serial numbers, choose them or scan them.
 3. For scrap, choose a reason or write a note. For rework, a reason is optional.
 4. Confirm with the big button. It repeats what you entered, so you can check it once more.
 
@@ -113,17 +117,24 @@ It isn't possible any more once the pieces are in stock. The receipt has to be t
 
 ## Steps, checks and material
 
-The tabs under the buttons hold what you need for the work. **Steps** and **Instruction** show only when the operation has them.
+The tabs under the buttons hold what you need for the work. **Steps**, **Instruction** and **3D model** show only when the operation has them.
 
 - **Steps**: what to record, such as a measured length, a photo or a pass or fail. A number outside its limits counts as failed. Required steps must be answered and passed before you can finish.
 - **Instruction**: the [work instruction](/core/manufacturing/work-instructions) for this operation.
 - **Material**: what the order needs here. [Scan a label or select **Issue**](/core/manufacturing/production#issue-material) to take it.
+- **3D model**: the part the order makes, to turn and zoom, from the item's model files (such as STL, GLB or STEP). With several models, choose one at the top.
 - **Reports**: what was reported so far, and by whom.
 - **Files**: drawings and photos of the operation, the order and the item.
 - **Notes**: messages for the next shift.
 - **Details**: the order, the planned time, your time, everyone's time and the machine's time.
 
+While you work on an operation, **Request material** asks the warehouse to bring material, and **Scrap parts** records material spoiled here. An operation a supplier does shows its **Outside work** card. See [Outside work, batches and material](/core/manufacturing/outside-work-and-batches).
+
 If the operation has an [inspection checklist](/core/functional/inspections), select **Start the inspection**. It opens on the order's task. It has to be signed off and passed before you can finish. This needs inspections turned on in the order's project, and a checklist that belongs to that project.
+
+If the operation opened a [quality inspection lot](/core/manufacturing/quality), its card shows how many samples to check. Select **Record readings** to fill in the measurement grid right there, and save. Each characteristic uses its own gauge. Someone in quality accepts or rejects the lot on its page (**Open the lot to decide**), and the operation finishes once the lot is decided. Recording readings needs **Create quality issues** and **View inspection plans**.
+
+When the operation runs in a [batch](/core/manufacturing/outside-work-and-batches#run-a-batch), its card says so. Select **Start the batch** to start every order of it at once, and **Report and finish the batch** to enter the good pieces of each order and finish them together. Planning and cancelling a batch stay on the **Batches** tab.
 
 ## Finish an operation
 
@@ -131,7 +142,7 @@ Select **Finish** when the pieces are done. Margaya stops the timers of the oper
 
 When something is missing, you see **Not quite done** with the list. Depending on what it is, you can:
 
-- Select **Report … good and finish**, when you only forgot to report the pieces.
+- Select **Report N good and finish**, when you only forgot to report the pieces.
 - Select **Finish short** and give a reason, when fewer pieces are enough and an admin [allowed it](/core/manufacturing/production#on-the-floor).
 - Select **Finish anyway** and give a reason. This needs **Edit work orders**. When a [work instruction](/core/manufacturing/work-instructions#finish-with-steps-open) still has required steps open, it also needs **Supervise work orders** (`work_order:supervise`).
 
@@ -168,6 +179,8 @@ On **My work**, **End my shift** stops all your running timers. It finishes noth
 
 With clocking in and out turned on, **End my shift** also [clocks you out](/core/manufacturing/attendance-and-weeks#clock-in-and-out) at that moment.
 
+On a shared floor device, **End my shift** also locks the device once the server has it, so the next person unlocks it with their own PIN.
+
 ## Without a connection
 
 If the connection drops while you are on an operation, keep working. Starting, pausing, saying why work stopped, reporting, finishing, answering steps and ending the shift are saved on the device. So are the answers, photos and finish of a [work instruction](/core/manufacturing/work-instructions#follow-an-instruction). Margaya sends them when you are back online, with the time you tapped the button.
@@ -201,3 +214,30 @@ Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time
 | Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 
 You see only the operations of orders whose project you can see.
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="When does an order's work reach the floor?">
+
+Only once the order is released. A draft, paused or held order can't be started.
+
+</Accordion>
+<Accordion title="Does scanning a traveler start your timer?">
+
+No. Scanning only opens the operation. Select **Start work** to start counting your time.
+
+</Accordion>
+<Accordion title="What happens to your running timer when you start another operation?">
+
+It stops. One person has one timer, so your time is never counted twice.
+
+</Accordion>
+<Accordion title="What does End my shift do?">
+
+It stops all your running timers and finishes nothing, so the next shift can carry on. On a shared device it also locks the device.
+
+</Accordion>
+</AccordionGroup>

@@ -124,6 +124,7 @@ const reportRoute = createRoute({
   operationId: "reportCspViolation",
   path: "/csp-report",
   tags: ["Instance"],
+  security: [],
   summary: "Receive Content-Security-Policy reports",
   description:
     "Where browsers send policy violation reports (report-uri as application/csp-report, or the Reporting API as application/reports+json). Signed out. Each report is logged as one line with the directive, the blocked resource's origin and the page's path, never a query string or code sample. Bodies over 16 KB are refused and each address may send 30 a minute; reports past that are dropped. Always answers 204 so a browser never retries.",

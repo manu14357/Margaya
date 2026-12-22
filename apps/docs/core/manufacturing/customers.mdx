@@ -7,7 +7,7 @@ Customers are shared by two modules. [Sales](/core/manufacturing/sales) quotes, 
 
 Customers need **Sales** or **Service** to be on. Both start on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When a [module](/core/manufacturing/apps) is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar** and chooses **Turn on for the workspace** under **Modules**. Sales also needs [Items](/core/manufacturing/items). With both off, customers stay as they are, but nobody can open them.
 
-<Screenshot src="customers/list" alt="The Customers tab of Sales with the search, the status and type filters, and customers with their numbers, types and statuses" caption="The Customers tab" />
+<Screenshot src="customers/list" alt="The Customers tab of Sales with the search, the status and type filters, the Views and Columns buttons, and customers with their numbers, types and statuses" caption="The Customers tab" />
 
 ## Add a customer
 
@@ -22,6 +22,7 @@ Each customer gets a number from the `CU-` sequence, such as `CU-00012` (see [Nu
 - **Days to pay** decides when an invoice is due. Left empty, the **Days to pay** in the Sales settings counts.
 - **Notes** are for your team only. Customers never see them.
 - **Number in another system** keeps the customer's number from another tool, for example your accounting.
+- **Shipping method**, **Delivery terms** and **Carrier** are how goods usually travel to the customer. New [sales orders](/core/manufacturing/sales#create-an-order) start with them, and each shipment starts with the order's.
 
 Changing a customer never changes a quote, an order or an invoice that was already sent. Those keep the details they were sent with.
 
@@ -42,7 +43,7 @@ On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Ta
 
 The page has the tabs **Overview**, **Documents**, **Part numbers**, **Files** and **History**.
 
-<Screenshot src="customers/customer" alt="A customer's page with its contacts, addresses and what it owes, and its type, owner, currency, payment terms and price list beside them" caption="A customer's page" />
+<Screenshot src="customers/customer" alt="A customer's page with its contacts, addresses and portal link, and its type, owner, currency, payment terms and price list beside them" caption="A customer's page" />
 
 - **Overview**: what the customer owes, its **Contacts** and **Addresses**, the notes and the [portal link](/core/manufacturing/sales#the-customer-portal).
 - **Documents**: quotes, orders, invoices, deals, service jobs, units and returns of this customer, newest first. You see the kinds your role may open.
@@ -72,7 +73,7 @@ Only pictures and PDFs can be shared, and only files you may open yourself. A fi
 
 ## Find and import customers
 
-Search by name or number, and filter by status and type. **Export CSV** saves the filtered list.
+Search by name or number, and filter by status and type. **Export CSV** saves the filtered list. Tick customers to set their status or owner at once, and save filters as views; see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
 **Import customers** reads a CSV file of up to 5,000 rows and 2 MB. Only the `name` column is needed. Export the list to get a file with every column.
 

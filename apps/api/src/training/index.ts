@@ -421,6 +421,7 @@ const myCourseRoute = createRoute({
   request: { params: assignmentParam },
   responses: {
     200: jsonResponse("The course", myCourseSchema),
+    403: denied("training:read in the key's scope"),
     404: errorResponse(ASSIGNMENT_NOT_FOUND),
   },
 });
@@ -437,6 +438,7 @@ const attemptRoute = createRoute({
   request: { params: assignmentParam, body: json(attemptBody) },
   responses: {
     200: jsonResponse("The result", attemptResultSchema),
+    403: denied("training:read in the key's scope"),
     404: errorResponse(ASSIGNMENT_NOT_FOUND),
     409: errorResponse("Already done, no tries left, or no quiz"),
   },
@@ -453,6 +455,7 @@ const markReadRoute = createRoute({
   request: { params: assignmentParam },
   responses: {
     200: jsonResponse("Done", markReadSchema),
+    403: denied("training:read in the key's scope"),
     404: errorResponse(ASSIGNMENT_NOT_FOUND),
     409: errorResponse("Already done, or the course has a quiz"),
   },

@@ -11,6 +11,7 @@
  */
 
 import { DEMO_USERS, DEMO_WORKSPACE, signIn } from "../../press/seed-demo.mjs";
+import { workProject } from "../lib.mjs";
 
 const demo = await ensureProduction();
 
@@ -144,9 +145,9 @@ async function ensureProduction() {
       code: "LDS",
       name: "Leeds plant",
     }));
-  const projects = await press.get("/project", { workspaceId: id });
+  const project = await workProject(press, id, "production");
   await press.call("PATCH", `/production/${id}/settings`, {
-    defaultProjectId: projects[0].id,
+    defaultProjectId: project.id,
     defaultSiteId: site.id,
     finishShort: "warn",
     startEarly: "warn",
@@ -491,6 +492,14 @@ async function ensureProduction() {
         ...(kind === "scrap" ? { reasonId: bubbles.id } : {}),
       });
     }
+  }
+  // Something may have paused it since the last run (the machine stopped, the
+  // person clocked out); the floor pictures show it running.
+  const now = (await orderFor("Job 4412", {})).operations.find(
+    (entry) => entry.id === coat.id,
+  );
+  if (now.status === "paused") {
+    await go(press, `${floor}/${coat.id}/start`, { kind: "labour" });
   }
   const waiting = await orderFor("Job 4415", {
     quantity: "30",

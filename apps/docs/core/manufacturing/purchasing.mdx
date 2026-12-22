@@ -16,7 +16,9 @@ It works with or without [Inventory](/core/manufacturing/inventory). With Invent
 3. Add an item the supplier sells, with its price.
 4. Create a purchase order, release it and send it.
 
-<Screenshot src="purchasing/orders" alt="The Orders tab of Purchasing with the search, the filters and orders in different statuses, one of them late" caption="The Orders tab" />
+<Screenshot src="purchasing/orders" alt="The Orders tab of Purchasing with the search, the filters, the Views and Columns buttons and orders in different statuses, one of them late" caption="The Orders tab" />
+
+The orders and suppliers lists can keep filters as named views and hide columns. Tick orders to set their buyer or needed-by day at once. See [Saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
 ## Suppliers
 
@@ -25,10 +27,24 @@ Select **New supplier** on the **Suppliers** tab. Only the name is needed. A nam
 A supplier's page has these tabs:
 
 - **Overview**: contacts and addresses. The main contact and the main address go on new orders.
+- **Purchases**: the latest orders, quotes, returns and bills with this supplier. **See all** opens the full list, filtered to the supplier. You see only the lists you may read: bills need **View bills**.
+- **Performance**: the supplier's scorecard over 3, 6 or 12 months (see below).
 - **Items and prices**: what the supplier sells.
 - **Files** and **History**.
 
 **Notes** on a supplier are for your team only. **Our account number** is printed on your orders.
+
+Set how goods usually come from the supplier: the **Shipping method**, such as road freight, the **Delivery terms** (standard codes such as `FCA` or `DDP`) and the **Carrier**. New orders start with them, and the printed order shows them.
+
+### Performance
+
+The **Performance** tab adds up the last 3, 6 or 12 months:
+
+- **Deliveries**: order lines received on time, and the share of the inspected quantity that was rejected. You need to see purchase orders.
+- **Quality**: lots accepted and rejected, NCRs, and corrective action requests answered on time, with the same score as the [supplier scorecard](/core/manufacturing/quality#supplier-scorecard). You need **View NCRs**, and Quality must be on.
+- **Price variance**: what approved bills charged against the price at receipt, in your company currency. A minus means the bills came in lower. It shows only if you have **View bills** and [see prices](#who-can-see-prices).
+
+With Quality on, people with **View risks** also see the supplier's open risks below the scorecard.
 
 ### Status and approval
 
@@ -107,7 +123,7 @@ A request that is waiting for [approval](/core/functional/approvals), was reject
 2. Choose the **Supplier** and, if you like, **Needed by**, **Ship to** and a **Project**. If you choose a project, only its people see the order.
 3. Select **Create order**, then **Add line** for each thing you buy: an **Item**, or **Something else** with your own description.
 
-Each line has a quantity, a price and an optional **Setup charge**, which is added once. The contact, address, currency and payment terms come from the supplier. You become the **Buyer**, who is told when the order is late or confirmed. Use **Edit details** to change any of this, or to add shipping and tax.
+Each line has a quantity, a price and an optional **Setup charge**, which is added once. The contact, address, currency, payment terms and shipping terms come from the supplier. You become the **Buyer**, who is told when the order is late or confirmed. Use **Edit details** to change any of this, or to add shipping and tax.
 
 To tax lines at different rates, choose a **Tax code** on each line. The codes come from the **Settings** tab and are shared with [Sales](/core/manufacturing/sales#tax-codes). Once a line has a code, the order's tax is worked out from the lines, and the totals and the PDF show it per code.
 
@@ -135,7 +151,7 @@ If an approval policy covers the order's total, the button is **Ask for approval
 
 ### Send it to the supplier
 
-**Send to supplier** emails the order as a PDF. Check the address, the language and the message, and select **Send**. Replies go to you. The email also holds a private link where the supplier sees and confirms the order, unless you turn that off.
+**Send to supplier** emails the order as a PDF. Check the address, the language and the message, add anyone who should get a copy under **Cc**, and select **Send**. Replies go to you. The email also holds a private link where the supplier sees and confirms the order, unless you turn that off.
 
 - If the server has no [email set up](/core/installation/instance-admin#email), use **Download PDF** and send the file yourself.
 - **Supplier links** makes a link without an email. It is shown once, so copy it then. You also see there whether a link was opened, and can **Turn off** a link.
@@ -167,11 +183,11 @@ The buyer, the project, the internal notes, the supplier's reference and the pro
 
 1. Select **Receive** and choose the **Site**. You need at least one under **Settings → Sites**.
 2. Enter the **Packing slip number** and what arrived on each line. **Everything** fills in all that is still to come.
-3. With Inventory on, pick a location per line, or leave **Usual location**.
+3. With Inventory on, pick a location per line, or leave **Usual location**. When one line goes to two places or comes in two batches, select **Split across locations or lots** and enter each part with its own location and lots.
 4. To keep the prices of these lines for the next order, tick **Save these prices to the supplier's price list**. It needs **Edit purchase orders** and **Edit suppliers**.
 5. Select **Receive**.
 
-Each delivery is listed on the **Receipts** tab. More than was ordered is refused, unless an admin allows a little extra in **Settings** under **Receiving**.
+Each delivery is listed on the **Receipts** tab. Once something has arrived, **Create bill** in the more menu starts a [bill](#supplier-bills) for this order, filled with what it received. It needs **Enter bills**. More than was ordered is refused, unless an admin allows a little extra in **Settings** under **Receiving**.
 
 To correct a mistake, void the receipt in [Inventory](/core/manufacturing/inventory); the quantities then come off the order again, and the item's average cost is worked out again as if that receipt had never arrived. With Inventory off, select **Take back** next to the receipt instead. Both need **Adjust stock** (`stock:adjust`).
 
@@ -196,6 +212,9 @@ A receipt line never gives back more than it received, counting every return tha
 
 **Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill.
 
+- **Set restocking fee** keeps what the supplier charges for taking the goods back, in the order's currency. You can set it before or after shipping. Only people who [see prices](#who-can-see-prices) see it.
+- **Order again** on a shipped return makes a draft purchase order for the same goods, at the prices of the order they came from, to the site they left. A return is ordered again only once; its page links to the new order. It needs **Create purchase orders**.
+
 ### Drop shipments
 
 A purchase order made with **Ship from supplier** on a [sales order](/core/manufacturing/sales) lists its lines under **Shipped to the customer**, each with its sales order. Those lines can't be received the usual way: select **Record drop shipment**, enter what the supplier delivered and, if you like, the **Delivery note**, **Carrier** and **Tracking number**. Margaya books this order's receipt and the sales order's shipment together, without stock moving; each stock document shows the other under **Booked with**. Voiding one voids both. Recording needs the rights to receive purchase orders and confirm sales orders.
@@ -217,6 +236,31 @@ How far a bill may differ before it is a mismatch is set under **Settings** → 
 Each line shows the price the goods were **Received at**, kept when the receipt was posted, and the **price variance**: what the received units are billed above or below that price. The price variance of approved bills is also in [Costing](/core/manufacturing/costing#purchase-price-variance).
 
 **Tie-out** beside the bill list shows, per order line and at the price received, the **Open receipts** (received and not billed) and the **Bills ahead** (billed and not received), with totals per currency. Matched and approved bills count.
+
+## Read a document with AI
+
+With AI on, **Read a document** turns a PDF or a picture into a draft you check first. Nothing is read until you pick a file, and nothing is made until you select the button at the end. The button is on these lists, for people who may create what it makes:
+
+| List | Document | What it makes |
+| --- | --- | --- |
+| Purchasing → **Bills** | A supplier's invoice | A bill draft |
+| Purchasing → **Quotes**, showing quotes | A supplier's quote | A supplier quote, on its request for quotes when you choose one |
+| Sales → **Quotes** | A customer's request for a quote | A quote draft, or new lines on a quote you choose |
+| Sales → **Orders** | A customer's purchase order | A sales order draft |
+| **Lots** | A supplier's material or test certificate | The certificate filed on the lots you choose |
+| Inventory → **Documents** | A supplier's packing slip | A receipt draft |
+
+A file already kept under **Files** on a supplier, purchase order, supplier quote, customer or sales quote has **Read with AI** in its menu: choose what kind of document it is and select **Read**.
+
+1. Select **Read a document** and choose the file: PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages and 200 lines are read.
+2. The page opens beside what was read. Click or tab into a field and its place on the page is outlined; on a phone the page stays above the fields. A field marked **Check**, **Unclear**, **Couldn't read** or **Not on the page** needs your eyes, and **Printed** shows the text as it was on the page when the value differs.
+3. The supplier or customer, the order and each line's item are matched by Margaya first: by tax number, email, name, order number and part numbers. AI only chooses among the records Margaya found, marked **Suggested**; **Matched** means Margaya found it itself. Change anything that is wrong.
+4. **Totals** adds up the lines again: quantity × unit price, less a discount, plus shipping on a quote and the tax on an invoice. A printed total or line amount that differs is marked, so a misread figure shows before the draft exists.
+5. Select the button at the end, such as **Create bill draft**. The draft is made by the same steps as the record's own form, with the same checks and warnings, and the file is kept under its **Files**.
+
+**Undo** on the finished document takes the draft back within 7 days, so you can check it again; after that only the link to the draft is kept. An invoice's bill is voided with the reason you give rather than deleted. A packing slip for a purchase order is kept on the order; you receive the goods on the order as usual.
+
+Your documents without a draft are listed under **Not finished yet** when you select **Read a document** again; each person has at most 50. They are deleted after 30 days, and a document is read again only when you ask. Only you see the documents you uploaded. People who can't see purchase prices see no prices in what was read, and can't read supplier quotes. What reaches the AI model is described in [AI privacy and data](/core/functional/ai-privacy-and-data).
 
 ## Late orders and the dashboard
 

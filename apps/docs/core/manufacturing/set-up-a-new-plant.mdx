@@ -9,14 +9,18 @@ This guide takes a plant from an empty workspace to daily use. The order matters
 Start small. Choose one product line, one site and the modules it needs. When that runs, add the next.
 </Tip>
 
-**Settings → Get started** keeps a [checklist](/core/functional/get-started-checklist) for your workspace. Use it next to this page.
+**Settings** → **Workspace** → **Get started** keeps a [checklist](/core/functional/get-started-checklist) for your workspace. Use it next to this page.
+
+<Screenshot src="setup/get-started" alt="Settings, Get started: 36 of 45 steps done at 80%, with the Workspace, Projects and tasks, Plant and Quality sections; done steps are ticked and struck through, and Review who can do what and Add an NCR type are still open" caption="The Get started checklist" />
 
 ## 1. Look around first
 
-1. Create a **Manufacturing** or **Both** [workspace](/core/functional/choose-a-workspace-type). The first run asks for your company, a site, a work center and a first item.
+1. Create a **Manufacturing** or **Both** [workspace](/core/functional/choose-a-workspace-type). For a **Manufacturing** workspace, the first run asks for your company, a site, a work center and a first item.
 2. Load the [sample plant](/core/manufacturing/module-help#a-sample-plant) and follow one order through it with [Make to order](/core/manufacturing/guides/make-to-order).
 3. Remove the sample plant again. Your own records stay.
 4. Read [How the modules work together](/core/manufacturing/how-modules-work-together).
+
+<Screenshot src="setup/onboarding-workspace-kind" alt="What is this workspace for? with the Projects, Manufacturing and Both cards, and Manufacturing selected" caption="Pick Manufacturing when you make the workspace" />
 
 ## 2. Decide what you use
 
@@ -37,7 +41,7 @@ Decide about **Lots** before you enter stock. An item's tracking and unit can't 
 
 **Who:** an admin.
 
-1. **Company details** in **Settings** → **Workspace** → **General**: the name, address and currency are printed on every document. Set the **currency** right the first time: it can't change once a cost is recorded.
+1. **Company details** in **Settings** → **Workspace** → **General**: the name, address and currency are printed on every document. If you use Costing, set its **Currency** (in the Costing settings) right the first time: it can't change once a cost is recorded.
 2. **Sites** and **Units** in **Settings**. Add conversions such as 1 box = 100 each.
 3. **Numbering** in **Settings** → **Workspace**: change the prefixes now if you want your own. If you move from another system, set the next number above your last one.
 4. **Projects** for the work: one for work orders per site or line, one for maintenance, one for quality, one for purchase requests. The project decides who sees the record, so think about [restricted projects](/core/functional/restricted-projects) for sensitive work.
@@ -45,6 +49,8 @@ Decide about **Lots** before you enter stock. An item's tracking and unit can't 
 ## 4. Bring in your data
 
 Most lists come in with a CSV file. Every import has a check first: it lists the problems by row and saves nothing until the file is right.
+
+<Screenshot src="setup/item-import-check" alt="The Import items from CSV dialog with five pasted rows and the check result: Checked 5 rows, New: 4, and Row 5, unit: SHEETS was not found" caption="The check finds one row to fix before anything is imported" />
 
 Import in this order. Each list needs the ones above it.
 
@@ -60,7 +66,10 @@ Import in this order. Each list needs the ones above it.
 | 8 | Skills | **People** → **Skills**, **Import** | Make the skills first |
 | 9 | Failure modes and gauges | **Maintenance** → **Failure modes**, **Quality** → **Gauges** | A gauge is an asset first |
 | 10 | Customers' units | **Service** → **Units** | Needs the customers |
+| 11 | Sale prices | **Sales** → **Prices**, open a price list, **Import CSV** | Columns `item`, `revision`, `min_quantity`, `price`, in the list's currency |
+| 12 | Make methods | On each item's **Method** tab, a draft's **Routing** and **Bill of materials**, **Import CSV** | Import the routing first; see [Import lines and operations from CSV](/core/manufacturing/item-methods#import-lines-and-operations-from-csv) |
 | Last | Opening stock | **Inventory** → **Stock**, **Import opening stock** | On the day you switch over, not before |
+| After stock | Open orders | **Sales** → **Orders**, **Purchasing** → **Orders** and **Production** → **Orders**, **Import open orders** | On the day you switch over; see [Open orders](#open-orders) |
 
 ### A file with other column names
 
@@ -73,11 +82,21 @@ A file from another system has its own names: "Part no" instead of `number`, "Bo
 
 Most names are matched without AI. Only the rest goes to the model: the column names and a few sample cells, never the whole file. Columns about money, pay or personal details are sent as a name only. Dates and numbers stay as they are, so the check still tells you when one is written in another way.
 
-These have no import on the screen, so plan time for them:
+Make methods are imported one item at a time. Begin with the products you make most. Steps, tools and parameters of operations are typed on the page.
 
-- **Make methods.** Type the bill of materials and routing on the item, or send them with the [import request](/core/manufacturing/configurator-and-engineering#importing-items-boms-and-files) if someone on your team can use the API. Begin with the products you make most.
-- **Sale prices.** Enter them on the item or in the price list.
-- **Open orders.** Type open sales, purchase and work orders by hand on the day you switch. It is a good moment to clean them up.
+### Open orders
+
+Sales, purchase and work orders that are still open in the old system come in with **Import open orders** on each order list. You need the right to create that kind of order.
+
+- **Sales and purchase orders**: one row per line. Rows with the same `order` (the number in the old system) become one order. The customer or supplier, the dates and the notes come from the order's first row; the other rows leave them empty or say the same. Put the quantity that is still to ship or to receive, not the full order.
+- **Work orders**: one row per order, with the quantity still to make. The task goes to the project for new orders in the **Production** settings, so choose that project first.
+- A price left empty comes from the customer's price list or the supplier's prices. Only people who may see prices can fill them in.
+- A customer or supplier named in the file that doesn't exist yet is listed by the check. Tick **Create them while importing** to make it with the next number, if you may create customers or suppliers. Fill in its details on its own page later. A number (`customer_number`, `supplier_number`) must exist.
+- **Check file** tries every order without saving it. It shows the number each order will get, and the reason when one can't be made, such as an inactive customer.
+- Every order arrives as a draft. Look them over, then confirm the sales orders and release the purchase and work orders as usual.
+- Importing the same file again is safe: an order number you imported before is skipped. If you delete an imported draft, the next import makes it again.
+
+<Screenshot src="sales/import-open-orders" alt="The Import open sales orders dialog after Check file: two orders with the numbers they will get, a customer who does not exist yet, and Create them while importing ticked" caption="A file checked before it is imported" />
 
 <Tip>
 Check your make methods with one real order each. Compare the materials and times with what the floor says. Wrong times cost you more later than the hour it takes now.
@@ -85,7 +104,11 @@ Check your make methods with one real order each. Compare the materials and time
 
 ## 5. Set up each module
 
-Open the **Settings** tab of each module you turned on. These are the settings that stop people when they are empty:
+Open the **Settings** tab of each module you turned on. **Settings** also lists them together under **Manufacturing**.
+
+<Screenshot src="setup/settings-overview" alt="The Settings page with the Workspace, Work and Manufacturing groups; Manufacturing lists Sites, Units, Printing and the settings of each app from Items to People, with Turn apps on or off below" caption="Every app's settings under Manufacturing" />
+
+These are the settings that stop people when they are empty:
 
 | Module | Set | Because |
 | --- | --- | --- |
@@ -109,6 +132,8 @@ Then set your [approval policies](/core/functional/approval-policies) in **Setti
 1. Select **From template** and pick the closest role. Read what is ticked, change it, and select **Create role**.
 2. Give each person one role.
 3. Check with [Who can do what](/core/functional/who-can-do-what).
+
+<Screenshot src="setup/roles-templates" alt="Settings, Roles with the From template menu open: Planner, Operator, Warehouse, Buyer, Sales, Technician, Quality inspector, Finance and Plant manager, each with a line about what it does" caption="Start a role from a template" />
 
 Every template lets people clock in, take their courses and print labels. The templates are a careful start. These additions are often needed:
 
@@ -149,14 +174,14 @@ Count every shelf. Put the result in the opening stock file, with the batch or s
 <Step title="Import opening stock">
 Import it with today's date. Compare the total of a few items with the shelf.
 </Step>
-<Step title="Enter open orders">
-Sales orders first, then purchase orders with only what is still to come, then work orders with only what is still to make.
+<Step title="Import open orders">
+Sales orders first, then purchase orders with only what is still to come, then work orders with only what is still to make. See [Open orders](#open-orders).
 </Step>
 <Step title="Release the first work orders">
 Release only what the floor will start this week.
 </Step>
 <Step title="Tick Go live">
-In **Settings → Get started**, tick **Train your people** and **Go live**.
+In **Settings** → **Workspace** → **Get started**, tick **Train your people** and **Go live**.
 </Step>
 </Steps>
 
@@ -192,3 +217,30 @@ After the first month:
 **What about our old orders?** Leave closed orders in the old system. Bring over only what is open.
 
 **Who should be admin?** Two people, so one can be away. Everyone else gets a role that fits their work.
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="When do you import opening stock?">
+
+Last, on the day you switch over, after you count every shelf. Open orders come in right after it.
+
+</Accordion>
+<Accordion title="Why decide about Lots before you enter stock?">
+
+An item's tracking and unit can't change once the item has stock movements. Set them right before the first stock comes in.
+
+</Accordion>
+<Accordion title="What happens when a row in your CSV file has a problem?">
+
+The check lists the problems by row and saves nothing. Fix the file and check it again.
+
+</Accordion>
+<Accordion title="Why give the Finance template to at least two people?">
+
+Nobody may approve a bill they entered or changed, so a second person has to approve it.
+
+</Accordion>
+</AccordionGroup>

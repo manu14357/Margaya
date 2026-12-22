@@ -134,6 +134,10 @@ On **Operations**, **Stops** lists each time work stood still, with the reason a
 
 **Edit** changes the quantity, the extra for scrap, dates, priority, site, where finished goods go, customer, reference and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
 
+**Due date is** says whether the due date is **A target** that the plan may pass (the order then shows as late) or **Fixed**, a day it must be done by, such as a delivery promised to a customer. The order's details mark a fixed due date.
+
+With Sales or Service on, the **Customer** can be one of your customers, and the order's details then link to its page. Orders made for a sales order get that order's customer. Choose **Not a customer record** to type any name instead; typing over a customer's name also takes the link away.
+
 **Duplicate** starts a new draft for the same item. It copies the item's current make method, not the changes you made on this order.
 
 **Print traveler** makes a PDF to hang on the job. It lists the operations, steps and materials, with a QR code for each operation. Scanning a code opens that operation on the floor. Once pieces are finished, the more menu also has **Download certificate of conformance**.
@@ -148,6 +152,14 @@ The operations belong to this order only. Changing them never changes how the it
 - **Send back for rework** takes pieces that aren't good and adds a new rework operation right after this one, or the operations of a [rework routing](/core/manufacturing/outside-work-and-batches#rework-routings) when the item's method has one. The pieces count here once the rework is done.
 
 An operation starts after the one before it, unless you choose others under **Starts after**.
+
+### Save the method to the item
+
+When the changes on an order are how the item should be made from now on, select **Save method to item** in the order's menu. The order's operations and materials become a new draft version of the item's [make method](/core/manufacturing/items). The draft starts from the version the order came from, so steps, tools, settings and kits stay, and then takes what you changed, added or removed on the order. Rework operations stay with the order. Nothing changes for the order itself or for the active method: the draft waits on the item's **Method** view until someone who may release methods activates it. This needs the right to edit methods (`item_method:update`) and the Items module on.
+
+### Expedite
+
+With [Scheduling](/core/manufacturing/scheduling) on, **Expedite** in the order's menu first asks the schedule what happens if this order goes first: when it would finish, when it would have finished, and which other orders would finish later, with the ones that would become late marked. Nothing changes yet. Select **Expedite** in that window to make the order **Urgent**, so it goes before every order that isn't urgent; **Cancel** leaves it as it is. This needs the rights to edit work orders and the schedule (`schedule:update`).
 
 ### Parts made here
 
@@ -263,13 +275,13 @@ A production record is a fixed copy of what was made: the pieces, the people and
 
 A saved version never changes. If the order changes later, the tab says how many things are different and offers **Show changes** and **Save new version**. For a confirmed record, select **Correct the record** and give a reason. The old version stays in the list.
 
-Each version can be downloaded as a PDF. An admin can require a confirmed record before an order can close.
+Each version has a **Download** menu: **PDF** to print or send, **CSV for a spreadsheet** with one row per fact (section, operation, what, value, batch or serial, person and time), and **JSON, as saved** for another system. None of them holds a cost. An admin can require a confirmed record before an order can close.
 
 Saving and reviewing need **Complete work orders** (`work_order:complete`). Confirming needs **Close work orders** (`work_order:close`).
 
 ## Find orders
 
-On the **Work orders** tab, search by number, item, customer or reference. Filter by status, project and site, or choose **Open** or **Late**. Sort by due date, priority, item or number. The export saves the filtered list as CSV, up to 10,000 rows.
+On the **Work orders** tab, search by number, item, customer or reference. Filter by status, project and site, or choose **Open** or **Late**. Sort by due date, priority, item or number. The export saves the filtered list as CSV, up to 10,000 rows. With **Edit work orders** you can tick orders and set their priority, start date or due date at once; see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
 ## Dashboard
 

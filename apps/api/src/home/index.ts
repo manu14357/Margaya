@@ -70,9 +70,7 @@ const updateHomePreferencesRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The saved Home widgets", homePreferencesSchema),
-    400: errorResponse(
-      "Invalid body, or a list that does not name every widget exactly once",
-    ),
+    400: errorResponse("Invalid body, an unknown widget, or one listed twice"),
     403: errorResponse(
       "No workspace access, or missing workspace:read permission",
     ),

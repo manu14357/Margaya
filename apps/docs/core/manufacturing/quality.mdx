@@ -43,24 +43,29 @@ The NCR also shows its containment, worked out from its containment actions: **N
 
 ### Affected material
 
-Under **Affected material**, add a line for each part, drawing or batch that is affected: **What is affected**, optionally a **Lot or serial** and a **Quantity**, then **Add**. With the [Items](/core/manufacturing/items) app on, **Choose an item** links the line to an item and fills in its name. The pencil on a line corrects it or adds a **Note**.
+Under **Affected material**, select **Add material** for each part, drawing or batch that is affected: fill in **What is affected**, optionally a **Lot or serial** and a **Quantity**, then select **Add**. With the [Items](/core/manufacturing/items) app on, **Choose an item** links the line to an item and fills in its name. The pencil on a line corrects it or adds a **Note**.
 
-Each line starts **Not decided**. Deciding what happens to it is the disposition: **Use as is**, **Rework**, **Repair**, **Scrap**, **Return to supplier**, **Return to customer** or **Concession**. The decision is recorded with who made it and when; setting it back to **Not decided** takes it back. A disposition is a recorded decision only: it doesn't move any stock.
+Each line starts **Not decided**. Deciding what happens to it is the disposition: **Use as is**, **Rework**, **Repair**, **Scrap**, **Return to supplier**, **Return to customer** or **Concession**. The decision is recorded with who made it and when; setting it back to **Not decided** takes it back. A disposition doesn't move stock by itself: under the line, the NCR offers the step that carries it out (**Scrap the stock**, **Return to customer**, **Start supplier return** or **Mark rework done**). See [carry out the decision](/core/manufacturing/guides/nonconformance-to-corrective-action#4-carry-out-the-decision).
 
 With the [Lots](/core/manufacturing/lots#hold-release-and-reject) app on, pick the batch or serial number of an item that is tracked that way. The lot is then on hold until you decide:
 
-- **Use as is**, **Rework**, **Repair** and **Concession** release it.
+- **Use as is** and **Concession** release it.
+- **Rework** and **Repair** keep it on hold until someone selects **Mark rework done** on the line. Choosing another decision clears that mark. An NCR whose held lot still waits for its rework can't be closed.
 - **Scrap**, **Return to supplier** and **Return to customer** reject it. If the line covers only a part of a batch, the batch stays on hold instead.
 
 The lot follows the latest decision. When a line's decision changes, for example from **Scrap** to **Rework**, the rejection that this NCR made is taken back, unless another NCR still rejects the whole lot or someone rejected it by hand. Releasing this NCR's hold never frees a lot that another hold still holds.
+
+Carrying out a scrap or a return to the customer lets go only of the pieces that leave. If another line of the lot is not decided yet, or fewer pieces leave than the line says, the rest stays on hold or rejected. A return can't take more of a lot on hold than the line's quantity. A lot that someone else or another NCR rejected can't be returned to the customer until someone who may hold lots accepts it again.
 
 Holding a lot needs **Hold lots** (`lot:hold`). When the person who names a lot doesn't have it, the lot is not held: the line shows **Hold suggested**. Someone who may hold lots sees "Material here should be on hold" on the NCR and selects **Hold lots** to hold the named lots; everyone else is asked to find someone who may. Holding is recorded in the NCR's history.
 
 A decided line keeps what it covers until its disposition goes back to **Not decided**; only its note can still change. Only a line that is not decided can be removed.
 
+When only part of a line needs another decision, for example 4 of 10 covers are scrapped and the rest used as is, split it first: select the split button on a line that is not decided, enter the **Quantity to move to a new line**, and select **Split**. The new line has the same item, lot and description; the two quantities add up to the original one. Each line then gets its own disposition. A lot named on the line stays on hold until both are decided.
+
 ### Actions
 
-Corrective and preventive actions are sub-tasks of the NCR's task, each with a kind: **Containment**, **Correction**, **Root cause**, **Corrective action**, **Preventive action**, **Verification** or **Communication**. Under **Actions**, describe what needs to be done, pick its **Kind**, optionally an owner and a due date, and select **Add action**. Each action's status, owner and due date can be changed in its row. You can also change an action's kind or remove the kind; removing it keeps the sub-task and its work.
+Corrective and preventive actions are sub-tasks of the NCR's task, each with a kind: **Containment**, **Correction**, **Root cause**, **Corrective action**, **Preventive action**, **Verification** or **Communication**. Under **Actions**, select **Add action**, pick its **Kind**, describe what needs to be done, optionally choose an owner and a due date, and select **Add action** again. Each action's status, owner and due date can be changed in its row. You can also change an action's kind or remove the kind; removing it keeps the sub-task and its work.
 
 The **Actions** tab of the app lists the actions of every NCR you can see, open ones by default and the earliest due first. Filter them by owner (**Anyone's** or **Assigned to me**), **State** and **Kind**.
 
@@ -74,7 +79,18 @@ When [AI is on](/core/functional/ai-setup) for the workspace and for Quality, an
 
 ### Links
 
-Under **Links**, connect the NCR to a **Project**, an **Asset**, an inspection, or a **Reference**: a number or name of something kept outside Margaya, such as a supplier, a lot or a purchase order line. Linked items you can't see show as **Something you can't see**.
+Under **Links**, connect the NCR to a **Record**, a **Project**, an **Asset**, an inspection, or a **Reference**.
+
+- A **Record** is something kept in another app: a work order or one of its operations, a purchase or sales order, a stock document such as a shipment, a customer, a supplier, a supplier or customer return, an item, or a batch or serial number. Pick its kind, then find it by number or name. You can link only what you can open yourself, and the app it belongs to must be on.
+- A **Reference** is a number or name of something kept outside Margaya. References made before records could be linked stay as they were.
+
+Linked items you can't see show as **Something you can't see**, and a record you can't open shows only its kind.
+
+Work orders, purchase and sales orders, stock documents, customers, and supplier and customer returns list the NCRs that name them. On a supplier or customer return, select **Open NCR** to start one filled in from the return; it is linked to the return. On a draft supplier return, the new NCR also becomes the return's NCR.
+
+### Change requests
+
+When a problem needs a design change, select **Start change request** on the NCR. Give it a title and a reason, and choose which items of the NCR's lines to change: each is added as a revision. The change request starts in draft, made from the NCR: the NCR lists it under **Change requests**, and the change request's task lists the NCR. You need the right to raise change requests, and the Items app must be on.
 
 The NCR page also lists the tasks linked to it and its history. See [Record links and history](/core/manufacturing/app-records#record-links-and-history).
 
@@ -85,11 +101,15 @@ Select **Close NCR**. Margaya checks first:
 | Check | What happens |
 | --- | --- |
 | A line of affected material is not decided | Blocks closing |
+| A line decided **Scrap**, **Return to customer** or **Return to supplier** is not carried out in stock yet, or its step still waits for approval or shipping | Blocks closing |
+| Such a line has none of its material left in stock | A warning: confirm it was handled another way, then close |
 | The workspace requires verification and the NCR has no done **Verification** action | Blocks closing |
 | Some actions are still open | A warning: you can close after confirming |
 | No affected material is recorded | A warning: you can close after confirming |
 
 Closing moves the NCR's task into the project's completed column. If that column requires an [approval](/core/functional/approvals) or locks closed tasks, those rules apply as for any other task.
+
+When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on closing NCRs or on MRB dispositions, closing and picking a disposition ask for your password. The signatures show on the NCR above its history and on its report.
 
 **Reopen** moves the task back to an open column. Give a **Reason**; it stays in the history. If the task is locked, reopening also needs permission to reopen locked tasks.
 
@@ -103,7 +123,7 @@ Closing moves the NCR's task into the project's completed column. If that column
 
 ## Inspection plans and lots
 
-The **Inspections** tab has two lists. **Plans** say what to check and how many pieces to take. **Lots** hold the readings of one delivery, operation or finished order.
+The **Inspections** tab has three lists. **Lots** hold the readings of one delivery, operation or finished order. **Plans** say what to check and how many pieces to take. **Drawings** hold the [ballooned drawings](#drawings-and-balloons) that plans can take their characteristics from.
 
 ### Make a plan
 
@@ -127,13 +147,15 @@ Then choose the **Sampling**:
 Add the **Characteristics** to check. Each one is a **Number** with a nominal and lower and upper limits, a **Pass or fail** check, or a **Choice** with the choices that are accepted. A characteristic can also have:
 
 - a method;
-- a gauge kind or one named gauge;
+- a gauge kind (suggested from the workspace's [gauge types](#gauge-types)) or one named gauge, with gauges of that type listed first;
 - how often to check it: every lot, every few lots, or the first piece only;
 - a reaction plan.
 
 Mark a characteristic **Critical** when one failure should reject the whole lot.
 
 Turn on **Second-person review** when another person should approve each decision before it counts.
+
+Under **Details**, write **Instructions** for the inspector: how to prepare and handle the part, what to watch for. Markdown works, so headings, lists, bold text, tables and links show as such. Add **Parameters** for the fixed settings the inspection runs with, as a name and a value each, such as *CMM program: SHAFT_V2* or *Temperature: 20 °C*. Up to 50, each with a different name. A plan shows both above its characteristics, and so does every lot opened from it, as the revision the lot was opened from has them. A new revision copies them.
 
 With [AI on](/core/functional/ai-setup) for Quality, **Suggest characteristics** under a draft's characteristics proposes more to check, from the item, its routing, past NCRs, its FMEA and the values kept from its drawing. **Add** puts one into the draft; it counts when you save the plan. A limit is only filled in when one of those records holds it. Otherwise it is left out, and you are told so.
 
@@ -147,7 +169,7 @@ Lots open by themselves:
 
 - **Goods-in**: when a receipt posts with an item that has an active goods-in plan. The receipt line waits in the site's inspection location, as for items that are inspected on arrival.
 - **Operation**: when a work order operation with an active plan starts. The operation can't finish until its lot is decided. A rejected lot only warns, so someone can decide what to do with the work.
-- **Final**: when a work order is completed.
+- **Final**: when a work order is completed. While the lot is open, the batches and serial numbers the order made are on hold, and so are those received later: they can't be shipped or used. Accepting the lot releases them; rejecting it rejects them. Items not tracked by batch or serial number can't be held one by one, so check the work order's lot before you ship them.
 
 Select **Open lot** to check a batch by hand. Opening the same receipt line or operation again never makes a second lot.
 
@@ -159,9 +181,17 @@ The lot page shows a grid: samples down, characteristics across. Type a reading 
 
 A reading outside its limits is marked as failed. A banner says how many readings are in and what they suggest.
 
+When most pieces simply pass a visual check, select **Pass N empty cells**: every pass/fail cell without a result gets **Pass**, also on samples further down. Change the few that fail, then select **Save readings**; nothing is saved before that.
+
+To know which piece each sample is, scan its serial number or label into **Scan a piece** and select **Add sample** (a scanner that ends with Enter does this by itself). The piece takes the first sample without a label, its number shows under the sample number, and the cursor moves to that sample's first cell. Scanning a piece again goes back to its sample. Labels are kept with the lot's history and can't change once the lot is decided or waits for review.
+
 ### Decide
 
 **Accept** needs every reading, and no characteristic may have more failures than its accept number. **Reject** is suggested when too many readings fail, or when one critical reading fails. To reject before that, write why in the note.
+
+To keep only the good part of a lot, record every reading, then turn on **Accept only part of the lot**, type the **Accepted quantity** and write why the rest is rejected in the note. The quantity must be more than 0 and less than the lot size. A part may be accepted even when readings fail, because the note records why. The lot shows as **Accepted**, with how much was accepted and how much rejected.
+
+When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on inspection decisions, the decision asks for your password first.
 
 When the plan asks for review, the lot goes to **In review**. Anyone who recorded a reading on it or decided it can't review it. The reviewer can **Approve** it, or **Send back** with a note for more readings. When the workspace asks for electronic signatures on inspection reviews, approving asks for your password. Nothing happens to stock before approval.
 
@@ -169,8 +199,11 @@ For goods-in lots, the decision settles the receipt line:
 
 - **Accepted**: the goods can be put away.
 - **Rejected**: the goods move to the site's **Reject location** with a transfer. Set it in the Inventory settings for each site. It must not count as available stock.
+- **Partly accepted**: the accepted quantity can be put away, and the rest moves to the reject location.
 
-After a rejection, select **Open NCR** to record it as a nonconformance.
+A final inspection lot is accepted or rejected as a whole, so it has no **Accept only part of the lot**. When only some of the goods are bad, reject the lot. Someone with **Hold lots** (`lot:hold`) then opens each good batch or serial number and selects **Accept again**. When a batch is only partly good, [split off the good part](/core/manufacturing/lots#split-and-merge) first and accept that.
+
+After a rejection or a partial acceptance, select **Open NCR** to record it as a nonconformance. For a partial acceptance, the NCR's quantity is the rejected part.
 
 **Download report** makes a PDF with the lot, its characteristics, every reading and its signatures.
 
@@ -199,6 +232,8 @@ The **Control plan** of an item lists every active plan of the item, from goods-
 
 The **Documents** tab keeps the procedures, work instructions, forms, specifications and policies people must follow. Each one gets a number from the `DOC-` sequence and has revisions, so there is always one version in force and a record of the earlier ones.
 
+The list can keep its filters as named views and hide columns, and with **Edit documents** you can tick rows to set their owner or kind at once. See [Saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
+
 ### Write and release a document
 
 1. Select **New document**, give it a **Title** and choose its **Kind**. It starts with a draft of the first revision.
@@ -211,6 +246,18 @@ Approving keeps a copy of the page as it is at that moment. Select the text's na
 On that day the new revision replaces the one in force. To change a document later, select **New revision**. The revision in force stays in force until the new one takes over.
 
 **Retire** takes a document out of force with nothing to replace it. A document that was never in force can be deleted; others are kept.
+
+### Copy a document
+
+To start a similar document, select **Copy document** in the **More** menu (needs **Create documents**). Give the copy a title; it starts as *{title} (copy)*. The copy is a new draft with its own number, the same kind and periodic review, and you as owner. Its revisions, readers and links stay with the original, and its history says what it was copied from.
+
+When the text is a page you can open, **Give the copy its own page** (on unless you untick it) duplicates the page next to the original in Pages, so the two texts can change apart; this needs the right to create pages. Untick it and both documents use the same page until you choose another. A file that holds the text isn't copied: add it to the copy and pick **Use as the text**.
+
+### Periodic review
+
+Set **Periodic review** in the document's details to check it every 6, 12, 24 or 36 months. **Next review** then shows the day it is due: one interval after the revision in force took effect, or after the last review if that is later. A new revision starts the count again.
+
+On that day the document shows **Review due** in the list and **Periodic review due** on its page. Set **State** to **Review due** in the list to find them all. Someone with **Release documents** reads it and either selects **New revision** to change it, or selects **Record a review** (also in the **More** menu at any time), adds what they checked if they like, and selects **Record review**. The review is kept in the document's history with who did it, and **Last reviewed** shows it.
 
 ### Readers
 
@@ -228,9 +275,13 @@ The **Risks** tab has two lists. **Show** switches between them.
 
 ### The risk register
 
-Select **New risk**, describe it, and give it a **Likelihood** and a **Severity** from 1 to 5. The score is one times the other, and sets the level: **Low**, **Medium** or **High**. On the risk's page, set its owner, what it is about (an item, a supplier, a work center or a project), its status and the day to **Review** it. The owner gets a notification when that day comes, and the list can show only risks whose review is overdue.
+Select **New risk**, describe it, and give it a **Likelihood** and a **Severity** from 1 to 5. The score is one times the other, and sets the level: **Low**, **Medium** or **High**.
+
+Set **Type** to **Opportunity** for a chance to do better rather than a threat, such as a second supplier that would cut lead times. An opportunity is scored the same way, with **Benefit** in place of severity, and a high one shows in green rather than red. Filter the list by **Type** to see one or the other. On the risk's page, set its owner, what it is about (an item, a supplier, a work center or a project), its status and the day to **Review** it. The owner gets a notification when that day comes, and the list can show only risks whose review is overdue.
 
 What you do about a risk are ordinary tasks, linked under **Tasks** on its page.
+
+The pages of items, suppliers and work centers show a **Risks** card with the open risks about them, highest score first, and a risk whose review is overdue says so. An item's card also lists its FMEAs with their highest RPN. **Add risk** on the card starts a risk that is already about that record. The card shows to people who may see risks, while Quality is on.
 
 ### FMEA
 
@@ -315,9 +366,21 @@ Open the gauge and select **Record calibration**. Fill in:
 - **Readings**: for each **Point**, the **Nominal**, the value **As found** and **As left**, and the **Unit**;
 - an optional **Note**.
 
+When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on calibration records, the dialog also asks for your password and whether you approve or review the record. The signatures show on the gauge page.
+
 Calibration records are kept as written. To correct one, record another.
 
 After a pass, the gauge is next due one interval after the calibration date. After a fail it is due at once. A record older than the newest one is kept as history and doesn't change the due date.
+
+**Calibration summary (PDF)** in the gauge's **More** menu makes a document for an auditor or a customer: the gauge's status, interval and due date, and every calibration with its result, standard, who did it and the readings as found and as left.
+
+To see the calibrations of all gauges together, set **Show** to **Calibration records** on the **Gauges** tab. The newest come first; filter by **Result**, by days with **From** and **To**, or search by gauge, standard or outside lab. Select a record to open its gauge.
+
+### Gauge types
+
+Workspace admins keep a list of gauge types, such as *Caliper*, *Micrometer* or *CMM*, under **Gauge types** on the **Settings** tab: **Add gauge type**, and **Archive** or **Restore** one. A type is never deleted. An archived type stays on the gauges that have it but isn't offered any more.
+
+Choose a gauge's **Type** on its page. The **Gauges** list shows the type and can be filtered by it, and the CSV export has a `gauge_type` column. In an inspection plan, a characteristic's gauge kind suggests the types, and its gauge picker lists gauges of that type first.
 
 ### Results in doubt
 
@@ -345,14 +408,43 @@ While the Quality app is on and the workspace has gauges, each number item of an
 
 Margaya checks the gauge's calibration: a gauge that is **Overdue**, **Failed** or **Never calibrated** is refused, or, if the Quality settings say **Warn and ask to confirm**, accepted once the warning is acknowledged. A retired gauge is always refused. The finished inspection shows the gauge and its status at the time of the measurement.
 
+### Gauge R&R studies
+
+A gauge R&R study shows how much of the spread in your measurements comes from the gauge itself (repeatability) and from the people using it (reproducibility), compared with the spread of the parts. Margaya runs a crossed study: every operator measures every part the same number of times.
+
+1. Open the gauge and select **New study** under **Gauge R&R studies**.
+2. Give it a **Name** and a **Day**, list the **Operators** (each needs a different name), and set **Parts** (2 to 30) and **Trials** (2 to 10). Up to 10 operators.
+3. Choose the **Method**:
+   - **ANOVA** works for any size. It also tests whether operators measure some parts differently (the operator-by-part interaction). When that test isn't significant (p above 0.05), the interaction is pooled into repeatability, as is usual.
+   - **Average and range** is the hand method. It takes 2 or 3 operators, 2 or 3 trials and 2 to 10 parts.
+4. Optionally fill in the **Unit** and the **Tolerance**, the whole band from the lower to the upper limit.
+5. Select **Start study**.
+
+The study page has a tab per operator with a grid of parts and trials. Type the readings; Enter moves down to the next part, Shift+Enter up, and Ctrl+Enter saves. A comma works as the decimal mark. You can save part of the readings and come back later.
+
+Once every reading is in, **Results** show:
+
+- **Gauge R&R** as a percentage, with a verdict: under 10 % is **Acceptable**, 10 to 30 % is **Marginal** and may do depending on what the gauge is used for, and over 30 % is **Not acceptable**. With a tolerance, the percentage is of the tolerance (6 standard deviations of the gauge R&R against the tolerance); without one, it is of the study's total variation.
+- The **ndc**, the number of distinct categories the gauge can tell apart among these parts. 5 or more is recommended.
+- A table of repeatability, reproducibility, gauge R&R, part variation and total variation, each as a standard deviation, a % of study variation, a % of tolerance and a % contribution to the variance.
+- The average and average range of each operator and, for ANOVA, the ANOVA table.
+
+<Screenshot src="quality/gauge-study" alt="The results of a gauge R&R study: the percentage and its verdict, the number of distinct categories, and the table of repeatability, reproducibility and part variation" caption="A study's results" />
+
+**Edit setup** in the study's **More** menu changes its name, method, operators, size, unit, tolerance and note. Fewer operators, parts or trials drops the readings that no longer fit. **Delete study** removes the study; the gauge and its calibrations stay.
+
+The gauge's **Calibration summary (PDF)** lists the finished studies with their %GRR, ndc and verdict, and the gauge's history notes when a study is added or deleted. Seeing studies needs **View gauges**; starting, changing and deleting them needs **Manage gauges**.
+
 ## Export and import
 
 - **Export CSV** on the **NCRs** and **Gauges** toolbars downloads the list as it is filtered on screen: the search and every filter that is set. The file holds what you may see, up to 10,000 rows; NCRs of [restricted projects](/core/functional/restricted-projects) you can't see are left out. It holds no costs. On phones the button shows only its icon.
-- **Import CSV** on the **Gauges** toolbar (needs **gauge:update**) makes assets gauges or updates them. Each row names an asset by its **code**; the other columns are **role** (`master` or `working`), **calibration_interval_days** (1 to 3650) and **owner** (a member's email, or their name when it is unique). Blank cells keep what is stored, calibrations are never imported, and a gauge export imports back (its other columns are ignored). **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
+- **Import CSV** on the **Gauges** toolbar (needs **Manage gauges**, `gauge:update`) makes assets gauges or updates them. Each row names an asset by its `code`; the other columns are `role` (`master` or `working`), `calibration_interval_days` (1 to 3650) and `owner` (a member's email, or their name when it is unique). Blank cells keep what is stored, calibrations are never imported, and a gauge export imports back (its other columns are ignored). **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
 
 ## Dashboard
 
-The **Dashboard** tab shows **Open NCRs**, **Not contained**, **Actions overdue**, **Closed in 30 days**, **Average days to close** and **Inspections failed (30 days)**. Select one of the first three to open its list. Below are charts of NCRs **Opened and closed per week**, **Open NCRs by type**, **Open NCRs by severity**, **Open NCRs by source**, **Open NCRs by age** and, for people who can see gauges, **Gauges by status**.
+The **Dashboard** tab shows **Open NCRs**, **Not contained**, **Actions overdue**, **Closed in 30 days**, **Average days to close** and **Inspections failed (30 days)**. Select one of the first three to open its list. Below are charts of NCRs **Opened and closed per week**, **Open NCRs by type**, **Open NCRs by severity**, **Open NCRs by source**, **Open NCRs by age**, **Open NCRs by supplier** for people who can see suppliers and, for people who can see gauges, **Gauges by status**.
+
+To look back at a stretch of time, pick days in **From** and **To**. The type, severity, source and supplier charts then count the NCRs opened in those days, and a line above them says how many were opened and closed. **All time** goes back to the NCRs open now. **Download CSV** saves the figures on screen, period included, as a CSV file. Two cards at the bottom list the NCRs **Recently opened** and the open ones **Assigned to me**; select an NCR to open it.
 
 ## Settings
 
@@ -364,8 +456,16 @@ The **Settings** tab holds the **Quality settings**. Changing them needs **works
 | **Due soon (days before)** | How many days before its due date a gauge shows as due soon and gets its calibration task, from 0 to 365. 14 by default |
 | **Calibration tasks go to** | The project calibration tasks open in, or **No calibration tasks** |
 | **Require verification before closing** | An NCR closes only once it has a done verification action |
+| **Allow reduced inspection** | After a run of accepted lots, AQL plans take smaller samples. Off: normal and tightened inspection only |
+
+**Tell groups when a gauge falls due**: tick [workspace groups](/core/functional/workspace-groups) whose people should hear of it too, besides the gauge's owner. Only people who can see gauges are told.
 
 **NCR templates** are presets for problems that come back, such as *Scratched surface*. Select **New template**, give it a **Template name**, and fill in only what is always the same: the title, details, source, severity, NCR type and the **First affected material**. Choosing a template in **New NCR** fills those fields; the NCR keeps its own values after that, so changing or deleting a template never changes existing NCRs. Templates need **workspace:manage_settings** to change, and anyone who can see NCRs can use them.
+
+A template can also hold:
+
+- **Actions**: what to do, in order. Each has a kind (containment, root cause, corrective and so on), a text and, if you like, **Due after** a number of days. A new NCR opens them as sub-tasks in that order, due that many days after the NCR is created. Actions ticked in **New NCR** are replaced by the template's. Someone who may not create tasks still opens the NCR, without the actions.
+- **Reviewers**: people asked to approve each new NCR's task, at once or one after another. The person who opens the NCR, and anyone who can't change tasks in its project, is left out. When nobody is left, or the task already waits for an approval, nobody is asked.
 
 **NCR types** group NCRs on the dashboard, for example Dimensional, Cosmetic or Documentation. Add a type with **Add type**; **Archive** takes it out of the pickers and NCRs that use it keep it. **Restore** brings it back.
 
@@ -377,20 +477,20 @@ The **Settings** tab holds the **Quality settings**. Changing them needs **works
 | Open NCRs | **Raise NCRs** (`quality_issue:create`) | No | Yes | Yes | Yes |
 | Edit NCRs, affected material, links and actions; delete an undecided NCR | **Edit NCRs** (`quality_issue:update`) | No | Yes | Yes | Yes |
 | Decide dispositions, close and reopen NCRs | **Close NCRs** (`quality_issue:close`) | No | No | Yes | Yes |
-| See gauges and their calibration history | **View gauges** (`gauge:read`) | Yes | Yes | Yes | Yes |
-| Add and remove gauges, record calibrations | **Manage gauges** (`gauge:update`) | No | No | Yes | Yes |
+| See gauges, their calibration history and gauge R&R studies | **View gauges** (`gauge:read`) | Yes | Yes | Yes | Yes |
+| Add and remove gauges, record calibrations, run gauge R&R studies | **Manage gauges** (`gauge:update`) | No | No | Yes | Yes |
 | See inspection plans, control plans and SPC | **View inspection plans** (`inspection_plan:read`) | Yes | Yes | Yes | Yes |
 | Change inspection plans | **Edit inspection plans** (`inspection_plan:update`) | No | No | Yes | Yes |
 | Open inspection lots and record readings | **View inspection plans** and **Raise NCRs** (`quality_issue:create`) | No | Yes | Yes | Yes |
 | Accept, reject, review and cancel inspection lots | **View inspection plans** and **Edit NCRs** (`quality_issue:update`) | No | Yes | Yes | Yes |
 | See controlled documents | **View documents** (`controlled_document:read`) | Yes | Yes | Yes | Yes |
-| Write documents and revisions | **Create documents**, **Edit documents** (`controlled_document:create`, `controlled_document:update`) | No | Yes | Yes | Yes |
+| Write documents and revisions, copy documents | **Create documents**, **Edit documents** (`controlled_document:create`, `controlled_document:update`) | No | Yes | Yes | Yes |
 | Approve, send back and retire documents | **Release documents** (`controlled_document:approve`) | No | No | Yes | Yes |
 | Delete documents | **Delete documents** (`controlled_document:delete`) | No | No | Yes | Yes |
 | See risks and FMEAs | **View risks** (`risk:read`) | Yes | Yes | Yes | Yes |
 | Add and change risks and FMEAs | **Add risks**, **Edit risks** (`risk:create`, `risk:update`) | No | Yes | Yes | Yes |
 | Delete risks and FMEAs | **Delete risks** (`risk:delete`) | No | No | Yes | Yes |
-| Change the Quality settings and NCR types | **workspace:manage_settings** | No | No | Yes | Yes |
+| Change the Quality settings, NCR types and gauge types | **workspace:manage_settings** | No | No | Yes | Yes |
 
 Corrective action requests follow the NCR permissions: **Edit NCRs** writes and sends one, **Close NCRs** accepts, sends back or closes it. All of them, and the scorecard, also need the right to see suppliers.
 
@@ -402,3 +502,30 @@ Custom roles can mix these. NCRs in [restricted projects](/core/functional/restr
 - [Webhooks](/core/functional/webhooks) can subscribe to the `quality.*` events, such as `quality.issue_created`, `quality.disposition_set`, `quality.calibration_recorded`, `quality.gauge_due`, `quality.inspection_lot_decided`, `quality.document_revision_effective`, `quality.risk_review_due` and `quality.scar_responded`.
 - An [automation](/core/functional/automations) can react when an inspection on a task fails.
 - Every action is in the API reference under [Quality](/api-reference/endpoints/quality/listQualityIssues).
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="Does a disposition move stock by itself?">
+
+No. It only records the decision. Under the line, the NCR offers the step that carries it out, such as **Scrap the stock** or **Start supplier return**.
+
+</Accordion>
+<Accordion title="What stops you from closing an NCR?">
+
+A line of affected material that is **Not decided**, a scrap or return that isn't carried out in stock yet, or a missing done **Verification** action when the workspace requires one.
+
+</Accordion>
+<Accordion title="Who may decide dispositions and close NCRs?">
+
+People with **Close NCRs**. By default that is admins and owners, not members.
+
+</Accordion>
+<Accordion title="What happens when a gauge fails its calibration?">
+
+It is due again at once and shows **Failed**. Its page lists the **Results in doubt**: every result measured with it since it last passed.
+
+</Accordion>
+</AccordionGroup>

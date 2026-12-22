@@ -366,6 +366,15 @@ async function aiOn(page, extra = {}) {
     zeroRetention: false,
     requireApprovalForWrites: false,
     autoTranslateComments: false,
+    disabledApps: [],
+    model: "claude-sonnet-5-5",
+    features: {
+      webSearch: false,
+      storeConversations: false,
+      autopilot: false,
+      speech: false,
+      showReasoning: false,
+    },
     ...extra,
   });
 }
@@ -682,6 +691,12 @@ function usageReport(seed) {
     ["agent_run", 38, 960_000],
     ["translate", 46, 180_000],
   ];
+  // null: work outside the apps, such as tasks, pages and chat.
+  const apps = [
+    [null, 0.72, 0.7],
+    ["quality", 0.16, 0.17],
+    ["production", 0.12, 0.13],
+  ];
   const totals = (calls, cost) => ({
     calls,
     inputTokens: calls * 2_600,
@@ -718,6 +733,10 @@ function usageReport(seed) {
     from: `${addDays(today, -21)}T00:00:00.000Z`,
     to: new Date().toISOString(),
     totals: sum,
+    byApp: apps.map(([app, calls, cost]) => ({
+      app,
+      ...totals(Math.round(sum.calls * calls), share(sum.costMicros, cost)),
+    })),
     byFeature,
     byModel: [
       {
@@ -742,12 +761,29 @@ function usageReport(seed) {
       ...totals(Math.round(sum.calls * part), share(sum.costMicros, part)),
     })),
     byDay,
+    feedback: {
+      up: 64,
+      down: 7,
+      byFeature: [
+        { feature: "ask", up: 41, down: 5 },
+        { feature: "summarize", up: 23, down: 2 },
+      ],
+    },
   };
 }
 
 const aiSettingsBefore = async (page, seed) => {
   await aiOn(page);
-  await mock(page, "GET", "/ai/settings", WORKSPACE_AI(seed));
+  // On top of the real answer, so settings added later are there too.
+  await patchJson(page, "/ai/settings", (body) => {
+    const shown = WORKSPACE_AI(seed);
+    return {
+      ...body,
+      ...shown,
+      instance: { ...body.instance, ...shown.instance },
+      workspace: { ...body.workspace, ...shown.workspace },
+    };
+  });
   await mock(page, "GET", "/ai/usage", usageReport(seed));
 };
 
@@ -773,7 +809,7 @@ const workspaceUsage = {
   name: "ai/usage",
   url: "/dashboard/settings/workspace/ai",
   ready: "AI in this workspace",
-  viewport: VERY_TALL,
+  viewport: { width: 1440, height: 4600 },
   before: aiSettingsBefore,
   async prepare(page) {
     await page.getByText("By person", { exact: true }).first().waitFor();
@@ -975,7 +1011,7 @@ const askAnswer = {
       source(video),
       source(ref(seed, "web", "stories")),
     ];
-    const text = `One dependency holds Sprint 14 up: **Redesign the pricing page** [T:${pricing.key}] is still in progress and blocks **Newsletter sign-up flow** [T:${newsletter.key}], so the newsletter work can't start yet.\n\nTo unblock it, Priya asked for a review of the enterprise column copy before Thursday [${comment}]. The Safari autoplay fix is waiting for review too [T:${video.key}], but nothing depends on it.`;
+    const text = `One dependency holds Sprint 14 up: **Redesign the pricing page** [T:${pricing.key}] is still in progress and blocks **Newsletter sign-up flow** [T:${newsletter.key}], so the newsletter work can't start yet.\n\nTo unblock it, Priya asked for a review of the enterprise column copy by Thursday [${comment}]. The Safari autoplay fix is waiting for review too [T:${video.key}], but nothing depends on it.`;
     await mock(
       page,
       "POST",
@@ -993,23 +1029,23 @@ const askAnswer = {
   },
   async prepare(page) {
     await page.getByRole("button", { name: "Ask AI" }).first().click();
-    const box = page.getByPlaceholder("Ask about tasks, pages and comments…");
+    // The larger panel fits the question, the answer and its sources; made
+    // shorter, without the empty space below them.
+    await page.addStyleTag({
+      content: "[role=dialog] { height: 660px !important; }",
+    });
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Expand", exact: true })
+      .click();
+    const box = page.getByPlaceholder(/^Ask AI, @ for context/);
     await box.fill("What's blocking Sprint 14?");
     await box.press("Enter");
     const sources = page.getByText(/^Sources \(\d+\)$/).first();
     await sources.waitFor();
     await sources.click();
-    const panel = await page.getByRole("dialog").boundingBox();
-    const last = await page
-      .getByText("Closest matches")
-      .locator("xpath=..")
-      .boundingBox();
-    this.clip = {
-      x: Math.floor(panel.x),
-      y: Math.floor(panel.y),
-      width: Math.ceil(panel.width),
-      height: Math.ceil(last.y + last.height - panel.y + 24),
-    };
+    await page.getByText("Closest matches").waitFor();
+    this.clip = { selector: "[role=dialog]", pad: 0 };
   },
 };
 
@@ -1069,7 +1105,8 @@ const editorPreview = {
     await clipAround(
       this,
       [
-        callout(page),
+        callout(page).locator('xpath=ancestor::*[@data-type="callout"][1]'),
+        page.getByRole("button", { name: "AI actions" }),
         replace,
         page.getByText("AI can make mistakes. Review before using.").first(),
       ],
@@ -1574,6 +1611,11 @@ function agentFixtures(seed) {
         "Split large tasks into sub-tasks of under a day each. Suggest a priority from the impact described. Comment with a short summary of what you changed.",
       monthlyBudgetMicros: 20_000_000,
       monthSpendMicros: 1_840_000,
+      projectIds: null,
+      skillIds: [],
+      webAccess: false,
+      // Shows the Intake badge on its row.
+      intakeTrigger: { enabled: true, prompt: null, runsAs: seed.user },
       ownerId: seed.user.id,
       createdAt: at(60 * 24 * 9),
       updatedAt: at(60 * 24 * 2),
@@ -1592,6 +1634,10 @@ function agentFixtures(seed) {
         "Write short, customer-facing release notes. Never mention internal task keys.",
       monthlyBudgetMicros: null,
       monthSpendMicros: 0,
+      projectIds: null,
+      skillIds: [],
+      webAccess: false,
+      intakeTrigger: null,
       ownerId: seed.user.id,
       createdAt: at(60 * 24 * 6),
       updatedAt: at(60 * 24 * 6),
@@ -1618,7 +1664,11 @@ function agentFixtures(seed) {
     agent,
     principal,
     task: taskOf(task),
+    project: null,
     trigger: "mention",
+    followUpOf: null,
+    question: null,
+    request: null,
     status: "succeeded",
     error: null,
     outputSummary: null,
@@ -1683,6 +1733,9 @@ function agentFixtures(seed) {
     status: "ok",
     reason: null,
     change: null,
+    otherProject: null,
+    text: null,
+    links: { taskUrl: null, createdUrl: null },
     tokenIn: 0,
     tokenOut: 0,
     costMicros: 0,
@@ -1795,6 +1848,7 @@ function agentFixtures(seed) {
       stepId: "step-3",
       toolName: "bulk_move_status",
       change: legalChange,
+      otherProject: null,
       agent,
       createdAt: at(4),
       expiresAt,
@@ -1805,6 +1859,17 @@ function agentFixtures(seed) {
     runs,
     details: { "run-rotate": rotateDetail, "run-legal": legalDetail },
     approvals,
+    skills: ["Plain English", "Definition of done"].map((name, index) => ({
+      id: `skill-${index}`,
+      name,
+      description: null,
+      prompt: "",
+      shared: true,
+      createdBy: seed.user.id,
+      canEdit: true,
+      createdAt: at(60 * 24 * 12),
+      updatedAt: at(60 * 24 * 12),
+    })),
   };
 }
 
@@ -1818,6 +1883,7 @@ const agentsBefore = async (page, seed) => {
     return fixtures.details[id] ?? fixtures.details["run-rotate"];
   });
   await mock(page, "GET", "/ai/agents/approvals", fixtures.approvals);
+  await mock(page, "GET", "/ai/skills", { skills: fixtures.skills });
 };
 
 const agentsSettings = {
@@ -1842,7 +1908,8 @@ const newAgent = {
   name: "ai/new-agent",
   url: "/dashboard/settings/workspace/agents",
   ready: "Triage Bot",
-  viewport: { width: 1440, height: 1200 },
+  // Tall enough for the whole form, which scrolls in a smaller window.
+  viewport: { width: 1440, height: 2300 },
   before: agentsBefore,
   async prepare(page) {
     await page.getByRole("button", { name: "New agent" }).click();
@@ -1857,6 +1924,7 @@ const newAgent = {
         "When asked, check the task's due date and priority against its cycle, and split work larger than three days into sub-tasks. Explain each change in one comment.",
       );
     await dialog.getByLabel("Monthly budget (USD)").fill("10");
+    await dialog.getByRole("checkbox", { name: "Definition of done" }).click();
     this.clip = { selector: "[role=dialog]", pad: 0 };
   },
 };
@@ -1905,7 +1973,7 @@ const TRANSCRIPT = [
   "Beta sync, Thursday",
   "Theo: two crashes are still open; the push one is the worst. Theo takes the crash reporter before the beta.",
   "Sofia: testers skip most of the onboarding. Sofia will mock up a shorter flow, three screens at most.",
-  "Elena: we still need App Store release notes for the beta.",
+  "Elena: we still need the store release notes for the beta.",
 ].join("\n");
 
 const captureBefore = async (page, seed) => {
@@ -1954,7 +2022,7 @@ const captureBefore = async (page, seed) => {
         },
       ),
       item(
-        "Draft the App Store release notes",
+        "Draft the store release notes",
         "Release notes for the beta, covering offline mode and biometric sign-in.",
         "low",
         null,

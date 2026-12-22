@@ -84,12 +84,14 @@ A plan raises a maintenance order on a schedule, once per due date, so routine c
 5. Optionally add **Estimated minutes**, an **Inspection checklist**, a **Procedure** and **Parts** (one per line).
 6. Turn on **Move off non-working days** to move an occurrence that falls on a non-working day to the next working day. Occurrences that land on the same day become one, so a daily plan skips weekends instead of piling up on Monday.
 7. Turn on **Takes the work center offline** if the work stops the machine. It needs **Estimated minutes**.
+8. Optionally choose **Also by use**: **Machine run hours** or **Pieces made**, and how many. The plan then also raises an order once the work center's machine has run that many hours, or that many good and scrapped pieces were reported at the work center, since the plan's last order. Whichever comes first, the calendar or the use, raises the order. Run hours come from the work center's [machine](#machines) signals. It needs a **Work center**, or an **Asset** that is on one.
 
 ### How orders are raised
 
 - Margaya checks the plans about every 15 minutes and raises the orders that are due within their lead days. Saving a plan does the same at once.
 - Each order is due on its occurrence day and is a **Preventive** order with the impact **Planned stop**. With an inspection checklist, the order's task gets that [inspection](/core/functional/inspections).
 - One order per plan and due date: running twice never raises a second one.
+- A plan that counts use shows how far it is, such as *320 of 500 hours run*, on its page. Every order of the plan, from the calendar or from use, starts the count again. Changing what it counts starts it again too; changing only how many keeps the count.
 - **Create due orders now** raises any due orders straight away.
 - **Pause** stops a plan. **Resume** starts it again from the next occurrence after today: occurrences missed while it was paused are skipped. Changing the schedule does the same; editing anything else, such as the procedure or the assignee, keeps the next due date.
 - Deleting a plan stops it. Orders it already raised stay.
@@ -254,6 +256,10 @@ Performance and quality come from the pieces reported in [Production](/core/manu
 
 **Scoreboard** opens a page made for a wall display: each active work center with whether it is down and since when, its breakdowns in the last 30 days, its last completed order, and **Needs attention** or **On track**.
 
+<Screenshot src="roles/technician-scoreboard" alt="The maintenance scoreboard: one work center down, counts of what is down, needs attention, overdue and due today, and a card per work center with its orders" caption="The scoreboard" />
+
+To put it on a wall screen that rotates with other slides, add a **Maintenance scoreboard** slide to a [wallboard](/core/functional/wallboards#slides). The screen link needs no sign-in, and the slide counts only maintenance orders of the wallboard's project.
+
 With [AI on](/core/functional/ai-setup) for Maintenance, **Explain these figures** says what held OEE down in the period you chose and how it compares with the period before: which machines, which stop reasons and which repairs. Every figure in it is one from this page or is listed below the text.
 
 ## Tool crib
@@ -270,6 +276,19 @@ The **Tools** tab lists the tools your crib lends out, with where each one is no
 
 A tool's page shows who has it now and its whole history: who had it, who handed it out and took it back, and when. Once a tool is past its due-back time, the member who has it gets one **Tool not back yet** notification. For a contractor or a work order, the person who handed it out gets it. Tools hold no costs.
 
+### Tool life
+
+Cutters, inserts, dies and punches wear out after so many uses. Give a tool a **Life limit (uses)** when you add or edit it, and its page shows a **Tool life** section: how many uses it has had, how many are left and a bar against the limit.
+
+<Screenshot src="maintenance/tool-life" alt="The page of an end mill marked Life due: 462 of 500 uses on the bar, how many are left, and the uses counted so far" caption="A tool close to the end of its life" />
+
+- Uses are counted on their own when an operation on a work order reports pieces: each tool named on the operation that is checked out to that work order gets one use per reported piece, good, scrap or rework. A correction that takes pieces back takes the uses back too.
+- **Count uses** adds uses by hand, for example strokes read off a press. A negative number takes back a miscount; the count never goes below 0. It needs **Issue tools**; taking a tool at its limit back below it needs **Edit tools**.
+- At 90% of the limit the tool shows **Life due**, and members who may edit tools, plus the member who has it out, get one **Tool life due** notification.
+- At the limit it shows **At life limit** and can't be checked out. Someone who may edit tools can **Allow past limit** with a reason; the tool then shows **Past life limit** and can go out until its life is reset.
+- **Reset life**, after regrinding or replacing it, starts the count again from 0. The old count, the reason and every counted use stay in the tool's life log.
+- A tool without a limit still keeps a running count; the limit can be set later.
+
 ## Permissions
 
 | Action | Permission | Viewer | Member | Admin | Owner |
@@ -284,7 +303,8 @@ A tool's page shows who has it now and its whole history: who had it, who handed
 | Add machines, replace their keys, decide about running time | **Manage machine signals** (`machine_signal:manage`) | No | No | Yes | Yes |
 | See tools, where they are and who has them | **View tools** (`tool:read`) | Yes | Yes | Yes | Yes |
 | Check tools out and in | **Issue tools** (`tool:issue`) | No | Yes | Yes | Yes |
-| Add, edit, mark lost, retire and delete tools | **Edit tools** (`tool:update`) | No | No | Yes | Yes |
+| Count tool uses | **Issue tools** (`tool:issue`) | No | Yes | Yes | Yes |
+| Add, edit, mark lost, retire and delete tools; reset a tool's life or allow it past its limit | **Edit tools** (`tool:update`) | No | No | Yes | Yes |
 
 Custom roles can mix these. Orders and plans in [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project.
 
@@ -293,7 +313,7 @@ Custom roles can mix these. Orders and plans in [restricted projects](/core/func
 - **Export CSV** on the **Orders** toolbar downloads the orders as filtered on screen, up to 10,000 rows, with their task, work centers, asset, assignee, dates and failure modes. Orders of [restricted projects](/core/functional/restricted-projects) you can't see are left out, and the file holds no costs. On phones the button shows only its icon.
 - The [audit log](/core/functional/audit-log) records under **Maintenance** when an order is raised, changed, changes status or is deleted. An entry names the order by its number and lists which fields changed, never their contents. Entries of an order in a restricted project stay hidden from people who can't see the project.
 - Under **Machines**, it records when a machine is added, changed, gets a new key or is deleted, and decisions about running time. It never holds a key.
-- Under **Tools**, it records when a tool is added, edited, changes status or is deleted. Check-outs and check-ins stay in the tool's own history.
+- Under **Tools**, it records when a tool is added, edited, changes status or is deleted, when its life is reset and when it is allowed past its life limit. Check-outs, check-ins and counted uses stay in the tool's own history.
 
 Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters), [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans) and [Maintenance: machines](/api-reference/endpoints/maintenance-machines/listMachines). API keys can be limited to the Maintenance and work center areas like any other area, and to **Machines**, which a key can only read; see [API keys](/core/functional/account-security#api-keys). Assistants connected through [MCP](/core/integrations/mcp) can read machines with `list_machines` and `get_machine_state`; they need **View machines** and never see a machine's key.
 

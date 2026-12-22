@@ -17,6 +17,7 @@ import {
   DEMO_WORKSPACE,
   signIn,
 } from "../../press/seed-demo.mjs";
+import { shareLink } from "../lib.mjs";
 
 const SUPPLIERS = [
   {
@@ -84,7 +85,7 @@ export default [
     name: "purchasing/supplier-page",
     url: () => demo.supplierPage,
     ready: "Confirm order",
-    viewport: { width: 1100, height: 860 },
+    viewport: { width: 1100, height: 1080 },
   },
   {
     name: "purchasing/dashboard",
@@ -105,15 +106,23 @@ async function ensurePurchasing() {
     await press.call("PUT", `/workspace/${id}/apps/${app}`, { enabled: true });
   }
   const root = `/purchasing/${id}`;
+  // Printed on orders and quotes.
+  await press.call("PATCH", `/workspace/${id}/company-profile`, {
+    legalName: "Studio North Ltd",
+    addressLine1: "14 Foundry Lane",
+    postalCode: "LS1 1AA",
+    city: "Leeds",
+    country: "United Kingdom",
+    email: "office@studio-north.example.com",
+  });
 
   const ids =
     (await findPurchasing(press, root)) ??
     (await createPurchasing(press, id, root));
-  const link = await press.call("POST", `/workspace/${id}/share-links`, {
+  const link = await shareLink(press, id, {
     recordType: "purchase_order",
     recordId: ids.order,
     recipientName: "Nadia Brook",
-    expiresInDays: 1,
   });
   return { ...ids, supplierPage: new URL(link.url).pathname };
 }
@@ -144,14 +153,6 @@ async function findPurchasing(press, root) {
 }
 
 async function createPurchasing(press, id, root) {
-  await press.call("PATCH", `/workspace/${id}/company-profile`, {
-    legalName: "Studio North Ltd",
-    addressLine1: "14 Foundry Lane",
-    postalCode: "LS1 1AA",
-    city: "Leeds",
-    country: "United Kingdom",
-    email: "purchasing@studio-north.example.com",
-  });
   const sites = await press.get(`/workspace/${id}/sites`);
   const site =
     sites[0] ??

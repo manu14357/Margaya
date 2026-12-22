@@ -38,6 +38,23 @@ async function api(page, method, path, body) {
 }
 
 /**
+ * Leaves the work orders other sections make out of Recent activity: their
+ * tasks are all made in one go and would fill the list with the same line.
+ */
+async function hideWorkOrderActivity(page) {
+  await page.route("**/api/activity/mine?*", async (route) => {
+    const url = new URL(route.request().url());
+    url.searchParams.set("limit", "50");
+    const response = await route.fetch({ url: url.href });
+    const body = await response.json();
+    const items = (body.items ?? [])
+      .filter((item) => !/\bWO-\d/.test(JSON.stringify(item)))
+      .slice(0, 10);
+    await route.fulfill({ response, json: { ...body, items } });
+  });
+}
+
+/**
  * Marks the union of several elements' boxes with an invisible overlay, so
  * a shot can crop to, say, a button and the menu it opened.
  */
@@ -328,6 +345,7 @@ const shots = [
     name: "getting-around/your-work-summary",
     url: (seed) => `${ws(seed)}/my-work?tab=summary`,
     ready: "Assigned and open",
+    before: hideWorkOrderActivity,
     clip: MAIN,
   },
   {

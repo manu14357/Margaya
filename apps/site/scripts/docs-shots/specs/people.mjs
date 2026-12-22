@@ -82,18 +82,32 @@ export default [
     name: "people/settings",
     url: (seed) => `${ws(seed)}/people?tab=settings`,
     ready: "Night",
+    prepare: async (page) => {
+      await page
+        .getByRole("heading", { name: "Shifts", exact: true })
+        .first()
+        .evaluate((heading) => heading.scrollIntoView({ block: "start" }));
+    },
     viewport: VIEWPORT,
   },
   {
     name: "scheduling/timeline",
     url: (seed) => `${ws(seed)}/scheduling`,
     ready: "Coating line 1",
+    // The seed's changes make a new plan a moment later: wait for that one.
+    prepare: async (page) => {
+      await page.waitForTimeout(10_000);
+      await page
+        .getByText(/^Planned /)
+        .first()
+        .waitFor({ timeout: 60_000 });
+    },
     viewport: VIEWPORT,
   },
   {
     name: "scheduling/why",
     url: (seed) => `${ws(seed)}/scheduling?view=orders`,
-    ready: "Coat the roller",
+    ready: demo.runningNumber,
     prepare: async (page) => {
       await page
         .getByRole("button", { name: /^Coat the roller, / })
@@ -120,6 +134,8 @@ export default [
     name: "scheduling/capacity",
     url: (seed) => `${ws(seed)}/scheduling?tab=capacity`,
     ready: "Coating line 1",
+    // The usual corner lies on the chart, which would show its tooltip.
+    pointer: { x: 600, y: 4 },
     viewport: VIEWPORT,
   },
   {
@@ -320,14 +336,22 @@ async function ensurePeople() {
   });
 
   // -------------------------------------------------------------- skills
-  const { skills } = await press.get(`${root}/skills`);
+  // The API compares names without looking at case, and another spec may have
+  // made the skill since the list was read, so a refused one is looked up.
+  const findSkill = async (name) =>
+    (await press.get(`${root}/skills`)).skills.find(
+      (entry) => entry.name.toLowerCase() === name.toLowerCase(),
+    );
   const skill = async (name, validDays) =>
-    skills.find((entry) => entry.name === name) ??
-    (await press.call("POST", `${root}/skills`, {
-      name,
-      validDays,
-      description: `Trained and signed off for ${name.toLowerCase()}.`,
-    }));
+    (await findSkill(name)) ??
+    (await once(
+      press.call("POST", `${root}/skills`, {
+        name,
+        validDays,
+        description: `Trained and signed off for ${name.toLowerCase()}.`,
+      }),
+    )) ??
+    (await findSkill(name));
   const coatingSkill = await skill("Coating line operation", 365);
   const forklift = await skill("Forklift", 730);
   const saws = await skill("Tube saw setup", null);
@@ -338,6 +362,8 @@ async function ensurePeople() {
     });
   await give(coatingSkill, [ids.priya], { level: 3, trainedOn: day(-300) });
   await give(coatingSkill, [ids.theo], { level: 2, trainedOn: day(-120) });
+  // The press account runs the coating step in the floor pictures.
+  await give(coatingSkill, [ids.press], { level: 2, trainedOn: day(-210) });
   await give(coatingSkill, [ids.sofia], { level: 1, trainedOn: day(-20) });
   await give(forklift, [ids.jonas], {
     level: 2,
@@ -453,6 +479,68 @@ async function ensurePeople() {
       );
     }
   }
+
+  // Work for the days ahead, on lines that stay up: the saw is down below.
+  const SHAFT = "Drive shaft, coated";
+  const { items: shafts } = await press.get(`/items/workspace/${id}`, {
+    q: SHAFT,
+    limit: 50,
+  });
+  let shaft = shafts.find((entry) => entry.name === SHAFT);
+  if (!shaft) {
+    shaft = await press.call("POST", `/items/workspace/${id}`, {
+      name: SHAFT,
+      kind: "part",
+      supply: "make",
+      tracking: "quantity",
+    });
+    const created = await press.call(
+      "POST",
+      `/items/item/${shaft.id}/methods`,
+      {},
+    );
+    const method = created.id ?? created.method.id;
+    for (const operation of [
+      {
+        name: "Coat the shaft",
+        workCenterId: coating.id,
+        setupMinutes: "30",
+        runMinutes: "6",
+      },
+      {
+        name: "Fit the bearings",
+        type: "assembly",
+        workCenterId: bench.id,
+        runMinutes: "5",
+      },
+    ]) {
+      await press.call("POST", `/items/method/${method}/operations`, operation);
+    }
+    await press.call("POST", `/items/method/${method}/activate`, {});
+  }
+  const work = `/production/${id}/orders`;
+  for (const [reference, quantity, due, customerName] of [
+    ["Job 4424", "80", 2, "Harrow Valley Foods"],
+    ["Job 4427", "110", 5, "Northline Conveyors"],
+    ["Job 4428", "60", 6, "Fenwick Tools"],
+  ]) {
+    const { orders: found } = await press.get(work, { q: reference });
+    const order =
+      found.find((entry) => entry.reference === reference) ??
+      (await press.call("POST", work, {
+        itemId: shaft.id,
+        siteId: site.id,
+        reference,
+        quantity,
+        dueDate: day(due),
+        customerName,
+        idempotencyKey: `docs-shots-${reference.replaceAll(" ", "-")}`,
+      }));
+    const { status } = await press.get(`${work}/${order.id}`);
+    if (status === "draft") {
+      await go(press, "POST", `${work}/${order.id}/release`);
+    }
+  }
   await once(press.call("POST", `${plan}/plan/run`, {}));
 
   const { orders } = await press.get(`/production/${id}/orders`, {
@@ -465,16 +553,17 @@ async function ensurePeople() {
   const { items } = await press.get(`${signals}/machines`);
   const machine = async (workCenter, name) => {
     const there = items.find((entry) => entry.workCenter?.id === workCenter.id);
-    if (there) return { source: there, key: null };
+    // A key is shown once, so a later run makes a new one to keep sending.
+    if (there) {
+      return press.call("POST", `${signals}/sources/${there.id}/key`, {});
+    }
     return press.call("POST", `${signals}/sources`, {
       workCenterId: workCenter.id,
       name,
       offlineAfterMinutes: 15,
     });
   };
-  // A key is shown once; a later run has none and sends nothing new.
   const send = async ({ key }, body) => {
-    if (!key) return;
     const response = await fetch(`${API_URL}/api/machine-push`, {
       method: "POST",
       headers: {
@@ -488,14 +577,15 @@ async function ensurePeople() {
     }
   };
   // Signals count from when the machine was added, so the history starts now.
+  const now = Date.now();
   await send(await machine(coating, "Coating line controller"), {
-    id: "coating-0001",
+    id: `coating-${now}`,
     state: "running",
   });
   await send(await machine(saw, "Saw controller"), {
     signals: [
-      { id: "saw-0001", state: "running" },
-      { id: "saw-0002", state: "down", note: "E-217 Coolant low" },
+      { id: `saw-${now}-1`, state: "running" },
+      { id: `saw-${now}-2`, state: "down", note: "E-217 Coolant low" },
     ],
   });
 

@@ -29,7 +29,7 @@ Service does more with other modules on:
 
 A job is one repair or visit for one customer. Each job gets a number from the `SJ-` sequence and a task of its own, which is its card on the board. The task keeps the title, people, due date, comments, files and time. The project of that task decides who sees the job.
 
-<Screenshot src="service/jobs" alt="The Jobs tab of Service with jobs in different statuses, their customers, units, coverage and due dates, one of them late" caption="The Jobs tab" />
+<Screenshot src="service/jobs" alt="The Jobs tab of Service with jobs in different statuses, their customers, units, people and due dates, one of them late" caption="The Jobs tab" />
 
 ### Open a job
 
@@ -133,9 +133,9 @@ A contract can also bill a fixed fee each period. In the contract's form, set th
 
 On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on; the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
 
-The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the **Planned invoices** up to the end and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
+The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the next **Planned invoices** and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
 
-Drafts need [Sales](/core/manufacturing/sales) on. Setting a fee needs **View sales prices**, and **Invoice now** also needs the right to create invoices.
+Drafts need [Sales](/core/manufacturing/sales) on. Setting a fee needs **View sales prices** and the right to create invoices, because the drafts follow from it. **Invoice now** needs the right to create invoices too.
 
 ## Plans
 
@@ -188,7 +188,7 @@ A person can only be planned on a job whose project they can see. Planning needs
 
 A unit is one product at one customer: a machine, a device, anything you look after. Units know their serial number, where they are and how long their warranty runs.
 
-<Screenshot src="service/unit" alt="A unit's page with its serial number, customer, warranty for labour and parts, and its jobs, returns and shipments" caption="A unit" />
+<Screenshot src="service/unit" alt="A unit's page with its jobs, service plans, returns and label, and its warranty for labour and parts, customer and serial number on the right" caption="A unit" />
 
 ### Add units
 
@@ -256,6 +256,12 @@ For a replacement, a credit or nothing to do, also say what happens with the goo
 
 For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices, as negative lines. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
 
+### Reasons and restocking fee
+
+Under **Returns** in the settings, keep a list of **Return reasons**, such as "Arrived damaged" or "Wrong part". Each line of a return offers them as buttons under its **Reason**, so the same reason is always written the same way. A line can still say something else.
+
+The **Restocking fee** is the part of a credit that you keep back, in percent. A new return starts with the fee from the settings, and **Edit** on a return changes it as **Restocking fee (%)**. When you select **Make credit note**, the note gets one more line, **Restocking fee (10%)**, for that part of what its lines credit. A fee of 0 adds no line. Changing the fee later doesn't change a credit note that is already made.
+
 ### Return limits
 
 Under **Return limits** in the settings, say how late and how much customers may send back: **Within days of shipping**, **At most**, or both, for every customer and item or for one customer or item. The most specific limit counts. A return past its limit can't be authorized; people who may delete returns can accept it anyway.
@@ -274,7 +280,7 @@ Under **Return limits** in the settings, say how late and how much customers may
 
 **My jobs** in the side panel is made for a phone or tablet at the customer or in the shop.
 
-<Screenshot src="service/floor" alt="The My jobs page on a tablet, with the scan field on top and the jobs planned for the signed-in technician, each with its customer, address and visit day" caption="My jobs on a tablet" />
+<Screenshot src="service/floor" alt="The My jobs page on a tablet, with the scan field on top and the jobs planned for the signed-in technician, each with its customer, unit and visit day" caption="My jobs on a tablet" />
 
 - **Scan or type a serial number, job or customer**. A scan opens the job, or offers **New job for** the unit or the customer.
 - The list shows your open jobs and the day of each visit.
@@ -322,6 +328,7 @@ The **Settings** tab needs **workspace:manage_settings**.
 | **Make units from shipments** | A serial number that leaves on a shipment becomes a unit at the customer. On by default |
 | **Take parts from stock** | **When they are added**, or **When the job is finished**: then all parts leave stock in one step at the finish, and come back if the job is reopened |
 | **Vans** | With Inventory on, the site and location each technician's parts come from when they leave stock at the finish |
+| **Restocking fee** and **Return reasons** | The fee a new return keeps back from its credit note, and the reasons return lines offer. See [Reasons and restocking fee](#reasons-and-restocking-fee) |
 | **Return limits** | How late and how much customers may send back. See [Return limits](#return-limits) |
 
 ## Permissions

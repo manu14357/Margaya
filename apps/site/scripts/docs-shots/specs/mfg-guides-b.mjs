@@ -19,6 +19,7 @@
  */
 
 import { DEMO_USERS, DEMO_WORKSPACE, signIn } from "../../press/seed-demo.mjs";
+import { shareLink, workProject } from "../lib.mjs";
 import "./production.mjs";
 
 // The press accounts' password is public (seed-demo.mjs); approving a
@@ -187,7 +188,8 @@ async function ensureGuides() {
   const sites = await press.get(`/workspace/${id}/sites`);
   const site = sites[0];
   const projects = await press.get("/project", { workspaceId: id });
-  const project = projects[0].id;
+  const project = (await workProject(press, id, "production")).id;
+  const serviceProject = (await workProject(press, id, "service")).id;
 
   // ------------------------------------------------------- work centers
   const centers = list(
@@ -636,12 +638,11 @@ async function ensureGuides() {
   const scarNow = await press.get(`/quality/scar/${scar.id}`);
   const status = scarNow.status ?? scarNow.scar?.status;
   if (status === "draft" || status === "sent") {
-    const link = await press.call("POST", `/workspace/${id}/share-links`, {
+    const link = await shareLink(press, id, {
       recordType: "supplier_car",
       recordId: scar.id,
       kind: "scar",
       recipientName: "Hana Ostrowski",
-      expiresInDays: 1,
     });
     const token = new URL(link.url).pathname.split("/").pop();
     const headers = {
@@ -801,7 +802,7 @@ async function ensureGuides() {
     return (
       jobs.find((entry) => entry.title === title) ??
       (await go(press, `${service}/jobs`, {
-        projectId: project,
+        projectId: serviceProject,
         customerId: dairy.id,
         unitId: unit.id,
         title,

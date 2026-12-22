@@ -93,7 +93,7 @@ If the server has no [email set up](/core/installation/instance-admin#email), se
 
 The link opens the quote without signing in. The customer sees the lines, prices, lead times, terms and addresses, and can **Download PDF**. They never see your costs, margins or internal notes.
 
-<Screenshot src="sales/public-quote" alt="The page a customer opens from a quote's link: the offered lines with a choice of quantity on each, the total, and the buttons to accept or decline" caption="What the customer sees" />
+<Screenshot src="sales/public-quote" alt="The page a customer opens from a quote's link: the offered lines with a choice of quantity on each, the price and lead time of each quantity, and a button to download the quote as a PDF" caption="What the customer sees" />
 
 To order, the customer chooses a quantity for each line, or leaves lines out, and selects **Accept quote**. They can add **Your order number** and a note. To say no, they select **Decline** and can say why. A quote can be answered once. The owner of the quote gets a notification either way.
 
@@ -135,17 +135,19 @@ On an accepted quote, select **Create order**. The order gets the lines the cust
 
 Each order gets a number from the `SO-` sequence.
 
-<Screenshot src="sales/orders" alt="The Orders tab of Sales with the search, the filters and orders in different statuses, one of them late" caption="The Orders tab" />
+<Screenshot src="sales/orders" alt="The Orders tab of Sales with the search, the filters, the Views and Columns buttons and orders in different statuses, one of them late" caption="The Orders tab" />
+
+The orders, quotes and invoices lists can keep filters as named views and hide columns. Tick rows to set the owner or promised day of orders, the owner or valid-until day of quotes, or the due date of invoices at once. See [Saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
 ### Create an order
 
 1. On the **Orders** tab, select **New order**, or **Create order** on an accepted quote.
-2. Choose the **Customer**. Its contact, addresses, currency and tax come along.
+2. Choose the **Customer**. Its contact, addresses, currency, tax and shipping terms come along.
 3. Select **Create order**, then **Add line** for each thing the customer ordered.
 
 A line is an **Item**, **Other goods or work**, or a **One-off charge** such as freight, which is billed but never shipped. A price left empty comes from the customer's price list, and **Use it** puts the list price back on a line where you typed another. Each line has its own **Promised** date; empty, the order's **Promised date** counts. With [Planning](/core/manufacturing/planning) on, the line checks that date by itself while you type: stock and open orders first, then the lead time, and for an item you make the work centers' free time when [Scheduling](/core/manufacturing/scheduling) is on. When the date can't be met it says so, with the earliest day, and **Promise** that day puts it on the line. A quote line does the same with its lead time in days. **Where it comes from** says whether the line ships **From stock**, is **Made here** or is **Bought in**.
 
-**Edit details** changes the **Customer's order number**, the **Owner**, the dates, **Ships from**, the terms and the notes. **Note to the customer** is printed on the order confirmation. **Internal notes** are never printed or shared.
+**Edit details** changes the **Customer's order number**, the **Owner**, the dates, **Ships from**, the **Shipping method**, the **Delivery terms** (standard codes such as `FCA` or `DDP`), the **Carrier**, the terms and the notes. The shipping terms start as the customer's, follow a new customer on a draft unless you changed them in the same edit, and can be changed until the order is closed. The printed order shows them. **Note to the customer** is printed on the order confirmation. **Internal notes** are never printed or shared.
 
 <Screenshot src="sales/order" alt="A confirmed sales order with its lines, how much of each has shipped, where each comes from, and the customer, promised date and site beside them" caption="An order's page" />
 
@@ -188,7 +190,7 @@ Set **Needed by** and select **Start**. The work and the line are linked both wa
 ### Ship
 
 1. Select **Ship**.
-2. Check **Ships from**, and fill in **Shipped on** (today when empty), the **Carrier** and the **Tracking number**.
+2. Check **Ships from**, and fill in **Shipped on** (today when empty) and the **Tracking number**. The **Shipping method**, **Delivery terms** and **Carrier** start as the order's; change them when this shipment travels another way. The packing slip prints them.
 3. Under **What leaves**, enter a quantity per line, or select **Everything**.
 4. With Inventory on, choose the location, or leave **Usual location**, and the batches or serial numbers that leave.
 5. Add **Notes**, which are printed on the packing slip, and select **Ship**.
@@ -258,7 +260,7 @@ Finished [service jobs](/core/manufacturing/service#bill-the-customer) are invoi
 
 ## Dashboard
 
-<Screenshot src="sales/dashboard" alt="The Sales dashboard with orders to ship, late lines, what shipped and isn't invoiced, the quote funnel and sales by month" caption="The Dashboard tab" />
+<Screenshot src="sales/dashboard" alt="The Sales dashboard with a customer filter, orders to ship, late lines, what shipped and isn't invoiced, the orders assigned to you, the newest orders, the quote figures and sales by month" caption="The Dashboard tab" />
 
 The **Dashboard** tab shows:
 
@@ -286,7 +288,7 @@ The portal is one page per customer with everything in one place:
 - the files you shared with the customer
 - **Invoices to pay**: invoices sent and not paid yet, overdue ones marked, each with its date, due date, order and **Total with tax**. Only on a portal link made with **Show prices on this page**, because an invoice is nothing but money
 
-<Screenshot src="sales/portal" alt="A customer's portal with its open orders and shipments, a quote waiting for an answer and its service jobs" caption="The customer portal" />
+<Screenshot src="sales/portal" alt="A customer's portal with a quote waiting for an answer, and below it an open order with how much of each line has shipped" caption="The customer portal" />
 
 To make one, open the customer's page. Under **Portal link**, choose how long it **Works for** and whether to **Show prices on this page**, and select **Create link**. Copy it then: it is shown only once. The list shows when each link was opened, and **Turn off** stops a link.
 

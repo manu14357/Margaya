@@ -51,6 +51,7 @@ const TRASHED_TASKS = [
   ["Cookie banner copy", ["Draft the consent text", "Review with legal"]],
 ];
 const TRASHED_PAGE = "Old launch checklist";
+const TRASHED_BOARD = "Old homepage sketch";
 const WEBHOOKS = [
   {
     name: "Release notifier",
@@ -190,6 +191,20 @@ async function ensureDataDemo() {
     await press.call("DELETE", `/page/${oldPage.id}`);
   }
 
+  // And a deleted whiteboard, which is archived first too.
+  const trashedBoards = asList(
+    await press.get(`/trash/project/${web.id}/whiteboards`),
+    "items",
+  );
+  if (!trashedBoards.some((b) => b.title === TRASHED_BOARD)) {
+    const oldBoard = await press.call("POST", "/whiteboard", {
+      projectId: web.id,
+      title: TRASHED_BOARD,
+    });
+    await press.call("POST", `/whiteboard/${oldBoard.id}/archive`);
+    await press.call("DELETE", `/whiteboard/${oldBoard.id}`);
+  }
+
   // A deleted project in the workspace trash.
   const trashedProjects = asList(
     await press.get("/trash/projects", { workspaceId }),
@@ -220,11 +235,18 @@ async function ensureDataDemo() {
   for (const spec of WEBHOOKS) {
     let hook = hooks.find((h) => h.name === spec.name);
     if (!hook) {
-      const created = await press.call("POST", "/webhook", {
+      const created = await press.request("POST", "/webhook", {
         workspaceId,
         ...spec,
       });
-      hook = created.webhook ?? created;
+      if (!created.ok) {
+        // The addresses are documentation ones, which an API without
+        // MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS refuses. Only the
+        // webhook shots need them.
+        console.log(`  webhook "${spec.name}" skipped: ${created.text}`);
+        continue;
+      }
+      hook = created.data.webhook ?? created.data;
       await press.request("POST", `/webhook/${hook.id}/test`);
     }
     webhookIds[spec.name] = hook.id;
@@ -533,7 +555,7 @@ const TRELLO_SAMPLE = JSON.stringify({
   ],
   cards: [
     ["c1", "How we plan a website relaunch", "l2", ["m1"], ["b1"]],
-    ["c2", "Customer story: Northwind", "l1", ["m3"], ["b1", "b2"]],
+    ["c2", "Customer story: Harbour Retail", "l1", ["m3"], ["b1", "b2"]],
     ["c3", "Release notes for October", "l3", ["m2"], []],
     ["c4", "Five tips for faster boards", "l4", ["m1"], ["b1"]],
     ["c5", "Behind the scenes: our design system", "l1", [], ["b2"]],
@@ -1240,6 +1262,7 @@ export default [
     ready: "Cookie banner copy",
     prepare: async (page) => {
       await page.getByText(TRASHED_PAGE).waitFor();
+      await page.getByText(TRASHED_BOARD).waitFor();
       await page
         .getByRole("button", { name: "More actions for Old footer link audit" })
         .click();
@@ -1583,7 +1606,8 @@ export default [
       await dialog.getByText("Areas", { exact: true }).waitFor();
     },
     clip: { selector: DIALOG, pad: 0 },
-    viewport: { width: 1440, height: 2400 },
+    // The list of areas is long; this height ends it on a whole row.
+    viewport: { width: 1440, height: 1106 },
   }),
   shot({
     name: "account/api-key-requests",

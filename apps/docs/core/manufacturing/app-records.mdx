@@ -72,7 +72,7 @@ An NCR's page has a **Tasks** panel for the tasks that plan the work it needs:
 
 Linking needs permission to edit the record and the task, and a task that isn't locked. Tasks in the trash or in projects you can't see are left out of the panel.
 
-NCRs and gauges also have a **History**: who created the record, changed it, moved it between states, linked or unlinked tasks, or went ahead despite warnings. The history is never edited. Select **Show older** to go further back.
+NCRs and gauges also have a **History**: who created the record, changed it, moved it between states, linked or unlinked tasks, or went ahead despite warnings. The history is never edited. Select **Show older** to go further back, or **Download CSV** to save it as a spreadsheet: when, who, what and the fields that changed, newest first, up to 1,250 entries.
 
 ### Warnings before you go on
 
@@ -91,6 +91,18 @@ When more than one thing matches, Margaya asks **Open which one?**. When nothing
 
 Margaya tells a scanner from a person typing by speed: a scanner types the whole code within milliseconds and ends it with Enter or Tab.
 
+## Saved views, columns and changing many rows
+
+The lists of items, purchase orders, suppliers, work orders, sales orders, quotes, invoices, customers and controlled documents share three tools in their toolbar. On a phone they show as icons.
+
+- **Views** keeps the list's filters, search and sort under a name. Set the filters, then select **Views** > **Save as a view…**. Choose the view later to get the same list back in one click; it writes the filters to the page address, so you can still bookmark or share the link. A view is yours alone unless you tick **Share with everyone who can open this list**, which needs **workspace:manage_settings** (owners and admins by default). Only those people can change or delete a shared view; you can always delete your own.
+- **Columns** shows or hides parts of each row, such as the total or the due day. Your choice is kept for you, per list, in this browser. A saved view keeps its columns too.
+- **Change a field** sets one field on the rows you tick, for example the buyer or the needed-by day of purchase orders, the owner or promised day of sales orders, the priority or due day of work orders, the status or owner of customers, or the owner or kind of controlled documents. Each row is changed as if you had edited it yourself: it needs your right to change that record, and the record's own checks, history and updates run. Rows that can't change are listed with the reason; the others still change. Prices, costs and amounts are never offered here.
+
+<Screenshot src="sales/orders-bulk" alt="The sales orders list in the saved view To ship, soonest first, with two orders ticked and the Change a field dialog setting their promised date" caption="Change one field on the chosen orders" />
+
+Items keep their own **Change selected** for category, supply, tracking and active.
+
 ## API
 
-The API reference lists these under [Numbering](/api-reference/endpoints/numbering/listNumberSequences), [App records](/api-reference/endpoints/app-records/listRecordTasks) and [Scan](/api-reference/endpoints/scan/resolveScan). Through the API you can also list the records linked to a task and export a record type's list as CSV (UTF-8, up to 10,000 rows).
+The API reference lists these under [Numbering](/api-reference/endpoints/numbering/listNumberSequences), [App records](/api-reference/endpoints/app-records/listRecordTasks), [Scan](/api-reference/endpoints/scan/resolveScan) and [List views](/api-reference/endpoints/list-views/listListViews) (saved views and changing many rows). Through the API you can also list the records linked to a task and export a record type's list as CSV (UTF-8, up to 10,000 rows).

@@ -11,7 +11,7 @@ What an item costs is on its **Cost** tab, which only people with **View costs**
 
 ## The item list
 
-The **Items** tab lists the current revision of every active item, sorted by number. Search by number or name, and filter by kind, category, supply, status, or active and inactive items. **Show more** loads the next page. The search and filters are part of the page address, so they are still there when you come back from an item, and a copied link opens the same list.
+The **Items** tab lists the current revision of every active item, sorted by number. Search by number or name, and filter by kind, category, supply, status, or active and inactive items. **Show more** loads the next page. The search and filters are part of the page address, so they are still there when you come back from an item, and a copied link opens the same list. **Views** and **Columns** in the toolbar keep a set of filters under a name and choose what each row shows: see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
 Each row shows the item's picture (when any item in the list has one), its number (and revision), its name, its status, and its kind, supply, unit and category. Marks show when an item is **Inactive**, **Superseded** or was created **From a change**.
 
@@ -65,12 +65,14 @@ Open an item to see its page. The tabs are:
 - **Revisions**: every revision of the item, with **New revision**, **Release** and **Make obsolete**.
 - **Changes**: the engineering changes that touch the item, for people who can read them.
 - **Files**: drawings, models and other files of the item.
-- **History**: every change to the item, with who made it and when.
+- **History**: every change to the item, with who made it and when. **Download CSV** saves it as a spreadsheet, one row per change.
 - **Configure**: the questions and rules of a made item customers can configure, for people who can read the configurator. See [Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items).
 - **Engineering**: the item's material, engineering BOM, compliance and formula. See [Configurator and engineering](/core/manufacturing/configurator-and-engineering).
 - **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
 
 The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask its suppliers**. Each shows only with its app on and the right to create one.
+
+**Renumber** in the same menu gives the item a new number. Every revision of the item takes the new number, and each revision's history records the old and the new one. Tasks, bills of materials and orders keep pointing at the item, so they show the new number too. The number must not be in use by another item of the same kind. It needs **Edit items** (`item:update`), and it is refused while an [engineering change](/core/manufacturing/engineering-changes) in review or approved owns one of the revisions.
 
 Below the tasks, **GTINs** lists the GTINs on the item's barcodes, so that scanning a GS1 label finds the item. See [GS1 barcodes](/core/manufacturing/labels-and-printers#gs1-barcodes).
 
@@ -159,6 +161,8 @@ On an item's **Overview**, **Replaced by** records what replaces the item:
 | **Discontinued, no replacement** | The item stops without a replacement |
 
 You can set the date the item stops, the date the replacement starts, and how many units of the replacement stand in for one unit of the old item. New work that uses a replaced item shows a warning to confirm. The list marks replaced items **Superseded**.
+
+You can also start from the new item: **Add replaced item** picks the older item it replaces, with how to switch and the dates. It saves the same thing as **Replaced by** on the older item's page, and replaces a successor the older item already had. It needs **Edit items** (`item:update`).
 
 ## Items on tasks
 
