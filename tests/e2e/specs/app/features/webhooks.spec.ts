@@ -131,8 +131,12 @@ test.describe("as an admin", () => {
     await expect(page.getByText(secret)).toHaveCount(0);
     await page.getByRole("tab", { name: "Deliveries" }).click();
 
-    // Send test: the toast reports the endpoint's HTTP status.
-    await page.getByRole("button", { name: "Send test" }).click();
+    // Send test: the toast reports the endpoint's HTTP status. The empty
+    // delivery list offers the same button as the page's header.
+    await page
+      .getByRole("tabpanel", { name: "Deliveries" })
+      .getByRole("button", { name: "Send test" })
+      .click();
     await expect(
       toastText(page, /^Test delivered: HTTP 200 in \d+ ms$/),
     ).toBeVisible({ timeout: 30_000 });

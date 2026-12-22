@@ -177,7 +177,11 @@ test("deleting a task from its page and from a card", async ({ page, api }) => {
   });
 
   await openTaskPage(page, taskPagePath(project.id, fromPage.id));
-  await page.getByRole("button", { name: "Delete task" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "More actions", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Delete task" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Delete task?" });
   await expect(confirm).toContainText(
     "The task and its sub-tasks move to the project's trash. You can restore them from Recently deleted in project settings.",

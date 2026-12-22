@@ -84,7 +84,7 @@ test("a filtered board is saved as a project view", async ({ page, api }) => {
   await expect(
     dialog.getByRole("checkbox", { name: "Start from the current filters" }),
   ).toBeChecked();
-  await expect(dialog.getByText("1 filters · grouped by Status")).toBeVisible();
+  await expect(dialog.getByText("1 filter · grouped by Status")).toBeVisible();
   await expect(dialog.getByRole("radio", { name: /^Workspace/ })).toBeChecked();
 
   // The name is required.

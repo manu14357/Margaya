@@ -49,6 +49,37 @@ function sectionStrip(page: Page) {
   return page.getByRole("navigation", { name: "Project sections" });
 }
 
+/**
+ * A section in the tab row: its tab, or its entry in "More tabs" while the
+ * row is too narrow for every tab.
+ */
+async function openSection(page: Page, name: string) {
+  const strip = sectionStrip(page);
+  const tab = strip.getByRole("tab", { name, exact: true });
+  const more = strip.getByRole("button", { name: "More tabs" });
+  await expect(tab.or(more).first()).toBeVisible();
+  if (await tab.isVisible()) return tab.click();
+  await more.click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
+/** The section is neither in the tab row nor in its "More tabs" menu. */
+async function expectNoSection(page: Page, name: string) {
+  const strip = sectionStrip(page);
+  await expect(
+    strip.getByRole("tab", { name: "Board", exact: true }),
+  ).toBeVisible();
+  await expect(strip.getByRole("tab", { name, exact: true })).toHaveCount(0);
+  const more = strip.getByRole("button", { name: "More tabs" });
+  if (!(await more.isVisible())) return;
+  await more.click();
+  await expect(page.getByRole("menuitem").first()).toBeVisible();
+  await expect(page.getByRole("menuitem", { name, exact: true })).toHaveCount(
+    0,
+  );
+  await page.keyboard.press("Escape");
+}
+
 /** A column row on the workflow page, found through its group picker. */
 function columnRow(page: Page, name: string): Locator {
   return page.locator("[draggable=true]").filter({
@@ -143,17 +174,13 @@ test.describe("features", () => {
       const expectVisible = async (on: boolean) => {
         if (feature.segment) {
           await toBoard();
-          const tab = sectionStrip(page).getByRole("tab", {
-            name: feature.title,
-          });
           if (on) {
-            await expect(tab).toBeVisible();
-            await tab.click();
+            await openSection(page, feature.title);
             await expect(page).toHaveURL(
               new RegExp(`/project/${project.id}/${feature.segment}`),
             );
           } else {
-            await expect(tab).toHaveCount(0);
+            await expectNoSection(page, feature.title);
             // A direct link explains the feature is off.
             await page.goto(
               `${workspacePath(workspace.id)}/project/${project.id}/${feature.segment}`,
@@ -244,6 +271,7 @@ test.describe("features", () => {
           viewsEnabled: false,
           pagesEnabled: false,
           intakeEnabled: false,
+          whiteboardsEnabled: false,
         },
         headers: ORIGIN,
       },
