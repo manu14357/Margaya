@@ -38,7 +38,12 @@ export function AskFullPage() {
           {t("ai:ask.fullPageUnavailable")}
         </p>
       )}
-      <div ref={setElement} className="flex min-h-0 flex-1" />
+      {/* Without AI the slot stays empty: it must not take the room the
+          message needs to sit in the middle. */}
+      <div
+        ref={setElement}
+        className={!available && !isLoading ? "hidden" : "flex min-h-0 flex-1"}
+      />
     </div>
   );
 }

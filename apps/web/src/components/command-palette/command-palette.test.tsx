@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   openAsk: vi.fn(),
   openBuild: vi.fn(),
   modules: new Set(["quality"]) as ReadonlySet<string>,
+  canCreate: true,
 }));
 
 vi.mock("../settings/use-settings-commands", () => ({
@@ -167,7 +168,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateIntake: () => false,
     canReadAnalytics: () => true,
-    canCreateProjects: () => true,
+    canCreateProjects: () => m.canCreate,
+    canCreateTasks: () => m.canCreate,
     isCheckingPermissions: false,
   }),
 }));
@@ -252,6 +254,7 @@ afterEach(() => {
   cleanup();
   m.navigate.mockClear();
   m.searchQueries = [];
+  m.canCreate = true;
   useOpenTaskStore.setState({ taskId: null, title: null, commands: [] });
 });
 
@@ -447,6 +450,24 @@ describe("CommandPalette", () => {
     ).toBeInTheDocument();
     // Places are not actions.
     expect(screen.queryByRole("option", { name: "Members" })).toBeNull();
+  });
+
+  it("offers no create commands to people who may not create", () => {
+    m.canCreate = false;
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery(">create");
+
+    expect(
+      screen.queryByRole("option", {
+        name: /navigation:commandPalette.createTask/,
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("option", {
+        name: /navigation:commandPalette.createProject/,
+      }),
+    ).toBeNull();
   });
 
   it("jumps to places and projects with the / prefix", () => {

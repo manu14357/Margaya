@@ -108,6 +108,44 @@ export function childrenSpill(cluster: HTMLElement | null) {
 }
 
 /**
+ * How much text in a cluster an ellipsis cuts short, in px. The place's
+ * switchers truncate one by one, so the place never spills: a full bar at
+ * tablet width squeezed "Project · KEY-7" to "Pr… ·" (the key gone) instead
+ * of turning compact, where the command field becomes an icon and the place
+ * gets the room. Text cut at its own cap (a long project name at
+ * `max-w-40`) is cut by design at any width, so it doesn't count.
+ */
+export function truncatedText(cluster: HTMLElement | null) {
+  if (!cluster) return 0;
+  let cut = 0;
+  for (const element of cluster.querySelectorAll<HTMLElement>("*")) {
+    const hidden = element.scrollWidth - element.clientWidth;
+    if (element.clientWidth <= 0 || hidden <= 1) continue;
+    if (getComputedStyle(element).textOverflow !== "ellipsis") continue;
+    if (!atMaxWidth(element, cluster)) cut += hidden;
+  }
+  return cut;
+}
+
+/** Whether the element or a wrapper inside the cluster is at its max-width. */
+function atMaxWidth(element: HTMLElement, cluster: HTMLElement) {
+  for (
+    let node: HTMLElement | null = element;
+    node && node !== cluster;
+    node = node.parentElement
+  ) {
+    const max = getComputedStyle(node).maxWidth;
+    if (
+      max.endsWith("px") &&
+      node.getBoundingClientRect().width >= Number.parseFloat(max) - 1
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * How far a cluster reaches past the end of the bar's content box, in px.
  * The bar's end padding (which keeps clear of the desktop app's window
  * buttons) is not scrollable overflow, so `scrollWidth` never sees actions
@@ -155,6 +193,9 @@ export function useMeasuredTopBarDensity() {
       spill(trailing),
       childrenSpill(trailing),
       clusterOverflow(bar, trailing),
+      // Only a full bar has a denser layout that frees room for the place;
+      // compact and tight bars truncate by design.
+      densityRef.current === "full" ? truncatedText(place) : 0,
     );
     const next = nextTopBarDensity({
       current: densityRef.current,

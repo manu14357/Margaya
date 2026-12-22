@@ -28,11 +28,12 @@ export function SetupLayout({
   const { t } = useTranslation();
   return (
     <div className="flex h-svh w-full flex-col overflow-y-auto bg-background">
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-4 backdrop-blur sm:gap-4 sm:px-6">
         <Logo className="flex items-end" />
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           {progress ? (
-            <div className="flex min-w-0 items-center gap-3">
+            // Tighter on phones, so "Step 2 of 3 · First project" fits.
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <span className="min-w-0 truncate whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                 {t("auth:onboarding.progress", {
                   current: progress.current,

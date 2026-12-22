@@ -92,7 +92,7 @@ export function CreateMenu({ trigger, side = "right" }: ShellMenuProps) {
   const { data: workspace } = useActiveWorkspace();
   const { data: session } = authClient.useSession();
   const { data: config } = useGetConfig();
-  const { canCreateProjects } = useWorkspacePermission();
+  const { canCreateProjects, canCreateTasks } = useWorkspacePermission();
   const canCreateWorkspace =
     session?.user?.role === "admin" ||
     (config !== undefined && !config.disableWorkspaceCreation);
@@ -108,13 +108,16 @@ export function CreateMenu({ trigger, side = "right" }: ShellMenuProps) {
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("navigation:shell.create")}</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => requestCreate("task")}>
-            <SquarePen />
-            {t("navigation:shell.newTask")}
-            <DropdownMenuShortcut>
-              {shortcuts.task.prefix} {shortcuts.task.create}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
+          {/* A viewer's task dialog would open to nothing. */}
+          {canCreateTasks() && (
+            <DropdownMenuItem onClick={() => requestCreate("task")}>
+              <SquarePen />
+              {t("navigation:shell.newTask")}
+              <DropdownMenuShortcut>
+                {shortcuts.task.prefix} {shortcuts.task.create}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
           {canCreateProjects() && (
             <DropdownMenuItem onClick={() => requestCreate("project")}>
               <FolderPlus />

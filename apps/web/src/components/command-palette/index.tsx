@@ -205,9 +205,12 @@ function CommandPalette() {
     canCreateIntake,
     canReadAnalytics,
     canCreateProjects,
+    canCreateTasks,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const canNewProject = !isCheckingPermissions && canCreateProjects();
+  // The task dialog renders nothing without the right: no command for it.
+  const canNewTask = !isCheckingPermissions && canCreateTasks();
   const onDevice = useSharedDeviceMode();
   const canNewRequest =
     Boolean(projectIdFromRoute) &&
@@ -636,12 +639,16 @@ function CommandPalette() {
             label: t("navigation:shell.settings"),
             onRun: () => navigate({ to: "/dashboard/settings" }),
           },
-          {
-            value: "create-task",
-            label: t("navigation:commandPalette.createTask"),
-            shortcut: `${shortcuts.task.prefix} ${shortcuts.task.create}`,
-            onRun: () => setIsCreateTaskOpen(true),
-          },
+          ...(canNewTask
+            ? [
+                {
+                  value: "create-task",
+                  label: t("navigation:commandPalette.createTask"),
+                  shortcut: `${shortcuts.task.prefix} ${shortcuts.task.create}`,
+                  onRun: () => setIsCreateTaskOpen(true),
+                },
+              ]
+            : []),
           ...(canNewRequest
             ? [
                 {
@@ -653,14 +660,14 @@ function CommandPalette() {
             : []),
           ...pageCommands,
           ...whiteboardCommands,
-          {
-            value: "create-project",
-            label: t("navigation:commandPalette.createProject"),
-            shortcut: `${shortcuts.project.prefix} ${shortcuts.project.create}`,
-            onRun: () => openCreateProject(),
-          },
           ...(canNewProject
             ? [
+                {
+                  value: "create-project",
+                  label: t("navigation:commandPalette.createProject"),
+                  shortcut: `${shortcuts.project.prefix} ${shortcuts.project.create}`,
+                  onRun: () => openCreateProject(),
+                },
                 {
                   value: "new-blank-project",
                   label: t("navigation:commandPalette.newBlankProject"),
@@ -763,6 +770,7 @@ function CommandPalette() {
       canOpenAnalytics,
       navigableModules,
       canNewProject,
+      canNewTask,
       openCreateProject,
       projectIdFromRoute,
       viewCommands.items,

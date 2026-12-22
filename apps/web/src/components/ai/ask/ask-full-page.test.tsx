@@ -37,6 +37,18 @@ describe("AskFullPage", () => {
     expect(screen.getByText("ai:ask.fullPageUnavailable")).toBeInTheDocument();
   });
 
+  it("centres the unavailable message instead of leaving it under the top bar", () => {
+    mocks.availability = { available: false, isLoading: false };
+    const { container } = render(<AskFullPage />);
+    const message = screen.getByText("ai:ask.fullPageUnavailable");
+    expect(message).toHaveClass("m-auto");
+    // The empty chat slot would otherwise grow and push the message up.
+    const slot = message.nextElementSibling;
+    expect(slot).toHaveClass("hidden");
+    expect(slot).not.toHaveClass("flex-1");
+    expect(container.querySelectorAll(".flex-1")).toHaveLength(1);
+  });
+
   it("leaves the top row to the chat's own header when AI is available", () => {
     mocks.availability = { available: true, isLoading: false };
     const { container } = render(<AskFullPage />);

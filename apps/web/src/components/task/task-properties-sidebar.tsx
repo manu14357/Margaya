@@ -440,7 +440,11 @@ export default function TaskPropertiesSidebar({
                   </TaskLabelsPopover>
                 ),
               )}
-              <TaskLabelsPopover task={task} workspaceId={workspaceId}>
+              <TaskLabelsPopover
+                task={task}
+                workspaceId={workspaceId}
+                hideWhenReadOnly
+              >
                 <Button
                   variant="ghost"
                   size="icon-xs"
