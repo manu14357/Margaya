@@ -41,6 +41,7 @@ import { diffFields } from "../record-event";
 import type { Transaction } from "../utils/posting";
 import { binUse, binUseError } from "./bin-use";
 import { decodeCursor, encodeCursor, escapeLike } from "./cursor";
+import { listStorageTypeNames } from "./storage-types";
 import {
   BIN_RECORD_TYPE,
   type BinView,
@@ -518,6 +519,7 @@ export async function createBin(
   await assertOwnWorkCenter(workspaceId, input.workCenterId ?? null);
   await assertRoomForBins(workspaceId, 1);
   const storageTypes = cleanStorageTypes(input.storageTypes ?? []);
+  await listStorageTypeNames(db, workspaceId, storageTypes);
   const parent = await parentBin(workspaceId, input.parentId ?? null);
   if (parent && parent.siteId !== input.siteId) {
     bad("The location it sits in belongs to another site");
@@ -733,6 +735,9 @@ export async function updateBin(bin: BinRow, userId: string, patch: BinPatch) {
       patch.workCenterId !== undefined ? patch.workCenterId : bin.workCenterId,
     active: patch.active ?? bin.active,
   };
+  if (patch.storageTypes !== undefined) {
+    await listStorageTypeNames(db, bin.workspaceId, next.storageTypes);
+  }
   // Out of available stock first, so the register's own check of the new
   // parent never sees a bin that still counts.
   await db

@@ -10,6 +10,7 @@ import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
   inventoryLedgerTable,
+  type PickLineMark,
 } from "../database/schema";
 import {
   type Executor,
@@ -204,6 +205,8 @@ export function pickLine(
     fromBinId?: string | null;
     toBinId?: string | null;
     lots?: readonly LotQuantity[];
+    /** Picking lists: the rest of a part pick was not found ("short"). */
+    restMark?: PickLineMark | null;
   },
 ): Promise<DocumentRef> {
   return onDocument(
@@ -271,6 +274,8 @@ export function pickLine(
             ? { fromBinId: call.fromBinId }
             : {}),
           ...(call.toBinId !== undefined ? { toBinId: call.toBinId } : {}),
+          // Found after all: a moved line is picked.
+          pickStatus: null,
           updatedAt: new Date(),
         })
         .where(eq(inventoryDocumentLineTable.id, line.id))
@@ -288,6 +293,7 @@ export function pickLine(
             sourceLineId: line.sourceLineId,
             note: line.note,
             position: line.position,
+            pickStatus: call.restMark ?? null,
             lots: lots.left,
           },
         ]);

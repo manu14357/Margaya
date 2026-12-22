@@ -36,6 +36,7 @@ import {
 } from "./line-dialogs";
 import { LotNumber } from "./lot-number";
 import { stockItemCode } from "./pickers";
+import { PickLineMarks } from "./picking-parts";
 import { isQuantity, useFormatQuantity } from "./quantity";
 import { useStockPosting } from "./use-stock-posting";
 
@@ -359,6 +360,11 @@ function LineRow({
           </Button>
         </div>
       )}
+      <PickLineMarks
+        workspaceId={workspaceId}
+        document={document}
+        line={line}
+      />
       {line.arrived !== null && (started || closedShort) && (
         <p className="text-muted-foreground text-xs tabular-nums">
           {t("inventory:documents.line.arrived", {

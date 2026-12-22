@@ -33,6 +33,7 @@ import {
   updateLotBody,
   workspaceParam,
 } from "./schema";
+import lotScrapRoutes from "./scraps";
 import settingsRoutes from "./settings-routes";
 import { mergeLots, splitLot } from "./split-merge";
 import "./records";
@@ -346,4 +347,4 @@ const lots = apiRouter<Variables>()
     return c.json(await detail(c, lotId), 200);
   });
 
-export default lots.route("/", settingsRoutes);
+export default lots.route("/", settingsRoutes).route("/", lotScrapRoutes);

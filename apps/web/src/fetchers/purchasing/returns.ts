@@ -2,7 +2,8 @@ import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
 import { json } from "./suppliers";
 
-// Supplier returns: goods sent back to a supplier. No price travels here.
+// Supplier returns: goods sent back to a supplier. The one amount, the
+// restocking fee, is null without price rights.
 
 const purchasing = () => client.purchasing[":workspaceId"];
 const api = () => purchasing().returns;
@@ -111,5 +112,15 @@ export async function reopenSupplierReturn(
 ) {
   return json<SupplierReturn>(
     await one().reopen.$post({ param: { workspaceId, returnId } }),
+  );
+}
+
+/** A draft order that buys a shipped return's goods again. */
+export async function orderSupplierReturnReplacement(
+  workspaceId: string,
+  returnId: string,
+) {
+  return json<{ id: string; number: string }>(
+    await one().replacement.$post({ param: { workspaceId, returnId } }),
   );
 }

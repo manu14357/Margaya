@@ -2,7 +2,11 @@ import { compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
-import { purchaseOrderLineTable, workspaceUserTable } from "../database/schema";
+import {
+  type Incoterm,
+  purchaseOrderLineTable,
+  workspaceUserTable,
+} from "../database/schema";
 import type { Executor } from "../inventory/catalog";
 import { loadSupplier, supplierOrderProblems } from "../supplier/lookup";
 import { assertPreflight } from "../utils/posting";
@@ -48,6 +52,9 @@ export type OrderPatch = {
   shipToSiteId?: string | null;
   shipToText?: string | null;
   paymentTerms?: string | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   internalNotes?: string | null;
   supplierNotes?: string | null;
   shippingCost?: string;
@@ -68,6 +75,9 @@ const AGREED_FIELDS = [
   "shipToSiteId",
   "shipToText",
   "paymentTerms",
+  "shippingMethod",
+  "incoterm",
+  "carrier",
   "supplierNotes",
   "shippingCost",
   "taxAmount",
@@ -128,6 +138,12 @@ async function supplierFields(
     if (patch.paymentTerms === undefined) {
       next.paymentTerms = supplier.paymentTerms ?? order.paymentTerms;
     }
+    // Shipping terms follow the new supplier unless given.
+    if (patch.shippingMethod === undefined) {
+      next.shippingMethod = supplier.shippingMethod;
+    }
+    if (patch.incoterm === undefined) next.incoterm = supplier.incoterm;
+    if (patch.carrier === undefined) next.carrier = supplier.carrier;
   }
   // A new supplier starts with its own default contact and address.
   if (moved || patch.contactId !== undefined) {
@@ -173,6 +189,9 @@ export async function updateOrder(
     }
     const set: Partial<OrderRow> = {
       paymentTerms: text(patch.paymentTerms),
+      shippingMethod: text(patch.shippingMethod),
+      incoterm: patch.incoterm,
+      carrier: text(patch.carrier),
       ...(await supplierFields(tx, order, patch)),
       currency,
       orderDate: patch.orderDate,

@@ -5,6 +5,10 @@ import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
 import ProjectMemberPicker from "@/components/project/project-member-picker";
 import {
+  type Incoterm,
+  IncotermSelect,
+} from "@/components/purchasing/shipping-terms";
+import {
   FormError,
   FormField,
   orNull,
@@ -55,6 +59,8 @@ const TEXT_FIELDS = [
   "phone",
   "website",
   "paymentTerms",
+  "shippingMethod",
+  "carrier",
   "taxId",
   "taxPercent",
   "externalRef",
@@ -64,6 +70,7 @@ type TextField = (typeof TEXT_FIELDS)[number];
 type Draft = Record<TextField, string> & {
   contact: string;
   paymentDays: string;
+  incoterm: Incoterm | null;
   ownerId: string | null;
   priceListId: string | null;
 };
@@ -78,6 +85,7 @@ function draftOf(customer: CustomerDetail | undefined): Draft {
     taxPercent: Number(text.taxPercent) ? text.taxPercent : "",
     contact: "",
     paymentDays: customer?.paymentDays?.toString() ?? "",
+    incoterm: customer?.incoterm ?? null,
     ownerId: customer?.owner?.id ?? null,
     priceListId: customer?.priceList?.id ?? null,
   };
@@ -167,6 +175,9 @@ export function CustomerFormDialog({
       website: orNull(draft.website),
       paymentTerms: orNull(draft.paymentTerms),
       paymentDays,
+      shippingMethod: orNull(draft.shippingMethod),
+      incoterm: draft.incoterm,
+      carrier: orNull(draft.carrier),
       taxId: orNull(draft.taxId),
       taxPercent: draft.taxPercent.trim() || "0",
       externalRef: orNull(draft.externalRef),
@@ -252,6 +263,20 @@ export function CustomerFormDialog({
             onChange={(event) => set("paymentDays", event.target.value)}
           />
         </FormField>
+        {text("shippingMethod", t("purchasing:shipping.method"), {
+          placeholder: t("purchasing:shipping.methodExample"),
+        })}
+        <FormField
+          id={id("incoterm")}
+          label={t("purchasing:shipping.incoterm")}
+        >
+          <IncotermSelect
+            id={id("incoterm")}
+            value={draft.incoterm}
+            onChange={(incoterm) => set("incoterm", incoterm)}
+          />
+        </FormField>
+        {text("carrier", t("purchasing:shipping.carrier"))}
         {text("taxPercent", t("customers:fields.taxPercent"), {
           inputMode: "decimal",
           maxLength: 10,

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
+  Boxes,
   ClipboardList,
   Plus,
   SearchX,
@@ -44,6 +45,7 @@ import {
   useDocumentLabels,
 } from "./document-labels";
 import { AdjustStockDialog, MoveStockDialog } from "./stock-dialogs";
+import { TransferBuilderDialog } from "./transfer-builder";
 
 const SEARCH_DEBOUNCE_MS = 250;
 const KINDS: readonly StockDocumentKind[] = [
@@ -75,7 +77,9 @@ export function DocumentsTab({
     useWorkspacePermission();
   const mayMove = canReadStock() && canMoveStock();
   const mayAdjust = canReadStock() && canAdjustStock();
-  const [dialog, setDialog] = useState<"new" | "move" | "adjust" | null>(null);
+  const [dialog, setDialog] = useState<
+    "new" | "move" | "adjust" | "builder" | null
+  >(null);
   const [text, setText] = useState(search.q ?? "");
 
   const kind = KINDS.find((known) => known === search.kind);
@@ -114,6 +118,12 @@ export function DocumentsTab({
             label: t("inventory:documents.move.title"),
             icon: ArrowLeftRight,
             onSelect: () => setDialog("move"),
+          },
+          {
+            id: "builder",
+            label: t("inventory:builder.title"),
+            icon: Boxes,
+            onSelect: () => setDialog("builder"),
           },
         ]
       : []),
@@ -276,6 +286,11 @@ export function DocumentsTab({
           )}
         </>
       )}
+      <TransferBuilderDialog
+        workspaceId={workspaceId}
+        open={dialog === "builder"}
+        onOpenChange={(open) => setDialog(open ? "builder" : null)}
+      />
       <DocumentFormDialog
         workspaceId={workspaceId}
         open={dialog === "new"}

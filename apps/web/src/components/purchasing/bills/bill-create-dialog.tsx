@@ -29,12 +29,15 @@ export function openLines(order: BillableOrder) {
 export function BillCreateDialog({
   workspaceId,
   supplierId: initialSupplier,
+  orderIds: initialOrders,
   open,
   onOpenChange,
   onCreated,
 }: {
   workspaceId: string;
   supplierId?: string;
+  /** Orders ticked from the start, such as the order it was opened from. */
+  orderIds?: readonly string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (bill: Bill) => void;
@@ -52,15 +55,16 @@ export function BillCreateDialog({
   const [error, setError] = useState<string | null>(null);
   const orders = useBillableOrders(workspaceId, open ? supplierId : null);
 
+  const initialKey = initialOrders?.join(",") ?? "";
   useEffect(() => {
     if (!open) return;
     setSupplierId(initialSupplier ?? null);
     setReference("");
     setBillDate("");
     setDueDate("");
-    setOrderIds([]);
+    setOrderIds(initialKey ? initialKey.split(",") : []);
     setError(null);
-  }, [open, initialSupplier]);
+  }, [open, initialSupplier, initialKey]);
 
   const list = orders.data?.orders ?? [];
   const chosen = list.filter((order) => orderIds.includes(order.id));

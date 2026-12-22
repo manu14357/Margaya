@@ -1,4 +1,8 @@
-import { PURCHASE_ORDER_STATUSES, SUPPLIER_STATUSES } from "../database/schema";
+import {
+  INCOTERMS,
+  PURCHASE_ORDER_STATUSES,
+  SUPPLIER_STATUSES,
+} from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { recordImportReportSchema } from "../record-import";
 import { allowedActionsField } from "../utils/posting";
@@ -82,6 +86,9 @@ export const supplierDetailSchema = supplierRef
     phone: z.string().nullable(),
     email: z.string().nullable(),
     paymentTerms: z.string().nullable(),
+    shippingMethod: z.string().nullable(),
+    incoterm: z.enum(INCOTERMS).nullable(),
+    carrier: z.string().nullable(),
     leadTimeDays: z.number().int().nullable(),
     accountNumber: z.string().nullable(),
     taxId: z.string().nullable(),

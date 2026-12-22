@@ -15,7 +15,7 @@ import {
 } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { loadOrder } from "../purchase-order/core";
-import { requirePurchasingApp } from "../purchasing/platform";
+import { maySeePrices, requirePurchasingApp } from "../purchasing/platform";
 import { runWrite } from "../rfq/run";
 import {
   acknowledgedWarningsField,
@@ -33,6 +33,7 @@ import {
   getReturn,
   listReturnable,
   listReturns,
+  orderReplacement,
   reopenReturn,
   setReturnLines,
   shipReturn,
@@ -48,8 +49,9 @@ import {
 // Supplier returns (tag "Supplier returns"), mounted on /purchasing with the
 // purchase orders. Reading needs purchase_order:read; making and changing a
 // return purchase_order:update; shipping it purchase_order:receive, and
-// stock:move while the Inventory app is on. A return of an order in a
-// hidden project answers 404. No price travels here.
+// stock:move while the Inventory app is on; ordering it again
+// purchase_order:create. A return of an order in a hidden project answers
+// 404. The only money is the restocking fee, null without price rights.
 
 const TAGS = ["Supplier returns"];
 type Variables = BaseVariables & { workspaceId: string };
@@ -95,6 +97,16 @@ const fields = {
   notes: z.string().trim().max(MAX_RETURN_NOTES).nullable().optional(),
   carrier: text,
   trackingNumber: text,
+  restockingFee: z
+    .string()
+    .trim()
+    .regex(/^\d{1,14}(\.\d{1,4})?$/, "A decimal number")
+    .nullable()
+    .optional()
+    .openapi({
+      description:
+        "What the supplier keeps, in the return's currency. Changes on a shipped return too.",
+    }),
 };
 
 const createBody = z
@@ -163,6 +175,16 @@ const returnSchema = z
     notes: z.string().nullable(),
     carrier: z.string().nullable(),
     trackingNumber: z.string().nullable(),
+    currency: z.string().openapi({
+      description: "The order's currency, else the supplier's.",
+    }),
+    restockingFee: z.string().nullable().openapi({
+      description:
+        "Null without purchase_order:update or cost:read, or when there is none.",
+    }),
+    replacementOrder: link.openapi({
+      description: "The order that buys the goods again.",
+    }),
     ncr: link,
     scar: z
       .object({ id: z.string(), number: z.string(), issueId: z.string() })
@@ -222,6 +244,7 @@ const shippedSchema = z
 const READ = { purchase_order: ["read"] };
 const WRITE = { purchase_order: ["update"] };
 const SHIP = { purchase_order: ["receive"] };
+const CREATE = { purchase_order: ["create"] };
 const access = (permission: Record<string, string[]>) => [
   workspaceAccess.fromParam(),
   requireWorkspacePermission(permission),
@@ -394,6 +417,30 @@ const reopenRoute = createRoute({
   },
 });
 
+const replacementRoute = createRoute({
+  method: "post",
+  operationId: "orderSupplierReturnReplacement",
+  path: "/{workspaceId}/returns/{returnId}/replacement",
+  tags: TAGS,
+  summary: "Order a shipped return's goods again",
+  description:
+    "Makes a draft purchase order for the same supplier with the returned lines, at the prices of the order they came from, to the site they left. One per return. Needs purchase_order:create.",
+  middleware: access(CREATE),
+  request: { params: returnParam },
+  responses: {
+    200: jsonResponse(
+      "The new order",
+      z
+        .object({ id: z.string(), number: z.string() })
+        .openapi("SupplierReturnReplacement"),
+    ),
+    403: denied("purchase_order:create"),
+    404: gone,
+    409: notNow,
+    422: preflightResponses[422],
+  },
+});
+
 const actor = (c: Context<{ Variables: Variables }>) => ({
   workspaceId: c.get("workspaceId"),
   userId: c.get("userId") as string,
@@ -404,6 +451,7 @@ async function answer(c: Context<{ Variables: Variables }>, returnId: string) {
     c.get("workspaceId"),
     returnId,
     await requestHiddenProjectIds(c),
+    await maySeePrices(c),
   );
 }
 
@@ -517,6 +565,14 @@ const supplierReturnRoutes = apiRouter<Variables>()
       reopenReturn(context, { ...actor(c), returnId }),
     );
     return c.json(await answer(c, returnId), 200);
+  })
+  .openapi(replacementRoute, async (c) => {
+    const { returnId } = c.req.valid("param");
+    await assertVisible(c, returnId);
+    const order = await runWrite("Ordering a return again", (context) =>
+      orderReplacement(context, { ...actor(c), returnId }),
+    );
+    return c.json(order, 200);
   });
 
 export default supplierReturnRoutes;

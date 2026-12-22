@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Building2,
+  ChartColumn,
   CircleAlert,
   CircleCheck,
   CircleOff,
@@ -15,6 +16,7 @@ import {
   Package,
   Pencil,
   Send,
+  ShoppingCart,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -36,6 +38,7 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { RecordRisks } from "@/components/quality/risks/record-risks";
 import {
   RecordComments,
   RecordFields,
@@ -63,7 +66,12 @@ import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
+import { shippingLine } from "./shipping-terms";
 import { DeleteSupplierDialog, SupplierActionDialog } from "./supplier-actions";
+import {
+  SupplierPerformanceView,
+  SupplierPurchases,
+} from "./supplier-activity";
 import {
   SupplierContactsSection,
   SupplierLocationsSection,
@@ -86,7 +94,14 @@ import {
   useSupplierWarning,
 } from "./supplier-ui";
 
-const VIEWS = ["overview", "items", "files", "history"] as const;
+const VIEWS = [
+  "overview",
+  "purchases",
+  "performance",
+  "items",
+  "files",
+  "history",
+] as const;
 type View = (typeof VIEWS)[number];
 const isView = (value: unknown): value is View =>
   (VIEWS as readonly unknown[]).includes(value);
@@ -184,7 +199,15 @@ function SupplierView({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const explain = usePurchasingError();
-  const { canUpdateSuppliers, canDeleteSuppliers } = useWorkspacePermission();
+  const {
+    canUpdateSuppliers,
+    canDeleteSuppliers,
+    canReadPurchaseOrders,
+    canReadRfqs,
+    canReadSupplierBills,
+  } = useWorkspacePermission();
+  const seesPurchases =
+    canReadPurchaseOrders() || canReadRfqs() || canReadSupplierBills();
   const canEdit = canUpdateSuppliers();
   const move = useSupplierStatus(workspaceId, supplier.id);
   const exportItems = useExportSupplierItems(workspaceId);
@@ -377,6 +400,20 @@ function SupplierView({
             label: t("purchasing:suppliers.page.overview"),
             icon: LayoutList,
           },
+          ...(seesPurchases
+            ? [
+                {
+                  value: "purchases",
+                  label: t("purchasing:suppliers.page.purchases"),
+                  icon: ShoppingCart,
+                },
+              ]
+            : []),
+          {
+            value: "performance",
+            label: t("purchasing:suppliers.page.performance"),
+            icon: ChartColumn,
+          },
           {
             value: "items",
             label: t("purchasing:suppliers.page.items"),
@@ -442,6 +479,10 @@ function SupplierView({
               workspaceId={workspaceId}
               supplierId={supplier.id}
             />
+            <RecordRisks
+              workspaceId={workspaceId}
+              record={{ type: "supplier", id: supplier.id }}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={SUPPLIER_RECORD}
@@ -467,6 +508,18 @@ function SupplierView({
               recordId={supplier.id}
             />
           </div>
+        )}
+        {view === "purchases" && seesPurchases && (
+          <SupplierPurchases
+            workspaceId={workspaceId}
+            supplierId={supplier.id}
+          />
+        )}
+        {view === "performance" && (
+          <SupplierPerformanceView
+            workspaceId={workspaceId}
+            supplierId={supplier.id}
+          />
         )}
         {view === "items" && (
           <div className="flex min-w-0 flex-col gap-8">
@@ -711,6 +764,9 @@ function SupplierProperties({
       </PropertyRow>
       <PropertyRow label={t("purchasing:suppliers.fields.paymentTerms")}>
         {supplier.paymentTerms ?? none}
+      </PropertyRow>
+      <PropertyRow label={t("purchasing:shipping.title")}>
+        {shippingLine(supplier) ?? none}
       </PropertyRow>
       <PropertyRow label={t("purchasing:suppliers.fields.leadTimeDays")}>
         {supplier.leadTimeDays === null

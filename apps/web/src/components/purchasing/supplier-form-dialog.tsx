@@ -25,6 +25,7 @@ import {
 import { useCompanyProfile } from "@/hooks/queries/company-profile/use-company-profile";
 import { usePurchasingSettings } from "@/hooks/queries/purchasing/use-purchase-requests";
 import { toast } from "@/lib/toast";
+import { type Incoterm, IncotermSelect } from "./shipping-terms";
 import {
   FormError,
   FormField,
@@ -42,6 +43,8 @@ const TEXT_FIELDS = [
   "phone",
   "website",
   "paymentTerms",
+  "shippingMethod",
+  "carrier",
   "accountNumber",
   "taxId",
   "externalRef",
@@ -50,6 +53,7 @@ const TEXT_FIELDS = [
 type TextField = (typeof TEXT_FIELDS)[number];
 type Draft = Record<TextField, string> & {
   stage: string | null;
+  incoterm: Incoterm | null;
   leadTimeDays: string;
 };
 
@@ -60,6 +64,7 @@ function draftOf(supplier: SupplierDetail | undefined): Draft {
   return {
     ...text,
     stage: supplier?.stage ?? null,
+    incoterm: supplier?.incoterm ?? null,
     leadTimeDays: supplier?.leadTimeDays?.toString() ?? "",
   };
 }
@@ -139,6 +144,9 @@ export function SupplierFormDialog({
       phone: orNull(draft.phone),
       website: orNull(draft.website),
       paymentTerms: orNull(draft.paymentTerms),
+      shippingMethod: orNull(draft.shippingMethod),
+      incoterm: draft.incoterm,
+      carrier: orNull(draft.carrier),
       accountNumber: orNull(draft.accountNumber),
       taxId: orNull(draft.taxId),
       externalRef: orNull(draft.externalRef),
@@ -255,6 +263,20 @@ export function SupplierFormDialog({
                     }
                   />
                 </FormField>
+                {text("shippingMethod", t("purchasing:shipping.method"), {
+                  placeholder: t("purchasing:shipping.methodExample"),
+                })}
+                <FormField
+                  id={id("incoterm")}
+                  label={t("purchasing:shipping.incoterm")}
+                >
+                  <IncotermSelect
+                    id={id("incoterm")}
+                    value={draft.incoterm}
+                    onChange={(incoterm) => set("incoterm", incoterm)}
+                  />
+                </FormField>
+                {text("carrier", t("purchasing:shipping.carrier"))}
                 {text(
                   "accountNumber",
                   t("purchasing:suppliers.fields.accountNumber"),

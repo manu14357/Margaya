@@ -5,9 +5,11 @@ import {
 } from "@tanstack/react-query";
 import {
   getSupplier,
+  getSupplierPerformance,
   listItemSuppliers,
   listSupplierItems,
   listSuppliers,
+  type PerformanceMonths,
   SUPPLIER_ITEMS_PAGE,
   type SupplierListQuery,
 } from "@/fetchers/purchasing/suppliers";
@@ -38,6 +40,11 @@ export const supplierKeys = {
     "of-item",
     itemId,
   ],
+  performance: (
+    workspaceId: string,
+    supplierId: string,
+    months: PerformanceMonths,
+  ) => [...supplierKeys.all(workspaceId), "performance", supplierId, months],
 };
 
 export function useSuppliers(workspaceId: string, query: SupplierListQuery) {
@@ -104,5 +111,18 @@ export function useItemSuppliers(
     queryKey: supplierKeys.ofItem(workspaceId, itemId),
     queryFn: () => listItemSuppliers(workspaceId, itemId),
     enabled: enabled && Boolean(workspaceId && itemId),
+  });
+}
+
+export function useSupplierPerformance(
+  workspaceId: string,
+  supplierId: string,
+  months: PerformanceMonths,
+) {
+  return useQuery({
+    queryKey: supplierKeys.performance(workspaceId, supplierId, months),
+    queryFn: () => getSupplierPerformance(workspaceId, supplierId, months),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(workspaceId && supplierId),
   });
 }

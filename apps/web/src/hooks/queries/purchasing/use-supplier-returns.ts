@@ -12,6 +12,7 @@ import {
   getSupplierReturn,
   listReturnableLines,
   listSupplierReturns,
+  orderSupplierReturnReplacement,
   reopenSupplierReturn,
   type SupplierReturnLineInput,
   type SupplierReturnQuery,
@@ -133,6 +134,11 @@ export function useSupplierReturnActions(workspaceId: string) {
     reopen: useMutation({
       mutationFn: (returnId: string) =>
         reopenSupplierReturn(workspaceId, returnId),
+      onSuccess,
+    }),
+    replacement: useMutation({
+      mutationFn: (returnId: string) =>
+        orderSupplierReturnReplacement(workspaceId, returnId),
       onSuccess,
     }),
   };

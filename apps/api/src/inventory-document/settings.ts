@@ -7,10 +7,10 @@ import {
   type InventoryReasonKind,
   inventoryDocumentLineTable,
   inventoryLedgerTable,
-  inventoryLocationTable,
   inventoryReasonTable,
   inventorySettingsTable,
   inventorySiteSettingsTable,
+  inventoryStorageTypeTable,
   itemCategoryTable,
   itemTable,
   type NegativeStockMode,
@@ -26,6 +26,10 @@ import {
   stockItemLabel,
 } from "../inventory/catalog";
 import { INVENTORY_CHANGED_EVENT } from "../inventory/types";
+import {
+  listStorageTypeNames,
+  storageTypeName,
+} from "../inventory-stock/storage-types";
 import { uniqueViolation } from "../quality/issues";
 import type { Transaction } from "../utils/posting";
 import { DOCUMENT_SETTINGS_EVENT } from "./types";
@@ -405,13 +409,11 @@ export async function listStorageRules(workspaceId: string) {
       ),
     )
     .orderBy(asc(sql`lower(${guardRuleTable.name})`), asc(guardRuleTable.id));
-  // The types bins carry today, to choose from.
+  // The workspace's list of types, to choose from.
   const types = await db
-    .selectDistinct({
-      type: sql<string>`unnest(${inventoryLocationTable.storageTypes})`,
-    })
-    .from(inventoryLocationTable)
-    .where(eq(inventoryLocationTable.workspaceId, workspaceId));
+    .select({ type: inventoryStorageTypeTable.name })
+    .from(inventoryStorageTypeTable)
+    .where(eq(inventoryStorageTypeTable.workspaceId, workspaceId));
   return {
     rules: rows.map((row) => ({
       id: row.id,
@@ -474,7 +476,7 @@ async function assertRuleTarget(
 }
 
 const cleanTypes = (types: readonly string[]) => [
-  ...new Set(types.map((type) => type.trim()).filter(Boolean)),
+  ...new Set(types.filter((type) => type.trim()).map(storageTypeName)),
 ];
 
 export const MAX_RULES = 200;
@@ -493,6 +495,7 @@ export async function createStorageRule(call: Caller, input: StorageRuleInput) {
       message: `A workspace has at most ${MAX_RULES} rules`,
     });
   }
+  await listStorageTypeNames(db, workspaceId, storageTypes);
   await db.insert(guardRuleTable).values({
     workspaceId,
     kind: "storage",
@@ -533,6 +536,7 @@ export async function updateStorageRule(
   }
   const storageTypes = patch.storageTypes && cleanTypes(patch.storageTypes);
   if (storageTypes?.length === 0) throw bad("storageTypes: name at least one");
+  if (storageTypes) await listStorageTypeNames(db, workspaceId, storageTypes);
   await db
     .update(guardRuleTable)
     .set({

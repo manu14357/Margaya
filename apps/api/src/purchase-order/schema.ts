@@ -1,7 +1,8 @@
-import { PURCHASE_ORDER_STATUSES } from "../database/schema";
+import { INCOTERMS, PURCHASE_ORDER_STATUSES } from "../database/schema";
 import { lineLotsField } from "../lot/fields";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
+import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -168,6 +169,16 @@ const headerFields = {
     description: "An address to print instead of the site.",
   }),
   paymentTerms: text,
+  shippingMethod: text.openapi({
+    description:
+      "How the goods travel; the supplier's when left out on a new order.",
+  }),
+  incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+    description: "Delivery terms; the supplier's when left out on a new order.",
+  }),
+  carrier: text.openapi({
+    description: "The carrier; the supplier's when left out on a new order.",
+  }),
   internalNotes: notes.openapi({ description: "Never printed or shared." }),
   supplierNotes: notes.openapi({ description: "Printed for the supplier." }),
   shippingCost: decimal.optional(),
@@ -302,6 +313,7 @@ export const sendEmailBody = z
       .array(z.string().trim().toLowerCase().pipe(z.email()))
       .min(1)
       .max(MAX_RECIPIENTS),
+    cc: ccField,
     subject: z
       .string()
       .trim()

@@ -1,4 +1,5 @@
 import { multiplyDecimal, roundDecimal } from "@margaya/apps";
+import { Split, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
@@ -24,6 +25,7 @@ import type { OrderMutations } from "@/hooks/mutations/purchasing/use-order-muta
 import { useSites } from "@/hooks/queries/site/use-sites";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { sendStockOrQueue } from "@/lib/offline-tasks/stock";
 import { toast } from "@/lib/toast";
 import {
   lineTitle,
@@ -46,16 +48,23 @@ type Entry = {
 const inItemUnit = (line: OrderLine, quantity: string) =>
   roundDecimal(multiplyDecimal(quantity, line.conversionFactor));
 
+/** Locations or lots one line can arrive in at once. */
+const MAX_PARTS = 10;
+
+const emptyPart = (): Entry => ({ quantity: "", binId: null, lots: [] });
+
 /** What is still to come, as the first suggestion. */
 const everything = (lines: readonly OrderLine[]) =>
   Object.fromEntries(
     lines.map((line) => [
       line.id,
-      {
-        quantity: trimZeros(line.outstandingQuantity),
-        binId: null,
-        lots: [],
-      } as Entry,
+      [
+        {
+          quantity: trimZeros(line.outstandingQuantity),
+          binId: null,
+          lots: [],
+        } as Entry,
+      ],
     ]),
   );
 
@@ -85,7 +94,8 @@ export function OrderReceiveDialog({
   const sites = useSites(workspaceId);
   // The lines as they were when the dialog opened: typing is never lost.
   const [lines, setLines] = useState<OrderLine[]>([]);
-  const [entries, setEntries] = useState<Record<string, Entry>>({});
+  // Each line arrives in one part or more: a part per location or lot.
+  const [entries, setEntries] = useState<Record<string, Entry[]>>({});
   const [siteId, setSiteId] = useState<string | null>(null);
   const [date, setDate] = useState("");
   const [reference, setReference] = useState("");
@@ -94,7 +104,8 @@ export function OrderReceiveDialog({
   const [savePrices, setSavePrices] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const permissions = useWorkspacePermission();
-  const guarded = useGuardedSave<Receipt>((caught) =>
+  // Null: saved on this device, booked once the connection is back.
+  const guarded = useGuardedSave<Receipt | null>((caught) =>
     setError(explain(caught)),
   );
   // Sent again it books nothing more; a changed quantity is another receipt.
@@ -118,24 +129,37 @@ export function OrderReceiveDialog({
 
   const live = (sites.data ?? []).filter((site) => !site.archivedAt);
   const site = siteId ?? (live.length === 1 ? (live[0]?.id ?? null) : null);
-  const change = (lineId: string, patch: Partial<Entry>) =>
+  const partsOf = (line: OrderLine) => entries[line.id] ?? [emptyPart()];
+  const change = (lineId: string, index: number, patch: Partial<Entry>) =>
     setEntries((current) => ({
       ...current,
-      [lineId]: { ...(current[lineId] as Entry), ...patch },
+      [lineId]: (current[lineId] ?? [emptyPart()]).map((part, at) =>
+        at === index ? { ...part, ...patch } : part,
+      ),
+    }));
+  const split = (lineId: string) =>
+    setEntries((current) => ({
+      ...current,
+      [lineId]: [...(current[lineId] ?? [emptyPart()]), emptyPart()],
+    }));
+  const unsplit = (lineId: string, index: number) =>
+    setEntries((current) => ({
+      ...current,
+      [lineId]: (current[lineId] ?? []).filter((_, at) => at !== index),
     }));
   // Only items are put away somewhere; text lines need no second column.
   const placed = order.inventoryOn && lines.some((line) => line.item);
-  const typed = (line: OrderLine) => entries[line.id]?.quantity ?? "";
-  const arriving = lines.filter((line) => isQuantity(typed(line)));
-  const wrong = lines.some(
-    (line) => typed(line) !== "" && !isQuantity(typed(line), true),
+  const parts = lines.flatMap((line) =>
+    partsOf(line).map((part) => ({ line, part })),
   );
-
-  const lotsOf = (line: OrderLine) => entries[line.id]?.lots ?? [];
+  const arriving = parts.filter(({ part }) => isQuantity(part.quantity));
+  const wrong = parts.some(
+    ({ part }) => part.quantity !== "" && !isQuantity(part.quantity, true),
+  );
   const unnamed = arriving.some(
-    (line) =>
-      lotsOf(line).length > 0 &&
-      !lotsComplete(inItemUnit(line, typed(line)), lotsOf(line), "in"),
+    ({ line, part }) =>
+      part.lots.length > 0 &&
+      !lotsComplete(inItemUnit(line, part.quantity), part.lots, "in"),
   );
   const ready = Boolean(site) && arriving.length > 0 && !wrong && !unnamed;
   // Offered to who may change the order and the supplier's price list, when
@@ -144,7 +168,7 @@ export function OrderReceiveDialog({
     permissions.canUpdatePurchaseOrders() &&
     permissions.canUpdateSuppliers() &&
     arriving.some(
-      (line) => line.item && line.unitPrice && Number(line.unitPrice) > 0,
+      ({ line }) => line.item && line.unitPrice && Number(line.unitPrice) > 0,
     );
 
   const submit = () => {
@@ -158,25 +182,35 @@ export function OrderReceiveDialog({
       ...(date ? { postingDate: date } : {}),
       reference: orNull(reference),
       notes: orNull(notes),
-      lines: arriving.map((line) => ({
+      lines: arriving.map(({ line, part }) => ({
         lineId: line.id,
-        quantity: typed(line),
-        binId: entries[line.id]?.binId ?? null,
-        ...(lotsOf(line).length > 0 ? { lots: lotInputs(lotsOf(line)) } : {}),
+        quantity: part.quantity,
+        binId: part.binId,
+        ...(part.lots.length > 0 ? { lots: lotInputs(part.lots) } : {}),
       })),
       ...(maySavePrices && savePrices ? { savePrices: true } : {}),
     };
     const run = guarded.save(async (acknowledgedWarnings) => {
-      const receipt = await receive.mutateAsync({
-        ...what,
-        acknowledgedWarnings,
+      const sent = await sendStockOrQueue<"stock.receipt", Receipt>({
+        kind: "stock.receipt",
+        summary: t("purchasing:orders.receive.title", { number: order.number }),
+        payload: {
+          workspaceId,
+          orderId: order.id,
+          input: { ...what, acknowledgedWarnings },
+        },
         idempotencyKey: submission.keyFor(JSON.stringify(what)),
+        send: (input) => receive.mutateAsync(input),
       });
       toast.success(
-        t("purchasing:orders.toast.received", { number: receipt.number }),
+        sent.queued
+          ? t("inventory:savedOnDevice")
+          : t("purchasing:orders.toast.received", {
+              number: sent.data.number,
+            }),
       );
       onOpenChange(false);
-      return receipt;
+      return sent.data;
     });
     void run.finally(() => {
       saving.current = false;
@@ -220,9 +254,9 @@ export function OrderReceiveDialog({
                 // A location belongs to one site.
                 setEntries((current) =>
                   Object.fromEntries(
-                    Object.entries(current).map(([lineId, entry]) => [
+                    Object.entries(current).map(([lineId, list]) => [
                       lineId,
-                      { ...entry, binId: null },
+                      list.map((part) => ({ ...part, binId: null })),
                     ]),
                   ),
                 );
@@ -275,9 +309,9 @@ export function OrderReceiveDialog({
                 onClick={() =>
                   setEntries((current) =>
                     Object.fromEntries(
-                      Object.entries(current).map(([lineId, entry]) => [
+                      Object.entries(current).map(([lineId, list]) => [
                         lineId,
-                        { ...entry, quantity: "" },
+                        list.map((part) => ({ ...part, quantity: "" })),
                       ]),
                     ),
                   )
@@ -290,73 +324,136 @@ export function OrderReceiveDialog({
           <ul className="divide-y divide-border/60 rounded-md border border-border">
             {lines.map((line) => {
               const name = lineTitle(line);
+              const own = partsOf(line);
+              // Split into parts: each its own location and lots.
+              const canSplit = order.inventoryOn && Boolean(line.item);
               return (
-                <li
-                  key={line.id}
-                  className={cn(
-                    "grid gap-2 px-3 py-2.5 sm:items-center sm:gap-3",
-                    placed
-                      ? "sm:grid-cols-[minmax(0,1fr)_9rem_11rem]"
-                      : "sm:grid-cols-[minmax(0,1fr)_9rem]",
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="break-words font-medium text-sm">{name}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {line.item && (
-                        <span className="font-mono">{line.item.number}</span>
+                <li key={line.id} className="space-y-2 px-3 py-2.5">
+                  {own.map((part, index) => (
+                    <div
+                      // biome-ignore lint/suspicious/noArrayIndexKey: parts have no id; they are only added at the end or removed
+                      key={index}
+                      className={cn(
+                        "grid gap-2 sm:items-center sm:gap-3",
+                        placed
+                          ? "sm:grid-cols-[minmax(0,1fr)_9rem_11rem]"
+                          : "sm:grid-cols-[minmax(0,1fr)_9rem]",
                       )}
-                      {line.item && " · "}
-                      {t("purchasing:orders.receive.toCome", {
-                        quantity: quantity(
-                          line.outstandingQuantity,
-                          line.unitCode,
-                        ),
-                        ordered: quantity(line.quantity, line.unitCode),
-                      })}
-                    </p>
-                  </div>
-                  <QuantityInput
-                    label={t("purchasing:orders.receive.quantityOf", { name })}
-                    value={typed(line)}
-                    unitCode={line.unitCode}
-                    placeholder="0"
-                    invalid={
-                      typed(line) !== "" && !isQuantity(typed(line), true)
-                    }
-                    onChange={(value) => change(line.id, { quantity: value })}
-                  />
-                  {order.inventoryOn && line.item ? (
-                    <BinPicker
-                      workspaceId={workspaceId}
-                      siteId={site}
-                      itemId={line.item.id}
-                      unitCode={line.item.unitCode}
-                      label={t("purchasing:orders.receive.locationOf", {
-                        name,
-                      })}
-                      noneLabel={t("purchasing:orders.receive.usualLocation")}
-                      value={entries[line.id]?.binId ?? null}
-                      onChange={(binId) => change(line.id, { binId })}
-                    />
-                  ) : (
-                    placed && <span className="hidden sm:block" />
-                  )}
-                  {order.inventoryOn &&
-                    line.item &&
-                    isQuantity(typed(line)) && (
-                      <div className="sm:col-span-full empty:hidden">
-                        <LotLinesField
+                    >
+                      {index === 0 ? (
+                        <div className="min-w-0">
+                          <p className="break-words font-medium text-sm">
+                            {name}
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {line.item && (
+                              <span className="font-mono">
+                                {line.item.number}
+                              </span>
+                            )}
+                            {line.item && " · "}
+                            {t("purchasing:orders.receive.toCome", {
+                              quantity: quantity(
+                                line.outstandingQuantity,
+                                line.unitCode,
+                              ),
+                              ordered: quantity(line.quantity, line.unitCode),
+                            })}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-end">
+                          <span className="text-muted-foreground text-xs">
+                            {t("purchasing:orders.receive.part", {
+                              number: index + 1,
+                            })}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={t(
+                              "purchasing:orders.receive.removePart",
+                              { name, number: index + 1 },
+                            )}
+                            onClick={() => unsplit(line.id, index)}
+                          >
+                            <X aria-hidden />
+                          </Button>
+                        </div>
+                      )}
+                      <QuantityInput
+                        label={
+                          index === 0
+                            ? t("purchasing:orders.receive.quantityOf", {
+                                name,
+                              })
+                            : t("purchasing:orders.receive.partQuantityOf", {
+                                name,
+                                number: index + 1,
+                              })
+                        }
+                        value={part.quantity}
+                        unitCode={line.unitCode}
+                        placeholder="0"
+                        invalid={
+                          part.quantity !== "" &&
+                          !isQuantity(part.quantity, true)
+                        }
+                        onChange={(value) =>
+                          change(line.id, index, { quantity: value })
+                        }
+                      />
+                      {order.inventoryOn && line.item ? (
+                        <BinPicker
                           workspaceId={workspaceId}
-                          itemId={line.item.id}
                           siteId={site}
-                          direction="in"
-                          quantity={inItemUnit(line, typed(line))}
-                          value={lotsOf(line)}
-                          onChange={(lots) => change(line.id, { lots })}
+                          itemId={line.item.id}
+                          unitCode={line.item.unitCode}
+                          label={t("purchasing:orders.receive.locationOf", {
+                            name,
+                          })}
+                          noneLabel={t(
+                            "purchasing:orders.receive.usualLocation",
+                          )}
+                          value={part.binId}
+                          onChange={(binId) =>
+                            change(line.id, index, { binId })
+                          }
                         />
-                      </div>
-                    )}
+                      ) : (
+                        placed && <span className="hidden sm:block" />
+                      )}
+                      {order.inventoryOn &&
+                        line.item &&
+                        isQuantity(part.quantity) && (
+                          <div className="sm:col-span-full empty:hidden">
+                            <LotLinesField
+                              workspaceId={workspaceId}
+                              itemId={line.item.id}
+                              siteId={site}
+                              direction="in"
+                              quantity={inItemUnit(line, part.quantity)}
+                              value={part.lots}
+                              onChange={(lots) =>
+                                change(line.id, index, { lots })
+                              }
+                            />
+                          </div>
+                        )}
+                    </div>
+                  ))}
+                  {canSplit && own.length < MAX_PARTS && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => split(line.id)}
+                    >
+                      <Split aria-hidden />
+                      {t("purchasing:orders.receive.split")}
+                    </Button>
+                  )}
                 </li>
               );
             })}

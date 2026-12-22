@@ -24,6 +24,7 @@ import { type InventoryTab, useInventorySections } from "./inventory-sections";
 import { KanbanTab } from "./kanban-tab";
 import { LocationsTab } from "./locations-tab";
 import { MovementsTab } from "./movements-tab";
+import { PickingTab } from "./picking-tab";
 import { SettingsTab } from "./settings-tab";
 import { StockTab } from "./stock-tab";
 
@@ -128,6 +129,7 @@ function InventoryFrame({
         )}
         {current === "stock" && <StockTab {...tabProps} />}
         {current === "documents" && <DocumentsTab {...tabProps} />}
+        {current === "picking" && <PickingTab {...tabProps} />}
         {current === "movements" && <MovementsTab {...tabProps} />}
         {current === "counts" && <CountsTab {...tabProps} />}
         {current === "locations" && <LocationsTab {...tabProps} />}

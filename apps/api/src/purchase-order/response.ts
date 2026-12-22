@@ -1,4 +1,4 @@
-import { PURCHASE_ORDER_STATUSES } from "../database/schema";
+import { INCOTERMS, PURCHASE_ORDER_STATUSES } from "../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { allowedActionsField, postingProblemSchema } from "../utils/posting";
 import { ORDER_LINE_KINDS } from "./types";
@@ -122,6 +122,9 @@ export const orderSchema = z
     shipToSite: named.nullable(),
     shipToText: z.string().nullable(),
     paymentTerms: z.string().nullable(),
+    shippingMethod: z.string().nullable(),
+    incoterm: z.enum(INCOTERMS).nullable(),
+    carrier: z.string().nullable(),
     internalNotes: z.string().nullable(),
     supplierNotes: z.string().nullable(),
     subtotal: money,

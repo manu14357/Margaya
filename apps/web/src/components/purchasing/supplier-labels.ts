@@ -24,6 +24,12 @@ export function useSupplierFieldName() {
         return t("purchasing:suppliers.fields.paymentTerms");
       case "leadTimeDays":
         return t("purchasing:suppliers.fields.leadTimeDays");
+      case "shippingMethod":
+        return t("purchasing:shipping.method");
+      case "incoterm":
+        return t("purchasing:shipping.incoterm");
+      case "carrier":
+        return t("purchasing:shipping.carrier");
       case "accountNumber":
         return t("purchasing:suppliers.fields.accountNumber");
       case "taxId":

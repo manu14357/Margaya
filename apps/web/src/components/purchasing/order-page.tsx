@@ -17,6 +17,7 @@ import {
   Paperclip,
   Pencil,
   PencilLine,
+  ReceiptText,
   RotateCcw,
   Tags,
   Trash2,
@@ -38,6 +39,7 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
@@ -60,6 +62,7 @@ import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
+import { BillCreateDialog } from "./bills/bill-create-dialog";
 import { OrderBanner } from "./order-banner";
 import { OrderDialogs, type OrderStep } from "./order-dialogs";
 import { PurchaseOrderDropShipSection } from "./order-drop-ship";
@@ -206,6 +209,7 @@ function OrderView({
         Number(line.outstandingQuantity) <= 0,
     );
   const [returnOpen, setReturnOpen] = useState(false);
+  const [billOpen, setBillOpen] = useState(false);
   const [pricesOpen, setPricesOpen] = useState(false);
   const [pricesError, setPricesError] = useState<string | null>(null);
   const priceChanges = useOrderPriceChanges(workspaceId, order.id, pricesOpen);
@@ -340,6 +344,14 @@ function OrderView({
         label: t("purchasing:returns.newTitle"),
         icon: PackageX,
         onSelect: () => setReturnOpen(true),
+      },
+    // A bill for what came in, straight from the order.
+    permissions.canCreateSupplierBills() &&
+      order.receipts.some((receipt) => receipt.status === "posted") && {
+        id: "bill",
+        label: t("purchasing:orders.actions.createBill"),
+        icon: ReceiptText,
+        onSelect: () => setBillOpen(true),
       },
     permissions.canCreatePurchaseOrders() && {
       id: "copy",
@@ -555,6 +567,11 @@ function OrderView({
               t("purchasing:orders.fields.internalNotes"),
               order.internalNotes,
             )}
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="purchase_order"
+              recordId={order.id}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={ORDER_RECORD}
@@ -617,6 +634,21 @@ function OrderView({
         open={returnOpen}
         onOpenChange={setReturnOpen}
       />
+      {billOpen && (
+        <BillCreateDialog
+          workspaceId={workspaceId}
+          supplierId={order.supplier.id}
+          orderIds={[order.id]}
+          open={billOpen}
+          onOpenChange={setBillOpen}
+          onCreated={(bill) =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/bills/$billId",
+              params: { workspaceId, billId: bill.id },
+            })
+          }
+        />
+      )}
       <PriceChangesDialog
         open={pricesOpen}
         onOpenChange={setPricesOpen}

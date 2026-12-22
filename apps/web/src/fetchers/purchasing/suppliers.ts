@@ -88,6 +88,26 @@ export async function getSupplier(workspaceId: string, supplierId: string) {
   );
 }
 
+export type SupplierPerformance = InferResponseType<
+  One["performance"]["$get"],
+  200
+>;
+export type PerformanceMonths = "3" | "6" | "12";
+
+/** Deliveries, quality and price variance; a part the caller can't see is null. */
+export async function getSupplierPerformance(
+  workspaceId: string,
+  supplierId: string,
+  months: PerformanceMonths,
+) {
+  return json<SupplierPerformance>(
+    await one().performance.$get({
+      param: { workspaceId, supplierId },
+      query: { months },
+    }),
+  );
+}
+
 export async function createSupplier(
   workspaceId: string,
   input: CreateSupplierInput,

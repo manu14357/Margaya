@@ -121,12 +121,14 @@ vi.mock("@/components/record-page", () => ({
     primaryAction,
     moreActions,
     tabs,
+    properties,
     children,
   }: {
     title: string;
     primaryAction: ReactNode;
     moreActions: { id: string; label: string; onSelect: () => void }[];
     tabs: { value: string }[];
+    properties?: ReactNode;
     children: ReactNode;
   }) => (
     <main>
@@ -143,6 +145,7 @@ vi.mock("@/components/record-page", () => ({
         </button>
       ))}
       <p data-testid="tabs">{tabs.map((tab) => tab.value).join(" ")}</p>
+      <aside>{properties}</aside>
       {children}
     </main>
   ),
@@ -185,6 +188,11 @@ vi.mock("./stock-dialogs", () => ({
     open ? <p>adjust open</p> : null,
 }));
 vi.mock("./storage-rule-dialog", () => ({ StorageRuleDialog: () => null }));
+vi.mock("./transfer-builder", () => ({ TransferBuilderDialog: () => null }));
+vi.mock("./receipt-bill", () => ({ ReceiptBillDialog: () => null }));
+vi.mock("./storage-type-settings", () => ({
+  StorageTypeSettings: () => null,
+}));
 
 const site = { id: "s1", code: "MAIN", name: "Main" };
 const head = {
@@ -238,11 +246,14 @@ const line = (over: Partial<StockDocumentLine> = {}): StockDocumentLine => ({
   lots: [],
   canUndo: false,
   inspection: null,
+  pickState: null,
   ...over,
 });
 const stockDocument = (over: Partial<StockDocument> = {}) =>
   ({
     ...head,
+    shippingMethod: null,
+    incoterm: null,
     carrier: null,
     trackingNumber: null,
     notes: null,
@@ -365,7 +376,28 @@ describe("document page", () => {
     page();
     await screen.findByText("Bolt");
     expect(screen.queryByTestId("primary")).toBeNull();
-    expect(more()).toEqual(["packing-slip", "certificate", "void"]);
+    expect(more()).toEqual([
+      "packing-slip",
+      "packing-slip-note",
+      "certificate",
+      "void",
+    ]);
+  });
+
+  it("shows a posted shipment's shipping method and delivery terms", async () => {
+    m.api.getDocument.mockResolvedValue(
+      stockDocument({
+        status: "posted",
+        shippingMethod: "Road freight",
+        incoterm: "FCA",
+        allowedActions: ["void"],
+      }),
+    );
+    page();
+    expect(await screen.findByText("Road freight")).toBeTruthy();
+    expect(screen.getByText("FCA")).toBeTruthy();
+    expect(screen.getByText("purchasing:shipping.method")).toBeTruthy();
+    expect(screen.queryByText("form open")).toBeNull();
   });
 
   it("names the batches of a line", async () => {

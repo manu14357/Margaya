@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
 import {
+  type Incoterm,
   purchaseOrderLineTable,
   purchaseOrderTable,
   siteTable,
@@ -38,6 +39,10 @@ export type CreatePurchaseOrderInput = {
   shipToSiteId?: string | null;
   shipToText?: string | null;
   paymentTerms?: string | null;
+  /** The supplier's when left out. */
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   internalNotes?: string | null;
   supplierNotes?: string | null;
   shippingCost?: string;
@@ -206,6 +211,16 @@ export async function createPurchaseOrder(
         supplier.paymentTerms ||
         rules.defaultTerms ||
         null,
+      shippingMethod:
+        input.shippingMethod === undefined
+          ? supplier.shippingMethod
+          : input.shippingMethod?.trim() || null,
+      incoterm:
+        input.incoterm === undefined ? supplier.incoterm : input.incoterm,
+      carrier:
+        input.carrier === undefined
+          ? supplier.carrier
+          : input.carrier?.trim() || null,
       internalNotes: input.internalNotes?.trim() || null,
       supplierNotes: input.supplierNotes?.trim() || null,
       shippingCost,

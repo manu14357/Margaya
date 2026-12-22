@@ -2,6 +2,7 @@ import {
   CUSTOMER_CONTACT_ROLES,
   CUSTOMER_FILE_KINDS,
   CUSTOMER_STATUSES,
+  INCOTERMS,
 } from "../database/schema";
 import { responseTimestamp, z } from "../openapi";
 import { recordImportReportSchema } from "../record-import";
@@ -105,6 +106,9 @@ export const customerDetailSchema = customerRef
     currency: z.string(),
     paymentTerms: z.string().nullable(),
     paymentDays: z.number().int().nullable(),
+    shippingMethod: z.string().nullable(),
+    incoterm: z.enum(INCOTERMS).nullable(),
+    carrier: z.string().nullable(),
     priceList: z
       .object({ id: z.string(), name: z.string() })
       .nullable()

@@ -15,6 +15,7 @@ import { loadCompanyProfile } from "../company-profile/service";
 import db from "../database";
 import {
   columnTable,
+  type Incoterm,
   projectTable,
   purchaseOrderTable,
   type SupplierStatus,
@@ -109,6 +110,9 @@ export type SupplierInput = {
   phone?: string | null;
   email?: string | null;
   paymentTerms?: string | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   leadTimeDays?: number | null;
   accountNumber?: string | null;
   taxId?: string | null;
@@ -126,6 +130,9 @@ export type SupplierFields = Partial<
     | "phone"
     | "email"
     | "paymentTerms"
+    | "shippingMethod"
+    | "incoterm"
+    | "carrier"
     | "leadTimeDays"
     | "accountNumber"
     | "taxId"
@@ -173,6 +180,17 @@ export function cleanSupplierFields(
       "paymentTerms",
       MAX_SHORT_TEXT,
     );
+  }
+  if (input.shippingMethod !== undefined) {
+    out.shippingMethod = cleanLine(
+      input.shippingMethod,
+      "shippingMethod",
+      MAX_SHORT_TEXT,
+    );
+  }
+  if (input.incoterm !== undefined) out.incoterm = input.incoterm;
+  if (input.carrier !== undefined) {
+    out.carrier = cleanLine(input.carrier, "carrier", MAX_SHORT_TEXT);
   }
   if (input.leadTimeDays !== undefined) out.leadTimeDays = input.leadTimeDays;
   if (input.accountNumber !== undefined) {
@@ -858,6 +876,9 @@ export async function supplierDetail(
     phone: supplier.phone,
     email: supplier.email,
     paymentTerms: supplier.paymentTerms,
+    shippingMethod: supplier.shippingMethod,
+    incoterm: supplier.incoterm,
+    carrier: supplier.carrier,
     leadTimeDays: supplier.leadTimeDays,
     accountNumber: supplier.accountNumber,
     taxId: supplier.taxId,

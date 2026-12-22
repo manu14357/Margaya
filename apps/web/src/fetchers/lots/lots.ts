@@ -111,3 +111,30 @@ export async function splitLot(param: LotRef, input: SplitLotInput) {
 export async function mergeLots(param: LotRef, input: MergeLotsInput) {
   return json<LotDetail>(await one().merge.$post({ param, json: input }));
 }
+
+// --- scraps -------------------------------------------------------------------
+
+type Scraps = One["scraps"];
+export type LotScrapList = InferResponseType<Scraps["$get"], 200>;
+export type LotScrap = LotScrapList["scraps"][number];
+
+export async function listLotScraps(workspaceId: string, lotId: string) {
+  return json<LotScrapList>(
+    await one().scraps.$get({ param: { workspaceId, lotId } }),
+  );
+}
+
+/** Takes one scrap of the lot back: its pieces return where they were. */
+export async function undoLotScrap(
+  workspaceId: string,
+  lotId: string,
+  lineId: string,
+  note: string,
+) {
+  return json<LotScrapList>(
+    await one().scraps[":lineId"].undo.$post({
+      param: { workspaceId, lotId, lineId },
+      json: { note },
+    }),
+  );
+}

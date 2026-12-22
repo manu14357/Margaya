@@ -137,7 +137,9 @@ describe("supplier returns", () => {
       ],
     });
     // No price, total or currency leaves in the answer.
-    expect(made.text).not.toMatch(/price|currency|cost|total/i);
+    // No price, cost or total; the only amount is a restocking fee.
+    expect(made.text).not.toMatch(/price|cost|total/i);
+    expect(made.json.restockingFee).toBeNull();
 
     // A draft holds its quantity.
     const held = await s.ok(
@@ -416,5 +418,44 @@ describe("supplier returns", () => {
         ),
       );
     expect((await s.request(s.owner, "GET", path)).status).toBe(403);
+  });
+
+  it("keeps a restocking fee and orders the goods again once", async () => {
+    const s = await scene();
+    const { orderId, receipt } = await s.received();
+    const made = await s.start(orderId, receipt.receiptLineId, "4");
+    const id = made.json.id as string;
+    const path = `${s.returns}/${id}`;
+    expect((await s.act(id, "replacement")).status).toBe(409);
+
+    await s.ok(s.owner, "PATCH", path, { restockingFee: "12.5" });
+    expect((await s.act(id, "ship")).status).toBe(200);
+    // The fee still changes once shipped; nothing else does.
+    const fee = await s.ok(s.owner, "PATCH", path, { restockingFee: "15" });
+    expect(Number(fee.restockingFee)).toBe(15);
+    expect(fee.currency).toBe("USD");
+    expect(
+      (await s.request(s.owner, "PATCH", path, { notes: "x" })).status,
+    ).toBe(409);
+    // Without price rights the fee is hidden.
+    const seen = await s.ok(s.viewer, "GET", path);
+    expect(seen.restockingFee).toBeNull();
+
+    expect((await s.act(id, "replacement", s.viewer)).status).toBe(403);
+    const ordered = await s.act(id, "replacement");
+    expect(ordered.status, ordered.text).toBe(200);
+    const order = await s.ok(s.owner, "GET", `${s.orders}/${ordered.json.id}`);
+    expect(order).toMatchObject({
+      status: "draft",
+      supplier: { id: s.supplierId },
+      shipToSite: { id: s.siteId },
+    });
+    expect(order.lines).toHaveLength(1);
+    expect(Number(order.lines[0].quantity)).toBe(4);
+    expect(Number(order.lines[0].unitPrice)).toBe(2);
+    expect(await s.ok(s.owner, "GET", path)).toMatchObject({
+      replacementOrder: { id: ordered.json.id, number: ordered.json.number },
+    });
+    expect((await s.act(id, "replacement")).status).toBe(409);
   });
 });

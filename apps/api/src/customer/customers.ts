@@ -20,6 +20,7 @@ import {
   customerItemTable,
   customerSiteTable,
   customerTable,
+  type Incoterm,
   priceListTable,
   salesInvoiceTable,
   salesOpportunityTable,
@@ -78,6 +79,9 @@ export type CustomerInput = {
   currency?: string;
   paymentTerms?: string | null;
   paymentDays?: number | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   priceListId?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -125,6 +129,17 @@ export function cleanCustomerFields(
     );
   }
   if (input.paymentDays !== undefined) out.paymentDays = input.paymentDays;
+  if (input.shippingMethod !== undefined) {
+    out.shippingMethod = cleanLine(
+      input.shippingMethod,
+      "shippingMethod",
+      MAX_SHORT_TEXT,
+    );
+  }
+  if (input.incoterm !== undefined) out.incoterm = input.incoterm;
+  if (input.carrier !== undefined) {
+    out.carrier = cleanLine(input.carrier, "carrier", MAX_SHORT_TEXT);
+  }
   if (input.priceListId !== undefined) {
     out.priceListId = input.priceListId || null;
   }
@@ -857,6 +872,9 @@ export async function customerDetail(
     currency: customer.currency,
     paymentTerms: customer.paymentTerms,
     paymentDays: customer.paymentDays,
+    shippingMethod: customer.shippingMethod,
+    incoterm: customer.incoterm,
+    carrier: customer.carrier,
     priceList: viewer.seesPrices ? (list ?? null) : null,
     email: customer.email,
     phone: customer.phone,

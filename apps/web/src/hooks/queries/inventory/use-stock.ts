@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import {
   getItemStock,
+  getItemStockSupply,
   getKanban,
   getLocation,
   getLocationContents,
@@ -15,8 +16,12 @@ import {
   listLocations,
   listMovements,
   listStock,
+  listStockSupply,
+  listStorageTypes,
   type MovementQuery,
   type StockQuery,
+  type StockSupply,
+  SUPPLY_BATCH,
 } from "@/fetchers/inventory/stock";
 
 // Stock, movements, locations and kanban cards. Every key starts with
@@ -64,6 +69,45 @@ export function useItemStock(
     queryKey: ["inventory", workspaceId, "item-stock", itemId],
     queryFn: () => getItemStock(workspaceId, itemId),
     enabled,
+  });
+}
+
+/**
+ * Supply and demand of the listed items, by item id. Empty until it loads;
+ * the next page of rows keeps the figures already shown.
+ */
+export function useStockSupply(
+  workspaceId: string,
+  itemIds: readonly string[],
+  siteId?: string,
+): ReadonlyMap<string, StockSupply> {
+  const { data } = useQuery({
+    queryKey: ["inventory", workspaceId, "supply", siteId ?? "", itemIds],
+    queryFn: async () => {
+      const batches: string[][] = [];
+      for (let i = 0; i < itemIds.length; i += SUPPLY_BATCH) {
+        batches.push(itemIds.slice(i, i + SUPPLY_BATCH));
+      }
+      const pages = await Promise.all(
+        batches.map((ids) => listStockSupply(workspaceId, ids, siteId)),
+      );
+      return pages.flatMap((page) => page.items);
+    },
+    enabled: Boolean(workspaceId) && itemIds.length > 0,
+    placeholderData: keepPreviousData,
+  });
+  return new Map((data ?? []).map((row) => [row.itemId, row]));
+}
+
+export function useItemStockSupply(
+  workspaceId: string,
+  itemId: string,
+  siteId?: string,
+) {
+  return useQuery({
+    queryKey: ["inventory", workspaceId, "item-supply", itemId, siteId ?? ""],
+    queryFn: () => getItemStockSupply(workspaceId, itemId, siteId),
+    enabled: Boolean(workspaceId && itemId),
   });
 }
 
@@ -142,5 +186,14 @@ export function useKanbanCard(workspaceId: string, kanbanId: string | null) {
     queryFn: () => getKanban(workspaceId, kanbanId ?? ""),
     enabled: Boolean(kanbanId),
     retry: false,
+  });
+}
+
+/** The workspace's storage types, to pick from and to manage. */
+export function useStorageTypes(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["inventory", workspaceId, "storage-types"],
+    queryFn: () => listStorageTypes(workspaceId),
+    enabled,
   });
 }

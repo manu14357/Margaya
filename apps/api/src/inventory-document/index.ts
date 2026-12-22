@@ -7,6 +7,7 @@ import { loadStockSettings } from "../inventory/catalog";
 import { isInventoryAppOn, requireInventoryApp } from "../inventory/platform";
 import { stockViewer } from "../inventory-count/access";
 import { refusedMove } from "../inventory-count/floor";
+import pickingRoutes from "../inventory-picking";
 import { isMaintenanceAppOn } from "../maintenance/app-on";
 import {
   apiRouter,
@@ -1107,6 +1108,7 @@ const inventoryDocument = apiRouter<Variables>()
       await deleteStorageRule(callerOf(c), c.req.valid("param").ruleId),
       200,
     ),
-  );
+  )
+  .route("/", pickingRoutes);
 
 export default inventoryDocument;

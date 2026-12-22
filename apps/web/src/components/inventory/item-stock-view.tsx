@@ -27,6 +27,7 @@ import {
   ItemPlanningDialog,
   type PlanningTarget,
 } from "./item-planning-dialog";
+import { ItemSupplySection } from "./item-supply";
 import { MovementRow } from "./movement-list";
 import { useFormatQuantity } from "./quantity";
 import { AdjustStockDialog, MoveStockDialog } from "./stock-dialogs";
@@ -133,6 +134,14 @@ function StockOfItem({
           )}
         </dl>
       </RecordSection>
+
+      {stock.item.stocked && (
+        <ItemSupplySection
+          workspaceId={workspaceId}
+          itemId={stock.item.id}
+          unit={unit}
+        />
+      )}
 
       {stock.sites.map((row) => (
         <SiteStock

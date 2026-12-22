@@ -11,13 +11,18 @@ import type {
   ReturnableLine,
   SupplierReturn,
 } from "@/fetchers/purchasing/returns";
-import { ReturnLinesDialog, returnLineInputs } from "./return-dialogs";
+import {
+  RestockingFeeDialog,
+  ReturnLinesDialog,
+  returnLineInputs,
+} from "./return-dialogs";
 
 const m = vi.hoisted(() => ({
   navigate: vi.fn(),
   listReturnableLines: vi.fn(),
   createSupplierReturn: vi.fn(),
   setSupplierReturnLines: vi.fn(),
+  updateSupplierReturn: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => m.navigate }));
@@ -37,6 +42,7 @@ vi.mock("@/fetchers/purchasing/returns", async (original) => ({
   listReturnableLines: m.listReturnableLines,
   createSupplierReturn: m.createSupplierReturn,
   setSupplierReturnLines: m.setSupplierReturnLines,
+  updateSupplierReturn: m.updateSupplierReturn,
 }));
 
 const line = (patch: Partial<ReturnableLine>): ReturnableLine =>
@@ -133,5 +139,42 @@ describe("ReturnLinesDialog", () => {
     const nut = (await quantity("NUT")) as HTMLInputElement;
     expect(nut.disabled).toBe(false);
     expect(nut.value).toBe("2");
+  });
+});
+
+describe("RestockingFeeDialog", () => {
+  const fee = (restockingFee: string | null) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RestockingFeeDialog
+          workspaceId="w"
+          value={
+            {
+              id: "ret1",
+              number: "RTS-1",
+              currency: "USD",
+              restockingFee,
+            } as SupplierReturn
+          }
+          open
+          onOpenChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+  it("saves the fee, and clears it when emptied", async () => {
+    m.updateSupplierReturn.mockResolvedValue({});
+    fee("12.5000");
+    const box = screen.getByLabelText(
+      "purchasing:returns.fee.label",
+    ) as HTMLInputElement;
+    expect(box.value).toBe("12.5");
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.click(screen.getByText("purchasing:returns.save"));
+    await waitFor(() =>
+      expect(m.updateSupplierReturn).toHaveBeenCalledWith("w", "ret1", {
+        restockingFee: null,
+      }),
+    );
   });
 });

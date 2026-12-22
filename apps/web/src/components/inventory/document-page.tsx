@@ -5,6 +5,7 @@ import {
   CircleSlash2,
   ClipboardX,
   FileDown,
+  FilePen,
   History,
   ListTodo,
   type LucideIcon,
@@ -12,6 +13,7 @@ import {
   PackageOpen,
   Paperclip,
   Pencil,
+  ReceiptText,
   Rows3,
   Send,
   Trash2,
@@ -34,8 +36,12 @@ import {
   SectionEmpty,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
-import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import {
+  PdfNoteDialog,
+  useRecordPdfDownload,
+} from "@/components/pdf/download-pdf-button";
 import { useLabelPrinting } from "@/components/printing/print-label-button";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import {
   RecordComments,
   RecordFiles,
@@ -52,6 +58,7 @@ import {
   useDocumentActions,
 } from "@/hooks/mutations/inventory/use-document-mutations";
 import { useStockDocument } from "@/hooks/queries/inventory/use-documents";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium, formatDateTime } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
@@ -76,6 +83,8 @@ import {
 import { DocumentLines } from "./document-lines";
 import { DocumentMovements } from "./document-movements";
 import { ShipmentUnits } from "./handling-unit-dialogs";
+import { PickingSummary } from "./picking-parts";
+import { ReceiptBillDialog } from "./receipt-bill";
 import { useStockPosting } from "./use-stock-posting";
 
 const RECORD_TYPE = "inventory_document";
@@ -183,7 +192,10 @@ function DocumentView({
   const navigate = useNavigate();
   const labels = useDocumentLabels();
   const postLabel = usePostLabel();
-  const { canMoveStock, canAdjustStock } = useWorkspacePermission();
+  const { canMoveStock, canAdjustStock, canCreateSupplierBills } =
+    useWorkspacePermission();
+  const purchasingOn = useWorkspaceApps(workspaceId).isEnabled("purchasing");
+  const [billing, setBilling] = useState(false);
   const { submit, withdraw, finish } = useDocumentActions(
     workspaceId,
     document.id,
@@ -191,11 +203,13 @@ function DocumentView({
   const remove = useDeleteDocument(workspaceId);
   const posting = useStockPosting(workspaceId);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [noteFor, setNoteFor] = useState<"slip" | "issue" | null>(null);
   const [adding, setAdding] = useState(false);
   const pdf = { workspaceId, recordType: RECORD_TYPE, recordId: document.id };
   const slip = useRecordPdfDownload({ ...pdf, document: "packing-slip" });
   const receipt = useRecordPdfDownload({ ...pdf, document: "receipt" });
   const issue = useRecordPdfDownload({ ...pdf, document: "issue-slip" });
+  const pickingPdf = useRecordPdfDownload({ ...pdf, document: "picking-list" });
   const certificate = useRecordPdfDownload({ ...pdf, document: "certificate" });
   const labelPrinting = useLabelPrinting({
     workspaceId,
@@ -209,8 +223,8 @@ function DocumentView({
     SECTIONS.find((known) => known === search.view) ?? "lines";
   const { toSite, kind } = document;
   const kindLabel =
-    document.purpose === "put_away"
-      ? labels.purpose.put_away
+    document.purpose === "put_away" || document.purpose === "picking"
+      ? labels.purpose[document.purpose]
       : labels.kind[kind];
   const title = document.partnerName
     ? t("inventory:documents.titleWithPartner", {
@@ -318,6 +332,28 @@ function DocumentView({
             disabled: slip.busy,
             onSelect: () => void slip.download(),
           },
+          {
+            id: "packing-slip-note",
+            label: t("inventory:documents.pdf.withNote"),
+            icon: FilePen,
+            disabled: slip.busy,
+            onSelect: () => setNoteFor("slip"),
+          },
+        ]
+      : []),
+    // A bill for what this receipt brought in, straight from it.
+    ...(kind === "receipt" &&
+    document.status === "posted" &&
+    document.source?.type === "purchase_order" &&
+    purchasingOn &&
+    canCreateSupplierBills()
+      ? [
+          {
+            id: "bill",
+            label: t("purchasing:orders.actions.createBill"),
+            icon: ReceiptText,
+            onSelect: () => setBilling(true),
+          },
         ]
       : []),
     ...(kind === "shipment" && document.status === "posted"
@@ -345,6 +381,17 @@ function DocumentView({
           },
         ]
       : []),
+    ...(document.picking
+      ? [
+          {
+            id: "picking-list",
+            label: pickingPdf.label,
+            icon: FileDown,
+            disabled: pickingPdf.busy,
+            onSelect: () => void pickingPdf.download(),
+          },
+        ]
+      : []),
     ...(kind === "issue"
       ? [
           {
@@ -353,6 +400,13 @@ function DocumentView({
             icon: FileDown,
             disabled: issue.busy,
             onSelect: () => void issue.download(),
+          },
+          {
+            id: "issue-slip-note",
+            label: t("inventory:documents.pdf.withNote"),
+            icon: FilePen,
+            disabled: issue.busy,
+            onSelect: () => setNoteFor("issue"),
           },
         ]
       : []),
@@ -470,6 +524,9 @@ function DocumentView({
           <DocumentProperties workspaceId={workspaceId} document={document} />
         }
       >
+        {section === "lines" && document.picking && (
+          <PickingSummary workspaceId={workspaceId} document={document} />
+        )}
         {section === "lines" && (
           <DocumentLines
             workspaceId={workspaceId}
@@ -497,13 +554,20 @@ function DocumentView({
             <DocumentMovements document={document} />
           ))}
         {section === "tasks" && (
-          <RecordTasksPanel
-            workspaceId={workspaceId}
-            recordType={RECORD_TYPE}
-            recordId={document.id}
-            canEdit={mayWrite}
-            defaultTaskTitle={document.number}
-          />
+          <div className="flex flex-col gap-8">
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="inventory_document"
+              recordId={document.id}
+            />
+            <RecordTasksPanel
+              workspaceId={workspaceId}
+              recordType={RECORD_TYPE}
+              recordId={document.id}
+              canEdit={mayWrite}
+              defaultTaskTitle={document.number}
+            />
+          </div>
         )}
         {section === "files" && (
           <RecordFiles
@@ -525,9 +589,22 @@ function DocumentView({
         )}
       </RecordPageShell>
       {posting.dialog}
+      {billing && document.source && (
+        <ReceiptBillDialog
+          workspaceId={workspaceId}
+          orderId={document.source.id}
+          onOpenChange={setBilling}
+        />
+      )}
       <DocumentFormDialog {...dialogProps("edit")} />
       <PostDialog {...dialogProps("post")} />
       <VoidDialog {...dialogProps("void")} />
+      {noteFor && (
+        <PdfNoteDialog
+          pdf={noteFor === "slip" ? slip : issue}
+          onClose={() => setNoteFor(null)}
+        />
+      )}
       <ReceiveDialog {...dialogProps("receive")} />
       <PutAwayDialog {...dialogProps("putAway")} />
       <CloseTransitDialog
@@ -785,6 +862,8 @@ function DocumentProperties({
         t("inventory:documents.post.date"),
         document.postingDate && day(document.postingDate),
       )}
+      {row(t("purchasing:shipping.method"), document.shippingMethod)}
+      {row(t("purchasing:shipping.incoterm"), document.incoterm)}
       {row(t("inventory:documents.form.carrier"), document.carrier)}
       {row(t("inventory:documents.form.tracking"), document.trackingNumber)}
       {/* Only a transfer between sites leaves and arrives at two moments. */}
@@ -933,6 +1012,10 @@ function DocumentHistory({
           : t("inventory:documents.form.partnerFrom");
       case "reference":
         return t("inventory:documents.form.reference");
+      case "shippingMethod":
+        return t("purchasing:shipping.method");
+      case "incoterm":
+        return t("purchasing:shipping.incoterm");
       case "carrier":
         return t("inventory:documents.form.carrier");
       case "trackingNumber":

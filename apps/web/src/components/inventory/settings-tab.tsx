@@ -37,6 +37,7 @@ import { inventoryErrorText } from "./count-errors";
 import { HandlingUnitNumbering } from "./handling-unit-settings";
 import { BinPicker } from "./pickers";
 import { StorageRuleDialog } from "./storage-rule-dialog";
+import { StorageTypeSettings } from "./storage-type-settings";
 
 const ROW_SELECT = "w-full sm:w-64";
 type NegativeStock = InventorySettings["defaultNegativeStock"];
@@ -91,6 +92,7 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
       )}
       <Sites workspaceId={workspaceId} />
       <Reasons workspaceId={workspaceId} />
+      <StorageTypeSettings workspaceId={workspaceId} />
       <StorageRules workspaceId={workspaceId} />
       <HandlingUnitNumbering workspaceId={workspaceId} />
     </div>
@@ -579,7 +581,6 @@ function StorageRules({ workspaceId }: { workspaceId: string }) {
       <StorageRuleDialog
         workspaceId={workspaceId}
         rule={editing === "new" ? null : editing}
-        storageTypes={rules.data?.storageTypes ?? []}
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
       />

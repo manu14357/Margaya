@@ -118,6 +118,13 @@ const line = z
     moved: z.boolean().openapi({
       description: "Its stock has moved, and was not taken back.",
     }),
+    pickState: z
+      .enum(["to_pick", "picked", "short", "no_stock"])
+      .nullable()
+      .openapi({
+        description:
+          "Picking lists only: picked once its stock moved; short or no_stock as the picker marked it.",
+      }),
     arrived: quantity.nullable().openapi({
       description: "Transfers between sites: what arrived so far.",
     }),
@@ -133,8 +140,9 @@ const line = z
             number: z.string(),
             quantity,
             correctedQuantity: quantity.nullable(),
-            onHand: quantity.openapi({
-              description: "What the place the line leaves holds of it now.",
+            onHand: quantity.nullable().openapi({
+              description:
+                "What the place the line leaves holds of it now. Null on a shared device.",
             }),
             inTransit: quantity.nullable(),
             leftToPutAway: quantity.nullable(),
@@ -204,6 +212,10 @@ const movement = z
 export const documentSchema = z
   .object({
     ...head,
+    shippingMethod: z.string().nullable(),
+    incoterm: z.string().nullable().openapi({
+      description: "Delivery terms, a standard code such as FCA.",
+    }),
     carrier: z.string().nullable(),
     trackingNumber: z.string().nullable(),
     notes: z.string().nullable(),
@@ -230,6 +242,20 @@ export const documentSchema = z
     }),
     approval: z.object({ status: z.string(), task }).nullable(),
     qualityOn: z.boolean(),
+    picking: z
+      .object({
+        assignee: person,
+        workOrder: z.object({ id: z.string(), number: z.string() }).nullable(),
+        toPick: z.number().int(),
+        picked: z.number().int(),
+        short: z.number().int(),
+        noStock: z.number().int(),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Set on a picking list (purpose picking): who picks it, its work order and how far it is.",
+      }),
     lines: z.array(line),
     movements: z.array(movement),
     moreMovements: z.boolean(),

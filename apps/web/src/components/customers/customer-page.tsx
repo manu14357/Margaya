@@ -30,7 +30,9 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
+import { shippingLine } from "@/components/purchasing/shipping-terms";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import {
   RecordComments,
   RecordFields,
@@ -425,6 +427,11 @@ function CustomerView({
               </RecordSection>
             )}
             <PortalLink workspaceId={workspaceId} customer={customer} />
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="customer"
+              recordId={customer.id}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={CUSTOMER_RECORD}
@@ -603,6 +610,11 @@ function CustomerProperties({
       <PropertyRow label={t("customers:fields.paymentTerms")}>
         {customer.paymentTerms ?? none}
       </PropertyRow>
+      {shippingLine(customer) && (
+        <PropertyRow label={t("purchasing:shipping.title")}>
+          {shippingLine(customer)}
+        </PropertyRow>
+      )}
       {customer.paymentDays !== null && (
         <PropertyRow label={t("customers:fields.paymentDays")}>
           {t("customers:page.days", { count: customer.paymentDays })}

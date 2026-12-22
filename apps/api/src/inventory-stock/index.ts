@@ -95,6 +95,8 @@ import {
   updateKanbanBody,
   workspaceParam,
 } from "./schema";
+import storageTypeRoutes from "./storage-type-routes";
+import supplyRoutes from "./supply-routes";
 import { MAX_EXPORT_ROWS, MAX_OPENING_BYTES } from "./types";
 import "./records";
 import "./subscribers";
@@ -826,4 +828,9 @@ const inventoryStock = apiRouter<Variables>()
     );
   });
 
-export default inventoryStock.route("/", handlingUnitRoutes);
+export default inventoryStock
+  .route("/", handlingUnitRoutes)
+  // Supply and demand next to stock (supply-routes.ts).
+  .route("/", supplyRoutes)
+  // The list of storage types (storage-type-routes.ts).
+  .route("/", storageTypeRoutes);

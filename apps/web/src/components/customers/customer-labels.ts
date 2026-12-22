@@ -27,6 +27,12 @@ export function useCustomerFieldName() {
         return t("customers:fields.paymentTerms");
       case "paymentDays":
         return t("customers:fields.paymentDays");
+      case "shippingMethod":
+        return t("purchasing:shipping.method");
+      case "incoterm":
+        return t("purchasing:shipping.incoterm");
+      case "carrier":
+        return t("purchasing:shipping.carrier");
       case "priceList":
       case "priceListId":
         return t("customers:fields.priceList");

@@ -25,10 +25,16 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { StockQuery, StockRow } from "@/fetchers/inventory/stock";
-import { useStockList } from "@/hooks/queries/inventory/use-stock";
+import type {
+  StockQuery,
+  StockRow,
+  StockSupply,
+} from "@/fetchers/inventory/stock";
+import {
+  useStockList,
+  useStockSupply,
+} from "@/hooks/queries/inventory/use-stock";
 import { useItemCategories } from "@/hooks/queries/item/use-items";
-import { useDemandOf } from "@/hooks/queries/production/use-materials";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { DocumentFormDialog } from "./document-form-dialog";
@@ -70,7 +76,7 @@ export function StockTab({
   };
   const stock = useStockList(workspaceId, filters);
   const rows = stock.data?.pages.flatMap((page) => page.items) ?? [];
-  const needed = useDemandOf(
+  const supply = useStockSupply(
     workspaceId,
     rows.map((item) => item.id),
     search.siteId,
@@ -193,7 +199,7 @@ export function StockTab({
             key={item.id}
             workspaceId={workspaceId}
             item={item}
-            needed={needed.get(item.id)}
+            supply={supply.get(item.id)}
           />
         )}
         filtered={filtered}
@@ -261,18 +267,55 @@ export function StockTab({
   );
 }
 
+/** The supply and demand parts of a row: only figures there are. */
+export function useSupplyParts() {
+  const { t } = useTranslation();
+  const format = useFormatQuantity();
+  const some = (value: string | null | undefined): value is string =>
+    value !== null && value !== undefined && Number(value) > 0;
+  return (supply: StockSupply | undefined) =>
+    supply
+      ? [
+          supply.daysOfCover !== null &&
+            t("inventory:stock.supply.cover", { count: supply.daysOfCover }),
+          (some(supply.perDay30) || some(supply.perDay90)) &&
+            t("inventory:stock.supply.perDay", {
+              day30: format(supply.perDay30),
+              day90: format(supply.perDay90),
+            }),
+          some(supply.onOrder) &&
+            t("inventory:stock.supply.onOrder", {
+              quantity: format(supply.onOrder),
+            }),
+          some(supply.onWorkOrders) &&
+            t("inventory:stock.supply.onWorkOrders", {
+              quantity: format(supply.onWorkOrders),
+            }),
+          some(supply.onSalesOrders) &&
+            t("inventory:stock.supply.onSalesOrders", {
+              quantity: format(supply.onSalesOrders),
+            }),
+          some(supply.forecast) &&
+            t("inventory:stock.supply.forecast", {
+              quantity: format(supply.forecast),
+            }),
+        ]
+      : [];
+}
+
 function StockListRow({
   workspaceId,
   item,
-  needed,
+  supply,
 }: {
   workspaceId: string;
   item: StockRow;
-  /** What released work orders still need; nothing while Production is off. */
-  needed?: string;
+  /** Use, cover and orders; each order figure only with its right. */
+  supply?: StockSupply;
 }) {
   const { t } = useTranslation();
   const format = useFormatQuantity();
+  const supplyParts = useSupplyParts();
   const below = item.belowSites.length > 0;
   return (
     <li>
@@ -317,10 +360,7 @@ function StockListRow({
                   t("inventory:stock.expiredOf", {
                     quantity: format(item.expired),
                   }),
-                needed &&
-                  t("production:materials.demand.list", {
-                    quantity: format(needed),
-                  }),
+                ...supplyParts(supply),
               ]}
             />
             <span className="font-medium text-[13px] tabular-nums sm:min-w-20 sm:text-right">

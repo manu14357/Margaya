@@ -2,6 +2,7 @@ import {
   CUSTOMER_CONTACT_ROLES,
   CUSTOMER_FILE_KINDS,
   CUSTOMER_STATUSES,
+  INCOTERMS,
 } from "../database/schema";
 import { z } from "../openapi";
 import { acknowledgedWarningsField } from "../utils/posting";
@@ -102,6 +103,13 @@ const customerFields = {
   paymentDays: z.number().int().min(0).max(365).nullable().optional().openapi({
     description: "Days until an invoice is due. Null uses the Sales setting.",
   }),
+  shippingMethod: line.openapi({
+    description: "How goods usually travel to the customer.",
+  }),
+  incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+    description: "Delivery terms.",
+  }),
+  carrier: line.openapi({ description: "Usual carrier." }),
   priceListId: id.nullable().optional().openapi({
     description:
       "The customer's own price list, in its currency. Needs sales_price:read, and sales_price:update to change it.",

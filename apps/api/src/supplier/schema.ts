@@ -1,4 +1,4 @@
-import { WITHIN_TOLERANCE_MODES } from "../database/schema";
+import { INCOTERMS, WITHIN_TOLERANCE_MODES } from "../database/schema";
 import { z } from "../openapi";
 import { acknowledgedWarningsField } from "../utils/posting";
 import { supplierMachine } from "./suppliers";
@@ -85,6 +85,16 @@ const supplierFields = {
   phone: line,
   email: line,
   paymentTerms: line,
+  shippingMethod: line.openapi({
+    description:
+      "How goods usually travel, such as road freight. Copied onto new orders.",
+  }),
+  incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+    description: "Delivery terms. Copied onto new orders.",
+  }),
+  carrier: line.openapi({
+    description: "Usual carrier. Copied onto new orders.",
+  }),
   leadTimeDays,
   accountNumber: line.openapi({
     description: "Our account number at the supplier, printed on orders.",

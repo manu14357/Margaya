@@ -6,10 +6,13 @@ import {
   type CreateLocationInput,
   createKanban,
   createLocation,
+  createStorageType,
   deleteKanban,
   deleteLocation,
+  deleteStorageType,
   importOpeningStock,
   type OpeningImportInput,
+  renameStorageType,
   requestRefill,
   type StockSettingsInput,
   type UpdateKanbanInput,
@@ -137,4 +140,24 @@ export function useRequestRefill(workspaceId: string) {
       requestRefill(workspaceId, input.id, input.key),
     onSuccess: refresh,
   });
+}
+
+/** The list of storage types; a rename reaches locations and rules too. */
+export function useStorageTypeActions(workspaceId: string) {
+  const refresh = useRefresh(workspaceId);
+  return {
+    create: useMutation({
+      mutationFn: (name: string) => createStorageType(workspaceId, name),
+      onSuccess: refresh,
+    }),
+    rename: useMutation({
+      mutationFn: (input: { typeId: string; name: string }) =>
+        renameStorageType(workspaceId, input.typeId, input.name),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (typeId: string) => deleteStorageType(workspaceId, typeId),
+      onSuccess: refresh,
+    }),
+  };
 }

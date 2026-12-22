@@ -9,6 +9,7 @@ import type { Order } from "@/fetchers/purchasing/orders";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { useDay } from "./quote-ui";
+import { shippingLine } from "./shipping-terms";
 import { supplierLink, TEXT_LINK } from "./supplier-ui";
 
 type TaskRef = NonNullable<Order["requestTask"]>;
@@ -96,6 +97,7 @@ export function OrderProperties({
         address && <span className="whitespace-pre-line">{address}</span>,
       )}
       {row(t("purchasing:orders.fields.paymentTerms"), order.paymentTerms)}
+      {row(t("purchasing:shipping.title"), shippingLine(order))}
       {row(t("purchasing:orders.fields.project"), order.project?.name)}
       {row(t("purchasing:orders.fields.buyer"), order.buyer?.name)}
       {row(

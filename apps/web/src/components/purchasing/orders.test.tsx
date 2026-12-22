@@ -374,6 +374,9 @@ describe("small rules", () => {
       shipToSiteId: null as string | null,
       shipToText: "",
       paymentTerms: "30 days",
+      shippingMethod: "",
+      incoterm: null,
+      carrier: "",
       shippingCost: "0",
       taxAmount: "0",
       projectId: null as string | null,
@@ -621,6 +624,34 @@ describe("receiving", () => {
       lines: [{ lineId: "l1", quantity: "2.5", binId: null }],
     });
     expect(second.idempotencyKey).toBe(first.idempotencyKey);
+  });
+
+  it("splits a line into parts, each sent as its own receipt line", async () => {
+    const mutateAsync = vi
+      .fn()
+      .mockResolvedValue({ documentId: "d1", number: "RC-1" });
+    show(
+      <OrderReceiveDialog
+        workspaceId="w1"
+        order={order({ lines: [line()] })}
+        receive={{ mutateAsync, isPending: false } as never}
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(/receive\.quantityOf/), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByText("purchasing:orders.receive.split"));
+    fireEvent.change(screen.getByLabelText(/receive\.partQuantityOf/), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByText("purchasing:orders.receive.submit"));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync.mock.calls[0]?.[0].lines).toEqual([
+      { lineId: "l1", quantity: "4", binId: null },
+      { lineId: "l1", quantity: "2", binId: null },
+    ]);
   });
 
   it("asks which batch arrived, counted in the item's own unit", async () => {

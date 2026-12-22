@@ -40,6 +40,11 @@ import {
   userTable,
 } from "../database/schema";
 import { ADJUSTMENT_APPROVAL_TYPE } from "../inventory/types";
+import {
+  PICKING_PURPOSE,
+  pickingFacts,
+  pickState,
+} from "../inventory-picking/service";
 import { loadLots } from "../lot/service";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { isQualityAppOn } from "../quality/platform";
@@ -593,6 +598,10 @@ export async function getDocument(
     writtenOff.set(line, addDecimal(writtenOff.get(line) ?? "0", row.quantity));
   }
   const movedIds = new Set(live.map((row) => row.documentLineId));
+  const isPicking = document.purpose === PICKING_PURPOSE;
+  const picking = isPicking
+    ? await pickingFacts(document, lines, movedIds as Set<string>, hidden)
+    : null;
   // Between sites a line counts as moved once some of it arrived.
   const isMoved = (lineId: string) =>
     between ? arrived.has(lineId) : movedIds.has(lineId);
@@ -625,6 +634,8 @@ export async function getDocument(
   );
   return {
     ...headView(head, sourceOf(document)),
+    shippingMethod: document.shippingMethod,
+    incoterm: document.incoterm,
     carrier: document.carrier,
     trackingNumber: document.trackingNumber,
     notes: document.notes,
@@ -644,6 +655,7 @@ export async function getDocument(
     needsApproval,
     approval,
     qualityOn,
+    picking,
     lines: lines.map((line) => {
       const detail = details.get(line.id);
       const { item, unit, run, issue } = detail ?? {};
@@ -696,6 +708,7 @@ export async function getDocument(
         reason: detail?.reason ?? null,
         note: line.note,
         moved: movedIds.has(line.id),
+        pickState: isPicking ? pickState(line, movedIds as Set<string>) : null,
         arrived: between
           ? addDecimal(
               arrived.get(line.id) ?? "0",

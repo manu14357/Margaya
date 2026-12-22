@@ -49,6 +49,7 @@ export function useDocumentLabels() {
     opening_stock: t("inventory:documents.purpose.opening_stock"),
     kanban: t("inventory:documents.purpose.kanban"),
     put_away: t("inventory:documents.purpose.put_away"),
+    picking: t("inventory:documents.purpose.picking"),
     other: t("inventory:documents.purpose.other"),
   };
   return {

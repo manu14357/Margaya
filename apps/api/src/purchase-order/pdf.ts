@@ -99,6 +99,16 @@ export function orderPdfSpec(input: {
       value: order.supplierReference ?? "",
     },
   ];
+  // Shipping terms only when the order has them.
+  const shipping = [order.shippingMethod, order.incoterm, order.carrier].filter(
+    Boolean,
+  );
+  if (shipping.length > 0) {
+    facts.push({
+      label: { t: "purchasing:orders.fields.shipping" },
+      value: shipping.join(" · "),
+    });
+  }
   if (order.supplier.accountNumber) {
     facts.push({
       label: { t: "purchasing:orders.pdf.account" },

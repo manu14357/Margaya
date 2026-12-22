@@ -27,6 +27,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { FormField, useFormSite } from "./document-fields";
 import { BinPicker, SitePicker } from "./pickers";
+import { StorageTypePicker } from "./storage-type-picker";
 
 type Form = {
   siteId: string | null;
@@ -34,19 +35,10 @@ type Form = {
   name: string;
   parentId: string | null;
   nettable: boolean;
-  storageTypes: string;
+  storageTypes: string[];
   workCenterId: string | null;
   notes: string;
 };
-
-const splitTypes = (text: string) => [
-  ...new Set(
-    text
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean),
-  ),
-];
 
 /** Creates a stock location, or edits one. */
 export function LocationFormDialog({
@@ -78,7 +70,7 @@ export function LocationFormDialog({
     name: location?.name ?? "",
     parentId: location?.parentId ?? defaults?.parentId ?? null,
     nettable: location?.nettable ?? true,
-    storageTypes: location?.storageTypes.join(", ") ?? "",
+    storageTypes: location?.storageTypes ?? [],
     workCenterId: location?.workCenter?.id ?? null,
     notes: location?.notes ?? "",
   });
@@ -128,7 +120,7 @@ export function LocationFormDialog({
       name: form.name.trim(),
       parentId: form.parentId,
       nettable: form.nettable,
-      storageTypes: splitTypes(form.storageTypes),
+      storageTypes: form.storageTypes,
       workCenterId: form.workCenterId,
       notes: form.notes.trim() || null,
     };
@@ -251,11 +243,12 @@ export function LocationFormDialog({
               label={t("inventory:locations.form.storageTypes")}
               hint={t("inventory:locations.form.storageTypesHint")}
             >
-              <Input
+              <StorageTypePicker
                 id={id("types")}
+                workspaceId={workspaceId}
+                label={t("inventory:locations.form.storageTypes")}
                 value={form.storageTypes}
-                placeholder={t("inventory:locations.form.storageTypesExample")}
-                onChange={(event) => set({ storageTypes: event.target.value })}
+                onChange={(storageTypes) => set({ storageTypes })}
               />
             </FormField>
             {(canReadWorkCenters() || location?.workCenter) && (

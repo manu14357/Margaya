@@ -1,4 +1,9 @@
-import { addDecimal, compareDecimal, roundDecimal } from "@margaya/apps";
+import {
+  addDecimal,
+  compareDecimal,
+  divideDecimal,
+  roundDecimal,
+} from "@margaya/apps";
 import {
   and,
   asc,
@@ -20,6 +25,7 @@ import {
   inventoryDocumentLineTable,
   inventoryDocumentTable,
   itemTable,
+  purchaseOrderLineTable,
   purchaseOrderTable,
   qualityIssueTable,
   type SupplierReturnStatus,
@@ -35,6 +41,7 @@ import { type Executor, loadBins } from "../inventory/catalog";
 import { postSourceDocument } from "../inventory-document/post-source";
 import { registerDocumentSource } from "../inventory-document/sources";
 import { takeNextNumber } from "../numbering/service";
+import { createPurchaseOrder } from "../purchase-order/create";
 import { publishPurchasingChange } from "../purchasing/platform";
 import { recordEvent } from "../record-event";
 import { escapeLikePattern } from "../search/like-pattern";
@@ -81,6 +88,8 @@ export type ReturnFields = {
   notes?: string | null;
   carrier?: string | null;
   trackingNumber?: string | null;
+  /** Decimal text; the caller may see prices. */
+  restockingFee?: string | null;
 };
 
 type Actor = { workspaceId: string; userId: string };
@@ -787,6 +796,12 @@ function cleanFields(input: ReturnFields): ReturnFields {
       notes: cleanText(input.notes),
       carrier: cleanText(input.carrier),
       trackingNumber: cleanText(input.trackingNumber),
+      restockingFee:
+        input.restockingFee === undefined
+          ? undefined
+          : input.restockingFee && compareDecimal(input.restockingFee, "0") > 0
+            ? roundDecimal(input.restockingFee, 4)
+            : null,
     }).filter(([, value]) => value !== undefined),
   ) as ReturnFields;
 }
@@ -796,13 +811,25 @@ export async function updateReturn(
   input: Actor & { returnId: string; patch: ReturnFields },
 ): Promise<ReturnRow> {
   const { tx } = context;
-  const row = await lockDraft(tx, input.workspaceId, input.returnId);
   const fields = cleanFields(input.patch);
+  // The fee is often agreed after the goods left: it changes on a shipped
+  // return too. Everything else only on a draft.
+  const onlyFee = Object.keys(fields).every((key) => key === "restockingFee");
+  const row = onlyFee
+    ? await lockReturn(tx, input.workspaceId, input.returnId)
+    : await lockDraft(tx, input.workspaceId, input.returnId);
+  if (!row) throw notFound();
+  if (row.status === "cancelled") {
+    throw conflict("A cancelled return doesn't change");
+  }
   await assertLinks(tx, input.workspaceId, row.supplierId, fields);
-  const changed = Object.keys(fields).filter(
-    (key) =>
-      (row as Record<string, unknown>)[key] !==
-      (fields as Record<string, unknown>)[key],
+  const changed = Object.keys(fields).filter((key) =>
+    key === "restockingFee"
+      ? (row.restockingFee === null
+          ? null
+          : roundDecimal(row.restockingFee, 4)) !== fields.restockingFee
+      : (row as Record<string, unknown>)[key] !==
+        (fields as Record<string, unknown>)[key],
   );
   if (changed.length === 0) return row;
   const [saved] = await tx
@@ -1172,12 +1199,16 @@ export async function getReturn(
   workspaceId: string,
   returnId: string,
   hidden: readonly string[],
+  /** Purchase prices: the restocking fee is null without them. */
+  seesPrices = false,
 ) {
   const [row] = await db
     .select({
       ret: supplierReturnTable,
       supplierName: supplierTable.name,
+      supplierCurrency: supplierTable.currency,
       purchaseOrderNumber: purchaseOrderTable.number,
+      orderCurrency: purchaseOrderTable.currency,
       projectId: purchaseOrderTable.projectId,
       siteName: siteTable.name,
       documentNumber: inventoryDocumentTable.number,
@@ -1240,6 +1271,17 @@ export async function getReturn(
         .where(eq(qualityIssueTable.id, ret.qualityIssueId))
         .limit(1)
     : [];
+  const [replacement] = ret.replacementOrderId
+    ? await db
+        .select({
+          id: purchaseOrderTable.id,
+          number: purchaseOrderTable.number,
+          projectId: purchaseOrderTable.projectId,
+        })
+        .from(purchaseOrderTable)
+        .where(eq(purchaseOrderTable.id, ret.replacementOrderId))
+        .limit(1)
+    : [];
   const [car] = ret.supplierCarId
     ? await db
         .select({
@@ -1271,6 +1313,16 @@ export async function getReturn(
     notes: ret.notes,
     carrier: ret.carrier,
     trackingNumber: ret.trackingNumber,
+    currency: row.orderCurrency ?? row.supplierCurrency,
+    restockingFee:
+      seesPrices && ret.restockingFee !== null
+        ? roundDecimal(ret.restockingFee, 4)
+        : null,
+    replacementOrder:
+      replacement &&
+      !(replacement.projectId && hidden.includes(replacement.projectId))
+        ? { id: replacement.id, number: replacement.number }
+        : null,
     // An NCR of a project the reader can't see is not named.
     ncr:
       issue && !(issue.projectId && hidden.includes(issue.projectId))
@@ -1312,4 +1364,105 @@ export async function getReturn(
       };
     }),
   };
+}
+
+// --- replacement order ------------------------------------------------------
+
+/**
+ * A draft purchase order that buys a shipped return's goods again: same
+ * supplier, currency, project and prices as the order they came from, to
+ * the site they left. One per return.
+ */
+export async function orderReplacement(
+  context: PostingContext,
+  input: Actor & { returnId: string },
+): Promise<{ id: string; number: string }> {
+  const { tx } = context;
+  const row = await lockReturn(tx, input.workspaceId, input.returnId);
+  if (!row) throw notFound();
+  if (row.status !== "shipped") {
+    throw conflict("Only a shipped return is ordered again");
+  }
+  if (row.replacementOrderId) {
+    const [existing] = await tx
+      .select({ number: purchaseOrderTable.number })
+      .from(purchaseOrderTable)
+      .where(eq(purchaseOrderTable.id, row.replacementOrderId))
+      .limit(1);
+    if (existing) {
+      throw conflict(
+        `This return was ordered again already, on ${existing.number}`,
+      );
+    }
+  }
+  const lines = await tx
+    .select()
+    .from(supplierReturnLineTable)
+    .where(eq(supplierReturnLineTable.returnId, row.id))
+    .orderBy(asc(supplierReturnLineTable.position));
+  if (lines.length === 0) throw conflict("The return has no lines");
+  const orderLineIds = lines.flatMap((line) => line.purchaseOrderLineId ?? []);
+  const orderLines = new Map(
+    (orderLineIds.length > 0
+      ? await tx
+          .select({
+            id: purchaseOrderLineTable.id,
+            unitId: purchaseOrderLineTable.unitId,
+            conversionFactor: purchaseOrderLineTable.conversionFactor,
+            unitPrice: purchaseOrderLineTable.unitPrice,
+            supplierPartNumber: purchaseOrderLineTable.supplierPartNumber,
+          })
+          .from(purchaseOrderLineTable)
+          .where(inArray(purchaseOrderLineTable.id, orderLineIds))
+      : []
+    ).map((line) => [line.id, line]),
+  );
+  const [order] = row.purchaseOrderId
+    ? await tx
+        .select({
+          currency: purchaseOrderTable.currency,
+          projectId: purchaseOrderTable.projectId,
+        })
+        .from(purchaseOrderTable)
+        .where(eq(purchaseOrderTable.id, row.purchaseOrderId))
+        .limit(1)
+    : [];
+  const created = await createPurchaseOrder(context, {
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    supplierId: row.supplierId,
+    ...(order ? { currency: order.currency } : {}),
+    projectId: order?.projectId ?? null,
+    shipToSiteId: row.siteId,
+    lines: lines.map((line) => {
+      const bought = line.purchaseOrderLineId
+        ? orderLines.get(line.purchaseOrderLineId)
+        : undefined;
+      // The return counts in the item's unit; the order in its purchase unit.
+      return bought
+        ? {
+            itemId: line.itemId,
+            supplierPartNumber: bought.supplierPartNumber,
+            quantity: roundDecimal(
+              divideDecimal(line.quantity, bought.conversionFactor, 12),
+              6,
+            ),
+            unitId: bought.unitId,
+            conversionFactor: bought.conversionFactor,
+            unitPrice: bought.unitPrice,
+          }
+        : { itemId: line.itemId, quantity: roundDecimal(line.quantity, 6) };
+    }),
+  });
+  const [saved] = await tx
+    .update(supplierReturnTable)
+    .set({ replacementOrderId: created.id, updatedAt: new Date() })
+    .where(eq(supplierReturnTable.id, row.id))
+    .returning();
+  if (!saved) throw notFound();
+  await history(tx, saved, "replacement_ordered", input.userId, {
+    orderNumber: created.number,
+  });
+  await announce(context, "supplier_return.updated", saved, input.userId);
+  return created;
 }

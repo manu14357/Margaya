@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Ban,
+  Coins,
   History,
   LayoutList,
   Paperclip,
   Pencil,
+  RefreshCcw,
   Rows3,
   Truck,
   Undo2,
@@ -25,6 +27,7 @@ import {
   SectionEmpty,
   SectionList,
 } from "@/components/maintenance/maintenance-common";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
@@ -46,7 +49,9 @@ import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { useOrderError } from "./order-ui";
+import { Money } from "./price";
 import {
+  RestockingFeeDialog,
   ReturnDetailsDialog,
   ReturnLinesDialog,
   ReturnStatusBadge,
@@ -130,7 +135,9 @@ function ReturnView({
   const explain = useOrderError();
   const actions = useSupplierReturnActions(workspaceId);
   const posting = useStockPosting(workspaceId);
-  const [dialog, setDialog] = useState<"lines" | "details" | null>(null);
+  const [dialog, setDialog] = useState<"lines" | "details" | "fee" | null>(
+    null,
+  );
   const view: View = VIEWS.find((known) => known === search.view) ?? "lines";
   const draft = value.status === "draft";
   const mayUpdate = permissions.canUpdatePurchaseOrders();
@@ -171,6 +178,44 @@ function ReturnView({
             label: t("purchasing:returns.changeLines"),
             icon: Rows3,
             onSelect: () => setDialog("lines"),
+          },
+        ]
+      : []),
+    // The fee is often agreed after the goods left.
+    ...(mayUpdate && value.status !== "cancelled"
+      ? [
+          {
+            id: "fee",
+            label: t("purchasing:returns.fee.action"),
+            icon: Coins,
+            onSelect: () => setDialog("fee"),
+          },
+        ]
+      : []),
+    ...(value.status === "shipped" &&
+    !value.replacementOrder &&
+    permissions.canCreatePurchaseOrders()
+      ? [
+          {
+            id: "replacement",
+            label: t("purchasing:returns.replacement.action"),
+            icon: RefreshCcw,
+            disabled: actions.replacement.isPending,
+            onSelect: () =>
+              actions.replacement.mutate(value.id, {
+                onSuccess: (order) => {
+                  toast.success(
+                    t("purchasing:orders.toast.created", {
+                      number: order.number,
+                    }),
+                  );
+                  void navigate({
+                    to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+                    params: { workspaceId, orderId: order.id },
+                  });
+                },
+                onError,
+              }),
           },
         ]
       : []),
@@ -251,7 +296,34 @@ function ReturnView({
           <ReturnProperties workspaceId={workspaceId} value={value} />
         }
       >
-        {view === "lines" && <ReturnLines value={value} />}
+        {view === "lines" && (
+          <div className="flex min-w-0 flex-col gap-8">
+            <ReturnLines value={value} />
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="supplier_return"
+              recordId={value.id}
+              supplierId={value.supplierId}
+              defaults={{
+                title: `${value.number}: ${value.lines[0]?.itemName ?? value.supplierName}`,
+                description: value.reason ?? value.lines[0]?.reason ?? "",
+                source: "supplier",
+                itemId: value.lines[0]?.itemId,
+                itemName: value.lines[0]?.itemName,
+                quantity: value.lines[0]?.quantity,
+              }}
+              // A draft return also keeps the NCR as its own.
+              onCreated={(issueId) =>
+                draft && mayUpdate && !value.ncr
+                  ? actions.update.mutateAsync({
+                      returnId: value.id,
+                      qualityIssueId: issueId,
+                    })
+                  : undefined
+              }
+            />
+          </div>
+        )}
         {view === "files" && (
           <RecordFiles
             workspaceId={workspaceId}
@@ -285,6 +357,12 @@ function ReturnView({
         value={value}
         open={dialog === "details"}
         onOpenChange={(open) => setDialog(open ? "details" : null)}
+      />
+      <RestockingFeeDialog
+        workspaceId={workspaceId}
+        value={value}
+        open={dialog === "fee"}
+        onOpenChange={(open) => setDialog(open ? "fee" : null)}
       />
       {posting.dialog}
     </>
@@ -373,6 +451,22 @@ function ReturnProperties({
       <PropertyRow label={t("purchasing:returns.site")}>
         {value.siteName}
       </PropertyRow>
+      {value.replacementOrder && (
+        <PropertyRow label={t("purchasing:returns.replacement.label")}>
+          <Link
+            to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+            params={{ workspaceId, orderId: value.replacementOrder.id }}
+            className={TEXT_LINK}
+          >
+            {value.replacementOrder.number}
+          </Link>
+        </PropertyRow>
+      )}
+      {value.restockingFee !== null && (
+        <PropertyRow label={t("purchasing:returns.fee.label")}>
+          <Money value={value.restockingFee} currency={value.currency} />
+        </PropertyRow>
+      )}
       <PropertyRow label={t("purchasing:returns.reason")}>
         {value.reason ?? none}
       </PropertyRow>
@@ -444,6 +538,7 @@ function ReturnHistory({
     carrier: t("purchasing:returns.carrier"),
     trackingNumber: t("purchasing:returns.tracking"),
     notes: t("purchasing:returns.notes"),
+    restockingFee: t("purchasing:returns.fee.label"),
   };
   const describe = (
     action: string,
@@ -462,6 +557,10 @@ function ReturnHistory({
         return t("purchasing:returns.actions.cancelled");
       case "reopened":
         return t("purchasing:returns.actions.reopened");
+      case "replacement_ordered":
+        return t("purchasing:returns.actions.replacementOrdered", {
+          number: displayValue(changes.orderNumber),
+        });
       default:
         return null;
     }

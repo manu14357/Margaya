@@ -16,6 +16,7 @@ import { can, useOrderError } from "./order-ui";
 import { PriceInput } from "./price";
 import { FormDialog } from "./quote-forms";
 import { trimZeros } from "./quote-ui";
+import { type Incoterm, IncotermSelect } from "./shipping-terms";
 import { SupplierPicker } from "./supplier-picker";
 import { FormField } from "./supplier-ui";
 
@@ -31,6 +32,9 @@ const draftOf = (order: Order) => ({
   shipToSiteId: order.shipToSite?.id ?? null,
   shipToText: order.shipToText ?? "",
   paymentTerms: order.paymentTerms ?? "",
+  shippingMethod: order.shippingMethod ?? "",
+  incoterm: order.incoterm as Incoterm | null,
+  carrier: order.carrier ?? "",
   shippingCost: trimZeros(order.shippingCost),
   taxAmount: trimZeros(order.taxAmount),
   projectId: order.project?.id ?? null,
@@ -61,7 +65,7 @@ export function orderPatch(before: Draft, now: Draft): UpdateOrderInput {
     delete patch.contactId;
     delete patch.locationId;
   }
-  return patch;
+  return patch as UpdateOrderInput;
 }
 
 /**
@@ -286,6 +290,41 @@ export function OrderEditDialog({
                 maxLength={200}
                 autoComplete="off"
                 onChange={(event) => set("paymentTerms", event.target.value)}
+              />
+            </FormField>
+            <FormField
+              id={id("method")}
+              label={t("purchasing:shipping.method")}
+            >
+              <Input
+                id={id("method")}
+                value={draft.shippingMethod}
+                maxLength={200}
+                autoComplete="off"
+                placeholder={t("purchasing:shipping.methodExample")}
+                onChange={(event) => set("shippingMethod", event.target.value)}
+              />
+            </FormField>
+            <FormField
+              id={id("incoterm")}
+              label={t("purchasing:shipping.incoterm")}
+            >
+              <IncotermSelect
+                id={id("incoterm")}
+                value={draft.incoterm}
+                onChange={(value) => set("incoterm", value)}
+              />
+            </FormField>
+            <FormField
+              id={id("carrier")}
+              label={t("purchasing:shipping.carrier")}
+            >
+              <Input
+                id={id("carrier")}
+                value={draft.carrier}
+                maxLength={200}
+                autoComplete="off"
+                onChange={(event) => set("carrier", event.target.value)}
               />
             </FormField>
             <FormField

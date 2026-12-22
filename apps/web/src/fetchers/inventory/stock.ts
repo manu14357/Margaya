@@ -190,6 +190,44 @@ export async function getItemStock(workspaceId: string, itemId: string) {
   );
 }
 
+// --- supply and demand --------------------------------------------------------
+
+export type StockSupplyList = InferResponseType<Stock["supply"]["$get"], 200>;
+export type StockSupply = StockSupplyList["items"][number];
+export type ItemStockSupply = InferResponseType<
+  Stock["items"][":itemId"]["supply"]["$get"],
+  200
+>;
+
+/** At most 250 items a call; the hook splits longer lists. */
+export const SUPPLY_BATCH = 250;
+
+export async function listStockSupply(
+  workspaceId: string,
+  itemIds: readonly string[],
+  siteId?: string,
+) {
+  return json<StockSupplyList>(
+    await api().stock.supply.$get({
+      param: { workspaceId },
+      query: { itemIds: itemIds.join(","), ...(siteId ? { siteId } : {}) },
+    }),
+  );
+}
+
+export async function getItemStockSupply(
+  workspaceId: string,
+  itemId: string,
+  siteId?: string,
+) {
+  return json<ItemStockSupply>(
+    await api().stock.items[":itemId"].supply.$get({
+      param: { workspaceId, itemId },
+      query: siteId ? { siteId } : {},
+    }),
+  );
+}
+
 export async function updateStockSettings(
   workspaceId: string,
   itemId: string,
@@ -305,6 +343,48 @@ export async function requestRefill(
     await api().kanban[":kanbanId"].scan.$post({
       param: { workspaceId, kanbanId },
       json: { idempotencyKey },
+    }),
+  );
+}
+
+// --- Storage types ------------------------------------------------------------
+
+type StorageTypes = Api["storage-types"];
+export type StorageTypeList = InferResponseType<StorageTypes["$get"], 200>;
+export type StorageType = StorageTypeList["storageTypes"][number];
+
+export async function listStorageTypes(workspaceId: string) {
+  return json<StorageTypeList>(
+    await api()["storage-types"].$get({ param: { workspaceId } }),
+  );
+}
+
+export async function createStorageType(workspaceId: string, name: string) {
+  return json<StorageTypeList>(
+    await api()["storage-types"].$post({
+      param: { workspaceId },
+      json: { name },
+    }),
+  );
+}
+
+export async function renameStorageType(
+  workspaceId: string,
+  typeId: string,
+  name: string,
+) {
+  return json<StorageTypeList>(
+    await api()["storage-types"][":typeId"].$patch({
+      param: { workspaceId, typeId },
+      json: { name },
+    }),
+  );
+}
+
+export async function deleteStorageType(workspaceId: string, typeId: string) {
+  return json<StorageTypeList>(
+    await api()["storage-types"][":typeId"].$delete({
+      param: { workspaceId, typeId },
     }),
   );
 }

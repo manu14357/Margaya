@@ -14,6 +14,7 @@ import type {
   LocationDetail,
   OpeningImportReport,
   StockRow,
+  StockSupplyList,
 } from "@/fetchers/inventory/stock";
 import { HttpError } from "@/lib/http-error";
 import { DeleteLocationDialog } from "./delete-location-dialog";
@@ -39,6 +40,13 @@ const m = vi.hoisted(() => ({
     deleteKanban: vi.fn(),
     deleteLocation: vi.fn(),
     listBinOptions: vi.fn(async () => ({ bins: [], nextCursor: null })),
+    listStockSupply: vi.fn(
+      async (): Promise<StockSupplyList> => ({
+        today: "2026-12-22",
+        items: [],
+      }),
+    ),
+    SUPPLY_BATCH: 250,
   },
 }));
 
@@ -216,6 +224,51 @@ describe("stock list", () => {
       recordType: "inventory_stock",
       query: { q: "bolt", siteId: "s1", view: "in_stock" },
     });
+  });
+
+  it("adds use, cover and orders to each row, asked once per page", async () => {
+    m.api.listStock.mockResolvedValue({
+      items: [row(), row({ id: "i2", number: "P-2" })],
+      nextCursor: null,
+    });
+    m.api.listStockSupply.mockResolvedValue({
+      today: "2026-12-22",
+      items: [
+        {
+          itemId: "i1",
+          available: "1200",
+          used30: "300",
+          used90: "900",
+          perDay30: "10",
+          perDay90: "10",
+          daysOfCover: 120,
+          onOrder: "500",
+          onWorkOrders: "0",
+          onSalesOrders: null,
+          forecast: null,
+        },
+      ],
+    });
+    show(
+      <StockTab
+        workspaceId="ws"
+        search={{ siteId: "s1" }}
+        onSearchChange={vi.fn()}
+      />,
+    );
+    expect(
+      await screen.findByText('inventory:stock.supply.cover {"count":120}'),
+    ).toBeTruthy();
+    expect(screen.getByText(/stock\.supply\.onOrder .*500/)).toBeTruthy();
+    // Zero and withheld figures say nothing.
+    expect(screen.queryByText(/stock\.supply\.onWorkOrders/)).toBeNull();
+    expect(screen.queryByText(/stock\.supply\.onSalesOrders/)).toBeNull();
+    expect(m.api.listStockSupply).toHaveBeenCalledTimes(1);
+    expect(m.api.listStockSupply).toHaveBeenCalledWith(
+      "ws",
+      ["i1", "i2"],
+      "s1",
+    );
   });
 
   it("offers no posting to people who only read stock", async () => {

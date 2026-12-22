@@ -22,7 +22,9 @@ import {
 } from "@/hooks/queries/purchasing/use-supplier-returns";
 import { toast } from "@/lib/toast";
 import { useOrderError } from "./order-ui";
+import { PriceInput } from "./price";
 import { FormDialog } from "./quote-forms";
+import { trimZeros } from "./quote-ui";
 
 // Choosing what goes back to a supplier: an order's posted receipt lines,
 // each with what may still go back. Starting a return and changing a draft
@@ -369,6 +371,67 @@ export function ReturnDetailsDialog({
             </div>
           );
         })}
+      </div>
+    </FormDialog>
+  );
+}
+
+/** What the supplier keeps for taking the goods back; empty clears it. */
+export function RestockingFeeDialog({
+  workspaceId,
+  value,
+  open,
+  onOpenChange,
+}: {
+  workspaceId: string;
+  value: SupplierReturn;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const base = useId();
+  const explain = useOrderError();
+  const { update } = useSupplierReturnActions(workspaceId);
+  const [fee, setFee] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset on open only
+  useEffect(() => {
+    if (!open) return;
+    setError(null);
+    setFee(value.restockingFee ? trimZeros(value.restockingFee) : "");
+  }, [open]);
+  const invalid = fee.trim() !== "" && !/^\d+(\.\d{1,4})?$/.test(fee.trim());
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("purchasing:returns.fee.title", { number: value.number })}
+      description={t("purchasing:returns.fee.description")}
+      submitLabel={t("purchasing:returns.save")}
+      submitDisabled={invalid}
+      pending={update.isPending}
+      error={error}
+      onSubmit={() =>
+        update.mutate(
+          { returnId: value.id, restockingFee: fee.trim() || null },
+          {
+            onSuccess: () => onOpenChange(false),
+            onError: (caught) => setError(explain(caught)),
+          },
+        )
+      }
+    >
+      <div className="grid gap-1.5">
+        <Label htmlFor={`${base}-fee`}>
+          {t("purchasing:returns.fee.label")}
+        </Label>
+        <PriceInput
+          id={`${base}-fee`}
+          value={fee}
+          currency={value.currency}
+          invalid={invalid}
+          onChange={setFee}
+        />
       </div>
     </FormDialog>
   );

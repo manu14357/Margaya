@@ -61,6 +61,7 @@ import {
 } from "./lot-dialogs";
 import { useLotHistory } from "./lot-history";
 import { LotLabelsDialog } from "./lot-labels";
+import { LotScraps } from "./lot-scraps";
 import { LotHolds, LotNotes, LotProperties, LotStock } from "./lot-sections";
 import { LotStatusBadge } from "./lot-status";
 import {
@@ -353,6 +354,7 @@ function LotView({
               onRelease={allows(lot, "release") ? setReleasing : undefined}
             />
             <LotStock workspaceId={workspaceId} lot={lot} />
+            <LotScraps workspaceId={workspaceId} lot={lot} />
             <LotNotes lot={lot} />
             <RecordTasksPanel
               workspaceId={workspaceId}

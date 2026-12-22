@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Boxes,
+  ClipboardCheck,
   ClipboardList,
   ListChecks,
   type LucideIcon,
@@ -17,6 +18,7 @@ import { useSharedDeviceMode } from "@/lib/shared-device";
 export const INVENTORY_TABS = [
   "stock",
   "documents",
+  "picking",
   "movements",
   "counts",
   "locations",
@@ -36,6 +38,7 @@ export function isInventoryTab(value: unknown): value is InventoryTab {
 const TAB_ICONS: Record<InventoryTab, LucideIcon> = {
   stock: Boxes,
   documents: ClipboardList,
+  picking: ClipboardCheck,
   movements: ArrowLeftRight,
   counts: ListChecks,
   locations: MapPin,
@@ -68,6 +71,7 @@ export function useInventorySections() {
   const allowed: Record<InventoryTab, boolean> = {
     stock: canReadStock(),
     documents: canReadStock(),
+    picking: canReadStock(),
     movements: canReadStock(),
     counts: canReadStock() || canCountStock(),
     locations: canReadStock(),
@@ -78,6 +82,7 @@ export function useInventorySections() {
   const labels: Record<InventoryTab, string> = {
     stock: t("inventory:tabs.stock"),
     documents: t("inventory:tabs.documents"),
+    picking: t("inventory:tabs.picking"),
     movements: t("inventory:tabs.movements"),
     counts: t("inventory:tabs.counts"),
     locations: t("inventory:tabs.locations"),

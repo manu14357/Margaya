@@ -19,29 +19,18 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { inventoryErrorText } from "./count-errors";
 import { FormField } from "./document-fields";
 import { StockItemPicker } from "./pickers";
-
-const typesOf = (text: string) => [
-  ...new Set(
-    text
-      .split(",")
-      .map((type) => type.trim())
-      .filter(Boolean),
-  ),
-];
+import { StorageTypePicker } from "./storage-type-picker";
 
 /** "Items of this category need a location of one of these types." */
 export function StorageRuleDialog({
   workspaceId,
   rule,
-  storageTypes,
   open,
   onOpenChange,
 }: {
   workspaceId: string;
   /** Null: a new rule. */
   rule: StorageRule | null;
-  /** The types the workspace's locations carry, to pick from. */
-  storageTypes: readonly string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -58,7 +47,7 @@ export function StorageRuleDialog({
   const [target, setTarget] = useState<"item" | "category">("item");
   const [itemId, setItemId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [types, setTypes] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
   const [severity, setSeverity] = useState<"warn" | "block">("warn");
   const [error, setError] = useState<string | null>(null);
 
@@ -69,12 +58,11 @@ export function StorageRuleDialog({
     setTarget(rule?.category ? "category" : "item");
     setItemId(rule?.item?.id ?? null);
     setCategoryId(rule?.category?.id ?? null);
-    setTypes(rule?.storageTypes.join(", ") ?? "");
+    setChosen(rule?.storageTypes ?? []);
     setSeverity(rule?.severity ?? "warn");
     setError(null);
   }, [open, rule?.id]);
 
-  const chosen = typesOf(types);
   const ready = Boolean(
     name.trim() &&
       chosen.length > 0 &&
@@ -190,21 +178,13 @@ export function StorageRuleDialog({
             <FormField
               id={`${base}-types`}
               label={t("inventory:settings.rule.types")}
-              hint={
-                storageTypes.length > 0
-                  ? t("inventory:settings.rule.typesKnown", {
-                      types: storageTypes.join(", "),
-                    })
-                  : t("inventory:settings.rule.typesNone")
-              }
             >
-              <Input
+              <StorageTypePicker
                 id={`${base}-types`}
-                value={types}
-                maxLength={500}
-                autoComplete="off"
-                placeholder={t("inventory:settings.rule.typesPlaceholder")}
-                onChange={(event) => setTypes(event.target.value)}
+                workspaceId={workspaceId}
+                label={t("inventory:settings.rule.types")}
+                value={chosen}
+                onChange={setChosen}
               />
             </FormField>
             <FormField

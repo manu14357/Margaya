@@ -2,6 +2,7 @@ import { roundDecimal } from "@margaya/apps";
 import { eq, inArray } from "drizzle-orm";
 import { addressLines } from "../company-profile/service";
 import {
+  type Incoterm,
   itemTable,
   siteTable,
   supplierContactTable,
@@ -33,6 +34,10 @@ export type OrderSnapshot = {
   promisedDate: string | null;
   supplierReference: string | null;
   paymentTerms: string | null;
+  /** Absent on revisions made before shipping terms existed. */
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   supplierNotes: string | null;
   shippingCost: string;
   taxAmount: string;
@@ -185,6 +190,9 @@ export async function buildSnapshot(
     promisedDate: order.promisedDate,
     supplierReference: order.supplierReference,
     paymentTerms: order.paymentTerms,
+    shippingMethod: order.shippingMethod,
+    incoterm: order.incoterm,
+    carrier: order.carrier,
     supplierNotes: order.supplierNotes,
     shippingCost: totals.shippingCost,
     taxAmount: totals.taxAmount,
