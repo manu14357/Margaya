@@ -9,6 +9,7 @@ import {
 import { inventoryErrorText } from "@/components/inventory/count-errors";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import type { Notice } from "@/components/inventory/scan-floor";
+import { ItemThumb } from "@/components/items/item-thumb";
 import { MetaLine } from "@/components/maintenance/maintenance-common";
 import { useDescribeSkillProblem } from "@/components/people/operation-skills";
 import ElapsedTime from "@/components/time-entry/elapsed-time";
@@ -378,7 +379,12 @@ export function FloorCardLink({
       )}
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0">
+        <ItemThumb
+          workspaceId={workspaceId}
+          picture={card.item.picture}
+          className="size-11"
+        />
+        <span className="min-w-0 flex-1">
           <span className="block break-words font-semibold text-base leading-snug">
             {card.name}
           </span>

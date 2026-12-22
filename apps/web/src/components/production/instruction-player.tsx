@@ -2,6 +2,9 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { ArrowLeft, ArrowRight, Check, CircleAlert, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TranslationToggle } from "@/components/ai/translate/translatable-content";
+import { CheckThis } from "@/components/ai-plant/plant-ui";
+import { useInstructionTranslation } from "@/components/ai-plant/use-instruction-translation";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -35,6 +38,7 @@ import {
   InstructionAnswer,
   pendingAnswer,
 } from "./instruction-answer";
+import { holdStepModels } from "./instruction-model-view";
 import {
   InstructionReview,
   InstructionStepScreen,
@@ -84,6 +88,12 @@ export function InstructionPlayer({
   const { t } = useTranslation();
   const { steps } = run;
   const mutate = useRunMutations(workspaceId, run);
+  const translation = useInstructionTranslation(
+    workspaceId,
+    run.instruction.id,
+    run.versionId,
+    steps,
+  );
   const [place, setPlace] = useState(() => startPlace(run));
   const step = steps[place];
   const [draft, setDraft] = useState(() =>
@@ -95,6 +105,12 @@ export function InstructionPlayer({
   const scroller = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = mutate.answer.isPending || mutate.photo.isPending;
+
+  // The 3D views are read while there is a connection, for the floor.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per opened version
+  useEffect(() => {
+    holdStepModels(steps.map((one) => one.model));
+  }, [run.versionId]);
 
   // What is saved shows in the fields; what is being typed is left alone.
   const record = step?.record ?? null;
@@ -213,6 +229,8 @@ export function InstructionPlayer({
 
   const open = steps.filter(isOpenStep).length;
   const review = place >= steps.length;
+  // Read in another language, saved under the step's own words.
+  const shown = step && translation.read(step);
   const counter = t("production:instructions.player.step", {
     number: place + 1,
     count: steps.length,
@@ -296,15 +314,23 @@ export function InstructionPlayer({
                 onDiscard={run.canDiscard ? () => setDiscarding(true) : null}
               />
             ) : (
-              step && (
+              step &&
+              shown && (
                 <InstructionStepScreen
                   key={step.id}
-                  step={step}
+                  step={shown.step}
                   counter={counter}
                   headingRef={heading}
                 >
+                  <TranslationToggle
+                    translation={translation.toggle}
+                    className="text-sm [&_button]:min-h-11"
+                  />
+                  {shown.numbersDiffer && (
+                    <CheckThis>{t("ai:plant.originalKept")}</CheckThis>
+                  )}
                   <InstructionAnswer
-                    step={step}
+                    step={shown.step}
                     draft={draft}
                     onDraftChange={setDraft}
                     enabled={run.canRun}

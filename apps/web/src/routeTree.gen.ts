@@ -153,6 +153,7 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProductionInde
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/read-document/$readingId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSchedulingIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/scheduling/index'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdServiceIndexRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/service/index'
@@ -196,6 +197,7 @@ import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingRfqs
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/control-plans/$itemId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/documents/$documentId'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
 import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
@@ -1139,6 +1141,15 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRoute =
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
   )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRouteImport.update(
+    {
+      id: '/read-document/$readingId',
+      path: '/read-document/$readingId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
 const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRoute =
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdSalesIndexRouteImport.update({
     id: '/sales/',
@@ -1515,6 +1526,15 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentId
     {
       id: '/quality/documents/$documentId',
       path: '/quality/documents/$documentId',
+      getParentRoute: () =>
+        LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
+    } as any,
+  )
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRouteImport.update(
+    {
+      id: '/quality/drawings/$drawingId',
+      path: '/quality/drawings/$drawingId',
       getParentRoute: () =>
         LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
     } as any,
@@ -2010,6 +2030,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
+  '/dashboard/workspace/$workspaceId/read-document/$readingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/dashboard/settings/workspace/printing/': typeof LayoutAuthenticatedDashboardSettingsWorkspacePrintingIndexRoute
@@ -2064,6 +2085,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/control-plans/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute
   '/dashboard/workspace/$workspaceId/quality/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute
+  '/dashboard/workspace/$workspaceId/quality/drawings/$drawingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute
   '/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
@@ -2232,6 +2254,7 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
+  '/dashboard/workspace/$workspaceId/read-document/$readingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute
   '/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/dashboard/settings/workspace/printing': typeof LayoutAuthenticatedDashboardSettingsWorkspacePrintingIndexRoute
@@ -2286,6 +2309,7 @@ export interface FileRoutesByTo {
   '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/dashboard/workspace/$workspaceId/quality/control-plans/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute
   '/dashboard/workspace/$workspaceId/quality/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute
+  '/dashboard/workspace/$workspaceId/quality/drawings/$drawingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute
   '/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute
   '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
@@ -2462,6 +2486,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/read-document/$readingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   '/_layout/_authenticated/dashboard/settings/workspace/printing/': typeof LayoutAuthenticatedDashboardSettingsWorkspacePrintingIndexRoute
@@ -2516,6 +2541,7 @@ export interface FileRoutesById {
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/control-plans/$itemId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/documents/$documentId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/drawings/$drawingId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
@@ -2691,6 +2717,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/people/clock'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
+    | '/dashboard/workspace/$workspaceId/read-document/$readingId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
     | '/dashboard/settings/workspace/printing/'
@@ -2745,6 +2772,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/control-plans/$itemId'
     | '/dashboard/workspace/$workspaceId/quality/documents/$documentId'
+    | '/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
     | '/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
@@ -2913,6 +2941,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/dashboard/workspace/$workspaceId/people/clock'
     | '/dashboard/workspace/$workspaceId/profile/$userId'
+    | '/dashboard/workspace/$workspaceId/read-document/$readingId'
     | '/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/dashboard/workspace/$workspaceId/views/$viewId'
     | '/dashboard/settings/workspace/printing'
@@ -2967,6 +2996,7 @@ export interface FileRouteTypes {
     | '/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/dashboard/workspace/$workspaceId/quality/control-plans/$itemId'
     | '/dashboard/workspace/$workspaceId/quality/documents/$documentId'
+    | '/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
     | '/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId'
     | '/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/dashboard/workspace/$workspaceId/quality/issues/$issueId'
@@ -3142,6 +3172,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/page-collections/$collectionId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/people/clock'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/profile/$userId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/read-document/$readingId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/task/$taskKey'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/views/$viewId'
     | '/_layout/_authenticated/dashboard/settings/workspace/printing/'
@@ -3196,6 +3227,7 @@ export interface FileRouteTypes {
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/control-plans/$itemId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/documents/$documentId'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId'
     | '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/issues/$issueId'
@@ -4282,6 +4314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIndexRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/read-document/$readingId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/read-document/$readingId'
+      path: '/read-document/$readingId'
+      fullPath: '/dashboard/workspace/$workspaceId/read-document/$readingId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/': {
       id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/sales/'
       path: '/sales'
@@ -4581,6 +4620,13 @@ declare module '@tanstack/react-router' {
       path: '/quality/documents/$documentId'
       fullPath: '/dashboard/workspace/$workspaceId/quality/documents/$documentId'
       preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRouteImport
+      parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/drawings/$drawingId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
+      path: '/quality/drawings/$drawingId'
+      fullPath: '/dashboard/workspace/$workspaceId/quality/drawings/$drawingId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRouteImport
       parentRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
     }
     '/_layout/_authenticated/dashboard/workspace/$workspaceId/quality/fmea/$fmeaId': {
@@ -5141,6 +5187,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPageCollectionsCollectionIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdAssetsIndexRoute
@@ -5192,6 +5239,7 @@ interface LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren {
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPurchasingSuppliersSupplierIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute
   LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityIssuesIssueIdRoute
@@ -5282,6 +5330,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdPeopleClockRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdProfileUserIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdReadDocumentReadingIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdTaskTaskKeyRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdViewsViewIdRoute:
@@ -5384,6 +5434,8 @@ const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteChildren: LayoutAuthe
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityControlPlansItemIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDocumentsDocumentIdRoute,
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute:
+      LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityDrawingsDrawingIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute:
       LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityFmeaFmeaIdRoute,
     LayoutAuthenticatedDashboardWorkspaceWorkspaceIdQualityGaugesGaugeIdRoute:

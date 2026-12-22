@@ -44,6 +44,8 @@ import {
   AI_PROVIDER_KEYS,
 } from "@/lib/ai/labels";
 import { toast } from "@/lib/toast";
+import { APP_NAME_KEYS } from "@/lib/workspace-apps";
+import { AiAppsSection } from "./ai-apps-section";
 import { AiTestButton } from "./ai-test-button";
 import {
   AiUsageDashboard,
@@ -260,6 +262,13 @@ function WorkspaceAiForm({
         </SettingsGroup>
       </SettingsSection>
 
+      <AiAppsSection
+        workspaceId={workspaceId}
+        settings={settings}
+        onSave={save}
+        pending={update.isPending}
+      />
+
       <LimitsSection
         settings={settings}
         onSave={save}
@@ -421,6 +430,21 @@ function WorkspaceAiForm({
           isError={usage.isError}
           onRetry={() => void usage.refetch()}
           tables={[
+            // Only once some work was done for an app.
+            ...(usage.data?.byApp?.some((row) => row.app)
+              ? [
+                  {
+                    title: t("ai:usage.byApp"),
+                    rows: usage.data.byApp.map((row) => ({
+                      ...row,
+                      id: row.app ?? "none",
+                      label: row.app
+                        ? t(APP_NAME_KEYS[row.app])
+                        : t("ai:usage.noApp"),
+                    })),
+                  },
+                ]
+              : []),
             {
               title: t("ai:usage.byFeature"),
               rows: (usage.data?.byFeature ?? []).map((row) => ({

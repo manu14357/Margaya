@@ -243,3 +243,122 @@ describe("runErrorKey", () => {
     expect(runErrorKey(null)).toBeNull();
   });
 });
+
+describe("changes to records of the apps", () => {
+  const recordLabels = { ...labels, instant: (value: string) => `I:${value}` };
+
+  it("shows a draft with its fields and lines, choices by their label", () => {
+    const { lines, taskLabel } = changeDiff(
+      {
+        op: "create_record",
+        recordType: "quality_issue",
+        taskLabel: "Bent bracket",
+        fields: [
+          { name: "title", value: "Bent bracket" },
+          { name: "severity", value: "major" },
+          { name: "priority", value: "high" },
+          { name: "something_new", value: "x" },
+        ],
+        lines: [
+          [
+            { name: "item", value: "PLATE-1 Steel plate" },
+            { name: "quantity", value: "3" },
+            { name: "required_date", value: "2027-01-05" },
+          ],
+          [{ name: "description", value: "Freight" }],
+        ],
+      },
+      recordLabels,
+    );
+    expect(taskLabel).toBe("Bent bracket");
+    expect(lines).toEqual([
+      {
+        labelKey: "ai:agents.change.fields.draft",
+        before: null,
+        after: "ai:agents.change.records.quality_issue",
+        valuesAreKeys: true,
+      },
+      {
+        labelKey: "ai:agents.change.fields.title",
+        before: null,
+        after: "Bent bracket",
+      },
+      {
+        labelKey: "ai:agents.change.fields.severity",
+        before: null,
+        after: "ai:agents.change.values.major",
+        valuesAreKeys: true,
+      },
+      {
+        labelKey: "ai:agents.change.fields.priority",
+        before: null,
+        after: "P:high",
+      },
+      {
+        labelKey: "ai:agents.change.fields.otherField",
+        labelValues: { field: "something_new" },
+        before: null,
+        after: "x",
+      },
+      {
+        labelKey: "ai:agents.change.fields.line",
+        labelValues: { number: 1 },
+        before: null,
+        after: "PLATE-1 Steel plate × 3 · 2027-01-05",
+      },
+      {
+        labelKey: "ai:agents.change.fields.line",
+        labelValues: { number: 2 },
+        before: null,
+        after: "Freight",
+      },
+    ]);
+  });
+
+  it("shows both sides of an edit, people by name and an empty value", () => {
+    const { lines } = changeDiff(
+      {
+        op: "update_record",
+        recordType: "work_order",
+        before: {
+          due_date: { value: null },
+          owner: { value: "u1", label: "Mia" },
+          planned_start: { value: "2027-01-05T08:00:00.000Z" },
+        },
+        after: {
+          due_date: { value: "2027-01-09" },
+          owner: { value: "u2", label: "Ada" },
+          planned_start: { value: null },
+        },
+      },
+      recordLabels,
+    );
+    expect(lines.map(({ before, after }) => [before, after])).toEqual([
+      ["", "2027-01-09"],
+      ["Mia", "Ada"],
+      ["I:2027-01-05T08:00:00.000Z", ""],
+    ]);
+  });
+
+  it("shows added lines, a comment and a linked task", () => {
+    const shown = (change: Record<string, unknown>) =>
+      changeDiff(change, recordLabels).lines.map((line) => line.after);
+    expect(
+      shown({
+        op: "add_record_lines",
+        lines: [
+          [
+            { name: "item", value: "BOLT" },
+            { name: "quantity", value: "8" },
+          ],
+        ],
+      }),
+    ).toEqual(["BOLT × 8"]);
+    expect(shown({ op: "comment_record", content: "On its way" })).toEqual([
+      "On its way",
+    ]);
+    expect(
+      shown({ op: "link_record_task", linkedTaskLabel: "WEB-1 Buy steel" }),
+    ).toEqual(["WEB-1 Buy steel"]);
+  });
+});

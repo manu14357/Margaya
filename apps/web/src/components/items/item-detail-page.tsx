@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Archive,
+  Box,
   Boxes,
   CheckCircle2,
   Coins,
@@ -31,6 +32,7 @@ import {
   ItemConfiguratorView,
   useConfiguratorItemViews,
 } from "@/components/configurator/item-engineering-tab";
+import { ItemModelView } from "@/components/geometry/item-model-view";
 import { useDescribePlanning } from "@/components/inventory/item-planning-dialog";
 import { ItemStockView } from "@/components/inventory/item-stock-view";
 import { ItemReservedPartsSection } from "@/components/maintenance/item-reserved-parts";
@@ -72,11 +74,13 @@ import {
   useReleaseItem,
 } from "@/hooks/mutations/item/use-item-mutations";
 import { useItem, useItemTasks } from "@/hooks/queries/item/use-items";
+import { useRecordFiles } from "@/hooks/queries/record-file/use-record-services";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { readPreflight } from "@/lib/posting/preflight";
+import { modelFilesOf } from "@/lib/record-files/preview";
 import { toast } from "@/lib/toast";
 import {
   getItemPagePart,
@@ -106,6 +110,7 @@ import { SupersessionSection } from "./supersession-section";
 
 export const ITEM_VIEWS = [
   "overview",
+  "model",
   "stock",
   "method",
   "structure",
@@ -301,9 +306,15 @@ function ItemView({
   );
 
   const configuratorViews = useConfiguratorItemViews(item);
+  const files = useRecordFiles(pdfRef);
+  const hasModel = modelFilesOf(files.data?.files).length > 0;
   // The tabs this person may open; Cost only with cost:read.
   const views: { value: ItemView; label: string; icon: LucideIcon }[] = [
     { value: "overview", label: t("items:views.overview"), icon: LayoutList },
+    // A link to the tab opens it before the files are in.
+    ...(hasModel || (view === "model" && files.isPending)
+      ? [{ value: "model" as const, label: t("items:views.model"), icon: Box }]
+      : []),
     ...(isEnabled("inventory") && canReadStock() && item.tracking !== "none"
       ? [
           {
@@ -718,6 +729,16 @@ function ItemView({
           </div>
         )}
 
+        {current === "model" && (
+          <ItemModelView
+            key={item.id}
+            workspaceId={workspaceId}
+            item={item}
+            canEdit={canEdit}
+            onOpenMethod={() => select("method")}
+          />
+        )}
+
         {current === "stock" && (
           <div className="flex min-w-0 flex-col gap-8">
             <ItemStockView workspaceId={workspaceId} itemId={item.id} />
@@ -864,6 +885,8 @@ function ItemView({
                   return t("items:fields.externalRef");
                 case "externalUrl":
                   return t("items:fields.externalUrl");
+                case "weightKg":
+                  return t("items:fields.weightKg");
                 case "thumbnailFileId":
                   return t("items:fields.picture");
                 default:

@@ -77,6 +77,7 @@ import {
   type useMethodWriter,
 } from "./item-method-ui";
 import { ItemPicker } from "./item-picker";
+import { MethodImportButton } from "./method-import";
 
 type Writer = ReturnType<typeof useMethodWriter>;
 
@@ -116,14 +117,21 @@ export function OperationsSection({
       title={t("itemMethods:operations.title")}
       actions={
         editable && (
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => setDialog({ mode: "add" })}
-          >
-            <Plus aria-hidden className="size-3" />
-            {t("itemMethods:operations.add")}
-          </Button>
+          <>
+            <MethodImportButton
+              workspaceId={workspaceId}
+              methodId={detail.method.id}
+              kind="operations"
+            />
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => setDialog({ mode: "add" })}
+            >
+              <Plus aria-hidden className="size-3" />
+              {t("itemMethods:operations.add")}
+            </Button>
+          </>
         )
       }
     >

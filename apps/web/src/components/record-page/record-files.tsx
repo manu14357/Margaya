@@ -15,6 +15,10 @@ import {
 } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  RecordFileReader,
+  type RecordFileReading,
+} from "@/components/ai-extract/read-document";
 import { useFilePreview } from "@/components/file-preview/file-preview-dialog";
 import {
   ConfirmDelete,
@@ -92,6 +96,7 @@ export type RecordFileExtra = {
 function FileRow({
   file,
   extra,
+  read,
   canEdit,
   canThumbnail,
   onPreview,
@@ -101,6 +106,8 @@ function FileRow({
 }: {
   file: RecordFile;
   extra: RecordFileExtra | null;
+  /** "Read with AI", when this file can become a draft here. */
+  read: RecordFileExtra["action"] | null;
   canEdit: boolean;
   canThumbnail: boolean;
   onPreview: () => void;
@@ -211,6 +218,12 @@ function FileRow({
               {extra.action.label}
             </MenuItem>
           )}
+          {read && (
+            <MenuItem onClick={read.onSelect}>
+              <read.icon aria-hidden />
+              {read.label}
+            </MenuItem>
+          )}
           {canThumbnail && isPictureFile(file) && (
             <MenuItem onClick={onThumbnail}>
               <ImageIcon aria-hidden />
@@ -238,7 +251,18 @@ function FileRow({
   );
 }
 
-export function RecordFiles({
+export function RecordFiles(props: RecordFilesProps) {
+  return (
+    <RecordFileReader
+      workspaceId={props.workspaceId}
+      recordType={props.recordType}
+    >
+      {(reader) => <RecordFilesView {...props} reader={reader} />}
+    </RecordFileReader>
+  );
+}
+
+function RecordFilesView({
   workspaceId,
   recordType,
   recordId,
@@ -247,7 +271,8 @@ export function RecordFiles({
   title,
   compact = false,
   extraOf,
-}: RecordFilesProps) {
+  reader,
+}: RecordFilesProps & { reader: RecordFileReading }) {
   const { t } = useTranslation();
   const headingId = useId();
   const ref: RecordFileRef = { workspaceId, recordType, recordId };
@@ -405,6 +430,7 @@ export function RecordFiles({
             key={file.id}
             file={file}
             extra={extraOf?.(file) ?? null}
+            read={reader.actionFor(file)}
             canEdit={editable}
             canThumbnail={canThumbnail}
             onPreview={() => openPreview(file)}
@@ -498,6 +524,7 @@ export function RecordFiles({
         pending={remove.isPending}
       />
       {preview.dialog}
+      {reader.dialog}
     </RecordSection>
   );
 }

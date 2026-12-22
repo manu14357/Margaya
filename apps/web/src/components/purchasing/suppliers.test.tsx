@@ -56,6 +56,10 @@ const m = vi.hoisted(() => ({
   },
 }));
 
+// AI help needs a workspace and an AI provider; these tests are about the import.
+vi.mock("@/components/ai-people/import-match", () => ({
+  ImportMatch: () => null,
+}));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => m.navigate,
   Link: ({
@@ -113,6 +117,10 @@ vi.mock("@/components/workspace-apps/app-gate", () => ({
   AppGate: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/components/version-display", () => ({ APP_VERSION: "1.0.0" }));
+// The AI summary has its own tests; here AI is simply not there.
+vi.mock("@/components/ai-commercial/supplier-review", () => ({
+  SupplierReview: () => null,
+}));
 vi.mock("@/lib/toast", () => ({ toast: m.toast }));
 vi.mock("@/fetchers/purchasing/suppliers", async (importOriginal) => ({
   ...(await importOriginal<object>()),

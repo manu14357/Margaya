@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   config: undefined as { sourceCodeUrl: string } | undefined,
   feedback: false,
   openFeedback: vi.fn(),
+  ai: false,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -21,6 +22,17 @@ vi.mock("@/components/version-display", () => ({
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
   default: () => ({ data: state.config }),
 }));
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { id: "w1" } }),
+}));
+vi.mock("@/hooks/queries/ai/use-ai", () => ({
+  useAiAvailability: () => ({ available: state.ai }),
+}));
+vi.mock("@/components/ai-people/page-help-dialog", () => ({
+  PageHelpDialog: ({ page }: { page?: string }) => (
+    <div role="dialog">{`help for ${page}`}</div>
+  ),
+}));
 vi.mock("@/components/feedback/feedback-host", () => ({
   useFeedbackAvailable: () => state.feedback,
 }));
@@ -33,6 +45,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   state.config = undefined;
   state.feedback = false;
+  state.ai = false;
   state.openFeedback.mockReset();
 });
 
@@ -58,6 +71,26 @@ describe("HelpMenu source code link", () => {
       "href",
       GITHUB_REPOSITORY_URL,
     );
+  });
+});
+
+describe("HelpMenu Ask about this page", () => {
+  const name = "ai:people.help.menu";
+
+  it("is absent while AI is off", async () => {
+    await openHelp();
+    expect(screen.queryByRole("menuitem", { name })).toBeNull();
+  });
+
+  it("asks about the page that is open", async () => {
+    state.ai = true;
+    window.history.pushState({}, "", "/dashboard/settings/workspace/printing");
+    await openHelp();
+    fireEvent.click(screen.getByRole("menuitem", { name }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "help for settings.printing",
+    );
+    window.history.pushState({}, "", "/");
   });
 });
 

@@ -14,6 +14,10 @@ const TEMPLATE_IDS = [
   "deliveryRisk",
   "feedback",
   "shiftHandover",
+  "planner",
+  "buyer",
+  "qualityEngineer",
+  "maintenancePlanner",
 ] as const;
 
 export const BLANK_TEMPLATE = "blank";

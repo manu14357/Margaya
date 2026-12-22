@@ -2,6 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { Lightbulb, Plus, SearchX } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  DraftIdeaAnswer,
+  GroupIdeasButton,
+} from "@/components/ai-people/idea-help";
 import { PageActions } from "@/components/common/page-actions";
 import {
   ConfirmDelete,
@@ -135,6 +139,13 @@ export function SuggestionsTab({
             </Toggle>
           ))}
         </ToggleGroup>
+        {reviews && scope === "all" && status === "open" && (
+          <GroupIdeasButton
+            workspaceId={workspaceId}
+            ideas={rows}
+            onOpen={setOpenId}
+          />
+        )}
       </ListToolbar>
 
       {ideas.isPending ? (
@@ -346,6 +357,12 @@ function IdeaSheet({
             <p className="text-muted-foreground text-xs">
               {t("people:suggestions.answerHint")}
             </p>
+            <DraftIdeaAnswer
+              workspaceId={workspaceId}
+              suggestionId={idea.id}
+              points={text}
+              onUse={setText}
+            />
           </div>
         ) : (
           idea.answer && (

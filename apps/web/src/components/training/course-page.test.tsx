@@ -29,6 +29,13 @@ vi.mock("@/fetchers/training/training", async (original) => ({
   ...m.api,
 }));
 vi.mock("@/lib/toast", () => ({ toast: m.toast }));
+// AI drafts need a workspace and an AI provider; these tests are about editing.
+vi.mock("@/components/ai-people/question-drafts", () => ({
+  QuestionDraftsButton: () => null,
+}));
+vi.mock("@/components/ai-people/course-page-draft", () => ({
+  CoursePageDraftButton: () => null,
+}));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   Link: ({ children }: { children?: ReactNode }) => <span>{children}</span>,

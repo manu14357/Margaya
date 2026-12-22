@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, CircleAlert, Clock, Info, Pin } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   errorText,
@@ -239,6 +240,13 @@ function Why({
             })}
           </p>
         )}
+        <AiWords
+          workspaceId={workspaceId}
+          app="scheduling"
+          projectId={order.project.id}
+          topic={{ kind: "operation", operationId: why.id }}
+          label={t("ai:commercial.explain")}
+        />
       </section>
 
       {/* The operation's own target, beside the order's dates: they are not

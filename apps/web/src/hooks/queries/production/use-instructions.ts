@@ -12,6 +12,7 @@ import {
   answerStep,
   archiveInstruction,
   compareVersions,
+  copyItemModel,
   createInstruction,
   createVersion,
   deleteInstruction,
@@ -49,6 +50,7 @@ import { uploadRecordFile } from "@/fetchers/record-file/record-files";
 import type { SignatureInput } from "@/fetchers/signature/signature";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { floorKeys } from "@/hooks/queries/production/use-floor";
+import { recordKeys } from "@/hooks/queries/record-file/record-keys";
 import {
   rememberPhoto,
   withWaiting,
@@ -284,6 +286,18 @@ export function useStepMutations(ref: VersionRef) {
       onSettled,
     }),
   };
+}
+
+/** Brings a 3D file of the item into the instruction, for its steps' views. */
+export function useCopyItemModel(ref: InstructionRef) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: string) => copyItemModel(ref, fileId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: recordKeys.files("work_instruction", ref.instructionId),
+      }),
+  });
 }
 
 // --- following one ----------------------------------------------------------

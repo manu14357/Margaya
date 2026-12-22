@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileQuestion, Plus, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ReadDocumentButton } from "@/components/ai-extract/read-document";
 import { PageActions } from "@/components/common/page-actions";
 import {
   EmptyState,
@@ -126,6 +127,12 @@ export function QuotesTab({
     <>
       {canCreate && (
         <PageActions>
+          {showQuotes && (
+            <ReadDocumentButton
+              workspaceId={workspaceId}
+              kind="supplier_quote"
+            />
+          )}
           {/* The list being looked at decides which one is the button. */}
           <HeaderAction
             icon={Plus}

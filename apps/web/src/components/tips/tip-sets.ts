@@ -188,6 +188,7 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   "lots.lot": [{ anchor: "page.tabs", text: "tips:sets.lotsLot.sections" }],
   "lots.recall": [{ anchor: "page.title", text: "tips:sets.lotsRecall.page" }],
+  readDocument: [{ anchor: "page.title", text: "tips:sets.readDocument.page" }],
   "maintenance.orders": [
     { anchor: "page.intro", text: "tips:sets.maintenanceOrders.intro" },
     { anchor: "page.primary", text: "tips:sets.maintenanceOrders.new" },

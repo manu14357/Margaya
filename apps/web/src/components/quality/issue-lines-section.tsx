@@ -25,6 +25,7 @@ import {
 } from "@/hooks/mutations/quality/use-quality-mutations";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
+import { IssueLineStep } from "./issue-line-step";
 import {
   EMPTY_LINE,
   type LineDraft,
@@ -253,6 +254,13 @@ export function IssueLinesSection({
                       {line.note}
                     </p>
                   )}
+                  <IssueLineStep
+                    workspaceId={workspaceId}
+                    issueId={issue.id}
+                    line={line}
+                    closed={closed}
+                    canDecide={canDecide}
+                  />
                 </div>
                 <div className="flex items-center gap-1.5 pointer-coarse:gap-3">
                   {canDecide && !closed ? (

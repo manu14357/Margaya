@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { ImportProblems } from "@/components/record-import/import-problems";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -353,6 +354,15 @@ export function WorkCenterImportDialog({
               columns: WORK_CENTER_CSV_COLUMNS.join(", "),
             })}
           </p>
+          <ImportMatch
+            kind="work_centers"
+            csv={csv}
+            onApply={(next) => {
+              setCsv(next);
+              setResult(null);
+              setError(null);
+            }}
+          />
           {result && (
             <div className="space-y-2 text-sm" aria-live="polite">
               {ignored.length > 0 && (

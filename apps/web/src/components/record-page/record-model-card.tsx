@@ -53,10 +53,18 @@ import {
   useUploadRecordFile,
 } from "@/hooks/mutations/record-file/use-record-service-mutations";
 import { useRecordFiles } from "@/hooks/queries/record-file/use-record-services";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { cn } from "@/lib/cn";
 import { fileDownloadLinkProps } from "@/lib/file-download";
 import { resolveFileUrl } from "@/lib/file-preview";
 import { formatBytes } from "@/lib/format-bytes";
-import { isModelFile, recordPreviewFile } from "@/lib/record-files/preview";
+import {
+  isModelFile,
+  modelFilesOf,
+  modelViewerSource,
+  recordPreviewFile,
+  shownModelFile,
+} from "@/lib/record-files/preview";
 import { toast } from "@/lib/toast";
 import { isAbortError, uploadFailureMessage } from "@/lib/upload-files";
 import { useSaveRecordThumbnail } from "./use-record-thumbnail";
@@ -74,6 +82,11 @@ export type RecordModelCardProps = {
   canEdit?: boolean;
   /** Offers "Use as thumbnail": keeps the new picture's id on the record. */
   onThumbnailSet?: (file: RecordFile) => void | Promise<void>;
+  /** The model picked by the page; without it the card keeps its own pick. */
+  shownId?: string | null;
+  onShownChange?: (fileId: string) => void;
+  /** For a page about the model: taller, and with its parts open. */
+  large?: boolean;
 };
 
 type ModelUpload = {
@@ -228,6 +241,9 @@ export function RecordModelCard({
   recordId,
   canEdit = true,
   onThumbnailSet,
+  shownId,
+  onShownChange,
+  large = false,
 }: RecordModelCardProps) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -240,11 +256,17 @@ export function RecordModelCard({
   const saveThumbnail = useSaveRecordThumbnail(ref, onThumbnailSet);
   const labels = useFilePreviewLabels(t("common:filePreview.openInNewTab"));
   const theme = useResolvedTheme();
+  // On a phone the parts would cover the model.
+  const wide = useMediaQuery("(min-width: 1024px)");
   const inputRef = useRef<HTMLInputElement>(null);
   const replacing = useRef<RecordFile | null>(null);
   const aborting = useRef<AbortController | null>(null);
   const mounted = useRef(true);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [ownPick, setOwnPick] = useState<string | null>(null);
+  const setChosen = (fileId: string) => {
+    setOwnPick(fileId);
+    onShownChange?.(fileId);
+  };
   const [upload, setUpload] = useState<ModelUpload | null>(null);
   const [removing, setRemoving] = useState<RecordFile | null>(null);
 
@@ -255,25 +277,8 @@ export function RecordModelCard({
     };
   }, []);
 
-  const models = useMemo(
-    () =>
-      (data?.files ?? [])
-        .filter(
-          (file) =>
-            file.kind === "file" &&
-            isModelFile({ name: file.fileName, mimeType: file.mimeType }),
-        )
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        ),
-    [data?.files],
-  );
-  // Until somebody picks one: the newest that converted, else the newest.
-  const file =
-    models.find((entry) => entry.id === chosen) ??
-    models.find((entry) => entry.model?.status !== "failed") ??
-    models[0];
+  const models = useMemo(() => modelFilesOf(data?.files), [data?.files]);
+  const file = shownModelFile(models, shownId ?? ownPick);
   const editable = canEdit && Boolean(data?.canEdit);
 
   // The Files section says so when the files can't be read.
@@ -568,25 +573,22 @@ export function RecordModelCard({
                 </span>
               )}
             </div>
-            <div className="h-96 border-border border-t sm:h-112">
+            <div
+              className={cn(
+                "border-border border-t",
+                large ? "h-[min(40rem,75svh)]" : "h-96 sm:h-112",
+              )}
+            >
               <ModelViewer
                 key={file.id}
                 className="margaya-file-preview"
-                source={{
-                  name: preview.name,
-                  mimeType: preview.mimeType,
-                  size: preview.size,
-                  url: preview.url,
-                  credentials: "include",
-                  ...(preview.webModelUrl
-                    ? { webModel: { url: preview.webModelUrl } }
-                    : {}),
-                }}
+                source={modelViewerSource(preview)}
                 poster={posterUrl}
                 preparing={preparing}
                 measures={measuresOf(model)}
                 labels={labels}
                 theme={theme}
+                startWithParts={large && wide}
                 onCaptureThumbnail={
                   editable && onThumbnailSet ? saveThumbnail : undefined
                 }

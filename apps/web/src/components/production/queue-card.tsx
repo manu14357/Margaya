@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
+import { ItemThumb } from "@/components/items/item-thumb";
 import { MetaLine } from "@/components/maintenance/maintenance-common";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
@@ -77,7 +78,8 @@ export function QueueCard({
       {...props}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        <ItemThumb workspaceId={workspaceId} picture={card.item.picture} />
+        <div className="min-w-0 flex-1">
           <Link
             to="/dashboard/workspace/$workspaceId/production/floor/operations/$operationId"
             params={{ workspaceId, operationId: card.id }}

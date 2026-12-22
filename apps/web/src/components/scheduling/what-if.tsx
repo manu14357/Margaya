@@ -1,5 +1,6 @@
 import { ArrowRight, CircleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { Button } from "@/components/ui/button";
 import type { PlanOrder } from "@/fetchers/scheduling/schedule";
@@ -127,6 +128,13 @@ export function WhatIfSection({
                 })}
               </p>
             )}
+            <AiWords
+              workspaceId={workspaceId}
+              app="scheduling"
+              projectId={order.project.id}
+              topic={{ kind: "schedule_change", orderId: order.id }}
+              label={t("ai:commercial.explain")}
+            />
           </div>
         )}
       </div>

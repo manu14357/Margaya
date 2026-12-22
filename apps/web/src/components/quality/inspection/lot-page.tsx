@@ -27,6 +27,8 @@ import RecordHistory from "@/components/app-record/record-history";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import WorkspaceLayout from "@/components/common/workspace-layout";
+import { BalloonMark } from "@/components/drawing/balloon-mark";
+import { ReadingDrawing } from "@/components/drawing/reading-drawing";
 import PageTitle from "@/components/page-title";
 import {
   DownloadPdfButton,
@@ -645,6 +647,11 @@ function ReadingsGrid({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  // The characteristic last typed in or tapped, for its place on the drawing.
+  const [about, setAbout] = useState<string | null>(null);
+  const drawn = columns.filter((column) => column.drawingId);
+  const reading = drawn.find((column) => column.id === about) ?? drawn[0];
+
   const gauges = useGauges(workspaceId, {}, editable);
   const gaugeRows = gauges.data?.gauges ?? [];
   const record = useRecordReadings(workspaceId, lot.id);
@@ -749,6 +756,17 @@ function ReadingsGrid({
           {t("quality:lots.gridHint")}
         </p>
       )}
+      {reading?.drawingId && (
+        <ReadingDrawing
+          workspaceId={workspaceId}
+          check={{
+            key: reading.key,
+            name: reading.name,
+            drawingId: reading.drawingId,
+            balloonNumber: reading.balloonNumber,
+          }}
+        />
+      )}
       <div className="overflow-x-auto rounded-md border border-border bg-card">
         <table className="w-full min-w-max border-collapse text-sm">
           <thead className="bg-muted/40">
@@ -770,6 +788,25 @@ function ReadingsGrid({
                     className="min-w-36 border-b border-s px-2 py-2 text-start align-top font-normal"
                   >
                     <span className="flex items-center gap-1 font-medium text-foreground text-xs">
+                      {column.drawingId && column.balloonNumber !== null && (
+                        <button
+                          type="button"
+                          aria-pressed={reading?.id === column.id}
+                          aria-label={t(
+                            "quality:drawings.reading.showBalloon",
+                            {
+                              number: column.balloonNumber,
+                            },
+                          )}
+                          className="relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
+                          onClick={() => setAbout(column.id)}
+                        >
+                          <BalloonMark
+                            number={column.balloonNumber}
+                            active={reading?.id === column.id}
+                          />
+                        </button>
+                      )}
                       <span className="break-words">{column.name}</span>
                       {column.critical && (
                         <Badge variant="error" className="px-1 text-[10px]">
@@ -851,7 +888,11 @@ function ReadingsGrid({
                     );
                     const measurement = gaugeOf.get(key);
                     return (
-                      <td key={column.id} className="border-s px-1.5 py-1">
+                      <td
+                        key={column.id}
+                        className="border-s px-1.5 py-1"
+                        onFocus={() => setAbout(column.id)}
+                      >
                         <Cell
                           id={`${base}-${columnIndex}-${row}`}
                           column={column}

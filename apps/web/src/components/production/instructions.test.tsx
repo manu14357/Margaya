@@ -35,6 +35,9 @@ const m = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("@/hooks/queries/ai/use-ai", () => ({
+  useAiAvailability: () => ({ available: false }),
+}));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => m.navigate,
   Link: ({

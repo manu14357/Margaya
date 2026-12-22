@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChecklistDraftButton } from "@/components/ai-plant/checklist-draft";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
@@ -336,6 +337,17 @@ function PlanView({
               </p>
             ) : (
               <SectionEmpty>{t("maintenance:plans.noProcedure")}</SectionEmpty>
+            )}
+            {canUpdateMaintenance() && plan.project && (
+              <ChecklistDraftButton
+                workspaceId={workspaceId}
+                projectId={plan.project.id}
+                owner={{
+                  kind: "plan",
+                  id: plan.id,
+                  checklistId: plan.checklistId,
+                }}
+              />
             )}
           </RecordSection>
           {plan.parts && (

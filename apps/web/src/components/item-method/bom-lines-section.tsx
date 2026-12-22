@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ItemThumb } from "@/components/items/item-thumb";
 import {
   OptionSelect,
   RecordSection,
@@ -59,6 +60,7 @@ import {
   type useMethodWriter,
 } from "./item-method-ui";
 import { ItemPicker } from "./item-picker";
+import { MethodImportButton } from "./method-import";
 
 const COMPONENT_KINDS = ["part", "material", "consumable"] as const;
 const AUTO = "auto";
@@ -118,14 +120,21 @@ export function BomLinesSection({
       title={t("itemMethods:bom.title")}
       actions={
         editable && (
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => setDialog({ mode: "add" })}
-          >
-            <Plus aria-hidden className="size-3" />
-            {t("itemMethods:bom.add")}
-          </Button>
+          <>
+            <MethodImportButton
+              workspaceId={workspaceId}
+              methodId={detail.method.id}
+              kind="lines"
+            />
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => setDialog({ mode: "add" })}
+            >
+              <Plus aria-hidden className="size-3" />
+              {t("itemMethods:bom.add")}
+            </Button>
+          </>
         )
       }
     >
@@ -166,59 +175,65 @@ export function BomLinesSection({
                   <span className="hidden text-muted-foreground text-xs tabular-nums @2xl:block">
                     {index + 1}
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <Link
-                        to="/dashboard/workspace/$workspaceId/items/item/$itemId"
-                        params={{ workspaceId, itemId: line.component.id }}
-                        className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                      >
-                        <span className="font-mono text-muted-foreground text-xs">
-                          {itemCode(line.component)}
+                  <div className="flex min-w-0 items-start gap-2">
+                    <ItemThumb
+                      workspaceId={workspaceId}
+                      picture={line.component.picture}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <Link
+                          to="/dashboard/workspace/$workspaceId/items/item/$itemId"
+                          params={{ workspaceId, itemId: line.component.id }}
+                          className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <span className="font-mono text-muted-foreground text-xs">
+                            {itemCode(line.component)}
+                          </span>
+                          <span className="min-w-0 break-words text-sm">
+                            {line.component.name}
+                          </span>
+                        </Link>
+                        {line.component.outdated && <OutdatedBadge />}
+                        {!line.component.active && (
+                          <Badge variant="warning" size="sm">
+                            {t("itemMethods:bom.inactive")}
+                          </Badge>
+                        )}
+                        {line.consume === "backflush" && (
+                          <Badge variant="secondary" size="sm">
+                            {t("itemMethods:bom.backflushBadge")}
+                          </Badge>
+                        )}
+                        {line.componentMethod && (
+                          <Badge variant="outline" size="sm">
+                            {t("itemMethods:bom.version", {
+                              version: line.componentMethod.version,
+                            })}
+                          </Badge>
+                        )}
+                      </div>
+                      {line.note && (
+                        <p className="mt-0.5 break-words text-muted-foreground text-xs">
+                          {line.note}
+                        </p>
+                      )}
+                      {/* Narrow: the numbers under the component. */}
+                      <p className="mt-0.5 flex flex-wrap gap-x-2 text-muted-foreground text-xs @2xl:hidden">
+                        <span className="text-foreground tabular-nums">
+                          {line.quantity} {unit}
                         </span>
-                        <span className="min-w-0 break-words text-sm">
-                          {line.component.name}
-                        </span>
-                      </Link>
-                      {line.component.outdated && <OutdatedBadge />}
-                      {!line.component.active && (
-                        <Badge variant="warning" size="sm">
-                          {t("itemMethods:bom.inactive")}
-                        </Badge>
-                      )}
-                      {line.consume === "backflush" && (
-                        <Badge variant="secondary" size="sm">
-                          {t("itemMethods:bom.backflushBadge")}
-                        </Badge>
-                      )}
-                      {line.componentMethod && (
-                        <Badge variant="outline" size="sm">
-                          {t("itemMethods:bom.version", {
-                            version: line.componentMethod.version,
-                          })}
-                        </Badge>
-                      )}
-                    </div>
-                    {line.note && (
-                      <p className="mt-0.5 break-words text-muted-foreground text-xs">
-                        {line.note}
+                        {line.scrapPercent !== "0" && (
+                          <span>
+                            {t("itemMethods:bom.scrapShort", {
+                              value: line.scrapPercent,
+                            })}
+                          </span>
+                        )}
+                        <span>{labels.lineType[line.lineType]}</span>
+                        {operation && <span>{operation}</span>}
                       </p>
-                    )}
-                    {/* Narrow: the numbers under the component. */}
-                    <p className="mt-0.5 flex flex-wrap gap-x-2 text-muted-foreground text-xs @2xl:hidden">
-                      <span className="text-foreground tabular-nums">
-                        {line.quantity} {unit}
-                      </span>
-                      {line.scrapPercent !== "0" && (
-                        <span>
-                          {t("itemMethods:bom.scrapShort", {
-                            value: line.scrapPercent,
-                          })}
-                        </span>
-                      )}
-                      <span>{labels.lineType[line.lineType]}</span>
-                      {operation && <span>{operation}</span>}
-                    </p>
+                    </div>
                   </div>
                   <span className="hidden text-end text-sm tabular-nums @2xl:block">
                     {line.quantity}{" "}

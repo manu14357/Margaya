@@ -196,6 +196,7 @@ export function PeopleTab({
           title={t("people:people.import.title")}
           description={t("people:people.import.description")}
           columns={IMPORT_COLUMNS}
+          importKind="people"
           send={load.mutateAsync}
           pending={load.isPending}
         />

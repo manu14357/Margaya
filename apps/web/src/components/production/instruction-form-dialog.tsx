@@ -22,10 +22,10 @@ import type {
 import { useItemPicker } from "@/hooks/queries/item-method/use-item-methods";
 import { toast } from "@/lib/toast";
 
-type ItemOption = { id: string; number: string; name: string };
+export type ItemOption = { id: string; number: string; name: string };
 
 /** The item an instruction is about; any kind of item, or none. */
-function ItemField({
+export function ItemField({
   id,
   workspaceId,
   value,

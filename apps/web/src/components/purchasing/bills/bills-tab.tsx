@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Plus, ReceiptText, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ReadDocumentButton } from "@/components/ai-extract/read-document";
 import { PageActions } from "@/components/common/page-actions";
 import {
   EmptyState,
@@ -154,6 +155,7 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
   return (
     <>
       <PageActions>
+        <ReadDocumentButton workspaceId={workspaceId} kind="supplier_bill" />
         {canCreate && (
           <HeaderAction
             icon={Plus}

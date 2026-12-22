@@ -24,6 +24,12 @@ export {
   previewLimitFor,
   ZIP_LIMITS,
 } from "./limits";
+export {
+  type ModelPoseHandle,
+  ModelPoseViewer,
+  type ModelPoseViewerProps,
+  type PosedPart,
+} from "./model-pose-viewer";
 export { ModelViewer, type ModelViewerProps } from "./model-viewer";
 export {
   deliveryOf,
@@ -33,8 +39,31 @@ export {
 } from "./registry";
 export { clearCadCache } from "./renderers/cad-cache";
 export {
+  type ComparedPart,
+  compareParts,
+  type ModelComparison,
+  type PartChange,
+} from "./renderers/model-compare";
+export {
   formatModelMeasure,
+  formatModelSize,
   type LengthUnit,
 } from "./renderers/model-panels";
+export {
+  MARK_COLOR,
+  type ModelCamera,
+  type ModelPose,
+} from "./renderers/model-pose";
 export { THUMBNAIL_SIZE } from "./renderers/model-view";
+export type { PdfPages } from "./renderers/pdf/pages";
+export type { ShownPart } from "./renderers/shown-parts";
 export type { PreviewSource, RendererProps } from "./types";
+
+/**
+ * Opens a PDF whose pages the host draws itself; the library loads on first
+ * use.
+ */
+export async function openPdfPages(bytes: Uint8Array) {
+  const { openPages } = await import("./renderers/pdf/pages");
+  return openPages(bytes);
+}

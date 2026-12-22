@@ -291,6 +291,20 @@ export async function setDisposition(
   );
 }
 
+/** Marks a rework or repair line done (its lot is released), or not. */
+export async function setReworkDone(
+  issueId: string,
+  lineId: string,
+  done: boolean,
+) {
+  return json<IssueDetail>(
+    await api().issue[":issueId"].lines[":lineId"]["rework-done"].$put({
+      param: { issueId, lineId },
+      json: { done },
+    }),
+  );
+}
+
 /** Holds the lots the NCR suggests holding (lot:hold). */
 export async function holdIssueLots(issueId: string) {
   return json<IssueDetail>(

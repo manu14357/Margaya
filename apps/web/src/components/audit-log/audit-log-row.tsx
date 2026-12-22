@@ -40,6 +40,7 @@ const TARGET_TYPE_KEYS: Record<string, string> = {
   inspection_run: "settings:workspaceAuditLog.targets.inspectionRun",
   inspection_plan: "quality:audit.targets.inspectionPlan",
   inspection_lot: "quality:audit.targets.inspectionLot",
+  drawing: "quality:audit.targets.drawing",
   supplier_car: "quality:audit.targets.scar",
   gauge: "settings:workspaceAuditLog.targets.gauge",
   controlled_document: "quality:documents.audit.target",

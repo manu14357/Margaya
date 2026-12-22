@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link2, Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { JobSummaryDraft } from "@/components/ai-people/job-summary";
 import {
   errorText,
   LoadError,
@@ -79,6 +80,7 @@ export function JobCustomerSection({
       </RecordSection>
       <StatusLinks workspaceId={workspaceId} job={job} />
       <MessageDialog
+        workspaceId={workspaceId}
         job={job}
         mutations={mutations}
         open={editing}
@@ -89,11 +91,13 @@ export function JobCustomerSection({
 }
 
 function MessageDialog({
+  workspaceId,
   job,
   mutations,
   open,
   onOpenChange,
 }: {
+  workspaceId: string;
   job: ServiceJob;
   mutations: JobMutations;
   open: boolean;
@@ -138,6 +142,12 @@ function MessageDialog({
           onChange={(event) => setMessage(event.target.value)}
         />
       </FormField>
+      <JobSummaryDraft
+        workspaceId={workspaceId}
+        jobId={job.id}
+        projectId={job.task?.projectId}
+        onUse={(text) => setMessage(text.slice(0, MAX_MESSAGE))}
+      />
     </FormDialog>
   );
 }

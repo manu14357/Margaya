@@ -1,6 +1,7 @@
 import { ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import {
   EmptyState,
   errorText,
@@ -271,6 +272,7 @@ export function WorklistTab({
             {rows.map((row) => (
               <ActionRow
                 key={row.id}
+                workspaceId={workspaceId}
                 row={row}
                 selectable={mayApply && status !== "applied"}
                 selected={selected.has(row.id)}
@@ -314,6 +316,7 @@ export function WorklistTab({
 }
 
 function ActionRow({
+  workspaceId,
   row,
   selectable,
   selected,
@@ -324,6 +327,7 @@ function ActionRow({
   onDismiss,
   onReopen,
 }: {
+  workspaceId: string;
   row: PlanningAction;
   selectable: boolean;
   selected: boolean;
@@ -376,7 +380,7 @@ function ActionRow({
           </span>
         </div>
         <p className="text-[13px] text-foreground/90">{reason(row.reason)}</p>
-        <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
           <span>{when}</span>
           {row.latestOrderDate && row.target?.type === "planned_order" && (
             <span>
@@ -400,7 +404,17 @@ function ActionRow({
           {!row.appliable && row.status === "open" && (
             <span>{t("planning:worklist.onOrder")}</span>
           )}
-        </p>
+          {row.status === "open" && (
+            <AiWords
+              workspaceId={workspaceId}
+              app="planning"
+              topic={{ kind: "planning_action", actionId: row.id }}
+              label={t("ai:commercial.explain")}
+              // On the line of facts: a row is no taller for it until asked.
+              compact
+            />
+          )}
+        </div>
         <RefusalLine message={refusal} />
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-1 max-sm:w-full max-sm:justify-start max-sm:pl-7">

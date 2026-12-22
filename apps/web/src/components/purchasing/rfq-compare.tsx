@@ -1,6 +1,7 @@
 import { addDecimal } from "@margaya/apps";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useSubmissionKey } from "@/components/inventory/count-errors";
 import { isQuantity, useFormatQuantity } from "@/components/inventory/quantity";
@@ -96,6 +97,13 @@ export function RfqCompare({
   return (
     <div className="flex flex-col gap-5">
       {wide ? <CompareTable {...props} /> : <CompareCards {...props} />}
+      <AiWords
+        workspaceId={workspaceId}
+        app="purchasing"
+        topic={{ kind: "rfq_compare", rfqId: rfq.id }}
+        label={t("ai:commercial.compare")}
+        copy
+      />
       {(data.canOrder || data.canChoose) && (
         <OrderBar
           workspaceId={workspaceId}

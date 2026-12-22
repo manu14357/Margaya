@@ -11,6 +11,9 @@ const m = vi.hoisted(() => ({
   saved: vi.fn(),
 }));
 
+vi.mock("@/components/ai-plant/shift-handover", () => ({
+  ShiftHandover: () => null,
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>

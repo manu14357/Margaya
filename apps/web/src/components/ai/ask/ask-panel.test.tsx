@@ -64,6 +64,7 @@ const m = vi.hoisted(() => ({
   feedback: vi.fn(),
   startRun: vi.fn(),
   summaries: [] as Array<Record<string, unknown>>,
+  apps: [] as string[],
   server: {
     list: [] as Array<Record<string, unknown>>,
     get: vi.fn(),
@@ -194,6 +195,11 @@ vi.mock("@/fetchers/ai/writing", () => ({
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "w1" } }),
 }));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({
+    isEnabled: (key: string) => m.apps.includes(key),
+  }),
+}));
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
   default: () => ({ data: [{ id: "p1", name: "Website" }] }),
 }));
@@ -267,6 +273,7 @@ beforeEach(() => {
   };
   m.model = "nemotron-3-ultra:cloud";
   m.skills = [];
+  m.apps = [];
   m.searchResults = [];
   m.people = [];
   m.agents = [];
@@ -716,6 +723,84 @@ function controlled() {
     finish: () => resolve(),
   };
 }
+
+describe("records of the apps", () => {
+  const suggested = () =>
+    screen
+      .getAllByRole("button", { name: /ai:ask\.examples/ })
+      .map((button) => button.textContent?.replace("ai:ask.examples.", ""));
+
+  it("suggests order and planning questions only where the apps are on", () => {
+    m.apps = ["sales", "planning"];
+    render(<AskPanel />);
+    act(() => openAsk());
+    expect(suggested()).toEqual([
+      "overdue",
+      "mine",
+      "lateOrders",
+      "canBuild",
+      "runsOut",
+    ]);
+    // Inside a project the questions stay about its work.
+    act(() => openAsk({ projectId: "p1" }));
+    cleanup();
+    m.apps = [];
+    render(<AskPanel />);
+    expect(suggested()).not.toContain("lateOrders");
+  });
+
+  it("points at a record with @ and links the one an answer cites", async () => {
+    m.searchResults = [
+      {
+        id: "so1",
+        type: "record",
+        recordType: "sales_order",
+        title: "SO-00012 Acme",
+        path: "sales/orders/so1",
+      },
+    ];
+    m.reply = (handlers) => {
+      handlers.onMeta?.({
+        sources: [
+          {
+            ref: "R:SO-00012",
+            kind: "record",
+            id: "so1",
+            title: "SO-00012 Acme",
+            url: "/dashboard/workspace/w1/sales/orders/so1",
+            projectId: null,
+            updatedAt: null,
+          },
+        ],
+      });
+      handlers.onDelta?.("Three days late [R:SO-00012].");
+      handlers.onDone?.({ citations: ["R:SO-00012"], noResults: false });
+    };
+    render(<AskPanel />);
+    act(() => openAsk());
+    fireEvent.change(composer(), { target: { value: "@so" } });
+    const listbox = await screen.findByRole("listbox", {
+      name: "ai:ask.contextPicker",
+    });
+    expect(within(listbox).getByRole("option").textContent).toBe(
+      "SO-00012 Acmeai:ask.contextKinds.record",
+    );
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    fireEvent.change(composer(), { target: { value: "Why is it late?" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await waitFor(() => expect(m.calls).toHaveLength(1));
+    expect(m.calls[0]?.context).toEqual([
+      { kind: "record", id: "so1", recordType: "sales_order" },
+    ]);
+    const [chip] = await screen.findAllByRole("link", {
+      name: 'ai:ask.openSource {"title":"SO-00012 Acme"}',
+    });
+    expect(chip?.getAttribute("href")).toBe(
+      "/dashboard/workspace/w1/sales/orders/so1",
+    );
+    expect(chip?.textContent).toBe("SO-00012");
+  });
+});
 
 describe("Ask composer", () => {
   it("adds @ context as chips and sends it with the question", async () => {

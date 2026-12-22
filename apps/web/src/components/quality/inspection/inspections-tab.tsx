@@ -15,6 +15,7 @@ import {
 } from "@/hooks/queries/quality/use-inspection";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { HttpError } from "@/lib/http-error";
+import { DrawingsList } from "../../drawing/drawings-list";
 import {
   FilterSelect,
   ListRow,
@@ -40,11 +41,12 @@ import { NewPlanDialog } from "./new-plan-dialog";
 import { OpenLotDialog } from "./open-lot-dialog";
 
 const SEARCH_DEBOUNCE_MS = 250;
-type View = "lots" | "plans";
+type View = "lots" | "plans" | "drawings";
 
 /**
  * Inspections: the queue of inspection lots (goods in, operations,
- * finished orders and checks opened by hand) and the plans they follow.
+ * finished orders and checks opened by hand), the plans they follow and the
+ * drawings those come from.
  */
 export function InspectionsTab({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
@@ -65,7 +67,9 @@ export function InspectionsTab({ workspaceId }: { workspaceId: string }) {
         value={[view]}
         onValueChange={(values) => {
           const next = values[0];
-          if (next === "lots" || next === "plans") setView(next);
+          if (next === "lots" || next === "plans" || next === "drawings") {
+            setView(next);
+          }
         }}
       >
         <ToggleGroupItem value="lots">
@@ -74,12 +78,19 @@ export function InspectionsTab({ workspaceId }: { workspaceId: string }) {
         <ToggleGroupItem value="plans">
           {t("quality:inspection.plans")}
         </ToggleGroupItem>
+        <ToggleGroupItem value="drawings">
+          {t("quality:drawings.title")}
+        </ToggleGroupItem>
       </ToggleGroup>
       <ToolbarSearch
         value={search}
         onChange={setSearch}
         label={
-          view === "lots" ? t("quality:lots.search") : t("quality:plans.search")
+          view === "lots"
+            ? t("quality:lots.search")
+            : view === "plans"
+              ? t("quality:plans.search")
+              : t("quality:drawings.search")
         }
       />
     </>
@@ -89,6 +100,13 @@ export function InspectionsTab({ workspaceId }: { workspaceId: string }) {
     <div className="flex min-h-0 flex-1 flex-col">
       {view === "lots" ? (
         <LotsList key="lots" workspaceId={workspaceId} q={q} head={head} />
+      ) : view === "drawings" ? (
+        <DrawingsList
+          key="drawings"
+          workspaceId={workspaceId}
+          q={q}
+          head={head}
+        />
       ) : (
         <PlansList key="plans" workspaceId={workspaceId} q={q} head={head} />
       )}

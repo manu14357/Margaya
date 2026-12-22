@@ -1,6 +1,7 @@
 import { FileUp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import {
@@ -137,6 +138,15 @@ export function CountImportDialog({
               {file?.name ?? t("inventory:counts.import.noFile")}
             </span>
           </div>
+          <ImportMatch
+            kind="stock_count"
+            csv={file?.csv ?? ""}
+            onApply={(next) => {
+              setFile((current) => current && { ...current, csv: next });
+              setReport(null);
+              setError(null);
+            }}
+          />
           <div className="flex flex-col items-start gap-1.5">
             <Label htmlFor={ids.at}>
               {t("inventory:counts.import.countedAt")}

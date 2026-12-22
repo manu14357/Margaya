@@ -273,7 +273,13 @@ function CellSheet({
   const unit = cell?.row.item.unit ?? "";
   const section = (
     title: string,
-    rows: { key: string; label: string; day: string; quantity: string }[],
+    rows: {
+      key: string;
+      label: string;
+      day: string;
+      quantity: string;
+      draft?: boolean;
+    }[],
   ) => (
     <section className="space-y-1.5">
       <h3 className="font-medium text-sm">{title}</h3>
@@ -288,10 +294,15 @@ function CellSheet({
               key={row.key}
               className="flex items-center gap-2 px-3 py-1.5 text-xs"
             >
-              <span className="min-w-0 flex-1 truncate">
-                <span className="inline-block first-letter:uppercase">
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="truncate first-letter:uppercase">
                   {row.label}
                 </span>
+                {row.draft && (
+                  <span className="shrink-0 rounded border border-border/70 px-1 text-[10px] text-muted-foreground uppercase">
+                    {t("planning:grids.draft")}
+                  </span>
+                )}
               </span>
               <span className="text-muted-foreground">{day(row.day)}</span>
               <span className="w-20 text-right tabular-nums">
@@ -353,6 +364,7 @@ function CellSheet({
                   label: source(row.type, row.label),
                   day: row.day,
                   quantity: row.quantity,
+                  draft: row.draft === true,
                 })),
               )}
               {section(

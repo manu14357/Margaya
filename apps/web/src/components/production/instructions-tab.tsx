@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { BookOpenCheck, Plus, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { InstructionDraftButton } from "@/components/ai-plant/instruction-draft";
 import { PageActions } from "@/components/common/page-actions";
 import {
   EmptyState,
@@ -70,11 +71,18 @@ export function InstructionsTab({
     <>
       <PageActions>
         {canManage && (
-          <HeaderAction
-            icon={Plus}
-            label={newLabel}
-            onClick={() => setCreating(true)}
-          />
+          <>
+            <InstructionDraftButton
+              workspaceId={workspaceId}
+              target={{ kind: "new" }}
+              label={t("ai:plant.instruction.button")}
+            />
+            <HeaderAction
+              icon={Plus}
+              label={newLabel}
+              onClick={() => setCreating(true)}
+            />
+          </>
         )}
       </PageActions>
       <ListToolbar>

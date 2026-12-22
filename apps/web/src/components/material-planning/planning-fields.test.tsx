@@ -22,6 +22,10 @@ const { apply, decide, importCsv } = vi.hoisted(() => ({
   importCsv: vi.fn(),
 }));
 
+// AI help needs a workspace and an AI provider; these tests are about the import.
+vi.mock("@/components/ai-people/import-match", () => ({
+  ImportMatch: () => null,
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,

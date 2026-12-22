@@ -10,6 +10,7 @@ import {
   Keyboard,
   Lightbulb,
   LogOut,
+  MessageCircleQuestion,
   MessageSquareHeart,
   MonitorDown,
   PanelsLeftRight,
@@ -22,6 +23,8 @@ import {
 } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { helpPage } from "@/components/ai-people/help-page";
+import { PageHelpDialog } from "@/components/ai-people/page-help-dialog";
 import {
   openCommandPalette,
   requestCreate,
@@ -56,6 +59,7 @@ import {
   GITHUB_REPOSITORY_URL,
 } from "@/constants/urls";
 import useSignOut from "@/hooks/mutations/use-sign-out";
+import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -170,6 +174,10 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
   const setTipsOff = useUserPreferencesStore((state) => state.setTipsOff);
   // On phones Help lives in the menu sheet, which would cover the tour.
   const sidebar = useOptionalSidebar();
+  const { data: workspace } = useActiveWorkspace();
+  const { available: aiAvailable } = useAiAvailability();
+  // The page is named when the question starts, not when it is sent.
+  const [asking, setAsking] = useState<{ page?: string } | null>(null);
 
   return (
     <>
@@ -217,6 +225,16 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
               <Lightbulb />
               {t("tips:help.show")}
             </DropdownMenuItem>
+            {aiAvailable && workspace?.id && (
+              <DropdownMenuItem
+                onClick={() =>
+                  setAsking({ page: helpPage(window.location.pathname) })
+                }
+              >
+                <MessageCircleQuestion />
+                {t("ai:people.help.menu")}
+              </DropdownMenuItem>
+            )}
             {tipsOff && (
               <DropdownMenuItem
                 onClick={() => {
@@ -279,6 +297,13 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
         </DropdownMenuContent>
       </DropdownMenu>
       <GlossaryDialog open={glossaryOpen} onOpenChange={setGlossaryOpen} />
+      {asking && workspace?.id && (
+        <PageHelpDialog
+          workspaceId={workspace.id}
+          page={asking.page}
+          onClose={() => setAsking(null)}
+        />
+      )}
       <AboutDialog
         open={aboutOpen}
         onOpenChange={setAboutOpen}

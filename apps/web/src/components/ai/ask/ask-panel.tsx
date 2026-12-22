@@ -54,6 +54,7 @@ import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { useAiSkills } from "@/hooks/queries/ai/use-ai-assistant";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { aiErrorKey } from "@/lib/ai/format";
 import { AI_DESTINATION_KEYS } from "@/lib/ai/labels";
@@ -102,6 +103,12 @@ const WORKSPACE_SUGGESTIONS = [
   "ai:ask.examples.mine",
   "ai:ask.examples.recent",
   "ai:ask.examples.chart",
+] as const;
+// Where orders or planning are in use, two general ones make room for these.
+const LATE_ORDERS = "ai:ask.examples.lateOrders";
+const PLANNING_SUGGESTIONS = [
+  "ai:ask.examples.canBuild",
+  "ai:ask.examples.runsOut",
 ] as const;
 const PROJECT_SUGGESTIONS = [
   "ai:ask.examples.summarize",
@@ -177,6 +184,7 @@ export default function AskPanel() {
   const { user } = useAuth();
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id;
+  const apps = useWorkspaceApps(workspaceId);
   const availability = useAiAvailability();
   const { available } = availability;
   const features = availability.data?.features;
@@ -410,11 +418,13 @@ export default function AskPanel() {
           .map((turn) => ({ question: turn.question, answer: turn.answer })),
         ...historyOf(build.turns),
       ].slice(-6),
-      // Build calls people "member"; Ask calls them "user".
-      context: context.map(({ kind, id }) => ({
-        kind: kind === "user" ? ("member" as const) : kind,
-        id,
-      })),
+      // Build calls people "member"; Ask calls them "user". It works on
+      // projects and tasks, so a record is left out.
+      context: context.flatMap(({ kind, id }) =>
+        kind === "record"
+          ? []
+          : [{ kind: kind === "user" ? ("member" as const) : kind, id }],
+      ),
       autopilot,
     });
   };
@@ -684,7 +694,19 @@ export default function AskPanel() {
 
   if (!visible) return null;
 
-  const suggestions = project ? PROJECT_SUGGESTIONS : WORKSPACE_SUGGESTIONS;
+  const recordSuggestions = [
+    ...(apps.isEnabled("sales") ||
+    apps.isEnabled("production") ||
+    apps.isEnabled("purchasing")
+      ? [LATE_ORDERS]
+      : []),
+    ...(apps.isEnabled("planning") ? PLANNING_SUGGESTIONS : []),
+  ];
+  const suggestions = project
+    ? PROJECT_SUGGESTIONS
+    : recordSuggestions.length > 0
+      ? [...WORKSPACE_SUGGESTIONS.slice(0, 2), ...recordSuggestions]
+      : WORKSPACE_SUGGESTIONS;
   const showingHistory = view === "history" && !fullPage;
   const pagesAllowed = canCreatePages();
   const tasksAllowed = canCreateTasks();

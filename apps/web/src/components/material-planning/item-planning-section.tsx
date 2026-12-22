@@ -25,7 +25,7 @@ import { useSites } from "@/hooks/queries/site/use-sites";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
-import { DeliveryAnswer } from "./delivery-check";
+import { DeliveryAnswer, DeliveryWords } from "./delivery-check";
 import { FieldProblem } from "./planning-ui";
 import {
   isBadQuantity,
@@ -262,17 +262,15 @@ function DeliveryPanel({
   const [date, setDate] = useState("");
   const read = readQuantity(amount);
   const asked = Number(read) > 0 ? read : null;
-  const check = useDeliveryCheck(
-    workspaceId,
-    asked
-      ? {
-          itemId,
-          siteId: siteId ?? undefined,
-          quantity: asked,
-          date: date || undefined,
-        }
-      : null,
-  );
+  const query = asked
+    ? {
+        itemId,
+        siteId: siteId ?? undefined,
+        quantity: asked,
+        date: date || undefined,
+      }
+    : null;
+  const check = useDeliveryCheck(workspaceId, query);
   return (
     <div className="min-w-0 space-y-2">
       <p className="font-medium text-[13px]">{t("planning:delivery.title")}</p>
@@ -315,7 +313,10 @@ function DeliveryPanel({
       ) : !check.data ? (
         <Skeleton className="h-24 w-full" />
       ) : (
-        <DeliveryAnswer check={check.data} />
+        <>
+          <DeliveryAnswer check={check.data} />
+          {query && <DeliveryWords workspaceId={workspaceId} query={query} />}
+        </>
       )}
     </div>
   );

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SupplierReview } from "@/components/ai-commercial/supplier-review";
 import RecordFavoriteButton from "@/components/app-record/record-favorite-button";
 import RecordHistory from "@/components/app-record/record-history";
 import RecordTasksPanel from "@/components/app-record/record-tasks-panel";
@@ -437,6 +438,10 @@ function SupplierView({
                 </p>
               </RecordSection>
             )}
+            <SupplierReview
+              workspaceId={workspaceId}
+              supplierId={supplier.id}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={SUPPLIER_RECORD}

@@ -169,6 +169,14 @@ function CourseReader({
               : page.title || t("training:pages.untitled")
           }`}
         >
+          {!page.missing && page.controlled && (
+            <p className="mb-2 text-muted-foreground text-xs">
+              {t("training:pages.controlled", {
+                number: page.controlled.number,
+                revision: page.controlled.revision,
+              })}
+            </p>
+          )}
           {!page.missing && page.markdown?.trim() ? (
             <div className="rounded-lg border border-border bg-card px-4 py-3">
               <AiMarkdown text={page.markdown} safeLinks />

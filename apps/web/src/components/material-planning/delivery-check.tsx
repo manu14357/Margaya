@@ -1,6 +1,7 @@
 import { CalendarCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
@@ -126,6 +127,25 @@ export function DeliveryAnswer({ check }: { check: DeliveryCheck }) {
   );
 }
 
+/** The answer in a few sentences, when AI is on for Planning. */
+export function DeliveryWords({
+  workspaceId,
+  query,
+}: {
+  workspaceId: string;
+  query: DeliveryQuery;
+}) {
+  const { t } = useTranslation();
+  return (
+    <AiWords
+      workspaceId={workspaceId}
+      app="planning"
+      topic={{ kind: "delivery", input: query }}
+      label={t("ai:commercial.explain")}
+    />
+  );
+}
+
 /**
  * "Check delivery" beside a quote or order line: when the quantity could
  * leave, read only. Hidden while Planning is off or without planning:read.
@@ -175,6 +195,7 @@ export function DeliveryCheckButton({
           ) : (
             <div className="space-y-3">
               <DeliveryAnswer check={check.data} />
+              <DeliveryWords workspaceId={workspaceId} query={query} />
               {onUseLeadDays && (
                 <Button
                   size="xs"

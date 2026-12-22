@@ -108,6 +108,8 @@ vi.mock("@/components/record-page/record-page-shell", () => ({
   ),
 }));
 vi.mock("@/components/record-page", () => ({ RecordFiles: () => null }));
+// The AI wording needs the query client and router params; it has its own tests.
+vi.mock("@/components/ai-commercial/ai-words", () => ({ AiWords: () => null }));
 vi.mock("@/components/app-record/record-tasks-panel", () => ({
   default: () => null,
 }));

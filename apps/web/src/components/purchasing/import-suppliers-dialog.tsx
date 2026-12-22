@@ -29,6 +29,7 @@ export function ImportSuppliersDialog({
       description={t("purchasing:suppliers.import.description")}
       columnsHint={t("purchasing:suppliers.import.columnsHint")}
       header={SUPPLIER_CSV_HEADER}
+      importKind="suppliers"
       maxBytes={MAX_IMPORT_BYTES}
       tooLarge={t("purchasing:suppliers.import.tooLarge")}
       existingLabel={t("purchasing:suppliers.import.existing")}

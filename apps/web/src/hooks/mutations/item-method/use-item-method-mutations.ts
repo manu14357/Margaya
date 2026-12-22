@@ -12,6 +12,7 @@ import {
   createItemMethod,
   deleteItemMethod,
   type ItemMethodDetail,
+  importItemMethodRows,
   type RunRollupInput,
   runItemCostRollup,
 } from "@/fetchers/item-method/item-method";
@@ -49,6 +50,26 @@ export function useItemMethodWrite(workspaceId: string) {
         itemMethodKeys.detail(workspaceId, detail.method.id),
         detail,
       );
+      refreshMethodViews(queryClient, workspaceId);
+    },
+  });
+}
+
+/** A CSV import into a method; a written one refetches the method. */
+export function useImportItemMethodRows(
+  workspaceId: string,
+  methodId: string,
+  kind: "lines" | "operations",
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { csv: string; dryRun: boolean }) =>
+      importItemMethodRows(methodId, kind, input),
+    onSuccess: (report) => {
+      if (!report.committed) return;
+      void queryClient.invalidateQueries({
+        queryKey: itemMethodKeys.detail(workspaceId, methodId),
+      });
       refreshMethodViews(queryClient, workspaceId);
     },
   });

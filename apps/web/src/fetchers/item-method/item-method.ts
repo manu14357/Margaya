@@ -1,5 +1,6 @@
 import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import type { RecordImportReport } from "@/components/record-import/record-import-dialog";
 import { HttpError } from "@/lib/http-error";
 import { fileNameFromDisposition } from "@/lib/task-export/file-name";
 
@@ -187,6 +188,18 @@ export async function addItemMethodLine(methodId: string, input: AddLineInput) {
       ...method(methodId),
       json: input,
     }),
+  );
+}
+
+/** BOM lines or routing operations of a draft method from CSV. */
+export async function importItemMethodRows(
+  methodId: string,
+  kind: "lines" | "operations",
+  input: { csv: string; dryRun: boolean },
+) {
+  const route = api().method[":methodId"][kind].import;
+  return json<RecordImportReport>(
+    await route.$post({ ...method(methodId), json: input }),
   );
 }
 

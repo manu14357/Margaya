@@ -25,6 +25,7 @@ const DOCUMENT_LABELS: Record<string, string> = {
   request: "purchasing:quotes.actions.pdf",
   "return-slip": "service:returns.actions.slip",
   certificate: "quality:coc.download",
+  balloons: "quality:drawings.actions.pdf",
 };
 
 type Props = {

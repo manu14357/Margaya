@@ -24,10 +24,11 @@ import { useUpdateItem } from "@/hooks/mutations/item/use-item-mutations";
 import { useItemCategories } from "@/hooks/queries/item/use-items";
 import { useUnits } from "@/hooks/queries/unit/use-units";
 import { cn } from "@/lib/cn";
-import { formatDateMedium } from "@/lib/format";
+import { formatDateMedium, formatNumber } from "@/lib/format";
 import { readPreflight } from "@/lib/posting/preflight";
 import { recordPictureUrl } from "@/lib/record-files/thumbnail";
 import { toast } from "@/lib/toast";
+import { typedDecimal } from "@/lib/typed-decimal";
 import { unitDisplayName } from "@/lib/workspace-apps";
 import {
   ITEM_SUPPLIES,
@@ -252,6 +253,37 @@ function TextProperty(
         className="min-h-7 py-0.5 pointer-coarse:min-h-11"
       />
     </PropertyRow>
+  );
+}
+
+/** Kilograms, as exact as the API keeps them. */
+const WEIGHT_FORMAT = { maximumFractionDigits: 6, useGrouping: false };
+
+function WeightProperty({
+  weightKg,
+  disabled,
+  onSave,
+}: {
+  weightKg: number | null;
+  disabled: boolean;
+  onSave: (weightKg: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TextProperty
+      label={t("items:fields.weightKg")}
+      value={weightKg === null ? "" : formatNumber(weightKg, WEIGHT_FORMAT)}
+      maxLength={20}
+      disabled={disabled}
+      onSave={(typed) => {
+        const next = typed === null ? null : Number(typedDecimal(typed));
+        if (next !== null && !(next > 0)) {
+          toast.error(t("items:item.weightInvalid"));
+          return;
+        }
+        onSave(next);
+      }}
+    />
   );
 }
 
@@ -507,6 +539,21 @@ export function ItemPropertiesPanel({
             item.externalUrl && (
               <PropertyRow label={t("items:fields.externalUrl")}>
                 <WebLink href={item.externalUrl} />
+              </PropertyRow>
+            )
+          )}
+          {canEdit ? (
+            <WeightProperty
+              weightKg={
+                saving?.weightKg === undefined ? item.weightKg : saving.weightKg
+              }
+              disabled={pending}
+              onSave={(weightKg) => void save({ weightKg })}
+            />
+          ) : (
+            item.weightKg !== null && (
+              <PropertyRow label={t("items:fields.weightKg")}>
+                {formatNumber(item.weightKg, WEIGHT_FORMAT)}
               </PropertyRow>
             )
           )}

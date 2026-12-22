@@ -11,7 +11,14 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LABELS } from "./labels";
 import { ModelViewer, PREPARING_PATIENCE_MS } from "./model-viewer";
-import type { ModelInput, OpenModel } from "./renderers/model-scene";
+import type { ModelPart } from "./renderers/model-parts";
+import type { BodyLook } from "./renderers/model-pose";
+import {
+  type ModelInput,
+  type ModelPick,
+  NoWebGlError,
+  type OpenModel,
+} from "./renderers/model-scene";
 
 // The viewer's own decisions (what to load, when, and who gets the pointer),
 // with the three.js scene replaced by a stand-in.
@@ -20,14 +27,45 @@ const scene = vi.hoisted(() => ({
   broken: new Set<string>(),
   interactive: null as boolean | null,
   turned: 0,
+  parts: [] as ModelPart[],
+  looks: [] as BodyLook[],
+  offsets: null as unknown[] | null,
+  section: null as unknown,
+  marks: [] as unknown[],
+  pick: null as ((pick: ModelPick | null) => void) | null,
 }));
 vi.mock("./renderers/model-scene", () => ({
+  NoWebGlError: class extends Error {},
   openModel: vi.fn(async (_mount: HTMLElement, input: ModelInput) => {
     scene.opened.push(input.extension);
+    if (scene.broken.has("webgl")) throw new NoWebGlError();
     if (scene.broken.has(input.extension)) throw new Error("broken");
     const model: Partial<OpenModel> = {
-      parts: [],
+      parts: scene.parts,
+      chains: scene.parts.map((part) => [part.partId]),
+      bodies: scene.parts.map((_, at) => ({
+        centre: [at * 10, 0, 0],
+        size: [4, 5, 6],
+        triangles: 12,
+      })),
+      box: { min: [0, 0, 0], max: [20, 5, 6] },
       measures: { size: [1, 2, 3], area: null, volume: null },
+      setLooks: (looks) => {
+        scene.looks = [...looks];
+      },
+      setOffsets: (offsets) => {
+        scene.offsets = offsets ? [...offsets] : null;
+      },
+      setSection: (section) => {
+        scene.section = section;
+      },
+      setMarks: (points) => {
+        scene.marks = [...points];
+      },
+      onPick: (listener) => {
+        scene.pick = listener;
+      },
+      pickCentre: () => ({ point: [3, 4, 0], body: 0 }),
       setInteractive: (on) => {
         scene.interactive = on;
       },
@@ -60,6 +98,7 @@ beforeEach(() => {
   scene.broken = new Set();
   scene.interactive = null;
   scene.turned = 0;
+  scene.parts = [];
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("IntersectionObserver", undefined);
   vi.stubGlobal(
@@ -220,5 +259,84 @@ describe("ModelViewer", () => {
     expect(
       [...document.querySelectorAll("dd")].map((value) => value.textContent),
     ).toEqual(["200 × 150 × 84 mm", "1,411 cm²", "764.4 cm³"]);
+  });
+});
+
+describe("the viewer's tools", () => {
+  const part = (id: string, name: string, bodies: number[]): ModelPart => ({
+    id,
+    partId: `m/${name}`,
+    name,
+    depth: 0,
+    group: false,
+    bodies,
+  });
+  const button = (name: string) => screen.findByRole("button", { name });
+  const show = async () => {
+    scene.parts = [part("p0", "Plate", [0]), part("p1", "Bolt", [1])];
+    const onParts = vi.fn();
+    render(<ModelViewer source={source()} onParts={onParts} />);
+    fireEvent.click(await activate());
+    return onParts;
+  };
+
+  it("selects a part in the model and in the list, and hides the others", async () => {
+    const onParts = await show();
+    expect(onParts).toHaveBeenCalledWith([
+      expect.objectContaining({ id: "m/Plate", size: [4, 5, 6] }),
+      expect.objectContaining({ id: "m/Bolt" }),
+    ]);
+    act(() => scene.pick?.({ point: [0, 0, 0], body: 1 }));
+    expect(screen.getByText("Selected: Bolt")).toBeTruthy();
+    expect(scene.looks.map((look) => look.color !== null)).toEqual([
+      false,
+      true,
+    ]);
+    fireEvent.click(await button(DEFAULT_LABELS.parts));
+    fireEvent.click(await button(DEFAULT_LABELS.onlyThisPart));
+    expect(scene.looks.map((look) => look.hidden)).toEqual([true, false]);
+    fireEvent.click(await button(DEFAULT_LABELS.showAllParts));
+    expect(scene.looks.some((look) => look.hidden)).toBe(false);
+    act(() => scene.pick?.(null));
+    expect(scene.looks.every((look) => look.color === null)).toBe(true);
+  });
+
+  it("measures between two points, from the keyboard too", async () => {
+    await show();
+    fireEvent.click(await button(DEFAULT_LABELS.measure));
+    act(() => scene.pick?.({ point: [0, 0, 0], body: 0 }));
+    expect(screen.getByText(DEFAULT_LABELS.measureSecond)).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("region"), { key: "Enter" });
+    expect(screen.getByText("5 mm")).toBeTruthy();
+    expect(scene.marks).toHaveLength(2);
+    fireEvent.click(await button(DEFAULT_LABELS.measure));
+    expect(scene.marks).toHaveLength(0);
+  });
+
+  it("cuts and explodes, and puts all back when closed", async () => {
+    await show();
+    fireEvent.click(await button(DEFAULT_LABELS.section));
+    fireEvent.click(await button("Z"));
+    expect(scene.section).toEqual({ axis: 2, at: 0.5, flip: false });
+    expect(screen.getByText("3 mm")).toBeTruthy();
+    fireEvent.click(await button(`Close ${DEFAULT_LABELS.section}`));
+    expect(scene.section).toBeNull();
+    fireEvent.click(await button(DEFAULT_LABELS.explode));
+    // Half as far again from the middle of the model.
+    expect(scene.offsets?.[1]).toEqual([0, -1.25, -1.5]);
+    fireEvent.click(await button(`Close ${DEFAULT_LABELS.explode}`));
+    expect(scene.offsets).toBeNull();
+  });
+
+  it("keeps the picture and says why where 3D can't be drawn", async () => {
+    scene.broken = new Set(["webgl"]);
+    const { container } = render(
+      <ModelViewer source={source()} poster="https://x.test/p.png" />,
+    );
+    expect(await screen.findByText(DEFAULT_LABELS.modelNoWebgl)).toBeTruthy();
+    expect(container.querySelector("img")?.src).toBe("https://x.test/p.png");
+    expect(screen.queryByRole("alert")).toBeNull();
+    // Nothing else is tried: no other file would draw either.
+    expect(scene.opened).toHaveLength(1);
   });
 });

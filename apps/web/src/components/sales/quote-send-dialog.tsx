@@ -1,6 +1,7 @@
 import { MailX } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
 import { useSubmissionKey } from "@/components/inventory/count-errors";
@@ -29,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import type { AiHelpLocale } from "@/fetchers/ai/commercial";
 import type { Quote, SentQuote } from "@/fetchers/sales/quotes";
 import type { QuoteMutations } from "@/hooks/mutations/sales/use-quote-mutations";
 import { useQuoteEmailDraft } from "@/hooks/queries/sales/use-quotes";
@@ -337,6 +339,14 @@ export function QuoteSendDialog({
                 onChange={(event) => setMessage(event.target.value)}
               />
             </FormField>
+            <AiWords
+              workspaceId={workspaceId}
+              app="sales"
+              topic={{ kind: "quote_cover", quoteId: quote.id }}
+              label={t("ai:commercial.draftMessage")}
+              locale={locale as AiHelpLocale}
+              onUse={setMessage}
+            />
             <div className="flex items-start gap-2">
               <Checkbox
                 id={id("link")}

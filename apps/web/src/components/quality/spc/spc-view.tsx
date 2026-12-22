@@ -2,9 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Explain } from "@/components/ai-plant/explanation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { explainChart } from "@/fetchers/ai/plant";
 import type {
   SpcAnalysis,
   SpcChart,
@@ -97,6 +99,23 @@ export function SpcView({
             workspaceId={workspaceId}
             characteristic={data.characteristic}
           />
+          {data.analysis && (
+            <Explain
+              key={`${familyId}-${characteristicKey}-${lots}`}
+              workspaceId={workspaceId}
+              app="quality"
+              label={t("ai:plant.spc.button")}
+              empty={t("ai:plant.spc.empty")}
+              run={(locale) =>
+                explainChart(workspaceId, {
+                  familyId,
+                  key: characteristicKey,
+                  lots: Number(lots),
+                  locale,
+                })
+              }
+            />
+          )}
           {data.analysis ? (
             <Analysis
               workspaceId={workspaceId}

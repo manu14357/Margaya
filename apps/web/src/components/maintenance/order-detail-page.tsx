@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChecklistDraftButton } from "@/components/ai-plant/checklist-draft";
+import { LikelyCauses } from "@/components/ai-plant/likely-causes";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import { timeRefusalMessage } from "@/components/costing/time-refusal";
@@ -316,6 +318,20 @@ function OrderView({
               {t("maintenance:detail.closedHint")}
             </p>
           )}
+          <div className="flex min-w-0 flex-wrap items-start gap-2 empty:hidden pointer-coarse:gap-3">
+            <LikelyCauses
+              workspaceId={workspaceId}
+              orderId={order.id}
+              projectId={order.task.projectId}
+            />
+            {can.has("edit") && (
+              <ChecklistDraftButton
+                workspaceId={workspaceId}
+                projectId={order.task.projectId}
+                owner={{ kind: "order", id: order.id, taskId: order.task.id }}
+              />
+            )}
+          </div>
           <OrderWorkSections workspaceId={workspaceId} order={order}>
             <RecordSection
               id="order-times"

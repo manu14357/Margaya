@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ShiftHandover } from "@/components/ai-plant/shift-handover";
 import { KpiRow, KpiTile } from "@/components/analytics/kpi-tile";
 import BarChart from "@/components/charts/bar-chart";
 import { useFormatQuantity } from "@/components/inventory/quantity";
@@ -204,6 +205,7 @@ function Dashboard({
           />
         ))}
       </KpiRow>
+      <ShiftHandover workspaceId={workspaceId} />
 
       <LateOrders workspaceId={workspaceId} data={data} />
 

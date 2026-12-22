@@ -32,6 +32,9 @@ const m = vi.hoisted(() => ({
   finalize: vi.fn(),
 }));
 
+vi.mock("@/hooks/queries/ai/use-ai", () => ({
+  useAiAvailability: () => ({ available: false }),
+}));
 vi.mock("react-i18next", () => {
   const t = (key: string) => key;
   return {

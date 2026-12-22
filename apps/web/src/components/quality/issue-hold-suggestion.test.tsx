@@ -38,6 +38,8 @@ vi.mock("@/hooks/mutations/quality/use-quality-mutations", () => {
   };
 });
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// The step that carries out a decision has its own test.
+vi.mock("./issue-line-step", () => ({ IssueLineStep: () => null }));
 
 const line = (values: Partial<IssueLine> = {}) =>
   ({

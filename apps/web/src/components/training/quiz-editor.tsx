@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QuestionDraftsButton } from "@/components/ai-people/question-drafts";
 import {
   errorText,
   OptionSelect,
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import type { QuestionDraft } from "@/fetchers/ai/people";
 import type { Question, QuestionKind } from "@/fetchers/training/training";
 import { useCourseMutations } from "@/hooks/mutations/training/use-training-mutations";
 import { toast } from "@/lib/toast";
@@ -40,6 +42,15 @@ const blank = (): Draft => ({
     { id: newId(), text: "" },
   ],
   correct: [],
+});
+
+/** A question the trainer approved, as one more unsaved question. */
+const fromApproved = (question: QuestionDraft): Draft => ({
+  key: newId(),
+  kind: question.kind,
+  prompt: question.prompt,
+  options: question.options.map((option) => ({ ...option })),
+  correct: [...question.correct],
 });
 
 /** The question as another kind, keeping what still makes sense. */
@@ -81,27 +92,35 @@ export function QuizEditor({
   workspaceId,
   courseId,
   questions,
+  approved = [],
+  hasPages = false,
   onDone,
 }: {
   workspaceId: string;
   courseId: string;
   questions: readonly Question[];
+  /** Approved drafts to start with, after the course's own questions. */
+  approved?: readonly QuestionDraft[];
+  /** The course has pages that questions can be drafted from. */
+  hasPages?: boolean;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
   const save = useCourseMutations(workspaceId, courseId).questions;
-  const [drafts, setDrafts] = useState<Draft[]>(() =>
-    questions.length
-      ? questions.map((question) => ({
-          key: question.id,
-          id: question.id,
-          kind: question.kind,
-          prompt: question.prompt,
-          options: question.options.map((option) => ({ ...option })),
-          correct: [...(question.correct ?? [])],
-        }))
-      : [blank()],
-  );
+  const [drafts, setDrafts] = useState<Draft[]>(() => {
+    const list: Draft[] = [
+      ...questions.map((question) => ({
+        key: question.id,
+        id: question.id,
+        kind: question.kind,
+        prompt: question.prompt,
+        options: question.options.map((option) => ({ ...option })),
+        correct: [...(question.correct ?? [])],
+      })),
+      ...approved.map(fromApproved),
+    ].slice(0, MAX_QUESTIONS);
+    return list.length ? list : [blank()];
+  });
   const [showProblems, setShowProblems] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const change = (key: string, patch: Partial<Draft>) =>
@@ -180,6 +199,27 @@ export function QuizEditor({
           <Plus aria-hidden />
           {t("training:quiz.addQuestion")}
         </Button>
+        {drafts.length < MAX_QUESTIONS && (
+          <QuestionDraftsButton
+            workspaceId={workspaceId}
+            courseId={courseId}
+            hasPages={hasPages}
+            onApprove={(list) =>
+              setDrafts((current) =>
+                [
+                  // The empty question a new quiz starts with makes room.
+                  ...current.filter(
+                    (one) =>
+                      one.id ||
+                      one.prompt.trim() ||
+                      one.options.some((option) => option.text.trim()),
+                  ),
+                  ...list.map(fromApproved),
+                ].slice(0, MAX_QUESTIONS),
+              )
+            }
+          />
+        )}
         <div className="ms-auto flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" onClick={onDone}>
             {t("training:cancel")}

@@ -230,6 +230,7 @@ export function SkillsTab({
           title={t("people:skills.import.title")}
           description={t("people:skills.import.description")}
           columns={IMPORT_COLUMNS}
+          importKind="skills"
           send={load.mutateAsync}
           pending={load.isPending}
         />

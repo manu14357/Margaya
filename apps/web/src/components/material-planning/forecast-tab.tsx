@@ -4,10 +4,13 @@ import {
   ChevronRight,
   Plus,
   Trash2,
+  TrendingUp,
   Upload,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DemandSuggestionDialog } from "@/components/ai-commercial/demand-suggestion-dialog";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { PageActions } from "@/components/common/page-actions";
 import { SitePicker } from "@/components/inventory/pickers";
 import { ItemPicker } from "@/components/item-method/item-picker";
@@ -78,6 +81,7 @@ export function ForecastTab({
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [clearing, setClearing] = useState<Added | null>(null);
+  const [suggesting, setSuggesting] = useState<Added | null>(null);
   const [added, setAdded] = useState<Added[]>([]);
   const day = useDay();
   const first = forecast.data?.weeks[0]?.week;
@@ -282,7 +286,22 @@ export function ForecastTab({
                     </td>
                   ))}
                   {mayEdit && (
-                    <td className="border-border/40 border-b px-1 align-middle">
+                    <td className="whitespace-nowrap border-border/40 border-b px-1 align-middle">
+                      <Button
+                        size="icon-xs"
+                        variant="ghost"
+                        aria-label={t("ai:commercial.demand.suggest", {
+                          item: row.item.number,
+                        })}
+                        title={t("ai:commercial.demand.suggest", {
+                          item: row.item.number,
+                        })}
+                        onClick={() =>
+                          setSuggesting({ item: row.item, site: row.site })
+                        }
+                      >
+                        <TrendingUp aria-hidden />
+                      </Button>
                       <Button
                         size="icon-xs"
                         variant="ghost"
@@ -320,6 +339,16 @@ export function ForecastTab({
             setAdded((list) => [...list, one]);
             setAdding(false);
           }}
+        />
+      )}
+      {suggesting && (
+        <DemandSuggestionDialog
+          workspaceId={workspaceId}
+          item={suggesting.item}
+          site={suggesting.site}
+          from={first}
+          weeks={12}
+          onClose={() => setSuggesting(null)}
         />
       )}
       {importing && (
@@ -576,6 +605,15 @@ export function ImportDialog({
           </span>
         )}
       </div>
+      <ImportMatch
+        kind="demand_forecast"
+        csv={csv ?? ""}
+        onApply={(next) => {
+          setCsv(next);
+          setResult(null);
+          setError(null);
+        }}
+      />
       {result && result.problems.length > 0 && (
         <div role="alert" className="space-y-1">
           <p className="text-destructive-foreground text-sm">

@@ -99,6 +99,7 @@ export function ImportSupplierItemsDialog({
       })}
       columnsHint={t("purchasing:suppliers.items.import.columnsHint")}
       header={SUPPLIER_ITEMS_CSV_HEADER}
+      importKind="supplier_items"
       maxBytes={MAX_IMPORT_BYTES}
       tooLarge={t("purchasing:suppliers.items.import.tooLarge")}
       existingLabel={t("purchasing:suppliers.items.import.existing")}

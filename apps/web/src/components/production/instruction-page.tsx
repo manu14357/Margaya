@@ -478,6 +478,7 @@ function InstructionView({
               workspaceId={workspaceId}
               instructionId={instruction.id}
               versionId={shown?.id ?? null}
+              item={instruction.item}
               editable={canWrite && shown?.status === "draft"}
             />
             <LinkedDocumentsSection

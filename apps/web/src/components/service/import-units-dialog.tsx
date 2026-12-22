@@ -25,6 +25,7 @@ export function ImportUnitsDialog({
       title={t("service:units.import.title")}
       description={t("service:units.import.description")}
       columns={COLUMNS}
+      importKind="service_units"
       send={(input) => importUnits.mutateAsync(input)}
       pending={importUnits.isPending}
     />

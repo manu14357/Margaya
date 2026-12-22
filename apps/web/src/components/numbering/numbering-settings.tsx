@@ -49,6 +49,8 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.maintenance_order");
       case "gauge":
         return t("records:numbering.sequences.gauge");
+      case "drawing":
+        return t("records:numbering.sequences.drawing");
       case "item":
         return t("records:numbering.sequences.item");
       case "change_request":

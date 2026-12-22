@@ -58,6 +58,7 @@ const PAGES: readonly [string, string][] = [
   [`${WS}/purchasing/returns/${ID}`, "purchasing.return"],
   [`${WS}/purchasing/orders/${ID}`, "purchasing.order"],
   [`${WS}/purchasing/bills/${ID}`, "purchasing.bill"],
+  [`${WS}/read-document/${ID}`, "readDocument"],
   [`${WS}/purchasing/quotes/${ID}`, "purchasing.quote"],
   [`${WS}/purchasing/rfqs/${ID}`, "purchasing.rfq"],
   [`${WS}/purchasing/suppliers/${ID}`, "purchasing.supplier"],

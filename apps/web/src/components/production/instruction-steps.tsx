@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Box,
   CircleCheckBig,
   MoreHorizontal,
   Pencil,
@@ -9,6 +10,11 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TranslationToggle } from "@/components/ai/translate/translatable-content";
+import { InstructionDraftButton } from "@/components/ai-plant/instruction-draft";
+import { PlainLanguageButton } from "@/components/ai-plant/plain-language";
+import { CheckThis } from "@/components/ai-plant/plant-ui";
+import { useInstructionTranslation } from "@/components/ai-plant/use-instruction-translation";
 import { moveId } from "@/components/item-method/bom-lines-section";
 import {
   ConfirmDelete,
@@ -33,7 +39,9 @@ import {
   useInstructionVersion,
   useStepMutations,
 } from "@/hooks/queries/production/use-instructions";
+import { resolveFileUrl } from "@/lib/file-preview";
 import { toast } from "@/lib/toast";
+import { InstructionModelDialog } from "./instruction-model-dialog";
 import { InstructionStepDialog } from "./instruction-step-dialog";
 import {
   StepMedia,
@@ -45,17 +53,21 @@ import {
 } from "./instruction-ui";
 
 const MAX_STEPS = 100;
+const NO_STEPS: InstructionStep[] = [];
 
 /** The steps of one version; a draft's can be written, moved and deleted. */
 export function InstructionSteps({
   workspaceId,
   instructionId,
   versionId,
+  item = null,
   editable,
 }: {
   workspaceId: string;
   instructionId: string;
   versionId: string | null;
+  /** What the instruction is about, to draft from its routing. */
+  item?: { id: string; number: string; name: string } | null;
   editable: boolean;
 }) {
   const { t } = useTranslation();
@@ -69,7 +81,14 @@ export function InstructionSteps({
     null,
   );
   const [deleting, setDeleting] = useState<InstructionStep | null>(null);
-  const steps = version.data?.steps ?? [];
+  const [modelling, setModelling] = useState<string | null>(null);
+  const steps = version.data?.steps ?? NO_STEPS;
+  const translation = useInstructionTranslation(
+    workspaceId,
+    instructionId,
+    versionId,
+    steps,
+  );
   const ids = steps.map((step) => step.id);
   const onError = (caught: unknown) =>
     toast.error(errorText(caught, t("production:instructions.actions.failed")));
@@ -105,6 +124,7 @@ export function InstructionSteps({
         )
       }
     >
+      <TranslationToggle translation={translation.toggle} />
       {version.isPending ? (
         <RowsSkeleton rows={3} />
       ) : version.isError && !version.data ? (
@@ -120,7 +140,7 @@ export function InstructionSteps({
           {steps.map((step, index) => (
             <StepCard
               key={step.id}
-              step={step}
+              {...translation.read(step)}
               number={index + 1}
               menu={
                 editable && (
@@ -130,6 +150,7 @@ export function InstructionSteps({
                     last={index === steps.length - 1}
                     busy={mutate.reorder.isPending}
                     onEdit={() => setDialog({ step })}
+                    onModel={() => setModelling(step.id)}
                     onMove={(by) => move(step, by)}
                     onDelete={() => setDeleting(step)}
                   />
@@ -139,7 +160,39 @@ export function InstructionSteps({
           ))}
         </ol>
       )}
-      {editable && version.data && <div className="pt-1">{add}</div>}
+      {editable && version.data && versionId && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {add}
+          {!full && (
+            <InstructionDraftButton
+              workspaceId={workspaceId}
+              target={{
+                kind: "draft",
+                ref: { workspaceId, instructionId, versionId },
+                item,
+                stepIds: ids,
+              }}
+              label={t("ai:plant.instruction.moreButton")}
+            />
+          )}
+          {steps.length > 0 && (
+            <PlainLanguageButton
+              versionRef={{ workspaceId, instructionId, versionId }}
+            />
+          )}
+        </div>
+      )}
+      {editable && versionId && modelling && (
+        <ModelDialogFor
+          workspaceId={workspaceId}
+          instructionId={instructionId}
+          versionId={versionId}
+          itemId={item?.id ?? null}
+          steps={steps}
+          stepId={modelling}
+          onClose={() => setModelling(null)}
+        />
+      )}
       {editable && (
         <>
           <InstructionStepDialog
@@ -174,12 +227,27 @@ export function InstructionSteps({
   );
 }
 
+/** The step may be gone meanwhile: deleted in another window. */
+function ModelDialogFor({
+  stepId,
+  steps,
+  ...props
+}: Omit<Parameters<typeof InstructionModelDialog>[0], "step"> & {
+  stepId: string;
+}) {
+  const step = steps.find((one) => one.id === stepId);
+  return step ? (
+    <InstructionModelDialog {...props} steps={steps} step={step} />
+  ) : null;
+}
+
 function StepMenu({
   title,
   first,
   last,
   busy,
   onEdit,
+  onModel,
   onMove,
   onDelete,
 }: {
@@ -188,6 +256,7 @@ function StepMenu({
   last: boolean;
   busy: boolean;
   onEdit: () => void;
+  onModel: () => void;
   onMove: (by: -1 | 1) => void;
   onDelete: () => void;
 }) {
@@ -219,6 +288,11 @@ function StepMenu({
           <MoreHorizontal aria-hidden />
         </MenuTrigger>
         <MenuPopup align="end">
+          <MenuItem onClick={onModel}>
+            <Box aria-hidden />
+            {t("production:instructions.model.menu")}
+          </MenuItem>
+          <MenuSeparator />
           <MenuItem disabled={first || busy} onClick={() => onMove(-1)}>
             <ArrowUp aria-hidden />
             {t("production:instructions.steps.upAction")}
@@ -240,10 +314,13 @@ function StepMenu({
 
 function StepCard({
   step,
+  numbersDiffer,
   number,
   menu,
 }: {
   step: InstructionStep;
+  /** Its translation has other numbers, so the original is shown. */
+  numbersDiffer: boolean;
   number: number;
   menu: React.ReactNode;
 }) {
@@ -267,7 +344,9 @@ function StepCard({
         {menu}
       </div>
       <div className="flex min-w-0 flex-col gap-3 sm:ps-9">
+        {numbersDiffer && <CheckThis>{t("ai:plant.originalKept")}</CheckThis>}
         <StepText content={step.content} />
+        {step.model && <ModelLine model={step.model} title={step.title} />}
         {step.media.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {step.media.map((media) => (
@@ -298,6 +377,37 @@ function StepCard({
       </div>
       {preview.dialog}
     </li>
+  );
+}
+
+/** The step's 3D view: its picture, or a line saying there is one. */
+function ModelLine({
+  model,
+  title,
+}: {
+  model: NonNullable<InstructionStep["model"]>;
+  title: string;
+}) {
+  const { t } = useTranslation();
+  const still = model.still && resolveFileUrl(model.still.url);
+  return (
+    <div className="flex min-w-0 items-center gap-3 text-sm">
+      {still ? (
+        <img
+          src={still}
+          alt={t("production:instructions.model.still", { title })}
+          className="h-20 w-28 shrink-0 rounded-md border border-border bg-muted/40 object-contain"
+        />
+      ) : (
+        <Box aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className="min-w-0 break-words text-muted-foreground">
+        {t("production:instructions.model.summary", {
+          file: model.file.fileName,
+          count: model.shown.length,
+        })}
+      </span>
+    </div>
   );
 }
 

@@ -19,10 +19,12 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { CharacteristicProposals } from "@/components/ai-plant/characteristic-proposals";
 import RecordHistory from "@/components/app-record/record-history";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import WorkspaceLayout from "@/components/common/workspace-layout";
+import { BalloonLink } from "@/components/drawing/balloon-link";
 import { ConfirmDelete } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +41,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AppGate } from "@/components/workspace-apps/app-gate";
+import type { CharacteristicProposal } from "@/fetchers/ai/plant";
 import type {
   Characteristic,
   CharacteristicInput,
@@ -192,6 +195,8 @@ type Draft = {
   frequencyN: string;
   critical: boolean;
   reactionPlan: string;
+  /** Shown only: the API keeps it by the row's key. */
+  balloon: { number: number; drawingId: string } | null;
 };
 
 const text = (value: number | null) => (value === null ? "" : String(value));
@@ -216,6 +221,10 @@ function draftOf(row: Characteristic): Draft {
     frequencyN: text(row.frequencyN),
     critical: row.critical,
     reactionPlan: row.reactionPlan ?? "",
+    balloon:
+      row.balloonNumber !== null && row.drawingId
+        ? { number: row.balloonNumber, drawingId: row.drawingId }
+        : null,
   };
 }
 
@@ -236,6 +245,23 @@ const blank = (): Draft => ({
   frequencyN: "",
   critical: false,
   reactionPlan: "",
+  balloon: null,
+});
+
+/** A proposed characteristic as a row of the editor. */
+export const proposalDraft = (row: CharacteristicProposal): Draft => ({
+  ...blank(),
+  name: row.name,
+  kind: row.kind,
+  nominal: text(row.nominal),
+  lowerLimit: text(row.lowerLimit),
+  upperLimit: text(row.upperLimit),
+  unit: row.unit ?? "",
+  choices: row.choices.join(", "),
+  acceptedChoices: row.acceptedChoices,
+  method: row.method ?? "",
+  gaugeKind: row.gaugeKind ?? "",
+  critical: row.critical,
 });
 
 /** The body the API takes, or the key of what is wrong. */
@@ -372,6 +398,20 @@ function PlanView({
       const base = current ?? formOf(plan);
       return { ...base, drafts: next(base.drafts) };
     });
+  const takeProposal = (draft: Draft) => {
+    changeDrafts((rows) => [...rows, draft]);
+    toast.success(t("ai:plant.characteristics.added", { name: draft.name }), {
+      action: {
+        label: t("ai:plant.undo"),
+        onClick: () =>
+          changeDrafts((rows) =>
+            rows.filter(
+              (entry) => entry.key !== null || entry.name !== draft.name,
+            ),
+          ),
+      },
+    });
+  };
   const [openingLot, setOpeningLot] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -874,7 +914,18 @@ function PlanView({
                     {t("quality:plans.noCharacteristics")}
                   </SectionEmpty>
                 ) : (
-                  <CharacteristicTable rows={plan.characteristics} />
+                  <CharacteristicTable
+                    workspaceId={workspaceId}
+                    rows={plan.characteristics}
+                  />
+                )}
+                {editing && (
+                  <CharacteristicProposals
+                    planId={plan.id}
+                    current={drafts.map((draft) => draft.name)}
+                    full={drafts.length >= MAX_CHARACTERISTICS}
+                    onTake={(row) => takeProposal(proposalDraft(row))}
+                  />
                 )}
                 {editing && problem && (
                   <p
@@ -1084,8 +1135,10 @@ function AqlPreview({
 }
 
 export function CharacteristicTable({
+  workspaceId,
   rows,
 }: {
+  workspaceId: string;
   rows: readonly Characteristic[];
 }) {
   const { t } = useTranslation();
@@ -1098,6 +1151,13 @@ export function CharacteristicTable({
             <span className="text-muted-foreground text-xs tabular-nums">
               {index + 1}.
             </span>
+            {row.balloonNumber !== null && row.drawingId && (
+              <BalloonLink
+                workspaceId={workspaceId}
+                drawingId={row.drawingId}
+                number={row.balloonNumber}
+              />
+            )}
             <span className="font-medium text-sm">{row.name}</span>
             {row.critical && (
               <Badge variant="error">
@@ -1193,8 +1253,13 @@ function CharacteristicEditor({
       className="rounded-md border border-border bg-card p-3"
     >
       <div className="mb-2 flex items-center gap-1">
-        <span className="me-auto text-muted-foreground text-xs tabular-nums">
+        <span className="text-muted-foreground text-xs tabular-nums">
           {index + 1}.
+        </span>
+        <span className="me-auto inline-flex">
+          {draft.balloon && (
+            <BalloonLink workspaceId={workspaceId} {...draft.balloon} />
+          )}
         </span>
         <Button
           size="icon-xs"

@@ -45,6 +45,7 @@ import {
   PurchaseItemPicker,
 } from "@/components/purchasing/purchase-item-picker";
 import { FormField, TEXT_LINK } from "@/components/purchasing/supplier-ui";
+import { RecordImportDialog } from "@/components/record-import/record-import-dialog";
 import { RecordPageShell, RecordPrimaryAction } from "@/components/record-page";
 import type { RecordPageAction } from "@/components/record-page/record-page-shell";
 import { Badge } from "@/components/ui/badge";
@@ -428,8 +429,9 @@ function ListPrices({
   const [search, setSearch] = useState("");
   const q = useDeferredValue(search.trim());
   const prices = usePriceListItems(workspaceId, list.id, q);
-  const { setPrices } = usePriceListMutations(workspaceId);
+  const { setPrices, importPrices } = usePriceListMutations(workspaceId);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<PriceListItem | null>(null);
   const [removing, setRemoving] = useState<PriceListItem | null>(null);
   const rows = prices.data?.pages.flatMap((page) => page.items) ?? [];
@@ -442,9 +444,18 @@ function ListPrices({
       title={t("sales:prices.items", { count: list.itemCount })}
       actions={
         canEdit && (
-          <AddButton onClick={() => setAdding(true)}>
-            {t("sales:prices.addItem")}
-          </AddButton>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => setImporting(true)}
+            >
+              {t("sales:prices.import.action")}
+            </Button>
+            <AddButton onClick={() => setAdding(true)}>
+              {t("sales:prices.addItem")}
+            </AddButton>
+          </div>
         )
       }
     >
@@ -516,6 +527,19 @@ function ListPrices({
       )}
       {canEdit && (
         <>
+          <RecordImportDialog
+            open={importing}
+            onOpenChange={setImporting}
+            title={t("sales:prices.import.title")}
+            description={t("sales:prices.import.description", {
+              currency: list.currency,
+            })}
+            columns="item, revision, min_quantity, price"
+            send={(input) =>
+              importPrices.mutateAsync({ priceListId: list.id, ...input })
+            }
+            pending={importPrices.isPending}
+          />
           <AddItemPrices
             workspaceId={workspaceId}
             list={list}

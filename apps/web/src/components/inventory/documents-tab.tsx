@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ReadDocumentButton } from "@/components/ai-extract/read-document";
 import ExportCsvButton from "@/components/app-record/export-csv-button";
 import { PageActions } from "@/components/common/page-actions";
 import {
@@ -131,6 +132,7 @@ export function DocumentsTab({
   return (
     <>
       <PageActions>
+        <ReadDocumentButton workspaceId={workspaceId} kind="packing_slip" />
         {(mayMove || mayAdjust) && (
           <HeaderAction
             icon={Plus}

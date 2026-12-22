@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NcrHelp } from "@/components/ai-plant/ncr-help";
 import {
   PreflightDialog,
   usePreflight,
@@ -220,6 +221,8 @@ function IssueView({
     switch (code) {
       case "pending_lines":
         return t("quality:close.pendingLines");
+      case "rework_open":
+        return t("quality:close.reworkOpen");
       case "no_verification":
         return t("quality:close.noVerification");
       case "open_verification":
@@ -307,6 +310,14 @@ function IssueView({
           : t("quality:history.actionRemoved");
       case "lots_held":
         return t("quality:history.lotsHeld");
+      case "rework_done":
+        return line
+          ? t("quality:history.reworkDoneNamed", { name: line })
+          : t("quality:history.reworkDone");
+      case "rework_reopened":
+        return line
+          ? t("quality:history.reworkReopenedNamed", { name: line })
+          : t("quality:history.reworkReopened");
       case "link_added":
         return t("quality:history.linkAdded");
       case "link_removed":
@@ -473,6 +484,11 @@ function IssueView({
                 issue={issue}
                 canEdit={canEdit}
                 canDecide={canDecide}
+              />
+              <NcrHelp
+                workspaceId={workspaceId}
+                issue={issue}
+                canEdit={canEdit}
               />
               <IssueActionsSection
                 workspaceId={workspaceId}

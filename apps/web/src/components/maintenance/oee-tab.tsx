@@ -1,9 +1,11 @@
 import { Gauge } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Explain } from "@/components/ai-plant/explanation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { explainOee } from "@/fetchers/ai/plant";
 import type { MaintenanceOee } from "@/fetchers/maintenance/maintenance";
 import { useMaintenanceOee } from "@/hooks/queries/maintenance/use-maintenance";
 import { formatDay } from "@/lib/maintenance/datetime";
@@ -230,6 +232,21 @@ export function OeeTab({ workspaceId }: { workspaceId: string }) {
                 value={percent(oee.data.total.quality)}
               />
             </div>
+            <Explain
+              key={`${oee.data.from}-${oee.data.to}-${workCenterId}`}
+              workspaceId={workspaceId}
+              app="maintenance"
+              label={t("ai:plant.oee.button")}
+              empty={t("ai:plant.oee.empty")}
+              run={(locale) =>
+                explainOee(workspaceId, {
+                  from: oee.data.from,
+                  to: oee.data.to,
+                  ...(workCenterId ? { workCenterId } : {}),
+                  locale,
+                })
+              }
+            />
             {!oee.data.productionOn && (
               <p
                 role="note"

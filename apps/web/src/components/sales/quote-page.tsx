@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QuoteHelp } from "@/components/ai-commercial/quote-help";
 import RecordFavoriteButton from "@/components/app-record/record-favorite-button";
 import RecordHistory from "@/components/app-record/record-history";
 import RecordTasksPanel from "@/components/app-record/record-tasks-panel";
@@ -413,6 +414,11 @@ function QuoteView({
               t("sales:quotes.fields.internalNotes"),
               quote.internalNotes,
             )}
+            <QuoteHelp
+              workspaceId={workspaceId}
+              quote={quote}
+              mayUpdate={mayUpdate}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={QUOTE_RECORD}

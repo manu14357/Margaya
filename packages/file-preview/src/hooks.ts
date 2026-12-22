@@ -42,7 +42,9 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const update = () =>
       setActive(
-        Boolean(ref.current) && document.fullscreenElement === ref.current,
+        Boolean(ref.current) &&
+          (document.fullscreenElement === ref.current ||
+            ref.current?.hasAttribute("data-cover") === true),
       );
     document.addEventListener("fullscreenchange", update);
     return () => document.removeEventListener("fullscreenchange", update);
@@ -59,15 +61,38 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>) {
   );
   const supported =
     typeof document !== "undefined" && document.fullscreenEnabled === true;
+  // Phones without full screen for elements: the preview covers the page.
+  const cover = useCallback(
+    (on: boolean) => {
+      ref.current?.toggleAttribute("data-cover", on);
+      // Every user of the same element hears of it, as of real full screen.
+      document.dispatchEvent(new Event("fullscreenchange"));
+    },
+    [ref],
+  );
+  useEffect(() => {
+    if (supported || !active) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      cover(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [supported, active, cover]);
   const toggle = useCallback(() => {
     const element = ref.current;
     if (!element) return;
+    if (!supported) {
+      cover(!element.hasAttribute("data-cover"));
+      return;
+    }
     if (document.fullscreenElement === element) {
       void document.exitFullscreen?.().catch(() => {});
     } else {
       void element.requestFullscreen?.().catch(() => {});
     }
-  }, [ref]);
+  }, [ref, supported, cover]);
   return { active, supported, toggle };
 }
 

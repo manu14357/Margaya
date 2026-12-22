@@ -1,4 +1,5 @@
 import { clearCadCache } from "@margaya/file-preview";
+import { useItemDrawingAction } from "@/components/drawing/item-drawing-action";
 import { registerItemPagePart } from "@/components/items/item-changes-slot";
 import type { RecordFile } from "@/fetchers/record-file/record-files";
 import { useUpdateItem } from "@/hooks/mutations/item/use-item-mutations";
@@ -36,13 +37,18 @@ function ItemModel(props: Omit<ItemFilesProps, "compact">) {
 /** An item's files; a captured 3D view or a picture becomes its thumbnail. */
 function ItemFiles(props: ItemFilesProps) {
   const update = useUpdateItem(props.workspaceId, props.recordId);
+  const drawings = useItemDrawingAction(props.workspaceId, props.recordId);
   return (
-    <RecordFiles
-      {...props}
-      onThumbnailSet={async (file: RecordFile) => {
-        await update.mutateAsync({ thumbnailFileId: file.id });
-      }}
-    />
+    <>
+      <RecordFiles
+        {...props}
+        onThumbnailSet={async (file: RecordFile) => {
+          await update.mutateAsync({ thumbnailFileId: file.id });
+        }}
+        extraOf={drawings.extraOf}
+      />
+      {drawings.dialog}
+    </>
   );
 }
 

@@ -3,7 +3,8 @@ import { ArrowRight, ArrowUpRight, TriangleAlert } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import AiMarkdown from "@/components/ai/ai-markdown";
-import { changeDiff } from "@/lib/ai/agents";
+import { changeDiff, type DiffLine } from "@/lib/ai/agents";
+import { formatDateTime } from "@/lib/format";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
 
 type ChangeLinks = { taskUrl: string | null; createdUrl: string | null };
@@ -22,6 +23,8 @@ const OPEN_KEYS: Record<string, string> = {
   create_subtask: "ai:agents.change.openSubtask",
   create_task: "ai:agents.change.openTask",
   link_tasks: "ai:agents.change.openLinked",
+  create_record: "ai:agents.change.openRecord",
+  link_record_task: "ai:agents.change.openLinked",
 };
 
 /** An in-app link: plain clicks navigate in place, modified ones open a tab. */
@@ -72,7 +75,10 @@ export function ChangePreview({
   const { taskLabel, lines } = changeDiff(change, {
     priority: getPriorityLabel,
     status: getStatusLabel,
+    instant: formatDateTime,
   });
+  const shown = (line: DiffLine, value: string) =>
+    line.valuesAreKeys && value ? t(value) : value;
   if (lines.length === 0) return null;
   const empty = t("ai:agents.change.empty");
   return (
@@ -133,7 +139,7 @@ export function ChangePreview({
                     {t("ai:agents.change.before")}
                   </span>
                   <span className="max-w-full break-words text-muted-foreground line-through decoration-muted-foreground/60">
-                    {line.before || empty}
+                    {shown(line, line.before) || empty}
                   </span>
                   {line.after !== null && (
                     <ArrowRight
@@ -159,7 +165,7 @@ export function ChangePreview({
                     <span className="max-w-full whitespace-pre-wrap break-words text-foreground">
                       {line.after.length > 600
                         ? `${line.after.slice(0, 600)}…`
-                        : line.after || empty}
+                        : shown(line, line.after) || empty}
                     </span>
                   )}
                 </>

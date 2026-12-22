@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { CompanyTotal } from "@/components/finance/company-total";
 import { useTaxRows } from "@/components/finance/tax-totals";
 import { useFormatQuantity } from "@/components/inventory/quantity";
+import { ItemThumb } from "@/components/items/item-thumb";
 import {
   MetaLine,
   RecordSection,
@@ -297,60 +298,67 @@ function LineRow({
         ROW,
       )}
     >
-      <div className="min-w-0 space-y-0.5">
-        <p
-          className={cn(
-            "break-words font-medium text-sm",
-            left && "text-muted-foreground",
+      <div className="flex min-w-0 items-start gap-2.5">
+        <ItemThumb workspaceId={workspaceId} picture={line.item?.picture} />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <p
+            className={cn(
+              "break-words font-medium text-sm",
+              left && "text-muted-foreground",
+            )}
+          >
+            {name}
+          </p>
+          <MetaLine
+            parts={[
+              line.item ? (
+                canReadItems() ? (
+                  <Link
+                    key="item"
+                    to="/dashboard/workspace/$workspaceId/items/item/$itemId"
+                    params={{ workspaceId, itemId: line.item.id }}
+                    className={cn("font-mono", TEXT_LINK)}
+                  >
+                    {line.item.number}
+                  </Link>
+                ) : (
+                  <span key="item" className="font-mono">
+                    {line.item.number}
+                  </span>
+                )
+              ) : null,
+              line.kind === "charge" ? t("sales:quotes.lines.charge") : null,
+              line.customerPartNumber
+                ? t("sales:quotes.lines.part", {
+                    number: line.customerPartNumber,
+                  })
+                : null,
+              line.taxCode
+                ? t("sales:taxes.row", {
+                    code: line.taxCode,
+                    rate: trimZeros(line.taxRate),
+                  })
+                : null,
+            ]}
+          />
+          {line.note && (
+            <p className="whitespace-pre-line break-words text-muted-foreground text-xs">
+              {line.note}
+            </p>
           )}
-        >
-          {name}
-        </p>
-        <MetaLine
-          parts={[
-            line.item ? (
-              canReadItems() ? (
-                <Link
-                  key="item"
-                  to="/dashboard/workspace/$workspaceId/items/item/$itemId"
-                  params={{ workspaceId, itemId: line.item.id }}
-                  className={cn("font-mono", TEXT_LINK)}
-                >
-                  {line.item.number}
-                </Link>
-              ) : (
-                <span key="item" className="font-mono">
-                  {line.item.number}
-                </span>
-              )
-            ) : null,
-            line.kind === "charge" ? t("sales:quotes.lines.charge") : null,
-            line.customerPartNumber
-              ? t("sales:quotes.lines.part", {
-                  number: line.customerPartNumber,
-                })
-              : null,
-            line.taxCode
-              ? t("sales:taxes.row", {
-                  code: line.taxCode,
-                  rate: trimZeros(line.taxRate),
-                })
-              : null,
-          ]}
-        />
-        {line.note && (
-          <p className="whitespace-pre-line break-words text-muted-foreground text-xs">
-            {line.note}
-          </p>
-        )}
-        {line.internalNote && (
-          <p className="whitespace-pre-line break-words text-muted-foreground text-xs italic">
-            {t("sales:quotes.lines.internalNote", { note: line.internalNote })}
-          </p>
-        )}
-        {left && (
-          <Badge variant="secondary">{t("sales:quotes.lines.notTaken")}</Badge>
-        )}
+          {line.internalNote && (
+            <p className="whitespace-pre-line break-words text-muted-foreground text-xs italic">
+              {t("sales:quotes.lines.internalNote", {
+                note: line.internalNote,
+              })}
+            </p>
+          )}
+          {left && (
+            <Badge variant="secondary">
+              {t("sales:quotes.lines.notTaken")}
+            </Badge>
+          )}
+        </div>
       </div>
 
       {line.noQuote ? (

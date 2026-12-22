@@ -3,6 +3,7 @@ import {
   type CreatePriceListInput,
   createPriceList,
   deletePriceList,
+  importPrices,
   type PriceBreak,
   type SetSalePriceInput,
   setPrices,
@@ -64,6 +65,18 @@ export function usePriceListMutations(workspaceId: string) {
         breaks: PriceBreak[];
       }) => setPrices({ workspaceId, priceListId, itemId }, breaks),
       onSuccess: (_, { priceListId }) => after(priceListId),
+    }),
+    importPrices: useMutation({
+      mutationFn: ({
+        priceListId,
+        ...input
+      }: {
+        priceListId: string;
+        csv: string;
+        dryRun: boolean;
+      }) => importPrices({ workspaceId, priceListId }, input),
+      onSuccess: (report, { priceListId }) =>
+        report.committed ? after(priceListId) : undefined,
     }),
     setSalePrice: useMutation({
       mutationFn: ({

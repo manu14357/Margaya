@@ -76,6 +76,7 @@ function CsvImportDialog({
           : t("setupChecklist:import.failureModes.description")
       }
       columns={COLUMNS[kind]}
+      importKind={kind === "gauges" ? "gauges" : "failure_modes"}
       send={run.mutateAsync}
       pending={run.isPending}
     />

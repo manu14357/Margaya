@@ -17,6 +17,9 @@ const m = vi.hoisted(() => ({
   remove: vi.fn(),
 }));
 
+vi.mock("@/components/ai-plant/characteristic-proposals", () => ({
+  CharacteristicProposals: () => null,
+}));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({

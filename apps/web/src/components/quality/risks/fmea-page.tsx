@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Ellipsis, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FmeaProposals } from "@/components/ai-plant/fmea-proposals";
 import RecordHistory from "@/components/app-record/record-history";
 import RecordTasksPanel from "@/components/app-record/record-tasks-panel";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
@@ -131,6 +132,8 @@ function FmeaView({
   const remove = useDeleteFmea(workspaceId, fmea.id);
   const removeRow = useDeleteFmeaRow(workspaceId, fmea.id);
   const [editing, setEditing] = useState<FmeaRow | "new" | null>(null);
+  // A proposed row, filled into the form of a new one.
+  const [proposed, setProposed] = useState<Partial<RowDraft> | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deletingRow, setDeletingRow] = useState<FmeaRow | null>(null);
   const failed = (caught: unknown) =>
@@ -152,7 +155,10 @@ function FmeaView({
                 className="gap-1"
                 data-tip="page.primary"
                 aria-label={t("quality:fmea.addRow")}
-                onClick={() => setEditing("new")}
+                onClick={() => {
+                  setProposed(null);
+                  setEditing("new");
+                }}
               >
                 <Plus aria-hidden className="size-3" />
                 <TopBarLabel className="hidden sm:inline">
@@ -244,6 +250,16 @@ function FmeaView({
               )}
             </div>
           </QualitySection>
+          {canEdit && (
+            <FmeaProposals
+              fmeaId={fmea.id}
+              taken={fmea.rows.map((row) => row.failureMode)}
+              onTake={({ basis, confidence, ...row }) => {
+                setProposed(row);
+                setEditing("new");
+              }}
+            />
+          )}
           <RecordTasksPanel
             workspaceId={workspaceId}
             recordType={RECORD}
@@ -259,7 +275,17 @@ function FmeaView({
           workspaceId={workspaceId}
           fmeaId={fmea.id}
           row={editing}
+          proposed={proposed}
           onClose={() => setEditing(null)}
+          onAdded={(row) => {
+            if (!proposed) return;
+            toast.success(t("ai:plant.fmea.added"), {
+              action: {
+                label: t("ai:plant.undo"),
+                onClick: () => removeRow.mutate(row.id, { onError: failed }),
+              },
+            });
+          }}
         />
       )}
       <ConfirmDelete
@@ -512,12 +538,17 @@ function RowDialog({
   workspaceId,
   fmeaId,
   row,
+  proposed,
   onClose,
+  onAdded,
 }: {
   workspaceId: string;
   fmeaId: string;
   row: FmeaRow | "new" | null;
+  /** What a new row starts with. */
+  proposed: Partial<RowDraft> | null;
   onClose: () => void;
+  onAdded: (row: FmeaRow) => void;
 }) {
   const { t } = useTranslation();
   const base = useId();
@@ -525,8 +556,8 @@ function RowDialog({
   const update = useUpdateFmeaRow(workspaceId, fmeaId);
   const [draft, setDraft] = useState<RowDraft>(emptyRow());
   useEffect(() => {
-    if (row) setDraft(row === "new" ? emptyRow() : { ...emptyRow(), ...row });
-  }, [row]);
+    if (row) setDraft({ ...emptyRow(), ...(row === "new" ? proposed : row) });
+  }, [row, proposed]);
   const set = (patch: Partial<RowDraft>) =>
     setDraft((current) => ({ ...current, ...patch }));
   const done = {
@@ -559,7 +590,15 @@ function RowDialog({
             event.preventDefault();
             if (!draft.failureMode.trim()) return;
             const body: CreateFmeaRowInput = rowInput(draft);
-            if (row === "new") add.mutate(body, done);
+            if (row === "new")
+              add.mutate(body, {
+                ...done,
+                onSuccess: ({ rows }) => {
+                  onClose();
+                  const last = rows.at(-1);
+                  if (last) onAdded(last);
+                },
+              });
             else if (row) update.mutate({ rowId: row.id, ...body }, done);
           }}
         >

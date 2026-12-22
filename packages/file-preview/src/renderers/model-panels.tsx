@@ -1,8 +1,15 @@
-import type { KeyboardEvent } from "react";
-import { TextButton } from "../components/ui";
+import { ChevronRight, X } from "lucide-react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { IconButton, TextButton } from "../components/ui";
 import { usePreview } from "../context";
 import { type FilePreviewLabels, formatLabel } from "../labels";
-import { type ModelPart, partState } from "./model-parts";
+import { type ModelPart, partState, visibleParts } from "./model-parts";
 import type { ModelMeasures } from "./model-scene";
 
 export type LengthUnit = "mm" | "in";
@@ -28,6 +35,18 @@ function numberText(value: number, unit: LengthUnit, locale?: string) {
   return new Intl.NumberFormat(locale, {
     maximumFractionDigits: digits,
   }).format(value);
+}
+
+/** A length given in millimetres, with its unit. */
+export function formatModelLength(
+  value: number,
+  unit: LengthUnit,
+  labels: Pick<FilePreviewLabels, "millimetres" | "inches">,
+  locale?: string,
+): string {
+  return unit === "in"
+    ? `${numberText(value / MM_PER_INCH, unit, locale)} ${labels.inches}`
+    : `${numberText(value, unit, locale)} ${labels.millimetres}`;
 }
 
 /** "W × D × H" of a size in millimetres, shown in `unit`. */
@@ -133,24 +152,95 @@ export function ModelMeasuresPanel({
   );
 }
 
-/** The model's parts, each with a show / hide checkbox. */
+/** More rows than this are found by searching; drawing them all is slow. */
+const MAX_ROWS = 600;
+/** A longer list gets a search field. */
+const SEARCH_FROM = 12;
+/** A longer list starts with its assemblies folded. */
+const FOLD_FROM = 120;
+
+/** What the list says about the selected part. */
+export type PartDetails = {
+  size: readonly [number, number, number] | null;
+};
+
+/**
+ * The model's parts as a tree: a checkbox shows or hides a part, its name
+ * selects it in the model.
+ */
 export function ModelPartsPanel({
   id,
   parts,
   hidden,
+  selected,
+  details,
+  unit = "mm",
   onToggle,
+  onSelect,
+  onIsolate,
   onShowAll,
   onClose,
 }: {
   id: string;
   parts: readonly ModelPart[];
   hidden: ReadonlySet<string>;
+  /** The selected row's id. */
+  selected: string | null;
+  details?: PartDetails | null;
+  unit?: LengthUnit;
   onToggle: (part: ModelPart) => void;
+  onSelect: (part: ModelPart | null) => void;
+  onIsolate: (part: ModelPart) => void;
   onShowAll: () => void;
   /** Escape inside the panel; the caller returns focus to its button. */
   onClose: () => void;
 }) {
   const { labels } = usePreview();
+  const [search, setSearch] = useState("");
+  const [folded, setFolded] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        parts.length > FOLD_FROM
+          ? parts.filter((part) => part.group).map((part) => part.id)
+          : [],
+      ),
+  );
+  const listRef = useRef<HTMLUListElement>(null);
+  const nested = parts.some((part) => part.group);
+  const numbers = useMemo(
+    () => new Map(parts.map((part, at) => [part.id, at + 1])),
+    [parts],
+  );
+  const rows = useMemo(
+    () => visibleParts(parts, search, folded),
+    [parts, search, folded],
+  );
+  const chosen = parts.find((part) => part.id === selected);
+
+  // Chosen in the model: unfold what holds it and bring it into view.
+  useEffect(() => {
+    if (!selected) return;
+    const at = parts.findIndex((part) => part.id === selected);
+    let depth = parts[at]?.depth ?? 0;
+    const holders: string[] = [];
+    for (let row = at - 1; row >= 0 && depth > 0; row -= 1) {
+      const part = parts[row];
+      if (!part || part.depth >= depth) continue;
+      holders.push(part.id);
+      depth = part.depth;
+    }
+    setFolded((current) =>
+      holders.some((row) => current.has(row))
+        ? new Set([...current].filter((row) => !holders.includes(row)))
+        : current,
+    );
+    requestAnimationFrame(() => {
+      listRef.current
+        ?.querySelector('[aria-current="true"]')
+        ?.scrollIntoView?.({ block: "nearest" });
+    });
+  }, [selected, parts]);
+
   // Escape closes the panel only, not a dialog around the preview.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape") return;
@@ -158,6 +248,10 @@ export function ModelPartsPanel({
     event.stopPropagation();
     onClose();
   };
+  const nameOf = (part: ModelPart) =>
+    part.name ||
+    formatLabel(labels.unnamedPart, { number: numbers.get(part.id) ?? 0 });
+
   return (
     <aside
       id={id}
@@ -174,21 +268,53 @@ export function ModelPartsPanel({
         <TextButton disabled={hidden.size === 0} onClick={onShowAll}>
           {labels.showAllParts}
         </TextButton>
+        <IconButton label={labels.closeParts} onClick={onClose}>
+          <X aria-hidden="true" />
+        </IconButton>
       </div>
-      <ul className="mfp-model-parts-list">
-        {parts.map((part, position) => {
-          const name =
-            part.name ||
-            formatLabel(labels.unnamedPart, { number: position + 1 });
+      {parts.length >= SEARCH_FROM ? (
+        <input
+          className="mfp-model-parts-search"
+          type="search"
+          value={search}
+          placeholder={labels.searchParts}
+          aria-label={labels.searchParts}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      ) : null}
+      <ul ref={listRef} className="mfp-model-parts-list">
+        {rows.slice(0, MAX_ROWS).map((part) => {
+          const name = nameOf(part);
           const state = partState(parts, hidden, part);
+          const open = !folded.has(part.id);
+          const isSelected = part.id === selected;
           return (
             <li key={part.id}>
-              <label
+              <div
                 className="mfp-model-part"
                 data-group={part.group || undefined}
-                style={{ paddingInlineStart: 8 + Math.min(part.depth, 6) * 16 }}
-                title={name}
+                data-off={state === "hidden" || undefined}
+                data-selected={isSelected || undefined}
+                style={{ paddingInlineStart: 4 + Math.min(part.depth, 6) * 14 }}
               >
+                {part.group && !search ? (
+                  <button
+                    type="button"
+                    className="mfp-model-part-fold"
+                    aria-label={formatLabel(labels.foldPart, { name })}
+                    aria-expanded={open}
+                    onClick={() => {
+                      const next = new Set(folded);
+                      if (open) next.add(part.id);
+                      else next.delete(part.id);
+                      setFolded(next);
+                    }}
+                  >
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                ) : nested ? (
+                  <span className="mfp-model-part-fold" aria-hidden="true" />
+                ) : null}
                 <input
                   ref={(input) => {
                     if (input) input.indeterminate = state === "some";
@@ -198,12 +324,44 @@ export function ModelPartsPanel({
                   aria-label={formatLabel(labels.togglePart, { name })}
                   onChange={() => onToggle(part)}
                 />
-                <span className="mfp-truncate">{name}</span>
-              </label>
+                <button
+                  type="button"
+                  className="mfp-model-part-name"
+                  title={name}
+                  aria-current={isSelected || undefined}
+                  onClick={() => onSelect(isSelected ? null : part)}
+                >
+                  <span className="mfp-truncate">{name}</span>
+                </button>
+              </div>
             </li>
           );
         })}
+        {rows.length === 0 ? (
+          <li className="mfp-model-parts-note">{labels.noPartFound}</li>
+        ) : null}
+        {rows.length > MAX_ROWS ? (
+          <li className="mfp-model-parts-note">
+            {formatLabel(labels.morePartsHidden, { count: MAX_ROWS })}
+          </li>
+        ) : null}
       </ul>
+      {chosen ? (
+        <div className="mfp-model-parts-foot">
+          <div className="mfp-model-parts-chosen">
+            <p className="mfp-truncate">{nameOf(chosen)}</p>
+            {details?.size ? (
+              <p className="mfp-muted">
+                {formatModelSize(details.size, unit)}{" "}
+                {unit === "in" ? labels.inches : labels.millimetres}
+              </p>
+            ) : null}
+          </div>
+          <TextButton onClick={() => onIsolate(chosen)}>
+            {labels.onlyThisPart}
+          </TextButton>
+        </div>
+      ) : null}
     </aside>
   );
 }

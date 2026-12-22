@@ -2,12 +2,14 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Megaphone, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Explain } from "@/components/ai-plant/explanation";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppGate } from "@/components/workspace-apps/app-gate";
+import { describeMachineLife } from "@/fetchers/ai/plant";
 import type { WorkCenter } from "@/fetchers/maintenance/maintenance";
 import {
   useOrders,
@@ -268,6 +270,16 @@ function WorkCenterView({
             </PropertyPanel>
           }
         >
+          {canReadMaintenance() && (
+            <Explain
+              key={center.id}
+              workspaceId={workspaceId}
+              app="maintenance"
+              label={t("ai:plant.life.button")}
+              empty={t("ai:plant.life.empty")}
+              run={(locale) => describeMachineLife(center.id, locale)}
+            />
+          )}
           {center.description && (
             <RecordSection
               id="wc-notes"

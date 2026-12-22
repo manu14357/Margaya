@@ -34,11 +34,16 @@ export function attachmentPreviewFile(
 ): PreviewFile | null {
   const url = resolveFileUrl(attachment.url);
   if (!url) return null;
+  const { model } = attachment;
+  const webModelUrl = model?.webUrl && resolveFileUrl(model.webUrl);
+  const posterUrl = model?.posterUrl && resolveFileUrl(model.posterUrl);
   return {
     url,
     name: attachment.filename,
     mimeType: attachment.mimeType,
     size: attachment.size,
+    ...(webModelUrl ? { webModelUrl } : {}),
+    ...(posterUrl ? { posterUrl } : {}),
     ...(attachment.kind === "image" ? { kind: "image" as const } : {}),
   };
 }
@@ -54,6 +59,17 @@ const revealClassName =
   "opacity-0 transition-opacity focus-visible:opacity-100 group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none";
 
 function Preview({ attachment }: { attachment: TaskAttachment }) {
+  const picture = attachment.model?.posterUrl;
+  if (picture) {
+    return (
+      <img
+        src={picture}
+        alt=""
+        loading="lazy"
+        className="size-8 shrink-0 rounded bg-muted/40 object-contain"
+      />
+    );
+  }
   // An image shows itself; any other file its type.
   if (attachment.kind === "image") {
     return (

@@ -32,6 +32,7 @@ export function ImportCustomersDialog({
       description={t("customers:import.description")}
       columnsHint={t("customers:import.columnsHint")}
       header={CSV_HEADER}
+      importKind="customers"
       maxBytes={MAX_IMPORT_BYTES}
       tooLarge={t("customers:import.tooLarge")}
       existingLabel={t("customers:import.existing")}

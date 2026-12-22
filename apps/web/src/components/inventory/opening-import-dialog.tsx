@@ -1,6 +1,7 @@
 import { Download, FileUp } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -180,6 +181,14 @@ export function OpeningImportDialog({
               {t("inventory:stock.import.template")}
             </Button>
           </div>
+          <ImportMatch
+            kind="opening_stock"
+            csv={file?.csv ?? ""}
+            onApply={(next) => {
+              setFile((current) => current && { ...current, csv: next });
+              reset();
+            }}
+          />
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={ids.date}>{t("inventory:stock.import.date")}</Label>
             <Input

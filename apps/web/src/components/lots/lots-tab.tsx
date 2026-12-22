@@ -1,6 +1,7 @@
 import { Barcode, Megaphone, Printer, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ReadDocumentButton } from "@/components/ai-extract/read-document";
 import { PageActions } from "@/components/common/page-actions";
 import { SiteFilter, useSearchText } from "@/components/inventory/list-parts";
 import { StockItemPicker, stockItemCode } from "@/components/inventory/pickers";
@@ -94,6 +95,7 @@ export function LotListTab({
   return (
     <>
       <PageActions>
+        <ReadDocumentButton workspaceId={workspaceId} kind="certificate" />
         {canRecallLots() && hasAny && (
           <HeaderAction
             icon={Megaphone}

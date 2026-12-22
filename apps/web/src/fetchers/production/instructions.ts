@@ -110,6 +110,17 @@ export const restoreInstruction = async (param: InstructionRef) =>
 export const duplicateInstruction = async (param: InstructionRef) =>
   json<Instruction>(await one().duplicate.$post({ param, json: {} }));
 
+export type InstructionStepModel = NonNullable<InstructionStep["model"]>;
+export type InstructionStepModelInput = NonNullable<
+  InstructionStepInput["model"]
+>;
+
+/** The instruction's own copy of a 3D file of its item. */
+export const copyItemModel = async (param: InstructionRef, fileId: string) =>
+  json<InferResponseType<One["item-model"]["$post"], 201>>(
+    await one()["item-model"].$post({ param, json: { fileId } }),
+  );
+
 export const compareVersions = async (
   param: InstructionRef,
   query: { from: string; to: string },

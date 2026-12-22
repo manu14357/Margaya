@@ -18,6 +18,7 @@ import { FormField, orNull } from "@/components/purchasing/supplier-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle-group";
 import type {
@@ -76,6 +77,7 @@ export function CourseDialog({
   const [validDays, setValidDays] = useState(
     course?.skillValidDays ? String(course.skillValidDays) : "",
   );
+  const [retrain, setRetrain] = useState(course?.retrainOnRevision ?? true);
   const [error, setError] = useState<string | null>(null);
   const mark = numberOrNull(passMark);
 
@@ -89,6 +91,7 @@ export function CourseDialog({
       estimatedMinutes: numberOrNull(minutes),
       grantSkillId: skillId,
       skillValidDays: skillId ? numberOrNull(validDays) : null,
+      retrainOnRevision: retrain,
     };
     try {
       if (course) {
@@ -220,6 +223,22 @@ export function CourseDialog({
           )}
         </div>
       )}
+      <label
+        htmlFor={`${id}-retrain`}
+        className="flex min-h-8 items-start gap-2 text-sm pointer-coarse:min-h-11"
+      >
+        <Switch
+          id={`${id}-retrain`}
+          checked={retrain}
+          onCheckedChange={setRetrain}
+        />
+        <span className="space-y-0.5">
+          <span className="block">{t("training:fields.retrain")}</span>
+          <span className="block text-muted-foreground text-xs">
+            {t("training:fields.retrainHint")}
+          </span>
+        </span>
+      </label>
     </FormDialog>
   );
 }

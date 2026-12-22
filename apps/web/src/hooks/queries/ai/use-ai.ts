@@ -1,3 +1,4 @@
+import type { AppKey } from "@margaya/apps";
 import { useQuery } from "@tanstack/react-query";
 import {
   getAiAvailability,
@@ -35,8 +36,13 @@ export const aiKeys = {
  *
  *   const { available } = useAiAvailability(projectId);
  *   if (!available) return null;
+ *
+ * With `app`, also false when the workspace switched AI off for that app.
  */
-export function useAiAvailability(projectId?: string | null) {
+export function useAiAvailability(
+  projectId?: string | null,
+  app?: AppKey | null,
+) {
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
   const query = useQuery({
@@ -49,7 +55,9 @@ export function useAiAvailability(projectId?: string | null) {
   });
   return {
     ...query,
-    available: query.data?.available === true,
+    available:
+      query.data?.available === true &&
+      !(app && query.data.disabledApps?.includes(app)),
     canUse: query.data?.canUse === true,
     canManage: query.data?.canManage === true,
   };

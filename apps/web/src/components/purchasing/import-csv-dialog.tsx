@@ -1,6 +1,7 @@
 import { FileUp } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
 import {
   type ImportProblem,
@@ -17,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import type { ImportKind } from "@/fetchers/ai/people";
 import { toast } from "@/lib/toast";
 import { FormError, FormField, usePurchasingError } from "./supplier-ui";
 
@@ -49,6 +51,8 @@ type ImportCsvDialogProps<Report extends ImportReport> = {
   columnsHint: string;
   /** An example header line, shown while the field is empty. */
   header: string;
+  /** Which import this is, for help with a file in other words. */
+  importKind?: ImportKind;
   /** The API's limit, checked here too so a large file fails fast. */
   maxBytes: number;
   tooLarge: string;
@@ -195,6 +199,9 @@ export function ImportCsvDialog<Report extends ImportReport>(
               onChange={(event) => change(event.target.value)}
             />
           </FormField>
+          {props.importKind && (
+            <ImportMatch kind={props.importKind} csv={csv} onApply={change} />
+          )}
           <FormField
             id={ids.existing}
             label={props.existingLabel}

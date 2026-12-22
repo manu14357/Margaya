@@ -70,6 +70,25 @@ export const DEFAULT_LABELS = {
   partsCount: "Parts: {count}",
   showAllParts: "Show all",
   togglePart: "Show or hide {name}",
+  onlyThisPart: "Only this part",
+  searchParts: "Find a part",
+  noPartFound: "No part has this name.",
+  morePartsHidden: "Showing the first {count}. Search to find the others.",
+  foldPart: "Parts of {name}",
+  closeParts: "Close parts",
+  selectedPart: "Selected: {name}",
+  section: "Section cut",
+  sectionAxis: "Cut across",
+  sectionPosition: "Position of the cut",
+  sectionFlip: "Show the other side",
+  measure: "Measure",
+  measureFirst:
+    "Choose a point on the model. With the keyboard, press Enter for the point in the middle.",
+  measureSecond: "Choose the second point.",
+  measureClear: "Clear",
+  explode: "Exploded view",
+  explodeAmount: "How far apart",
+  closeTool: "Close {name}",
   unnamedPart: "Part {number}",
   modelSize: "Size",
   surfaceArea: "Surface area",
@@ -87,6 +106,8 @@ export const DEFAULT_LABELS = {
   modelRotate: "Rotate and zoom",
   modelKeys:
     "{name}: 3D view. Arrow keys rotate, plus and minus zoom, 0 resets the view.",
+  modelNoWebgl:
+    "This browser or device can't draw 3D models. You can still download the file.",
   modelFailed:
     "This model couldn't be shown. It may be damaged or use something the viewer doesn't support. You can still download it.",
   cadFailed:

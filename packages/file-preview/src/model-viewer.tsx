@@ -16,7 +16,11 @@ import { useFullscreen } from "./hooks";
 import { type FilePreviewLabels, formatLabel, resolveLabels } from "./labels";
 import { formatBytes, previewLimitFor } from "./limits";
 import { PreviewTooLargeError, readSource, readWebModel } from "./load";
-import type { ModelInput, ModelMeasures } from "./renderers/model-scene";
+import {
+  type ModelInput,
+  type ModelMeasures,
+  NoWebGlError,
+} from "./renderers/model-scene";
 import {
   ModelStageMeasures,
   ModelStageParts,
@@ -25,6 +29,8 @@ import {
   useModelName,
   useModelStage,
 } from "./renderers/model-stage";
+import { ModelStageTools } from "./renderers/model-tools";
+import { type ShownPart, shownParts } from "./renderers/shown-parts";
 import type { PreviewSource } from "./types";
 
 // A 3D model as part of a page: a picture at once, the model itself when the
@@ -48,6 +54,14 @@ export type ModelViewerProps = {
   /** Host controls placed at the end of the tool row. */
   toolbarEnd?: ReactNode;
   onCaptureThumbnail?: (image: Blob) => void | Promise<void>;
+  /** Part ids to draw in the marking colour; keep the array stable. */
+  marked?: readonly string[];
+  /** Colours by part id, as "#rrggbb"; keep the object stable. */
+  colors?: Readonly<Record<string, string>>;
+  /** Opens the parts list along with the model. */
+  startWithParts?: boolean;
+  /** The parts of the model on screen, once it is. */
+  onParts?: (parts: ShownPart[]) => void;
   className?: string;
 };
 
@@ -178,9 +192,13 @@ function Viewer({
   preparing = false,
   measures,
   theme,
-}: Pick<
+  marked,
+  colors,
+  startWithParts,
+  onParts,
+}: Omit<
   ModelViewerProps,
-  "source" | "poster" | "preparing" | "measures" | "theme"
+  "labels" | "toolbarEnd" | "onCaptureThumbnail" | "className"
 >) {
   const { labels, rootRef } = useContext(PreviewContext);
   const file = useMemo(
@@ -191,7 +209,7 @@ function Viewer({
   const [broken, setBroken] = useState({ web: false, raw: false });
   const loading = useModelBytes(source, file, near, preparing, broken);
   const input = loading.status === "ready" ? loading.input : null;
-  const stage = useModelStage(input);
+  const stage = useModelStage(input, { marked, colors, startWithParts });
   const { model, error } = stage;
   const [active, setActive] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
@@ -203,11 +221,17 @@ function Viewer({
   const onWebModel =
     input?.extension === "glb" && (file.extension !== "glb" || broken.raw);
   useEffect(() => {
-    if (!error) return;
+    if (!error || error instanceof NoWebGlError) return;
     setBroken((current) =>
       onWebModel ? { ...current, web: true } : { ...current, raw: true },
     );
   }, [error, onWebModel]);
+
+  const onPartsRef = useRef(onParts);
+  onPartsRef.current = onParts;
+  useEffect(() => {
+    if (model) onPartsRef.current?.(shownParts(model));
+  }, [model]);
 
   const interactive = active || fullscreen.active;
   useEffect(() => {
@@ -227,8 +251,11 @@ function Viewer({
     setActive(on);
     if (on) stage.mountRef.current?.focus({ preventScroll: true });
   };
+  // Not the file's fault, and nothing another try would change.
+  const undrawable = error instanceof NoWebGlError;
   const failed =
     !model &&
+    !undrawable &&
     (loading.status === "failed" ||
       (error !== null && !(onWebModel && !broken.raw) && !preparing));
   const showPoster = !model && poster && !posterFailed;
@@ -244,6 +271,7 @@ function Viewer({
       <ModelToolbar
         stage={stage}
         fileName={source.name}
+        onUseModel={() => choose(true)}
         start={
           <IconButton
             label={labels.modelRotate}
@@ -272,7 +300,7 @@ function Viewer({
           data-theme={theme}
           aria-label={name}
           tabIndex={model ? 0 : -1}
-          onKeyDown={(event) => modelKeyDown(model, event)}
+          onKeyDown={(event) => modelKeyDown(stage, event)}
         />
         {showPoster ? (
           <img
@@ -295,7 +323,16 @@ function Viewer({
             </span>
           </button>
         ) : null}
-        {failed ? (
+        {undrawable ? (
+          <p
+            className={
+              showPoster ? "mfp-model-status" : "mfp-model-status mfp-center"
+            }
+            role="status"
+          >
+            {labels.modelNoWebgl}
+          </p>
+        ) : failed ? (
           <p
             className={
               showPoster ? "mfp-model-status" : "mfp-model-status mfp-center"
@@ -322,6 +359,10 @@ function Viewer({
             />
           </div>
         )}
+        {interactive && stage.measuring ? (
+          <span className="mfp-model-cross" aria-hidden="true" />
+        ) : null}
+        <ModelStageTools stage={stage} />
         <ModelStageParts stage={stage} />
       </div>
       <ModelStageMeasures stage={stage} given={measures} />

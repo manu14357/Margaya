@@ -166,6 +166,9 @@ export function previewSourceOf(file: PreviewFile): PreviewSource {
     ...(file.webModelUrl && isServerFileUrl(file.webModelUrl)
       ? { webModel: { url: file.webModelUrl } }
       : {}),
+    ...(file.posterUrl && isServerFileUrl(file.posterUrl)
+      ? { poster: file.posterUrl }
+      : {}),
   };
 }
 

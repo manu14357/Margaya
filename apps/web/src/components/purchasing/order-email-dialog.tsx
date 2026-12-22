@@ -1,6 +1,7 @@
 import { MailX } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useSubmissionKey } from "@/components/inventory/count-errors";
 import {
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import type { AiHelpLocale } from "@/fetchers/ai/commercial";
 import type { Order } from "@/fetchers/purchasing/orders";
 import type { OrderMutations } from "@/hooks/mutations/purchasing/use-order-mutations";
 import { useEmailDraft } from "@/hooks/queries/purchasing/use-orders";
@@ -221,6 +223,17 @@ export function OrderEmailDialog({
                 onChange={(event) => setMessage(event.target.value)}
               />
             </FormField>
+            {available && order.lines.some((line) => line.late) && (
+              <AiWords
+                workspaceId={workspaceId}
+                app="purchasing"
+                projectId={order.project?.id}
+                topic={{ kind: "late_order", orderId: order.id }}
+                label={t("ai:commercial.draftLate")}
+                locale={locale as AiHelpLocale}
+                onUse={setMessage}
+              />
+            )}
             <div className="flex items-start gap-2">
               <Checkbox
                 id={id("link")}

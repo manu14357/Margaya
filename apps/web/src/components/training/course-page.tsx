@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CoursePageDraftButton } from "@/components/ai-people/course-page-draft";
+import { QuestionDraftsButton } from "@/components/ai-people/question-drafts";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import {
@@ -40,6 +42,7 @@ import {
 } from "@/components/record-page/record-page-shell";
 import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
+import type { QuestionDraft } from "@/fetchers/ai/people";
 import type { CourseDetail } from "@/fetchers/training/training";
 import { useCourseMutations } from "@/hooks/mutations/training/use-training-mutations";
 import { useCourse } from "@/hooks/queries/training/use-training";
@@ -128,6 +131,8 @@ function CourseView({
   const [tab, setTab] = useState<CourseTab>("content");
   const [step, setStep] = useState<Step | null>(null);
   const [editingQuiz, setEditingQuiz] = useState(false);
+  const [approved, setApproved] = useState<QuestionDraft[]>([]);
+  const hasPages = course.pages.some((page) => !page.missing);
   const close = () => setStep(null);
   const failed = (caught: unknown) =>
     toast.error(errorText(caught, t("training:failed")));
@@ -294,14 +299,20 @@ function CourseView({
               title={t("training:pages.title")}
               actions={
                 edits && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setStep("addPage")}
-                  >
-                    <Plus aria-hidden />
-                    {t("training:pages.add")}
-                  </Button>
+                  <>
+                    <CoursePageDraftButton
+                      workspaceId={workspaceId}
+                      course={course}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setStep("addPage")}
+                    >
+                      <Plus aria-hidden />
+                      {t("training:pages.add")}
+                    </Button>
+                  </>
                 )
               }
             >
@@ -318,12 +329,22 @@ function CourseView({
                             : page.title || t("training:pages.untitled")
                         }`}
                         meta={
-                          (page.missing || page.restricted) && (
+                          (page.missing ||
+                            page.restricted ||
+                            page.controlled) && (
                             <MetaLine
                               parts={[
                                 page.missing
                                   ? t("training:pages.unavailableHint")
-                                  : t("training:pages.restrictedHint"),
+                                  : page.restricted
+                                    ? t("training:pages.restrictedHint")
+                                    : null,
+                                !page.missing && page.controlled
+                                  ? t("training:pages.controlled", {
+                                      number: page.controlled.number,
+                                      revision: page.controlled.revision,
+                                    })
+                                  : null,
                               ]}
                             />
                           )
@@ -355,16 +376,27 @@ function CourseView({
               actions={
                 edits &&
                 !editingQuiz && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditingQuiz(true)}
-                  >
-                    <Pencil aria-hidden />
-                    {course.questions.length
-                      ? t("training:quiz.edit")
-                      : t("training:quiz.add")}
-                  </Button>
+                  <>
+                    <QuestionDraftsButton
+                      workspaceId={workspaceId}
+                      courseId={course.id}
+                      hasPages={hasPages}
+                      onApprove={(questions) => {
+                        setApproved(questions);
+                        setEditingQuiz(true);
+                      }}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditingQuiz(true)}
+                    >
+                      <Pencil aria-hidden />
+                      {course.questions.length
+                        ? t("training:quiz.edit")
+                        : t("training:quiz.add")}
+                    </Button>
+                  </>
                 )
               }
             >
@@ -373,7 +405,12 @@ function CourseView({
                   workspaceId={workspaceId}
                   courseId={course.id}
                   questions={course.questions}
-                  onDone={() => setEditingQuiz(false)}
+                  approved={approved}
+                  hasPages={hasPages}
+                  onDone={() => {
+                    setEditingQuiz(false);
+                    setApproved([]);
+                  }}
                 />
               ) : course.questions.length === 0 ? (
                 <SectionEmpty>{t("training:quiz.none")}</SectionEmpty>

@@ -43,6 +43,10 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("@/fetchers/inventory/stock", () => m.api);
+// AI help needs a workspace and an AI provider; these tests are about the import.
+vi.mock("@/components/ai-people/import-match", () => ({
+  ImportMatch: () => null,
+}));
 vi.mock("@/lib/toast", () => ({ toast: m.toast }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

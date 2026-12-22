@@ -33,6 +33,7 @@ import {
   removeLink,
   reopenIssue,
   setDisposition,
+  setReworkDone,
   type UpdateIssueInput,
   type UpdateQualitySettingsInput,
   type UpsertGaugeInput,
@@ -236,6 +237,15 @@ export function useSetDisposition(workspaceId: string, issueId: string) {
     issueId,
     (input: { lineId: string; body: DispositionInput }) =>
       setDisposition(issueId, input.lineId, input.body),
+  );
+}
+
+export function useSetReworkDone(workspaceId: string, issueId: string) {
+  return useIssueMutation(
+    workspaceId,
+    issueId,
+    (input: { lineId: string; done: boolean }) =>
+      setReworkDone(issueId, input.lineId, input.done),
   );
 }
 

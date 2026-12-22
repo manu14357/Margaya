@@ -16,6 +16,7 @@ import type {
 import { cn } from "@/lib/cn";
 import { embedSourceFor } from "@/lib/embed-providers";
 import { useAnswerText } from "./instruction-answer";
+import { StepModelView } from "./instruction-model-view";
 import {
   StepMedia,
   StepText,
@@ -44,7 +45,7 @@ export function InstructionStepScreen({
   // A video we can play fills the screen like a picture; a link is a link.
   const plays =
     step.videoUrl !== null && embedSourceFor(step.videoUrl) !== null;
-  const visual = step.media.length > 0 || plays;
+  const visual = step.media.length > 0 || plays || Boolean(step.model);
   return (
     <div
       className={cn(
@@ -87,11 +88,15 @@ function Gallery({
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const preview = useMediaPreview(step.media);
-  const count = step.media.length + (video ? 1 : 0);
-  const media = step.media[index];
+  // The 3D view comes first, then the pictures, then the video.
+  const model = step.model ? 1 : 0;
+  const count = model + step.media.length + (video ? 1 : 0);
+  const media = step.media[index - model];
   return (
     <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-6">
-      {media ? (
+      {step.model && index === 0 ? (
+        <StepModelView model={step.model} title={step.title} />
+      ) : media ? (
         <figure className="flex flex-col gap-2">
           <StepMedia
             key={media.file.id}

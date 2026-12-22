@@ -1,5 +1,6 @@
 import { client } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
+import type { RecordImportReport } from "@/components/record-import/record-import-dialog";
 import { json } from "./customers";
 
 // Price lists and sale prices. Every route here asks for sales_price:read,
@@ -85,6 +86,16 @@ export async function setPrices(
 ) {
   return json<{ itemId: string; breaks: PriceBreak[] }>(
     await one().items[":itemId"].$put({ param: ref, json: { breaks } }),
+  );
+}
+
+/** Checks (dryRun) or imports a CSV of prices into the list. */
+export async function importPrices(
+  ref: Ref,
+  input: { csv: string; dryRun: boolean },
+) {
+  return json<RecordImportReport>(
+    await one().import.$post({ param: ref, json: input }),
   );
 }
 

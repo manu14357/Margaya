@@ -19,6 +19,8 @@ export type PreviewSource = {
    * the file, which is read only when this one can't be.
    */
   webModel?: { url: string };
+  /** A picture of a 3D model, for a browser that can't draw it. */
+  poster?: string | null;
 };
 
 /** What a renderer receives once its file is ready. */

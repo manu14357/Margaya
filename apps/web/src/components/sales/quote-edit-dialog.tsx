@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiWords } from "@/components/ai-commercial/ai-words";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import {
   AddressSelect,
@@ -309,6 +310,22 @@ export function QuoteEditDialog({
               t("sales:quotes.fields.customerNotes"),
               t("sales:quotes.form.customerNotesHint"),
             )}
+            <AiWords
+              workspaceId={workspaceId}
+              app="sales"
+              topic={{ kind: "quote_scope", quoteId: quote.id }}
+              label={t("ai:commercial.draftScope")}
+              // Below what is already there: a draft never wipes a note.
+              onUse={(scope) =>
+                set(
+                  "customerNotes",
+                  [draft.customerNotes.trim(), scope]
+                    .filter(Boolean)
+                    .join("\n\n")
+                    .slice(0, 5_000),
+                )
+              }
+            />
           </>
         )}
         {!editable && owner}

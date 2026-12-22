@@ -35,6 +35,7 @@ const LINKS: LandingLinks = {
     ai: `${PUBLIC_SITE_URL}/features/ai`,
     docs: `${PUBLIC_SITE_URL}/features/docs`,
     automate: `${PUBLIC_SITE_URL}/features/automate`,
+    manufacturing: `${PUBLIC_SITE_URL}/features/manufacturing`,
     selfHost: `${PUBLIC_SITE_URL}/features/self-host`,
   },
   site: {

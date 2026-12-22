@@ -202,6 +202,7 @@ export const AUDIT_ACTION_KEYS = {
   "quality.document_deleted": "quality:audit.actions.documentDeleted",
   "quality.risk_deleted": "quality:audit.actions.riskDeleted",
   "quality.fmea_deleted": "quality:audit.actions.fmeaDeleted",
+  "quality.drawing_deleted": "quality:audit.actions.drawingDeleted",
   // Platform frame: sites, units, numbering and app record lists.
   "site.created": "settings:workspaceAuditLog.actions.siteCreated",
   "site.updated": "settings:workspaceAuditLog.actions.siteUpdated",
