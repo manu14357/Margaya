@@ -523,13 +523,7 @@ fn a_crash_ends_one_job_and_not_the_service() {
         let answer = scope.spawn(|| stand.convert(&heavy, json!({})));
         let job = stand.wait_for_job();
         // What a fault in the CAD kernel does.
-        assert!(
-            Command::new("kill")
-                .args(["-SEGV", &job.to_string()])
-                .status()
-                .unwrap()
-                .success()
-        );
+        assert_eq!(unsafe { libc::kill(job, libc::SIGSEGV) }, 0);
         assert_eq!(answer.join().unwrap().code(), "422 crashed");
     });
     stand.assert_clean();
@@ -581,12 +575,15 @@ fn a_job_has_no_network_and_no_token() {
         let answer =
             scope.spawn(|| stand.convert(&heavy, json!({ "limits": { "maxSeconds": 3 } })));
         let job = stand.wait_for_job();
-        sleep(Duration::from_millis(300));
         let read = |file: &str| std::fs::read_to_string(format!("/proc/{job}/{file}")).unwrap();
+        // The job locks itself down after it has started, which takes longer on
+        // a busy computer. If it never does, it ends and the read fails.
+        while !read("status").contains("NoNewPrivs:\t1") {
+            sleep(Duration::from_millis(10));
+        }
         assert!(!read("environ").contains(TOKEN));
         // 2: a filter on system calls is on.
         assert!(read("status").contains("Seccomp:\t2"), "{}", read("status"));
-        assert!(read("status").contains("NoNewPrivs:\t1"));
         answer.join().unwrap();
     });
 }

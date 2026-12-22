@@ -100,6 +100,8 @@ const webRoute = createRoute({
   path: "/models/{modelId}/web",
   tags: TAGS,
   summary: "Get a 3D model for the browser",
+  description:
+    "The converted model as a binary glTF file, for the browser's own viewer. Answers 304 when the ETag in If-None-Match still fits. Needs the same access as the model.",
   middleware: [modelAccess] as const,
   request: { params: modelParam, query: downloadQuery },
   responses: {
@@ -120,6 +122,8 @@ const posterRoute = createRoute({
   path: "/models/{modelId}/poster",
   tags: TAGS,
   summary: "Get a 3D model's picture",
+  description:
+    "A PNG picture of the model, made when it was converted. Answers 304 when the ETag in If-None-Match still fits. Needs the same access as the model.",
   middleware: [modelAccess] as const,
   request: { params: modelParam },
   responses: {
