@@ -3,6 +3,7 @@ import { z } from "../openapi";
 export const MAX_POLICY_APPROVERS = 20;
 export const MAX_POLICY_ROLES = 10;
 export const MAX_POLICY_DEPARTMENTS = 10;
+export const MAX_POLICY_GROUPS = 10;
 
 export const workspaceParam = z.object({ workspaceId: z.string() });
 
@@ -52,6 +53,13 @@ const fields = {
       description:
         "Departments (People app). Their people and their lead are asked, after the named members; a department inside one of them counts only when it is named too.",
     }),
+  approverGroupIds: z
+    .array(z.string().min(1).max(64))
+    .max(MAX_POLICY_GROUPS)
+    .openapi({
+      description:
+        "Workspace groups. Every person in them who is still a member is asked, after the named members; any one of them may approve.",
+    }),
   requiredCount: z
     .number()
     .int()
@@ -78,6 +86,7 @@ export const createPolicyBody = z.object({
   approverUserIds: fields.approverUserIds.optional().default([]),
   approverRoles: fields.approverRoles.optional().default([]),
   approverDepartmentIds: fields.approverDepartmentIds.optional().default([]),
+  approverGroupIds: fields.approverGroupIds.optional().default([]),
   requiredCount: fields.requiredCount.optional().default(null),
   ordered: fields.ordered.optional().default(false),
   active: fields.active.optional().default(true),
@@ -91,6 +100,7 @@ export const updatePolicyBody = z
     approverUserIds: fields.approverUserIds,
     approverRoles: fields.approverRoles,
     approverDepartmentIds: fields.approverDepartmentIds,
+    approverGroupIds: fields.approverGroupIds,
     requiredCount: fields.requiredCount,
     ordered: fields.ordered,
     active: fields.active,

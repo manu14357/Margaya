@@ -11,6 +11,13 @@ const step = z.object({
       "Ticked by hand (training, go-live); the other steps tick themselves once the workspace has the thing.",
   }),
   checkedAt: nullableResponseTimestamp,
+  owner: z
+    .object({ id: z.string(), name: z.string(), image: z.string().nullable() })
+    .nullable()
+    .openapi({ description: "The member who looks after the step." }),
+  dueOn: z.string().nullable().openapi({
+    description: "The day the step should be done by, YYYY-MM-DD.",
+  }),
 });
 
 export const implementationHubSchema = z

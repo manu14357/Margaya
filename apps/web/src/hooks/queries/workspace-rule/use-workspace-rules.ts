@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   getAutomationTemplates,
+  getWorkspaceRuleDestinations,
   getWorkspaceRuleRuns,
   getWorkspaceRules,
+  getWorkspaceRuleVersions,
 } from "@/fetchers/workspace-rule/workspace-rules";
 
 export const workspaceRuleQueryKeys = {
@@ -13,7 +15,32 @@ export const workspaceRuleQueryKeys = {
     ["workspace-rules", workspaceId, "runs"] as const,
   templates: (workspaceId: string) =>
     ["workspace-rules", workspaceId, "templates"] as const,
+  destinations: (workspaceId: string) =>
+    ["workspace-rules", workspaceId, "destinations"] as const,
+  versions: (workspaceId: string, ruleId: string) =>
+    ["workspace-rules", workspaceId, "versions", ruleId] as const,
 };
+
+/** A rule's earlier saves; loaded while its versions are open. */
+export function useWorkspaceRuleVersions(
+  workspaceId: string,
+  ruleId: string | null,
+) {
+  return useQuery({
+    queryKey: workspaceRuleQueryKeys.versions(workspaceId, ruleId ?? ""),
+    queryFn: () => getWorkspaceRuleVersions(workspaceId, ruleId ?? ""),
+    enabled: Boolean(workspaceId && ruleId),
+  });
+}
+
+/** Chats and webhooks a rule can post to (Slack, Discord, Mattermost, Telegram; webhooks). */
+export function useWorkspaceRuleDestinations(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: workspaceRuleQueryKeys.destinations(workspaceId ?? ""),
+    queryFn: () => getWorkspaceRuleDestinations(workspaceId ?? ""),
+    enabled: Boolean(workspaceId),
+  });
+}
 
 /** The ready-made automations and which are switched on. */
 export function useAutomationTemplates(workspaceId: string | undefined) {

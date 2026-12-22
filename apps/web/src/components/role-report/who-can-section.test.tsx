@@ -13,6 +13,9 @@ vi.mock("react-i18next", () => ({
       values ? `${key} ${JSON.stringify(values)}` : key,
   }),
 }));
+vi.mock("@/lib/format", () => ({
+  formatRelativeTime: () => "recently",
+}));
 vi.mock("@/hooks/queries/role-report/use-who-can", () => ({
   useWhoCan: (_workspaceId: string, permission: string | null) => {
     m.calls.push(permission);
@@ -82,6 +85,17 @@ describe("WhoCanSection", () => {
             projectsOnly: false,
           },
         ],
+        apiKeys: [
+          {
+            id: "k1",
+            name: "Nightly sync",
+            ownerId: "u1",
+            access: "custom",
+            projectsOnly: true,
+            lastUsedAt: null,
+            expiresAt: null,
+          },
+        ],
       },
     };
     renderSection();
@@ -90,6 +104,12 @@ describe("WhoCanSection", () => {
     expect(screen.getByText("Ada Lane")).toBeTruthy();
     expect(screen.getByText(/settings:whoCan.via/)).toBeTruthy();
     expect(screen.getByText("settings:whoCan.doesNotGrant")).toBeTruthy();
+    expect(screen.getByText("Nightly sync")).toBeTruthy();
+    expect(
+      screen.getByText(
+        /settings:whoCan.keyOwner.*Ada Lane.*settings:whoCan.keyAccess.custom · settings:whoCan.keyProjectsOnly · settings:whoCan.keyNeverUsed/,
+      ),
+    ).toBeTruthy();
   });
 
   it("says when nobody has it", () => {

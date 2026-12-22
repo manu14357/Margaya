@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { NotifyGroupsSection } from "@/components/notify-group/notify-groups-section";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { useUpdateMaintenanceSettings } from "@/hooks/mutations/maintenance/use-maintenance-mutations";
@@ -105,6 +106,10 @@ export function SettingsTab({ workspaceId }: { workspaceId: string }) {
           </p>
         )}
       </section>
+      <NotifyGroupsSection
+        workspaceId={workspaceId}
+        topic="maintenance_order"
+      />
     </div>
   );
 }

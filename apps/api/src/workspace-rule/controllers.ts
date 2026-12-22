@@ -33,10 +33,17 @@ import {
   type WorkspaceFlow,
   workspaceFlowSchema,
 } from "./flow";
+import { chatDestinations, webhookDestinations } from "./outbound";
 import type {
   createWorkspaceRuleBody,
   updateWorkspaceRuleBody,
 } from "./schema";
+import {
+  changesDefinition,
+  loadRuleVersion,
+  recordRuleVersion,
+  versionDefinition,
+} from "./versions";
 import {
   unknownWorkspaceVariables,
   type WorkspaceRuleDefinition,
@@ -183,6 +190,25 @@ async function referenceIssues(
       texts.push([`${at}.description`, action.description]);
       if (!(await projectVisible(workspaceId, action.projectId, saver))) {
         issues.push(`${at}.projectId: project not found`);
+      }
+    }
+    if (action.type === "post_to_chat") {
+      texts.push([`${at}.message`, action.message]);
+      const chat = (await chatDestinations(workspaceId)).find(
+        (entry) => entry.id === action.integrationId,
+      );
+      if (
+        !chat ||
+        !(await projectVisible(workspaceId, chat.projectId, saver))
+      ) {
+        issues.push(`${at}.integrationId: chat integration not found`);
+      }
+    }
+    if (action.type === "send_webhook") {
+      texts.push([`${at}.message`, action.message]);
+      const hooks = await webhookDestinations(workspaceId);
+      if (!hooks.some((hook) => hook.id === action.webhookId)) {
+        issues.push(`${at}.webhookId: webhook not found`);
       }
     }
     if (action.type === "assign_task") {
@@ -426,6 +452,7 @@ export async function createWorkspaceRule(input: {
     })
     .returning();
   if (!row) throw new HTTPException(500, { message: "Failed to save rule" });
+  await recordRuleVersion(row, userId);
   forgetWorkspaceRules(workspaceId);
   await audit(workspaceId, "automation.rule_created", row, {
     trigger: row.triggerType,
@@ -498,6 +525,7 @@ export async function updateWorkspaceRule(input: {
     .where(eq(workspaceAutomationRuleTable.id, ruleId))
     .returning();
   if (!row) throw new HTTPException(404, { message: RULE_NOT_FOUND });
+  if (changesDefinition(stored, row)) await recordRuleVersion(row, userId);
   forgetWorkspaceRules(workspaceId);
   await audit(workspaceId, "automation.rule_updated", row, {
     changed: Object.keys(patch),
@@ -505,6 +533,49 @@ export async function updateWorkspaceRule(input: {
   });
   announceRule(workspaceId, row.id);
   return savedRule(row);
+}
+
+/**
+ * Brings back an earlier version: an ordinary checked save of its name,
+ * trigger and actions or canvas, so it acts for whoever restores it and
+ * becomes the newest version. The on/off switch stays as it is.
+ */
+export async function restoreWorkspaceRuleVersion(input: {
+  workspaceId: string;
+  ruleId: string;
+  versionId: string;
+  userId: string;
+  key?: SaverKey;
+}) {
+  const stored = await loadRuleVersion(
+    input.workspaceId,
+    input.ruleId,
+    input.versionId,
+  );
+  const definition = versionDefinition(stored);
+  if (!definition) {
+    throw new HTTPException(409, {
+      message: "This version no longer fits what rules can do",
+    });
+  }
+  return updateWorkspaceRule({
+    workspaceId: input.workspaceId,
+    ruleId: input.ruleId,
+    userId: input.userId,
+    key: input.key,
+    patch: definition.flow
+      ? {
+          name: definition.name,
+          trigger: definition.trigger,
+          flow: definition.flow,
+        }
+      : {
+          name: definition.name,
+          trigger: definition.trigger,
+          actions: definition.actions,
+          flow: null,
+        },
+  });
 }
 
 export async function deleteWorkspaceRule(input: {

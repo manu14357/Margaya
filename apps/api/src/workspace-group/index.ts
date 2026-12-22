@@ -145,7 +145,7 @@ const deleteRoute = createRoute({
   tags: TAGS,
   summary: "Delete a workspace group",
   description:
-    "Deletes the group; its people stay workspace members and keep the tasks they were given. Needs team:delete (owners and admins).",
+    "Deletes the group; its people stay workspace members and keep the tasks they were given. Refused while an approval policy names the group as approvers. Needs team:delete (owners and admins).",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ team: ["delete"] }),
@@ -155,6 +155,7 @@ const deleteRoute = createRoute({
     200: jsonResponse("The deleted group", deletedWorkspaceGroupSchema),
     403: errorResponse("No workspace access, or missing team:delete"),
     404: errorResponse("Group not found"),
+    409: errorResponse("An approval policy names the group as approvers"),
   },
 });
 

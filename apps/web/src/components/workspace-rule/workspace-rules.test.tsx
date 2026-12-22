@@ -29,6 +29,9 @@ vi.mock("@/hooks/queries/workspace-rule/use-workspace-rules", () => ({
     isLoading: false,
     isError: false,
   }),
+  useWorkspaceRuleDestinations: () => ({
+    data: { chats: [], webhooks: [] },
+  }),
 }));
 vi.mock(
   "@/hooks/mutations/workspace-rule/use-workspace-rule-mutations",
@@ -40,6 +43,11 @@ vi.mock(
       isPending: false,
     }),
     useDeleteWorkspaceRule: () => ({ mutate: m.remove, isPending: false }),
+    useTestWorkspaceRule: () => ({
+      mutate: vi.fn(),
+      isPending: false,
+      isError: false,
+    }),
   }),
 );
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
@@ -102,6 +110,28 @@ describe("workspace rule model", () => {
     expect(draftIssues(ready)).toEqual([]);
     expect(draftToInput(ready).actions).toEqual([
       { type: "notify", workspaceRoles: ["admin"] },
+    ]);
+  });
+
+  it("needs a chat or webhook for outbound actions", () => {
+    const draft = {
+      ...emptyDraft(),
+      name: "Tell the buyers",
+      trigger: { type: "purchase_order_released" as const },
+      actions: [newAction("post_to_chat"), newAction("send_webhook")],
+    };
+    expect(draftIssues(draft)).toEqual(["destination"]);
+    const ready = {
+      ...draft,
+      actions: [
+        { type: "post_to_chat" as const, integrationId: "c1", message: " " },
+        { type: "send_webhook" as const, webhookId: "w1" },
+      ],
+    };
+    expect(draftIssues(ready)).toEqual([]);
+    expect(draftToInput(ready).actions).toEqual([
+      { type: "post_to_chat", integrationId: "c1" },
+      { type: "send_webhook", webhookId: "w1" },
     ]);
   });
 

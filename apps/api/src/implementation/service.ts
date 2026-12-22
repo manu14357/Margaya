@@ -21,6 +21,7 @@ import { publishEvent } from "../events";
 import { moduleHelpProvider } from "../module-help/registry";
 import { moduleSetup } from "../module-help/service";
 import { enabledWorkspaceApps } from "../workspace-app/gate";
+import { type StepPlan, stepPlans } from "./plan";
 import { type CoreStep, coreSections, type ManualStepKey } from "./steps";
 
 // The implementation hub: one set-up checklist per workspace, shaped by its
@@ -36,7 +37,7 @@ type HubStep = {
   done: boolean;
   manual: boolean;
   checkedAt: Date | null;
-};
+} & StepPlan;
 
 export type ImplementationHub = {
   kind: "projects" | "manufacturing" | "both";
@@ -133,7 +134,7 @@ async function stepState(
   step: CoreStep,
   apps: readonly string[],
   checks: Map<string, Date>,
-): Promise<HubStep> {
+): Promise<Omit<HubStep, keyof StepPlan>> {
   if (step.manual) {
     const checkedAt = checks.get(step.key) ?? null;
     return { key: step.key, done: Boolean(checkedAt), manual: true, checkedAt };
@@ -174,6 +175,7 @@ export async function implementationHub(
     ).map((row) => [row.stepKey, row.checkedAt]),
   );
 
+  const planOf = await stepPlans(workspaceId);
   const sections: ImplementationHub["sections"] = [];
   for (const section of coreSections(kind)) {
     if (section.key === "golive") {
@@ -191,6 +193,7 @@ export async function implementationHub(
             done: step.done,
             manual: false,
             checkedAt: null,
+            ...planOf(`app:${appKey}`, step.key),
           })),
         });
       }
@@ -199,7 +202,10 @@ export async function implementationHub(
       key: section.key,
       appKey: null,
       steps: await Promise.all(
-        section.steps.map((step) => stepState(workspaceId, step, apps, checks)),
+        section.steps.map(async (step) => ({
+          ...(await stepState(workspaceId, step, apps, checks)),
+          ...planOf(section.key, step.key),
+        })),
       ),
     });
   }

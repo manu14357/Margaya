@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { recordAudit } from "../audit-log/record";
 import db from "../database";
 import {
+  approvalPolicyTable,
   teamMemberTable,
   teamTable,
   workspaceUserTable,
@@ -27,6 +28,8 @@ export const GROUP_NAME_TAKEN = "A group with this name already exists";
 export const GROUP_LIMIT = `A workspace can have at most ${MAX_GROUPS} groups`;
 export const GROUP_NOT_FOUND = "Group not found";
 export const NOT_MEMBERS = "Only workspace members can be in a group";
+export const GROUP_APPROVES =
+  "This group approves under an approval policy. Take it out of the policy first.";
 
 export type WorkspaceGroup = {
   id: string;
@@ -88,6 +91,57 @@ async function membersOnly(
     throw new HTTPException(400, { message: NOT_MEMBERS });
   }
   return unique;
+}
+
+type Executor = Tx | typeof db;
+
+/** The groups among `ids` that belong to the workspace. */
+export async function groupsIn(
+  executor: Executor,
+  workspaceId: string,
+  ids: readonly string[],
+): Promise<{ id: string; name: string }[]> {
+  if (ids.length === 0) return [];
+  return executor
+    .select({ id: teamTable.id, name: teamTable.name })
+    .from(teamTable)
+    .where(
+      and(
+        eq(teamTable.workspaceId, workspaceId),
+        inArray(teamTable.id, [...new Set(ids)]),
+      ),
+    )
+    .orderBy(asc(sql`lower(${teamTable.name})`), asc(teamTable.id));
+}
+
+/**
+ * The people in any of the groups who are still workspace members, each
+ * once. Groups of other workspaces count for nothing.
+ */
+export async function groupMemberIds(
+  executor: Executor,
+  workspaceId: string,
+  groupIds: readonly string[],
+): Promise<string[]> {
+  if (groupIds.length === 0) return [];
+  const rows = await executor
+    .selectDistinct({ userId: teamMemberTable.userId })
+    .from(teamMemberTable)
+    .innerJoin(teamTable, eq(teamTable.id, teamMemberTable.teamId))
+    .innerJoin(
+      workspaceUserTable,
+      and(
+        eq(workspaceUserTable.userId, teamMemberTable.userId),
+        eq(workspaceUserTable.workspaceId, workspaceId),
+      ),
+    )
+    .where(
+      and(
+        eq(teamTable.workspaceId, workspaceId),
+        inArray(teamMemberTable.teamId, [...new Set(groupIds)]),
+      ),
+    );
+  return rows.map((row) => row.userId);
 }
 
 async function groupRow(tx: Tx | typeof db, workspaceId: string, id: string) {
@@ -291,6 +345,18 @@ export async function deleteGroup(input: {
 }) {
   const { workspaceId, groupId } = input;
   const row = await groupRow(db, workspaceId, groupId);
+  // Like departments: a policy must never lose its approvers unnoticed.
+  const [policy] = await db
+    .select({ id: approvalPolicyTable.id })
+    .from(approvalPolicyTable)
+    .where(
+      and(
+        eq(approvalPolicyTable.workspaceId, workspaceId),
+        sql`${approvalPolicyTable.approverGroupIds} @> ${JSON.stringify([groupId])}::jsonb`,
+      ),
+    )
+    .limit(1);
+  if (policy) throw new HTTPException(409, { message: GROUP_APPROVES });
   await db
     .delete(teamTable)
     .where(

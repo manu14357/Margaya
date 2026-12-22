@@ -2,13 +2,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createWorkspaceRule,
   deleteWorkspaceRule,
+  restoreWorkspaceRuleVersion,
   retryWorkspaceRuleRun,
   type SwitchOnTemplateInput,
   switchOnAutomationTemplate,
+  testWorkspaceRule,
   updateWorkspaceRule,
   type WorkspaceRuleInput,
   type WorkspaceRuleList,
   type WorkspaceRulePatch,
+  type WorkspaceRuleTestInput,
 } from "@/fetchers/workspace-rule/workspace-rules";
 import { workspaceRuleQueryKeys } from "@/hooks/queries/workspace-rule/use-workspace-rules";
 
@@ -89,6 +92,29 @@ export function useSwitchOnAutomationTemplate(workspaceId: string) {
       templateKey: string;
       input: SwitchOnTemplateInput;
     }) => switchOnAutomationTemplate(workspaceId, templateKey, input),
+    onSettled: invalidate,
+  });
+}
+
+/** Tries a rule on one record; a dry run, so nothing to refresh. */
+export function useTestWorkspaceRule(workspaceId: string) {
+  return useMutation({
+    mutationFn: (input: WorkspaceRuleTestInput) =>
+      testWorkspaceRule(workspaceId, input),
+  });
+}
+
+/** Brings back an earlier version; the list and its versions refresh. */
+export function useRestoreWorkspaceRuleVersion(workspaceId: string) {
+  const invalidate = useInvalidate(workspaceId);
+  return useMutation({
+    mutationFn: ({
+      ruleId,
+      versionId,
+    }: {
+      ruleId: string;
+      versionId: string;
+    }) => restoreWorkspaceRuleVersion(workspaceId, ruleId, versionId),
     onSettled: invalidate,
   });
 }

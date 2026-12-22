@@ -27,6 +27,7 @@ import updateTaskPriority from "../task/controllers/update-task-priority";
 import updateTaskStatus from "../task/controllers/update-task-status";
 import { splitRoles } from "../utils/role-ceiling";
 import { startOfLocalDayUtc, todayInTimezone } from "../utils/zoned-date";
+import { OutboundError, postToChat, queueRuleWebhook } from "./outbound";
 import type { LoadedRecord } from "./triggers";
 import { humansWhoSee } from "./visibility";
 import { fillTemplate, type WorkspaceAction } from "./vocabulary";
@@ -306,6 +307,33 @@ async function apply(
     }
     case "notify":
       return { type: action.type, status: await notify(action, ctx, now) };
+    case "post_to_chat": {
+      const label = [ctx.record.number, ctx.record.title]
+        .filter(Boolean)
+        .join(" ");
+      const text = action.message
+        ? fill(ctx, action.message, now)
+        : `${label} (${ctx.ruleName})`;
+      await postToChat(ctx.record.hit.workspaceId, action.integrationId, text);
+      return { type: action.type, status: "applied" };
+    }
+    case "send_webhook": {
+      const { hit } = ctx.record;
+      await queueRuleWebhook({
+        workspaceId: hit.workspaceId,
+        webhookId: action.webhookId,
+        rule: { id: ctx.ruleId, name: ctx.ruleName },
+        record: {
+          type: hit.recordType,
+          id: hit.recordId,
+          number: ctx.record.number,
+          title: ctx.record.title,
+        },
+        message: action.message ? fill(ctx, action.message, now) : null,
+        now,
+      });
+      return { type: action.type, status: "applied" };
+    }
     case "assign_task": {
       const task = await recordTask(ctx, "assign");
       const assigned = new Set(await taskAssigneeIds(task.id));
@@ -378,7 +406,9 @@ async function apply(
  * of records the people reading the log may not see.
  */
 export function errorCode(error: unknown): string {
-  if (error instanceof ActionError) return error.message;
+  if (error instanceof ActionError || error instanceof OutboundError) {
+    return error.message;
+  }
   const status = (error as { status?: number })?.status;
   if (status === 403) return "NOT_ALLOWED";
   if (status === 404) return "NOT_FOUND";

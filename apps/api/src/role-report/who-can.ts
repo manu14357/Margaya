@@ -4,10 +4,12 @@ import {
   isGuestRole,
   statement,
 } from "@margaya/permissions";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { decodeScope } from "../api-key/scope";
 import db from "../database";
 import {
+  apikeyTable,
   userTable,
   workspaceRoleTable,
   workspaceUserTable,
@@ -46,6 +48,73 @@ export function sortRoles(roles: readonly string[]): string[] {
   return [...roles].sort(
     (a, b) => roleRank(a) - roleRank(b) || a.localeCompare(b),
   );
+}
+
+function storedScope(raw: string | null): Record<string, string[]> | null {
+  if (raw === null) return null;
+  try {
+    const value = JSON.parse(raw) as unknown;
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, string[]>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The working API keys of the members who hold the permission whose own
+ * scope lets it through too: a key acts for its owner, so it can never do
+ * more than they can. Names and owners only, never the key or its start.
+ */
+async function keysThatCan(
+  ownerIds: readonly string[],
+  resource: string,
+  action: string,
+  now: Date,
+) {
+  if (ownerIds.length === 0) return [];
+  const rows = await db
+    .select({
+      id: apikeyTable.id,
+      name: apikeyTable.name,
+      ownerId: sql<string>`coalesce(${apikeyTable.userId}, ${apikeyTable.referenceId})`,
+      permissions: apikeyTable.permissions,
+      lastRequest: apikeyTable.lastRequest,
+      expiresAt: apikeyTable.expiresAt,
+    })
+    .from(apikeyTable)
+    .where(
+      and(
+        or(
+          inArray(apikeyTable.referenceId, [...ownerIds]),
+          inArray(apikeyTable.userId, [...ownerIds]),
+        ),
+        eq(apikeyTable.enabled, true),
+        or(isNull(apikeyTable.expiresAt), gt(apikeyTable.expiresAt, now)),
+        // A chat action's key lives for one action (slack-app/acting-user.ts).
+        sql`left(${apikeyTable.start}, 8) is distinct from 'mgslack_'`,
+      ),
+    )
+    .orderBy(asc(apikeyTable.name), asc(apikeyTable.id));
+  return rows.flatMap((row) => {
+    const scope = decodeScope(storedScope(row.permissions));
+    const allowed =
+      scope.permissions === null ||
+      Boolean(scope.permissions[resource]?.includes(action));
+    if (!allowed || (scope.readOnly && action !== "read")) return [];
+    return [
+      {
+        id: row.id,
+        name: row.name,
+        ownerId: row.ownerId,
+        access: scope.access,
+        projectsOnly: scope.projectIds !== null,
+        lastUsedAt: row.lastRequest,
+        expiresAt: row.expiresAt,
+      },
+    ];
+  });
 }
 
 /** Each role a member holds; a guest is a guest, whatever else is stored. */
@@ -101,6 +170,12 @@ export async function whoCan(input: {
   const holders = members.filter((member) =>
     rolesOf(member.role).some((role) => grants.get(role)),
   );
+  const apiKeys = await keysThatCan(
+    holders.map((member) => member.id),
+    resource,
+    action,
+    new Date(),
+  );
 
   return {
     permission: `${resource}:${action}`,
@@ -120,5 +195,6 @@ export async function whoCan(input: {
       // A guest's rights apply only inside the projects they were added to.
       projectsOnly: isGuestRole(member.role),
     })),
+    apiKeys,
   };
 }

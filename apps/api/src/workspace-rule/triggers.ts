@@ -29,7 +29,12 @@ export type RecordType =
   | "service_job"
   | "service_return"
   | "member_skill"
-  | "time_week";
+  | "time_week"
+  | "purchase_order"
+  | "inventory_document"
+  | "inspection_lot"
+  | "sales_invoice"
+  | "supplier_bill";
 
 /** What an event says about its record: ids and flags, nothing else. */
 export type TriggerHit = {
@@ -76,6 +81,14 @@ const RECORD_KINDS: Record<RecordType, RecordKind> = {
   },
   member_skill: { appKey: "people", read: { skill: ["read"] } },
   time_week: { appKey: "people", read: { time_week: ["approve"] } },
+  purchase_order: {
+    appKey: "purchasing",
+    read: { purchase_order: ["read"] },
+  },
+  inventory_document: { appKey: "inventory", read: { stock: ["read"] } },
+  inspection_lot: { appKey: "quality", read: { inspection_plan: ["read"] } },
+  sales_invoice: { appKey: "sales", read: { sales_invoice: ["read"] } },
+  supplier_bill: { appKey: "purchasing", read: { supplier_bill: ["read"] } },
 };
 
 export function recordKind(recordType: RecordType): RecordKind {

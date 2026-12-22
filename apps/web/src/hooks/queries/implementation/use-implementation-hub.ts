@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   checkImplementationStep,
   getImplementationHub,
+  type PlanImplementationStepInput,
+  planImplementationStep,
 } from "@/fetchers/implementation/implementation";
 
 export const implementationKeys = {
@@ -26,6 +28,16 @@ export function useCheckImplementationStep(workspaceId: string) {
       stepKey: "reviewRoles" | "trainPeople" | "goLive";
       done: boolean;
     }) => checkImplementationStep(workspaceId, input.stepKey, input.done),
+    onSuccess: (hub) =>
+      queryClient.setQueryData(implementationKeys.hub(workspaceId), hub),
+  });
+}
+
+export function usePlanImplementationStep(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PlanImplementationStepInput) =>
+      planImplementationStep(workspaceId, input),
     onSuccess: (hub) =>
       queryClient.setQueryData(implementationKeys.hub(workspaceId), hub),
   });

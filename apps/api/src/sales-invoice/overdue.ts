@@ -5,6 +5,7 @@ import {
   salesInvoiceTable,
   workspaceAppTable,
 } from "../database/schema";
+import { publishEvent } from "../events";
 import { notifySystem } from "../notification/system";
 import { SALES_APP_KEY } from "../sales/types";
 import { HOURLY_JOB_HOLD_MS, withJobLease } from "../scheduler/leader-lock";
@@ -88,6 +89,12 @@ export async function flagOverdueInvoicesOf(
   ]);
   for (const invoice of flagged) {
     await notifyOverdue(workspaceId, invoice, updaters, readers);
+    // Workspace rules hear it once per invoice; never an amount.
+    await publishEvent("sales_invoice.overdue", {
+      workspaceId,
+      salesInvoiceId: invoice.id,
+      number: invoice.number,
+    });
   }
   return flagged.length;
 }

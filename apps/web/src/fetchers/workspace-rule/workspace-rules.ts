@@ -133,3 +133,72 @@ export async function switchOnAutomationTemplate(
   if (!response.ok) return fail(response);
   return response.json();
 }
+
+export type WorkspaceRuleDestinations = InferResponseType<
+  Rules[":workspaceId"]["destinations"]["$get"],
+  200
+>;
+
+/** Chats and webhooks a rule can post to; never a URL or secret. */
+export async function getWorkspaceRuleDestinations(
+  workspaceId: string,
+): Promise<WorkspaceRuleDestinations> {
+  const response = await client["workspace-automation"][":workspaceId"][
+    "destinations"
+  ].$get({ param: { workspaceId } });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+export type WorkspaceRuleTestInput = InferRequestType<
+  Rules[":workspaceId"]["test"]["$post"]
+>["json"];
+export type WorkspaceRuleTestRun = InferResponseType<
+  Rules[":workspaceId"]["test"]["$post"],
+  200
+>;
+
+/** A dry run of a rule on one record: nothing is changed or sent. */
+export async function testWorkspaceRule(
+  workspaceId: string,
+  json: WorkspaceRuleTestInput,
+): Promise<WorkspaceRuleTestRun> {
+  const response = await client["workspace-automation"][":workspaceId"][
+    "test"
+  ].$post({ param: { workspaceId }, json });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+export type WorkspaceRuleVersionList = InferResponseType<
+  Rules[":workspaceId"][":ruleId"]["versions"]["$get"],
+  200
+>;
+export type WorkspaceRuleVersion = WorkspaceRuleVersionList["versions"][number];
+
+/** A rule's earlier saves, newest (the rule as it is now) first. */
+export async function getWorkspaceRuleVersions(
+  workspaceId: string,
+  ruleId: string,
+): Promise<WorkspaceRuleVersionList> {
+  const response = await client["workspace-automation"][":workspaceId"][
+    ":ruleId"
+  ].versions.$get({ param: { workspaceId, ruleId } });
+  if (!response.ok) return fail(response);
+  return response.json();
+}
+
+/** Saves an earlier version as the rule now; checked like any save. */
+export async function restoreWorkspaceRuleVersion(
+  workspaceId: string,
+  ruleId: string,
+  versionId: string,
+): Promise<WorkspaceRule> {
+  const response = await client["workspace-automation"][":workspaceId"][
+    ":ruleId"
+  ].versions[":versionId"].restore.$post({
+    param: { workspaceId, ruleId, versionId },
+  });
+  if (!response.ok) return fail(response);
+  return response.json();
+}

@@ -50,6 +50,16 @@ export const TRIGGER_TYPES = [
   "time_week_submitted",
   "time_week_approved",
   "time_week_returned",
+  "purchase_order_released",
+  "purchase_order_confirmed",
+  "purchase_order_received",
+  "supplier_bill_created",
+  "supplier_bill_approved",
+  "stock_document_posted",
+  "stock_below_minimum",
+  "inspection_lot_accepted",
+  "inspection_lot_rejected",
+  "sales_invoice_overdue",
 ] as const satisfies readonly TriggerType[];
 
 export const ACTION_TYPES = [
@@ -59,6 +69,8 @@ export const ACTION_TYPES = [
   "set_task_priority",
   "set_task_due_date",
   "set_task_status",
+  "post_to_chat",
+  "send_webhook",
 ] as const satisfies readonly ActionType[];
 
 /** Static i18n keys (the i18n report forbids built keys). */
@@ -103,6 +115,16 @@ export const TRIGGER_LABEL_KEYS = {
   time_week_submitted: "people:weeks.rules.submitted",
   time_week_approved: "people:weeks.rules.approved",
   time_week_returned: "people:weeks.rules.returned",
+  purchase_order_released: "workspaceRules:triggers.purchase_order_released",
+  purchase_order_confirmed: "workspaceRules:triggers.purchase_order_confirmed",
+  purchase_order_received: "workspaceRules:triggers.purchase_order_received",
+  supplier_bill_created: "workspaceRules:triggers.supplier_bill_created",
+  supplier_bill_approved: "workspaceRules:triggers.supplier_bill_approved",
+  stock_document_posted: "workspaceRules:triggers.stock_document_posted",
+  stock_below_minimum: "workspaceRules:triggers.stock_below_minimum",
+  inspection_lot_accepted: "workspaceRules:triggers.inspection_lot_accepted",
+  inspection_lot_rejected: "workspaceRules:triggers.inspection_lot_rejected",
+  sales_invoice_overdue: "workspaceRules:triggers.sales_invoice_overdue",
 } as const satisfies Record<TriggerType, string>;
 
 export const ACTION_LABEL_KEYS = {
@@ -112,6 +134,8 @@ export const ACTION_LABEL_KEYS = {
   set_task_priority: "workspaceRules:actions.set_task_priority",
   set_task_due_date: "workspaceRules:actions.set_task_due_date",
   set_task_status: "workspaceRules:actions.set_task_status",
+  post_to_chat: "workspaceRules:actions.post_to_chat",
+  send_webhook: "workspaceRules:actions.send_webhook",
 } as const satisfies Record<ActionType, string>;
 
 /** The actions that change the record's own task. */
@@ -144,6 +168,16 @@ export const TASKLESS_TRIGGERS = new Set<TriggerType>([
   "time_week_submitted",
   "time_week_approved",
   "time_week_returned",
+  "purchase_order_released",
+  "purchase_order_confirmed",
+  "purchase_order_received",
+  "supplier_bill_created",
+  "supplier_bill_approved",
+  "stock_document_posted",
+  "stock_below_minimum",
+  "inspection_lot_accepted",
+  "inspection_lot_rejected",
+  "sales_invoice_overdue",
 ]);
 
 /** Triggers that can be limited to projects. */
@@ -203,7 +237,44 @@ export function triggerOf(
       return projectIds?.length ? { type, projectIds } : { type };
     case "inspection_failed":
       return projectIds?.length ? { type, projectIds } : { type };
-    default:
+    // Triggers without options. TypeScript checks `{ type }` against the
+    // trigger union only for up to 25 types at once, hence two groups.
+    case "maintenance_order_created":
+    case "maintenance_request_created":
+    case "maintenance_order_down":
+    case "maintenance_order_completed":
+    case "item_method_activated":
+    case "change_request_released":
+    case "lot_expiring":
+    case "lot_held":
+    case "lot_rejected":
+    case "lot_recall_opened":
+    case "sales_quote_sent":
+    case "sales_quote_accepted":
+    case "sales_quote_lost":
+    case "sales_quote_expired":
+    case "sales_order_confirmed":
+    case "sales_order_shipped":
+    case "sales_order_cancelled":
+    case "sales_order_late":
+      return { type };
+    case "service_return_authorized":
+    case "service_return_received":
+    case "service_return_closed":
+    case "skill_expiring":
+    case "time_week_submitted":
+    case "time_week_approved":
+    case "time_week_returned":
+    case "purchase_order_released":
+    case "purchase_order_confirmed":
+    case "purchase_order_received":
+    case "stock_document_posted":
+    case "stock_below_minimum":
+    case "inspection_lot_accepted":
+    case "inspection_lot_rejected":
+    case "sales_invoice_overdue":
+    case "supplier_bill_created":
+    case "supplier_bill_approved":
       return { type };
   }
 }
@@ -230,6 +301,10 @@ export function newAction(
       return { type, offsetDays: 1 };
     case "set_task_status":
       return { type, columnName: "" };
+    case "post_to_chat":
+      return { type, integrationId: "" };
+    case "send_webhook":
+      return { type, webhookId: "" };
   }
 }
 
@@ -241,6 +316,7 @@ export type DraftIssue =
   | "recipients"
   | "assignees"
   | "column"
+  | "destination"
   | "condition"
   | "flow";
 
@@ -277,6 +353,12 @@ export function draftIssues(draft: RuleDraft): DraftIssue[] {
     }
     if (action.type === "set_task_status" && !action.columnName.trim()) {
       issues.add("column");
+    }
+    if (
+      (action.type === "post_to_chat" && !action.integrationId) ||
+      (action.type === "send_webhook" && !action.webhookId)
+    ) {
+      issues.add("destination");
     }
   }
   return [...issues];
@@ -330,6 +412,10 @@ function cleanActions(
           : {}),
         ...(action.message?.trim() ? { message: action.message } : {}),
       };
+    }
+    if (action.type === "post_to_chat" || action.type === "send_webhook") {
+      const { message, ...rest } = action;
+      return message?.trim() ? { ...rest, message } : rest;
     }
     return action;
   });

@@ -5,6 +5,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { canSeeProject } from "../project/visibility";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
@@ -12,29 +13,38 @@ import {
   deleteWorkspaceRule,
   listWorkspaceRuleRuns,
   listWorkspaceRules,
+  restoreWorkspaceRuleVersion,
   retryWorkspaceRuleRun,
   updateWorkspaceRule,
 } from "./controllers";
+import { chatDestinations, webhookDestinations } from "./outbound";
 import {
   automationTemplateListSchema,
   deletedWorkspaceRuleSchema,
+  workspaceRuleDestinationsSchema,
   workspaceRuleListSchema,
   workspaceRuleRunListSchema,
   workspaceRuleRunSchema,
   workspaceRuleSchema,
+  workspaceRuleTestRunSchema,
+  workspaceRuleVersionListSchema,
 } from "./response";
 import {
   createWorkspaceRuleBody,
   switchOnTemplateBody,
+  testWorkspaceRuleBody,
   updateWorkspaceRuleBody,
   workspaceRuleParam,
   workspaceRuleRunParam,
   workspaceRuleRunsQuery,
   workspaceRuleTemplateParam,
+  workspaceRuleVersionParam,
   workspaceRuleWorkspaceParam,
 } from "./schema";
 import "./subscribers";
 import { listAutomationTemplates, switchOnTemplate } from "./templates";
+import { testWorkspaceRule } from "./test-run";
+import { listRuleVersions } from "./versions";
 
 // Workspace automation rules: Settings → Workspace →
 // Automation. Every route needs workspace:manage_settings. Project rules
@@ -47,7 +57,7 @@ const manage = [
 ] as const;
 
 const RULE_DESCRIPTION =
-  "A workspace rule reacts to module records: an NCR raised or closed (Quality), an inspection failed (optionally only with a critical item failed), a maintenance order raised with impact down or set to down, or completed (Maintenance), an item's method activated or a change request released (Items). Quality and inspection triggers can be limited to projects. Its actions (create a task in a project, optionally linked to the record; notify people or workspace roles; set the priority, due date or status of the record's own task) go through the same code as a person's change and act as the system actor Automation. Every run uses the rights of whoever last saved the rule: it is skipped (NO_RULE_OWNER) once they lose workspace:manage_settings and (RECORD_HIDDEN) when they may not see the record; notify reaches only people who may see it. A rule is a list of actions run in order, or a canvas (flow): condition steps that split into yes and no paths (project, title, own task, task priority, weekday), wait steps that pause the run for minutes up to 30 days, and action steps (also assign the record's task). Each run keeps every step's result; a rule that fails 5 times in a row turns itself off and tells whoever last saved it. A trigger of a module that is off never fires. Project rules run first and are not changed; chains across both kinds of rules stop after 3 rules, a rule never re-triggers itself, and a rule runs at most 30 times a minute.";
+  "A workspace rule reacts to module records: an NCR raised or closed (Quality), an inspection failed (optionally only with a critical item failed), a maintenance order raised with impact down or set to down, or completed (Maintenance), an item's method activated or a change request released (Items). Quality and inspection triggers can be limited to projects. Its actions (create a task in a project, optionally linked to the record; notify people or workspace roles; post a line to a connected chat; send the record to a workspace webhook; set the priority, due date or status of the record's own task) go through the same code as a person's change and act as the system actor Automation. Every run uses the rights of whoever last saved the rule: it is skipped (NO_RULE_OWNER) once they lose workspace:manage_settings and (RECORD_HIDDEN) when they may not see the record; notify reaches only people who may see it. A rule is a list of actions run in order, or a canvas (flow): condition steps that split into yes and no paths (project, title, own task, task priority, weekday), wait steps that pause the run for minutes up to 30 days, and action steps (also assign the record's task). Each run keeps every step's result; a rule that fails 5 times in a row turns itself off and tells whoever last saved it. A trigger of a module that is off never fires. Project rules run first and are not changed; chains across both kinds of rules stop after 3 rules, a rule never re-triggers itself, and a rule runs at most 30 times a minute.";
 
 const listRoute = createRoute({
   method: "get",
@@ -231,6 +241,93 @@ const switchOnRoute = createRoute({
   },
 });
 
+const destinationsRoute = createRoute({
+  method: "get",
+  operationId: "listWorkspaceRuleDestinations",
+  path: "/{workspaceId}/destinations",
+  tags: TAGS,
+  summary: "List where rules can post",
+  description:
+    "The chat integrations (of projects you can see) and workspace webhooks a rule's post_to_chat and send_webhook actions can use. URLs, tokens and secrets never leave the server: webhooks show their host only.",
+  middleware: [...manage] as const,
+  request: { params: workspaceRuleWorkspaceParam },
+  responses: {
+    200: jsonResponse("Chats and webhooks", workspaceRuleDestinationsSchema),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+  },
+});
+
+const testRoute = createRoute({
+  method: "post",
+  operationId: "testWorkspaceRule",
+  path: "/{workspaceId}/test",
+  tags: TAGS,
+  summary: "Try a rule on one record",
+  description:
+    "A dry run of a rule, saved or not, on one record you name: whether it would run, which conditions hold, which path it takes and what each action would do, with its texts filled in. Nothing is changed, sent or logged. A record you may not open answers as not found. Waits are shown, and the steps after them as they would run later.",
+  middleware: [...manage] as const,
+  request: {
+    params: workspaceRuleWorkspaceParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: testWorkspaceRuleBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("What the rule would do", workspaceRuleTestRunSchema),
+    400: errorResponse("Invalid rule"),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+  },
+});
+
+const versionsRoute = createRoute({
+  method: "get",
+  operationId: "listWorkspaceRuleVersions",
+  path: "/{workspaceId}/{ruleId}/versions",
+  tags: TAGS,
+  summary: "List a rule's versions",
+  description:
+    "Earlier saves of a rule, newest first, up to 20: each save that changed its name, trigger, actions or canvas, with who saved it and when. Turning a rule on or off is not a version. The first is the rule as it is now.",
+  middleware: [...manage] as const,
+  request: { params: workspaceRuleParam },
+  responses: {
+    200: jsonResponse("The versions", workspaceRuleVersionListSchema),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+    404: errorResponse("Rule not found"),
+  },
+});
+
+const restoreVersionRoute = createRoute({
+  method: "post",
+  operationId: "restoreWorkspaceRuleVersion",
+  path: "/{workspaceId}/{ruleId}/versions/{versionId}/restore",
+  tags: TAGS,
+  summary: "Bring back an earlier version of a rule",
+  description:
+    "Saves the version's name, trigger and actions or canvas as the rule now. It is checked like any save (projects, people, chats and rights as they are today), makes you the person the rule acts for, and becomes the newest version. Whether the rule is on stays as it is.",
+  middleware: [...manage] as const,
+  request: { params: workspaceRuleVersionParam },
+  responses: {
+    200: jsonResponse("The rule after the restore", workspaceRuleSchema),
+    400: errorResponse(
+      "The version names something that is gone or outside the workspace",
+    ),
+    403: errorResponse(
+      "No workspace access, missing workspace:manage_settings, or a Create task action without task:create in its project",
+    ),
+    404: errorResponse("Rule or version not found"),
+    409: errorResponse(
+      "The version uses triggers or actions rules no longer have",
+    ),
+  },
+});
+
 const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listRoute, async (c) =>
     c.json(await listWorkspaceRules(c.req.valid("param").workspaceId), 200),
@@ -256,6 +353,33 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         runId,
         userId: c.get("userId"),
       }),
+      200,
+    );
+  })
+  .openapi(testRoute, async (c) => {
+    const body = c.req.valid("json");
+    return c.json(
+      await testWorkspaceRule({
+        workspaceId: c.req.valid("param").workspaceId,
+        userId: c.get("userId"),
+        name: body.name ?? "",
+        trigger: body.trigger,
+        actions: body.actions ?? [],
+        flow: body.flow ?? null,
+        record: body.record,
+      }),
+      200,
+    );
+  })
+  .openapi(destinationsRoute, async (c) => {
+    const { workspaceId } = c.req.valid("param");
+    const userId = c.get("userId");
+    const chats = [];
+    for (const chat of await chatDestinations(workspaceId)) {
+      if (await canSeeProject(userId, chat.projectId)) chats.push(chat);
+    }
+    return c.json(
+      { chats, webhooks: await webhookDestinations(workspaceId) },
       200,
     );
   })
@@ -297,6 +421,23 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         ruleId,
         userId: c.get("userId"),
         patch: c.req.valid("json"),
+        key: c.get("apiKey") ?? null,
+      }),
+      200,
+    );
+  })
+  .openapi(versionsRoute, async (c) => {
+    const { workspaceId, ruleId } = c.req.valid("param");
+    return c.json(await listRuleVersions(workspaceId, ruleId), 200);
+  })
+  .openapi(restoreVersionRoute, async (c) => {
+    const { workspaceId, ruleId, versionId } = c.req.valid("param");
+    return c.json(
+      await restoreWorkspaceRuleVersion({
+        workspaceId,
+        ruleId,
+        versionId,
+        userId: c.get("userId"),
         key: c.get("apiKey") ?? null,
       }),
       200,

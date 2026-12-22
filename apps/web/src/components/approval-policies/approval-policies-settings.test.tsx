@@ -55,6 +55,7 @@ const policy: ApprovalPolicy = {
   removedApproverCount: 1,
   approverRoles: ["admin"],
   approverDepartments: [{ id: "d1", name: "P Welding" }],
+  approverGroups: [{ id: "g1", name: "Quality leads" }],
   requiredCount: 1,
   ordered: false,
   active: true,
@@ -130,6 +131,7 @@ describe("ApprovalPoliciesSettings", () => {
     expect(within(list).getByText("Ada Lane")).toBeTruthy();
     expect(within(list).getByText("team:roles.admin")).toBeTruthy();
     expect(within(list).getByText("P Welding")).toBeTruthy();
+    expect(within(list).getByText("Quality leads")).toBeTruthy();
     expect(
       within(list).getByText(
         /approvalPolicies:row.everyRecord · approvalPolicies:row.count/,

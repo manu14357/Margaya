@@ -4,6 +4,7 @@ import {
   Pencil,
   PowerOff,
   Trash2,
+  UsersRound,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -345,6 +346,17 @@ function PolicyRow({
             <li key={department.id}>
               <Badge variant="outline" size="sm">
                 {department.name}
+              </Badge>
+            </li>
+          ))}
+          {policy.approverGroups.map((group) => (
+            <li key={group.id}>
+              <Badge variant="outline" size="sm">
+                <UsersRound aria-hidden className="size-3" />
+                <span className="sr-only">
+                  {t("approvalPolicies:row.group")}
+                </span>
+                {group.name}
               </Badge>
             </li>
           ))}

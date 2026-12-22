@@ -1,5 +1,5 @@
 import { statement } from "@margaya/permissions";
-import { Check, Search, ShieldQuestion, X } from "lucide-react";
+import { Check, KeyRound, Search, ShieldQuestion, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWhoCan } from "@/hooks/queries/role-report/use-who-can";
 import { cn } from "@/lib/cn";
+import { formatRelativeTime } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 
 type Option = { value: string; label: string; resource: string };
@@ -163,7 +164,7 @@ function WhoCanResult({
   permission: string;
   title: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const roleLabel = useRoleLabel();
   const report = useWhoCan(workspaceId, permission);
   const data = report.data?.permission === permission ? report.data : undefined;
@@ -291,6 +292,59 @@ function WhoCanResult({
             ))}
           </ul>
         </SettingsGroup>
+      )}
+      {(data.apiKeys?.length ?? 0) > 0 && (
+        <div className="space-y-2">
+          <p className="font-medium text-muted-foreground text-xs">
+            {t("settings:whoCan.apiKeys", { count: data.apiKeys.length })}
+          </p>
+          <SettingsGroup>
+            <ul aria-label={t("settings:whoCan.apiKeysLabel", { title })}>
+              {data.apiKeys.map((key) => {
+                const owner = data.members.find(
+                  (member) => member.id === key.ownerId,
+                );
+                return (
+                  <li
+                    key={key.id}
+                    className="flex items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
+                  >
+                    <KeyRound
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-sm">
+                        {key.name || t("settings:whoCan.unnamedKey")}
+                      </p>
+                      <p className="break-words text-muted-foreground text-xs">
+                        {[
+                          t("settings:whoCan.keyOwner", {
+                            name: owner?.name ?? "",
+                          }),
+                          t(`settings:whoCan.keyAccess.${key.access}`),
+                          key.projectsOnly
+                            ? t("settings:whoCan.keyProjectsOnly")
+                            : null,
+                          key.lastUsedAt
+                            ? t("settings:whoCan.keyUsed", {
+                                time: formatRelativeTime(
+                                  key.lastUsedAt,
+                                  i18n?.resolvedLanguage,
+                                ),
+                              })
+                            : t("settings:whoCan.keyNeverUsed"),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </SettingsGroup>
+        </div>
       )}
       <p className="text-muted-foreground text-xs">
         {t("settings:whoCan.note")}

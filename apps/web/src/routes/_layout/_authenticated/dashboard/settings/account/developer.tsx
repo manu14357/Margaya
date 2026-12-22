@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiKeyCreatedModal } from "@/components/settings/api-key-created-modal";
 import { ApiKeyTable } from "@/components/settings/api-key-table";
+import { ConnectAgentSection } from "@/components/settings/connect-agent-section";
 import { CreateApiKeyDialog } from "@/components/settings/create-api-key-dialog";
 import { SettingsPage } from "@/components/settings-layout";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,8 @@ function RouteComponent() {
       }
     >
       <ApiKeyTable apiKeys={apiKeys} isLoading={isLoading} />
+
+      <ConnectAgentSection />
 
       <CreateApiKeyDialog
         open={createDialogOpen}

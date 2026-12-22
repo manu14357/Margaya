@@ -157,10 +157,11 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks`
 - Engineering change requests (read only): `get_change_request`, `get_change_request_diff`, `get_change_request_impact` (needs the Items app on)
 - Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs)
+- Engineering import: `import_engineering_data` (items and BOM lines by another system's keys; sending the same data again changes nothing; needs the Items app on)
 - Stock levels (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations` (needs the Inventory app on; never returns costs)
 - Stock documents (read only): `list_stock_documents`, `get_stock_document` (receipts, shipments, transfers and adjustments; needs the Inventory app on; never returns costs)
 - Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices, and no tool releases or sends an order)
-- Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; never returns costs)
+- Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; names the customer record and whether the due date is hard or soft; never returns costs)
 - Batches and serial numbers (read only): `search_lots`, `get_lot`, `trace_lot` (what a lot was made from and who got it; needs the Lots app on)
 - Customers (read only): `search_customers`, `get_customer` (needs the Sales or Service app on; never returns prices or tax details)
 - Sales orders (read only): `search_sales_orders`, `get_sales_order` (needs the Sales app on; never returns prices)

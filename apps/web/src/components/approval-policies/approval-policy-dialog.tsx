@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { GroupChecklist } from "@/components/workspace-group/group-checklist";
 import type {
   ApprovalPolicy,
   ApprovalRecordType,
@@ -46,6 +47,7 @@ import { RECORD_TYPE_LABELS } from "./record-types";
 const MAX_PEOPLE = 20;
 const MAX_ROLES = 10;
 const MAX_DEPARTMENTS = 10;
+const MAX_GROUPS = 10;
 const EVERYONE = "all";
 // With roles the number of holders is only known when a record asks, so
 // any count up to this is allowed; the request caps it to who is asked.
@@ -99,6 +101,9 @@ export function ApprovalPolicyDialog({
   const [departments, setDepartments] = useState<string[]>(
     policy?.approverDepartments.map((department) => department.id) ?? [],
   );
+  const [groupIds, setGroupIds] = useState<string[]>(
+    policy?.approverGroups.map((group) => group.id) ?? [],
+  );
   const [count, setCount] = useState(
     policy?.requiredCount ? String(policy.requiredCount) : EVERYONE,
   );
@@ -143,7 +148,7 @@ export function ApprovalPolicyDialog({
     [customRoles],
   );
 
-  const groups = roles.length + departments.length;
+  const groups = roles.length + departments.length + groupIds.length;
   const maxCount =
     groups > 0 ? MAX_COUNT_WITH_ROLES : Math.max(userIds.length - 1, 0);
   const countChoices = Array.from(
@@ -187,6 +192,7 @@ export function ApprovalPolicyDialog({
       approverUserIds: userIds,
       approverRoles: roles,
       approverDepartmentIds: departments,
+      approverGroupIds: groupIds,
       requiredCount,
       ordered: ordered && userIds.length > 1,
       active,
@@ -410,6 +416,16 @@ export function ApprovalPolicyDialog({
               chosen={policy?.approverDepartments ?? []}
               max={MAX_DEPARTMENTS}
               onChange={setDepartments}
+            />
+
+            <GroupChecklist
+              workspaceId={workspaceId}
+              value={groupIds}
+              chosen={policy?.approverGroups ?? []}
+              max={MAX_GROUPS}
+              legend={t("approvalPolicies:form.groups")}
+              hint={t("approvalPolicies:form.groupsHint")}
+              onChange={setGroupIds}
             />
 
             {(userIds.length > 1 || groups > 0) && (

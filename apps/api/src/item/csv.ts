@@ -1,3 +1,4 @@
+import { UNIT_CODE_MAX_LENGTH } from "@margaya/apps";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import db from "../database";
@@ -21,12 +22,19 @@ import {
   type ImportColumn,
   type ImportValues,
   type RecordImportDefinition,
+  type RecordImportReport,
   runRecordImport,
   thrownProblem,
 } from "../record-import";
+import {
+  type MissingLookup,
+  type MissingLookups,
+  missingLookups,
+} from "../record-import/missing";
 import type { CellValue } from "../task-export/encoders/cell";
-import { ensureStandardUnits } from "../unit/service";
+import { createUnit, ensureStandardUnits } from "../unit/service";
 import { isWorkspaceAppEnabled } from "../workspace-app/gate";
+import { createCategory } from "./categories";
 import {
   announceMethods,
   assertChangesNotFrozen,
@@ -201,8 +209,19 @@ export function externalRefIndex(items: readonly Existing[]) {
   );
 }
 
+/** A unit or category the import makes first, until it has its id. */
+const NEW_LOOKUP = "new:";
+
+/** A code a new unit may have: short, without spaces. */
+const isNewUnitCode = (raw: string) =>
+  /^\S+$/.test(raw.trim()) && raw.trim().length <= UNIT_CODE_MAX_LENGTH;
+
 function definition(
   userId: string,
+  missing: MissingLookups = missingLookups({
+    createMissing: false,
+    allowed: {},
+  }),
 ): RecordImportDefinition<Column, Row, Context> {
   return {
     columns: COLUMNS,
@@ -373,8 +392,14 @@ function definition(
       }
       if (present.has("unit") && cells.unit) {
         const unitId = context.units.get(cells.unit.trim().toLowerCase());
-        if (!unitId) fail("unit", "not_found", { value: cells.unit });
-        else values.unitId = unitId;
+        if (unitId) values.unitId = unitId;
+        else if (!isNewUnitCode(cells.unit)) {
+          fail("unit", "not_found", { value: cells.unit });
+        } else {
+          const problem = missing.note("unit", cells.unit, "unit");
+          if (problem) problems.push(problem);
+          else values.unitId = NEW_LOOKUP + missing.key("unit", cells.unit);
+        }
       }
       if (present.has("supply") && cells.supply) {
         const supply = SUPPLY_ALIASES[token(cells.supply)];
@@ -402,9 +427,19 @@ function definition(
           const categoryId = context.categories.get(
             cells.category.trim().toLowerCase(),
           );
-          if (!categoryId) {
-            fail("category", "not_found", { value: cells.category });
-          } else values.categoryId = categoryId;
+          if (categoryId) values.categoryId = categoryId;
+          else {
+            const problem = missing.note(
+              "category",
+              cells.category,
+              "category",
+            );
+            if (problem) problems.push(problem);
+            else {
+              values.categoryId =
+                NEW_LOOKUP + missing.key("category", cells.category);
+            }
+          }
         }
       }
       if (present.has("active") && cells.active) {
@@ -504,6 +539,19 @@ function definition(
       let created = 0;
       let updated = 0;
       const methodIds: string[] = [];
+      // Made through their own settings functions, before the items: a
+      // failed write after this keeps them, as if typed in by hand.
+      const made = await createMissingLookups(context, missing);
+      const madeId = (id: string) => made.get(id.slice(NEW_LOOKUP.length));
+      for (const { value } of rows) {
+        const { unitId, categoryId } = value.values;
+        if (unitId?.startsWith(NEW_LOOKUP)) {
+          value.values.unitId = madeId(unitId);
+        }
+        if (categoryId?.startsWith(NEW_LOOKUP)) {
+          value.values.categoryId = madeId(categoryId) ?? null;
+        }
+      }
       await db.transaction(async (tx) => {
         // Every lock an update takes, in its order and before any item row:
         // owning change requests, then the BOM structure.
@@ -568,13 +616,48 @@ function definition(
   };
 }
 
-export function importItems(input: {
+/** Makes the units and categories the file names that are missing. */
+async function createMissingLookups(context: Context, missing: MissingLookups) {
+  const made = new Map<string, string>();
+  for (const code of missing.toCreate("unit")) {
+    const unit = await createUnit({
+      workspaceId: context.workspaceId,
+      userId: context.userId,
+      code: code.trim(),
+      name: code,
+      dimension: "count",
+    });
+    made.set(missing.key("unit", code), unit.id);
+  }
+  for (const name of missing.toCreate("category")) {
+    const category = await createCategory({
+      workspaceId: context.workspaceId,
+      userId: context.userId,
+      fields: { name },
+    });
+    made.set(missing.key("category", name), category.id);
+  }
+  return made;
+}
+
+export async function importItems(input: {
   workspaceId: string;
   userId: string;
   csv: string;
   dryRun?: boolean;
-}) {
-  return runRecordImport(definition(input.userId), input);
+  /** Make the units and categories the file names that don't exist yet. */
+  createMissing?: boolean;
+  allowed?: { unit: boolean; category: boolean };
+}): Promise<RecordImportReport & { missing: MissingLookup[] }> {
+  const missing = missingLookups({
+    createMissing: input.createMissing ?? false,
+    allowed: input.allowed ?? {},
+  });
+  const report = await runRecordImport(
+    definition(input.userId, missing),
+    input,
+  );
+  return { ...report, missing: missing.list() };
 }
 
 // --- export -----------------------------------------------------------------

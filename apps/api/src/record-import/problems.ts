@@ -171,6 +171,15 @@ export const IMPORT_REASONS = {
   method_refused: "{{reason}}",
   warning_on_page:
     "{{reason}} Add this line on the item's page to accept the warning",
+
+  // Open orders
+  order_rows_disagree:
+    "Order {{order}} has something else here in its first row; the rows of one order must agree",
+  order_refused: "Order {{order}}: {{reason}}",
+  name_ambiguous: 'More than one is called "{{value}}"; use the number',
+  price_hidden: "Your role can't see prices, so it can't set them",
+  project_needed:
+    "Choose a project for new work orders in the Production settings first",
 } as const;
 
 export type ImportCode = keyof typeof IMPORT_REASONS;

@@ -11,8 +11,14 @@ import {
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { planStep } from "./plan";
 import { implementationHubSchema } from "./response";
-import { checkStepBody, hubStepParam, hubWorkspaceParam } from "./schema";
+import {
+  checkStepBody,
+  hubStepParam,
+  hubWorkspaceParam,
+  planStepBody,
+} from "./schema";
 import { checkStep, implementationHub } from "./service";
 import "./subscribers";
 
@@ -73,9 +79,72 @@ const checkRoute = createRoute({
   },
 });
 
+const planRoute = createRoute({
+  method: "put",
+  operationId: "planImplementationStep",
+  path: "/{workspaceId}/implementation/plan",
+  tags: TAGS,
+  summary: "Set who looks after a set-up step, and by when",
+  description:
+    "Gives any step of the hub, module steps included, an owner (a member of the workspace, not a guest) and a day it should be done by; null clears either, and clearing both removes the plan. Planning never ticks a step. Needs workspace:manage_settings.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ workspace: ["manage_settings"] }),
+  ] as const,
+  request: {
+    params: hubWorkspaceParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: planStepBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse(
+      "The checklist after the change",
+      implementationHubSchema,
+    ),
+    400: errorResponse(
+      "Not a step of this workspace's hub, an owner who isn't a member, or an invalid date",
+    ),
+    403: errorResponse(
+      "No workspace access, or missing workspace:manage_settings",
+    ),
+  },
+});
+
 const implementation = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(hubRoute, async (c) => {
     const { workspaceId } = c.req.valid("param");
+    return c.json(
+      await implementationHub(workspaceId, async (appKey) => {
+        const read = getAppDefinition(appKey).readPermission;
+        return read
+          ? hasWorkspacePermission(c, { [read.resource]: [read.action] })
+          : true;
+      }),
+      200,
+    );
+  })
+  .openapi(planRoute, async (c) => {
+    const { workspaceId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    // Every section of the workspace counts, read or not: an admin plans
+    // the whole roll-out.
+    const whole = await implementationHub(workspaceId, async () => true);
+    const isStep = whole.sections.some(
+      (section) =>
+        section.key === body.sectionKey &&
+        section.steps.some((step) => step.key === body.stepKey),
+    );
+    await planStep({
+      workspaceId,
+      userId: c.get("userId"),
+      sectionKey: body.sectionKey,
+      stepKey: body.stepKey,
+      ownerId: body.ownerId,
+      dueOn: body.dueOn,
+      isStep,
+    });
     return c.json(
       await implementationHub(workspaceId, async (appKey) => {
         const read = getAppDefinition(appKey).readPermission;

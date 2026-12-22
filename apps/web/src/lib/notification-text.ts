@@ -80,7 +80,11 @@ const TITLE_KEYS: Record<string, string> = {
   task_approval_requested: "notifications:events.task_approval_requested.title",
   gauge_due: "notifications:events.gauge_due.title",
   gauge_failed: "notifications:events.gauge_failed.title",
+  maintenance_order_created:
+    "notifications:events.maintenance_order_created.title",
+  work_order_completed: "notifications:events.work_order_completed.title",
   tool_overdue: "notifications:events.tool_overdue.title",
+  tool_life_due: "notifications:events.tool_life_due.title",
   document_to_read: "notifications:events.document_to_read.title",
   risk_review_due: "notifications:events.risk_review_due.title",
   scar_answered: "notifications:events.scar_answered.title",
@@ -166,6 +170,9 @@ const CONTENT_KEYS: Record<string, string> = {
   task_overdue: "notifications:events.task_overdue.content",
   gauge_due: "notifications:events.gauge_due.content",
   gauge_failed: "notifications:events.gauge_failed.content",
+  maintenance_order_created:
+    "notifications:events.maintenance_order_created.content",
+  work_order_completed: "notifications:events.work_order_completed.content",
   tool_overdue: "notifications:events.tool_overdue.content",
   document_to_read: "notifications:events.document_to_read.content",
   risk_review_due: "notifications:events.risk_review_due.content",
@@ -191,7 +198,11 @@ const CONTENT_KEYS: Record<string, string> = {
 const VERB_KEYS: Record<string, string> = {
   gauge_due: "notifications:inbox.verbs.gauge_due",
   gauge_failed: "notifications:inbox.verbs.gauge_failed",
+  maintenance_order_created:
+    "notifications:inbox.verbs.maintenance_order_created",
+  work_order_completed: "notifications:inbox.verbs.work_order_completed",
   tool_overdue: "notifications:inbox.verbs.tool_overdue",
+  tool_life_due: "notifications:inbox.verbs.tool_life_due",
   document_to_read: "notifications:inbox.verbs.document_to_read",
   risk_review_due: "notifications:inbox.verbs.risk_review_due",
   scar_answered: "notifications:inbox.verbs.scar_answered",
@@ -376,6 +387,16 @@ export function getNotificationContent(
   const contentKey = CONTENT_KEYS[notification.type];
   if (contentKey) return t(contentKey, options);
   switch (notification.type) {
+    case "tool_life_due": {
+      const used = Number(eventData.used);
+      const limit = Number(eventData.limit);
+      return used >= limit
+        ? t("notifications:events.tool_life_due.spent", options)
+        : t("notifications:events.tool_life_due.content", {
+            ...options,
+            left: limit - used,
+          });
+    }
     case "sales_quote_answered":
       return quoteAnswerContent(eventData, options, t);
     case "service_job_assigned":
@@ -625,11 +646,15 @@ export function getTrainingNotificationTarget(
   return assignmentId ? { assignmentId } : null;
 }
 
-/** A "tool not back yet" notice opens the tool. */
+/** A "tool not back yet" or "tool life due" notice opens the tool. */
 export function getToolNotificationTarget(
   notification: NotificationTextSource,
 ): { toolId: string } | null {
-  if (notification.type !== "tool_overdue") return null;
+  if (
+    notification.type !== "tool_overdue" &&
+    notification.type !== "tool_life_due"
+  )
+    return null;
   const toolId = stringField(
     getEventDataRecord(notification.eventData),
     "toolId",
@@ -733,6 +758,18 @@ export function getServiceJobTarget(
   return jobId ? { jobId } : null;
 }
 
+/** A new maintenance order, told to a group, opens the order. */
+export function getMaintenanceOrderTarget(
+  notification: NotificationTextSource,
+): { orderId: string } | null {
+  if (notification.type !== "maintenance_order_created") return null;
+  const orderId = stringField(
+    getEventDataRecord(notification.eventData),
+    "maintenanceOrderId",
+  );
+  return orderId ? { orderId } : null;
+}
+
 /** Work given to a person opens its operation on the floor. */
 export function getOperationTarget(
   notification: NotificationTextSource,
@@ -760,7 +797,8 @@ export function getPlannedOrdersTarget(
 ): { orderId: string | null } | null {
   if (
     notification.type !== "work_orders_late" &&
-    notification.type !== "work_orders_back_on_time"
+    notification.type !== "work_orders_back_on_time" &&
+    notification.type !== "work_order_completed"
   )
     return null;
   const data = getEventDataRecord(notification.eventData);

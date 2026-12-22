@@ -116,7 +116,10 @@ function sample(schema: JsonSchema, key = ""): unknown {
 }
 
 // Tools whose arguments depend on each other; the rest take the sample.
-const ARGS: Record<string, (args: Record<string, unknown>) => unknown> = {};
+const ARGS: Record<string, (args: Record<string, unknown>) => unknown> = {
+  // A filter is a lower-case name, so it takes no hostile text.
+  find_records: (args) => ({ ...args, filter: "open" }),
+};
 
 function argsFor(tool: Tool): unknown {
   const generated = sample(
@@ -300,12 +303,14 @@ describe("the MCP tool files", () => {
       "../task-query/schema",
       "./annotations",
       "./customer-tools",
+      "./engineering-import-tools",
       "./lot-tools",
       "./machine-tools",
       "./output",
       "./people-skill-tools",
       "./planning-tools",
       "./purchasing-tools",
+      "./record-tools",
       "./sales-order-tools",
       "./sales-quote-tools",
       "./service-job-tools",
@@ -318,6 +323,7 @@ describe("the MCP tool files", () => {
     ]);
     expect(imports(source("customer-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("lot-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("engineering-import-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("machine-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("planning-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("people-skill-tools.ts"))).toEqual(["zod"]);

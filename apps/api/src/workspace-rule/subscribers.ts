@@ -331,6 +331,79 @@ for (const [event, type] of [
   });
 }
 
+// Purchase orders: released and fully received come as status changes,
+// confirmed has its own event. Ids, the number and statuses only.
+subscribeToEvent<Data>("purchase_order.status_changed", async (data) => {
+  const type =
+    data.to === "released"
+      ? "purchase_order_released"
+      : data.to === "received"
+        ? "purchase_order_received"
+        : null;
+  if (!type) return;
+  queue(hit(data, { type, recordType: "purchase_order" }, "purchaseOrderId"));
+});
+
+subscribeToEvent<Data>("purchase_order.confirmed", async (data) => {
+  queue(
+    hit(
+      data,
+      { type: "purchase_order_confirmed", recordType: "purchase_order" },
+      "purchaseOrderId",
+    ),
+  );
+});
+
+subscribeToEvent<Data>("inventory.document_posted", async (data) => {
+  queue(
+    hit(
+      data,
+      { type: "stock_document_posted", recordType: "inventory_document" },
+      "documentId",
+    ),
+  );
+});
+
+// Once per drop below the minimum; the record is the item, never a quantity.
+subscribeToEvent<Data>("inventory.below_minimum", async (data) => {
+  queue(
+    hit(data, { type: "stock_below_minimum", recordType: "item" }, "itemId", {
+      // The reorder task belongs to the stock check, not to the item.
+      taskId: null,
+    }),
+  );
+});
+
+subscribeToEvent<Data>("quality.inspection_lot_decided", async (data) => {
+  const type =
+    data.result === "accepted"
+      ? "inspection_lot_accepted"
+      : data.result === "rejected"
+        ? "inspection_lot_rejected"
+        : null;
+  if (!type) return;
+  queue(hit(data, { type, recordType: "inspection_lot" }, "lotId"));
+});
+
+subscribeToEvent<Data>("sales_invoice.overdue", async (data) => {
+  queue(
+    hit(
+      data,
+      { type: "sales_invoice_overdue", recordType: "sales_invoice" },
+      "salesInvoiceId",
+    ),
+  );
+});
+
+for (const [event, type] of [
+  ["supplier_bill.created", "supplier_bill_created"],
+  ["supplier_bill.approved", "supplier_bill_approved"],
+] as const) {
+  subscribeToEvent<Data>(event, async (data) => {
+    queue(hit(data, { type, recordType: "supplier_bill" }, "billId"));
+  });
+}
+
 // The Automation screens stay live. Rule changes, runs and a rule
 // turning itself off tell the people who may manage rules; the hint names
 // the rule only, never a record or a step's result.

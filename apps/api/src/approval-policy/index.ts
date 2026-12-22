@@ -59,7 +59,7 @@ const createPolicyRoute = createRoute({
   tags: TAGS,
   summary: "Create an approval policy",
   description:
-    "Records of the type (at or above minAmount, when set) then need approval by the named members and every member holding one of the roles. With several policies for a type, a record uses the one with the highest amount at or below its total. Needs workspace:manage_settings.",
+    "Records of the type (at or above minAmount, when set) then need approval by the named members, every member holding one of the roles, the people of the departments and the people in the groups (any one of a group may approve; the requester never approves their own record). With several policies for a type, a record uses the one with the highest amount at or below its total. Needs workspace:manage_settings.",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ workspace: ["manage_settings"] }),

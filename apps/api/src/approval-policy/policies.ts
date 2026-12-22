@@ -11,6 +11,7 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { enabledWorkspaceApps } from "../workspace-app/gate";
+import { groupsIn } from "../workspace-group/service";
 import { approvalRecordTypes, getApprovalRecordType } from "./service";
 
 // Authoring approval policies (workspace:manage_settings). Changes publish
@@ -20,7 +21,9 @@ type PolicyRow = typeof approvalPolicyTable.$inferSelect;
 
 export const POLICY_NOT_FOUND = "Approval policy not found";
 export const UNKNOWN_RECORD_TYPE = "This record type has no approvals";
-export const NO_APPROVERS = "Name at least one approver, role or department";
+export const NO_APPROVERS =
+  "Name at least one approver, role, department or group";
+export const UNKNOWN_GROUP = "Group not found in this workspace";
 export const UNKNOWN_DEPARTMENT = "Department not found in this workspace";
 export const NOT_MEMBERS =
   "Each approver must be a person in this workspace (AI agents never approve)";
@@ -92,6 +95,14 @@ async function assertDepartments(workspaceId: string, ids: string[]) {
   }
 }
 
+async function assertGroups(workspaceId: string, ids: string[]) {
+  if (ids.length === 0) return;
+  const found = await groupsIn(db, workspaceId, ids);
+  if (found.length !== new Set(ids).size) {
+    throw new HTTPException(400, { message: UNKNOWN_GROUP });
+  }
+}
+
 type PolicyFields = {
   recordType: string;
   minAmount: string | null;
@@ -99,6 +110,7 @@ type PolicyFields = {
   approverUserIds: string[];
   approverRoles: string[];
   approverDepartmentIds: string[];
+  approverGroupIds: string[];
   requiredCount: number | null;
 };
 
@@ -110,10 +122,16 @@ type PolicyFields = {
 export async function assertPolicy(
   workspaceId: string,
   policy: PolicyFields,
-  verify: { users: string[]; roles: string[]; departments: string[] } = {
+  verify: {
+    users: string[];
+    roles: string[];
+    departments: string[];
+    groups: string[];
+  } = {
     users: policy.approverUserIds,
     roles: policy.approverRoles,
     departments: policy.approverDepartmentIds,
+    groups: policy.approverGroupIds,
   },
 ) {
   const type = getApprovalRecordType(policy.recordType);
@@ -125,7 +143,9 @@ export async function assertPolicy(
     throw new HTTPException(400, { message: CURRENCY_WITHOUT_AMOUNT });
   }
   const groups =
-    policy.approverRoles.length + policy.approverDepartmentIds.length;
+    policy.approverRoles.length +
+    policy.approverDepartmentIds.length +
+    policy.approverGroupIds.length;
   if (policy.approverUserIds.length + groups === 0) {
     throw new HTTPException(400, { message: NO_APPROVERS });
   }
@@ -140,6 +160,7 @@ export async function assertPolicy(
     assertMembers(workspaceId, verify.users),
     assertRoles(workspaceId, verify.roles),
     assertDepartments(workspaceId, verify.departments),
+    assertGroups(workspaceId, verify.groups),
   ]);
 }
 
@@ -180,6 +201,11 @@ async function shapePolicies(workspaceId: string, rows: PolicyRow[]) {
           ),
         )
     : [];
+  const groups = await groupsIn(
+    db,
+    workspaceId,
+    unique(rows.flatMap((row) => row.approverGroupIds)),
+  );
   return rows.map((row) => {
     const approverUsers = row.approverUserIds.flatMap((id) => {
       const member = byId.get(id);
@@ -196,6 +222,10 @@ async function shapePolicies(workspaceId: string, rows: PolicyRow[]) {
       approverRoles: row.approverRoles,
       approverDepartments: departments.filter(({ id }) =>
         row.approverDepartmentIds.includes(id),
+      ),
+      // A group deleted since drops out (deleting one in use is refused).
+      approverGroups: groups.filter(({ id }) =>
+        row.approverGroupIds.includes(id),
       ),
       requiredCount: row.requiredCount,
       ordered: row.ordered,
@@ -261,6 +291,7 @@ export async function createPolicy(input: {
   approverUserIds: string[];
   approverRoles: string[];
   approverDepartmentIds: string[];
+  approverGroupIds: string[];
   requiredCount: number | null;
   ordered: boolean;
   active: boolean;
@@ -270,6 +301,7 @@ export async function createPolicy(input: {
     approverUserIds: unique(input.approverUserIds),
     approverRoles: unique(input.approverRoles),
     approverDepartmentIds: unique(input.approverDepartmentIds),
+    approverGroupIds: unique(input.approverGroupIds),
   };
   await assertPolicy(input.workspaceId, values);
   const [row] = await db
@@ -283,6 +315,7 @@ export async function createPolicy(input: {
       approverUserIds: values.approverUserIds,
       approverRoles: values.approverRoles,
       approverDepartmentIds: values.approverDepartmentIds,
+      approverGroupIds: values.approverGroupIds,
       requiredCount: values.requiredCount,
       ordered: values.ordered,
       active: values.active,
@@ -312,6 +345,7 @@ export async function updatePolicy(input: {
     approverUserIds: string[];
     approverRoles: string[];
     approverDepartmentIds: string[];
+    approverGroupIds: string[];
     requiredCount: number | null;
     ordered: boolean;
     active: boolean;
@@ -329,12 +363,16 @@ export async function updatePolicy(input: {
     ...(input.patch.approverDepartmentIds
       ? { approverDepartmentIds: unique(input.patch.approverDepartmentIds) }
       : {}),
+    ...(input.patch.approverGroupIds
+      ? { approverGroupIds: unique(input.patch.approverGroupIds) }
+      : {}),
   };
   const next = { ...current, ...patch };
   await assertPolicy(input.workspaceId, next, {
     users: patch.approverUserIds ?? [],
     roles: patch.approverRoles ?? [],
     departments: patch.approverDepartmentIds ?? [],
+    groups: patch.approverGroupIds ?? [],
   });
   const changed = Object.keys(patch).filter(
     (key) =>

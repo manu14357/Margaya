@@ -4,6 +4,7 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  nullableResponseTimestamp,
   z,
 } from "../openapi";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
@@ -49,6 +50,26 @@ const whoCanSchema = z
         }),
       }),
     ),
+    apiKeys: z
+      .array(
+        z.object({
+          id: z.string(),
+          name: z.string().nullable(),
+          ownerId: z.string().openapi({
+            description: "The member the key acts for (one of members).",
+          }),
+          access: z.enum(["full", "read", "custom"]),
+          projectsOnly: z.boolean().openapi({
+            description: "The key is limited to chosen projects.",
+          }),
+          lastUsedAt: nullableResponseTimestamp,
+          expiresAt: nullableResponseTimestamp,
+        }),
+      )
+      .openapi({
+        description:
+          "Working API keys of those members whose own scope allows the permission too. A key never does more than its owner. Never the key itself or how it starts.",
+      }),
   })
   .openapi("WhoCanReport");
 
@@ -59,7 +80,7 @@ const whoCanRoute = createRoute({
   tags: ["Workspaces"],
   summary: "Who can do something",
   description:
-    "The members whose workspace role grants one permission, and every role with whether it grants it. Uses the same rules as request checks: the workspace's stored role first, else the built-in role. Project roles can narrow it further inside restricted projects, and instance admins are not listed. Needs ac:update (owners and admins).",
+    "The members whose workspace role grants one permission, every role with whether it grants it, and the working API keys of those members whose scope allows it too. Uses the same rules as request checks: the workspace's stored role first, else the built-in role. Project roles can narrow it further inside restricted projects, and instance admins are not listed. Needs ac:update (owners and admins).",
   middleware: [
     workspaceAccess.fromParam(),
     requireWorkspacePermission({ ac: ["update"] }),

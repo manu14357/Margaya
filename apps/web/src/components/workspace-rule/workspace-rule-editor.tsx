@@ -36,6 +36,10 @@ export type WorkspaceRuleOptions = {
   projects: Option[];
   people: Option[];
   workspaceRoles: string[];
+  /** Chat integrations of projects you can see. */
+  chats: Option[];
+  /** Workspace webhooks. */
+  webhooks: Option[];
 };
 
 export const PRIORITIES = [
@@ -192,6 +196,62 @@ export function ActionFields({
           </p>
         </div>
       );
+    case "post_to_chat":
+    case "send_webhook": {
+      const chat = action.type === "post_to_chat";
+      const choices = chat ? options.chats : options.webhooks;
+      return (
+        <div className="space-y-2">
+          {choices.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {chat
+                ? t("workspaceRules:editor.noChats")
+                : t("workspaceRules:editor.noWebhooks")}
+            </p>
+          ) : (
+            <SinglePicker
+              value={chat ? action.integrationId : action.webhookId}
+              options={choices}
+              label={
+                chat
+                  ? t("workspaceRules:editor.chat")
+                  : t("workspaceRules:editor.webhook")
+              }
+              placeholder={
+                chat
+                  ? t("workspaceRules:editor.chooseChat")
+                  : t("workspaceRules:editor.chooseWebhook")
+              }
+              disabled={disabled}
+              className="h-8 w-full text-sm sm:w-80"
+              onChange={(id) =>
+                onChange(
+                  action.type === "post_to_chat"
+                    ? { ...action, integrationId: id }
+                    : { ...action, webhookId: id },
+                )
+              }
+            />
+          )}
+          <Textarea
+            value={action.message ?? ""}
+            maxLength={500}
+            rows={2}
+            disabled={disabled}
+            aria-label={t("workspaceRules:editor.message")}
+            placeholder={t("workspaceRules:editor.outboundPlaceholder")}
+            onChange={(event) =>
+              onChange({ ...action, message: event.target.value })
+            }
+          />
+          <p className="text-muted-foreground text-xs">
+            {chat
+              ? t("workspaceRules:editor.chatHint")
+              : t("workspaceRules:editor.webhookHint")}
+          </p>
+        </div>
+      );
+    }
     case "assign_task":
       return (
         <MultiPicker

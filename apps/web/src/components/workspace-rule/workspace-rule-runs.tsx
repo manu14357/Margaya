@@ -81,7 +81,7 @@ const STEP_STATUS_KEYS = {
   waiting: "workspaceRules:history.steps.waiting",
 } as const;
 
-const ERROR_KEYS: Record<string, string> = {
+export const ERROR_KEYS: Record<string, string> = {
   NO_RULE_OWNER: "workspaceRules:errors.NO_RULE_OWNER",
   RECORD_HIDDEN: "workspaceRules:errors.RECORD_HIDDEN",
   LOOP_DEPTH: "workspaceRules:errors.LOOP_DEPTH",
@@ -100,10 +100,16 @@ const ERROR_KEYS: Record<string, string> = {
   FLOW_CHANGED: "workspaceRules:errors.FLOW_CHANGED",
   APP_OFF: "workspaceRules:errors.APP_OFF",
   CONDITION_FAILED: "workspaceRules:errors.CONDITION_FAILED",
+  CHAT_NOT_FOUND: "workspaceRules:errors.CHAT_NOT_FOUND",
+  CHAT_OFF: "workspaceRules:errors.CHAT_OFF",
+  CHAT_NOT_CONFIGURED: "workspaceRules:errors.CHAT_NOT_CONFIGURED",
+  CHAT_SEND_FAILED: "workspaceRules:errors.CHAT_SEND_FAILED",
+  WEBHOOK_NOT_FOUND: "workspaceRules:errors.WEBHOOK_NOT_FOUND",
+  WEBHOOK_OFF: "workspaceRules:errors.WEBHOOK_OFF",
 };
 
-function stepLabel(
-  step: WorkspaceRuleRun["steps"][number],
+export function stepLabel(
+  step: Pick<WorkspaceRuleRun["steps"][number], "kind" | "type">,
   t: (key: string) => string,
 ): string {
   if (step.kind === "wait") return t("workspaceRules:canvas.kinds.wait");

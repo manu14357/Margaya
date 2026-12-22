@@ -43,6 +43,7 @@ import {
   getHoursTarget,
   getIntakeNotificationTarget,
   getLotsExpiringTarget,
+  getMaintenanceOrderTarget,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
@@ -188,6 +189,14 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
           navigate({
             to: "/dashboard/workspace/$workspaceId/maintenance/tools/$toolId",
             params: { workspaceId: taskWorkspaceId, toolId: tool.toolId },
+          });
+          return;
+        }
+        const maintenance = getMaintenanceOrderTarget(notification);
+        if (maintenance && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/maintenance/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, ...maintenance },
           });
           return;
         }

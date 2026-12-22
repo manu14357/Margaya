@@ -148,6 +148,9 @@ const ADDITIVE = new Set([
   "request_task_approval",
   // Costing app: submits an expense claim (HTTP server only).
   "add_expense",
+  // Items app: adds and updates items and draft BOMs by outside keys; never
+  // deletes, and the same data again changes nothing.
+  "import_engineering_data",
 ]);
 
 // Tools that may reach beyond this Margaya instance: an agent with web

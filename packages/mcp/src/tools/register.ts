@@ -6,6 +6,7 @@ import { buildFullTaskUpdateBody } from "../margaya/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { mcpToolAnnotations } from "./annotations.js";
 import { registerCustomerTools } from "./customer-tools.js";
+import { registerEngineeringImportTools } from "./engineering-import-tools.js";
 import { registerLotTools } from "./lot-tools.js";
 import { registerMachineTools } from "./machine-tools.js";
 import { mcpToolOutputSchema } from "./output.js";
@@ -1931,6 +1932,13 @@ export function registerTools(
   });
 
   registerRecordTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+
+  registerEngineeringImportTools<CallToolResult>({
     register: (name, config, callback) =>
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,

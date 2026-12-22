@@ -25,6 +25,12 @@ export const approvalPolicySchema = z
       .openapi({
         description: "Their people and their lead are asked.",
       }),
+    approverGroups: z
+      .array(z.object({ id: z.string(), name: z.string() }))
+      .openapi({
+        description:
+          "Workspace groups whose people are asked; any one of them may approve.",
+      }),
     requiredCount: z.number().int().nullable(),
     ordered: z.boolean(),
     active: z.boolean(),

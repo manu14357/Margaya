@@ -137,3 +137,97 @@ export const automationTemplateSchema = z
 export const automationTemplateListSchema = z
   .object({ templates: z.array(automationTemplateSchema) })
   .openapi("AutomationTemplateList");
+
+export const workspaceRuleDestinationsSchema = z
+  .object({
+    chats: z
+      .array(
+        z.object({
+          id: z.string(),
+          type: z.enum(["slack", "discord", "mattermost", "telegram"]),
+          projectId: z.string(),
+          projectName: z.string(),
+        }),
+      )
+      .openapi({
+        description:
+          "Active chat integrations of projects you can see; never their URL or token.",
+      }),
+    webhooks: z
+      .array(
+        z.object({
+          id: z.string(),
+          name: z.string().nullable(),
+          host: z.string().openapi({ description: "The URL's host only." }),
+          isActive: z.boolean(),
+        }),
+      )
+      .openapi({ description: "Workspace webhooks; never their secret." }),
+  })
+  .openapi("WorkspaceRuleDestinations");
+
+export const workspaceRuleTestRunSchema = z
+  .object({
+    record: z
+      .object({
+        type: z.string(),
+        id: z.string(),
+        number: z.string().nullable(),
+        title: z.string(),
+      })
+      .nullable(),
+    blocked: z
+      .enum(["RECORD_NOT_FOUND", "APP_OFF", "TRIGGER_FILTER"])
+      .nullable()
+      .openapi({
+        description:
+          "Why the rule would not run for this record: not found (or not one you may open), its app is off, or the trigger's project filter leaves it out. Null when it would run.",
+      }),
+    steps: z
+      .array(
+        z.object({
+          node: z.string(),
+          kind: z.enum(["action", "condition", "wait"]),
+          type: z.string(),
+          status: z.enum(["would_run", "would_fail", "yes", "no", "waiting"]),
+          error: z.string().optional().openapi({
+            description:
+              "The code a run would log, like NO_TASK, CHAT_OFF or COLUMN_NOT_FOUND.",
+          }),
+          preview: z.string().optional().openapi({
+            description: "The action's text with the rule variables filled in.",
+          }),
+          minutes: z.number().int().optional(),
+        }),
+      )
+      .openapi({
+        description: "The steps in the order a run would take them.",
+      }),
+  })
+  .openapi("WorkspaceRuleTestRun");
+
+export const workspaceRuleVersionListSchema = z
+  .object({
+    versions: z.array(
+      z.object({
+        id: z.string(),
+        version: z.number().int(),
+        current: z.boolean().openapi({
+          description: "The newest version: the rule as it is now.",
+        }),
+        name: z.string(),
+        trigger: workspaceTriggerSchema.nullable(),
+        actions: z.array(workspaceActionSchema),
+        flow: workspaceFlowSchema.nullable(),
+        restorable: z.boolean().openapi({
+          description:
+            "False for a version saved with triggers or actions rules no longer have.",
+        }),
+        savedBy: z
+          .object({ id: z.string(), name: z.string().nullable() })
+          .nullable(),
+        createdAt: responseTimestamp,
+      }),
+    ),
+  })
+  .openapi("WorkspaceRuleVersionList");

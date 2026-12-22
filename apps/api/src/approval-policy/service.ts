@@ -14,6 +14,7 @@ import { departmentMemberIds } from "../people/service";
 import { eligibleApprovers } from "../task-approval/approvers";
 import requestApproval from "../task-approval/controllers/request-approval";
 import { splitRoles } from "../utils/role-ceiling";
+import { groupMemberIds } from "../workspace-group/service";
 
 // Approval policies pick approvers; the approval is the record task's
 // ordinary approval request (task-approval), so tasks and app records share
@@ -139,8 +140,9 @@ export type RequiredApprovals = {
 /**
  * The approvals a record needs under the workspace's policies, or null when
  * no active policy covers it. Approvers are the policy's named people who
- * are still members, plus every member holding one of its roles, and the
- * people and the lead of its departments (never AI agents). Whether each may approve a given task is checked when the
+ * are still members, plus every member holding one of its roles, the
+ * people and the lead of its departments, and the people in its groups
+ * (never AI agents). Whether each may approve a given task is checked when the
  * request is made (requestRecordApproval).
  */
 export async function requiredApprovalsFor(
@@ -162,6 +164,7 @@ export async function requiredApprovalsFor(
       approverUserIds: approvalPolicyTable.approverUserIds,
       approverRoles: approvalPolicyTable.approverRoles,
       approverDepartmentIds: approvalPolicyTable.approverDepartmentIds,
+      approverGroupIds: approvalPolicyTable.approverGroupIds,
       requiredCount: approvalPolicyTable.requiredCount,
       ordered: approvalPolicyTable.ordered,
     })
@@ -202,9 +205,13 @@ export async function requiredApprovalsFor(
       policy.approverDepartmentIds,
     ),
   );
+  const inGroup = new Set(
+    await groupMemberIds(executor, input.workspaceId, policy.approverGroupIds),
+  );
   const others = members.filter(
     (member) =>
       inDepartment.has(member.id) ||
+      inGroup.has(member.id) ||
       splitRoles(member.role).some((role) => roles.has(role)),
   );
   return {

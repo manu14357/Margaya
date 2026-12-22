@@ -1,4 +1,4 @@
-import { Pencil, Trash2, Zap } from "lucide-react";
+import { History, Pencil, Trash2, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsEmptyState } from "@/components/settings-layout";
@@ -23,7 +23,10 @@ import {
 } from "@/hooks/mutations/workspace-rule/use-workspace-rule-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useWorkspaceRoles from "@/hooks/queries/workspace/use-workspace-roles";
-import { useWorkspaceRules } from "@/hooks/queries/workspace-rule/use-workspace-rules";
+import {
+  useWorkspaceRuleDestinations,
+  useWorkspaceRules,
+} from "@/hooks/queries/workspace-rule/use-workspace-rules";
 import useGetWorkspaceUsers from "@/hooks/queries/workspace-users/use-get-workspace-users";
 import { formatRelativeTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -33,6 +36,8 @@ import {
   type RuleDraft,
   TRIGGER_LABEL_KEYS,
 } from "./rule-model";
+import { RuleTestPanel } from "./rule-test-panel";
+import { RuleVersionsDialog } from "./rule-versions-dialog";
 import {
   WorkspaceRuleEditor,
   type WorkspaceRuleOptions,
@@ -43,6 +48,13 @@ import {
 // settings and are not shown here.
 
 const BUILT_IN_ROLES = ["owner", "admin", "member", "viewer"] as const;
+
+const CHAT_TYPE_LABEL_KEYS = {
+  slack: "workspaceRules:editor.chatTypes.slack",
+  discord: "workspaceRules:editor.chatTypes.discord",
+  mattermost: "workspaceRules:editor.chatTypes.mattermost",
+  telegram: "workspaceRules:editor.chatTypes.telegram",
+} as const;
 
 export type Editing = { ruleId: string | null; draft: RuleDraft };
 
@@ -65,6 +77,10 @@ export function useWorkspaceRuleOptions(
   const { data: projects } = useGetProjects({ workspaceId });
   const { data: members } = useGetWorkspaceUsers({ workspaceId });
   const { data: roles } = useWorkspaceRoles(workspaceId || undefined);
+  const { data: destinations } = useWorkspaceRuleDestinations(
+    workspaceId || undefined,
+  );
+  const { t } = useTranslation();
   return useMemo(
     () => ({
       projects: ((projects ?? []) as unknown[]).flatMap((project) => {
@@ -87,19 +103,29 @@ export function useWorkspaceRuleOptions(
           ...(roles ?? []).map((role) => role.role),
         ]),
       ].filter((role) => role !== "guest"),
+      chats: (destinations?.chats ?? []).map((chat) => ({
+        id: chat.id,
+        name: `${t(CHAT_TYPE_LABEL_KEYS[chat.type])} · ${chat.projectName}`,
+      })),
+      webhooks: (destinations?.webhooks ?? []).map((hook) => ({
+        id: hook.id,
+        name: hook.name ? `${hook.name} (${hook.host})` : hook.host,
+      })),
     }),
-    [projects, members, roles],
+    [projects, members, roles, destinations, t],
   );
 }
 
 function RuleRow({
   rule,
   onEdit,
+  onVersions,
   onToggle,
   onDelete,
 }: {
   rule: WorkspaceRule;
   onEdit: () => void;
+  onVersions: () => void;
   onToggle: (enabled: boolean) => void;
   onDelete: () => void;
 }) {
@@ -155,6 +181,15 @@ function RuleRow({
         <Button
           variant="ghost"
           size="icon-sm"
+          aria-label={t("workspaceRules:versions.open", { name: rule.name })}
+          title={t("workspaceRules:versions.open", { name: rule.name })}
+          onClick={onVersions}
+        >
+          <History />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
           aria-label={t("workspaceRules:delete", { name: rule.name })}
           title={t("workspaceRules:delete", { name: rule.name })}
           onClick={onDelete}
@@ -190,6 +225,7 @@ export function WorkspaceRules({
   const [pendingDelete, setPendingDelete] = useState<WorkspaceRule | null>(
     null,
   );
+  const [versionsOf, setVersionsOf] = useState<WorkspaceRule | null>(null);
   const saving = create.isPending || update.isPending;
 
   const save = async () => {
@@ -271,6 +307,7 @@ export function WorkspaceRules({
                   },
                 )
               }
+              onVersions={() => setVersionsOf(rule)}
               onDelete={() => setPendingDelete(rule)}
             />
           ))}
@@ -284,6 +321,11 @@ export function WorkspaceRules({
             options={options}
             disabled={saving}
             onChange={(draft) => onEditingChange({ ...editing, draft })}
+          />
+          <RuleTestPanel
+            workspaceId={workspaceId}
+            draft={editing.draft}
+            disabled={saving}
           />
           <div className="flex justify-end gap-2">
             <Button
@@ -303,6 +345,14 @@ export function WorkspaceRules({
             </Button>
           </div>
         </div>
+      )}
+
+      {versionsOf && (
+        <RuleVersionsDialog
+          workspaceId={workspaceId}
+          rule={versionsOf}
+          onClose={() => setVersionsOf(null)}
+        />
       )}
 
       <AlertDialog

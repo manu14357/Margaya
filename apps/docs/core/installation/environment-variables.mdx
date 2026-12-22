@@ -123,7 +123,7 @@ Name | Description | Default |
 --- | --- | --- |
 | `MARGAYA_STORAGE_DIR` | Folder of the built-in file store. Mount a volume here. The Docker Compose files use `/app/apps/api/data/uploads`. | `./data/uploads` |
 | `MARGAYA_LOCAL_STORAGE` | `false` turns the built-in store off: uploads answer 503 until S3 is configured. | `true` |
-| `WORKSPACE_RESTORE_MAX_MB` | The largest workspace backup, in megabytes, that can be uploaded to [restore a workspace](/core/functional/workspace-backup). At most `4000`, because a backup is a ZIP32 archive; a higher value is capped there. The upload goes to the API, with or without S3. | `2048` |
+| `WORKSPACE_RESTORE_MAX_MB` | The largest workspace backup, in megabytes, that can be uploaded to [restore a workspace](/core/functional/workspace-backup). At most `4000`, because a backup is a ZIP32 archive; a higher value is capped there. The upload goes to the API, with or without S3. The all-in-one image lets bodies that large through on `/api/workspace-restore`; behind your own reverse proxy, raise its body limit for that path too. | `2048` |
 
 The built-in store belongs to one machine. With several API instances, use S3-compatible storage or a volume they all share. Setting `S3_ENDPOINT` and `S3_BUCKET` switches new uploads to S3; files already stored are not moved.
 

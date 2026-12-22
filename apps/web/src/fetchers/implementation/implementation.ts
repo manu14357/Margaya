@@ -35,3 +35,22 @@ export async function checkImplementationStep(
   }
   return (await response.json()) as ImplementationHub;
 }
+
+export type PlanImplementationStepInput = {
+  sectionKey: string;
+  stepKey: string;
+  ownerId: string | null;
+  dueOn: string | null;
+};
+
+/** Sets or clears who looks after a step and by when. */
+export async function planImplementationStep(
+  workspaceId: string,
+  json: PlanImplementationStepInput,
+) {
+  const response = await hubApi().plan.$put({ param: { workspaceId }, json });
+  if (!response.ok) {
+    throw new HttpError(response.status, await response.text());
+  }
+  return (await response.json()) as ImplementationHub;
+}

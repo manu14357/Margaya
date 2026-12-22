@@ -11,9 +11,16 @@ import {
 import { requestHiddenProjectIds } from "../project/visibility";
 import { memberRole } from "../record-file/service";
 import { recordImportBody, recordImportReportSchema } from "../record-import";
+import {
+  createMissingField,
+  missingLookupsSchema,
+} from "../record-import/missing";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { preflightResponses } from "../utils/posting";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { rowAccess } from "./access";
 import {
@@ -40,6 +47,7 @@ import {
 } from "./items";
 import { withPictures } from "./pictures";
 import { requireItemsApp } from "./platform";
+import { renumberItem, renumberItemBody } from "./renumber";
 import {
   bulkUpdateResultSchema,
   createdRevisionSchema,
@@ -100,6 +108,13 @@ import "./subscribers";
 // read, item:create/update/delete to write, item_settings:manage for
 // categories and settings, item_method:release to release or obsolete a
 // revision. No response carries a cost or price.
+
+const itemImportBody = recordImportBody
+  .extend({ createMissing: createMissingField })
+  .openapi("ItemImportRequest");
+const itemImportReportSchema = recordImportReportSchema
+  .extend({ missing: missingLookupsSchema })
+  .openapi("ItemImportReport");
 
 const TAGS = ["Items"];
 const app = requireItemsApp();
@@ -207,7 +222,7 @@ const importItemsRoute = createRoute({
   tags: TAGS,
   summary: "Import items from CSV",
   description:
-    "Columns as the list export: number, revision, kind, name, description, unit, supply, tracking, category, status, active, external_ref, external_url. A matching number, kind and revision updates that item; a new number adds one. The whole file is checked first and nothing is written while any row has a problem; dryRun only reports. Needs item:create and item:update.",
+    "Columns as the list export: number, revision, kind, name, description, unit, supply, tracking, category, status, active, external_ref, external_url. A matching number, kind and revision updates that item; a new number adds one. The whole file is checked first and nothing is written while any row has a problem; dryRun only reports. Units and categories the file names that don't exist are listed as missing; with createMissing they are made first (units need workspace:manage_settings, categories item_settings:manage). Needs item:create and item:update.",
   middleware: [
     workspaceAccess.fromParam(),
     boundedRequestBody(MAX_IMPORT_BYTES * 2 + 4096),
@@ -218,14 +233,11 @@ const importItemsRoute = createRoute({
     params: workspaceIdParam,
     body: {
       required: true,
-      content: { "application/json": { schema: recordImportBody } },
+      content: { "application/json": { schema: itemImportBody } },
     },
   },
   responses: {
-    200: jsonResponse(
-      "What was, or would be, written",
-      recordImportReportSchema,
-    ),
+    200: jsonResponse("What was, or would be, written", itemImportReportSchema),
     403: errorResponse(`Missing item:create or item:update, or ${APP_OFF}`),
     413: errorResponse("The file is too large"),
   },
@@ -419,6 +431,33 @@ const itemTasksRoute = createRoute({
     200: jsonResponse("The tasks", itemTasksSchema),
     403: errorResponse(`Missing item:read, or ${APP_OFF}`),
     404: errorResponse(ITEM_NOT_FOUND),
+  },
+});
+
+const renumberItemRoute = createRoute({
+  method: "post",
+  operationId: "renumberItem",
+  path: "/item/{itemId}/renumber",
+  tags: TAGS,
+  summary: "Give an item a new number",
+  description:
+    "Changes the part number of the item and all its revisions in one step, and writes it in each revision's history. Records point at the item, so they follow; papers already printed keep the old number. Refused when another item of the same kind has the number, or while a change request in review or approved owns a revision. Needs item:update.",
+  middleware: fromItem({ item: ["update"] }),
+  request: {
+    params: itemIdParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: renumberItemBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The item, renumbered", itemDetailSchema),
+    400: errorResponse("An empty or too long number"),
+    403: errorResponse(`Missing item:update, or ${APP_OFF}`),
+    404: errorResponse(ITEM_NOT_FOUND),
+    409: errorResponse(
+      "Another item of this kind uses the number, or a change request holds a revision",
+    ),
   },
 });
 
@@ -748,6 +787,15 @@ const items = apiRouter<Variables>()
         userId: c.get("userId"),
         csv: body.csv,
         dryRun: body.dryRun,
+        createMissing: body.createMissing,
+        allowed: {
+          unit: await hasWorkspacePermission(c, {
+            workspace: ["manage_settings"],
+          }),
+          category: await hasWorkspacePermission(c, {
+            item_settings: ["manage"],
+          }),
+        },
       }),
       200,
     );
@@ -886,6 +934,14 @@ const items = apiRouter<Variables>()
   .openapi(getSupersessionRoute, async (c) =>
     c.json(await supersessionView(c.get("item")), 200),
   )
+  .openapi(renumberItemRoute, async (c) => {
+    const row = await renumberItem({
+      item: c.get("item"),
+      userId: c.get("userId"),
+      number: c.req.valid("json").number,
+    });
+    return c.json(await detailFor(c, row), 200);
+  })
   .openapi(setSupersessionRoute, async (c) => {
     const item = c.get("item");
     await setSupersession({

@@ -12,6 +12,7 @@ import {
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { createGroup } from "../../apps/api/src/workspace-group/service";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -285,6 +286,124 @@ describe("requiredApprovalsFor and requestRecordApproval", () => {
   });
 });
 
+describe("groups as approvers", () => {
+  async function taskIn(workspaceId: string, title: string) {
+    const { project, columns } = await createProjectFixture({ workspaceId });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        title,
+        status: "to-do",
+        columnId: columns.todo.id,
+        number: 1,
+      })
+      .returning();
+    return task?.id ?? "";
+  }
+
+  it("saves groups, asks their people, and never the requester", async () => {
+    const s = await scene();
+    const leads = await createGroup({
+      workspaceId: s.workspace.id,
+      userId: s.owner.id,
+      name: "Quality leads",
+      memberIds: [s.admin.id, s.member.id],
+    });
+    const created = await s.call(
+      s.owner,
+      "POST",
+      "",
+      policyBody({
+        approverRoles: [],
+        approverGroupIds: [leads.id],
+        requiredCount: 1,
+      }),
+    );
+    expect(created.status).toBe(200);
+    const policy = (await created.json()) as {
+      id: string;
+      approverGroups: { id: string; name: string }[];
+    };
+    expect(policy.approverGroups).toEqual([
+      { id: leads.id, name: "Quality leads" },
+    ]);
+
+    const required = await requiredApprovalsFor(db, {
+      workspaceId: s.workspace.id,
+      recordType: "change_request",
+    });
+    expect(new Set(required?.approverIds)).toEqual(
+      new Set([s.admin.id, s.member.id]),
+    );
+
+    // The member asks: only the other person of the group is asked.
+    const taskId = await taskIn(s.workspace.id, "Change request CR-3");
+    const result = await requestRecordApproval({
+      workspaceId: s.workspace.id,
+      recordType: "change_request",
+      recordId: "cr-3",
+      taskId,
+      requestedBy: s.member.id,
+      reason: "Release CR-3",
+    });
+    expect(result.required && result.approverIds).toEqual([s.admin.id]);
+
+    // A group in use can't be deleted unnoticed.
+    const { app } = createApp();
+    mockAuthenticatedSession(s.owner);
+    const del = await app.request(
+      `/api/workspace/${s.workspace.id}/groups/${leads.id}`,
+      { method: "DELETE" },
+    );
+    expect(del.status).toBe(409);
+
+    const cleared = await s.call(s.owner, "PATCH", `/${policy.id}`, {
+      approverGroupIds: [],
+      approverRoles: ["admin"],
+    });
+    expect(cleared.status).toBe(200);
+    mockAuthenticatedSession(s.owner);
+    const delAgain = await app.request(
+      `/api/workspace/${s.workspace.id}/groups/${leads.id}`,
+      { method: "DELETE" },
+    );
+    expect(delAgain.status).toBe(200);
+  });
+
+  it("refuses a group of another workspace, and members", async () => {
+    const s = await scene();
+    const other = await createWorkspaceMember({ role: "owner" });
+    const foreign = await createGroup({
+      workspaceId: other.workspace.id,
+      userId: other.user.id,
+      name: "Theirs",
+      memberIds: [other.user.id],
+    });
+    const res = await s.call(
+      s.owner,
+      "POST",
+      "",
+      policyBody({ approverRoles: [], approverGroupIds: [foreign.id] }),
+    );
+    expect(res.status).toBe(400);
+
+    const mine = await createGroup({
+      workspaceId: s.workspace.id,
+      userId: s.owner.id,
+      name: "Mine",
+      memberIds: [s.admin.id],
+    });
+    const asMember = await s.call(
+      s.member,
+      "POST",
+      "",
+      policyBody({ approverRoles: [], approverGroupIds: [mine.id] }),
+    );
+    expect(asMember.status).toBe(403);
+  });
+});
+
 describe("who can report", () => {
   it("lists members whose role grants a permission, for admins only", async () => {
     const s = await scene();
@@ -308,6 +427,60 @@ describe("who can report", () => {
     expect((await app.request(`${path}task:fly`)).status).toBe(400);
     mockAuthenticatedSession(s.member);
     expect((await app.request(`${path}task:read`)).status).toBe(403);
+  });
+
+  it("lists the working API keys of members who have it, never the key", async () => {
+    const s = await scene();
+    const { app } = createApp();
+    const addKey = async (
+      userId: string,
+      name: string,
+      extra: Partial<typeof schema.apikeyTable.$inferInsert> = {},
+    ) => {
+      await db.insert(schema.apikeyTable).values({
+        referenceId: userId,
+        userId,
+        key: `hashed-${name}`,
+        start: "mgy_abcdef",
+        name,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        enabled: true,
+        ...extra,
+      });
+    };
+    await addKey(s.admin.id, "Full key");
+    await addKey(s.admin.id, "Read key", {
+      permissions: JSON.stringify({
+        "margaya:access": ["read"],
+        workspace: ["read"],
+      }),
+    });
+    await addKey(s.admin.id, "Off key", { enabled: false });
+    await addKey(s.admin.id, "Old key", {
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+    // The member lacks the permission, so their key can't either.
+    await addKey(s.member.id, "Member key");
+
+    mockAuthenticatedSession(s.owner);
+    const res = await app.request(
+      `/api/workspace/${s.workspace.id}/roles/who-can?permission=workspace:manage_settings`,
+    );
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain("hashed-");
+    expect(text).not.toContain("mgy_abcdef");
+    const report = JSON.parse(text) as {
+      apiKeys: { name: string; ownerId: string; access: string }[];
+    };
+    expect(report.apiKeys).toEqual([
+      expect.objectContaining({
+        name: "Full key",
+        ownerId: s.admin.id,
+        access: "full",
+      }),
+    ]);
   });
 });
 

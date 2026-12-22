@@ -219,6 +219,18 @@ async function settle(
           ...(taskId ? { reorderTaskId: taskId } : {}),
         })
         .where(key);
+      // Workspace rules hear it once per drop below the minimum; ids only,
+      // never a quantity.
+      if (settings.belowMinimumSince === null) {
+        context.afterCommit(() =>
+          publishEvent("inventory.below_minimum", {
+            workspaceId,
+            itemId: row.itemId,
+            siteId: row.siteId,
+            taskId,
+          }),
+        );
+      }
       return { changed: true };
     },
   );

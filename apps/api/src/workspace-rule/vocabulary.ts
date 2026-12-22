@@ -47,6 +47,16 @@ export const WORKSPACE_TRIGGER_TYPES = [
   "time_week_submitted",
   "time_week_approved",
   "time_week_returned",
+  "purchase_order_released",
+  "purchase_order_confirmed",
+  "purchase_order_received",
+  "stock_document_posted",
+  "stock_below_minimum",
+  "inspection_lot_accepted",
+  "inspection_lot_rejected",
+  "sales_invoice_overdue",
+  "supplier_bill_created",
+  "supplier_bill_approved",
 ] as const;
 export type WorkspaceTriggerType = (typeof WORKSPACE_TRIGGER_TYPES)[number];
 
@@ -132,10 +142,20 @@ export const workspaceTriggerSchema = z
     z.strictObject({ type: z.literal("time_week_submitted") }),
     z.strictObject({ type: z.literal("time_week_approved") }),
     z.strictObject({ type: z.literal("time_week_returned") }),
+    z.strictObject({ type: z.literal("purchase_order_released") }),
+    z.strictObject({ type: z.literal("purchase_order_confirmed") }),
+    z.strictObject({ type: z.literal("purchase_order_received") }),
+    z.strictObject({ type: z.literal("stock_document_posted") }),
+    z.strictObject({ type: z.literal("stock_below_minimum") }),
+    z.strictObject({ type: z.literal("inspection_lot_accepted") }),
+    z.strictObject({ type: z.literal("inspection_lot_rejected") }),
+    z.strictObject({ type: z.literal("sales_invoice_overdue") }),
+    z.strictObject({ type: z.literal("supplier_bill_created") }),
+    z.strictObject({ type: z.literal("supplier_bill_approved") }),
   ])
   .openapi("WorkspaceRuleTrigger", {
     description:
-      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items), a lot in stock expires soon, a lot is put on hold outside a recall or rejected, a recall is opened (Lots), a work order is released, completed or cancelled (Production), the plan says a work order will be late or on time again (Scheduling), a quote is sent, accepted (also in part), lost or expired, a sales order is confirmed, fully shipped, cancelled or late (Sales), a service job is made or completed, its estimate approved or declined, or a customer return is authorized, received (each time goods come in) or closed (Service), or a person's skill runs out soon, or a week of time is handed in, approved or sent back (People). A trigger of a module that is off never fires.",
+      "When the rule runs: an NCR is raised or closed (Quality), an inspection fails, a maintenance order is raised (by hand, by a plan or from the floor), a problem is reported from the floor, a maintenance order with impact down is raised or set to down, or one is completed (Maintenance), an item's method is activated or a change request is released (Items), a lot in stock expires soon, a lot is put on hold outside a recall or rejected, a recall is opened (Lots), a work order is released, completed or cancelled (Production), the plan says a work order will be late or on time again (Scheduling), a quote is sent, accepted (also in part), lost or expired, a sales order is confirmed, fully shipped, cancelled or late (Sales), a service job is made or completed, its estimate approved or declined, or a customer return is authorized, received (each time goods come in) or closed (Service), or a person's skill runs out soon, or a week of time is handed in, approved or sent back (People), a purchase order is released, confirmed by the supplier or fully received, or a supplier bill is entered or approved (Purchasing), a stock document is posted or an item falls below its minimum (Inventory), an inspection lot is accepted or rejected (Quality), or an invoice becomes overdue (Sales). Triggers name records only: never a cost, price or pay. A trigger of a module that is off never fires.",
   });
 export type WorkspaceTrigger = z.infer<typeof workspaceTriggerSchema>;
 
@@ -213,6 +233,25 @@ export const workspaceActionSchema = z
       }),
     }),
     z.strictObject({
+      type: z.literal("post_to_chat"),
+      integrationId: id.openapi({
+        description:
+          "An active Slack, Discord, Mattermost or Telegram integration of a project in the workspace. Whoever saves the rule must see that project.",
+      }),
+      message: template(500).optional().openapi({
+        description:
+          "The message; may use the rule variables. Default: the record's number and title and the rule's name.",
+      }),
+    }),
+    z.strictObject({
+      type: z.literal("send_webhook"),
+      webhookId: id.openapi({
+        description:
+          "A workspace webhook (Settings → Webhooks). The delivery is signed with its secret, checked against private addresses, retried and logged like its other deliveries, under the event automation.rule_fired.",
+      }),
+      message: template(500).optional(),
+    }),
+    z.strictObject({
       type: z.literal("set_task_status"),
       columnName: z.string().trim().min(1).max(80).openapi({
         description:
@@ -222,7 +261,7 @@ export const workspaceActionSchema = z
   ])
   .openapi("WorkspaceRuleAction", {
     description:
-      "create_task makes a task in a project; notify tells people who can see the record; assign_task, set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; items, lots and recalls do not).",
+      "create_task makes a task in a project; notify tells people who can see the record; post_to_chat posts a line to a connected chat; send_webhook sends the record's type, id, number and title (never amounts) to a workspace webhook; assign_task, set_task_priority, set_task_due_date and set_task_status change the record's own task (NCRs, maintenance orders and change requests have one; items, lots and recalls do not).",
   });
 export type WorkspaceAction = z.infer<typeof workspaceActionSchema>;
 

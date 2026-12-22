@@ -58,6 +58,8 @@ export type RecordImportDefinition<Key extends string, Row, Context> = {
     cells: Record<Key, string>,
     context: Context,
     presentColumns: ReadonlySet<Key>,
+    /** The row in the file; the header is row 1. */
+    line: number,
   ) => Promise<RowCheck<Row>> | RowCheck<Row>;
   /** Writes every row in one transaction; returns what it wrote. */
   commit: (
@@ -319,7 +321,12 @@ export async function runRecordImport<Key extends string, Row, Context>(
       seen.set(key, line);
     }
     try {
-      const result = await definition.check(cells, context, table.present);
+      const result = await definition.check(
+        cells,
+        context,
+        table.present,
+        line,
+      );
       if (!result.ok) {
         for (const problem of result.problems) {
           report.problems.push({ row: line, ...problem });

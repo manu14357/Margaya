@@ -83,3 +83,26 @@ export const workspaceRuleRunsQuery = z.object({
   }),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+export const testWorkspaceRuleBody = z
+  .strictObject({
+    name: name.optional(),
+    trigger: workspaceTriggerSchema,
+    actions: actions.optional(),
+    flow,
+    record: z.string().trim().min(1).max(200).openapi({
+      description:
+        "The record to try the rule on: its number (PO-00012, NCR-0042) or its id. It must be of the trigger's record type and one you may open.",
+    }),
+  })
+  .refine((body) => Boolean(body.flow) || Boolean(body.actions?.length), {
+    message: "Send actions or a flow",
+    path: ["actions"],
+  })
+  .openapi("TestWorkspaceRuleInput");
+
+export const workspaceRuleVersionParam = z.object({
+  workspaceId: z.string().min(1),
+  ruleId: z.string().min(1),
+  versionId: z.string().min(1),
+});

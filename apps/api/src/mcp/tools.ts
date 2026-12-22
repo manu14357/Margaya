@@ -10,6 +10,7 @@ import {
 } from "../task-query/schema";
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
 import { registerCustomerTools } from "./customer-tools";
+import { registerEngineeringImportTools } from "./engineering-import-tools";
 import { registerLotTools } from "./lot-tools";
 import { registerMachineTools } from "./machine-tools";
 import { mcpToolOutputSchema, structuredOf } from "./output";
@@ -2099,6 +2100,9 @@ export function registerMcpTools(
 
   // Records of every app by type: the same file as the package's.
   registerRecordTools({ register: registerTool, client, run });
+
+  // Items and BOMs from another system: the same file as the package's.
+  registerEngineeringImportTools({ register: registerTool, client, run });
 
   // Last, so it searches every tool above: the same file as the package's.
   registerToolSearch({

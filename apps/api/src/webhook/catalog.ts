@@ -2411,6 +2411,7 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "instance.admin_added": "instance-level, not a workspace event",
   "instance.admin_removed": "instance-level, not a workspace event",
   "quality.issue_types_changed": "Quality app configuration",
+  "quality.gauge_types_changed": "Quality app configuration",
   "quality.issue_templates_changed": "Quality app configuration",
   "quality.settings_changed":
     "Quality app configuration; recorded in the audit log",
@@ -2454,6 +2455,12 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
     "approval policy configuration; recorded in the audit log",
   "approval_policy.deleted":
     "approval policy configuration; recorded in the audit log",
+  "notify_group.updated":
+    "which groups hear of module events; workspace configuration",
+  "inventory.below_minimum":
+    "drives workspace rules; the stock lists and reorder tasks show it",
+  "sales_invoice.overdue":
+    "drives workspace rules; the invoice's people get a notice",
   // A machine's setup and the Maintenance app's configuration stay inside;
   // its orders and work centers going down or up are public.
   "machine.source_created": "a machine's setup; recorded in the audit log",
@@ -2525,6 +2532,7 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "workspace_group.deleted":
     "workspace groups configuration; recorded in the audit log",
   "implementation.step_checked": "set-up checklist progress; not work data",
+  "implementation.step_planned": "set-up checklist planning; not work data",
   "extension.created":
     "extension configuration (holds a signing secret); recorded in the audit log",
   "extension.updated":
@@ -2633,6 +2641,9 @@ export const WEBHOOK_EXCLUDED_EVENTS: Readonly<Record<string, string>> = {
   "tool.deleted": "tool crib record; recorded in the audit log",
   "tool.checked_out": "daily crib work; kept in the tool's history",
   "tool.checked_in": "daily crib work; kept in the tool's history",
+  "tool.life_counted": "daily crib work; kept in the tool's life log",
+  "tool.life_reset": "tool life; recorded in the audit log",
+  "tool.life_overridden": "tool life; recorded in the audit log",
   "contractor.created": "People records; recorded in the audit log",
   "contractor.updated": "People records; recorded in the audit log",
   "contractor.deleted": "People records; recorded in the audit log",

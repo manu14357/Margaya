@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 import { APP_NAME_KEYS } from "@/lib/workspace-apps";
+import { StepPlanButton, StepPlanText } from "./step-plan";
 
 const INTRO_MODULES = new Set<string>([
   "quality",
@@ -246,15 +247,28 @@ export function ImplementationHub({
       </span>
     );
     const label = (
-      <span
-        className={cn(
-          "min-w-0 flex-1 text-start text-sm",
-          step.done && "text-muted-foreground line-through",
-        )}
-      >
-        {view.label}
+      <span className="min-w-0 flex-1 text-start">
+        <span
+          className={cn(
+            "text-sm",
+            step.done && "text-muted-foreground line-through",
+          )}
+        >
+          {view.label}
+        </span>
+        <StepPlanText step={step} />
       </span>
     );
+    // Beside the row, never inside its link: a control in a link is no
+    // control at all for keyboards and screen readers.
+    const planButton = canCheck ? (
+      <StepPlanButton
+        workspaceId={workspaceId}
+        sectionKey={section.key}
+        step={step}
+        label={view.label}
+      />
+    ) : null;
     const status = (
       <span className="sr-only">
         {step.done
@@ -263,7 +277,7 @@ export function ImplementationHub({
       </span>
     );
     const rowClass =
-      "flex min-h-11 w-full items-center gap-3 px-4 py-2 text-start";
+      "flex min-h-11 w-full min-w-0 flex-1 items-center gap-3 px-4 py-2 text-start";
     const linkClass = cn(
       rowClass,
       "outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -301,12 +315,13 @@ export function ImplementationHub({
               {chevron}
             </Link>
           )}
+          {planButton}
         </li>
       );
     }
     if (view.target?.kind === "customize") {
       return (
-        <li key={step.key}>
+        <li key={step.key} className="flex items-center">
           <button
             type="button"
             className={cn(linkClass, "cursor-pointer")}
@@ -317,12 +332,13 @@ export function ImplementationHub({
             {status}
             {chevron}
           </button>
+          {planButton}
         </li>
       );
     }
     if (view.target?.kind === "link") {
       return (
-        <li key={step.key}>
+        <li key={step.key} className="flex items-center">
           <Link
             to={view.target.to}
             search={view.target.search as never}
@@ -333,14 +349,18 @@ export function ImplementationHub({
             {status}
             {chevron}
           </Link>
+          {planButton}
         </li>
       );
     }
     return (
-      <li key={step.key} className={rowClass}>
-        {mark}
-        {label}
-        {status}
+      <li key={step.key} className="flex items-center">
+        <div className={rowClass}>
+          {mark}
+          {label}
+          {status}
+        </div>
+        {planButton}
       </li>
     );
   };

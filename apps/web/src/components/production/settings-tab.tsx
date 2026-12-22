@@ -6,6 +6,7 @@ import {
   LoadError,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
+import { NotifyGroupsSection } from "@/components/notify-group/notify-groups-section";
 import {
   SettingsEmptyState,
   SettingsGroup,
@@ -85,6 +86,10 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
         </>
       )}
       <Reasons workspaceId={workspaceId} />
+      <NotifyGroupsSection
+        workspaceId={workspaceId}
+        topic="work_order_completed"
+      />
     </div>
   );
 }

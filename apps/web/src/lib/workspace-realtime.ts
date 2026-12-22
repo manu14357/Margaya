@@ -59,6 +59,17 @@ export function handleWorkspaceUserMessage(
       void queryClient.invalidateQueries({
         queryKey: ws("groups", message.workspaceId),
       });
+      // The notification group settings show group names.
+      void queryClient.invalidateQueries({
+        queryKey: ws("notify-groups", message.workspaceId),
+      });
+      return true;
+    }
+    // Which groups hear of module events (module settings).
+    case "NOTIFY_GROUPS_UPDATED": {
+      void queryClient.invalidateQueries({
+        queryKey: ws("notify-groups", message.workspaceId),
+      });
       return true;
     }
     case "EXTENSIONS_UPDATED": {
