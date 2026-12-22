@@ -1,0 +1,31 @@
+[package]
+name = "margaya-geometry-kernel"
+description = "A small bridge to OpenCASCADE and FCL"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+links = "margaya-geometry-kernel"
+
+[features]
+# Writes the small CAD files the tests read. Never in the service itself.
+samples = []
+
+[dependencies]
+cxx = "1"
+margaya-geometry-core.workspace = true
+
+[build-dependencies]
+cxx-build = "1"
+
+[[example]]
+name = "sample"
+required-features = ["samples"]
+
+[[test]]
+name = "read"
+required-features = ["samples"]
+
+[lints]
+workspace = true
