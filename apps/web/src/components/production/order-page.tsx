@@ -8,6 +8,7 @@ import {
   ClipboardX,
   Copy,
   FileDown,
+  FilePen,
   GitBranchPlus,
   History,
   LockKeyhole,
@@ -18,9 +19,11 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
+  Save,
   Trash2,
   Waypoints,
   Workflow,
+  Zap,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,8 +42,13 @@ import {
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
-import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import {
+  PdfNoteDialog,
+  useRecordPdfDownload,
+} from "@/components/pdf/download-pdf-button";
 import { OrderSkillPasses } from "@/components/people/order-skill-passes";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import { RecordComments } from "@/components/record-page/record-comments";
 import { RecordFiles } from "@/components/record-page/record-files";
 import {
@@ -59,6 +67,7 @@ import { AppGate } from "@/components/workspace-apps/app-gate";
 import type { WorkOrder } from "@/fetchers/production/work-orders";
 import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-order-mutations";
 import { useWorkOrder } from "@/hooks/queries/production/use-work-orders";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
@@ -67,6 +76,7 @@ import type { PostingProblem } from "@/lib/posting/preflight";
 import { toast } from "@/lib/toast";
 import { OrderCostSection } from "./order-cost-section";
 import { OrderDialogs, type OrderStep, useOrderMove } from "./order-dialogs";
+import { OrderExpediteDialog } from "./order-expedite-dialog";
 import { OrderOutsideSection } from "./order-extras-section";
 import { OrderFlow } from "./order-flow";
 import { useWorkOrderHistory } from "./order-history";
@@ -76,6 +86,7 @@ import { OrderOutputSection } from "./order-output-section";
 import { OrderPartsSection } from "./order-parts";
 import { OrderProperties } from "./order-properties";
 import { OrderRecordSection } from "./order-record-section";
+import { OrderSaveMethodDialog } from "./order-save-method-dialog";
 import { OrderStopsSection } from "./order-stops-section";
 import {
   can,
@@ -185,7 +196,13 @@ function OrderView({
     canUpdateWorkOrders,
     canCreateWorkOrders,
     canInProject,
+    canReadItems,
+    canUpdateItemMethods,
+    canUpdateSchedule,
   } = useWorkspacePermission();
+  const apps = useWorkspaceApps(workspaceId);
+  const [savingMethod, setSavingMethod] = useState(false);
+  const [expediting, setExpediting] = useState(false);
   const history = useWorkOrderHistory();
   const describeProblem = useOrderProblem();
   const explain = useOrderError();
@@ -207,6 +224,13 @@ function OrderView({
     document: "certificate",
   });
   const [step, setStep] = useState<OrderStep | null>(null);
+  const [travelerNote, setTravelerNote] = useState(false);
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "work_order",
+    recordId: order.id,
+    fileName: order.number,
+  });
   const draft = order.status === "draft";
   const done = order.status === "closed" || order.status === "cancelled";
 
@@ -285,6 +309,16 @@ function OrderView({
       disabled: traveler.busy,
       onSelect: () => void traveler.download(),
     },
+    order.status !== "cancelled" && {
+      id: "traveler-note",
+      label: t("production:orders.traveler.withNote"),
+      icon: FilePen,
+      disabled: traveler.busy,
+      onSelect: () => setTravelerNote(true),
+    },
+    order.status !== "cancelled" &&
+      labelPrinting.action !== null &&
+      labelPrinting.action,
     Number(order.completedQuantity) > 0 && {
       id: "certificate",
       label: certificate.label,
@@ -299,6 +333,25 @@ function OrderView({
         icon: RefreshCw,
         disabled: copyMethod.isPending,
         onSelect: copyAgain,
+      },
+    can(order, "update") &&
+      order.priority !== "urgent" &&
+      !["completed", "closed", "cancelled"].includes(order.status) &&
+      apps.isEnabled("scheduling") &&
+      canUpdateSchedule() && {
+        id: "expedite",
+        label: t("production:orders.expedite.action"),
+        icon: Zap,
+        onSelect: () => setExpediting(true),
+      },
+    order.status !== "cancelled" &&
+      apps.isEnabled("items") &&
+      canReadItems() &&
+      canUpdateItemMethods() && {
+        id: "save-method",
+        label: t("production:orders.saveMethod.action"),
+        icon: Save,
+        onSelect: () => setSavingMethod(true),
       },
     can(order, "duplicate") &&
       canCreateWorkOrders() &&
@@ -482,7 +535,11 @@ function OrderView({
         {view === "materials" && (
           <div className="flex min-w-0 flex-col gap-8">
             <OrderMaterialsSection workspaceId={workspaceId} order={order} />
-            <OrderOutputSection workspaceId={workspaceId} order={order} />
+            <OrderOutputSection
+              workspaceId={workspaceId}
+              order={order}
+              workCenterId={order.operations.at(-1)?.workCenter?.id}
+            />
             <OrderByProductsSection workspaceId={workspaceId} order={order} />
           </div>
         )}
@@ -502,6 +559,11 @@ function OrderView({
         )}
         {view === "history" && (
           <div className="flex min-w-0 flex-col gap-8">
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="work_order"
+              recordId={order.id}
+            />
             <RecordComments
               workspaceId={workspaceId}
               recordType={WORK_ORDER_RECORD}
@@ -524,12 +586,28 @@ function OrderView({
           </div>
         )}
       </RecordPageShell>
+      {labelPrinting.dialog}
+      {travelerNote && (
+        <PdfNoteDialog pdf={traveler} onClose={() => setTravelerNote(false)} />
+      )}
       <OrderDialogs
         workspaceId={workspaceId}
         order={order}
         move={move}
         step={step}
         onStepChange={setStep}
+      />
+      <OrderExpediteDialog
+        workspaceId={workspaceId}
+        order={order}
+        open={expediting}
+        onOpenChange={setExpediting}
+      />
+      <OrderSaveMethodDialog
+        workspaceId={workspaceId}
+        order={order}
+        open={savingMethod}
+        onOpenChange={setSavingMethod}
       />
     </>
   );

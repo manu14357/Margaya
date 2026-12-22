@@ -14,6 +14,13 @@ export type ItemPagePartProps = {
   changesList: { workspaceId: string };
   itemChanges: { workspaceId: string; itemId: string };
   changeBanner: { workspaceId: string; itemId: string };
+  /** "Create change request" from the item's menu, with the item in it. */
+  newChange: {
+    workspaceId: string;
+    item: { id: string; label: string; supply: string };
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+  };
   method: { workspaceId: string; itemId: string };
   /** The method at a glance, on the Overview. */
   methodSummary: {

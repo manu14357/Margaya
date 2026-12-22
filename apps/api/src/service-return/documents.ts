@@ -14,6 +14,7 @@ import {
   salesOrderLineTable,
   salesOrderTable,
 } from "../database/schema";
+import { pdfTranslator } from "../pdf/text";
 import { insertInvoice } from "../sales-invoice/service";
 import { createSalesOrder } from "../sales-order/service";
 import type { PostingContext } from "../utils/posting";
@@ -27,6 +28,7 @@ import {
   returnHistory,
   saveLine,
 } from "./core";
+import { plainPercent } from "./types";
 
 // What a return's decisions make in Sales: a credit note for the lines
 // decided "Credit", a replacement order (at no charge) for those decided
@@ -125,8 +127,37 @@ async function currencyOf(context: PostingContext, row: ReturnRow) {
     .currency;
 }
 
+/**
+ * The restocking fee a credit note keeps back: the return's percent of what
+ * its lines credit, as one line of its own. Null without a fee.
+ */
+export function restockFeeLine(
+  percent: string,
+  credited: readonly { quantity: string; unitPrice: string }[],
+  label: (percent: string) => string,
+) {
+  if (compareDecimal(percent, "0") <= 0) return null;
+  const gross = credited.reduce(
+    (sum, line) =>
+      addDecimal(sum, multiplyDecimal(line.quantity, line.unitPrice)),
+    "0",
+  );
+  const fee = roundDecimal(
+    divideDecimal(multiplyDecimal(gross, percent), "100"),
+  );
+  if (compareDecimal(fee, "0") <= 0) return null;
+  return {
+    itemId: null,
+    description: label(plainPercent(percent)),
+    quantity: "1",
+    unitPrice: fee,
+  };
+}
+
 /** A draft credit note for the lines decided "Credit" that have none. */
-export function creditNoteForReturn(call: ReturnCall): Promise<Made> {
+export function creditNoteForReturn(
+  call: ReturnCall & { locale?: string },
+): Promise<Made> {
   return onReturn(call, "credit_note", async (row, lines, context) => {
     assertDecidable(row);
     const { tx } = context;
@@ -152,6 +183,21 @@ export function creditNoteForReturn(call: ReturnCall): Promise<Made> {
     const currency = await currencyOf(context, row);
     const prices = await creditPrices(context, row, open, currency);
     const customer = await loadCustomer(tx, row.workspaceId, row.customerId);
+    const credited = open.map((line) => ({
+      itemId: line.itemId,
+      description: line.description,
+      quantity: quantityOf(line),
+      unitPrice: negative(prices.get(line.id) ?? "0"),
+    }));
+    const t = pdfTranslator(call.locale ?? "en-US");
+    const fee = restockFeeLine(
+      row.restockFeePercent,
+      credited.map((line) => ({
+        quantity: line.quantity,
+        unitPrice: negative(line.unitPrice),
+      })),
+      (percent) => t("service:returns.restockFeeLine", { percent }),
+    );
     const invoice = await insertInvoice(context, {
       workspaceId: row.workspaceId,
       userId: call.userId,
@@ -161,12 +207,7 @@ export function creditNoteForReturn(call: ReturnCall): Promise<Made> {
       customerPo: row.reference ?? row.number,
       currency,
       kind: "credit_note",
-      lines: open.map((line) => ({
-        itemId: line.itemId,
-        description: line.description,
-        quantity: quantityOf(line),
-        unitPrice: negative(prices.get(line.id) ?? "0"),
-      })),
+      lines: fee ? [...credited, fee] : credited,
     });
     for (const line of open) {
       await saveLine(tx, line.id, { creditInvoiceId: invoice.id });
@@ -174,6 +215,9 @@ export function creditNoteForReturn(call: ReturnCall): Promise<Made> {
     await returnHistory(tx, row, "credit_note_made", call.userId, {
       invoice: invoice.number,
       lines: open.length,
+      ...(fee
+        ? { restockFeePercent: plainPercent(row.restockFeePercent) }
+        : {}),
     });
     announceReturn(context, row);
     return invoice;

@@ -21,6 +21,7 @@ import {
 } from "../inventory/catalog";
 import { diffFields } from "../record-event";
 import { removeRecordData, takeNextNumber } from "../service/platform";
+import { loadServiceSettings } from "../service/settings";
 import { SERVICE_RETURN_RECORD_TYPE } from "../service/types";
 import {
   assertPreflight,
@@ -44,6 +45,7 @@ import { returnLimitProblems } from "./limits";
 import { assertUnitsFree, prepareLines, type ReturnLineInput } from "./lines";
 import { isOpenReturn } from "./status";
 import { hasDocuments } from "./stock";
+import { plainPercent } from "./types";
 
 // The paper side of a return: writing it, authorizing it, closing it.
 
@@ -54,6 +56,7 @@ export type ReturnDetails = {
   orderId?: string | null;
   customerNotes?: string | null;
   internalNotes?: string | null;
+  restockFeePercent?: string;
 };
 
 async function assertSite(
@@ -138,6 +141,9 @@ export async function createReturn(
           siteId: call.siteId ?? null,
           customerNotes: text(call.customerNotes),
           internalNotes: text(call.internalNotes),
+          restockFeePercent:
+            call.restockFeePercent ??
+            (await loadServiceSettings(tx, workspaceId)).restockFeePercent,
           createdBy: userId,
         })
         .returning();
@@ -220,6 +226,11 @@ export function updateReturn(
       contactId: keep("contactId"),
       siteId: keep("siteId"),
       orderId: keep("orderId"),
+      restockFeePercent:
+        patch.restockFeePercent === undefined ||
+        compareDecimal(patch.restockFeePercent, row.restockFeePercent) === 0
+          ? row.restockFeePercent
+          : patch.restockFeePercent,
     };
     const nextLines = patch.lines
       ? await prepareLines(
@@ -263,6 +274,14 @@ export function updateReturn(
       ...(await named("contactId")),
       ...(await named("siteId")),
       ...(await named("orderId")),
+      ...(next.restockFeePercent === row.restockFeePercent
+        ? {}
+        : {
+            restockFeePercent: {
+              from: plainPercent(row.restockFeePercent),
+              to: plainPercent(next.restockFeePercent),
+            },
+          }),
       ...(linesChanged
         ? { lines: { from: lines.length, to: nextLines.length } }
         : {}),

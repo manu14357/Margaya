@@ -39,8 +39,8 @@ import {
   SectionList,
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
-import { ReasonDialog } from "@/components/purchasing/order-step-dialogs";
 import { ConfirmStep } from "@/components/purchasing/quote-ui";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -71,6 +71,7 @@ import { InvoiceCreateDialog } from "./invoice-create-dialog";
 import { InvoiceDay, InvoiceLink } from "./invoice-ui";
 import { SalesMoney } from "./money";
 import { SalesOrderBanner } from "./order-banner";
+import { SalesOrderCancelDialog } from "./order-cancel-dialog";
 import { SalesOrderConfirmDialog } from "./order-confirm-dialog";
 import { SalesOrderDropShipSection } from "./order-drop-ship";
 import { SalesOrderEditDialog } from "./order-edit-dialog";
@@ -485,6 +486,11 @@ function OrderView({
               t("sales:orders.fields.internalNotes"),
               order.internalNotes,
             )}
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="sales_order"
+              recordId={order.id}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={SALES_ORDER_RECORD}
@@ -614,22 +620,27 @@ function OrderView({
           })
         }
       />
-      <ReasonDialog
+      <SalesOrderCancelDialog
         {...dialog("cancel")}
-        title={t("sales:orders.cancel.title", { number: order.number })}
-        description={t("sales:orders.cancel.description")}
-        submitLabel={t("sales:orders.actions.cancel")}
-        dismissLabel={t("sales:orders.cancel.keep")}
+        workspaceId={workspaceId}
+        order={order}
         pending={mutations.cancel.isPending}
-        onSubmit={async (reason) => {
+        onSubmit={async ({ reason, cancelWork }) => {
           setStep(null);
-          // Work that is still open is asked about first.
+          // Work left open, and what the picked work orders ask, come first.
           await asked.save(async (acknowledgedWarnings) => {
             await mutations.cancel.mutateAsync({
               reason,
               acknowledgedWarnings,
+              ...(cancelWork.length > 0 ? { cancelWork } : {}),
             });
-            toast.success(t("sales:orders.toast.cancelled"));
+            toast.success(
+              cancelWork.length > 0
+                ? t("sales:orders.toast.cancelledWithWork", {
+                    count: cancelWork.length,
+                  })
+                : t("sales:orders.toast.cancelled"),
+            );
           });
         }}
       />

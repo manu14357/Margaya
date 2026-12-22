@@ -308,6 +308,13 @@ export function ReturnProperties({ workspaceId, row }: ReturnProps) {
         ),
       )}
       {line(t("service:returns.fields.site"), row.site?.name)}
+      {Number(row.restockFeePercent) > 0 &&
+        line(
+          t("service:returns.fields.restockFee"),
+          t("service:returns.page.restockFeeValue", {
+            percent: row.restockFeePercent,
+          }),
+        )}
       {line(t("service:returns.page.cancelReason"), row.cancelReason)}
       {step(t("service:returns.page.created"), row.createdAt, row.createdBy)}
       {step(

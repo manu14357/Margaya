@@ -1,4 +1,5 @@
 import {
+  INCOTERMS,
   SALES_FULFILMENTS,
   SALES_LINE_KINDS,
   SALES_ORDER_STATUSES,
@@ -6,6 +7,7 @@ import {
 import { lineLotsField } from "../lot/fields";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
+import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -171,6 +173,16 @@ const headerFields = {
     description: "The site it ships from.",
   }),
   terms: notes,
+  shippingMethod: text.openapi({
+    description:
+      "How the goods travel; the customer's when left out on a new order.",
+  }),
+  incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+    description: "Delivery terms; the customer's when left out on a new order.",
+  }),
+  carrier: text.openapi({
+    description: "The carrier; the customer's when left out on a new order.",
+  }),
   customerNotes: notes.openapi({ description: "Printed for the customer." }),
   internalNotes: notes.openapi({ description: "Never printed or shared." }),
 };
@@ -197,7 +209,14 @@ export const closeBody = z
   .openapi("CloseSalesOrderInput");
 
 export const cancelBody = z
-  .object({ reason, acknowledgedWarnings: acknowledgedWarningsField })
+  .object({
+    reason,
+    acknowledgedWarnings: acknowledgedWarningsField,
+    cancelWork: z.array(z.string().min(1).max(64)).max(100).optional().openapi({
+      description:
+        "Ids of the order's linked work (`work[].id`) to cancel with it: a work order is cancelled as its own Cancel does (needs work_order:cancel in its project, its warnings are asked with the order's), a plain task moves to its project's cancelled column (needs task:update). Work done meanwhile is skipped.",
+    }),
+  })
   .openapi("CancelSalesOrderInput");
 
 export const closeShortBody = z
@@ -248,7 +267,15 @@ export const shipBody = z
       description: "The day it left; today when left out.",
     }),
     notes,
-    carrier: text,
+    shippingMethod: text.openapi({
+      description: "How it travels; the order's when left out.",
+    }),
+    incoterm: z.enum(INCOTERMS).nullable().optional().openapi({
+      description: "Delivery terms; the order's when left out.",
+    }),
+    carrier: text.openapi({
+      description: "The carrier; the order's when left out.",
+    }),
     trackingNumber: text,
     lines: z
       .array(
@@ -284,6 +311,7 @@ export const sendEmailBody = z
       .array(z.string().trim().toLowerCase().pipe(z.email()))
       .min(1)
       .max(MAX_RECIPIENTS),
+    cc: ccField,
     subject: z
       .string()
       .trim()
@@ -304,4 +332,7 @@ export const sendEmailBody = z
 
 export const dashboardQuery = z.object({
   months: z.coerce.number().int().min(1).max(24).default(12),
+  customerId: z.string().max(64).optional().openapi({
+    description: "Only this customer's quotes, orders and invoices.",
+  }),
 });

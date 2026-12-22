@@ -7,7 +7,9 @@ import {
   Coins,
   FileDiff,
   FileDown,
+  FilePen,
   GitBranchPlus,
+  Hash,
   History,
   LayoutList,
   ListTree,
@@ -15,6 +17,7 @@ import {
   PackageX,
   Paperclip,
   Printer,
+  ReceiptText,
   Trash2,
   Workflow,
 } from "lucide-react";
@@ -47,12 +50,14 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { ItemGtinsSection } from "@/components/printing/item-gtins-section";
 import { useLabelPrinting } from "@/components/printing/print-label-button";
 import { ItemDemandSection } from "@/components/production/item-demand";
 import { ItemInstructionsSection } from "@/components/production/item-instructions";
 import { ItemOrdersSection } from "@/components/production/item-orders";
 import { ItemSuppliersSection } from "@/components/purchasing/item-suppliers-section";
 import { LinkedDocumentsSection } from "@/components/quality/documents/documents-in-force";
+import { RecordRisks } from "@/components/quality/risks/record-risks";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -96,6 +101,9 @@ import {
   ItemPropertiesPanel,
   ItemTitle,
 } from "./item-properties-panel";
+import { ItemQualitySection } from "./item-quality-section";
+import { ItemQuoteRequestDialog } from "./item-quote-request-dialog";
+import { ItemRenumberDialog } from "./item-renumber-dialog";
 import {
   ItemFlag,
   ItemPageSkeleton,
@@ -248,6 +256,8 @@ function ItemView({
     canReadChangeRequests,
     canReadCosts,
     canReadStock,
+    canCreateChangeRequests,
+    canCreateRfqs,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const { isEnabled } = useWorkspaceApps(workspaceId);
@@ -264,6 +274,15 @@ function ItemView({
   const mayMoveBoms = !isCheckingPermissions && canReleaseItemMethods();
   const mayDelete =
     !isCheckingPermissions && canDeleteItems() && allowed.has("delete");
+  const mayRaiseChange =
+    !isCheckingPermissions &&
+    canCreateChangeRequests() &&
+    getItemPagePart("newChange") !== null;
+  const mayAskQuote =
+    !isCheckingPermissions && isEnabled("purchasing") && canCreateRfqs();
+  const [raisingChange, setRaisingChange] = useState(false);
+  const [askingQuote, setAskingQuote] = useState(false);
+  const [renumbering, setRenumbering] = useState(false);
 
   const revise = useCreateRevision(workspaceId, item.id);
   const release = useReleaseItem(workspaceId, item.id);
@@ -465,6 +484,36 @@ function ItemView({
             icon: Archive,
             onSelect: runObsolete,
             disabled: obsolete.isPending,
+          },
+        ]
+      : []),
+    ...(mayRaiseChange
+      ? [
+          {
+            id: "change-request",
+            label: t("items:actions.createChange"),
+            icon: FilePen,
+            onSelect: () => setRaisingChange(true),
+          },
+        ]
+      : []),
+    ...(mayAskQuote
+      ? [
+          {
+            id: "quote-request",
+            label: t("items:actions.requestQuote"),
+            icon: ReceiptText,
+            onSelect: () => setAskingQuote(true),
+          },
+        ]
+      : []),
+    ...(canEdit
+      ? [
+          {
+            id: "renumber",
+            label: t("items:renumber.action"),
+            icon: Hash,
+            onSelect: () => setRenumbering(true),
           },
         ]
       : []),
@@ -683,7 +732,17 @@ function ItemView({
               workspaceId={workspaceId}
               query={{ itemId: item.id }}
             />
+            <ItemQualitySection workspaceId={workspaceId} itemId={item.id} />
+            <RecordRisks
+              workspaceId={workspaceId}
+              record={{ type: "item", id: item.id }}
+            />
             <ItemTasksSection workspaceId={workspaceId} item={item} />
+            <ItemGtinsSection
+              workspaceId={workspaceId}
+              itemId={item.id}
+              canEdit={canEdit}
+            />
             <Part
               part="fields"
               props={{
@@ -848,6 +907,17 @@ function ItemView({
                   return t("items:history.supersessionSet");
                 case "supersession_cleared":
                   return t("items:history.supersessionCleared");
+                case "renumbered":
+                  return t("items:history.renumbered", {
+                    from: String(
+                      (changes.number as { from?: unknown } | undefined)
+                        ?.from ?? "",
+                    ),
+                    to: String(
+                      (changes.number as { to?: unknown } | undefined)?.to ??
+                        "",
+                    ),
+                  });
                 case "cost_updated":
                   return t("itemCost:history.updated");
                 case "cost_locked":
@@ -941,6 +1011,37 @@ function ItemView({
         onOpenChange={setPrinting}
       />
       {labelPrinting.dialog}
+      {mayRaiseChange && (
+        <Part
+          part="newChange"
+          props={{
+            workspaceId,
+            item: {
+              id: item.id,
+              label: `${code} ${item.name}`,
+              supply: item.supply,
+            },
+            open: raisingChange,
+            onOpenChange: setRaisingChange,
+          }}
+        />
+      )}
+      {canEdit && (
+        <ItemRenumberDialog
+          workspaceId={workspaceId}
+          item={item}
+          open={renumbering}
+          onOpenChange={setRenumbering}
+        />
+      )}
+      {mayAskQuote && (
+        <ItemQuoteRequestDialog
+          workspaceId={workspaceId}
+          item={item}
+          open={askingQuote}
+          onOpenChange={setAskingQuote}
+        />
+      )}
       <ItemsConfirmDelete
         name={code}
         description={t("items:item.deleteDescription")}

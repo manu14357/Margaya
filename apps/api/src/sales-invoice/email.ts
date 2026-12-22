@@ -7,6 +7,7 @@ import { customerContactTable, userTable } from "../database/schema";
 import type { PdfPaper } from "../pdf/spec";
 import { pdfTranslator } from "../pdf/text";
 import { SALES_EVENTS } from "../sales/types";
+import { emailAddresses } from "../utils/document-email";
 import { assertPreflight, type PostingProblem } from "../utils/posting";
 import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import { type InvoiceCall, onInvoice, saveInvoice } from "./action";
@@ -103,6 +104,7 @@ type SendEmail = InvoiceCall & {
   /** One per dialog: the same key never sends twice. */
   idempotencyKey: string;
   to: readonly string[];
+  cc?: readonly string[];
   subject: string;
   message: string;
   locale: string;
@@ -122,9 +124,7 @@ export async function sendInvoiceEmail(
       },
     ]);
   }
-  const to = [
-    ...new Set(call.to.map((address) => address.trim().toLowerCase())),
-  ].join(", ");
+  const { to, cc } = emailAddresses(call.to, call.cc);
   const claimedAt = new Date();
   let before: {
     draft: boolean;
@@ -158,7 +158,7 @@ export async function sendInvoiceEmail(
   if (replayed) return { sent: true, replayed };
 
   try {
-    await deliver(call, to);
+    await deliver(call, { to, cc });
   } catch (error) {
     console.error(
       "Invoice: the mail was not sent",
@@ -174,7 +174,10 @@ export async function sendInvoiceEmail(
     null,
     "invoice_emailed",
     async ({ invoice }, context) => {
-      await invoiceHistory(context.tx, invoice, "sent", call.userId, { to });
+      await invoiceHistory(context.tx, invoice, "sent", call.userId, {
+        to,
+        ...(cc ? { cc } : {}),
+      });
       if (before.draft) {
         await publishInvoiceEvent(
           context,
@@ -190,7 +193,10 @@ export async function sendInvoiceEmail(
   return { sent: true, replayed: false };
 }
 
-async function deliver(call: SendEmail, to: string) {
+async function deliver(
+  call: SendEmail,
+  { to, cc }: { to: string; cc: string | null },
+) {
   const t = pdfTranslator(call.locale);
   const [pdf, { displayName: company }, sender] = await Promise.all([
     renderInvoicePdf({ ...call, prices: true }),
@@ -209,6 +215,7 @@ async function deliver(call: SendEmail, to: string) {
     },
     {
       ...(sender.email ? { replyTo: sender.email } : {}),
+      ...(cc ? { cc } : {}),
       attachments: [
         {
           filename: pdf.fileName,

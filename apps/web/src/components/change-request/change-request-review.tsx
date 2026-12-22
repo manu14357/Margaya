@@ -8,7 +8,14 @@ import {
   LoadError,
   RowsSkeleton,
 } from "@/components/maintenance/maintenance-common";
+import {
+  useDay,
+  useQuantity,
+} from "@/components/material-planning/planning-words";
+import { useWorkOrderStatusLabels } from "@/components/production/status";
+import { useOrderStatusLabels } from "@/components/purchasing/order-ui";
 import { useRecordFileLabels } from "@/components/record-page/record-file-labels";
+import { useSalesOrderStatusLabels } from "@/components/sales/status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type {
@@ -419,6 +426,210 @@ function useUsageDetail() {
   };
 }
 
+type OpenWork = ChangeRequestImpact["items"][number]["open"];
+
+const LINK =
+  "min-w-0 break-words rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function OpenSection({
+  title,
+  more,
+  children,
+}: {
+  title: string;
+  more: number;
+  children: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className="flex min-w-0 flex-col gap-1">
+      <h5 className="font-medium text-muted-foreground text-xs">{title}</h5>
+      <ul className="flex flex-col divide-y divide-border/60 text-sm">
+        {children}
+      </ul>
+      {more > 0 && (
+        <p className="text-muted-foreground text-xs">
+          {t("changeRequests:impact.open.more", { count: more })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function OpenRow({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5">
+      {children}
+    </li>
+  );
+}
+
+/**
+ * The open work the change lands on: stock, work orders, purchase and sales
+ * order lines. A part the reader may not see is null and left out.
+ */
+export function OpenWorkView({
+  open,
+  workspaceId,
+}: {
+  open: OpenWork;
+  workspaceId: string;
+}) {
+  const { t } = useTranslation();
+  const quantity = useQuantity();
+  const day = useDay();
+  const workStatus = useWorkOrderStatusLabels();
+  const buyStatus = useOrderStatusLabels();
+  const sellStatus = useSalesOrderStatusLabels();
+  const { workOrders, purchaseLines, salesLines, stock } = open;
+  const seen = [workOrders, purchaseLines, salesLines, stock].some(
+    (part) => part !== null,
+  );
+  if (!seen) return null;
+  const nothing =
+    (stock === null || stock.onHand === "0") &&
+    [workOrders, purchaseLines, salesLines].every(
+      (part) => part === null || (part.rows.length === 0 && part.more === 0),
+    );
+  const due = (date: string | null) =>
+    date ? t("changeRequests:impact.open.due", { day: day(date) }) : null;
+  return (
+    <div className="flex min-w-0 flex-col gap-2 border-t pt-2">
+      <h5 className="font-medium text-sm">
+        {t("changeRequests:impact.open.title")}
+      </h5>
+      {nothing ? (
+        <p className="text-muted-foreground text-sm">
+          {t("changeRequests:impact.open.none")}
+        </p>
+      ) : (
+        <>
+          {stock && (
+            <p className="text-sm">
+              {t("changeRequests:impact.open.stock", {
+                quantity: quantity(stock.onHand),
+              })}
+              {stock.sites.length > 1 && (
+                <span className="text-muted-foreground text-xs">
+                  {" · "}
+                  {stock.sites
+                    .map((site) => `${site.name} ${quantity(site.onHand)}`)
+                    .join(" · ")}
+                </span>
+              )}
+            </p>
+          )}
+          {workOrders &&
+            (workOrders.rows.length > 0 || workOrders.more > 0) && (
+              <OpenSection
+                title={t("changeRequests:impact.open.workOrders")}
+                more={workOrders.more}
+              >
+                {workOrders.rows.map((row) => (
+                  <OpenRow key={`${row.role}-${row.id}`}>
+                    <Badge variant="outline" size="sm">
+                      {row.role === "makes"
+                        ? t("changeRequests:impact.open.makes")
+                        : t("changeRequests:impact.open.uses")}
+                    </Badge>
+                    <Link
+                      to="/dashboard/workspace/$workspaceId/production/orders/$orderId"
+                      params={{ workspaceId, orderId: row.id }}
+                      className={LINK}
+                    >
+                      {row.number}
+                    </Link>
+                    <span className="text-muted-foreground text-xs">
+                      {[
+                        workStatus[row.status as keyof typeof workStatus],
+                        row.role === "makes"
+                          ? t("changeRequests:impact.open.toReceive", {
+                              quantity: quantity(row.quantity),
+                            })
+                          : t("changeRequests:impact.open.toIssue", {
+                              quantity: quantity(row.quantity),
+                            }),
+                        due(row.dueDate),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </OpenRow>
+                ))}
+              </OpenSection>
+            )}
+          {purchaseLines &&
+            (purchaseLines.rows.length > 0 || purchaseLines.more > 0) && (
+              <OpenSection
+                title={t("changeRequests:impact.open.purchaseLines")}
+                more={purchaseLines.more}
+              >
+                {purchaseLines.rows.map((row) => (
+                  <OpenRow key={row.id}>
+                    <Link
+                      to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+                      params={{ workspaceId, orderId: row.orderId }}
+                      className={LINK}
+                    >
+                      {row.number}
+                    </Link>
+                    <span className="min-w-0 break-words">
+                      {row.supplierName}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {[
+                        buyStatus[row.status as keyof typeof buyStatus],
+                        t("changeRequests:impact.open.toCome", {
+                          quantity: quantity(row.quantity),
+                        }),
+                        due(row.dueDate),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </OpenRow>
+                ))}
+              </OpenSection>
+            )}
+          {salesLines &&
+            (salesLines.rows.length > 0 || salesLines.more > 0) && (
+              <OpenSection
+                title={t("changeRequests:impact.open.salesLines")}
+                more={salesLines.more}
+              >
+                {salesLines.rows.map((row) => (
+                  <OpenRow key={row.id}>
+                    <Link
+                      to="/dashboard/workspace/$workspaceId/sales/orders/$orderId"
+                      params={{ workspaceId, orderId: row.orderId }}
+                      className={LINK}
+                    >
+                      {row.number}
+                    </Link>
+                    <span className="min-w-0 break-words">
+                      {row.customerName}
+                    </span>
+                    <span className="text-muted-foreground text-xs">
+                      {[
+                        sellStatus[row.status as keyof typeof sellStatus],
+                        t("changeRequests:impact.open.toShip", {
+                          quantity: quantity(row.quantity),
+                        }),
+                        due(row.dueDate),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </OpenRow>
+                ))}
+              </OpenSection>
+            )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ChangeRequestImpactView({
   workspaceId,
   changeRequestId,
@@ -478,6 +689,7 @@ export function ChangeRequestImpactView({
               {t("changeRequests:impact.truncated")}
             </p>
           )}
+          <OpenWorkView open={entry.open} workspaceId={workspaceId} />
         </article>
       ))}
     </div>

@@ -6,6 +6,7 @@ import { useCustomerProblem } from "@/components/customers/customer-ui";
 import { useDescribeStockProblem } from "@/components/inventory/document-labels";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import { errorText } from "@/components/maintenance/maintenance-common";
+import { useOrderProblem } from "@/components/production/order-ui";
 import { useDay } from "@/components/purchasing/quote-ui";
 import type {
   SalesOrder,
@@ -86,6 +87,7 @@ export function useSalesOrderProblem() {
   const ofCustomer = useCustomerProblem();
   // Shipping books stock, so it can answer with any stock problem.
   const ofStock = useDescribeStockProblem();
+  const ofWorkOrder = useOrderProblem();
   return (problem: PostingProblem): string => {
     const value = (key: string) => text(problem.values?.[key]);
     const amount = (key: string) =>
@@ -148,7 +150,18 @@ export function useSalesOrderProblem() {
         return t("sales:orders.problems.recentlySent", { to: value("to") });
       case "email_off":
         return t("sales:orders.problems.emailOff");
+      case "task_without_cancelled_column":
+        return t("sales:orders.problems.taskWithoutCancelledColumn", {
+          task: value("task"),
+        });
       default:
+        // A work order cancelled with the order asks its own questions.
+        if (problem.target?.type === "work_order") {
+          return t("sales:orders.problems.ofWorkOrder", {
+            order: value("order"),
+            text: ofWorkOrder(problem),
+          });
+        }
         return ofCustomer(problem) ?? ofStock(problem);
     }
   };

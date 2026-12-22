@@ -106,7 +106,7 @@ export async function bulkUpdateItems(
 
 export async function importItems(
   workspaceId: string,
-  body: { csv: string; dryRun?: boolean },
+  body: { csv: string; dryRun?: boolean; createMissing?: boolean },
 ) {
   return json<ImportItemsReport>(
     await api().workspace[":workspaceId"].import.$post({
@@ -125,6 +125,15 @@ export async function getItem(itemId: string) {
 export async function updateItem(itemId: string, body: UpdateItemInput) {
   return json<ItemDetail>(
     await api().item[":itemId"].$patch({ param: { itemId }, json: body }),
+  );
+}
+
+export async function renumberItem(itemId: string, number: string) {
+  return json<ItemDetail>(
+    await api().item[":itemId"].renumber.$post({
+      param: { itemId },
+      json: { number },
+    }),
   );
 }
 

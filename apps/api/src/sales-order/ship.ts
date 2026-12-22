@@ -3,7 +3,11 @@ import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { customerProblems, loadCustomer } from "../customer/service";
 import db from "../database";
-import { salesOrderLineTable, salesOrderTable } from "../database/schema";
+import {
+  type Incoterm,
+  salesOrderLineTable,
+  salesOrderTable,
+} from "../database/schema";
 import { dropShipOutstanding } from "../drop-ship/service";
 import { loadStockItems, stockItemLabel } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
@@ -59,6 +63,9 @@ export async function shipOrder(
     /** YYYY-MM-DD; the workspace's today when left out. */
     postingDate?: string | null;
     notes?: string | null;
+    /** Left out: the order's. */
+    shippingMethod?: string | null;
+    incoterm?: Incoterm | null;
     carrier?: string | null;
     trackingNumber?: string | null;
     lines: readonly ShipmentLineInput[];
@@ -146,7 +153,16 @@ export async function shipOrder(
         partnerName: customer.name,
         reference: order.customerPo,
         notes: call.notes?.trim() || null,
-        carrier: call.carrier?.trim() || null,
+        // The order's shipping terms unless this shipment says otherwise.
+        shippingMethod:
+          call.shippingMethod === undefined
+            ? order.shippingMethod
+            : call.shippingMethod?.trim() || null,
+        incoterm: call.incoterm === undefined ? order.incoterm : call.incoterm,
+        carrier:
+          call.carrier === undefined
+            ? order.carrier
+            : call.carrier?.trim() || null,
         trackingNumber: call.trackingNumber?.trim() || null,
         lines: posted,
         postStock,

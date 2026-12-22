@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChangeRequest } from "@/fetchers/change-request/change-request";
 import { ChangeRequestApproval } from "./change-request-approval";
-import { ChangeRequestDiffView } from "./change-request-review";
+import { ChangeRequestDiffView, OpenWorkView } from "./change-request-review";
 import { useReleaseProblemText } from "./change-request-ui";
 
 const m = vi.hoisted(() => ({
@@ -239,5 +239,92 @@ describe("useReleaseProblemText", () => {
     cleanup();
     render(<Problem code="change_request.mystery" />);
     expect(screen.getByText("From the API")).toBeTruthy();
+  });
+});
+
+describe("OpenWorkView", () => {
+  const none = {
+    workOrders: null,
+    purchaseLines: null,
+    salesLines: null,
+    stock: null,
+  };
+
+  it("shows nothing when the reader may see none of it", () => {
+    const { container } = render(<OpenWorkView open={none} workspaceId="w1" />);
+    expect(container.textContent).toBe("");
+  });
+
+  it("says so when nothing is open and nothing is in stock", () => {
+    render(
+      <OpenWorkView
+        open={{
+          ...none,
+          workOrders: { rows: [], more: 0 },
+          stock: { onHand: "0", available: "0", sites: [] },
+        }}
+        workspaceId="w1"
+      />,
+    );
+    expect(screen.getByText("changeRequests:impact.open.none")).toBeTruthy();
+  });
+
+  it("lists stock, work orders and order lines, and what is not shown", () => {
+    render(
+      <OpenWorkView
+        open={{
+          workOrders: {
+            rows: [
+              {
+                id: "wo1",
+                number: "WO-7",
+                status: "released",
+                role: "makes",
+                quantity: "10",
+                dueDate: "2030-01-10",
+                taskId: "t1",
+                projectId: "p1",
+              },
+            ],
+            more: 2,
+          },
+          purchaseLines: {
+            rows: [
+              {
+                id: "l1",
+                orderId: "po1",
+                number: "PO-3",
+                status: "released",
+                supplierName: "Steel Co",
+                quantity: "60",
+                dueDate: null,
+              },
+            ],
+            more: 0,
+          },
+          salesLines: { rows: [], more: 0 },
+          stock: {
+            onHand: "40",
+            available: "40",
+            sites: [
+              { siteId: "s1", name: "Main", onHand: "30" },
+              { siteId: "s2", name: "North", onHand: "10" },
+            ],
+          },
+        }}
+        workspaceId="w1"
+      />,
+    );
+    expect(screen.getByText("WO-7")).toBeTruthy();
+    expect(screen.getByText("changeRequests:impact.open.makes")).toBeTruthy();
+    expect(screen.getByText("PO-3")).toBeTruthy();
+    expect(screen.getByText("Steel Co")).toBeTruthy();
+    expect(
+      screen.getByText(/changeRequests:impact.open.more .*"count":2/),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("changeRequests:impact.open.salesLines"),
+    ).toBeNull();
+    expect(screen.getByText(/Main 30 · North 10/)).toBeTruthy();
   });
 });

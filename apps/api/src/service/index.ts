@@ -22,6 +22,8 @@ import { serviceJobTime } from "../service-job/log-time";
 import { serviceJobSignature } from "../service-job/signature";
 import servicePlan from "../service-plan";
 import { serviceReturnLimits } from "../service-return/limits";
+import { restockFeeField } from "../service-return/schema";
+import { plainPercent } from "../service-return/types";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { requireServiceApp } from "./platform";
@@ -33,6 +35,8 @@ import serviceVans from "./vans";
 
 const TAGS = ["Service"];
 const MAX_TERMS = 5_000;
+const MAX_RETURN_REASONS = 50;
+const MAX_RETURN_REASON = 120;
 
 const settingsSchema = z
   .object({
@@ -63,10 +67,28 @@ const settingsSchema = z
       description:
         "use: a stocked part leaves stock when it is added to a job. complete: all of a job's parts leave the technician's van (or the site) when the job is finished; reopening the job puts them back.",
     }),
+    returnReasons: z.array(z.string()).openapi({
+      description:
+        "The reasons a return line offers, in this order. A line may still say something else.",
+    }),
+    restockFeePercent: z.string().openapi({
+      description:
+        "What a new return starts with: the part of a credit kept back as a restocking fee, in percent.",
+    }),
   })
   .openapi("ServiceSettings");
 
 const months = z.number().int().min(0).max(600);
+const returnReasonsField = z
+  .array(z.string().trim().min(1).max(MAX_RETURN_REASON))
+  .max(MAX_RETURN_REASONS)
+  .refine(
+    (reasons) =>
+      new Set(reasons.map((reason) => reason.toLowerCase())).size ===
+      reasons.length,
+    { message: "Each reason once" },
+  )
+  .openapi({ description: "Replaces the whole list." });
 const settingsBody = z
   .strictObject({
     jobProjectId: z.string().min(1).max(64).nullable().optional(),
@@ -84,6 +106,8 @@ const settingsBody = z
     emailCustomers: z.boolean().optional(),
     shareLinkDays: z.number().int().min(1).max(365).optional(),
     issuePartsOn: z.enum(["use", "complete"]).optional(),
+    returnReasons: returnReasonsField.optional(),
+    restockFeePercent: restockFeeField.optional(),
   })
   .openapi("UpdateServiceSettings");
 
@@ -165,6 +189,7 @@ async function settingsView(c: Context) {
     ]);
   return {
     ...settings,
+    restockFeePercent: plainPercent(settings.restockFeePercent),
     jobProject: await visibleProject(c, jobProjectId),
     defaultBillRate:
       prices && defaultBillRate !== null ? roundDecimal(defaultBillRate) : null,

@@ -8,6 +8,7 @@ import {
 } from "../database/schema";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
+import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -255,6 +256,7 @@ export const sendEstimateBody = z
     to: z.array(z.email().max(320)).max(MAX_RECIPIENTS).default([]).openapi({
       description: "Email addresses. Empty: only make the link.",
     }),
+    cc: ccField,
     subject: z.string().trim().max(MAX_TEXT).optional(),
     message: z.string().trim().max(5_000).optional(),
     expiresInDays: z.number().int().min(1).max(365).optional(),

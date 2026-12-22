@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
 import {
+  type Incoterm,
   type InventoryDocumentKind,
   type InventorySourceType,
   inventoryDocumentLineTable,
@@ -72,6 +73,8 @@ export type NewDocument = {
   purpose?: DocumentPurpose | null;
   reference?: string | null;
   partnerName?: string | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
   carrier?: string | null;
   trackingNumber?: string | null;
   notes?: string | null;
@@ -109,6 +112,8 @@ export async function insertDocument(
       purpose: input.purpose ?? null,
       reference: text(input.reference),
       partnerName: text(input.partnerName),
+      shippingMethod: text(input.shippingMethod),
+      incoterm: input.incoterm ?? null,
       carrier: text(input.carrier),
       trackingNumber: text(input.trackingNumber),
       notes: text(input.notes),

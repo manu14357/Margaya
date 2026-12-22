@@ -43,6 +43,7 @@ import {
 } from "./categories";
 import { changeRequestDiff } from "./diff";
 import { changeRequestImpact } from "./impact";
+import { openWorkReach } from "./open-work";
 import { requireItemsApp } from "./platform";
 import {
   changeRequestDetail,
@@ -400,7 +401,7 @@ const impactRoute = createRoute({
   tags: TAGS,
   summary: "Where a change request's items are used",
   description:
-    "Per affected item: parent bills of materials, operations that use it as a tool, linked tasks, inspection checklists and other open change requests. Uses in projects the caller can't see are left out. Needs change_request:read and item:read.",
+    "Per affected item: parent bills of materials, operations that use it as a tool, linked tasks, inspection checklists and other open change requests, plus the open work it lands on: open work orders that make or use it (work_order:read), purchase order lines still to come (purchase_order:read), sales order lines still to ship (sales_order:read) and stock on hand (stock:read), each only while its app is on. Quantities only, never prices. Uses in projects the caller can't see are left out. Needs change_request:read and item:read.",
   middleware: [
     ...onChange({ change_request: ["read"], item: ["read"] }),
   ] as const,
@@ -639,6 +640,7 @@ const changeRequest = apiRouter<Variables>()
         c.get("changeRequest").id,
         c.get("workspaceId"),
         await requestHiddenProjectIds(c),
+        await openWorkReach(c),
       ),
       200,
     ),

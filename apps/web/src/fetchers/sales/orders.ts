@@ -75,11 +75,15 @@ export async function getSalesOrder(param: SalesOrderRef) {
   return json<SalesOrder>(await one().$get({ param }));
 }
 
-export async function getSalesDashboard(workspaceId: string, months: number) {
+export async function getSalesDashboard(
+  workspaceId: string,
+  months: number,
+  customerId?: string,
+) {
   return json<SalesDashboard>(
     await sales().dashboard.$get({
       param: { workspaceId },
-      query: { months: String(months) },
+      query: { months: String(months), ...(customerId ? { customerId } : {}) },
     }),
   );
 }
@@ -227,7 +231,12 @@ export async function closeSalesOrder(
 
 export async function cancelSalesOrder(
   param: SalesOrderRef,
-  input: { reason: string | null; acknowledgedWarnings: string[] },
+  input: {
+    reason: string | null;
+    acknowledgedWarnings: string[];
+    /** Linked work (`work[].id`) to cancel with the order. */
+    cancelWork?: string[];
+  },
 ) {
   return json<SalesOrder>(await one().cancel.$post({ param, json: input }));
 }

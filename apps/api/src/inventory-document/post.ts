@@ -622,6 +622,8 @@ export async function createAndPostForSource(
       purpose: sourcePurpose(input),
       reference: input.reference,
       partnerName: input.partnerName,
+      shippingMethod: input.shippingMethod,
+      incoterm: input.incoterm,
       carrier: input.carrier,
       trackingNumber: input.trackingNumber,
       notes: input.notes,

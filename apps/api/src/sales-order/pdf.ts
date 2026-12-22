@@ -140,6 +140,12 @@ export function confirmationSpec(input: {
   fact({ t: "sales:orders.fields.billTo" }, parties.billTo.join("\n"));
   fact({ t: "sales:orders.fields.customerPo" }, order.customerPo);
   fact(
+    { t: "sales:orders.fields.shipping" },
+    [order.shippingMethod, order.incoterm, order.carrier]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  fact(
     { t: "sales:orders.pdf.contact" },
     [parties.ownerName, parties.ownerEmail].filter(Boolean).join("\n"),
   );
@@ -449,6 +455,10 @@ export async function renderPackingSlip(
   for (const [label, value] of [
     ["sales:orders.fields.number", order.number],
     ["sales:orders.fields.customerPo", order.customerPo],
+    [
+      "sales:orders.fields.shipping",
+      [document.shippingMethod, document.incoterm].filter(Boolean).join(" · "),
+    ],
     ["sales:orders.ship.carrier", document.carrier],
     ["sales:orders.ship.tracking", document.trackingNumber],
   ] as const) {

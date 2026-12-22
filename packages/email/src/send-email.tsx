@@ -207,6 +207,7 @@ async function sendHtmlAndText(
   element: ReactElement,
   options: {
     replyTo?: string;
+    cc?: string;
     attachments?: { filename: string; content: Buffer; contentType: string }[];
   } = {},
 ): Promise<EmailResult> {
@@ -298,8 +299,9 @@ export const sendSupplierPortalInviteEmail = (
   sendHtmlAndText(to, subject, SupplierPortalInviteEmail(data), options);
 
 /**
- * Sends a purchase order to the supplier with its PDF attached. Replies go to
- * the buyer. Throws on SMTP failure.
+ * Sends a document (an order, quote, invoice, report…) with its PDF attached.
+ * Replies go to the sender; `cc` people get a copy and see who else did.
+ * Throws on SMTP failure.
  */
 export const sendSupplierOrderEmail = (
   to: string,
@@ -307,6 +309,7 @@ export const sendSupplierOrderEmail = (
   data: SupplierOrderEmailProps,
   options: {
     replyTo?: string;
+    cc?: string;
     attachments?: { filename: string; content: Buffer; contentType: string }[];
   } = {},
 ): Promise<EmailResult> =>

@@ -6,7 +6,7 @@ import {
   supersessionModeSchema,
 } from "./schema";
 
-// Responses never carry costs or prices (D4): items show number, revision,
+// Responses never carry costs or prices: items show number, revision,
 // name and status only.
 
 const personSchema = z
@@ -251,6 +251,85 @@ const usageSchema = z
   })
   .openapi("ChangeRequestUsage");
 
+const openList = <T extends z.ZodType>(row: T, description: string) =>
+  z
+    .object({
+      rows: z.array(row),
+      more: z.number().int().openapi({
+        description:
+          "Rows not listed: beyond the first 20, or in projects you can't see.",
+      }),
+    })
+    .nullable()
+    .openapi({ description });
+
+const openWorkSchema = z
+  .object({
+    workOrders: openList(
+      z.object({
+        id: z.string(),
+        number: z.string(),
+        status: z.string(),
+        role: z.enum(["makes", "uses"]).openapi({
+          description:
+            "makes: the order makes the item; uses: it still needs it as material.",
+        }),
+        quantity: z.string().openapi({
+          description:
+            "makes: still to receive; uses: still to issue. In the item's unit.",
+        }),
+        dueDate: z.string().nullable(),
+        taskId: z.string(),
+        projectId: z.string(),
+      }),
+      "Open work orders (draft to paused); null without work_order:read or while Production is off.",
+    ),
+    purchaseLines: openList(
+      z.object({
+        id: z.string(),
+        orderId: z.string(),
+        number: z.string(),
+        status: z.string(),
+        supplierName: z.string(),
+        quantity: z.string().openapi({
+          description: "Still to come, in the item's unit.",
+        }),
+        dueDate: z.string().nullable(),
+      }),
+      "Purchase order lines still to come; null without purchase_order:read or while Purchasing is off.",
+    ),
+    salesLines: openList(
+      z.object({
+        id: z.string(),
+        orderId: z.string(),
+        number: z.string(),
+        status: z.string(),
+        customerName: z.string(),
+        quantity: z.string().openapi({ description: "Still to ship." }),
+        dueDate: z.string().nullable(),
+      }),
+      "Open sales order lines still to ship; null without sales_order:read or while Sales is off.",
+    ),
+    stock: z
+      .object({
+        onHand: z.string(),
+        available: z.string(),
+        sites: z.array(
+          z.object({
+            siteId: z.string(),
+            name: z.string(),
+            onHand: z.string(),
+          }),
+        ),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Stock on hand in the item's unit, per site; null without stock:read or while Inventory is off.",
+      }),
+  })
+  .openapi("ChangeRequestOpenWork");
+
 export const impactSchema = z
   .object({
     changeRequestId: z.string(),
@@ -265,6 +344,7 @@ export const impactSchema = z
         truncated: z.boolean().openapi({
           description: "More uses exist than listed (each kind is capped).",
         }),
+        open: openWorkSchema,
       }),
     ),
   })

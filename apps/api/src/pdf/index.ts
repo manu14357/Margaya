@@ -10,6 +10,7 @@ import { requestLocale } from "../project-template/create";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import "./documents";
+import recordPdfEmail from "./email";
 import { recordPdfParam, recordPdfQuery } from "./schema";
 import { findRecordPdfDocument, renderRecordPdf } from "./service";
 
@@ -27,7 +28,7 @@ const recordPdfRoute = createRoute({
   tags: ["App records"],
   summary: "Download a record as PDF",
   description:
-    "One record's document as a PDF attachment (for example an item's sheet or its bill of materials), in your language. Needs the record type's read permission, any extra permission the document asks for, and its app on. Costs are never printed.",
+    "One record's document as a PDF attachment (for example an item's sheet or its bill of materials), in your language, with an optional note printed on this copy only. Needs the record type's read permission, any extra permission the document asks for, and its app on. Costs are never printed.",
   middleware: [workspaceAccess.fromParam()] as const,
   request: { params: recordPdfParam, query: recordPdfQuery },
   responses: {
@@ -48,9 +49,8 @@ const recordPdfRoute = createRoute({
   },
 });
 
-const pdf = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
-  recordPdfRoute,
-  async (c) => {
+const pdf = apiRouter<BaseVariables & { workspaceId: string }>()
+  .openapi(recordPdfRoute, async (c) => {
     const { workspaceId, recordType, recordId, document } =
       c.req.valid("param");
     const query = c.req.valid("query");
@@ -76,6 +76,7 @@ const pdf = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       recordId,
       recordType,
       locale: await requestLocale(c, query.locale),
+      note: query.note,
       paper:
         query.paper === "letter" ? "LETTER" : query.paper ? "A4" : undefined,
     });
@@ -87,7 +88,8 @@ const pdf = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
         "Cache-Control": "no-store",
       },
     });
-  },
-);
+  })
+  // Emailing the documents that go to the customer.
+  .route("/", recordPdfEmail);
 
 export default pdf;

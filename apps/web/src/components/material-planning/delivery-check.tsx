@@ -1,8 +1,9 @@
-import { CalendarCheck } from "lucide-react";
-import { useState } from "react";
+import { CalendarCheck, CalendarX } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AiWords } from "@/components/ai-commercial/ai-words";
 import { errorText } from "@/components/maintenance/maintenance-common";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -215,5 +216,138 @@ export function DeliveryCheckButton({
         </div>
       </PopoverPopup>
     </Popover>
+  );
+}
+
+/** The query once it stopped changing for a moment, so typing asks once. */
+function useSettled<T>(value: T, ms = 500): T {
+  const [settled, setSettled] = useState(value);
+  const key = JSON.stringify(value);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the key stands for the value
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [key, ms]);
+  return settled;
+}
+
+/**
+ * The delivery check run by itself while a line is edited, for a made item
+ * through the schedule's what-if when Scheduling is on. Null while Planning
+ * is off, without planning:read or before there is something to check.
+ */
+export function useLineDeliveryCheck(
+  workspaceId: string,
+  query: DeliveryQuery | null,
+) {
+  const { isEnabled } = useWorkspaceApps(workspaceId);
+  const mayRead = useWorkspacePermission().canReadPlanning();
+  const allowed = isEnabled("planning") && mayRead;
+  const settled = useSettled(
+    allowed && query?.itemId && Number(query.quantity) > 0 ? query : null,
+  );
+  const check = useDeliveryCheck(workspaceId, settled);
+  return settled ? (check.data ?? null) : null;
+}
+
+/**
+ * Says so when an order line's promised date can't be met, with the earliest
+ * day and a way to promise that one instead. Nothing while it fits.
+ */
+export function PromisedDateAlert({
+  workspaceId,
+  query,
+  onUseDate,
+}: {
+  workspaceId: string;
+  /** With `date`: the day promised. */
+  query: DeliveryQuery | null;
+  onUseDate: (day: string) => void;
+}) {
+  const { t } = useTranslation();
+  const day = useDay();
+  const check = useLineDeliveryCheck(workspaceId, query?.date ? query : null);
+  // Late, or no date can be given at all: either way the promise is open.
+  if (!check?.requestedDate || (check.date && check.fits !== false)) {
+    return null;
+  }
+  return (
+    <Alert variant="warning" className="sm:col-span-2">
+      <CalendarX aria-hidden />
+      <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>
+          {check.date
+            ? t("planning:delivery.alertLate", {
+                day: day(check.requestedDate),
+                earliest: day(check.date),
+              })
+            : t("planning:delivery.alertUnknown", {
+                day: day(check.requestedDate),
+              })}
+        </span>
+        {check.date && (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => onUseDate(check.date as string)}
+          >
+            {t("planning:delivery.useDate", { day: day(check.date) })}
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+/**
+ * The same for a quote line, whose promise is a lead time in days: says so
+ * when the days typed are fewer than it takes, with the days it does take.
+ */
+export function LeadTimeAlert({
+  workspaceId,
+  query,
+  leadDays,
+  onUseLeadDays,
+}: {
+  workspaceId: string;
+  query: DeliveryQuery | null;
+  /** The days typed on the line; undefined while there are none. */
+  leadDays: number | undefined;
+  onUseLeadDays: (days: number) => void;
+}) {
+  const { t } = useTranslation();
+  const day = useDay();
+  const check = useLineDeliveryCheck(
+    workspaceId,
+    leadDays === undefined ? null : query,
+  );
+  if (
+    !check?.date ||
+    leadDays === undefined ||
+    leadDays >= check.suggestedLeadDays
+  ) {
+    return null;
+  }
+  return (
+    <Alert variant="warning" className="col-span-full">
+      <CalendarX aria-hidden />
+      <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>
+          {t("planning:delivery.alertLateDays", {
+            count: leadDays,
+            earliest: day(check.date),
+          })}
+        </span>
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          onClick={() => onUseLeadDays(check.suggestedLeadDays)}
+        >
+          {t("planning:delivery.useLead", { count: check.suggestedLeadDays })}
+        </Button>
+      </AlertDescription>
+    </Alert>
   );
 }

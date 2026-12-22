@@ -7,7 +7,10 @@ import { submissionKey } from "@/components/inventory/count-errors";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
-import { DeliveryCheckButton } from "@/components/material-planning/delivery-check";
+import {
+  DeliveryCheckButton,
+  PromisedDateAlert,
+} from "@/components/material-planning/delivery-check";
 import { formatAmount, PriceInput } from "@/components/purchasing/price";
 import {
   type PurchaseItem,
@@ -221,6 +224,19 @@ export function SalesOrderLineDialog({
     });
   };
 
+  const delivery =
+    itemId && isQuantity(quantity)
+      ? {
+          itemId,
+          quantity,
+          salesOrderId: order.id,
+          ...(order.site ? { siteId: order.site.id } : {}),
+          ...(draft.promisedDate || order.promisedDate
+            ? { date: draft.promisedDate || (order.promisedDate ?? "") }
+            : {}),
+        }
+      : null;
+
   const own = (
     <>
       <FormField
@@ -240,27 +256,15 @@ export function SalesOrderLineDialog({
             onChange={(event) => set("promisedDate", event.target.value)}
           />
           {/* When it could leave, from Planning. */}
-          <DeliveryCheckButton
-            workspaceId={workspaceId}
-            query={
-              itemId && isQuantity(quantity)
-                ? {
-                    itemId,
-                    quantity,
-                    salesOrderId: order.id,
-                    ...(order.site ? { siteId: order.site.id } : {}),
-                    ...(draft.promisedDate || order.promisedDate
-                      ? {
-                          date:
-                            draft.promisedDate || (order.promisedDate ?? ""),
-                        }
-                      : {}),
-                  }
-                : null
-            }
-          />
+          <DeliveryCheckButton workspaceId={workspaceId} query={delivery} />
         </div>
       </FormField>
+      {/* Said by itself when the day promised can't be met. */}
+      <PromisedDateAlert
+        workspaceId={workspaceId}
+        query={delivery}
+        onUseDate={(day) => set("promisedDate", day)}
+      />
       <FormField
         id={id("note")}
         label={t("sales:orders.lines.note")}

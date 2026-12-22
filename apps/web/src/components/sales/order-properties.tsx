@@ -7,6 +7,7 @@ import {
   PropertyRow,
 } from "@/components/maintenance/maintenance-common";
 import { useDay } from "@/components/purchasing/quote-ui";
+import { shippingLine } from "@/components/purchasing/shipping-terms";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
 import type { SalesOrder } from "@/fetchers/sales/orders";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -97,6 +98,7 @@ export function SalesOrderProperties({
       {row(t("sales:orders.fields.shipTo"), address(order.shipTo))}
       {row(t("sales:orders.fields.billTo"), address(order.billTo))}
       {row(t("sales:orders.fields.site"), order.site?.name)}
+      {row(t("purchasing:shipping.title"), shippingLine(order))}
       {row(t("sales:orders.fields.owner"), order.owner?.name)}
       {row(
         t("sales:orders.fields.confirmed"),

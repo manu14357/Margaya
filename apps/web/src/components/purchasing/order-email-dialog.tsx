@@ -31,6 +31,40 @@ export function readAddresses(value: string): string[] {
 }
 
 /**
+ * The copy list every document email takes, typed like the To field. The
+ * API leaves out anyone already in To.
+ */
+export function EmailCcField({
+  id,
+  value,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <FormField
+      id={id}
+      label={t("records:email.cc")}
+      hint={t("records:email.ccHint")}
+    >
+      <Input
+        id={id}
+        value={value}
+        inputMode="email"
+        autoComplete="off"
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FormField>
+  );
+}
+
+/**
  * Emails the released order with its PDF. The text is a draft the API wrote
  * in the language chosen here; each opening can send once.
  */
@@ -56,6 +90,7 @@ export function OrderEmailDialog({
   const draft = useEmailDraft(workspaceId, order.id, locale, open);
   // Null until typed over: the draft then counts.
   const [to, setTo] = useState<string | null>(null);
+  const [cc, setCc] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [includeLink, setIncludeLink] = useState(true);
@@ -72,6 +107,7 @@ export function OrderEmailDialog({
     submission.settle();
     setLocale(i18n.language);
     setTo(null);
+    setCc("");
     setSubject(null);
     setMessage(null);
     setIncludeLink(true);
@@ -93,6 +129,7 @@ export function OrderEmailDialog({
     saving.current = true;
     const what = {
       to: recipients,
+      cc: readAddresses(cc),
       subject: values.subject.trim(),
       message: values.message.trim(),
       includeLink,
@@ -198,6 +235,12 @@ export function OrderEmailDialog({
                 />
               </FormField>
             </div>
+            <EmailCcField
+              id={id("cc")}
+              value={cc}
+              disabled={!available}
+              onChange={setCc}
+            />
             <FormField
               id={id("subject")}
               label={t("purchasing:orders.send.subject")}

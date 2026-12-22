@@ -2,6 +2,7 @@ import {
   FINISH_SHORT_MODES,
   PRODUCTION_REASON_KINDS,
   START_GATE_MODES,
+  WORK_ORDER_DEADLINE_TYPES,
   WORK_ORDER_PRIORITIES,
   WORK_ORDER_STATUSES,
 } from "../database/schema";
@@ -73,6 +74,9 @@ export const filterFields = {
     }),
   priority: z.enum(WORK_ORDER_PRIORITIES).optional(),
   itemId: id.optional(),
+  customerId: id.optional().openapi({
+    description: "Orders for this customer record.",
+  }),
   projectId: id.optional(),
   siteId: id.optional(),
   workCenterId: id.optional().openapi({
@@ -126,8 +130,16 @@ const orderFields = {
   startDate: day.nullable().optional(),
   dueDate: day.nullable().optional(),
   priority: z.enum(WORK_ORDER_PRIORITIES).optional(),
+  deadlineType: z.enum(WORK_ORDER_DEADLINE_TYPES).optional().openapi({
+    description:
+      "soft: the due date is a target; hard: the order must be done by it. soft when left out on a new order.",
+  }),
   reference: text,
   customerName: text,
+  customerId: id.nullable().optional().openapi({
+    description:
+      "A customer of the workspace behind the name; its name is used unless customerName is given. A typed name that is not the customer's drops the link.",
+  }),
   notes,
 };
 
@@ -417,3 +429,7 @@ export const updateReasonBody = z
     position: z.number().int().min(0).max(10_000).optional(),
   })
   .openapi("UpdateProductionReasonInput");
+
+export const saveMethodBody = z
+  .object({ acknowledgedWarnings: acknowledgedWarningsField })
+  .openapi("SaveWorkOrderMethodInput");

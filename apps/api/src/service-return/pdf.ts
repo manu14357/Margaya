@@ -2,6 +2,7 @@ import { registerRecordPdfDocument } from "../app-record/registry";
 import { addressLines, loadCompanyProfile } from "../company-profile/service";
 import db from "../database";
 import type { PdfBlock, PdfKeyValue, PdfLabel, PdfSpec } from "../pdf/spec";
+import { returnSlipEmail } from "../service/document-email";
 import { SERVICE_RETURN_RECORD_TYPE } from "../service/types";
 import { returnDetail } from "./queries";
 
@@ -105,4 +106,5 @@ export async function buildReturnSlip(
 registerRecordPdfDocument(SERVICE_RETURN_RECORD_TYPE, {
   key: "return-slip",
   build: buildReturnSlip,
+  email: returnSlipEmail,
 });

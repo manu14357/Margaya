@@ -6,6 +6,7 @@ import {
   FileDown,
   FileText,
   History,
+  Mail,
   Paperclip,
   Pause,
   Pencil,
@@ -32,6 +33,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { RecordPdfEmailDialog } from "@/components/pdf/record-pdf-email-dialog";
 import { TaskContractors } from "@/components/people/task-contractors";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
@@ -179,6 +181,7 @@ function JobView({
   });
   const [step, setStep] = useState<JobStep | null>(null);
   const [reopening, setReopening] = useState(false);
+  const [emailing, setEmailing] = useState(false);
   const { move } = mutations;
   const moveTo = (action: "start" | "resume" | "reopen") =>
     move.mutate(
@@ -255,6 +258,13 @@ function JobView({
       disabled: report.busy,
       onSelect: () => void report.download(),
     },
+    job.status !== "cancelled" &&
+      canUpdateServiceJobs() && {
+        id: "email-report",
+        label: t("service:jobs.actions.emailReport"),
+        icon: Mail,
+        onSelect: () => setEmailing(true),
+      },
     allows(job, "cancel") && {
       id: "cancel",
       label: t("service:jobs.actions.cancel"),
@@ -441,6 +451,17 @@ function JobView({
           </div>
         )}
       </RecordPageShell>
+      <RecordPdfEmailDialog
+        pdf={{
+          workspaceId,
+          recordType: JOB_RECORD,
+          recordId: job.id,
+          document: "report",
+        }}
+        documentName={t("service:jobs.report.title")}
+        open={emailing}
+        onOpenChange={setEmailing}
+      />
       <JobDialogs
         workspaceId={workspaceId}
         job={job}

@@ -33,6 +33,9 @@ vi.mock("@tanstack/react-router", () => ({
   ),
   useNavigate: () => m.navigate,
 }));
+vi.mock("@/components/printing/print-label-button", () => ({
+  useLabelPrinting: () => ({ action: null, dialog: null }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadCosts: () => m.costs,
@@ -42,7 +45,17 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canInProject: () => m.inProject,
     canDeleteTasks: () => true,
     canReadWorkInstructions: () => false,
+    canReadPrinting: () => false,
+    canUpdateItemMethods: () => false,
+    canUpdateSchedule: () => false,
   }),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({ isEnabled: () => true }),
+}));
+vi.mock("./order-expedite-dialog", () => ({ OrderExpediteDialog: () => null }));
+vi.mock("./order-save-method-dialog", () => ({
+  OrderSaveMethodDialog: () => null,
 }));
 vi.mock("@/hooks/queries/production/use-work-orders", () => ({
   useWorkOrder: () => ({
@@ -214,7 +227,14 @@ describe("OrderPage", () => {
     expect(screen.getByTestId("primary").textContent).toBe(
       "production:orders.actions.release",
     );
-    expect(more()).toEqual(["edit", "traveler", "method", "cancel", "delete"]);
+    expect(more()).toEqual([
+      "edit",
+      "traveler",
+      "traveler-note",
+      "method",
+      "cancel",
+      "delete",
+    ]);
     fireEvent.click(screen.getByTestId("primary"));
     await vi.waitFor(() => expect(m.move).toHaveBeenCalledTimes(1));
     expect(m.move.mock.calls[0]?.[0]).toMatchObject({ action: "release" });
@@ -240,7 +260,7 @@ describe("OrderPage", () => {
       allowedActions: ["complete"],
     } as Partial<WorkOrder>);
     show();
-    expect(more()).toEqual(["traveler"]);
+    expect(more()).toEqual(["traveler", "traveler-note"]);
     fireEvent.click(screen.getByTestId("primary"));
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(m.move).not.toHaveBeenCalled();
@@ -252,23 +272,23 @@ describe("OrderPage", () => {
       allowedActions: ["duplicate"],
     } as Partial<WorkOrder>);
     show();
-    expect(more()).toEqual(["traveler", "duplicate"]);
+    expect(more()).toEqual(["traveler", "traveler-note", "duplicate"]);
     cleanup();
     m.create = false;
     show();
-    expect(more()).toEqual(["traveler"]);
+    expect(more()).toEqual(["traveler", "traveler-note"]);
     cleanup();
     m.create = true;
     m.inProject = false;
     show();
-    expect(more()).toEqual(["traveler"]);
+    expect(more()).toEqual(["traveler", "traveler-note"]);
   });
 
   it("is read-only without any allowed action", () => {
     m.order = order({ status: "released", allowedActions: [] });
     show();
     expect(screen.queryByTestId("primary")).toBeNull();
-    expect(more()).toEqual(["traveler"]);
+    expect(more()).toEqual(["traveler", "traveler-note"]);
   });
 
   it("keeps costs from people who may not see them", () => {

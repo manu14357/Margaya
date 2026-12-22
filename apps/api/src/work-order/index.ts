@@ -61,6 +61,7 @@ import {
   orderDetail,
   orderOfTask,
 } from "./queries";
+import { saveOrderMethod } from "./save-method";
 import "./records";
 import "./subscribers";
 import {
@@ -93,6 +94,7 @@ import {
   reopenRoute,
   resumeRoute,
   reworkRoute,
+  saveMethodRoute,
   settingsRoute,
   sortOperationsRoute,
   statusColumnsRoute,
@@ -394,6 +396,15 @@ const router = apiRouter<Variables>()
     const { orderId } = c.req.valid("param");
     await copyMethodAgain(callOf(c, orderId));
     return c.json(await detailOf(c, orderId), 200);
+  })
+  .openapi(saveMethodRoute, async (c) => {
+    const { orderId } = c.req.valid("param");
+    const saved = await saveOrderMethod({
+      ...callOf(c, orderId),
+      acknowledgedWarnings: c.req.valid("json").acknowledgedWarnings,
+      hiddenProjectIds: await requestHiddenProjectIds(c),
+    });
+    return c.json(saved, 200);
   })
   .openapi(releaseRoute, async (c) => {
     const { orderId } = c.req.valid("param");

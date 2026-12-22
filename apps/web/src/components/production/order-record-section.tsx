@@ -31,10 +31,12 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   downloadRecordPdf,
+  getRecord,
   type OrderRecords,
 } from "@/fetchers/production/costs";
 import {
@@ -46,7 +48,8 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateTime } from "@/lib/format";
 import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
-import { RecordChanges, RecordFactsView } from "./record-ui";
+import { RECORD_SECTIONS, recordCsv } from "./record-export";
+import { RecordChanges, RecordFactsView, useRecordLabels } from "./record-ui";
 
 type Version = OrderRecords["versions"][number];
 type Place = { workspaceId: string; orderId: string };
@@ -244,7 +247,8 @@ export function OrderRecordSection({
   );
 }
 
-function PdfButton({
+/** A version as PDF for people, CSV for a spreadsheet or JSON as saved. */
+function DownloadMenu({
   place,
   version,
   compact = false,
@@ -254,29 +258,90 @@ function PdfButton({
   compact?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const labels = useRecordLabels();
   const [busy, setBusy] = useState(false);
-  const download = async () => {
+  const run = async (make: () => Promise<void>, failed: string) => {
     setBusy(true);
     try {
-      const file = await downloadRecordPdf(place, version, i18n.language);
-      saveFile(file.blob, file.fileName);
+      await make();
     } catch (caught) {
-      toast.error(errorText(caught, t("production:records.pdfError")));
+      toast.error(errorText(caught, failed));
     } finally {
       setBusy(false);
     }
   };
+  const pdf = () =>
+    run(async () => {
+      const file = await downloadRecordPdf(place, version, i18n.language);
+      saveFile(file.blob, file.fileName);
+    }, t("production:records.pdfError"));
+  const data = (format: "csv" | "json") =>
+    run(async () => {
+      const saved = await getRecord(place, version);
+      const name = `production-record-${saved.facts.order.number}-v${version}.${format}`;
+      if (format === "json") {
+        saveFile(
+          new Blob([JSON.stringify(saved, null, 2)], {
+            type: "application/json",
+          }),
+          name,
+        );
+        return;
+      }
+      const fields: Record<string, string> = {
+        ...labels.field,
+        item: t("production:records.fields.item"),
+      };
+      const text = recordCsv(saved.facts, {
+        header: [
+          t("production:records.csv.section"),
+          t("production:records.fields.operation"),
+          t("production:records.csv.what"),
+          t("production:records.csv.value"),
+          t("production:records.fields.lot"),
+          t("production:records.fields.person"),
+          t("production:records.fields.when"),
+        ],
+        section: Object.fromEntries(
+          RECORD_SECTIONS.map((section) => [section, labels.section[section]]),
+        ) as Record<(typeof RECORD_SECTIONS)[number], string>,
+        field: (name) => fields[name] ?? name,
+        report: labels.report,
+        inspection: (outcome, status) =>
+          (outcome && labels.outcome[outcome]) ||
+          (labels.operationStatus[status] ?? status),
+        yes: t("production:records.values.yes"),
+        no: t("production:records.values.no"),
+      });
+      saveFile(new Blob([text], { type: "text/csv;charset=utf-8" }), name);
+    }, t("production:records.download.error"));
   return (
-    <Button
-      variant={compact ? "ghost" : "outline"}
-      size={compact ? "icon-xs" : "xs"}
-      loading={busy}
-      aria-label={t("production:records.pdfVersion", { version })}
-      onClick={() => void download()}
-    >
-      <Download aria-hidden />
-      {!compact && t("production:records.pdf")}
-    </Button>
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant={compact ? "ghost" : "outline"}
+            size={compact ? "icon-xs" : "xs"}
+            loading={busy}
+            aria-label={t("production:records.download.version", { version })}
+          />
+        }
+      >
+        <Download aria-hidden />
+        {!compact && t("production:records.download.label")}
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem onClick={() => void pdf()}>
+          {t("production:records.pdf")}
+        </MenuItem>
+        <MenuItem onClick={() => void data("csv")}>
+          {t("production:records.download.csv")}
+        </MenuItem>
+        <MenuItem onClick={() => void data("json")}>
+          {t("production:records.download.json")}
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
   );
 }
 
@@ -347,7 +412,7 @@ function Latest({
             <Eye aria-hidden />
             {t("production:records.open")}
           </Button>
-          <PdfButton place={place} version={version.version} />
+          <DownloadMenu place={place} version={version.version} />
           {reviews && (
             <Button
               variant="outline"
@@ -452,7 +517,7 @@ function OlderVersion({
       >
         <Eye aria-hidden />
       </Button>
-      <PdfButton place={place} version={version.version} compact />
+      <DownloadMenu place={place} version={version.version} compact />
     </li>
   );
 }

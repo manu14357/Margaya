@@ -19,6 +19,7 @@ import {
   moveBomsToRevision,
   obsoleteItem,
   releaseItem,
+  renumberItem,
   type SetSupersessionInput,
   type SetTaskItemsInput,
   setSupersession,
@@ -32,6 +33,7 @@ import {
 } from "@/fetchers/item/item";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { itemKeys } from "@/hooks/queries/item/use-items";
+import { unitKeys } from "@/hooks/queries/unit/use-units";
 
 const ITEM_RECORD = "item";
 
@@ -79,6 +81,18 @@ export function useUpdateItem(workspaceId: string, itemId: string) {
   });
 }
 
+/** A new number for the item and its revisions; history and lists follow. */
+export function useRenumberItem(workspaceId: string, itemId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (number: string) => renumberItem(itemId, number),
+    onSuccess: (item) => {
+      itemWritten(queryClient, workspaceId, item);
+      return invalidateAll(queryClient, workspaceId);
+    },
+  });
+}
+
 export function useDeleteItem(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -105,10 +119,20 @@ export function useBulkUpdateItems(workspaceId: string) {
 export function useImportItems(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { csv: string; dryRun: boolean }) =>
-      importItems(workspaceId, body),
-    onSuccess: (_report, body) => {
-      if (!body.dryRun) return invalidateAll(queryClient, workspaceId);
+    mutationFn: (body: {
+      csv: string;
+      dryRun: boolean;
+      createMissing?: boolean;
+    }) => importItems(workspaceId, body),
+    onSuccess: async (_report, body) => {
+      if (body.dryRun) return;
+      // Units the import made appear in every unit picker.
+      if (body.createMissing) {
+        await queryClient.invalidateQueries({
+          queryKey: unitKeys.all(workspaceId),
+        });
+      }
+      return invalidateAll(queryClient, workspaceId);
     },
   });
 }
@@ -172,6 +196,21 @@ export function useSetSupersession(workspaceId: string, itemId: string) {
       );
       return invalidateAll(queryClient, workspaceId);
     },
+  });
+}
+
+/** From the successor's page: another item's number is replaced by this one. */
+export function useAddPredecessor(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      predecessorId,
+      body,
+    }: {
+      predecessorId: string;
+      body: SetSupersessionInput;
+    }) => setSupersession(predecessorId, body),
+    onSuccess: () => invalidateAll(queryClient, workspaceId),
   });
 }
 

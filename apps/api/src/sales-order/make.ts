@@ -436,6 +436,7 @@ export async function createLineWork(
           dueDate,
           reference: locked.number,
           customerName: customer.name,
+          customerId: customer.id,
           prepared,
         });
         if (options) {

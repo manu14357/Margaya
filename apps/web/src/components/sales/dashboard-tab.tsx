@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
   CalendarX,
+  FileDown,
   PackageOpen,
   Pencil,
   ReceiptText,
@@ -13,6 +14,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { KpiRow, KpiTile } from "@/components/analytics/kpi-tile";
 import BarChart from "@/components/charts/bar-chart";
+import { CustomerPicker } from "@/components/customers/customer-picker";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   EmptyState,
@@ -24,14 +26,17 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import { formatAmount } from "@/components/purchasing/price";
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SalesDashboard } from "@/fetchers/sales/orders";
 import { useSalesDashboard } from "@/hooks/queries/sales/use-sales-orders";
 import { SINGLE_SERIES_COLOR } from "@/lib/charts/series-colors";
-import { formatNumber } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import type { ModuleTabProps } from "@/lib/module-search";
+import { saveFile } from "@/lib/save-file";
 import { PromisedDay, salesOrderLink } from "./order-ui";
+import { SalesOrderStatusBadge } from "./status";
 
 const MONTHS = ["3", "6", "12", "24"] as const;
 
@@ -53,6 +58,50 @@ export function salesCurrencies(
   return [...months]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([currency]) => currency);
+}
+
+const csvCell = (value: string) =>
+  /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
+/**
+ * The month figures as CSV: shipped and invoiced per month and currency,
+ * the amounts as the API wrote them (no thousands separators).
+ */
+export function dashboardCsv(
+  data: Pick<SalesDashboard, "months" | "shippedByMonth" | "invoicedByMonth">,
+  header: readonly string[],
+): string {
+  const keyOf = (month: string, currency: string) => `${month}|${currency}`;
+  const shipped = new Map(
+    (data.shippedByMonth ?? []).map((row) => [
+      keyOf(row.month, row.currency),
+      row.total,
+    ]),
+  );
+  const invoiced = new Map(
+    (data.invoicedByMonth ?? []).map((row) => [
+      keyOf(row.month, row.currency),
+      row.total,
+    ]),
+  );
+  const currencies = [
+    ...new Set(
+      [...(data.shippedByMonth ?? []), ...(data.invoicedByMonth ?? [])].map(
+        (row) => row.currency,
+      ),
+    ),
+  ].sort();
+  const rows = data.months.flatMap((month) =>
+    currencies.map((currency) => [
+      month,
+      currency,
+      shipped.get(keyOf(month, currency)) ?? "0",
+      invoiced.get(keyOf(month, currency)) ?? "0",
+    ]),
+  );
+  return [header, ...rows]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\r\n");
 }
 
 /** The choice that adds every currency up in the company's own. */
@@ -114,9 +163,21 @@ export function DashboardTab({
 }: ModuleTabProps) {
   const { t } = useTranslation();
   const months = MONTHS.find((value) => value === search.view) ?? "12";
-  const dashboard = useSalesDashboard(workspaceId, Number(months));
+  const customerId = search.customerId || undefined;
+  const dashboard = useSalesDashboard(workspaceId, Number(months), customerId);
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-4 md:px-6 md:py-5">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 md:px-6 md:py-5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <CustomerPicker
+          workspaceId={workspaceId}
+          size="sm"
+          className="w-full sm:w-64"
+          label={t("sales:dashboard.customer")}
+          noneLabel={t("sales:dashboard.allCustomers")}
+          value={customerId ?? null}
+          onChange={(next) => onSearchChange({ customerId: next ?? "" })}
+        />
+      </div>
       {dashboard.isPending ? (
         <div
           role="status"
@@ -256,6 +317,23 @@ function Dashboard({
 
       <LateLines workspaceId={workspaceId} data={data} />
 
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <OrderList
+          workspaceId={workspaceId}
+          id="sales-mine-heading"
+          title={t("sales:dashboard.myOrders")}
+          empty={t("sales:dashboard.noMyOrders")}
+          orders={data.myOrders}
+        />
+        <OrderList
+          workspaceId={workspaceId}
+          id="sales-recent-heading"
+          title={t("sales:dashboard.recentOrders")}
+          empty={t("sales:dashboard.noRecentOrders")}
+          orders={data.recentOrders}
+        />
+      </div>
+
       <section
         aria-labelledby="sales-period-heading"
         className="flex min-w-0 flex-col gap-3"
@@ -298,6 +376,32 @@ function Dashboard({
                 label: t("sales:dashboard.months", { count: Number(value) }),
               }))}
             />
+            {!data.pricesHidden && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  saveFile(
+                    new Blob(
+                      [
+                        dashboardCsv(data, [
+                          t("sales:dashboard.csv.month"),
+                          t("sales:dashboard.csv.currency"),
+                          t("sales:dashboard.csv.shipped"),
+                          t("sales:dashboard.csv.invoiced"),
+                        ]),
+                      ],
+                      { type: "text/csv;charset=utf-8" },
+                    ),
+                    `sales-dashboard-${data.today}.csv`,
+                  )
+                }
+              >
+                <FileDown aria-hidden />
+                {t("sales:dashboard.csv.download")}
+              </Button>
+            )}
           </div>
         </div>
         <Funnel funnel={funnel} number={number} />
@@ -458,6 +562,70 @@ function LateLines({
             </Link>
           )}
         </>
+      )}
+    </section>
+  );
+}
+
+/** A short list of orders, each opening its page. */
+function OrderList({
+  workspaceId,
+  id,
+  title,
+  empty,
+  orders,
+}: {
+  workspaceId: string;
+  id: string;
+  title: string;
+  empty: string;
+  orders: SalesDashboard["recentOrders"];
+}) {
+  const { i18n } = useTranslation();
+  return (
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-2">
+      <h2 id={id} className="font-semibold text-sm">
+        {title}
+      </h2>
+      {orders.length === 0 ? (
+        <p className="rounded-md border border-border border-dashed px-3 py-2.5 text-muted-foreground text-sm">
+          {empty}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border/60 overflow-hidden rounded-md border border-border bg-card">
+          {orders.map((order) => (
+            <li key={order.id}>
+              <ListRowLink
+                link={salesOrderLink(workspaceId, order.id)}
+                number={order.number}
+                title={order.customer.name}
+                meta={
+                  <MetaLine
+                    parts={[
+                      <SalesOrderStatusBadge
+                        key="status"
+                        status={
+                          order.status as Parameters<
+                            typeof SalesOrderStatusBadge
+                          >[0]["status"]
+                        }
+                      />,
+                      order.promisedDate ? (
+                        <PromisedDay
+                          key="due"
+                          date={order.promisedDate}
+                          late={false}
+                        />
+                      ) : (
+                        formatDate(order.createdAt, undefined, i18n.language)
+                      ),
+                    ]}
+                  />
+                }
+              />
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

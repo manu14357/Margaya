@@ -12,6 +12,7 @@ import type { PdfPaper } from "../pdf/spec";
 import { pdfTranslator } from "../pdf/text";
 import { SALES_ORDER_RECORD_TYPE } from "../sales/types";
 import { createShareLink, revokeShareLinks } from "../share-link/service";
+import { emailAddresses } from "../utils/document-email";
 import { assertPreflight, type PostingProblem } from "../utils/posting";
 import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import {
@@ -112,6 +113,7 @@ type SendEmail = OrderCall & {
   /** One per dialog: the same key never sends twice. */
   idempotencyKey: string;
   to: readonly string[];
+  cc?: readonly string[];
   subject: string;
   message: string;
   includeLink: boolean;
@@ -133,9 +135,7 @@ export async function sendOrderEmail(
       },
     ]);
   }
-  const to = [
-    ...new Set(call.to.map((address) => address.trim().toLowerCase())),
-  ].join(", ");
+  const { to, cc } = emailAddresses(call.to, call.cc);
   const claimedAt = new Date();
   // Kept out of the posting's result, which is stored with the key.
   const claim: {
@@ -176,7 +176,7 @@ export async function sendOrderEmail(
   if (replayed) return { sent: true, replayed };
 
   try {
-    await deliver(call, to, claim.link);
+    await deliver(call, { to, cc }, claim.link);
   } catch (error) {
     console.error(
       "Sales order: the mail was not sent",
@@ -191,7 +191,10 @@ export async function sendOrderEmail(
     { ...call, idempotencyKey: null },
     "order_sent",
     async (order, _, context) => {
-      await orderHistory(context.tx, order, "sent", call.userId, { to });
+      await orderHistory(context.tx, order, "sent", call.userId, {
+        to,
+        ...(cc ? { cc } : {}),
+      });
       announceOrder(context, order);
     },
   );
@@ -200,7 +203,7 @@ export async function sendOrderEmail(
 
 async function deliver(
   call: SendEmail,
-  to: string,
+  { to, cc }: { to: string; cc: string | null },
   link: { url: string } | null,
 ) {
   const t = pdfTranslator(call.locale);
@@ -227,6 +230,7 @@ async function deliver(
     },
     {
       ...(sender.email ? { replyTo: sender.email } : {}),
+      ...(cc ? { cc } : {}),
       attachments: [
         {
           filename: pdf.fileName,

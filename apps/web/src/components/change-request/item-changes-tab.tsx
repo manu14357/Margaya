@@ -4,8 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useChangeRequests } from "@/hooks/queries/change-request/use-change-requests";
 import { useItem } from "@/hooks/queries/item/use-items";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { CreateChangeRequestDialog } from "./change-request-dialogs";
 import { itemText } from "./change-request-ui";
-import { ChangeRequestsList } from "./change-requests-list";
+import {
+  ChangeRequestsList,
+  useOpenChangeRequest,
+} from "./change-requests-list";
 
 /**
  * "This item is on N open change requests": a quiet line for the item page,
@@ -79,5 +83,29 @@ export function ItemChangesTab({
         }
       />
     </div>
+  );
+}
+
+/** "Create change request" from the item's menu: opens the new one's task. */
+export function ItemNewChangeDialog({
+  workspaceId,
+  item,
+  open,
+  onOpenChange,
+}: {
+  workspaceId: string;
+  item: { id: string; label: string; supply: string };
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const openChangeRequest = useOpenChangeRequest(workspaceId);
+  return (
+    <CreateChangeRequestDialog
+      workspaceId={workspaceId}
+      open={open}
+      onOpenChange={onOpenChange}
+      item={item}
+      onCreated={openChangeRequest}
+    />
   );
 }

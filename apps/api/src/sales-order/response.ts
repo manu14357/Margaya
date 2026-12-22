@@ -144,6 +144,9 @@ export const orderSchema = z
     orderDate: day,
     promisedDate: day,
     terms: z.string().nullable(),
+    shippingMethod: z.string().nullable(),
+    incoterm: z.string().nullable(),
+    carrier: z.string().nullable(),
     customerNotes: z.string().nullable(),
     internalNotes: z.string().nullable(),
     currency: z.string(),
@@ -194,6 +197,8 @@ export const orderSchema = z
         number: z.string(),
         status: z.string(),
         postingDate: day,
+        shippingMethod: z.string().nullable(),
+        incoterm: z.string().nullable(),
         carrier: z.string().nullable(),
         trackingNumber: z.string().nullable(),
         siteName: z.string().nullable(),
@@ -303,6 +308,15 @@ const monthly = z
   )
   .nullable();
 
+const dashboardOrderSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  status: z.string(),
+  customer: z.object({ id: z.string(), name: z.string() }),
+  promisedDate: z.string().nullable(),
+  createdAt: responseTimestamp,
+});
+
 export const salesDashboardSchema = z
   .object({
     today: z.string(),
@@ -363,5 +377,12 @@ export const salesDashboardSchema = z
       }),
     ),
     moreLateLines: z.boolean(),
+    recentOrders: z
+      .array(dashboardOrderSchema)
+      .openapi({ description: "The newest orders, newest first." }),
+    myOrders: z.array(dashboardOrderSchema).openapi({
+      description:
+        "Orders you own that are not closed or cancelled, soonest promised first.",
+    }),
   })
   .openapi("SalesDashboard");

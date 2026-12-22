@@ -70,6 +70,7 @@ export type OrderFilter = {
   status?: readonly (WorkOrderStatus | "open" | "late")[];
   priority?: WorkOrderPriority;
   itemId?: string;
+  customerId?: string;
   projectId?: string;
   siteId?: string;
   workCenterId?: string;
@@ -125,6 +126,7 @@ function orderConditions(
       : undefined,
     filter.priority ? eq(orders.priority, filter.priority) : undefined,
     filter.itemId ? eq(orders.itemId, filter.itemId) : undefined,
+    filter.customerId ? eq(orders.customerId, filter.customerId) : undefined,
     filter.projectId ? eq(taskTable.projectId, filter.projectId) : undefined,
     filter.siteId ? eq(orders.siteId, filter.siteId) : undefined,
     filter.parentId ? eq(orders.parentWorkOrderId, filter.parentId) : undefined,
@@ -224,6 +226,8 @@ function orderSummary({ order, ...row }: SummaryRow, today: string) {
     taskId: order.taskId,
     reference: order.reference,
     customerName: order.customerName,
+    customerId: order.customerId,
+    deadlineType: order.deadlineType,
     operationCount: row.operationCount,
     doneOperationCount: row.doneCount,
     currentOperation: row.currentOperation,
@@ -596,6 +600,8 @@ export async function orderDetail(
       newest[0] && newest[0].id !== order.methodId ? newest[0].version : null,
     reference: order.reference,
     customerName: order.customerName,
+    customerId: order.customerId,
+    deadlineType: order.deadlineType,
     notes: order.notes,
     parent: related.parent,
     children: related.children,

@@ -44,6 +44,10 @@ export function useWorkOrderHistory() {
         return t("production:orders.history.methodCopied", {
           version: text(changes.version),
         });
+      case "method_saved_to_item":
+        return t("production:orders.history.methodSaved", {
+          version: text(changes.version),
+        });
       case "operation_added":
         return t("production:orders.history.operationAdded", { operation });
       case "operation_changed":

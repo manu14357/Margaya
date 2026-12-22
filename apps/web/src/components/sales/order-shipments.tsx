@@ -88,6 +88,8 @@ export function SalesOrderShipments({
               parts={[
                 shipment.postingDate ? day(shipment.postingDate) : null,
                 shipment.siteName,
+                shipment.shippingMethod,
+                shipment.incoterm,
                 shipment.carrier,
                 shipment.trackingNumber,
                 shipment.shippedBy,

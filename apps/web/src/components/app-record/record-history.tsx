@@ -1,4 +1,5 @@
-import { ArrowRight, CircleAlert, History } from "lucide-react";
+import { ArrowRight, CircleAlert, Download, History } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -6,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RecordHistoryEvent } from "@/fetchers/app-record/app-record";
 import { useRecordHistory } from "@/hooks/queries/app-record/use-app-record";
+import { csvCell } from "@/lib/analytics/csv";
+import { downloadCsv } from "@/lib/analytics/export";
 import {
   acknowledgedWarnings,
   displayValue,
@@ -20,6 +23,7 @@ import {
   formatRelativeTime,
 } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
+import { toast } from "@/lib/toast";
 
 type RecordHistoryProps = {
   workspaceId: string;
@@ -109,16 +113,69 @@ function useDescribe(
         return t("records:history.actions.fileRemoved", {
           file: displayValue(changes.fileName),
         });
+      // A customer document sent from the record's page (pdf/email.ts).
+      case "document_emailed":
+        return t("records:history.actions.documentEmailed", {
+          file: displayValue(changes.file),
+          to: [changes.to, changes.cc].filter(Boolean).map(String).join(", "),
+        });
       default:
         return (
           describeAction?.(event.action, changes ?? {}) ??
+          sharedAction(event.action, changes ?? {}) ??
           t("records:history.actions.other", { action: event.action })
         );
     }
   };
+
+  // Written by shared services on any record type (share-link, record-field).
+  // Apps with their own sentence for these say it first.
+  function sharedAction(action: string, changes: Record<string, unknown>) {
+    switch (action) {
+      case "link_created":
+        return changes.recipient
+          ? t("records:history.actions.linkCreatedFor", {
+              recipient: displayValue(changes.recipient),
+            })
+          : t("records:history.actions.linkCreated");
+      case "link_revoked":
+        return t("records:history.actions.linkRevoked", {
+          count: Number(changes.count) || 1,
+        });
+      case "fields_updated":
+        return t("records:history.actions.fieldsUpdated");
+      case "tags_updated": {
+        const tags = (changes.tags as { to?: unknown } | undefined)?.to;
+        const list = Array.isArray(tags) ? tags.map(String) : [];
+        return list.length > 0
+          ? t("records:history.actions.tagsUpdated", { tags: list.join(", ") })
+          : t("records:history.actions.tagsCleared");
+      }
+      default:
+        return null;
+    }
+  }
 }
 
 /** A date-only value has no time zone; keep it on its calendar day. */
+/** Most pages a history download reads: 25 of 50 events. */
+export const MAX_HISTORY_PAGES = 25;
+
+/** Field updates worth a line: a new record's empty fields and ids say nothing. */
+function updatesOf(event: RecordHistoryEvent) {
+  const created = event.action === "created";
+  if (
+    event.action !== "updated" &&
+    !created &&
+    event.action !== "fields_updated"
+  ) {
+    return [];
+  }
+  return fieldUpdates(event.changes as Record<string, unknown>).filter(
+    (update) => !created || (update.kind !== "reference" && update.to !== ""),
+  );
+}
+
 function formatSavedDate(value: string, locale: string) {
   return value.length === 10
     ? formatDateMedium(`${value}T00:00:00`, locale)
@@ -151,19 +208,94 @@ export default function RecordHistory({
     if (own) return own;
     return isIsoDate(value) ? formatSavedDate(value, i18n.language) : value;
   };
+  const [downloading, setDownloading] = useState(false);
+
+  // Every event the history holds (up to MAX_HISTORY_PAGES pages), with the
+  // sentences on screen: when, who, what, and each field that changed.
+  const download = async () => {
+    setDownloading(true);
+    try {
+      let result = await history.refetch();
+      let pages = 1;
+      // refetch() is typed as a plain query result, so "more pages" is read
+      // from the last page's cursor, as getNextPageParam does.
+      while (
+        result.data?.pages.at(-1)?.nextCursor &&
+        pages < MAX_HISTORY_PAGES
+      ) {
+        result = await history.fetchNextPage();
+        pages += 1;
+      }
+      if (result.isError) throw result.error;
+      const all = result.data?.pages.flatMap((page) => page.events) ?? [];
+      const rows = all.map((event) => {
+        const customFields = event.action === "fields_updated";
+        const details = updatesOf(event).map((update) => {
+          const field = customFields ? update.field : fieldLabel(update.field);
+          if (update.kind === "reference") {
+            return t("records:history.fieldChanged", { field });
+          }
+          const to = valueText(update.field, update.to);
+          return update.kind === "change"
+            ? t("records:history.field", {
+                field,
+                from: valueText(update.field, update.from),
+                to,
+              })
+            : t("records:history.fieldSet", { field, to });
+        });
+        return [
+          formatDateTime(event.createdAt, i18n.language),
+          event.actor?.name ?? t("records:history.someone"),
+          describe(event),
+          details.join("\n"),
+        ];
+      });
+      const header = [
+        t("records:history.csv.when"),
+        t("records:history.csv.who"),
+        t("records:history.csv.what"),
+        t("records:history.csv.details"),
+      ];
+      const today = new Date().toISOString().slice(0, 10);
+      downloadCsv(
+        `${recordType.replaceAll("_", "-")}-history-${today}.csv`,
+        `\uFEFF${[header, ...rows]
+          .map((row) => row.map(csvCell).join(","))
+          .join("\r\n")}\r\n`,
+      );
+    } catch {
+      toast.error(t("records:history.csv.failed"));
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <section
       aria-labelledby={`record-history-${recordId}`}
       className="flex flex-col gap-2"
     >
-      <h3
-        id={`record-history-${recordId}`}
-        className="flex items-center gap-1.5 font-semibold text-sm"
-      >
-        <History aria-hidden className="size-3.5 text-muted-foreground" />
-        {t("records:history.title")}
-      </h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3
+          id={`record-history-${recordId}`}
+          className="flex items-center gap-1.5 font-semibold text-sm"
+        >
+          <History aria-hidden className="size-3.5 text-muted-foreground" />
+          {t("records:history.title")}
+        </h3>
+        {events.length > 0 && (
+          <Button
+            variant="ghost"
+            size="xs"
+            loading={downloading}
+            onClick={download}
+          >
+            <Download aria-hidden />
+            {t("records:history.csv.download")}
+          </Button>
+        )}
+      </div>
       {history.isLoading ? (
         <div className="flex flex-col gap-3 py-1" aria-busy="true">
           {[0, 1, 2].map((row) => (
@@ -196,16 +328,9 @@ export default function RecordHistory({
       ) : (
         <ol className="flex flex-col">
           {events.map((event) => {
-            const created = event.action === "created";
-            const updates =
-              event.action === "updated" || created
-                ? fieldUpdates(event.changes as Record<string, unknown>).filter(
-                    // A new record's empty fields and ids say nothing.
-                    (update) =>
-                      !created ||
-                      (update.kind !== "reference" && update.to !== ""),
-                  )
-                : [];
+            // Custom field values are saved by the field's own name.
+            const customFields = event.action === "fields_updated";
+            const updates = updatesOf(event);
             const actor = event.actor?.name ?? t("records:history.someone");
             return (
               <li key={event.id} className="flex gap-2.5 py-1.5">
@@ -234,7 +359,9 @@ export default function RecordHistory({
                   {updates.length > 0 && (
                     <ul className="flex flex-col gap-0.5 pb-0.5 text-xs leading-5">
                       {updates.map((update) => {
-                        const label = fieldLabel(update.field);
+                        const label = customFields
+                          ? update.field
+                          : fieldLabel(update.field);
                         if (update.kind === "reference") {
                           return (
                             <li

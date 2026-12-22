@@ -10,6 +10,7 @@ import {
 import {
   customerContactTable,
   customerSiteTable,
+  type Incoterm,
   type SalesFulfilment,
   type SalesLineKind,
   salesOrderLineTable,
@@ -110,6 +111,10 @@ export type CreateOrderInput = {
   /** Left out: the workspace's only site. */
   siteId?: string | null;
   terms?: string | null;
+  /** Left out: the customer's. */
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   customerNotes?: string | null;
   internalNotes?: string | null;
   lines: readonly OrderLineInput[];
@@ -309,6 +314,14 @@ export async function createOrder(
               .filter(Boolean)
               .join("\n") || null
           : text(input.terms),
+      shippingMethod:
+        input.shippingMethod === undefined
+          ? customer.shippingMethod
+          : text(input.shippingMethod),
+      incoterm:
+        input.incoterm === undefined ? customer.incoterm : input.incoterm,
+      carrier:
+        input.carrier === undefined ? customer.carrier : text(input.carrier),
       customerNotes: text(input.customerNotes),
       internalNotes: text(input.internalNotes),
       createdBy: userId,

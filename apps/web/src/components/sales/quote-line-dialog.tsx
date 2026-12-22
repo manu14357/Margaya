@@ -7,7 +7,10 @@ import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
-import { DeliveryCheckButton } from "@/components/material-planning/delivery-check";
+import {
+  DeliveryCheckButton,
+  LeadTimeAlert,
+} from "@/components/material-planning/delivery-check";
 import { formatAmount, PriceInput } from "@/components/purchasing/price";
 import { PurchaseItemPicker } from "@/components/purchasing/purchase-item-picker";
 import { FormDialog } from "@/components/purchasing/quote-forms";
@@ -538,6 +541,13 @@ function BreakFields({
           />
         </div>
       </div>
+      {/* Said by itself when the lead time typed is shorter than it takes. */}
+      <LeadTimeAlert
+        workspaceId={workspaceId}
+        query={itemId && isQuantity(quantity) ? { itemId, quantity } : null}
+        leadDays={readDays(value.leadTime) ?? undefined}
+        onUseLeadDays={(days) => onChange({ leadTime: String(days) })}
+      />
       {!only && (
         <Button
           type="button"

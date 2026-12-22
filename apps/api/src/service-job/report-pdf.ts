@@ -2,6 +2,7 @@ import type { RecordPdfDocument, RecordViewer } from "../app-record/registry";
 import { loadCompanyProfile } from "../company-profile/service";
 import db from "../database";
 import type { PdfBlock, PdfKeyValue, PdfSpec } from "../pdf/spec";
+import { reportEmail } from "../service/document-email";
 import { companyText, unitText } from "./estimate-pdf";
 import { jobDetail } from "./queries";
 import { printableSignature } from "./signature";
@@ -147,4 +148,5 @@ export async function buildReport(
 export const reportDocument: RecordPdfDocument = {
   key: "report",
   build: buildReport,
+  email: reportEmail,
 };

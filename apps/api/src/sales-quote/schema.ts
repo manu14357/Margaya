@@ -1,6 +1,7 @@
 import { SALES_QUOTE_STATUSES } from "../database/schema";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
+import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -226,6 +227,7 @@ export const quoteEmailDraftQuery = z.object({ locale });
 
 const emailFields = {
   to: z.array(email).min(1).max(MAX_RECIPIENTS),
+  cc: ccField,
   subject: z
     .string()
     .trim()

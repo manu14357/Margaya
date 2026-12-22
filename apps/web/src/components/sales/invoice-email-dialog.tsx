@@ -8,7 +8,10 @@ import {
   LoadError,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
-import { readAddresses } from "@/components/purchasing/order-email-dialog";
+import {
+  EmailCcField,
+  readAddresses,
+} from "@/components/purchasing/order-email-dialog";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { FormField } from "@/components/purchasing/supplier-ui";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -49,6 +52,7 @@ export function InvoiceEmailDialog({
   const draft = useInvoiceEmailDraft(workspaceId, invoice.id, locale, open);
   // Null until typed over: the draft then counts.
   const [to, setTo] = useState<string | null>(null);
+  const [cc, setCc] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +65,7 @@ export function InvoiceEmailDialog({
     submission.settle();
     setLocale(i18n.language);
     setTo(null);
+    setCc("");
     setSubject(null);
     setMessage(null);
     setError(null);
@@ -78,6 +83,7 @@ export function InvoiceEmailDialog({
     setError(null);
     const what = {
       to: recipients,
+      cc: readAddresses(cc),
       subject: values.subject.trim(),
       message: values.message.trim(),
       locale,
@@ -183,6 +189,12 @@ export function InvoiceEmailDialog({
                 />
               </FormField>
             </div>
+            <EmailCcField
+              id={id("cc")}
+              value={cc}
+              disabled={!available}
+              onChange={setCc}
+            />
             <FormField
               id={id("subject")}
               label={t("sales:invoices.send.subject")}

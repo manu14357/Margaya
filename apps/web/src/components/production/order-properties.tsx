@@ -2,6 +2,7 @@ import { compareDecimal } from "@margaya/apps";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CustomerLink } from "@/components/customers/customer-parts";
 import { useFormatQuantity } from "@/components/inventory/quantity";
 import {
   PropertyPanel,
@@ -10,6 +11,7 @@ import {
 import { TEXT_LINK } from "@/components/purchasing/supplier-ui";
 import { ProjectedFinish } from "@/components/scheduling/schedule-ui";
 import type { WorkOrder } from "@/fetchers/production/work-orders";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
 import { itemLabel, orderFinish, useDay, usePriorityLabels } from "./order-ui";
@@ -27,6 +29,13 @@ export function OrderProperties({
   const format = useFormatQuantity();
   const priorities = usePriorityLabels();
   const { canReadItems, canReadSchedule } = useWorkspacePermission();
+  const apps = useWorkspaceApps(workspaceId);
+  // The customer's page lives in Sales, or in Service without Sales.
+  const customerApp = apps.isEnabled("sales")
+    ? ("sales" as const)
+    : apps.isEnabled("service")
+      ? ("service" as const)
+      : null;
   const unit = order.item.unit;
   const above = (value: string) => compareDecimal(value, "0") > 0;
 
@@ -98,6 +107,11 @@ export function OrderProperties({
         order.dueDate && (
           <span className={order.late ? "text-destructive-foreground" : ""}>
             {day(order.dueDate)}
+            {order.deadlineType === "hard" && (
+              <span className="ml-1.5 text-muted-foreground text-xs">
+                {t("production:orders.deadline.hardShort")}
+              </span>
+            )}
           </span>
         ),
       )}
@@ -150,7 +164,20 @@ export function OrderProperties({
           </Link>
         ),
       )}
-      {row(t("production:orders.fields.customer"), order.customerName)}
+      {row(
+        t("production:orders.fields.customer"),
+        order.customerName &&
+          (order.customerId && customerApp ? (
+            <CustomerLink
+              workspaceId={workspaceId}
+              customerId={order.customerId}
+              name={order.customerName}
+              app={customerApp}
+            />
+          ) : (
+            order.customerName
+          )),
+      )}
       {row(t("production:orders.fields.reference"), order.reference)}
       {row(
         t("production:orders.fields.method"),

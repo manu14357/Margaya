@@ -170,6 +170,24 @@ export async function copyOrderMethod(param: OrderRef) {
   return json<WorkOrder>(await one()["copy-method"].$post({ param }));
 }
 
+export type SavedOrderMethod = InferResponseType<
+  One["save-method"]["$post"],
+  200
+>;
+
+/** The order's operations and materials as a new draft method of its item. */
+export async function saveOrderMethod(
+  param: OrderRef,
+  acknowledgedWarnings?: string[],
+) {
+  return json<SavedOrderMethod>(
+    await one()["save-method"].$post({
+      param,
+      json: { acknowledgedWarnings },
+    }),
+  );
+}
+
 export async function getMadeParts(param: OrderRef) {
   const { parts } = await json<{ parts: MadePart[] }>(
     await one()["made-parts"].$get({ param }),

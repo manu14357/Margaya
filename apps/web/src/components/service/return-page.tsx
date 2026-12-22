@@ -4,6 +4,7 @@ import {
   FileDown,
   FileMinus,
   History,
+  Mail,
   PackageOpen,
   PackagePlus,
   Paperclip,
@@ -33,6 +34,8 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { useRecordPdfDownload } from "@/components/pdf/download-pdf-button";
+import { RecordPdfEmailDialog } from "@/components/pdf/record-pdf-email-dialog";
+import { RecordNcrs } from "@/components/quality/record-ncrs";
 import { RecordComments } from "@/components/record-page/record-comments";
 import {
   type RecordPageAction,
@@ -175,6 +178,7 @@ function ReturnView({
   const [step, setStep] = useState<Step | null>(null);
   const [deciding, setDeciding] = useState<ReturnLine | null>(null);
   const [sending, setSending] = useState<ReturnLine | null>(null);
+  const [emailing, setEmailing] = useState(false);
   const failed = (caught: unknown) => toast.error(explain(caught));
   const asked = useAskedSave<ReturnDetail>(failed);
   const view: View = VIEWS.find((value) => value === search.view) ?? "return";
@@ -283,6 +287,12 @@ function ReturnView({
       onSelect: () => void slip.download(),
       disabled: slip.busy,
     },
+    canUpdateServiceReturns() && {
+      id: "email-slip",
+      label: t("service:returns.actions.emailSlip"),
+      icon: Mail,
+      onSelect: () => setEmailing(true),
+    },
     returnAllows(row, "revise") && {
       id: "revise",
       label: t("service:returns.actions.revise"),
@@ -381,6 +391,19 @@ function ReturnView({
             />
             <ReturnDocuments workspaceId={workspaceId} row={row} />
             <ReturnNotes row={row} />
+            <RecordNcrs
+              workspaceId={workspaceId}
+              recordType="service_return"
+              recordId={row.id}
+              defaults={{
+                title: `${row.number}: ${row.lines[0]?.description ?? row.customer.name}`,
+                description: row.lines[0]?.reason ?? "",
+                source: "customer",
+                itemId: row.lines[0]?.item?.id,
+                itemName: row.lines[0]?.item?.name,
+                quantity: row.lines[0]?.quantity,
+              }}
+            />
             <RecordTasksPanel
               workspaceId={workspaceId}
               recordType={RETURN_RECORD}
@@ -413,6 +436,17 @@ function ReturnView({
           />
         )}
       </RecordPageShell>
+      <RecordPdfEmailDialog
+        pdf={{
+          workspaceId,
+          recordType: RETURN_RECORD,
+          recordId: row.id,
+          document: "return-slip",
+        }}
+        documentName={t("service:returns.pdf.title")}
+        open={emailing}
+        onOpenChange={setEmailing}
+      />
 
       <ReturnFormDialog
         workspaceId={workspaceId}

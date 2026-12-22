@@ -9,7 +9,10 @@ import {
   LoadError,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
-import { readAddresses } from "@/components/purchasing/order-email-dialog";
+import {
+  EmailCcField,
+  readAddresses,
+} from "@/components/purchasing/order-email-dialog";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { useDay } from "@/components/purchasing/quote-ui";
 import { ShareLinkOnce } from "@/components/purchasing/share-link-once";
@@ -73,6 +76,7 @@ export function QuoteSendDialog({
   const [way, setWay] = useState<Way | null>(null);
   // Null until typed over: the draft then counts.
   const [to, setTo] = useState<string | null>(null);
+  const [cc, setCc] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [includeLink, setIncludeLink] = useState(true);
@@ -89,6 +93,7 @@ export function QuoteSendDialog({
     setLocale(i18n.language);
     setWay(null);
     setTo(null);
+    setCc("");
     setSubject(null);
     setMessage(null);
     setIncludeLink(true);
@@ -121,6 +126,7 @@ export function QuoteSendDialog({
     saving.current = true;
     const email = {
       to: recipients,
+      cc: readAddresses(cc),
       subject: values.subject.trim(),
       message: values.message.trim(),
       includeLink,
@@ -315,6 +321,12 @@ export function QuoteSendDialog({
                 />
               </FormField>
             </div>
+            <EmailCcField
+              id={id("cc")}
+              value={cc}
+              disabled={!available}
+              onChange={setCc}
+            />
             <FormField
               id={id("subject")}
               label={t("sales:quotes.send.subject")}

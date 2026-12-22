@@ -5,7 +5,10 @@ import {
   LoadError,
   OptionSelect,
 } from "@/components/maintenance/maintenance-common";
-import { readAddresses } from "@/components/purchasing/order-email-dialog";
+import {
+  EmailCcField,
+  readAddresses,
+} from "@/components/purchasing/order-email-dialog";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { ShareLinkOnce } from "@/components/purchasing/share-link-once";
 import { FormField, orNull } from "@/components/purchasing/supplier-ui";
@@ -143,6 +146,7 @@ export function SendEstimateDialog({
   const [byEmail, setByEmail] = useState<boolean | null>(null);
   // Null until typed over: the draft then counts.
   const [to, setTo] = useState<string | null>(null);
+  const [cc, setCc] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +159,7 @@ export function SendEstimateDialog({
     setLocale(i18n.language);
     setByEmail(null);
     setTo(null);
+    setCc("");
     setSubject(null);
     setMessage(null);
     setError(null);
@@ -185,6 +190,7 @@ export function SendEstimateDialog({
     const what = email
       ? {
           to: recipients,
+          cc: readAddresses(cc),
           subject: values.subject.trim(),
           message: values.message.trim(),
           locale,
@@ -309,6 +315,12 @@ export function SendEstimateDialog({
             />
           </FormField>
         </div>
+        <EmailCcField
+          id={id("cc")}
+          value={cc}
+          disabled={!available}
+          onChange={setCc}
+        />
         <FormField
           id={id("subject")}
           label={t("service:jobs.estimate.sendDialog.subject")}

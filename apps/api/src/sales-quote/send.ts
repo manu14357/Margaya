@@ -18,6 +18,7 @@ import { salesSettings } from "../sales/settings";
 import { SALES_EVENTS, SALES_QUOTE_RECORD_TYPE } from "../sales/types";
 import { createShareLink, revokeShareLinks } from "../share-link/service";
 import { shiftDate } from "../utils/calendar-date";
+import { emailAddresses } from "../utils/document-email";
 import {
   assertPreflight,
   type PostingContext,
@@ -61,6 +62,7 @@ const QUOTE_EMAILS = createRateLimiter({
 
 export type QuoteEmail = {
   to: readonly string[];
+  cc?: readonly string[];
   subject: string;
   message: string;
   /** Add the private link to the quote's page. */
@@ -170,9 +172,13 @@ async function linkTo(
 }
 
 function recipientsOf(email: QuoteEmail): string {
-  return [
-    ...new Set(email.to.map((address) => address.trim().toLowerCase())),
-  ].join(", ");
+  return emailAddresses(email.to, email.cc).to;
+}
+
+/** Who gets a copy, in the history only when somebody did. */
+function copiesOf(email: QuoteEmail): { cc?: string } {
+  const { cc } = emailAddresses(email.to, email.cc);
+  return cc ? { cc } : {};
 }
 
 function assertEmailOn() {
@@ -246,8 +252,8 @@ export async function sendQuote(
         quote,
         "sent",
         userId,
-        to
-          ? { to, expiresOn: saved.expiresOn }
+        email && to
+          ? { to, ...copiesOf(email), expiresOn: saved.expiresOn }
           : { expiresOn: saved.expiresOn },
       );
       await quoteAcknowledged(tx, quote, userId, acknowledged);
@@ -326,6 +332,7 @@ export async function emailQuote(
     async ({ quote }, context) => {
       await quoteHistory(context.tx, quote, "emailed", userId, {
         to: recipientsOf(email),
+        ...copiesOf(email),
       });
       announceQuote(context, quote);
     },
@@ -368,6 +375,7 @@ async function deliver(
       },
       {
         ...(sender.email ? { replyTo: sender.email } : {}),
+        ...copiesOf(email),
         attachments: [
           {
             filename: pdf.fileName,

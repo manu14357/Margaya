@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Pencil, Replace, Trash2 } from "lucide-react";
+import { CornerLeftDown, Pencil, Replace, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,6 +30,7 @@ import type {
   SupersessionMode,
 } from "@/fetchers/item/item";
 import {
+  useAddPredecessor,
   useClearSupersession,
   useSetSupersession,
 } from "@/hooks/mutations/item/use-item-mutations";
@@ -65,6 +66,7 @@ export function SupersessionSection({
   const clear = useClearSupersession(workspaceId, item.id);
   const [editing, setEditing] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const record = answer.data?.supersession ?? null;
   const supersedes = answer.data?.supersedes ?? [];
   const day = (value: string | null) =>
@@ -93,6 +95,10 @@ export function SupersessionSection({
                 {t("items:supersession.clear")}
               </Button>
             )}
+            <Button variant="ghost" size="xs" onClick={() => setAdding(true)}>
+              <CornerLeftDown aria-hidden />
+              {t("items:supersession.predecessor.action")}
+            </Button>
           </>
         ) : undefined
       }
@@ -184,6 +190,15 @@ export function SupersessionSection({
           current={record}
           open={editing}
           onOpenChange={setEditing}
+        />
+      )}
+      {canEdit && (
+        <PredecessorDialog
+          workspaceId={workspaceId}
+          item={item}
+          excludeIds={[item.id, ...supersedes.map((entry) => entry.id)]}
+          open={adding}
+          onOpenChange={setAdding}
         />
       )}
       <ItemsConfirmDelete
@@ -421,6 +436,196 @@ function SupersessionDialog({
               loading={save.isPending}
               disabled={needsSuccessor && !successor}
             >
+              {t("items:actions.save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const REPLACING_MODES = SUPERSESSION_MODES.filter(
+  (mode) => mode !== "no_stock",
+);
+
+/**
+ * From the successor's own page: picks the item it replaces and saves that
+ * item's supersession, as its own page would.
+ */
+export function PredecessorDialog({
+  workspaceId,
+  item,
+  excludeIds,
+  open,
+  onOpenChange,
+}: {
+  workspaceId: string;
+  item: ItemDetail;
+  excludeIds: string[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const labels = useItemLabels();
+  const revLabel = useRevisionLabel();
+  const ids = {
+    mode: useId(),
+    discontinued: useId(),
+    effective: useId(),
+    note: useId(),
+    item: useId(),
+  };
+  const add = useAddPredecessor(workspaceId);
+  const [picked, setPicked] = useState<ItemSummary | null>(null);
+  const [mode, setMode] = useState<SupersessionMode>("consume_first");
+  const [discontinuedOn, setDiscontinuedOn] = useState("");
+  const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setPicked(null);
+    setMode("consume_first");
+    setDiscontinuedOn("");
+    setEffectiveFrom("");
+    setNote("");
+    setError(null);
+  }, [open]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!picked) return;
+    setError(null);
+    try {
+      await add.mutateAsync({
+        predecessorId: picked.id,
+        body: {
+          mode,
+          successorItemId: item.id,
+          discontinuedOn: discontinuedOn || null,
+          effectiveFrom: effectiveFrom || null,
+          note: note.trim() || null,
+        },
+      });
+      toast.success(
+        t("items:supersession.predecessor.saved", { number: picked.number }),
+      );
+      onOpenChange(false);
+    } catch (caught) {
+      setError(errorText(caught, t("items:toast.saveError")));
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <form onSubmit={submit} className="contents">
+          <DialogHeader>
+            <DialogTitle>
+              {t("items:supersession.predecessor.title")}
+            </DialogTitle>
+            <DialogDescription>
+              {t("items:supersession.predecessor.description", {
+                number: item.number,
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel className="space-y-4">
+            <div className="space-y-1.5">
+              <p id={ids.item} className="font-medium text-sm">
+                {t("items:supersession.predecessor.item")}
+              </p>
+              {picked && (
+                <p className="text-sm">
+                  <span className="font-mono text-muted-foreground text-xs">
+                    {picked.number}
+                    {picked.revision ? ` · ${revLabel(picked.revision)}` : ""}
+                  </span>{" "}
+                  {picked.name}
+                </p>
+              )}
+              <fieldset
+                className="m-0 min-w-0 overflow-hidden rounded-md border p-0"
+                aria-labelledby={ids.item}
+              >
+                <ItemSearchList
+                  workspaceId={workspaceId}
+                  label={t("items:picker.search")}
+                  chosenIds={picked ? [picked.id] : []}
+                  excludeIds={excludeIds}
+                  autoFocus={false}
+                  onPick={setPicked}
+                />
+              </fieldset>
+              <p className="text-muted-foreground text-xs">
+                {t("items:supersession.predecessor.replacesHint")}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.mode}>{t("items:supersession.mode")}</Label>
+              <OptionSelect
+                id={ids.mode}
+                value={mode}
+                onChange={(value) =>
+                  setMode((value ?? "consume_first") as SupersessionMode)
+                }
+                options={REPLACING_MODES.map((value) => ({
+                  value,
+                  label: labels.mode[value],
+                }))}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.discontinued}>
+                  {t("items:supersession.discontinuedOn")}
+                </Label>
+                <Input
+                  id={ids.discontinued}
+                  type="date"
+                  value={discontinuedOn}
+                  onChange={(event) => setDiscontinuedOn(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.effective}>
+                  {t("items:supersession.effectiveFrom")}
+                </Label>
+                <Input
+                  id={ids.effective}
+                  type="date"
+                  value={effectiveFrom}
+                  onChange={(event) => setEffectiveFrom(event.target.value)}
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.note}>{t("items:supersession.note")}</Label>
+              <Textarea
+                id={ids.note}
+                rows={2}
+                maxLength={2000}
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
+            </div>
+            {error && (
+              <p role="alert" className="text-destructive-foreground text-sm">
+                {error}
+              </p>
+            )}
+          </DialogPanel>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("items:actions.cancel")}
+            </Button>
+            <Button type="submit" loading={add.isPending} disabled={!picked}>
               {t("items:actions.save")}
             </Button>
           </DialogFooter>

@@ -10,6 +10,7 @@ import {
   jsonResponse,
   z,
 } from "../openapi";
+import { requestLocale } from "../project-template/create";
 import { isSalesAppOn } from "../sales/platform";
 import { requireServiceApp } from "../service/platform";
 import { unitReader } from "../service-unit/queries";
@@ -563,6 +564,7 @@ const returns = apiRouter<Variables>()
       ...who(c),
       returnId,
       ...c.req.valid("json"),
+      locale: await requestLocale(c, undefined),
     });
     return c.json(made, 200);
   })

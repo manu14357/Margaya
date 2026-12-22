@@ -6,6 +6,7 @@ import {
   projectTable,
   siteTable,
   taskTable,
+  type WorkOrderDeadlineType,
   type WorkOrderPriority,
   type WorkOrderStatus,
   workOrderDependencyTable,
@@ -41,6 +42,7 @@ import { assertTaskUnlocked } from "../task-approval/guards";
 import { assertQuantityFitsUnit } from "../unit/service";
 import { type PostingContext, STATUS_CONFLICT_CODE } from "../utils/posting";
 import { getWorkspaceTimezone } from "../utils/timezone";
+import { orderCustomer } from "./customer";
 import { activeMethod, copyMethodOnto } from "./method-copy";
 import { loadProductionSettings } from "./settings";
 import { actionBetween, readinessChanges, workOrderMachine } from "./status";
@@ -326,9 +328,12 @@ export async function createWorkOrder(
     startDate?: string | null;
     dueDate?: string | null;
     priority?: WorkOrderPriority;
+    deadlineType?: WorkOrderDeadlineType;
     parentWorkOrderId?: string | null;
     reference?: string | null;
     customerName?: string | null;
+    /** A customer of the workspace; its name when customerName is left out. */
+    customerId?: string | null;
     notes?: string | null;
     assigneeIds?: string[];
     /** An existing task that becomes the order's card; its project counts. */
@@ -381,6 +386,9 @@ export async function createWorkOrder(
     adopted?.projectId ?? input.projectId ?? settings.defaultProjectId,
   );
   const priority = input.priority ?? "normal";
+  const customer = input.customerId
+    ? await orderCustomer(tx, workspaceId, input.customerId)
+    : null;
   const card = cardFields(
     { priority, startDate, dueDate },
     await getWorkspaceTimezone(workspaceId, tx),
@@ -437,7 +445,9 @@ export async function createWorkOrder(
       methodVersion: method?.version ?? null,
       methodCopiedAt: method ? new Date() : null,
       reference: input.reference?.trim() || null,
-      customerName: input.customerName?.trim() || null,
+      customerId: customer?.id ?? null,
+      customerName: input.customerName?.trim() || customer?.name || null,
+      deadlineType: input.deadlineType ?? "soft",
       notes: input.notes?.trim() || null,
       createdBy: userId,
     })

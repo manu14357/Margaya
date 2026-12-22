@@ -17,6 +17,7 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceToday } from "../utils/timezone";
 import { withdrawOrder } from "./approval";
+import { authorizeCancelWork } from "./cancel-work";
 import { checkConfirm, confirmOrder } from "./confirm";
 import { itemDemand } from "./demand";
 import {
@@ -177,7 +178,10 @@ const salesOrder = apiRouter<Variables>()
       workspacePermissionChecker(c),
     ]);
     return c.json(
-      await salesDashboard({ ...reader, can }, c.req.valid("query")),
+      await salesDashboard(
+        { ...reader, can, userId: c.get("userId") },
+        c.req.valid("query"),
+      ),
       200,
     );
   })
@@ -295,7 +299,13 @@ const salesOrder = apiRouter<Variables>()
   })
   .openapi(cancelRoute, async (c) => {
     const { orderId } = c.req.valid("param");
-    await cancelOrder({ ...callOf(c, orderId), ...c.req.valid("json") });
+    const body = c.req.valid("json");
+    const cancelWork = await authorizeCancelWork(
+      c,
+      orderId,
+      body.cancelWork ?? [],
+    );
+    await cancelOrder({ ...callOf(c, orderId), ...body, cancelWork });
     return c.json(await detailOf(c, orderId), 200);
   })
   .openapi(reopenRoute, async (c) => {

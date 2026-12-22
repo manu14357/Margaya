@@ -124,6 +124,10 @@ export const returnDetailSchema = returnSummarySchema
     customerNotes: z.string().nullable(),
     internalNotes: z.string().nullable(),
     cancelReason: z.string().nullable(),
+    restockFeePercent: z.string().openapi({
+      description:
+        "Kept back from a credit note made from this return, in percent; 0 for none.",
+    }),
     inventoryOn: z.boolean().openapi({
       description:
         "Whether receiving and deciding move stock (the Inventory app).",

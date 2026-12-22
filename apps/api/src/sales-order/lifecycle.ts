@@ -1,5 +1,5 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, notInArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { configurationsOf } from "../configurator/uses";
 import { customerProblems, loadCustomer } from "../customer/service";
@@ -25,6 +25,7 @@ import {
   tellOrder,
 } from "./action";
 import { askForApproval } from "./approval";
+import { planCancelWork } from "./cancel-work";
 import {
   announceOrder,
   type OrderLineRow,
@@ -107,10 +108,14 @@ export async function closeOrder(
   });
 }
 
-/** Tasks and work orders made for the order that people still work on. */
+/**
+ * Tasks and work orders made for the order that people still work on,
+ * leaving out the ones cancelled with it (`cancelled`).
+ */
 async function cancellingProblems(
   executor: Executor,
   orderId: string,
+  cancelled: readonly string[] = [],
 ): Promise<PostingProblem[]> {
   const [row] = await executor
     .select({ count: sql<number>`count(*)::int` })
@@ -126,6 +131,9 @@ async function cancellingProblems(
         eq(salesOrderLineTable.orderId, orderId),
         isNull(taskTable.deletedAt),
         sql`coalesce(${columnTable.group}, '') not in ('completed', 'cancelled')`,
+        cancelled.length > 0
+          ? notInArray(salesOrderWorkTable.id, [...cancelled])
+          : undefined,
       ),
     );
   const count = row?.count ?? 0;
@@ -145,19 +153,28 @@ async function cancellingProblems(
 
 /**
  * Calls a confirmed order off. Refused once anything shipped or was invoiced;
- * a draft is deleted instead. Its quote can be ordered again.
+ * a draft is deleted instead. Its quote can be ordered again. The linked
+ * work in `cancelWork` (sales order work ids the route has authorized) is
+ * cancelled in the same transaction, its own warnings asked with the order's.
  */
 export async function cancelOrder(
   call: OrderCall & {
     reason?: string | null;
     acknowledgedWarnings?: readonly string[];
+    cancelWork?: readonly string[];
   },
 ): Promise<void> {
   await onOrder(call, "order_cancel", async (order, lines, context) => {
     const { tx } = context;
     await assertAllowed(tx, "cancel", order, lines);
+    const picked = call.cancelWork ?? [];
+    const work = await planCancelWork(context, {
+      workspaceId: order.workspaceId,
+      orderId: order.id,
+      ids: picked,
+    });
     const { acknowledged } = assertPreflight(
-      await cancellingProblems(tx, order.id),
+      [...(await cancellingProblems(tx, order.id, picked)), ...work.problems],
       call.acknowledgedWarnings,
     );
     const reason = call.reason?.trim() || null;
@@ -170,6 +187,7 @@ export async function cancelOrder(
     });
     await acknowledgeInHistory(tx, order, call.userId, acknowledged);
     await orderHistory(tx, order, "cancelled", call.userId, { reason });
+    await work.run(call.userId, reason);
     await revokeShareLinks(context, {
       workspaceId: order.workspaceId,
       userId: call.userId,
@@ -333,6 +351,9 @@ export async function duplicateOrder(
         taxPercent: roundDecimal(order.taxPercent, 3),
         siteId: order.siteId,
         terms: order.terms,
+        shippingMethod: order.shippingMethod,
+        incoterm: order.incoterm,
+        carrier: order.carrier,
         customerNotes: order.customerNotes,
         lines: lines.map((line) => ({
           kind: line.kind,

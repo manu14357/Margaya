@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CustomerPicker } from "@/components/customers/customer-picker";
 import {
   BinPicker,
   QuantityInput,
@@ -17,6 +18,8 @@ import type {
 } from "@/fetchers/production/work-orders";
 import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-order-mutations";
 import { useSites } from "@/hooks/queries/site/use-sites";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import {
   orNull,
@@ -32,9 +35,11 @@ const draftOf = (order: WorkOrder) => ({
   startDate: order.startDate ?? "",
   dueDate: order.dueDate ?? "",
   priority: order.priority,
+  deadlineType: order.deadlineType,
   siteId: order.site?.id ?? null,
   outputBinId: order.outputBin?.id ?? null,
   customerName: order.customerName ?? "",
+  customerId: order.customerId,
   reference: order.reference ?? "",
   notes: order.notes ?? "",
 });
@@ -72,6 +77,12 @@ export function OrderEditDialog({
     value: (typeof form)[Key],
   ) => setForm((current) => ({ ...current, [key]: value }));
   const live = (sites.data ?? []).filter((site) => !site.archivedAt);
+  const { canReadCustomers } = useWorkspacePermission();
+  const apps = useWorkspaceApps(workspaceId);
+  // Customers are kept by Sales or Service; without either, a name is typed.
+  const picksCustomer =
+    canReadCustomers() &&
+    (apps.isEnabled("sales") || apps.isEnabled("service"));
 
   return (
     <FormDialog
@@ -94,9 +105,13 @@ export function OrderEditDialog({
             startDate: form.startDate || null,
             dueDate: form.dueDate || null,
             priority: form.priority,
+            deadlineType: form.deadlineType,
             siteId: form.siteId,
             outputBinId: form.outputBinId,
             customerName: orNull(form.customerName),
+            ...(form.customerId !== order.customerId
+              ? { customerId: form.customerId }
+              : {}),
             reference: orNull(form.reference),
             notes: orNull(form.notes),
           },
@@ -160,6 +175,27 @@ export function OrderEditDialog({
           />
         </FormField>
         <FormField
+          id={`${id}-deadline`}
+          label={t("production:orders.deadline.label")}
+          hint={
+            form.deadlineType === "hard"
+              ? t("production:orders.deadline.hardHint")
+              : t("production:orders.deadline.softHint")
+          }
+        >
+          <OptionSelect
+            id={`${id}-deadline`}
+            value={form.deadlineType}
+            onChange={(value) =>
+              set("deadlineType", value === "hard" ? "hard" : "soft")
+            }
+            options={[
+              { value: "soft", label: t("production:orders.deadline.soft") },
+              { value: "hard", label: t("production:orders.deadline.hard") },
+            ]}
+          />
+        </FormField>
+        <FormField
           id={`${id}-priority`}
           label={t("production:orders.fields.priority")}
         >
@@ -210,17 +246,43 @@ export function OrderEditDialog({
             />
           </FormField>
         )}
-        <FormField
-          id={`${id}-customer`}
-          label={t("production:orders.fields.customer")}
-        >
-          <Input
+        {picksCustomer && (
+          <FormField
+            id={`${id}-customer-record`}
+            label={t("production:orders.fields.customer")}
+          >
+            <CustomerPicker
+              id={`${id}-customer-record`}
+              workspaceId={workspaceId}
+              value={form.customerId}
+              noneLabel={t("production:orders.edit.customerTyped")}
+              onChange={(customerId, customer) =>
+                setForm((current) => ({
+                  ...current,
+                  customerId,
+                  customerName: customer?.name ?? current.customerName,
+                }))
+              }
+            />
+          </FormField>
+        )}
+        {!(picksCustomer && form.customerId) && (
+          <FormField
             id={`${id}-customer`}
-            maxLength={200}
-            value={form.customerName}
-            onChange={(event) => set("customerName", event.target.value)}
-          />
-        </FormField>
+            label={
+              picksCustomer
+                ? t("production:orders.edit.customerName")
+                : t("production:orders.fields.customer")
+            }
+          >
+            <Input
+              id={`${id}-customer`}
+              maxLength={200}
+              value={form.customerName}
+              onChange={(event) => set("customerName", event.target.value)}
+            />
+          </FormField>
+        )}
         <FormField
           id={`${id}-reference`}
           label={t("production:orders.fields.reference")}

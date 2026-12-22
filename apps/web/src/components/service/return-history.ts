@@ -62,9 +62,14 @@ export function useReturnHistory() {
           decision,
         });
       case "credit_note_made":
-        return t("service:returns.history.creditNoteMade", {
-          invoice: text(changes.invoice),
-        });
+        return changes.restockFeePercent
+          ? t("service:returns.history.creditNoteMadeWithFee", {
+              invoice: text(changes.invoice),
+              percent: text(changes.restockFeePercent),
+            })
+          : t("service:returns.history.creditNoteMade", {
+              invoice: text(changes.invoice),
+            });
       case "replacement_order_made":
         return t("service:returns.history.replacementOrderMade", {
           order: text(changes.order),
@@ -77,6 +82,7 @@ export function useReturnHistory() {
     reference: t("service:returns.fields.reference"),
     customerNotes: t("service:returns.fields.customerNotes"),
     internalNotes: t("service:returns.fields.internalNotes"),
+    restockFeePercent: t("service:returns.fields.restockFee"),
     contact: t("service:returns.fields.contact"),
     site: t("service:returns.fields.site"),
     order: t("service:returns.fields.order"),

@@ -5,6 +5,7 @@ import db from "../database";
 import { customerContactTable, userTable } from "../database/schema";
 import type { PdfPaper } from "../pdf/spec";
 import { pdfTranslator } from "../pdf/text";
+import { emailAddresses } from "../utils/document-email";
 import { assertPreflight } from "../utils/posting";
 import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
 import type { JobCall } from "./action";
@@ -77,6 +78,8 @@ export async function sendEstimateByEmail(
   call: Omit<JobCall, "idempotencyKey"> & {
     /** Empty: only make the link. */
     to: readonly string[];
+    /** Copies, sent only with an address in `to`. */
+    cc?: readonly string[];
     subject?: string;
     message?: string;
     expiresInDays?: number;
@@ -85,9 +88,7 @@ export async function sendEstimateByEmail(
     acknowledgedWarnings?: readonly string[];
   },
 ): Promise<{ url: string; expiresAt: Date; emailed: boolean }> {
-  const to = [
-    ...new Set(call.to.map((address) => address.trim().toLowerCase())),
-  ].join(", ");
+  const { to, cc } = emailAddresses(call.to, call.cc);
   if (to) {
     if (!isSmtpConfigured()) {
       assertPreflight([
@@ -136,6 +137,7 @@ export async function sendEstimateByEmail(
       },
       {
         ...(sender.email ? { replyTo: sender.email } : {}),
+        ...(cc ? { cc } : {}),
         attachments: [
           {
             filename: pdf.fileName,

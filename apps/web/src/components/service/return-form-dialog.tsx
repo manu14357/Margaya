@@ -26,9 +26,11 @@ import {
   useReturnMutations,
 } from "@/hooks/mutations/service/use-return-mutations";
 import { useSalesOrders } from "@/hooks/queries/sales/use-sales-orders";
+import { useServiceSettings } from "@/hooks/queries/service/use-jobs";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
+import { isFeePercent } from "./return-settings";
 import { useDescribeReturnProblem, useReturnError } from "./return-ui";
 import { ServiceItemPicker } from "./service-item-picker";
 import { UnitPicker } from "./unit-picker";
@@ -84,6 +86,8 @@ type Draft = {
   reference: string;
   customerNotes: string;
   internalNotes: string;
+  /** Empty on a new return: the Service settings' fee. */
+  restockFeePercent: string;
 };
 const draftOf = (row?: ReturnDetail, unit?: UnitDetail): Draft => ({
   customerId: row?.customer.id ?? unit?.customer.id ?? null,
@@ -93,6 +97,7 @@ const draftOf = (row?: ReturnDetail, unit?: UnitDetail): Draft => ({
   reference: row?.reference ?? "",
   customerNotes: row?.customerNotes ?? "",
   internalNotes: row?.internalNotes ?? "",
+  restockFeePercent: row?.restockFeePercent ?? "",
 });
 
 /** Only what changed is sent, so two people rarely undo each other. */
@@ -108,6 +113,10 @@ function detailChanges(draft: Draft, before: Draft): UpdateReturnInput {
   ] as const) {
     const value = draft[key]?.trim() || null;
     if (value !== (before[key] || null)) input[key] = value;
+  }
+  const fee = draft.restockFeePercent.trim();
+  if (fee && Number(fee) !== Number(before.restockFeePercent || Number.NaN)) {
+    input.restockFeePercent = fee;
   }
   return input;
 }
@@ -154,6 +163,8 @@ export function ReturnFormDialog({
   );
   const isDraft = !row || row.status === "draft";
   const withOrders = canReadSalesOrders() && apps.isEnabled("sales");
+  const settings = useServiceSettings(workspaceId, open);
+  const reasons = settings.data?.returnReasons ?? [];
   const orders = useSalesOrders(
     open && withOrders && isDraft && draft.customerId ? workspaceId : "",
     { customerId: draft.customerId ?? "" },
@@ -189,8 +200,12 @@ export function ReturnFormDialog({
     setLines((current) =>
       current.map((line) => (line.key === key ? { ...line, ...patch } : line)),
     );
+  const feeTyped = draft.restockFeePercent.trim();
+  const feeWrong = feeTyped !== "" && !isFeePercent(feeTyped);
   const ready =
-    draft.customerId !== null && (!isDraft || lines.every(lineReady));
+    draft.customerId !== null &&
+    !feeWrong &&
+    (!isDraft || lines.every(lineReady));
   const orderOptions = (orders.data?.orders ?? [])
     .filter((order) => order.status !== "draft" || order.id === draft.orderId)
     .map((order) => ({ value: order.id, label: order.number }));
@@ -350,6 +365,7 @@ export function ReturnFormDialog({
                     workspaceId={workspaceId}
                     customerId={draft.customerId}
                     line={line}
+                    reasons={reasons}
                     number={index + 1}
                     onChange={(patch) => change(line.key, patch)}
                     onRemove={
@@ -404,6 +420,30 @@ export function ReturnFormDialog({
               onChange={(event) => set({ internalNotes: event.target.value })}
             />
           </FormField>
+          {apps.isEnabled("sales") && (
+            <FormField
+              id={id("restockFee")}
+              label={t("service:returns.fields.restockFee")}
+              hint={
+                feeWrong
+                  ? t("service:settings.returns.feeRange")
+                  : t("service:returns.form.restockFeeHint")
+              }
+            >
+              <Input
+                id={id("restockFee")}
+                className="w-28"
+                inputMode="decimal"
+                maxLength={6}
+                value={draft.restockFeePercent}
+                placeholder={settings.data?.restockFeePercent ?? "0"}
+                aria-invalid={feeWrong || undefined}
+                onChange={(event) =>
+                  set({ restockFeePercent: event.target.value })
+                }
+              />
+            </FormField>
+          )}
         </div>
       </FormDialog>
       <PreflightDialog {...asked.dialogProps} describe={describe} />
@@ -415,6 +455,7 @@ function LineFields({
   workspaceId,
   customerId,
   line,
+  reasons,
   number,
   onChange,
   onRemove,
@@ -422,6 +463,7 @@ function LineFields({
   workspaceId: string;
   customerId: string | null;
   line: LineDraft;
+  reasons: readonly string[];
   number: number;
   onChange: (patch: Partial<LineDraft>) => void;
   onRemove?: () => void;
@@ -544,6 +586,25 @@ function LineFields({
           placeholder={t("service:returns.form.reasonPlaceholder")}
           onChange={(event) => onChange({ reason: event.target.value })}
         />
+        {reasons.length > 0 && (
+          <fieldset
+            className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0 pt-1"
+            aria-label={t("service:returns.form.reasonList")}
+          >
+            {reasons.map((reason) => (
+              <Button
+                key={reason}
+                type="button"
+                variant={line.reason === reason ? "secondary" : "outline"}
+                size="xs"
+                aria-pressed={line.reason === reason}
+                onClick={() => onChange({ reason })}
+              >
+                {reason}
+              </Button>
+            ))}
+          </fieldset>
+        )}
       </FormField>
     </div>
   );

@@ -349,7 +349,7 @@ export const deleteLineRoute = createRoute({
   tags: TAGS,
   summary: "Remove a line of a draft",
   description:
-    "Removes a line of a draft. A line of an open order is closed short instead. Needs sales_order:update.",
+    "Deletes a line of a draft. Once the order has left draft its lines can't be removed (409); close them short with closeSalesOrderLineShort instead. Needs sales_order:update.",
   middleware: access({ sales_order: ["update"] }),
   request: { params: orderLineParam },
   responses: {
@@ -443,10 +443,16 @@ export const cancelRoute = createRoute({
   tags: TAGS,
   summary: "Cancel an order",
   description:
-    "Cancels a confirmed order nothing was shipped or invoiced on; a draft is deleted instead. Open tasks and work orders made for it warn first (409) and stay open. Its links stop working. Needs sales_order:close.",
+    "Cancels a confirmed order nothing was shipped or invoiced on; a draft is deleted instead. Open tasks and work orders made for it warn first (409) and stay open, unless they are named in cancelWork: those are cancelled in the same step, each with its own right in its own project (work_order:cancel or task:update; 403 without it, 404 when its project is hidden). Its links stop working. Needs sales_order:close.",
   middleware: access({ sales_order: ["close"] }),
   request: { params: orderParam, body: json(cancelBody) },
-  responses: { ...closeStep, 409: preflightResponses[409] },
+  responses: {
+    ...closeStep,
+    403: denied("sales_order:close, or the right to cancel picked work"),
+    404: errorResponse(`${ORDER_NOT_FOUND}, or linked work not found`),
+    409: preflightResponses[409],
+    422: preflightResponses[422],
+  },
 });
 
 export const reopenRoute = createRoute({

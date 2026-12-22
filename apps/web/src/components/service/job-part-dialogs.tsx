@@ -1,6 +1,12 @@
+import { Camera } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BinPicker, QuantityInput } from "@/components/inventory/pickers";
+import { CameraScanDialog } from "@/components/inventory/camera-scan-dialog";
+import {
+  BinPicker,
+  QuantityInput,
+  stockItemCode,
+} from "@/components/inventory/pickers";
 import { isQuantity, useFormatQuantity } from "@/components/inventory/quantity";
 import {
   KnownLotsField,
@@ -15,11 +21,19 @@ import { PriceInput } from "@/components/purchasing/price";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { trimZeros } from "@/components/purchasing/quote-ui";
 import { FormField, orNull } from "@/components/purchasing/supplier-ui";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import type { ServiceJob, ServiceJobLine } from "@/fetchers/service/jobs";
+import {
+  findFloorParts,
+  type ServiceFloorPart,
+  type ServiceJob,
+  type ServiceJobLine,
+} from "@/fetchers/service/jobs";
 import type { JobMutations } from "@/hooks/mutations/service/use-job-mutations";
+import { useWedgeScan } from "@/hooks/use-wedge-scan";
+import { canScanWithCamera } from "@/lib/scan/camera";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
@@ -35,6 +49,79 @@ type DialogProps = {
 
 const isTracked = (tracking: string | undefined) =>
   tracking === "batch" || tracking === "serial";
+
+/**
+ * The part a scanned code names: the one whose number (or number and
+ * revision) is the code, else the only one found. Null when it isn't clear.
+ */
+export function pickScannedPart<T extends { number: string; revision: string }>(
+  items: readonly T[],
+  code: string,
+): T | null {
+  const wanted = code.trim().toLowerCase();
+  const exact = items.filter(
+    (item) =>
+      item.number.toLowerCase() === wanted ||
+      stockItemCode(item).toLowerCase() === wanted,
+  );
+  if (exact.length === 1) return exact[0] ?? null;
+  return items.length === 1 ? (items[0] ?? null) : null;
+}
+
+/**
+ * A scanner anywhere in the dialog, or the camera, picks the part: the code
+ * is looked up the way the part field searches.
+ */
+function usePartScan(
+  workspaceId: string,
+  active: boolean,
+  onPart: (item: ServiceFloorPart) => void,
+) {
+  const { t } = useTranslation();
+  const [camera, setCamera] = useState(false);
+  const [hasCamera] = useState(canScanWithCamera);
+  const scanned = async (code: string) => {
+    const value = code.trim();
+    if (!value) return;
+    try {
+      const { items } = await findFloorParts(workspaceId, value);
+      const found = pickScannedPart(items, value);
+      if (found) onPart(found);
+      else toast.error(t("service:jobs.parts.scanNoMatch", { code: value }));
+    } catch {
+      toast.error(t("service:jobs.parts.scanFailed"));
+    }
+  };
+  useWedgeScan({
+    active: active && !camera,
+    onScan: (code) => void scanned(code),
+  });
+  return {
+    button: hasCamera ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="shrink-0"
+        aria-label={t("service:jobs.parts.scan")}
+        title={t("service:jobs.parts.scan")}
+        onClick={() => setCamera(true)}
+      >
+        <Camera aria-hidden />
+      </Button>
+    ) : null,
+    dialog: (
+      <CameraScanDialog
+        open={camera}
+        onOpenChange={setCamera}
+        onCode={(code) => {
+          setCamera(false);
+          void scanned(code);
+        }}
+      />
+    ),
+  };
+}
 
 /**
  * A part or a charge that went into the job. A stocked part leaves stock at
@@ -63,6 +150,12 @@ export function AddPartDialog({
   const [binId, setBinId] = useState<string | null>(null);
   const [lots, setLots] = useState<LotLine[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const pick = (next: PartItem | null) => {
+    setItem(next);
+    setBinId(null);
+    setLots([]);
+  };
+  const scan = usePartScan(workspaceId, open && part, pick);
 
   useEffect(() => {
     if (!open) return;
@@ -160,17 +253,18 @@ export function AddPartDialog({
             label={t("service:jobs.lines.item")}
             hint={t("service:jobs.parts.itemHint")}
           >
-            <PartPicker
-              id={id("item")}
-              workspaceId={workspaceId}
-              value={item}
-              noneLabel={t("service:jobs.lines.noItem")}
-              onChange={(next) => {
-                setItem(next);
-                setBinId(null);
-                setLots([]);
-              }}
-            />
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <PartPicker
+                  id={id("item")}
+                  workspaceId={workspaceId}
+                  value={item}
+                  noneLabel={t("service:jobs.lines.noItem")}
+                  onChange={pick}
+                />
+              </div>
+              {scan.button}
+            </div>
           </FormField>
         )}
         {!item && (
@@ -284,6 +378,7 @@ export function AddPartDialog({
           />
         )}
       </FormDialog>
+      {part && scan.dialog}
       {call.dialog}
     </>
   );

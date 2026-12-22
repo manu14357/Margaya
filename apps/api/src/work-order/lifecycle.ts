@@ -344,28 +344,53 @@ export function cancelOrder(
 ): Promise<null> {
   return onOrder(call, "order_cancel", async (order, context) => {
     assertAllowed("cancel", order);
-    const { tx } = context;
     const { acknowledged } = assertPreflight(
-      await cancelProblems(tx, order),
+      await cancelProblems(context.tx, order),
       call.acknowledgedWarnings,
     );
-    await stopOrderWork(context, {
-      order,
-      userId: call.userId,
-      to: "cancelled",
-    });
-    await writeOffOnCancel(context, {
-      order,
-      userId: call.userId,
-      entryDate: await workspaceToday(order.workspaceId, tx),
-    });
-    await changeWorkOrderStatus(context, {
-      order,
-      to: "cancelled",
+    await cancelLockedOrder(context, order, {
       userId: call.userId,
       reason: call.reason,
+      acknowledged,
     });
-    await acknowledgeInHistory(context, order, call.userId, acknowledged);
     return null;
   });
+}
+
+/** Whether the order may still be cancelled. */
+export const canCancelOrder = (order: Pick<WorkOrderRow, "status">) =>
+  canTransition(workOrderMachine, order.status, "cancel");
+
+/**
+ * The cancelling itself, inside a posting that locked the order and asked
+ * about its warnings already: also used when a sales order is cancelled
+ * together with the work made for it.
+ */
+export async function cancelLockedOrder(
+  context: PostingContext,
+  order: WorkOrderRow,
+  input: {
+    userId: string;
+    reason?: string | null;
+    acknowledged: PostingProblem[];
+  },
+): Promise<void> {
+  assertAllowed("cancel", order);
+  await stopOrderWork(context, {
+    order,
+    userId: input.userId,
+    to: "cancelled",
+  });
+  await writeOffOnCancel(context, {
+    order,
+    userId: input.userId,
+    entryDate: await workspaceToday(order.workspaceId, context.tx),
+  });
+  await changeWorkOrderStatus(context, {
+    order,
+    to: "cancelled",
+    userId: input.userId,
+    reason: input.reason,
+  });
+  await acknowledgeInHistory(context, order, input.userId, input.acknowledged);
 }

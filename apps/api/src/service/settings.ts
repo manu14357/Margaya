@@ -31,6 +31,8 @@ export async function loadServiceSettings(
     emailCustomers: row?.emailCustomers ?? false,
     shareLinkDays: row?.shareLinkDays ?? 90,
     issuePartsOn: row?.issuePartsOn ?? "use",
+    returnReasons: row?.returnReasons ?? [],
+    restockFeePercent: row?.restockFeePercent ?? "0",
   };
 }
 
@@ -57,9 +59,12 @@ export async function saveServiceSettings(input: {
       Object.entries(input.patch).filter(([field, value]) => {
         const was = before[field as keyof ServiceSettings];
         if (value === undefined || value === was) return false;
+        if (Array.isArray(value)) {
+          return JSON.stringify(value) !== JSON.stringify(was);
+        }
         // "85" is the rate that is stored as "85.000000".
         return !(
-          field === "defaultBillRate" &&
+          (field === "defaultBillRate" || field === "restockFeePercent") &&
           value !== null &&
           was !== null &&
           compareDecimal(String(value), String(was)) === 0

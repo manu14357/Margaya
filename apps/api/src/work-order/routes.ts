@@ -1,9 +1,11 @@
+import { ITEMS_APP_KEY } from "../item-method/types";
 import { createRoute, errorResponse, jsonResponse } from "../openapi";
 import { requireProductionApp } from "../production/platform";
 import { preflightResponses } from "../utils/posting";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { taskAccess } from "../work-instruction/access";
+import { requireWorkspaceApp } from "../workspace-app/gate";
 import { operationAccess, projectAccess, workOrderAccess } from "./access";
 import {
   bulkReleaseSchema,
@@ -16,6 +18,7 @@ import {
   orderSchema,
   reasonListSchema,
   reasonSchema,
+  savedMethodSchema,
   settingsSchema,
   statusColumnsSchema,
   taskOrderSchema,
@@ -40,6 +43,7 @@ import {
   reasonParam,
   reasonsQuery,
   reworkBody,
+  saveMethodBody,
   sortOperationsBody,
   statusColumnsBody,
   taskParam,
@@ -300,6 +304,33 @@ export const copyMethodRoute = createRoute({
     403: denied("work_order:update"),
     404: gone,
     409: notNow,
+    422: refused,
+  },
+});
+
+export const saveMethodRoute = createRoute({
+  method: "post",
+  operationId: "saveWorkOrderMethod",
+  path: "/{workspaceId}/orders/{orderId}/save-method",
+  tags: TAGS,
+  summary: "Save the order's method to its item as a new draft",
+  description:
+    "Writes the order's operations and materials back to its item as the next draft version of the method. The draft starts as a copy of the version the order came from (steps, tools, parameters and kits stay), then takes the order's changes: changed, added and removed operations and materials. Rework operations stay with the order. The draft is never activated by this; releasing it is a separate step. Needs work_order:read, item:read and item_method:update, and the Items app on. Warnings of the method's checks answer 409 until they are acknowledged.",
+  middleware: [
+    ...onOrder({
+      work_order: ["read"],
+      item: ["read"],
+      item_method: ["read", "update"],
+    }),
+    requireWorkspaceApp(ITEMS_APP_KEY),
+  ],
+  request: { params: orderParam, body: json(saveMethodBody) },
+  responses: {
+    200: jsonResponse("The new draft", savedMethodSchema),
+    400: invalid,
+    403: denied("work_order:read, item:read or item_method:update"),
+    404: gone,
+    ...preflightResponses,
     422: refused,
   },
 });

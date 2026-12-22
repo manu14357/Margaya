@@ -1,4 +1,4 @@
-import type { InventorySourceType } from "../database/schema";
+import type { Incoterm, InventorySourceType } from "../database/schema";
 import type { LotQuantity } from "../lot/service";
 import type { PostingContext, PostingProblem } from "../utils/posting";
 import { createAndPostForSource } from "./post";
@@ -66,6 +66,8 @@ export type PostSourceDocumentInput = {
   partnerName?: string | null;
   reference?: string | null;
   notes?: string | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
   carrier?: string | null;
   trackingNumber?: string | null;
   lines: readonly SourceDocumentLine[];

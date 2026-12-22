@@ -21,6 +21,7 @@ import {
   type StatusAction,
   type StatusColumnsInput,
   type StatusInput,
+  saveOrderMethod,
   sendBackPieces,
   sortOrderOperations,
   type UpdateOperationInput,
@@ -34,6 +35,7 @@ import {
   updateWorkOrder,
 } from "@/fetchers/production/work-orders";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { itemMethodKeys } from "@/hooks/queries/item-method/use-item-methods";
 import { workOrderKeys } from "@/hooks/queries/production/use-work-orders";
 
 const WORK_ORDER_RECORD = "work_order";
@@ -88,6 +90,7 @@ export function useWorkOrderListMutations(workspaceId: string) {
 /** Everything people do on one order's page. */
 export function useWorkOrderMutations({ workspaceId, orderId }: OrderRef) {
   const changed = useChanged(workspaceId);
+  const queryClient = useQueryClient();
   const param = { workspaceId, orderId };
   // Also after a refusal: someone else may have moved the order on.
   const onSettled = () => changed(orderId);
@@ -117,6 +120,16 @@ export function useWorkOrderMutations({ workspaceId, orderId }: OrderRef) {
     copyMethod: useMutation({
       mutationFn: () => copyOrderMethod(param),
       onSettled,
+    }),
+    saveMethod: useMutation({
+      mutationFn: (acknowledgedWarnings?: string[]) =>
+        saveOrderMethod(param, acknowledgedWarnings),
+      onSettled: () => {
+        onSettled();
+        void queryClient.invalidateQueries({
+          queryKey: itemMethodKeys.all(workspaceId),
+        });
+      },
     }),
     addOperation: useMutation({
       mutationFn: (input: AddOperationInput) => addOrderOperation(param, input),

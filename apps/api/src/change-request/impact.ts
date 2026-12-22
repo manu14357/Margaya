@@ -1,10 +1,13 @@
 import { listWhereUsed } from "../item-method/where-used";
+import { type OpenWorkReach, openWorkFor } from "./open-work";
 import { affectedItemsOf } from "./queries";
 
 // Where each affected item is used now, so reviewers see what the change
 // touches: parent bills of materials, operations that use it as a tool,
-// linked tasks, inspection checklists and other open change requests.
-// Hidden projects stay hidden (the where-used lookup drops them).
+// linked tasks, inspection checklists and other open change requests, plus
+// the open work orders, purchase and sales order lines and stock on hand
+// (`open`, each part only for those who may read it). Hidden projects stay
+// hidden (the where-used lookup drops them).
 
 export type Usage = {
   type: "bom" | "tool" | "task" | "inspection" | "change_request";
@@ -24,12 +27,34 @@ export type Usage = {
 const label = (item: { number: string; revision: string; name: string }) =>
   `${item.number}${item.revision ? ` ${item.revision}` : ""} ${item.name}`;
 
+const NOTHING_OPEN = {
+  workOrders: null,
+  purchaseLines: null,
+  salesLines: null,
+  stock: null,
+};
+
 export async function changeRequestImpact(
   changeRequestId: string,
   workspaceId: string,
   hiddenProjectIds: readonly string[],
+  reach: OpenWorkReach = {
+    workOrders: false,
+    purchases: false,
+    sales: false,
+    stock: false,
+  },
 ) {
   const items = await affectedItemsOf([changeRequestId]);
+  const open = await openWorkFor(
+    workspaceId,
+    items.flatMap((entry) => {
+      const subject = entry.item ?? entry.newItem;
+      return subject ? [subject.id] : [];
+    }),
+    reach,
+    hiddenProjectIds,
+  );
   const out = [];
   for (const entry of items) {
     // The item in use today: the one changed, or the one a new part replaces.
@@ -102,6 +127,7 @@ export async function changeRequestImpact(
       item: subject,
       usages,
       truncated: used.truncated,
+      open: open.get(subject.id) ?? NOTHING_OPEN,
     });
   }
   return { changeRequestId, items: out };

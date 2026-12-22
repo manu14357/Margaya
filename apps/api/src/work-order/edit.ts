@@ -16,6 +16,7 @@ import {
   itemTable,
   projectTable,
   taskTable,
+  type WorkOrderDeadlineType,
   type WorkOrderPriority,
   workOrderMaterialTable,
   workOrderOperationTable,
@@ -35,6 +36,7 @@ import {
   recalculateRequirements,
 } from "../work-order-material/service";
 import { type OrderCall, onOrder, orderHistory } from "./action";
+import { nextCustomer } from "./customer";
 import { MAX_SERIES } from "./limits";
 import { activeMethod, copyMethodOnto } from "./method-copy";
 import { plannedPieces } from "./quantities";
@@ -64,8 +66,10 @@ export type OrderPatch = {
   startDate?: string | null;
   dueDate?: string | null;
   priority?: WorkOrderPriority;
+  deadlineType?: WorkOrderDeadlineType;
   reference?: string | null;
   customerName?: string | null;
+  customerId?: string | null;
   notes?: string | null;
 };
 
@@ -144,12 +148,11 @@ export async function updateOrder(
       siteId,
       outputBinId,
       priority: patch.priority ?? order.priority,
+      deadlineType: patch.deadlineType ?? order.deadlineType,
       reference:
         text(patch.reference) ??
         (patch.reference === undefined ? order.reference : null),
-      customerName:
-        text(patch.customerName) ??
-        (patch.customerName === undefined ? order.customerName : null),
+      ...(await nextCustomer(tx, order.workspaceId, order, patch)),
       notes:
         text(patch.notes) ?? (patch.notes === undefined ? order.notes : null),
     };
@@ -351,9 +354,11 @@ export function duplicateOrder(
       startDate: call.startDate ?? null,
       dueDate: call.dueDate ?? null,
       priority: order.priority,
+      deadlineType: order.deadlineType,
       parentWorkOrderId: order.parentWorkOrderId,
       reference: order.reference,
       customerName: order.customerName,
+      customerId: order.customerId,
       notes: order.notes,
       prepared: call.prepared,
     });

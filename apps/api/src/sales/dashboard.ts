@@ -3,11 +3,13 @@ import {
   and,
   asc,
   count,
+  desc,
   eq,
   gte,
   inArray,
   isNull,
   ne,
+  notInArray,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -64,7 +66,12 @@ export type DashboardReader = {
   /** Whether the caller sees sales prices. */
   prices: boolean;
   can: (permission: Record<string, string[]>) => boolean;
+  /** For "Assigned to me". */
+  userId: string;
 };
+
+const RECENT_ORDERS = 5;
+const MY_ORDERS = 10;
 
 const net = (quantity: SQL, price: SQL, discount: SQL) =>
   sql<string>`coalesce(sum(${quantity} * ${price} * (100 - ${discount}) / 100), 0)::text`;
@@ -103,12 +110,15 @@ const inCurrency = <
 
 async function funnelOf(
   reader: DashboardReader,
-  input: { today: string; from: string },
+  input: { today: string; from: string; customerId?: string },
 ) {
   const { workspaceId } = reader;
-  const { today, from } = input;
+  const { today, from, customerId } = input;
   const answered = sql`${quotes.answeredAt} >= ${from}::date`;
-  const mine = eq(quotes.workspaceId, workspaceId);
+  const mine = and(
+    eq(quotes.workspaceId, workspaceId),
+    customerId ? eq(quotes.customerId, customerId) : undefined,
+  );
   const readQuotes = reader.can({ sales_quote: ["read"] });
   const [[opportunities], [quoted], [ordered]] = await Promise.all([
     readQuotes
@@ -121,6 +131,9 @@ async function funnelOf(
             and(
               eq(salesOpportunityTable.workspaceId, workspaceId),
               eq(salesOpportunityTable.outcome, "open"),
+              customerId
+                ? eq(salesOpportunityTable.customerId, customerId)
+                : undefined,
               isNull(taskTable.deletedAt),
               isNull(projectTable.deletedAt),
               notHiddenProject(taskTable.projectId, reader.hiddenProjectIds),
@@ -143,6 +156,7 @@ async function funnelOf(
       .where(
         and(
           eq(orders.workspaceId, workspaceId),
+          customerId ? eq(orders.customerId, customerId) : undefined,
           sql`${orders.confirmedAt} is not null`,
           ne(orders.status, "cancelled"),
           gte(orders.orderDate, from),
@@ -160,7 +174,12 @@ async function funnelOf(
 }
 
 /** What left by month, at the prices of the order lines it left for. */
-function shippedByMonth(workspaceId: string, from: string, company: string) {
+function shippedByMonth(
+  workspaceId: string,
+  from: string,
+  company: string,
+  customerId?: string,
+) {
   const month = sql<string>`to_char(${documents.postingDate}, 'YYYY-MM')`;
   return db
     .select({
@@ -190,6 +209,7 @@ function shippedByMonth(workspaceId: string, from: string, company: string) {
         eq(documents.kind, "shipment"),
         ne(documents.status, "voided"),
         eq(orders.workspaceId, workspaceId),
+        customerId ? eq(orders.customerId, customerId) : undefined,
         gte(documents.postingDate, from),
       ),
     )
@@ -197,7 +217,12 @@ function shippedByMonth(workspaceId: string, from: string, company: string) {
     .orderBy(asc(month), asc(orders.currency));
 }
 
-function invoicedByMonth(workspaceId: string, from: string, company: string) {
+function invoicedByMonth(
+  workspaceId: string,
+  from: string,
+  company: string,
+  customerId?: string,
+) {
   const month = sql<string>`to_char(${invoices.invoiceDate}, 'YYYY-MM')`;
   return db
     .select({
@@ -222,6 +247,7 @@ function invoicedByMonth(workspaceId: string, from: string, company: string) {
       and(
         eq(invoices.workspaceId, workspaceId),
         inArray(invoices.status, ["sent", "paid"]),
+        customerId ? eq(invoices.customerId, customerId) : undefined,
         gte(invoices.invoiceDate, from),
       ),
     )
@@ -231,15 +257,19 @@ function invoicedByMonth(workspaceId: string, from: string, company: string) {
 
 export async function salesDashboard(
   reader: DashboardReader,
-  input: { months: number },
+  input: { months: number; customerId?: string },
 ) {
+  const { customerId } = input;
   const { workspaceId, prices } = reader;
   const [today, company] = await Promise.all([
     workspaceToday(workspaceId),
     companyCurrency(db, workspaceId),
   ]);
   const from = monthsBack(today, input.months - 1);
-  const mine = eq(orders.workspaceId, workspaceId);
+  const mine = and(
+    eq(orders.workspaceId, workspaceId),
+    customerId ? eq(orders.customerId, customerId) : undefined,
+  );
   const readInvoices = reader.can({ sales_invoice: ["read"] });
 
   const [
@@ -250,6 +280,8 @@ export async function salesDashboard(
     openValue,
     shipped,
     invoiced,
+    recent,
+    assigned,
   ] = await Promise.all([
     db
       .select({ status: orders.status, count: count() })
@@ -264,7 +296,7 @@ export async function salesDashboard(
       .from(lines)
       .innerJoin(orders, eq(orders.id, lines.orderId))
       .where(mine),
-    funnelOf(reader, { today, from }),
+    funnelOf(reader, { today, from, customerId }),
     db
       .select({
         line: lines,
@@ -310,8 +342,20 @@ export async function salesDashboard(
           .groupBy(orders.currency)
           .orderBy(asc(orders.currency))
       : null,
-    prices ? shippedByMonth(workspaceId, from, company) : null,
-    prices && readInvoices ? invoicedByMonth(workspaceId, from, company) : null,
+    prices ? shippedByMonth(workspaceId, from, company, customerId) : null,
+    prices && readInvoices
+      ? invoicedByMonth(workspaceId, from, company, customerId)
+      : null,
+    orderList(mine, desc(orders.createdAt), RECENT_ORDERS),
+    orderList(
+      and(
+        mine,
+        eq(orders.ownerId, reader.userId),
+        notInArray(orders.status, ["closed", "cancelled"]),
+      ),
+      sql`${orders.promisedDate} asc nulls last`,
+      MY_ORDERS,
+    ),
   ]);
 
   const statusCount = (...wanted: string[]) =>
@@ -356,5 +400,25 @@ export async function salesDashboard(
       dueDate: row.dueDate,
     })),
     moreLateLines: lateLines.length > LATE_LINES,
+    recentOrders: recent,
+    myOrders: assigned,
   };
+}
+
+/** A short list of orders: number, customer, status and dates. No amounts. */
+function orderList(where: SQL | undefined, order: SQL, limit: number) {
+  return db
+    .select({
+      id: orders.id,
+      number: orders.number,
+      status: orders.status,
+      customer: { id: customerTable.id, name: customerTable.name },
+      promisedDate: sql<string | null>`${orders.promisedDate}::text`,
+      createdAt: orders.createdAt,
+    })
+    .from(orders)
+    .innerJoin(customerTable, eq(customerTable.id, orders.customerId))
+    .where(where)
+    .orderBy(order, desc(orders.id))
+    .limit(limit);
 }

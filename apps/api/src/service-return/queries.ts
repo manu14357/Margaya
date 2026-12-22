@@ -25,7 +25,7 @@ import { loadUnitSummaries, type UnitReader } from "../service-unit/queries";
 import { loadReturnLines } from "./core";
 import { lineActions, returnActions } from "./status";
 import { heldQuantity, heldStock, loadDocuments } from "./stock";
-import { GOODS_TO, RETURN_NOT_FOUND } from "./types";
+import { GOODS_TO, plainPercent, RETURN_NOT_FOUND } from "./types";
 
 // Reading returns: the list and one return.
 
@@ -344,6 +344,7 @@ export async function returnDetail(reader: UnitReader, returnId: string) {
     customerNotes: row.customerNotes,
     internalNotes: row.internalNotes,
     cancelReason: row.cancelReason,
+    restockFeePercent: plainPercent(row.restockFeePercent),
     inventoryOn,
     createdBy: person(row.createdBy),
     authorizedBy: person(row.authorizedBy),

@@ -27,6 +27,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { useJobError } from "./job-ui";
+import { ReturnSettingsSection } from "./return-settings";
 import { ReturnLimitsSection, VansSection } from "./settings-field";
 
 const months = (text: string) => /^\d{1,3}$/.test(text) && Number(text) <= 600;
@@ -249,6 +250,11 @@ function Sections({
       </SettingsSection>
 
       <VansSection workspaceId={workspaceId} inventoryOn={inventoryOn} />
+      <ReturnSettingsSection
+        settings={settings}
+        saving={update.isPending}
+        save={save}
+      />
       <ReturnLimitsSection workspaceId={workspaceId} />
     </>
   );

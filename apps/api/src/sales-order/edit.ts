@@ -13,7 +13,11 @@ import {
   loadCustomer,
 } from "../customer/service";
 import db from "../database";
-import { salesOrderLineTable, workspaceUserTable } from "../database/schema";
+import {
+  type Incoterm,
+  salesOrderLineTable,
+  workspaceUserTable,
+} from "../database/schema";
 import { documentExchangeRate } from "../finance/sales-tax";
 import { type Executor, loadStockItems } from "../inventory/catalog";
 import { assertPreflight, type PostingContext } from "../utils/posting";
@@ -68,6 +72,9 @@ export type OrderPatch = {
   promisedDate?: string | null;
   siteId?: string | null;
   terms?: string | null;
+  shippingMethod?: string | null;
+  incoterm?: Incoterm | null;
+  carrier?: string | null;
   customerNotes?: string | null;
   internalNotes?: string | null;
 };
@@ -85,6 +92,9 @@ const OPEN_FIELDS = [
   "billToId",
   "promisedDate",
   "siteId",
+  "shippingMethod",
+  "incoterm",
+  "carrier",
   "customerNotes",
 ] as const satisfies readonly (keyof OrderPatch)[];
 
@@ -229,6 +239,10 @@ export async function updateOrder(
             customerId,
             currency: customer.currency,
             taxPercent: customer.taxPercent,
+            // Shipping terms follow the new customer unless given.
+            shippingMethod: customer.shippingMethod,
+            incoterm: customer.incoterm,
+            carrier: customer.carrier,
           }
         : {}),
       ...Object.fromEntries(
@@ -241,13 +255,23 @@ export async function updateOrder(
             "orderDate",
             "promisedDate",
             "siteId",
+            "incoterm",
           ] as const
         ).flatMap((field) =>
           patch[field] === undefined ? [] : [[field, patch[field]]],
         ),
       ),
       ...Object.fromEntries(
-        (["customerPo", "terms", "customerNotes", "internalNotes"] as const)
+        (
+          [
+            "customerPo",
+            "terms",
+            "shippingMethod",
+            "carrier",
+            "customerNotes",
+            "internalNotes",
+          ] as const
+        )
           .filter((field) => patch[field] !== undefined)
           .map((field) => [field, text(patch[field])]),
       ),

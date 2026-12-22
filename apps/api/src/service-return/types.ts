@@ -17,3 +17,6 @@ export type ReceiveTo = (typeof RECEIVE_TO)[number];
 /** What happens to the goods of a decided line. */
 export const GOODS_TO = ["stock", "scrap", "customer"] as const;
 export type GoodsTo = (typeof GOODS_TO)[number];
+
+/** "15.00" reads 15. */
+export const plainPercent = (value: string) => String(Number(value));

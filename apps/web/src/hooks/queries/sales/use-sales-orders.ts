@@ -98,10 +98,14 @@ export function useSalesOrderEmailDraft(
   });
 }
 
-export function useSalesDashboard(workspaceId: string, months: number) {
+export function useSalesDashboard(
+  workspaceId: string,
+  months: number,
+  customerId?: string,
+) {
   return useQuery({
-    queryKey: ["sales", workspaceId, "dashboard", months],
-    queryFn: () => getSalesDashboard(workspaceId, months),
+    queryKey: ["sales", workspaceId, "dashboard", months, customerId ?? null],
+    queryFn: () => getSalesDashboard(workspaceId, months, customerId),
     placeholderData: keepPreviousData,
     enabled: Boolean(workspaceId),
   });

@@ -18,6 +18,10 @@ import {
 } from "@/components/lots/lot-fields";
 import { FormDialog } from "@/components/purchasing/quote-forms";
 import { trimZeros } from "@/components/purchasing/quote-ui";
+import {
+  type Incoterm,
+  IncotermSelect,
+} from "@/components/purchasing/shipping-terms";
 import { FormField, orNull } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,6 +97,8 @@ export function SalesOrderShipDialog({
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const [siteId, setSiteId] = useState<string | null>(null);
   const [date, setDate] = useState("");
+  const [method, setMethod] = useState("");
+  const [incoterm, setIncoterm] = useState<Incoterm | null>(null);
   const [carrier, setCarrier] = useState("");
   const [tracking, setTracking] = useState("");
   const [notes, setNotes] = useState("");
@@ -118,7 +124,10 @@ export function SalesOrderShipDialog({
     );
     setSiteId(order.site?.id ?? null);
     setDate("");
-    setCarrier("");
+    // The order's shipping terms, which this shipment may change.
+    setMethod(order.shippingMethod ?? "");
+    setIncoterm(order.incoterm as Incoterm | null);
+    setCarrier(order.carrier ?? "");
     setTracking("");
     setNotes("");
     setError(null);
@@ -160,6 +169,8 @@ export function SalesOrderShipDialog({
     const what = {
       ...(site ? { siteId: site } : {}),
       ...(date ? { postingDate: date } : {}),
+      shippingMethod: orNull(method),
+      incoterm,
       carrier: orNull(carrier),
       trackingNumber: orNull(tracking),
       notes: orNull(notes),
@@ -243,6 +254,28 @@ export function SalesOrderShipDialog({
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
+            />
+          </FormField>
+          <FormField
+            id={id("shipping-method")}
+            label={t("purchasing:shipping.method")}
+          >
+            <Input
+              id={id("shipping-method")}
+              value={method}
+              maxLength={200}
+              autoComplete="off"
+              onChange={(event) => setMethod(event.target.value)}
+            />
+          </FormField>
+          <FormField
+            id={id("incoterm")}
+            label={t("purchasing:shipping.incoterm")}
+          >
+            <IncotermSelect
+              id={id("incoterm")}
+              value={incoterm}
+              onChange={setIncoterm}
             />
           </FormField>
           <FormField id={id("carrier")} label={t("sales:orders.ship.carrier")}>

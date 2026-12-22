@@ -200,6 +200,8 @@ export const sentSupplierOrderEmails: Array<{
   subject: string;
   data: unknown;
   attachments: { filename: string; content: Buffer }[];
+  /** Only when the mail had copies. */
+  cc?: string;
 }> = [];
 let supplierOrderEmailFails = false;
 
@@ -212,7 +214,10 @@ export async function sendSupplierOrderEmail(
   to: string,
   subject: string,
   data: unknown,
-  options: { attachments?: { filename: string; content: Buffer }[] } = {},
+  options: {
+    cc?: string;
+    attachments?: { filename: string; content: Buffer }[];
+  } = {},
 ): Promise<EmailResult> {
   if (supplierOrderEmailFails) throw new Error("550 mailbox unavailable");
   sentSupplierOrderEmails.push({
@@ -220,6 +225,7 @@ export async function sendSupplierOrderEmail(
     subject,
     data,
     attachments: options.attachments ?? [],
+    ...(options.cc ? { cc: options.cc } : {}),
   });
   return { success: true };
 }

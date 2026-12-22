@@ -1,6 +1,7 @@
 import { SALES_INVOICE_STATUSES } from "../database/schema";
 import { z } from "../openapi";
 import { isValidDateString } from "../utils/calendar-date";
+import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -223,6 +224,7 @@ export const emailBody = z
       .array(z.string().trim().toLowerCase().pipe(z.email()))
       .min(1)
       .max(MAX_RECIPIENTS),
+    cc: ccField,
     subject: z
       .string()
       .trim()

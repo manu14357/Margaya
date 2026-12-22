@@ -30,6 +30,14 @@ const idempotencyKey = z.string().min(8).max(200).optional().openapi({
     "The same key answers with the first result and writes nothing again.",
 });
 
+/** A restocking fee: the part of a credit kept back, in percent. */
+export const restockFeeField = z
+  .string()
+  .trim()
+  .regex(/^\d{1,3}(\.\d{1,2})?$/, "A percent from 0 to 100")
+  .refine((value) => Number(value) <= 100, "A percent from 0 to 100")
+  .openapi({ description: "Percent, 0 to 100, up to two decimals." });
+
 export const workspaceParam = z.object({ workspaceId: z.string() });
 export const returnParam = workspaceParam.extend({ returnId: z.string() });
 export const returnLineParam = returnParam.extend({ lineId: z.string() });
@@ -85,6 +93,10 @@ const details = {
     description: "Printed on the return slip.",
   }),
   internalNotes: z.string().max(MAX_NOTES).nullable().optional(),
+  restockFeePercent: restockFeeField.optional().openapi({
+    description:
+      "Kept back from the credit note as a restocking fee, in percent. A new return starts with the Service settings' fee. Changes only credit notes made after it.",
+  }),
 };
 
 export const createReturnBody = z

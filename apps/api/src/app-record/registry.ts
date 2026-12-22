@@ -96,6 +96,12 @@ export type AppRecordType = {
   permissions: { read: PermissionMap; update: PermissionMap };
   /** Icon name from the web icon set; the app's icon when left out. */
   icon?: string;
+  /**
+   * The only file types its records take: content types, or a family such
+   * as "image/*". Checked when a file is uploaded; left out, every type
+   * uploads allow.
+   */
+  fileTypes?: readonly string[];
   /** Summaries of the ids that exist in the workspace; others are left out. */
   load: (
     workspaceId: string,
@@ -158,6 +164,25 @@ export type RecordPdfDocument = {
   key: string;
   permission?: PermissionMap;
   build: (viewer: RecordViewer, recordId: string) => Promise<PdfSpec>;
+  /** Set on a document the record's customer may get by email (pdf/email.ts). */
+  email?: RecordPdfEmail;
+};
+
+/**
+ * How a document goes out by email. `copy` is an i18n prefix holding
+ * `subject`, `body` and `footer`, filled with {{number}} and {{company}};
+ * `recipient` gives the record's number and the contact the email starts
+ * addressed to. Only documents without prices or internal notes set this.
+ */
+export type RecordPdfEmail = {
+  copy: `${string}:${string}`;
+  recipient: (
+    workspaceId: string,
+    recordId: string,
+  ) => Promise<{
+    number: string;
+    contact: { name: string; email: string | null } | null;
+  }>;
 };
 
 const pdfDocuments = new Map<string, Map<string, RecordPdfDocument>>();

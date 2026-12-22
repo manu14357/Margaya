@@ -17,7 +17,7 @@ import type {
 import type { PublicSalesOrder } from "@/fetchers/sales/public-order";
 import { HttpError } from "@/lib/http-error";
 import { getSalesOrderTarget } from "@/lib/notification-text";
-import { DashboardTab, salesCurrencies } from "./dashboard-tab";
+import { DashboardTab, dashboardCsv, salesCurrencies } from "./dashboard-tab";
 import { SalesDemandSection } from "./order-demand";
 import { salesOrderPatch } from "./order-edit-dialog";
 import { SalesOrderLinkDialog } from "./order-link-dialog";
@@ -283,6 +283,9 @@ const order = (over: Partial<SalesOrder> = {}): SalesOrder =>
     orderDate: "2026-12-01",
     promisedDate: null,
     terms: null,
+    shippingMethod: null,
+    incoterm: null,
+    carrier: null,
     customerNotes: null,
     internalNotes: null,
     currency: "USD",
@@ -387,6 +390,9 @@ describe("small rules", () => {
       promisedDate: "",
       siteId: null,
       terms: "",
+      shippingMethod: "Road",
+      incoterm: "FCA" as const,
+      carrier: "North Haulage",
       customerNotes: "",
       internalNotes: "",
     };
@@ -397,12 +403,16 @@ describe("small rules", () => {
         currency: "eur",
         taxPercent: "7,5",
         promisedDate: "2026-12-24",
+        incoterm: null,
+        carrier: " ",
       }),
     ).toEqual({
       customerPo: null,
       currency: "EUR",
       taxPercent: "7.5",
       promisedDate: "2026-12-24",
+      incoterm: null,
+      carrier: null,
     });
     expect(salesOrderPatch(before, before)).toEqual({});
   });
@@ -727,6 +737,42 @@ describe("shipping", () => {
     );
   });
 
+  it("starts with the order's shipping terms, which the shipment may change", async () => {
+    const mutateAsync = vi
+      .fn()
+      .mockResolvedValue({ documentId: "d1", number: "SH-1" });
+    show(
+      <SalesOrderShipDialog
+        workspaceId="w1"
+        order={order({
+          shippingMethod: "Road",
+          incoterm: "DAP",
+          carrier: "North Haulage",
+          lines: [line()],
+        })}
+        ship={{ mutateAsync, isPending: false } as never}
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    const method = screen.getByLabelText(
+      "purchasing:shipping.method",
+    ) as HTMLInputElement;
+    expect(method.value).toBe("Road");
+    expect(
+      (screen.getByLabelText("sales:orders.ship.carrier") as HTMLInputElement)
+        .value,
+    ).toBe("North Haulage");
+    fireEvent.change(method, { target: { value: "Air" } });
+    fireEvent.click(screen.getByText("sales:orders.ship.submit"));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync.mock.calls[0]?.[0]).toMatchObject({
+      shippingMethod: "Air",
+      incoterm: "DAP",
+      carrier: "North Haulage",
+    });
+  });
+
   it("suggests no more than the site has, and nothing from an empty shelf", () => {
     show(
       <SalesOrderShipDialog
@@ -833,6 +879,17 @@ describe("the dashboard", () => {
         },
       ],
       moreLateLines: false,
+      recentOrders: [
+        {
+          id: "so9",
+          number: "SO-9",
+          status: "draft",
+          customer: { id: "c1", name: "Northwind" },
+          promisedDate: null,
+          createdAt: "2026-12-11T10:00:00.000Z",
+        },
+      ],
+      myOrders: [],
       ...over,
     }) as SalesDashboard;
 
@@ -847,6 +904,60 @@ describe("the dashboard", () => {
       screen.getByRole("img", { name: "sales:dashboard.shipped" }),
     ).toBeTruthy();
     expect(document.body.textContent).toContain("$120.00");
+    // The newest orders and "Assigned to me" open each order.
+    expect(
+      screen.getByText("SO-9").closest("a")?.getAttribute("href"),
+    ).toContain("so9");
+    expect(screen.getByText("sales:dashboard.noMyOrders")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "sales:dashboard.csv.download" }),
+    ).toBeTruthy();
+  });
+
+  it("asks for one customer's figures", async () => {
+    m.orders.getSalesDashboard.mockResolvedValue(data());
+    show(
+      <DashboardTab
+        workspaceId="w1"
+        search={{ customerId: "c1", view: "6" }}
+        onSearchChange={vi.fn()}
+      />,
+    );
+    await screen.findByText("sales:dashboard.recentOrders");
+    expect(m.orders.getSalesDashboard).toHaveBeenCalledWith("w1", 6, "c1");
+  });
+
+  it("writes the month figures as CSV, every currency in every month", () => {
+    expect(
+      dashboardCsv(
+        {
+          months: ["2026-11", "2026-12"],
+          shippedByMonth: [
+            {
+              month: "2026-12",
+              currency: "USD",
+              total: "80",
+              companyTotal: "80",
+            },
+          ],
+          invoicedByMonth: [
+            {
+              month: "2026-11",
+              currency: "EUR",
+              total: "1,5",
+              companyTotal: null,
+            },
+          ],
+        },
+        ["Month", "Currency", "Shipped", "Invoiced"],
+      ).split("\r\n"),
+    ).toEqual([
+      "Month,Currency,Shipped,Invoiced",
+      '2026-11,EUR,0,"1,5"',
+      "2026-11,USD,0,0",
+      "2026-12,EUR,0,0",
+      "2026-12,USD,80,0",
+    ]);
   });
 
   it("says the amounts are hidden instead of drawing empty charts", async () => {

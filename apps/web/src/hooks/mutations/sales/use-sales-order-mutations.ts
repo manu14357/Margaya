@@ -29,6 +29,7 @@ import {
   withdrawSalesOrder,
 } from "@/fetchers/sales/orders";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
+import { workOrderKeys } from "@/hooks/queries/production/use-work-orders";
 import { salesOrderKeys } from "@/hooks/queries/sales/use-sales-orders";
 import { saveFile } from "@/lib/save-file";
 
@@ -119,12 +120,23 @@ export function useSalesOrderMutations(workspaceId: string, orderId: string) {
         closeSalesOrder(ref, acknowledgedWarnings),
       ),
     ),
-    cancel: useMutation(
-      write(
-        (input: { reason: string | null; acknowledgedWarnings: string[] }) =>
-          cancelSalesOrder(ref, input),
+    cancel: useMutation({
+      ...write(
+        (input: {
+          reason: string | null;
+          acknowledgedWarnings: string[];
+          cancelWork?: string[];
+        }) => cancelSalesOrder(ref, input),
       ),
-    ),
+      onSettled: (_order, _error, input) => {
+        // Work cancelled with it moves on boards and in Production.
+        if (!input.cancelWork?.length) return;
+        void queryClient.invalidateQueries({
+          queryKey: workOrderKeys.all(workspaceId),
+        });
+      },
+      meta: { refreshTaskQueries: true },
+    }),
     reopen: useMutation(write(() => reopenSalesOrder(ref))),
     confirm: useMutation(
       step((acknowledgedWarnings: string[]) =>

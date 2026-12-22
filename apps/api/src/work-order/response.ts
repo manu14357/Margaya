@@ -52,6 +52,12 @@ export const orderSummarySchema = z
     taskId: z.string(),
     reference: z.string().nullable(),
     customerName: z.string().nullable(),
+    customerId: z.string().nullable().openapi({
+      description: "The customer record behind the name, when there is one.",
+    }),
+    deadlineType: z.enum(["soft", "hard"]).openapi({
+      description: "hard: the due date may not move. soft: it may.",
+    }),
     operationCount: z.number(),
     doneOperationCount: z.number(),
     currentOperation: z.string().nullable().openapi({
@@ -192,6 +198,10 @@ export const orderSchema = z
     }),
     reference: z.string().nullable(),
     customerName: z.string().nullable(),
+    customerId: z.string().nullable().openapi({
+      description: "The customer record behind the name, when there is one.",
+    }),
+    deadlineType: z.enum(["soft", "hard"]),
     notes: z.string().nullable(),
     parent: related.nullable(),
     children: z.array(related),
@@ -319,3 +329,20 @@ export const statusColumnsSchema = z
     ),
   })
   .openapi("ProductionStatusColumns");
+
+const countsSchema = z.object({
+  added: z.number().int(),
+  changed: z.number().int(),
+  removed: z.number().int(),
+});
+
+export const savedMethodSchema = z
+  .object({
+    methodId: z.string(),
+    version: z.number().int().openapi({
+      description: "The new draft version of the item's method.",
+    }),
+    operations: countsSchema,
+    lines: countsSchema,
+  })
+  .openapi("SavedWorkOrderMethod");
