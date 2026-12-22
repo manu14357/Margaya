@@ -75,6 +75,11 @@ const feeColumns = (fee: ContractFee | null) => ({
   nextBillingOn: fee?.nextBillingOn ?? null,
 });
 
+export const feeNeedsInvoiceRight = () =>
+  new HTTPException(403, {
+    message: "Your role can't make invoices, so it can't set a fee",
+  });
+
 const text = (value: string | null | undefined) => value?.trim() || null;
 const bad = (message: string) => new HTTPException(400, { message });
 
@@ -339,7 +344,11 @@ const NAMED = [
 ] as const;
 
 export function updateContract(
-  call: ContractCall & { fields: ContractFields },
+  call: ContractCall & {
+    fields: ContractFields;
+    /** A fee becomes invoices by itself, so changing it takes their right. */
+    mayInvoice: boolean;
+  },
 ): Promise<null> {
   return onContract(call, "update", async (stored, context) => {
     const { tx } = context;
@@ -403,6 +412,7 @@ export function updateContract(
           ? next.feeAmount === contract.feeAmount
           : compareDecimal(next.feeAmount, contract.feeAmount) === 0);
       if (!same) {
+        if (!call.mayInvoice) throw feeNeedsInvoiceRight();
         Object.assign(patch, next);
         // Money again: only that the fee changed.
         changes.fee = "changed";

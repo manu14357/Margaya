@@ -460,6 +460,27 @@ describe("who can report", () => {
     await addKey(s.admin.id, "Old key", {
       expiresAt: new Date(Date.now() - 60_000),
     });
+    // Limited to a project of this workspace, to one here and one elsewhere,
+    // and only to another workspace's: the last is not this one's to list.
+    const { project: here } = await createProjectFixture({
+      workspaceId: s.workspace.id,
+    });
+    const { workspace: elsewhere } = await createWorkspaceMember();
+    const { project: outside } = await createProjectFixture({
+      workspaceId: elsewhere.id,
+    });
+    for (const [name, projects] of [
+      ["Here key", [here.id]],
+      ["Mixed key", [outside.id, here.id]],
+      ["Elsewhere key", [outside.id]],
+    ] as const) {
+      await addKey(s.admin.id, name, {
+        permissions: JSON.stringify({
+          "margaya:access": ["full"],
+          "margaya:projects": projects,
+        }),
+      });
+    }
     // The member lacks the permission, so their key can't either.
     await addKey(s.member.id, "Member key");
 
@@ -480,6 +501,8 @@ describe("who can report", () => {
         ownerId: s.admin.id,
         access: "full",
       }),
+      expect.objectContaining({ name: "Here key", projectsOnly: true }),
+      expect.objectContaining({ name: "Mixed key", projectsOnly: true }),
     ]);
   });
 });

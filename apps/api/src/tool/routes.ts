@@ -9,7 +9,10 @@ import {
   jsonResponse,
 } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { requireWorkspaceApp } from "../workspace-app/gate";
 import { overrideToolLife, recordToolUses, resetToolLife } from "./life";
@@ -235,13 +238,15 @@ const usesRoute = createRoute({
   tags: TAGS,
   summary: "Count a tool's uses",
   description:
-    "Adds uses (cycles, pieces) to the tool's life count by hand; a negative number corrects a miscount. Uses are also counted on their own from the pieces an operation reports while the tool is out to its work order and named on the operation. At 90 % of the limit the people who manage tools get one notice. Needs tool:issue.",
+    "Adds uses (cycles, pieces) to the tool's life count by hand; a negative number corrects a miscount. Uses are also counted on their own from the pieces an operation reports while the tool is out to its work order and named on the operation. At 90 % of the limit the people who manage tools get one notice. Needs tool:issue; a correction that brings a tool at its limit back below it needs tool:update.",
   middleware: onTool("issue"),
   request: { params: toolParam, body: json(recordUsesBody) },
   responses: {
     200: jsonResponse("The tool", toolDetailSchema),
     400: errorResponse("No uses counted"),
-    403: denied("issue"),
+    403: errorResponse(
+      `Missing tool:issue, or tool:update to count back below the limit, ${APP_OFF}`,
+    ),
     404: errorResponse(TOOL_NOT_FOUND),
   },
 });
@@ -339,7 +344,12 @@ const toolRoutes = apiRouter<Variables>()
     return c.json(await detailOf(c, c.get("tool").id), 200);
   })
   .openapi(usesRoute, async (c) => {
-    await recordToolUses(callerOf(c), c.get("tool"), c.req.valid("json"));
+    await recordToolUses(
+      callerOf(c),
+      c.get("tool"),
+      c.req.valid("json"),
+      await hasWorkspacePermission(c, { tool: ["update"] }),
+    );
     return c.json(await detailOf(c, c.get("tool").id), 200);
   })
   .openapi(resetLifeRoute, async (c) => {

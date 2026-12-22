@@ -20,6 +20,7 @@ import {
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { listItemGtins, saveItemGtins } from "./gtins";
+import { printJobFilter } from "./job-visibility";
 import { labelSource, loadLabelData } from "./label-data";
 import { LABEL_FIELDS, LABEL_SAMPLES } from "./label-fields";
 import {
@@ -621,7 +622,7 @@ const listJobsRoute = createRoute({
   tags: TAGS,
   summary: "The print queue",
   description:
-    "The newest print jobs (kept 30 days) with where they went and whether they printed: your own with printing:read, everyone's with printing:manage.",
+    "The newest print jobs (kept 30 days) with where they went and whether they printed: your own with printing:read, everyone's with printing:manage. Jobs of records in projects you can't see are left out.",
   middleware: [ws, read] as const,
   request: { params: workspaceParam },
   responses: {
@@ -1278,6 +1279,7 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
     const jobs = await listPrintJobs(
       c.req.valid("param").workspaceId,
       (await mayManage(c)) ? null : c.get("userId"),
+      printJobFilter(c.get("userId"), c.req.valid("param").workspaceId),
     );
     return c.json({ jobs: jobs.map(jobOut) }, 200);
   })
@@ -1291,6 +1293,8 @@ const printing = apiRouter<BaseVariables & { workspaceId: string }>()
     ) {
       throw new HTTPException(403, { message: "Not your print job" });
     }
+    const [shown] = await printJobFilter(c.get("userId"), workspaceId)([job]);
+    if (!shown) throw refusal(404, "NOT_FOUND", "Unknown print job.");
     return c.json(jobOut(await retryPrintJob(workspaceId, jobId)), 200);
   })
   .openapi(listPdfRoute, async (c) =>

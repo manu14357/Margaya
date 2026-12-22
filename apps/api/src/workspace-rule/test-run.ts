@@ -257,6 +257,8 @@ export async function testWorkspaceRule(input: {
   actions: readonly WorkspaceAction[];
   flow: WorkspaceFlow | null;
   record: string;
+  /** The request's own rights: an API key can hold less than its person. */
+  can: (permissions: Record<string, string[]>) => Promise<boolean>;
   now?: Date;
 }): Promise<TestRunResult> {
   const { workspaceId, userId, trigger } = input;
@@ -268,6 +270,7 @@ export async function testWorkspaceRule(input: {
     steps: [],
   };
 
+  if (!(await input.can(recordKind(recordType).read))) return notFound;
   const recordId = await findRecordId(workspaceId, recordType, input.record);
   if (!recordId) return notFound;
   const record = await loadRecord({

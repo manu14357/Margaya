@@ -13,6 +13,7 @@ import { maySeeSalesPrices, requireSalesApp } from "../sales/platform";
 import { requireServiceApp } from "../service/platform";
 import { assertProjectPermission } from "../utils/project-permission-probe";
 import {
+  hasWorkspacePermission,
   requireWorkspacePermission,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
@@ -22,6 +23,7 @@ import {
   cancelContract,
   createContract,
   deleteContract,
+  feeNeedsInvoiceRight,
   renewContract,
   restartContract,
   updateContract,
@@ -115,7 +117,7 @@ const createContractRoute = createRoute({
   tags: TAGS,
   summary: "Create a service contract",
   description:
-    "A contract with one customer: its dates, what it covers, how soon you respond and what is included. Needs service_contract:create; a rate or a fee also needs sales_price:read.",
+    "A contract with one customer: its dates, what it covers, how soon you respond and what is included. Needs service_contract:create; a rate or a fee also needs sales_price:read, and a fee sales_invoice:create.",
   middleware: [...CREATE] as const,
   request: { params: workspaceParam, body: body(createContractBody) },
   responses: {
@@ -133,7 +135,7 @@ const updateContractRoute = createRoute({
   tags: TAGS,
   summary: "Change a service contract",
   description:
-    "Only the fields sent change. Units and addresses sent replace the ones listed. Needs service_contract:update; a rate or a fee also needs sales_price:read.",
+    "Only the fields sent change. Units and addresses sent replace the ones listed. Needs service_contract:update; a rate or a fee also needs sales_price:read, and changing the fee sales_invoice:create.",
   middleware: [...UPDATE] as const,
   request: { params: contractParam, body: body(updateContractBody) },
   responses: {
@@ -265,6 +267,9 @@ async function assertMayPrice(c: Context, names: boolean) {
   }
 }
 
+const mayInvoice = (c: Context) =>
+  hasWorkspacePermission(c, { sales_invoice: ["create"] });
+
 /** A project the caller can't see is not named on a contract: 404. */
 async function assertSeesProject(
   c: Context,
@@ -302,6 +307,9 @@ const serviceContract = apiRouter<Variables>()
     const { idempotencyKey, customerId, startsOn, name, ...fields } =
       c.req.valid("json");
     await assertMayPrice(c, fields.contractRate != null || fields.fee != null);
+    if (fields.fee != null && !(await mayInvoice(c))) {
+      throw feeNeedsInvoiceRight();
+    }
     await assertSeesProject(c, fields.projectId);
     const { id } = await createContract({
       workspaceId: c.get("workspaceId"),
@@ -322,7 +330,11 @@ const serviceContract = apiRouter<Variables>()
       fields.contractRate !== undefined || fields.fee !== undefined,
     );
     await assertSeesProject(c, fields.projectId);
-    await updateContract({ ...callOf(c, contractId), fields });
+    await updateContract({
+      ...callOf(c, contractId),
+      fields,
+      mayInvoice: await mayInvoice(c),
+    });
     return c.json(await contractDetail(await reader(c), contractId), 200);
   })
   .openapi(renewRoute, async (c) => {

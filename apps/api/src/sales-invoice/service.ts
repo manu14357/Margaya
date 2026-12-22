@@ -35,7 +35,8 @@ import { MAX_LINES } from "./types";
 
 export type NewInvoice = {
   workspaceId: string;
-  userId: string;
+  /** Null: made by the server in nobody's name. */
+  userId: string | null;
   customer: CustomerRow;
   /** Left out: the accounts contact, else the main one. */
   contactId?: string | null;

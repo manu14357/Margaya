@@ -184,6 +184,36 @@ describe("tool life", () => {
     expect(back.json.life.used).toBe(0);
   });
 
+  it("lets only tool managers count a spent tool back below its limit", async () => {
+    const s = await scene();
+    const tool = (
+      await s.call(s.owner, "POST", `${s.w}/tools`, {
+        name: "Drill 5 mm",
+        lifeLimit: 10,
+      })
+    ).json;
+    const uses = (as: User, quantity: number) =>
+      s.call(as, "POST", `/tools/${tool.id}/uses`, { quantity });
+    const life = async () =>
+      (await s.call(s.owner, "GET", `/tools/${tool.id}`)).json;
+    expect((await uses(s.member, 12)).json.life.state).toBe("spent");
+    // Still at its limit after the correction: a member may.
+    expect((await uses(s.member, -1)).json.life.used).toBe(11);
+    for (const quantity of [-2, -500]) {
+      const refused = await uses(s.member, quantity);
+      expect(refused.status, refused.text).toBe(403);
+    }
+    // Nothing of the refused ones was kept.
+    const after = await life();
+    expect(after.life).toMatchObject({ used: 11, state: "spent" });
+    expect(after.lifeLog).toHaveLength(2);
+    const managed = await uses(s.owner, -2);
+    expect(managed.status, managed.text).toBe(200);
+    expect(managed.json.life).toMatchObject({ used: 9, state: "due" });
+    // Below the limit a member corrects a miscount as before.
+    expect((await uses(s.member, -1)).json.life.used).toBe(8);
+  });
+
   it("counts an operation's reported pieces on the tools out to its order", async () => {
     const s = await scene();
     const workspaceId = s.workspace.id;

@@ -93,7 +93,7 @@ const fields = {
     .optional()
     .openapi({
       description:
-        "A fee invoiced every period, in the customer's currency: each period becomes a draft invoice on its first day. Null: no fee. Needs sales_price:read.",
+        "A fee invoiced every period, in the customer's currency: each period becomes a draft invoice on its first day. Null: no fee. Needs sales_price:read and sales_invoice:create.",
     }),
   renewalNoticeDays: z.number().int().min(0).max(365).optional().openapi({
     description: "How many days before the end people are reminded.",

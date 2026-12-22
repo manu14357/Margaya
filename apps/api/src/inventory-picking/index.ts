@@ -24,6 +24,7 @@ import { isProductionAppOn } from "../production/platform";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { loadWorkspaceTask, TASK_NOT_FOUND } from "../record-link/service";
 import { preflightResponses } from "../utils/posting";
+import { assertProjectPermission } from "../utils/project-permission-probe";
 import {
   requireWorkspacePermission,
   workspacePermissionChecker,
@@ -270,12 +271,16 @@ const pickingRoutes = apiRouter<Variables>()
       .from(workOrderTable)
       .where(eq(workOrderTable.taskId, task.id))
       .limit(1);
+    // The route's guard ran before the project was known, and a project role
+    // can hold less than the workspace role.
+    await assertProjectPermission(
+      c,
+      task.projectId,
+      { stock: ["move"], ...(order ? { work_order: ["read"] } : {}) },
+      { notFound: TASK_NOT_FOUND, forbidden: "Insufficient permissions" },
+    );
     if (order) {
-      const can = await workspacePermissionChecker(c);
-      if (
-        !can({ work_order: ["read"] }) ||
-        !(await isProductionAppOn(caller.workspaceId))
-      ) {
+      if (!(await isProductionAppOn(caller.workspaceId))) {
         throw new HTTPException(403, { message: "Insufficient permissions" });
       }
       const made = await createOrderPickingList({

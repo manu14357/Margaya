@@ -62,7 +62,9 @@ export async function workspacePrintInfo(workspaceId: string) {
 }
 
 /** A person's saved interface language, for PDFs made outside a request. */
-export async function userLocale(userId: string): Promise<string> {
+/** The person's language for a document; the default for nobody. */
+export async function userLocale(userId: string | null): Promise<string> {
+  if (!userId) return pdfLocale(null);
   const [row] = await db
     .select({ locale: userTable.locale })
     .from(userTable)

@@ -10,6 +10,7 @@ import { decodeScope } from "../api-key/scope";
 import db from "../database";
 import {
   apikeyTable,
+  projectTable,
   userTable,
   workspaceRoleTable,
   workspaceUserTable,
@@ -65,9 +66,12 @@ function storedScope(raw: string | null): Record<string, string[]> | null {
 /**
  * The working API keys of the members who hold the permission whose own
  * scope lets it through too: a key acts for its owner, so it can never do
- * more than they can. Names and owners only, never the key or its start.
+ * more than they can. A key limited to projects counts only where one of them
+ * is in this workspace: a member's keys for other workspaces are not this
+ * one's to list. Names and owners only, never the key or its start.
  */
 async function keysThatCan(
+  workspaceId: string,
   ownerIds: readonly string[],
   resource: string,
   action: string,
@@ -97,8 +101,32 @@ async function keysThatCan(
       ),
     )
     .orderBy(asc(apikeyTable.name), asc(apikeyTable.id));
-  return rows.flatMap((row) => {
-    const scope = decodeScope(storedScope(row.permissions));
+  const scoped = rows.map((row) => ({
+    row,
+    scope: decodeScope(storedScope(row.permissions)),
+  }));
+  const named = [
+    ...new Set(scoped.flatMap(({ scope }) => scope.projectIds ?? [])),
+  ];
+  const here = new Set(
+    named.length === 0
+      ? []
+      : (
+          await db
+            .select({ id: projectTable.id })
+            .from(projectTable)
+            .where(
+              and(
+                eq(projectTable.workspaceId, workspaceId),
+                inArray(projectTable.id, named),
+              ),
+            )
+        ).map((project) => project.id),
+  );
+  return scoped.flatMap(({ row, scope }) => {
+    if (scope.projectIds && !scope.projectIds.some((id) => here.has(id))) {
+      return [];
+    }
     const allowed =
       scope.permissions === null ||
       Boolean(scope.permissions[resource]?.includes(action));
@@ -171,6 +199,7 @@ export async function whoCan(input: {
     rolesOf(member.role).some((role) => grants.get(role)),
   );
   const apiKeys = await keysThatCan(
+    input.workspaceId,
     holders.map((member) => member.id),
     resource,
     action,

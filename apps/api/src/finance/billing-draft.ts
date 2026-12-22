@@ -54,7 +54,8 @@ export async function draftBillingInvoice(
   context: PostingContext,
   input: {
     workspaceId: string;
-    userId: string;
+    /** Null: drafted by the server in nobody's name. */
+    userId: string | null;
     customerId: string;
     currency?: string;
     invoiceDate?: string;

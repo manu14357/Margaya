@@ -98,6 +98,7 @@ export function contractChanges(
   draft: ContractDraft,
   before: ContractDraft,
   prices: boolean,
+  fees: boolean,
 ): UpdateContractInput {
   const out: UpdateContractInput = {};
   if (draft.name.trim() !== before.name) out.name = draft.name.trim();
@@ -113,7 +114,7 @@ export function contractChanges(
     out.contractRate = decimal(draft.contractRate);
   }
   if (
-    prices &&
+    fees &&
     (draft.feeAmount !== before.feeAmount ||
       (draft.feeAmount &&
         (draft.feeFrequency !== before.feeFrequency ||
@@ -206,8 +207,11 @@ export function ContractFormDialog({
   const id = (field: string) => `${baseId}-${field}`;
   const billingLabels = useBillingLabels();
   const frequencyLabels = useFeeFrequencyLabels();
-  const { canReadSalesPrices } = useWorkspacePermission();
+  const { canReadSalesPrices, canCreateSalesInvoices } =
+    useWorkspacePermission();
   const prices = canReadSalesPrices();
+  // A fee becomes invoices by itself, so setting one takes that right too.
+  const fees = prices && canCreateSalesInvoices();
   const create = useCreateContract(workspaceId);
   const { update } = useContractMutations(workspaceId, contract?.id ?? "");
   const { data: projects } = useGetProjects({ workspaceId });
@@ -258,7 +262,7 @@ export function ContractFormDialog({
     setError(null);
     try {
       if (contract) {
-        await update.mutateAsync(contractChanges(draft, opened, prices));
+        await update.mutateAsync(contractChanges(draft, opened, prices, fees));
         toast.success(t("service:contracts.toast.saved"));
         onOpenChange(false);
         return;
@@ -267,7 +271,7 @@ export function ContractFormDialog({
         idempotencyKey: `contract-${crypto.randomUUID()}`,
         customerId: draft.customerId,
         startsOn: draft.startsOn,
-        ...contractChanges(draft, draftOf(null), prices),
+        ...contractChanges(draft, draftOf(null), prices, fees),
         name: draft.name.trim(),
       });
       toast.success(
@@ -448,7 +452,7 @@ export function ContractFormDialog({
             />
           </FormField>
         )}
-        {prices && (
+        {fees && (
           <FormField
             id={id("fee")}
             label={t("service:contracts.fee.amount")}
@@ -463,7 +467,7 @@ export function ContractFormDialog({
             />
           </FormField>
         )}
-        {prices && draft.feeAmount && (
+        {fees && draft.feeAmount && (
           <>
             <FormField
               id={id("frequency")}

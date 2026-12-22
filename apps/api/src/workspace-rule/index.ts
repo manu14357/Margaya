@@ -6,7 +6,10 @@ import {
   jsonResponse,
 } from "../openapi";
 import { canSeeProject } from "../project/visibility";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
   createWorkspaceRule,
@@ -367,6 +370,7 @@ const workspaceRule = apiRouter<BaseVariables & { workspaceId: string }>()
         actions: body.actions ?? [],
         flow: body.flow ?? null,
         record: body.record,
+        can: (permissions) => hasWorkspacePermission(c, permissions),
       }),
       200,
     );

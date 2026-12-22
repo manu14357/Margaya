@@ -1,6 +1,7 @@
 import { roundDecimal } from "@margaya/apps";
 import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { memberStatements, satisfies } from "../ai-agent/rights";
 import db from "../database";
 import {
   salesInvoiceLineTable,
@@ -44,7 +45,7 @@ const CONTRACTS = 500;
 async function billNextPeriod(
   context: PostingContext,
   contract: ContractRow,
-  input: { userId: string; locale: string; today: string },
+  input: { userId: string | null; locale: string; today: string },
 ): Promise<{ invoiceId: string; number: string }> {
   const { tx } = context;
   if (contract.status === "cancelled") {
@@ -224,10 +225,20 @@ async function dueContracts(utcToday: string) {
 }
 
 /**
- * Bills one contract's due periods. The drafts are made in the name of the
- * person who last changed the contract (else its maker); a contract with
- * neither waits.
+ * Whose name a due draft carries: the person who last changed the contract
+ * (else its maker), while they are a member who may make invoices. Otherwise
+ * nobody's, so no invoice names a person who could not have made it.
  */
+async function draftAuthor(contract: ContractRow): Promise<string | null> {
+  const userId = contract.updatedBy ?? contract.createdBy;
+  if (!userId) return null;
+  const rights = await memberStatements(contract.workspaceId, userId);
+  return rights && satisfies(rights, { sales_invoice: ["create"] })
+    ? userId
+    : null;
+}
+
+/** Bills one contract's due periods. */
 async function billDue(workspaceId: string, contractId: string) {
   let invoices = 0;
   for (let round = 0; round < CATCH_UP; round += 1) {
@@ -243,9 +254,7 @@ async function billDue(workspaceId: string, contractId: string) {
       },
       async (contract, context) => {
         const today = await workspaceToday(workspaceId, context.tx);
-        const userId = contract.updatedBy ?? contract.createdBy;
         if (
-          !userId ||
           contract.status !== "active" ||
           contract.nextBillingOn === null ||
           contract.nextBillingOn > today ||
@@ -254,8 +263,8 @@ async function billDue(workspaceId: string, contractId: string) {
           return false;
         }
         await billNextPeriod(context, contract, {
-          userId,
-          locale: await userLocale(userId),
+          userId: await draftAuthor(contract),
+          locale: await userLocale(contract.updatedBy ?? contract.createdBy),
           today,
         });
         return true;

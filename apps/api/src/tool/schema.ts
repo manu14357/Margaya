@@ -120,7 +120,7 @@ export const recordUsesBody = z
       .refine((value) => value !== 0, "Count at least one use")
       .openapi({
         description:
-          "Uses to add; a negative number corrects a miscount (the count never drops below zero).",
+          "Uses to add; a negative number corrects a miscount (the count never drops below zero). Bringing a tool at its limit back below it needs tool:update.",
       }),
     note: optionalText(MAX_NOTES),
   })

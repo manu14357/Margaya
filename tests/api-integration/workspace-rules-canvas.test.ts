@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { encodeScope } from "../../apps/api/src/api-key/scope";
 import { currentAutomation } from "../../apps/api/src/automation-rule/context";
 import db, { schema } from "../../apps/api/src/database";
 import {
@@ -25,7 +26,7 @@ import {
 } from "../../apps/api/src/workspace-rule/engine";
 import { defaultRolePayloads } from "../../packages/permissions/src";
 import { createApiKey } from "./helpers/api-keys";
-import { mockAuthenticatedSession } from "./helpers/auth";
+import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
   addWorkspaceMember,
@@ -502,6 +503,50 @@ describe("the runtime", () => {
       .where(eq(workspaceAutomationRunTable.id, failed?.id ?? ""));
     expect(await sweepWorkspaceRuleRuns()).toBe(1);
     expect(await s.runsOf(rule.id)).toEqual([run]);
+  });
+});
+
+describe("trying a rule on a record", () => {
+  it("answers not found to an API key without the record's area", async () => {
+    const s = await scene();
+    const issue = await s.openIssue("Crack in weld");
+    const { app } = createApp();
+    const tryWith = async (
+      areas: Parameters<typeof encodeScope>[0]["areas"],
+    ) => {
+      const key = await createApiKey(
+        s.owner,
+        encodeScope({ access: "custom", areas }) ?? undefined,
+      );
+      mockAnonymousSession();
+      const response = await app.request(`/api${s.rules}/test`, {
+        method: "POST",
+        headers: { ...key.headers, "content-type": "application/json" },
+        body: JSON.stringify({
+          trigger: { type: "quality_issue_created" },
+          actions: [createTask(s.followUps.id, "Check {{record.title}}")],
+          record: issue.id,
+        }),
+      });
+      const text = await response.text();
+      expect(response.status, text).toBe(200);
+      return { text, json: JSON.parse(text) };
+    };
+    const without = await tryWith({ workspace: "write" });
+    expect(without.json).toEqual({
+      record: null,
+      blocked: "RECORD_NOT_FOUND",
+      steps: [],
+    });
+    expect(without.text).not.toContain("Crack in weld");
+    const allowed = await tryWith({
+      workspace: "write",
+      quality_issue: "read",
+    });
+    expect(allowed.json).toMatchObject({
+      blocked: null,
+      record: { id: issue.id, title: "Crack in weld" },
+    });
   });
 });
 

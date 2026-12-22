@@ -6,11 +6,16 @@ import {
   itemTable,
   lotTable,
   printJobTable,
+  projectMemberTable,
+  projectTable,
   registerItemTable,
   siteTable,
+  taskTable,
   unitTable,
+  workOrderTable,
   workOrderUnitTable,
   workspaceAppTable,
+  workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { publishEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
@@ -156,6 +161,71 @@ describe("printing every unit label of an order", () => {
     });
     expect(refused.status).toBe(403);
     expect(await db.select().from(printJobTable)).toHaveLength(0);
+  });
+});
+
+describe("the print queue", () => {
+  it("leaves out jobs of records in projects the person can't see", async () => {
+    const s = await printScene();
+    await ok(await s.pr(s.owner, "POST", "/printers", printer("Office")));
+    vi.spyOn(printTransport, "send").mockRejectedValue(new Error("off"));
+    const print = async (kind: string, recordId: string) =>
+      (
+        await ok(
+          await s.pr(s.owner, "POST", "/print", { kind, recordId, copies: 1 }),
+        )
+      ).id as string;
+    const orderJob = await print("work_order", s.first.id);
+    const operationJob = await print("operation", s.first.cut);
+    const itemJob = await print("item", s.itemId);
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "print manager",
+      permission: JSON.stringify({
+        workspace: ["read"],
+        project: ["read"],
+        item: ["read"],
+        work_order: ["read"],
+        printing: ["read", "manage"],
+      }),
+    });
+    const manager = (await addWorkspaceMember(
+      s.workspaceId,
+      "print manager",
+    )) as User;
+    const queue = async (as: User) => {
+      const { jobs } = await ok(await s.pr(as, "GET", "/jobs"));
+      return (jobs as Json[]).map((job) => job.id).sort();
+    };
+    const all = [orderJob, operationJob, itemJob].sort();
+    expect(await queue(manager)).toEqual(all);
+
+    const [task] = await db
+      .select({ projectId: taskTable.projectId })
+      .from(taskTable)
+      .where(eq(taskTable.id, s.first.taskId));
+    const projectId = task?.projectId ?? "";
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, projectId));
+    expect(await queue(manager)).toEqual([itemJob]);
+    expect(await queue(s.owner)).toEqual(all);
+    const retry = (id: string) => s.pr(manager, "POST", `/jobs/${id}/retry`);
+    expect((await retry(orderJob)).status).toBe(404);
+    expect((await retry(itemJob)).status).toBe(200);
+
+    // In the project again, they see its jobs again.
+    await db
+      .insert(projectMemberTable)
+      .values({ projectId, userId: manager.id, role: "print manager" });
+    expect(await queue(manager)).toEqual(all);
+    await db.delete(projectMemberTable);
+
+    // A deleted order no longer says where it was.
+    await db.delete(workOrderTable).where(eq(workOrderTable.id, s.first.id));
+    expect(await queue(manager)).toEqual([itemJob]);
+    expect(await queue(s.owner)).toEqual(all);
   });
 });
 

@@ -142,22 +142,39 @@ async function addUses(
   return row as ToolRow;
 }
 
-/** Uses counted by hand (a negative number corrects a miscount). */
+/**
+ * Uses counted by hand (a negative number corrects a miscount). Bringing a
+ * tool back under its limit lets it go out again, as a reset does, so that
+ * correction takes the right to manage tools.
+ */
 export async function recordToolUses(
   caller: Caller,
   tool: ToolRow,
   input: { quantity: number; note?: string | null },
+  mayManage: boolean,
 ) {
   if (!Number.isInteger(input.quantity) || input.quantity === 0) {
     throw new HTTPException(400, { message: "Count at least one use" });
   }
-  const updated = await db.transaction(async (tx) =>
-    addUses(tx, await lockTool(tx, tool.id), {
+  const updated = await db.transaction(async (tx) => {
+    const locked = await lockTool(tx, tool.id);
+    const counted = await addUses(tx, locked, {
       quantity: input.quantity,
       userId: caller.userId,
       note: input.note,
-    }),
-  );
+    });
+    if (
+      !mayManage &&
+      lifeOf(locked).state === "spent" &&
+      lifeOf(counted).state !== "spent"
+    ) {
+      throw new HTTPException(403, {
+        message:
+          "This tool has reached its life limit. Only someone who manages tools can count it back below the limit.",
+      });
+    }
+    return counted;
+  });
   await afterCount(caller.workspaceId, updated, caller.userId);
   return updated;
 }

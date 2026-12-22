@@ -2,8 +2,11 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db from "../../apps/api/src/database";
 import {
+  jobLeaseTable,
   recordEventTable,
   salesInvoiceTable,
+  serviceContractTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { runContractBilling } from "../../apps/api/src/service-contract/billing";
 import { resetTestDatabase } from "./helpers/database";
@@ -137,6 +140,104 @@ describe("contract fees", () => {
       { createdBy: s.owner.id },
       { createdBy: s.owner.id },
     ]);
+  });
+
+  it("are set and changed only by people who may make invoices", async () => {
+    const s = await scene();
+    const pricer = await s.role("pricer", {
+      service_contract: ["read", "create", "update"],
+      sales_price: ["read"],
+    });
+    expect((await s.contract({ fee: fee("2999-01-01") }, pricer)).status).toBe(
+      403,
+    );
+    expect((await s.contract({ contractRate: "80" }, pricer)).status).toBe(201);
+    const made = await s.contract({ fee: fee("2999-01-01") });
+    const path = `${s.contracts}/${made.json.id}`;
+    const patch = (body: Json, as = pricer) =>
+      s.request(as, "PATCH", path, body);
+    for (const change of [
+      { ...fee("2999-01-01"), amount: "900" },
+      { ...fee("2999-01-01"), frequency: "yearly" },
+      fee("2026-01-01"),
+      null,
+    ]) {
+      expect((await patch({ name: "Taken over", fee: change })).status).toBe(
+        403,
+      );
+    }
+    const same = await patch({ name: "Gold plan", fee: fee("2999-01-01") });
+    expect(same.status, same.text).toBe(200);
+    expect(same.json).toMatchObject({
+      name: "Gold plan",
+      fee: fee("2999-01-01"),
+    });
+    expect((await patch({ fee: null }, s.owner)).status).toBe(200);
+  });
+
+  it("are drafted in nobody's name once the person may not make invoices", async () => {
+    const s = await scene();
+    const drafts = async (id: string) => {
+      const { invoices } = (await s.read(id)).json;
+      expect(invoices).toHaveLength(1);
+      const [row] = await db
+        .select({
+          createdBy: salesInvoiceTable.createdBy,
+          updatedBy: salesInvoiceTable.updatedBy,
+        })
+        .from(salesInvoiceTable)
+        .where(eq(salesInvoiceTable.id, invoices[0].invoiceId));
+      return row;
+    };
+    const biller = await s.role("biller", {
+      service_contract: ["read", "create", "update"],
+      sales_price: ["read"],
+      sales_invoice: ["create"],
+    });
+    const editor = await s.role("editor", {
+      service_contract: ["read", "update"],
+    });
+    const once = { endsOn: "2026-01-31", fee: fee("2026-01-01") };
+    const kept = await s.contract(once, biller);
+    const edited = await s.contract(once, biller);
+    expect(
+      (
+        await s.request(editor, "PATCH", `${s.contracts}/${edited.json.id}`, {
+          name: "Renamed",
+        })
+      ).status,
+    ).toBe(200);
+    expect(await runContractBilling(new Date())).toMatchObject({
+      degraded: false,
+      invoices: 2,
+    });
+    expect(await drafts(kept.json.id)).toEqual({
+      createdBy: biller.id,
+      updatedBy: biller.id,
+    });
+    const nobody = { createdBy: null, updatedBy: null };
+    expect(await drafts(edited.json.id)).toEqual(nobody);
+    const list = await s.request(s.owner, "GET", s.invoices);
+    expect(list.status, list.text).toBe(200);
+
+    // Gone from the workspace, or their account deleted.
+    const left = await s.contract(once, biller);
+    const orphan = await s.contract(once);
+    await db
+      .delete(workspaceUserTable)
+      .where(eq(workspaceUserTable.userId, biller.id));
+    await db
+      .update(serviceContractTable)
+      .set({ createdBy: null, updatedBy: null })
+      .where(eq(serviceContractTable.id, orphan.json.id));
+    // A later pass: the first one holds the hourly lease.
+    await db.delete(jobLeaseTable);
+    expect(await runContractBilling(new Date())).toMatchObject({
+      degraded: false,
+      invoices: 2,
+    });
+    expect(await drafts(left.json.id)).toEqual(nobody);
+    expect(await drafts(orphan.json.id)).toEqual(nobody);
   });
 
   it("show and change only for people who see prices", async () => {

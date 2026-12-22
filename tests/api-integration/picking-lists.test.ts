@@ -7,7 +7,9 @@ import {
   siteTable,
   taskItemTable,
   unitTable,
+  workOrderTable,
   workspaceAppTable,
+  workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { buildPickingList } from "../../apps/api/src/inventory-picking/pdf";
@@ -293,6 +295,69 @@ describe("picking lists", () => {
         })
       ).status,
     ).toBe(404);
+  });
+
+  it("keeps to what the project role grants in a restricted project", async () => {
+    const s = await scene();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspaceId,
+      appKey: "production",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "stocker",
+      permission: JSON.stringify({
+        project: ["read"],
+        task: ["read"],
+        stock: ["read", "move"],
+      }),
+    });
+    const plain = await s.task("2", true);
+    const ordered = await s.task("2", true);
+    await db.insert(workOrderTable).values({
+      workspaceId: s.workspaceId,
+      number: "WO-1",
+      taskId: ordered,
+      itemId: s.itemId,
+      status: "released",
+      quantity: "2",
+    });
+    const joins = async (role: string) => {
+      for (const taskId of [plain, ordered]) {
+        const [task] = await db
+          .select({ projectId: schema.taskTable.projectId })
+          .from(schema.taskTable)
+          .where(eq(schema.taskTable.id, taskId));
+        const projectId = task?.projectId ?? "";
+        await db
+          .insert(projectMemberTable)
+          .values({ projectId, userId: s.member.id, role })
+          .onConflictDoUpdate({
+            target: [projectMemberTable.projectId, projectMemberTable.userId],
+            set: { role },
+          });
+      }
+    };
+    const make = async (taskId: string) =>
+      (
+        await s.request(s.member, "POST", "/picking-lists", {
+          taskId,
+          toBinId: s.line,
+        })
+      ).status;
+    // Sees both, moves no stock there.
+    await joins("viewer");
+    expect(await make(plain)).toBe(403);
+    expect(await make(ordered)).toBe(403);
+    // Moves stock there, but reads no work orders.
+    await joins("stocker");
+    expect(await make(ordered)).toBe(403);
+    expect(await make(plain)).toBe(201);
+    // Past the rights: this order has no site to pick at.
+    await joins("member");
+    expect(await make(ordered)).toBe(422);
   });
 
   it("needs a place for a task, and stock to pick", async () => {

@@ -18,6 +18,8 @@ const spies = vi.hoisted(() => ({
   contracts: vi.fn(),
   plans: vi.fn(),
   success: vi.fn(),
+  /** Permission checks that answer no; the rest say yes. */
+  denied: new Set<string>(),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -36,7 +38,10 @@ vi.mock("@/lib/toast", () => ({
 }));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () =>
-    new Proxy({}, { get: () => () => true }) as object,
+    new Proxy(
+      {},
+      { get: (_, name) => () => !spies.denied.has(String(name)) },
+    ) as object,
 }));
 vi.mock("@/components/common/page-actions", () => ({
   PageActions: () => null,
@@ -99,6 +104,7 @@ const contract = (patch: Partial<ContractDetail> = {}) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  spies.denied.clear();
   spies.update.mockResolvedValue({});
 });
 afterEach(cleanup);
@@ -124,6 +130,20 @@ describe("the contract form", () => {
     expect(spies.update).toHaveBeenCalledWith({ name: "Platinum" });
   });
 
+  it("shows the fee only to people who may also make invoices", () => {
+    const view = render(form(contract()));
+    expect(
+      screen.getByLabelText("service:contracts.fee.amount"),
+    ).toBeInTheDocument();
+    view.unmount();
+    spies.denied.add("canCreateSalesInvoices");
+    render(form(contract({ billing: "contract_rate" })));
+    expect(screen.queryByLabelText("service:contracts.fee.amount")).toBeNull();
+    expect(
+      screen.getByLabelText("service:contracts.fields.contractRate"),
+    ).toBeInTheDocument();
+  });
+
   it("lists covered units the search doesn't, so they can be taken off", async () => {
     render(form(contract()));
     fireEvent.click(screen.getByRole("checkbox", { name: /Pump/ }));
@@ -139,7 +159,7 @@ describe("the contract form", () => {
     const before = { ...draftOf(null, "cu1"), name: "Gold" };
     const draft = { ...before, includedHours: "2,5", contractRate: "65,5" };
     expect(draftProblems(draft)).toEqual([]);
-    expect(contractChanges(draft, before, true)).toEqual({
+    expect(contractChanges(draft, before, true, true)).toEqual({
       includedHours: "2.5",
       contractRate: "65.5",
     });
@@ -287,7 +307,7 @@ describe("the contract fee", () => {
     },
   } as Partial<ContractDetail>);
 
-  it("sends the fee whole, null to remove it, and nothing without prices", () => {
+  it("sends the fee whole, null to remove it, and nothing without the rights", () => {
     const before = draftOf(contract());
     expect(before.feeAmount).toBe("");
     expect(
@@ -300,6 +320,7 @@ describe("the contract fee", () => {
         },
         before,
         true,
+        true,
       ).fee,
     ).toEqual({
       amount: "100",
@@ -307,20 +328,35 @@ describe("the contract fee", () => {
       nextBillingOn: "2026-02-01",
     });
     const kept = draftOf(withFee);
-    expect(contractChanges({ ...kept, feeAmount: "" }, kept, true).fee).toBe(
-      null,
-    );
     expect(
-      contractChanges({ ...kept, nextBillingOn: "2026-03-01" }, kept, true).fee,
+      contractChanges({ ...kept, feeAmount: "" }, kept, true, true).fee,
+    ).toBe(null);
+    expect(
+      contractChanges(
+        { ...kept, nextBillingOn: "2026-03-01" },
+        kept,
+        true,
+        true,
+      ).fee,
     ).toEqual({
       amount: "100",
       frequency: "monthly",
       nextBillingOn: "2026-03-01",
     });
-    expect(contractChanges(kept, kept, true).fee).toBeUndefined();
+    expect(contractChanges(kept, kept, true, true).fee).toBeUndefined();
     expect(
-      contractChanges({ ...before, feeAmount: "100" }, before, false).fee,
+      contractChanges({ ...before, feeAmount: "100" }, before, false, false)
+        .fee,
     ).toBeUndefined();
+    // Prices without the right to make invoices: the rate, not the fee.
+    expect(
+      contractChanges(
+        { ...before, contractRate: "80", feeAmount: "100" },
+        before,
+        true,
+        false,
+      ),
+    ).toEqual({ contractRate: "80" });
     expect(draftProblems({ ...before, feeAmount: "0" })).toContain("feeAmount");
   });
 });

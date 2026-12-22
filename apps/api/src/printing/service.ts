@@ -796,21 +796,35 @@ export async function retryPrintJob(workspaceId: string, jobId: string) {
   return send(claimed, printer);
 }
 
-/** The newest jobs; only `userId`'s own when one is given. */
+const JOBS_SHOWN = 50;
+/** How far back a list looks past jobs that are left out. */
+const JOB_PAGES = 10;
+
+/**
+ * The newest jobs that `keep` lets through; only `userId`'s own when one is
+ * given.
+ */
 export async function listPrintJobs(
   workspaceId: string,
   userId: string | null,
-  limit = 50,
+  keep: (jobs: readonly PrintJobRow[]) => Promise<PrintJobRow[]>,
 ) {
-  return db
-    .select()
-    .from(printJobTable)
-    .where(
-      and(
-        eq(printJobTable.workspaceId, workspaceId),
-        userId ? eq(printJobTable.createdBy, userId) : undefined,
-      ),
-    )
-    .orderBy(desc(printJobTable.createdAt), desc(printJobTable.id))
-    .limit(Math.min(Math.max(limit, 1), 200));
+  const shown: PrintJobRow[] = [];
+  for (let page = 0; page < JOB_PAGES; page += 1) {
+    const jobs = await db
+      .select()
+      .from(printJobTable)
+      .where(
+        and(
+          eq(printJobTable.workspaceId, workspaceId),
+          userId ? eq(printJobTable.createdBy, userId) : undefined,
+        ),
+      )
+      .orderBy(desc(printJobTable.createdAt), desc(printJobTable.id))
+      .limit(JOBS_SHOWN)
+      .offset(page * JOBS_SHOWN);
+    shown.push(...(await keep(jobs)));
+    if (jobs.length < JOBS_SHOWN || shown.length >= JOBS_SHOWN) break;
+  }
+  return shown.slice(0, JOBS_SHOWN);
 }
