@@ -75,10 +75,12 @@ A step can show the item's 3D model, with the parts of that step marked. On a dr
 
 **Parts and BOM** lists the parts that no step uses, and the item's BOM lines with the steps that use them. A part and a BOM line belong together when the part's name holds the item's number or name, such as `1001_Bracket` for item `1001`. **In no step** marks a BOM line that no step shows yet.
 
+**Order** proposes an order for the steps from the model. Select **Suggest order**: the steps about the parts of an assembly come before the step that fits the whole assembly, and the rest follow the order of the **Parts** list. Steps without a 3D view on this model keep their place. You see the proposed list, with each step's old number, and nothing moves until you select **Use this order**. **Keep my order** leaves the steps as they are.
+
 While following the instruction, the 3D view comes first in the step, before its photos. **Replay** plays the move again and **Reset view** goes back to the saved view. The model and the pictures are read once when the instruction is opened, so the next steps still show them if the connection drops. Where 3D can't be drawn, the saved picture is shown.
 
 <Info>
-Margaya doesn't work out the order of the steps or the moves from the model by itself. Planning an assembly that way takes minutes of processor time for each model, and the result still needs steps fixed by hand. You write each step's view yourself, and **Suggest** helps with one move at a time.
+Margaya doesn't plan an assembly from the shapes of the model by itself. That takes minutes of processor time for each model, and the result still needs steps fixed by hand. You write each step's view yourself, **Suggest** helps with one move at a time, and **Suggest order** only reads the parts tree to propose an order you can take or leave.
 </Info>
 
 ## Versions
@@ -183,3 +185,30 @@ The [audit log](/core/functional/audit-log) records under **Work instructions** 
 [Webhooks](/core/functional/webhooks#events) send `work_instruction.published` and `work_instruction.run_finished`. The second one says how many checks failed, and never holds the answers.
 
 Everything here is in the API. [API keys](/core/functional/account-security#api-keys) can be limited to the **Work instructions** area. Assistants connected through [MCP](/core/integrations/mcp) can read a published instruction.
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="Does a failed check stop the work?">
+
+No. A failed check or a number outside the limits counts as an answer. If a bad result must stop the work, use a step on the operation or an inspection.
+
+</Accordion>
+<Accordion title="You publish a new version. Which version does work already under way use?">
+
+It keeps the version it started with. Work that hasn't started takes the new version at once.
+
+</Accordion>
+<Accordion title="Who may finish an instruction with required steps open?">
+
+People with **Supervise work orders**. By default only admins and owners have it, and they must give a reason.
+
+</Accordion>
+<Accordion title="Who may write and publish instructions?">
+
+People with **Manage work instructions**, which admins and owners have by default. Until you publish, only they see the draft.
+
+</Accordion>
+</AccordionGroup>

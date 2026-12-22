@@ -1,15 +1,19 @@
+import type { AppKey } from "@margaya/apps";
 import type { TFunction } from "i18next";
 import {
   Barcode,
   CalendarRange,
   Coins,
   Factory,
+  GraduationCap,
   Handshake,
   Headset,
+  ListChecks,
   type LucideIcon,
   Package,
   ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
   Users,
   Warehouse,
   Wrench,
@@ -31,7 +35,18 @@ export type IntroModule =
   | "scheduling"
   | "sales"
   | "service"
-  | "people";
+  | "people"
+  | "planning"
+  | "training"
+  | "configurator";
+
+/**
+ * The app whose switch and read permission an intro follows: its own, or,
+ * for a page under an app (the Configurator, under Items), that app's.
+ */
+export function introApp(module: IntroModule): AppKey {
+  return module === "configurator" ? "items" : module;
+}
 
 export type IntroContent = {
   icon: LucideIcon;
@@ -275,6 +290,63 @@ export function introContent(t: TFunction, module: IntroModule): IntroContent {
           firstShift: {
             label: t("setupChecklist:steps.people.firstShift"),
             tab: "settings",
+          },
+        },
+      };
+    case "planning":
+      return {
+        icon: ListChecks,
+        title: t("moduleIntro:modules.planning.title"),
+        description: t("moduleIntro:modules.planning.description"),
+        steps: {
+          settings: {
+            label: t("setupChecklist:steps.planning.settings"),
+            tab: "settings",
+          },
+          // An item's planning is set on its own page.
+          itemPlanning: {
+            label: t("setupChecklist:steps.planning.itemPlanning"),
+          },
+          firstRun: {
+            label: t("setupChecklist:steps.planning.firstRun"),
+            tab: "runs",
+          },
+        },
+      };
+    case "training":
+      return {
+        icon: GraduationCap,
+        title: t("moduleIntro:modules.training.title"),
+        description: t("moduleIntro:modules.training.description"),
+        steps: {
+          firstCourse: {
+            label: t("setupChecklist:steps.training.firstCourse"),
+            tab: "courses",
+          },
+          // A course is given from its own page, reached from the list.
+          firstAssignment: {
+            label: t("setupChecklist:steps.training.firstAssignment"),
+            tab: "courses",
+          },
+        },
+      };
+    case "configurator":
+      return {
+        icon: SlidersHorizontal,
+        title: t("moduleIntro:modules.configurator.title"),
+        description: t("moduleIntro:modules.configurator.description"),
+        steps: {
+          firstFamily: {
+            label: t("setupChecklist:steps.configurator.firstFamily"),
+            tab: "families",
+          },
+          materialProperty: {
+            label: t("setupChecklist:steps.configurator.materialProperty"),
+            tab: "materials",
+          },
+          substance: {
+            label: t("setupChecklist:steps.configurator.substance"),
+            tab: "substances",
           },
         },
       };

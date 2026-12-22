@@ -24,7 +24,11 @@ import { toast } from "@/lib/toast";
 import { holdsPermission } from "@/lib/workspace-apps";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import { GlossaryDialog } from "./glossary-dialog";
-import { type IntroModule, introContent } from "./module-intro-content";
+import {
+  type IntroModule,
+  introApp,
+  introContent,
+} from "./module-intro-content";
 
 /**
  * A module's intro, on its first screen: what the module is for, its setup
@@ -59,16 +63,18 @@ export function ModuleIntroCard({
   const { canManageWorkspace, isCheckingPermissions } =
     useWorkspacePermission();
   // The checklist needs the module's own read permission (quality_issue:read
-  // for Quality). Someone who opens the module for another tab only, such as
+  // for Quality; a page under an app needs that app's). Someone who opens the module for another tab only, such as
   // a technician on Gauges, would get a 403 for it.
   const { data: mine } = useMyWorkspacePermissions();
   const mayReadSetup = holdsPermission(
     mine?.permissions,
-    APP_DEFINITIONS[module].readPermission,
+    APP_DEFINITIONS[introApp(module)].readPermission,
   );
   const setup = useModuleSetup(workspaceId, module, !dismissed && mayReadSetup);
-  const load = useLoadModuleSampleData(workspaceId, module);
-  const remove = useRemoveModuleSampleData(workspaceId, module);
+  // Sample data is an app's (a page under an app has none of its own; its
+  // checklist says so with sampleData.available false).
+  const load = useLoadModuleSampleData(workspaceId, introApp(module));
+  const remove = useRemoveModuleSampleData(workspaceId, introApp(module));
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 

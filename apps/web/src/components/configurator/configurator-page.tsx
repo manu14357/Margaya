@@ -25,6 +25,7 @@ import {
   SectionEmpty,
   SectionList,
 } from "@/components/maintenance/maintenance-common";
+import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -236,6 +237,23 @@ function ConfiguratorFrame({
       )}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-4 md:px-6 md:py-6">
+          {!isCheckingPermissions && current && current === visible[0] && (
+            <ModuleIntroCard
+              module="configurator"
+              workspaceId={workspaceId}
+              tabs={visible}
+              onOpenTab={(key) => {
+                setAdding(false);
+                void navigate({
+                  to: PAGE,
+                  params: { workspaceId },
+                  search: { tab: key as ConfiguratorTab },
+                  replace: true,
+                });
+              }}
+              className="mx-0 mt-0 sm:mx-0"
+            />
+          )}
           {body}
         </div>
       </div>

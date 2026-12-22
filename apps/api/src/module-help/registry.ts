@@ -25,8 +25,29 @@ export type SampleRecord = { recordType: string; recordId: string };
 
 export type RemoveOutcome = "removed" | "kept";
 
+/**
+ * Pages with their own intro card that are not an app of their own: each
+ * lives under an app (its switch) and is read with that app's permission.
+ */
+export const HELP_PAGES = { configurator: "items" } as const satisfies Record<
+  string,
+  AppKey
+>;
+export type HelpPage = keyof typeof HELP_PAGES;
+/** What an intro card is for: an app, or a page under one. */
+export type HelpKey = AppKey | HelpPage;
+
+export function isHelpPage(key: HelpKey): key is HelpPage {
+  return Object.hasOwn(HELP_PAGES, key);
+}
+
+/** The app whose switch and read permission a help key follows. */
+export function helpApp(key: HelpKey): AppKey {
+  return isHelpPage(key) ? HELP_PAGES[key] : key;
+}
+
 export type ModuleHelpProvider = {
-  appKey: AppKey;
+  appKey: HelpKey;
   /** Checklist steps in order; keys are stable (the web labels them). */
   steps: readonly {
     key: string;
@@ -49,12 +70,12 @@ export type ModuleHelpProvider = {
   };
 };
 
-const providers = new Map<AppKey, ModuleHelpProvider>();
+const providers = new Map<HelpKey, ModuleHelpProvider>();
 
 export function registerModuleHelp(provider: ModuleHelpProvider) {
   providers.set(provider.appKey, provider);
 }
 
-export function moduleHelpProvider(appKey: AppKey) {
+export function moduleHelpProvider(appKey: HelpKey) {
   return providers.get(appKey);
 }

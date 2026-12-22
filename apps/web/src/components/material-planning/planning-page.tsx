@@ -11,6 +11,7 @@ import {
   EmptyState,
   RowsSkeleton,
 } from "@/components/maintenance/maintenance-common";
+import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
@@ -90,6 +91,14 @@ function PlanningFrame({
     };
     body = (
       <>
+        {current === visible[0] && (
+          <ModuleIntroCard
+            module="planning"
+            workspaceId={workspaceId}
+            tabs={visible}
+            onOpenTab={(key) => openTab(key as PlanningTab)}
+          />
+        )}
         {current === "worklist" && <WorklistTab {...tabProps} />}
         {current === "planned" && <PlannedTab {...tabProps} />}
         {current === "grids" && <GridsTab {...tabProps} />}

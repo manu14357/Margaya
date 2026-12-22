@@ -69,6 +69,9 @@ export function GlossaryDialog({
     sales: t("glossary:categories.sales"),
     service: t("glossary:categories.service"),
     people: t("glossary:categories.people"),
+    planning: t("glossary:categories.planning"),
+    training: t("glossary:categories.training"),
+    configurator: t("glossary:categories.configurator"),
   };
   const categoryLabel = (value: GlossaryCategory) => categoryLabels[value];
 

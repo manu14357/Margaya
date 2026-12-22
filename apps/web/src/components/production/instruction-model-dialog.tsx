@@ -56,6 +56,7 @@ import {
   recordPreviewFile,
 } from "@/lib/record-files/preview";
 import { toast } from "@/lib/toast";
+import { InstructionOrderPanel } from "./instruction-order-panel";
 
 // Writing a step's 3D view by hand: which parts it is about, what stays
 // see-through or hidden, from where it is seen, and how its parts come in.
@@ -365,6 +366,21 @@ export function InstructionModelDialog({
     one.id === step.id ? { ...one, view } : one,
   );
   const report = coverage(parts, withThis, lines);
+  // Only views on the open file name its parts; this step's unsaved view
+  // counts as it stands.
+  const orderSteps = steps.map((one) => {
+    const own = one.id === step.id;
+    const shown = own ? view : one.model;
+    const onFile = own ? Boolean(file) : one.model?.file.id === file?.id;
+    return {
+      id: one.id,
+      title: one.title,
+      partIds:
+        shown && onFile
+          ? [...shown.shown, ...(shown.move?.partIds ?? [])]
+          : null,
+    };
+  });
   const busy = upload.isPending || mutate.update.isPending;
 
   return (
@@ -514,6 +530,9 @@ export function InstructionModelDialog({
                       </Badge>
                     )}
                   </TabsTab>
+                  <TabsTab value="order">
+                    {t("production:instructions.model.order.tab")}
+                  </TabsTab>
                 </TabsList>
                 <TabsPanel value="step" className="space-y-4 p-4">
                   <ViewControls
@@ -546,6 +565,15 @@ export function InstructionModelDialog({
                     report={report}
                     lines={lines}
                     hasItem={Boolean(itemId)}
+                  />
+                </TabsPanel>
+                <TabsPanel value="order" className="space-y-4 p-4">
+                  <InstructionOrderPanel
+                    steps={orderSteps}
+                    parts={parts}
+                    ready={Boolean(source) && !failed}
+                    pending={mutate.reorder.isPending}
+                    onUse={(stepIds) => mutate.reorder.mutateAsync(stepIds)}
                   />
                 </TabsPanel>
               </Tabs>

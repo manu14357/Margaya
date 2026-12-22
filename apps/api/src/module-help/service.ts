@@ -5,7 +5,7 @@ import db from "../database";
 import { moduleSampleRecordTable } from "../database/schema";
 import { publishEvent } from "../events";
 import type { AppLocale } from "../project-template/text";
-import { moduleHelpProvider } from "./registry";
+import { type HelpKey, moduleHelpProvider } from "./registry";
 
 // The intro card's data: the module's setup checklist with each step's
 // state, and whether its sample data is loaded; plus loading and removing
@@ -18,14 +18,14 @@ export const SAMPLE_ALREADY_LOADED =
   "This module's sample data is already loaded. Remove it first.";
 export const NO_SAMPLE_DATA = "This module has no sample data loaded";
 
-function ofModule(workspaceId: string, appKey: AppKey) {
+function ofModule(workspaceId: string, appKey: HelpKey) {
   return and(
     eq(moduleSampleRecordTable.workspaceId, workspaceId),
     eq(moduleSampleRecordTable.appKey, appKey),
   );
 }
 
-async function sampleState(workspaceId: string, appKey: AppKey) {
+async function sampleState(workspaceId: string, appKey: HelpKey) {
   const [row] = await db
     .select({
       loadedAt:
@@ -44,7 +44,7 @@ async function sampleState(workspaceId: string, appKey: AppKey) {
   };
 }
 
-export async function moduleSetup(workspaceId: string, appKey: AppKey) {
+export async function moduleSetup(workspaceId: string, appKey: HelpKey) {
   const provider = moduleHelpProvider(appKey);
   const steps = provider
     ? await Promise.all(

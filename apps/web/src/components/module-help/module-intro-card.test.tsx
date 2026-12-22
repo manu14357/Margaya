@@ -198,4 +198,80 @@ describe("ModuleIntroCard", () => {
     );
     expect(screen.getByText("glossary open")).toBeTruthy();
   });
+  it("gates the Planning and Training cards on their own read rights", () => {
+    m.permissions = { item: ["read"] };
+    setup([
+      ["firstCourse", false],
+      ["firstAssignment", false],
+    ]);
+    const { container } = render(
+      <ModuleIntroCard module="training" workspaceId="w1" />,
+    );
+    expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
+    expect(container.innerHTML).toBe("");
+    cleanup();
+
+    m.permissions = { training: ["read"] };
+    m.setupEnabled = [];
+    const onOpenTab = vi.fn();
+    render(
+      <ModuleIntroCard
+        module="training"
+        workspaceId="w1"
+        tabs={["my", "courses"]}
+        onOpenTab={onOpenTab}
+      />,
+    );
+    expect(m.setupEnabled.at(-1)).toBe(true);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /setupChecklist:steps\.training\.firstCourse/,
+      }),
+    );
+    expect(onOpenTab).toHaveBeenCalledWith("courses");
+    cleanup();
+
+    m.permissions = { item: ["read"] };
+    m.setupEnabled = [];
+    render(<ModuleIntroCard module="planning" workspaceId="w1" />);
+    expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
+  });
+
+  // The Configurator is a page under Items: it follows Items' read right.
+  it("gates the Configurator card on the Items read right", () => {
+    m.permissions = { configurator: ["read"] };
+    setup([
+      ["firstFamily", false],
+      ["materialProperty", true],
+      ["substance", false],
+    ]);
+    const { container } = render(
+      <ModuleIntroCard module="configurator" workspaceId="w1" />,
+    );
+    expect(container.innerHTML).toBe("");
+    cleanup();
+
+    m.permissions = { item: ["read"] };
+    m.setupEnabled = [];
+    const onOpenTab = vi.fn();
+    render(
+      <ModuleIntroCard
+        module="configurator"
+        workspaceId="w1"
+        tabs={["families", "materials", "substances"]}
+        onOpenTab={onOpenTab}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", {
+        name: "moduleIntro:modules.configurator.title",
+      }),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /setupChecklist:steps\.configurator\.substance/,
+      }),
+    );
+    expect(onOpenTab).toHaveBeenCalledWith("substances");
+  });
 });

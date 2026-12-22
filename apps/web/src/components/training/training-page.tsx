@@ -21,6 +21,7 @@ import {
   RowsSkeleton,
   ToolbarSearch,
 } from "@/components/maintenance/maintenance-common";
+import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle-group";
 import { AppGate } from "@/components/workspace-apps/app-gate";
@@ -109,6 +110,15 @@ function TrainingFrame({
   } else {
     body = <MyTrainingTab workspaceId={workspaceId} />;
   }
+  const visible = sections.map((section) => section.key);
+  const intro = !isLoading && current === visible[0] && (
+    <ModuleIntroCard
+      module="training"
+      workspaceId={workspaceId}
+      tabs={visible}
+      onOpenTab={(key) => openTab(key as TrainingTab)}
+    />
+  );
 
   return (
     <Layout>
@@ -132,6 +142,7 @@ function TrainingFrame({
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
         data-slot="training-content"
       >
+        {intro}
         {body}
       </div>
     </Layout>

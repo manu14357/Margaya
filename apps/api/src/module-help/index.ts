@@ -19,7 +19,7 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { appDisabledError, isWorkspaceAppEnabled } from "../workspace-app/gate";
 import workspaceExtensions from "../workspace-extension";
 import "./providers";
-import { moduleHelpProvider } from "./registry";
+import { helpApp, moduleHelpProvider } from "./registry";
 import {
   moduleSetupSchema,
   removedSampleDataSchema,
@@ -36,6 +36,7 @@ import {
   samplePlantState,
 } from "./sample-plant";
 import {
+  helpParam,
   loadSampleDataBody,
   loadSamplePlantBody,
   moduleParam,
@@ -92,9 +93,9 @@ const setupRoute = createRoute({
   tags: TAGS,
   summary: "Get a module's setup checklist",
   description:
-    "The module's first steps (each done once the workspace has the thing, such as a work center or an item) and whether its sample data is loaded. Needs the module on and its read permission (for example maintenance:read).",
+    "The module's first steps (each done once the workspace has the thing, such as a work center or an item) and whether its sample data is loaded. Needs the module on and its read permission (for example maintenance:read). A page under an app, such as configurator under items, follows that app's switch and read permission.",
   middleware: [workspaceAccess.fromParam()] as const,
-  request: { params: moduleParam },
+  request: { params: helpParam },
   responses: {
     200: jsonResponse("The module's checklist", moduleSetupSchema),
     ...MODULE_ERRORS,
@@ -234,9 +235,10 @@ const plantRemoveRoute = createRoute({
 const moduleHelp = apiRouter<Variables>()
   .openapi(setupRoute, async (c) => {
     const { workspaceId, appKey } = c.req.valid("param");
-    const read = getAppDefinition(appKey).readPermission;
+    const app = helpApp(appKey);
+    const read = getAppDefinition(app).readPermission;
     if (read) await assertMay(c, { [read.resource]: [read.action] });
-    await assertModuleOn(workspaceId, appKey);
+    await assertModuleOn(workspaceId, app);
     return c.json(await moduleSetup(workspaceId, appKey), 200);
   })
   .openapi(loadRoute, async (c) => {

@@ -16,6 +16,9 @@ export const GLOSSARY_CATEGORIES = [
   "sales",
   "service",
   "people",
+  "planning",
+  "training",
+  "configurator",
 ] as const;
 export type GlossaryCategory = (typeof GLOSSARY_CATEGORIES)[number];
 
@@ -476,6 +479,60 @@ export function glossaryEntries(t: TFunction): GlossaryEntry[] {
       "scheduling",
       t("glossary:terms.needBy.term"),
       t("glossary:terms.needBy.definition"),
+    ),
+    entry(
+      "plannedOrder",
+      "planning",
+      t("glossary:terms.plannedOrder.term"),
+      t("glossary:terms.plannedOrder.definition"),
+    ),
+    entry(
+      "safetyStock",
+      "planning",
+      t("glossary:terms.safetyStock.term"),
+      t("glossary:terms.safetyStock.definition"),
+    ),
+    entry(
+      "timeFence",
+      "planning",
+      t("glossary:terms.timeFence.term"),
+      t("glossary:terms.timeFence.definition"),
+    ),
+    entry(
+      "trainingCourse",
+      "training",
+      t("glossary:terms.trainingCourse.term"),
+      t("glossary:terms.trainingCourse.definition"),
+    ),
+    entry(
+      "trainingAssignment",
+      "training",
+      t("glossary:terms.trainingAssignment.term"),
+      t("glossary:terms.trainingAssignment.definition"),
+    ),
+    entry(
+      "passMark",
+      "training",
+      t("glossary:terms.passMark.term"),
+      t("glossary:terms.passMark.definition"),
+    ),
+    entry(
+      "configurableItem",
+      "configurator",
+      t("glossary:terms.configurableItem.term"),
+      t("glossary:terms.configurableItem.definition"),
+    ),
+    entry(
+      "materialProperty",
+      "configurator",
+      t("glossary:terms.materialProperty.term"),
+      t("glossary:terms.materialProperty.definition"),
+    ),
+    entry(
+      "complianceSubstance",
+      "configurator",
+      t("glossary:terms.complianceSubstance.term"),
+      t("glossary:terms.complianceSubstance.definition"),
     ),
   ];
 }

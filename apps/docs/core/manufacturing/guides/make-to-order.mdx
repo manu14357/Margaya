@@ -83,7 +83,7 @@ If an operation has an active **Operation** inspection plan, its lot must be dec
 - For a certificate, open the work order's **More actions** menu and select **Download certificate of conformance**.
 
 <Warning>
-The final lot doesn't stop shipping by itself. When goods must wait for the result, put their lot on hold until then.
+While the final lot is open, the batches and serial numbers the order made are on hold, so they can't be shipped or used. **Accept** releases them and **Reject** rejects them. Goods without batch or serial tracking have nothing to hold: check the work order's inspection lot before you ship them.
 </Warning>
 
 ## 7. Ship
@@ -127,3 +127,30 @@ Ship in parts if you need to. The rest stays open and shows as **Partly shipped*
 | The product has choices | [Configure or engineer to order](/core/manufacturing/guides/configure-or-engineer-to-order) |
 | A step is done by a supplier | [Outside processing](/core/manufacturing/guides/outside-processing) |
 | A piece is bad | [A nonconformance, from finding to closed](/core/manufacturing/guides/nonconformance-to-corrective-action) |
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="What must the item have before you start?">
+
+An **Active** make method with materials and operations, and a work center on each operation.
+
+</Accordion>
+<Accordion title="How do you start a work order from a sales order line?">
+
+On the line, select **Make or buy**, choose **Work order** under **How?**, set **Needed by** and select **Start**.
+
+</Accordion>
+<Accordion title="Can you change the price or quantity of a confirmed order line?">
+
+No. Once the order is confirmed, a line can change only its date and note, with **Change date or note**.
+
+</Accordion>
+<Accordion title="What happens when you select Close order on the work order?">
+
+The order is settled for good: nothing can be added to it after that. Any cost that is left becomes the variance.
+
+</Accordion>
+</AccordionGroup>
