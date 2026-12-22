@@ -1,7 +1,8 @@
-import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
+  inventoryDocumentLineTable,
   inventoryDocumentTable,
   lotHoldTable,
   lotTable,
@@ -25,7 +26,8 @@ import type { Disposition } from "./types";
 //   somebody with the right applies it (holdSuggestedLots).
 // - The lot follows the latest decision: a rejection this NCR made is taken
 //   back when the decision changes, unless another NCR still rejects the
-//   whole lot or someone else rejected it. Releasing the NCR's own hold
+//   whole lot or someone else rejected it. A line carried out for less than
+//   its quantity still speaks for the rest. Releasing the NCR's own hold
 //   never frees a lot another hold still holds (holds.ts counts them).
 
 type NamesLot = {
@@ -113,6 +115,11 @@ export async function settleIssueLots(
       disposition: qualityIssueLineTable.disposition,
       reworkDoneAt: qualityIssueLineTable.reworkDoneAt,
       stepStatus: inventoryDocumentTable.status,
+      stepQuantity: sql<string>`(
+        select coalesce(sum(${inventoryDocumentLineTable.quantity}), 0)::text
+        from ${inventoryDocumentLineTable}
+        where ${inventoryDocumentLineTable.documentId} = ${qualityIssueLineTable.stockDocumentId}
+      )`,
     })
     .from(qualityIssueLineTable)
     .leftJoin(
@@ -144,15 +151,23 @@ export async function settleIssueLots(
   const ours = await rejectedByQuality(tx, issue.workspaceId, lotIds);
   const elsewhere = await rejectedElsewhere(tx, issue, lotIds);
   for (const lotId of [...lotIds].sort()) {
-    // A line carried out (its scrap or shipment posted) holds nothing more.
-    const own = lines.filter(
-      (line) => line.lotId === lotId && line.stepStatus !== "posted",
-    );
+    const onHand = Number(amounts.get(lotId)?.onHand ?? "0");
+    // A line carried out (its scrap or shipment posted) speaks only for what
+    // it left behind; a line without a quantity is about the whole lot.
+    const own = lines.flatMap((line) => {
+      if (line.lotId !== lotId) return [];
+      if (line.stepStatus !== "posted") return [line];
+      const quantity =
+        line.quantity === null
+          ? null
+          : roundQuantity(line.quantity - Number(line.stepQuantity));
+      return onHand > 0 && (quantity === null || quantity > 0)
+        ? [{ ...line, quantity }]
+        : [];
+    });
     const refused = own.find((line) => REJECTS.has(line.disposition));
     const whole =
-      refused &&
-      (refused.quantity === null ||
-        refused.quantity >= Number(amounts.get(lotId)?.onHand ?? "0"));
+      refused && (refused.quantity === null || refused.quantity >= onHand);
     const pending = own.find(stillWaits);
     const reason = (pending ?? refused)?.description ?? issue.number;
     if (whole) {
@@ -165,7 +180,7 @@ export async function settleIssueLots(
       ours.has(lotId) &&
       !elsewhere.has(lotId) &&
       // Nothing left to accept once the rejected material is gone.
-      Number(amounts.get(lotId)?.onHand ?? "0") > 0
+      onHand > 0
     ) {
       // The decision changed: the rejection an NCR made goes with it.
       await acceptLots(context, {
@@ -192,6 +207,46 @@ export async function settleIssueLots(
       });
     }
   }
+}
+
+/** Six decimals, as stock quantities, so parts add up exactly. */
+const roundQuantity = (value: number) => Math.round(value * 1e6) / 1e6;
+
+/**
+ * What keeps a lot back: this NCR (its hold, or a rejection that is its
+ * alone), or a rejection by a person, a check or another NCR.
+ */
+export async function keptBackBy(
+  tx: PostingContext["tx"],
+  issue: { id: string; workspaceId: string },
+  lotId: string,
+): Promise<{ byIssue: boolean; rejected: boolean; rejectedByOthers: boolean }> {
+  const [lot] = await tx
+    .select({ status: lotTable.status })
+    .from(lotTable)
+    .where(eq(lotTable.id, lotId));
+  const [hold] = await tx
+    .select({ id: lotHoldTable.id })
+    .from(lotHoldTable)
+    .where(
+      and(
+        eq(lotHoldTable.source, "quality"),
+        eq(lotHoldTable.sourceId, issue.id),
+        eq(lotHoldTable.lotId, lotId),
+        isNull(lotHoldTable.releasedAt),
+      ),
+    )
+    .limit(1);
+  const rejected = lot?.status === "rejected";
+  const ours =
+    rejected &&
+    (await rejectedByQuality(tx, issue.workspaceId, [lotId])).has(lotId) &&
+    !(await rejectedElsewhere(tx, issue, [lotId])).has(lotId);
+  return {
+    byIssue: Boolean(hold) || ours,
+    rejected,
+    rejectedByOthers: rejected && !ours,
+  };
 }
 
 /** Rejected lots whose last rejection an NCR made, not a person or a check. */

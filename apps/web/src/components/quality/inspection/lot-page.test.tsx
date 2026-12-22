@@ -10,7 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LotDetail } from "@/fetchers/quality/inspection";
 import InspectionLotPage, { partOfLot, restOfLot } from "./lot-page";
 
-const m = vi.hoisted(() => ({ lot: null as unknown, record: vi.fn() }));
+const m = vi.hoisted(() => ({
+  lot: null as unknown,
+  record: vi.fn(),
+  decides: false,
+}));
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -63,7 +67,7 @@ vi.mock("@/hooks/queries/quality/use-quality", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateQualityIssues: () => true,
-    canUpdateQualityIssues: () => false,
+    canUpdateQualityIssues: () => m.decides,
     isCheckingPermissions: false,
   }),
 }));
@@ -148,6 +152,7 @@ const save = () =>
 
 beforeEach(() => {
   m.lot = lot({}, "a");
+  m.decides = false;
   m.record.mockReset();
 });
 afterEach(cleanup);
@@ -218,6 +223,15 @@ describe("inspection lot readings", () => {
 });
 
 describe("partial acceptance", () => {
+  it("is offered, but not for a final lot", () => {
+    m.decides = true;
+    const view = render(page());
+    expect(screen.queryByText("quality:lots.partial.toggle")).not.toBeNull();
+    m.lot = { ...lot({}, "b"), source: "final" };
+    view.rerender(page());
+    expect(screen.queryByText("quality:lots.partial.toggle")).toBeNull();
+  });
+
   it("takes only a part above zero and below the lot size", () => {
     expect(partOfLot("7", "10")).toBe(true);
     expect(partOfLot(" 2.5 ", "10")).toBe(true);

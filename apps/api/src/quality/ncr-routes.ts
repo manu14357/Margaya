@@ -341,7 +341,13 @@ const ncrRoutes = apiRouter<Variables>()
       });
     }
     return c.json(
-      await carryOutLine(issue, await callerOf(c), lineId, c.req.valid("json")),
+      await carryOutLine(
+        issue,
+        await callerOf(c),
+        lineId,
+        disposition,
+        c.req.valid("json"),
+      ),
       200,
     );
   });

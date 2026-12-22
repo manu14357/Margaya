@@ -1058,9 +1058,13 @@ export function rejectedPart(
   return compareDecimal(rest, "0") > 0 ? rest : null;
 }
 
-/** A partial acceptance: above zero and below the lot size, with a reason. */
+/**
+ * A partial acceptance: above zero and below the lot size, with a reason.
+ * Not for a final lot: which batch or piece holds the rejected part is not
+ * known, so freeing the order's goods would free that part too.
+ */
 function assertPart(
-  lot: Pick<LotRow, "lotSize">,
+  lot: Pick<LotRow, "lotSize" | "source">,
   result: "accepted" | "rejected",
   accepted: string | null,
   note: string | null,
@@ -1069,6 +1073,7 @@ function assertPart(
   if (result !== "accepted") {
     throw bad("acceptedQuantity: only with result accepted");
   }
+  if (lot.source === "final") throw bad(FINAL_IS_WHOLE);
   if (
     compareDecimal(accepted, "0") <= 0 ||
     compareDecimal(accepted, lot.lotSize) >= 0
@@ -1079,6 +1084,9 @@ function assertPart(
   }
   if (!note) throw bad("note: say why only a part of the lot is accepted");
 }
+
+const FINAL_IS_WHOLE =
+  "A final inspection lot is accepted or rejected as a whole. Reject it, then accept the good batches again.";
 
 async function currentVerdict(lot: LotRow, reader: Reader = db) {
   const [characteristics, measurements] = await Promise.all([
@@ -1097,11 +1105,10 @@ function assertDecision(
   note: string | null,
   partial = false,
 ) {
-  // A partial acceptance is the answer to failing readings: the material
-  // was sorted, and the reason says how.
-  if (partial) return;
   if (result === "accepted") {
-    if (verdict.rejectedBy.length > 0) {
+    // A partial acceptance is the answer to failing readings: the material
+    // was sorted, and the reason says how. The readings still have to be in.
+    if (!partial && verdict.rejectedBy.length > 0) {
       throw conflict("The readings reject this lot");
     }
     if (!verdict.complete) {
@@ -1113,9 +1120,9 @@ function assertDecision(
 }
 
 /**
- * A person decides an open lot. Accepting needs every reading and no
- * characteristic over its reject number; rejecting against passing readings
- * needs a note. A lot whose plan asks a review waits for a second person;
+ * A person decides an open lot. Accepting needs every reading and, for the
+ * whole lot, no characteristic over its reject number; rejecting against
+ * passing readings needs a note. A lot whose plan asks a review waits for a second person;
  * otherwise the result is final and a receipt line settles with it.
  */
 export async function decideLot(input: DecideInput): Promise<{
@@ -1292,6 +1299,10 @@ export async function reviewLot(input: {
     return { lot, rejectTransfer: null };
   }
   const result = input.lot.proposedResult as "accepted" | "rejected";
+  // Proposed before final lots were decided as a whole: it can only go back.
+  if (input.lot.source === "final" && input.lot.acceptedQuantity !== null) {
+    throw conflict(`${FINAL_IS_WHOLE} Send it back first.`);
+  }
   await input.beforeApprove?.(input.lot);
   let reviewed: LotRow = input.lot;
   const { rejectTransfer } = await input.settle(

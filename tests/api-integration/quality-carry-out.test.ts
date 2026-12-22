@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db from "../../apps/api/src/database";
 import {
@@ -6,12 +6,16 @@ import {
   inventoryDocumentLineTable,
   inventoryLocationTable,
   itemTable,
+  lotHoldTable,
+  lotTable,
+  qualityIssueTable,
   registerItemTable,
   siteTable,
   unitTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { carryOutLine } from "../../apps/api/src/quality/carry-out";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -40,7 +44,7 @@ async function scene() {
   const workspaceId = workspace.id;
   const member = await addWorkspaceMember(workspaceId, "member");
   const { project } = await createProjectFixture({ workspaceId });
-  for (const appKey of ["items", "inventory", "quality"]) {
+  for (const appKey of ["items", "inventory", "lots", "quality"]) {
     await db
       .insert(workspaceAppTable)
       .values({ workspaceId, appKey, enabled: true, enabledBy: owner.id });
@@ -49,7 +53,10 @@ async function scene() {
     .insert(unitTable)
     .values({ workspaceId, code: "EA", name: "Each", dimension: "count" })
     .returning();
-  const item = async (number: string) => {
+  const item = async (
+    number: string,
+    tracking: "quantity" | "batch" = "quantity",
+  ) => {
     const [row] = await db
       .insert(itemTable)
       .values({
@@ -58,7 +65,7 @@ async function scene() {
         kind: "part",
         name: `Part ${number}`,
         unitId: each?.id ?? "",
-        tracking: "quantity",
+        tracking,
       })
       .returning();
     return row?.id ?? "";
@@ -133,11 +140,72 @@ async function scene() {
     );
     return issue as Json;
   };
-  const decide = (issue: Json, disposition: string) =>
+  /** A batch of 10 on the shelf. */
+  const batch = async (itemId: string, number: string) => {
+    const receipt = await ok(
+      owner,
+      "POST",
+      `/inventory/${workspaceId}/documents`,
+      {
+        kind: "receipt",
+        siteId,
+        lines: [
+          {
+            itemId,
+            quantity: "10",
+            toBinId: shelf,
+            lots: [{ number, quantity: "10" }],
+          },
+        ],
+      },
+    );
+    await ok(
+      owner,
+      "POST",
+      `/inventory/${workspaceId}/documents/${receipt.id}/post`,
+      {},
+    );
+    const [lot] = await db
+      .select({ id: lotTable.id })
+      .from(lotTable)
+      .where(
+        and(eq(lotTable.workspaceId, workspaceId), eq(lotTable.number, number)),
+      );
+    return lot?.id ?? "";
+  };
+  /** An NCR whose lines each name the lot, written by someone who may hold. */
+  const lotNcr = (lotId: string, quantities: (number | null)[]) =>
+    ok(owner, "POST", `/quality/workspace/${workspaceId}/issues`, {
+      projectId: project.id,
+      title: "Porous castings",
+      lines: quantities.map((quantity, index) => ({
+        lotId,
+        description: `Castings ${index + 1}`,
+        ...(quantity === null ? {} : { quantity }),
+      })),
+    });
+  const lotState = async (lotId: string, issue: Json) => {
+    const [lot] = await db
+      .select({ status: lotTable.status })
+      .from(lotTable)
+      .where(eq(lotTable.id, lotId));
+    const holds = await db
+      .select({ id: lotHoldTable.id })
+      .from(lotHoldTable)
+      .where(
+        and(
+          eq(lotHoldTable.lotId, lotId),
+          eq(lotHoldTable.sourceId, issue.id),
+          isNull(lotHoldTable.releasedAt),
+        ),
+      );
+    return { status: lot?.status, held: holds.length > 0 };
+  };
+  const decide = (issue: Json, disposition: string, line = 0) =>
     request(
       owner,
       "PUT",
-      `/quality/issue/${issue.id}/lines/${issue.lineItems[0].id}/disposition`,
+      `/quality/issue/${issue.id}/lines/${issue.lineItems[line].id}/disposition`,
       { disposition },
     );
   const carryOut = (as: User, issue: Json, body: Json) =>
@@ -158,6 +226,11 @@ async function scene() {
     item,
     stock,
     onHand,
+    siteId,
+    shelf,
+    batch,
+    lotNcr,
+    lotState,
     ncr,
     decide,
     carryOut,
@@ -290,5 +363,135 @@ describe("carrying out NCR decisions", () => {
       403,
     );
     expect((await s.close(issue)).status).toBe(200);
+  });
+});
+
+describe("returning a held or rejected lot to the customer", () => {
+  it("frees only the returned pieces while another line is undecided", async () => {
+    const s = await scene();
+    const lotId = await s.batch(await s.item("CA-1", "batch"), "B-1");
+    const issue = await s.lotNcr(lotId, [4, 6]);
+    await s.decide(issue, "return_to_customer");
+    expect(await s.lotState(lotId, issue)).toEqual({
+      status: "on_hold",
+      held: true,
+    });
+
+    // The hold gives way to the line's own quantity, not to the other line's.
+    const tooMany = await s.carryOut(s.member, issue, { quantity: "10" });
+    expect(tooMany.status, tooMany.text).toBe(409);
+
+    // A member may move stock but not hold lots.
+    const done = await s.carryOut(s.member, issue, { quantity: "4" });
+    expect(done.status, done.text).toBe(200);
+    expect(done.json.lineItems[0].carryOut.state).toBe("done");
+    expect(await s.lotState(lotId, issue)).toEqual({
+      status: "on_hold",
+      held: true,
+    });
+
+    // Once the last line is decided, the lot is free.
+    expect((await s.decide(issue, "use_as_is", 1)).status).toBe(200);
+    expect(await s.lotState(lotId, issue)).toEqual({
+      status: "available",
+      held: false,
+    });
+  });
+
+  it("keeps the rest rejected or on hold when fewer pieces leave than decided", async () => {
+    const s = await scene();
+    const itemId = await s.item("CA-2", "batch");
+    // The line covers the whole lot: rejected before, rejected after.
+    const whole = await s.batch(itemId, "B-2");
+    const first = await s.lotNcr(whole, [10]);
+    await s.decide(first, "return_to_customer");
+    expect((await s.lotState(whole, first)).status).toBe("rejected");
+    const some = await s.carryOut(s.member, first, { quantity: "3" });
+    expect(some.status, some.text).toBe(200);
+    expect((await s.lotState(whole, first)).status).toBe("rejected");
+
+    // The line covers a part of it: on hold before, on hold after.
+    const part = await s.batch(itemId, "B-3");
+    const second = await s.lotNcr(part, [6]);
+    await s.decide(second, "return_to_customer");
+    const fewer = await s.carryOut(s.member, second, { quantity: "2" });
+    expect(fewer.status, fewer.text).toBe(200);
+    expect(await s.lotState(part, second)).toEqual({
+      status: "on_hold",
+      held: true,
+    });
+  });
+
+  it("lets go of the lot when everything the line decided about left", async () => {
+    const s = await scene();
+    const itemId = await s.item("CA-3", "batch");
+    const part = await s.batch(itemId, "B-4");
+    const issue = await s.lotNcr(part, [4]);
+    await s.decide(issue, "return_to_customer");
+    const done = await s.carryOut(s.member, issue, { quantity: "4" });
+    expect(done.status, done.text).toBe(200);
+    expect(await s.lotState(part, issue)).toEqual({
+      status: "available",
+      held: false,
+    });
+
+    const whole = await s.batch(itemId, "B-5");
+    const all = await s.lotNcr(whole, [null]);
+    await s.decide(all, "return_to_customer");
+    const gone = await s.carryOut(s.member, all, { quantity: "10" });
+    expect(gone.status, gone.text).toBe(200);
+    expect(await s.onHand(itemId)).toBe(6);
+  });
+
+  it("refuses a lot rejected by a person or by another NCR", async () => {
+    const s = await scene();
+    const itemId = await s.item("CA-4", "batch");
+    const byHand = await s.batch(itemId, "B-6");
+    const rejected = await s.request(
+      s.owner,
+      "POST",
+      `/lots/${s.workspaceId}/lots/${byHand}/reject`,
+      { reason: "Wrong alloy" },
+    );
+    expect(rejected.status, rejected.text).toBe(200);
+    const issue = await s.lotNcr(byHand, [10]);
+    await s.decide(issue, "return_to_customer");
+    const refused = await s.carryOut(s.member, issue, { quantity: "10" });
+    expect(refused.status, refused.text).toBe(409);
+    expect(refused.text).toContain("rejected outside this NCR");
+    expect((await s.lotState(byHand, issue)).status).toBe("rejected");
+
+    const shared = await s.batch(itemId, "B-7");
+    const other = await s.lotNcr(shared, [null]);
+    await s.decide(other, "scrap");
+    const mine = await s.lotNcr(shared, [10]);
+    await s.decide(mine, "return_to_customer");
+    const again = await s.carryOut(s.member, mine, { quantity: "10" });
+    expect(again.status, again.text).toBe(409);
+    expect((await s.lotState(shared, mine)).status).toBe("rejected");
+    expect(await s.onHand(itemId)).toBe(20);
+  });
+
+  it("refuses when the decision is not the one the permission was checked for", async () => {
+    const s = await scene();
+    const itemId = await s.item("CA-5");
+    await s.stock(itemId, "5");
+    const created = await s.ncr(itemId, 2);
+    await s.decide(created, "scrap");
+    const [issue] = await db
+      .select()
+      .from(qualityIssueTable)
+      .where(eq(qualityIssueTable.id, created.id));
+    if (!issue) throw new Error("no NCR");
+    await expect(
+      carryOutLine(
+        issue,
+        { userId: s.member.id, hidden: [], mayHoldLots: false },
+        created.lineItems[0].id,
+        "return_to_customer",
+        { siteId: s.siteId, binId: s.shelf, quantity: "2" },
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(await s.onHand(itemId)).toBe(5);
   });
 });

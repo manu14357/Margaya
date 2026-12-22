@@ -5,7 +5,6 @@ import {
   inventoryBalanceTable,
   inventoryDocumentLineTable,
   inventoryDocumentTable,
-  lotTable,
   postingKeyTable,
   qualityIssueLineTable,
   qualityIssueTable,
@@ -18,13 +17,13 @@ import { submitDocument } from "../inventory-document/approval";
 import { approvalProblem } from "../inventory-document/approval-rule";
 import { createDraftIn, deleteDraft } from "../inventory-document/drafts";
 import { postLocked } from "../inventory-document/post";
-import { acceptLots, releaseHoldsOf } from "../lot/holds";
+import { acceptLots, lockLots, releaseHoldsOf } from "../lot/holds";
 import type { LotQuantity } from "../lot/service";
 import { isPurchasingAppOn } from "../purchasing/platform";
 import { withSafePosting } from "../utils/posting";
 import { broadcastToWorkspace } from "../ws/workspace-hints";
 import type { IssueRow } from "./access";
-import { settleIssueLots } from "./issue-lots";
+import { keptBackBy, settleIssueLots } from "./issue-lots";
 import {
   assertIssueOpen,
   history,
@@ -243,21 +242,26 @@ export type CarryOutInput = {
 
 const conflict = (message: string) => new HTTPException(409, { message });
 
+const DECISION_CHANGED = "The decision on this line changed. Reload the NCR.";
+
 /**
  * Posts the stock step of a scrap or return-to-customer line and links it
  * to the line, in one transaction with the NCR's lock. Where an approval
  * policy covers adjustments, the scrap is sent for approval instead and
  * counts once it is posted. The route checked stock:adjust (scrap) or
- * stock:move (shipment) and that the Inventory app is on.
+ * stock:move (shipment) for `checked`, the decision it read, and that the
+ * Inventory app is on; a line decided otherwise since then is refused.
  */
 export async function carryOutLine(
   issue: IssueRow,
   caller: IssueCaller,
   lineId: string,
+  checked: Disposition,
   input: CarryOutInput,
 ) {
   await assertIssueOpen(issue);
   const line = await lineOf(issue, lineId);
+  if (line.disposition !== checked) throw conflict(DECISION_CHANGED);
   const kind = STEP_OF[line.disposition];
   if (!kind || kind === "supplier_return") {
     throw conflict(
@@ -292,6 +296,7 @@ export async function carryOutLine(
         const [row] = await tx
           .select({
             disposition: qualityIssueLineTable.disposition,
+            quantity: qualityIssueLineTable.quantity,
             stockDocumentId: qualityIssueLineTable.stockDocumentId,
             status: inventoryDocumentTable.status,
           })
@@ -311,9 +316,7 @@ export async function carryOutLine(
     },
     async (row, context) => {
       const { tx } = context;
-      if (row.disposition !== line.disposition) {
-        throw conflict("The decision on this line changed. Reload the NCR.");
-      }
+      if (row.disposition !== checked) throw conflict(DECISION_CHANGED);
       if (row.status && row.status !== "voided") {
         throw conflict("This line was carried out already");
       }
@@ -325,8 +328,30 @@ export async function carryOutLine(
           : DOCUMENT_SEQUENCE_KEYS.shipment,
       });
       if (!scrap && line.lotId) {
+        await lockLots(tx, workspaceId, [line.lotId]);
+      }
+      const kept = line.lotId
+        ? await keptBackBy(tx, issue, line.lotId)
+        : { byIssue: false, rejected: false, rejectedByOthers: false };
+      if (!scrap && line.lotId) {
         // Going back to its owner: the NCR's own hold and rejection of the
-        // lot give way, so the shipment may take it. Another hold still holds.
+        // lot give way, so the shipment may take it. Another hold still
+        // holds, and so does a rejection this NCR didn't make.
+        if (kept.rejectedByOthers) {
+          throw conflict(
+            "This lot was rejected outside this NCR. Someone who may hold lots must accept it again first.",
+          );
+        }
+        // They give way only to what the line decides about.
+        if (
+          kept.byIssue &&
+          row.quantity !== null &&
+          Number(input.quantity) > row.quantity
+        ) {
+          throw conflict(
+            "This lot is on hold or rejected. Return no more than the quantity on this line.",
+          );
+        }
         await releaseHoldsOf(context, {
           workspaceId,
           userId,
@@ -334,11 +359,7 @@ export async function carryOutLine(
           sourceId: issue.id,
           lotIds: [line.lotId],
         });
-        const [lot] = await tx
-          .select({ status: lotTable.status })
-          .from(lotTable)
-          .where(eq(lotTable.id, line.lotId));
-        if (lot?.status === "rejected") {
+        if (kept.rejected) {
           await acceptLots(context, {
             workspaceId,
             userId,
@@ -405,7 +426,9 @@ export async function carryOutLine(
         issue,
         userId,
         lotIds: [line.lotId],
-        mayHold: caller.mayHoldLots,
+        // What the NCR kept back before stays kept back, whoever carries
+        // the step out: only the pieces that left are done with.
+        mayHold: kept.byIssue || caller.mayHoldLots,
       });
       return {
         documentId: document.id,

@@ -5,6 +5,7 @@ import {
   inspectionLotTable,
   inspectionPlanTable,
   lotTable,
+  workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import {
   holdFinalOutput,
@@ -14,6 +15,7 @@ import {
 } from "../../apps/api/src/inspection-lot/final-hold";
 import { inTransaction } from "../../apps/api/src/inspection-lot/service";
 import { resetTestDatabase } from "./helpers/database";
+import { addWorkspaceMember } from "./helpers/fixtures";
 import { floorScene } from "./helpers/production-floor";
 
 // Finished goods wait for their final inspection: the batches a work order
@@ -90,6 +92,57 @@ async function scene() {
 }
 
 describe("final inspection holds finished goods", () => {
+  it("is decided as a whole: a part can't be accepted, and nothing is freed", async () => {
+    const s = await scene();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspaceId,
+      appKey: "quality",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    const a = await s.batch("FG-1");
+    const lot = await s.finalLot();
+    await inTransaction((context) => holdFinalOutput(context, lot, s.owner.id));
+    const path = `/quality/inspection-lot/${lot.id}`;
+    const part = await s.request(s.owner, "POST", `${path}/decide`, {
+      result: "accepted",
+      acceptedQuantity: "7",
+      note: "Sorted; 3 cracked",
+    });
+    expect(part.status, await part.clone().text()).toBe(400);
+    expect((await s.statuses([a]))[a]).toBe("on_hold");
+
+    const inspector = await addWorkspaceMember(s.workspaceId, "member");
+    // One already waiting for review can't be approved, only sent back.
+    await db
+      .update(inspectionLotTable)
+      .set({
+        status: "in_review",
+        proposedResult: "accepted",
+        acceptedQuantity: "7",
+        decisionNote: "Sorted; 3 cracked",
+        decidedBy: inspector.id,
+        decidedAt: new Date(),
+      })
+      .where(eq(inspectionLotTable.id, lot.id));
+    const approved = await s.request(s.owner, "POST", `${path}/review`, {
+      approve: true,
+    });
+    expect(approved.status, await approved.clone().text()).toBe(409);
+    expect((await s.statuses([a]))[a]).toBe("on_hold");
+    const back = await s.request(s.owner, "POST", `${path}/review`, {
+      approve: false,
+      note: "Decide the whole lot",
+    });
+    expect(back.status, await back.clone().text()).toBe(200);
+
+    const whole = await s.request(s.owner, "POST", `${path}/decide`, {
+      result: "accepted",
+    });
+    expect(whole.status, await whole.clone().text()).toBe(200);
+    expect((await s.statuses([a]))[a]).toBe("available");
+  });
+
   it("holds the order's batches while open and frees them on acceptance", async () => {
     const s = await scene();
     const a = await s.batch("FG-1");

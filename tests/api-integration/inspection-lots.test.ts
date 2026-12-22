@@ -453,6 +453,16 @@ describe("goods-in lots", () => {
     await s.ok(s.member, "PUT", `${lotPath}/readings`, {
       readings: s.readAll(lot, [10], true),
     });
+    // Sorting answers failed readings, not missing ones.
+    const missing = await s.request(s.member, "POST", `${lotPath}/decide`, {
+      result: "accepted",
+      acceptedQuantity: "9.999999",
+      note: "Sorted",
+    });
+    expect(missing.status, missing.text).toBe(409);
+    await s.ok(s.member, "PUT", `${lotPath}/readings`, {
+      readings: s.readAll(lot, [10, 10, 10], true),
+    });
     // A part needs a reason, and must be inside the lot.
     const noReason = await s.request(s.member, "POST", `${lotPath}/decide`, {
       result: "accepted",

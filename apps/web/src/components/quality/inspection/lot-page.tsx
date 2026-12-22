@@ -1314,7 +1314,7 @@ function DecideSection({
   const mayAccept =
     signing.ready &&
     (partial
-      ? !dirty && partValid && note.trim().length > 0
+      ? lot.verdict.complete && !dirty && partValid && note.trim().length > 0
       : lot.verdict.complete && !failing && !dirty);
   const mayReject =
     signing.ready && !partial && !dirty && (failing || note.trim().length > 0);
@@ -1366,46 +1366,49 @@ function DecideSection({
             onChange={(event) => setNote(event.target.value)}
           />
         </div>
-        <div className="space-y-2">
-          <div className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11">
-            <Checkbox
-              id={`${partId}-toggle`}
-              checked={partial}
-              onCheckedChange={(checked) => setPartial(checked === true)}
-            />
-            <label htmlFor={`${partId}-toggle`} className="text-sm">
-              {t("quality:lots.partial.toggle")}
-            </label>
-          </div>
-          {partial && (
-            <div className="space-y-1.5">
-              <Label htmlFor={partId}>
-                {t("quality:lots.partial.accepted")}
-              </Label>
-              <Input
-                id={partId}
-                inputMode="decimal"
-                className="sm:max-w-40"
-                value={part}
-                onChange={(event) => setPart(event.target.value)}
-                aria-describedby={`${partId}-hint`}
+        {/* A final lot is decided as a whole: its goods are freed together. */}
+        {lot.source !== "final" && (
+          <div className="space-y-2">
+            <div className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11">
+              <Checkbox
+                id={`${partId}-toggle`}
+                checked={partial}
+                onCheckedChange={(checked) => setPartial(checked === true)}
               />
-              <p
-                id={`${partId}-hint`}
-                className="text-muted-foreground text-xs"
-              >
-                {partValid
-                  ? t("quality:lots.partial.rest", {
-                      rejected: restOfLot(part, lot.lotSize),
-                      size: Number(lot.lotSize),
-                    })
-                  : t("quality:lots.partial.hint", {
-                      size: Number(lot.lotSize),
-                    })}
-              </p>
+              <label htmlFor={`${partId}-toggle`} className="text-sm">
+                {t("quality:lots.partial.toggle")}
+              </label>
             </div>
-          )}
-        </div>
+            {partial && (
+              <div className="space-y-1.5">
+                <Label htmlFor={partId}>
+                  {t("quality:lots.partial.accepted")}
+                </Label>
+                <Input
+                  id={partId}
+                  inputMode="decimal"
+                  className="sm:max-w-40"
+                  value={part}
+                  onChange={(event) => setPart(event.target.value)}
+                  aria-describedby={`${partId}-hint`}
+                />
+                <p
+                  id={`${partId}-hint`}
+                  className="text-muted-foreground text-xs"
+                >
+                  {partValid
+                    ? t("quality:lots.partial.rest", {
+                        rejected: restOfLot(part, lot.lotSize),
+                        size: Number(lot.lotSize),
+                      })
+                    : t("quality:lots.partial.hint", {
+                        size: Number(lot.lotSize),
+                      })}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         {dirty && (
           <p className="text-muted-foreground text-xs">
             {t("quality:lots.saveFirst")}
