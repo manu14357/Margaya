@@ -313,7 +313,7 @@ describe("the status page", () => {
     expect((await share(s)).status).toBeGreaterThanOrEqual(400);
   });
 
-  it("rechecks its maker's rights and sight at every open (P5-7)", async () => {
+  it("rechecks its maker's rights and sight at every open", async () => {
     const s = await estimated();
     const made = await share(s, s.member);
     expect(made.status, made.text).toBe(201);

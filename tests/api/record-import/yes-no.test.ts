@@ -13,7 +13,7 @@ import {
   yesNoWordsOf,
 } from "../../../apps/api/src/record-import";
 
-// P5-15: the importing person's own words for yes, no, true and false.
+// The importing person's own words for yes, no, true and false.
 
 describe("yes and no words", () => {
   it("knows the words of each language, by its language part", () => {

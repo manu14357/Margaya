@@ -975,7 +975,7 @@ describe("the lots an NCR names", () => {
     expect(await statusOf(a)).toBe("on_hold");
   });
 
-  it("holds a lot only for someone with lot:hold, and else suggests it (P4-3)", async () => {
+  it("holds a lot only for someone with lot:hold, and else suggests it", async () => {
     const s = await scene();
     const itemId = await s.item("STEEL");
     const a = await s.receive(itemId, "A", "10");
@@ -1040,7 +1040,7 @@ describe("the lots an NCR names", () => {
     ).toBe(false);
   });
 
-  it("lets the lot follow the latest decision, but never frees what something else holds (P4-4)", async () => {
+  it("lets the lot follow the latest decision, but never frees what something else holds", async () => {
     const s = await scene();
     const itemId = await s.item("STEEL");
     const a = await s.receive(itemId, "A", "10");

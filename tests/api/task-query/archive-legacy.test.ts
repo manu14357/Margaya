@@ -11,7 +11,7 @@ import {
 
 const dialect = new PgDialect();
 
-describe("the legacy archived status input (D7)", () => {
+describe("the legacy archived status input", () => {
   it("turns archived into an archive request and keeps real statuses", () => {
     expect(parseStatusInput(ARCHIVED_STATUS)).toEqual({ archive: true });
     expect(parseStatusInput("to-do")).toEqual({

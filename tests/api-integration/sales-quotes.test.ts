@@ -678,7 +678,7 @@ describe("the customer's page", () => {
       },
     ]);
     const { lines } = (await s.page(token)).json;
-    // Snapshot keys, never our ids (P5-3).
+    // Snapshot keys, never our ids.
     expect(lines.map((line: Json) => line.key)).toEqual(["L1", "L2", "L3"]);
     expect(lines[0].breaks.map((entry: Json) => entry.key)).toEqual([
       "L1-1",

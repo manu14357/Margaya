@@ -556,7 +556,7 @@ describe("production on a shared device", () => {
     );
   });
 
-  it("marks the machine down from the tablet, even one limited to a project (E-7)", async () => {
+  it("marks the machine down from the tablet, even one limited to a project", async () => {
     for (const otherProject of [false, true]) {
       await resetInstanceState();
       resetSignInLockoutMemory();

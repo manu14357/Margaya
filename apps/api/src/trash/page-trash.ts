@@ -145,7 +145,7 @@ async function loadTrashedPage(
 }
 
 function trashEventPayload(page: PageRecord, userId: string | null) {
-  // Access and title let workspace webhooks skip private pages (D14).
+  // Access and title let workspace webhooks skip private pages.
   return {
     pageId: page.id,
     projectId: page.projectId,

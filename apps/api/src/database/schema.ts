@@ -742,7 +742,7 @@ export const taskTable = pgTable(
     // a legacy input alias; the boot migration converts old rows.
     archivedAt: timestamp("archived_at", { mode: "date" }),
     // Who created the task; null for integration-made tasks and deleted
-    // users (D13).
+    // users.
     createdBy: text("created_by").references(() => userTable.id, {
       onDelete: "set null",
       onUpdate: "cascade",

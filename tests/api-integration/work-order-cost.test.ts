@@ -538,7 +538,7 @@ describe("time", () => {
     });
   });
 
-  it("prices time through the exchange rate of its day, keeps that rate, and refuses what it must (P4-1)", async () => {
+  it("prices time through the exchange rate of its day, keeps that rate, and refuses what it must", async () => {
     const s = await scene();
     const member = await addWorkspaceMember(s.workspaceId, "member");
     const viewer = await addWorkspaceMember(s.workspaceId, "viewer");
@@ -610,7 +610,7 @@ describe("time", () => {
     expect(repriced).toBeTruthy();
     expect(await ledger(order.id)).toEqual({ labour: 66, overhead: 13.2 });
 
-    // Costing reads the order's ledger in its own currency (P4-8): back by
+    // Costing reads the order's ledger in its own currency: back by
     // the rate each row kept, so 60 + 12 EUR, and no second labour row.
     const summary = await s.ok(
       s.user,
@@ -635,7 +635,7 @@ describe("time", () => {
     expect(await ledger(order.id)).toEqual({ labour: 66, overhead: 13.2 });
   });
 
-  it("prices operation time once, in the order's ledger, and Costing reads it (P4-8)", async () => {
+  it("prices operation time once, in the order's ledger, and Costing reads it", async () => {
     const s = await scene();
     const order = await s.order();
     const entryId = await s.work(order.cut.id, "08:00", "09:00", {

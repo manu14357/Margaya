@@ -7,7 +7,7 @@ import {
   storageReadError,
 } from "../../../apps/api/src/storage/read-errors";
 
-// P5-14: a file that is gone answers 404; storage that is down answers 503
+// A file that is gone answers 404; storage that is down answers 503
 // with Retry-After, never "not found".
 
 const s3Missing = Object.assign(

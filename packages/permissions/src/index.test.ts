@@ -385,7 +385,7 @@ describe("asset permission", () => {
   });
 });
 
-describe("costing permissions (D4)", () => {
+describe("costing permissions", () => {
   it("keeps money, rates and expenses with owners and admins by default", () => {
     expect(statement.cost).toEqual(["read"]);
     expect(statement.cost_rate).toEqual(["read", "manage"]);

@@ -779,7 +779,7 @@ describe("workspace-wide reads of a device limited to projects", () => {
     expect(read("/api/production/w1/orders")).toBe(false);
   });
 
-  it("marks a machine down, and nothing else of a work center (E-7)", () => {
+  it("marks a machine down, and nothing else of a work center", () => {
     const down = "/api/production/w1/floor/work-centers/wc1/down";
     expect(read(down, undefined, "POST")).toBe(true);
     expect(read(down)).toBe(false);

@@ -646,7 +646,7 @@ describe("time weeks", () => {
       .from(notificationTable)
       .where(eq(notificationTable.type, "time_week_reminder"));
     expect(reminded).toEqual([{ userId: scene.noah.id }]);
-    // The approver gets one "weeks waiting" notice in the same pass (P5-8).
+    // The approver gets one "weeks waiting" notice in the same pass.
     const waiting = await db
       .select({
         userId: notificationTable.userId,

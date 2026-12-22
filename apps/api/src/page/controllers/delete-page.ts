@@ -55,7 +55,7 @@ async function deletePage({
     return current;
   });
 
-  // Access and title let workspace webhooks skip private pages (D14).
+  // Access and title let workspace webhooks skip private pages.
   await publishEvent("page.deleted", {
     ...pageEventPayload(page, caller.userId),
     access: page.access,

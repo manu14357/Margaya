@@ -380,7 +380,7 @@ describe("a maintenance request for a fault that lasts", () => {
     expect(center?.downSince).not.toBeNull();
   });
 
-  it("still raises it when the machine goes quiet after the fault (P5-13)", async () => {
+  it("still raises it when the machine goes quiet after the fault", async () => {
     const s = await machineScene({ offlineAfterMinutes: 10 });
     await withRequests(s, 20);
     await s.send(["down", 30]);

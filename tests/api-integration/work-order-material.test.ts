@@ -666,7 +666,7 @@ describe("changing what an order needs", () => {
 });
 
 describe("finished goods", () => {
-  it("takes automatic material for scrapped pieces too, once, and keeps it on a void (P4-6)", async () => {
+  it("takes automatic material for scrapped pieces too, once, and keeps it on a void", async () => {
     const s = await scene();
     await setBackflush(s);
     const order = await s.order();
@@ -737,7 +737,7 @@ describe("finished goods", () => {
     expect(await onHand(s.materialId)).toBe(34);
   });
 
-  it("never refuses a scrap report because the automatic material is short (P4-6)", async () => {
+  it("never refuses a scrap report because the automatic material is short", async () => {
     const s = await scene();
     await setBackflush(s);
     const order = await s.order();

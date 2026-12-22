@@ -469,7 +469,7 @@ describe("attendance", () => {
       overtimeSeconds: 0,
     });
     expect(byWeek.overtimeSeconds).toBe(0);
-    // Per day (P5-8): the hour past the shift counts.
+    // Per day: the hour past the shift counts.
     await db
       .insert(peopleSettingsTable)
       .values({ workspaceId: scene.workspaceId, overtimePer: "day" })

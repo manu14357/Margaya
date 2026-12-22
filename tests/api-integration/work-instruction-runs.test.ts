@@ -274,7 +274,7 @@ describe("a run for an operation", () => {
       overrideReason: "In a hurry",
     });
     expect(refused.status).toBe(403);
-    // A member edits work orders but doesn't supervise them (P4-2).
+    // A member edits work orders but doesn't supervise them.
     expect((await s.ok(s.member, "GET", runUrl(s, run.id))).canOverride).toBe(
       false,
     );

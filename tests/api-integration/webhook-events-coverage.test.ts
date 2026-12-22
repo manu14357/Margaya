@@ -854,7 +854,7 @@ async function scene() {
       since: "2026-12-04T08:30:00.000Z",
       userId: null,
     },
-    // Manufacturing records (P3-9, E-10). A money field put in on purpose
+    // Manufacturing records. A money field put in on purpose
     // must never come out.
     "purchase_order.created": {
       ...onPurchaseOrder,

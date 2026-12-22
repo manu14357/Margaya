@@ -193,7 +193,7 @@ describe("maintenance and material", () => {
     ).toMatchObject({ code: "maintenance" });
   });
 
-  it("closes a work center whose machine reports down, until it is up (P5-11)", async () => {
+  it("closes a work center whose machine reports down, until it is up", async () => {
     const s = await scheduleScene({ apps: ["maintenance"] });
     const [machine] = await db
       .insert(machineSourceTable)

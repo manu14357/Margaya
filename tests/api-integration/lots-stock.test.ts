@@ -402,7 +402,7 @@ describe("receiving and shipping", () => {
     ]);
     const held = await lotNamed(itemId, "HELD");
     const old = await lotNamed(itemId, "OLD");
-    // P4-5: an expired lot is on hand, never available.
+    // An expired lot is on hand, never available.
     expect(await s.available(itemId)).toBe("10");
     await ok(
       await s.lots(s.owner, "POST", `/lots/${held.id}/hold`, {

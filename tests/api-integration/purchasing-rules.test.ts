@@ -61,7 +61,7 @@ async function requestScene() {
   return { ...s, project, supplier, ask, order, columnOf };
 }
 
-describe("P3-2: a request after ordering", () => {
+describe("a request after ordering", () => {
   it("stays where it is by default, and moves to done when the setting says so", async () => {
     const s = await requestScene();
     const settings = await s.ok(s.viewer, "GET", `${s.p}/settings`);
@@ -137,7 +137,7 @@ describe("P3-2: a request after ordering", () => {
   });
 });
 
-describe("P3-3: a supplier sent for approval without a policy", () => {
+describe("a supplier sent for approval without a policy", () => {
   const notices = (userId: string) =>
     db
       .select()
@@ -217,7 +217,7 @@ describe("P3-3: a supplier sent for approval without a policy", () => {
   });
 });
 
-describe("P3-8: the supplier's page", () => {
+describe("The supplier's page", () => {
   it("names the buyer, never their email, and its link lasts 30 days", async () => {
     const s = await purchasingScene();
     const itemId = await s.item("BOLT");
@@ -333,7 +333,7 @@ async function receivingScene() {
   return { ...s, released, receive, listPrices };
 }
 
-describe("P3-10: saving prices on receiving", () => {
+describe("Saving prices on receiving", () => {
   it("changes no price unless asked, and saves the order's price when asked", async () => {
     const s = await receivingScene();
     const id = await s.released("7.5");

@@ -15,7 +15,7 @@ const { PROJECT_COST_EVENTS, WORKSPACE_COST_EVENTS } = await import(
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe("costing realtime hints (D4)", () => {
+describe("costing realtime hints", () => {
   beforeEach(() => {
     broadcastToProject.mockClear();
     broadcastToWorkspace.mockClear();

@@ -17,7 +17,7 @@ import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember } from "./helpers/fixtures";
 import { sellingScene } from "./helpers/sales-invoices";
 
-// P5-5: a sent invoice past its due day is flagged once and its maker and
+// A sent invoice past its due day is flagged once and its maker and
 // everyone with sales_invoice:update are told, with no amount in the notice.
 
 beforeEach(async () => {

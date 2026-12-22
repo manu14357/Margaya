@@ -61,7 +61,7 @@ beforeEach(async () => {
   events.length = 0;
 });
 
-describe("NCR templates (E-5)", () => {
+describe("NCR templates", () => {
   async function scene() {
     const s = await floorScene();
     const member = await addWorkspaceMember(s.workspaceId, "member");
@@ -256,7 +256,7 @@ describe("NCR templates (E-5)", () => {
   });
 });
 
-describe("finishing at the floor with a work instruction open (P4-2)", () => {
+describe("finishing at the floor with a work instruction open", () => {
   it("passes the required steps only for work_order:supervise", async () => {
     const s = await instructionScene();
     const made = await s.instruction([{ title: "Check", required: true }]);
@@ -283,7 +283,7 @@ describe("finishing at the floor with a work instruction open (P4-2)", () => {
   });
 });
 
-describe("a machine marked down from the floor (E-7)", () => {
+describe("a machine marked down from the floor", () => {
   async function scene({ project = true } = {}) {
     const s = await floorScene();
     await switchMaintenance(s.workspaceId, true);

@@ -196,7 +196,7 @@ async function clearProjectRolesAfterRemoval(
 }
 
 // The plugin shape follows the environment at startup, exactly as before
-// instance settings existed (D20). A variable that turns a plugin off also
+// instance settings existed. A variable that turns a plugin off also
 // locks its setting for the life of the process, so the panel can never need
 // the missing plugin; disabled paths keep Better Auth's own 404.
 const guestPluginRegistered = process.env.DISABLE_GUEST_ACCESS !== "true";

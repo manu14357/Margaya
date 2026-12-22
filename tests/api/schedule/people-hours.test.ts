@@ -10,7 +10,7 @@ import type {
 import { minutesIn } from "../../../apps/api/src/calendar/windows";
 import { assignedWindows } from "../../../apps/api/src/schedule/people-hours";
 
-// P5-10: a person put on a work center that has no hours that day counts for
+// A person put on a work center that has no hours that day counts for
 // their own usual shift that day.
 
 const MONDAY = "2026-03-02";

@@ -653,7 +653,7 @@ describe("a blind count", () => {
     const a = await s.bin("A");
     await s.post([{ itemId: item, binId: a, quantity: SECRET }]);
     const count = await s.started();
-    // P3-7: a manager, who may post counts, still sees it while people count.
+    // A manager, who may post counts, still sees it while people count.
     expect(count.expectedVisible).toBe(true);
     expect((await s.lines(count.id, s.owner))[0].systemQuantity).toBe(SECRET);
     expect(
@@ -1062,7 +1062,7 @@ describe("who may do what", () => {
     await s.ok(s.member, "POST", `${path}/confirm`, {});
     const refused = await s.request(s.member, "POST", `${path}/post`, {});
     expect(refused.status).toBe(403);
-    // P3-6: a member without stock:adjust changes nothing, the API key or
+    // A member without stock:adjust changes nothing, the API key or
     // a retry alike.
     expect(await s.onHand(item, a)).toBe("4");
     expect((await s.request(s.member, "POST", `${path}/post`, {})).status).toBe(

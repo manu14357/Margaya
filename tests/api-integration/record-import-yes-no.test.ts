@@ -5,7 +5,7 @@ import { userTable } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
 import { type Json, purchasingScene } from "./helpers/purchasing";
 
-// P5-15: yes/no columns of a CSV import take the English words and the
+// Yes/no columns of a CSV import take the English words and the
 // importing person's own language's words; text columns stay as they are.
 
 beforeEach(async () => {

@@ -45,7 +45,7 @@ export const statement = {
   // asset links on tasks; create and update items and link them to tasks;
   // delete items (admins and owners by default).
   asset: ["create", "read", "update", "delete"],
-  // Costing app (D4): money on projects and tasks (actual cost, budgets,
+  // Costing app: money on projects and tasks (actual cost, budgets,
   // the cost ledger and cost exports). Owners and admins only by default.
   cost: ["read"],
   // Cost and bill rates per member, role and work center. Rates reveal pay,

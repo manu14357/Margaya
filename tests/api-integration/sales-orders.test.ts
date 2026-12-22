@@ -965,7 +965,7 @@ describe("the customer's page", () => {
     expect(priced.text).toMatch(/22/);
   });
 
-  it("rechecks its maker's rights at every open (P5-7)", async () => {
+  it("rechecks its maker's rights at every open", async () => {
     const s = await scene();
     const { id } = await s.open();
     const seller = await s.role("seller", {

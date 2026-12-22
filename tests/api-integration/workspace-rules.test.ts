@@ -20,7 +20,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-// Workspace automation rules (D9): who may manage them, what a save
+// Workspace automation rules: who may manage them, what a save
 // checks, and runs that react to NCRs as the rule owner, only on records
 // the owner may see, without touching project rules.
 

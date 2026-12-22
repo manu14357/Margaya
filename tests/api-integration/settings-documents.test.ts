@@ -10,7 +10,7 @@ import { addWorkspaceMember } from "./helpers/fixtures";
 import { purchasingScene } from "./helpers/purchasing";
 
 // Settings → General holds the one company block and the paper every PDF
-// prints on (decisions P3-1 and E-9): who may read and change them, and what
+// prints on: who may read and change them, and what
 // the PDF engine gets.
 
 beforeEach(async () => {

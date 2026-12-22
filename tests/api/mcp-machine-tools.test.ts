@@ -89,7 +89,7 @@ const shown = {
   requestAfterMinutes: 30,
 };
 
-describe("machine tools (P5-13)", () => {
+describe("machine tools", () => {
   it("are read-only and identical to the stdio package's file", () => {
     for (const name of ["list_machines", "get_machine_state"]) {
       expect(tools.has(name)).toBe(true);

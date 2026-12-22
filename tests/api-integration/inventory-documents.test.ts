@@ -1061,7 +1061,7 @@ describe("transfers between sites", () => {
       (await lost.act("/close-transit", { outcome: "lost", note: "Fell off" }))
         .status,
     ).toBe(403);
-    // P3-6: nothing was written off by the member who may only move stock.
+    // Nothing was written off by the member who may only move stock.
     expect(
       (
         await ok(
@@ -1338,7 +1338,7 @@ describe("approval of adjustments", () => {
       ).status,
     ).toBe(409);
     await s.decide("approved");
-    // P3-4: the approval posts it, as the approver.
+    // The approval posts it, as the approver.
     document = await s.until((row) => row.status === "posted");
     expect(document.status).toBe("posted");
     expect(await onHand(s.itemId, s.shelf)).toBe("7");

@@ -217,7 +217,7 @@ describe("overtime of a week", () => {
     );
   });
 
-  it("compares the whole week by default (P5-8)", () => {
+  it("compares the whole week by default", () => {
     expect(weekOvertime(days([10, 6, 8], 8), {})).toBe(0);
     expect(weekOvertime(days([10, 6, 8], 8), { overtimePer: "week" })).toBe(0);
     expect(weekOvertime(days([10, 8, 8], 8), { overtimePer: "week" })).toBe(

@@ -19,7 +19,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-// The Costing app end to end: the app gate, the cost permissions (D4),
+// The Costing app end to end: the app gate, the cost permissions,
 // pricing time at the rate of its own day (00 rule 13), the append-only
 // ledger, the lock date, expenses, the export, project on hold, and that no
 // amount ever leaves through events, webhooks or time-entry responses.
@@ -159,7 +159,7 @@ describe("app gate and permissions", () => {
     expect(await db.select().from(timeEntryCostTable)).toHaveLength(0);
   });
 
-  it("keeps money, rates and exports from members and viewers (D4)", async () => {
+  it("keeps money, rates and exports from members and viewers", async () => {
     const s = await scene();
     for (const who of [s.member, s.viewer]) {
       expect(
@@ -1228,7 +1228,7 @@ describe("project on hold", () => {
   });
 });
 
-describe("no cost amount leaves the cost routes (D4)", () => {
+describe("no cost amount leaves the cost routes", () => {
   it("keeps amounts, rates and hours out of events and time-entry responses", async () => {
     const s = await scene();
     await s.addRate(s.owner, {

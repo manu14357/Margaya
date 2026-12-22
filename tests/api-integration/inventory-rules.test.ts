@@ -47,8 +47,6 @@ async function ok(response: Response): Promise<Json> {
   return text ? (JSON.parse(text) as Json) : {};
 }
 
-// --- P3-11 -------------------------------------------------------------------
-
 async function buying() {
   const s = await purchasingScene({
     apps: ["items", "purchasing", "inventory"],
@@ -126,7 +124,7 @@ async function buying() {
   return { ...s, itemId, buy, voidIt, issue, cost, onHand, docs };
 }
 
-describe("a voided receipt and the moving average (P3-11)", () => {
+describe("a voided receipt and the moving average", () => {
   it("replays the average as if the receipt never arrived, after later receipts and issues", async () => {
     const s = await buying();
     const first = await s.buy("10", "5");
@@ -277,8 +275,6 @@ describe("replaying the average", () => {
   });
 });
 
-// --- P4-5 --------------------------------------------------------------------
-
 async function lotScene() {
   const s = await purchasingScene({ apps: ["items", "inventory", "lots"] });
   const { workspaceId } = s;
@@ -331,7 +327,7 @@ async function lotScene() {
   return { ...s, itemId, siteId, binId, inv };
 }
 
-describe("expired stock (P4-5)", () => {
+describe("expired stock", () => {
   it("is on hand, never available, and shown apart as expired", async () => {
     const s = await lotScene();
     const list = await s.ok(s.viewer, "GET", `${s.inv}/stock?view=in_stock`);
@@ -415,8 +411,6 @@ describe("expired stock (P4-5)", () => {
     expect(after.items[0]).toMatchObject({ available: "3", expired: "3" });
   });
 });
-
-// --- P4-7 --------------------------------------------------------------------
 
 async function issuing() {
   const base = await productionScene({ apps: ["inventory"] });
@@ -508,7 +502,7 @@ async function issuing() {
   };
 }
 
-describe("undoing one's own material issue (P4-7)", () => {
+describe("undoing one's own material issue", () => {
   it("lets the person who issued undo it within the hour, through a normal void", async () => {
     const s = await issuing();
     const documentId = await s.issue(s.member, "4");

@@ -610,7 +610,7 @@ describe("what its maker may read", () => {
 });
 
 describe("files", () => {
-  it("answers 503 with Retry-After while storage is down, 404 when the file is gone (P5-14)", async () => {
+  it("answers 503 with Retry-After while storage is down, 404 when the file is gone", async () => {
     const s = await scene();
     const gone = await s.file("customer", s.customerId, "gone.pdf");
     const kept = await s.file("customer", s.customerId, "kept.pdf");

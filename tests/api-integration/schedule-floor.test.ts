@@ -190,7 +190,7 @@ describe("the schedule on a wallboard", () => {
     expect(text).not.toContain(s.owner.name);
   });
 
-  it("shows idle work centers last, marked idle (P5-12)", async () => {
+  it("shows idle work centers last, marked idle", async () => {
     const s = await wall();
     await db
       .insert(workCenterTable)
