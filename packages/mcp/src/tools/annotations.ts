@@ -79,6 +79,10 @@ const READ_ONLY = new Set([
   "list_purchase_orders",
   "get_purchase_order",
   "list_purchase_receipts",
+  // Records of every app, by type.
+  "find_records",
+  "read_record",
+  "ask_planning",
   // Work instructions (Production app).
   "get_work_instruction",
   // Work orders (Production app).

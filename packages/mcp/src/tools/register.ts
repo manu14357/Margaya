@@ -12,6 +12,7 @@ import { mcpToolOutputSchema } from "./output.js";
 import { registerPeopleSkillTools } from "./people-skill-tools.js";
 import { registerPlanningTools } from "./planning-tools.js";
 import { registerPurchasingTools } from "./purchasing-tools.js";
+import { registerRecordTools } from "./record-tools.js";
 import { registerSalesOrderTools } from "./sales-order-tools.js";
 import { registerSalesQuoteTools } from "./sales-quote-tools.js";
 import { registerServiceJobTools } from "./service-job-tools.js";
@@ -1923,6 +1924,13 @@ export function registerTools(
     run,
   });
   registerWorkInstructionTools<CallToolResult>({
+    register: (name, config, callback) =>
+      toolServer.registerTool(name, config, (args) => callback(args as never)),
+    client,
+    run,
+  });
+
+  registerRecordTools<CallToolResult>({
     register: (name, config, callback) =>
       toolServer.registerTool(name, config, (args) => callback(args as never)),
     client,

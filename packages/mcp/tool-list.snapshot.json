@@ -1,9 +1,10 @@
 {
-	"version": "1.8.0",
-	"sha256": "caf10d31a62046e116a020839795aff08754cde73b5d78a483c2ac53f3bb901a",
+	"version": "1.9.0",
+	"sha256": "6bc54694b73bae948cf23f40c3d09789bcb24fc5c7b928feeea4fc093f9ca912",
 	"tools": {
 		"add_module_link": "530f7f39c3d4e056",
 		"add_whiteboard_sticky": "77f80a40064c74a6",
+		"ask_planning": "f8bd0a6e2f555c2d",
 		"attach_label_to_task": "d306705e46b52632",
 		"create_cycle": "570f6272ff2acec4",
 		"create_label": "d1a0d8c79e23bae0",
@@ -29,6 +30,7 @@
 		"delete_task_relation": "e101dd41143c9d31",
 		"detach_label_from_task": "7890b9ca3c9128be",
 		"draft_project_update": "01a8eb59cfb1b7c0",
+		"find_records": "4bcf8696dd781ceb",
 		"get_agent_run": "01ed25d4780a3ce8",
 		"get_asset": "ef3bdedf81c0a080",
 		"get_change_request": "406daaf1e2b4f219",
@@ -99,6 +101,7 @@
 		"list_workspaces": "c4edf411adbacebe",
 		"move_task": "915cd5998fe58b7c",
 		"query_tasks": "25155579fd5df806",
+		"read_record": "8588fdefefe1c424",
 		"record_inspection": "43e8193c37e43dec",
 		"remove_task_recurrence": "08bbd3889634bda3",
 		"replace_page_content": "694e9ae8415377b4",

@@ -16,6 +16,7 @@ import { mcpToolOutputSchema, structuredOf } from "./output";
 import { registerPeopleSkillTools } from "./people-skill-tools";
 import { registerPlanningTools } from "./planning-tools";
 import { registerPurchasingTools } from "./purchasing-tools";
+import { registerRecordTools } from "./record-tools";
 import { registerSalesOrderTools } from "./sales-order-tools";
 import { registerSalesQuoteTools } from "./sales-quote-tools";
 import { registerServiceJobTools } from "./service-job-tools";
@@ -2095,6 +2096,9 @@ export function registerMcpTools(
 
   // Work orders: the same file as the package's.
   registerWorkOrderTools({ register: registerTool, client, run });
+
+  // Records of every app by type: the same file as the package's.
+  registerRecordTools({ register: registerTool, client, run });
 
   // Last, so it searches every tool above: the same file as the package's.
   registerToolSearch({
