@@ -520,7 +520,10 @@ function CompareCards({ workspaceId, data, onPick, pending }: CompareProps) {
     <div className="flex flex-col gap-4">
       <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
         {data.quotes.map((quote) => (
-          <li key={quote.id} className="min-w-0 bg-card px-3 py-2.5">
+          <li
+            key={quote.id}
+            className="min-w-0 bg-card px-3 py-2.5 sm:last:odd:col-span-2"
+          >
             <QuoteHead
               workspaceId={workspaceId}
               quote={quote}
