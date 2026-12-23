@@ -1,6 +1,7 @@
 import { Pencil, Plus, Trash2, Wand2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiOffMessage } from "@/components/ai/ai-off-message";
 import {
   SettingsGroup,
   SettingsGroupMessage,
@@ -74,7 +75,7 @@ export function AiSkillsSettingsPage() {
       title={t("ai:skills.title")}
       description={t("ai:skills.subtitle")}
       actions={
-        canUse ? (
+        canUse && available ? (
           <Button size="sm" onClick={() => setEditing("new")}>
             <Plus aria-hidden />
             {t("ai:skills.new")}
@@ -86,11 +87,7 @@ export function AiSkillsSettingsPage() {
         {skills.isLoading ? (
           <Skeleton className="h-32 w-full" />
         ) : !canUse || !available ? (
-          <SettingsGroup>
-            <SettingsGroupMessage>
-              {t("ai:skills.noAccess")}
-            </SettingsGroupMessage>
-          </SettingsGroup>
+          <AiOffMessage />
         ) : skills.isError ? (
           <SettingsGroup>
             <div className="flex items-center gap-3 px-4 py-4 text-muted-foreground text-xs">

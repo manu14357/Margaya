@@ -44,7 +44,7 @@ export function AiTestButton({ label, run, disabled }: AiTestButtonProps) {
       : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-y-2">
       <Button
         type="button"
         variant="outline"
@@ -55,7 +55,11 @@ export function AiTestButton({ label, run, disabled }: AiTestButtonProps) {
       >
         {label}
       </Button>
-      <p aria-live="polite" className="flex items-center gap-1.5 text-xs">
+      {/* Always there for screen readers; takes no room while empty. */}
+      <p
+        aria-live="polite"
+        className="flex items-center gap-1.5 text-xs not-empty:ms-3"
+      >
         {message && (
           <>
             {ok ? (

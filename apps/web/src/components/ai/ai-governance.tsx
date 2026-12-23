@@ -304,7 +304,7 @@ function RoutesSection({ settings, onSave, pending }: SectionProps) {
                   void onSave({ dataRoutes: next });
                 }}
               >
-                <SelectTrigger id={id} className="w-full sm:w-64">
+                <SelectTrigger id={id} className="w-full sm:w-72">
                   <SelectValue>
                     {current === "follow" ? follow : t(AI_ROUTE_KEYS[current])}
                   </SelectValue>
