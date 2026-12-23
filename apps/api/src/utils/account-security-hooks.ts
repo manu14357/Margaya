@@ -17,6 +17,7 @@ import {
   REAUTH_REQUIRED,
   reauthRequiredBody,
 } from "../instance-admin/reauth";
+import { withoutOwnerDetails } from "../user/only-owner";
 import { publishSessionsEnded } from "../ws/credentials";
 import { instanceAdminApiKeysAllowed } from "./admin-api-keys";
 import { isMcpOAuthToken } from "./mcp-oauth-token";
@@ -332,8 +333,14 @@ export async function afterAccountSecurityRules(
       if (!label && audit.target?.id) {
         label = await emailOfUser(audit.target.id);
       }
+      const bannedId =
+        audit.action === "user.banned" ? audit.target?.id : undefined;
       await recordInstanceAudit({
         ...audit,
+        metadata: {
+          ...audit.metadata,
+          ...(bannedId ? await withoutOwnerDetails(bannedId) : null),
+        },
         target: audit.target ? { ...audit.target, label } : null,
         actor: { userId: actorId },
       });

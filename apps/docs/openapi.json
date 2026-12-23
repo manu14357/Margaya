@@ -125074,6 +125074,10 @@
                 "joinedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "onlyOwner": {
+                  "type": "boolean",
+                  "description": "They are the only owner and other people are members: banning them leaves the workspace without an owner who can sign in."
                 }
               },
               "required": [
@@ -125081,7 +125085,8 @@
                 "name",
                 "slug",
                 "role",
-                "joinedAt"
+                "joinedAt",
+                "onlyOwner"
               ]
             }
           },
@@ -151417,7 +151422,7 @@
         ],
         "operationId": "authAdminRemoveUser",
         "summary": "Delete a user",
-        "description": "Delete an account with its sessions and sign-in methods. Cannot be undone. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "description": "Delete an account with its sessions and sign-in methods. Cannot be undone. Refused with 409 for the last instance admin, and while the account is the only owner of a workspace: the message names the workspaces to transfer or delete first. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
         "responses": {
           "200": {
             "description": "Answered by the sign-in service; see /api/auth/reference for the body"
@@ -313280,7 +313285,7 @@
           "Instance admin"
         ],
         "summary": "Ban a user",
-        "description": "Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin. Instance admins only, with a signed-in session: API keys are refused. Needs a recent sign-in: a session opened in the last 10 minutes, or a password confirmed through POST /instance-admin/reauth; otherwise 403 with code REAUTH_REQUIRED.",
+        "description": "Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin. Workspaces whose only owner this is stay without an owner who can sign in until the ban ends; the user's details name them (onlyOwner), and so does the audit entry. Instance admins only, with a signed-in session: API keys are refused. Needs a recent sign-in: a session opened in the last 10 minutes, or a password confirmed through POST /instance-admin/reauth; otherwise 403 with code REAUTH_REQUIRED.",
         "parameters": [
           {
             "schema": {

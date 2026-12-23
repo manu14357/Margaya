@@ -242,7 +242,7 @@ The **Health** page checks the server's services and shows background jobs, rece
 
 The menu on each row can:
 
-- **Ban** an account, until you unban it or for 7 or 30 days, with an optional reason. The person is signed out everywhere at once and their API keys stop working.
+- **Ban** an account, until you unban it or for 7 or 30 days, with an optional reason. The person is signed out everywhere at once and their API keys stop working. If they are the only owner of a workspace with other people in it, the dialog names it: until the ban ends, no owner can sign in there, so pass on the ownership first if you can.
 - **Unban** it.
 - **Reset password**: email a reset link (needs [email](#email)), or set a new password now, which signs the person out everywhere.
 - **Reset two-factor**, shown for accounts with two-factor on: remove it for someone who lost their device and recovery codes, after you've checked it's really them. They're signed out everywhere and can then sign in with just their password. You can't reset your own this way.
@@ -254,6 +254,8 @@ Banning, setting a new password, resetting two-factor and signing out everywhere
 <Screenshot src="admin/users" alt="The Users page listing accounts with status, workspace count, last activity and join date, with the actions menu open on one row showing View details, Reset password, Sign out everywhere, Make instance admin and Ban" caption="The actions menu on each account. View details opens the same panel as selecting the name." />
 
 Each of these needs a recent sign-in ([Confirm it's you](#confirm-its-you)) and is recorded in the [audit trail](#audit-trail). You can't ban yourself, and the last instance admin can't be banned or removed.
+
+There is no button to delete someone else's account. The endpoint `/api/auth/admin/remove-user` does it, and refuses while the person is the only owner of a workspace; the answer names the workspaces to transfer or delete first.
 
 ## Admins
 
@@ -276,7 +278,7 @@ An instance admin's API keys can't do any of this and only reach the workspaces 
 
 ### Audit trail
 
-Below the admin list, **Audit trail** shows instance changes newest first: who did it, when, and what changed. It records settings saved (which settings, never their values), admins added and removed, password confirmations, account actions from **Users** and the admin endpoints, two-factor resets, SAML and SCIM connections and the people a SCIM connection adds, deactivates or removes, and recovery CLI runs. Entries are kept for a year by default (`INSTANCE_AUDIT_LOG_RETENTION_DAYS`).
+Below the admin list, **Audit trail** shows instance changes newest first: who did it, when, and what changed. It records settings saved (which settings, never their values), admins added and removed, password confirmations, account actions from **Users** and the admin endpoints, two-factor resets, SAML and SCIM connections and the people a SCIM connection adds, deactivates or removes (with the workspaces that a ban or deactivation left without an owner who can sign in), and recovery CLI runs. Entries are kept for a year by default (`INSTANCE_AUDIT_LOG_RETENTION_DAYS`).
 
 ### Locked out
 

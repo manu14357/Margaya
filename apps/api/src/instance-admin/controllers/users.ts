@@ -30,6 +30,10 @@ import {
 } from "../../publication/keyset";
 import { stopTimersOfAccount } from "../../time-entry/removed-member";
 import {
+  onlyOwnedWorkspaces,
+  withoutOwnerDetails,
+} from "../../user/only-owner";
+import {
   INSTANCE_ADMIN_LOCK_ID,
   isLastInstanceAdmin,
 } from "../../utils/instance-admins";
@@ -185,9 +189,17 @@ export async function getInstanceUser(userId: string) {
       ),
     )
     .limit(1);
+  const onlyOwner = new Set(
+    (await onlyOwnedWorkspaces(userId))
+      .filter(({ shared }) => shared)
+      .map(({ id }) => id),
+  );
   return {
     id: user.id,
-    workspaces,
+    workspaces: workspaces.map((workspace) => ({
+      ...workspace,
+      onlyOwner: onlyOwner.has(workspace.id),
+    })),
     activeSessions: Number(sessions?.value ?? 0),
     hasPassword: Boolean(credential),
   };
@@ -246,6 +258,7 @@ export async function banInstanceUser(
     metadata: {
       reason: input.reason?.trim() || null,
       expiresInDays: input.expiresInDays ?? null,
+      ...(await withoutOwnerDetails(userId)),
     },
     actor: { userId: callerId },
   });

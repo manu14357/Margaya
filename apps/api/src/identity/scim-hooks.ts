@@ -14,6 +14,7 @@ import {
   isFloorOperatorEmail,
 } from "../floor-operator/identity";
 import { recordInstanceAudit } from "../instance-admin/audit";
+import { withoutOwnerDetails } from "../user/only-owner";
 import { publishMembersChanged } from "../workspace/members-realtime";
 import {
   isWorkspacePendingDeletion,
@@ -528,7 +529,11 @@ async function followUp(ctx: ScimContext, method: string, returned: unknown) {
       await recordInstanceAudit({
         action: active ? "scim.user_reactivated" : "scim.user_deactivated",
         target,
-        metadata,
+        // Refusing would keep a leaver signed in; the entry says what it left.
+        metadata: {
+          ...metadata,
+          ...(active ? null : await withoutOwnerDetails(userId)),
+        },
         actor,
       });
     }

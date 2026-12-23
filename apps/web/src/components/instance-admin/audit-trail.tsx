@@ -14,9 +14,17 @@ import { useInstanceAuditLog } from "@/hooks/queries/instance-admin/use-instance
 import { INSTANCE_AUDIT_ACTION_KEYS } from "@/lib/instance-audit";
 import { InstanceLoadState, InstanceSection } from "./instance-page";
 
+/** The workspaces a ban left without an owner who can sign in. */
+function withoutOwner(metadata: Record<string, unknown> | null): string[] {
+  const names = metadata?.withoutOwner;
+  return Array.isArray(names)
+    ? names.filter((name): name is string => typeof name === "string")
+    : [];
+}
+
 /** The instance audit trail: who changed what on the instance, and when. */
 export function AuditTrail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const audit = useInstanceAuditLog();
   const entries = audit.data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -88,6 +96,15 @@ export function AuditTrail() {
                       <span className="text-muted-foreground">
                         {" · "}
                         {entry.targetLabel}
+                      </span>
+                    ) : null}
+                    {withoutOwner(entry.metadata).length > 0 ? (
+                      <span className="block text-muted-foreground text-xs">
+                        {t("accountSecurity:auditTrail.withoutOwner", {
+                          workspaces: new Intl.ListFormat(
+                            i18n.resolvedLanguage,
+                          ).format(withoutOwner(entry.metadata)),
+                        })}
                       </span>
                     ) : null}
                   </SettingsTableCell>

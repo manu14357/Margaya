@@ -45,12 +45,18 @@ export function planAccountDeletion(
   return plan;
 }
 
-export function formatBlockedWorkspacesMessage(names: string[]) {
+function quotedList(names: string[]) {
   const quoted = names.map((name) => `"${name}"`);
-  const list =
-    quoted.length === 1
-      ? quoted[0]
-      : `${quoted.slice(0, -1).join(", ")} and ${quoted[quoted.length - 1]}`;
+  return quoted.length === 1
+    ? quoted[0]
+    : `${quoted.slice(0, -1).join(", ")} and ${quoted[quoted.length - 1]}`;
+}
 
-  return `You are the only owner of ${list}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before deleting your account.`;
+export function formatBlockedWorkspacesMessage(names: string[]) {
+  return `You are the only owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before deleting your account.`;
+}
+
+/** The same refusal, said to the instance admin who removes the account. */
+export function formatBlockedRemovalMessage(names: string[]) {
+  return `This person is the only owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before removing the account.`;
 }

@@ -752,6 +752,50 @@ it("stops a running timer when it deactivates or removes someone", async () => {
   expect(await expectStopped(goneTimer)).toBe(gone.id);
 });
 
+it("deactivates the only owner, and the audit trail names the workspace", async () => {
+  const { token } = await connect();
+  const created = await provision(token, "pat@acme.example");
+  await db
+    .update(schema.workspaceUserTable)
+    .set({ role: "member" })
+    .where(eq(schema.workspaceUserTable.workspaceId, workspaceId));
+  await db
+    .update(schema.workspaceUserTable)
+    .set({ role: "owner" })
+    .where(
+      and(
+        eq(schema.workspaceUserTable.workspaceId, workspaceId),
+        eq(schema.workspaceUserTable.userId, created.id),
+      ),
+    );
+  const [workspace] = await db
+    .select({ name: schema.workspaceTable.name })
+    .from(schema.workspaceTable)
+    .where(eq(schema.workspaceTable.id, workspaceId));
+
+  const response = await scim(
+    "PATCH",
+    `/Users/${created.id}`,
+    token,
+    patch({ op: "replace", path: "active", value: false }),
+  );
+  expect(response.status, await response.clone().text()).toBeLessThan(300);
+  expect(await userRow("pat@acme.example")).toMatchObject({ banned: true });
+
+  const audit = await adminRequest(
+    app,
+    "GET",
+    "/audit-log?action=scim.user_deactivated",
+    admin.cookie,
+  );
+  const { items } = (await audit.json()) as {
+    items: { metadata: { withoutOwner?: string[] } }[];
+  };
+  expect(items.map(({ metadata }) => metadata.withoutOwner)).toEqual([
+    [workspace?.name],
+  ]);
+});
+
 // Their account is shared with another workspace, so its address and whether it
 // can sign in at all aren't this connection's to change.
 describe("someone who also belongs to another workspace", () => {

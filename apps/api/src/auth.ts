@@ -100,7 +100,9 @@ import { clearMemberProjectRoles } from "./project/people";
 import { sharedDeviceAuth } from "./shared-device/auth-plugin";
 import { purgeWorkspaceExports } from "./task-export/storage";
 import { stopTimersOfAccount } from "./time-entry/removed-member";
+import { formatBlockedRemovalMessage } from "./user/account-deletion";
 import deleteAccountData from "./user/controllers/delete-account-data";
+import { onlyOwnedWorkspaces } from "./user/only-owner";
 import {
   type AfterHookContext,
   afterAccountSecurityRules,
@@ -354,6 +356,25 @@ const ADMIN_DEMOTION_PATHS = new Set([
   "/admin/remove-user",
   "/admin/ban-user",
 ]);
+
+/**
+ * Refuses (409) removing an account that is the only owner of a workspace.
+ * Better Auth's endpoint skips deleteUser.beforeDelete, which has the same rule
+ * for one's own account; here a workspace of one is named too, not deleted.
+ */
+async function assertLeavesNoWorkspaceOwnerless(ctx: {
+  path: string;
+  body?: Record<string, unknown>;
+}) {
+  const targetId = ctx.body?.userId;
+  if (ctx.path !== "/admin/remove-user" || typeof targetId !== "string") return;
+  const owned = await onlyOwnedWorkspaces(targetId);
+  if (owned.length > 0) {
+    throw new APIError("CONFLICT", {
+      message: formatBlockedRemovalMessage(owned.map(({ name }) => name)),
+    });
+  }
+}
 
 /** Refuses (409) demoting, removing or banning the last instance admin. */
 async function assertKeepsAnInstanceAdmin(ctx: {
@@ -1229,6 +1250,7 @@ function createAuthInstance(
           // Auth's own refusal.
           if ((session?.user as { role?: string | null })?.role === "admin") {
             await assertKeepsAnInstanceAdmin(ctx);
+            await assertLeavesNoWorkspaceOwnerless(ctx);
           }
         }
 

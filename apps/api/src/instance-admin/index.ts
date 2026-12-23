@@ -387,7 +387,7 @@ const banUserRoute = createRoute({
   path: "/users/{userId}/ban",
   tags: TAGS,
   summary: "Ban a user",
-  description: `Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin.${ADMIN_NOTE}${REAUTH_NOTE}`,
+  description: `Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin. Workspaces whose only owner this is stay without an owner who can sign in until the ban ends; the user's details name them (onlyOwner), and so does the audit entry.${ADMIN_NOTE}${REAUTH_NOTE}`,
   middleware: [requireUserSession, requireInstanceAdmin, requireRecentAuth],
   request: { params: instanceUserParam, body: json(banInstanceUserBody) },
   responses: {

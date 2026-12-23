@@ -277,6 +277,10 @@ export const instanceUserDetailSchema = z
         slug: z.string(),
         role: z.string(),
         joinedAt: responseTimestamp,
+        onlyOwner: z.boolean().openapi({
+          description:
+            "They are the only owner and other people are members: banning them leaves the workspace without an owner who can sign in.",
+        }),
       }),
     ),
     activeSessions: z.number().int(),

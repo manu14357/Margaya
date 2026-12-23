@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatBlockedRemovalMessage,
   formatBlockedWorkspacesMessage,
   hasOwnerRole,
   planAccountDeletion,
@@ -112,6 +113,17 @@ describe("formatBlockedWorkspacesMessage", () => {
   it("joins several workspaces", () => {
     expect(formatBlockedWorkspacesMessage(["Acme", "Globex", "Initech"])).toBe(
       'You are the only owner of "Acme", "Globex" and "Initech". Transfer ownership or delete them before deleting your account.',
+    );
+  });
+});
+
+describe("formatBlockedRemovalMessage", () => {
+  it("tells the admin what to do with each workspace first", () => {
+    expect(formatBlockedRemovalMessage(["Acme"])).toBe(
+      'This person is the only owner of "Acme". Transfer ownership or delete it before removing the account.',
+    );
+    expect(formatBlockedRemovalMessage(["Acme", "Globex"])).toBe(
+      'This person is the only owner of "Acme" and "Globex". Transfer ownership or delete them before removing the account.',
     );
   });
 });
