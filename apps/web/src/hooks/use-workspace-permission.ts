@@ -498,6 +498,7 @@ export function useWorkspacePermission() {
     data: mine,
     isPending,
     isError,
+    refetch: refetchPermissions,
     isFetching,
   } = useQuery(permissionsQuery);
   const role = mine?.role;
@@ -794,5 +795,9 @@ export function useWorkspacePermission() {
       (Boolean(permissionsQuery.enabled) && isPending && !isError) ||
       rightsPending,
     isRefetchingPermissions: isFetching,
+    // The question itself failed: nothing is granted, but nothing is refused
+    // either, so a page says it didn't load instead of "no access".
+    permissionsFailed: isError && !mine,
+    retryPermissions: () => void refetchPermissions(),
   };
 }

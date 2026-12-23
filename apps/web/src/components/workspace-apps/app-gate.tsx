@@ -43,6 +43,7 @@ type AppGateProps = {
 export function AppGate({ workspaceId, appKey, children }: AppGateProps) {
   const { t } = useTranslation();
   const apps = useWorkspaceApps(workspaceId);
+  const { permissionsFailed, retryPermissions } = useWorkspacePermission();
 
   if (apps.isPending) {
     return (
@@ -59,18 +60,27 @@ export function AppGate({ workspaceId, appKey, children }: AppGateProps) {
       </WorkspaceLayout>
     );
   }
-  if (apps.isError) {
+  // Without an answer about rights a page would claim there are none.
+  const rightsFailed = !apps.isError && permissionsFailed;
+  if (apps.isError || rightsFailed) {
     return (
       <WorkspaceLayout title={t(APP_NAME_KEYS[appKey])}>
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t("apps:gate.errorTitle")}</EmptyTitle>
             <EmptyDescription>
-              {t("apps:gate.errorDescription")}
+              {rightsFailed
+                ? t("apps:gate.rightsErrorDescription")
+                : t("apps:gate.errorDescription")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" onClick={() => void apps.refetch()}>
+            <Button
+              variant="outline"
+              onClick={() =>
+                rightsFailed ? retryPermissions() : void apps.refetch()
+              }
+            >
               {t("apps:gate.retry")}
             </Button>
           </EmptyContent>
