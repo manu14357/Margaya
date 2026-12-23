@@ -1,6 +1,7 @@
 // The plant floor: work orders in every state, with the material they took,
 // the steps people ticked off, scrap with a reason and stops. Reports can be
-// up to a day old, so the floor shows yesterday and today.
+// up to a day old, so this is yesterday and today; history.mjs has the weeks
+// before.
 
 import { day, workday } from "../lib/dates.mjs";
 import { breakdown } from "./maintenance.mjs";

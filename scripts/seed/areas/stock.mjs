@@ -49,12 +49,28 @@ const PLACES = {
   d2: ["depot", "D-02", "Depot rack 2, spare parts", null, ["rack"]],
 };
 
-// item: [bin, quantity, lots?] (lots: [number, quantity, expires in days])
+// item: [bin, quantity, lots?] (lots: [number, quantity, expires in days]).
+// The lots of HISTORY_LOTS are used up by the past four weeks (history.mjs),
+// and so is the part of bearings, bolts, crates and labels its pumps take.
+export const HISTORY_LOTS = {
+  casting: "IV-3288",
+  motor: "BM-11790",
+  seal: "SW-0885",
+  oring: "SW-O-530",
+  steel: "MM-7702",
+  alu: "MM-7768",
+  paint: "LC-2274",
+  impeller: "IM-2377",
+  shaft: "SH-2371",
+  housing: "HS-2374",
+  sealkit: "SK-2379",
+};
 const OPENING = {
   casting: [
     "a3",
     null,
     [
+      ["IV-3288", 540, null],
       ["IV-3301", 40, null],
       ["IV-3340", 24, null],
     ],
@@ -63,6 +79,7 @@ const OPENING = {
     "a3",
     null,
     [
+      ["BM-11790", 48, null],
       ["BM-11870", 30, null],
       ["BM-12044", 12, null],
     ],
@@ -71,27 +88,50 @@ const OPENING = {
     "a2",
     null,
     [
+      ["SW-0885", 1200, 400],
       ["SW-0918", 60, 420],
       ["SW-0777", 8, -6],
     ],
   ],
-  oring: ["a2", null, [["SW-O-551", 900, 300]]],
-  bearing: ["a2", 180],
-  bolt: ["a1", 5200],
-  steel: ["bars", null, [["MM-7734", 120, null]]],
-  alu: ["bars", null, [["MM-7801", 520, null]]],
+  oring: [
+    "a2",
+    null,
+    [
+      ["SW-O-530", 3370, 280],
+      ["SW-O-551", 900, 300],
+    ],
+  ],
+  bearing: ["a2", 276],
+  bolt: ["a1", 5584],
+  steel: [
+    "bars",
+    null,
+    [
+      ["MM-7702", 308, null],
+      ["MM-7734", 120, null],
+    ],
+  ],
+  alu: [
+    "bars",
+    null,
+    [
+      ["MM-7768", 2520, null],
+      ["MM-7801", 520, null],
+    ],
+  ],
   paint: [
     "hazard",
     null,
     [
+      ["LC-2274", 81, 90],
       ["LC-2291", 18, 12],
       ["LC-2340", 25, 160],
     ],
   ],
   oil: ["hazard", 140],
   grease: ["hazard", 6],
-  crate: ["finished", 35],
-  label: ["a1", 400],
+  crate: ["finished", 83],
+  label: ["a1", 448],
   frame: ["a3", 5],
   cutter: ["a1", 14],
   wrench: ["a1", 3],
@@ -104,10 +144,38 @@ const OPENING = {
       ["KC-40023", 1],
     ],
   ],
-  impeller: ["lineSide", null, [["IM-2401", 14, null]]],
-  shaft: ["lineSide", null, [["SH-2388", 16, null]]],
-  housing: ["lineSide", null, [["HS-2390", 12, null]]],
-  sealkit: ["lineSide", null, [["SK-2395", 30, 380]]],
+  impeller: [
+    "lineSide",
+    null,
+    [
+      ["IM-2377", 48, null],
+      ["IM-2401", 14, null],
+    ],
+  ],
+  shaft: [
+    "lineSide",
+    null,
+    [
+      ["SH-2371", 48, null],
+      ["SH-2388", 16, null],
+    ],
+  ],
+  housing: [
+    "lineSide",
+    null,
+    [
+      ["HS-2374", 48, null],
+      ["HS-2390", 12, null],
+    ],
+  ],
+  sealkit: [
+    "lineSide",
+    null,
+    [
+      ["SK-2379", 48, 350],
+      ["SK-2395", 30, 380],
+    ],
+  ],
 };
 
 const DEPOT = {

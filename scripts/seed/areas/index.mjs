@@ -3,6 +3,7 @@ import * as costing from "./costing.mjs";
 import * as documents from "./documents.mjs";
 import * as engineering from "./engineering.mjs";
 import * as finish from "./finish.mjs";
+import * as history from "./history.mjs";
 import * as items from "./items.mjs";
 import * as maintenance from "./maintenance.mjs";
 import * as partners from "./partners.mjs";
@@ -32,7 +33,13 @@ export const AREAS = [
   { key: "stock", needs: ["partners"], ...stock },
   { key: "purchasing", needs: ["stock"], ...purchasing },
   { key: "maintenance", needs: ["stock"], ...maintenance },
-  { key: "people", needs: ["partners"], ...people },
+  // Before the people area, which hands in and approves the weeks.
+  {
+    key: "history",
+    needs: ["projects", "partners", "stock", "maintenance"],
+    ...history,
+  },
+  { key: "people", needs: ["partners", "history"], ...people },
   { key: "costing", needs: ["website", "projects", "partners"], ...costing },
   { key: "sales", needs: ["partners"], ...sales },
   {

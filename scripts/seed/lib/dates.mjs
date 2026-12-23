@@ -3,7 +3,7 @@
 const DAY_MS = 86_400_000;
 
 /** Midday of the day `offset` days from today, in this computer's time. */
-function base(offset) {
+export function base(offset) {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
 }
