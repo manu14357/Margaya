@@ -40,6 +40,7 @@ export default function ApprovalRequestForm({
   projectId,
   onDone,
   initial,
+  selfWhenAlone = false,
 }: {
   taskId: string;
   projectId: string;
@@ -50,6 +51,8 @@ export default function ApprovalRequestForm({
     requiredCount: number;
     ordered: boolean;
   };
+  /** Offer yourself when nobody else can approve (a change request). */
+  selfWhenAlone?: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -69,13 +72,13 @@ export default function ApprovalRequestForm({
   const [reason, setReason] = useState("");
   const [search, setSearch] = useState("");
 
-  const people = useMemo(
-    () =>
-      audience.filter(
-        (person) => person.id !== user?.id && !agentIds.has(person.id),
-      ),
-    [audience, user?.id, agentIds],
-  );
+  const [people, alone] = useMemo(() => {
+    const able = audience.filter((person) => !agentIds.has(person.id));
+    const others = able.filter((person) => person.id !== user?.id);
+    return others.length === 0 && selfWhenAlone
+      ? [able, able.length > 0]
+      : [others, false];
+  }, [audience, user?.id, agentIds, selfWhenAlone]);
   // Someone asked last time may no longer be able to approve here.
   const approverIds = useMemo(() => {
     const able = new Set(people.map((person) => person.id));
@@ -128,7 +131,11 @@ export default function ApprovalRequestForm({
           {t("approvals:request.approvers")}
         </legend>
         <p className="text-muted-foreground text-xs">
-          {t("approvals:request.approversEditorsHint", { max: MAX_APPROVERS })}
+          {alone
+            ? t("approvals:self.askHint")
+            : t("approvals:request.approversEditorsHint", {
+                max: MAX_APPROVERS,
+              })}
         </p>
         {people.length > 8 && (
           <div className="relative">

@@ -93,6 +93,9 @@ function useDescribe(
             .map(({ code, values }) => describeWarning?.(code, values) ?? code)
             .join(" "),
         });
+      // Four eyes with two eyes (approval-policy/self-approval.ts).
+      case "self_approved":
+        return t("records:history.actions.selfApproved");
       case "deleted":
         return t("records:history.actions.deleted");
       // Files work the same way on every record that has them. The API

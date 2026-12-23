@@ -80,7 +80,7 @@ export function ExpensesTab({
   const [scope, setScope] = useState<"everyone" | "mine">("everyone");
   const [deciding, setDeciding] = useState<{
     expense: Expense;
-    decision: "reject" | "void";
+    decision: "approve" | "reject" | "void";
   } | null>(null);
   const [receiptOf, setReceiptOf] = useState<Expense | null>(null);
   const query = useMemo(
@@ -231,8 +231,10 @@ export function ExpensesTab({
             .filter(Boolean)
             .join(" · ");
           // Four eyes: claimants withdraw their own claim instead, and the
-          // API refuses to let them void it.
-          const canDecide = !mine && canApproveExpenses();
+          // API refuses to let them approve or void it, unless nobody else may.
+          const canDecide =
+            canApproveExpenses() &&
+            (!mine || list.data.selfApproval === "only_you");
           // The claimant adds it while the claim waits; others open it.
           const receiptEditable = waiting && mine && canCreateExpenses();
           const actions = [
@@ -259,12 +261,16 @@ export function ExpensesTab({
                 key="approve"
                 size="xs"
                 disabled={decide.isPending}
-                onClick={() => run(expense, "approve")}
+                onClick={() =>
+                  mine
+                    ? setDeciding({ expense, decision: "approve" })
+                    : run(expense, "approve")
+                }
               >
                 {t("costing:expenses.approve")}
               </Button>
             ),
-            waiting && canDecide && (
+            waiting && canDecide && !mine && (
               <Button
                 key="reject"
                 size="xs"

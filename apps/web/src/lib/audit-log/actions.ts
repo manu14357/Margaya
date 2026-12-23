@@ -246,6 +246,7 @@ export const AUDIT_ACTION_KEYS = {
   "approval_policy.created": "approvalPolicies:audit.created",
   "approval_policy.updated": "approvalPolicies:audit.updated",
   "approval_policy.deleted": "approvalPolicies:audit.deleted",
+  "approval_policy.self_approved": "approvalPolicies:audit.selfApproved",
   // wave2-J: engineering change requests.
   "change_request.created": "changeRequests:audit.created",
   "change_request.stage_changed": "changeRequests:audit.stageChanged",
