@@ -84,6 +84,7 @@ describe("TwoFactorSection", () => {
       expect.objectContaining({ password: "a long passphrase" }),
     );
     expect(screen.getByText("ABCD EFGH")).toBeTruthy();
+    expect(screen.getByRole("img", { name: `${KEY}.qrLabel` })).toBeTruthy();
     fireEvent.change(code, { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: `${KEY}.verify` }));
 

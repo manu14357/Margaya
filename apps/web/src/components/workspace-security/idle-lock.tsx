@@ -50,7 +50,8 @@ const CHECK_EVERY_MS = 10_000;
 // Screens nobody sits at: a wallboard shows its own link's board, and shared
 // devices have a lock screen of their own.
 const OWN_SCREENS = /^\/(wallboard|shared-device)(\/|$)/;
-const WORKSPACE_PATH = /^\/dashboard\/workspace\/([^/]+)/;
+// "create" is the new-workspace form, not a workspace.
+const WORKSPACE_PATH = /^\/dashboard\/workspace\/(?!create(?:\/|$))([^/]+)/;
 
 export function IdleLock() {
   const pathname = useLocation({ select: (location) => location.pathname });

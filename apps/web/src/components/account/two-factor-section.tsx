@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PasswordInput } from "@/components/auth/password-input";
+import { QrCodeImage } from "@/components/qr/qr-code-image";
 import {
   SettingsGroup,
   SettingsRow,
@@ -240,6 +241,11 @@ export function TwoFactorSection({
             description={t("accountSecurity:platform.twoFactor.setupHint")}
           >
             <div className="space-y-3">
+              <QrCodeImage
+                value={step.totpURI}
+                className="size-44 rounded-md border border-border"
+                label={t("accountSecurity:platform.twoFactor.qrLabel")}
+              />
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">
                   {t("accountSecurity:platform.twoFactor.setupKey")}
