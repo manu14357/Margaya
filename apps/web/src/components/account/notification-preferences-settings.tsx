@@ -1,4 +1,4 @@
-import { CheckCircle, Trash2 } from "lucide-react";
+import { CheckCircle, Trash2, TriangleAlert } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { EmailDigestSettings } from "@/components/account/email-digest-settings";
@@ -8,6 +8,7 @@ import {
   SettingsSaveFooter,
   SettingsSection,
 } from "@/components/settings-layout";
+import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -521,6 +522,43 @@ function WorkspaceRuleCard({
   );
 }
 
+/**
+ * A channel that is on sends nothing until a workspace may use it. Says so
+ * where the channel was just turned on, instead of leaving it to the rules at
+ * the end of the page.
+ */
+function NoWorkspaceNotice({ onAllow }: { onAllow: () => Promise<unknown> }) {
+  const { t } = useTranslation();
+  const [pending, setPending] = React.useState(false);
+  return (
+    <Alert variant="warning">
+      <TriangleAlert />
+      <AlertDescription>
+        {t("settings:notificationsPage.noWorkspaceSends")}
+      </AlertDescription>
+      <AlertAction>
+        <Button
+          size="sm"
+          variant="outline"
+          loading={pending}
+          onClick={async () => {
+            setPending(true);
+            try {
+              await onAllow();
+            } catch {
+              // The mutation already said so in a toast.
+            } finally {
+              setPending(false);
+            }
+          }}
+        >
+          {t("settings:notificationsPage.allowWorkspaces")}
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+}
+
 export function NotificationPreferencesSettings({
   sounds,
 }: {
@@ -636,6 +674,43 @@ export function NotificationPreferencesSettings({
       ),
     [preferences?.workspaces],
   );
+
+  const channels = {
+    emailEnabled: Boolean(preferences?.emailEnabled),
+    ntfyEnabled: Boolean(
+      preferences?.ntfyEnabled && preferences.ntfyConfigured,
+    ),
+    gotifyEnabled: Boolean(
+      preferences?.gotifyEnabled && preferences.gotifyConfigured,
+    ),
+    webhookEnabled: Boolean(
+      preferences?.webhookEnabled && preferences.webhookConfigured,
+    ),
+  };
+  const anyChannel = Object.values(channels).some(Boolean);
+  const anyWorkspaceSends = (preferences?.workspaces ?? []).some(
+    (rule) =>
+      rule.isActive &&
+      ((channels.emailEnabled && rule.emailEnabled) ||
+        (channels.ntfyEnabled && rule.ntfyEnabled) ||
+        (channels.gotifyEnabled && rule.gotifyEnabled) ||
+        (channels.webhookEnabled && rule.webhookEnabled)),
+  );
+  const allowWorkspaces = async () => {
+    for (const { id } of workspaces) {
+      const rule = workspaceRuleMap.get(id);
+      await upsertWorkspaceRule({
+        workspaceId: id,
+        json: {
+          pushEnabled: rule?.pushEnabled ?? true,
+          projectMode: rule?.projectMode ?? "all",
+          selectedProjectIds: rule?.selectedProjectIds ?? [],
+          ...channels,
+          isActive: true,
+        },
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -812,6 +887,9 @@ export function NotificationPreferencesSettings({
         title={t("settings:notificationsPage.channelsTitle")}
         description={t("settings:notificationsPage.channelsDescription")}
       >
+        {anyChannel && !anyWorkspaceSends && workspaces.length > 0 && (
+          <NoWorkspaceNotice onAllow={allowWorkspaces} />
+        )}
         <PushNotificationCard />
 
         <ChannelCard

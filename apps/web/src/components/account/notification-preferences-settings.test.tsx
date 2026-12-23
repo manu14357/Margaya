@@ -101,6 +101,46 @@ describe("NotificationPreferencesSettings", () => {
     preferences.workspaces = [];
   });
 
+  it("says when a channel is on but no workspace may use it, and allows them", async () => {
+    m.workspaces = [{ id: "ws-1", name: "Acme" }];
+    preferences.emailEnabled = true;
+    try {
+      const { rerender } = render(<NotificationPreferencesSettings />);
+      expect(
+        screen.getByText("settings:notificationsPage.noWorkspaceSends"),
+      ).toBeTruthy();
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "settings:notificationsPage.allowWorkspaces",
+        }),
+      );
+      await waitFor(() =>
+        expect(m.upsertRule).toHaveBeenCalledWith({
+          workspaceId: "ws-1",
+          json: {
+            isActive: true,
+            emailEnabled: true,
+            ntfyEnabled: false,
+            gotifyEnabled: false,
+            webhookEnabled: false,
+            pushEnabled: true,
+            projectMode: "all",
+            selectedProjectIds: [],
+          },
+        }),
+      );
+      preferences.workspaces = [
+        { workspaceId: "ws-1", isActive: true, emailEnabled: true },
+      ];
+      rerender(<NotificationPreferencesSettings key="saved" />);
+      expect(
+        screen.queryByText("settings:notificationsPage.noWorkspaceSends"),
+      ).toBeNull();
+    } finally {
+      preferences.emailEnabled = false;
+    }
+  });
+
   it("shows a workspace rule's push as off while no device has push, and keeps the saved choice", async () => {
     m.workspaces = [{ id: "ws-1", name: "Acme" }];
     m.pushStatus = { subscriptions: [] };
