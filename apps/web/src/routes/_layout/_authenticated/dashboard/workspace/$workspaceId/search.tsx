@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,7 @@ export const Route = createFileRoute(
 function SearchComponent() {
   const { t } = useTranslation();
   const { workspaceId } = Route.useParams();
-  const navigate = useNavigate();
+  const navigate = Route.useNavigate();
   const { q } = Route.useSearch();
   const debouncedQuery = q?.trim() ?? "";
   const [searchInput, setSearchInput] = useState(q ?? "");
@@ -52,7 +52,6 @@ function SearchComponent() {
 
       debounceRef.current = setTimeout(() => {
         void navigate({
-          to: ".",
           search: { q: value.trim() || undefined },
           replace: true,
         });
