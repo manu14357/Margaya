@@ -68,8 +68,11 @@ export function AgentIntakeTriggerDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <form onSubmit={(event) => void submit(event)}>
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-lg">
+        <form
+          className="flex min-h-0 flex-col"
+          onSubmit={(event) => void submit(event)}
+        >
           <DialogHeader className="border-border border-b px-6 py-5">
             <DialogTitle>
               {t("ai:agents.intakeTrigger.title", { name: agent.name })}
@@ -78,7 +81,7 @@ export function AgentIntakeTriggerDialog({
               {t("ai:agents.intakeTrigger.hint")}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4 px-6 py-5">
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <Label htmlFor={`${ids}-enabled`}>

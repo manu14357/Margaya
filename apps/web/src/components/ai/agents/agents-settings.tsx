@@ -437,15 +437,18 @@ export function AgentDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <form onSubmit={(event) => void submit(event)}>
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-lg">
+        <form
+          className="flex min-h-0 flex-col"
+          onSubmit={(event) => void submit(event)}
+        >
           <DialogHeader className="border-border border-b px-6 py-5">
             <DialogTitle>
               {t(agent ? "ai:agents.edit" : "ai:agents.create")}
             </DialogTitle>
             <DialogDescription>{t("ai:agents.dialogHint")}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4 px-6 py-5">
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
             {!agent && (templates.data ?? []).length > 0 && (
               <AgentTemplatePicker
                 templates={templates.data ?? []}

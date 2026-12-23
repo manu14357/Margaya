@@ -213,7 +213,7 @@ export function CreateApiKeyDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg p-0 gap-0 max-h-[90dvh]">
         <DialogHeader className="px-6 py-5 border-b border-border">
           <DialogTitle>{t("settings:apiKey.createDialog.title")}</DialogTitle>
           <DialogDescription>
@@ -222,8 +222,11 @@ export function CreateApiKeyDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0">
-            <div className="space-y-5 px-6 py-5">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex min-h-0 flex-col"
+          >
+            <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain px-6 py-5">
               <FormField
                 control={form.control}
                 name="name"

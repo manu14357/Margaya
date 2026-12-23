@@ -123,7 +123,7 @@ export function AgentSchedulesDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-xl">
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-xl">
         <DialogHeader className="border-border border-b px-6 py-5">
           <DialogTitle>
             {t("ai:agents.schedules.title", { name: agent.name })}
@@ -155,7 +155,7 @@ export function AgentSchedulesDialog({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 px-6 py-5">
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
             {schedules.isLoading ? (
               <Skeleton className="h-20 w-full" />
             ) : (schedules.data ?? []).length === 0 ? (
@@ -371,8 +371,11 @@ export function ScheduleEditor({
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
-      <div className="flex flex-col gap-4 px-6 py-5">
+    <form
+      className="flex min-h-0 flex-col"
+      onSubmit={(event) => void submit(event)}
+    >
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-preset`}>
