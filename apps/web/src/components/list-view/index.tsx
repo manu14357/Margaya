@@ -31,6 +31,7 @@ import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import { useUpdateTaskPosition } from "@/hooks/mutations/task/use-update-task-position";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useRenderWindow } from "@/hooks/use-render-window";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -243,6 +244,15 @@ function ListView({
   disableDragDrop = false,
   capture = false,
 }: ListViewProps) {
+  const dndAccessibility = useDndAccessibility({
+    nameOf: (id) => {
+      for (const column of project?.columns ?? []) {
+        if (column.id === id) return column.name;
+        const task = column.tasks.find((entry) => entry.id === id);
+        if (task) return task.title;
+      }
+    },
+  });
   const { t } = useTranslation();
   const setProject = useProjectStore((state) => state.setProject);
   const setAvailableTasks = useBulkSelectionStore(
@@ -494,6 +504,7 @@ function ListView({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}

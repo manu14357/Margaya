@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import useUpdateHomePreferences from "@/hooks/mutations/home/use-update-home-preferences";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useWorkspaceKind } from "@/hooks/use-workspace-kind";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -118,6 +119,7 @@ export default function ManageWidgetsDialog({
   open,
   onOpenChange,
 }: ManageWidgetsDialogProps) {
+  const dndAccessibility = useDndAccessibility();
   const { t } = useTranslation();
   const updatePreferences = useUpdateHomePreferences();
   const { canReadAnalytics, isCheckingPermissions } = useWorkspacePermission();
@@ -165,6 +167,7 @@ export default function ManageWidgetsDialog({
         </DialogHeader>
         <div className="px-6 pb-2">
           <DndContext
+            accessibility={dndAccessibility}
             sensors={sensors}
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis, restrictToParentElement]}

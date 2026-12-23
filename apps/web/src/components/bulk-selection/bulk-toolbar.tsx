@@ -579,11 +579,13 @@ function BulkToolbar({ projectId }: BulkToolbarProps = {}) {
               }}
               renderSlot={(node) => (
                 <>
+                  {/* A slot may show nothing (no estimates set up): then its
+                      line would double the next one. */}
                   <ToolbarSeparator
                     orientation="vertical"
-                    className="my-1 h-5"
+                    className="my-1 h-5 has-[+:empty]:hidden"
                   />
-                  <ToolbarGroup>{node}</ToolbarGroup>
+                  <ToolbarGroup className="empty:hidden">{node}</ToolbarGroup>
                 </>
               )}
             />

@@ -83,6 +83,7 @@ import { Input } from "@/components/ui/input";
 import { useUpdateTaskDates } from "@/hooks/mutations/task/use-update-task-dates";
 import useCreateTaskRelation from "@/hooks/mutations/task-relation/use-create-task-relation";
 import { useGetProjectDependencies } from "@/hooks/queries/task-relation/use-get-project-dependencies";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -159,6 +160,7 @@ export default function ProjectGantt({
   filterBar,
   onOpenTask,
 }: ProjectGanttProps) {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const [searchQuery, setSearchQuery] = useState("");
@@ -760,6 +762,7 @@ export default function ProjectGantt({
         </div>
       ) : (
         <DndContext
+          accessibility={dndAccessibility}
           sensors={sensors}
           collisionDetection={pointerWithin}
           onDragStart={handleUndatedDragStart}

@@ -57,6 +57,7 @@ import icons from "@/constants/project-icons";
 import { shortcuts } from "@/constants/shortcuts";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getDueDateStatus } from "@/lib/due-date-status";
@@ -126,6 +127,7 @@ function SortableProjectRow({
 }
 
 function RouteComponent() {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const { workspaceId } = Route.useParams();
@@ -376,6 +378,7 @@ function RouteComponent() {
         headerActions={headerActions}
       >
         <DndContext
+          accessibility={dndAccessibility}
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[restrictToVerticalAxis, restrictToParentElement]}

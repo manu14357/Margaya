@@ -28,6 +28,7 @@ import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useArchiveTask } from "@/hooks/mutations/task/use-archive-task";
 import { useUpdateTaskPosition } from "@/hooks/mutations/task/use-update-task-position";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
@@ -188,6 +189,7 @@ function BacklogListView({
   project,
   disableDragDrop = false,
 }: BacklogListViewProps) {
+  const dndAccessibility = useDndAccessibility();
   const { t } = useTranslation();
   const { mutate: updateTaskPosition } = useUpdateTaskPosition();
   const { mutateAsync: setArchived } = useArchiveTask();
@@ -414,6 +416,7 @@ function BacklogListView({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}

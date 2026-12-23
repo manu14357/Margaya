@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useMoveTaskToGroup } from "@/hooks/mutations/task-query/use-move-task-to-group";
 import type { TaskQueryHandle } from "@/hooks/queries/task-query/use-task-query";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { cn } from "@/lib/cn";
 import {
   isDraggableGrouping,
@@ -107,6 +108,7 @@ export default function GroupedBoard({
   canInProject,
   quickAdd = null,
 }: GroupedBoardProps) {
+  const dndAccessibility = useDndAccessibility();
   const { t } = useTranslation();
   const present = useGroupPresentation();
   const move = useMoveTaskToGroup();
@@ -286,6 +288,7 @@ export default function GroupedBoard({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={(event: DragStartEvent) => {
