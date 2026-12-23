@@ -49,7 +49,8 @@ type RollupNode = {
   revision: string;
   name: string;
   extendedQuantity: number;
-  source: "rolled" | "assumed" | "missing" | "cycle";
+  source: "rolled" | "assumed" | "item_cost" | "missing" | "cycle";
+  unitCostMinor: number | null;
   extendedCostMinor: number | null;
 };
 type Missing = { itemId: string; number: string };
@@ -236,13 +237,19 @@ export function ItemCostRollupPanel({
                 {node.source !== "rolled" && (
                   <Badge
                     size="sm"
-                    variant={node.source === "assumed" ? "outline" : "warning"}
+                    variant={
+                      node.source === "assumed" || node.source === "item_cost"
+                        ? "outline"
+                        : "warning"
+                    }
                   >
                     {node.source === "assumed"
                       ? t("itemMethods:rollup.sourceAssumed")
-                      : node.source === "cycle"
-                        ? t("itemMethods:rollup.sourceCycle")
-                        : t("itemMethods:rollup.sourceMissing")}
+                      : node.source === "item_cost"
+                        ? t("itemCost:title")
+                        : node.source === "cycle"
+                          ? t("itemMethods:rollup.sourceCycle")
+                          : t("itemMethods:rollup.sourceMissing")}
                   </Badge>
                 )}
                 <span className="shrink-0 tabular-nums">
@@ -305,11 +312,18 @@ function RunRollupDialog({
   const [error, setError] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   const detail = readRollupDetail(previous?.detail ?? null);
-  // Bought and stocked components the last run assumed or found missing.
+  // Bought and stocked components: what was typed for the last run, what the
+  // item costs (shown in the empty field; typing replaces it) or nothing yet.
   const rows = new Map<string, string>();
+  const itemCosts = new Map<string, string>();
   for (const node of detail.nodes) {
-    if (node.source === "assumed" || node.source === "missing") {
-      rows.set(node.itemId, node.number);
+    if (node.source === "rolled" || node.source === "cycle") continue;
+    rows.set(node.itemId, node.number);
+    if (node.source === "item_cost" && node.unitCostMinor !== null) {
+      itemCosts.set(
+        node.itemId,
+        moneyInputValue(Math.round(node.unitCostMinor), currency),
+      );
     }
   }
   for (const entry of detail.missingCosts) rows.set(entry.itemId, entry.number);
@@ -411,6 +425,7 @@ function RunRollupDialog({
                     <Input
                       id={`${id}-${itemId}`}
                       inputMode="decimal"
+                      placeholder={itemCosts.get(itemId)}
                       value={costs[itemId] ?? ""}
                       onChange={(event) =>
                         setCosts((current) => ({

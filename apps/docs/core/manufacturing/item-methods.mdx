@@ -116,7 +116,7 @@ Both are on the item's **Structure** tab.
 
 The **cost roll-up**, shown to people who can read costs, adds up what one unit costs to make:
 
-- **Material**: sub-assemblies are rolled up through their own methods; bought and stocked components use the unit cost you enter for the run. Components with no cost are listed as missing.
+- **Material**: sub-assemblies are rolled up through their own methods; bought and stocked components use the [item's cost](/core/manufacturing/costing). Type another unit cost to try it out for this run. Components with neither are listed as missing.
 - **Labour** and **Overhead**: each operation's setup time shared across the **lot size**, plus its run time, at the [Costing](/core/manufacturing/costing) rates in force today: the work center's rate, else the average of the work centers that run its process, else the workspace default. Labour, machine and overhead rates are each looked up this way, so a work center with only a machine rate still gets the default labour rate. Overhead is charged once.
 - **Machine**: run time at the machine rate.
 

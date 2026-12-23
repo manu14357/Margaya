@@ -5,6 +5,7 @@ import {
   changeRequestTable,
   costRateTable,
   inspectionChecklistTable,
+  itemCostTable,
   itemMethodLineTable,
   itemMethodTable,
   itemSettingsTable,
@@ -1421,6 +1422,33 @@ describe("cost roll-up", () => {
       s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {}),
     );
     expect(again.materialMinor).toBeCloseTo(100);
+
+    // Without an assumption the item's own cost counts; a typed one wins.
+    await db.insert(itemCostTable).values({
+      itemId: bolt.id,
+      workspaceId: s.workspace.id,
+      unitCost: "0.4",
+      currency: again.currency,
+      source: "manual",
+    });
+    const known = await s.ok(
+      s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {
+        assumedCosts: [],
+      }),
+    );
+    expect(known.materialMinor).toBeCloseTo(160);
+    expect(known.detail.missingCosts).toEqual([]);
+    expect(
+      known.detail.nodes.find(
+        (node: { itemId: string }) => node.itemId === bolt.id,
+      ),
+    ).toMatchObject({ source: "item_cost", unitCostMinor: 40 });
+    const typed = await s.ok(
+      s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {
+        assumedCosts: [{ itemId: bolt.id, unitCostMinor: 25 }],
+      }),
+    );
+    expect(typed.materialMinor).toBeCloseTo(100);
   });
 });
 

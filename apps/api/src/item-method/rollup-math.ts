@@ -77,7 +77,7 @@ export type RollupNode = {
   scrapPercent: number;
   /** Per one root unit, with scrap compounded. */
   extendedQuantity: number;
-  source: "rolled" | "assumed" | "missing" | "cycle";
+  source: "rolled" | "assumed" | "item_cost" | "missing" | "cycle";
   unitCostMinor: number | null;
   extendedCostMinor: number | null;
 };
@@ -146,6 +146,8 @@ export function computeRollup(input: {
   items: ReadonlyMap<string, RollupItem>;
   ratesFor: (operation: RollupOperation) => RollupRates;
   assumedCosts: ReadonlyMap<string, number>;
+  /** What the items cost today, for components without an assumption. */
+  itemCosts?: ReadonlyMap<string, number>;
   maxNodes?: number;
   maxDepth?: number;
 }): RollupResult {
@@ -235,6 +237,10 @@ export function computeRollup(input: {
         const cost = input.assumedCosts.get(line.componentItemId) ?? 0;
         unit = { ...ZERO, material: cost };
         node.source = "assumed";
+      } else if (input.itemCosts?.has(line.componentItemId)) {
+        const cost = input.itemCosts.get(line.componentItemId) ?? 0;
+        unit = { ...ZERO, material: cost };
+        node.source = "item_cost";
       } else {
         missingCosts.set(line.componentItemId, node.number);
       }
