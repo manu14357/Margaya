@@ -17,7 +17,9 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleSearch } from "@/lib/module-search";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { ClockCard } from "./clock-card";
+import { ClockOff } from "./clock-off";
 import { clockText, FIGURES, Figure, useHours } from "./hours-ui";
+import { StillWorking } from "./still-working";
 
 type ClockPageProps = { workspaceId: string; search: ModuleSearch };
 
@@ -51,17 +53,12 @@ function ClockFrame({ workspaceId }: { workspaceId: string }) {
   } else if (!query.data) {
     body = <RecordSkeleton />;
   } else if (!query.data.enabled) {
-    body = (
-      <EmptyState
-        icon={<Clock aria-hidden />}
-        title={t("people:clock.off.title")}
-        description={t("people:clock.off.description")}
-      />
-    );
+    body = <ClockOff workspaceId={workspaceId} />;
   } else {
     body = (
       <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-4 pb-10 sm:py-6">
         <ClockCard workspaceId={workspaceId} clock={query.data} />
+        {!query.data.open && <StillWorking workspaceId={workspaceId} />}
         <MyHours clock={query.data} />
         {!onDevice && (
           <div className="flex flex-wrap justify-center gap-2">

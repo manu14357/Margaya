@@ -54,6 +54,7 @@ function FloorRequest({
   const id = (name: string) => `${base}-${name}`;
   const {
     canCreateMaintenance,
+    canDeleteMaintenance,
     canReadWorkCenters,
     canReadAssets,
     isCheckingPermissions,
@@ -131,6 +132,23 @@ function FloorRequest({
       <EmptyState
         title={t("maintenance:request.offTitle")}
         description={t("maintenance:request.offDescription")}
+        action={
+          // The same people the settings tab is for.
+          canDeleteMaintenance() ? (
+            <Button
+              variant="outline"
+              render={
+                <Link
+                  to="/dashboard/workspace/$workspaceId/maintenance"
+                  params={{ workspaceId }}
+                  search={{ tab: "settings" }}
+                />
+              }
+            >
+              {t("maintenance:request.offAction")}
+            </Button>
+          ) : undefined
+        }
       />
     );
   } else if (sent) {
