@@ -4,6 +4,7 @@ import db from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
   auditLogTable,
+  exchangeRateTable,
   inventoryBalanceTable,
   inventoryDocumentLineTable,
   inventoryLocationTable,
@@ -571,6 +572,40 @@ describe("receiving", () => {
     expect(await unitCost()).toBe(0.75);
     await s.takeBack(receipt.json.documentId);
     expect(await unitCost()).toBe(0.5);
+  });
+
+  it("takes a price in another currency at the day's exchange rate, and out again", async () => {
+    const s = await scene();
+    const unitCost = async () => {
+      const [cost] = await db.select().from(itemCostTable);
+      return cost ? [Number(cost.unitCost), cost.currency] : null;
+    };
+    const buy = async (extra: Json = {}) => {
+      const id = await s.released(
+        [{ itemId: s.itemId, quantity: "10", unitPrice: "6" }],
+        { currency: "EUR" },
+      );
+      const receipt = await s.receive(id, "10", extra);
+      expect(receipt.status, receipt.text).toBe(200);
+      return receipt.json.documentId as string;
+    };
+    // No rate yet: the cost is not known, and nothing is made up.
+    await buy();
+    expect(await unitCost()).toBeNull();
+    await db.insert(exchangeRateTable).values([
+      {
+        workspaceId: s.workspaceId,
+        currency: "EUR",
+        rate: "1.2",
+        validFrom: "2020-01-01",
+        createdBy: s.owner.id,
+      },
+    ]);
+    // 6.00 EUR a box of 12 is 0.50 EUR a piece.
+    const documentId = await buy();
+    expect(await unitCost()).toEqual([0.6, "USD"]);
+    await s.takeBack(documentId);
+    expect(await unitCost()).toBeNull();
   });
 
   it("never books more than ordered plus the tolerance", async () => {

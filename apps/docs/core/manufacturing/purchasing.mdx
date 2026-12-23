@@ -223,7 +223,7 @@ A purchase order made with **Ship from supplier** on a [sales order](/core/manuf
 
 The **Bills** tab keeps the supplier's invoices and checks them against what you ordered and what arrived. Margaya doesn't pay bills: it keeps the day you paid.
 
-1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. All orders of one bill share its currency.
+1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. The first bill of an order also takes its setup charges and its shipping, as lines you can change or delete. All orders of one bill share its currency.
 2. Change a line's quantity, price, tax code or receipt to match the invoice, or use **Add line** for a charge that isn't on an order, such as freight. **Add from orders** adds what more orders received.
 3. Select **Match**. Each line is checked against its order line and receipts: more billed than received, a price away from the price received, a voided receipt. The problems show under the line, and the bill is **Matched** or shows **Mismatch**.
 4. Someone else selects **Approve**. You can't approve a bill you entered or changed, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password.
@@ -278,7 +278,7 @@ With AI on in Purchasing, the dialog that emails an order to its supplier offers
 
 ## What an item costs
 
-Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
+Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. A price in another currency counts at the [exchange rate](/core/manufacturing/costing#work-orders) of the day the goods arrived; without a rate for that day it doesn't change the cost. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
 
 With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought or made at another cost** so that deliveries leave it alone.
 

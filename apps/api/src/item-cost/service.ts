@@ -40,7 +40,8 @@ import {
 // - a person writes it (setItemCost) and may lock it, so receipts leave it
 //   alone until someone unlocks or clears it.
 //
-// A cost in another currency is never taken: there is no conversion.
+// A cost in another currency is never taken as it is: a purchase converts it
+// first, with the exchange rate of the day it arrived.
 //
 // Amounts never leave through events, history, logs, webhooks or MCP. Reads
 // need cost:read. History says that the cost changed and why, not the value.

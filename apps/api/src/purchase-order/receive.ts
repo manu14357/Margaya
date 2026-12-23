@@ -10,6 +10,7 @@ import {
 } from "@margaya/apps";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { exchangeRateOn } from "../costing/exchange";
 import db from "../database";
 import {
   inventoryDocumentLineTable,
@@ -30,7 +31,11 @@ import {
   postSourceDocument,
   registerDocumentSource,
 } from "../inventory-document/post-source";
-import { recordPurchaseCost, takeBackReceiptCost } from "../item-cost/service";
+import {
+  companyCurrency,
+  recordPurchaseCost,
+  takeBackReceiptCost,
+} from "../item-cost/service";
 import type { LotQuantity } from "../lot/service";
 import {
   receiveOutsideWork,
@@ -305,13 +310,14 @@ export async function receiveOrder(
         .select({ name: supplierTable.name })
         .from(supplierTable)
         .where(eq(supplierTable.id, order.supplierId));
+      const postingDate =
+        call.postingDate ?? (await workspaceToday(workspaceId, tx));
       const receipt = await postSourceDocument(context, {
         workspaceId,
         userId,
         kind: "receipt",
         siteId: call.siteId,
-        postingDate:
-          call.postingDate ?? (await workspaceToday(workspaceId, tx)),
+        postingDate,
         source: { type: PURCHASE_ORDER_RECORD_TYPE, id: order.id },
         partnerName: supplier?.name ?? null,
         reference: call.reference?.trim() || null,
@@ -353,6 +359,15 @@ export async function receiveOrder(
         updatedBy: userId,
       });
 
+      // A price in another currency counts at the rate of the posting day;
+      // without a rate the item's cost stays as it is.
+      const company = await companyCurrency(tx, workspaceId);
+      const rate = await exchangeRateOn(tx, {
+        workspaceId,
+        from: order.currency,
+        to: company,
+        date: postingDate,
+      });
       for (const cost of itemCosts(
         byId,
         posted.map((line) => ({
@@ -364,8 +379,10 @@ export async function receiveOrder(
           workspaceId,
           userId,
           itemId: cost.itemId,
-          unitCost: cost.unitCost,
-          currency: order.currency,
+          unitCost: rate
+            ? roundDecimal(multiplyDecimal(cost.unitCost, rate, 12))
+            : cost.unitCost,
+          currency: rate ? company : order.currency,
           sourceId: order.id,
           receiptKey: receipt.documentId,
           stocked: postStock ? cost.quantity : null,
