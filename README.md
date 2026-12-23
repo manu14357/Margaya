@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/5d15c041-68a9-4cf4-b82b-dcc7454fe3a2
 
 ## What is Margaya?
 
-Margaya is a fast, self-hosted project management platform. Your team plans, tracks and ships work in one place, and your data stays on your own server.
+Margaya is one fast, self-hosted workspace for projects and manufacturing. Your team plans, tracks and ships work in one place, a plant can run its work orders, stock and shop floor there too, and your data stays on your own server.
 
 It is simple by default. Extra planning tools are there when you need them and out of the way when you don't.
 
