@@ -23,6 +23,9 @@ function TooltipTrigger({
   return (
     <TooltipPrimitive.Trigger
       data-slot="tooltip-trigger"
+      // Survives a data-slot the rendered element sets: IconTooltips leaves
+      // controls with a tooltip of their own alone.
+      data-has-tooltip=""
       render={resolvedRender}
       {...props}
     >
