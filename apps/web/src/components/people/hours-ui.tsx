@@ -34,6 +34,16 @@ export function useHours() {
   };
 }
 
+/** As a figure or in a sentence, zero reads as zero, not as a dash. */
+export function useHoursFigure() {
+  const { t } = useTranslation();
+  const hours = useHours();
+  return (seconds: number) =>
+    seconds === 0
+      ? t("tasks:timeTracking.hours", { hours: 0 })
+      : hours(seconds);
+}
+
 /** A calendar day, which belongs to no time zone. */
 export const dayText = (
   day: string,

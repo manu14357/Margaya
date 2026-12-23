@@ -22,7 +22,7 @@ import { readHours, typeHours } from "@/lib/hours";
 import { fromZonedInput } from "@/lib/schedule/zoned";
 import { formatTaskKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
-import { dayText, useHours, weekText } from "./hours-ui";
+import { dayText, useHours, useHoursFigure, weekText } from "./hours-ui";
 
 const SEARCH_DEBOUNCE_MS = 250;
 const DAY_START = "09:00";
@@ -273,7 +273,7 @@ export function SubmitWeekDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const hours = useHours();
+  const figure = useHoursFigure();
   const id = useId();
   const { submit } = useTimeWeekMutations(workspaceId);
   const [note, setNote] = useState("");
@@ -311,8 +311,8 @@ export function SubmitWeekDialog({
     >
       <p className="text-sm">
         {t("people:weeks.submit.total", {
-          logged: hours(week.seconds),
-          planned: hours(week.plannedSeconds),
+          logged: figure(week.seconds),
+          planned: figure(week.plannedSeconds),
         })}
       </p>
       <FormField id={id} label={t("people:weeks.submit.note")}>

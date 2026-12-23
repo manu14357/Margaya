@@ -18,7 +18,13 @@ import type { ModuleSearch } from "@/lib/module-search";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { ClockCard } from "./clock-card";
 import { ClockOff } from "./clock-off";
-import { clockText, FIGURES, Figure, useHours } from "./hours-ui";
+import {
+  clockText,
+  FIGURES,
+  Figure,
+  useHours,
+  useHoursFigure,
+} from "./hours-ui";
 import { StillWorking } from "./still-working";
 
 type ClockPageProps = { workspaceId: string; search: ModuleSearch };
@@ -122,11 +128,7 @@ function ClockFrame({ workspaceId }: { workspaceId: string }) {
 export function MyHours({ clock }: { clock: ClockState }) {
   const { t } = useTranslation();
   const hours = useHours();
-  // Zero reads as zero in the figures, as on the week, not as a dash.
-  const figure = (seconds: number) =>
-    seconds === 0
-      ? t("tasks:timeTracking.hours", { hours: 0 })
-      : hours(seconds);
+  const figure = useHoursFigure();
   const { today, week, timeZone } = clock;
   return (
     <>
