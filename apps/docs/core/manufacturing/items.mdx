@@ -72,7 +72,7 @@ Open an item to see its page. The tabs are:
 
 <Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
-The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask its suppliers**. Each shows only with its app on and the right to create one.
+The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask the supplier that sells this item** (or **Ask the 3 suppliers that sell this item**). Each shows only with its app on and the right to create one.
 
 **Renumber** in the same menu gives the item a new number. Every revision of the item takes the new number, and each revision's history records the old and the new one. Tasks, bills of materials and orders keep pointing at the item, so they show the new number too. The number must not be in use by another item of the same kind. It needs **Edit items** (`item:update`), and it is refused while an [engineering change](/core/manufacturing/engineering-changes) in review or approved owns one of the revisions.
 
