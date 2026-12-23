@@ -208,7 +208,7 @@ If it fails, the dialog shows one of these categories. Server error text is neve
 - **Allow public participation.** When off, public boards are read-only: no comments, reactions, votes or requests.
 - **Published boards** lists every published board with its workspace, publish date and enabled features (comments, reactions, votes, requests, guests). Search by project or workspace name. From a row you can open the board, open the project settings or **Unpublish** it. Unpublishing stops the link working until someone publishes the board again; settings, comments, reactions and votes are kept.
 
-<Screenshot src="admin/public-boards" alt="The Public boards page with the Allow public boards and Allow public participation switches and a Published boards table showing one board with comments, reactions and votes" caption="Instance-wide switches for public boards, and every board that is published." />
+<Screenshot src="admin/public-boards" alt="The Public boards page with the Allow public boards and Allow public participation switches and a Published boards table with what visitors may do on each board" caption="Instance-wide switches for public boards, and every board that is published." />
 
 ## AI
 
@@ -249,6 +249,8 @@ The menu on each row can:
 - **Sign out everywhere**: end every session. Their API keys keep working; only the owner can revoke those.
 - **Make instance admin** or **Remove instance admin**.
 
+<Screenshot src="admin/ban-only-owner" alt="The ban dialog with a warning that this person is the only owner of a workspace, a reason and a duration" caption="The dialog warns before a workspace is left without an owner." />
+
 Banning, setting a new password, resetting two-factor and signing out everywhere also turn off [push notifications](/core/functional/account-notifications#push-notifications) on all the person's devices.
 
 <Screenshot src="admin/users" alt="The Users page listing accounts with status, workspace count, last activity and join date, with the actions menu open on one row showing View details, Reset password, Sign out everywhere, Make instance admin and Ban" caption="The actions menu on each account. View details opens the same panel as selecting the name." />
@@ -268,7 +270,7 @@ The page lists every instance admin, and marks your own row.
 The last active instance admin can't be removed. The button is disabled for the only admin, and the API refuses the request.
 </Warning>
 
-<Screenshot src="admin/admins" alt="The Admins page listing two instance admins, one marked You, each with a Remove admin icon, and the Audit trail below with no changes recorded yet" caption="Admins and the audit trail share one page." />
+<Screenshot src="admin/admins" alt="The Admins page listing the instance admins, one marked You, each with a Remove admin icon, and the Audit trail below with who changed what and when" caption="Admins and the audit trail share one page." />
 
 ### Confirm it's you
 
