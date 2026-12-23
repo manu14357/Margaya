@@ -10,9 +10,10 @@ import messages from "../../../../../i18n/en-US.json";
 import { LandingCopyProvider } from "../../copy";
 import type { DemoScene } from "../../demo";
 import { finalStateOf, step } from "../../demo";
-import { KeyboardSection } from "../../sections/keyboard-section";
+import { ShortcutList } from "../../sections/shortcut-list";
+import { CommandPaletteDemo } from "../command-palette/command-palette-scene";
 import { withEndSignal } from "./end-signal";
-import { ViewsShowcase } from "./views-showcase";
+import { ViewsShowcase, WorkViewsDemo } from "./views-showcase";
 
 const tabs = messages.landing.home.views.tabs;
 
@@ -153,19 +154,42 @@ describe("ViewsShowcase", { timeout: 30_000 }, () => {
   });
 });
 
-describe("KeyboardSection", () => {
+describe("WorkViewsDemo", () => {
+  it("puts the plant's machine schedule beside the project layouts", async () => {
+    reduceMotion();
+    render(
+      <LandingCopyProvider copy={messages.landing}>
+        <WorkViewsDemo />
+      </LandingCopyProvider>,
+    );
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      tabs.board,
+      tabs.calendar,
+      tabs.gantt,
+      tabs.schedule,
+    ]);
+    fireEvent.click(screen.getByRole("tab", { name: tabs.schedule }));
+    await act(async () => {});
+    expect(
+      screen.getByText(messages.landing.scenes.viewSchedule.caption),
+    ).toBeTruthy();
+  });
+});
+
+describe("the command bar demo and the shortcut list", () => {
   it("shows the palette's final frame and the shortcut list", async () => {
     reduceMotion();
     render(
       <LandingCopyProvider copy={messages.landing}>
-        <KeyboardSection />
+        <CommandPaletteDemo />
+        <ShortcutList />
       </LandingCopyProvider>,
     );
     await act(async () => {});
     expect(screen.getByRole("status").textContent).toContain(
       messages.landing.demo.palette.toast,
     );
-    const shortcuts = messages.landing.home.keyboard;
+    const shortcuts = messages.landing.pages.views.shortcuts;
     expect(screen.getByText(shortcuts.items.palette)).toBeTruthy();
     expect(screen.getAllByText(shortcuts.modifier).length).toBeGreaterThan(0);
   });

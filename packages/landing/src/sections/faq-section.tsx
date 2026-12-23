@@ -7,30 +7,20 @@ import { cn } from "../lib/cn";
 import { LandingSection } from "./section";
 
 type QuestionKey =
-  | "selfHost"
-  | "redis"
-  | "data"
-  | "license"
-  | "cost"
-  | "languages"
   | "manufacturing"
+  | "selfHost"
+  | "cost"
+  | "data"
   | "jira"
-  | "api"
-  | "ai"
-  | "aiData";
+  | "ai";
 
 const QUESTIONS: QuestionKey[] = [
-  "selfHost",
-  "redis",
-  "data",
-  "license",
-  "cost",
-  "languages",
   "manufacturing",
+  "selfHost",
+  "cost",
+  "data",
   "jira",
-  "api",
   "ai",
-  "aiData",
 ];
 
 /**

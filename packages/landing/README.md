@@ -37,6 +37,7 @@ Key conventions:
 | Keys | Holds |
 | --- | --- |
 | `landing.home.<section>.*` | A home section's own text: `eyebrow`, `title`, `description`, plus anything the section needs (`home.hero`, `home.facts`, `home.views`, `home.ownIt.items.*`, …). Navbar and footer copy live in `home.nav` and `home.footer`. |
+| `landing.home.tours.*` | The links from a home section to the feature pages. |
 | `landing.scenes.<sceneId>.caption` / `.description` | The visible caption under a demo, and the screen-reader description of what it shows. |
 | `landing.demo.*` | Text shown inside replicas. Shared data is at the top: `shell` (rail, command field, view tabs), `people`, `projects`, `statuses`, `priorities`, `labels`, `sheet`, `capture`, `controls`. Data for one scene goes in `demo.<sceneId>.*`. |
 | `landing.pages.*` | Feature-page bodies. |
@@ -50,7 +51,7 @@ titles, names and dates all come from `landing.demo.*`, so demos translate.
 
 `LandingLinks` lists every href: `home`, `signIn`, `signUp`, `selfHost`
 (install guide), `docs`, `apiReference`, `github`,
-`features.{plan,views,docs,automate,selfHost}`, and optional `site.*`
+`features.{plan,views,ai,docs,automate,manufacturing,selfHost}`, and optional `site.*`
 (footer-only pages, including `license` and `commercial`). Each app passes its own URLs.
 
 - Render links with `<LandingLink href>` (or `<LandingButton>`).
@@ -160,38 +161,28 @@ Rules:
 - No app imports.
 - Every component file that uses hooks starts with `"use client"`.
 
-## Sections and ownership
+## Sections
 
-`LandingPage` renders, in order:
+The home page stays short. Each section tells one story for the office and the
+plant together; there is no separate manufacturing section. Detail belongs on
+the feature pages (`apps/site/components/features`), which each section links
+through `tours`.
 
-1. Navbar
-2. Hero
-3. Facts strip
-4. Views
-5. AI
-6. Plan
-7. Triage
-8. Docs
-9. Your day
-10. Insight
-11. Automate
-12. Public boards
-13. Keyboard
-14. Own it
-15. FAQ
-16. Final CTA
-17. Footer
+| Section | Tells | Demos |
+| --- | --- | --- |
+| `HeroSection` | Teams and factories in one place | Hero |
+| `FactsStrip` | Four plain facts | |
+| `ViewsSection` | See the work your way | Board, calendar, Gantt, machine schedule |
+| `PlanSection` | Plan the project and the plant | Cycles, planning worklist |
+| `RunSection` | The working day | Shop floor, inbox |
+| `KnowSection` | What happened | Analytics, batch trace |
+| `AiSection` | Ask, build, confirm | Ask AI |
+| `OwnItSection` (`brief`) | Your own server | |
+| `FaqSection`, `FinalCtaSection` | Six answers and the way in | |
 
-Each section is one file in `src/sections/`. Stubs render `SectionStub` and
-say `STUB. Owner: Lx`. When you replace a stub, keep its export name and
-anchor id, and build on `LandingSection` for the heading block.
-
-| Lane | Owns |
-| --- | --- |
-| L1 | Package foundation, demo engine, replica, hero scene, `HeroSection`, `FactsStrip` |
-| L2 | Views (`views-section.tsx`) and Keyboard (`keyboard-section.tsx`), plus their scenes |
-| L3 | Plan, Triage and Your day, plus their scenes |
-| L4 | Docs, Insight, Automate and Public boards, plus their scenes |
-| L5 | Site pages and shell: navbar, footer, Own it, FAQ, final CTA, and the feature pages |
+Each section is one file in `src/sections/`, built on `LandingSection` for the
+heading block. Before a demo leaves the home page, give it a place on a feature
+page: `feature-scenes.test.ts` in `apps/site` lists the ones that live only
+there.
 
 Put new scenes in `src/scenes/<id>/` and export them from `src/scenes/index.ts`.

@@ -334,7 +334,7 @@ function InboxView({
                   </p>
                   <span
                     className={cn(
-                      "shrink-0 text-[11px] text-muted-foreground/70",
+                      "shrink-0 text-[11px] text-muted-foreground",
                       showActions && "invisible",
                     )}
                   >
@@ -433,7 +433,7 @@ export function InboxDemo({ className }: { className?: string }) {
       caption={copy.scenes.inbox.caption}
       description={copy.scenes.inbox.description}
       size={{ width: 800, height: 560 }}
-      compactSize={{ width: 480, height: 600 }}
+      compactSize={{ width: 480, height: 550 }}
       className={className}
     />
   );

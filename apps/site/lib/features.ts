@@ -3,10 +3,10 @@ import { landing } from "@/lib/landing";
 export const featureSlugs = [
   "plan",
   "views",
+  "manufacturing",
   "ai",
   "docs",
   "automate",
-  "manufacturing",
   "self-host",
 ] as const;
 

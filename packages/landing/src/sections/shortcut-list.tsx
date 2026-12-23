@@ -2,18 +2,15 @@
 
 import { Fragment } from "react";
 import { type LandingCopy, useLandingCopy } from "../copy";
-import { LazyMount } from "../lib/lazy-mount";
-import { CommandPaletteDemo } from "../scenes";
-import { LandingSection } from "./section";
 
-type KeyboardCopy = LandingCopy["home"]["keyboard"];
-type ItemId = keyof KeyboardCopy["items"];
+type ShortcutsCopy = LandingCopy["pages"]["views"]["shortcuts"];
+type ItemId = keyof ShortcutsCopy["items"];
 
 /** "mod" is Ctrl (from copy); `sequence` marks keys pressed one after the other, such as G then H. */
 type Shortcut = { id: ItemId; keys: string[]; sequence?: boolean };
 
 /** The app's shortcuts (apps/web constants/shortcuts.ts), grouped. */
-const GROUPS: { id: keyof KeyboardCopy["groups"]; shortcuts: Shortcut[] }[] = [
+const GROUPS: { id: keyof ShortcutsCopy["groups"]; shortcuts: Shortcut[] }[] = [
   {
     id: "general",
     shortcuts: [
@@ -76,39 +73,34 @@ const GROUPS: { id: keyof KeyboardCopy["groups"]; shortcuts: Shortcut[] }[] = [
   },
 ];
 
-/** Owner: L2. The Ctrl K command-bar demo, then the shortcut list. */
-export function KeyboardSection() {
-  const copy = useLandingCopy().home.keyboard;
+/** Every shortcut, grouped: under the command bar demo on the views page. */
+export function ShortcutList() {
+  const copy = useLandingCopy().pages.views.shortcuts;
   return (
-    <LandingSection id="keyboard" copy={copy}>
-      <LazyMount className="aspect-[1280/760]">
-        <CommandPaletteDemo />
-      </LazyMount>
-      <section aria-label={copy.shortcutsLabel} className="mt-12">
-        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {GROUPS.map((group) => (
-            <div key={group.id}>
-              <h3 className="font-medium text-foreground text-sm">
-                {copy.groups[group.id]}
-              </h3>
-              <ul className="mt-3 flex flex-col">
-                {group.shortcuts.map((shortcut) => (
-                  <li
-                    key={shortcut.id}
-                    className="flex min-h-9 items-center justify-between gap-4 border-border/60 border-b py-1.5 text-sm last:border-b-0"
-                  >
-                    <span className="min-w-0 text-muted-foreground">
-                      {copy.items[shortcut.id]}
-                    </span>
-                    <ShortcutKeys shortcut={shortcut} copy={copy} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-    </LandingSection>
+    <section aria-label={copy.label} className="mt-12">
+      <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        {GROUPS.map((group) => (
+          <div key={group.id}>
+            <h3 className="font-medium text-foreground text-sm">
+              {copy.groups[group.id]}
+            </h3>
+            <ul className="mt-3 flex flex-col">
+              {group.shortcuts.map((shortcut) => (
+                <li
+                  key={shortcut.id}
+                  className="flex min-h-9 items-center justify-between gap-4 border-border/60 border-b py-1.5 text-sm last:border-b-0"
+                >
+                  <span className="min-w-0 text-muted-foreground">
+                    {copy.items[shortcut.id]}
+                  </span>
+                  <ShortcutKeys shortcut={shortcut} copy={copy} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -117,7 +109,7 @@ function ShortcutKeys({
   copy,
 }: {
   shortcut: Shortcut;
-  copy: KeyboardCopy;
+  copy: ShortcutsCopy;
 }) {
   return (
     <span className="flex shrink-0 items-center gap-1">

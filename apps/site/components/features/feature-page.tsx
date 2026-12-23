@@ -17,7 +17,7 @@ import {
   featureSlugs,
 } from "@/lib/features";
 import { sitePath } from "@/lib/site-url";
-import { featureScene } from "./feature-scenes";
+import { featureExtra, featureScene } from "./feature-scenes";
 
 /** The guide a page's second button leads to; the others lead to self-hosting. */
 const GUIDES: Partial<Record<FeatureSlug, string>> = {
@@ -98,30 +98,34 @@ export function FeaturePageBody({ slug }: { slug: FeatureSlug }) {
 
       {slug === "self-host" ? <OwnItSection /> : null}
 
-      {withScene.map(([key, section]) => (
-        <section
-          key={key}
-          aria-labelledby={`feature-${key}`}
-          className="px-4 py-16 sm:px-6 md:py-24"
-        >
-          <div className="mx-auto w-full max-w-6xl">
-            <header className="mx-auto max-w-2xl text-center">
-              <h2
-                id={`feature-${key}`}
-                className="text-balance font-medium text-3xl leading-[1.15] tracking-[-0.02em] md:text-4xl"
-              >
-                {section.title}
-              </h2>
-              <p className="mt-4 text-pretty text-base text-muted-foreground leading-relaxed md:text-lg">
-                {section.body}
-              </p>
-            </header>
-            <div className="mx-auto mt-10 max-w-5xl md:mt-14">
-              <SceneSlot page={copyKey} section={key} />
+      {withScene.map(([key, section]) => {
+        const Extra = featureExtra(copyKey, key);
+        return (
+          <section
+            key={key}
+            aria-labelledby={`feature-${key}`}
+            className="px-4 py-16 sm:px-6 md:py-24"
+          >
+            <div className="mx-auto w-full max-w-6xl">
+              <header className="mx-auto max-w-2xl text-center">
+                <h2
+                  id={`feature-${key}`}
+                  className="text-balance font-medium text-3xl leading-[1.15] tracking-[-0.02em] md:text-4xl"
+                >
+                  {section.title}
+                </h2>
+                <p className="mt-4 text-pretty text-base text-muted-foreground leading-relaxed md:text-lg">
+                  {section.body}
+                </p>
+              </header>
+              <div className="mx-auto mt-10 max-w-5xl md:mt-14">
+                <SceneSlot page={copyKey} section={key} />
+                {Extra && <Extra />}
+              </div>
             </div>
-          </div>
-        </section>
-      ))}
+          </section>
+        );
+      })}
 
       {textOnly.length > 0 ? (
         <section className="px-4 py-16 sm:px-6 md:py-24">

@@ -27,7 +27,7 @@ import {
   plantReducer,
 } from "./state";
 
-type Copy = LandingCopy["home"]["manufacturing"]["demo"];
+type Copy = LandingCopy["demo"]["plant"];
 
 const STATE_TONE: Record<CenterState, BadgeTone> = {
   running: "success",
@@ -83,7 +83,7 @@ function PlantView({
   dispatch,
   compact,
 }: SceneRenderProps<PlantState, PlantAction>) {
-  const copy: Copy = useLandingCopy().home.manufacturing.demo;
+  const copy: Copy = useLandingCopy().demo.plant;
   const percent = Math.round((state.done / state.total) * 100);
   const finished = state.done >= state.total;
   const down = state.maintenanceFor;
@@ -302,9 +302,9 @@ function PlantView({
   );
 }
 
-/** The live shop-floor demo of the manufacturing section. */
+/** The live shop-floor demo, ready to drop into a section. */
 export function PlantFloorDemo({ className }: { className?: string }) {
-  const copy = useLandingCopy().home.manufacturing.scene;
+  const copy = useLandingCopy().scenes.plant;
   const scene = useMemo(() => createPlantScene(), []);
   return (
     <DemoStage

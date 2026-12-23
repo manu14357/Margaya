@@ -7,6 +7,7 @@ import {
   CalendarRange,
   ChartLine,
   CircleQuestionMark,
+  Factory,
   FileText,
   FolderKanban,
   House,
@@ -20,6 +21,7 @@ import {
   SquareKanban,
   SquircleDashed,
   UserRoundCheck,
+  Warehouse,
 } from "lucide-react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useLandingCopy } from "../copy";
@@ -71,6 +73,9 @@ export type RailDestination =
   | "projects"
   | "pages"
   | "analytics"
+  | "production"
+  | "scheduling"
+  | "inventory"
   | "settings";
 
 /** Each destination's area hue (`--area-*`): the icon wears it. */
@@ -81,16 +86,28 @@ const AREA: Record<RailDestination, string> = {
   projects: "var(--area-projects)",
   pages: "var(--area-pages)",
   analytics: "var(--area-analytics)",
+  production: "var(--area-production)",
+  scheduling: "var(--area-scheduling)",
+  inventory: "var(--area-inventory)",
   settings: "var(--area-settings)",
 };
 
-const RAIL: { id: Exclude<RailDestination, "settings">; icon: LucideIcon }[] = [
+type RailEntry = { id: RailDestination; icon: LucideIcon };
+
+const RAIL: RailEntry[] = [
   { id: "home", icon: House },
   { id: "inbox", icon: Inbox },
   { id: "myWork", icon: UserRoundCheck },
   { id: "projects", icon: FolderKanban },
   { id: "pages", icon: FileText },
   { id: "analytics", icon: ChartLine },
+];
+
+/** The plant modules a workspace has turned on, under the same rail. */
+const PLANT_RAIL: RailEntry[] = [
+  { id: "production", icon: Factory },
+  { id: "scheduling", icon: CalendarRange },
+  { id: "inventory", icon: Warehouse },
 ];
 
 function RailItem({
@@ -112,14 +129,14 @@ function RailItem({
       aria-current={active ? "page" : undefined}
       style={{ "--rail-area": AREA[id] } as CSSProperties}
       className={cn(
-        "relative flex w-14 flex-col items-center gap-0.5 rounded-lg py-1 font-medium text-[11px] leading-3",
+        "relative flex w-15.5 flex-col items-center gap-0.5 rounded-lg py-1 font-medium text-[11px] leading-3",
         active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground",
       )}
     >
       {active && (
         <span
           aria-hidden
-          className="absolute top-2 -left-1 h-5 w-[3px] rounded-r-full bg-sidebar-primary"
+          className="absolute top-2 -left-px h-5 w-[3px] rounded-r-full bg-sidebar-primary"
         />
       )}
       <span
@@ -139,7 +156,7 @@ function RailItem({
           </span>
         ) : null}
       </span>
-      <span className="max-w-full truncate px-0.5">{label}</span>
+      <span className="max-w-full truncate">{label}</span>
     </span>
   );
 }
@@ -170,11 +187,14 @@ export function IconRail({
   active,
   user,
   inboxCount,
+  plant = false,
 }: {
   active: RailDestination;
   /** The signed-in person's name, for the avatar at the foot. */
   user: string;
   inboxCount?: number;
+  /** Also show plant modules. Needs a stage at least 760px tall. */
+  plant?: boolean;
 }) {
   const shell = useLandingCopy().demo.shell;
   return (
@@ -195,6 +215,20 @@ export function IconRail({
           badge={id === "inbox" ? inboxCount : undefined}
         />
       ))}
+      {plant && (
+        <>
+          <span aria-hidden className="my-0.5 h-px w-8 bg-sidebar-border" />
+          {PLANT_RAIL.map(({ id, icon }) => (
+            <RailItem
+              key={id}
+              id={id}
+              icon={icon}
+              label={shell.rail[id]}
+              active={active === id}
+            />
+          ))}
+        </>
+      )}
       <span className="flex-1" />
       <span
         data-demo="rail-create"
@@ -350,7 +384,7 @@ export function CommandField({ className }: { className?: string }) {
     <span
       data-demo="command-field"
       className={cn(
-        "flex h-8 w-96 min-w-0 items-center gap-2 rounded-full border border-input bg-card ps-3 pe-1.5 text-muted-foreground/80 text-sm",
+        "flex h-8 w-96 min-w-0 items-center gap-2 rounded-full border border-input bg-card ps-3 pe-1.5 text-muted-foreground text-sm",
         className,
       )}
     >

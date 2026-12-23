@@ -19,12 +19,6 @@ export type LandingLinks = {
   selfHost: string;
   docs: string;
   apiReference: string;
-  /**
-   * The manufacturing guide. Optional: without it the landing uses
-   * `<docs>/core/manufacturing`, which is right only when `docs` is the docs
-   * root.
-   */
-  manufacturingGuide?: string;
   github: string;
   /** The feature pages on the public site. */
   features: {

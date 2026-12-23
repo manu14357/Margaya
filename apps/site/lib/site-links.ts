@@ -16,7 +16,6 @@ export const siteLinks: LandingLinks = {
   selfHost: sitePath("/docs/core/installation"),
   docs: sitePath("/docs/core"),
   apiReference: sitePath("/docs/api-reference/introduction"),
-  manufacturingGuide: sitePath("/docs/core/manufacturing"),
   github: GITHUB_URL,
   features: {
     plan: sitePath(featurePath("plan")),
