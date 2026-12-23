@@ -54,7 +54,7 @@ export default function PublicPageView({ token }: { token: string }) {
   const title = page.data?.title.trim() || t("pages:list.untitled");
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
+    <div className="flex h-dvh w-full flex-col overflow-y-auto bg-background text-foreground">
       <PageTitle
         title={page.data ? title : t("pages:publicView.documentTitle")}
         hideAppName={false}

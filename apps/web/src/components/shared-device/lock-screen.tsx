@@ -72,7 +72,7 @@ export function SharedDeviceLockScreen() {
   }, [data, notEnrolled]);
 
   return (
-    <div className="flex min-h-svh w-full flex-col bg-background">
+    <div className="flex h-svh w-full flex-col overflow-y-auto bg-background">
       <PageTitle
         title={data?.device.name ?? t("settings:sharedDeviceLock.title")}
       />
