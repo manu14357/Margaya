@@ -851,6 +851,7 @@ export function HeaderAction({
   render,
   variant = "default",
   loading,
+  tip = variant === "default" ? "page.primary" : undefined,
 }: {
   icon: LucideIcon;
   label: string;
@@ -858,6 +859,8 @@ export function HeaderAction({
   render?: ReactElement;
   variant?: "default" | "outline";
   loading?: boolean;
+  /** The control's name for hints (data-tip). */
+  tip?: string;
 }) {
   return (
     <Button
@@ -868,7 +871,7 @@ export function HeaderAction({
       onClick={onClick}
       render={render}
       loading={loading}
-      data-tip={variant === "default" ? "page.primary" : undefined}
+      data-tip={tip}
     >
       <Icon aria-hidden className="size-3" />
       <TopBarLabel className="hidden sm:inline">{label}</TopBarLabel>
