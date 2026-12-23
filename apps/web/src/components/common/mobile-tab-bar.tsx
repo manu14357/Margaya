@@ -38,7 +38,8 @@ function DestinationTab({ id }: { id: ShellDestination }) {
           <RailBadge
             count={inbox.count}
             label={inbox.label}
-            className="ring-card"
+            // Grows away from the icon, which two digits would cover.
+            className="right-auto left-3 ring-card"
           />
         )}
       </span>
