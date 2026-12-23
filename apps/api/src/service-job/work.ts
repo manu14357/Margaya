@@ -125,7 +125,6 @@ export async function startJobTimer(
     userId,
     startTime: new Date(),
     stopWithinProjects: call.stopWithinProjects,
-    billable: job.coverage === "billable",
   });
   if (job.status !== "in_progress") {
     await onJob(

@@ -37,7 +37,7 @@ async function createTimeEntry({
   endTime?: Date;
   /** A project-limited API key's projects: other timers are out of its reach. */
   stopWithinProjects?: readonly string[] | null;
-  /** Omitted: the workspace's costing default (not billable without one). */
+  /** Omitted: the service job's coverage, else the costing default. */
   billable?: boolean;
 }) {
   // No new time on a locked (closed) task; stopping a running timer stays

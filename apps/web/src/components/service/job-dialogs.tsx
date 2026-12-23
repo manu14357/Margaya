@@ -420,7 +420,14 @@ function InvoiceDialog({
         <FormField
           id={`${id}-hours`}
           label={t("service:jobs.invoice.hours")}
-          hint={t("service:jobs.invoice.hoursHint", { hours: logged })}
+          hint={
+            job.time.seconds > job.time.billableSeconds
+              ? t("service:jobs.invoice.hoursHintPart", {
+                  total: hoursOf(job.time.seconds),
+                  hours: logged,
+                })
+              : t("service:jobs.invoice.hoursHint", { hours: logged })
+          }
         >
           <QuantityInput id={`${id}-hours`} value={hours} onChange={setHours} />
         </FormField>

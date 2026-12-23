@@ -41,7 +41,7 @@ export const createTimeEntryBody = z.object({
   description: z.string().optional(),
   billable: z.boolean().optional().openapi({
     description:
-      "Whether the time is billable to the customer. Omitted: the workspace's Costing default while the Costing app is on, otherwise false.",
+      "Whether the time is billable to the customer. Omitted: on a service job's task whether the customer pays for the job, else the workspace's Costing default while the Costing app is on, otherwise false.",
   }),
 });
 
