@@ -62,7 +62,7 @@ describe("API integration: account deletion", () => {
     await addMember(owner.workspace.id, "member");
 
     await expect(deleteAccountData(owner.user.id)).rejects.toThrow(
-      /only owner of "Acme"/,
+      /only active owner of "Acme"/,
     );
 
     const workspaces = await db
@@ -71,6 +71,32 @@ describe("API integration: account deletion", () => {
       .where(eq(schema.workspaceTable.id, owner.workspace.id));
 
     expect(workspaces).toHaveLength(1);
+  });
+
+  it("doesn't count a co-owner who is banned, until the ban has run out", async () => {
+    const owner = await createWorkspaceMember({
+      role: "owner",
+      workspaceName: "Acme",
+    });
+    const coOwner = await addMember(owner.workspace.id, "owner");
+    const ban = (banExpires: Date | null) =>
+      db
+        .update(schema.userTable)
+        .set({ banned: true, banExpires })
+        .where(eq(schema.userTable.id, coOwner.id));
+    const memberships = () =>
+      db
+        .select()
+        .from(schema.workspaceUserTable)
+        .where(eq(schema.workspaceUserTable.userId, owner.user.id));
+
+    await ban(null);
+    await expect(deleteAccountData(owner.user.id)).rejects.toThrow(/"Acme"/);
+    expect(await memberships()).toHaveLength(1);
+
+    await ban(new Date(Date.now() - 60_000));
+    await deleteAccountData(owner.user.id);
+    expect(await memberships()).toHaveLength(0);
   });
 
   it("leaves a shared workspace that keeps another owner", async () => {

@@ -6,16 +6,22 @@ import {
 } from "../../billing/controllers/find-billable-workspaces";
 import { syncWorkspaceSeats } from "../../billing/controllers/sync-seats";
 import db from "../../database";
-import { workspaceTable, workspaceUserTable } from "../../database/schema";
+import {
+  userTable,
+  workspaceTable,
+  workspaceUserTable,
+} from "../../database/schema";
 import { removeUserFromAllAssignments } from "../../task/assignee-writes";
 import { purgeWorkspaceExports } from "../../task-export/storage";
 import { stopTimersOfRemovedMember } from "../../time-entry/removed-member";
+import { bannedNow } from "../../utils/banned-now";
 import {
   formatBlockedWorkspacesMessage,
   hasOwnerRole,
   planAccountDeletion,
   type WorkspaceMembershipSummary,
 } from "../account-deletion";
+import { isActiveOwner } from "../only-owner";
 
 async function collectMemberships(
   userId: string,
@@ -38,13 +44,16 @@ async function collectMemberships(
     .select({
       workspaceId: workspaceUserTable.workspaceId,
       workspaceName: workspaceTable.name,
+      userId: workspaceUserTable.userId,
       role: workspaceUserTable.role,
+      banned: bannedNow,
     })
     .from(workspaceUserTable)
     .innerJoin(
       workspaceTable,
       eq(workspaceUserTable.workspaceId, workspaceTable.id),
     )
+    .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))
     .where(inArray(workspaceUserTable.workspaceId, workspaceIds));
 
   return memberships.map((membership) => {
@@ -57,8 +66,11 @@ async function collectMemberships(
       workspaceName: workspaceMembers[0]?.workspaceName ?? "workspace",
       isOwner: hasOwnerRole(membership.role),
       memberCount: workspaceMembers.length,
-      ownerCount: workspaceMembers.filter((member) => hasOwnerRole(member.role))
-        .length,
+      ownerCount: workspaceMembers.filter((member) =>
+        member.userId === userId
+          ? hasOwnerRole(member.role)
+          : isActiveOwner(member),
+      ).length,
     };
   });
 }

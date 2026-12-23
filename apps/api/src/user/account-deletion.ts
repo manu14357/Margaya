@@ -53,7 +53,7 @@ function quotedList(names: string[]) {
 }
 
 export function formatBlockedWorkspacesMessage(names: string[]) {
-  return `You are the only owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before deleting your account.`;
+  return `You are the only active owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before deleting your account.`;
 }
 
 /** The same refusal, said to the instance admin who removes the account. */

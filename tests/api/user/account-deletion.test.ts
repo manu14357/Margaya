@@ -106,13 +106,13 @@ describe("planAccountDeletion", () => {
 describe("formatBlockedWorkspacesMessage", () => {
   it("names a single workspace", () => {
     expect(formatBlockedWorkspacesMessage(["Acme"])).toBe(
-      'You are the only owner of "Acme". Transfer ownership or delete it before deleting your account.',
+      'You are the only active owner of "Acme". Transfer ownership or delete it before deleting your account.',
     );
   });
 
   it("joins several workspaces", () => {
     expect(formatBlockedWorkspacesMessage(["Acme", "Globex", "Initech"])).toBe(
-      'You are the only owner of "Acme", "Globex" and "Initech". Transfer ownership or delete them before deleting your account.',
+      'You are the only active owner of "Acme", "Globex" and "Initech". Transfer ownership or delete them before deleting your account.',
     );
   });
 });

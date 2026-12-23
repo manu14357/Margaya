@@ -15,6 +15,11 @@ export type OnlyOwnedWorkspace = {
   shared: boolean;
 };
 
+/** An owner who can look after the workspace: a banned one can't sign in. */
+export function isActiveOwner(member: { role: string; banned: boolean }) {
+  return !member.banned && hasOwnerRole(member.role);
+}
+
 /**
  * The workspaces whose only owner this person is, by name. An owner who is
  * banned (also by a SCIM deactivation) can't look after it, so they don't
@@ -63,8 +68,7 @@ export async function onlyOwnedWorkspaces(
     const others = members.filter(
       (member) => member.workspaceId === id && member.userId !== userId,
     );
-    if (others.some(({ role, banned }) => !banned && hasOwnerRole(role)))
-      return [];
+    if (others.some(isActiveOwner)) return [];
     return [{ id, name, shared: others.length > 0 }];
   });
 }
