@@ -204,7 +204,7 @@ export function ExpensesTab({
             : t("costing:expenses.emptyFiltered")
         }
         action={
-          status === ALL && canCreateExpenses() ? (
+          canCreateExpenses() ? (
             <Button size="sm" onClick={() => onAddingChange(true)}>
               <Plus aria-hidden />
               {t("costing:expenses.add")}
