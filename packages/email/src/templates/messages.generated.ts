@@ -8520,7 +8520,7 @@ const notificationTexts = {
 				},
 				"intake_accepted": {
 					"content": "{{taskKey}}“{{taskTitle}}”现已在看板的 {{columnName}} 中",
-					"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办中",
+					"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办池中",
 					"title": "你的请求已被接受"
 				},
 				"intake_declined": {

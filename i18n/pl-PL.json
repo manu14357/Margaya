@@ -433,6 +433,11 @@
 			"offline": {
 				"description": "Sprawdź połączenie. Margaya nadrobi zaległości, gdy znów będziesz online.",
 				"title": "Jesteś offline"
+			},
+			"refreshFailed": {
+				"title": "Nie udało się odświeżyć.",
+				"description": "To, co widzisz, może być nieaktualne.",
+				"retry": "Spróbuj ponownie"
 			}
 		},
 		"preferences": {
@@ -613,6 +618,16 @@
 				"title": "Powiadamiaj grupy o zakończeniu zlecenia produkcyjnego",
 				"hint": "Każdy w tych grupach, kto widzi zlecenia produkcyjne, dowie się o zakończeniu zlecenia, z wyjątkiem osoby, która je zakończyła."
 			}
+		},
+		"dnd": {
+			"help": "Naciśnij spację, aby podnieść element, klawisze strzałek, aby go przesunąć, ponownie spację, aby go upuścić, lub Escape, aby anulować.",
+			"item": "Element",
+			"position": "pozycja {{position}} z {{total}}",
+			"pickedUp": "Podniesiono: {{item}}.",
+			"over": "{{item}} jest nad: {{place}}.",
+			"dropped": "Upuszczono: {{item}}.",
+			"droppedAt": "Upuszczono: {{item}}, {{place}}.",
+			"cancelled": "Przenoszenie anulowane."
 		}
 	},
 	"auth": {
@@ -667,7 +682,8 @@
 			"desktopBrowserHint": "Te opcje działają w przeglądarce, a potem przenoszą Cię z powrotem do aplikacji.",
 			"desktopBrowserStarted": "Dokończ logowanie w przeglądarce.",
 			"desktopBrowserButton": "Zaloguj się przez przeglądarkę",
-			"desktopBrowserButtonHint": "Użyj w przeglądarce dowolnej metody logowania. Gdy skończysz, wrócisz tutaj już zalogowany."
+			"desktopBrowserButtonHint": "Użyj w przeglądarce dowolnej metody logowania. Gdy skończysz, wrócisz tutaj już zalogowany.",
+			"codeSubtitle": "Jeszcze jeden krok do zalogowania"
 		},
 		"providers": {
 			"google": "Google",
@@ -2002,7 +2018,8 @@
 			"roleUpdateError": "Nie udało się zaktualizować roli",
 			"ariaInvitationRole": "Rola dla {{email}}",
 			"invitationRoleUpdateSuccess": "Zaktualizowano rolę zaproszenia",
-			"removeDialogAccessNote": "Jeśli to ich jedyny obszar roboczy, zostaną też wylogowani, a ich klucze API przestaną działać."
+			"removeDialogAccessNote": "Jeśli to ich jedyny obszar roboczy, zostaną też wylogowani, a ich klucze API przestaną działać.",
+			"floorOperator": "Operator hali, bez adresu e-mail"
 		},
 		"profile": {
 			"backToMembers": "Wróć do członków",
@@ -3266,7 +3283,7 @@
 			"workspaceCardHint": "Wybierz kanały, których ten obszar roboczy może używać do powiadomień konta.",
 			"workspaceEnabledLabel": "Włącz powiadomienia dla {{workspaceName}}",
 			"eventPreferencesTitle": "Powiadamiaj mnie o",
-			"eventPreferencesDescription": "Wybierz zdarzenia zadań, które tworzą powiadomienia w aplikacji i mogą być dostarczane do połączonych kanałów.",
+			"eventPreferencesDescription": "Wybierz, co tworzy powiadomienie w Twojej skrzynce odbiorczej i na połączonych kanałach.",
 			"eventTaskAssignments": "Przypisania zadań",
 			"eventComments": "Komentarze i wzmianki",
 			"eventCommentsHint": "Obejmuje nowe komentarze do przypisanych Ci zadań oraz bezpośrednie wzmianki @.",
@@ -3411,7 +3428,22 @@
 			"pushDesktopTitle": "Powiadomienia na komputerze",
 			"pushDesktopDescription": "Margaya Desktop wyświetla powiadomienia na tym komputerze, nawet gdy okno aplikacji jest zamknięte. Aby je wyłączyć lub zmienić ich wygląd, użyj ustawień powiadomień systemu.",
 			"noWorkspaceSends": "Twoje kanały są włączone, ale żaden obszar roboczy nie może jeszcze do nich wysyłać, więc nic nie dotrze.",
-			"allowWorkspaces": "Zezwól moim obszarom roboczym"
+			"allowWorkspaces": "Zezwól moim obszarom roboczym",
+			"modules": {
+				"title": "Moduły",
+				"alwaysSent": "W każdym obszarze roboczym. To, co czeka na Ciebie (zatwierdzenia, zwrócony tydzień, dokumenty do przeczytania), i nieudane wzorcowania docierają zawsze.",
+				"quality": "Zbliżające się wzorcowania i przeglądy ryzyka oraz odpowiedzi dostawców.",
+				"maintenance": "Nowe zlecenia utrzymania ruchu, niezwrócone narzędzia i narzędzia, których trwałość się kończy.",
+				"inventory": "Zatwierdzone korekty, których nie udało się zaksięgować.",
+				"purchasing": "Oferty dostawców, potwierdzone zamówienia i spóźnione dostawy.",
+				"lots": "Partie, których termin ważności wkrótce minie.",
+				"production": "Przydzielona Ci praca i ukończone zlecenia produkcyjne.",
+				"sales": "Oferty z odpowiedzią i wygasłe, spóźnione zamówienia i faktury po terminie.",
+				"service": "Zaplanowane dla Ciebie zlecenia, kosztorysy z odpowiedzią i umowy, które wkrótce się kończą.",
+				"scheduling": "Zlecenia produkcyjne, które się spóźnią albo znów są na czas.",
+				"people": "Zatwierdzone tygodnie, godziny do przekazania, niezarejestrowane wyjścia, wygasające umiejętności i sugestie.",
+				"training": "Przydzielone Ci szkolenia, z bliskim terminem lub spóźnione."
+			}
 		},
 		"preferences": "Preferencje",
 		"preferencesPage": {
@@ -4199,7 +4231,15 @@
 				"issueLinks_few": "{{count}} powiązania zgłoszeń",
 				"issueLinks_many": "{{count}} powiązań zgłoszeń",
 				"issueLinks_other": "{{count}} powiązania zgłoszeń"
-			}
+			},
+			"importSuccess_one": "Zaimportowano {{count}} zadanie",
+			"importSuccess_other": "Zaimportowano {{count}} zadania",
+			"importPartialError_one": "Nie udało się zaimportować {{count}} zadania",
+			"importPartialError_other": "Nie udało się zaimportować {{count}} zadania",
+			"importSuccess_few": "Zaimportowano {{count}} zadania",
+			"importSuccess_many": "Zaimportowano {{count}} zadań",
+			"importPartialError_few": "Nie udało się zaimportować {{count}} zadań",
+			"importPartialError_many": "Nie udało się zaimportować {{count}} zadań"
 		},
 		"telegramIntegration": {
 			"botTokenHint": "Utwórz bota za pomocą BotFather i wklej tutaj jego token.",
@@ -4964,7 +5004,7 @@
 					},
 					"supervise": {
 						"label": "Nadzorowanie zleceń produkcyjnych",
-						"description": "Kończenie instrukcji stanowiskowej, gdy wymagane kroki są jeszcze otwarte, z podaniem powodu, który zostaje zapisany."
+						"description": "Kończenie instrukcji stanowiskowej, gdy wymagane kroki są jeszcze otwarte (powód zostaje zapisany), wprowadzanie wcześniejszej pracy i poprawianie czasu innych osób w operacji."
 					}
 				},
 				"work_instruction": {
@@ -8563,7 +8603,11 @@
 			"sections": {
 				"archived": "Zarchiwizowane",
 				"planned": "Zaplanowane"
-			}
+			},
+			"moveAllSuccess_one": "Przeniesiono {{count}} zadanie do kolumny {{column}}",
+			"moveAllSuccess_other": "Przeniesiono {{count}} zadania do kolumny {{column}}",
+			"moveAllSuccess_few": "Przeniesiono {{count}} zadania do kolumny {{column}}",
+			"moveAllSuccess_many": "Przeniesiono {{count}} zadań do kolumny {{column}}"
 		},
 		"sort": {
 			"ascending": "Rosnąco",
@@ -8727,7 +8771,11 @@
 			"error": "Nie udało się zarchiwizować zadania",
 			"restore": "Przywróć",
 			"restored": "Zadanie przywrócone",
-			"restoreError": "Nie udało się przywrócić zadania"
+			"restoreError": "Nie udało się przywrócić zadania",
+			"success_one": "Zarchiwizowano {{count}} zadanie",
+			"success_other": "Zarchiwizowano {{count}} zadania",
+			"success_few": "Zarchiwizowano {{count}} zadania",
+			"success_many": "Zarchiwizowano {{count}} zadań"
 		},
 		"archivedBanner": {
 			"message": "To zadanie zostało zarchiwizowane {{time}}.",
@@ -8848,7 +8896,11 @@
 			"addGroupCount_few": "Dodaj {{count}}",
 			"addGroupCount_many": "Dodaj {{count}}",
 			"addGroupCount_other": "Dodaj {{count}}",
-			"groupAllAdded": "Wszyscy dodani"
+			"groupAllAdded": "Wszyscy dodani",
+			"addGroupAria_one": "Dodaj grupę {{name}} ({{count}} osoba)",
+			"addGroupAria_other": "Dodaj grupę {{name}} ({{count}} osoby)",
+			"addGroupAria_few": "Dodaj grupę {{name}} ({{count}} osoby)",
+			"addGroupAria_many": "Dodaj grupę {{name}} ({{count}} osób)"
 		},
 		"dueDate": {
 			"clear": "Wyczyść datę",
@@ -9029,7 +9081,35 @@
 			"deleteSuccess_one": "Przeniesiono {{count}} zadanie do kosza",
 			"deleteSuccess_few": "Przeniesiono {{count}} zadania do kosza",
 			"deleteSuccess_many": "Przeniesiono {{count}} zadań do kosza",
-			"deleteSuccess_other": "Przeniesiono do kosza zadań: {{count}}"
+			"deleteSuccess_other": "Przeniesiono do kosza zadań: {{count}}",
+			"moveToBacklogSuccess_one": "Przeniesiono {{count}} zadanie do backlogu",
+			"moveToBacklogSuccess_other": "Przeniesiono {{count}} zadania do backlogu",
+			"moveToBoardSuccess_one": "Przeniesiono {{count}} zadanie na tablicę",
+			"moveToBoardSuccess_other": "Przeniesiono {{count}} zadania na tablicę",
+			"archiveSuccess_one": "Zarchiwizowano {{count}} zadanie",
+			"archiveSuccess_other": "Zarchiwizowano {{count}} zadania",
+			"updateSuccess_one": "Zaktualizowano {{count}} zadanie",
+			"updateSuccess_other": "Zaktualizowano {{count}} zadania",
+			"addLabelSuccess_one": "Dodano etykietę do {{count}} zadania",
+			"addLabelSuccess_other": "Dodano etykietę do {{count}} zadania",
+			"removeLabelSuccess_one": "Usunięto etykietę z {{count}} zadania",
+			"removeLabelSuccess_other": "Usunięto etykietę z {{count}} zadania",
+			"unarchiveSuccess_one": "Przywrócono {{count}} zadanie",
+			"unarchiveSuccess_other": "Przywrócono {{count}} zadania",
+			"moveToBacklogSuccess_few": "Przeniesiono {{count}} zadania do backlogu",
+			"moveToBacklogSuccess_many": "Przeniesiono {{count}} zadań do backlogu",
+			"moveToBoardSuccess_few": "Przeniesiono {{count}} zadania na tablicę",
+			"moveToBoardSuccess_many": "Przeniesiono {{count}} zadań na tablicę",
+			"archiveSuccess_few": "Zarchiwizowano {{count}} zadania",
+			"archiveSuccess_many": "Zarchiwizowano {{count}} zadań",
+			"updateSuccess_few": "Zaktualizowano {{count}} zadania",
+			"updateSuccess_many": "Zaktualizowano {{count}} zadań",
+			"addLabelSuccess_few": "Dodano etykietę do {{count}} zadań",
+			"addLabelSuccess_many": "Dodano etykietę do {{count}} zadań",
+			"removeLabelSuccess_few": "Usunięto etykietę z {{count}} zadań",
+			"removeLabelSuccess_many": "Usunięto etykietę z {{count}} zadań",
+			"unarchiveSuccess_few": "Przywrócono {{count}} zadania",
+			"unarchiveSuccess_many": "Przywrócono {{count}} zadań"
 		},
 		"editor": {
 			"table": {
@@ -12092,7 +12172,8 @@
 			"onOrder": "Zmień to bezpośrednio w zleceniu",
 			"emptyTitle": "Nie ma nic do zrobienia",
 			"emptyOther": "Brak propozycji",
-			"emptyDescription": "Propozycje pojawiają się po przebiegu planowania, gdy czegoś brakuje, coś jest za wcześnie, za późno lub nie jest już potrzebne."
+			"emptyDescription": "Propozycje pojawiają się po przebiegu planowania, gdy czegoś brakuje, coś jest za wcześnie, za późno lub nie jest już potrzebne.",
+			"openOrder": "Otwórz zlecenie"
 		},
 		"planned": {
 			"viewOpen": "Planowane i utrwalone",
@@ -28472,6 +28553,10 @@
 			"emptyAwaiting": "Nic nie czeka na Twoje zatwierdzenie.",
 			"emptyRequested": "Nie masz otwartych próśb o zatwierdzenie.",
 			"requestedBy": "Poprosił(a) {{name}}"
+		},
+		"self": {
+			"askHint": "Nikt inny w tym projekcie nie może zatwierdzać, więc możesz skierować prośbę do siebie. W historii i dzienniku audytu znajdzie się informacja, że zatwierdzenie było jednoosobowe.",
+			"decideHint": "Prośba o to zatwierdzenie pochodzi od Ciebie i nikt inny nie może go udzielić. Jeśli zatwierdzisz, w historii i dzienniku audytu znajdzie się informacja, że zatwierdzenie było jednoosobowe."
 		}
 	},
 	"wallboard": {
@@ -29022,7 +29107,8 @@
 			"turnOn": "Włącz",
 			"whatYouGet": "Co zyskujesz",
 			"askAdmin": "Poproś administratora obszaru roboczego, aby włączył go w oknie Dostosuj pasek boczny.",
-			"dataKept": "Wyłączenie modułu ukrywa go, ale zachowuje jego dane. Włącz go ponownie, aby kontynuować od miejsca, w którym skończono."
+			"dataKept": "Wyłączenie modułu ukrywa go, ale zachowuje jego dane. Włącz go ponownie, aby kontynuować od miejsca, w którym skończono.",
+			"rightsErrorDescription": "Nie udało się sprawdzić, co możesz tu robić. Spróbuj ponownie za chwilę."
 		},
 		"inventory": {
 			"description": "Stany magazynowe według zakładu i miejsca składowania, z rejestrem każdego ruchu.",
@@ -29366,7 +29452,9 @@
 			"voided": "Wydatek unieważniony. Do kosztów projektu dodano storno.",
 			"voidTitle": "Unieważnić „{{description}}”?",
 			"withdraw": "Wycofaj",
-			"withdrawn": "Wydatek wycofany"
+			"withdrawn": "Wydatek wycofany",
+			"approveOwnTitle": "Zatwierdzić własny wydatek?",
+			"approveOwnDescription": "Nikt inny w tym obszarze roboczym nie może zatwierdzać wydatków, więc możesz to zrobić samodzielnie. W dzienniku audytu znajdzie się informacja, że zatwierdzenie było jednoosobowe."
 		},
 		"expenseStatus": {
 			"approved": "Zatwierdzony",
@@ -32112,7 +32200,9 @@
 				"submit": "Utwórz kopię",
 				"done": "Utworzono {{number}}",
 				"error": "Nie udało się skopiować dokumentu."
-			}
+			},
+			"ownRevisionSignature": "Ta rewizja została rozpoczęta, zmieniona lub wysłana do przeglądu przez Ciebie, a ten obszar roboczy wymaga podpisu na dokumentach, więc musi ją zatwierdzić druga osoba. Poproś administratora, aby dał komuś innemu prawo zatwierdzania dokumentów albo wyłączył podpis.",
+			"approveAlone": "W tej rewizji jest Twoja własna praca. Nikt inny w tym obszarze roboczym nie może zatwierdzać dokumentów, więc możesz to zrobić. W historii i dzienniku audytu znajdzie się informacja, że zatwierdzenie było jednoosobowe."
 		},
 		"risks": {
 			"search": "Szukaj ryzyk",
@@ -32888,7 +32978,8 @@
 				"linkRevoked_one": "wyłączył(a) link do udostępniania",
 				"linkRevoked_few": "wyłączył(a) {{count}} linki do udostępniania",
 				"linkRevoked_many": "wyłączył(a) {{count}} linków do udostępniania",
-				"linkRevoked_other": "wyłączył(a) {{count}} linku do udostępniania"
+				"linkRevoked_other": "wyłączył(a) {{count}} linku do udostępniania",
+				"selfApproved": "zatwierdził(a) własną pracę, ponieważ nikt inny nie ma tu takiego prawa"
 			},
 			"csv": {
 				"download": "Pobierz CSV",
@@ -32966,7 +33057,8 @@
 				"fmea": "FMEA",
 				"supplier_car": "Żądania działań korygujących u dostawców",
 				"supplier_return": "Zwroty do dostawców",
-				"tool": "Narzędzia"
+				"tool": "Narzędzia",
+				"supplier_credit": "Korekty od dostawców"
 			},
 			"suffix": "Sufiks",
 			"title": "Numeracja",
@@ -33207,7 +33299,8 @@
 			"category": "Zasady zatwierdzania",
 			"created": "Utworzono zasadę zatwierdzania",
 			"deleted": "Usunięto zasadę zatwierdzania",
-			"updated": "Zmieniono zasadę zatwierdzania"
+			"updated": "Zmieniono zasadę zatwierdzania",
+			"selfApproved": "Zatwierdzono własny rekord, ponieważ nikt inny nie ma takiego prawa"
 		},
 		"delete": {
 			"cancel": "Anuluj",
@@ -34508,7 +34601,11 @@
 			"run_other": "Importuj {{count}} wiersza",
 			"summary": "Nowe: {{create}} · Zmienione: {{update}} · Bez zmian: {{skip}}",
 			"title": "Importuj indeksy z CSV",
-			"tooLarge": "Plik jest większy niż 2 MB. Podziel go i zaimportuj części po kolei."
+			"tooLarge": "Plik jest większy niż 2 MB. Podziel go i zaimportuj części po kolei.",
+			"checked_one": "Sprawdzono {{count}} wiersz",
+			"checked_other": "Sprawdzono {{count}} wiersza",
+			"checked_few": "Sprawdzono {{count}} wiersze",
+			"checked_many": "Sprawdzono {{count}} wierszy"
 		},
 		"item": {
 			"back": "Wróć do indeksów",
@@ -35329,7 +35426,7 @@
 				"not_email": "To nie jest adres e-mail",
 				"not_found": "Nie znaleziono „{{value}}”",
 				"not_in_count": "{{name}} nie należy do tej inwentaryzacji",
-				"not_kept_in_stock": "{{item}} nie jest prowadzony na stanie",
+				"not_kept_in_stock": "{{item}} nie jest prowadzony na stanie. Najpierw zmień śledzenie w tym indeksie",
 				"not_member": "Nikt w tym obszarze roboczym nie ma adresu e-mail {{value}}. Najpierw zaproś tę osobę.",
 				"not_number": "Wpisz liczbę z kropką jako separatorem dziesiętnym, np. 1250.5",
 				"not_tracked": "{{item}} nie jest śledzony według partii ani numeru seryjnego",
@@ -35403,7 +35500,7 @@
 			"template": "Pobierz szablon",
 			"orders": {
 				"button": "Importuj otwarte zamówienia",
-				"summary": "Zamówienia do dodania: {{create}}, zaimportowane wcześniej: {{skip}}.",
+				"summary": "Zamówienia do dodania: {{create}}. Zaimportowane wcześniej: {{skip}}.",
 				"becomes_one": "{{source}} staje się {{number}} ({{count}} pozycja)",
 				"becomes_few": "{{source}} staje się {{number}} ({{count}} pozycje)",
 				"becomes_many": "{{source}} staje się {{number}} ({{count}} pozycji)",
@@ -35633,17 +35730,18 @@
 			"missingFiles_one": "W kopii zapasowej brakuje {{count}} pliku.",
 			"missingFiles_other": "W kopii zapasowej brakuje {{count}} pliku.",
 			"noFiles": "Nie dołączono",
-			"people_few": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
-			"people_many": "{{count}} osób w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
-			"people_one": "{{count}} osoba w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
-			"people_other": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}. Pozostałe osoby zaproś później.",
+			"people_few": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}.",
+			"people_many": "{{count}} osób w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}.",
+			"people_one": "{{count}} osoba w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}.",
+			"people_other": "{{count}} osoby w kopii zapasowej; do nowego obszaru roboczego dołączy: {{joined}}.",
 			"records": "Rekordy",
 			"setUpAgain": "Integracje, webhooki, klucze API i publiczne linki udostępniania nie są przywracane.",
 			"skipped_few": "{{count}} rekordy zostaną pominięte, ponieważ w kopii brakuje tego, czego wymagają.",
 			"skipped_many": "{{count}} rekordów zostanie pominiętych, ponieważ w kopii brakuje tego, czego wymagają.",
 			"skipped_one": "{{count}} rekord zostanie pominięty, ponieważ w kopii brakuje tego, czego wymaga.",
 			"skipped_other": "{{count}} rekordu zostanie pominięte, ponieważ w kopii brakuje tego, czego wymaga.",
-			"workspace": "Obszar roboczy"
+			"workspace": "Obszar roboczy",
+			"inviteOthers": "Pozostałe osoby zaproś później."
 		},
 		"restore": {
 			"checkFailed": "Tego pliku nie można przywrócić",
@@ -35654,7 +35752,7 @@
 			"confirmTitle": "Przywrócić do nowego obszaru roboczego?",
 			"description": "Przywracanie zawsze tworzy nowy obszar roboczy, którego jesteś właścicielem. Ten obszar roboczy nigdy się nie zmienia.",
 			"done": "Przywracanie zakończone",
-			"doneHint": "Zaproś ponownie osoby oraz skonfiguruj integracje, webhooki i klucze API w nowym obszarze roboczym. Reguły automatyzacji wróciły wyłączone.",
+			"doneHint": "Skonfiguruj integracje, webhooki i klucze API w nowym obszarze roboczym. Reguły automatyzacji wróciły wyłączone.",
 			"intro": "Wybierz plik kopii zapasowej. Najpierw zostanie sprawdzony i nic nie zostanie zapisane, dopóki nie potwierdzisz.",
 			"nameHint": "Możesz później zmienić nazwę.",
 			"nameLabel": "Nazwa nowego obszaru roboczego",
@@ -35674,7 +35772,8 @@
 			"downloadError": "Nie udało się pobrać kopii zapasowej",
 			"restoreError": "Nie udało się wysłać kopii zapasowej",
 			"started": "Rozpoczęto tworzenie kopii zapasowej. Pojawi się poniżej, gdy będzie gotowa.",
-			"startError": "Nie udało się rozpocząć tworzenia kopii zapasowej"
+			"startError": "Nie udało się rozpocząć tworzenia kopii zapasowej",
+			"openError": "Nie udało się otworzyć nowego obszaru roboczego. Spróbuj ponownie."
 		}
 	},
 	"workspaceRules": {
@@ -39401,7 +39500,10 @@
 				"emptyDescription": "Wprowadź fakturę dostawcy do jego zamówień zakupu, dopasuj ją do tego, co dotarło, a potem ją zatwierdź.",
 				"noMatchTitle": "Brak pasujących faktur",
 				"noMatchDescription": "Spróbuj innych filtrów.",
-				"clear": "Wyczyść filtry"
+				"clear": "Wyczyść filtry",
+				"export": "Eksportuj CSV",
+				"toPay": "Do zapłaty:",
+				"afterCredits": "po odjęciu korekt: {{credits}}"
 			},
 			"create": {
 				"title": "Nowa faktura",
@@ -39468,7 +39570,10 @@
 				"overReceived": "Zafakturowano {{billed}}, ale przyjęto i nie zafakturowano tylko {{received}}.",
 				"priceAbove": "Cena na fakturze {{billPrice}}, cena przyjęcia {{receiptPrice}}.",
 				"priceBelow": "Cena na fakturze {{billPrice}} jest niższa od ceny przyjęcia {{receiptPrice}}.",
-				"other": "Ta pozycja nie zgadza się ze swoim zamówieniem."
+				"other": "Ta pozycja nie zgadza się ze swoim zamówieniem.",
+				"creditOverReturned": "W korekcie jako odesłane ujęto {{credited}}, ale odesłano i nie skorygowano jeszcze tylko {{left}}.",
+				"creditOverBilled": "W korekcie jako nieotrzymane ujęto {{credited}}, ale bez przyjęcia zafakturowano tylko {{left}}.",
+				"creditOverBill": "Korekty przekraczają wartość faktury: pozostawało {{left}}, a ta wynosi {{credited}}."
 			},
 			"actions": {
 				"edit": "Edytuj szczegóły",
@@ -39479,7 +39584,8 @@
 				"markPaid": "Oznacz jako opłaconą",
 				"changePaid": "Zmień datę płatności",
 				"clearPaid": "Wyczyść datę płatności",
-				"void": "Unieważnij fakturę"
+				"void": "Unieważnij fakturę",
+				"pdf": "Pobierz PDF"
 			},
 			"approve": {
 				"title": "Zatwierdzić {{number}}?",
@@ -39492,7 +39598,9 @@
 				"mismatchProblems_many": "{{count}} problemów w jej pozycjach.",
 				"mismatchProblems_other": "{{count}} problemu w jej pozycjach.",
 				"reason": "Powód",
-				"passwordHint": "Ten obszar roboczy wymaga podpisu elektronicznego przy zatwierdzaniu faktur."
+				"passwordHint": "Ten obszar roboczy wymaga podpisu elektronicznego przy zatwierdzaniu faktur.",
+				"aloneTitle": "Zatwierdzasz to jednoosobowo",
+				"aloneDescription": "Nikt inny w tym obszarze roboczym nie może zatwierdzać faktur, więc możesz to zrobić samodzielnie. W historii i dzienniku audytu znajdzie się informacja, że zatwierdzenie było jednoosobowe. Gdy tylko ktoś inny dostanie prawo zatwierdzania faktur, będzie musiał to robić."
 			},
 			"paidDialog": {
 				"title": "Oznacz {{number}} jako opłaconą",
@@ -39514,7 +39622,9 @@
 				"voidTitle": "Ta faktura jest unieważniona",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Ta faktura została wprowadzona lub zmieniona przez Ciebie, więc musi ją zatwierdzić ktoś inny.",
-				"mismatchOwnDescription": "Popraw pozycje i dopasuj ponownie albo poproś kogoś innego o zatwierdzenie jej mimo to. Nie możesz zatwierdzić faktury, którą wprowadzasz lub zmieniasz."
+				"mismatchOwnDescription": "Popraw pozycje i dopasuj ponownie albo poproś kogoś innego o zatwierdzenie jej mimo to. Nie możesz zatwierdzić faktury, którą wprowadzasz lub zmieniasz.",
+				"ownAlone": "To Ty wprowadzasz lub zmieniasz ten dokument. Nikt inny w tym obszarze roboczym nie może zatwierdzać faktur, więc możesz go zatwierdzić; będzie to widać w historii.",
+				"ownSignature": "To Ty wprowadzasz lub zmieniasz ten dokument, a ten obszar roboczy wymaga podpisu na fakturach, więc musi go zatwierdzić druga osoba. Poproś administratora, aby dał komuś innemu prawo zatwierdzania faktur albo wyłączył podpis."
 			},
 			"history": {
 				"created": "wprowadził(a) fakturę",
@@ -39568,6 +39678,79 @@
 			"webhookFamily": {
 				"label": "Faktury dostawców",
 				"description": "Fakturę wprowadzono, zmieniono, dopasowano, zatwierdzono, oznaczono jako opłaconą lub unieważniono. Tylko identyfikatory i statusy, nigdy kwoty."
+			},
+			"pdf": {
+				"title": "Faktura dostawcy",
+				"billedTo": "Nabywca",
+				"approvedBy": "Zatwierdził(a)",
+				"draftNote": "Jeszcze niezatwierdzone.",
+				"voidNote": "Ten dokument jest unieważniony.",
+				"noLines": "Brak pozycji."
+			},
+			"credit": {
+				"new": "Nowa korekta",
+				"badge": "Korekta",
+				"used": "Wykorzystana",
+				"filter": "Korekty od dostawców",
+				"enter": "Wprowadź korektę",
+				"titleFor": "Korekta do {{number}}",
+				"fromBill": "Margaya wypełni to, co odesłano, co nigdy nie dotarło i co zafakturowano powyżej ceny przyjęcia. Sprawdź pozycje z korektą dostawcy, a potem dopasuj ją i zatwierdź jak fakturę.",
+				"fromReturn": "Margaya wypełni odesłany towar po cenie z faktury, pomniejszonej o opłatę za zwrot. Sprawdź pozycje z korektą dostawcy, a potem dopasuj ją i zatwierdź jak fakturę.",
+				"byHand": "Dla rabatu lub poprawki bez faktury ani zwrotu. Aby skorygować fakturę lub zwrot, otwórz ten dokument i wybierz Wprowadź korektę.",
+				"submit": "Utwórz korektę",
+				"reference": "Numer korekty dostawcy",
+				"referenceHint": "Tak jak na korekcie dostawcy.",
+				"listReference": "Korekta {{reference}}",
+				"date": "Data korekty",
+				"ofBill": "Do faktury",
+				"ofReturn": "Do zwrotu",
+				"credits": "Korekty",
+				"total": "Razem korekta",
+				"less": "Korekta {{number}}",
+				"toPay": "Pozostało do zapłaty",
+				"noLines": "Nie ma jeszcze pozycji. Dodaj to, co dostawca odlicza.",
+				"feeLine": "Opłata za zwrot, {{number}}",
+				"reason": "Czego dotyczy?",
+				"reasons": {
+					"returned": "Odesłany towar",
+					"notReceived": "Towar, który nie dotarł",
+					"price": "Niższa cena",
+					"fee": "Opłata zatrzymana przez dostawcę"
+				},
+				"priceHint": "Podaj, ile odejmuje się od każdej jednostki, a nie nową cenę.",
+				"feeHint": "Opłata pomniejsza korektę.",
+				"billLine": "Pozycja faktury",
+				"billLineHint": "Wiąże korektę z towarem, aby różnica cen była prawidłowa.",
+				"noBillLine": "Brak",
+				"markUsed": "Oznacz jako wykorzystaną",
+				"usedOn": "Wykorzystano dnia",
+				"changeUsed": "Zmień datę wykorzystania",
+				"clearUsed": "Wyczyść datę wykorzystania",
+				"usedTitle": "Oznacz {{number}} jako wykorzystaną",
+				"usedDescription": "Dzień, w którym odliczono tę korektę od płatności albo dostawca zwrócił pieniądze. Margaya zapisuje tylko datę.",
+				"void": "Unieważnij korektę",
+				"keep": "Zachowaj korektę",
+				"voidDescription": "Unieważniona korekta nie pomniejsza już kwoty, którą masz do zapłaty. Podaj powód.",
+				"voidBanner": "Ta korekta jest unieważniona",
+				"draftBanner": "Dopasuj korektę, aby sprawdzić ją z tym, co odesłano i co zafakturowano.",
+				"mismatchTitle": "Ta korekta się nie zgadza",
+				"anywayDescription": "Korekta nie zgadza się z tym, co odesłano lub zafakturowano. Napisz, dlaczego można ją zatwierdzić; powód zostanie na korekcie.",
+				"approveDescription": "Korekta zgadza się z tym, co odesłano i co zafakturowano. Po zatwierdzeniu pomniejszy kwotę do zapłaty i nie będzie można jej zmienić, tylko unieważnić.",
+				"matchedToast": "Korekta się zgadza",
+				"mismatchToast": "Korekta się nie zgadza. Sprawdź pozycje.",
+				"approvedToast": "Zatwierdzono korektę",
+				"voidedToast": "Unieważniono korektę",
+				"history": {
+					"created": "wprowadził(a) korektę",
+					"updated": "zmienił(a) szczegóły korekty",
+					"matched": "dopasował(a) korektę: zgadza się",
+					"matchedMismatch": "dopasował(a) korektę: nie zgadza się",
+					"approved": "zatwierdził(a) korektę",
+					"approvedOverride": "zatwierdził(a) korektę mimo to ({{reason}})",
+					"markedUsed": "oznaczył(a) korektę jako wykorzystaną {{date}}",
+					"usedCleared": "wyczyścił(a) datę wykorzystania",
+					"voided": "unieważnił(a) korektę ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -41387,7 +41570,9 @@
 				"outsideCancelled": "przywrócił(a) operację „{{operation}}” do wykonania na miejscu",
 				"partsScrapped": "zezłomował(a) {{quantity}} indeksu {{item}} przy operacji „{{operation}}”",
 				"partsScrapReversed": "cofnął(-ęła) złomowanie części: {{quantity}}",
-				"methodSaved": "zapisał(a) jego technologię w indeksie jako wersję roboczą {{version}}"
+				"methodSaved": "zapisał(a) jego technologię w indeksie jako wersję roboczą {{version}}",
+				"earlierWork": "wprowadził(a) wcześniejszą pracę w operacji {{operation}}: {{person}}, od {{from}} do {{to}}",
+				"earlierMachineWork": "wprowadził(a) wcześniejszy czas maszyny w operacji {{operation}}, od {{from}} do {{to}}"
 			},
 			"itemPicker": {
 				"none": "Nie znaleziono indeksów",
@@ -41635,6 +41820,31 @@
 				"softHint": "Plan może się zakończyć później; zlecenie będzie oznaczone jako opóźnione.",
 				"hardHint": "Musi być gotowe do tego dnia, na przykład dostawa obiecana klientowi.",
 				"hardShort": "Sztywny"
+			},
+			"earlier": {
+				"action": "Wprowadź wcześniejszą pracę",
+				"title": "Wprowadź wcześniejszą pracę: {{name}}",
+				"description": "Dla pracy z ostatnich dni, której nikt nie zapisał. Czas i sztuki dostaną datę, kiedy naprawdę powstały. Żaden licznik czasu się nie uruchomi ani nie zatrzyma.",
+				"submit": "Zapisz pracę",
+				"done": "Zapisano pracę: {{name}}",
+				"who": "Kto to zrobił",
+				"machine": "Maszyna: {{name}}",
+				"kind": "Rodzaj pracy",
+				"labour": "Praca",
+				"setup": "Przezbrojenie",
+				"from": "Od",
+				"to": "Do",
+				"goodUnits": "Dobre sztuki",
+				"scrapUnits": "Złomowane sztuki",
+				"finish": "Ta praca zakończyła operację",
+				"shortReason": "Dlaczego zakończono z mniejszą ilością",
+				"wrongOrder": "Koniec musi być po początku.",
+				"notOver": "To miejsce na pracę, która już się skończyła. Bieżącą pracę zapisuj na hali produkcyjnej.",
+				"tooLong": "Najwyżej 24 godziny naraz. Wprowadź każdą zmianę osobno.",
+				"tooOld": "Najwyżej {{days}} dni wstecz.",
+				"timerRunning": "Ktoś teraz nad tym pracuje. Zapisz pracę bez kończenia operacji albo pozwól tej osobie zakończyć ją na hali.",
+				"overlaps": "Ta osoba ma już zapisany czas w tym okresie. Wybierz inne godziny albo popraw czas, który już tam jest.",
+				"machineOverlaps": "Maszyna ma już zapisany czas w tym okresie. Wybierz inne godziny albo popraw czas, który już tam jest."
 			}
 		},
 		"output": {
@@ -42086,7 +42296,11 @@
 			"cancelRunning": "Czas od jej rozpoczęcia nie zostanie zapisany w żadnym zleceniu. Jej operacje będzie można potem wykonywać pojedynczo.",
 			"started": "Rozpoczęto partię {{number}}",
 			"startBatch": "Rozpocznij partię",
-			"finishBatch": "Zaraportuj i zakończ partię"
+			"finishBatch": "Zaraportuj i zakończ partię",
+			"groupOption_one": "{{name}} ({{count}} zlecenie)",
+			"groupOption_other": "{{name}} ({{count}} zlecenia)",
+			"groupOption_few": "{{name}} ({{count}} zlecenia)",
+			"groupOption_many": "{{name}} ({{count}} zleceń)"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -47602,7 +47816,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Kliknij <b>Utwórz zlecenie</b>, aby zgłosić problem z tym gniazdem roboczym.",
-				"sections": "Jego zlecenia, plany, stan maszyny i pliki znajdują się w tych sekcjach."
+				"sections": "Jedna maszyna lub stanowisko: stan, zlecenia, plany i pliki."
 			},
 			"productionOrders": {
 				"intro": "Twoje pierwsze kroki w tej aplikacji. Odhaczaj je lub wczytaj dane przykładowe, aby się rozejrzeć.",
@@ -48208,7 +48422,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Twoje imię i zdjęcie widać przy wszystkim, co robisz. Tym adresem e-mail się logujesz.",
-				"accountPreferences": "Te ustawienia działają na każdym urządzeniu, na którym używasz swojego konta. Zacznij od opcji <b>Motyw</b> i gęstości układu.",
+				"accountPreferences": "Te ustawienia działają na każdym urządzeniu, na którym używasz swojego konta. Zacznij od opcji <b>Motyw</b> i <b>Układ hali</b>.",
 				"accountNotifications": "Wybierz, co i gdzie do Ciebie dociera. Godziny ciszy wstrzymują wiadomości, dopóki nie zaczniesz dnia.",
 				"accountSecurity": "Dodaj klucz dostępu lub drugi krok, aby chronić konto, i wyloguj urządzenia, których już nie używasz.",
 				"accountDeveloper": "Klucz działa w Twoim imieniu, więc daj mu tylko potrzebne uprawnienia i datę wygaśnięcia.",
@@ -48263,7 +48477,8 @@
 		"bulb": {
 			"label": "Wskazówki dla tego ekranu",
 			"show": "Pokaż wskazówki dla tego ekranu",
-			"hide": "Ukryj wskazówki"
+			"hide": "Ukryj wskazówki",
+			"nothing": "Na tym ekranie nie ma teraz nic do wyjaśnienia."
 		},
 		"names": {
 			"control": "Ten element",

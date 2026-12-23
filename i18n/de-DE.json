@@ -413,6 +413,11 @@
 			"offline": {
 				"description": "Prüfe deine Verbindung. Margaya holt alles nach, sobald du wieder online bist.",
 				"title": "Du bist offline"
+			},
+			"refreshFailed": {
+				"title": "Aktualisieren nicht möglich.",
+				"description": "Was du siehst, ist vielleicht nicht mehr aktuell.",
+				"retry": "Erneut versuchen"
 			}
 		},
 		"preferences": {
@@ -587,6 +592,16 @@
 				"title": "Gruppen informieren, wenn ein Fertigungsauftrag abgeschlossen ist",
 				"hint": "Alle in diesen Gruppen, die Fertigungsaufträge sehen dürfen, erfahren es, wenn einer abgeschlossen ist – außer der Person, die ihn abgeschlossen hat."
 			}
+		},
+		"dnd": {
+			"help": "Drücke die Leertaste zum Aufnehmen, die Pfeiltasten zum Verschieben, noch einmal die Leertaste zum Ablegen oder Esc zum Abbrechen.",
+			"item": "Element",
+			"position": "Platz {{position}} von {{total}}",
+			"pickedUp": "{{item}} aufgenommen.",
+			"over": "{{item}} ist über {{place}}.",
+			"dropped": "{{item}} abgelegt.",
+			"droppedAt": "{{item}} abgelegt: {{place}}.",
+			"cancelled": "Verschieben abgebrochen."
 		}
 	},
 	"auth": {
@@ -641,7 +656,8 @@
 			"desktopBrowserHint": "Diese Optionen werden in deinem Browser fortgesetzt und bringen dich danach zurück zur App.",
 			"desktopBrowserStarted": "Schließe die Anmeldung in deinem Browser ab.",
 			"desktopBrowserButton": "Mit deinem Browser anmelden",
-			"desktopBrowserButtonHint": "Nutze im Browser eine beliebige Anmeldemethode. Danach kommst du angemeldet hierher zurück."
+			"desktopBrowserButtonHint": "Nutze im Browser eine beliebige Anmeldemethode. Danach kommst du angemeldet hierher zurück.",
+			"codeSubtitle": "Noch ein Schritt bis zur Anmeldung"
 		},
 		"providers": {
 			"google": "Google",
@@ -1370,7 +1386,7 @@
 			"workspaceCardHint": "Wähle, welche Kanäle dieser Arbeitsbereich für Kontobenachrichtigungen nutzen darf.",
 			"workspaceEnabledLabel": "Benachrichtigungen für {{workspaceName}} aktivieren",
 			"eventPreferencesTitle": "Benachrichtige mich über",
-			"eventPreferencesDescription": "Wähle aus, welche Aufgabenereignisse Benachrichtigungen in Margaya erstellen und über verbundene Kanäle zugestellt werden können.",
+			"eventPreferencesDescription": "Wähle, was eine Benachrichtigung in deinem Posteingang und in deinen verbundenen Kanälen auslöst.",
 			"eventTaskAssignments": "Aufgabenzuweisungen",
 			"eventComments": "Kommentare und Erwähnungen",
 			"eventCommentsHint": "Umfasst neue Kommentare zu dir zugewiesenen Aufgaben und direkte @Erwähnungen.",
@@ -1515,7 +1531,22 @@
 			"pushDesktopTitle": "Desktop-Benachrichtigungen",
 			"pushDesktopDescription": "Margaya Desktop zeigt Benachrichtigungen auf diesem Computer an, auch wenn das Fenster geschlossen ist. Um sie auszuschalten oder ihr Aussehen zu ändern, nutze die Benachrichtigungseinstellungen deines Systems.",
 			"noWorkspaceSends": "Deine Kanäle sind an, aber noch darf kein Workspace darüber senden. Es kommt also nichts an.",
-			"allowWorkspaces": "Meine Workspaces zulassen"
+			"allowWorkspaces": "Meine Workspaces zulassen",
+			"modules": {
+				"title": "Module",
+				"alwaysSent": "In jedem Workspace. Was auf dich wartet (Freigaben, eine zurückgegebene Woche, Dokumente zum Lesen) und nicht bestandene Kalibrierungen kommen immer an.",
+				"quality": "Fällige Kalibrierungen und Risikoüberprüfungen sowie Antworten von Lieferanten.",
+				"maintenance": "Neue Instandhaltungsaufträge, noch nicht zurückgegebene Werkzeuge und Werkzeuge kurz vor dem Ende ihrer Standzeit.",
+				"inventory": "Genehmigte Bestandskorrekturen, die nicht gebucht werden konnten.",
+				"purchasing": "Angebote von Lieferanten, bestätigte Bestellungen und verspätete Lieferungen.",
+				"lots": "Chargen, die bald ablaufen.",
+				"production": "Arbeit, die dir zugeteilt wurde, und fertige Fertigungsaufträge.",
+				"sales": "Beantwortete und abgelaufene Angebote, verspätete Aufträge und überfällige Rechnungen.",
+				"service": "Für dich geplante Serviceaufträge, beantwortete Kostenvoranschläge und Verträge, die bald enden.",
+				"scheduling": "Fertigungsaufträge, die sich verspäten werden oder wieder im Zeitplan liegen.",
+				"people": "Genehmigte Wochen, Stunden, die einzureichen sind, vergessenes Ausstempeln, ablaufende Qualifikationen und Vorschläge.",
+				"training": "Schulungen, die dir zugewiesen wurden, bald fällig oder verspätet sind."
+			}
 		},
 		"preferencesPage": {
 			"title": "Einstellungen",
@@ -2626,7 +2657,11 @@
 				"links_other": "{{count}} Verknüpfungen",
 				"issueLinks_one": "{{count}} Vorgangsverknüpfung",
 				"issueLinks_other": "{{count}} Vorgangsverknüpfungen"
-			}
+			},
+			"importSuccess_one": "{{count}} Aufgabe erfolgreich importiert",
+			"importSuccess_other": "{{count}} Aufgaben erfolgreich importiert",
+			"importPartialError_one": "{{count}} Aufgabe konnte nicht importiert werden",
+			"importPartialError_other": "{{count}} Aufgaben konnten nicht importiert werden"
 		},
 		"workflowEditor": {
 			"loading": "Lädt...",
@@ -3347,7 +3382,7 @@
 					},
 					"supervise": {
 						"label": "Fertigungsaufträge beaufsichtigen",
-						"description": "Eine Arbeitsanweisung abschließen, obwohl Pflichtschritte noch offen sind, mit einer Begründung, die gespeichert wird."
+						"description": "Eine Arbeitsanweisung mit noch offenen Pflichtschritten abschließen (mit gespeicherter Begründung), frühere Arbeit nachtragen und die Zeit anderer an einem Arbeitsgang korrigieren."
 					}
 				},
 				"work_instruction": {
@@ -7832,7 +7867,9 @@
 			"moveAllConfirmTitle_other": "Alle {{count}} geplanten Aufgaben nach {{column}} verschieben?",
 			"moveAllConfirmDescription_one": "Sie verlässt den Backlog und erscheint auf dem Board.",
 			"moveAllConfirmDescription_other": "Sie verlassen den Backlog und erscheinen auf dem Board.",
-			"moveAllConfirmAction": "Aufgaben verschieben"
+			"moveAllConfirmAction": "Aufgaben verschieben",
+			"moveAllSuccess_one": "{{count}} Aufgabe nach {{column}} verschoben",
+			"moveAllSuccess_other": "{{count}} Aufgaben nach {{column}} verschoben"
 		},
 		"sort": {
 			"label": "Sortieren",
@@ -7984,7 +8021,9 @@
 			"error": "Aufgabe konnte nicht archiviert werden",
 			"restore": "Wiederherstellen",
 			"restored": "Aufgabe wiederhergestellt",
-			"restoreError": "Aufgabe konnte nicht wiederhergestellt werden"
+			"restoreError": "Aufgabe konnte nicht wiederhergestellt werden",
+			"success_one": "{{count}} Aufgabe archiviert",
+			"success_other": "{{count}} Aufgaben archiviert"
 		},
 		"archivedBanner": {
 			"message": "Diese Aufgabe wurde {{time}} archiviert.",
@@ -8101,7 +8140,9 @@
 			"addGroupAria": "{{name}} hinzufügen ({{count}} Personen)",
 			"addGroupCount_one": "{{count}} hinzufügen",
 			"addGroupCount_other": "{{count}} hinzufügen",
-			"groupAllAdded": "Alle hinzugefügt"
+			"groupAllAdded": "Alle hinzugefügt",
+			"addGroupAria_one": "{{name}} hinzufügen ({{count}} Person)",
+			"addGroupAria_other": "{{name}} hinzufügen ({{count}} Personen)"
 		},
 		"dueDate": {
 			"label": "Fälligkeitsdatum",
@@ -8266,7 +8307,21 @@
 			"deleteConfirmDescription_other": "Du kannst sie unter „Zuletzt gelöscht“ in den Projekteinstellungen wiederherstellen.",
 			"deleteConfirmAction": "In den Papierkorb verschieben",
 			"deleteSuccess_one": "{{count}} Aufgabe in den Papierkorb verschoben",
-			"deleteSuccess_other": "{{count}} Aufgaben in den Papierkorb verschoben"
+			"deleteSuccess_other": "{{count}} Aufgaben in den Papierkorb verschoben",
+			"moveToBacklogSuccess_one": "{{count}} Aufgabe ins Backlog verschoben",
+			"moveToBacklogSuccess_other": "{{count}} Aufgaben ins Backlog verschoben",
+			"moveToBoardSuccess_one": "{{count}} Aufgabe aufs Board verschoben",
+			"moveToBoardSuccess_other": "{{count}} Aufgaben aufs Board verschoben",
+			"archiveSuccess_one": "{{count}} Aufgabe archiviert",
+			"archiveSuccess_other": "{{count}} Aufgaben archiviert",
+			"updateSuccess_one": "{{count}} Aufgabe aktualisiert",
+			"updateSuccess_other": "{{count}} Aufgaben aktualisiert",
+			"addLabelSuccess_one": "Label zu {{count}} Aufgabe hinzugefügt",
+			"addLabelSuccess_other": "Label zu {{count}} Aufgaben hinzugefügt",
+			"removeLabelSuccess_one": "Label von {{count}} Aufgabe entfernt",
+			"removeLabelSuccess_other": "Label von {{count}} Aufgaben entfernt",
+			"unarchiveSuccess_one": "{{count}} Aufgabe wiederhergestellt",
+			"unarchiveSuccess_other": "{{count}} Aufgaben wiederhergestellt"
 		},
 		"editor": {
 			"table": {
@@ -8981,7 +9036,8 @@
 			"roleUpdateError": "Rolle konnte nicht aktualisiert werden",
 			"ariaInvitationRole": "Rolle für {{email}}",
 			"invitationRoleUpdateSuccess": "Rolle der Einladung aktualisiert",
-			"removeDialogAccessNote": "Wenn das der einzige Workspace dieser Person ist, wird sie auch abgemeldet und ihre API-Schlüssel funktionieren nicht mehr."
+			"removeDialogAccessNote": "Wenn das der einzige Workspace dieser Person ist, wird sie auch abgemeldet und ihre API-Schlüssel funktionieren nicht mehr.",
+			"floorOperator": "Werker, keine E-Mail"
 		},
 		"profile": {
 			"backToMembers": "Zurück zu den Mitgliedern",
@@ -11668,7 +11724,8 @@
 			"onOrder": "Ändere das im Auftrag selbst",
 			"emptyTitle": "Nichts zu tun",
 			"emptyOther": "Hier gibt es keine Vorschläge",
-			"emptyDescription": "Vorschläge erscheinen nach einem Planungslauf, wenn etwas fehlt, zu früh oder zu spät ist oder nicht mehr benötigt wird."
+			"emptyDescription": "Vorschläge erscheinen nach einem Planungslauf, wenn etwas fehlt, zu früh oder zu spät ist oder nicht mehr benötigt wird.",
+			"openOrder": "Auftrag öffnen"
 		},
 		"planned": {
 			"viewOpen": "Geplant und fixiert",
@@ -27754,6 +27811,10 @@
 			"emptyAwaiting": "Nichts wartet auf deine Freigabe.",
 			"emptyRequested": "Du hast keine offenen Freigabeanfragen.",
 			"requestedBy": "Angefordert von {{name}}"
+		},
+		"self": {
+			"askHint": "Niemand sonst in diesem Projekt kann freigeben, deshalb kannst du dich selbst fragen. Im Verlauf und im Audit-Log steht dann, dass du allein freigegeben hast.",
+			"decideHint": "Du hast diese Freigabe selbst angefordert, und niemand sonst kann sie geben. Wenn du freigibst, steht im Verlauf und im Audit-Log, dass du es allein getan hast."
 		}
 	},
 	"wallboard": {
@@ -28268,7 +28329,8 @@
 			"turnOn": "Einschalten",
 			"whatYouGet": "Das bekommst du",
 			"askAdmin": "Bitte einen Workspace-Admin, es unter „Seitenleiste anpassen“ einzuschalten.",
-			"dataKept": "Wenn du ein Modul ausschaltest, wird es ausgeblendet, aber seine Daten bleiben erhalten. Schalte es wieder ein, um dort weiterzumachen, wo du aufgehört hast."
+			"dataKept": "Wenn du ein Modul ausschaltest, wird es ausgeblendet, aber seine Daten bleiben erhalten. Schalte es wieder ein, um dort weiterzumachen, wo du aufgehört hast.",
+			"rightsErrorDescription": "Wir konnten nicht prüfen, was du hier tun darfst. Versuche es gleich noch einmal."
 		},
 		"inventory": {
 			"description": "Bestände pro Niederlassung und Lagerplatz, jede Bewegung wird erfasst.",
@@ -28608,7 +28670,9 @@
 			"voided": "Ausgabe storniert. Eine Stornobuchung wurde zu den Projektkosten hinzugefügt.",
 			"voidTitle": "„{{description}}“ stornieren?",
 			"withdraw": "Zurückziehen",
-			"withdrawn": "Ausgabe zurückgezogen"
+			"withdrawn": "Ausgabe zurückgezogen",
+			"approveOwnTitle": "Eigene Ausgabe genehmigen?",
+			"approveOwnDescription": "Niemand sonst in diesem Workspace darf Ausgaben genehmigen, deshalb kannst du es selbst tun. Im Audit-Log steht dann, dass du sie allein genehmigt hast."
 		},
 		"expenseStatus": {
 			"approved": "Genehmigt",
@@ -31258,7 +31322,9 @@
 				"submit": "Kopie erstellen",
 				"done": "{{number}} erstellt",
 				"error": "Das Dokument konnte nicht kopiert werden."
-			}
+			},
+			"ownRevisionSignature": "Du hast diese Revision begonnen, geändert oder zur Prüfung eingereicht, und dieser Workspace verlangt für Dokumente eine Signatur. Deshalb muss sie eine zweite Person genehmigen. Bitte einen Admin, jemand anderem das Recht zum Genehmigen von Dokumenten zu geben oder die Signatur auszuschalten.",
+			"approveAlone": "Du hast selbst an dieser Revision gearbeitet. Niemand sonst in diesem Workspace darf Dokumente genehmigen, deshalb kannst du es tun. Im Verlauf und im Audit-Log steht dann, dass du sie allein genehmigt hast."
 		},
 		"risks": {
 			"search": "Risiken suchen",
@@ -31983,7 +32049,8 @@
 				"tagsUpdated": "hat die Tags auf {{tags}} gesetzt",
 				"tagsCleared": "hat alle Tags entfernt",
 				"linkRevoked_one": "hat einen Freigabelink deaktiviert",
-				"linkRevoked_other": "hat {{count}} Freigabelinks deaktiviert"
+				"linkRevoked_other": "hat {{count}} Freigabelinks deaktiviert",
+				"selfApproved": "hat die eigene Arbeit genehmigt, weil es hier niemand sonst darf"
 			},
 			"csv": {
 				"download": "CSV herunterladen",
@@ -32061,7 +32128,8 @@
 				"fmea": "FMEAs",
 				"supplier_car": "Korrekturmaßnahmenanforderungen an Lieferanten",
 				"supplier_return": "Lieferantenrücksendungen",
-				"tool": "Werkzeuge"
+				"tool": "Werkzeuge",
+				"supplier_credit": "Gutschriften von Lieferanten"
 			},
 			"suffix": "Suffix",
 			"title": "Nummerierung",
@@ -32292,7 +32360,8 @@
 			"category": "Genehmigungsrichtlinien",
 			"created": "Hat eine Genehmigungsrichtlinie erstellt",
 			"deleted": "Hat eine Genehmigungsrichtlinie gelöscht",
-			"updated": "Hat eine Genehmigungsrichtlinie geändert"
+			"updated": "Hat eine Genehmigungsrichtlinie geändert",
+			"selfApproved": "Hat den eigenen Datensatz genehmigt, weil es niemand sonst darf"
 		},
 		"delete": {
 			"cancel": "Abbrechen",
@@ -33557,7 +33626,9 @@
 			"run_other": "{{count}} Zeilen importieren",
 			"summary": "Neu: {{create}} · Geändert: {{update}} · Unverändert: {{skip}}",
 			"title": "Artikel aus CSV importieren",
-			"tooLarge": "Die Datei ist größer als 2 MB. Teile sie auf und importiere die Teile nacheinander."
+			"tooLarge": "Die Datei ist größer als 2 MB. Teile sie auf und importiere die Teile nacheinander.",
+			"checked_one": "{{count}} Zeile geprüft",
+			"checked_other": "{{count}} Zeilen geprüft"
 		},
 		"item": {
 			"back": "Zurück zu den Artikeln",
@@ -34350,7 +34421,7 @@
 				"not_email": "Keine E-Mail-Adresse",
 				"not_found": "„{{value}}“ wurde nicht gefunden",
 				"not_in_count": "{{name}} gehört nicht zu dieser Zählung",
-				"not_kept_in_stock": "{{item}} wird nicht im Bestand geführt",
+				"not_kept_in_stock": "{{item}} wird nicht im Bestand geführt. Ändere zuerst die Verfolgung im Artikel",
 				"not_member": "Niemand in diesem Workspace hat die E-Mail {{value}}. Lade die Person zuerst ein.",
 				"not_number": "Schreibe eine Zahl mit Punkt als Dezimaltrennzeichen, etwa 1250.5",
 				"not_tracked": "{{item}} wird nicht nach Charge oder Seriennummer verfolgt",
@@ -34422,7 +34493,7 @@
 			"template": "Vorlage herunterladen",
 			"orders": {
 				"button": "Offene Aufträge importieren",
-				"summary": "{{create}} Aufträge hinzuzufügen, {{skip}} bereits importiert.",
+				"summary": "Aufträge zum Hinzufügen: {{create}}. Bereits importiert: {{skip}}.",
 				"becomes_one": "{{source}} wird zu {{number}} (1 Position)",
 				"becomes_other": "{{source}} wird zu {{number}} ({{count}} Positionen)",
 				"importedAs": "{{source}} wurde bereits als {{number}} importiert und wird übersprungen",
@@ -34634,13 +34705,14 @@
 			"missingFiles_one": "{{count}} Datei fehlt im Backup.",
 			"missingFiles_other": "{{count}} Dateien fehlen im Backup.",
 			"noFiles": "Nicht enthalten",
-			"people_one": "{{count}} Person im Backup; davon im neuen Workspace dabei: {{joined}}. Lade die übrigen danach ein.",
-			"people_other": "{{count}} Personen im Backup; davon im neuen Workspace dabei: {{joined}}. Lade die übrigen danach ein.",
+			"people_one": "{{count}} Person im Backup; davon im neuen Workspace dabei: {{joined}}.",
+			"people_other": "{{count}} Personen im Backup; davon im neuen Workspace dabei: {{joined}}.",
 			"records": "Datensätze",
 			"setUpAgain": "Integrationen, Webhooks, API-Schlüssel und öffentliche Freigabelinks werden nicht wiederhergestellt.",
 			"skipped_one": "{{count}} Datensatz wird ausgelassen, weil etwas, das er benötigt, nicht im Backup ist.",
 			"skipped_other": "{{count}} Datensätze werden ausgelassen, weil etwas, das sie benötigen, nicht im Backup ist.",
-			"workspace": "Workspace"
+			"workspace": "Workspace",
+			"inviteOthers": "Lade die übrigen danach ein."
 		},
 		"restore": {
 			"checkFailed": "Diese Datei kann nicht wiederhergestellt werden",
@@ -34651,7 +34723,7 @@
 			"confirmTitle": "In einen neuen Workspace wiederherstellen?",
 			"description": "Eine Wiederherstellung erstellt immer einen neuen Workspace, der dir gehört. Dieser Workspace wird nie geändert.",
 			"done": "Wiederherstellung abgeschlossen",
-			"doneHint": "Lade die Personen erneut ein und richte Integrationen, Webhooks und API-Schlüssel im neuen Workspace ein. Automatisierungsregeln sind ausgeschaltet zurückgekommen.",
+			"doneHint": "Richte Integrationen, Webhooks und API-Schlüssel im neuen Workspace ein. Automatisierungsregeln sind ausgeschaltet zurückgekommen.",
 			"intro": "Wähle eine Backup-Datei aus. Sie wird zuerst geprüft, und nichts wird geschrieben, bis du bestätigst.",
 			"nameHint": "Du kannst ihn später umbenennen.",
 			"nameLabel": "Name des neuen Workspace",
@@ -34671,7 +34743,8 @@
 			"downloadError": "Das Backup konnte nicht heruntergeladen werden",
 			"restoreError": "Das Backup konnte nicht gesendet werden",
 			"started": "Backup gestartet. Es erscheint unten, sobald es fertig ist.",
-			"startError": "Das Backup konnte nicht gestartet werden"
+			"startError": "Das Backup konnte nicht gestartet werden",
+			"openError": "Der neue Workspace konnte nicht geöffnet werden. Versuche es noch einmal."
 		}
 	},
 	"workspaceRules": {
@@ -38204,7 +38277,10 @@
 				"emptyDescription": "Gib die Rechnung eines Lieferanten zu ihren Bestellungen ein, gleiche sie mit dem Wareneingang ab und genehmige sie dann.",
 				"noMatchTitle": "Keine passenden Rechnungen",
 				"noMatchDescription": "Versuche andere Filter.",
-				"clear": "Filter löschen"
+				"clear": "Filter löschen",
+				"export": "CSV exportieren",
+				"toPay": "Zu zahlen:",
+				"afterCredits": "nach Abzug von {{credits}} an Gutschriften"
 			},
 			"create": {
 				"title": "Neue Rechnung",
@@ -38269,7 +38345,10 @@
 				"overReceived": "{{billed}} berechnet, aber nur {{received}} eingegangen und noch nicht berechnet.",
 				"priceAbove": "Zu {{billPrice}} berechnet, zu {{receiptPrice}} eingegangen.",
 				"priceBelow": "Zu {{billPrice}} berechnet, weniger als die {{receiptPrice}} beim Wareneingang.",
-				"other": "Diese Position passt nicht zu ihrer Bestellung."
+				"other": "Diese Position passt nicht zu ihrer Bestellung.",
+				"creditOverReturned": "Als zurückgesendet gutgeschrieben: {{credited}}. Zurückgegangen und noch nicht gutgeschrieben: nur {{left}}.",
+				"creditOverBilled": "Als nie eingegangen gutgeschrieben: {{credited}}. Berechnet, aber nicht eingegangen: nur {{left}}.",
+				"creditOverBill": "Die Gutschriften zu dieser Rechnung sind höher als die Rechnung: Übrig waren {{left}}, diese beträgt {{credited}}."
 			},
 			"actions": {
 				"edit": "Details bearbeiten",
@@ -38280,7 +38359,8 @@
 				"markPaid": "Als bezahlt markieren",
 				"changePaid": "Zahlungsdatum ändern",
 				"clearPaid": "Zahlungsdatum entfernen",
-				"void": "Rechnung stornieren"
+				"void": "Rechnung stornieren",
+				"pdf": "PDF herunterladen"
 			},
 			"approve": {
 				"title": "{{number}} genehmigen?",
@@ -38291,7 +38371,9 @@
 				"mismatchProblems_one": "{{count}} Problem bei ihren Positionen.",
 				"mismatchProblems_other": "{{count}} Probleme bei ihren Positionen.",
 				"reason": "Begründung",
-				"passwordHint": "Dieser Workspace verlangt für die Genehmigung von Rechnungen eine elektronische Signatur."
+				"passwordHint": "Dieser Workspace verlangt für die Genehmigung von Rechnungen eine elektronische Signatur.",
+				"aloneTitle": "Du genehmigst das allein",
+				"aloneDescription": "Niemand sonst in diesem Workspace darf Rechnungen genehmigen, deshalb kannst du es selbst tun. Im Verlauf und im Audit-Log steht dann, dass du sie allein genehmigt hast. Sobald jemand anderes Rechnungen genehmigen darf, muss diese Person es tun."
 			},
 			"paidDialog": {
 				"title": "{{number}} als bezahlt markieren",
@@ -38313,7 +38395,9 @@
 				"voidTitle": "Diese Rechnung ist storniert",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Du hast diese Rechnung erfasst oder geändert, deshalb muss sie jemand anderes genehmigen.",
-				"mismatchOwnDescription": "Korrigiere die Positionen und gleiche erneut ab, oder bitte jemand anderen, sie trotzdem zu genehmigen. Eine Rechnung, die du erfasst oder geändert hast, kannst du nicht genehmigen."
+				"mismatchOwnDescription": "Korrigiere die Positionen und gleiche erneut ab, oder bitte jemand anderen, sie trotzdem zu genehmigen. Eine Rechnung, die du erfasst oder geändert hast, kannst du nicht genehmigen.",
+				"ownAlone": "Du hast das selbst erfasst oder geändert. Niemand sonst in diesem Workspace darf Rechnungen genehmigen, deshalb kannst du es tun; im Verlauf wird das vermerkt.",
+				"ownSignature": "Du hast das selbst erfasst oder geändert, und dieser Workspace verlangt für Rechnungen eine Signatur. Deshalb muss es eine zweite Person genehmigen. Bitte einen Admin, jemand anderem das Recht zum Genehmigen von Rechnungen zu geben oder die Signatur auszuschalten."
 			},
 			"history": {
 				"created": "hat die Rechnung eingegeben",
@@ -38365,6 +38449,79 @@
 			"webhookFamily": {
 				"label": "Lieferantenrechnungen",
 				"description": "Eine Rechnung wurde eingegeben, geändert, abgeglichen, genehmigt, als bezahlt markiert oder storniert. Nur IDs und Status, nie Beträge."
+			},
+			"pdf": {
+				"title": "Lieferantenrechnung",
+				"billedTo": "Rechnung an",
+				"approvedBy": "Genehmigt von",
+				"draftNote": "Noch nicht genehmigt.",
+				"voidNote": "Dieses Dokument ist storniert.",
+				"noLines": "Keine Positionen."
+			},
+			"credit": {
+				"new": "Neue Gutschrift",
+				"badge": "Gutschrift",
+				"used": "Verwendet",
+				"filter": "Gutschriften von Lieferanten",
+				"enter": "Gutschrift eingeben",
+				"titleFor": "Gutschrift zu {{number}}",
+				"fromBill": "Margaya trägt ein, was zurückging, was nie ankam und was über dem Wareneingangspreis berechnet wurde. Prüfe die Positionen anhand der Gutschrift des Lieferanten, gleiche sie dann ab und genehmige sie wie eine Rechnung.",
+				"fromReturn": "Margaya trägt die zurückgesendete Ware zum berechneten Preis ein, abzüglich der Wiedereinlagerungsgebühr. Prüfe die Positionen anhand der Gutschrift des Lieferanten, gleiche sie dann ab und genehmige sie wie eine Rechnung.",
+				"byHand": "Für einen Rabatt oder eine Korrektur ohne Rechnung oder Rücksendung. Für eine Gutschrift zu einer Rechnung oder Rücksendung öffne diese und wähle „Gutschrift eingeben“.",
+				"submit": "Gutschrift erstellen",
+				"reference": "Gutschriftsnummer des Lieferanten",
+				"referenceHint": "Wie auf der Gutschrift des Lieferanten gedruckt.",
+				"listReference": "Gutschrift {{reference}}",
+				"date": "Gutschriftsdatum",
+				"ofBill": "Zu Rechnung",
+				"ofReturn": "Zu Rücksendung",
+				"credits": "Gutschriften",
+				"total": "Gutschrift gesamt",
+				"less": "Gutschrift {{number}}",
+				"toPay": "Noch zu zahlen",
+				"noLines": "Noch keine Positionen. Füge hinzu, was der Lieferant abzieht.",
+				"feeLine": "Wiedereinlagerungsgebühr, {{number}}",
+				"reason": "Wofür ist sie?",
+				"reasons": {
+					"returned": "Zurückgesendete Ware",
+					"notReceived": "Nie eingegangene Ware",
+					"price": "Niedrigerer Preis",
+					"fee": "Gebühr, die der Lieferant einbehält"
+				},
+				"priceHint": "Gib an, was pro Einheit abgezogen wird, nicht den neuen Preis.",
+				"feeHint": "Eine Gebühr wird von der Gutschrift abgezogen.",
+				"billLine": "Position der Rechnung",
+				"billLineHint": "Verknüpft die Gutschrift mit der Ware, damit die Preisabweichung stimmt.",
+				"noBillLine": "Keine",
+				"markUsed": "Als verwendet markieren",
+				"usedOn": "Verwendet am",
+				"changeUsed": "Verwendungsdatum ändern",
+				"clearUsed": "Verwendungsdatum entfernen",
+				"usedTitle": "{{number}} als verwendet markieren",
+				"usedDescription": "Der Tag, an dem du diese Gutschrift von einer Zahlung abgezogen hast oder der Lieferant sie ausgezahlt hat. Margaya speichert nur das Datum.",
+				"void": "Gutschrift stornieren",
+				"keep": "Gutschrift behalten",
+				"voidDescription": "Eine stornierte Gutschrift verringert nicht mehr, was du schuldest. Gib den Grund an.",
+				"voidBanner": "Diese Gutschrift ist storniert",
+				"draftBanner": "Gleiche die Gutschrift ab, um sie mit dem zu vergleichen, was zurückging und was berechnet wurde.",
+				"mismatchTitle": "Diese Gutschrift passt nicht",
+				"anywayDescription": "Die Gutschrift passt nicht zu dem, was zurückging oder berechnet wurde. Gib an, warum die Genehmigung richtig ist; die Begründung bleibt bei der Gutschrift.",
+				"approveDescription": "Die Gutschrift passt zu dem, was zurückging und berechnet wurde. Nach der Genehmigung verringert sie, was du schuldest, und kann nicht mehr geändert, nur noch storniert werden.",
+				"matchedToast": "Die Gutschrift passt",
+				"mismatchToast": "Die Gutschrift passt nicht. Prüfe die Positionen.",
+				"approvedToast": "Gutschrift genehmigt",
+				"voidedToast": "Gutschrift storniert",
+				"history": {
+					"created": "hat die Gutschrift eingegeben",
+					"updated": "hat die Details der Gutschrift geändert",
+					"matched": "hat die Gutschrift abgeglichen: Sie passt",
+					"matchedMismatch": "hat die Gutschrift abgeglichen: Sie passt nicht",
+					"approved": "hat die Gutschrift genehmigt",
+					"approvedOverride": "hat die Gutschrift trotzdem genehmigt ({{reason}})",
+					"markedUsed": "hat die Gutschrift als verwendet am {{date}} markiert",
+					"usedCleared": "hat das Verwendungsdatum entfernt",
+					"voided": "hat die Gutschrift storniert ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40102,7 +40259,9 @@
 				"outsideCancelled": "hat „{{operation}}“ wieder ins Haus geholt",
 				"partsScrapped": "hat {{quantity}} von {{item}} bei „{{operation}}“ verschrottet",
 				"partsScrapReversed": "hat eine Teileverschrottung von {{quantity}} zurückgenommen",
-				"methodSaved": "hat seine Methode als Entwurfsversion {{version}} im Artikel gespeichert"
+				"methodSaved": "hat seine Methode als Entwurfsversion {{version}} im Artikel gespeichert",
+				"earlierWork": "hat frühere Arbeit bei {{operation}} nachgetragen: {{person}}, {{from}} bis {{to}}",
+				"earlierMachineWork": "hat frühere Maschinenzeit bei {{operation}} nachgetragen, {{from}} bis {{to}}"
 			},
 			"itemPicker": {
 				"none": "Keine Artikel gefunden",
@@ -40342,6 +40501,31 @@
 				"softHint": "Der Plan darf später enden; der Auftrag wird dann als verspätet angezeigt.",
 				"hardHint": "Bis dahin muss er fertig sein, zum Beispiel bei einer einem Kunden zugesagten Lieferung.",
 				"hardShort": "Fix"
+			},
+			"earlier": {
+				"action": "Frühere Arbeit nachtragen",
+				"title": "Frühere Arbeit bei {{name}} nachtragen",
+				"description": "Für Arbeit der letzten Tage, die niemand erfasst hat. Zeit und Teile bekommen das Datum, an dem sie entstanden sind. Kein Timer startet oder stoppt.",
+				"submit": "Arbeit speichern",
+				"done": "Arbeit bei {{name}} gespeichert",
+				"who": "Wer es gemacht hat",
+				"machine": "Die Maschine: {{name}}",
+				"kind": "Art der Arbeit",
+				"labour": "Arbeit",
+				"setup": "Rüsten",
+				"from": "Von",
+				"to": "Bis",
+				"goodUnits": "Gutteile",
+				"scrapUnits": "Ausschussteile",
+				"finish": "Der Arbeitsgang wurde mit dieser Arbeit beendet",
+				"shortReason": "Warum mit Mindermenge beendet wird",
+				"wrongOrder": "Das Ende muss nach dem Beginn liegen.",
+				"notOver": "Das hier ist für Arbeit, die schon vorbei ist. Für laufende Arbeit nutze die Werkstatt.",
+				"tooLong": "Höchstens 24 Stunden auf einmal. Trage jede Schicht einzeln ein.",
+				"tooOld": "Höchstens {{days}} Tage zurück.",
+				"timerRunning": "Daran arbeitet gerade jemand. Speichere die Arbeit, ohne den Arbeitsgang zu beenden, oder lass ihn in der Werkstatt beenden.",
+				"overlaps": "Für diese Person ist in diesem Zeitraum schon Zeit erfasst. Wähle andere Zeiten oder korrigiere die vorhandene Zeit.",
+				"machineOverlaps": "Für die Maschine ist in diesem Zeitraum schon Zeit erfasst. Wähle andere Zeiten oder korrigiere die vorhandene Zeit."
 			}
 		},
 		"output": {
@@ -40785,7 +40969,9 @@
 			"cancelRunning": "Die Zeit seit dem Start wird auf keinen Auftrag gebucht. Seine Arbeitsgänge können danach einzeln ausgeführt werden.",
 			"started": "Charge {{number}} gestartet",
 			"startBatch": "Charge starten",
-			"finishBatch": "Charge melden und abschließen"
+			"finishBatch": "Charge melden und abschließen",
+			"groupOption_one": "{{name}} ({{count}} Auftrag)",
+			"groupOption_other": "{{name}} ({{count}} Aufträge)"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -46105,7 +46291,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Klicke auf <b>Auftrag anlegen</b>, um ein Problem an diesem Arbeitsplatz zu melden.",
-				"sections": "Aufträge, Pläne, Maschinenzustand und Dateien findest du in diesen Abschnitten."
+				"sections": "Eine Maschine oder Station: ihr Zustand, ihre Aufträge, Pläne und Dateien."
 			},
 			"productionOrders": {
 				"intro": "Deine ersten Schritte für diese App. Hake sie ab oder lade Beispieldaten, um dich umzusehen.",
@@ -46766,7 +46952,8 @@
 		"bulb": {
 			"label": "Tipps für diesen Bildschirm",
 			"show": "Tipps für diesen Bildschirm anzeigen",
-			"hide": "Tipps ausblenden"
+			"hide": "Tipps ausblenden",
+			"nothing": "Auf diesem Bildschirm gibt es gerade nichts zu erklären."
 		},
 		"names": {
 			"control": "Dieses Bedienelement",

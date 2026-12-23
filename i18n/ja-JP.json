@@ -403,6 +403,11 @@
 			"offline": {
 				"description": "接続を確認してください。オンラインに戻ると Margaya が自動で最新の状態に追いつきます。",
 				"title": "オフラインです"
+			},
+			"refreshFailed": {
+				"title": "更新できませんでした。",
+				"description": "表示されている内容は最新ではない可能性があります。",
+				"retry": "もう一度試す"
 			}
 		},
 		"preferences": {
@@ -574,6 +579,16 @@
 				"title": "製造オーダーが完了したらグループに通知",
 				"hint": "これらのグループのうち製造オーダーを閲覧できる全員に、オーダーの完了が通知されます。完了させた本人には通知されません。"
 			}
+		},
+		"dnd": {
+			"help": "スペースキーで持ち上げ、矢印キーで移動し、もう一度スペースキーで置きます。Escape キーでキャンセルします。",
+			"item": "項目",
+			"position": "{{total}} 件中 {{position}} 番目",
+			"pickedUp": "{{item}} を持ち上げました。",
+			"over": "{{item}} は現在 {{place}} の位置にあります。",
+			"dropped": "{{item}} を置きました。",
+			"droppedAt": "{{item}} を {{place}} に置きました。",
+			"cancelled": "移動をキャンセルしました。"
 		}
 	},
 	"auth": {
@@ -628,7 +643,8 @@
 			"desktopBrowserHint": "これらの方法はブラウザーで続行し、完了するとアプリに戻ります。",
 			"desktopBrowserStarted": "ブラウザーで続行してサインインを完了してください。",
 			"desktopBrowserButton": "ブラウザーでサインイン",
-			"desktopBrowserButtonHint": "ブラウザーでお好きなサインイン方法を使えます。完了すると、サインインした状態でここに戻ります。"
+			"desktopBrowserButtonHint": "ブラウザーでお好きなサインイン方法を使えます。完了すると、サインインした状態でここに戻ります。",
+			"codeSubtitle": "サインインまであと 1 ステップです"
 		},
 		"providers": {
 			"google": "Google",
@@ -1344,7 +1360,7 @@
 			"workspaceCardHint": "このワークスペースのアカウント通知で使用するチャンネルを選択します。",
 			"workspaceEnabledLabel": "{{workspaceName}} の通知を有効にする",
 			"eventPreferencesTitle": "通知を受け取るイベント",
-			"eventPreferencesDescription": "アプリ内通知を生成し、接続中のチャンネルに配信するタスクイベントを選択します。",
+			"eventPreferencesDescription": "受信トレイと接続中のチャンネルに届く通知を選びます。",
 			"eventTaskAssignments": "タスクの割り当て",
 			"eventComments": "コメントとメンション",
 			"eventCommentsHint": "自分に割り当てられたタスクへの新規コメントや、自分宛ての @メンションが含まれます。",
@@ -1489,7 +1505,22 @@
 			"pushDesktopTitle": "デスクトップ通知",
 			"pushDesktopDescription": "Margaya Desktop は、ウィンドウを閉じていてもこのコンピューターに通知を表示します。通知をオフにしたり表示方法を変えたりするには、システムの通知設定を使用してください。",
 			"noWorkspaceSends": "チャンネルはオンですが、送信を許可されたワークスペースがまだないため、何も届きません。",
-			"allowWorkspaces": "自分のワークスペースを許可"
+			"allowWorkspaces": "自分のワークスペースを許可",
+			"modules": {
+				"title": "モジュール",
+				"alwaysSent": "すべてのワークスペースに適用されます。あなたの対応を待っているもの（承認、差し戻された週、読む必要のある文書）と不合格の校正は、常に届きます。",
+				"quality": "期限が来た校正とリスクの見直し、仕入先からの回答。",
+				"maintenance": "新しい保全オーダー、まだ返却されていない工具、寿命が近い工具。",
+				"inventory": "承認されたものの、計上できなかった在庫調整。",
+				"purchasing": "仕入先の見積、確認済みの発注、遅れている入荷。",
+				"lots": "使用期限が近いロット。",
+				"production": "あなたに割り当てられた作業と、完了した製造オーダー。",
+				"sales": "回答があった見積書、期限切れの見積書、遅れている受注、支払期日を過ぎた請求書。",
+				"service": "あなたが担当する予定の案件、回答があった概算見積、まもなく終了する契約。",
+				"scheduling": "遅れる見込みの製造オーダーと、予定どおりに戻った製造オーダー。",
+				"people": "承認された週、提出が必要な勤務時間、退勤の打刻忘れ、期限が切れるスキル、改善提案。",
+				"training": "あなたに割り当てられた教育、期限が近い教育、期限を過ぎた教育。"
+			}
 		},
 		"preferencesPage": {
 			"title": "環境設定",
@@ -2349,7 +2380,7 @@
 					},
 					"supervise": {
 						"label": "製造オーダーを監督",
-						"description": "必須の手順が残っていても作業指示書を終了できます。入力した理由は記録として残ります。"
+						"description": "必須の手順が残っていても作業指示書を終了し（理由が記録されます）、過去の作業を入力し、作業に記録されたほかの人の時間を修正できます。"
 					}
 				},
 				"work_instruction": {
@@ -3724,7 +3755,9 @@
 				"subtasks_other": "サブタスク {{count}} 件",
 				"links_other": "リンク {{count}} 件",
 				"issueLinks_other": "課題リンク {{count}} 件"
-			}
+			},
+			"importSuccess_other": "{{count}} 件のタスクをインポートしました",
+			"importPartialError_other": "{{count}} 件のタスクのインポートに失敗しました"
 		},
 		"workflowEditor": {
 			"loading": "読み込み中...",
@@ -7693,7 +7726,8 @@
 			"noTasksInSection": "{{section}} のタスクはありません",
 			"moveAllConfirmTitle_other": "計画済みのタスク {{count}} 件を{{column}}に移動しますか？",
 			"moveAllConfirmDescription_other": "タスクはバックログから外れ、ボードに表示されます。",
-			"moveAllConfirmAction": "タスクを移動"
+			"moveAllConfirmAction": "タスクを移動",
+			"moveAllSuccess_other": "{{count}} 件のタスクを {{column}} に移動しました"
 		},
 		"sort": {
 			"label": "並び替え",
@@ -7839,7 +7873,8 @@
 			"error": "タスクをアーカイブできませんでした",
 			"restore": "復元",
 			"restored": "タスクを復元しました",
-			"restoreError": "タスクを復元できませんでした"
+			"restoreError": "タスクを復元できませんでした",
+			"success_other": "{{count}} 件のタスクをアーカイブしました"
 		},
 		"archivedBanner": {
 			"message": "このタスクは {{time}} にアーカイブされました。",
@@ -7954,7 +7989,8 @@
 			"groups": "グループ",
 			"addGroupAria": "{{name}}（{{count}} 人）を追加",
 			"addGroupCount_other": "{{count}} 人を追加",
-			"groupAllAdded": "全員追加済み"
+			"groupAllAdded": "全員追加済み",
+			"addGroupAria_other": "{{name}}（{{count}} 人）を追加"
 		},
 		"dueDate": {
 			"label": "期限",
@@ -8111,7 +8147,14 @@
 			"deleteConfirmTitle_other": "{{count}} 件のタスクをゴミ箱に移動しますか？",
 			"deleteConfirmDescription_other": "プロジェクト設定の「最近削除した項目」から復元できます。",
 			"deleteConfirmAction": "ゴミ箱に移動",
-			"deleteSuccess_other": "{{count}} 件のタスクをゴミ箱に移動しました"
+			"deleteSuccess_other": "{{count}} 件のタスクをゴミ箱に移動しました",
+			"moveToBacklogSuccess_other": "{{count}} 件のタスクをバックログに移動しました",
+			"moveToBoardSuccess_other": "{{count}} 件のタスクをボードに移動しました",
+			"archiveSuccess_other": "{{count}} 件のタスクをアーカイブしました",
+			"updateSuccess_other": "{{count}} 件のタスクを更新しました",
+			"addLabelSuccess_other": "{{count}} 件のタスクにラベルを追加しました",
+			"removeLabelSuccess_other": "{{count}} 件のタスクからラベルを削除しました",
+			"unarchiveSuccess_other": "{{count}} 件のタスクを復元しました"
 		},
 		"editor": {
 			"table": {
@@ -8812,7 +8855,8 @@
 			"roleUpdateError": "ロールの更新に失敗しました",
 			"ariaInvitationRole": "{{email}} のロール",
 			"invitationRoleUpdateSuccess": "招待のロールを更新しました",
-			"removeDialogAccessNote": "これがこのユーザーの唯一のワークスペースの場合、サインアウトされ、APIキーも使用できなくなります。"
+			"removeDialogAccessNote": "これがこのユーザーの唯一のワークスペースの場合、サインアウトされ、APIキーも使用できなくなります。",
+			"floorOperator": "現場作業者、メールなし"
 		},
 		"profile": {
 			"backToMembers": "メンバーに戻る",
@@ -11458,7 +11502,8 @@
 			"onOrder": "オーダー側で変更してください",
 			"emptyTitle": "対応が必要なものはありません",
 			"emptyOther": "ここには提案がありません",
-			"emptyDescription": "計画の実行後、不足、早すぎ、遅れ、不要になったものがあると、提案が表示されます。"
+			"emptyDescription": "計画の実行後、不足、早すぎ、遅れ、不要になったものがあると、提案が表示されます。",
+			"openOrder": "オーダーを開く"
 		},
 		"planned": {
 			"viewOpen": "計画と確定",
@@ -27398,6 +27443,10 @@
 			"emptyAwaiting": "あなたの承認を待っているものはありません。",
 			"emptyRequested": "未完了の承認依頼はありません。",
 			"requestedBy": "{{name}} が依頼"
+		},
+		"self": {
+			"askHint": "このプロジェクトにはほかに承認できる人がいないため、自分に承認を依頼できます。履歴と監査ログには、あなたが 1 人で承認したことが記録されます。",
+			"decideHint": "この承認はあなた自身が依頼したもので、ほかに承認できる人がいません。承認すると、履歴と監査ログには、あなたが 1 人で承認したことが記録されます。"
 		}
 	},
 	"wallboard": {
@@ -27894,7 +27943,8 @@
 			"turnOn": "オンにする",
 			"whatYouGet": "利用できる機能",
 			"askAdmin": "ワークスペース管理者に「サイドバーをカスタマイズ」でオンにするよう依頼してください。",
-			"dataKept": "モジュールをオフにすると非表示になりますが、データは保持されます。再びオンにすれば、中断したところから続けられます。"
+			"dataKept": "モジュールをオフにすると非表示になりますが、データは保持されます。再びオンにすれば、中断したところから続けられます。",
+			"rightsErrorDescription": "ここでのあなたの権限を確認できませんでした。しばらくしてからもう一度お試しください。"
 		},
 		"inventory": {
 			"description": "拠点・保管場所ごとの在庫数と、すべての入出庫の記録。",
@@ -28232,7 +28282,9 @@
 			"voided": "経費を無効化しました。プロジェクトのコストに取消行が追加されました。",
 			"voidTitle": "「{{description}}」を無効化しますか？",
 			"withdraw": "取り下げ",
-			"withdrawn": "経費を取り下げました"
+			"withdrawn": "経費を取り下げました",
+			"approveOwnTitle": "自分の経費を承認しますか？",
+			"approveOwnDescription": "このワークスペースにはほかに経費を承認できる人がいないため、自分で承認できます。監査ログには、あなたが 1 人で承認したことが記録されます。"
 		},
 		"expenseStatus": {
 			"approved": "承認済み",
@@ -30834,7 +30886,9 @@
 				"submit": "コピーを作成",
 				"done": "{{number}} を作成しました",
 				"error": "文書をコピーできませんでした。"
-			}
+			},
+			"ownRevisionSignature": "このリビジョンの作成、変更、またはレビューへの提出をあなたが行っており、このワークスペースでは文書に署名が必要なため、別の人が承認する必要があります。ほかの人に文書を承認する権限を与えるか、署名をオフにするよう、管理者に依頼してください。",
+			"approveAlone": "このリビジョンにはあなた自身が関わっています。このワークスペースにはほかに文書を承認できる人がいないため、あなたが承認できます。履歴と監査ログには、あなたが 1 人で承認したことが記録されます。"
 		},
 		"risks": {
 			"search": "リスクを検索",
@@ -31535,7 +31589,8 @@
 				"fieldsUpdated": "がカスタムフィールドを変更しました",
 				"tagsUpdated": "がタグを {{tags}} に設定しました",
 				"tagsCleared": "がすべてのタグを削除しました",
-				"linkRevoked_other": "が共有リンクを {{count}} 件無効にしました"
+				"linkRevoked_other": "が共有リンクを {{count}} 件無効にしました",
+				"selfApproved": "が自分の作業を承認しました（ほかに承認できる人がいないため）"
 			},
 			"csv": {
 				"download": "CSV をダウンロード",
@@ -31613,7 +31668,8 @@
 				"fmea": "FMEA",
 				"supplier_car": "サプライヤー是正処置要求",
 				"supplier_return": "仕入先への返品",
-				"tool": "工具"
+				"tool": "工具",
+				"supplier_credit": "仕入先からの返金伝票"
 			},
 			"suffix": "接尾辞",
 			"title": "採番",
@@ -31839,7 +31895,8 @@
 			"category": "承認ポリシー",
 			"created": "承認ポリシーを作成しました",
 			"deleted": "承認ポリシーを削除しました",
-			"updated": "承認ポリシーを変更しました"
+			"updated": "承認ポリシーを変更しました",
+			"selfApproved": "ほかに承認できる人がいないため、自分の記録を承認しました"
 		},
 		"delete": {
 			"cancel": "キャンセル",
@@ -33086,7 +33143,8 @@
 			"run_other": "{{count}} 行をインポート",
 			"summary": "新規: {{create}} · 変更: {{update}} · 変更なし: {{skip}}",
 			"title": "CSVから品目をインポート",
-			"tooLarge": "ファイルが2 MBを超えています。分割して、1つずつインポートしてください。"
+			"tooLarge": "ファイルが2 MBを超えています。分割して、1つずつインポートしてください。",
+			"checked_other": "{{count}} 行を確認しました"
 		},
 		"item": {
 			"back": "品目一覧に戻る",
@@ -33865,7 +33923,7 @@
 				"not_email": "メールアドレスではありません",
 				"not_found": "「{{value}}」が見つかりませんでした",
 				"not_in_count": "{{name}} はこの棚卸の対象ではありません",
-				"not_kept_in_stock": "{{item}} は在庫管理されていません",
+				"not_kept_in_stock": "{{item}} は在庫管理されていません。先に品目の追跡方法を変更してください",
 				"not_member": "このワークスペースにメールアドレス {{value}} の人はいません。先に招待してください。",
 				"not_number": "小数点にはピリオドを使って数値を入力してください（例: 1250.5）",
 				"not_tracked": "{{item}} はロット番号やシリアル番号で追跡されていません",
@@ -33936,7 +33994,7 @@
 			"template": "テンプレートをダウンロード",
 			"orders": {
 				"button": "未完了のオーダーをインポート",
-				"summary": "追加するオーダー {{create}} 件、インポート済み {{skip}} 件。",
+				"summary": "追加するオーダー: {{create}} 件。以前にインポート済み: {{skip}} 件。",
 				"becomes_other": "{{source}} は {{number}} になります ({{count}} 明細)",
 				"importedAs": "{{source}} は {{number}} としてインポート済みのため、スキップします",
 				"more_other": "ほか {{count}} 件",
@@ -34139,11 +34197,12 @@
 			"madeOn": "バックアップ日時",
 			"missingFiles_other": "バックアップに {{count}} 件のファイルが見つかりません。",
 			"noFiles": "含まれていません",
-			"people_other": "バックアップには {{count}} 人のメンバーが含まれ、そのうち {{joined}} 人が新しいワークスペースに参加します。残りのメンバーは後で招待してください。",
+			"people_other": "バックアップには {{count}} 人が含まれ、そのうち {{joined}} 人が新しいワークスペースに参加します。",
 			"records": "レコード",
 			"setUpAgain": "連携、Webhook、APIキー、公開共有リンクは復元されません。",
 			"skipped_other": "{{count}} 件のレコードは、必要なデータがバックアップにないため除外されます。",
-			"workspace": "ワークスペース"
+			"workspace": "ワークスペース",
+			"inviteOthers": "残りの人は後で招待してください。"
 		},
 		"restore": {
 			"checkFailed": "このファイルは復元できません",
@@ -34154,7 +34213,7 @@
 			"confirmTitle": "新しいワークスペースに復元しますか？",
 			"description": "復元すると、必ずあなたがオーナーの新しいワークスペースが作成されます。このワークスペースが変更されることはありません。",
 			"done": "復元が完了しました",
-			"doneHint": "メンバーを再度招待し、新しいワークスペースで連携、Webhook、APIキーを設定してください。自動化ルールはオフの状態で復元されています。",
+			"doneHint": "新しいワークスペースで連携、Webhook、API キーを設定してください。自動化ルールはオフの状態で復元されています。",
 			"intro": "バックアップファイルを選択してください。最初にファイルを確認し、あなたが確定するまで何も書き込みません。",
 			"nameHint": "名前は後で変更できます。",
 			"nameLabel": "新しいワークスペースの名前",
@@ -34174,7 +34233,8 @@
 			"downloadError": "バックアップをダウンロードできませんでした",
 			"restoreError": "バックアップを送信できませんでした",
 			"started": "バックアップを開始しました。準備ができると下に表示されます。",
-			"startError": "バックアップを開始できませんでした"
+			"startError": "バックアップを開始できませんでした",
+			"openError": "新しいワークスペースを開けませんでした。もう一度お試しください。"
 		}
 	},
 	"workspaceRules": {
@@ -37610,7 +37670,10 @@
 				"emptyDescription": "仕入先からの請求書を発注に対して入力し、入荷内容と照合してから承認します。",
 				"noMatchTitle": "一致する請求書がありません",
 				"noMatchDescription": "別のフィルターをお試しください。",
-				"clear": "フィルターをクリア"
+				"clear": "フィルターをクリア",
+				"export": "CSV をエクスポート",
+				"toPay": "未払い:",
+				"afterCredits": "返金伝票 {{credits}} を差し引き後"
 			},
 			"create": {
 				"title": "新しい請求書",
@@ -37674,7 +37737,10 @@
 				"overReceived": "請求数量は {{billed}} ですが、入荷済みで未請求なのは {{received}} だけです。",
 				"priceAbove": "請求価格は {{billPrice}}、入荷時の価格は {{receiptPrice}} です。",
 				"priceBelow": "請求価格 {{billPrice}} は、入荷時の価格 {{receiptPrice}} を下回っています。",
-				"other": "この明細は発注と一致しません。"
+				"other": "この明細は発注と一致しません。",
+				"creditOverReturned": "返品分として {{credited}} が計上されていますが、返品済みで返金伝票がまだないのは {{left}} だけです。",
+				"creditOverBilled": "未入荷分として {{credited}} が計上されていますが、入荷しないまま請求されたのは {{left}} だけです。",
+				"creditOverBill": "この請求書の返金伝票の合計が、請求額を超えています。残額は {{left}} ですが、この返金伝票は {{credited}} です。"
 			},
 			"actions": {
 				"edit": "詳細を編集",
@@ -37685,7 +37751,8 @@
 				"markPaid": "支払済みにする",
 				"changePaid": "支払日を変更",
 				"clearPaid": "支払日をクリア",
-				"void": "請求書を無効化"
+				"void": "請求書を無効化",
+				"pdf": "PDF をダウンロード"
 			},
 			"approve": {
 				"title": "{{number}} を承認しますか？",
@@ -37695,7 +37762,9 @@
 				"mismatchTitle": "この請求書は一致していません",
 				"mismatchProblems_other": "明細に {{count}} 件の問題があります。",
 				"reason": "理由",
-				"passwordHint": "このワークスペースでは、請求書の承認に電子署名が必要です。"
+				"passwordHint": "このワークスペースでは、請求書の承認に電子署名が必要です。",
+				"aloneTitle": "あなた 1 人で承認します",
+				"aloneDescription": "このワークスペースにはほかに請求書を承認できる人がいないため、自分で承認できます。履歴と監査ログには、あなたが 1 人で承認したことが記録されます。ほかの人が請求書を承認できるようになった後は、その人が承認する必要があります。"
 			},
 			"paidDialog": {
 				"title": "{{number}} を支払済みにする",
@@ -37717,7 +37786,9 @@
 				"voidTitle": "この請求書は無効です",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "この請求書はあなたが入力または変更したため、別の人が承認する必要があります。",
-				"mismatchOwnDescription": "明細を修正してもう一度照合するか、不一致のまま承認するよう別の人に依頼してください。自分が入力または変更した請求書は承認できません。"
+				"mismatchOwnDescription": "明細を修正してもう一度照合するか、不一致のまま承認するよう別の人に依頼してください。自分が入力または変更した請求書は承認できません。",
+				"ownAlone": "あなた自身が入力または変更したものです。このワークスペースにはほかに請求書を承認できる人がいないため、あなたが承認できます。そのことは履歴に記録されます。",
+				"ownSignature": "あなた自身が入力または変更したもので、このワークスペースでは請求書に署名が必要なため、別の人が承認する必要があります。ほかの人に請求書を承認する権限を与えるか、署名をオフにするよう、管理者に依頼してください。"
 			},
 			"history": {
 				"created": "が請求書を入力しました",
@@ -37768,6 +37839,79 @@
 			"webhookFamily": {
 				"label": "仕入請求書",
 				"description": "請求書が入力、変更、照合、承認、支払済み、無効化されたとき。送信されるのは ID とステータスのみで、金額は含まれません。"
+			},
+			"pdf": {
+				"title": "仕入請求書",
+				"billedTo": "請求先",
+				"approvedBy": "承認者",
+				"draftNote": "まだ承認されていません。",
+				"voidNote": "この文書は無効です。",
+				"noLines": "明細はありません。"
+			},
+			"credit": {
+				"new": "新しい返金伝票",
+				"badge": "返金伝票",
+				"used": "使用済み",
+				"filter": "仕入先からの返金伝票",
+				"enter": "返金伝票を入力",
+				"titleFor": "{{number}} の返金伝票",
+				"fromBill": "返品した分、届かなかった分、入荷時の価格を超えて請求された分は、Margaya が入力します。仕入先の返金伝票と明細を見比べてから、請求書と同じように照合して承認してください。",
+				"fromReturn": "返品した品物は、請求時の価格から返品手数料を差し引いた金額で Margaya が入力します。仕入先の返金伝票と明細を見比べてから、請求書と同じように照合して承認してください。",
+				"byHand": "請求書や返品のない値引きや訂正に使います。請求書または返品に対する返金伝票は、その請求書または返品を開いて「返金伝票を入力」を選びます。",
+				"submit": "返金伝票を作成",
+				"reference": "仕入先の返金伝票番号",
+				"referenceHint": "仕入先の返金伝票に印字されているとおりに入力します。",
+				"listReference": "返金伝票番号 {{reference}}",
+				"date": "返金伝票の日付",
+				"ofBill": "対象の請求書",
+				"ofReturn": "対象の返品",
+				"credits": "返金伝票",
+				"total": "返金伝票の合計",
+				"less": "返金伝票 {{number}}",
+				"toPay": "支払残額",
+				"noLines": "明細はまだありません。仕入先が差し引く内容を追加してください。",
+				"feeLine": "返品手数料、{{number}}",
+				"reason": "何に対するものですか？",
+				"reasons": {
+					"returned": "返品した品物",
+					"notReceived": "届かなかった品物",
+					"price": "価格の引き下げ",
+					"fee": "仕入先が差し引く手数料"
+				},
+				"priceHint": "新しい価格ではなく、1 単位あたりの値引き額を入力してください。",
+				"feeHint": "手数料は返金額から差し引かれます。",
+				"billLine": "請求書の明細",
+				"billLineHint": "返金を品物に紐づけることで、価格差異が正しく計算されます。",
+				"noBillLine": "なし",
+				"markUsed": "使用済みにする",
+				"usedOn": "使用日",
+				"changeUsed": "使用日を変更",
+				"clearUsed": "使用日をクリア",
+				"usedTitle": "{{number}} を使用済みにする",
+				"usedDescription": "この返金伝票の金額を支払いから差し引いた日、または仕入先から返金された日です。Margaya は日付を記録するだけです。",
+				"void": "返金伝票を無効化",
+				"keep": "無効化しない",
+				"voidDescription": "無効にした返金伝票は、支払額から差し引かれなくなります。理由を入力してください。",
+				"voidBanner": "この返金伝票は無効です",
+				"draftBanner": "返金伝票を照合して、返品した内容および請求された内容と一致するか確認してください。",
+				"mismatchTitle": "この返金伝票は一致していません",
+				"anywayDescription": "返金伝票が、返品した内容または請求された内容と一致していません。承認してよい理由を入力してください。理由は返金伝票に残ります。",
+				"approveDescription": "返金伝票は、返品した内容および請求された内容と一致しています。承認すると支払額から差し引かれます。その後は変更できず、無効化のみ可能になります。",
+				"matchedToast": "返金伝票は一致しています",
+				"mismatchToast": "返金伝票が一致していません。明細を確認してください。",
+				"approvedToast": "返金伝票を承認しました",
+				"voidedToast": "返金伝票を無効化しました",
+				"history": {
+					"created": "が返金伝票を入力しました",
+					"updated": "が返金伝票の詳細を変更しました",
+					"matched": "が返金伝票を照合しました: 一致",
+					"matchedMismatch": "が返金伝票を照合しました: 不一致",
+					"approved": "が返金伝票を承認しました",
+					"approvedOverride": "が返金伝票を不一致のまま承認しました（{{reason}}）",
+					"markedUsed": "が返金伝票を {{date}} 付で使用済みにしました",
+					"usedCleared": "が使用日をクリアしました",
+					"voided": "が返金伝票を無効化しました（{{reason}}）"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -39464,7 +39608,9 @@
 				"outsideCancelled": "が「{{operation}}」を社内作業に戻しました",
 				"partsScrapped": "が「{{operation}}」で {{item}} {{quantity}} を仕損にしました",
 				"partsScrapReversed": "が部品の仕損 {{quantity}} を取り消しました",
-				"methodSaved": "が製造方法を品目の下書きバージョン {{version}} として保存しました"
+				"methodSaved": "が製造方法を品目の下書きバージョン {{version}} として保存しました",
+				"earlierWork": "が「{{operation}}」の過去の作業を入力しました: {{person}}、{{from}}〜{{to}}",
+				"earlierMachineWork": "が「{{operation}}」の過去の機械時間を入力しました: {{from}}〜{{to}}"
 			},
 			"itemPicker": {
 				"none": "品目が見つかりません",
@@ -39700,6 +39846,31 @@
 				"softHint": "計画上は遅れて完了してもかまいません。オーダーは遅延として表示されます。",
 				"hardHint": "顧客に約束した納品など、その日までに必ず完了する必要があります。",
 				"hardShort": "厳守"
+			},
+			"earlier": {
+				"action": "過去の作業を入力",
+				"title": "「{{name}}」の過去の作業を入力",
+				"description": "過去数日間に記録されなかった作業を入力します。時間と数量は、実際に作業した日時で記録されます。タイマーは開始も停止もしません。",
+				"submit": "作業を保存",
+				"done": "「{{name}}」の作業を保存しました",
+				"who": "作業した人",
+				"machine": "機械: {{name}}",
+				"kind": "作業の種類",
+				"labour": "作業",
+				"setup": "段取り",
+				"from": "開始",
+				"to": "終了",
+				"goodUnits": "良品数",
+				"scrapUnits": "仕損数",
+				"finish": "この入力分で作業は終了",
+				"shortReason": "数量不足のまま終了する理由",
+				"wrongOrder": "終了は開始より後にしてください。",
+				"notOver": "ここに入力できるのは、終わった作業だけです。今行っている作業は「現場」で記録してください。",
+				"tooLong": "1 回に入力できるのは 24 時間までです。シフトごとに分けて入力してください。",
+				"tooOld": "入力できるのは {{days}} 日前までです。",
+				"timerRunning": "現在、この作業を進めている人がいます。終了にせずに保存するか、その人に「現場」で終了してもらってください。",
+				"overlaps": "この人には、その時間帯の記録がすでにあります。別の時間を選ぶか、既存の記録を修正してください。",
+				"machineOverlaps": "この機械には、その時間帯の記録がすでにあります。別の時間を選ぶか、既存の記録を修正してください。"
 			}
 		},
 		"output": {
@@ -40139,7 +40310,8 @@
 			"cancelRunning": "開始してからの時間は、どのオーダーにも計上されません。その後は、バッチ内の作業を 1 件ずつ行えます。",
 			"started": "バッチ {{number}} を開始しました",
 			"startBatch": "バッチを開始",
-			"finishBatch": "実績を報告してバッチを完了"
+			"finishBatch": "実績を報告してバッチを完了",
+			"groupOption_other": "{{name}}（オーダー {{count}} 件）"
 		},
 		"requests": {
 			"filterStatus": "ステータス",
@@ -45361,7 +45533,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "<b>オーダーを起票</b> をクリックして、この作業区の問題を報告します。",
-				"sections": "オーダー、計画、機械の状態、ファイルはこれらのセクションにあります。"
+				"sections": "1 台の機械またはステーションです。状態、オーダー、計画、ファイルを確認できます。"
 			},
 			"productionOrders": {
 				"intro": "このアプリの最初のステップです。終わったものにチェックを付けるか、サンプルデータを読み込んで試してみてください。",
@@ -45967,7 +46139,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "名前と画像は、あなたの操作の横に表示されます。ここのメールアドレスは、サインインに使うものです。",
-				"accountPreferences": "ここでの設定は、どのデバイスでも適用されます。まずは <b>テーマ</b> と現場レイアウトを試してみてください。",
+				"accountPreferences": "ここでの設定は、どのデバイスでも適用されます。まずは <b>テーマ</b> と <b>現場レイアウト</b> を試してみてください。",
 				"accountNotifications": "何をどこで受け取るかを選びます。消音時間帯の間は、次の日の始まりまでメッセージが保留されます。",
 				"accountSecurity": "パスキーや 2 要素認証を追加してアカウントを保護し、使わなくなったデバイスからサインアウトします。",
 				"accountDeveloper": "キーはあなたの代わりに動作します。必要な権限だけを与え、有効期限を設定してください。",
@@ -46022,7 +46194,8 @@
 		"bulb": {
 			"label": "この画面のヒント",
 			"show": "この画面のヒントを表示",
-			"hide": "ヒントを非表示"
+			"hide": "ヒントを非表示",
+			"nothing": "今、この画面で説明することはありません。"
 		},
 		"names": {
 			"control": "この操作項目",

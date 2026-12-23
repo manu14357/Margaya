@@ -413,6 +413,11 @@
 			"offline": {
 				"description": "Bağlantınızı yoxlayın. Onlayn olan kimi Margaya sinxronlaşacaq.",
 				"title": "Oflayn vəziyyətdəsiniz"
+			},
+			"refreshFailed": {
+				"title": "Yeniləmək mümkün olmadı.",
+				"description": "Gördükləriniz köhnəlmiş ola bilər.",
+				"retry": "Yenidən cəhd et"
 			}
 		},
 		"preferences": {
@@ -587,6 +592,16 @@
 				"title": "İş sifarişi bitəndə qruplara bildir",
 				"hint": "Bu qruplarda iş sifarişlərini görə bilən hər kəs, onu bitirən şəxs istisna olmaqla, sifariş bitəndə xəbər tutur."
 			}
+		},
+		"dnd": {
+			"help": "Götürmək üçün Space, köçürmək üçün ox düymələrini, buraxmaq üçün yenidən Space, ləğv etmək üçün Escape düyməsini basın.",
+			"item": "Element",
+			"position": "{{position}} nömrəli yer, cəmi {{total}}",
+			"pickedUp": "{{item}} götürüldü.",
+			"over": "{{item}} indi buradadır: {{place}}.",
+			"dropped": "{{item}} buraxıldı.",
+			"droppedAt": "{{item}} buraya buraxıldı: {{place}}.",
+			"cancelled": "Köçürmə ləğv edildi."
 		}
 	},
 	"auth": {
@@ -641,7 +656,8 @@
 			"desktopBrowserHint": "Bu seçimlər brauzerinizdə davam edir, sonra sizi tətbiqə qaytarır.",
 			"desktopBrowserStarted": "Girişi tamamlamaq üçün brauzerinizdə davam edin.",
 			"desktopBrowserButton": "Brauzerinizlə daxil olun",
-			"desktopBrowserButtonHint": "Brauzerinizdə istənilən giriş üsulundan istifadə edin. Bitirdikdən sonra bura artıq daxil olmuş halda qayıdacaqsınız."
+			"desktopBrowserButtonHint": "Brauzerinizdə istənilən giriş üsulundan istifadə edin. Bitirdikdən sonra bura artıq daxil olmuş halda qayıdacaqsınız.",
+			"codeSubtitle": "Daxil olmaq üçün daha bir addım"
 		},
 		"providers": {
 			"google": "Google",
@@ -1370,7 +1386,7 @@
 			"workspaceCardHint": "Bu iş sahəsinin hesab bildirişləri üçün hansı kanallardan istifadə edə biləcəyini seçin.",
 			"workspaceEnabledLabel": "{{workspaceName}} üçün bildirişləri aktivləşdir",
 			"eventPreferencesTitle": "Mənə bunlar barədə bildir",
-			"eventPreferencesDescription": "Hansı tapşırıq hadisələrinin tətbiqdaxili bildiriş yaratdığını və qoşulmuş kanallarınıza çatdırıla biləcəyini seçin.",
+			"eventPreferencesDescription": "Gələnlərinizdə və qoşulmuş kanallarınızda nəyin bildiriş yaradacağını seçin.",
 			"eventTaskAssignments": "Tapşırıqların təyin edilməsi",
 			"eventComments": "Şərhlər və xatırlatmalar",
 			"eventCommentsHint": "Sizə təyin olunmuş tapşırıqlara yeni şərhləri və birbaşa @xatırlatmaları əhatə edir.",
@@ -1515,7 +1531,22 @@
 			"pushDesktopTitle": "Masaüstü bildirişləri",
 			"pushDesktopDescription": "Margaya Desktop pəncərəsi bağlı olsa belə, bu kompüterdə bildirişlər göstərir. Onları söndürmək və ya görünüşünü dəyişmək üçün sisteminizin bildiriş parametrlərindən istifadə edin.",
 			"noWorkspaceSends": "Kanallarınız yanılıdır, amma hələ heç bir iş sahəsinə onlara göndərməyə icazə verilməyib, ona görə heç nə gəlməyəcək.",
-			"allowWorkspaces": "İş sahələrimə icazə ver"
+			"allowWorkspaces": "İş sahələrimə icazə ver",
+			"modules": {
+				"title": "Modullar",
+				"alwaysSent": "Hər iş sahəsində. Sizi gözləyənlər (təsdiqlər, geri qaytarılmış həftə, oxunmalı sənədlər) və uğursuz kalibrləmələr həmişə çatdırılır.",
+				"quality": "Vaxtı çatan kalibrləmələr və risk baxışları, həmçinin təchizatçıların cavabları.",
+				"maintenance": "Yeni texniki xidmət sifarişləri, hələ qaytarılmamış alətlər və resursu bitməkdə olan alətlər.",
+				"inventory": "Uçota alına bilməyən təsdiqlənmiş tənzimləmələr.",
+				"purchasing": "Təchizatçı təklifləri, təsdiqlənmiş sifarişlər və gecikən çatdırılmalar.",
+				"lots": "İstifadə müddəti tezliklə bitən partiyalar.",
+				"production": "Sizə verilən işlər və bitmiş iş sifarişləri.",
+				"sales": "Cavablandırılmış və müddəti bitmiş təkliflər, gecikən sifarişlər və ödənişi gecikmiş fakturalar.",
+				"service": "Sizin üçün planlaşdırılmış işlər, cavablandırılmış smetalar və tezliklə bitən müqavilələr.",
+				"scheduling": "Gecikəcək və ya yenidən vaxtına düşən iş sifarişləri.",
+				"people": "Təsdiqlənmiş həftələr, təhvil verilməli saatlar, unudulmuş gediş qeydləri, vaxtı bitən bacarıqlar və təkliflər.",
+				"training": "Sizə təyin edilmiş, vaxtı yaxınlaşan və ya gecikən təlimlər."
+			}
 		},
 		"preferencesPage": {
 			"title": "Tərcihlər",
@@ -2376,7 +2407,7 @@
 					},
 					"supervise": {
 						"label": "İş sifarişlərinə nəzarət et",
-						"description": "Məcburi addımlar hələ açıq olarkən iş təlimatını bitirin; göstərdiyiniz səbəb saxlanılır."
+						"description": "Məcburi addımlar hələ açıq olarkən iş təlimatını bitirin (səbəb saxlanılır), əvvəlki işi daxil edin və əməliyyatda başqalarının vaxtını düzəldin."
 					}
 				},
 				"work_instruction": {
@@ -3838,7 +3869,11 @@
 				"links_other": "{{count}} əlaqə",
 				"issueLinks_one": "{{count}} məsələ keçidi",
 				"issueLinks_other": "{{count}} məsələ keçidi"
-			}
+			},
+			"importSuccess_one": "{{count}} tapşırıq uğurla idxal edildi",
+			"importSuccess_other": "{{count}} tapşırıq uğurla idxal edildi",
+			"importPartialError_one": "{{count}} tapşırığı idxal etmək alınmadı",
+			"importPartialError_other": "{{count}} tapşırığı idxal etmək alınmadı"
 		},
 		"workflowEditor": {
 			"loading": "Yüklənir...",
@@ -7832,7 +7867,9 @@
 			"moveAllConfirmTitle_other": "Bütün {{count}} planlaşdırılmış tapşırıq «{{column}}» bölməsinə köçürülsün?",
 			"moveAllConfirmDescription_one": "Tapşırıq backlogdan çıxacaq və lövhədə görünəcək.",
 			"moveAllConfirmDescription_other": "Tapşırıqlar backlogdan çıxacaq və lövhədə görünəcək.",
-			"moveAllConfirmAction": "Tapşırıqları köçür"
+			"moveAllConfirmAction": "Tapşırıqları köçür",
+			"moveAllSuccess_one": "{{count}} tapşırıq {{column}} sütununa köçürüldü",
+			"moveAllSuccess_other": "{{count}} tapşırıq {{column}} sütununa köçürüldü"
 		},
 		"sort": {
 			"label": "Sırala",
@@ -7984,7 +8021,9 @@
 			"error": "Tapşırığı arxivləmək mümkün olmadı",
 			"restore": "Bərpa et",
 			"restored": "Tapşırıq bərpa edildi",
-			"restoreError": "Tapşırığı bərpa etmək mümkün olmadı"
+			"restoreError": "Tapşırığı bərpa etmək mümkün olmadı",
+			"success_one": "{{count}} tapşırıq arxivləndi",
+			"success_other": "{{count}} tapşırıq arxivləndi"
 		},
 		"archivedBanner": {
 			"message": "Bu tapşırıq {{time}} arxivlənib.",
@@ -8101,7 +8140,9 @@
 			"addGroupAria": "Əlavə et: {{name}} ({{count}} nəfər)",
 			"addGroupCount_one": "{{count}} nəfər əlavə et",
 			"addGroupCount_other": "{{count}} nəfər əlavə et",
-			"groupAllAdded": "Hamısı əlavə edilib"
+			"groupAllAdded": "Hamısı əlavə edilib",
+			"addGroupAria_one": "{{name}} əlavə et ({{count}} nəfər)",
+			"addGroupAria_other": "{{name}} əlavə et ({{count}} nəfər)"
 		},
 		"dueDate": {
 			"label": "Son tarix",
@@ -8266,7 +8307,21 @@
 			"deleteConfirmDescription_other": "Onları layihə parametrlərindəki Son silinənlər bölməsindən bərpa edə bilərsiniz.",
 			"deleteConfirmAction": "Zibil qutusuna köçür",
 			"deleteSuccess_one": "{{count}} tapşırıq zibil qutusuna köçürüldü",
-			"deleteSuccess_other": "{{count}} tapşırıq zibil qutusuna köçürüldü"
+			"deleteSuccess_other": "{{count}} tapşırıq zibil qutusuna köçürüldü",
+			"moveToBacklogSuccess_one": "{{count}} tapşırıq backlog-a köçürüldü",
+			"moveToBacklogSuccess_other": "{{count}} tapşırıq backlog-a köçürüldü",
+			"moveToBoardSuccess_one": "{{count}} tapşırıq lövhəyə köçürüldü",
+			"moveToBoardSuccess_other": "{{count}} tapşırıq lövhəyə köçürüldü",
+			"archiveSuccess_one": "{{count}} tapşırıq arxivləndi",
+			"archiveSuccess_other": "{{count}} tapşırıq arxivləndi",
+			"updateSuccess_one": "{{count}} tapşırıq yeniləndi",
+			"updateSuccess_other": "{{count}} tapşırıq yeniləndi",
+			"addLabelSuccess_one": "{{count}} tapşırığa etiket əlavə edildi",
+			"addLabelSuccess_other": "{{count}} tapşırığa etiket əlavə edildi",
+			"removeLabelSuccess_one": "{{count}} tapşırıqdan etiket silindi",
+			"removeLabelSuccess_other": "{{count}} tapşırıqdan etiket silindi",
+			"unarchiveSuccess_one": "{{count}} tapşırıq bərpa edildi",
+			"unarchiveSuccess_other": "{{count}} tapşırıq bərpa edildi"
 		},
 		"editor": {
 			"table": {
@@ -8981,7 +9036,8 @@
 			"roleUpdateError": "Rolu yeniləmək alınmadı",
 			"ariaInvitationRole": "{{email}} üçün rol",
 			"invitationRoleUpdateSuccess": "Dəvətin rolu yeniləndi",
-			"removeDialogAccessNote": "Bu onların yeganə iş sahəsidirsə, sessiyalarından da çıxış edilir və API açarları işləməyi dayandırır."
+			"removeDialogAccessNote": "Bu onların yeganə iş sahəsidirsə, sessiyalarından da çıxış edilir və API açarları işləməyi dayandırır.",
+			"floorOperator": "Sex operatoru, e-poçtu yoxdur"
 		},
 		"profile": {
 			"backToMembers": "Üzvlərə qayıt",
@@ -11668,7 +11724,8 @@
 			"onOrder": "Bunu sifarişin özündə dəyişin",
 			"emptyTitle": "Görüləsi iş yoxdur",
 			"emptyOther": "Burada təklif yoxdur",
-			"emptyDescription": "Planlaşdırma hesablamasından sonra nə isə çatışmayanda, tez və ya gec olanda, yaxud artıq lazım olmayanda təkliflər görünür."
+			"emptyDescription": "Planlaşdırma hesablamasından sonra nə isə çatışmayanda, tez və ya gec olanda, yaxud artıq lazım olmayanda təkliflər görünür.",
+			"openOrder": "Sifarişi aç"
 		},
 		"planned": {
 			"viewOpen": "Planlı və sabit",
@@ -27754,6 +27811,10 @@
 			"emptyAwaiting": "Sizin təsdiqinizi gözləyən heç nə yoxdur.",
 			"emptyRequested": "Açıq təsdiq sorğunuz yoxdur.",
 			"requestedBy": "{{name}} tərəfindən istənilib"
+		},
+		"self": {
+			"askHint": "Bu layihədə başqa heç kim təsdiqləyə bilmir, ona görə özünüzdən istəyə bilərsiniz. Tarixçədə və audit jurnalında bunu təkbaşına təsdiqlədiyiniz yazılacaq.",
+			"decideHint": "Bu təsdiqi özünüz istəmisiniz və onu başqa heç kim verə bilmir. Təsdiqləsəniz, tarixçədə və audit jurnalında bunu təkbaşına etdiyiniz yazılacaq."
 		}
 	},
 	"wallboard": {
@@ -28268,7 +28329,8 @@
 			"turnOn": "Yandır",
 			"whatYouGet": "Nə əldə edirsiniz",
 			"askAdmin": "İş sahəsi administratorundan onu \"Yan paneli fərdiləşdir\" bölməsində yandırmasını xahiş edin.",
-			"dataKept": "Modulu söndürmək onu gizlədir, lakin məlumatlarını saxlayır. Yenidən yandırın və qaldığınız yerdən davam edin."
+			"dataKept": "Modulu söndürmək onu gizlədir, lakin məlumatlarını saxlayır. Yenidən yandırın və qaldığınız yerdən davam edin.",
+			"rightsErrorDescription": "Burada nə edə biləcəyinizi yoxlaya bilmədik. Bir azdan yenidən cəhd edin."
 		},
 		"inventory": {
 			"description": "Hər obyekt və saxlama yeri üzrə ehtiyat səviyyələri, hər hərəkət qeyd olunmaqla.",
@@ -28608,7 +28670,9 @@
 			"voided": "Məsrəf ləğv edildi. Layihənin xərclərinə əks yazılış əlavə edildi.",
 			"voidTitle": "\"{{description}}\" ləğv edilsin?",
 			"withdraw": "Geri götür",
-			"withdrawn": "Məsrəf geri götürüldü"
+			"withdrawn": "Məsrəf geri götürüldü",
+			"approveOwnTitle": "Öz məsrəfiniz təsdiqlənsin?",
+			"approveOwnDescription": "Bu iş sahəsində başqa heç kim məsrəfləri təsdiqləyə bilmir, ona görə bunu özünüz edə bilərsiniz. Audit jurnalında bunu təkbaşına təsdiqlədiyiniz yazılacaq."
 		},
 		"expenseStatus": {
 			"approved": "Təsdiqlənib",
@@ -31258,7 +31322,9 @@
 				"submit": "Surət yarat",
 				"done": "{{number}} yaradıldı",
 				"error": "Sənədin surətini çıxarmaq mümkün olmadı."
-			}
+			},
+			"ownRevisionSignature": "Bu reviziyanı siz başlatmısınız, dəyişmisiniz və ya baxışa göndərmisiniz, bu iş sahəsi isə sənədlərdə imza tələb edir, ona görə onu ikinci şəxs təsdiqləməlidir. İnzibatçıdan başqa birinə sənədləri təsdiqləmək hüququ verməsini və ya imzanı söndürməsini xahiş edin.",
+			"approveAlone": "Bu reviziya üzərində özünüz işləmisiniz. Bu iş sahəsində başqa heç kim sənədləri təsdiqləyə bilmir, ona görə bunu siz edə bilərsiniz. Tarixçədə və audit jurnalında bunu təkbaşına təsdiqlədiyiniz yazılacaq."
 		},
 		"risks": {
 			"search": "Risklərdə axtar",
@@ -31983,7 +32049,8 @@
 				"tagsUpdated": "etiketləri {{tags}} olaraq təyin etdi",
 				"tagsCleared": "bütün etiketləri sildi",
 				"linkRevoked_one": "paylaşım keçidini söndürdü",
-				"linkRevoked_other": "{{count}} paylaşım keçidini söndürdü"
+				"linkRevoked_other": "{{count}} paylaşım keçidini söndürdü",
+				"selfApproved": "öz işini təsdiqlədi, çünki burada başqa heç kimin buna icazəsi yoxdur"
 			},
 			"csv": {
 				"download": "CSV endir",
@@ -32061,7 +32128,8 @@
 				"fmea": "FMEA-lar",
 				"supplier_car": "Təchizatçı düzəldici tədbir sorğuları",
 				"supplier_return": "Təchizatçıya qaytarmalar",
-				"tool": "Alətlər"
+				"tool": "Alətlər",
+				"supplier_credit": "Təchizatçı kredit qaimələri"
 			},
 			"suffix": "Suffiks",
 			"title": "Nömrələmə",
@@ -32292,7 +32360,8 @@
 			"category": "Təsdiq siyasətləri",
 			"created": "Təsdiq siyasəti yaratdı",
 			"deleted": "Təsdiq siyasətini sildi",
-			"updated": "Təsdiq siyasətini dəyişdi"
+			"updated": "Təsdiq siyasətini dəyişdi",
+			"selfApproved": "Öz qeydini təsdiqlədi, çünki başqa heç kimin buna icazəsi yoxdur"
 		},
 		"delete": {
 			"cancel": "Ləğv et",
@@ -33557,7 +33626,9 @@
 			"run_other": "{{count}} sətri idxal et",
 			"summary": "Yeni: {{create}} · Dəyişdirilən: {{update}} · Dəyişməyən: {{skip}}",
 			"title": "Məhsulları CSV-dən idxal edin",
-			"tooLarge": "Fayl 2 MB-dan böyükdür. Onu bölün və hissələri bir-bir idxal edin."
+			"tooLarge": "Fayl 2 MB-dan böyükdür. Onu bölün və hissələri bir-bir idxal edin.",
+			"checked_one": "{{count}} sətir yoxlanıldı",
+			"checked_other": "{{count}} sətir yoxlanıldı"
 		},
 		"item": {
 			"back": "Məhsullara qayıt",
@@ -34350,7 +34421,7 @@
 				"not_email": "E-poçt ünvanı deyil",
 				"not_found": "\"{{value}}\" tapılmadı",
 				"not_in_count": "{{name}} bu sayıma daxil deyil",
-				"not_kept_in_stock": "{{item}} ehtiyatda saxlanılmır",
+				"not_kept_in_stock": "{{item}} ehtiyatda saxlanılmır. Əvvəlcə məhsulda onun izləmə üsulunu dəyişin",
 				"not_member": "Bu iş sahəsində {{value}} e-poçtu olan heç kim yoxdur. Əvvəlcə onu dəvət edin.",
 				"not_number": "Rəqəmi onluq hissə üçün nöqtə ilə yazın, məsələn, 1250.5",
 				"not_tracked": "{{item}} partiya və ya seriya nömrəsi ilə izlənilmir",
@@ -34422,7 +34493,7 @@
 			"template": "Şablonu yüklə",
 			"orders": {
 				"button": "Açıq sifarişləri idxal et",
-				"summary": "{{create}} sifariş əlavə ediləcək, {{skip}} əvvəllər idxal edilib.",
+				"summary": "Əlavə ediləcək sifarişlər: {{create}}. Əvvəllər idxal edilib: {{skip}}.",
 				"becomes_one": "{{source}} {{number}} olur (1 sətir)",
 				"becomes_other": "{{source}} {{number}} olur ({{count}} sətir)",
 				"importedAs": "{{source}} əvvəllər {{number}} kimi idxal edilib; ötürülür",
@@ -34634,13 +34705,14 @@
 			"missingFiles_one": "Ehtiyat nüsxədə {{count}} fayl çatışmır.",
 			"missingFiles_other": "Ehtiyat nüsxədə {{count}} fayl çatışmır.",
 			"noFiles": "Daxil edilməyib",
-			"people_one": "Ehtiyat nüsxədə {{count}} nəfər var; yeni iş sahəsinə {{joined}} nəfər qoşulur. Qalanlarını sonra dəvət edin.",
-			"people_other": "Ehtiyat nüsxədə {{count}} nəfər var; yeni iş sahəsinə {{joined}} nəfər qoşulur. Qalanlarını sonra dəvət edin.",
+			"people_one": "Ehtiyat nüsxədə {{count}} nəfər var; yeni iş sahəsinə {{joined}} nəfər qoşulur.",
+			"people_other": "Ehtiyat nüsxədə {{count}} nəfər var; yeni iş sahəsinə {{joined}} nəfər qoşulur.",
 			"records": "Qeydlər",
 			"setUpAgain": "İnteqrasiyalar, webhook-lar, API açarları və ictimai paylaşım keçidləri bərpa edilmir.",
 			"skipped_one": "{{count}} qeyd kənarda qalır, çünki ona lazım olan məlumat ehtiyat nüsxədə yoxdur.",
 			"skipped_other": "{{count}} qeyd kənarda qalır, çünki onlara lazım olan məlumat ehtiyat nüsxədə yoxdur.",
-			"workspace": "İş sahəsi"
+			"workspace": "İş sahəsi",
+			"inviteOthers": "Qalanlarını sonra dəvət edin."
 		},
 		"restore": {
 			"checkFailed": "Bu fayl bərpa edilə bilməz",
@@ -34651,7 +34723,7 @@
 			"confirmTitle": "Yeni iş sahəsinə bərpa edilsin?",
 			"description": "Bərpa həmişə sahibi siz olduğunuz yeni iş sahəsi yaradır. Bu iş sahəsi heç vaxt dəyişmir.",
 			"done": "Bərpa tamamlandı",
-			"doneHint": "Yeni iş sahəsinə insanları yenidən dəvət edin, inteqrasiyaları, webhook-ları və API açarlarını qurun. Avtomatlaşdırma qaydaları söndürülmüş halda qayıdıb.",
+			"doneHint": "Yeni iş sahəsində inteqrasiyaları, webhook-ları və API açarlarını qurun. Avtomatlaşdırma qaydaları söndürülmüş halda qayıdıb.",
 			"intro": "Ehtiyat nüsxə faylını seçin. O, əvvəlcə yoxlanılır və siz təsdiqləyənə qədər heç nə yazılmır.",
 			"nameHint": "Sonra adını dəyişə bilərsiniz.",
 			"nameLabel": "Yeni iş sahəsinin adı",
@@ -34671,7 +34743,8 @@
 			"downloadError": "Ehtiyat nüsxəni endirmək mümkün olmadı",
 			"restoreError": "Ehtiyat nüsxəni göndərmək mümkün olmadı",
 			"started": "Ehtiyat nüsxənin yaradılması başladı. Hazır olanda aşağıda görünəcək.",
-			"startError": "Ehtiyat nüsxənin yaradılmasını başlatmaq mümkün olmadı"
+			"startError": "Ehtiyat nüsxənin yaradılmasını başlatmaq mümkün olmadı",
+			"openError": "Yeni iş sahəsini açmaq mümkün olmadı. Yenidən cəhd edin."
 		}
 	},
 	"workspaceRules": {
@@ -38204,7 +38277,10 @@
 				"emptyDescription": "Təchizatçının fakturasını satınalma sifarişləri üzrə daxil edin, gələnlərlə tutuşdurun, sonra təsdiqləyin.",
 				"noMatchTitle": "Uyğun faktura yoxdur",
 				"noMatchDescription": "Başqa süzgəclər sınayın.",
-				"clear": "Süzgəcləri təmizlə"
+				"clear": "Süzgəcləri təmizlə",
+				"export": "CSV ixrac et",
+				"toPay": "Ödəniləcək:",
+				"afterCredits": "{{credits}} kredit çıxıldıqdan sonra"
 			},
 			"create": {
 				"title": "Yeni faktura",
@@ -38269,7 +38345,10 @@
 				"overReceived": "Fakturada {{billed}}, lakin qəbul edilib fakturalanmamış yalnız {{received}}.",
 				"priceAbove": "Faktura qiyməti {{billPrice}}, qəbul qiyməti {{receiptPrice}}.",
 				"priceBelow": "Faktura qiyməti {{billPrice}}, {{receiptPrice}} olan qəbul qiymətindən aşağıdır.",
-				"other": "Bu sətir sifarişinə uyğun gəlmir."
+				"other": "Bu sətir sifarişinə uyğun gəlmir.",
+				"creditOverReturned": "Geri göndərilmiş kimi {{credited}} kreditləşdirilib, lakin geri göndərilib hələ kreditləşdirilməmiş yalnız {{left}} var.",
+				"creditOverBilled": "Heç vaxt alınmamış kimi {{credited}} kreditləşdirilib, lakin qəbul edilmədən yalnız {{left}} fakturalanıb.",
+				"creditOverBill": "Fakturanın kreditləri fakturanın özündən çoxdur: {{left}} qalmışdı, bu isə {{credited}} təşkil edir."
 			},
 			"actions": {
 				"edit": "Təfərrüatları redaktə et",
@@ -38280,7 +38359,8 @@
 				"markPaid": "Ödənilib kimi qeyd et",
 				"changePaid": "Ödəniş tarixini dəyiş",
 				"clearPaid": "Ödəniş tarixini sil",
-				"void": "Fakturanı ləğv et"
+				"void": "Fakturanı ləğv et",
+				"pdf": "PDF endir"
 			},
 			"approve": {
 				"title": "{{number}} təsdiqlənsin?",
@@ -38291,7 +38371,9 @@
 				"mismatchProblems_one": "Sətirlərində {{count}} problem var.",
 				"mismatchProblems_other": "Sətirlərində {{count}} problem var.",
 				"reason": "Səbəb",
-				"passwordHint": "Bu iş sahəsi fakturaları təsdiqləmək üçün elektron imza tələb edir."
+				"passwordHint": "Bu iş sahəsi fakturaları təsdiqləmək üçün elektron imza tələb edir.",
+				"aloneTitle": "Bunu təkbaşına təsdiqləyirsiniz",
+				"aloneDescription": "Bu iş sahəsində başqa heç kim fakturaları təsdiqləyə bilmir, ona görə bunu özünüz edə bilərsiniz. Tarixçədə və audit jurnalında bunu təkbaşına təsdiqlədiyiniz yazılacaq. Başqa birinə fakturaları təsdiqləmək icazəsi verilən kimi bunu o etməlidir."
 			},
 			"paidDialog": {
 				"title": "{{number}} ödənilib kimi qeyd edilsin",
@@ -38313,7 +38395,9 @@
 				"voidTitle": "Bu faktura ləğv edilib",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Bu fakturanı siz daxil etmisiniz və ya dəyişmisiniz, ona görə onu başqası təsdiqləməlidir.",
-				"mismatchOwnDescription": "Sətirləri düzəldib yenidən tutuşdurun və ya başqasından onu yenə də təsdiqləməyi xahiş edin. Özünüz daxil etdiyiniz və ya dəyişdiyiniz fakturanı təsdiqləyə bilməzsiniz."
+				"mismatchOwnDescription": "Sətirləri düzəldib yenidən tutuşdurun və ya başqasından onu yenə də təsdiqləməyi xahiş edin. Özünüz daxil etdiyiniz və ya dəyişdiyiniz fakturanı təsdiqləyə bilməzsiniz.",
+				"ownAlone": "Bunu özünüz daxil etmisiniz və ya dəyişmisiniz. Bu iş sahəsində başqa heç kim fakturaları təsdiqləyə bilmir, ona görə siz təsdiqləyə bilərsiniz; bu, tarixçədə yazılacaq.",
+				"ownSignature": "Bunu özünüz daxil etmisiniz və ya dəyişmisiniz, bu iş sahəsi isə fakturalarda imza tələb edir, ona görə onu ikinci şəxs təsdiqləməlidir. İnzibatçıdan başqa birinə fakturaları təsdiqləmək hüququ verməsini və ya imzanı söndürməsini xahiş edin."
 			},
 			"history": {
 				"created": "fakturanı daxil etdi",
@@ -38365,6 +38449,79 @@
 			"webhookFamily": {
 				"label": "Təchizatçı fakturaları",
 				"description": "Faktura daxil edildi, dəyişdirildi, tutuşduruldu, təsdiqləndi, ödənilib kimi qeyd edildi və ya ləğv edildi. Yalnız ID-lər və vəziyyətlər, heç vaxt məbləğlər yox."
+			},
+			"pdf": {
+				"title": "Təchizatçı fakturası",
+				"billedTo": "Faktura alan",
+				"approvedBy": "Təsdiqləyən",
+				"draftNote": "Hələ təsdiqlənməyib.",
+				"voidNote": "Bu sənəd ləğv edilib.",
+				"noLines": "Sətir yoxdur."
+			},
+			"credit": {
+				"new": "Yeni kredit qaimə",
+				"badge": "Kredit qaimə",
+				"used": "İstifadə olunub",
+				"filter": "Təchizatçı kredit qaimələri",
+				"enter": "Kredit qaimə daxil et",
+				"titleFor": "{{number}} üçün kredit qaimə",
+				"fromBill": "Margaya geri göndərilənləri, heç vaxt gəlməyənləri və qəbul qiymətindən baha fakturalananları özü doldurur. Sətirləri təchizatçının kredit qaiməsi ilə yoxlayın, sonra onu faktura kimi tutuşdurub təsdiqləyin.",
+				"fromReturn": "Margaya geri göndərilən malları fakturalandığı qiymətə, geri qəbul haqqını çıxmaqla doldurur. Sətirləri təchizatçının kredit qaiməsi ilə yoxlayın, sonra onu faktura kimi tutuşdurub təsdiqləyin.",
+				"byHand": "Faktura və ya qaytarma olmadan endirim və ya düzəliş üçün. Fakturanı və ya qaytarmanı kreditləşdirmək üçün onu açıb “Kredit qaimə daxil et” seçin.",
+				"submit": "Kredit qaimə yarat",
+				"reference": "Təchizatçının kredit qaimə nömrəsi",
+				"referenceHint": "Təchizatçının kredit qaiməsində yazıldığı kimi.",
+				"listReference": "Kredit qaimə {{reference}}",
+				"date": "Kredit qaimə tarixi",
+				"ofBill": "Aid olduğu faktura",
+				"ofReturn": "Aid olduğu qaytarma",
+				"credits": "Kredit qaimələr",
+				"total": "Cəmi kredit",
+				"less": "Kredit qaimə {{number}}",
+				"toPay": "Ödənilməli qalıq",
+				"noLines": "Hələ sətir yoxdur. Təchizatçının çıxdığını əlavə edin.",
+				"feeLine": "Geri qəbul haqqı, {{number}}",
+				"reason": "Nə üçündür?",
+				"reasons": {
+					"returned": "Geri göndərilmiş mallar",
+					"notReceived": "Heç vaxt gəlməmiş mallar",
+					"price": "Daha aşağı qiymət",
+					"fee": "Təchizatçının tutduğu haqq"
+				},
+				"priceHint": "Yeni qiyməti deyil, hər vahiddən nə qədər çıxıldığını daxil edin.",
+				"feeHint": "Haqq kreditdən çıxılır.",
+				"billLine": "Fakturanın sətri",
+				"billLineHint": "Krediti mallara bağlayır ki, qiymət kənarlaşması düzgün olsun.",
+				"noBillLine": "Yoxdur",
+				"markUsed": "İstifadə olunub kimi qeyd et",
+				"usedOn": "İstifadə tarixi",
+				"changeUsed": "İstifadə tarixini dəyiş",
+				"clearUsed": "İstifadə tarixini sil",
+				"usedTitle": "{{number}} istifadə olunub kimi qeyd edilsin",
+				"usedDescription": "Bu krediti ödənişdən çıxdığınız və ya təchizatçının pulu qaytardığı gün. Margaya yalnız tarixi saxlayır.",
+				"void": "Kredit qaiməni ləğv et",
+				"keep": "Kredit qaiməni saxla",
+				"voidDescription": "Ləğv edilmiş kredit qaimə borcunuzdan daha çıxılmır. Səbəbini yazın.",
+				"voidBanner": "Bu kredit qaimə ləğv edilib",
+				"draftBanner": "Geri göndərilənlər və fakturalananlarla yoxlamaq üçün kredit qaiməni tutuşdurun.",
+				"mismatchTitle": "Bu kredit qaimə uyğun gəlmir",
+				"anywayDescription": "Kredit qaimə geri göndərilənlərə və ya fakturalananlara uyğun gəlmir. Onu təsdiqləməyin niyə doğru olduğunu yazın; səbəb kredit qaimədə qalır.",
+				"approveDescription": "Kredit qaimə geri göndərilənlərə və fakturalananlara uyğundur. Təsdiqləndikdən sonra borcunuzdan çıxılır və dəyişdirilə bilməz, yalnız ləğv edilə bilər.",
+				"matchedToast": "Kredit qaimə uyğundur",
+				"mismatchToast": "Kredit qaimə uyğun gəlmir. Sətirləri yoxlayın.",
+				"approvedToast": "Kredit qaimə təsdiqləndi",
+				"voidedToast": "Kredit qaimə ləğv edildi",
+				"history": {
+					"created": "kredit qaiməni daxil etdi",
+					"updated": "kredit qaimənin təfərrüatlarını dəyişdi",
+					"matched": "kredit qaiməni tutuşdurdu: uyğundur",
+					"matchedMismatch": "kredit qaiməni tutuşdurdu: uyğun gəlmir",
+					"approved": "kredit qaiməni təsdiqlədi",
+					"approvedOverride": "kredit qaiməni yenə də təsdiqlədi ({{reason}})",
+					"markedUsed": "kredit qaiməni istifadə olunub kimi qeyd etdi: {{date}}",
+					"usedCleared": "istifadə tarixini sildi",
+					"voided": "kredit qaiməni ləğv etdi ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40102,7 +40259,9 @@
 				"outsideCancelled": "“{{operation}}” əməliyyatını geri, öz istehsalına götürdü",
 				"partsScrapped": "“{{operation}}” əməliyyatında braka çıxardı: {{item}}, {{quantity}}",
 				"partsScrapReversed": "hissə brakını geri götürdü: {{quantity}}",
-				"methodSaved": "metodunu məhsula {{version}} qaralama versiyası kimi saxladı"
+				"methodSaved": "metodunu məhsula {{version}} qaralama versiyası kimi saxladı",
+				"earlierWork": "{{operation}} əməliyyatında əvvəlki işi daxil etdi: {{person}}, {{from}} – {{to}}",
+				"earlierMachineWork": "{{operation}} əməliyyatında əvvəlki maşın vaxtını daxil etdi: {{from}} – {{to}}"
 			},
 			"itemPicker": {
 				"none": "Məhsul tapılmadı",
@@ -40342,6 +40501,31 @@
 				"softHint": "Plan daha gec bitə bilər; sifariş gecikmiş kimi göstərilir.",
 				"hardHint": "O vaxta qədər bitməlidir, məsələn müştəriyə vəd edilmiş çatdırılma.",
 				"hardShort": "Dəqiq"
+			},
+			"earlier": {
+				"action": "Əvvəlki işi daxil et",
+				"title": "Əvvəlki işi daxil edin: {{name}}",
+				"description": "Son günlərin heç kimin qeyd etmədiyi işi üçün. Vaxt və ədədlər görüldükləri tarixlə yazılır. Heç bir taymer başlamır və dayanmır.",
+				"submit": "İşi saxla",
+				"done": "İş saxlanıldı: {{name}}",
+				"who": "Kim görüb",
+				"machine": "Maşın: {{name}}",
+				"kind": "İşin növü",
+				"labour": "İş",
+				"setup": "Hazırlıq",
+				"from": "Başlanğıc",
+				"to": "Son",
+				"goodUnits": "Yararlı ədədlər",
+				"scrapUnits": "Hurdaya çıxan ədədlər",
+				"finish": "Əməliyyat bu işlə bitib",
+				"shortReason": "Natamam bitirilmə səbəbi",
+				"wrongOrder": "Son başlanğıcdan sonra olmalıdır.",
+				"notOver": "Bu, artıq bitmiş iş üçündür. İndiki iş üçün sex səhifəsindən istifadə edin.",
+				"tooLong": "Bir dəfəyə ən çoxu 24 saat. Hər növbəni ayrıca daxil edin.",
+				"tooOld": "Ən çoxu {{days}} gün geriyə.",
+				"timerRunning": "İndi kimsə bunun üzərində işləyir. İşi əməliyyatı bitirmədən saxlayın və ya onu sexdə özünün bitirməsinə imkan verin.",
+				"overlaps": "Bu şəxsin həmin müddətdə artıq qeyd olunmuş vaxtı var. Başqa vaxt seçin və ya mövcud vaxtı düzəldin.",
+				"machineOverlaps": "Maşının həmin müddətdə artıq qeyd olunmuş vaxtı var. Başqa vaxt seçin və ya mövcud vaxtı düzəldin."
 			}
 		},
 		"output": {
@@ -40785,7 +40969,9 @@
 			"cancelRunning": "Başladığı andan keçən vaxt heç bir sifarişə yazılmır. Bundan sonra əməliyyatlarını bir-bir icra etmək olar.",
 			"started": "{{number}} partiyası başladı",
 			"startBatch": "Partiyanı başlat",
-			"finishBatch": "Partiyanı bildir və bitir"
+			"finishBatch": "Partiyanı bildir və bitir",
+			"groupOption_one": "{{name}} ({{count}} sifariş)",
+			"groupOption_other": "{{name}} ({{count}} sifariş)"
 		},
 		"requests": {
 			"filterStatus": "Vəziyyət",
@@ -46105,7 +46291,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Bu iş mərkəzindəki problemi bildirmək üçün <b>Sifariş yarat</b> düyməsini klikləyin.",
-				"sections": "Onun sifarişləri, planları, maşın vəziyyəti və faylları bu bölmələrdədir."
+				"sections": "Bir maşın və ya stansiya: vəziyyəti, sifarişləri, planları və faylları."
 			},
 			"productionOrders": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
@@ -46711,7 +46897,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Adınız və şəkliniz etdiyiniz hər işin yanında görünür. Buradakı e-poçt daxil olduğunuz ünvandır.",
-				"accountPreferences": "Bu seçimlər hesabınızla hər cihaza keçir. Əvvəlcə <b>Tema</b> və düzülüş sıxlığını sınayın.",
+				"accountPreferences": "Bu seçimlər hesabınızla hər cihaza keçir. Əvvəlcə <b>Tema</b> və <b>Sex düzümü</b> seçimlərini sınayın.",
 				"accountNotifications": "Sizə nəyin və hara çatacağını seçin. Sakit saatlar mesajları gününüz başlayana qədər saxlayır.",
 				"accountSecurity": "Hesabınızı qorumaq üçün giriş açarı və ya ikinci addım əlavə edin, artıq istifadə etmədiyiniz cihazlardan çıxış edin.",
 				"accountDeveloper": "Açar sizin adınızdan işləyir, ona görə yalnız lazım olan hüquqları və bitmə tarixi verin.",
@@ -46766,7 +46952,8 @@
 		"bulb": {
 			"label": "Bu ekranın məsləhətləri",
 			"show": "Bu ekranın məsləhətlərini göstər",
-			"hide": "Məsləhətləri gizlət"
+			"hide": "Məsləhətləri gizlət",
+			"nothing": "Bu ekranda hazırda izah ediləcək heç nə yoxdur."
 		},
 		"names": {
 			"control": "Bu element",

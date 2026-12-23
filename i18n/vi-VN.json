@@ -403,6 +403,11 @@
 			"offline": {
 				"description": "Hãy kiểm tra kết nối. Margaya sẽ tự cập nhật khi bạn trực tuyến trở lại.",
 				"title": "Bạn đang ngoại tuyến"
+			},
+			"refreshFailed": {
+				"title": "Không thể làm mới.",
+				"description": "Những gì bạn đang thấy có thể đã cũ.",
+				"retry": "Thử lại"
 			}
 		},
 		"preferences": {
@@ -574,6 +579,16 @@
 				"title": "Báo cho các nhóm khi một lệnh sản xuất hoàn tất",
 				"hint": "Mọi người trong các nhóm này có quyền xem lệnh sản xuất sẽ được báo khi một lệnh hoàn tất, trừ người đã hoàn tất lệnh đó."
 			}
+		},
+		"dnd": {
+			"help": "Nhấn phím cách để nhấc lên, dùng các phím mũi tên để di chuyển, nhấn phím cách lần nữa để thả, hoặc nhấn Escape để hủy.",
+			"item": "Mục",
+			"position": "vị trí {{position}} trên {{total}}",
+			"pickedUp": "Đã nhấc {{item}}.",
+			"over": "{{item}} đang ở {{place}}.",
+			"dropped": "Đã thả {{item}}.",
+			"droppedAt": "Đã thả {{item}} vào {{place}}.",
+			"cancelled": "Đã hủy di chuyển."
 		}
 	},
 	"auth": {
@@ -628,7 +643,8 @@
 			"desktopBrowserHint": "Các tùy chọn này sẽ tiếp tục trong trình duyệt, rồi đưa bạn trở lại ứng dụng.",
 			"desktopBrowserStarted": "Hãy tiếp tục trong trình duyệt để hoàn tất đăng nhập.",
 			"desktopBrowserButton": "Đăng nhập bằng trình duyệt",
-			"desktopBrowserButtonHint": "Dùng bất kỳ phương thức đăng nhập nào trong trình duyệt. Khi xong, bạn sẽ quay lại đây ở trạng thái đã đăng nhập."
+			"desktopBrowserButtonHint": "Dùng bất kỳ phương thức đăng nhập nào trong trình duyệt. Khi xong, bạn sẽ quay lại đây ở trạng thái đã đăng nhập.",
+			"codeSubtitle": "Chỉ còn một bước nữa để đăng nhập"
 		},
 		"providers": {
 			"google": "Google",
@@ -1344,7 +1360,7 @@
 			"workspaceCardHint": "Chọn kênh mà không gian làm việc này có thể dùng để gửi thông báo tài khoản.",
 			"workspaceEnabledLabel": "Bật thông báo cho {{workspaceName}}",
 			"eventPreferencesTitle": "Thông báo cho tôi về",
-			"eventPreferencesDescription": "Chọn sự kiện công việc nào sẽ tạo thông báo trong ứng dụng và có thể được gửi đến các kênh đã kết nối.",
+			"eventPreferencesDescription": "Chọn những gì sẽ tạo thông báo trong hộp thư đến và trên các kênh đã kết nối của bạn.",
 			"eventTaskAssignments": "Giao việc",
 			"eventComments": "Bình luận và nhắc đến",
 			"eventCommentsHint": "Bao gồm bình luận mới trên công việc được giao cho bạn và các lượt @nhắc đến trực tiếp.",
@@ -1489,7 +1505,22 @@
 			"pushDesktopTitle": "Thông báo trên máy tính",
 			"pushDesktopDescription": "Margaya Desktop hiển thị thông báo trên máy tính này, ngay cả khi cửa sổ ứng dụng đã đóng. Để tắt thông báo hoặc thay đổi cách hiển thị, hãy dùng cài đặt thông báo của hệ thống.",
 			"noWorkspaceSends": "Các kênh của bạn đang bật, nhưng chưa không gian làm việc nào được phép gửi đến đó, nên sẽ không có gì được gửi tới.",
-			"allowWorkspaces": "Cho phép các không gian làm việc của tôi"
+			"allowWorkspaces": "Cho phép các không gian làm việc của tôi",
+			"modules": {
+				"title": "Mô-đun",
+				"alwaysSent": "Áp dụng cho mọi không gian làm việc. Những gì đang chờ bạn (phê duyệt, tuần làm việc bị trả lại, tài liệu cần đọc) và các lần hiệu chuẩn không đạt luôn được gửi đến.",
+				"quality": "Các lần hiệu chuẩn và xem xét rủi ro đến hạn, và câu trả lời từ nhà cung cấp.",
+				"maintenance": "Lệnh bảo trì mới, dụng cụ chưa được trả lại và dụng cụ sắp hết tuổi thọ.",
+				"inventory": "Các điều chỉnh đã được phê duyệt nhưng không thể ghi sổ.",
+				"purchasing": "Báo giá của nhà cung cấp, đơn hàng đã được xác nhận và hàng giao trễ.",
+				"lots": "Các lô sắp hết hạn.",
+				"production": "Công việc được giao cho bạn và lệnh sản xuất đã hoàn tất.",
+				"sales": "Báo giá đã được trả lời và đã hết hạn, đơn hàng trễ và hóa đơn quá hạn.",
+				"service": "Phiếu dịch vụ được xếp cho bạn, dự toán đã được trả lời và hợp đồng sắp hết hạn.",
+				"scheduling": "Lệnh sản xuất sẽ bị trễ, hoặc đã trở lại đúng hạn.",
+				"people": "Tuần làm việc đã phê duyệt, giờ làm cần nộp, lần quên chấm công ra, kỹ năng sắp hết hạn và góp ý.",
+				"training": "Khóa đào tạo được giao cho bạn, sắp đến hạn hoặc đã trễ."
+			}
 		},
 		"preferencesPage": {
 			"title": "Tùy chọn",
@@ -2349,7 +2380,7 @@
 					},
 					"supervise": {
 						"label": "Giám sát lệnh sản xuất",
-						"description": "Hoàn tất một hướng dẫn công việc khi các bước bắt buộc vẫn còn mở, kèm lý do được lưu lại."
+						"description": "Hoàn tất một hướng dẫn công việc khi các bước bắt buộc vẫn còn mở (lý do được lưu lại), nhập công việc trước đây và sửa thời gian của người khác ở một công đoạn."
 					}
 				},
 				"work_instruction": {
@@ -3625,7 +3656,9 @@
 				"subtasks_other": "{{count}} công việc con",
 				"links_other": "{{count}} liên kết",
 				"issueLinks_other": "{{count}} liên kết issue"
-			}
+			},
+			"importSuccess_other": "Đã nhập {{count}} công việc thành công",
+			"importPartialError_other": "Không thể nhập {{count}} công việc"
 		},
 		"workflowEditor": {
 			"loading": "Đang tải...",
@@ -7693,7 +7726,8 @@
 			"noTasksInSection": "Không có công việc {{section}}",
 			"moveAllConfirmTitle_other": "Chuyển {{count}} công việc đã lên kế hoạch sang {{column}}?",
 			"moveAllConfirmDescription_other": "Công việc sẽ rời khỏi backlog và hiển thị trên bảng.",
-			"moveAllConfirmAction": "Chuyển công việc"
+			"moveAllConfirmAction": "Chuyển công việc",
+			"moveAllSuccess_other": "Đã chuyển {{count}} công việc sang {{column}}"
 		},
 		"sort": {
 			"label": "Sắp xếp",
@@ -7839,7 +7873,8 @@
 			"error": "Không thể lưu trữ công việc",
 			"restore": "Khôi phục",
 			"restored": "Đã khôi phục công việc",
-			"restoreError": "Không thể khôi phục công việc"
+			"restoreError": "Không thể khôi phục công việc",
+			"success_other": "Đã lưu trữ {{count}} công việc"
 		},
 		"archivedBanner": {
 			"message": "Công việc này đã được lưu trữ {{time}}.",
@@ -7954,7 +7989,8 @@
 			"groups": "Nhóm",
 			"addGroupAria": "Thêm {{name}} ({{count}} người)",
 			"addGroupCount_other": "Thêm {{count}}",
-			"groupAllAdded": "Đã thêm tất cả"
+			"groupAllAdded": "Đã thêm tất cả",
+			"addGroupAria_other": "Thêm {{name}} ({{count}} người)"
 		},
 		"dueDate": {
 			"label": "Ngày đến hạn",
@@ -8111,7 +8147,14 @@
 			"deleteConfirmTitle_other": "Chuyển {{count}} công việc vào thùng rác?",
 			"deleteConfirmDescription_other": "Bạn có thể khôi phục từ mục Đã xóa gần đây trong cài đặt dự án.",
 			"deleteConfirmAction": "Chuyển vào thùng rác",
-			"deleteSuccess_other": "Đã chuyển {{count}} công việc vào thùng rác"
+			"deleteSuccess_other": "Đã chuyển {{count}} công việc vào thùng rác",
+			"moveToBacklogSuccess_other": "Đã chuyển {{count}} công việc sang backlog",
+			"moveToBoardSuccess_other": "Đã chuyển {{count}} công việc sang bảng",
+			"archiveSuccess_other": "Đã lưu trữ {{count}} công việc",
+			"updateSuccess_other": "Đã cập nhật {{count}} công việc",
+			"addLabelSuccess_other": "Đã thêm nhãn vào {{count}} công việc",
+			"removeLabelSuccess_other": "Đã gỡ nhãn khỏi {{count}} công việc",
+			"unarchiveSuccess_other": "Đã khôi phục {{count}} công việc"
 		},
 		"editor": {
 			"table": {
@@ -8812,7 +8855,8 @@
 			"roleUpdateError": "Không thể cập nhật vai trò",
 			"ariaInvitationRole": "Vai trò cho {{email}}",
 			"invitationRoleUpdateSuccess": "Đã cập nhật vai trò lời mời",
-			"removeDialogAccessNote": "Nếu đây là không gian làm việc duy nhất của họ, họ cũng sẽ bị đăng xuất và các khóa API của họ sẽ ngừng hoạt động."
+			"removeDialogAccessNote": "Nếu đây là không gian làm việc duy nhất của họ, họ cũng sẽ bị đăng xuất và các khóa API của họ sẽ ngừng hoạt động.",
+			"floorOperator": "Người vận hành xưởng, không có email"
 		},
 		"profile": {
 			"backToMembers": "Quay lại thành viên",
@@ -11458,7 +11502,8 @@
 			"onOrder": "Hãy thay đổi trên chính đơn hàng",
 			"emptyTitle": "Không có việc gì cần làm",
 			"emptyOther": "Không có đề xuất nào ở đây",
-			"emptyDescription": "Đề xuất xuất hiện sau một lần chạy hoạch định, khi có mặt hàng thiếu, sớm, trễ hoặc không còn cần nữa."
+			"emptyDescription": "Đề xuất xuất hiện sau một lần chạy hoạch định, khi có mặt hàng thiếu, sớm, trễ hoặc không còn cần nữa.",
+			"openOrder": "Mở lệnh"
 		},
 		"planned": {
 			"viewOpen": "Dự kiến và đã chốt",
@@ -27399,6 +27444,10 @@
 			"emptyAwaiting": "Không có gì đang chờ bạn phê duyệt.",
 			"emptyRequested": "Bạn không có yêu cầu phê duyệt nào đang mở.",
 			"requestedBy": "{{name}} yêu cầu"
+		},
+		"self": {
+			"askHint": "Không còn ai khác trong dự án này có thể phê duyệt, nên bạn có thể yêu cầu chính mình. Lịch sử và nhật ký kiểm tra sẽ ghi rằng bạn đã tự phê duyệt một mình.",
+			"decideHint": "Chính bạn đã yêu cầu phê duyệt này, và không ai khác có thể phê duyệt. Nếu bạn phê duyệt, lịch sử và nhật ký kiểm tra sẽ ghi rằng bạn đã làm việc này một mình."
 		}
 	},
 	"wallboard": {
@@ -27895,7 +27944,8 @@
 			"turnOn": "Bật",
 			"whatYouGet": "Bạn nhận được gì",
 			"askAdmin": "Hãy nhờ quản trị viên không gian làm việc bật nó trong Tùy chỉnh thanh bên.",
-			"dataKept": "Tắt một mô-đun sẽ ẩn nó nhưng vẫn giữ dữ liệu. Bật lại để tiếp tục từ chỗ bạn đã dừng."
+			"dataKept": "Tắt một mô-đun sẽ ẩn nó nhưng vẫn giữ dữ liệu. Bật lại để tiếp tục từ chỗ bạn đã dừng.",
+			"rightsErrorDescription": "Không thể kiểm tra bạn được phép làm gì ở đây. Hãy thử lại sau giây lát."
 		},
 		"inventory": {
 			"description": "Mức tồn kho theo từng địa điểm và vị trí lưu trữ, ghi lại mọi lần xuất nhập.",
@@ -28233,7 +28283,9 @@
 			"voided": "Đã hủy bỏ khoản chi. Một bút toán đảo đã được thêm vào chi phí dự án.",
 			"voidTitle": "Hủy bỏ \"{{description}}\"?",
 			"withdraw": "Rút lại",
-			"withdrawn": "Đã rút lại khoản chi"
+			"withdrawn": "Đã rút lại khoản chi",
+			"approveOwnTitle": "Phê duyệt khoản chi của chính bạn?",
+			"approveOwnDescription": "Không ai khác trong không gian làm việc này được phê duyệt khoản chi, nên bạn có thể tự làm. Nhật ký kiểm tra sẽ ghi rằng bạn đã tự phê duyệt một mình."
 		},
 		"expenseStatus": {
 			"approved": "Đã phê duyệt",
@@ -30835,7 +30887,9 @@
 				"submit": "Tạo bản sao",
 				"done": "Đã tạo {{number}}",
 				"error": "Không thể sao chép tài liệu."
-			}
+			},
+			"ownRevisionSignature": "Bạn đã bắt đầu, thay đổi hoặc gửi bản sửa đổi này đi xem xét, và không gian làm việc này yêu cầu chữ ký trên tài liệu, nên phải có người thứ hai phê duyệt. Hãy nhờ quản trị viên cấp cho người khác quyền phê duyệt tài liệu, hoặc tắt yêu cầu chữ ký.",
+			"approveAlone": "Chính bạn đã làm bản sửa đổi này. Không ai khác trong không gian làm việc này được phê duyệt tài liệu, nên bạn có thể tự làm. Lịch sử và nhật ký kiểm tra sẽ ghi rằng bạn đã tự phê duyệt một mình."
 		},
 		"risks": {
 			"search": "Tìm rủi ro",
@@ -31536,7 +31590,8 @@
 				"fieldsUpdated": "đã thay đổi các trường tùy chỉnh",
 				"tagsUpdated": "đã đặt thẻ thành {{tags}}",
 				"tagsCleared": "đã xóa tất cả thẻ",
-				"linkRevoked_other": "đã tắt {{count}} liên kết chia sẻ"
+				"linkRevoked_other": "đã tắt {{count}} liên kết chia sẻ",
+				"selfApproved": "đã phê duyệt công việc của chính mình, vì ở đây không ai khác được phép"
 			},
 			"empty": "Chưa có gì xảy ra",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -31614,7 +31669,8 @@
 				"fmea": "FMEA",
 				"supplier_car": "Yêu cầu hành động khắc phục gửi nhà cung cấp",
 				"supplier_return": "Trả hàng nhà cung cấp",
-				"tool": "Dụng cụ"
+				"tool": "Dụng cụ",
+				"supplier_credit": "Phiếu ghi có từ nhà cung cấp"
 			},
 			"suffix": "Hậu tố",
 			"title": "Đánh số",
@@ -31840,7 +31896,8 @@
 			"category": "Chính sách phê duyệt",
 			"created": "Đã tạo một chính sách phê duyệt",
 			"deleted": "Đã xóa một chính sách phê duyệt",
-			"updated": "Đã thay đổi một chính sách phê duyệt"
+			"updated": "Đã thay đổi một chính sách phê duyệt",
+			"selfApproved": "Đã phê duyệt bản ghi của chính mình, vì không ai khác được phép"
 		},
 		"delete": {
 			"cancel": "Hủy",
@@ -33087,7 +33144,8 @@
 			"run_other": "Nhập {{count}} hàng",
 			"summary": "Mới: {{create}} · Thay đổi: {{update}} · Không đổi: {{skip}}",
 			"title": "Nhập mặt hàng từ CSV",
-			"tooLarge": "Tệp lớn hơn 2 MB. Hãy chia nhỏ rồi nhập từng phần một."
+			"tooLarge": "Tệp lớn hơn 2 MB. Hãy chia nhỏ rồi nhập từng phần một.",
+			"checked_other": "Đã kiểm tra {{count}} hàng"
 		},
 		"item": {
 			"back": "Quay lại Mặt hàng",
@@ -33868,7 +33926,7 @@
 				"not_email": "Không phải địa chỉ email",
 				"not_found": "Không tìm thấy “{{value}}”",
 				"not_in_count": "{{name}} không thuộc đợt kiểm kê này",
-				"not_kept_in_stock": "{{item}} không được quản lý tồn kho",
+				"not_kept_in_stock": "{{item}} không được quản lý tồn kho. Trước tiên hãy đổi cách theo dõi của mặt hàng",
 				"not_member": "Không ai trong không gian làm việc này có email {{value}}. Hãy mời họ trước.",
 				"not_number": "Hãy ghi số với dấu chấm cho phần thập phân, ví dụ 1250.5",
 				"not_tracked": "{{item}} không được theo dõi theo lô hoặc số sê-ri",
@@ -33939,7 +33997,7 @@
 			"template": "Tải xuống mẫu",
 			"orders": {
 				"button": "Nhập đơn hàng đang mở",
-				"summary": "{{create}} đơn sẽ thêm, {{skip}} đã nhập trước đó.",
+				"summary": "Đơn sẽ thêm: {{create}}. Đã nhập trước đó: {{skip}}.",
 				"becomes_other": "{{source}} trở thành {{number}} ({{count}} dòng)",
 				"importedAs": "{{source}} đã được nhập trước đó thành {{number}}; bỏ qua",
 				"more_other": "và {{count}} mục khác",
@@ -34142,11 +34200,12 @@
 			"madeOn": "Ngày sao lưu",
 			"missingFiles_other": "Bản sao lưu thiếu {{count}} tệp.",
 			"noFiles": "Không bao gồm",
-			"people_other": "{{count}} người trong bản sao lưu; {{joined}} người sẽ tham gia không gian làm việc mới. Hãy mời những người còn lại sau đó.",
+			"people_other": "Có {{count}} người trong bản sao lưu; {{joined}} người sẽ tham gia không gian làm việc mới.",
 			"records": "Hồ sơ",
 			"setUpAgain": "Tích hợp, webhook, khóa API và liên kết chia sẻ công khai không được khôi phục.",
 			"skipped_other": "{{count}} hồ sơ bị bỏ qua vì những gì chúng cần không có trong bản sao lưu.",
-			"workspace": "Không gian làm việc"
+			"workspace": "Không gian làm việc",
+			"inviteOthers": "Hãy mời những người còn lại sau."
 		},
 		"restore": {
 			"checkFailed": "Không thể khôi phục tệp này",
@@ -34157,7 +34216,7 @@
 			"confirmTitle": "Khôi phục vào không gian làm việc mới?",
 			"description": "Việc khôi phục luôn tạo một không gian làm việc mới do bạn sở hữu. Không gian làm việc này không bao giờ bị thay đổi.",
 			"done": "Đã khôi phục xong",
-			"doneHint": "Hãy mời lại mọi người và thiết lập tích hợp, webhook và khóa API trong không gian làm việc mới. Các quy tắc tự động hóa được khôi phục ở trạng thái tắt.",
+			"doneHint": "Hãy thiết lập tích hợp, webhook và khóa API trong không gian làm việc mới. Các quy tắc tự động hóa được khôi phục ở trạng thái tắt.",
 			"intro": "Chọn một tệp sao lưu. Tệp sẽ được kiểm tra trước và không có gì được ghi cho đến khi bạn xác nhận.",
 			"nameHint": "Bạn có thể đổi tên sau.",
 			"nameLabel": "Tên của không gian làm việc mới",
@@ -34177,7 +34236,8 @@
 			"downloadError": "Không thể tải bản sao lưu xuống",
 			"restoreError": "Không thể gửi bản sao lưu",
 			"started": "Đã bắt đầu sao lưu. Bản sao lưu sẽ hiển thị bên dưới khi sẵn sàng.",
-			"startError": "Không thể bắt đầu sao lưu"
+			"startError": "Không thể bắt đầu sao lưu",
+			"openError": "Không thể mở không gian làm việc mới. Hãy thử lại."
 		}
 	},
 	"workspaceRules": {
@@ -37613,7 +37673,10 @@
 				"emptyDescription": "Nhập hóa đơn của nhà cung cấp theo đơn mua hàng, đối chiếu với hàng đã về, rồi phê duyệt.",
 				"noMatchTitle": "Không có hóa đơn nào khớp",
 				"noMatchDescription": "Hãy thử bộ lọc khác.",
-				"clear": "Xóa bộ lọc"
+				"clear": "Xóa bộ lọc",
+				"export": "Xuất CSV",
+				"toPay": "Cần thanh toán:",
+				"afterCredits": "sau khi trừ {{credits}} ghi có"
 			},
 			"create": {
 				"title": "Hóa đơn mới",
@@ -37677,7 +37740,10 @@
 				"overReceived": "Hóa đơn tính {{billed}}, nhưng chỉ có {{received}} đã nhận mà chưa có hóa đơn.",
 				"priceAbove": "Giá hóa đơn {{billPrice}}, giá khi nhận {{receiptPrice}}.",
 				"priceBelow": "Giá hóa đơn {{billPrice}}, thấp hơn giá khi nhận {{receiptPrice}}.",
-				"other": "Dòng này không khớp với đơn hàng."
+				"other": "Dòng này không khớp với đơn hàng.",
+				"creditOverReturned": "Ghi có {{credited}} là hàng đã trả lại, nhưng chỉ có {{left}} đã trả mà chưa được ghi có.",
+				"creditOverBilled": "Ghi có {{credited}} là hàng chưa nhận, nhưng chỉ có {{left}} đã tính tiền mà chưa nhận được.",
+				"creditOverBill": "Tổng ghi có của hóa đơn lớn hơn chính hóa đơn: còn lại {{left}}, phiếu này là {{credited}}."
 			},
 			"actions": {
 				"edit": "Chỉnh sửa chi tiết",
@@ -37688,7 +37754,8 @@
 				"markPaid": "Đánh dấu đã thanh toán",
 				"changePaid": "Đổi ngày thanh toán",
 				"clearPaid": "Xóa ngày thanh toán",
-				"void": "Hủy bỏ hóa đơn"
+				"void": "Hủy bỏ hóa đơn",
+				"pdf": "Tải PDF"
 			},
 			"approve": {
 				"title": "Phê duyệt {{number}}?",
@@ -37698,7 +37765,9 @@
 				"mismatchTitle": "Hóa đơn này không khớp",
 				"mismatchProblems_other": "{{count}} vấn đề ở các dòng.",
 				"reason": "Lý do",
-				"passwordHint": "Không gian làm việc này yêu cầu chữ ký điện tử để phê duyệt hóa đơn."
+				"passwordHint": "Không gian làm việc này yêu cầu chữ ký điện tử để phê duyệt hóa đơn.",
+				"aloneTitle": "Bạn tự phê duyệt một mình",
+				"aloneDescription": "Không ai khác trong không gian làm việc này được phê duyệt hóa đơn, nên bạn có thể tự làm. Lịch sử và nhật ký kiểm tra sẽ ghi rằng bạn đã tự phê duyệt một mình. Ngay khi có người khác được phép phê duyệt hóa đơn, người đó phải làm việc này."
 			},
 			"paidDialog": {
 				"title": "Đánh dấu {{number}} đã thanh toán",
@@ -37720,7 +37789,9 @@
 				"voidTitle": "Hóa đơn này đã bị hủy bỏ",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Bạn đã nhập hoặc thay đổi hóa đơn này, nên người khác phải phê duyệt.",
-				"mismatchOwnDescription": "Hãy sửa các dòng rồi đối chiếu lại, hoặc nhờ người khác vẫn phê duyệt. Bạn không thể phê duyệt hóa đơn do mình nhập hoặc thay đổi."
+				"mismatchOwnDescription": "Hãy sửa các dòng rồi đối chiếu lại, hoặc nhờ người khác vẫn phê duyệt. Bạn không thể phê duyệt hóa đơn do mình nhập hoặc thay đổi.",
+				"ownAlone": "Chính bạn đã nhập hoặc thay đổi mục này. Không ai khác trong không gian làm việc này được phê duyệt hóa đơn, nên bạn có thể phê duyệt; lịch sử sẽ ghi rõ điều đó.",
+				"ownSignature": "Chính bạn đã nhập hoặc thay đổi mục này, và không gian làm việc này yêu cầu chữ ký trên hóa đơn, nên phải có người thứ hai phê duyệt. Hãy nhờ quản trị viên cấp cho người khác quyền phê duyệt hóa đơn, hoặc tắt yêu cầu chữ ký."
 			},
 			"history": {
 				"created": "đã nhập hóa đơn",
@@ -37771,6 +37842,79 @@
 			"webhookFamily": {
 				"label": "Hóa đơn nhà cung cấp",
 				"description": "Hóa đơn được nhập, thay đổi, đối chiếu, phê duyệt, đánh dấu đã thanh toán hoặc hủy bỏ. Chỉ có ID và trạng thái, không bao giờ có số tiền."
+			},
+			"pdf": {
+				"title": "Hóa đơn nhà cung cấp",
+				"billedTo": "Gửi hóa đơn đến",
+				"approvedBy": "Người phê duyệt",
+				"draftNote": "Chưa được phê duyệt.",
+				"voidNote": "Chứng từ này đã bị hủy bỏ.",
+				"noLines": "Không có dòng nào."
+			},
+			"credit": {
+				"new": "Phiếu ghi có mới",
+				"badge": "Ghi có",
+				"used": "Đã dùng",
+				"filter": "Phiếu ghi có từ nhà cung cấp",
+				"enter": "Nhập phiếu ghi có",
+				"titleFor": "Phiếu ghi có cho {{number}}",
+				"fromBill": "Margaya điền sẵn hàng đã trả lại, hàng chưa từng về và phần tính cao hơn giá khi nhận. Hãy kiểm tra các dòng với phiếu ghi có của nhà cung cấp, rồi đối chiếu và phê duyệt như một hóa đơn.",
+				"fromReturn": "Margaya điền sẵn hàng đã trả lại theo giá trên hóa đơn, trừ phí nhập lại kho. Hãy kiểm tra các dòng với phiếu ghi có của nhà cung cấp, rồi đối chiếu và phê duyệt như một hóa đơn.",
+				"byHand": "Dùng cho chiết khấu hoặc điều chỉnh không gắn với hóa đơn hay phiếu trả hàng. Để ghi có cho một hóa đơn hoặc phiếu trả hàng, hãy mở nó và chọn Nhập phiếu ghi có.",
+				"submit": "Tạo phiếu ghi có",
+				"reference": "Số phiếu ghi có của nhà cung cấp",
+				"referenceHint": "Như in trên phiếu ghi có của nhà cung cấp.",
+				"listReference": "Phiếu ghi có số {{reference}}",
+				"date": "Ngày ghi có",
+				"ofBill": "Cho hóa đơn",
+				"ofReturn": "Cho phiếu trả hàng",
+				"credits": "Phiếu ghi có",
+				"total": "Tổng ghi có",
+				"less": "Phiếu ghi có {{number}}",
+				"toPay": "Còn phải trả",
+				"noLines": "Chưa có dòng nào. Hãy thêm những gì nhà cung cấp giảm trừ.",
+				"feeLine": "Phí nhập lại kho, {{number}}",
+				"reason": "Phiếu này dành cho việc gì?",
+				"reasons": {
+					"returned": "Hàng đã trả lại",
+					"notReceived": "Hàng chưa từng về",
+					"price": "Giảm giá",
+					"fee": "Phí nhà cung cấp giữ lại"
+				},
+				"priceHint": "Nhập số tiền giảm trên mỗi đơn vị, không phải giá mới.",
+				"feeHint": "Phí được trừ vào số tiền ghi có.",
+				"billLine": "Dòng của hóa đơn",
+				"billLineHint": "Gắn phần ghi có với hàng hóa, để chênh lệch giá được tính đúng.",
+				"noBillLine": "Không có",
+				"markUsed": "Đánh dấu đã dùng",
+				"usedOn": "Ngày dùng",
+				"changeUsed": "Đổi ngày dùng",
+				"clearUsed": "Xóa ngày dùng",
+				"usedTitle": "Đánh dấu {{number}} đã dùng",
+				"usedDescription": "Ngày bạn trừ phiếu ghi có này vào một khoản thanh toán, hoặc ngày nhà cung cấp hoàn tiền. Margaya chỉ lưu ngày.",
+				"void": "Hủy bỏ phiếu ghi có",
+				"keep": "Giữ phiếu ghi có",
+				"voidDescription": "Phiếu ghi có đã hủy bỏ không còn được trừ vào số tiền bạn nợ. Hãy nêu lý do.",
+				"voidBanner": "Phiếu ghi có này đã bị hủy bỏ",
+				"draftBanner": "Đối chiếu phiếu ghi có để kiểm tra với hàng đã trả lại và những gì đã tính tiền.",
+				"mismatchTitle": "Phiếu ghi có này không khớp",
+				"anywayDescription": "Phiếu ghi có không khớp với hàng đã trả lại hoặc những gì đã tính tiền. Hãy nêu lý do phê duyệt; lý do sẽ được lưu trên phiếu ghi có.",
+				"approveDescription": "Phiếu ghi có khớp với hàng đã trả lại và những gì đã tính tiền. Sau khi phê duyệt, nó được trừ vào số tiền bạn nợ và không thể thay đổi, chỉ có thể hủy bỏ.",
+				"matchedToast": "Phiếu ghi có khớp",
+				"mismatchToast": "Phiếu ghi có không khớp. Hãy kiểm tra các dòng.",
+				"approvedToast": "Đã phê duyệt phiếu ghi có",
+				"voidedToast": "Đã hủy bỏ phiếu ghi có",
+				"history": {
+					"created": "đã nhập phiếu ghi có",
+					"updated": "đã thay đổi chi tiết phiếu ghi có",
+					"matched": "đã đối chiếu phiếu ghi có: khớp",
+					"matchedMismatch": "đã đối chiếu phiếu ghi có: không khớp",
+					"approved": "đã phê duyệt phiếu ghi có",
+					"approvedOverride": "vẫn phê duyệt phiếu ghi có ({{reason}})",
+					"markedUsed": "đã đánh dấu phiếu ghi có đã dùng ngày {{date}}",
+					"usedCleared": "đã xóa ngày dùng",
+					"voided": "đã hủy bỏ phiếu ghi có ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -39467,7 +39611,9 @@
 				"outsideCancelled": "đã đưa “{{operation}}” về làm nội bộ",
 				"partsScrapped": "đã loại bỏ {{quantity}} {{item}} tại “{{operation}}”",
 				"partsScrapReversed": "đã hoàn tác việc loại bỏ {{quantity}} linh kiện",
-				"methodSaved": "đã lưu phương pháp của lệnh vào mặt hàng thành phiên bản nháp {{version}}"
+				"methodSaved": "đã lưu phương pháp của lệnh vào mặt hàng thành phiên bản nháp {{version}}",
+				"earlierWork": "đã nhập công việc trước đây tại {{operation}}: {{person}}, {{from}} đến {{to}}",
+				"earlierMachineWork": "đã nhập giờ máy trước đây tại {{operation}}, {{from}} đến {{to}}"
 			},
 			"itemPicker": {
 				"none": "Không tìm thấy mặt hàng nào",
@@ -39703,6 +39849,31 @@
 				"softHint": "Kế hoạch có thể xong muộn hơn; lệnh sẽ hiển thị là trễ hạn.",
 				"hardHint": "Phải xong trước ngày đó, ví dụ một lần giao hàng đã hứa với khách hàng.",
 				"hardShort": "Cố định"
+			},
+			"earlier": {
+				"action": "Nhập công việc trước đây",
+				"title": "Nhập công việc trước đây tại {{name}}",
+				"description": "Dành cho công việc của những ngày trước mà không ai ghi lại. Thời gian và số sản phẩm được ghi theo ngày làm ra chúng. Không đồng hồ nào bắt đầu hay dừng.",
+				"submit": "Lưu công việc",
+				"done": "Đã lưu công việc tại {{name}}",
+				"who": "Ai đã làm",
+				"machine": "Máy: {{name}}",
+				"kind": "Loại công việc",
+				"labour": "Làm việc",
+				"setup": "Chuẩn bị",
+				"from": "Từ",
+				"to": "Đến",
+				"goodUnits": "Số lượng đạt",
+				"scrapUnits": "Số lượng phế phẩm",
+				"finish": "Công đoạn đã hoàn tất với phần việc này",
+				"shortReason": "Vì sao hoàn tất khi còn thiếu",
+				"wrongOrder": "Thời điểm kết thúc phải sau thời điểm bắt đầu.",
+				"notOver": "Mục này dành cho công việc đã xong. Hãy dùng Xưởng sản xuất cho công việc đang làm.",
+				"tooLong": "Mỗi lần tối đa 24 giờ. Hãy nhập riêng từng ca.",
+				"tooOld": "Tối đa {{days}} ngày trước.",
+				"timerRunning": "Hiện có người đang làm công đoạn này. Hãy lưu công việc mà không hoàn tất, hoặc để họ hoàn tất ở Xưởng sản xuất.",
+				"overlaps": "Người này đã có thời gian được ghi vào lúc đó. Hãy chọn giờ khác, hoặc sửa thời gian đã ghi.",
+				"machineOverlaps": "Máy này đã có thời gian được ghi vào lúc đó. Hãy chọn giờ khác, hoặc sửa thời gian đã ghi."
 			}
 		},
 		"output": {
@@ -40142,7 +40313,8 @@
 			"cancelRunning": "Thời gian từ lúc bắt đầu không được ghi vào lệnh nào. Sau đó, các công đoạn của lô có thể được chạy từng cái một.",
 			"started": "Đã bắt đầu lô {{number}}",
 			"startBatch": "Bắt đầu lô",
-			"finishBatch": "Báo cáo và hoàn tất lô"
+			"finishBatch": "Báo cáo và hoàn tất lô",
+			"groupOption_other": "{{name}} ({{count}} lệnh)"
 		},
 		"requests": {
 			"filterStatus": "Trạng thái",
@@ -45366,7 +45538,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Nhấp <b>Tạo lệnh</b> để báo sự cố tại trung tâm sản xuất này.",
-				"sections": "Lệnh, kế hoạch, trạng thái máy và tệp của nó nằm trong các phần này."
+				"sections": "Một máy hoặc trạm: trạng thái, lệnh, kế hoạch và tệp của nó."
 			},
 			"productionOrders": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
@@ -45972,7 +46144,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Tên và ảnh của bạn hiện bên cạnh mọi việc bạn làm. Email ở đây là email bạn dùng để đăng nhập.",
-				"accountPreferences": "Các lựa chọn này đi theo tài khoản của bạn trên mọi thiết bị. Hãy thử <b>Chủ đề</b> và Bố cục xưởng trước.",
+				"accountPreferences": "Các lựa chọn này đi theo tài khoản của bạn trên mọi thiết bị. Hãy thử <b>Chủ đề</b> và <b>Bố cục xưởng</b> trước.",
 				"accountNotifications": "Chọn những gì được gửi đến bạn và gửi đến đâu. Giờ yên lặng giữ tin nhắn lại cho đến khi ngày của bạn bắt đầu.",
 				"accountSecurity": "Thêm khóa truy cập hoặc bước xác thực thứ hai để bảo vệ tài khoản, và đăng xuất những thiết bị bạn không còn dùng.",
 				"accountDeveloper": "Khóa hoạt động thay mặt bạn, vì vậy chỉ cấp những quyền cần thiết và đặt ngày hết hạn.",
@@ -46027,7 +46199,8 @@
 		"bulb": {
 			"label": "Mẹo cho màn hình này",
 			"show": "Hiện mẹo cho màn hình này",
-			"hide": "Ẩn mẹo"
+			"hide": "Ẩn mẹo",
+			"nothing": "Hiện không có gì cần giải thích trên màn hình này."
 		},
 		"names": {
 			"control": "Mục điều khiển này",

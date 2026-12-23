@@ -403,6 +403,11 @@
 			"offline": {
 				"description": "Periksa koneksi Anda. Margaya akan menyusul secara otomatis setelah Anda kembali online.",
 				"title": "Anda sedang offline"
+			},
+			"refreshFailed": {
+				"title": "Tidak dapat menyegarkan data.",
+				"description": "Yang Anda lihat mungkin sudah usang.",
+				"retry": "Coba lagi"
 			}
 		},
 		"preferences": {
@@ -574,6 +579,16 @@
 				"title": "Beri tahu grup saat perintah kerja selesai",
 				"hint": "Semua anggota grup ini yang dapat melihat perintah kerja diberi tahu saat ada yang selesai, kecuali orang yang menyelesaikannya."
 			}
+		},
+		"dnd": {
+			"help": "Tekan Spasi untuk mengambilnya, tombol panah untuk memindahkannya, Spasi lagi untuk melepasnya, atau Escape untuk membatalkan.",
+			"item": "Item",
+			"position": "posisi {{position}} dari {{total}}",
+			"pickedUp": "{{item}} diambil.",
+			"over": "{{item}} berada di {{place}}.",
+			"dropped": "{{item}} dilepas.",
+			"droppedAt": "{{item}} dilepas di {{place}}.",
+			"cancelled": "Pemindahan dibatalkan."
 		}
 	},
 	"auth": {
@@ -628,7 +643,8 @@
 			"desktopBrowserHint": "Opsi ini dilanjutkan di browser Anda, lalu membawa Anda kembali ke aplikasi.",
 			"desktopBrowserStarted": "Lanjutkan di browser untuk menyelesaikan proses masuk.",
 			"desktopBrowserButton": "Masuk dengan browser Anda",
-			"desktopBrowserButtonHint": "Gunakan metode masuk apa pun di browser Anda. Setelah selesai, Anda akan kembali ke sini dalam keadaan sudah masuk."
+			"desktopBrowserButtonHint": "Gunakan metode masuk apa pun di browser Anda. Setelah selesai, Anda akan kembali ke sini dalam keadaan sudah masuk.",
+			"codeSubtitle": "Satu langkah lagi untuk masuk"
 		},
 		"providers": {
 			"google": "Google",
@@ -1344,7 +1360,7 @@
 			"workspaceCardHint": "Pilih kanal yang dapat digunakan ruang kerja ini untuk notifikasi akun.",
 			"workspaceEnabledLabel": "Aktifkan notifikasi untuk {{workspaceName}}",
 			"eventPreferencesTitle": "Beri tahu saya tentang",
-			"eventPreferencesDescription": "Pilih event tugas mana yang membuat notifikasi dalam aplikasi dan dapat dikirim ke kanal yang terhubung.",
+			"eventPreferencesDescription": "Pilih apa yang memunculkan notifikasi di kotak masuk dan saluran Anda yang terhubung.",
 			"eventTaskAssignments": "Penugasan tugas",
 			"eventComments": "Komentar dan sebutan",
 			"eventCommentsHint": "Termasuk komentar baru pada tugas yang ditugaskan kepada Anda dan @mention langsung.",
@@ -1489,7 +1505,22 @@
 			"pushDesktopTitle": "Notifikasi desktop",
 			"pushDesktopDescription": "Margaya Desktop menampilkan notifikasi di komputer ini, bahkan saat jendelanya ditutup. Untuk menonaktifkannya atau mengubah tampilannya, gunakan pengaturan notifikasi sistem Anda.",
 			"noWorkspaceSends": "Saluran Anda aktif, tetapi belum ada ruang kerja yang boleh mengirim ke sana, jadi tidak akan ada yang masuk.",
-			"allowWorkspaces": "Izinkan ruang kerja saya"
+			"allowWorkspaces": "Izinkan ruang kerja saya",
+			"modules": {
+				"title": "Modul",
+				"alwaysSent": "Di semua ruang kerja. Hal yang menunggu Anda (persetujuan, minggu yang dikembalikan, dokumen untuk dibaca) dan kalibrasi yang gagal selalu dikirim.",
+				"quality": "Kalibrasi dan peninjauan risiko yang jatuh tempo, serta jawaban dari pemasok.",
+				"maintenance": "Perintah pemeliharaan baru, perkakas yang belum kembali, dan perkakas yang umur pakainya hampir habis.",
+				"inventory": "Penyesuaian yang disetujui tetapi tidak dapat diposting.",
+				"purchasing": "Penawaran pemasok, pesanan yang dikonfirmasi, dan pengiriman yang terlambat.",
+				"lots": "Lot yang segera kedaluwarsa.",
+				"production": "Pekerjaan yang diberikan kepada Anda dan perintah kerja yang selesai.",
+				"sales": "Penawaran yang dijawab dan kedaluwarsa, pesanan yang terlambat, dan faktur yang lewat jatuh tempo.",
+				"service": "Pekerjaan yang dijadwalkan untuk Anda, estimasi yang dijawab, dan kontrak yang segera berakhir.",
+				"scheduling": "Perintah kerja yang akan terlambat, atau kembali tepat waktu.",
+				"people": "Minggu yang disetujui, jam yang perlu diserahkan, absen pulang yang terlupa, keahlian yang akan berakhir, dan saran.",
+				"training": "Pelatihan yang diberikan kepada Anda, yang segera jatuh tempo atau terlambat."
+			}
 		},
 		"preferencesPage": {
 			"title": "Preferensi",
@@ -2452,7 +2483,9 @@
 				"subtasks_other": "{{count}} subtugas",
 				"links_other": "{{count}} tautan",
 				"issueLinks_other": "{{count}} tautan issue"
-			}
+			},
+			"importSuccess_other": "Berhasil mengimpor {{count}} tugas",
+			"importPartialError_other": "Gagal mengimpor {{count}} tugas"
 		},
 		"workflowEditor": {
 			"loading": "Memuat...",
@@ -3172,7 +3205,7 @@
 					},
 					"supervise": {
 						"label": "Awasi perintah kerja",
-						"description": "Selesaikan instruksi kerja saat langkah wajib masih terbuka, dengan alasan yang disimpan."
+						"description": "Selesaikan instruksi kerja saat langkah wajib masih terbuka (alasannya disimpan), masukkan pekerjaan sebelumnya, dan koreksi waktu orang lain pada sebuah operasi."
 					}
 				},
 				"work_instruction": {
@@ -7693,7 +7726,8 @@
 			"noTasksInSection": "Tidak ada tugas {{section}}",
 			"moveAllConfirmTitle_other": "Pindahkan {{count}} tugas yang direncanakan ke {{column}}?",
 			"moveAllConfirmDescription_other": "Tugas akan keluar dari backlog dan muncul di papan.",
-			"moveAllConfirmAction": "Pindahkan tugas"
+			"moveAllConfirmAction": "Pindahkan tugas",
+			"moveAllSuccess_other": "{{count}} tugas dipindahkan ke {{column}}"
 		},
 		"sort": {
 			"label": "Urutkan",
@@ -7839,7 +7873,8 @@
 			"error": "Tidak dapat mengarsipkan tugas",
 			"restore": "Pulihkan",
 			"restored": "Tugas dipulihkan",
-			"restoreError": "Tidak dapat memulihkan tugas"
+			"restoreError": "Tidak dapat memulihkan tugas",
+			"success_other": "{{count}} tugas diarsipkan"
 		},
 		"archivedBanner": {
 			"message": "Tugas ini diarsipkan {{time}}.",
@@ -7954,7 +7989,8 @@
 			"groups": "Grup",
 			"addGroupAria": "Tambahkan {{name}} ({{count}} orang)",
 			"addGroupCount_other": "Tambah {{count}}",
-			"groupAllAdded": "Semua ditambahkan"
+			"groupAllAdded": "Semua ditambahkan",
+			"addGroupAria_other": "Tambahkan {{name}} ({{count}} orang)"
 		},
 		"dueDate": {
 			"label": "Tenggat",
@@ -8111,7 +8147,14 @@
 			"deleteConfirmTitle_other": "Pindahkan {{count}} tugas ke sampah?",
 			"deleteConfirmDescription_other": "Anda dapat memulihkannya dari Baru dihapus di pengaturan proyek.",
 			"deleteConfirmAction": "Pindahkan ke sampah",
-			"deleteSuccess_other": "{{count}} tugas dipindahkan ke sampah"
+			"deleteSuccess_other": "{{count}} tugas dipindahkan ke sampah",
+			"moveToBacklogSuccess_other": "{{count}} tugas dipindahkan ke backlog",
+			"moveToBoardSuccess_other": "{{count}} tugas dipindahkan ke papan",
+			"archiveSuccess_other": "{{count}} tugas diarsipkan",
+			"updateSuccess_other": "{{count}} tugas diperbarui",
+			"addLabelSuccess_other": "Label ditambahkan ke {{count}} tugas",
+			"removeLabelSuccess_other": "Label dihapus dari {{count}} tugas",
+			"unarchiveSuccess_other": "{{count}} tugas dipulihkan"
 		},
 		"editor": {
 			"table": {
@@ -8812,7 +8855,8 @@
 			"roleUpdateError": "Gagal memperbarui peran",
 			"ariaInvitationRole": "Peran untuk {{email}}",
 			"invitationRoleUpdateSuccess": "Peran undangan diperbarui",
-			"removeDialogAccessNote": "Jika ini satu-satunya ruang kerja mereka, mereka juga akan dikeluarkan dan API key mereka berhenti berfungsi."
+			"removeDialogAccessNote": "Jika ini satu-satunya ruang kerja mereka, mereka juga akan dikeluarkan dan API key mereka berhenti berfungsi.",
+			"floorOperator": "Operator lantai produksi, tanpa email"
 		},
 		"profile": {
 			"backToMembers": "Kembali ke anggota",
@@ -11458,7 +11502,8 @@
 			"onOrder": "Ubah ini langsung di pesanannya",
 			"emptyTitle": "Tidak ada yang perlu dikerjakan",
 			"emptyOther": "Tidak ada saran di sini",
-			"emptyDescription": "Saran muncul setelah perencanaan dijalankan, saat ada yang kurang, terlalu awal, terlambat, atau tidak lagi diperlukan."
+			"emptyDescription": "Saran muncul setelah perencanaan dijalankan, saat ada yang kurang, terlalu awal, terlambat, atau tidak lagi diperlukan.",
+			"openOrder": "Buka pesanan"
 		},
 		"planned": {
 			"viewOpen": "Terencana dan ditetapkan",
@@ -27399,6 +27444,10 @@
 			"emptyAwaiting": "Tidak ada yang menunggu persetujuan Anda.",
 			"emptyRequested": "Anda tidak memiliki permintaan persetujuan yang terbuka.",
 			"requestedBy": "Diminta oleh {{name}}"
+		},
+		"self": {
+			"askHint": "Tidak ada orang lain di proyek ini yang bisa menyetujui, jadi Anda bisa meminta persetujuan dari diri sendiri. Riwayat dan log audit akan mencatat bahwa Anda menyetujuinya sendirian.",
+			"decideHint": "Anda sendiri yang meminta persetujuan ini, dan tidak ada orang lain yang bisa memberikannya. Jika Anda menyetujuinya, riwayat dan log audit akan mencatat bahwa Anda melakukannya sendirian."
 		}
 	},
 	"wallboard": {
@@ -27895,7 +27944,8 @@
 			"turnOn": "Aktifkan",
 			"whatYouGet": "Yang Anda dapatkan",
 			"askAdmin": "Minta admin ruang kerja untuk mengaktifkannya di Sesuaikan bilah sisi.",
-			"dataKept": "Menonaktifkan modul akan menyembunyikannya, tetapi datanya tetap disimpan. Aktifkan kembali untuk melanjutkan dari posisi terakhir."
+			"dataKept": "Menonaktifkan modul akan menyembunyikannya, tetapi datanya tetap disimpan. Aktifkan kembali untuk melanjutkan dari posisi terakhir.",
+			"rightsErrorDescription": "Kami tidak dapat memeriksa apa yang boleh Anda lakukan di sini. Coba lagi sebentar lagi."
 		},
 		"inventory": {
 			"description": "Tingkat stok per fasilitas dan tempat penyimpanan, dengan setiap pergerakan tercatat.",
@@ -28233,7 +28283,9 @@
 			"voided": "Pengeluaran dibatalkan. Baris pembalik ditambahkan ke biaya proyek.",
 			"voidTitle": "Batalkan \"{{description}}\"?",
 			"withdraw": "Tarik kembali",
-			"withdrawn": "Pengeluaran ditarik kembali"
+			"withdrawn": "Pengeluaran ditarik kembali",
+			"approveOwnTitle": "Setujui pengeluaran Anda sendiri?",
+			"approveOwnDescription": "Tidak ada orang lain di ruang kerja ini yang boleh menyetujui pengeluaran, jadi Anda bisa melakukannya sendiri. Log audit akan mencatat bahwa Anda menyetujuinya sendirian."
 		},
 		"expenseStatus": {
 			"approved": "Disetujui",
@@ -30835,7 +30887,9 @@
 				"submit": "Buat salinan",
 				"done": "{{number}} dibuat",
 				"error": "Tidak dapat menyalin dokumen."
-			}
+			},
+			"ownRevisionSignature": "Anda memulai revisi ini, mengubahnya, atau mengirimnya untuk ditinjau, dan ruang kerja ini meminta tanda tangan pada dokumen, jadi orang kedua harus menyetujuinya. Minta admin memberi orang lain hak untuk menyetujui dokumen, atau menonaktifkan tanda tangannya.",
+			"approveAlone": "Anda sendiri yang mengerjakan revisi ini. Tidak ada orang lain di ruang kerja ini yang boleh menyetujui dokumen, jadi Anda bisa melakukannya. Riwayat dan log audit akan mencatat bahwa Anda menyetujuinya sendirian."
 		},
 		"risks": {
 			"search": "Cari risiko",
@@ -31536,7 +31590,8 @@
 				"fieldsUpdated": "mengubah kolom kustom",
 				"tagsUpdated": "mengatur tag menjadi {{tags}}",
 				"tagsCleared": "menghapus semua tag",
-				"linkRevoked_other": "menonaktifkan {{count}} tautan berbagi"
+				"linkRevoked_other": "menonaktifkan {{count}} tautan berbagi",
+				"selfApproved": "menyetujui pekerjaannya sendiri, karena tidak ada orang lain di sini yang boleh"
 			},
 			"csv": {
 				"download": "Unduh CSV",
@@ -31614,7 +31669,8 @@
 				"fmea": "FMEA",
 				"supplier_car": "Permintaan tindakan korektif pemasok",
 				"supplier_return": "Retur pemasok",
-				"tool": "Perkakas"
+				"tool": "Perkakas",
+				"supplier_credit": "Nota kredit dari pemasok"
 			},
 			"suffix": "Sufiks",
 			"title": "Penomoran",
@@ -31840,7 +31896,8 @@
 			"category": "Kebijakan persetujuan",
 			"created": "Membuat kebijakan persetujuan",
 			"deleted": "Menghapus kebijakan persetujuan",
-			"updated": "Mengubah kebijakan persetujuan"
+			"updated": "Mengubah kebijakan persetujuan",
+			"selfApproved": "Menyetujui catatannya sendiri, karena tidak ada orang lain yang boleh"
 		},
 		"delete": {
 			"cancel": "Batal",
@@ -33087,7 +33144,8 @@
 			"run_other": "Impor {{count}} baris",
 			"summary": "Baru: {{create}} · Diubah: {{update}} · Tidak berubah: {{skip}}",
 			"title": "Impor barang dari CSV",
-			"tooLarge": "File lebih besar dari 2 MB. Bagi file lalu impor bagiannya satu per satu."
+			"tooLarge": "File lebih besar dari 2 MB. Bagi file lalu impor bagiannya satu per satu.",
+			"checked_other": "{{count}} baris diperiksa"
 		},
 		"item": {
 			"back": "Kembali ke barang",
@@ -33868,7 +33926,7 @@
 				"not_email": "Bukan alamat email",
 				"not_found": "\"{{value}}\" tidak ditemukan",
 				"not_in_count": "{{name}} tidak termasuk dalam penghitungan ini",
-				"not_kept_in_stock": "{{item}} tidak disimpan di stok",
+				"not_kept_in_stock": "{{item}} tidak disimpan di stok. Ubah dulu pelacakannya di barang tersebut",
 				"not_member": "Tidak ada orang di ruang kerja ini dengan email {{value}}. Undang mereka terlebih dahulu.",
 				"not_number": "Tulis angka dengan titik untuk desimal, misalnya 1250.5",
 				"not_tracked": "{{item}} tidak dilacak dengan batch atau nomor seri",
@@ -33939,7 +33997,7 @@
 			"template": "Unduh templat",
 			"orders": {
 				"button": "Impor pesanan terbuka",
-				"summary": "{{create}} pesanan akan ditambahkan, {{skip}} sudah diimpor sebelumnya.",
+				"summary": "Pesanan yang akan ditambahkan: {{create}}. Sudah diimpor sebelumnya: {{skip}}.",
 				"becomes_other": "{{source}} menjadi {{number}} ({{count}} baris)",
 				"importedAs": "{{source}} sudah diimpor sebelumnya sebagai {{number}}; dilewati",
 				"more_other": "dan {{count}} lainnya",
@@ -34142,11 +34200,12 @@
 			"madeOn": "Dicadangkan pada",
 			"missingFiles_other": "{{count}} file tidak ada dalam cadangan.",
 			"noFiles": "Tidak disertakan",
-			"people_other": "{{count}} orang dalam cadangan; {{joined}} bergabung ke ruang kerja baru. Undang yang lain setelahnya.",
+			"people_other": "{{count}} orang dalam cadangan; {{joined}} bergabung ke ruang kerja baru.",
 			"records": "Catatan",
 			"setUpAgain": "Integrasi, webhook, kunci API, dan tautan berbagi publik tidak dipulihkan.",
 			"skipped_other": "{{count}} catatan tidak disertakan karena data yang dibutuhkannya tidak ada dalam cadangan.",
-			"workspace": "Ruang kerja"
+			"workspace": "Ruang kerja",
+			"inviteOthers": "Undang yang lain setelahnya."
 		},
 		"restore": {
 			"checkFailed": "File ini tidak dapat dipulihkan",
@@ -34157,7 +34216,7 @@
 			"confirmTitle": "Pulihkan ke ruang kerja baru?",
 			"description": "Pemulihan selalu membuat ruang kerja baru yang Anda miliki. Ruang kerja ini tidak pernah diubah.",
 			"done": "Pemulihan selesai",
-			"doneHint": "Undang kembali orang-orang, lalu siapkan integrasi, webhook, dan kunci API di ruang kerja baru. Aturan otomatisasi dipulihkan dalam keadaan nonaktif.",
+			"doneHint": "Siapkan integrasi, webhook, dan kunci API di ruang kerja baru. Aturan otomatisasi dipulihkan dalam keadaan nonaktif.",
 			"intro": "Pilih file cadangan. File diperiksa dahulu, dan tidak ada yang ditulis sampai Anda mengonfirmasi.",
 			"nameHint": "Anda dapat mengganti namanya nanti.",
 			"nameLabel": "Nama ruang kerja baru",
@@ -34177,7 +34236,8 @@
 			"downloadError": "Cadangan tidak dapat diunduh",
 			"restoreError": "Cadangan tidak dapat dikirim",
 			"started": "Pencadangan dimulai. Hasilnya muncul di bawah saat sudah siap.",
-			"startError": "Pencadangan tidak dapat dimulai"
+			"startError": "Pencadangan tidak dapat dimulai",
+			"openError": "Ruang kerja baru tidak dapat dibuka. Coba lagi."
 		}
 	},
 	"workspaceRules": {
@@ -37613,7 +37673,10 @@
 				"emptyDescription": "Masukkan faktur pemasok terhadap pesanan pembeliannya, cocokkan dengan barang yang tiba, lalu setujui.",
 				"noMatchTitle": "Tidak ada tagihan yang cocok",
 				"noMatchDescription": "Coba filter lain.",
-				"clear": "Hapus filter"
+				"clear": "Hapus filter",
+				"export": "Ekspor CSV",
+				"toPay": "Perlu dibayar:",
+				"afterCredits": "setelah dikurangi nota kredit {{credits}}"
 			},
 			"create": {
 				"title": "Tagihan baru",
@@ -37677,7 +37740,10 @@
 				"overReceived": "Ditagih {{billed}}, padahal hanya {{received}} yang diterima dan belum ditagih.",
 				"priceAbove": "Ditagih dengan harga {{billPrice}}, diterima dengan harga {{receiptPrice}}.",
 				"priceBelow": "Ditagih dengan harga {{billPrice}}, di bawah harga saat diterima {{receiptPrice}}.",
-				"other": "Baris ini tidak cocok dengan pesanannya."
+				"other": "Baris ini tidak cocok dengan pesanannya.",
+				"creditOverReturned": "{{credited}} dikreditkan sebagai barang yang dikembalikan, tetapi hanya {{left}} yang dikembalikan dan belum dikreditkan.",
+				"creditOverBilled": "{{credited}} dikreditkan sebagai barang yang tidak pernah diterima, tetapi hanya {{left}} yang ditagih tanpa diterima.",
+				"creditOverBill": "Nota kredit untuk tagihan ini melebihi tagihannya: tersisa {{left}}, sedangkan nota ini {{credited}}."
 			},
 			"actions": {
 				"edit": "Ubah detail",
@@ -37688,7 +37754,8 @@
 				"markPaid": "Tandai dibayar",
 				"changePaid": "Ubah tanggal bayar",
 				"clearPaid": "Hapus tanggal bayar",
-				"void": "Batalkan tagihan"
+				"void": "Batalkan tagihan",
+				"pdf": "Unduh PDF"
 			},
 			"approve": {
 				"title": "Setujui {{number}}?",
@@ -37698,7 +37765,9 @@
 				"mismatchTitle": "Tagihan ini tidak cocok",
 				"mismatchProblems_other": "{{count}} masalah pada barisnya.",
 				"reason": "Alasan",
-				"passwordHint": "Ruang kerja ini meminta tanda tangan elektronik untuk menyetujui tagihan."
+				"passwordHint": "Ruang kerja ini meminta tanda tangan elektronik untuk menyetujui tagihan.",
+				"aloneTitle": "Anda menyetujui ini sendirian",
+				"aloneDescription": "Tidak ada orang lain di ruang kerja ini yang boleh menyetujui tagihan, jadi Anda bisa melakukannya sendiri. Riwayat dan log audit akan mencatat bahwa Anda menyetujuinya sendirian. Begitu ada orang lain yang boleh menyetujui tagihan, orang itulah yang harus melakukannya."
 			},
 			"paidDialog": {
 				"title": "Tandai {{number}} dibayar",
@@ -37720,7 +37789,9 @@
 				"voidTitle": "Tagihan ini dibatalkan",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Anda memasukkan atau mengubah tagihan ini, jadi orang lain yang harus menyetujuinya.",
-				"mismatchOwnDescription": "Perbaiki barisnya lalu cocokkan lagi, atau minta orang lain untuk tetap menyetujuinya. Anda tidak dapat menyetujui tagihan yang Anda masukkan atau ubah."
+				"mismatchOwnDescription": "Perbaiki barisnya lalu cocokkan lagi, atau minta orang lain untuk tetap menyetujuinya. Anda tidak dapat menyetujui tagihan yang Anda masukkan atau ubah.",
+				"ownAlone": "Anda sendiri yang memasukkan atau mengubah ini. Tidak ada orang lain di ruang kerja ini yang boleh menyetujui tagihan, jadi Anda bisa menyetujuinya; riwayat akan mencatatnya.",
+				"ownSignature": "Anda sendiri yang memasukkan atau mengubah ini, dan ruang kerja ini meminta tanda tangan pada tagihan, jadi orang kedua harus menyetujuinya. Minta admin memberi orang lain hak untuk menyetujui tagihan, atau menonaktifkan tanda tangannya."
 			},
 			"history": {
 				"created": "memasukkan tagihan",
@@ -37771,6 +37842,79 @@
 			"webhookFamily": {
 				"label": "Tagihan pemasok",
 				"description": "Tagihan dimasukkan, diubah, dicocokkan, disetujui, ditandai dibayar, atau dibatalkan. Hanya ID dan status, tidak pernah jumlahnya."
+			},
+			"pdf": {
+				"title": "Tagihan pemasok",
+				"billedTo": "Ditagihkan kepada",
+				"approvedBy": "Disetujui oleh",
+				"draftNote": "Belum disetujui.",
+				"voidNote": "Dokumen ini dibatalkan.",
+				"noLines": "Tidak ada baris."
+			},
+			"credit": {
+				"new": "Nota kredit baru",
+				"badge": "Nota kredit",
+				"used": "Terpakai",
+				"filter": "Nota kredit dari pemasok",
+				"enter": "Masukkan nota kredit",
+				"titleFor": "Nota kredit untuk {{number}}",
+				"fromBill": "Margaya mengisi apa yang dikembalikan, apa yang tidak pernah tiba, dan apa yang ditagih di atas harga penerimaan. Periksa barisnya dengan nota kredit pemasok, lalu cocokkan dan setujui seperti tagihan.",
+				"fromReturn": "Margaya mengisi barang yang dikembalikan sesuai harga tagihannya, dikurangi biaya penyetokan ulang. Periksa barisnya dengan nota kredit pemasok, lalu cocokkan dan setujui seperti tagihan.",
+				"byHand": "Untuk diskon atau koreksi tanpa tagihan maupun retur. Untuk mengkredit tagihan atau retur, buka dokumennya dan pilih “Masukkan nota kredit”.",
+				"submit": "Buat nota kredit",
+				"reference": "Nomor nota kredit pemasok",
+				"referenceHint": "Seperti yang tercetak pada nota kredit pemasok.",
+				"listReference": "Nota kredit {{reference}}",
+				"date": "Tanggal nota kredit",
+				"ofBill": "Untuk tagihan",
+				"ofReturn": "Untuk retur",
+				"credits": "Nota kredit",
+				"total": "Total kredit",
+				"less": "Nota kredit {{number}}",
+				"toPay": "Sisa yang harus dibayar",
+				"noLines": "Belum ada baris. Tambahkan apa yang dipotong pemasok.",
+				"feeLine": "Biaya penyetokan ulang, {{number}}",
+				"reason": "Untuk apa?",
+				"reasons": {
+					"returned": "Barang yang dikembalikan",
+					"notReceived": "Barang yang tidak pernah tiba",
+					"price": "Harga lebih rendah",
+					"fee": "Biaya yang ditahan pemasok"
+				},
+				"priceHint": "Masukkan potongan per unit, bukan harga barunya.",
+				"feeHint": "Biaya dikurangkan dari nota kredit.",
+				"billLine": "Baris tagihan",
+				"billLineHint": "Mengaitkan nota kredit dengan barangnya, agar varians harganya tepat.",
+				"noBillLine": "Tidak ada",
+				"markUsed": "Tandai terpakai",
+				"usedOn": "Dipakai pada",
+				"changeUsed": "Ubah tanggal pakai",
+				"clearUsed": "Hapus tanggal pakai",
+				"usedTitle": "Tandai {{number}} terpakai",
+				"usedDescription": "Hari saat Anda memotong nota kredit ini dari pembayaran, atau pemasok mengembalikan uangnya. Margaya hanya menyimpan tanggalnya.",
+				"void": "Batalkan nota kredit",
+				"keep": "Pertahankan nota kredit",
+				"voidDescription": "Nota kredit yang dibatalkan tidak lagi mengurangi utang Anda. Jelaskan alasannya.",
+				"voidBanner": "Nota kredit ini dibatalkan",
+				"draftBanner": "Cocokkan nota kredit untuk memeriksanya terhadap apa yang dikembalikan dan apa yang ditagih.",
+				"mismatchTitle": "Nota kredit ini tidak cocok",
+				"anywayDescription": "Nota kredit tidak cocok dengan apa yang dikembalikan atau ditagih. Jelaskan mengapa tetap tepat untuk disetujui; alasannya tersimpan di nota kredit.",
+				"approveDescription": "Nota kredit cocok dengan apa yang dikembalikan dan ditagih. Setelah disetujui, nota ini mengurangi utang Anda dan tidak bisa diubah, hanya bisa dibatalkan.",
+				"matchedToast": "Nota kredit cocok",
+				"mismatchToast": "Nota kredit tidak cocok. Periksa barisnya.",
+				"approvedToast": "Nota kredit disetujui",
+				"voidedToast": "Nota kredit dibatalkan",
+				"history": {
+					"created": "memasukkan nota kredit",
+					"updated": "mengubah detail nota kredit",
+					"matched": "mencocokkan nota kredit: cocok",
+					"matchedMismatch": "mencocokkan nota kredit: tidak cocok",
+					"approved": "menyetujui nota kredit",
+					"approvedOverride": "tetap menyetujui nota kredit ({{reason}})",
+					"markedUsed": "menandai nota kredit terpakai pada {{date}}",
+					"usedCleared": "menghapus tanggal pakai",
+					"voided": "membatalkan nota kredit ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -39467,7 +39611,9 @@
 				"outsideCancelled": "menarik \"{{operation}}\" kembali untuk dikerjakan sendiri",
 				"partsScrapped": "mengafkirkan {{quantity}} {{item}} pada \"{{operation}}\"",
 				"partsScrapReversed": "membatalkan pengafkiran komponen sebanyak {{quantity}}",
-				"methodSaved": "menyimpan metodenya ke barang sebagai versi draf {{version}}"
+				"methodSaved": "menyimpan metodenya ke barang sebagai versi draf {{version}}",
+				"earlierWork": "memasukkan pekerjaan sebelumnya di {{operation}}: {{person}}, {{from}} sampai {{to}}",
+				"earlierMachineWork": "memasukkan waktu mesin sebelumnya di {{operation}}, {{from}} sampai {{to}}"
 			},
 			"itemPicker": {
 				"none": "Barang tidak ditemukan",
@@ -39703,6 +39849,31 @@
 				"softHint": "Rencana boleh selesai lebih lambat; perintah akan ditandai terlambat.",
 				"hardHint": "Harus selesai pada tanggal itu, misalnya pengiriman yang dijanjikan kepada pelanggan.",
 				"hardShort": "Tetap"
+			},
+			"earlier": {
+				"action": "Masukkan pekerjaan sebelumnya",
+				"title": "Masukkan pekerjaan sebelumnya di {{name}}",
+				"description": "Untuk pekerjaan beberapa hari terakhir yang tidak dicatat siapa pun. Waktu dan unitnya diberi tanggal saat dibuat. Tidak ada pengatur waktu yang dimulai atau dihentikan.",
+				"submit": "Simpan pekerjaan",
+				"done": "Pekerjaan disimpan di {{name}}",
+				"who": "Siapa yang mengerjakan",
+				"machine": "Mesin: {{name}}",
+				"kind": "Jenis pekerjaan",
+				"labour": "Pengerjaan",
+				"setup": "Penyiapan",
+				"from": "Dari",
+				"to": "Sampai",
+				"goodUnits": "Unit baik",
+				"scrapUnits": "Unit afkir",
+				"finish": "Operasi selesai dengan pekerjaan ini",
+				"shortReason": "Mengapa diselesaikan dengan jumlah kurang",
+				"wrongOrder": "Waktu selesai harus setelah waktu mulai.",
+				"notOver": "Ini untuk pekerjaan yang sudah berlalu. Gunakan halaman lantai produksi untuk pekerjaan saat ini.",
+				"tooLong": "Maksimal 24 jam sekaligus. Masukkan setiap shift secara terpisah.",
+				"tooOld": "Maksimal {{days}} hari ke belakang.",
+				"timerRunning": "Seseorang sedang mengerjakannya sekarang. Simpan pekerjaan tanpa menyelesaikan operasinya, atau biarkan orang itu menyelesaikannya di lantai produksi.",
+				"overlaps": "Orang ini sudah punya catatan waktu saat itu. Pilih waktu lain, atau koreksi waktu yang sudah ada.",
+				"machineOverlaps": "Mesin ini sudah punya catatan waktu saat itu. Pilih waktu lain, atau koreksi waktu yang sudah ada."
 			}
 		},
 		"output": {
@@ -40142,7 +40313,8 @@
 			"cancelRunning": "Waktu sejak batch dimulai tidak dicatat ke perintah kerja mana pun. Setelah itu operasinya dapat dijalankan satu per satu.",
 			"started": "Batch {{number}} dimulai",
 			"startBatch": "Mulai batch",
-			"finishBatch": "Laporkan dan selesaikan batch"
+			"finishBatch": "Laporkan dan selesaikan batch",
+			"groupOption_other": "{{name}} ({{count}} perintah)"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -45366,7 +45538,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Klik <b>Buat perintah</b> untuk melaporkan masalah di pusat kerja ini.",
-				"sections": "Perintah, rencana, status mesin, dan file-nya ada di bagian-bagian ini."
+				"sections": "Satu mesin atau stasiun: status, perintah, rencana, dan filenya."
 			},
 			"productionOrders": {
 				"intro": "Langkah pertama Anda di aplikasi ini. Centang setelah selesai, atau muat data contoh untuk melihat-lihat.",
@@ -45972,7 +46144,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Nama dan foto Anda tampil di samping semua yang Anda lakukan. Email di sini adalah email yang Anda pakai untuk masuk.",
-				"accountPreferences": "Pilihan ini mengikuti akun Anda ke setiap perangkat. Coba <b>Tema</b> dan kepadatan tata letak lebih dulu.",
+				"accountPreferences": "Pilihan ini mengikuti akun Anda ke setiap perangkat. Coba <b>Tema</b> dan <b>Tata letak lantai produksi</b> lebih dulu.",
 				"accountNotifications": "Pilih apa yang sampai kepada Anda dan lewat mana. Jam tenang menahan pesan sampai hari Anda dimulai.",
 				"accountSecurity": "Tambahkan kunci sandi atau langkah kedua untuk melindungi akun, dan keluar dari perangkat yang tidak lagi Anda pakai.",
 				"accountDeveloper": "Kunci bertindak atas nama Anda, jadi beri hanya hak yang diperlukan dan tanggal berakhir.",
@@ -46027,7 +46199,8 @@
 		"bulb": {
 			"label": "Petunjuk untuk layar ini",
 			"show": "Tampilkan petunjuk untuk layar ini",
-			"hide": "Sembunyikan petunjuk"
+			"hide": "Sembunyikan petunjuk",
+			"nothing": "Tidak ada yang perlu dijelaskan di layar ini saat ini."
 		},
 		"names": {
 			"control": "Kontrol ini",

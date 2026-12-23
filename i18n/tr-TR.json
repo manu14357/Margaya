@@ -413,6 +413,11 @@
 			"offline": {
 				"description": "Bağlantınızı kontrol edin. Margaya, çevrimiçi olduğunuzda senkronize olur.",
 				"title": "Çevrimdışısınız"
+			},
+			"refreshFailed": {
+				"title": "Yenilenemedi.",
+				"description": "Gördükleriniz güncel olmayabilir.",
+				"retry": "Tekrar dene"
 			}
 		},
 		"preferences": {
@@ -587,6 +592,16 @@
 				"title": "Bir üretim emri bittiğinde gruplara bildir",
 				"hint": "Bu gruplarda üretim emirlerini görebilen herkes bir emir bittiğinde haberdar edilir; emri bitiren kişi hariç."
 			}
+		},
+		"dnd": {
+			"help": "Almak için Boşluk, taşımak için ok tuşlarına, bırakmak için yeniden Boşluk veya iptal etmek için Escape tuşuna basın.",
+			"item": "Öğe",
+			"position": "{{total}} içinde {{position}}. sıra",
+			"pickedUp": "{{item}} alındı.",
+			"over": "{{item}} şu anda burada: {{place}}.",
+			"dropped": "{{item}} bırakıldı.",
+			"droppedAt": "{{item}} buraya bırakıldı: {{place}}.",
+			"cancelled": "Taşıma iptal edildi."
 		}
 	},
 	"auth": {
@@ -641,7 +656,8 @@
 			"desktopBrowserHint": "Bu seçenekler tarayıcınızda devam eder, ardından sizi uygulamaya geri getirir.",
 			"desktopBrowserStarted": "Girişi tamamlamak için tarayıcınızda devam edin.",
 			"desktopBrowserButton": "Tarayıcınızla giriş yapın",
-			"desktopBrowserButtonHint": "Tarayıcınızda istediğiniz giriş yöntemini kullanın. İşiniz bittiğinde giriş yapmış olarak buraya döneceksiniz."
+			"desktopBrowserButtonHint": "Tarayıcınızda istediğiniz giriş yöntemini kullanın. İşiniz bittiğinde giriş yapmış olarak buraya döneceksiniz.",
+			"codeSubtitle": "Giriş yapmak için bir adım kaldı"
 		},
 		"providers": {
 			"google": "Google",
@@ -1370,7 +1386,7 @@
 			"workspaceCardHint": "Bu çalışma alanının hesap bildirimleri için hangi kanalları kullanabileceğini seçin.",
 			"workspaceEnabledLabel": "{{workspaceName}} için bildirimleri etkinleştir",
 			"eventPreferencesTitle": "Bana bildirim gönder",
-			"eventPreferencesDescription": "Hangi görev olaylarının uygulama içi bildirim oluşturacağını ve bağlı kanallarınıza iletilebileceğini seçin.",
+			"eventPreferencesDescription": "Gelen kutunuzda ve bağlı kanallarınızda nelerin bildirim oluşturacağını seçin.",
 			"eventTaskAssignments": "Görev atamaları",
 			"eventComments": "Yorumlar ve bahsetmeler",
 			"eventCommentsHint": "Size atanan görevlerdeki yeni yorumları ve doğrudan @bahsetmeleri içerir.",
@@ -1515,7 +1531,22 @@
 			"pushDesktopTitle": "Masaüstü bildirimleri",
 			"pushDesktopDescription": "Margaya Desktop, penceresi kapalıyken bile bu bilgisayarda bildirim gösterir. Bildirimleri kapatmak veya görünümlerini değiştirmek için sisteminizin bildirim ayarlarını kullanın.",
 			"noWorkspaceSends": "Kanallarınız açık, ancak henüz hiçbir çalışma alanının bunlara gönderme izni yok; bu yüzden hiçbir şey gelmeyecek.",
-			"allowWorkspaces": "Çalışma alanlarıma izin ver"
+			"allowWorkspaces": "Çalışma alanlarıma izin ver",
+			"modules": {
+				"title": "Modüller",
+				"alwaysSent": "Her çalışma alanında. Sizi bekleyenler (onaylar, geri gönderilen bir hafta, okunacak belgeler) ve başarısız kalibrasyonlar her zaman gelir.",
+				"quality": "Zamanı gelen kalibrasyonlar ve risk incelemeleri ile tedarikçilerden gelen yanıtlar.",
+				"maintenance": "Yeni bakım emirleri, henüz dönmeyen takımlar ve ömrünün sonuna yaklaşan takımlar.",
+				"inventory": "Onaylanan ama işlenemeyen düzeltmeler.",
+				"purchasing": "Tedarikçi teklifleri, onaylanan siparişler ve geciken teslimatlar.",
+				"lots": "Son kullanma tarihi yaklaşan partiler.",
+				"production": "Size verilen işler ve biten üretim emirleri.",
+				"sales": "Yanıtlanan ve süresi dolan teklifler, geciken siparişler ve vadesi geçmiş faturalar.",
+				"service": "Sizin için planlanan işler, yanıtlanan maliyet tahminleri ve yakında biten sözleşmeler.",
+				"scheduling": "Gecikecek veya yeniden zamanına yetişen üretim emirleri.",
+				"people": "Onaylanan haftalar, teslim edilecek saatler, unutulan mesai çıkışları, süresi dolan yetkinlikler ve öneriler.",
+				"training": "Size verilen, zamanı yaklaşan veya geciken eğitimler."
+			}
 		},
 		"preferencesPage": {
 			"title": "Tercihler",
@@ -2626,7 +2657,11 @@
 				"links_other": "{{count}} bağlantı",
 				"issueLinks_one": "{{count}} sorun bağlantısı",
 				"issueLinks_other": "{{count}} sorun bağlantısı"
-			}
+			},
+			"importSuccess_one": "{{count}} görev başarıyla içe aktarıldı",
+			"importSuccess_other": "{{count}} görev başarıyla içe aktarıldı",
+			"importPartialError_one": "{{count}} görev içe aktarılamadı",
+			"importPartialError_other": "{{count}} görev içe aktarılamadı"
 		},
 		"workflowEditor": {
 			"loading": "Yükleniyor...",
@@ -3347,7 +3382,7 @@
 					},
 					"supervise": {
 						"label": "Üretim emirlerini denetle",
-						"description": "Zorunlu adımlar henüz açıkken bir iş talimatını bitirin; verdiğiniz gerekçe saklanır."
+						"description": "Zorunlu adımları hâlâ açık olan bir iş talimatını bitirin (gerekçesi saklanır), geçmiş işleri girin ve başkalarının bir operasyondaki süresini düzeltin."
 					}
 				},
 				"work_instruction": {
@@ -7832,7 +7867,9 @@
 			"moveAllConfirmTitle_other": "Tüm {{count}} planlanmış görev {{column}} sütununa taşınsın mı?",
 			"moveAllConfirmDescription_one": "Görev backlog'dan çıkar ve panoda görünür.",
 			"moveAllConfirmDescription_other": "Görevler backlog'dan çıkar ve panoda görünür.",
-			"moveAllConfirmAction": "Görevleri taşı"
+			"moveAllConfirmAction": "Görevleri taşı",
+			"moveAllSuccess_one": "{{count}} görev {{column}} sütununa taşındı",
+			"moveAllSuccess_other": "{{count}} görev {{column}} sütununa taşındı"
 		},
 		"sort": {
 			"label": "Sırala",
@@ -7984,7 +8021,9 @@
 			"error": "Görev arşivlenemedi",
 			"restore": "Geri yükle",
 			"restored": "Görev geri yüklendi",
-			"restoreError": "Görev geri yüklenemedi"
+			"restoreError": "Görev geri yüklenemedi",
+			"success_one": "{{count}} görev arşivlendi",
+			"success_other": "{{count}} görev arşivlendi"
 		},
 		"archivedBanner": {
 			"message": "Bu görev {{time}} arşivlendi.",
@@ -8101,7 +8140,9 @@
 			"addGroupAria": "{{name}} ekle ({{count}} kişi)",
 			"addGroupCount_one": "{{count}} kişi ekle",
 			"addGroupCount_other": "{{count}} kişi ekle",
-			"groupAllAdded": "Tümü eklendi"
+			"groupAllAdded": "Tümü eklendi",
+			"addGroupAria_one": "{{name}} ekle ({{count}} kişi)",
+			"addGroupAria_other": "{{name}} ekle ({{count}} kişi)"
 		},
 		"dueDate": {
 			"label": "Bitiş tarihi",
@@ -8266,7 +8307,21 @@
 			"deleteConfirmDescription_other": "Bunları proje ayarlarındaki Son silinenler bölümünden geri yükleyebilirsiniz.",
 			"deleteConfirmAction": "Çöp kutusuna taşı",
 			"deleteSuccess_one": "{{count}} görev çöp kutusuna taşındı",
-			"deleteSuccess_other": "{{count}} görev çöp kutusuna taşındı"
+			"deleteSuccess_other": "{{count}} görev çöp kutusuna taşındı",
+			"moveToBacklogSuccess_one": "{{count}} görev backlog'a taşındı",
+			"moveToBacklogSuccess_other": "{{count}} görev backlog'a taşındı",
+			"moveToBoardSuccess_one": "{{count}} görev panoya taşındı",
+			"moveToBoardSuccess_other": "{{count}} görev panoya taşındı",
+			"archiveSuccess_one": "{{count}} görev arşivlendi",
+			"archiveSuccess_other": "{{count}} görev arşivlendi",
+			"updateSuccess_one": "{{count}} görev güncellendi",
+			"updateSuccess_other": "{{count}} görev güncellendi",
+			"addLabelSuccess_one": "{{count}} göreve etiket eklendi",
+			"addLabelSuccess_other": "{{count}} göreve etiket eklendi",
+			"removeLabelSuccess_one": "Etiket {{count}} görevden kaldırıldı",
+			"removeLabelSuccess_other": "Etiket {{count}} görevden kaldırıldı",
+			"unarchiveSuccess_one": "{{count}} görev geri yüklendi",
+			"unarchiveSuccess_other": "{{count}} görev geri yüklendi"
 		},
 		"editor": {
 			"table": {
@@ -8981,7 +9036,8 @@
 			"roleUpdateError": "Rol güncellenemedi",
 			"ariaInvitationRole": "{{email}} için rol",
 			"invitationRoleUpdateSuccess": "Davet rolü güncellendi",
-			"removeDialogAccessNote": "Bu onların tek çalışma alanıysa oturumları da kapatılır ve API anahtarları çalışmayı durdurur."
+			"removeDialogAccessNote": "Bu onların tek çalışma alanıysa oturumları da kapatılır ve API anahtarları çalışmayı durdurur.",
+			"floorOperator": "Atölye operatörü, e-posta yok"
 		},
 		"profile": {
 			"backToMembers": "Üyelere dön",
@@ -11668,7 +11724,8 @@
 			"onOrder": "Bunu siparişin kendisinde değiştirin",
 			"emptyTitle": "Yapılacak bir şey yok",
 			"emptyOther": "Burada öneri yok",
-			"emptyDescription": "Öneriler bir planlama çalıştırmasından sonra, bir şey eksik, erken, geç veya artık gereksiz olduğunda görünür."
+			"emptyDescription": "Öneriler bir planlama çalıştırmasından sonra, bir şey eksik, erken, geç veya artık gereksiz olduğunda görünür.",
+			"openOrder": "Siparişi aç"
 		},
 		"planned": {
 			"viewOpen": "Planlı ve kesin",
@@ -27754,6 +27811,10 @@
 			"emptyAwaiting": "Onayınızı bekleyen bir şey yok.",
 			"emptyRequested": "Açık onay isteğiniz yok.",
 			"requestedBy": "{{name}} tarafından istendi"
+		},
+		"self": {
+			"askHint": "Bu projede başka kimse onay veremiyor, bu yüzden onayı kendinizden isteyebilirsiniz. Geçmiş ve denetim günlüğü, bunu tek başınıza onayladığınızı belirtir.",
+			"decideHint": "Bu onayı siz istediniz ve başka kimse veremiyor. Onaylarsanız geçmiş ve denetim günlüğü bunu tek başınıza yaptığınızı belirtir."
 		}
 	},
 	"wallboard": {
@@ -28268,7 +28329,8 @@
 			"turnOn": "Aç",
 			"whatYouGet": "Neler sunar",
 			"askAdmin": "Bir çalışma alanı yöneticisinden bunu Kenar çubuğunu özelleştir bölümünde açmasını isteyin.",
-			"dataKept": "Bir modülü kapatmak onu gizler ama verilerini korur. Kaldığınız yerden devam etmek için yeniden açın."
+			"dataKept": "Bir modülü kapatmak onu gizler ama verilerini korur. Kaldığınız yerden devam etmek için yeniden açın.",
+			"rightsErrorDescription": "Burada neler yapabileceğinizi kontrol edemedik. Biraz sonra yeniden deneyin."
 		},
 		"inventory": {
 			"description": "Her hareketin kaydedildiği, tesis ve depolama yeri bazında stok seviyeleri.",
@@ -28608,7 +28670,9 @@
 			"voided": "Masraf geçersiz kılındı. Projenin maliyetlerine bir ters kayıt eklendi.",
 			"voidTitle": "\"{{description}}\" geçersiz kılınsın mı?",
 			"withdraw": "Geri çek",
-			"withdrawn": "Masraf geri çekildi"
+			"withdrawn": "Masraf geri çekildi",
+			"approveOwnTitle": "Kendi masrafınız onaylansın mı?",
+			"approveOwnDescription": "Bu çalışma alanında başka kimse masraf onaylayamıyor, bu yüzden bunu kendiniz yapabilirsiniz. Denetim günlüğü, bunu tek başınıza onayladığınızı belirtir."
 		},
 		"expenseStatus": {
 			"approved": "Onaylandı",
@@ -31258,7 +31322,9 @@
 				"submit": "Kopya oluştur",
 				"done": "{{number}} oluşturuldu",
 				"error": "Belge kopyalanamadı."
-			}
+			},
+			"ownRevisionSignature": "Bu revizyonu siz başlattınız, değiştirdiniz veya incelemeye gönderdiniz. Bu çalışma alanı belgeler için imza istediğinden ikinci bir kişinin onaylaması gerekiyor. Bir yöneticiden başka birine belge onaylama yetkisi vermesini veya imzayı kapatmasını isteyin.",
+			"approveAlone": "Bu revizyon üzerinde siz çalıştınız. Bu çalışma alanında başka kimse belge onaylayamıyor, bu yüzden siz onaylayabilirsiniz. Geçmiş ve denetim günlüğü, bunu tek başınıza onayladığınızı belirtir."
 		},
 		"risks": {
 			"search": "Risklerde ara",
@@ -31983,7 +32049,8 @@
 				"tagsUpdated": "etiketleri {{tags}} olarak ayarladı",
 				"tagsCleared": "tüm etiketleri kaldırdı",
 				"linkRevoked_one": "bir paylaşım bağlantısını devre dışı bıraktı",
-				"linkRevoked_other": "{{count}} paylaşım bağlantısını devre dışı bıraktı"
+				"linkRevoked_other": "{{count}} paylaşım bağlantısını devre dışı bıraktı",
+				"selfApproved": "burada başka kimse yapamadığı için kendi işini onayladı"
 			},
 			"empty": "Henüz bir şey olmadı",
 			"field": "{{field}}: {{from}} → {{to}}",
@@ -32061,7 +32128,8 @@
 				"fmea": "FMEA'lar",
 				"supplier_car": "Tedarikçi düzeltici faaliyet talepleri",
 				"supplier_return": "Tedarikçi iadeleri",
-				"tool": "Takımlar"
+				"tool": "Takımlar",
+				"supplier_credit": "Tedarikçi alacak dekontları"
 			},
 			"suffix": "Sonek",
 			"title": "Numaralandırma",
@@ -32292,7 +32360,8 @@
 			"category": "Onay politikaları",
 			"created": "Bir onay politikası oluşturdu",
 			"deleted": "Bir onay politikasını sildi",
-			"updated": "Bir onay politikasını değiştirdi"
+			"updated": "Bir onay politikasını değiştirdi",
+			"selfApproved": "Başka kimse yapamadığı için kendi kaydını onayladı"
 		},
 		"delete": {
 			"cancel": "İptal",
@@ -33557,7 +33626,9 @@
 			"run_other": "{{count}} satırı içe aktar",
 			"summary": "Yeni: {{create}} · Değişen: {{update}} · Değişmeyen: {{skip}}",
 			"title": "Malzemeleri CSV'den içe aktar",
-			"tooLarge": "Dosya 2 MB'tan büyük. Dosyayı bölün ve parçaları tek tek içe aktarın."
+			"tooLarge": "Dosya 2 MB'tan büyük. Dosyayı bölün ve parçaları tek tek içe aktarın.",
+			"checked_one": "{{count}} satır kontrol edildi",
+			"checked_other": "{{count}} satır kontrol edildi"
 		},
 		"item": {
 			"back": "Malzemelere dön",
@@ -34350,7 +34421,7 @@
 				"not_email": "E-posta adresi değil",
 				"not_found": "\"{{value}}\" bulunamadı",
 				"not_in_count": "{{name}} bu sayımın parçası değil",
-				"not_kept_in_stock": "{{item}} stokta tutulmuyor",
+				"not_kept_in_stock": "{{item}} stokta tutulmuyor. Önce malzemede izleme yöntemini değiştirin",
 				"not_member": "Bu çalışma alanında {{value}} e-posta adresine sahip kimse yok. Önce davet edin.",
 				"not_number": "Ondalıklar için nokta kullanarak bir sayı yazın; örneğin 1250.5",
 				"not_tracked": "{{item}} parti veya seri numarasıyla izlenmiyor",
@@ -34422,7 +34493,7 @@
 			"template": "Şablon indir",
 			"orders": {
 				"button": "Açık siparişleri içe aktar",
-				"summary": "Eklenecek {{create}} sipariş, daha önce içe aktarılmış {{skip}}.",
+				"summary": "Eklenecek sipariş: {{create}}. Daha önce içe aktarılan: {{skip}}.",
 				"becomes_one": "{{source}}, {{number}} olur (1 satır)",
 				"becomes_other": "{{source}}, {{number}} olur ({{count}} satır)",
 				"importedAs": "{{source}} daha önce {{number}} olarak içe aktarıldı; atlanıyor",
@@ -34634,13 +34705,14 @@
 			"missingFiles_one": "Yedekte {{count}} dosya eksik.",
 			"missingFiles_other": "Yedekte {{count}} dosya eksik.",
 			"noFiles": "Dahil değil",
-			"people_one": "Yedekte {{count}} kişi var; yeni çalışma alanına {{joined}} kişi katılıyor. Diğerlerini sonradan davet edin.",
-			"people_other": "Yedekte {{count}} kişi var; yeni çalışma alanına {{joined}} kişi katılıyor. Diğerlerini sonradan davet edin.",
+			"people_one": "Yedekte {{count}} kişi var; yeni çalışma alanına {{joined}} kişi katılıyor.",
+			"people_other": "Yedekte {{count}} kişi var; yeni çalışma alanına {{joined}} kişi katılıyor.",
 			"records": "Kayıtlar",
 			"setUpAgain": "Entegrasyonlar, webhook'lar, API anahtarları ve herkese açık paylaşım bağlantıları geri yüklenmez.",
 			"skipped_one": "İhtiyaç duyduğu öğe yedekte olmadığı için {{count}} kayıt dışarıda bırakıldı.",
 			"skipped_other": "İhtiyaç duydukları öğeler yedekte olmadığı için {{count}} kayıt dışarıda bırakıldı.",
-			"workspace": "Çalışma alanı"
+			"workspace": "Çalışma alanı",
+			"inviteOthers": "Diğerlerini sonradan davet edin."
 		},
 		"restore": {
 			"checkFailed": "Bu dosya geri yüklenemez",
@@ -34651,7 +34723,7 @@
 			"confirmTitle": "Yeni bir çalışma alanına geri yüklensin mi?",
 			"description": "Geri yükleme her zaman sahibi olduğunuz yeni bir çalışma alanı oluşturur. Bu çalışma alanı asla değişmez.",
 			"done": "Geri yükleme tamamlandı",
-			"doneHint": "Yeni çalışma alanında kişileri yeniden davet edin; entegrasyonları, webhook'ları ve API anahtarlarını kurun. Otomasyon kuralları kapalı olarak geri geldi.",
+			"doneHint": "Yeni çalışma alanında entegrasyonları, webhook'ları ve API anahtarlarını kurun. Otomasyon kuralları kapalı olarak geri geldi.",
 			"intro": "Bir yedek dosyası seçin. Dosya önce denetlenir ve siz onaylayana kadar hiçbir şey yazılmaz.",
 			"nameHint": "Daha sonra yeniden adlandırabilirsiniz.",
 			"nameLabel": "Yeni çalışma alanının adı",
@@ -34671,7 +34743,8 @@
 			"downloadError": "Yedek indirilemedi",
 			"restoreError": "Yedek gönderilemedi",
 			"started": "Yedekleme başladı. Hazır olduğunda aşağıda görünür.",
-			"startError": "Yedekleme başlatılamadı"
+			"startError": "Yedekleme başlatılamadı",
+			"openError": "Yeni çalışma alanı açılamadı. Tekrar deneyin."
 		}
 	},
 	"workspaceRules": {
@@ -38204,7 +38277,10 @@
 				"emptyDescription": "Bir tedarikçinin faturasını satın alma siparişlerine karşı girin, gelenlerle eşleştirin, ardından onaylayın.",
 				"noMatchTitle": "Eşleşen fatura yok",
 				"noMatchDescription": "Başka filtreler deneyin.",
-				"clear": "Filtreleri temizle"
+				"clear": "Filtreleri temizle",
+				"export": "CSV olarak dışa aktar",
+				"toPay": "Ödenecek:",
+				"afterCredits": "{{credits}} tutarındaki alacak dekontları düşüldükten sonra"
 			},
 			"create": {
 				"title": "Yeni fatura",
@@ -38269,7 +38345,10 @@
 				"overReceived": "Faturalanan {{billed}}, ancak teslim alınıp faturalanmamış olan yalnızca {{received}}.",
 				"priceAbove": "Fatura fiyatı {{billPrice}}, teslim alma fiyatı {{receiptPrice}}.",
 				"priceBelow": "Fatura fiyatı {{billPrice}}, teslim alma fiyatının ({{receiptPrice}}) altında.",
-				"other": "Bu satır siparişiyle eşleşmiyor."
+				"other": "Bu satır siparişiyle eşleşmiyor.",
+				"creditOverReturned": "Geri gönderilmiş olarak {{credited}} yazılmış, ancak geri gönderilip henüz dekonta girmeyen yalnızca {{left}}.",
+				"creditOverBilled": "Hiç gelmemiş olarak {{credited}} yazılmış, ancak teslim alınmadan faturalanan yalnızca {{left}}.",
+				"creditOverBill": "Faturanın alacak dekontları faturayı aşıyor: kalan {{left}}, bu dekont {{credited}}."
 			},
 			"actions": {
 				"edit": "Ayrıntıları düzenle",
@@ -38280,7 +38359,8 @@
 				"markPaid": "Ödendi olarak işaretle",
 				"changePaid": "Ödeme tarihini değiştir",
 				"clearPaid": "Ödeme tarihini temizle",
-				"void": "Faturayı geçersiz kıl"
+				"void": "Faturayı geçersiz kıl",
+				"pdf": "PDF indir"
 			},
 			"approve": {
 				"title": "{{number}} onaylansın mı?",
@@ -38291,7 +38371,9 @@
 				"mismatchProblems_one": "Satırlarında {{count}} sorun var.",
 				"mismatchProblems_other": "Satırlarında {{count}} sorun var.",
 				"reason": "Neden",
-				"passwordHint": "Bu çalışma alanı, fatura onayı için elektronik imza ister."
+				"passwordHint": "Bu çalışma alanı, fatura onayı için elektronik imza ister.",
+				"aloneTitle": "Bunu tek başınıza onaylıyorsunuz",
+				"aloneDescription": "Bu çalışma alanında başka kimse fatura onaylayamıyor, bu yüzden bunu kendiniz yapabilirsiniz. Geçmiş ve denetim günlüğü, bunu tek başınıza onayladığınızı belirtir. Başka biri fatura onaylama yetkisi aldığında onayı onun vermesi gerekir."
 			},
 			"paidDialog": {
 				"title": "{{number}} ödendi olarak işaretle",
@@ -38313,7 +38395,9 @@
 				"voidTitle": "Bu fatura geçersiz",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Bu faturayı siz girdiniz veya değiştirdiniz, bu yüzden başka birinin onaylaması gerekir.",
-				"mismatchOwnDescription": "Satırları düzeltip yeniden eşleştirin veya başka birinden yine de onaylamasını isteyin. Girdiğiniz veya değiştirdiğiniz bir faturayı onaylayamazsınız."
+				"mismatchOwnDescription": "Satırları düzeltip yeniden eşleştirin veya başka birinden yine de onaylamasını isteyin. Girdiğiniz veya değiştirdiğiniz bir faturayı onaylayamazsınız.",
+				"ownAlone": "Bunu siz girdiniz veya değiştirdiniz. Bu çalışma alanında başka kimse fatura onaylayamadığı için siz onaylayabilirsiniz; geçmişte bu belirtilir.",
+				"ownSignature": "Bunu siz girdiniz veya değiştirdiniz. Bu çalışma alanı faturalar için imza istediğinden ikinci bir kişinin onaylaması gerekiyor. Bir yöneticiden başka birine fatura onaylama yetkisi vermesini veya imzayı kapatmasını isteyin."
 			},
 			"history": {
 				"created": "faturayı girdi",
@@ -38365,6 +38449,79 @@
 			"webhookFamily": {
 				"label": "Tedarikçi faturaları",
 				"description": "Bir fatura girildi, değiştirildi, eşleştirildi, onaylandı, ödendi olarak işaretlendi veya geçersiz kılındı. Yalnızca kimlikler ve durumlar, asla tutarlar değil."
+			},
+			"pdf": {
+				"title": "Tedarikçi faturası",
+				"billedTo": "Fatura edilen",
+				"approvedBy": "Onaylayan",
+				"draftNote": "Henüz onaylanmadı.",
+				"voidNote": "Bu belge geçersiz.",
+				"noLines": "Satır yok."
+			},
+			"credit": {
+				"new": "Yeni alacak dekontu",
+				"badge": "Alacak dekontu",
+				"used": "Mahsup edildi",
+				"filter": "Tedarikçi alacak dekontları",
+				"enter": "Alacak dekontu gir",
+				"titleFor": "{{number}} için alacak dekontu",
+				"fromBill": "Margaya geri gidenleri, hiç gelmeyenleri ve mal kabul fiyatının üzerinde faturalananları doldurur. Satırları tedarikçinin dekontuyla karşılaştırın, ardından bir fatura gibi eşleştirip onaylayın.",
+				"fromReturn": "Margaya geri gönderilen malları, yeniden stoklama ücreti düşülmüş olarak fatura fiyatından doldurur. Satırları tedarikçinin dekontuyla karşılaştırın, ardından bir fatura gibi eşleştirip onaylayın.",
+				"byHand": "Faturası veya iadesi olmayan bir indirim ya da düzeltme için. Bir faturaya veya iadeye dekont girmek için onu açıp “Alacak dekontu gir” seçeneğini kullanın.",
+				"submit": "Alacak dekontu oluştur",
+				"reference": "Tedarikçinin dekont numarası",
+				"referenceHint": "Tedarikçinin alacak dekontunda yazdığı gibi.",
+				"listReference": "Alacak dekontu {{reference}}",
+				"date": "Dekont tarihi",
+				"ofBill": "İlgili fatura",
+				"ofReturn": "İlgili iade",
+				"credits": "Alacak dekontları",
+				"total": "Dekont toplamı",
+				"less": "Alacak dekontu {{number}}",
+				"toPay": "Kalan ödeme",
+				"noLines": "Henüz satır yok. Tedarikçinin düştüğü tutarları ekleyin.",
+				"feeLine": "Yeniden stoklama ücreti, {{number}}",
+				"reason": "Ne için?",
+				"reasons": {
+					"returned": "Geri gönderilen mal",
+					"notReceived": "Hiç gelmeyen mal",
+					"price": "Fiyat indirimi",
+					"fee": "Tedarikçinin kestiği ücret"
+				},
+				"priceHint": "Yeni fiyatı değil, her birimden düşülen tutarı girin.",
+				"feeHint": "Ücret, alacak dekontundan düşülür.",
+				"billLine": "Faturadaki satır",
+				"billLineHint": "Fiyat sapması doğru olsun diye dekontu mala bağlar.",
+				"noBillLine": "Yok",
+				"markUsed": "Mahsup edildi olarak işaretle",
+				"usedOn": "Mahsup tarihi",
+				"changeUsed": "Mahsup tarihini değiştir",
+				"clearUsed": "Mahsup tarihini temizle",
+				"usedTitle": "{{number}} mahsup edildi olarak işaretle",
+				"usedDescription": "Bu dekontu bir ödemeden düştüğünüz veya tedarikçinin parayı geri ödediği gün. Margaya yalnızca tarihi saklar.",
+				"void": "Alacak dekontunu geçersiz kıl",
+				"keep": "Alacak dekontunu koru",
+				"voidDescription": "Geçersiz bir alacak dekontu artık borcunuzdan düşülmez. Nedenini yazın.",
+				"voidBanner": "Bu alacak dekontu geçersiz",
+				"draftBanner": "Geri gidenlerle ve faturalananlarla karşılaştırmak için dekontu eşleştirin.",
+				"mismatchTitle": "Bu alacak dekontu eşleşmiyor",
+				"anywayDescription": "Alacak dekontu geri gidenlerle veya faturalananlarla eşleşmiyor. Onaylamanın neden doğru olduğunu yazın; gerekçe dekontta kalır.",
+				"approveDescription": "Alacak dekontu geri gidenlerle ve faturalananlarla eşleşiyor. Onaylandığında borcunuzdan düşülür ve artık değiştirilemez, yalnızca geçersiz kılınabilir.",
+				"matchedToast": "Alacak dekontu eşleşiyor",
+				"mismatchToast": "Alacak dekontu eşleşmiyor. Satırları kontrol edin.",
+				"approvedToast": "Alacak dekontu onaylandı",
+				"voidedToast": "Alacak dekontu geçersiz kılındı",
+				"history": {
+					"created": "alacak dekontunu girdi",
+					"updated": "alacak dekontunun ayrıntılarını değiştirdi",
+					"matched": "alacak dekontunu eşleştirdi: eşleşiyor",
+					"matchedMismatch": "alacak dekontunu eşleştirdi: eşleşmiyor",
+					"approved": "alacak dekontunu onayladı",
+					"approvedOverride": "alacak dekontunu yine de onayladı ({{reason}})",
+					"markedUsed": "alacak dekontunu {{date}} tarihinde mahsup edildi olarak işaretledi",
+					"usedCleared": "mahsup tarihini temizledi",
+					"voided": "alacak dekontunu geçersiz kıldı ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40102,7 +40259,9 @@
 				"outsideCancelled": "\"{{operation}}\" operasyonunu yeniden şirket içine aldı",
 				"partsScrapped": "\"{{operation}}\" operasyonunda {{quantity}} {{item}} hurdaya ayırdı",
 				"partsScrapReversed": "{{quantity}} miktarındaki parça hurdasını geri aldı",
-				"methodSaved": "yöntemini malzemeye {{version}} numaralı taslak sürüm olarak kaydetti"
+				"methodSaved": "yöntemini malzemeye {{version}} numaralı taslak sürüm olarak kaydetti",
+				"earlierWork": "{{operation}} operasyonuna geçmiş iş girdi: {{person}}, {{from}} – {{to}}",
+				"earlierMachineWork": "{{operation}} operasyonuna geçmiş makine süresi girdi, {{from}} – {{to}}"
 			},
 			"itemPicker": {
 				"none": "Malzeme bulunamadı",
@@ -40342,6 +40501,31 @@
 				"softHint": "Plan daha geç bitebilir; emir gecikmiş olarak görünür.",
 				"hardHint": "O tarihe kadar bitmesi gerekir; örneğin bir müşteriye söz verilen teslimat.",
 				"hardShort": "Kesin"
+			},
+			"earlier": {
+				"action": "Geçmiş işi gir",
+				"title": "Geçmiş işi gir: {{name}}",
+				"description": "Son günlerde yapılmış ama kimsenin kaydetmediği işler için. Süre ve adetler, yapıldıkları günün tarihini alır. Hiçbir zamanlayıcı başlamaz veya durmaz.",
+				"submit": "İşi kaydet",
+				"done": "İş kaydedildi: {{name}}",
+				"who": "Kim yaptı",
+				"machine": "Makine: {{name}}",
+				"kind": "İş türü",
+				"labour": "Çalışma",
+				"setup": "Hazırlık",
+				"from": "Başlangıç",
+				"to": "Bitiş",
+				"goodUnits": "Sağlam birimler",
+				"scrapUnits": "Hurda birimler",
+				"finish": "Operasyon bu işle bitirildi",
+				"shortReason": "Neden eksik bitirildi",
+				"wrongOrder": "Bitiş, başlangıçtan sonra olmalı.",
+				"notOver": "Bu, bitmiş işler içindir. Şu anki iş için atölye sayfasını kullanın.",
+				"tooLong": "Tek seferde en fazla 24 saat. Her vardiyayı ayrı girin.",
+				"tooOld": "En fazla {{days}} gün geriye.",
+				"timerRunning": "Şu anda biri bunun üzerinde çalışıyor. İşi, operasyonu bitirmeden kaydedin veya o kişinin atölyede bitirmesine izin verin.",
+				"overlaps": "Bu kişinin o saatlerde zaten kayıtlı süresi var. Başka saatler seçin veya var olan süreyi düzeltin.",
+				"machineOverlaps": "Makinenin o saatlerde zaten kayıtlı süresi var. Başka saatler seçin veya var olan süreyi düzeltin."
 			}
 		},
 		"output": {
@@ -40785,7 +40969,9 @@
 			"cancelRunning": "Başladığından beri geçen süre hiçbir emre yazılmaz. Sonrasında operasyonları tek tek yürütülebilir.",
 			"started": "{{number}} toplu işi başlatıldı",
 			"startBatch": "Toplu işi başlat",
-			"finishBatch": "Raporla ve toplu işi bitir"
+			"finishBatch": "Raporla ve toplu işi bitir",
+			"groupOption_one": "{{name}} ({{count}} emir)",
+			"groupOption_other": "{{name}} ({{count}} emir)"
 		},
 		"requests": {
 			"filterStatus": "Durum",
@@ -46105,7 +46291,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Bu iş merkezindeki bir sorunu bildirmek için <b>Emir aç</b> düğmesine tıklayın.",
-				"sections": "Emirleri, planları, makine durumu ve dosyaları bu bölümlerdedir."
+				"sections": "Tek bir makine veya istasyon: durumu, emirleri, planları ve dosyaları."
 			},
 			"productionOrders": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
@@ -46711,7 +46897,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Adınız ve resminiz yaptığınız her şeyin yanında görünür. Buradaki e-posta, giriş yaptığınız e-postadır.",
-				"accountPreferences": "Bu seçimler hesabınızla birlikte her cihaza gelir. Önce <b>Tema</b> ve görünüm yoğunluğunu deneyin.",
+				"accountPreferences": "Bu seçimler hesabınızla birlikte her cihaza gelir. Önce <b>Tema</b> ve <b>Saha düzeni</b> seçeneklerini deneyin.",
 				"accountNotifications": "Size nelerin, nereden ulaşacağını seçin. Sessiz saatlerde iletiler gününüz başlayana kadar bekletilir.",
 				"accountSecurity": "Hesabınızı korumak için bir geçiş anahtarı veya ikinci bir adım ekleyin ve artık kullanmadığınız cihazlardan çıkış yapın.",
 				"accountDeveloper": "Anahtar sizin adınıza çalışır; bu yüzden yalnızca gereken yetkileri ve bir bitiş tarihi verin.",
@@ -46766,7 +46952,8 @@
 		"bulb": {
 			"label": "Bu ekranın ipuçları",
 			"show": "Bu ekranın ipuçlarını göster",
-			"hide": "İpuçlarını gizle"
+			"hide": "İpuçlarını gizle",
+			"nothing": "Bu ekranda şu anda açıklanacak bir şey yok."
 		},
 		"names": {
 			"control": "Bu denetim",

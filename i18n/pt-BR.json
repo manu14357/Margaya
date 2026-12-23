@@ -423,6 +423,11 @@
 			"offline": {
 				"description": "Verifique sua conexão. O Margaya se atualiza assim que você voltar a ficar online.",
 				"title": "Você está offline"
+			},
+			"refreshFailed": {
+				"title": "Não foi possível atualizar.",
+				"description": "O que você vê pode estar desatualizado.",
+				"retry": "Tentar novamente"
 			}
 		},
 		"preferences": {
@@ -600,6 +605,16 @@
 				"title": "Avisar grupos quando uma ordem de produção for concluída",
 				"hint": "Todos nesses grupos que podem ver ordens de produção são avisados quando uma é concluída, exceto quem a concluiu."
 			}
+		},
+		"dnd": {
+			"help": "Pressione Espaço para pegar, as setas para mover, Espaço de novo para soltar ou Escape para cancelar.",
+			"item": "Item",
+			"position": "posição {{position}} de {{total}}",
+			"pickedUp": "{{item}}: item pego.",
+			"over": "{{item}} está sobre: {{place}}.",
+			"dropped": "{{item}}: item solto.",
+			"droppedAt": "{{item}}: item solto, {{place}}.",
+			"cancelled": "Movimento cancelado."
 		}
 	},
 	"auth": {
@@ -654,7 +669,8 @@
 			"desktopBrowserHint": "Essas opções continuam no seu navegador e depois trazem você de volta ao app.",
 			"desktopBrowserStarted": "Continue no navegador para concluir o login.",
 			"desktopBrowserButton": "Entrar pelo navegador",
-			"desktopBrowserButtonHint": "Use qualquer método de login no seu navegador. Quando terminar, você volta para cá já conectado."
+			"desktopBrowserButtonHint": "Use qualquer método de login no seu navegador. Quando terminar, você volta para cá já conectado.",
+			"codeSubtitle": "Só mais uma etapa para entrar"
 		},
 		"providers": {
 			"google": "Google",
@@ -1396,7 +1412,7 @@
 			"workspaceCardHint": "Escolha quais canais este espaço de trabalho pode usar para notificações da conta.",
 			"workspaceEnabledLabel": "Ativar notificações para {{workspaceName}}",
 			"eventPreferencesTitle": "Notificar sobre",
-			"eventPreferencesDescription": "Escolha quais eventos de tarefa criam notificações no aplicativo e podem ser entregues aos seus canais conectados.",
+			"eventPreferencesDescription": "Escolha o que gera uma notificação na sua caixa de entrada e nos seus canais conectados.",
 			"eventTaskAssignments": "Atribuições de tarefas",
 			"eventComments": "Comentários e menções",
 			"eventCommentsHint": "Inclui novos comentários em tarefas atribuídas a você e menções diretas com @.",
@@ -1541,7 +1557,22 @@
 			"pushDesktopTitle": "Notificações no desktop",
 			"pushDesktopDescription": "O Margaya Desktop mostra notificações neste computador, mesmo com a janela fechada. Para desativá-las ou mudar a aparência delas, use as configurações de notificação do seu sistema.",
 			"noWorkspaceSends": "Seus canais estão ativados, mas nenhum espaço de trabalho pode enviar para eles ainda, então nada vai chegar.",
-			"allowWorkspaces": "Permitir meus espaços de trabalho"
+			"allowWorkspaces": "Permitir meus espaços de trabalho",
+			"modules": {
+				"title": "Módulos",
+				"alwaysSent": "Em todos os espaços de trabalho. O que espera por você (aprovações, uma semana devolvida, documentos para ler) e as calibrações reprovadas sempre chegam.",
+				"quality": "Calibrações e revisões de risco que estão vencendo, e respostas de fornecedores.",
+				"maintenance": "Novas ordens de manutenção, ferramentas ainda não devolvidas e ferramentas perto do fim da vida útil.",
+				"inventory": "Ajustes aprovados que não puderam ser lançados.",
+				"purchasing": "Cotações de fornecedores, pedidos confirmados e entregas atrasadas.",
+				"lots": "Lotes que vencem em breve.",
+				"production": "Trabalho atribuído a você e ordens de produção concluídas.",
+				"sales": "Propostas respondidas e vencidas, pedidos atrasados e faturas em atraso.",
+				"service": "Ordens de serviço planejadas para você, orçamentos respondidos e contratos que terminam em breve.",
+				"scheduling": "Ordens de produção que vão atrasar ou que voltaram ao prazo.",
+				"people": "Semanas aprovadas, horas a entregar, saídas não registradas, habilidades que vencem e sugestões.",
+				"training": "Treinamentos atribuídos a você, com prazo próximo ou atrasados."
+			}
 		},
 		"preferencesPage": {
 			"title": "Preferências",
@@ -2402,7 +2433,7 @@
 					},
 					"supervise": {
 						"label": "Supervisionar ordens de produção",
-						"description": "Concluir uma instrução de trabalho com etapas obrigatórias ainda em aberto, informando um motivo que fica registrado."
+						"description": "Concluir uma instrução de trabalho com etapas obrigatórias ainda em aberto (o motivo fica registrado), lançar trabalho anterior e corrigir o tempo de outras pessoas em uma operação."
 					}
 				},
 				"work_instruction": {
@@ -3876,7 +3907,13 @@
 				"issueLinks_one": "{{count}} vínculo entre issues",
 				"issueLinks_many": "{{count}} de vínculos entre issues",
 				"issueLinks_other": "{{count}} vínculos entre issues"
-			}
+			},
+			"importSuccess_one": "{{count}} tarefa importada com sucesso",
+			"importSuccess_other": "{{count}} tarefas importadas com sucesso",
+			"importPartialError_one": "Falha ao importar {{count}} tarefa",
+			"importPartialError_other": "Falha ao importar {{count}} tarefas",
+			"importSuccess_many": "{{count}} tarefas importadas com sucesso",
+			"importPartialError_many": "Falha ao importar {{count}} tarefas"
 		},
 		"workflowEditor": {
 			"loading": "Carregando...",
@@ -7973,7 +8010,10 @@
 			"moveAllConfirmDescription_one": "Ela sai do backlog e aparece no quadro.",
 			"moveAllConfirmDescription_many": "Elas saem do backlog e aparecem no quadro.",
 			"moveAllConfirmDescription_other": "Elas saem do backlog e aparecem no quadro.",
-			"moveAllConfirmAction": "Mover tarefas"
+			"moveAllConfirmAction": "Mover tarefas",
+			"moveAllSuccess_one": "{{count}} tarefa movida para {{column}}",
+			"moveAllSuccess_other": "{{count}} tarefas movidas para {{column}}",
+			"moveAllSuccess_many": "{{count}} tarefas movidas para {{column}}"
 		},
 		"sort": {
 			"label": "Ordenar",
@@ -8131,7 +8171,10 @@
 			"error": "Não foi possível arquivar a tarefa",
 			"restore": "Restaurar",
 			"restored": "Tarefa restaurada",
-			"restoreError": "Não foi possível restaurar a tarefa"
+			"restoreError": "Não foi possível restaurar a tarefa",
+			"success_one": "{{count}} tarefa arquivada",
+			"success_other": "{{count}} tarefas arquivadas",
+			"success_many": "{{count}} tarefas arquivadas"
 		},
 		"archivedBanner": {
 			"message": "Esta tarefa foi arquivada {{time}}.",
@@ -8250,7 +8293,10 @@
 			"addGroupCount_one": "Adicionar {{count}}",
 			"addGroupCount_many": "Adicionar {{count}}",
 			"addGroupCount_other": "Adicionar {{count}}",
-			"groupAllAdded": "Todos adicionados"
+			"groupAllAdded": "Todos adicionados",
+			"addGroupAria_one": "Adicionar {{name}} ({{count}} pessoa)",
+			"addGroupAria_other": "Adicionar {{name}} ({{count}} pessoas)",
+			"addGroupAria_many": "Adicionar {{name}} ({{count}} pessoas)"
 		},
 		"dueDate": {
 			"label": "Data de vencimento",
@@ -8423,7 +8469,28 @@
 			"deleteConfirmAction": "Mover para a lixeira",
 			"deleteSuccess_one": "{{count}} tarefa movida para a lixeira",
 			"deleteSuccess_many": "{{count}} de tarefas movidas para a lixeira",
-			"deleteSuccess_other": "{{count}} tarefas movidas para a lixeira"
+			"deleteSuccess_other": "{{count}} tarefas movidas para a lixeira",
+			"moveToBacklogSuccess_one": "{{count}} tarefa movida para o backlog",
+			"moveToBacklogSuccess_other": "{{count}} tarefas movidas para o backlog",
+			"moveToBoardSuccess_one": "{{count}} tarefa movida para o quadro",
+			"moveToBoardSuccess_other": "{{count}} tarefas movidas para o quadro",
+			"archiveSuccess_one": "{{count}} tarefa arquivada",
+			"archiveSuccess_other": "{{count}} tarefas arquivadas",
+			"updateSuccess_one": "{{count}} tarefa atualizada",
+			"updateSuccess_other": "{{count}} tarefas atualizadas",
+			"addLabelSuccess_one": "Etiqueta adicionada a {{count}} tarefa",
+			"addLabelSuccess_other": "Etiqueta adicionada a {{count}} tarefas",
+			"removeLabelSuccess_one": "Etiqueta removida de {{count}} tarefa",
+			"removeLabelSuccess_other": "Etiqueta removida de {{count}} tarefas",
+			"unarchiveSuccess_one": "{{count}} tarefa restaurada",
+			"unarchiveSuccess_other": "{{count}} tarefas restauradas",
+			"moveToBacklogSuccess_many": "{{count}} tarefas movidas para o backlog",
+			"moveToBoardSuccess_many": "{{count}} tarefas movidas para o quadro",
+			"archiveSuccess_many": "{{count}} tarefas arquivadas",
+			"updateSuccess_many": "{{count}} tarefas atualizadas",
+			"addLabelSuccess_many": "Etiqueta adicionada a {{count}} tarefas",
+			"removeLabelSuccess_many": "Etiqueta removida de {{count}} tarefas",
+			"unarchiveSuccess_many": "{{count}} tarefas restauradas"
 		},
 		"editor": {
 			"table": {
@@ -9152,7 +9219,8 @@
 			"roleUpdateError": "Falha ao atualizar função",
 			"ariaInvitationRole": "Função de {{email}}",
 			"invitationRoleUpdateSuccess": "Função do convite atualizada",
-			"removeDialogAccessNote": "Se este for o único espaço de trabalho dessa pessoa, a sessão dela também será encerrada e as chaves de API deixarão de funcionar."
+			"removeDialogAccessNote": "Se este for o único espaço de trabalho dessa pessoa, a sessão dela também será encerrada e as chaves de API deixarão de funcionar.",
+			"floorOperator": "Operador de chão de fábrica, sem e-mail"
 		},
 		"profile": {
 			"backToMembers": "Voltar para os membros",
@@ -11880,7 +11948,8 @@
 			"onOrder": "Altere isto na própria ordem",
 			"emptyTitle": "Nada a fazer",
 			"emptyOther": "Nenhuma sugestão aqui",
-			"emptyDescription": "As sugestões aparecem depois de uma execução do planejamento, quando algo está em falta, adiantado, atrasado ou não é mais necessário."
+			"emptyDescription": "As sugestões aparecem depois de uma execução do planejamento, quando algo está em falta, adiantado, atrasado ou não é mais necessário.",
+			"openOrder": "Ver a ordem"
 		},
 		"planned": {
 			"viewOpen": "Planejadas e firmes",
@@ -28113,6 +28182,10 @@
 			"emptyAwaiting": "Nada está aguardando sua aprovação.",
 			"emptyRequested": "Você não tem pedidos de aprovação em aberto.",
 			"requestedBy": "Solicitada por {{name}}"
+		},
+		"self": {
+			"askHint": "Ninguém mais neste projeto pode aprovar, então você pode pedir a si mesmo. O histórico e o log de auditoria vão registrar que você aprovou sozinho.",
+			"decideHint": "Você mesmo pediu esta aprovação, e ninguém mais pode dá-la. Se você aprovar, o histórico e o log de auditoria vão registrar que fez isso sozinho."
 		}
 	},
 	"wallboard": {
@@ -28645,7 +28718,8 @@
 			"turnOn": "Ativar",
 			"whatYouGet": "O que você ganha",
 			"askAdmin": "Peça a um administrador do espaço de trabalho para ativá-lo em Personalizar barra lateral.",
-			"dataKept": "Desativar um módulo o oculta, mas mantém os dados dele. Ative-o novamente para continuar de onde parou."
+			"dataKept": "Desativar um módulo o oculta, mas mantém os dados dele. Ative-o novamente para continuar de onde parou.",
+			"rightsErrorDescription": "Não foi possível verificar o que você pode fazer aqui. Tente novamente em instantes."
 		},
 		"inventory": {
 			"description": "Níveis de estoque por instalação e local de armazenagem, com todas as movimentações registradas.",
@@ -28987,7 +29061,9 @@
 			"voided": "Despesa anulada. Um estorno foi adicionado aos custos do projeto.",
 			"voidTitle": "Anular \"{{description}}\"?",
 			"withdraw": "Retirar",
-			"withdrawn": "Despesa retirada"
+			"withdrawn": "Despesa retirada",
+			"approveOwnTitle": "Aprovar sua própria despesa?",
+			"approveOwnDescription": "Ninguém mais neste espaço de trabalho pode aprovar despesas, então você mesmo pode fazer isso. O log de auditoria vai registrar que você aprovou sozinho."
 		},
 		"expenseStatus": {
 			"approved": "Aprovada",
@@ -31685,7 +31761,9 @@
 				"submit": "Criar cópia",
 				"done": "{{number}} criado",
 				"error": "Não foi possível copiar o documento."
-			}
+			},
+			"ownRevisionSignature": "Você iniciou esta revisão, a alterou ou a enviou para revisão, e este espaço de trabalho exige assinatura nos documentos, então uma segunda pessoa precisa aprová-la. Peça a um administrador que dê a outra pessoa o direito de aprovar documentos ou que desative a assinatura.",
+			"approveAlone": "Você mesmo trabalhou nesta revisão. Ninguém mais neste espaço de trabalho pode aprovar documentos, então você pode aprová-la. O histórico e o log de auditoria vão registrar que você aprovou sozinho."
 		},
 		"risks": {
 			"search": "Buscar riscos",
@@ -32436,7 +32514,8 @@
 				"tagsCleared": "removeu todas as etiquetas",
 				"linkRevoked_one": "desativou um link de compartilhamento",
 				"linkRevoked_many": "desativou {{count}} de links de compartilhamento",
-				"linkRevoked_other": "desativou {{count}} links de compartilhamento"
+				"linkRevoked_other": "desativou {{count}} links de compartilhamento",
+				"selfApproved": "aprovou o próprio trabalho, porque ninguém mais aqui pode"
 			},
 			"csv": {
 				"download": "Baixar CSV",
@@ -32514,7 +32593,8 @@
 				"fmea": "FMEAs",
 				"supplier_car": "Solicitações de ação corretiva ao fornecedor",
 				"supplier_return": "Devoluções a fornecedores",
-				"tool": "Ferramentas"
+				"tool": "Ferramentas",
+				"supplier_credit": "Créditos de fornecedores"
 			},
 			"suffix": "Sufixo",
 			"title": "Numeração",
@@ -32750,7 +32830,8 @@
 			"category": "Políticas de aprovação",
 			"created": "Criou uma política de aprovação",
 			"deleted": "Excluiu uma política de aprovação",
-			"updated": "Alterou uma política de aprovação"
+			"updated": "Alterou uma política de aprovação",
+			"selfApproved": "Aprovou o próprio registro, porque ninguém mais pode"
 		},
 		"delete": {
 			"cancel": "Cancelar",
@@ -34033,7 +34114,10 @@
 			"run_other": "Importar {{count}} linhas",
 			"summary": "Novos: {{create}} · Alterados: {{update}} · Sem alteração: {{skip}}",
 			"title": "Importar itens de CSV",
-			"tooLarge": "O arquivo tem mais de 2 MB. Divida-o e importe as partes uma a uma."
+			"tooLarge": "O arquivo tem mais de 2 MB. Divida-o e importe as partes uma a uma.",
+			"checked_one": "{{count}} linha verificada",
+			"checked_other": "{{count}} linhas verificadas",
+			"checked_many": "{{count}} linhas verificadas"
 		},
 		"item": {
 			"back": "Voltar para os itens",
@@ -34840,7 +34924,7 @@
 				"not_email": "Não é um endereço de e-mail",
 				"not_found": "\"{{value}}\" não foi encontrado",
 				"not_in_count": "{{name}} não faz parte desta contagem",
-				"not_kept_in_stock": "{{item}} não é mantido em estoque",
+				"not_kept_in_stock": "{{item}} não é mantido em estoque. Primeiro, altere a rastreabilidade no item",
 				"not_member": "Ninguém neste espaço de trabalho tem o e-mail {{value}}. Convide a pessoa primeiro.",
 				"not_number": "Escreva um número com ponto para os decimais, como 1250.5",
 				"not_tracked": "{{item}} não tem rastreabilidade por lote ou número de série",
@@ -34913,7 +34997,7 @@
 			"template": "Baixar um modelo",
 			"orders": {
 				"button": "Importar pedidos abertos",
-				"summary": "{{create}} pedidos a adicionar, {{skip}} importados antes.",
+				"summary": "Pedidos a adicionar: {{create}}. Já importados antes: {{skip}}.",
 				"becomes_one": "{{source}} vira {{number}} ({{count}} linha)",
 				"becomes_many": "{{source}} vira {{number}} ({{count}} linhas)",
 				"becomes_other": "{{source}} vira {{number}} ({{count}} linhas)",
@@ -35134,15 +35218,16 @@
 			"missingFiles_one": "Falta {{count}} arquivo no backup.",
 			"missingFiles_other": "Faltam {{count}} arquivos no backup.",
 			"noFiles": "Não incluídos",
-			"people_many": "{{count}} de pessoas no backup; {{joined}} entram no novo espaço de trabalho. Convide as demais depois.",
-			"people_one": "{{count}} pessoa no backup; {{joined}} entra no novo espaço de trabalho. Convide as demais depois.",
-			"people_other": "{{count}} pessoas no backup; {{joined}} entram no novo espaço de trabalho. Convide as demais depois.",
+			"people_many": "{{count}} pessoas no backup; {{joined}} entram no novo espaço de trabalho.",
+			"people_one": "{{count}} pessoa no backup; {{joined}} entra no novo espaço de trabalho.",
+			"people_other": "{{count}} pessoas no backup; {{joined}} entram no novo espaço de trabalho.",
 			"records": "Registros",
 			"setUpAgain": "Integrações, webhooks, chaves de API e links públicos de compartilhamento não são restaurados.",
 			"skipped_many": "{{count}} de registros ficam de fora porque aquilo de que precisam não está no backup.",
 			"skipped_one": "{{count}} registro fica de fora porque aquilo de que precisa não está no backup.",
 			"skipped_other": "{{count}} registros ficam de fora porque aquilo de que precisam não está no backup.",
-			"workspace": "Espaço de trabalho"
+			"workspace": "Espaço de trabalho",
+			"inviteOthers": "Convide as demais depois."
 		},
 		"restore": {
 			"checkFailed": "Este arquivo não pode ser restaurado",
@@ -35153,7 +35238,7 @@
 			"confirmTitle": "Restaurar em um novo espaço de trabalho?",
 			"description": "Uma restauração sempre cria um novo espaço de trabalho do qual você é proprietário. Este espaço de trabalho nunca é alterado.",
 			"done": "Restauração concluída",
-			"doneHint": "Convide as pessoas novamente e configure as integrações, os webhooks e as chaves de API no novo espaço de trabalho. As regras de automação voltaram desativadas.",
+			"doneHint": "Configure as integrações, os webhooks e as chaves de API no novo espaço de trabalho. As regras de automação voltaram desativadas.",
 			"intro": "Escolha um arquivo de backup. Ele é verificado primeiro, e nada é gravado até você confirmar.",
 			"nameHint": "Você pode renomeá-lo depois.",
 			"nameLabel": "Nome do novo espaço de trabalho",
@@ -35173,7 +35258,8 @@
 			"downloadError": "Não foi possível baixar o backup",
 			"restoreError": "Não foi possível enviar o backup",
 			"started": "Backup iniciado. Ele aparece abaixo quando estiver pronto.",
-			"startError": "Não foi possível iniciar o backup"
+			"startError": "Não foi possível iniciar o backup",
+			"openError": "Não foi possível abrir o novo espaço de trabalho. Tente novamente."
 		}
 	},
 	"workspaceRules": {
@@ -38803,7 +38889,10 @@
 				"emptyDescription": "Registre a fatura de um fornecedor com base nos pedidos de compra, concilie-a com o que chegou e depois aprove-a.",
 				"noMatchTitle": "Nenhuma fatura corresponde",
 				"noMatchDescription": "Tente outros filtros.",
-				"clear": "Limpar filtros"
+				"clear": "Limpar filtros",
+				"export": "Exportar CSV",
+				"toPay": "A pagar:",
+				"afterCredits": "após {{credits}} em créditos"
 			},
 			"create": {
 				"title": "Nova fatura",
@@ -38869,7 +38958,10 @@
 				"overReceived": "Faturado {{billed}}, mas só {{received}} recebido e não faturado.",
 				"priceAbove": "Faturado a {{billPrice}}, recebido a {{receiptPrice}}.",
 				"priceBelow": "Faturado a {{billPrice}}, abaixo do preço recebido de {{receiptPrice}}.",
-				"other": "Esta linha não confere com o pedido."
+				"other": "Esta linha não confere com o pedido.",
+				"creditOverReturned": "Creditado {{credited}} como devolvido, mas só {{left}} foi devolvido e ainda não creditado.",
+				"creditOverBilled": "Creditado {{credited}} como nunca recebido, mas só {{left}} foi faturado sem ter sido recebido.",
+				"creditOverBill": "Os créditos da fatura somam mais do que a fatura: restavam {{left}}, e este é de {{credited}}."
 			},
 			"actions": {
 				"edit": "Editar detalhes",
@@ -38880,7 +38972,8 @@
 				"markPaid": "Marcar como paga",
 				"changePaid": "Alterar data de pagamento",
 				"clearPaid": "Limpar data de pagamento",
-				"void": "Anular fatura"
+				"void": "Anular fatura",
+				"pdf": "Baixar PDF"
 			},
 			"approve": {
 				"title": "Aprovar {{number}}?",
@@ -38892,7 +38985,9 @@
 				"mismatchProblems_many": "{{count}} problemas nas linhas dela.",
 				"mismatchProblems_other": "{{count}} problemas nas linhas dela.",
 				"reason": "Motivo",
-				"passwordHint": "Este espaço de trabalho exige uma assinatura eletrônica para aprovar faturas."
+				"passwordHint": "Este espaço de trabalho exige uma assinatura eletrônica para aprovar faturas.",
+				"aloneTitle": "Você aprova isto sozinho",
+				"aloneDescription": "Ninguém mais neste espaço de trabalho pode aprovar faturas, então você mesmo pode fazer isso. O histórico e o log de auditoria vão registrar que você aprovou sozinho. Assim que outra pessoa puder aprovar faturas, será ela quem terá de fazê-lo."
 			},
 			"paidDialog": {
 				"title": "Marcar {{number}} como paga",
@@ -38914,7 +39009,9 @@
 				"voidTitle": "Esta fatura está anulada",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Você lançou ou alterou esta fatura, então outra pessoa precisa aprová-la.",
-				"mismatchOwnDescription": "Corrija as linhas e concilie de novo, ou peça a outra pessoa que a aprove mesmo assim. Você não pode aprovar uma fatura que lançou ou alterou."
+				"mismatchOwnDescription": "Corrija as linhas e concilie de novo, ou peça a outra pessoa que a aprove mesmo assim. Você não pode aprovar uma fatura que lançou ou alterou.",
+				"ownAlone": "Você mesmo lançou ou alterou isto. Ninguém mais neste espaço de trabalho pode aprovar faturas, então você pode aprovar; o histórico vai registrar isso.",
+				"ownSignature": "Você mesmo lançou ou alterou isto, e este espaço de trabalho exige assinatura nas faturas, então uma segunda pessoa precisa aprovar. Peça a um administrador que dê a outra pessoa o direito de aprovar faturas ou que desative a assinatura."
 			},
 			"history": {
 				"created": "registrou a fatura",
@@ -38967,6 +39064,79 @@
 			"webhookFamily": {
 				"label": "Faturas de fornecedor",
 				"description": "Uma fatura foi registrada, alterada, conciliada, aprovada, marcada como paga ou anulada. Só ids e status, nunca valores."
+			},
+			"pdf": {
+				"title": "Fatura de fornecedor",
+				"billedTo": "Faturado para",
+				"approvedBy": "Aprovado por",
+				"draftNote": "Ainda não aprovado.",
+				"voidNote": "Este documento está anulado.",
+				"noLines": "Nenhuma linha."
+			},
+			"credit": {
+				"new": "Novo crédito",
+				"badge": "Crédito",
+				"used": "Usado",
+				"filter": "Créditos de fornecedores",
+				"enter": "Lançar crédito",
+				"titleFor": "Crédito da {{number}}",
+				"fromBill": "O Margaya preenche o que foi devolvido, o que nunca chegou e o que foi faturado acima do preço de recebimento. Confira as linhas com o crédito do fornecedor e depois concilie e aprove como uma fatura.",
+				"fromReturn": "O Margaya preenche a mercadoria devolvida pelo preço em que foi faturada, menos a taxa de reestocagem. Confira as linhas com o crédito do fornecedor e depois concilie e aprove como uma fatura.",
+				"byHand": "Para um desconto ou uma correção sem fatura nem devolução. Para creditar uma fatura ou uma devolução, abra-a e escolha Lançar crédito.",
+				"submit": "Criar crédito",
+				"reference": "Número do crédito do fornecedor",
+				"referenceHint": "Como está impresso no crédito do fornecedor.",
+				"listReference": "Crédito {{reference}}",
+				"date": "Data do crédito",
+				"ofBill": "Credita a fatura",
+				"ofReturn": "Da devolução",
+				"credits": "Créditos",
+				"total": "Total do crédito",
+				"less": "Crédito {{number}}",
+				"toPay": "Falta pagar",
+				"noLines": "Nenhuma linha ainda. Adicione o que o fornecedor desconta.",
+				"feeLine": "Taxa de reestocagem, {{number}}",
+				"reason": "Do que se trata?",
+				"reasons": {
+					"returned": "Mercadoria devolvida",
+					"notReceived": "Mercadoria que nunca chegou",
+					"price": "Preço menor",
+					"fee": "Taxa retida pelo fornecedor"
+				},
+				"priceHint": "Informe quanto é descontado de cada unidade, não o novo preço.",
+				"feeHint": "Uma taxa é descontada do crédito.",
+				"billLine": "Linha da fatura",
+				"billLineHint": "Liga o crédito à mercadoria, para que a variação de preço fique correta.",
+				"noBillLine": "Nenhuma",
+				"markUsed": "Marcar como usado",
+				"usedOn": "Usado em",
+				"changeUsed": "Alterar data de uso",
+				"clearUsed": "Limpar data de uso",
+				"usedTitle": "Marcar {{number}} como usado",
+				"usedDescription": "O dia em que você descontou este crédito de um pagamento ou em que o fornecedor devolveu o valor. O Margaya só guarda a data.",
+				"void": "Anular crédito",
+				"keep": "Manter crédito",
+				"voidDescription": "Um crédito anulado não é mais descontado do que você deve. Diga por quê.",
+				"voidBanner": "Este crédito está anulado",
+				"draftBanner": "Concilie o crédito para conferi-lo com o que foi devolvido e o que foi faturado.",
+				"mismatchTitle": "Este crédito não confere",
+				"anywayDescription": "O crédito não confere com o que foi devolvido ou faturado. Diga por que é correto aprová-lo; o motivo fica no crédito.",
+				"approveDescription": "O crédito confere com o que foi devolvido e o que foi faturado. Depois de aprovado, ele é descontado do que você deve e não pode ser alterado, só anulado.",
+				"matchedToast": "O crédito confere",
+				"mismatchToast": "O crédito não confere. Verifique as linhas.",
+				"approvedToast": "Crédito aprovado",
+				"voidedToast": "Crédito anulado",
+				"history": {
+					"created": "registrou o crédito",
+					"updated": "alterou os detalhes do crédito",
+					"matched": "conciliou o crédito: ele confere",
+					"matchedMismatch": "conciliou o crédito: ele não confere",
+					"approved": "aprovou o crédito",
+					"approvedOverride": "aprovou o crédito mesmo assim ({{reason}})",
+					"markedUsed": "marcou o crédito como usado em {{date}}",
+					"usedCleared": "limpou a data de uso",
+					"voided": "anulou o crédito ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40745,7 +40915,9 @@
 				"outsideCancelled": "trouxe \"{{operation}}\" de volta para a fábrica",
 				"partsScrapped": "sucateou {{quantity}} de {{item}} em \"{{operation}}\"",
 				"partsScrapReversed": "estornou um refugo de peças de {{quantity}}",
-				"methodSaved": "salvou o método no item como versão de rascunho {{version}}"
+				"methodSaved": "salvou o método no item como versão de rascunho {{version}}",
+				"earlierWork": "lançou trabalho anterior em {{operation}}: {{person}}, {{from}} a {{to}}",
+				"earlierMachineWork": "lançou tempo de máquina anterior em {{operation}}, {{from}} a {{to}}"
 			},
 			"itemPicker": {
 				"none": "Nenhum item encontrado",
@@ -40989,6 +41161,31 @@
 				"softHint": "O plano pode terminar depois; a ordem aparece como atrasada.",
 				"hardHint": "Precisa estar pronta até lá, por exemplo uma entrega prometida a um cliente.",
 				"hardShort": "Fixo"
+			},
+			"earlier": {
+				"action": "Lançar trabalho anterior",
+				"title": "Lançar trabalho anterior em {{name}}",
+				"description": "Para trabalho dos últimos dias que ninguém registrou. O tempo e as peças recebem a data em que foram feitos. Nenhum cronômetro é iniciado ou parado.",
+				"submit": "Salvar o trabalho",
+				"done": "Trabalho salvo em {{name}}",
+				"who": "Quem fez",
+				"machine": "A máquina: {{name}}",
+				"kind": "Tipo de trabalho",
+				"labour": "Trabalho",
+				"setup": "Preparação",
+				"from": "De",
+				"to": "Até",
+				"goodUnits": "Peças boas",
+				"scrapUnits": "Peças refugadas",
+				"finish": "A operação foi concluída com este trabalho",
+				"shortReason": "Por que terminou com menos",
+				"wrongOrder": "O fim precisa ser depois do início.",
+				"notOver": "Isto é para trabalho que já terminou. Para o trabalho de agora, use o chão de fábrica.",
+				"tooLong": "No máximo 24 horas de uma vez. Lance cada turno separadamente.",
+				"tooOld": "No máximo {{days}} dias atrás.",
+				"timerRunning": "Alguém está trabalhando nisto agora. Salve o trabalho sem concluir a operação ou deixe que a pessoa a conclua no chão de fábrica.",
+				"overlaps": "Esta pessoa já tem tempo registrado nesse período. Escolha outros horários ou corrija o tempo que está lá.",
+				"machineOverlaps": "A máquina já tem tempo registrado nesse período. Escolha outros horários ou corrija o tempo que está lá."
 			}
 		},
 		"output": {
@@ -41436,7 +41633,10 @@
 			"cancelRunning": "O tempo desde o início não é apontado em nenhuma ordem. Depois disso, as operações dele podem ser executadas uma a uma.",
 			"started": "Lote {{number}} iniciado",
 			"startBatch": "Iniciar o lote",
-			"finishBatch": "Apontar e concluir o lote"
+			"finishBatch": "Apontar e concluir o lote",
+			"groupOption_one": "{{name}} ({{count}} ordem)",
+			"groupOption_other": "{{name}} ({{count}} ordens)",
+			"groupOption_many": "{{name}} ({{count}} ordens)"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -46731,7 +46931,7 @@
 			},
 			"itemsCategories": {
 				"new": "Clique em <b>Nova categoria</b> para agrupar itens, por exemplo matéria-prima ou produto acabado.",
-				"tab": "As categorias agrupam seus itens. Um item novo começa com o tipo, a unidade e o rastreio da categoria dele."
+				"tab": "As categorias agrupam seus itens. Um item novo começa com o tipo, a unidade e a rastreabilidade da categoria dele."
 			},
 			"itemsChanges": {
 				"tab": "As solicitações de alteração reúnem uma mudança de projeto, a revisão e a liberação dela."
@@ -46854,7 +47054,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Clique em <b>Abrir ordem</b> para relatar um problema neste centro de trabalho.",
-				"sections": "As ordens, os planos, o estado da máquina e os arquivos estão nestas seções."
+				"sections": "Uma máquina ou um posto: o estado, as ordens, os planos e os arquivos."
 			},
 			"productionOrders": {
 				"intro": "Seus primeiros passos neste app. Marque-os ou carregue dados de exemplo para conhecer.",
@@ -47460,7 +47660,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Seu nome e sua foto aparecem ao lado de tudo o que você faz. O e-mail aqui é o que você usa para entrar.",
-				"accountPreferences": "Estas escolhas acompanham sua conta em todos os dispositivos. Comece pelo <b>Tema</b> e pela densidade do layout.",
+				"accountPreferences": "Estas escolhas acompanham sua conta em todos os dispositivos. Comece por <b>Tema</b> e <b>Layout de chão de fábrica</b>.",
 				"accountNotifications": "Escolha o que chega até você e por onde. O horário de silêncio segura as mensagens até o seu dia começar.",
 				"accountSecurity": "Adicione uma chave de acesso ou uma segunda etapa para proteger sua conta e desconecte os dispositivos que não usa mais.",
 				"accountDeveloper": "Uma chave age como você, então dê a ela só os direitos de que precisa e uma data de término.",
@@ -47515,7 +47715,8 @@
 		"bulb": {
 			"label": "Dicas desta tela",
 			"show": "Mostrar as dicas desta tela",
-			"hide": "Ocultar as dicas"
+			"hide": "Ocultar as dicas",
+			"nothing": "Não há nada para explicar nesta tela agora."
 		},
 		"names": {
 			"control": "Este controle",

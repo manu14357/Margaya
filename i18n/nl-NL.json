@@ -413,6 +413,11 @@
 			"offline": {
 				"description": "Controleer je verbinding. Margaya werkt alles bij zodra je weer online bent.",
 				"title": "Je bent offline"
+			},
+			"refreshFailed": {
+				"title": "Vernieuwen is niet gelukt.",
+				"description": "Wat je ziet, is misschien niet meer actueel.",
+				"retry": "Opnieuw proberen"
 			}
 		},
 		"preferences": {
@@ -587,6 +592,16 @@
 				"title": "Groepen inlichten als een werkorder klaar is",
 				"hint": "Iedereen in deze groepen die werkorders kan zien, hoort het als er een klaar is, behalve degene die hem heeft afgerond."
 			}
+		},
+		"dnd": {
+			"help": "Druk op Spatie om het op te pakken, op de pijltjestoetsen om het te verplaatsen, nog eens op Spatie om het neer te zetten, of op Escape om te annuleren.",
+			"item": "Item",
+			"position": "plek {{position}} van {{total}}",
+			"pickedUp": "{{item}} opgepakt.",
+			"over": "{{item}} is boven {{place}}.",
+			"dropped": "{{item}} neergezet.",
+			"droppedAt": "{{item}} neergezet op {{place}}.",
+			"cancelled": "Verplaatsing geannuleerd."
 		}
 	},
 	"auth": {
@@ -641,7 +656,8 @@
 			"desktopBrowserHint": "Deze opties gaan verder in je browser en brengen je daarna terug naar de app.",
 			"desktopBrowserStarted": "Ga verder in je browser om het inloggen af te ronden.",
 			"desktopBrowserButton": "Inloggen met je browser",
-			"desktopBrowserButtonHint": "Gebruik in je browser een inlogmethode naar keuze. Als je klaar bent, kom je hier ingelogd terug."
+			"desktopBrowserButtonHint": "Gebruik in je browser een inlogmethode naar keuze. Als je klaar bent, kom je hier ingelogd terug.",
+			"codeSubtitle": "Nog één stap om in te loggen"
 		},
 		"providers": {
 			"google": "Google",
@@ -2312,7 +2328,11 @@
 				"links_other": "{{count}} koppelingen",
 				"issueLinks_one": "{{count}} issuekoppeling",
 				"issueLinks_other": "{{count}} issuekoppelingen"
-			}
+			},
+			"importSuccess_one": "{{count}} taak succesvol geïmporteerd",
+			"importSuccess_other": "{{count}} taken succesvol geïmporteerd",
+			"importPartialError_one": "Importeren van {{count}} taak mislukt",
+			"importPartialError_other": "Importeren van {{count}} taken mislukt"
 		},
 		"workflowEditor": {
 			"loading": "Laden...",
@@ -2388,7 +2408,7 @@
 			"workspaceCardHint": "Kies welke kanalen deze werkruimte mag gebruiken voor accountmeldingen.",
 			"workspaceEnabledLabel": "Meldingen inschakelen voor {{workspaceName}}",
 			"eventPreferencesTitle": "Stuur mij meldingen over",
-			"eventPreferencesDescription": "Kies welke taakgebeurtenissen in-app meldingen aanmaken en naar je verbonden kanalen bezorgd kunnen worden.",
+			"eventPreferencesDescription": "Kies wat een melding geeft in je inbox en op je verbonden kanalen.",
 			"eventTaskAssignments": "Taaktoewijzingen",
 			"eventComments": "Reacties en vermeldingen",
 			"eventCommentsHint": "Omvat nieuwe reacties op taken die aan jou zijn toegewezen en directe @vermeldingen.",
@@ -2533,7 +2553,22 @@
 			"pushDesktopTitle": "Bureaubladmeldingen",
 			"pushDesktopDescription": "Margaya Desktop toont meldingen op deze computer, ook als het venster gesloten is. Gebruik de meldingsinstellingen van je systeem om ze uit te zetten of hun weergave te wijzigen.",
 			"noWorkspaceSends": "Je kanalen staan aan, maar nog geen enkele werkruimte mag er iets naartoe sturen. Er komt dus niets aan.",
-			"allowWorkspaces": "Mijn werkruimtes toestaan"
+			"allowWorkspaces": "Mijn werkruimtes toestaan",
+			"modules": {
+				"title": "Modules",
+				"alwaysSent": "In elke werkruimte. Wat op je wacht (goedkeuringen, een teruggestuurde week, documenten om te lezen) en mislukte kalibraties komen altijd binnen.",
+				"quality": "Kalibraties en risicobeoordelingen die nodig zijn, en antwoorden van leveranciers.",
+				"maintenance": "Nieuwe onderhoudsorders, gereedschap dat nog niet terug is en gereedschap dat bijna aan het eind van zijn standtijd is.",
+				"inventory": "Goedgekeurde aanpassingen die niet konden worden geboekt.",
+				"purchasing": "Offertes van leveranciers, bevestigde orders en late leveringen.",
+				"lots": "Partijen die binnenkort verlopen.",
+				"production": "Werk dat jij krijgt en afgeronde werkorders.",
+				"sales": "Beantwoorde en verlopen offertes, late orders en achterstallige facturen.",
+				"service": "Opdrachten die voor jou zijn gepland, beantwoorde kostenramingen en contracten die binnenkort aflopen.",
+				"scheduling": "Werkorders die te laat worden, of weer op schema liggen.",
+				"people": "Goedgekeurde weken, uren die je moet indienen, vergeten uitklokken, vaardigheden die verlopen en suggesties.",
+				"training": "Trainingen die aan jou zijn gegeven, die binnenkort klaar moeten zijn of te laat zijn."
+			}
 		},
 		"workspaceRoles": {
 			"pageTitle": "Rollen",
@@ -3225,7 +3260,7 @@
 					},
 					"supervise": {
 						"label": "Toezicht houden op werkorders",
-						"description": "Een werkinstructie afronden terwijl verplichte stappen nog openstaan, met een reden die wordt bewaard."
+						"description": "Een werkinstructie afronden met verplichte stappen die nog openstaan (de reden wordt bewaard), eerder werk invoeren en de tijd van anderen op een bewerking corrigeren."
 					}
 				},
 				"work_instruction": {
@@ -7832,7 +7867,9 @@
 			"moveAllConfirmTitle_other": "Alle {{count}} geplande taken verplaatsen naar {{column}}?",
 			"moveAllConfirmDescription_one": "De taak verlaat de backlog en verschijnt op het bord.",
 			"moveAllConfirmDescription_other": "De taken verlaten de backlog en verschijnen op het bord.",
-			"moveAllConfirmAction": "Taken verplaatsen"
+			"moveAllConfirmAction": "Taken verplaatsen",
+			"moveAllSuccess_one": "{{count}} taak verplaatst naar {{column}}",
+			"moveAllSuccess_other": "{{count}} taken verplaatst naar {{column}}"
 		},
 		"sort": {
 			"label": "Sorteren",
@@ -7984,7 +8021,9 @@
 			"error": "Kan de taak niet archiveren",
 			"restore": "Herstellen",
 			"restored": "Taak hersteld",
-			"restoreError": "Kan de taak niet herstellen"
+			"restoreError": "Kan de taak niet herstellen",
+			"success_one": "{{count}} taak gearchiveerd",
+			"success_other": "{{count}} taken gearchiveerd"
 		},
 		"archivedBanner": {
 			"message": "Deze taak is {{time}} gearchiveerd.",
@@ -8101,7 +8140,9 @@
 			"addGroupAria": "{{name}} toevoegen ({{count}} personen)",
 			"addGroupCount_one": "{{count}} toevoegen",
 			"addGroupCount_other": "{{count}} toevoegen",
-			"groupAllAdded": "Iedereen toegevoegd"
+			"groupAllAdded": "Iedereen toegevoegd",
+			"addGroupAria_one": "{{name}} toevoegen ({{count}} persoon)",
+			"addGroupAria_other": "{{name}} toevoegen ({{count}} personen)"
 		},
 		"dueDate": {
 			"label": "Einddatum",
@@ -8266,7 +8307,21 @@
 			"deleteConfirmDescription_other": "Je kunt ze herstellen via Recent verwijderd in de projectinstellingen.",
 			"deleteConfirmAction": "Naar de prullenbak",
 			"deleteSuccess_one": "{{count}} taak naar de prullenbak verplaatst",
-			"deleteSuccess_other": "{{count}} taken naar de prullenbak verplaatst"
+			"deleteSuccess_other": "{{count}} taken naar de prullenbak verplaatst",
+			"moveToBacklogSuccess_one": "{{count}} taak naar de backlog verplaatst",
+			"moveToBacklogSuccess_other": "{{count}} taken naar de backlog verplaatst",
+			"moveToBoardSuccess_one": "{{count}} taak naar het bord verplaatst",
+			"moveToBoardSuccess_other": "{{count}} taken naar het bord verplaatst",
+			"archiveSuccess_one": "{{count}} taak gearchiveerd",
+			"archiveSuccess_other": "{{count}} taken gearchiveerd",
+			"updateSuccess_one": "{{count}} taak bijgewerkt",
+			"updateSuccess_other": "{{count}} taken bijgewerkt",
+			"addLabelSuccess_one": "Label toegevoegd aan {{count}} taak",
+			"addLabelSuccess_other": "Label toegevoegd aan {{count}} taken",
+			"removeLabelSuccess_one": "Label verwijderd van {{count}} taak",
+			"removeLabelSuccess_other": "Label verwijderd van {{count}} taken",
+			"unarchiveSuccess_one": "{{count}} taak teruggezet",
+			"unarchiveSuccess_other": "{{count}} taken teruggezet"
 		},
 		"editor": {
 			"table": {
@@ -8981,7 +9036,8 @@
 			"roleUpdateError": "Bijwerken rol mislukt",
 			"ariaInvitationRole": "Rol voor {{email}}",
 			"invitationRoleUpdateSuccess": "Rol van uitnodiging bijgewerkt",
-			"removeDialogAccessNote": "Als dit hun enige werkruimte is, worden ze ook uitgelogd en werken hun API-sleutels niet meer."
+			"removeDialogAccessNote": "Als dit hun enige werkruimte is, worden ze ook uitgelogd en werken hun API-sleutels niet meer.",
+			"floorOperator": "Operator, geen e-mail"
 		},
 		"profile": {
 			"backToMembers": "Terug naar leden",
@@ -11668,7 +11724,8 @@
 			"onOrder": "Wijzig dit op de order zelf",
 			"emptyTitle": "Niets te doen",
 			"emptyOther": "Geen voorstellen hier",
-			"emptyDescription": "Na een planningsrun verschijnen hier voorstellen als iets tekortkomt, te vroeg of te laat is, of niet meer nodig is."
+			"emptyDescription": "Na een planningsrun verschijnen hier voorstellen als iets tekortkomt, te vroeg of te laat is, of niet meer nodig is.",
+			"openOrder": "Order openen"
 		},
 		"planned": {
 			"viewOpen": "Gepland en vast",
@@ -27754,6 +27811,10 @@
 			"emptyAwaiting": "Er wacht niets op jouw goedkeuring.",
 			"emptyRequested": "Je hebt geen openstaande goedkeuringsverzoeken.",
 			"requestedBy": "Gevraagd door {{name}}"
+		},
+		"self": {
+			"askHint": "Niemand anders in dit project kan goedkeuren, dus je kunt het aan jezelf vragen. In de geschiedenis en het auditlog staat dan dat je het alleen hebt goedgekeurd.",
+			"decideHint": "Je hebt deze goedkeuring zelf gevraagd en niemand anders kan die geven. Als je goedkeurt, staat in de geschiedenis en het auditlog dat je het alleen hebt gedaan."
 		}
 	},
 	"wallboard": {
@@ -28268,7 +28329,8 @@
 			"turnOn": "Inschakelen",
 			"whatYouGet": "Wat je krijgt",
 			"askAdmin": "Vraag een werkruimtebeheerder om het in te schakelen via Zijbalk aanpassen.",
-			"dataKept": "Als je een module uitschakelt, wordt die verborgen, maar de gegevens blijven bewaard. Schakel de module weer in om verder te gaan waar je gebleven was."
+			"dataKept": "Als je een module uitschakelt, wordt die verborgen, maar de gegevens blijven bewaard. Schakel de module weer in om verder te gaan waar je gebleven was.",
+			"rightsErrorDescription": "We konden niet controleren wat je hier mag doen. Probeer het zo opnieuw."
 		},
 		"inventory": {
 			"description": "Voorraadniveaus per vestiging en opslaglocatie, met elke beweging vastgelegd.",
@@ -28608,7 +28670,9 @@
 			"voided": "Uitgave ongeldig gemaakt. Er is een tegenboeking aan de projectkosten toegevoegd.",
 			"voidTitle": "\"{{description}}\" ongeldig maken?",
 			"withdraw": "Intrekken",
-			"withdrawn": "Uitgave ingetrokken"
+			"withdrawn": "Uitgave ingetrokken",
+			"approveOwnTitle": "Je eigen uitgave goedkeuren?",
+			"approveOwnDescription": "Niemand anders in deze werkruimte mag uitgaven goedkeuren, dus je kunt het zelf doen. In het auditlog staat dan dat je het alleen hebt goedgekeurd."
 		},
 		"expenseStatus": {
 			"approved": "Goedgekeurd",
@@ -31258,7 +31322,9 @@
 				"submit": "Kopie maken",
 				"done": "{{number}} gemaakt",
 				"error": "Kan het document niet kopiëren."
-			}
+			},
+			"ownRevisionSignature": "Je bent deze revisie begonnen, hebt haar gewijzigd of ter beoordeling verstuurd, en deze werkruimte vraagt een handtekening op documenten. Een tweede persoon moet haar dus goedkeuren. Vraag een beheerder om iemand anders het recht te geven documenten goed te keuren, of om de handtekening uit te zetten.",
+			"approveAlone": "Je hebt zelf aan deze revisie gewerkt. Niemand anders in deze werkruimte mag documenten goedkeuren, dus jij kunt het doen. In de geschiedenis en het auditlog staat dan dat je haar alleen hebt goedgekeurd."
 		},
 		"risks": {
 			"search": "Risico's zoeken",
@@ -31983,7 +32049,8 @@
 				"tagsUpdated": "heeft de tags ingesteld op {{tags}}",
 				"tagsCleared": "heeft alle tags verwijderd",
 				"linkRevoked_one": "heeft een deellink uitgeschakeld",
-				"linkRevoked_other": "heeft {{count}} deellinks uitgeschakeld"
+				"linkRevoked_other": "heeft {{count}} deellinks uitgeschakeld",
+				"selfApproved": "heeft het eigen werk goedgekeurd, omdat niemand anders hier dat mag"
 			},
 			"csv": {
 				"download": "CSV downloaden",
@@ -32061,7 +32128,8 @@
 				"fmea": "FMEA's",
 				"supplier_car": "Verzoeken om corrigerende maatregelen aan leveranciers",
 				"supplier_return": "Retouren naar leveranciers",
-				"tool": "Gereedschap"
+				"tool": "Gereedschap",
+				"supplier_credit": "Creditnota's van leveranciers"
 			},
 			"suffix": "Achtervoegsel",
 			"title": "Nummering",
@@ -32292,7 +32360,8 @@
 			"category": "Goedkeuringsregels",
 			"created": "Heeft een goedkeuringsregel aangemaakt",
 			"deleted": "Heeft een goedkeuringsregel verwijderd",
-			"updated": "Heeft een goedkeuringsregel gewijzigd"
+			"updated": "Heeft een goedkeuringsregel gewijzigd",
+			"selfApproved": "Heeft het eigen record goedgekeurd, omdat niemand anders dat mag"
 		},
 		"delete": {
 			"cancel": "Annuleren",
@@ -33557,7 +33626,9 @@
 			"run_other": "{{count}} regels importeren",
 			"summary": "Nieuw: {{create}} · Gewijzigd: {{update}} · Ongewijzigd: {{skip}}",
 			"title": "Artikelen importeren uit CSV",
-			"tooLarge": "Het bestand is groter dan 2 MB. Splits het en importeer de delen één voor één."
+			"tooLarge": "Het bestand is groter dan 2 MB. Splits het en importeer de delen één voor één.",
+			"checked_one": "{{count}} regel gecontroleerd",
+			"checked_other": "{{count}} regels gecontroleerd"
 		},
 		"item": {
 			"back": "Terug naar artikelen",
@@ -34350,7 +34421,7 @@
 				"not_email": "Geen e-mailadres",
 				"not_found": "\"{{value}}\" is niet gevonden",
 				"not_in_count": "{{name}} hoort niet bij deze telling",
-				"not_kept_in_stock": "{{item}} wordt niet op voorraad gehouden",
+				"not_kept_in_stock": "{{item}} wordt niet op voorraad gehouden. Wijzig eerst de tracering bij het artikel",
 				"not_member": "Niemand in deze werkruimte heeft het e-mailadres {{value}}. Nodig de persoon eerst uit.",
 				"not_number": "Schrijf een getal met een punt voor decimalen, zoals 1250.5",
 				"not_tracked": "{{item}} wordt niet per partij of serienummer gevolgd",
@@ -34422,7 +34493,7 @@
 			"template": "Een sjabloon downloaden",
 			"orders": {
 				"button": "Open orders importeren",
-				"summary": "{{create}} orders toe te voegen, {{skip}} eerder geïmporteerd.",
+				"summary": "Toe te voegen orders: {{create}}. Eerder geïmporteerd: {{skip}}.",
 				"becomes_one": "{{source}} wordt {{number}} ({{count}} regel)",
 				"becomes_other": "{{source}} wordt {{number}} ({{count}} regels)",
 				"importedAs": "{{source}} is eerder geïmporteerd als {{number}}; wordt overgeslagen",
@@ -34634,13 +34705,14 @@
 			"missingFiles_one": "{{count}} bestand ontbreekt in de back-up.",
 			"missingFiles_other": "{{count}} bestanden ontbreken in de back-up.",
 			"noFiles": "Niet opgenomen",
-			"people_one": "{{count}} persoon in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}. Nodig de anderen daarna uit.",
-			"people_other": "{{count}} personen in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}. Nodig de anderen daarna uit.",
+			"people_one": "{{count}} persoon in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}.",
+			"people_other": "{{count}} personen in de back-up; aantal dat meegaat naar de nieuwe werkruimte: {{joined}}.",
 			"records": "Records",
 			"setUpAgain": "Integraties, webhooks, API-sleutels en openbare deellinks worden niet hersteld.",
 			"skipped_one": "{{count}} record wordt overgeslagen omdat wat het nodig heeft niet in de back-up zit.",
 			"skipped_other": "{{count}} records worden overgeslagen omdat wat ze nodig hebben niet in de back-up zit.",
-			"workspace": "Werkruimte"
+			"workspace": "Werkruimte",
+			"inviteOthers": "Nodig de anderen daarna uit."
 		},
 		"restore": {
 			"checkFailed": "Dit bestand kan niet worden hersteld",
@@ -34651,7 +34723,7 @@
 			"confirmTitle": "Herstellen in een nieuwe werkruimte?",
 			"description": "Herstellen maakt altijd een nieuwe werkruimte waarvan jij de eigenaar bent. Deze werkruimte wordt nooit gewijzigd.",
 			"done": "Herstellen voltooid",
-			"doneHint": "Nodig mensen opnieuw uit en stel integraties, webhooks en API-sleutels in de nieuwe werkruimte in. Automatiseringsregels zijn uitgeschakeld teruggekomen.",
+			"doneHint": "Stel integraties, webhooks en API-sleutels in de nieuwe werkruimte in. Automatiseringsregels zijn uitgeschakeld teruggekomen.",
 			"intro": "Kies een back-upbestand. Het wordt eerst gecontroleerd en er wordt niets weggeschreven totdat je bevestigt.",
 			"nameHint": "Je kunt de naam later wijzigen.",
 			"nameLabel": "Naam van de nieuwe werkruimte",
@@ -34671,7 +34743,8 @@
 			"downloadError": "De back-up kon niet worden gedownload",
 			"restoreError": "De back-up kon niet worden verzonden",
 			"started": "Back-up gestart. Hij verschijnt hieronder als hij klaar is.",
-			"startError": "De back-up kon niet worden gestart"
+			"startError": "De back-up kon niet worden gestart",
+			"openError": "De nieuwe werkruimte kon niet worden geopend. Probeer het opnieuw."
 		}
 	},
 	"workspaceRules": {
@@ -38204,7 +38277,10 @@
 				"emptyDescription": "Voer een factuur van een leverancier in bij de inkooporders, stem die af op wat is binnengekomen en keur hem daarna goed.",
 				"noMatchTitle": "Geen facturen gevonden",
 				"noMatchDescription": "Probeer andere filters.",
-				"clear": "Filters wissen"
+				"clear": "Filters wissen",
+				"export": "CSV exporteren",
+				"toPay": "Te betalen:",
+				"afterCredits": "na aftrek van {{credits}} aan creditnota's"
 			},
 			"create": {
 				"title": "Nieuwe factuur",
@@ -38269,7 +38345,10 @@
 				"overReceived": "{{billed}} gefactureerd, maar slechts {{received}} ontvangen en nog niet gefactureerd.",
 				"priceAbove": "Gefactureerd voor {{billPrice}}, ontvangen voor {{receiptPrice}}.",
 				"priceBelow": "Gefactureerd voor {{billPrice}}, lager dan de ontvangen {{receiptPrice}}.",
-				"other": "Deze regel komt niet overeen met de order."
+				"other": "Deze regel komt niet overeen met de order.",
+				"creditOverReturned": "Gecrediteerd als teruggestuurd: {{credited}}. Teruggestuurd en nog niet gecrediteerd: slechts {{left}}.",
+				"creditOverBilled": "Gecrediteerd als nooit ontvangen: {{credited}}. Gefactureerd maar niet ontvangen: slechts {{left}}.",
+				"creditOverBill": "De creditnota's bij de factuur zijn samen hoger dan de factuur: er was nog {{left}} over, deze is {{credited}}."
 			},
 			"actions": {
 				"edit": "Gegevens bewerken",
@@ -38280,7 +38359,8 @@
 				"markPaid": "Als betaald markeren",
 				"changePaid": "Betaaldatum wijzigen",
 				"clearPaid": "Betaaldatum wissen",
-				"void": "Factuur ongeldig maken"
+				"void": "Factuur ongeldig maken",
+				"pdf": "PDF downloaden"
 			},
 			"approve": {
 				"title": "{{number}} goedkeuren?",
@@ -38291,7 +38371,9 @@
 				"mismatchProblems_one": "{{count}} probleem op de regels.",
 				"mismatchProblems_other": "{{count}} problemen op de regels.",
 				"reason": "Reden",
-				"passwordHint": "Deze werkruimte vraagt een elektronische handtekening om facturen goed te keuren."
+				"passwordHint": "Deze werkruimte vraagt een elektronische handtekening om facturen goed te keuren.",
+				"aloneTitle": "Je keurt dit alleen goed",
+				"aloneDescription": "Niemand anders in deze werkruimte mag facturen goedkeuren, dus je kunt het zelf doen. In de geschiedenis en het auditlog staat dan dat je het alleen hebt goedgekeurd. Zodra iemand anders facturen mag goedkeuren, moet die persoon het doen."
 			},
 			"paidDialog": {
 				"title": "{{number}} als betaald markeren",
@@ -38313,7 +38395,9 @@
 				"voidTitle": "Deze factuur is ongeldig",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Je hebt deze factuur ingevoerd of gewijzigd, dus iemand anders moet hem goedkeuren.",
-				"mismatchOwnDescription": "Verbeter de regels en stem opnieuw af, of vraag iemand anders om de factuur toch goed te keuren. Een factuur die je zelf hebt ingevoerd of gewijzigd, kun je niet goedkeuren."
+				"mismatchOwnDescription": "Verbeter de regels en stem opnieuw af, of vraag iemand anders om de factuur toch goed te keuren. Een factuur die je zelf hebt ingevoerd of gewijzigd, kun je niet goedkeuren.",
+				"ownAlone": "Je hebt dit zelf ingevoerd of gewijzigd. Niemand anders in deze werkruimte mag facturen goedkeuren, dus jij kunt het goedkeuren; dat komt in de geschiedenis te staan.",
+				"ownSignature": "Je hebt dit zelf ingevoerd of gewijzigd, en deze werkruimte vraagt een handtekening op facturen. Een tweede persoon moet het dus goedkeuren. Vraag een beheerder om iemand anders het recht te geven facturen goed te keuren, of om de handtekening uit te zetten."
 			},
 			"history": {
 				"created": "heeft de factuur ingevoerd",
@@ -38365,6 +38449,79 @@
 			"webhookFamily": {
 				"label": "Leveranciersfacturen",
 				"description": "Een factuur is ingevoerd, gewijzigd, afgestemd, goedgekeurd, als betaald gemarkeerd of ongeldig gemaakt. Alleen ID's en statussen, nooit bedragen."
+			},
+			"pdf": {
+				"title": "Leveranciersfactuur",
+				"billedTo": "Gefactureerd aan",
+				"approvedBy": "Goedgekeurd door",
+				"draftNote": "Nog niet goedgekeurd.",
+				"voidNote": "Dit document is ongeldig.",
+				"noLines": "Geen regels."
+			},
+			"credit": {
+				"new": "Nieuwe creditnota",
+				"badge": "Creditnota",
+				"used": "Gebruikt",
+				"filter": "Creditnota's van leveranciers",
+				"enter": "Creditnota invoeren",
+				"titleFor": "Creditnota voor {{number}}",
+				"fromBill": "Margaya vult in wat terugging, wat nooit kwam en wat boven de ontvangstprijs is gefactureerd. Vergelijk de regels met de creditnota van de leverancier, stem hem daarna af en keur hem goed zoals een factuur.",
+				"fromReturn": "Margaya vult de teruggestuurde goederen in tegen de gefactureerde prijs, min de retourkosten. Vergelijk de regels met de creditnota van de leverancier, stem hem daarna af en keur hem goed zoals een factuur.",
+				"byHand": "Voor een korting of correctie zonder factuur of retour. Wil je een factuur of retour crediteren, open die dan en kies Creditnota invoeren.",
+				"submit": "Creditnota aanmaken",
+				"reference": "Creditnotanummer van leverancier",
+				"referenceHint": "Zoals gedrukt op de creditnota van de leverancier.",
+				"listReference": "Creditnota {{reference}}",
+				"date": "Datum van creditnota",
+				"ofBill": "Voor factuur",
+				"ofReturn": "Voor retour",
+				"credits": "Creditnota's",
+				"total": "Totaal creditnota",
+				"less": "Creditnota {{number}}",
+				"toPay": "Nog te betalen",
+				"noLines": "Nog geen regels. Voeg toe wat de leverancier eraf haalt.",
+				"feeLine": "Retourkosten, {{number}}",
+				"reason": "Waar is het voor?",
+				"reasons": {
+					"returned": "Teruggestuurde goederen",
+					"notReceived": "Nooit ontvangen goederen",
+					"price": "Lagere prijs",
+					"fee": "Kosten die de leverancier inhoudt"
+				},
+				"priceHint": "Voer in wat er per eenheid afgaat, niet de nieuwe prijs.",
+				"feeHint": "Kosten gaan van de creditnota af.",
+				"billLine": "Regel van de factuur",
+				"billLineHint": "Koppelt de creditnota aan de goederen, zodat het prijsverschil klopt.",
+				"noBillLine": "Geen",
+				"markUsed": "Als gebruikt markeren",
+				"usedOn": "Gebruikt op",
+				"changeUsed": "Gebruiksdatum wijzigen",
+				"clearUsed": "Gebruiksdatum wissen",
+				"usedTitle": "{{number}} als gebruikt markeren",
+				"usedDescription": "De dag waarop je deze creditnota van een betaling hebt afgetrokken, of waarop de leverancier het bedrag heeft terugbetaald. Margaya bewaart alleen de datum.",
+				"void": "Creditnota ongeldig maken",
+				"keep": "Creditnota behouden",
+				"voidDescription": "Een ongeldige creditnota gaat niet meer af van wat je moet betalen. Geef aan waarom.",
+				"voidBanner": "Deze creditnota is ongeldig",
+				"draftBanner": "Stem de creditnota af om hem te controleren met wat terugging en wat is gefactureerd.",
+				"mismatchTitle": "Deze creditnota komt niet overeen",
+				"anywayDescription": "De creditnota komt niet overeen met wat terugging of is gefactureerd. Geef aan waarom goedkeuren toch juist is; de reden blijft op de creditnota staan.",
+				"approveDescription": "De creditnota komt overeen met wat terugging en is gefactureerd. Na goedkeuring gaat hij af van wat je moet betalen en kun je hem niet meer wijzigen, alleen ongeldig maken.",
+				"matchedToast": "De creditnota komt overeen",
+				"mismatchToast": "De creditnota komt niet overeen. Controleer de regels.",
+				"approvedToast": "Creditnota goedgekeurd",
+				"voidedToast": "Creditnota ongeldig gemaakt",
+				"history": {
+					"created": "heeft de creditnota ingevoerd",
+					"updated": "heeft de gegevens van de creditnota gewijzigd",
+					"matched": "heeft de creditnota afgestemd: hij komt overeen",
+					"matchedMismatch": "heeft de creditnota afgestemd: hij komt niet overeen",
+					"approved": "heeft de creditnota goedgekeurd",
+					"approvedOverride": "heeft de creditnota toch goedgekeurd ({{reason}})",
+					"markedUsed": "heeft de creditnota als gebruikt gemarkeerd op {{date}}",
+					"usedCleared": "heeft de gebruiksdatum gewist",
+					"voided": "heeft de creditnota ongeldig gemaakt ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40102,7 +40259,9 @@
 				"outsideCancelled": "heeft \"{{operation}}\" weer zelf in huis genomen",
 				"partsScrapped": "heeft {{quantity}} van {{item}} afgekeurd bij \"{{operation}}\"",
 				"partsScrapReversed": "heeft een afkeuring van {{quantity}} onderdelen teruggedraaid",
-				"methodSaved": "heeft de methode in het artikel opgeslagen als conceptversie {{version}}"
+				"methodSaved": "heeft de methode in het artikel opgeslagen als conceptversie {{version}}",
+				"earlierWork": "heeft eerder werk ingevoerd bij {{operation}}: {{person}}, {{from}} tot {{to}}",
+				"earlierMachineWork": "heeft eerdere machinetijd ingevoerd bij {{operation}}, {{from}} tot {{to}}"
 			},
 			"itemPicker": {
 				"none": "Geen artikelen gevonden",
@@ -40342,6 +40501,31 @@
 				"softHint": "De planning mag later eindigen; de order wordt als te laat getoond.",
 				"hardHint": "Het moet dan klaar zijn, bijvoorbeeld een levering die aan een klant is beloofd.",
 				"hardShort": "Vast"
+			},
+			"earlier": {
+				"action": "Eerder werk invoeren",
+				"title": "Eerder werk invoeren bij {{name}}",
+				"description": "Voor werk van de afgelopen dagen dat niemand heeft vastgelegd. De tijd en de stuks krijgen de datum waarop ze zijn gemaakt. Er start of stopt geen timer.",
+				"submit": "Werk opslaan",
+				"done": "Werk opgeslagen bij {{name}}",
+				"who": "Wie het heeft gedaan",
+				"machine": "De machine: {{name}}",
+				"kind": "Soort werk",
+				"labour": "Werk",
+				"setup": "Instellen",
+				"from": "Van",
+				"to": "Tot",
+				"goodUnits": "Goede eenheden",
+				"scrapUnits": "Afgekeurde eenheden",
+				"finish": "De bewerking is met dit werk afgerond",
+				"shortReason": "Waarom er met minder wordt afgerond",
+				"wrongOrder": "Het einde moet na het begin liggen.",
+				"notOver": "Dit is voor werk dat al voorbij is. Gebruik de werkvloer voor werk van nu.",
+				"tooLong": "Maximaal 24 uur in één keer. Voer elke dienst apart in.",
+				"tooOld": "Maximaal {{days}} dagen terug.",
+				"timerRunning": "Er is nu iemand mee bezig. Sla het werk op zonder de bewerking af te ronden, of laat diegene haar op de werkvloer afronden.",
+				"overlaps": "Voor deze persoon is dan al tijd vastgelegd. Kies andere tijden, of corrigeer de tijd die er al staat.",
+				"machineOverlaps": "Voor de machine is dan al tijd vastgelegd. Kies andere tijden, of corrigeer de tijd die er al staat."
 			}
 		},
 		"output": {
@@ -40785,7 +40969,9 @@
 			"cancelRunning": "De tijd sinds de start wordt op geen enkele order geboekt. De bewerkingen kunnen daarna één voor één worden uitgevoerd.",
 			"started": "Batch {{number}} gestart",
 			"startBatch": "De batch starten",
-			"finishBatch": "De batch melden en afronden"
+			"finishBatch": "De batch melden en afronden",
+			"groupOption_one": "{{name}} ({{count}} order)",
+			"groupOption_other": "{{name}} ({{count}} orders)"
 		},
 		"requests": {
 			"filterStatus": "Status",
@@ -46105,7 +46291,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Klik op <b>Order aanmaken</b> om een probleem met deze werkplek te melden.",
-				"sections": "De orders, plannen, machinestatus en bestanden staan in deze secties."
+				"sections": "Eén machine of station: de status, orders, plannen en bestanden."
 			},
 			"productionOrders": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
@@ -46766,7 +46952,8 @@
 		"bulb": {
 			"label": "Tips voor dit scherm",
 			"show": "Tips voor dit scherm tonen",
-			"hide": "Tips verbergen"
+			"hide": "Tips verbergen",
+			"nothing": "Op dit scherm valt nu niets uit te leggen."
 		},
 		"names": {
 			"control": "Dit onderdeel",

@@ -423,6 +423,11 @@
 			"offline": {
 				"description": "Revisa tu conexión. Margaya se pondrá al día en cuanto vuelvas a estar en línea.",
 				"title": "Estás sin conexión"
+			},
+			"refreshFailed": {
+				"title": "No se pudo actualizar.",
+				"description": "Puede que lo que ves no esté al día.",
+				"retry": "Reintentar"
 			}
 		},
 		"preferences": {
@@ -600,6 +605,16 @@
 				"title": "Avisar a grupos cuando termine una orden de trabajo",
 				"hint": "Todos los miembros de estos grupos que pueden ver las órdenes de trabajo reciben un aviso cuando una termina, salvo quien la terminó."
 			}
+		},
+		"dnd": {
+			"help": "Pulsa Espacio para coger el elemento, las flechas para moverlo, Espacio de nuevo para soltarlo o Escape para cancelar.",
+			"item": "Elemento",
+			"position": "posición {{position}} de {{total}}",
+			"pickedUp": "Has cogido {{item}}.",
+			"over": "{{item}} está aquí: {{place}}.",
+			"dropped": "Has soltado {{item}}.",
+			"droppedAt": "Has soltado {{item}} aquí: {{place}}.",
+			"cancelled": "Movimiento cancelado."
 		}
 	},
 	"auth": {
@@ -654,7 +669,8 @@
 			"desktopBrowserHint": "Estas opciones continúan en tu navegador y después te devuelven a la aplicación.",
 			"desktopBrowserStarted": "Continúa en tu navegador para terminar de iniciar sesión.",
 			"desktopBrowserButton": "Iniciar sesión con tu navegador",
-			"desktopBrowserButtonHint": "Usa cualquier método de inicio de sesión en tu navegador. Cuando termines, volverás aquí con la sesión iniciada."
+			"desktopBrowserButtonHint": "Usa cualquier método de inicio de sesión en tu navegador. Cuando termines, volverás aquí con la sesión iniciada.",
+			"codeSubtitle": "Un paso más para iniciar sesión"
 		},
 		"providers": {
 			"google": "Google",
@@ -2387,7 +2403,13 @@
 				"issueLinks_one": "{{count}} vínculo entre incidencias",
 				"issueLinks_many": "{{count}} de vínculos entre incidencias",
 				"issueLinks_other": "{{count}} vínculos entre incidencias"
-			}
+			},
+			"importSuccess_one": "{{count}} tarea importada correctamente",
+			"importSuccess_many": "{{count}} tareas importadas correctamente",
+			"importSuccess_other": "{{count}} tareas importadas correctamente",
+			"importPartialError_one": "No se pudo importar {{count}} tarea",
+			"importPartialError_many": "No se pudieron importar {{count}} tareas",
+			"importPartialError_other": "No se pudieron importar {{count}} tareas"
 		},
 		"workflowEditor": {
 			"loading": "Cargando...",
@@ -2463,7 +2485,7 @@
 			"workspaceCardHint": "Elige qué canales puede usar este espacio de trabajo para las notificaciones de tu cuenta.",
 			"workspaceEnabledLabel": "Activar notificaciones para {{workspaceName}}",
 			"eventPreferencesTitle": "Notificarme sobre",
-			"eventPreferencesDescription": "Elige qué eventos de tareas crean notificaciones en la aplicación y pueden entregarse a tus canales conectados.",
+			"eventPreferencesDescription": "Elige qué crea una notificación en tu bandeja de entrada y en tus canales conectados.",
 			"eventTaskAssignments": "Asignaciones de tareas",
 			"eventComments": "Comentarios y menciones",
 			"eventCommentsHint": "Incluye nuevos comentarios en tareas asignadas a ti y @menciones directas.",
@@ -2608,7 +2630,22 @@
 			"pushDesktopTitle": "Notificaciones de escritorio",
 			"pushDesktopDescription": "Margaya Desktop muestra notificaciones en este ordenador, incluso con su ventana cerrada. Para desactivarlas o cambiar su aspecto, usa los ajustes de notificaciones de tu sistema.",
 			"noWorkspaceSends": "Tus canales están activados, pero ningún espacio de trabajo puede enviar por ellos todavía, así que no llegará nada.",
-			"allowWorkspaces": "Permitir mis espacios de trabajo"
+			"allowWorkspaces": "Permitir mis espacios de trabajo",
+			"modules": {
+				"title": "Módulos",
+				"alwaysSent": "En todos los espacios de trabajo. Lo que te espera a ti (aprobaciones, una semana devuelta, documentos por leer) y las calibraciones fallidas llegan siempre.",
+				"quality": "Calibraciones y revisiones de riesgos pendientes, y respuestas de proveedores.",
+				"maintenance": "Nuevas órdenes de mantenimiento, herramientas sin devolver y herramientas cerca del final de su vida útil.",
+				"inventory": "Ajustes aprobados que no se pudieron contabilizar.",
+				"purchasing": "Ofertas de proveedores, pedidos confirmados y entregas con retraso.",
+				"lots": "Lotes que caducan pronto.",
+				"production": "El trabajo que se te asigna y las órdenes de trabajo terminadas.",
+				"sales": "Presupuestos respondidos y caducados, pedidos con retraso y facturas vencidas.",
+				"service": "Intervenciones planificadas para ti, estimaciones respondidas y contratos que terminan pronto.",
+				"scheduling": "Órdenes de trabajo que irán con retraso o que vuelven a ir a tiempo.",
+				"people": "Semanas aprobadas, horas por entregar, salidas sin fichar, competencias que caducan y sugerencias.",
+				"training": "Formación que se te asigna, que vence pronto o que va con retraso."
+			}
 		},
 		"workspaceRoles": {
 			"pageTitle": "Roles",
@@ -3300,7 +3337,7 @@
 					},
 					"supervise": {
 						"label": "Supervisar órdenes de trabajo",
-						"description": "Terminar una instrucción de trabajo aunque queden pasos obligatorios abiertos, indicando un motivo que se conserva."
+						"description": "Terminar una instrucción de trabajo con pasos obligatorios aún abiertos (se conserva el motivo), introducir trabajo anterior y corregir el tiempo de otras personas en una operación."
 					}
 				},
 				"work_instruction": {
@@ -7973,7 +8010,10 @@
 			"moveAllConfirmDescription_one": "Saldrá del backlog y aparecerá en el tablero.",
 			"moveAllConfirmDescription_many": "Saldrán del backlog y aparecerán en el tablero.",
 			"moveAllConfirmDescription_other": "Saldrán del backlog y aparecerán en el tablero.",
-			"moveAllConfirmAction": "Mover tareas"
+			"moveAllConfirmAction": "Mover tareas",
+			"moveAllSuccess_one": "{{count}} tarea movida a {{column}}",
+			"moveAllSuccess_many": "{{count}} tareas movidas a {{column}}",
+			"moveAllSuccess_other": "{{count}} tareas movidas a {{column}}"
 		},
 		"sort": {
 			"label": "Ordenar",
@@ -8131,7 +8171,10 @@
 			"error": "No se pudo archivar la tarea",
 			"restore": "Restaurar",
 			"restored": "Tarea restaurada",
-			"restoreError": "No se pudo restaurar la tarea"
+			"restoreError": "No se pudo restaurar la tarea",
+			"success_one": "{{count}} tarea archivada",
+			"success_many": "{{count}} tareas archivadas",
+			"success_other": "{{count}} tareas archivadas"
 		},
 		"archivedBanner": {
 			"message": "Esta tarea se archivó {{time}}.",
@@ -8250,7 +8293,10 @@
 			"addGroupCount_one": "Añadir {{count}}",
 			"addGroupCount_many": "Añadir {{count}}",
 			"addGroupCount_other": "Añadir {{count}}",
-			"groupAllAdded": "Todos añadidos"
+			"groupAllAdded": "Todos añadidos",
+			"addGroupAria_one": "Añadir {{name}} ({{count}} persona)",
+			"addGroupAria_many": "Añadir {{name}} ({{count}} personas)",
+			"addGroupAria_other": "Añadir {{name}} ({{count}} personas)"
 		},
 		"dueDate": {
 			"label": "Fecha de vencimiento",
@@ -8423,7 +8469,28 @@
 			"deleteConfirmAction": "Mover a la papelera",
 			"deleteSuccess_one": "{{count}} tarea movida a la papelera",
 			"deleteSuccess_many": "{{count}} de tareas movidas a la papelera",
-			"deleteSuccess_other": "{{count}} tareas movidas a la papelera"
+			"deleteSuccess_other": "{{count}} tareas movidas a la papelera",
+			"moveToBacklogSuccess_one": "{{count}} tarea movida al backlog",
+			"moveToBacklogSuccess_many": "{{count}} tareas movidas al backlog",
+			"moveToBacklogSuccess_other": "{{count}} tareas movidas al backlog",
+			"moveToBoardSuccess_one": "{{count}} tarea movida al tablero",
+			"moveToBoardSuccess_many": "{{count}} tareas movidas al tablero",
+			"moveToBoardSuccess_other": "{{count}} tareas movidas al tablero",
+			"archiveSuccess_one": "{{count}} tarea archivada",
+			"archiveSuccess_many": "{{count}} tareas archivadas",
+			"archiveSuccess_other": "{{count}} tareas archivadas",
+			"updateSuccess_one": "{{count}} tarea actualizada",
+			"updateSuccess_many": "{{count}} tareas actualizadas",
+			"updateSuccess_other": "{{count}} tareas actualizadas",
+			"addLabelSuccess_one": "Etiqueta añadida a {{count}} tarea",
+			"addLabelSuccess_many": "Etiqueta añadida a {{count}} tareas",
+			"addLabelSuccess_other": "Etiqueta añadida a {{count}} tareas",
+			"removeLabelSuccess_one": "Etiqueta quitada de {{count}} tarea",
+			"removeLabelSuccess_many": "Etiqueta quitada de {{count}} tareas",
+			"removeLabelSuccess_other": "Etiqueta quitada de {{count}} tareas",
+			"unarchiveSuccess_one": "{{count}} tarea restaurada",
+			"unarchiveSuccess_many": "{{count}} tareas restauradas",
+			"unarchiveSuccess_other": "{{count}} tareas restauradas"
 		},
 		"editor": {
 			"table": {
@@ -9152,7 +9219,8 @@
 			"roleUpdateError": "Error al actualizar el rol",
 			"ariaInvitationRole": "Rol de {{email}}",
 			"invitationRoleUpdateSuccess": "Rol de la invitación actualizado",
-			"removeDialogAccessNote": "Si es su único espacio de trabajo, también se cerrará su sesión y sus claves de API dejarán de funcionar."
+			"removeDialogAccessNote": "Si es su único espacio de trabajo, también se cerrará su sesión y sus claves de API dejarán de funcionar.",
+			"floorOperator": "Operario de planta, sin correo"
 		},
 		"profile": {
 			"backToMembers": "Volver a los miembros",
@@ -11880,7 +11948,8 @@
 			"onOrder": "Cámbialo en la propia orden",
 			"emptyTitle": "Nada que hacer",
 			"emptyOther": "No hay sugerencias aquí",
-			"emptyDescription": "Las sugerencias aparecen tras una planificación, cuando algo falta, llega pronto, llega tarde o ya no hace falta."
+			"emptyDescription": "Las sugerencias aparecen tras una planificación, cuando algo falta, llega pronto, llega tarde o ya no hace falta.",
+			"openOrder": "Abrir orden"
 		},
 		"planned": {
 			"viewOpen": "Planificadas y en firme",
@@ -28113,6 +28182,10 @@
 			"emptyAwaiting": "No hay nada pendiente de tu aprobación.",
 			"emptyRequested": "No tienes solicitudes de aprobación abiertas.",
 			"requestedBy": "Solicitada por {{name}}"
+		},
+		"self": {
+			"askHint": "Nadie más en este proyecto puede aprobar, así que puedes pedírtelo a ti. El historial y el registro de auditoría dirán que lo aprobaste sin nadie más.",
+			"decideHint": "Pediste tú esta aprobación y nadie más puede darla. Si la apruebas, el historial y el registro de auditoría dirán que lo hiciste sin nadie más."
 		}
 	},
 	"wallboard": {
@@ -28645,7 +28718,8 @@
 			"turnOn": "Activar",
 			"whatYouGet": "Qué incluye",
 			"askAdmin": "Pide a un administrador del espacio de trabajo que lo active en Personalizar barra lateral.",
-			"dataKept": "Desactivar un módulo lo oculta, pero conserva sus datos. Vuelve a activarlo para seguir donde lo dejaste."
+			"dataKept": "Desactivar un módulo lo oculta, pero conserva sus datos. Vuelve a activarlo para seguir donde lo dejaste.",
+			"rightsErrorDescription": "No hemos podido comprobar qué puedes hacer aquí. Inténtalo de nuevo en un momento."
 		},
 		"inventory": {
 			"description": "Existencias por centro y ubicación de almacenaje, con cada movimiento registrado.",
@@ -28987,7 +29061,9 @@
 			"voided": "Gasto anulado. Se añadió una anulación a los costes del proyecto.",
 			"voidTitle": "¿Anular «{{description}}»?",
 			"withdraw": "Retirar",
-			"withdrawn": "Gasto retirado"
+			"withdrawn": "Gasto retirado",
+			"approveOwnTitle": "¿Aprobar tu propio gasto?",
+			"approveOwnDescription": "Nadie más en este espacio de trabajo puede aprobar gastos, así que puedes hacerlo tú. El registro de auditoría dirá que lo aprobaste sin nadie más."
 		},
 		"expenseStatus": {
 			"approved": "Aprobado",
@@ -31685,7 +31761,9 @@
 				"submit": "Crear copia",
 				"done": "{{number}} creado",
 				"error": "No se pudo copiar el documento."
-			}
+			},
+			"ownRevisionSignature": "Empezaste esta revisión, la cambiaste o la enviaste a revisar, y este espacio de trabajo exige una firma en los documentos, así que debe aprobarla una segunda persona. Pide a un administrador que dé a otra persona el permiso para aprobar documentos, o que desactive la firma.",
+			"approveAlone": "Has trabajado en esta revisión. Nadie más en este espacio de trabajo puede aprobar documentos, así que puedes hacerlo tú. El historial y el registro de auditoría dirán que la aprobaste sin nadie más."
 		},
 		"risks": {
 			"search": "Buscar riesgos",
@@ -32434,7 +32512,8 @@
 				"tagsCleared": "quitó todas las etiquetas",
 				"linkRevoked_one": "desactivó un enlace compartido",
 				"linkRevoked_many": "desactivó {{count}} de enlaces compartidos",
-				"linkRevoked_other": "desactivó {{count}} enlaces compartidos"
+				"linkRevoked_other": "desactivó {{count}} enlaces compartidos",
+				"selfApproved": "aprobó su propio trabajo, porque nadie más puede hacerlo aquí"
 			},
 			"csv": {
 				"download": "Descargar CSV",
@@ -32512,7 +32591,8 @@
 				"fmea": "AMFE",
 				"supplier_car": "Solicitudes de acción correctiva a proveedores",
 				"supplier_return": "Devoluciones a proveedores",
-				"tool": "Herramientas"
+				"tool": "Herramientas",
+				"supplier_credit": "Abonos de proveedores"
 			},
 			"suffix": "Sufijo",
 			"title": "Numeración",
@@ -32748,7 +32828,8 @@
 			"category": "Políticas de aprobación",
 			"created": "Creó una política de aprobación",
 			"deleted": "Eliminó una política de aprobación",
-			"updated": "Modificó una política de aprobación"
+			"updated": "Modificó una política de aprobación",
+			"selfApproved": "Aprobó su propio registro, porque nadie más puede hacerlo"
 		},
 		"delete": {
 			"cancel": "Cancelar",
@@ -34031,7 +34112,10 @@
 			"run_other": "Importar {{count}} filas",
 			"summary": "Nuevos: {{create}} · Cambiados: {{update}} · Sin cambios: {{skip}}",
 			"title": "Importar artículos desde CSV",
-			"tooLarge": "El archivo ocupa más de 2 MB. Divídelo e importa las partes una a una."
+			"tooLarge": "El archivo ocupa más de 2 MB. Divídelo e importa las partes una a una.",
+			"checked_one": "{{count}} fila comprobada",
+			"checked_many": "{{count}} filas comprobadas",
+			"checked_other": "{{count}} filas comprobadas"
 		},
 		"item": {
 			"back": "Volver a los artículos",
@@ -34838,7 +34922,7 @@
 				"not_email": "No es una dirección de correo electrónico",
 				"not_found": "No se encontró «{{value}}»",
 				"not_in_count": "{{name}} no forma parte de este recuento",
-				"not_kept_in_stock": "{{item}} no se gestiona en stock",
+				"not_kept_in_stock": "{{item}} no se gestiona en stock. Cambia antes su trazabilidad en el artículo",
 				"not_member": "Nadie en este espacio de trabajo tiene el correo {{value}}. Invítalo primero.",
 				"not_number": "Escribe un número con punto para los decimales, como 1250.5",
 				"not_tracked": "{{item}} no tiene trazabilidad por lote ni por número de serie",
@@ -34911,7 +34995,7 @@
 			"template": "Descargar una plantilla",
 			"orders": {
 				"button": "Importar pedidos abiertos",
-				"summary": "{{create}} pedidos que añadir, {{skip}} ya importados.",
+				"summary": "Pedidos por añadir: {{create}}. Ya importados: {{skip}}.",
 				"becomes_one": "{{source}} pasa a ser {{number}} (1 línea)",
 				"becomes_many": "{{source}} pasa a ser {{number}} ({{count}} líneas)",
 				"becomes_other": "{{source}} pasa a ser {{number}} ({{count}} líneas)",
@@ -35132,15 +35216,16 @@
 			"missingFiles_one": "Falta {{count}} archivo en la copia.",
 			"missingFiles_other": "Faltan {{count}} archivos en la copia.",
 			"noFiles": "No incluidos",
-			"people_many": "{{count}} de personas en la copia; {{joined}} se unen al nuevo espacio de trabajo. Invita a las demás después.",
-			"people_one": "{{count}} persona en la copia; {{joined}} se une al nuevo espacio de trabajo. Invita a las demás después.",
-			"people_other": "{{count}} personas en la copia; {{joined}} se unen al nuevo espacio de trabajo. Invita a las demás después.",
+			"people_many": "{{count}} personas en la copia; cuántas se unen al nuevo espacio de trabajo: {{joined}}.",
+			"people_one": "{{count}} persona en la copia; {{joined}} se une al nuevo espacio de trabajo.",
+			"people_other": "{{count}} personas en la copia; cuántas se unen al nuevo espacio de trabajo: {{joined}}.",
 			"records": "Registros",
 			"setUpAgain": "Las integraciones, los webhooks, las claves de API y los enlaces públicos para compartir no se restauran.",
 			"skipped_many": "{{count}} de registros se omiten porque lo que necesitan no está en la copia.",
 			"skipped_one": "{{count}} registro se omite porque lo que necesita no está en la copia.",
 			"skipped_other": "{{count}} registros se omiten porque lo que necesitan no está en la copia.",
-			"workspace": "Espacio de trabajo"
+			"workspace": "Espacio de trabajo",
+			"inviteOthers": "Invita a las demás después."
 		},
 		"restore": {
 			"checkFailed": "Este archivo no se puede restaurar",
@@ -35151,7 +35236,7 @@
 			"confirmTitle": "¿Restaurar en un nuevo espacio de trabajo?",
 			"description": "Al restaurar siempre se crea un nuevo espacio de trabajo del que eres propietario. Este espacio de trabajo nunca cambia.",
 			"done": "Restauración terminada",
-			"doneHint": "Vuelve a invitar a las personas y configura las integraciones, los webhooks y las claves de API en el nuevo espacio de trabajo. Las reglas de automatización se han restaurado desactivadas.",
+			"doneHint": "Configura las integraciones, los webhooks y las claves de API en el nuevo espacio de trabajo. Las reglas de automatización se han restaurado desactivadas.",
 			"intro": "Elige un archivo de copia de seguridad. Primero se comprueba y no se escribe nada hasta que lo confirmes.",
 			"nameHint": "Puedes cambiarle el nombre más adelante.",
 			"nameLabel": "Nombre del nuevo espacio de trabajo",
@@ -35171,7 +35256,8 @@
 			"downloadError": "No se pudo descargar la copia de seguridad",
 			"restoreError": "No se pudo enviar la copia de seguridad",
 			"started": "Copia de seguridad iniciada. Aparecerá abajo cuando esté lista.",
-			"startError": "No se pudo iniciar la copia de seguridad"
+			"startError": "No se pudo iniciar la copia de seguridad",
+			"openError": "No se pudo abrir el nuevo espacio de trabajo. Inténtalo de nuevo."
 		}
 	},
 	"workspaceRules": {
@@ -38801,7 +38887,10 @@
 				"emptyDescription": "Introduce la factura de un proveedor contra sus pedidos de compra, cotéjala con lo recibido y apruébala.",
 				"noMatchTitle": "No coincide ninguna factura",
 				"noMatchDescription": "Prueba con otros filtros.",
-				"clear": "Borrar filtros"
+				"clear": "Borrar filtros",
+				"export": "Exportar CSV",
+				"toPay": "Por pagar:",
+				"afterCredits": "tras descontar {{credits}} en abonos"
 			},
 			"create": {
 				"title": "Nueva factura",
@@ -38867,7 +38956,10 @@
 				"overReceived": "Facturado: {{billed}}; recibido y sin facturar: solo {{received}}.",
 				"priceAbove": "Facturado a {{billPrice}}, recibido a {{receiptPrice}}.",
 				"priceBelow": "Facturado a {{billPrice}}, por debajo del precio de recepción de {{receiptPrice}}.",
-				"other": "Esta línea no cuadra con su pedido."
+				"other": "Esta línea no cuadra con su pedido.",
+				"creditOverReturned": "Abonado como devuelto: {{credited}}. Devuelto y aún sin abonar: solo {{left}}.",
+				"creditOverBilled": "Abonado como nunca recibido: {{credited}}. Facturado sin recibirse: solo {{left}}.",
+				"creditOverBill": "Los abonos de la factura superan su importe: quedaban {{left}} y este es de {{credited}}."
 			},
 			"actions": {
 				"edit": "Editar detalles",
@@ -38878,7 +38970,8 @@
 				"markPaid": "Marcar como pagada",
 				"changePaid": "Cambiar la fecha de pago",
 				"clearPaid": "Borrar la fecha de pago",
-				"void": "Anular factura"
+				"void": "Anular factura",
+				"pdf": "Descargar PDF"
 			},
 			"approve": {
 				"title": "¿Aprobar {{number}}?",
@@ -38890,7 +38983,9 @@
 				"mismatchProblems_many": "{{count}} problemas en sus líneas.",
 				"mismatchProblems_other": "{{count}} problemas en sus líneas.",
 				"reason": "Motivo",
-				"passwordHint": "Este espacio de trabajo exige una firma electrónica para aprobar facturas."
+				"passwordHint": "Este espacio de trabajo exige una firma electrónica para aprobar facturas.",
+				"aloneTitle": "Lo apruebas sin nadie más",
+				"aloneDescription": "Nadie más en este espacio de trabajo puede aprobar facturas, así que puedes hacerlo tú. El historial y el registro de auditoría dirán que la aprobaste sin nadie más. En cuanto otra persona pueda aprobar facturas, tendrá que hacerlo ella."
 			},
 			"paidDialog": {
 				"title": "Marcar {{number}} como pagada",
@@ -38912,7 +39007,9 @@
 				"voidTitle": "Esta factura está anulada",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "Introdujiste o cambiaste esta factura, así que tiene que aprobarla otra persona.",
-				"mismatchOwnDescription": "Corrige las líneas y vuelve a cotejar, o pide a otra persona que la apruebe igualmente. No puedes aprobar una factura que has introducido o cambiado tú."
+				"mismatchOwnDescription": "Corrige las líneas y vuelve a cotejar, o pide a otra persona que la apruebe igualmente. No puedes aprobar una factura que has introducido o cambiado tú.",
+				"ownAlone": "Has introducido o cambiado esto tú. Nadie más en este espacio de trabajo puede aprobar facturas, así que puedes aprobarlo; el historial lo indicará.",
+				"ownSignature": "Has introducido o cambiado esto tú, y este espacio de trabajo exige una firma en las facturas, así que tiene que aprobarlo una segunda persona. Pide a un administrador que dé a otra persona el permiso para aprobar facturas, o que desactive la firma."
 			},
 			"history": {
 				"created": "introdujo la factura",
@@ -38965,6 +39062,79 @@
 			"webhookFamily": {
 				"label": "Facturas de proveedor",
 				"description": "Se introdujo, cambió, cotejó, aprobó, marcó como pagada o anuló una factura. Solo identificadores y estados, nunca importes."
+			},
+			"pdf": {
+				"title": "Factura de proveedor",
+				"billedTo": "Facturado a",
+				"approvedBy": "Aprobado por",
+				"draftNote": "Aún sin aprobar.",
+				"voidNote": "Este documento está anulado.",
+				"noLines": "Sin líneas."
+			},
+			"credit": {
+				"new": "Nuevo abono",
+				"badge": "Abono",
+				"used": "Usado",
+				"filter": "Abonos de proveedores",
+				"enter": "Introducir abono",
+				"titleFor": "Abono de {{number}}",
+				"fromBill": "Margaya rellena lo que se devolvió, lo que nunca llegó y lo que se facturó por encima del precio de recepción. Compara las líneas con el abono del proveedor y después cotéjalo y apruébalo como una factura.",
+				"fromReturn": "Margaya rellena la mercancía devuelta al precio facturado, menos el cargo por reposición. Compara las líneas con el abono del proveedor y después cotéjalo y apruébalo como una factura.",
+				"byHand": "Para un descuento o una corrección sin factura ni devolución. Para abonar una factura o una devolución, ábrela y elige Introducir abono.",
+				"submit": "Crear abono",
+				"reference": "Número de abono del proveedor",
+				"referenceHint": "Tal como aparece en el abono del proveedor.",
+				"listReference": "Abono {{reference}}",
+				"date": "Fecha del abono",
+				"ofBill": "Para la factura",
+				"ofReturn": "Para la devolución",
+				"credits": "Abonos",
+				"total": "Total del abono",
+				"less": "Abono {{number}}",
+				"toPay": "Falta por pagar",
+				"noLines": "Aún no hay líneas. Añade lo que descuenta el proveedor.",
+				"feeLine": "Cargo por reposición, {{number}}",
+				"reason": "¿A qué se debe?",
+				"reasons": {
+					"returned": "Mercancía devuelta",
+					"notReceived": "Mercancía que nunca llegó",
+					"price": "Precio más bajo",
+					"fee": "Cargo que retiene el proveedor"
+				},
+				"priceHint": "Introduce lo que se descuenta por unidad, no el precio nuevo.",
+				"feeHint": "Un cargo se resta del abono.",
+				"billLine": "Línea de la factura",
+				"billLineHint": "Vincula el abono a la mercancía, para que la desviación de precio sea correcta.",
+				"noBillLine": "Ninguna",
+				"markUsed": "Marcar como usado",
+				"usedOn": "Usado el",
+				"changeUsed": "Cambiar la fecha de uso",
+				"clearUsed": "Borrar la fecha de uso",
+				"usedTitle": "Marcar {{number}} como usado",
+				"usedDescription": "El día en que descontaste este abono de un pago o en que el proveedor te lo reembolsó. Margaya solo guarda la fecha.",
+				"void": "Anular abono",
+				"keep": "Conservar abono",
+				"voidDescription": "Un abono anulado ya no reduce lo que debes. Indica el motivo.",
+				"voidBanner": "Este abono está anulado",
+				"draftBanner": "Coteja el abono para comprobarlo con lo devuelto y lo facturado.",
+				"mismatchTitle": "Este abono no cuadra",
+				"anywayDescription": "El abono no cuadra con lo devuelto o lo facturado. Indica por qué es correcto aprobarlo; el motivo queda en el abono.",
+				"approveDescription": "El abono cuadra con lo devuelto y lo facturado. Una vez aprobado reduce lo que debes, y no se puede cambiar, solo anular.",
+				"matchedToast": "El abono cuadra",
+				"mismatchToast": "El abono no cuadra. Revisa las líneas.",
+				"approvedToast": "Abono aprobado",
+				"voidedToast": "Abono anulado",
+				"history": {
+					"created": "introdujo el abono",
+					"updated": "cambió los detalles del abono",
+					"matched": "cotejó el abono: cuadra",
+					"matchedMismatch": "cotejó el abono: no cuadra",
+					"approved": "aprobó el abono",
+					"approvedOverride": "aprobó el abono igualmente ({{reason}})",
+					"markedUsed": "marcó el abono como usado el {{date}}",
+					"usedCleared": "borró la fecha de uso",
+					"voided": "anuló el abono ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -40743,7 +40913,9 @@
 				"outsideCancelled": "recuperó «{{operation}}» para hacerla internamente",
 				"partsScrapped": "desechó {{quantity}} de {{item}} en «{{operation}}»",
 				"partsScrapReversed": "deshizo un desecho de piezas de {{quantity}}",
-				"methodSaved": "guardó su método en el artículo como versión en borrador {{version}}"
+				"methodSaved": "guardó su método en el artículo como versión en borrador {{version}}",
+				"earlierWork": "introdujo trabajo anterior en {{operation}}: {{person}}, de {{from}} a {{to}}",
+				"earlierMachineWork": "introdujo tiempo de máquina anterior en {{operation}}, de {{from}} a {{to}}"
 			},
 			"itemPicker": {
 				"none": "No se encontraron artículos",
@@ -40987,6 +41159,31 @@
 				"softHint": "El plan puede terminar más tarde; la orden aparece como retrasada.",
 				"hardHint": "Debe estar terminada para entonces, por ejemplo una entrega prometida a un cliente.",
 				"hardShort": "Fija"
+			},
+			"earlier": {
+				"action": "Introducir trabajo anterior",
+				"title": "Introducir trabajo anterior en {{name}}",
+				"description": "Para el trabajo de los últimos días que nadie registró. El tiempo y las piezas llevan la fecha en que se hicieron. Ningún temporizador se inicia ni se detiene.",
+				"submit": "Guardar el trabajo",
+				"done": "Trabajo guardado en {{name}}",
+				"who": "Quién lo hizo",
+				"machine": "La máquina: {{name}}",
+				"kind": "Tipo de trabajo",
+				"labour": "Trabajo",
+				"setup": "Preparación",
+				"from": "Desde",
+				"to": "Hasta",
+				"goodUnits": "Unidades buenas",
+				"scrapUnits": "Unidades desechadas",
+				"finish": "La operación se terminó con este trabajo",
+				"shortReason": "Por qué se termina con menos piezas",
+				"wrongOrder": "El final tiene que ser posterior al inicio.",
+				"notOver": "Esto es para trabajo que ya terminó. Para el trabajo de ahora, usa la planta.",
+				"tooLong": "Como máximo 24 horas de una vez. Introduce cada turno por separado.",
+				"tooOld": "Como máximo {{days}} días atrás.",
+				"timerRunning": "Alguien está trabajando en ella ahora. Guarda el trabajo sin terminar la operación, o deja que esa persona la termine en la planta.",
+				"overlaps": "Esta persona ya tiene tiempo registrado en ese momento. Elige otras horas o corrige el tiempo que ya consta.",
+				"machineOverlaps": "La máquina ya tiene tiempo registrado en ese momento. Elige otras horas o corrige el tiempo que ya consta."
 			}
 		},
 		"output": {
@@ -41434,7 +41631,10 @@
 			"cancelRunning": "El tiempo transcurrido desde que empezó no se imputa a ninguna orden. Después, sus operaciones se podrán ejecutar una por una.",
 			"started": "Lote {{number}} iniciado",
 			"startBatch": "Iniciar el lote",
-			"finishBatch": "Notificar y terminar el lote"
+			"finishBatch": "Notificar y terminar el lote",
+			"groupOption_one": "{{name}} ({{count}} orden)",
+			"groupOption_many": "{{name}} ({{count}} órdenes)",
+			"groupOption_other": "{{name}} ({{count}} órdenes)"
 		},
 		"requests": {
 			"filterStatus": "Estado",
@@ -46852,7 +47052,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Haz clic en <b>Crear orden</b> para notificar un problema en este centro de trabajo.",
-				"sections": "Sus órdenes, planes, estado de la máquina y archivos están en estas secciones."
+				"sections": "Una máquina o estación: su estado, sus órdenes, sus planes y sus archivos."
 			},
 			"productionOrders": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
@@ -47513,7 +47713,8 @@
 		"bulb": {
 			"label": "Consejos para esta pantalla",
 			"show": "Mostrar los consejos de esta pantalla",
-			"hide": "Ocultar los consejos"
+			"hide": "Ocultar los consejos",
+			"nothing": "Ahora mismo no hay nada que explicar en esta pantalla."
 		},
 		"names": {
 			"control": "Este control",

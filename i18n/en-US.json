@@ -31406,6 +31406,7 @@
 			"asks": "Sections to answer",
 			"noRequest": "Nothing written yet.",
 			"requestPlaceholder": "Say what was wrong and what you need from the supplier",
+			"requestMissing": "Write what you ask first. It is all the supplier sees of the problem.",
 			"answer": "The supplier's answer",
 			"answerCount_one": "Answered {{count}} time",
 			"answerCount_other": "Answered {{count}} times",

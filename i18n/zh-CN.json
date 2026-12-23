@@ -403,6 +403,11 @@
 			"offline": {
 				"description": "请检查网络连接。恢复在线后，Margaya 会自动同步最新内容。",
 				"title": "你已离线"
+			},
+			"refreshFailed": {
+				"title": "无法刷新。",
+				"description": "你看到的内容可能不是最新的。",
+				"retry": "重试"
 			}
 		},
 		"preferences": {
@@ -574,6 +579,16 @@
 				"title": "生产工单完工时通知群组",
 				"hint": "这些群组中能查看生产工单的所有人，都会在工单完工时收到通知，完成工单的人除外。"
 			}
+		},
+		"dnd": {
+			"help": "按空格键拿起，用方向键移动，再按空格键放下，或按 Esc 键取消。",
+			"item": "条目",
+			"position": "第 {{position}} 位（共 {{total}} 位）",
+			"pickedUp": "已拿起 {{item}}。",
+			"over": "{{item}} 现在位于 {{place}}。",
+			"dropped": "已放下 {{item}}。",
+			"droppedAt": "已将 {{item}} 放到 {{place}}。",
+			"cancelled": "已取消移动。"
 		}
 	},
 	"auth": {
@@ -628,7 +643,8 @@
 			"desktopBrowserHint": "这些方式会在浏览器中继续，完成后再带你回到应用。",
 			"desktopBrowserStarted": "请在浏览器中继续以完成登录。",
 			"desktopBrowserButton": "使用浏览器登录",
-			"desktopBrowserButtonHint": "在浏览器中使用任意登录方式。完成后，你会以已登录状态回到这里。"
+			"desktopBrowserButtonHint": "在浏览器中使用任意登录方式。完成后，你会以已登录状态回到这里。",
+			"codeSubtitle": "还差一步即可登录"
 		},
 		"providers": {
 			"google": "Google",
@@ -1344,7 +1360,7 @@
 			"workspaceCardHint": "选择该工作区可使用哪些渠道发送账户通知。",
 			"workspaceEnabledLabel": "为 {{workspaceName}} 启用通知",
 			"eventPreferencesTitle": "通知我关于",
-			"eventPreferencesDescription": "选择哪些任务事件会创建应用内通知并推送到已连接的渠道。",
+			"eventPreferencesDescription": "选择哪些内容会在你的收件箱和已连接的渠道中产生通知。",
 			"eventTaskAssignments": "任务指派",
 			"eventComments": "评论和提及",
 			"eventCommentsHint": "包括你被指派任务的新评论和 @ 提及。",
@@ -1489,7 +1505,22 @@
 			"pushDesktopTitle": "桌面通知",
 			"pushDesktopDescription": "即使窗口已关闭，Margaya Desktop 也会在此电脑上显示通知。如需关闭通知或更改其显示方式，请使用系统的通知设置。",
 			"noWorkspaceSends": "你的渠道已开启，但还没有任何工作区可以向其发送，因此不会收到任何消息。",
-			"allowWorkspaces": "允许我的工作区"
+			"allowWorkspaces": "允许我的工作区",
+			"modules": {
+				"title": "模块",
+				"alwaysSent": "适用于所有工作区。等待你处理的事项（审批、被退回的周工时、需要阅读的文件）和不合格的校准始终会通知你。",
+				"quality": "到期的校准和风险评审，以及供应商的答复。",
+				"maintenance": "新的维护工单、尚未归还的工具和接近寿命上限的工具。",
+				"inventory": "已批准但无法过账的库存调整。",
+				"purchasing": "供应商报价、已确认的订单和逾期到货。",
+				"lots": "即将到期的批次。",
+				"production": "分配给你的作业和已完成的生产工单。",
+				"sales": "已答复和已过期的报价单、逾期的订单和逾期未付的发票。",
+				"service": "为你安排的工单、已答复的估价和即将到期的合同。",
+				"scheduling": "将会延误或已恢复按时的生产工单。",
+				"people": "已批准的周工时、待提交的工时、忘记的下班打卡、即将到期的技能和建议。",
+				"training": "分配给你的培训，以及即将到期或已逾期的培训。"
+			}
 		},
 		"preferencesPage": {
 			"title": "偏好设置",
@@ -2349,7 +2380,7 @@
 					},
 					"supervise": {
 						"label": "监督生产工单",
-						"description": "在必做步骤仍未完成时结束作业指导书，需填写原因，原因会被保留。"
+						"description": "在必做步骤仍未完成时结束作业指导书（会保留原因）、补录以前的作业，以及更正其他人在工序上的工时。"
 					}
 				},
 				"work_instruction": {
@@ -3494,7 +3525,7 @@
 					"unmatchedCycle_other": "有 {{count}} 个迭代无法接收任务（未找到、已完成或已归档）。已跳过。",
 					"unmatchedEstimate_other": "有 {{count}} 个预估与项目的预估体系不匹配。已跳过。",
 					"unmatchedModule_other": "有 {{count}} 个模块未找到。已跳过。",
-					"unmatchedStatus_other": "有 {{count}} 个状态与列不匹配。这些任务将进入待办。",
+					"unmatchedStatus_other": "有 {{count}} 个状态与列不匹配。这些任务将进入待办池。",
 					"willImport_other": "将导入 {{count}} 个任务"
 				},
 				"rowCount_other": "{{count}} 行",
@@ -3700,7 +3731,7 @@
 			"unsupportedFile": "请上传 JSON 或 CSV 文件",
 			"jira": {
 				"alreadyImported_other": "有 {{count}} 个问题之前已导入此项目。",
-				"backlog": "待办",
+				"backlog": "待办池",
 				"column": "列",
 				"commentsNeedPermission": "需要“管理工作区设置”权限。",
 				"componentsAsModules": "将组件放入模块",
@@ -3762,7 +3793,9 @@
 				"subtasks_other": "{{count}} 个子任务",
 				"links_other": "{{count}} 个关联",
 				"issueLinks_other": "{{count}} 个问题链接"
-			}
+			},
+			"importSuccess_other": "成功导入 {{count}} 个任务",
+			"importPartialError_other": "{{count}} 个任务导入失败"
 		},
 		"workflowEditor": {
 			"loading": "加载中…",
@@ -4499,8 +4532,8 @@
 			"content": {
 				"assignees": "显示负责人",
 				"assigneesHint": "显示负责人的姓名和头像",
-				"backlog": "显示待办",
-				"backlogHint": "将尚未上看板的任务显示为“待办”列",
+				"backlog": "显示待办池",
+				"backlogHint": "将尚未上看板的任务显示为“待办池”列",
 				"hint": "除标题、状态和标签外，看板还显示哪些内容。",
 				"title": "内容"
 			},
@@ -6387,7 +6420,7 @@
 				"createWorkspace": "创建工作区",
 				"boardView": "切换到看板视图",
 				"listView": "切换到列表视图",
-				"backlogView": "切换到待办视图",
+				"backlogView": "切换到待办池视图",
 				"calendarView": "切换到日历视图",
 				"nextTask": "下一任务",
 				"prevTask": "上一任务",
@@ -6457,7 +6490,7 @@
 		"shell": {
 			"account": "账户菜单",
 			"analytics": "分析",
-			"backlog": "待办",
+			"backlog": "待办池",
 			"closePanel": "关闭面板",
 			"commandField": "搜索或跳转…",
 			"create": "创建",
@@ -6593,7 +6626,7 @@
 			},
 			"intake_accepted": {
 				"content": "{{taskKey}}“{{taskTitle}}”现已在看板的 {{columnName}} 中",
-				"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办中",
+				"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办池中",
 				"title": "你的请求已被接受"
 			},
 			"intake_declined": {
@@ -7112,7 +7145,7 @@
 			"submitted": "提交了此请求",
 			"submittedVia": "通过 {{source}} 提交了此请求",
 			"accepted": "将此请求接受到 {{column}}",
-			"acceptedBacklog": "将此请求接受到待办",
+			"acceptedBacklog": "将此请求接受到待办池",
 			"declined": "拒绝了此请求",
 			"declinedWithReason": "拒绝了此请求：{{note}}",
 			"snoozed": "将此请求稍后提醒至 {{date}}",
@@ -7367,7 +7400,7 @@
 		"columnGroups": {
 			"backlog": {
 				"description": "已收集，尚未规划",
-				"label": "待办"
+				"label": "待办池"
 			},
 			"cancelled": {
 				"description": "未执行工作即关闭",
@@ -7679,7 +7712,7 @@
 			}
 		},
 		"backlog": {
-			"pageTitle": "{{name}} 的待办",
+			"pageTitle": "{{name}} 的待办池",
 			"noTasksToMove": "没有可移动的已计划任务",
 			"moveAllSuccess": "已将 {{count}} 个任务移动到{{column}}",
 			"plan": "计划",
@@ -7692,8 +7725,9 @@
 			},
 			"noTasksInSection": "无 {{section}} 任务",
 			"moveAllConfirmTitle_other": "要将 {{count}} 个已计划任务移动到{{column}}吗？",
-			"moveAllConfirmDescription_other": "任务将移出待办，并显示在看板上。",
-			"moveAllConfirmAction": "移动任务"
+			"moveAllConfirmDescription_other": "任务将移出待办池，并显示在看板上。",
+			"moveAllConfirmAction": "移动任务",
+			"moveAllSuccess_other": "已将 {{count}} 个任务移动到 {{column}}"
 		},
 		"sort": {
 			"label": "排序",
@@ -7839,7 +7873,8 @@
 			"error": "无法归档任务",
 			"restore": "恢复",
 			"restored": "任务已恢复",
-			"restoreError": "无法恢复任务"
+			"restoreError": "无法恢复任务",
+			"success_other": "已归档 {{count}} 个任务"
 		},
 		"archivedBanner": {
 			"message": "此任务已于{{time}}归档。",
@@ -7954,7 +7989,8 @@
 			"groups": "群组",
 			"addGroupAria": "添加{{name}}（{{count}} 人）",
 			"addGroupCount_other": "添加 {{count}} 人",
-			"groupAllAdded": "已全部添加"
+			"groupAllAdded": "已全部添加",
+			"addGroupAria_other": "添加 {{name}}（{{count}} 人）"
 		},
 		"dueDate": {
 			"label": "截止日期",
@@ -8054,10 +8090,10 @@
 		},
 		"bulk": {
 			"selectedCount": "已选 {{count}} 个",
-			"moveToBacklog": "移至待办",
+			"moveToBacklog": "移至待办池",
 			"clearSelection": "取消选择",
 			"moveToBacklogSuccess": "{{count}} 个任务已移至待办",
-			"moveToBacklogError": "将任务移至待办失败",
+			"moveToBacklogError": "将任务移至待办池失败",
 			"moveToBoard": "移到看板",
 			"moveToBoardSuccess": "{{count}} 个任务已移至看板",
 			"moveToBoardError": "将任务移至看板失败",
@@ -8111,7 +8147,14 @@
 			"deleteConfirmTitle_other": "将 {{count}} 个任务移至回收站？",
 			"deleteConfirmDescription_other": "你可以在项目设置的“最近删除”中恢复。",
 			"deleteConfirmAction": "移至回收站",
-			"deleteSuccess_other": "已将 {{count}} 个任务移至回收站"
+			"deleteSuccess_other": "已将 {{count}} 个任务移至回收站",
+			"moveToBacklogSuccess_other": "已将 {{count}} 个任务移至待办池",
+			"moveToBoardSuccess_other": "已将 {{count}} 个任务移至看板",
+			"archiveSuccess_other": "已归档 {{count}} 个任务",
+			"updateSuccess_other": "已更新 {{count}} 个任务",
+			"addLabelSuccess_other": "已为 {{count}} 个任务添加标签",
+			"removeLabelSuccess_other": "已从 {{count}} 个任务移除标签",
+			"unarchiveSuccess_other": "已恢复 {{count}} 个任务"
 		},
 		"editor": {
 			"table": {
@@ -8812,7 +8855,8 @@
 			"roleUpdateError": "更新角色失败",
 			"ariaInvitationRole": "{{email}} 的角色",
 			"invitationRoleUpdateSuccess": "邀请角色已更新",
-			"removeDialogAccessNote": "如果这是对方唯一的工作区，对方还会被退出登录，其 API 密钥也将失效。"
+			"removeDialogAccessNote": "如果这是对方唯一的工作区，对方还会被退出登录，其 API 密钥也将失效。",
+			"floorOperator": "车间操作员，无邮箱"
 		},
 		"profile": {
 			"backToMembers": "返回成员",
@@ -8882,7 +8926,7 @@
 			"poweredBy": "由以下技术提供支持"
 		},
 		"board": {
-			"backlog": "待办",
+			"backlog": "待办池",
 			"chip": "{{subject}}：{{value}}",
 			"clearFilters": "清除筛选",
 			"emptyColumn": "这里没有任务",
@@ -10950,7 +10994,7 @@
 			"addExisting": "添加现有任务",
 			"addTask": "添加任务",
 			"archivedNotice": "此迭代已归档。恢复后即可继续规划工作。",
-			"backlogColumn": "待办",
+			"backlogColumn": "待办池",
 			"backToCycles": "返回迭代列表",
 			"emptyCompletedDescription": "此迭代中没有规划任何工作。",
 			"emptyCompletedTitle": "此迭代结束时没有任何任务",
@@ -11081,8 +11125,8 @@
 			"addTask": "将 {{key}} {{title}} 添加到迭代",
 			"announceAdded": "已将 {{key}} 添加到 {{name}}",
 			"announceRemoved": "已将 {{key}} 从迭代中移除",
-			"backlogTitle": "待办",
-			"cycleEmpty": "尚未规划任何内容。请从待办中选择任务。",
+			"backlogTitle": "待办池",
+			"cycleEmpty": "尚未规划任何内容。请从待办池中选择任务。",
 			"done": "返回看板",
 			"hintDrag": "在两侧之间拖动任务",
 			"hintMove": "移动",
@@ -11149,7 +11193,7 @@
 			"addExisting": "添加现有任务",
 			"addTask": "添加任务",
 			"archivedNotice": "此模块已归档。恢复后即可进行更改。",
-			"backlogColumn": "待办",
+			"backlogColumn": "待办池",
 			"backToList": "返回模块列表",
 			"emptyArchivedDescription": "恢复模块后即可添加任务。",
 			"emptyDescription": "添加新建或现有任务，以跟踪此模块的进度。",
@@ -11302,7 +11346,7 @@
 			"totalTasks_other": "{{count}} 个任务"
 		},
 		"status": {
-			"backlog": "待办",
+			"backlog": "待办池",
 			"cancelled": "已取消",
 			"completed": "已完成",
 			"in-progress": "进行中",
@@ -11458,7 +11502,8 @@
 			"onOrder": "请在订单中更改此项",
 			"emptyTitle": "没有待办事项",
 			"emptyOther": "此处没有建议",
-			"emptyDescription": "运行计划后，如有短缺、过早、延迟或不再需要的情况，建议会显示在这里。"
+			"emptyDescription": "运行计划后，如有短缺、过早、延迟或不再需要的情况，建议会显示在这里。",
+			"openOrder": "打开订单"
 		},
 		"planned": {
 			"viewOpen": "计划和固定",
@@ -11958,15 +12003,15 @@
 	},
 	"intake": {
 		"accept": {
-			"backlog": "待办",
+			"backlog": "待办池",
 			"columnLabel": "列",
 			"description": "将此请求作为任务移至看板。",
 			"error": "无法接受请求",
-			"noColumns": "此项目还没有列。接受后任务将进入待办。",
+			"noColumns": "此项目还没有列。接受后任务将进入待办池。",
 			"submit": "接受",
 			"title": "接受 {{key}}",
 			"toast": "已将 {{key}} 接受到 {{column}}",
-			"toastBacklog": "已将 {{key}} 接受到待办"
+			"toastBacklog": "已将 {{key}} 接受到待办池"
 		},
 		"actions": {
 			"accept": "接受",
@@ -11984,7 +12029,7 @@
 		},
 		"banner": {
 			"accepted": "{{name}} 于 {{time}} 接受到 {{column}}",
-			"acceptedBacklog": "{{name}} 于 {{time}} 接受到待办",
+			"acceptedBacklog": "{{name}} 于 {{time}} 接受到待办池",
 			"declined": "{{name}} 于 {{time}} 拒绝",
 			"duplicate": "{{name}} 于 {{time}} 标记为 {{key}} 的重复项",
 			"duplicateDeleted": "{{name}} 于 {{time}} 标记为已删除任务的重复项",
@@ -12112,7 +12157,7 @@
 		},
 		"list": {
 			"acceptedInto": "在 {{column}} 中",
-			"acceptedIntoBacklog": "在待办中",
+			"acceptedIntoBacklog": "在待办池中",
 			"aria": "请求",
 			"loadError": "无法加载请求",
 			"loadMore": "加载更多",
@@ -13739,7 +13784,7 @@
 				"blank": "一块空白画布。",
 				"brainstorm": "中间是一个核心问题，四周留有记录想法的空间。",
 				"retrospective": "做得好的、需要改进的以及行动项。",
-				"sprintPlanning": "冲刺目标、待办、已承诺的内容和风险。",
+				"sprintPlanning": "冲刺目标、待办池、已承诺的内容和风险。",
 				"userStoryMap": "顶部是活动，下方按版本排列故事。",
 				"roadmap": "现在、接下来和以后，并排展示。",
 				"flowchart": "开始、判断以及中间的步骤。",
@@ -13763,7 +13808,7 @@
 				"sprintPlanning": {
 					"title": "冲刺规划",
 					"goal": "冲刺目标",
-					"backlog": "待办",
+					"backlog": "待办池",
 					"committed": "已承诺",
 					"risks": "风险"
 				},
@@ -24775,7 +24820,7 @@
 						"whatFor": "Margaya 是做什么的",
 						"whatForStarter": "一个规划、跟踪并完成团队工作的地方。在你需要更多功能之前，它始终保持轻量。",
 						"layout": "这个项目的结构",
-						"layoutStarter": "**看板**、**列表**和**待办**显示任务。**视图**、**迭代**、**模块**、**页面**和**白板**各有自己的版块。",
+						"layoutStarter": "**看板**、**列表**和**待办池**显示任务。**视图**、**迭代**、**模块**、**页面**和**白板**各有自己的版块。",
 						"stops": "八个站点",
 						"stopsStarter": "打开**按顺序导览**视图，从第 1 站开始。每一站只需几分钟。",
 						"notes": "你的笔记",
@@ -24817,7 +24862,7 @@
 				}
 			},
 			"scrum": {
-				"projectDescription": "围绕一个目标的短冲刺：梳理待办，承诺放得下的工作，评审成果，并改进团队的工作方式。",
+				"projectDescription": "围绕一个目标的短冲刺：梳理待办池，承诺放得下的工作，评审成果，并改进团队的工作方式。",
 				"labels": {
 					"story": "故事",
 					"bug": "缺陷",
@@ -24861,7 +24906,7 @@
 						"checklist": "每个已完成的事项",
 						"checklistStarter": "- [ ] 已由他人审核\n- [ ] 已测试\n- [ ] 必要处已写文档\n- [ ] 已发布或可以发布",
 						"notDone": "没有完成时",
-						"notDoneStarter": "它会回到待办或转入下一个冲刺，永远不算作完成。"
+						"notDoneStarter": "它会回到待办池或转入下一个冲刺，永远不算作完成。"
 					},
 					"workingAgreement": {
 						"title": "团队工作约定",
@@ -24869,8 +24914,8 @@
 						"sprintLengthStarter": "两周，从周一开始。",
 						"events": "冲刺活动",
 						"eventsStarter": "第一天规划，每天 15 分钟站会，最后一天评审和回顾。",
-						"refinement": "梳理待办",
-						"refinementStarter": "每周一次，估算待办顶部的工作，让下一个冲刺随时可以规划。",
+						"refinement": "梳理待办池",
+						"refinementStarter": "每周一次，估算待办池顶部的工作，让下一个冲刺随时可以规划。",
 						"blockers": "报告阻碍",
 						"blockersStarter": "在每日站会上说出来；如果等不了，马上写在任务评论里。"
 					}
@@ -27399,6 +27444,10 @@
 			"emptyAwaiting": "没有等待你审批的事项。",
 			"emptyRequested": "你没有未完成的审批请求。",
 			"requestedBy": "由 {{name}} 请求"
+		},
+		"self": {
+			"askHint": "此项目中没有其他人可以审批，因此你可以请求自己审批。历史记录和审计日志会注明由你一人批准。",
+			"decideHint": "此审批由你自己请求，且没有其他人可以批准。如果你批准，历史记录和审计日志会注明由你一人完成。"
 		}
 	},
 	"wallboard": {
@@ -27895,7 +27944,8 @@
 			"turnOn": "开启",
 			"whatYouGet": "功能概览",
 			"askAdmin": "请让工作区管理员在“自定义侧边栏”中开启它。",
-			"dataKept": "关闭模块会将其隐藏，但会保留数据。重新开启后即可从上次中断处继续。"
+			"dataKept": "关闭模块会将其隐藏，但会保留数据。重新开启后即可从上次中断处继续。",
+			"rightsErrorDescription": "无法确认你在此处的权限。请稍后重试。"
 		},
 		"inventory": {
 			"description": "按站点和库位管理库存水平，并记录每一次移动。",
@@ -28233,7 +28283,9 @@
 			"voided": "费用已作废。已在项目成本中添加一条冲销记录。",
 			"voidTitle": "作废“{{description}}”？",
 			"withdraw": "撤回",
-			"withdrawn": "费用已撤回"
+			"withdrawn": "费用已撤回",
+			"approveOwnTitle": "批准你自己的费用？",
+			"approveOwnDescription": "此工作区没有其他人有权批准费用，因此你可以自己批准。审计日志会注明由你一人批准。"
 		},
 		"expenseStatus": {
 			"approved": "已批准",
@@ -30835,7 +30887,9 @@
 				"submit": "创建副本",
 				"done": "已创建 {{number}}",
 				"error": "无法复制文件。"
-			}
+			},
+			"ownRevisionSignature": "此修订版由你新建、更改或提交审核，而此工作区要求对文件签名，因此必须由另一个人批准。请让管理员授予其他人批准文件的权限，或关闭签名要求。",
+			"approveAlone": "你自己参与了此修订版的编写。此工作区没有其他人有权批准文件，因此你可以批准。历史记录和审计日志会注明由你一人批准。"
 		},
 		"risks": {
 			"search": "搜索风险",
@@ -31536,7 +31590,8 @@
 				"fieldsUpdated": "修改了自定义字段",
 				"tagsUpdated": "将标签设为 {{tags}}",
 				"tagsCleared": "移除了所有标签",
-				"linkRevoked_other": "停用了 {{count}} 个共享链接"
+				"linkRevoked_other": "停用了 {{count}} 个共享链接",
+				"selfApproved": "批准了自己的工作，因为此处没有其他人有权批准"
 			},
 			"empty": "尚无任何动态",
 			"field": "{{field}}：{{from}} → {{to}}",
@@ -31614,7 +31669,8 @@
 				"fmea": "FMEA",
 				"supplier_car": "供应商纠正措施要求",
 				"supplier_return": "供应商退货",
-				"tool": "工具"
+				"tool": "工具",
+				"supplier_credit": "供应商贷项通知单"
 			},
 			"suffix": "后缀",
 			"title": "编号",
@@ -31840,7 +31896,8 @@
 			"category": "审批策略",
 			"created": "创建了审批策略",
 			"deleted": "删除了审批策略",
-			"updated": "更改了审批策略"
+			"updated": "更改了审批策略",
+			"selfApproved": "批准了自己的记录，因为没有其他人有权批准"
 		},
 		"delete": {
 			"cancel": "取消",
@@ -33087,7 +33144,8 @@
 			"run_other": "导入 {{count}} 行",
 			"summary": "新建：{{create}} · 更改：{{update}} · 未变：{{skip}}",
 			"title": "从 CSV 导入物料",
-			"tooLarge": "文件超过 2 MB。请拆分后逐个导入。"
+			"tooLarge": "文件超过 2 MB。请拆分后逐个导入。",
+			"checked_other": "已检查 {{count}} 行"
 		},
 		"item": {
 			"back": "返回物料",
@@ -33868,7 +33926,7 @@
 				"not_email": "不是电子邮件地址",
 				"not_found": "未找到“{{value}}”",
 				"not_in_count": "{{name}} 不在此次盘点范围内",
-				"not_kept_in_stock": "{{item}} 不做库存管理",
+				"not_kept_in_stock": "{{item}} 不做库存管理。请先更改该物料的追踪方式",
 				"not_member": "此工作区中没有人使用电子邮件 {{value}}。请先邀请对方。",
 				"not_number": "请输入数字，用小数点表示小数，例如 1250.5",
 				"not_tracked": "{{item}} 不按批次或序列号追踪",
@@ -33939,7 +33997,7 @@
 			"template": "下载模板",
 			"orders": {
 				"button": "导入未完成订单",
-				"summary": "将添加 {{create}} 个订单，{{skip}} 个之前已导入。",
+				"summary": "将添加的订单：{{create}}。之前已导入：{{skip}}。",
 				"becomes_other": "{{source}} 变为 {{number}}（{{count}} 行）",
 				"importedAs": "{{source}} 之前已导入为 {{number}}，将跳过",
 				"more_other": "还有 {{count}} 项",
@@ -34142,11 +34200,12 @@
 			"madeOn": "备份时间",
 			"missingFiles_other": "备份中缺少 {{count}} 个文件。",
 			"noFiles": "未包含",
-			"people_other": "备份中有 {{count}} 人，其中 {{joined}} 人将加入新工作区。请之后再邀请其他人。",
+			"people_other": "备份中有 {{count}} 人，其中 {{joined}} 人将加入新工作区。",
 			"records": "记录",
 			"setUpAgain": "集成、Webhook、API 密钥和公开分享链接不会恢复。",
 			"skipped_other": "有 {{count}} 条记录因所依赖的内容不在备份中而被略过。",
-			"workspace": "工作区"
+			"workspace": "工作区",
+			"inviteOthers": "请之后再邀请其他人。"
 		},
 		"restore": {
 			"checkFailed": "无法恢复此文件",
@@ -34157,7 +34216,7 @@
 			"confirmTitle": "恢复到新工作区？",
 			"description": "恢复始终会创建一个由你拥有的新工作区，绝不会更改当前工作区。",
 			"done": "恢复已完成",
-			"doneHint": "请重新邀请成员，并在新工作区中设置集成、Webhook 和 API 密钥。自动化规则恢复后处于关闭状态。",
+			"doneHint": "请在新工作区中设置集成、Webhook 和 API 密钥。自动化规则恢复后处于关闭状态。",
 			"intro": "选择一个备份文件。系统会先进行检查，在你确认之前不会写入任何内容。",
 			"nameHint": "之后可以重命名。",
 			"nameLabel": "新工作区的名称",
@@ -34177,7 +34236,8 @@
 			"downloadError": "无法下载备份",
 			"restoreError": "无法发送备份",
 			"started": "备份已开始。完成后会显示在下方。",
-			"startError": "无法开始备份"
+			"startError": "无法开始备份",
+			"openError": "无法打开新工作区。请重试。"
 		}
 	},
 	"workspaceRules": {
@@ -37613,7 +37673,10 @@
 				"emptyDescription": "根据采购订单录入供应商发票，与实际到货匹配，然后批准。",
 				"noMatchTitle": "没有匹配的账单",
 				"noMatchDescription": "请尝试其他筛选条件。",
-				"clear": "清除筛选"
+				"clear": "清除筛选",
+				"export": "导出 CSV",
+				"toPay": "待付款：",
+				"afterCredits": "已扣除贷项 {{credits}}"
 			},
 			"create": {
 				"title": "新建账单",
@@ -37677,7 +37740,10 @@
 				"overReceived": "账单数量为 {{billed}}，但已收货且未开账单的数量仅为 {{received}}。",
 				"priceAbove": "账单价格为 {{billPrice}}，收货价格为 {{receiptPrice}}。",
 				"priceBelow": "账单价格为 {{billPrice}}，低于收货价格 {{receiptPrice}}。",
-				"other": "此行与其订单不匹配。"
+				"other": "此行与其订单不匹配。",
+				"creditOverReturned": "按退货冲减的数量为 {{credited}}，但已退回且尚未冲减的数量仅为 {{left}}。",
+				"creditOverBilled": "按未收货冲减的数量为 {{credited}}，但已开账单而未收货的数量仅为 {{left}}。",
+				"creditOverBill": "该账单的贷项合计超过了账单金额：剩余 {{left}}，而此贷项为 {{credited}}。"
 			},
 			"actions": {
 				"edit": "编辑详细信息",
@@ -37688,7 +37754,8 @@
 				"markPaid": "标记为已付款",
 				"changePaid": "更改付款日期",
 				"clearPaid": "清除付款日期",
-				"void": "作废账单"
+				"void": "作废账单",
+				"pdf": "下载 PDF"
 			},
 			"approve": {
 				"title": "批准 {{number}}？",
@@ -37698,7 +37765,9 @@
 				"mismatchTitle": "此账单不匹配",
 				"mismatchProblems_other": "账单行存在 {{count}} 个问题。",
 				"reason": "原因",
-				"passwordHint": "此工作区要求以电子签名批准账单。"
+				"passwordHint": "此工作区要求以电子签名批准账单。",
+				"aloneTitle": "由你一人批准",
+				"aloneDescription": "此工作区没有其他人有权批准账单，因此你可以自己批准。历史记录和审计日志会注明由你一人批准。一旦有其他人可以批准账单，就必须由他们批准。"
 			},
 			"paidDialog": {
 				"title": "将 {{number}} 标记为已付款",
@@ -37720,7 +37789,9 @@
 				"voidTitle": "此账单已作废",
 				"voidDescription": "{{name}}：{{reason}}",
 				"ownDescription": "此账单由你录入或更改，因此必须由其他人批准。",
-				"mismatchOwnDescription": "请修正各行后重新匹配，或请其他人仍然批准。你不能批准自己录入或更改过的账单。"
+				"mismatchOwnDescription": "请修正各行后重新匹配，或请其他人仍然批准。你不能批准自己录入或更改过的账单。",
+				"ownAlone": "此内容由你自己录入或更改。此工作区没有其他人有权批准账单，因此你可以批准；历史记录会注明这一点。",
+				"ownSignature": "此内容由你自己录入或更改，而此工作区要求对账单签名，因此必须由另一个人批准。请让管理员授予其他人批准账单的权限，或关闭签名要求。"
 			},
 			"history": {
 				"created": "录入了账单",
@@ -37771,6 +37842,79 @@
 			"webhookFamily": {
 				"label": "供应商账单",
 				"description": "账单已录入、更改、匹配、批准、标记为已付款或作废。仅包含 ID 和状态，绝不包含金额。"
+			},
+			"pdf": {
+				"title": "供应商账单",
+				"billedTo": "收票方",
+				"approvedBy": "批准人",
+				"draftNote": "尚未批准。",
+				"voidNote": "此单据已作废。",
+				"noLines": "没有行。"
+			},
+			"credit": {
+				"new": "新建贷项通知单",
+				"badge": "贷项",
+				"used": "已使用",
+				"filter": "供应商贷项通知单",
+				"enter": "录入贷项通知单",
+				"titleFor": "{{number}} 的贷项通知单",
+				"fromBill": "Margaya 会填入已退回的货物、从未到货的货物，以及超出收货价开账单的部分。请对照供应商的贷项通知单核对各行，然后像账单一样匹配并批准。",
+				"fromReturn": "Margaya 会按开账单时的价格填入已退回的货物，并扣除退货重新入库费。请对照供应商的贷项通知单核对各行，然后像账单一样匹配并批准。",
+				"byHand": "用于没有对应账单或退货的折扣或更正。如需对账单或退货进行贷项处理，请打开它并选择“录入贷项通知单”。",
+				"submit": "创建贷项通知单",
+				"reference": "供应商贷项通知单号",
+				"referenceHint": "与供应商贷项通知单上的号码一致。",
+				"listReference": "贷项通知单 {{reference}}",
+				"date": "贷项日期",
+				"ofBill": "对应账单",
+				"ofReturn": "对应退货",
+				"credits": "贷项通知单",
+				"total": "贷项合计",
+				"less": "贷项通知单 {{number}}",
+				"toPay": "剩余应付",
+				"noLines": "暂无行。请添加供应商要扣减的内容。",
+				"feeLine": "退货重新入库费，{{number}}",
+				"reason": "用于什么？",
+				"reasons": {
+					"returned": "已退回的货物",
+					"notReceived": "从未到货的货物",
+					"price": "价格下调",
+					"fee": "供应商保留的费用"
+				},
+				"priceHint": "请输入每单位减少的金额，而不是新价格。",
+				"feeHint": "费用会从贷项金额中扣除。",
+				"billLine": "账单行",
+				"billLineHint": "将贷项与货物关联，使价格差异计算正确。",
+				"noBillLine": "无",
+				"markUsed": "标记为已使用",
+				"usedOn": "使用日期",
+				"changeUsed": "更改使用日期",
+				"clearUsed": "清除使用日期",
+				"usedTitle": "将 {{number}} 标记为已使用",
+				"usedDescription": "你从付款中扣除此贷项的日期，或供应商退款的日期。Margaya 仅记录日期。",
+				"void": "作废贷项通知单",
+				"keep": "保留贷项通知单",
+				"voidDescription": "已作废的贷项通知单不再从你的应付款中扣减。请说明原因。",
+				"voidBanner": "此贷项通知单已作废",
+				"draftBanner": "匹配贷项通知单，以便与退货和账单内容进行核对。",
+				"mismatchTitle": "此贷项通知单不匹配",
+				"anywayDescription": "该贷项通知单与退货或账单内容不匹配。请说明批准的理由；理由会保留在贷项通知单上。",
+				"approveDescription": "该贷项通知单与退货和账单内容匹配。批准后会从你的应付款中扣减，且无法更改，只能作废。",
+				"matchedToast": "贷项通知单匹配",
+				"mismatchToast": "贷项通知单不匹配。请检查各行。",
+				"approvedToast": "贷项通知单已批准",
+				"voidedToast": "贷项通知单已作废",
+				"history": {
+					"created": "录入了贷项通知单",
+					"updated": "更改了贷项通知单的详细信息",
+					"matched": "匹配了贷项通知单：匹配一致",
+					"matchedMismatch": "匹配了贷项通知单：不匹配",
+					"approved": "批准了贷项通知单",
+					"approvedOverride": "仍然批准了贷项通知单（{{reason}}）",
+					"markedUsed": "将贷项通知单标记为已于 {{date}} 使用",
+					"usedCleared": "清除了使用日期",
+					"voided": "作废了贷项通知单（{{reason}}）"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -39467,7 +39611,9 @@
 				"outsideCancelled": "将“{{operation}}”收回厂内加工",
 				"partsScrapped": "在“{{operation}}”报废了 {{quantity}} 的 {{item}}",
 				"partsScrapReversed": "撤回了 {{quantity}} 的零件报废",
-				"methodSaved": "将其制造方法保存到物料，作为草稿版本 {{version}}"
+				"methodSaved": "将其制造方法保存到物料，作为草稿版本 {{version}}",
+				"earlierWork": "补录了 {{operation}} 的作业：{{person}}，{{from}} 至 {{to}}",
+				"earlierMachineWork": "补录了 {{operation}} 的设备工时，{{from}} 至 {{to}}"
 			},
 			"itemPicker": {
 				"none": "未找到物料",
@@ -39703,6 +39849,31 @@
 				"softHint": "计划可以晚于此日期完成；工单会显示为逾期。",
 				"hardHint": "必须在此日期前完成，例如向客户承诺的交货。",
 				"hardShort": "固定"
+			},
+			"earlier": {
+				"action": "补录以前的作业",
+				"title": "补录 {{name}} 的作业",
+				"description": "用于补录前几天没有人记录的作业。工时和件数按实际作业的日期记录。不会启动或停止任何计时器。",
+				"submit": "保存作业",
+				"done": "已保存 {{name}} 的作业",
+				"who": "作业人员",
+				"machine": "设备：{{name}}",
+				"kind": "作业类型",
+				"labour": "作业",
+				"setup": "准备",
+				"from": "从",
+				"to": "到",
+				"goodUnits": "合格数量",
+				"scrapUnits": "报废数量",
+				"finish": "该工序已随此作业完成",
+				"shortReason": "欠数完成的原因",
+				"wrongOrder": "结束时间必须晚于开始时间。",
+				"notOver": "此处仅用于已结束的作业。当前的作业请在“车间”中记录。",
+				"tooLong": "每次最多 24 小时。请按班次分别录入。",
+				"tooOld": "最多可补录 {{days}} 天前的作业。",
+				"timerRunning": "现在有人正在进行此工序。请保存作业但不标记完成，或让对方在“车间”中完成。",
+				"overlaps": "此人在该时段已有工时记录。请选择其他时间，或更正已有的记录。",
+				"machineOverlaps": "此设备在该时段已有工时记录。请选择其他时间，或更正已有的记录。"
 			}
 		},
 		"output": {
@@ -40142,7 +40313,8 @@
 			"cancelRunning": "开始以来的工时不会计入任何工单。之后可以逐个加工其中的工序。",
 			"started": "合批 {{number}} 已开始",
 			"startBatch": "开始合批",
-			"finishBatch": "报工并完成合批"
+			"finishBatch": "报工并完成合批",
+			"groupOption_other": "{{name}}（{{count}} 个工单）"
 		},
 		"requests": {
 			"filterStatus": "状态",
@@ -45366,7 +45538,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "点击<b>提出工单</b>报告此工作中心的问题。",
-				"sections": "它的工单、计划、机器状态和文件都在这些部分中。"
+				"sections": "一台机器或一个工位：其状态、工单、计划和文件。"
 			},
 			"productionOrders": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
@@ -45972,7 +46144,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "你的姓名和头像会显示在你的所有操作旁。这里的邮箱是你用来登录的邮箱。",
-				"accountPreferences": "这些选择会随你的账户同步到所有设备。先试试<b>主题</b>和现场布局。",
+				"accountPreferences": "这些选择会随你的账户同步到所有设备。先试试<b>主题</b>和<b>现场布局</b>。",
 				"accountNotifications": "选择接收哪些通知以及在哪里接收。免打扰时段会暂缓发送消息，直到你开始新的一天。",
 				"accountSecurity": "添加通行密钥或第二重验证来保护账户，并退出不再使用的设备。",
 				"accountDeveloper": "密钥会以你的身份操作，因此只授予所需的权限，并设置到期日期。",
@@ -46027,7 +46199,8 @@
 		"bulb": {
 			"label": "此界面的提示",
 			"show": "显示此界面的提示",
-			"hide": "隐藏提示"
+			"hide": "隐藏提示",
+			"nothing": "此界面目前没有需要说明的内容。"
 		},
 		"names": {
 			"control": "此控件",
