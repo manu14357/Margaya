@@ -179,6 +179,8 @@ With AQL plans, the sample can switch between normal, tightened and reduced insp
 
 The lot page shows a grid: samples down, characteristics across. Type a reading and press Enter to go down, Shift+Enter to go up and Ctrl+Enter to save. Choose a gauge above a column, and it goes with the readings you save in that column. Gauges pass the same calibration check as inspection answers.
 
+<Screenshot src="roles/quality-lot-grid" alt="An inspection lot of a roller tube delivery: the readings grid with a row per sample and a column per characteristic, one diameter over its limit, and the warning that the lot should be rejected" caption="Readings, sample by sample. Values outside the limits stand out" />
+
 A reading outside its limits is marked as failed. A banner says how many readings are in and what they suggest.
 
 When most pieces simply pass a visual check, select **Pass N empty cells**: every pass/fail cell without a result gets **Pass**, also on samples further down. Change the few that fail, then select **Save readings**; nothing is saved before that.
@@ -263,6 +265,8 @@ On that day the document shows **Review due** in the list and **Periodic review 
 
 Under **Readers**, choose who must read the document. They get a notification when a revision takes effect, see **Please read this document** on its page, and confirm with **I have read it**. Each new revision asks them again. Set **Reading** to **For me to read** in the list to find what is waiting for you. Someone who read the revision in force and is not asked any more, or whose account is gone, stays listed with the day they read it.
 
+<Screenshot src="guides/document-readers" alt="A controlled procedure with revision 1 in force and revision 2 approved to take effect a week later, its readers with three of five who read it, and the work instruction it is used for" caption="Who has read the document" />
+
 ### Where a document is used
 
 Under **Used for**, link the document to an item, an operation or a work instruction. A link to an operation moves to the new version of the make method when that one becomes active.
@@ -304,6 +308,8 @@ This needs the [Purchasing](/core/manufacturing/purchasing) app and the right to
 On an NCR, choose its **Supplier**. Then select **Ask for corrective action** to open a supplier corrective action request (SCAR), numbered from the `SCAR-` sequence. Write what went wrong, choose the sections they must answer, set **Answer by**, then select **Send link**. If you change the request after you sent it, the supplier is asked to read the new text before their answer is accepted.
 
 The link opens a page without sign-in. It shows your request, its number, the NCR's number and the answer form, and nothing else of your workspace. Links expire and you can turn each one off. A link still opens the request, to read only, after the supplier has answered. To turn it off then, select **Supplier links** in the **More** menu. If you send the request another way, for example as the PDF, select **Mark as sent** in the **More** menu.
+
+<Screenshot src="guides/scar-answer" alt="A corrective action request marked Answered, with what was asked, the supplier's containment, root cause and corrective action, and the Accept answer and Send back buttons" caption="The answer of a supplier, waiting for you" />
 
 When the supplier answers, the person who sent the request gets a notification. **Accept answer** keeps it. **Send back** needs a note, which the supplier reads on the same page before they answer again. An answer can't be changed once it is sent, unless you send it back. Select **Close request** when you are done, or **Withdraw request** to stop waiting for an answer.
 

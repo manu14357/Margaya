@@ -31,6 +31,8 @@ Rules are short expressions with numbers, the question keys, `+ - * /`, comparis
 
 The **Test** panel on the same tab shows what given answers produce: the materials, the steps, the price change and any problem. **Stop configuring** removes the questions and rules; orders and quote lines configured before keep what they got.
 
+<Screenshot src="guides/configure-test" alt="The Configure tab of a machine guard panel: material, step and price rules above, and the Test panel with answers for width, height, finish and mesh window beside the materials and steps they give" caption="The Test panel shows what the answers give" />
+
 ### Configured work orders and quote lines
 
 - On a draft work order whose item is configurable, the **Configuration** section has **Configure**. The answers replace the order's materials and steps with the configured ones. **Clear configuration** gives the draft the item's active method again.
@@ -39,6 +41,8 @@ The **Test** panel on the same tab shows what given answers produce: the materia
 - **Purchase requests** ask for the plain item and name the answers in their description, so Margaya warns first. A configured line can't ship from a supplier.
 - **Planning** plans the parts the answers take, not those of the plain method. It doesn't turn its planned order for a configured item into a work order: make that one from the sales order, so it gets the answers.
 - A work order made from an order line without answers gets every part and step. Margaya warns first, and you can still configure the draft.
+
+<Screenshot src="guides/configure-quote" alt="A draft quote with two machine guard panel lines priced from their answers, and under Configured lines the answers of each with a Change answers button" caption="A configured line on a quote" />
 
 The result is frozen on the order or line. The same answers for the same rules, method and kits reuse the same configuration.
 

@@ -16,6 +16,8 @@ Some operations, such as plating or heat treatment, are done by a supplier. Add 
 - the price is the supplier's price per piece; when the total is below the minimum charge, the difference is added as a setup price;
 - the due date is today plus the supplier's lead time, unless you give one.
 
+<Screenshot src="guides/outside-processing-card" alt="A zinc plating operation on a tablet, with the card saying a supplier does this operation and a Send to supplier button below the Good, Scrap, Rework and Finish buttons" caption="Outside work on an operation" />
+
 While the supplier has the work, the operation leaves the floor queue. The order's page lists its outside work and the purchase order's number.
 
 **Get it back.** Release the purchase order as usual, then receive it. Each receipt reports the pieces that came back as good pieces of the operation. When all of them are back, the operation finishes and the next one can start. If the floor can't take the pieces yet, for example because an earlier operation isn't done, the receipt is still booked and the operation's page says how many came back. The next receipt reports them too, or someone reports them by hand. A receipt never finishes an operation short: when pieces are missing, a person decides. Each receipt also adds the pieces to the order's [costs](/core/manufacturing/production#costs) as **Outside work**, at the purchase line's price: the price per piece plus the setup price spread over the pieces ordered. Taking a receipt back, or correcting it down, takes that cost back.
@@ -63,6 +65,8 @@ When pieces fail an operation or an inspection, **Send back for rework** in the 
 ## The order's flow
 
 The **Flow** tab on an order's page draws its operations as a chart from left to right. Operations in the same column can run side by side; each column waits for the one before it. Rework operations have a dashed border. An operation that went to a supplier shows the supplier and whether the work is out or back. Select an operation to open it.
+
+<Screenshot src="guides/outside-processing-flow" alt="The Flow tab of a work order: the first operation done, the zinc plating operation marked Out at the plating supplier, and the final check waiting" caption="The flow of an order" />
 
 ## Time analysis
 

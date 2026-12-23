@@ -43,6 +43,8 @@ Select rows with their checkboxes (or the checkbox above the list for every show
 
 If your file has other column names, see [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names).
 
+<Screenshot src="setup/item-import-check" alt="The Import items from CSV dialog with five pasted rows and the check result: Checked 5 rows, New: 4, and Row 5, unit: SHEETS was not found" caption="The check names each line with a problem before anything is saved" />
+
 An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
 When the file names a unit or a category that doesn't exist yet, the check lists it under **Not in this workspace yet**. Tick **Create them while importing** to make them as part of the import; the check runs again. A new unit gets the code from the file and counts whole pieces; change its name or decimals in the unit settings later. Making units needs **Manage workspace settings**, and making categories needs **Manage Items settings**. Without the right, those rows stay listed as problems.
@@ -54,8 +56,6 @@ Select items and choose **Print labels** to print QR codes on label sheets. Each
 ## An item's page
 
 Open an item to see its page. The tabs are:
-
-<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
 - **Overview**: the item at a glance: its [3D model](/core/manufacturing/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/manufacturing/purchasing#items-and-prices) is on, its **Quality** when [Quality](/core/manufacturing/quality) is on (the control plan, the inspection plans and the open nonconformances, each for people who can read them), then custom fields, what replaces it, tags and comments.
 - **3D**: the item's 3D model, large, for items that have one. See [The 3D tab](#the-3d-tab).
@@ -69,6 +69,8 @@ Open an item to see its page. The tabs are:
 - **Configure**: the questions and rules of a made item customers can configure, for people who can read the configurator. See [Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items).
 - **Engineering**: the item's material, engineering BOM, compliance and formula. See [Configurator and engineering](/core/manufacturing/configurator-and-engineering).
 - **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
+
+<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
 The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask its suppliers**. Each shows only with its app on and the right to create one.
 
