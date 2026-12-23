@@ -67,7 +67,7 @@ export default [
     async (form, page) => {
       await form.getByRole("combobox").first().click();
       await page
-        .getByRole("option", { name: /Coolant pump/ })
+        .getByRole("option", { name: /^CP-200/ })
         .first()
         .click();
       await form.getByLabel(/^Quantity/).fill("20");
