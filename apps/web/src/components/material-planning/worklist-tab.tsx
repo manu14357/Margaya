@@ -28,6 +28,7 @@ import {
   RefusalLine,
   RunPlanningAction,
   refusalsOf,
+  useMadeOrders,
 } from "./planning-ui";
 import {
   ACTION_KINDS,
@@ -95,13 +96,17 @@ export function WorklistTab({
     .map((row) => row.id);
   const clear = () => setSelected(new Set());
 
+  const madeOrders = useMadeOrders(workspaceId);
   const runApply = (ids: string[]) =>
     apply.mutate(ids, {
       onSuccess: (results) => {
         const { applied, refused, firstMessage } = applySummary(results);
         setRefusals(refusalsOf(results));
         if (applied > 0)
-          toast.success(t("planning:worklist.applied", { count: applied }));
+          toast.success(
+            t("planning:worklist.applied", { count: applied }),
+            madeOrders(results),
+          );
         if (refused > 0) {
           toast.error(
             firstMessage
