@@ -175,6 +175,17 @@ Select **Open lot** to check a batch by hand. Opening the same receipt line or o
 
 With AQL plans, the sample can switch between normal, tightened and reduced inspection, based on the recent lots of the same plan and supplier. Reduced inspection is used only when **Allow reduced inspection** is on in the settings. Margaya keeps the sample on the lot when it opens.
 
+### The status of a lot
+
+| Status | What it means |
+| --- | --- |
+| **Waiting** | The lot is open and has no readings yet |
+| **In progress** | The first readings are saved |
+| **In review** | It is decided, and a second person has to approve the decision. Only for plans that ask for review |
+| **Accepted** | The goods are good, or the accepted part of them |
+| **Rejected** | The goods are not good enough |
+| **Cancelled** | The lot was opened by mistake; its reason is kept |
+
 ### Record readings
 
 The lot page shows a grid: samples down, characteristics across. Type a reading and press Enter to go down, Shift+Enter to go up and Ctrl+Enter to save. Choose a gauge above a column, and it goes with the readings you save in that column. Gauges pass the same calibration check as inspection answers.
@@ -249,6 +260,14 @@ On that day the new revision replaces the one in force. To change a document lat
 
 **Retire** takes a document out of force with nothing to replace it. A document that was never in force can be deleted; others are kept.
 
+### The status of a document
+
+| Status | What it means |
+| --- | --- |
+| **Not in force yet** | No revision has taken effect. The first one is a draft, in review, or approved for a later day |
+| **In force** | A revision is valid now. A newer draft can wait beside it |
+| **Retired** | The document is no longer valid and nothing replaced it |
+
 ### Copy a document
 
 To start a similar document, select **Copy document** in the **More** menu (needs **Create documents**). Give the copy a title; it starts as *{title} (copy)*. The copy is a new draft with its own number, the same kind and periodic review, and you as owner. Its revisions, readers and links stay with the original, and its history says what it was copied from.
@@ -287,6 +306,13 @@ What you do about a risk are ordinary tasks, linked under **Tasks** on its page.
 
 The pages of items, suppliers and work centers show a **Risks** card with the open risks about them, highest score first, and a risk whose review is overdue says so. An item's card also lists its FMEAs with their highest RPN. **Add risk** on the card starts a risk that is already about that record. The card shows to people who may see risks, while Quality is on.
 
+| Status of a risk | What it means |
+| --- | --- |
+| **Open** | Nobody works on it yet |
+| **Being reduced** | You are doing something about it |
+| **Accepted** | You know about it and live with it |
+| **Closed** | It is gone, or no longer matters |
+
 ### FMEA
 
 An FMEA lists how an item or an operation can fail. Select **New FMEA**, choose **Process FMEA** or **Design FMEA**, and add a row for each failure mode: how it can fail, the effect, the cause, the checks you have now, and three scores from 1 (best) to 10 (worst):
@@ -314,6 +340,15 @@ The link opens a page without sign-in. It shows your request, its number, the NC
 When the supplier answers, the person who sent the request gets a notification. **Accept answer** keeps it. **Send back** needs a note, which the supplier reads on the same page before they answer again. An answer can't be changed once it is sent, unless you send it back. Select **Close request** when you are done, or **Withdraw request** to stop waiting for an answer.
 
 The **Suppliers** tab lists the requests; filter it by status and supplier. Requests on NCRs in projects you can't see are left out.
+
+| Status of a request | What it means |
+| --- | --- |
+| **Draft** | You are still writing it; the supplier has not seen it |
+| **With the supplier** | It is sent, and you wait for the answer |
+| **Answered** | The supplier answered. Now it is your turn |
+| **Sent back** | You asked for a better answer |
+| **Accepted** | You accepted the answer |
+| **Closed** | The request is finished |
 
 ### Supplier scorecard
 
