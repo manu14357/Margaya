@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDueDateStatus, isTaskCompleted } from "./due-date-status";
 
 const YESTERDAY = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -8,6 +8,17 @@ const NEXT_MONTH = new Date(
 ).toISOString();
 
 describe("getDueDateStatus", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("goes by the day, not the hour", () => {
+    vi.useFakeTimers();
+    const due = new Date(2026, 11, 23, 14, 0).toISOString();
+    vi.setSystemTime(new Date(2026, 11, 23, 23, 50));
+    expect(getDueDateStatus(due)).toBe("due-soon");
+    vi.setSystemTime(new Date(2026, 11, 24, 0, 10));
+    expect(getDueDateStatus(due)).toBe("overdue");
+  });
+
   it("flags overdue and due-soon dates for open tasks", () => {
     expect(getDueDateStatus(YESTERDAY)).toBe("overdue");
     expect(getDueDateStatus(TOMORROW)).toBe("due-soon");

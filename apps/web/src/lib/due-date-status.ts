@@ -1,3 +1,5 @@
+import { differenceInCalendarDays } from "date-fns";
+
 export type DueDateStatus =
   | "overdue"
   | "due-soon"
@@ -29,11 +31,9 @@ export function getDueDateStatus(
   // A finished task cannot be late, so it keeps the neutral badge.
   if (isCompleted) return "far-future";
 
-  const now = new Date();
-  const due = new Date(dueDate);
-  const diffInDays = Math.ceil(
-    (due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-  );
+  // Whole days as this person sees them: a date shown as yesterday is
+  // overdue from midnight on, not from the hour it was stored with.
+  const diffInDays = differenceInCalendarDays(new Date(dueDate), new Date());
 
   if (diffInDays < 0) return "overdue";
   if (diffInDays <= 3) return "due-soon";
