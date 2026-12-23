@@ -18,25 +18,47 @@ import * as shipping from "./shipping.mjs";
 import * as stock from "./stock.mjs";
 import * as website from "./website.mjs";
 
-/** In this order: later areas use what earlier ones made. */
+/**
+ * `needs` names the areas an area builds on. What does not depend on each
+ * other is made side by side.
+ */
 export const AREAS = [
-  { key: "company", ...company },
-  { key: "website", ...website },
-  { key: "projects", ...projects },
-  { key: "documents", ...documents },
-  { key: "items", ...items },
-  { key: "partners", ...partners },
-  { key: "stock", ...stock },
-  { key: "purchasing", ...purchasing },
-  { key: "maintenance", ...maintenance },
-  { key: "people", ...people },
-  { key: "costing", ...costing },
-  { key: "sales", ...sales },
-  { key: "production", ...production },
-  { key: "quality", ...quality },
-  { key: "shipping", ...shipping },
-  { key: "service", ...service },
-  { key: "engineering", ...engineering },
-  { key: "planning", ...planning },
-  { key: "finish", ...finish },
+  { key: "company", needs: [], ...company },
+  { key: "website", needs: ["company"], ...website },
+  { key: "projects", needs: ["company"], ...projects },
+  { key: "documents", needs: ["website", "projects"], ...documents },
+  { key: "items", needs: ["company"], ...items },
+  { key: "partners", needs: ["items"], ...partners },
+  { key: "stock", needs: ["partners"], ...stock },
+  { key: "purchasing", needs: ["stock"], ...purchasing },
+  { key: "maintenance", needs: ["stock"], ...maintenance },
+  { key: "people", needs: ["partners"], ...people },
+  { key: "costing", needs: ["website", "projects", "partners"], ...costing },
+  { key: "sales", needs: ["partners"], ...sales },
+  {
+    key: "production",
+    needs: ["projects", "sales", "purchasing", "maintenance", "people"],
+    ...production,
+  },
+  { key: "quality", needs: ["production"], ...quality },
+  { key: "shipping", needs: ["production"], ...shipping },
+  { key: "service", needs: ["shipping"], ...service },
+  {
+    key: "engineering",
+    needs: ["website", "projects", "purchasing"],
+    ...engineering,
+  },
+  { key: "planning", needs: ["production", "shipping"], ...planning },
+  {
+    key: "finish",
+    needs: [
+      "documents",
+      "costing",
+      "quality",
+      "service",
+      "engineering",
+      "planning",
+    ],
+    ...finish,
+  },
 ];

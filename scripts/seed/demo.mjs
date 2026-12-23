@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { AREAS } from "./areas/index.mjs";
 import { PASSWORD, PEOPLE, WORKSPACE } from "./company.mjs";
 import { checkCoverage, printCoverage } from "./coverage.mjs";
-import { requests } from "./lib/client.mjs";
+import { requests, slowest } from "./lib/client.mjs";
 import { SeedContext } from "./lib/context.mjs";
 import {
   createWorkspace,
@@ -107,6 +107,34 @@ async function readTarget(args) {
   };
 }
 
+/** Runs the areas, each as soon as the ones it builds on are ready. */
+async function runAreas(ctx, areas) {
+  const running = new Map();
+  for (const area of areas) {
+    const before = area.needs.map((key) => running.get(key)).filter(Boolean);
+    running.set(
+      area.key,
+      Promise.all(before).then(() => runArea(ctx, area)),
+    );
+  }
+  await Promise.all(running.values());
+}
+
+async function runArea(shared, area) {
+  // Its own counters; people, memory and failures are shared.
+  const ctx = Object.assign(Object.create(shared), { area: area.key, made: 0 });
+  const at = Date.now();
+  try {
+    await area.run(ctx);
+  } catch (error) {
+    ctx.fail("the whole area", error);
+  }
+  const failed = shared.failures.filter((f) => f.area === area.key).length;
+  log(
+    `${area.title.padEnd(30)}${ctx.made ? `${String(ctx.made).padStart(5)} writes` : "already there"}${failed ? `, ${failed} failed` : ""}  (${((Date.now() - at) / 1000).toFixed(1)} s)`,
+  );
+}
+
 async function main() {
   const args = options();
   if (args.help) return log(HELP);
@@ -187,27 +215,11 @@ async function main() {
       });
     }
     log();
-    for (const area of AREAS) {
-      if (only && !only.includes(area.key)) continue;
-      ctx.area = area.key;
-      const before = {
-        made: ctx.made,
-        failed: ctx.failures.length,
-        at: Date.now(),
-      };
-      process.stdout.write(`${area.title.padEnd(28)}`);
-      try {
-        await area.run(ctx);
-      } catch (error) {
-        ctx.fail("the whole area", error);
-      }
-      const made = ctx.made - before.made;
-      const failed = ctx.failures.length - before.failed;
-      log(
-        `${made ? `${String(made).padStart(5)} writes` : "already there"}${failed ? `, ${failed} failed` : ""}  (${((Date.now() - before.at) / 1000).toFixed(1)} s)`,
-      );
-      flush();
-    }
+    await runAreas(
+      ctx,
+      AREAS.filter((area) => !only || only.includes(area.key)),
+    );
+    flush();
   }
 
   const rows = only && !args.check ? [] : await checkCoverage(ctx);
@@ -223,6 +235,13 @@ async function main() {
     }
     if (rest) log(`  … and ${rest} more that build on these.`);
     log("Run the same command again to try only these once more.");
+  }
+  if (process.env.SEED_DEBUG) {
+    for (const { route, ms, times } of slowest()) {
+      log(
+        `${String(ms).padStart(8)} ms ${String(times).padStart(5)} x ${route}`,
+      );
+    }
   }
   log(
     `\nDone in ${Math.round((Date.now() - started) / 1000)} s (${requests.total} requests).`,

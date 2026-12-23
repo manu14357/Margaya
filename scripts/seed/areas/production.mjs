@@ -111,6 +111,18 @@ export async function run(ctx) {
 
   const floor = floorTools(ctx);
 
+  // A person has one running timer, wherever it runs. One left over in an
+  // earlier demo would refuse yesterday's reports: starting any other ends it.
+  await ctx.scene("floor.clear", async (s) => {
+    for (const who of ["amara", "maya"]) {
+      const timer = await s.post(who, "/time-entry", {
+        taskId: ctx.need("task.npd.line").id,
+        startTime: new Date().toISOString(),
+      });
+      await s.del(who, `/time-entry/${timer.id}`);
+    }
+  });
+
   await ctx.scene("floor.shafts", async (s) => {
     const { id } = ctx.need("wo.shafts");
     await floor.issue(s, id);
@@ -198,7 +210,7 @@ export async function run(ctx) {
     );
   });
   // The fault that stopped the housings is a repair now.
-  await breakdown(ctx);
+  if (ctx.find("floor.housings")) await breakdown(ctx);
   await ctx.scene("floor.running", async (s) => {
     const { id } = ctx.need("wo.running");
     await floor.issue(s, id);

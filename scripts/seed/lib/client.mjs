@@ -30,6 +30,33 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const requests = { total: 0, writes: 0 };
 
+/** Kind to the server: never more than this many requests at once. */
+const AT_ONCE = 5;
+let open = 0;
+const waiting = [];
+
+async function inTurn(send) {
+  if (open >= AT_ONCE) await new Promise((resolve) => waiting.push(resolve));
+  else open += 1;
+  try {
+    return await send();
+  } finally {
+    // The place goes straight to the next one in line.
+    if (waiting.length) waiting.shift()();
+    else open -= 1;
+  }
+}
+
+/** Where the time goes, by kind of request; printed with SEED_DEBUG. */
+const spent = new Map();
+
+export function slowest(count = 25) {
+  return [...spent]
+    .sort((a, b) => b[1].ms - a[1].ms)
+    .slice(0, count)
+    .map(([route, { ms, times }]) => ({ route, ms, times }));
+}
+
 export class Session {
   /** `target` is { apiURL, clientURL }. */
   constructor(target, person) {
@@ -71,9 +98,12 @@ export class Session {
     };
     for (let attempt = 1; ; attempt += 1) {
       let response;
-      const sent = Date.now();
+      let sent = 0;
       try {
-        response = await fetch(url, init);
+        response = await inTurn(() => {
+          sent = Date.now();
+          return fetch(url, init);
+        });
       } catch (error) {
         // A server that restarts is back within half a minute.
         if (attempt >= 8) {
@@ -91,10 +121,11 @@ export class Session {
         continue;
       }
       requests.total += 1;
-      if (process.env.SEED_DEBUG && Date.now() - sent > 300) {
-        console.error(`  ~ ${Date.now() - sent} ms ${method} ${path}`);
-      }
-      if (method !== "GET") requests.writes += 1;
+      const route = `${method} ${path.replace(/\/[A-Za-z0-9_-]{20,}/g, "/:id")}`;
+      const entry = spent.get(route) ?? { ms: 0, times: 0 };
+      entry.ms += Date.now() - sent;
+      entry.times += 1;
+      spent.set(route, entry);
       for (const line of response.headers.getSetCookie()) {
         const [pair] = line.split(";");
         const cut = pair.indexOf("=");

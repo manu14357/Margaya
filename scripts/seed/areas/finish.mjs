@@ -236,7 +236,9 @@ export async function run(ctx) {
   });
 
   // Recalls need the finished pumps, so they come last.
+  // It holds the pumps with these seals, so they have to be shipped first.
   await ctx.scene("recall", async (s) => {
+    ctx.need("ship.done.HF-55018");
     const { lots } = await s.get("elena", `/lots/${ctx.id}/lots`, {
       q: "SW-0918",
     });
