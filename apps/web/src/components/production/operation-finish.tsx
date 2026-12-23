@@ -58,6 +58,8 @@ export function useFinish(
   actions: OperationActions,
   posting: FloorPosting,
   onDone: () => void,
+  /** The operations that can go on now, to open the next one from here. */
+  onNext: (next: FinishedOperation["next"]) => void,
 ) {
   const { t } = useTranslation();
   const told = (finished: FinishedOperation | null) => {
@@ -85,6 +87,7 @@ export function useFinish(
       (extra) => actions.finish({ ...input, ...extra }),
       (finished) => {
         onDone();
+        onNext(finished?.next.filter(({ status }) => status === "ready") ?? []);
         return told(finished);
       },
     );

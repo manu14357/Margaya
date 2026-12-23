@@ -212,6 +212,7 @@ function Controls() {
 function Loaded({ operation: shown }: { operation: FloorOperation }) {
   return (
     <OperationControls
+      workspaceId="w1"
       operation={shown}
       actions={useOperationActions("w1", shown)}
       posting={useFloorPosting("EA")}
@@ -336,13 +337,20 @@ describe("the controls of an operation", () => {
   it("finishes with one tap when nothing is missing", async () => {
     m.api.finishOperation.mockResolvedValue({
       orderStatus: "in_progress",
-      next: [{ name: "Weld", status: "ready", workCenter: null }],
+      next: [{ id: "op2", name: "Weld", status: "ready", workCenter: null }],
     });
     await open({ shortQuantity: "0", goodQuantity: "10" });
+    m.api.getFloorOperation.mockResolvedValue(operation({ status: "done" }));
     press("production:floor.finish.title");
     expect(
       await screen.findByText(
         'production:floor.finish.doneNext {"next":"Weld"}',
+      ),
+    ).toBeInTheDocument();
+    // The way on, without going back to the queue first.
+    expect(
+      await screen.findByText(
+        'production:floor.finish.openNext {"name":"Weld"}',
       ),
     ).toBeInTheDocument();
   });

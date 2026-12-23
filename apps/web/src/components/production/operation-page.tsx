@@ -291,6 +291,7 @@ export function OperationScreen({
         />
       </header>
       <OperationControls
+        workspaceId={workspaceId}
         operation={operation}
         actions={actions}
         posting={posting}
