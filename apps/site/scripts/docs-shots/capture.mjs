@@ -15,7 +15,9 @@
  *   {
  *     name: "board/board-view",          // output name; folders allowed
  *     url: (seed) => `/dashboard/workspace/${seed.workspace.id}/...`,
- *     account: "press",                  // or "owner" (instance admin)
+ *     account: "press",                  // or "owner" (instance admin), or a
+ *                                        // person of the demo company, such as
+ *                                        // "demo:elena" (run pnpm db:seed first)
  *     ready: "Visible text",             // waited for before anything else
  *     before: async (page, seed) => {},  // runs before loading, e.g. page.route()
  *     prepare: async (page, seed) => {}, // open menus or dialogs, type, hover
@@ -82,6 +84,25 @@ const ACCOUNTS = {
   owner: { email: "owner@margaya.test", password: "Margaya-Owner-2026!" },
 };
 
+/**
+ * The demo company of `pnpm db:seed` (scripts/seed): its people sign in with
+ * their first name, and its workspace takes the place of Studio North in the
+ * seed a shot gets. Nothing is seeded here, so run that command first.
+ */
+async function demoPerson(account) {
+  const { PASSWORD, PEOPLE } = await import(
+    pathToFileURL(path.join(REPO, "scripts/seed/company.mjs")).href
+  );
+  const person = PEOPLE[account.slice("demo:".length)];
+  if (!person) fail(`Nobody in the demo company is called "${account}".`);
+  return { email: person.email, password: PASSWORD };
+}
+let demoWorkspace;
+const seedOf = (shot, seed) =>
+  shot.account?.startsWith("demo:")
+    ? { ...seed, workspace: demoWorkspace }
+    : seed;
+
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 2;
 const MAX_BYTES = 250 * 1024;
@@ -129,8 +150,11 @@ async function signInState(browser, account, seed) {
   const credentials =
     account === "press"
       ? { email: seed.user.email, password: seed.user.password }
-      : ACCOUNTS[account];
-  if (!credentials) fail(`Unknown account "${account}" (press or owner).`);
+      : account.startsWith("demo:")
+        ? await demoPerson(account)
+        : ACCOUNTS[account];
+  if (!credentials)
+    fail(`Unknown account "${account}" (press, owner or demo:<name>).`);
   const context = await browser.newContext();
   const signIn = () =>
     context.request.post(`${API_URL}/api/auth/sign-in/email`, {
@@ -142,6 +166,9 @@ async function signInState(browser, account, seed) {
   for (let tries = 0; response.status() === 429 && tries < 8; tries += 1) {
     await new Promise((resolve) => setTimeout(resolve, 10_000));
     response = await signIn();
+  }
+  if (!response.ok() && account.startsWith("demo:")) {
+    fail("The demo company isn't there yet. Run pnpm db:seed first.");
   }
   if (!response.ok()) {
     fail(`Sign-in as ${credentials.email} failed: ${response.status()}`);
@@ -165,6 +192,18 @@ async function signInState(browser, account, seed) {
       );
     }
     console.log(`  ${credentials.email}: theme ${current ?? "unset"} -> light`);
+  }
+  if (account.startsWith("demo:") && !demoWorkspace) {
+    const mine = await context.request.get(
+      `${API_URL}/api/auth/organization/list`,
+    );
+    const { WORKSPACE } = await import(
+      pathToFileURL(path.join(REPO, "scripts/seed/company.mjs")).href
+    );
+    demoWorkspace = (await mine.json()).find(
+      (entry) => entry.name === WORKSPACE.name,
+    );
+    if (!demoWorkspace) fail(`${credentials.email} has no demo workspace.`);
   }
   const state = await context.storageState();
   await context.close();
@@ -373,7 +412,12 @@ try {
   for (const shot of shots) {
     try {
       mkdirSync(path.dirname(path.join(OUT, shot.name)), { recursive: true });
-      const { png, size } = await captureShot(browser, states, seed, shot);
+      const { png, size } = await captureShot(
+        browser,
+        states,
+        seedOf(shot, seed),
+        shot,
+      );
       const { buffer, format } = await encode(png, size);
       const file = path.join(OUT, `${shot.name}-light.${format}`);
       writeFileSync(file, buffer);

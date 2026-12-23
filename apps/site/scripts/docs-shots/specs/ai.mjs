@@ -1049,6 +1049,111 @@ const askAnswer = {
   },
 };
 
+/* --- Build mode in chat ---------------------------------------------------- */
+
+/** A plan of four changes, as the chat gets it. Nothing is applied. */
+const planBefore = async (page, seed) => {
+  await aiOn(page);
+  const stories = ref(seed, "web", "stories");
+  const newsletter = ref(seed, "web", "newsletter");
+  const change = (id, title, op, params, detail) => ({
+    id,
+    title,
+    ...(detail ? { detail } : {}),
+    risk: "write",
+    op,
+    params,
+  });
+  const plan = {
+    status: "proposal",
+    summary:
+      "I plan three tasks for the customer stories, and move the section itself to review.",
+    actions: [
+      change("a1", "Interview the bakery owner", "create_task", {
+        projectId: stories.projectId,
+        title: "Interview the bakery owner",
+        priority: "high",
+        dueDate: days(4),
+      }),
+      change("a2", "Take photos in the workshop", "create_task", {
+        projectId: stories.projectId,
+        title: "Take photos in the workshop",
+        priority: "medium",
+        dueDate: days(6),
+      }),
+      change("a3", `${stories.key} ${stories.title}`, "set_status", {
+        taskId: stories.id,
+        status: "In Review",
+      }),
+      change("a4", `${newsletter.key} ${newsletter.title}`, "add_comment", {
+        taskId: newsletter.id,
+        content: "Please link the first customer story from the newsletter.",
+      }),
+    ],
+  };
+  await mock(
+    page,
+    "POST",
+    "/ai/chat/plan",
+    [
+      `event: context\ndata: ${JSON.stringify({
+        facts: { projects: 3, tasks: 42, members: 5, cycles: 2 },
+        items: [
+          {
+            kind: "task",
+            title: `${stories.key} ${stories.title}`,
+            url: stories.url,
+          },
+        ],
+        memoryNotes: 1,
+        earlierTurns: 0,
+      })}\n\n`,
+      `event: done\ndata: ${JSON.stringify(plan)}\n\n`,
+    ].join(""),
+  );
+};
+
+const buildMode = {
+  name: "ai/build-mode",
+  url: (seed) => `${web(seed)}/board`,
+  ready: "Annual billing toggle",
+  before: planBefore,
+  async prepare(page) {
+    await page.getByRole("button", { name: "Ask AI" }).first().click();
+    await page.addStyleTag({
+      content: "[role=dialog] { height: 760px !important; }",
+    });
+    const dialog = page.getByRole("dialog").first();
+    await dialog.getByRole("button", { name: "Expand", exact: true }).click();
+    await dialog.getByText("Build", { exact: true }).first().click();
+    const box = dialog.getByRole("textbox").last();
+    await box.fill(
+      "Plan the customer stories: an interview and photos next week, and move the section to review.",
+    );
+    await box.press("Enter");
+    await dialog
+      .getByRole("button", { name: "Confirm", exact: true })
+      .waitFor({ timeout: 30_000 });
+  },
+  clip: { selector: "[role=dialog]", pad: 12 },
+};
+
+const askContext = {
+  name: "ai/ask-add-context",
+  url: (seed) => `${web(seed)}/board`,
+  ready: "Annual billing toggle",
+  before: async (page) => aiOn(page),
+  async prepare(page) {
+    await page.getByRole("button", { name: "Ask AI" }).first().click();
+    const box = page.getByRole("dialog").first().getByRole("textbox").last();
+    await box.click();
+    await box.pressSequentially("@pri", { delay: 60 });
+    await page.waitForTimeout(1_500);
+  },
+  clip: { selector: "[role=dialog]", pad: 12 },
+  keepPointer: true,
+};
+
 /* --- Writing ------------------------------------------------------------ */
 
 const pageUrl = (seed) => `${web(seed)}/pages/${seed.projects.web.page.id}`;
@@ -2611,6 +2716,8 @@ export default [
   governanceRetention,
   instanceAi,
   askAnswer,
+  askContext,
+  buildMode,
   editorMenu,
   editorPreview,
   summaryCard,

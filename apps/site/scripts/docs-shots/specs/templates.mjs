@@ -159,7 +159,30 @@ async function reachFirstProjectStep(page) {
     .waitFor({ state: "visible", timeout: 60_000 });
 }
 
+/** One template per main category of the catalog, with its preview. */
+const CATALOG = [
+  ["service", "Service management", "General service desk"],
+  ["work", "Work management", "Project management"],
+  ["product", "Product management", "Product roadmap"],
+  ["marketing", "Marketing", "Campaign management"],
+  ["people", "Human resources", "Recruitment"],
+  ["finance", "Finance", "Financial close"],
+  ["sales", "Sales", "Sales pipeline"],
+  ["manufacturing", "Manufacturing", "Nonconformance and material review"],
+  ["warehouse", "Warehouse and logistics", "Peak season readiness"],
+].map(([key, category, template]) => ({
+  name: `templates/catalog-${key}`,
+  url: (seed) => `${ws(seed)}/projects`,
+  ready: "Website relaunch",
+  prepare: async (page) => {
+    const dialog = await openCreateProject(page);
+    await selectTemplate(dialog, category, template);
+  },
+  clip: DIALOG,
+}));
+
 const shots = [
+  ...CATALOG,
   // ------------------------------------------------- create project dialog
   {
     name: "templates/gallery",

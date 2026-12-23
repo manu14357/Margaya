@@ -180,6 +180,89 @@ const shots = [
   },
 
   {
+    name: "getting-around/hints",
+    url: (seed) => `${ws(seed)}/project/${web(seed).id}/board`,
+    ready: "Annual billing toggle",
+    prepare: async (page) => {
+      await page
+        .getByRole("button", { name: "Hints for this screen" })
+        .first()
+        .click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "getting-around/create-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Create", exact: true }).click();
+      await page.getByRole("menuitem", { name: "New task" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/help-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Help", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Glossary" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/account-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Account menu" }).last().click();
+      await page.getByRole("menuitem", { name: "Log out" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/find-task",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+k");
+      const box = page.getByRole("dialog").getByRole("combobox").first();
+      await box.fill("#pric");
+      await page
+        .getByRole("dialog")
+        .getByText("Redesign the pricing page")
+        .first()
+        .waitFor();
+    },
+    clip: { selector: "[role=dialog]", pad: 0 },
+  },
+  {
+    name: "getting-around/search-page",
+    url: (seed) => `${ws(seed)}/search`,
+    ready: "Start searching",
+    prepare: async (page) => {
+      await page
+        .locator("main input, [data-slot=shell-main] input")
+        .first()
+        .fill("page");
+      await page
+        .getByText(/results? found$/)
+        .first()
+        .waitFor();
+    },
+  },
+  {
+    name: "getting-around/projects-list",
+    url: (seed) => `${ws(seed)}/projects`,
+    ready: "Website relaunch",
+  },
+  {
+    name: "getting-around/members",
+    url: (seed) => `${ws(seed)}/members`,
+    ready: "Priya Raman",
+  },
+  {
     name: "getting-around/workspace-switcher",
     url: (seed) => ws(seed),
     ready: "Quick links",
