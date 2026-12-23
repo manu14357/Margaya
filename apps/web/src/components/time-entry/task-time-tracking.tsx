@@ -71,7 +71,9 @@ export default function TaskTimeTracking({
               ? t("tasks:timeTracking.timerRunning")
               : total > 0
                 ? t("tasks:timeTracking.spentAria", { total: totalText })
-                : t("tasks:timeTracking.logTime")
+                : canLog
+                  ? t("tasks:timeTracking.logTime")
+                  : t("tasks:timeTracking.empty")
           }
           title={t("tasks:timeTracking.label")}
           className={cn(
@@ -92,7 +94,11 @@ export default function TaskTimeTracking({
                 total === 0 && "text-muted-foreground",
               )}
             >
-              {total > 0 ? totalText : t("tasks:timeTracking.logTime")}
+              {total > 0
+                ? totalText
+                : canLog
+                  ? t("tasks:timeTracking.logTime")
+                  : t("tasks:timeTracking.empty")}
             </span>
           )}
         </Button>
