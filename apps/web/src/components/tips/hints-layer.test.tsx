@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
   /** The address of a page that is still loading. */
   next: null as string | null,
   user: { id: "u1" } as { id: string },
+  info: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -35,6 +36,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
   useAuth: () => ({ user: state.user }),
 }));
+
+vi.mock("@/lib/toast", () => ({ toast: { info: state.info } }));
 
 const WS = "/dashboard/workspace/ws1";
 let page: HTMLElement;
@@ -187,6 +190,17 @@ describe("HintsLayer", () => {
     expect(useHintsStore.getState().on).toEqual(["u1:board"]);
     act(() => toggleHints());
     expect(useHintsStore.getState().on).toEqual([]);
+  });
+
+  it("goes out and says so when the page shows none of its controls", () => {
+    page.replaceChildren();
+    vi.useFakeTimers();
+    render(layer());
+    act(() => setHints(true));
+    act(() => vi.advanceTimersByTime(3000));
+    vi.useRealTimers();
+    expect(useHintsStore.getState().on).toEqual([]);
+    expect(state.info).toHaveBeenCalledWith("tips:bulb.nothing");
   });
 
   it("does nothing on a screen without hints", () => {

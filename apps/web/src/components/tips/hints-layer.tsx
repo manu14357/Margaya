@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { shortcuts } from "@/constants/shortcuts";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { cn } from "@/lib/cn";
+import { toast } from "@/lib/toast";
 import {
   anchorLabel,
   clipParents,
@@ -23,7 +24,12 @@ import {
   shownRect,
 } from "./hint-anchors";
 import { around, placeCard, placeMarkers, type Rect } from "./hint-placement";
-import { hintKey, toggleHints, useHintsStore } from "./hints-store";
+import {
+  hintKey,
+  setHints as setHintsOn,
+  toggleHints,
+  useHintsStore,
+} from "./hints-store";
 import { hintScreen } from "./tip-pages";
 import { ANCHOR_NAMES, TIP_SETS, type TipStep } from "./tip-sets";
 
@@ -61,6 +67,9 @@ export function HintsLayer() {
   if (!screen || !on) return null;
   return <Hints key={current} steps={TIP_SETS[screen.set] ?? []} />;
 }
+
+/** How long a page may take to show its controls after the bulb is lit. */
+const NOTHING_MS = 3000;
 
 /** The last bulb press whose first hint was opened. */
 let lastOpened = 0;
@@ -284,6 +293,18 @@ export function Hints({ steps }: { steps: readonly TipStep[] }) {
       open(first);
     }
   }, [first, opened, open]);
+
+  // A page that shows none of its controls (no right to the record, or it is
+  // gone): say so and put the light out, rather than light nothing.
+  useEffect(() => {
+    if (first || opened <= lastOpened) return;
+    const timer = window.setTimeout(() => {
+      lastOpened = opened;
+      setHintsOn(false);
+      toast.info(t("tips:bulb.nothing"));
+    }, NOTHING_MS);
+    return () => window.clearTimeout(timer);
+  }, [first, opened, t]);
 
   useEffect(() => {
     if (active) next.current?.focus({ preventScroll: true });
