@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileCheck2, Plus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { PageActions } from "@/components/common/page-actions";
 import {
   type BulkFieldOption,
   BulkUpdateDialog,
@@ -226,19 +228,24 @@ export function DocumentsTab({
         />
         <div className="ms-auto flex items-center gap-1.5">
           <ListToolkitMenus toolkit={toolkit} />
-          {mayCreate && (
-            <Button
-              size="xs"
-              className="gap-1"
-              data-tip="quality.documents.new"
-              onClick={() => setCreating(true)}
-            >
-              <Plus aria-hidden className="size-3" />
-              {t("quality:documents.new")}
-            </Button>
-          )}
         </div>
       </ListToolbar>
+      {mayCreate && (
+        <PageActions>
+          <Button
+            size="xs"
+            className="gap-1"
+            aria-label={t("quality:documents.new")}
+            data-tip="quality.documents.new"
+            onClick={() => setCreating(true)}
+          >
+            <Plus aria-hidden className="size-3" />
+            <TopBarLabel className="hidden sm:inline">
+              {t("quality:documents.new")}
+            </TopBarLabel>
+          </Button>
+        </PageActions>
+      )}
       <div>
         {documents.isPending ? (
           <QualityRowsSkeleton />

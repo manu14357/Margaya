@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { ClipboardCheck, ListChecks, Plus } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { PageActions } from "@/components/common/page-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -169,18 +171,23 @@ function LotsList({ workspaceId, q, head }: ListProps) {
             { value: "manual", label: labels.source.manual },
           ]}
         />
-        {mayOpen && (
+      </ListToolbar>
+      {mayOpen && (
+        <PageActions>
           <Button
             size="xs"
-            variant="outline"
-            className="ms-auto gap-1"
+            className="gap-1"
+            aria-label={t("quality:lots.open")}
+            data-tip="page.primary"
             onClick={() => setOpening(true)}
           >
             <Plus aria-hidden className="size-3" />
-            {t("quality:lots.open")}
+            <TopBarLabel className="hidden sm:inline">
+              {t("quality:lots.open")}
+            </TopBarLabel>
           </Button>
-        )}
-      </ListToolbar>
+        </PageActions>
+      )}
       <div>
         {lots.isPending ? (
           <QualityRowsSkeleton />
@@ -311,17 +318,23 @@ function PlansList({ workspaceId, q, head }: ListProps) {
             })),
           ]}
         />
-        {mayEdit && (
+      </ListToolbar>
+      {mayEdit && (
+        <PageActions>
           <Button
             size="xs"
-            className="ms-auto gap-1"
+            className="gap-1"
+            aria-label={t("quality:plans.new")}
+            data-tip="page.primary"
             onClick={() => setCreating(true)}
           >
             <Plus aria-hidden className="size-3" />
-            {t("quality:plans.new")}
+            <TopBarLabel className="hidden sm:inline">
+              {t("quality:plans.new")}
+            </TopBarLabel>
           </Button>
-        )}
-      </ListToolbar>
+        </PageActions>
+      )}
       <div>
         {plans.isPending ? (
           <QualityRowsSkeleton />
