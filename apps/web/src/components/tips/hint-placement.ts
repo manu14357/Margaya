@@ -13,7 +13,7 @@ export const MARKER = 24;
 const LAP = 5;
 /** Taller than this, a control is an area: its marker sits on its corner. */
 const AREA_HEIGHT = 64;
-/** Wider than this, the marker hangs near the start, not in the middle. */
+/** Wider than this, the marker sits before the row, not under its middle. */
 const WIDE = 260;
 const EDGE = 4;
 const GAP = 10;
@@ -25,10 +25,42 @@ const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(value, Math.max(min, max)));
 
 /**
- * Each control's marker, in order: hanging from the lower edge of a button
- * or a row (from the upper edge at the foot of the screen), on the start
- * corner of a large area. Markers that would touch step aside.
+ * One marker's place: hanging from the lower edge of a button (from the upper
+ * edge at the foot of the screen), in the margin before a wide row, on the
+ * corner of a large area. Always beside the words, never on them.
  */
+function markerSpot(control: Rect, viewport: Size, rtl: boolean): Point {
+  const end = control.left + control.width;
+  /** Mirrors a distance from the start edge in right-to-left text. */
+  const fromStart = (distance: number) =>
+    rtl ? end - distance - MARKER : control.left + distance;
+  const margin = rtl ? viewport.width - end : control.left;
+  if (control.height > AREA_HEIGHT) {
+    // An area at the screen's edge (the main menu) is marked on its other side.
+    const other = margin < MARKER / 2 && control.width < viewport.width / 2;
+    return {
+      top: control.top - MARKER / 2,
+      left: fromStart(other ? control.width - MARKER / 2 : -MARKER / 2),
+    };
+  }
+  if (control.width > WIDE && margin >= MARKER / 2) {
+    return {
+      top: control.top + (control.height - MARKER) / 2,
+      left: fromStart(LAP + 1 - MARKER),
+    };
+  }
+  const bottom = control.top + control.height;
+  const below = bottom - LAP;
+  return {
+    top:
+      below + MARKER > viewport.height - EDGE
+        ? control.top - MARKER + LAP
+        : below,
+    left: fromStart((control.width - MARKER) / 2),
+  };
+}
+
+/** Each control's marker, in order. Markers that would touch step aside. */
 export function placeMarkers(
   controls: readonly (Rect | null)[],
   viewport: Size,
@@ -37,19 +69,7 @@ export function placeMarkers(
   const placed: Point[] = [];
   return controls.map((control) => {
     if (!control) return null;
-    const area = control.height > AREA_HEIGHT;
-    const fromStart = area ? 0 : 12;
-    const left =
-      !area && control.width <= WIDE
-        ? control.left + control.width / 2 - MARKER / 2
-        : rtl
-          ? control.left + control.width - MARKER - fromStart
-          : control.left + fromStart;
-    const bottom = control.top + control.height;
-    let top = area ? control.top - MARKER / 2 : bottom - LAP;
-    if (!area && top + MARKER > viewport.height - EDGE) {
-      top = control.top - MARKER + LAP;
-    }
+    const { top, left } = markerSpot(control, viewport, rtl);
     const spot = {
       top: clamp(top, EDGE, viewport.height - MARKER - EDGE),
       left: clamp(left, EDGE, viewport.width - MARKER - EDGE),

@@ -370,7 +370,7 @@ export function Hints({ steps }: { steps: readonly TipStep[] }) {
           <div
             key={activeHint.step.anchor}
             aria-live="polite"
-            className="p-4 pb-3 transition-opacity duration-150 motion-reduce:transition-none starting:opacity-0"
+            className="p-4 pb-3"
           >
             <div className="flex items-center gap-2.5 pe-8">
               <span

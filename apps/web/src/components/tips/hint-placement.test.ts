@@ -39,8 +39,24 @@ describe("placeMarkers", () => {
 
   it("marks the start corner of a large area, on the right in RTL", () => {
     const area = rect(300, 200, 800, 400);
-    expect(placeMarkers([area], desktop)[0]).toEqual({ left: 300, top: 188 });
-    expect(placeMarkers([area], desktop, true)[0]?.left).toBe(1100 - MARKER);
+    expect(placeMarkers([area], desktop)[0]).toEqual({ left: 288, top: 188 });
+    expect(placeMarkers([area], desktop, true)[0]?.left).toBe(1088);
+  });
+
+  it("waits in the margin before a wide row, off its first word", () => {
+    const row = rect(312, 48, 1128, 40);
+    const [marker] = placeMarkers([row], desktop);
+    expect((marker?.left ?? 0) + MARKER).toBeLessThan(row.left + 12);
+    expect(marker?.top).toBe(56);
+    const mirrored = rect(0, 48, 1128, 40);
+    expect(placeMarkers([mirrored], desktop, true)[0]?.left).toBeGreaterThan(
+      1128 - 12,
+    );
+  });
+
+  it("marks the main menu on its inner side, not over the workspace", () => {
+    const [marker] = placeMarkers([rect(0, 0, 64, 900)], desktop);
+    expect(marker?.left).toBe(52);
   });
 
   it("keeps markers apart and on the screen", () => {

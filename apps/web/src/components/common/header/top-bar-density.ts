@@ -160,10 +160,19 @@ export function clusterOverflow(bar: HTMLElement, cluster: HTMLElement | null) {
   const style = getComputedStyle(bar);
   const box = bar.getBoundingClientRect();
   const rect = cluster.getBoundingClientRect();
+  // On touch the cluster's own padding reaches into the bar's by the same
+  // negative margin (it holds the 44px hit areas): that is not overflow.
+  const own = getComputedStyle(cluster);
+  const outset = (margin: string) =>
+    Math.max(0, -(Number.parseFloat(margin) || 0));
   const overflow =
     style.direction === "rtl"
-      ? box.left + (Number.parseFloat(style.paddingLeft) || 0) - rect.left
-      : rect.right - (box.right - (Number.parseFloat(style.paddingRight) || 0));
+      ? box.left +
+        (Number.parseFloat(style.paddingLeft) || 0) -
+        (rect.left + outset(own.marginLeft))
+      : rect.right -
+        outset(own.marginRight) -
+        (box.right - (Number.parseFloat(style.paddingRight) || 0));
   return Math.max(0, overflow);
 }
 
