@@ -176,6 +176,9 @@ jobs:
           docker pull nginx:1.29.5-alpine
           node --test scripts/security/*.test.mjs
 
+      - name: Test the demo data command
+        run: node --test scripts/seed/seed.test.mjs
+
       - name: Run unit tests
         env:
           # Let jsdom supply browser storage instead of Node's native storage.

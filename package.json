@@ -21,7 +21,7 @@
     "test:integration": "turbo test:integration",
     "e2e": "pnpm --filter @margaya/e2e test",
     "e2e:ui": "pnpm --filter @margaya/e2e test:ui",
-    "db:seed": "pnpm --filter @margaya/e2e seed",
+    "db:seed": "node scripts/seed/demo.mjs",
     "typecheck": "turbo typecheck",
     "prepare": "husky"
   },

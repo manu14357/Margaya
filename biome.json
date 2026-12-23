@@ -68,7 +68,7 @@
 	},
 	"overrides": [
 		{
-			"includes": ["release.config.js", "scripts/release/*.mjs"],
+			"includes": ["release.config.js", "scripts/{release,seed}/**/*.mjs"],
 			"linter": {
 				"rules": {
 					"suspicious": {

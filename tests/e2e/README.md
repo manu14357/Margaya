@@ -83,7 +83,7 @@ tests/e2e/
   seed/
     data.ts              SEED_USERS, SEED_WORKSPACE, SEED_LABELS, SEED_PROJECTS
     seed.ts              runSeed() and the SeedManifest type
-  scripts/               seed.ts (pnpm db:seed), ensure-database.ts, reset-database.ts
+  scripts/               seed.ts (pnpm --filter @margaya/e2e seed), ensure-database.ts, reset-database.ts
   specs/
     smoke/               proves the harness: UI sign-in/out, board, API
     app/                 web UI flows, one folder per area (board, tasks, cycles, ...)

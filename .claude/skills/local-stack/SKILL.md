@@ -37,7 +37,7 @@ pnpm dev                                                     # every package wit
 
 Health check (no auth): `curl http://localhost:1337/api/health` returns `{"status":"ok"}`. The web app is up when http://localhost:5173 loads.
 
-Demo data: with the API running, `pnpm db:seed` (`tests/e2e/scripts/seed.ts`, target `dev`) creates the demo accounts and projects through the HTTP API. It writes into whatever database your dev API uses; keep that a local, disposable one.
+Demo data: with the API running, `pnpm db:seed` (`scripts/seed/demo.mjs`) makes the company "Fernhollow Pumps" through the HTTP API: 14 accounts, projects and records in every module. Options: `--api http://localhost:<port>`, `--fresh` (a new demo workspace instead of the old one), `--only <areas>`, `--check` (counts the rows behind every tab). A second run makes only what is missing. It refuses servers that are not on this computer, and it writes into whatever database that API uses, so keep it a local, disposable one. One file per area lives in `scripts/seed/areas`; a new module tab needs demo rows there and a line in `scripts/seed/coverage.mjs` (`node --test scripts/seed/seed.test.mjs` tells you). The small four-user workspace of the e2e suite is `pnpm --filter @margaya/e2e seed`.
 
 ## 4. Optional services
 

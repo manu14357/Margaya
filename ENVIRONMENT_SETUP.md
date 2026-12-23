@@ -15,6 +15,13 @@ This starts both the API (port 1337) and web app (port 5173). Both will automati
 
 > **Tip**: The web app at http://localhost:5173 will automatically connect to the API at http://localhost:1337
 
+3. **Fill it with demo data** (optional), in a second terminal while the API runs:
+   ```bash
+   pnpm db:seed
+   ```
+
+This makes a fictional company with 14 people and records in every module, and prints the accounts to sign in with. It talks only to the HTTP API and refuses servers that are not on this computer. It also fills a Docker install on port 1337. See the [demo data guide](https://manu14357.github.io/Margaya/docs/core/installation/demo-data) or `pnpm db:seed --help`.
+
 ## Environment Variables
 
 Margaya uses a **single `.env` file** in the root of the project for all environment variables. This file is shared by both the API and web services.
