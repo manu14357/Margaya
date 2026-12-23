@@ -372,6 +372,14 @@ input:-webkit-autofill:active {
     @apply bg-background font-sans text-foreground antialiased;
   }
   /*
+   * The browser draws parts of a field itself: the calendar button of a date,
+   * its picker, the arrows of a number. Only fields, not the page: an embed
+   * of another colour scheme would get a white background.
+   */
+  .dark :is(input, select, textarea) {
+    color-scheme: dark;
+  }
+  /*
    * Every screen fills the window and scrolls inside its own pane (the root
    * route clips), so the document never moves: not by a touchpad swipe at a
    * pane's edge, which rubber-bands the whole page or swipes back and forward

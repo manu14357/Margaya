@@ -92,15 +92,15 @@ export function OperationSkillPanel({
           aria-hidden
           className="size-4 shrink-0 text-muted-foreground"
         />
-        <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <ul className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-1.5">
           {data.needs.map((need, index) => (
             <li
               // A need has no id; its place in the list is stable.
               // biome-ignore lint/suspicious/noArrayIndexKey: see above
               key={index}
-              className="flex min-w-0 items-center gap-1.5 text-sm"
+              className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm"
             >
-              <span className="min-w-0 truncate font-medium">
+              <span className="min-w-0 break-words font-medium">
                 {need.skills.length > 0
                   ? need.skills.map((skill) => skill.name).join(" / ")
                   : t("people:skills.floor.noSkillYet", {
