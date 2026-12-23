@@ -1276,11 +1276,14 @@ input:-webkit-autofill:active {
  * pane but still lets the pane itself stretch and spring back, which looks
  * like the whole screen moving; `none` stops both. Unlayered, so it wins over
  * the utilities it completes. Panes that take a screen's remaining height
- * (`flex-1`) or fill the window are covered by themselves; short scrolling
- * lists are not, so a swipe past their end still moves the page around them.
+ * (`flex-1`) or fill the window are covered by themselves; scrollers
+ * inside another pane are not, so a swipe past their end, or over one with
+ * nothing to scroll, still moves the pane around them.
  */
 .overscroll-contain,
-.flex-1:is(.overflow-auto, .overflow-y-auto),
+.flex-1:is(.overflow-auto, .overflow-y-auto):not(
+  :is(.overflow-auto, .overflow-y-auto) *
+),
 .overflow-y-auto:is(.h-svh, .h-dvh) {
   overscroll-behavior: none;
 }

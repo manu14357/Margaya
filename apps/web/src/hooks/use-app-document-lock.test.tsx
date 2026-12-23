@@ -53,7 +53,7 @@ describe("app document lock", () => {
   it("stops a pane at its edges instead of letting it bounce", () => {
     for (const pane of [
       ".overscroll-contain,",
-      ".flex-1:is(.overflow-auto, .overflow-y-auto)",
+      ".flex-1:is(.overflow-auto, .overflow-y-auto):not(",
       ".overflow-y-auto:is(.h-svh, .h-dvh)",
     ]) {
       expect(rule(indexCss, pane)).toMatch(/overscroll-behavior:\s*none/);
