@@ -32,7 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { SalesDashboard } from "@/fetchers/sales/orders";
 import { useSalesDashboard } from "@/hooks/queries/sales/use-sales-orders";
 import { SINGLE_SERIES_COLOR } from "@/lib/charts/series-colors";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDateMedium, formatNumber } from "@/lib/format";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { saveFile } from "@/lib/save-file";
 import { PromisedDay, salesOrderLink } from "./order-ui";
@@ -617,7 +617,7 @@ function OrderList({
                           late={false}
                         />
                       ) : (
-                        formatDate(order.createdAt, undefined, i18n.language)
+                        formatDateMedium(order.createdAt, i18n.language)
                       ),
                     ]}
                   />

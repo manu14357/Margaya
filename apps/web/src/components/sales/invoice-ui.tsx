@@ -95,7 +95,7 @@ export function InvoiceLink({
 export function InvoiceDay({
   invoice,
 }: {
-  invoice: Pick<Invoice, "status" | "overdue" | "dueDate" | "paidOn">;
+  invoice: Pick<Invoice, "kind" | "status" | "overdue" | "dueDate" | "paidOn">;
 }) {
   const { t } = useTranslation();
   const day = useDay();
@@ -105,6 +105,8 @@ export function InvoiceDay({
       <span>{t("sales:invoices.paidOn", { date: day(invoice.paidOn) })}</span>
     ) : null;
   }
+  // A credit note gives money back: nobody owes it by a day.
+  if (invoice.kind === "credit_note") return null;
   if (!invoice.overdue) {
     return (
       <span>{t("sales:invoices.due", { date: day(invoice.dueDate) })}</span>
