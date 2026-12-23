@@ -7,7 +7,14 @@ import {
   Send,
   Trash2,
 } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import RecordHistory from "@/components/app-record/record-history";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
@@ -151,6 +158,17 @@ function ScarView({
     // Not `onError` here: a second save would drop the first one's message.
     void update.mutateAsync(patch).catch(failed);
   const mayShare = canUpdate && (isDraft || withSupplier);
+  const request = useRef<HTMLTextAreaElement>(null);
+  /** The request is all the supplier learns about the problem. */
+  const once = (step: () => void) => () => {
+    // What is typed may still be on its way to the server.
+    if (scar.request?.trim() || request.current?.value.trim()) {
+      step();
+      return;
+    }
+    toast.error(t("quality:scar.requestMissing"));
+    request.current?.focus();
+  };
 
   return (
     <>
@@ -166,7 +184,7 @@ function ScarView({
                 className="gap-1"
                 data-tip="page.primary"
                 aria-label={t("quality:scar.actions.sendLink")}
-                onClick={() => setDialog("links")}
+                onClick={once(() => setDialog("links"))}
               >
                 <Link2 aria-hidden className="size-3" />
                 <TopBarLabel className="hidden sm:inline">
@@ -204,13 +222,13 @@ function ScarView({
                 {canUpdate && isDraft && (
                   <DropdownMenuItem
                     disabled={send.isPending}
-                    onClick={() =>
+                    onClick={once(() =>
                       send.mutate(undefined, {
                         onSuccess: () =>
                           toast.success(t("quality:scar.sentToast")),
                         onError: failed,
-                      })
-                    }
+                      }),
+                    )}
                   >
                     <Send aria-hidden />
                     {t("quality:scar.actions.markSent")}
@@ -262,6 +280,7 @@ function ScarView({
           }
         >
           <RequestSection
+            input={request}
             scar={scar}
             canEdit={canEdit}
             saving={update.isPending}
@@ -517,11 +536,13 @@ function ScarProperties({
 
 /** What the supplier reads, and the parts they must answer. */
 function RequestSection({
+  input,
   scar,
   canEdit,
   saving,
   onSave,
 }: {
+  input: RefObject<HTMLTextAreaElement | null>;
   scar: ScarDetail;
   canEdit: boolean;
   saving: boolean;
@@ -532,11 +553,10 @@ function RequestSection({
   const base = useId();
   const saved = scar.request ?? "";
   const [draft, setDraft] = useState(saved);
-  const input = useRef<HTMLTextAreaElement>(null);
   // A live change never overwrites what is being typed.
   useEffect(() => {
     if (document.activeElement !== input.current) setDraft(saved);
-  }, [saved]);
+  }, [saved, input]);
   // Ticks show at once; the saved parts come back when nothing is on its way.
   const [sections, setSections] = useState(scar.sections);
   useEffect(() => {
