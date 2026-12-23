@@ -20,9 +20,9 @@ describe("the page a question is about", () => {
   });
 
   it("never carries an id", () => {
-    expect(helpPage("/dashboard/settings/projects/cm3x9k2p0000", null)).toBe(
-      "settings",
-    );
+    expect(
+      helpPage("/dashboard/settings/projects/cm3x9k2p0000/general", null),
+    ).toBe("settings");
     expect(helpPage(`${WS}/project/p1/task/t1`, null)).toBe("task");
   });
 

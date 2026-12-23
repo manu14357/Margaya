@@ -15,7 +15,10 @@ vi.mock("@/lib/auth-client", () => ({
     }),
   },
 }));
-vi.mock("@margaya/libs", () => ({ windowId: "local-test" }));
+vi.mock("@margaya/libs", async (original) => ({
+  ...(await original<typeof import("@margaya/libs")>()),
+  windowId: "local-test",
+}));
 vi.mock("@/lib/realtime-session", () => ({
   SESSION_ENDED_CLOSE_CODE: 4401,
   stillSignedIn,

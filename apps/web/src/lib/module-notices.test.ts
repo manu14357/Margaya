@@ -4,7 +4,7 @@ import { NOTIFICATION_TYPES } from "./notification-kind";
 
 /** Types of the work side: their own switches, or none on purpose. */
 const WORK =
-  /^(?:task|page|whiteboard|intake|project_update|ai)_|^(?:time_entry_created|due_date_reminder|workspace_created|cycle_rollover|flow_anomaly|automation_notice)$/;
+  /^(?:task|page|whiteboard|intake|project_update|ai)_|^(?:time_entry_(?:created|changed|deleted)|due_date_reminder|workspace_created|cycle_rollover|flow_anomaly|automation_notice)$/;
 
 describe("module notices", () => {
   it("puts every module notice under a module's switch or among those always sent", () => {

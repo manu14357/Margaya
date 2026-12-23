@@ -19,6 +19,10 @@ vi.mock("@/hooks/queries/invitation/use-get-invitation-details", () => ({
     useGetInvitationDetails(invitationId),
 }));
 
+vi.mock("@/hooks/mutations/use-sign-out", () => ({
+  default: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+
 vi.mock("@/lib/auth-client", () => ({
   authClient: {
     useSession: () => useSession(),

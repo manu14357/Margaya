@@ -13,7 +13,10 @@ vi.mock("@/lib/auth-client", () => ({
     $store: { notify },
   },
 }));
-vi.mock("@margaya/libs", () => ({ windowId: "this-tab" }));
+vi.mock("@margaya/libs", async (original) => ({
+  ...(await original<typeof import("@margaya/libs")>()),
+  windowId: "this-tab",
+}));
 
 class TestSocket {
   static OPEN = 1;
