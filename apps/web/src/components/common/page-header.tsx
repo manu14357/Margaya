@@ -32,9 +32,11 @@ export function PageHeader({
       className={cn("flex flex-col gap-2 pb-4", className)}
       data-slot="page-header"
     >
-      <div className="flex items-start gap-3">
+      {/* The 15rem basis moves the actions under the text on a phone instead
+          of squeezing the title and the description into a column. */}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         {icon && <div className="mt-0.5 shrink-0">{icon}</div>}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-60">
           <h1 className="truncate font-semibold text-foreground text-lg leading-7">
             {title}
           </h1>
@@ -45,7 +47,9 @@ export function PageHeader({
           )}
         </div>
         {actions && (
-          <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
+          <div className="flex max-w-full shrink-0 items-center gap-1.5">
+            {actions}
+          </div>
         )}
       </div>
       {children}
