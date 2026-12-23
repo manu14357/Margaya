@@ -29,6 +29,7 @@ import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import useTaskRecurrence from "@/hooks/queries/task-recurrence/use-task-recurrence";
 import { useTaskAssignees } from "@/hooks/use-task-assignees";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { copyTaskLink } from "@/lib/copy-task-reference";
@@ -133,8 +134,11 @@ export default function TaskPropertiesSidebar({
   const { data: githubIntegration } = useGetGithubIntegration(projectId);
   const { data: giteaIntegration } = useGetGiteaIntegration(projectId);
   const { data: workspaceProjects = [] } = useGetProjects({ workspaceId });
+  const { canUpdateTasks } = useWorkspacePermission();
   const canMoveTask =
-    Boolean(task) && workspaceProjects.some((p) => p.id !== task?.projectId);
+    canUpdateTasks() &&
+    Boolean(task) &&
+    workspaceProjects.some((p) => p.id !== task?.projectId);
   const statusColumn = columns.find(
     (column) => column.slug === task?.status || column.id === task?.status,
   );

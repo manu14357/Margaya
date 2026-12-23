@@ -24,6 +24,7 @@ import TaskActionsMenu from "./task-actions-menu";
 import TaskDeleteButton from "./task-delete-button";
 import TaskDetailsContent from "./task-details-content";
 import TaskKeyCopyButton from "./task-key-copy-button";
+import { isTaskGone, TaskLoadProblem } from "./task-load-problem";
 import { TaskDetailsSkeleton } from "./task-page-skeleton";
 import TaskPropertiesSidebar from "./task-properties-sidebar";
 import TaskSurfaceShortcuts from "./task-shortcuts/task-surface-shortcuts";
@@ -64,7 +65,12 @@ export default function TaskDetailsSheet({
     taskId,
   );
 
-  const { data: task, isError: isTaskError } = useGetTask(currentTaskId ?? "");
+  const {
+    data: task,
+    isError: isTaskError,
+    error: taskError,
+    refetch: refetchTask,
+  } = useGetTask(currentTaskId ?? "");
   const { data: project } = useGetProject({ id: projectId, workspaceId });
   useRecordVisit({
     workspaceId,
@@ -158,6 +164,13 @@ export default function TaskDetailsSheet({
               one) the skeleton stands in, not an empty, editable form. */}
             {currentTaskId && !isTaskError && task?.id !== currentTaskId ? (
               <TaskDetailsSkeleton className="px-5 pt-4 pb-10" />
+            ) : isTaskError && (!task || isTaskGone(taskError)) ? (
+              <TaskLoadProblem
+                error={taskError}
+                onRetry={() => void refetchTask()}
+                backLabel={t("common:actions.close")}
+                onBack={onClose}
+              />
             ) : (
               <TaskDetailsContent
                 taskId={currentTaskId}

@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { ErrorDisplay } from "@/components/ui/error-display";
 import {
   Form,
   FormControl,
@@ -47,6 +48,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import icons from "@/constants/project-icons";
 import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useUpdateProject from "@/hooks/mutations/project/use-update-project";
@@ -148,7 +150,8 @@ function RouteComponent() {
   const { data: workspace } = useActiveWorkspace();
   const { projectId: rawProjectId } = useParams({ strict: false });
   const projectId = rawProjectId ?? "";
-  const { data: fetchedProject } = useGetTasks(projectId);
+  const projectQuery = useGetTasks(projectId);
+  const fetchedProject = projectQuery.data;
   const { project: storedProject, setProject } = useProjectStore();
   // The store can still hold the previously opened project.
   const project =
@@ -326,8 +329,9 @@ function RouteComponent() {
         const latest = projectFormRef.current.getValues() as ProjectFormValues;
         const normalized = normalizeProjectValues(latest);
         const last = lastSavedRef.current;
+        // Nothing loaded yet, so nothing was typed.
+        if (!last) return;
         const hasPendingChanges =
-          !last ||
           last.name !== normalized.name ||
           last.slug !== normalized.slug ||
           last.description !== normalized.description ||
@@ -363,6 +367,29 @@ function RouteComponent() {
       );
     }
   }, [project?.id, deleteProject, queryClient, navigate, workspace?.id, t]);
+
+  if (!project) {
+    return (
+      <SettingsPage
+        title={t("settings:projectGeneral.title")}
+        documentTitle={t("settings:projectGeneral.pageTitle")}
+        description={t("settings:projectGeneral.subtitle")}
+      >
+        {projectQuery.isError ? (
+          <ErrorDisplay
+            error={projectQuery.error}
+            onRetry={() => void projectQuery.refetch()}
+          />
+        ) : (
+          <div className="space-y-3" aria-busy="true">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-52 w-full" />
+            <Skeleton className="h-32 w-full" />
+          </div>
+        )}
+      </SettingsPage>
+    );
+  }
 
   return (
     <SettingsPage

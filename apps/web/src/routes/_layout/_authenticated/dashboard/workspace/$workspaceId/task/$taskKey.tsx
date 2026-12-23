@@ -3,8 +3,8 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { TaskLoadProblem } from "@/components/task/task-load-problem";
 import { TaskDetailsSkeleton } from "@/components/task/task-page-skeleton";
-import { Button } from "@/components/ui/button";
 import useGetTaskByKey from "@/hooks/queries/task/use-get-task-by-key";
 
 // A readable task link (…/task/WEB-12): resolves the key in this workspace
@@ -19,7 +19,12 @@ function TaskKeyRedirect() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { workspaceId, taskKey } = Route.useParams();
-  const { data: task, isError } = useGetTaskByKey(workspaceId, taskKey);
+  const {
+    data: task,
+    error,
+    isError,
+    refetch,
+  } = useGetTaskByKey(workspaceId, taskKey);
 
   useEffect(() => {
     if (!task) return;
@@ -33,28 +38,21 @@ function TaskKeyRedirect() {
   if (isError) {
     return (
       <WorkspaceLayout title={taskKey.toUpperCase()}>
-        <PageTitle title={t("tasks:common.taskNotFound")} hideAppName />
-        <div className="flex h-full flex-col items-center justify-center gap-4 px-4 py-12 text-center">
-          <h1 className="font-bold text-2xl">
-            {t("tasks:common.taskNotFound")}
-          </h1>
-          <p className="max-w-md text-muted-foreground">
-            {t("tasks:readableLink.notFound", {
-              key: taskKey.toUpperCase(),
-            })}
-          </p>
-          <Button
-            variant="outline"
-            onClick={() =>
-              navigate({
-                to: "/dashboard/workspace/$workspaceId",
-                params: { workspaceId },
-              })
-            }
-          >
-            {t("tasks:readableLink.goHome")}
-          </Button>
-        </div>
+        <PageTitle title={taskKey.toUpperCase()} hideAppName />
+        <TaskLoadProblem
+          error={error}
+          onRetry={() => void refetch()}
+          description={t("tasks:readableLink.notFound", {
+            key: taskKey.toUpperCase(),
+          })}
+          backLabel={t("tasks:readableLink.goHome")}
+          onBack={() =>
+            navigate({
+              to: "/dashboard/workspace/$workspaceId",
+              params: { workspaceId },
+            })
+          }
+        />
       </WorkspaceLayout>
     );
   }
