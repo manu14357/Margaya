@@ -45,7 +45,7 @@ import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-ap
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { displayValue, namedFields } from "@/lib/app-record/history";
 import { formatDateMedium, formatDateTime } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { useOrderError } from "./order-ui";
@@ -99,8 +99,7 @@ function ReturnGate({ workspaceId, returnId, search }: Props) {
       />
     );
   }
-  const missing =
-    query.error instanceof HttpError && query.error.status === 404;
+  const missing = isClosedToMe(query.error);
   return (
     <WorkspaceLayout title={t("purchasing:title")} back={back}>
       {query.isPending ? (

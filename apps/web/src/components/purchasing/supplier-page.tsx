@@ -63,7 +63,7 @@ import {
 import { useSupplier } from "@/hooks/queries/purchasing/use-suppliers";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { OrderCreateDialog } from "./order-create-dialog";
@@ -164,8 +164,7 @@ function SupplierContent({
       />
     );
   }
-  const missing =
-    supplier.error instanceof HttpError && supplier.error.status === 404;
+  const missing = isClosedToMe(supplier.error);
   return (
     <>
       <PageTitle title={t("purchasing:tabs.suppliers")} />

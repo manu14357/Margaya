@@ -44,7 +44,7 @@ import {
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { displayValue, namedFields } from "@/lib/app-record/history";
 import { formatDateTime } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "./count-errors";
@@ -103,7 +103,7 @@ function UnitGate({ workspaceId, unitId, search }: Props) {
       />
     );
   }
-  const missing = unit.error instanceof HttpError && unit.error.status === 404;
+  const missing = isClosedToMe(unit.error);
   return (
     <WorkspaceLayout title={t("inventory:title")} back={back}>
       {unit.isPending ? (

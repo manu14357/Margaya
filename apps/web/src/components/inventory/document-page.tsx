@@ -61,7 +61,7 @@ import { useStockDocument } from "@/hooks/queries/inventory/use-documents";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium, formatDateTime } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "./count-errors";
@@ -124,8 +124,7 @@ function DocumentContent({
 }) {
   const { t } = useTranslation();
   const document = useStockDocument(workspaceId, documentId);
-  const missing =
-    document.error instanceof HttpError && document.error.status === 404;
+  const missing = isClosedToMe(document.error);
   const back = (
     <TopBarBack
       label={t("inventory:documents.back")}

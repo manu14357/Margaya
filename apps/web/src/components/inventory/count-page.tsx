@@ -62,7 +62,7 @@ import {
 import { useCount } from "@/hooks/queries/inventory/use-counts";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateTime } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText, submissionKey } from "./count-errors";
@@ -113,8 +113,7 @@ function CountDetail({ workspaceId, countId, search }: CountPageProps) {
       />
     );
   }
-  const missing =
-    count.error instanceof HttpError && count.error.status === 404;
+  const missing = isClosedToMe(count.error);
   return (
     <WorkspaceLayout title={t("inventory:title")} back={back}>
       {count.isPending ? (

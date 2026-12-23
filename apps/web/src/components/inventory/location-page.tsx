@@ -43,7 +43,7 @@ import {
 } from "@/hooks/queries/inventory/use-stock";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateTime } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import { type ModuleSearch, patchModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { DeleteLocationDialog } from "./delete-location-dialog";
@@ -105,8 +105,7 @@ function LocationGate({ workspaceId, binId, search }: LocationPageProps) {
       />
     );
   }
-  const missing =
-    location.error instanceof HttpError && location.error.status === 404;
+  const missing = isClosedToMe(location.error);
   return (
     <WorkspaceLayout title={t("inventory:title")} back={back}>
       {location.isPending ? (

@@ -83,7 +83,7 @@ import { useRecordFiles } from "@/hooks/queries/record-file/use-record-services"
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
-import { HttpError } from "@/lib/http-error";
+import { isClosedToMe } from "@/lib/http-error";
 import { readPreflight } from "@/lib/posting/preflight";
 import { modelFilesOf } from "@/lib/record-files/preview";
 import { toast } from "@/lib/toast";
@@ -186,7 +186,7 @@ function ItemLoader({
 }) {
   const { t } = useTranslation();
   const item = useItem(workspaceId, itemId);
-  const notFound = item.error instanceof HttpError && item.error.status === 404;
+  const notFound = isClosedToMe(item.error);
   const back = (
     <TopBarBack
       label={t("items:item.back")}

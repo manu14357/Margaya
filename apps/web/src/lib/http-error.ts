@@ -54,3 +54,10 @@ export function handleUnauthorized(): void {
     : "/auth/sign-in";
   window.location.replace(target);
 }
+
+/** The record is gone, or this person may not open it: a retry won't help. */
+export function isClosedToMe(error: unknown): boolean {
+  return (
+    error instanceof HttpError && (error.status === 404 || error.status === 403)
+  );
+}
