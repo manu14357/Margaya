@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { ArchiveRestore, FileArchive, RotateCcw } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,7 @@ import type {
 } from "@/fetchers/workspace-backup/workspace-backup";
 import { useStartWorkspaceRestore } from "@/hooks/mutations/workspace-backup/use-workspace-backup-mutations";
 import { useWorkspaceRestore } from "@/hooks/queries/workspace-backup/use-workspace-backups";
+import { authClient } from "@/lib/auth-client";
 import { formatDateMedium, formatNumber } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
@@ -118,6 +119,8 @@ export function RestoreReportView({
             count: report.people.total,
             joined: report.people.joined,
           })}
+          {report.people.notJoined > 0 &&
+            ` ${t("workspaceBackup:report.inviteOthers")}`}
         </li>
         {skipped > 0 && (
           <li>{t("workspaceBackup:report.skipped", { count: skipped })}</li>
@@ -146,6 +149,40 @@ export function RestoreReportView({
         <li>{t("workspaceBackup:report.setUpAgain")}</li>
       </ul>
     </div>
+  );
+}
+
+/** Makes the new workspace the active one before its Home opens. */
+export function OpenRestoredWorkspace({
+  workspaceId,
+}: {
+  workspaceId: string;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [opening, setOpening] = useState(false);
+  const open = async () => {
+    setOpening(true);
+    try {
+      const { error } = await authClient.organization.setActive({
+        organizationId: workspaceId,
+      });
+      if (error) throw new Error(error.message);
+      // The restore made it outside Better Auth, whose list can't know it yet.
+      authClient.$store.notify("$listOrg");
+      navigate({
+        to: "/dashboard/workspace/$workspaceId",
+        params: { workspaceId },
+      });
+    } catch {
+      toast.error(t("workspaceBackup:toast.openError"));
+      setOpening(false);
+    }
+  };
+  return (
+    <Button size="sm" onClick={open} disabled={opening}>
+      {t("workspaceBackup:restore.open")}
+    </Button>
   );
 }
 
@@ -321,17 +358,7 @@ export function RestorePanel() {
           </Alert>
           {restored.report && <RestoreReportView report={restored.report} />}
           {restored.workspaceId && (
-            <Button
-              size="sm"
-              render={
-                <Link
-                  to="/dashboard/workspace/$workspaceId"
-                  params={{ workspaceId: restored.workspaceId }}
-                />
-              }
-            >
-              {t("workspaceBackup:restore.open")}
-            </Button>
+            <OpenRestoredWorkspace workspaceId={restored.workspaceId} />
           )}
         </div>
       )}

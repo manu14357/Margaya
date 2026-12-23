@@ -22,6 +22,7 @@ import {
 } from "../../apps/api/src/workspace-backup/format";
 import { NEWER_BACKUP } from "../../apps/api/src/workspace-backup/restore/archive";
 import { settleWorkspaceRestores } from "../../apps/api/src/workspace-backup/restore/runs";
+import { broadcastToUser } from "../../apps/api/src/ws";
 import { buildZip } from "../api/page-import/zip-fixture";
 import { readZip } from "../api/task-export/helpers/read-zip";
 import { createApiKey } from "./helpers/api-keys";
@@ -32,6 +33,11 @@ import { drainExports, exportScene } from "./helpers/task-exports";
 // Workspace backup and restore, end to end: owner-only backups on the
 // export queue, what an archive holds (and never holds), and restores that
 // always make a new workspace with new ids.
+
+vi.mock("../../apps/api/src/ws", async (load) => ({
+  ...(await load<typeof import("../../apps/api/src/ws")>()),
+  broadcastToUser: vi.fn(),
+}));
 
 type Scene = Awaited<ReturnType<typeof exportScene>>;
 type User = Scene["owner"];
@@ -296,6 +302,11 @@ describe("workspace restore", () => {
       .where(eq(schema.workspaceUserTable.workspaceId, newId as string));
     expect(members.map((member) => member.userId)).toEqual([owner.id]);
     expect(members[0]?.role).toContain("owner");
+    // Their open tabs learn of it: the workspace list reloads.
+    expect(broadcastToUser).toHaveBeenCalledWith(owner.id, {
+      type: "WORKSPACE_UPDATED",
+      workspaceId: newId,
+    });
 
     const projects = await db
       .select()

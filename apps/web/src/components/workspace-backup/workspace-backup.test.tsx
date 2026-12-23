@@ -1,12 +1,36 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackupList } from "./backup-list";
-import { RestoreReportView } from "./restore-panel";
+import { OpenRestoredWorkspace, RestoreReportView } from "./restore-panel";
 
 const m = vi.hoisted(() => ({
   items: [] as Array<Record<string, unknown>>,
   remove: vi.fn(),
   download: vi.fn(),
+  setActive: vi.fn(),
+  notify: vi.fn(),
+  navigate: vi.fn(),
+  error: vi.fn(),
+}));
+
+vi.mock("@/lib/auth-client", () => ({
+  authClient: {
+    organization: { setActive: m.setActive },
+    $store: { notify: m.notify },
+  },
+}));
+vi.mock("@/lib/toast", () => ({
+  toast: { success: vi.fn(), error: m.error },
+}));
+vi.mock("@tanstack/react-router", async (load) => ({
+  ...(await load<typeof import("@tanstack/react-router")>()),
+  useNavigate: () => m.navigate,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -116,5 +140,32 @@ describe("RestoreReportView", () => {
       screen.getByText("workspaceBackup:report.disabledRules:1"),
     ).toBeTruthy();
     expect(screen.getByText("workspaceBackup:report.setUpAgain")).toBeTruthy();
+    expect(screen.getByText(/report\.inviteOthers/)).toBeTruthy();
+  });
+});
+
+describe("OpenRestoredWorkspace", () => {
+  it("makes the new workspace active and reloads the list before opening it", async () => {
+    m.setActive.mockResolvedValue({ error: null });
+    render(<OpenRestoredWorkspace workspaceId="w2" />);
+    fireEvent.click(screen.getByText("workspaceBackup:restore.open"));
+    await waitFor(() => expect(m.navigate).toHaveBeenCalled());
+    expect(m.setActive).toHaveBeenCalledWith({ organizationId: "w2" });
+    expect(m.notify).toHaveBeenCalledWith("$listOrg");
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/workspace/$workspaceId",
+      params: { workspaceId: "w2" },
+    });
+  });
+
+  it("stays and says so when the workspace can't be opened", async () => {
+    m.navigate.mockReset();
+    m.setActive.mockResolvedValue({ error: { message: "no" } });
+    render(<OpenRestoredWorkspace workspaceId="w2" />);
+    fireEvent.click(screen.getByText("workspaceBackup:restore.open"));
+    await waitFor(() =>
+      expect(m.error).toHaveBeenCalledWith("workspaceBackup:toast.openError"),
+    );
+    expect(m.navigate).not.toHaveBeenCalled();
   });
 });
