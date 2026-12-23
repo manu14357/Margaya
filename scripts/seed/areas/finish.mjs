@@ -2,6 +2,7 @@
 // lists, the go-live plan, signatures, and a few things still unread.
 
 import { at, day, workOffset } from "../lib/dates.mjs";
+import { makeTasks } from "../lib/work.mjs";
 import { sendSignal } from "./maintenance.mjs";
 
 export const title = "Wallboards and last touches";
@@ -88,6 +89,52 @@ export async function run(ctx) {
     );
     return { floor: floor.path ?? null, web: web.path ?? null };
   });
+
+  // The owner's own day: Home and Your work should not be empty for her.
+  await makeTasks(ctx, "npd", [
+    [
+      "board",
+      "Slides for the board: where the CP-300 stands",
+      "in-progress",
+      "high",
+      ["elena"],
+      ["research"],
+      -1,
+      0,
+    ],
+    [
+      "price",
+      "Decide the price of the CP-300",
+      "to-do",
+      "high",
+      ["elena", "marcus"],
+      ["customer"],
+      workOffset(1),
+      workOffset(3),
+    ],
+    [
+      "foundry",
+      "Call the foundry about the late tool",
+      "to-do",
+      "urgent",
+      ["elena"],
+      ["tooling"],
+      -2,
+      -1,
+    ],
+  ]);
+  await makeTasks(ctx, "web", [
+    [
+      "texts",
+      "Read the texts of the front page",
+      "to-do",
+      "medium",
+      ["elena"],
+      ["docs"],
+      0,
+      0,
+    ],
+  ]);
 
   // By now one machine runs, one waits and one is down.
   await ctx.scene("signals.now", async (s) => {
