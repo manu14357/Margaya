@@ -8,6 +8,7 @@ import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity, useFormatQuantity } from "@/components/inventory/quantity";
 import {
   RecordSection,
+  SectionEmpty,
   SectionList,
 } from "@/components/maintenance/maintenance-common";
 import { FormDialog } from "@/components/purchasing/quote-forms";
@@ -89,9 +90,7 @@ export function SalesOrderDropShipSection({
       }
     >
       {lines.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {t("sales:orders.dropShip.empty")}
-        </p>
+        <SectionEmpty>{t("sales:orders.dropShip.empty")}</SectionEmpty>
       ) : (
         <SectionList>
           {lines.map((line, index) => {
