@@ -15,12 +15,12 @@ const GITHUB_URL = "https://github.com/manu14357/Margaya";
 test.describe.configure({ timeout: 180_000 });
 test.use({ navigationTimeout: 150_000 });
 
-/** Same-origin hrefs in the header (Resources menu opened) and the footer. */
+/** Hrefs in the header (Features menu opened) and the footer. */
 async function navigationAndFooterLinks(page: Page) {
   const header = page.getByRole("banner");
-  await header.getByRole("button", { name: "Resources" }).click();
+  await header.getByRole("button", { name: "Features" }).click();
   await expect(
-    header.getByRole("link", { name: "Documentation" }),
+    header.getByRole("link", { name: /^Manufacturing/ }),
   ).toBeVisible();
   const hrefs = [
     ...(await header
@@ -44,122 +44,110 @@ test.describe("landing page", () => {
   }) => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/Margaya/);
+    await expect(page).toHaveTitle("Margaya - Plan the work, ship the work.");
 
     const header = page.getByRole("banner");
     await expect(
       header.getByRole("link", { name: "Margaya home" }),
     ).toBeVisible();
-    const nav = header.getByRole("navigation");
-    await expect(nav.getByRole("link", { name: "Product" })).toHaveAttribute(
+    const nav = header.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("button", { name: "Features" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Docs" })).toHaveAttribute(
       "href",
-      "/#features",
+      "/docs/core",
     );
-    // There is no hosted service and no pricing page.
+    // There is no hosted service: no pricing page and no Sign in.
     await expect(nav.getByRole("link", { name: "Pricing" })).toHaveCount(0);
-    await expect(nav.getByRole("button", { name: "Resources" })).toBeVisible();
-    // No hosted service yet: the navbar has no Sign in button.
-    await expect(header.getByRole("button", { name: "Sign in" })).toHaveCount(
-      0,
-    );
+    await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
     await expect(
-      header.getByRole("button", { name: "Get started" }),
-    ).toBeVisible();
+      header.getByRole("link", { name: "Get started" }),
+    ).toHaveAttribute("href", "/docs/core/installation");
 
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
-      /Project management\s*that doesn.t become the project\./,
+      /^Plan the work\./,
     );
     await expect(
-      main.getByRole("link", { name: "Self-host Margaya" }).first(),
+      main.getByRole("link", { name: "Self-host", exact: true }),
     ).toHaveAttribute("href", "/docs/core/installation");
     await expect(main.getByText(/Margaya Cloud|free trial/i)).toHaveCount(0);
-    await expect(
-      main.getByRole("link", { name: "GitHub" }).first(),
-    ).toHaveAttribute("href", "https://github.com/manu14357/Margaya");
-
-    // "Product" points at the features section on the same page.
-    await expect(page.locator("#features")).toHaveCount(1);
-    await expect(
-      page.getByRole("heading", { name: "Big tasks. Clear next steps." }),
-    ).toBeVisible();
 
     const footer = page.getByRole("contentinfo");
     await expect(
       footer.getByRole("link", { name: "Margaya home" }),
     ).toBeVisible();
-    await expect(
-      footer.getByText("Project management that doesn't become the project."),
-    ).toBeVisible();
     for (const name of [
-      "Getting Started",
-      "Features",
+      "Plan",
+      "Manufacturing",
+      "Documentation",
       "Guides",
       "Press kit",
-      "Documentation",
-      "Privacy Policy",
-      "Terms of Service",
-      "AGPL-3.0 licence",
-      "Commercial licence",
+      "Privacy",
+      "Terms",
     ]) {
       await expect(
         footer.getByRole("link", { name, exact: true }),
       ).toBeVisible();
     }
     await expect(
-      footer.getByRole("link", { name: "Commercial licence", exact: true }),
+      footer.getByRole("link", { name: /^Commercial licence/ }),
     ).toHaveAttribute("href", `${GITHUB_URL}/blob/main/COMMERCIAL.md`);
   });
 
-  test("the Resources menu lists documentation, guides and the roadmap", async ({
+  test("each story covers projects and the plant, and leads to a tour", async ({
     page,
   }) => {
     await page.goto("/");
-    const header = page.getByRole("banner");
-    await header.getByRole("button", { name: "Resources" }).click();
+    for (const id of ["views", "plan", "run", "know"]) {
+      const section = page.locator(`main section#${id}`);
+      await expect(
+        section.getByRole("link", { name: "More on manufacturing" }),
+      ).toHaveAttribute("href", "/features/manufacturing");
+    }
+    // Manufacturing is part of the page, not a section of its own.
+    await expect(page.locator("#manufacturing")).toHaveCount(0);
     await expect(
-      header.getByRole("link", { name: "Documentation" }),
-    ).toHaveAttribute("href", "/docs/core");
-    await expect(header.getByRole("link", { name: "Guides" })).toHaveAttribute(
-      "href",
-      "/guides",
-    );
-    await expect(header.getByRole("link", { name: "Roadmap" })).toHaveAttribute(
-      "href",
-      `${GITHUB_URL}/issues`,
-    );
-
-    await header.getByRole("link", { name: "Guides" }).click();
-    await expect(page).toHaveURL(/\/guides$/);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
-      timeout: 90_000,
-    });
+      page.getByRole("tab", { name: "Machine schedule" }),
+    ).toBeVisible();
   });
 
-  test("Get Started opens the self-host guide", async ({ page }) => {
+  test("Get started opens the self-host guide", async ({ page }) => {
     await page.goto("/");
     await page
       .getByRole("banner")
-      .getByRole("button", { name: "Get started" })
+      .getByRole("link", { name: "Get started" })
       .click();
     await expect(page).toHaveURL(/\/docs\/core\/installation$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /install/i,
+      { timeout: 90_000 },
+    );
   });
 
-  test("internal navigation and footer links outside the docs resolve", async ({
+  test("internal navigation, tour and footer links outside the docs resolve", async ({
     page,
     request,
   }) => {
     await page.goto("/");
-    const targets = (await navigationAndFooterLinks(page))
+    const tours = await page
+      .getByRole("main")
+      .locator('a[href*="/features/"]')
+      .evaluateAll((anchors) =>
+        anchors.map((a) => a.getAttribute("href") ?? ""),
+      );
+    const targets = [...(await navigationAndFooterLinks(page)), ...tours]
       .map(toLocalPath)
       .filter((value): value is string => value !== null && !isDocsPath(value));
-    expect(targets).toEqual(expect.arrayContaining(["/", "/guides", "/press"]));
+    expect(targets).toEqual(
+      expect.arrayContaining([
+        "/",
+        "/features/manufacturing",
+        "/guides",
+        "/press",
+      ]),
+    );
     const statuses = await fetchStatuses(request, targets);
     expect(brokenEntries(statuses)).toEqual([]);
-
-    // The footer's in-page link lands on an existing section.
-    await page.goto("/#features");
-    await expect(page.locator("#features")).toBeInViewport();
   });
 
   test("documentation links in the hero, navigation and footer resolve", async ({
@@ -179,34 +167,10 @@ test.describe("landing page", () => {
       .map(toLocalPath)
       .filter((value): value is string => value !== null && isDocsPath(value));
     expect(docsLinks).toEqual(
-      expect.arrayContaining([
-        "/docs",
-        "/docs/core",
-        "/docs/core/installation",
-      ]),
+      expect.arrayContaining(["/docs/core", "/docs/core/installation"]),
     );
     const statuses = await fetchStatuses(request, docsLinks);
     expect(brokenEntries(statuses)).toEqual([]);
-  });
-
-  test("the self-host call to action opens the installation guide", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const [response] = await Promise.all([
-      page.waitForResponse((res) =>
-        res.url().endsWith("/docs/core/installation"),
-      ),
-      page
-        .getByRole("main")
-        .getByRole("link", { name: "Self-host Margaya" })
-        .first()
-        .click(),
-    ]);
-    expect(response.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /install/i,
-    );
   });
 });
 
@@ -308,38 +272,30 @@ test.describe("mobile viewport", () => {
     await page.goto("/");
     const header = page.getByRole("banner");
     // The desktop navigation collapses into the menu button.
-    await expect(header.getByRole("link", { name: "Product" })).toBeHidden();
-    const menuButton = header.getByRole("button", { name: "Menu" });
-    await expect(menuButton).toBeVisible();
-
-    await menuButton.click();
-    const dialog = page.getByRole("dialog", { name: "Menu" });
-    await expect(dialog).toBeVisible();
-    const menu = dialog.getByRole("navigation", { name: "Menu" });
-    for (const name of ["Product", "Documentation", "Guides", "Roadmap"]) {
-      await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Features" })).toBeHidden();
+    await header.getByRole("button", { name: "Open menu" }).click();
+    const menu = header.getByRole("navigation", { name: "Menu" });
+    for (const name of ["Plan", "Manufacturing", "Docs", "Download"]) {
+      await expect(
+        menu.getByRole("link", { name, exact: true }).first(),
+      ).toBeVisible();
     }
-    await expect(dialog.getByRole("link", { name: "Sign in" })).toHaveCount(0);
-    await expect(
-      dialog.getByRole("link", { name: "Get started" }),
-    ).toHaveAttribute("href", "/docs/core/installation");
+    await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
-    await dialog.getByRole("button", { name: "Close menu" }).click();
-    await expect(dialog).toBeHidden();
+    await header.getByRole("button", { name: "Close menu" }).click();
+    await expect(menu).toBeHidden();
 
-    await menuButton.click();
-    await page
-      .getByRole("dialog", { name: "Menu" })
-      .getByRole("link", { name: "Documentation", exact: true })
+    await header.getByRole("button", { name: "Open menu" }).click();
+    await menu
+      .getByRole("link", { name: "Manufacturing", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/docs\/core$/);
-    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+    await expect(page).toHaveURL(/\/features\/manufacturing$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
       timeout: 90_000,
     });
   });
 
-  for (const path of ["/", "/press", "/guides"]) {
+  for (const path of ["/", "/features/manufacturing", "/press", "/guides"]) {
     test(`${path} fits the viewport without horizontal scrolling`, async ({
       page,
     }) => {
@@ -360,9 +316,13 @@ test.describe("color scheme", () => {
     test.describe(`${scheme} preference`, () => {
       test.use({ colorScheme: scheme });
 
-      test(`the site follows a ${scheme} system preference`, async ({
+      test(`the System theme follows a ${scheme} preference`, async ({
         page,
       }) => {
+        // Unset means light: the site follows the system once a visitor picks it.
+        await page.addInitScript(() => {
+          localStorage.setItem("margaya-site-theme", "system");
+        });
         await page.goto("/");
         const html = page.locator("html");
         if (scheme === "dark") {
@@ -385,8 +345,21 @@ test.describe("color scheme", () => {
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
           };
           const main = document.querySelector("main") ?? document.body;
-          const style = getComputedStyle(main);
-          return [luminance(style.backgroundColor), luminance(style.color)];
+          // The page's colour is on the nearest ancestor that paints one.
+          const transparent = "rgba(0, 0, 0, 0)";
+          let painted: Element | null = main;
+          while (
+            painted &&
+            getComputedStyle(painted).backgroundColor === transparent
+          ) {
+            painted = painted.parentElement;
+          }
+          return [
+            luminance(
+              getComputedStyle(painted ?? document.body).backgroundColor,
+            ),
+            luminance(getComputedStyle(main).color),
+          ];
         });
         if (scheme === "dark") {
           expect(background).toBeLessThan(80);
