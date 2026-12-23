@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import type { Clock as ClockState } from "@/fetchers/people/attendance";
 import { useClockMutation } from "@/hooks/mutations/people/use-attendance-mutations";
 import { cn } from "@/lib/cn";
-import { minutesOfDay } from "@/lib/hours";
+import { minutesOfDay, shiftTimeText } from "@/lib/hours";
 import {
   dayOf,
   fromZonedInput,
@@ -145,7 +145,9 @@ export function ClockCard({
               onClick={() => fill(shiftEnd)}
               className="pointer-coarse:min-h-11"
             >
-              {t("people:clock.forgot.shiftEnd", { time: shift?.endTime })}
+              {t("people:clock.forgot.shiftEnd", {
+                time: shiftTimeText(shift?.endTime ?? ""),
+              })}
             </Button>
           )}
           <Button
@@ -206,8 +208,8 @@ export function ClockCard({
             : shift
               ? t("people:clock.shift", {
                   name: shift.name,
-                  from: shift.startTime,
-                  to: shift.endTime,
+                  from: shiftTimeText(shift.startTime),
+                  to: shiftTimeText(shift.endTime),
                 })
               : clock.person.name}
         </p>

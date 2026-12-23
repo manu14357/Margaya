@@ -49,6 +49,7 @@ import { useAbsences, usePerson } from "@/hooks/queries/people/use-people";
 import { usePersonSkills } from "@/hooks/queries/people/use-skills";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatNumber } from "@/lib/format";
+import { shiftSpanText } from "@/lib/hours";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { addDays, dayOf } from "@/lib/schedule/zoned";
@@ -319,7 +320,7 @@ function PersonProperties({
             <>
               {person.shift.name}
               <span className="text-muted-foreground text-xs tabular-nums">
-                {person.shift.startTime} – {person.shift.endTime}
+                {shiftSpanText(person.shift.startTime, person.shift.endTime)}
               </span>
             </>
           ) : (

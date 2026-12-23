@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { PersonNow } from "@/fetchers/people/attendance";
 import { useAttendanceNow } from "@/hooks/queries/people/use-attendance";
+import { shiftSpanText } from "@/lib/hours";
 import { clockText, dayAndClockText, PersonName, useHours } from "./hours-ui";
 
 type State = PersonNow["state"];
@@ -103,7 +104,7 @@ export function AttendanceNowView({
                               time: clockText(row.lastOut, row.timeZone),
                             }),
                           row.shift &&
-                            `${row.shift.name} ${row.shift.startTime}–${row.shift.endTime}`,
+                            `${row.shift.name} ${shiftSpanText(row.shift.startTime, row.shift.endTime)}`,
                           row.seconds > 0 && hours(row.seconds),
                         ]}
                       />

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { formatDate } from "./format";
 import {
   daysOfWeek,
   mondayIn,
   readHours,
+  shiftSpanText,
+  shiftTimeText,
   thisMonday,
   typeHours,
 } from "./hours";
@@ -37,5 +40,17 @@ describe("typed hours", () => {
     for (const seconds of [0, 1800, 3600, 5400, 86_400]) {
       expect(readHours(typeHours(seconds))).toBe(seconds);
     }
+  });
+});
+
+describe("a shift's times", () => {
+  it("are written like the clock times next to them", () => {
+    const clock = (at: string) =>
+      formatDate(at, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    expect(shiftTimeText("14:05")).toBe(clock("2026-03-03T14:05:00Z"));
+    expect(shiftSpanText("06:00", "14:00")).toBe(
+      `${clock("2026-03-03T06:00:00Z")} – ${clock("2026-03-03T14:00:00Z")}`,
+    );
+    expect(shiftTimeText("")).toBe("");
   });
 });

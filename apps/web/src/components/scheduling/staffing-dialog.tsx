@@ -14,6 +14,7 @@ import type {
   StaffingBoard,
   UpdateAssignment,
 } from "@/fetchers/scheduling/schedule";
+import { shiftSpanText } from "@/lib/hours";
 import {
   type ScheduleFormat,
   useStaffingWarningLabels,
@@ -119,7 +120,7 @@ export function StaffingDialog({
               onChange={(value) => set("shiftId", value)}
               options={board.shifts.map((shift) => ({
                 value: shift.id,
-                label: `${shift.name} (${shift.start} – ${shift.end})`,
+                label: `${shift.name} (${shiftSpanText(shift.start, shift.end)})`,
               }))}
             />
           </FormField>

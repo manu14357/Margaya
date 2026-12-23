@@ -22,6 +22,7 @@ import {
   useShifts,
 } from "@/hooks/queries/people/use-people";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { shiftSpanText } from "@/lib/hours";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
 import { DepartmentPicker, MemberPicker } from "./person-picker";
@@ -190,7 +191,7 @@ export function PersonEditDialog({
                   )
                   .map((shift) => ({
                     value: shift.id,
-                    label: `${shift.name} (${shift.startTime} – ${shift.endTime})`,
+                    label: `${shift.name} (${shiftSpanText(shift.startTime, shift.endTime)})`,
                   }))}
               />
             </FormField>

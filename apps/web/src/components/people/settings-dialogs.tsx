@@ -20,6 +20,7 @@ import type {
 } from "@/fetchers/people/people";
 import { usePeopleSetupMutations } from "@/hooks/mutations/people/use-people-mutations";
 import { formatDate } from "@/lib/format";
+import { shiftSpanText } from "@/lib/hours";
 import { toast } from "@/lib/toast";
 import { DepartmentPicker, MemberPicker } from "./person-picker";
 
@@ -486,7 +487,7 @@ export function WorkCenterShiftsDialog({
               {shift.name}
             </span>
             <span className="text-muted-foreground text-xs tabular-nums">
-              {shift.startTime} – {shift.endTime}
+              {shiftSpanText(shift.startTime, shift.endTime)}
             </span>
           </label>
         ))}

@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import {
   addDays,
   dayOf,
@@ -43,3 +44,20 @@ export function minutesOfDay(instant: number, timeZone: string) {
   const { hour, minute } = wallClock(instant, timeZone);
   return hour * 60 + minute;
 }
+
+/**
+ * A shift's "14:00" as people here read a clock, the way the times of a tap
+ * next to it are written.
+ */
+export const shiftTimeText = (time: string): string =>
+  /^\d{2}:\d{2}$/.test(time)
+    ? formatDate(`2024-01-01T${time}:00Z`, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+      })
+    : time;
+
+/** "06:00 – 14:00", in the reader's own way. */
+export const shiftSpanText = (from: string, to: string) =>
+  `${shiftTimeText(from)} – ${shiftTimeText(to)}`;

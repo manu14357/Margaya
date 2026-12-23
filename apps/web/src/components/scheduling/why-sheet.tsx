@@ -26,6 +26,7 @@ import { usePlanMutations } from "@/hooks/mutations/scheduling/use-schedule-muta
 import { useOperationWhy } from "@/hooks/queries/scheduling/use-schedule";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { shiftSpanText } from "@/lib/hours";
 import { fromZonedInput, toZonedInput } from "@/lib/schedule/zoned";
 import { toast } from "@/lib/toast";
 import {
@@ -439,7 +440,7 @@ function Why({
                   >
                     {[
                       shift.name,
-                      `${shift.start} – ${shift.end}`,
+                      shiftSpanText(shift.start, shift.end),
                       format.weekdays(shift.days),
                     ]
                       .filter(Boolean)

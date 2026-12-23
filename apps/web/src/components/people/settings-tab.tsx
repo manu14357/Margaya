@@ -37,6 +37,7 @@ import {
   useWorkCenterShifts,
 } from "@/hooks/queries/people/use-people";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { shiftSpanText } from "@/lib/hours";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
@@ -515,7 +516,7 @@ function Shifts({ workspaceId }: { workspaceId: string }) {
             <>
               <span className="min-w-0 truncate">{one.name}</span>
               <span className="font-normal text-muted-foreground text-xs tabular-nums">
-                {one.startTime} – {one.endTime}
+                {shiftSpanText(one.startTime, one.endTime)}
               </span>
               {!one.active && (
                 <Badge variant="outline">{t("people:settings.off")}</Badge>
