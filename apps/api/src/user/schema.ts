@@ -212,18 +212,18 @@ export const userPreferencesShape = {
     .max(40)
     .openapi({
       description:
-        "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again.",
+        'Modules (app keys such as quality or items) whose "nothing is set up here yet" line the user hid. An empty list shows it again.',
     }),
   seenTips: z
     .array(z.string().regex(/^[a-z][a-zA-Z0-9_.-]{0,79}$/))
     .max(400)
     .openapi({
       description:
-        "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again.",
+        "Help the user has already met. hints: they have used the light bulb that shows hints for a screen, so it is no longer pointed out. Other ids are from an earlier version and have no effect.",
     }),
   tipsOff: z.boolean().openapi({
     description:
-      "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one.",
+      "The light bulb that shows hints is never pointed out. Kept from an earlier version, when hints started by themselves.",
   }),
 };
 
