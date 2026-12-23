@@ -494,6 +494,13 @@ describe("goods-in lots", () => {
     expect(issue.issueId).toBeTruthy();
     const after = await s.ok(s.member, "GET", lotPath);
     expect(after.qualityIssueId).toBe(issue.issueId);
+    // The Quality dashboard counts the lots decided here.
+    const dashboard = await s.ok(
+      s.owner,
+      "GET",
+      `${s.q}/workspace/${s.workspaceId}/dashboard`,
+    );
+    expect(dashboard.inspections).toEqual({ completed: 1, failed: 1 });
   });
 
   it("accepts a part of a lot: the rest goes to reject and may open an NCR", async () => {
