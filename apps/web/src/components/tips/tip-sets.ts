@@ -489,7 +489,7 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
     { anchor: "page.tab.settings", text: "tips:sets.qualitySettings.tab" },
   ],
   "quality.issue": [
-    { anchor: "page.tabs", text: "tips:sets.qualityIssue.sections" },
+    { anchor: "page.title", text: "tips:sets.qualityIssue.sections" },
   ],
   "quality.gauge": [
     { anchor: "page.title", text: "tips:sets.qualityGauge.page" },
