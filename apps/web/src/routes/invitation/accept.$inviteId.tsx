@@ -20,6 +20,7 @@ import PageTitle from "@/components/page-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import useSignOut from "@/hooks/mutations/use-sign-out";
 import { useGetInvitationDetails } from "@/hooks/queries/invitation/use-get-invitation-details";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
@@ -48,6 +49,7 @@ function AcceptInvitation() {
 
   const isLoading = isSessionLoading || isInvitationLoading;
   const isSignedIn = !!session?.user;
+  const signOut = useSignOut();
 
   const handleAcceptInvitation = async () => {
     setIsAccepting(true);
@@ -93,6 +95,15 @@ function AcceptInvitation() {
       to: "/auth/sign-in",
       search: { invitationId: inviteId, email },
     });
+  };
+
+  const handleSwitchAccount = async () => {
+    try {
+      await signOut.mutateAsync();
+      handleSignIn();
+    } catch {
+      toast.error(t("navigation:userMenu.signOutFailed"));
+    }
   };
 
   // Invitees without an account need the sign-up page: sign-in cannot create
@@ -194,6 +205,57 @@ function AcceptInvitation() {
           >
             {t("auth:invitation.goToSignIn")}
           </Button>
+        </AuthLayout>
+      </>
+    );
+  }
+
+  // Only the invited address can accept; trying would just fail.
+  const wrongAccount =
+    isSignedIn &&
+    session.user.email.toLowerCase() !== invitation.email.toLowerCase();
+
+  if (wrongAccount) {
+    return (
+      <>
+        <PageTitle title={t("auth:invitation.pageTitleAccept")} />
+        <AuthLayout
+          title={t("auth:invitation.joinWorkspace", {
+            workspaceName: invitation.workspaceName,
+          })}
+          subtitle={
+            <Trans
+              i18nKey="auth:invitation.wrongAccount"
+              values={{
+                invitedEmail: invitation.email,
+                email: session.user.email,
+              }}
+              components={{
+                invited: <strong className="text-foreground" />,
+                email: <strong className="text-foreground" />,
+              }}
+            />
+          }
+        >
+          <div className="space-y-4">
+            <InvitationSummary workspaceName={invitation.workspaceName} />
+            <div className="space-y-2">
+              <Button
+                onClick={() => void handleSwitchAccount()}
+                loading={signOut.isPending}
+                className="w-full"
+              >
+                {t("auth:invitation.useOtherAccount")}
+              </Button>
+              <Button
+                render={<Link to="/dashboard" />}
+                variant="ghost"
+                className="w-full"
+              >
+                {t("auth:invitation.goToDashboard")}
+              </Button>
+            </div>
+          </div>
         </AuthLayout>
       </>
     );

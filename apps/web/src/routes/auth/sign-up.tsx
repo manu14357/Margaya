@@ -257,6 +257,7 @@ function SignUp() {
               linkText={t("auth:signUp.toggleLink")}
               linkTo="/auth/sign-in"
               redirect={redirectPath}
+              invitation={{ invitationId, email: prefillEmail }}
             />
           )}
         </div>

@@ -156,6 +156,34 @@ export function clearWorkspaceDraft(userId: string) {
   remove("session", workspaceDraftKey(userId));
 }
 
+// ---- First run -------------------------------------------------------------
+
+const onboardingKey = (userId: string) =>
+  `margaya:create-flow:onboarding:${userId}`;
+
+/**
+ * Where the first run stands once its workspace exists, so a reload goes on
+ * from there instead of asking for a second workspace.
+ */
+export function readOnboardingProgress<T extends object>(
+  userId: string,
+  now = Date.now(),
+): T | null {
+  return readFresh<T>(onboardingKey(userId), now);
+}
+
+export function writeOnboardingProgress<T extends object>(
+  userId: string,
+  progress: T,
+  now = Date.now(),
+) {
+  write("session", onboardingKey(userId), { ...progress, savedAt: now });
+}
+
+export function clearOnboardingProgress(userId: string) {
+  remove("session", onboardingKey(userId));
+}
+
 // ---- Workspace intent ------------------------------------------------------
 
 const intentKey = (workspaceId: string) =>

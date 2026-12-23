@@ -114,6 +114,10 @@ function SignIn() {
 
   const invitationId = search.invitationId;
   const defaultEmail = search.email;
+  // An invitation still lets its person sign up where registration is closed.
+  const canCreateAccount = config?.disablePasswordRegistration
+    ? Boolean(invitationId && config.passwordSignUpForInvitations)
+    : !config?.disableRegistration || Boolean(invitationId);
   const captchaConfigured = Boolean(TURNSTILE_SITE_KEY);
   const captchaPending = captchaConfigured && !turnstileToken;
   // In the desktop app, providers that redirect (social, OIDC, SAML) sign in
@@ -671,7 +675,9 @@ function SignIn() {
           {!config?.disableLoginForm &&
             !config?.requiredSignInProvider &&
             !desktopSignIn && (
-              <PasskeySignInButton onSuccess={handleSignInSuccess} />
+              <div className="mt-3">
+                <PasskeySignInButton onSuccess={handleSignInSuccess} />
+              </div>
             )}
           {/* Required two-factor turns email codes off, and someone who only
               used those has no password: say what to do instead. */}
@@ -684,8 +690,7 @@ function SignIn() {
                   : t("auth:signIn.emailCodesOffNoEmail")}
               </p>
             )}
-          {config?.disableRegistration ||
-          config?.disablePasswordRegistration ? (
+          {!canCreateAccount ? (
             <div className="text-center pt-4">
               <p className="text-sm text-muted-foreground">
                 {config?.disableRegistration
@@ -699,6 +704,7 @@ function SignIn() {
               linkText={t("auth:signIn.toggleLink")}
               linkTo="/auth/sign-up"
               redirect={getSafeRedirectPath()}
+              invitation={{ invitationId, email: defaultEmail }}
             />
           ) : null}
         </div>

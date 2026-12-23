@@ -1,7 +1,7 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
@@ -32,11 +32,6 @@ type SignInFormProps = {
   showForgotPassword?: boolean;
 };
 
-const signInSchema = z.object({
-  email: z.email(),
-  password: z.string(),
-});
-
 export function SignInForm({
   onSuccess,
   defaultEmail,
@@ -46,6 +41,14 @@ export function SignInForm({
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
+  const signInSchema = useMemo(
+    () =>
+      z.object({
+        email: z.email(),
+        password: z.string().min(1, t("auth:signInForm.passwordRequired")),
+      }),
+    [t],
+  );
   const form = useForm<SignInFormValues>({
     resolver: standardSchemaResolver(signInSchema),
     defaultValues: {

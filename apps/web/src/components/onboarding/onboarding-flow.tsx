@@ -67,7 +67,10 @@ import { useLocale } from "@/hooks/use-locale";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import {
+  clearOnboardingProgress,
+  readOnboardingProgress,
   writeFirstSteps,
+  writeOnboardingProgress,
   writeWorkspaceIntent,
 } from "@/lib/create-flow-storage";
 import { defaultInviteRole } from "@/lib/grantable-roles";
@@ -123,6 +126,16 @@ type CreatedProject = {
   blank: boolean;
 };
 
+type OnboardingProgress = {
+  step: OnboardingStep;
+  workspace: CreatedWorkspace;
+  kind: WorkspaceKind;
+  intent: string | null;
+  project: CreatedProject | null;
+  plant: PlantSetup;
+  invitedCount: number;
+};
+
 const STEP_NAME_KEYS = {
   workspace: "auth:onboarding.stepNames.workspace",
   project: "auth:onboarding.stepNames.project",
@@ -151,16 +164,42 @@ function useStepHeading() {
 export function OnboardingFlow() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [step, setStep] = useState<OnboardingStep>("workspace");
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [saved] = useState(() =>
+    userId ? readOnboardingProgress<OnboardingProgress>(userId) : null,
+  );
+  const [step, setStep] = useState<OnboardingStep>(saved?.step ?? "workspace");
   const [direction, setDirection] = useState<StepDirection>("forward");
-  const [workspace, setWorkspace] = useState<CreatedWorkspace | null>(null);
-  const [intent, setIntent] = useState<string | null>(null);
-  const [project, setProject] = useState<CreatedProject | null>(null);
-  const [kind, setKind] = useState<WorkspaceKind>(DEFAULT_WORKSPACE_KIND);
-  const [plant, setPlant] = useState<PlantSetup>({});
+  const [workspace, setWorkspace] = useState<CreatedWorkspace | null>(
+    saved?.workspace ?? null,
+  );
+  const [intent, setIntent] = useState<string | null>(saved?.intent ?? null);
+  const [project, setProject] = useState<CreatedProject | null>(
+    saved?.project ?? null,
+  );
+  const [kind, setKind] = useState<WorkspaceKind>(
+    saved?.kind ?? DEFAULT_WORKSPACE_KIND,
+  );
+  const [plant, setPlant] = useState<PlantSetup>(saved?.plant ?? {});
   const manufacturing = kind === "manufacturing";
   const steps = manufacturing ? PLANT_STEPS : NUMBERED_STEPS;
-  const [invitedCount, setInvitedCount] = useState(0);
+  const [invitedCount, setInvitedCount] = useState(saved?.invitedCount ?? 0);
+
+  // A reload mid-way goes on from the same step.
+  useEffect(() => {
+    if (!userId || !workspace) return;
+    writeOnboardingProgress<OnboardingProgress>(userId, {
+      step,
+      workspace,
+      kind,
+      intent,
+      project,
+      plant,
+      invitedCount,
+    });
+  }, [userId, step, workspace, kind, intent, project, plant, invitedCount]);
+
   const [liveMessage, setLiveMessage] = useState("");
   const heading = useStepHeading();
   const announce = useCallback((message: string) => {
@@ -187,6 +226,7 @@ export function OnboardingFlow() {
 
   const finish = () => {
     if (!workspace) return;
+    if (userId) clearOnboardingProgress(userId);
     if (project && !manufacturing) {
       navigate({
         to: "/dashboard/workspace/$workspaceId/project/$projectId/board",

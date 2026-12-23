@@ -230,6 +230,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 async function createWorkspace(intentLabel?: string) {
@@ -363,6 +364,35 @@ describe("OnboardingFlow", () => {
       name: /auth:onboarding.projectTitle/,
     });
     expect(state.createWorkspace).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes on from the same step after a reload", async () => {
+    render(<OnboardingFlow />);
+    await createWorkspace();
+    cleanup();
+    render(<OnboardingFlow />);
+    expect(
+      screen.getByRole("heading", { name: /auth:onboarding.projectTitle/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:onboarding.skip" }),
+    );
+    await screen.findByRole("heading", { name: /auth:onboarding.inviteTitle/ });
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:onboarding.skip" }),
+    );
+    await screen.findByRole("heading", { name: "auth:onboarding.done.title" });
+    fireEvent.click(
+      screen.getByRole("button", { name: /auth:onboarding.done/ }),
+    );
+    cleanup();
+    // Finished: the next first run starts with a new workspace.
+    render(<OnboardingFlow />);
+    expect(
+      screen.getByRole("heading", {
+        name: /auth:onboarding.nameWorkspaceTitle/,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("takes a manufacturing workspace through company, plant and first item", async () => {

@@ -396,6 +396,11 @@ input:-webkit-autofill:active {
     @apply font-heading font-semibold tracking-tight;
   }
 
+  /* Our password fields have their own show button; Edge adds a second. */
+  input::-ms-reveal {
+    display: none;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;

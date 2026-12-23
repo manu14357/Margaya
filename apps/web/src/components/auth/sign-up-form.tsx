@@ -62,7 +62,10 @@ export function SignUpForm({
       z.object({
         email: z.email(),
         password: newPasswordField(t),
-        name: z.string(),
+        name: z
+          .string()
+          .trim()
+          .min(1, t("auth:profileSetup.validation.nameRequired")),
       }),
     [t],
   );

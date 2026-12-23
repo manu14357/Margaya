@@ -7,6 +7,8 @@ type AuthToggleProps = {
   linkTo: string;
   /** Carried to the other auth screen so it returns to the same place. */
   redirect?: string;
+  /** Carried too: it lets the invited person in and fills in their email. */
+  invitation?: { invitationId?: string; email?: string };
 };
 
 export function AuthToggle({
@@ -14,6 +16,7 @@ export function AuthToggle({
   linkText,
   linkTo,
   redirect,
+  invitation,
 }: AuthToggleProps) {
   const { data: config } = useGetConfig();
 
@@ -21,6 +24,7 @@ export function AuthToggle({
   // sign-in must stay, or the sign-up screen is a dead end.
   if (
     linkTo === "/auth/sign-up" &&
+    !invitation?.invitationId &&
     (config?.disableRegistration || config?.disablePasswordRegistration)
   ) {
     return null;
@@ -31,7 +35,10 @@ export function AuthToggle({
       {message}{" "}
       <Link
         to={linkTo}
-        search={redirect ? { redirect } : {}}
+        search={{
+          ...(redirect ? { redirect } : {}),
+          ...(invitation?.invitationId ? invitation : {}),
+        }}
         className="relative underline underline-offset-4 hover:text-primary pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5"
       >
         {linkText}

@@ -6,9 +6,18 @@ import { AuthToggle } from "./toggle";
 const cfg = vi.hoisted(() => ({ data: {} as Record<string, unknown> }));
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { children: ReactNode; to: string }) => (
-    <a href={to}>{children}</a>
-  ),
+  Link: ({
+    children,
+    to,
+    search,
+  }: {
+    children: ReactNode;
+    to: string;
+    search?: Record<string, string>;
+  }) => {
+    const query = new URLSearchParams(search).toString();
+    return <a href={query ? `${to}?${query}` : to}>{children}</a>;
+  },
 }));
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
   default: () => cfg,
@@ -30,6 +39,22 @@ describe("AuthToggle", () => {
       />,
     );
     expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("keeps the invitation, also when registration is off", () => {
+    cfg.data = { disableRegistration: true };
+    render(
+      <AuthToggle
+        invitation={{ invitationId: "i1", email: "a@b.c" }}
+        linkText="Create account"
+        linkTo="/auth/sign-up"
+        message=""
+      />,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/auth/sign-up?invitationId=i1&email=a%40b.c",
+    );
   });
 
   it("keeps the way back to sign-in when registration is off", () => {

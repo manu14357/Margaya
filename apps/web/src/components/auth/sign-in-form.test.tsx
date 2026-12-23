@@ -78,6 +78,29 @@ describe("password fields", () => {
   });
 });
 
+describe("missing fields", () => {
+  it("asks for the password instead of sending an empty one", async () => {
+    render(<SignInForm defaultEmail="a@margaya.test" onSuccess={vi.fn()} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signInForm.signIn" }),
+    );
+    expect(
+      await screen.findByText("auth:signInForm.passwordRequired"),
+    ).toBeInTheDocument();
+    expect(auth.signInEmail).not.toHaveBeenCalled();
+  });
+
+  it("asks for a name before creating an account", async () => {
+    render(<SignUpForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signUpForm.createAccount" }),
+    );
+    expect(
+      await screen.findByText("auth:profileSetup.validation.nameRequired"),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("forgotten password link", () => {
   it("is offered only when the server can send reset emails", () => {
     const { rerender } = render(<SignInForm onSuccess={vi.fn()} />);
