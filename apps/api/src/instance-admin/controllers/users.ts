@@ -33,6 +33,7 @@ import {
   onlyOwnedWorkspaces,
   withoutOwnerDetails,
 } from "../../user/only-owner";
+import { bannedNow } from "../../utils/banned-now";
 import {
   INSTANCE_ADMIN_LOCK_ID,
   isLastInstanceAdmin,
@@ -66,9 +67,6 @@ type PageQuery = {
 function likePattern(search: string) {
   return `%${search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
-
-/** Banned now: the flag is set and the ban has not run out. */
-const bannedNow = sql<boolean>`(${userTable.banned} is true and (${userTable.banExpires} is null or ${userTable.banExpires} > now()))`;
 
 /** Every account except guests, newest first. */
 export async function listInstanceUsers({

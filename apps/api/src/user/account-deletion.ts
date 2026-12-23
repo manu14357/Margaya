@@ -58,5 +58,5 @@ export function formatBlockedWorkspacesMessage(names: string[]) {
 
 /** The same refusal, said to the instance admin who removes the account. */
 export function formatBlockedRemovalMessage(names: string[]) {
-  return `This person is the only owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before removing the account.`;
+  return `This person is the only active owner of ${quotedList(names)}. Transfer ownership or delete ${names.length === 1 ? "it" : "them"} before removing the account.`;
 }

@@ -214,7 +214,7 @@ describe("account actions", () => {
     const refused = await removeUser(member.user.id);
     expect(refused.status).toBe(409);
     expect(await refused.text()).toContain(
-      'only owner of \\"Notes\\" and \\"Plant\\"',
+      'only active owner of \\"Notes\\" and \\"Plant\\"',
     );
     const stillThere = await db
       .select()
@@ -298,6 +298,44 @@ describe("account actions", () => {
       ),
     );
     expect(await left()).toContain(undefined);
+  });
+
+  it("doesn't count a banned co-owner, unless the ban has run out", async () => {
+    const { workspace, user: coOwner } = await createWorkspaceMember({
+      workspaceName: "Plant",
+      role: "owner",
+    });
+    await join(workspace.id, member.user.id, "owner");
+    const onlyOwner = async () => {
+      const { workspaces } = await json<{
+        workspaces: { onlyOwner: boolean }[];
+      }>(
+        await adminRequest(
+          app,
+          "GET",
+          `/users/${member.user.id}`,
+          admin.cookie,
+        ),
+      );
+      return workspaces.map((entry) => entry.onlyOwner);
+    };
+    expect(await onlyOwner()).toEqual([false]);
+
+    const ban = (banExpires: Date | null) =>
+      db
+        .update(schema.userTable)
+        .set({ banned: true, banExpires })
+        .where(eq(schema.userTable.id, coOwner.id));
+    await ban(null);
+    expect(await onlyOwner()).toEqual([true]);
+    const refused = await removeUser(member.user.id);
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain("Plant");
+
+    await ban(new Date(Date.now() - 60_000));
+    expect(await onlyOwner()).toEqual([false]);
+    const removed = await removeUser(member.user.id);
+    expect(removed.status, await removed.clone().text()).toBe(200);
   });
 
   it("bans, signs out and unbans, with audit entries", async () => {
