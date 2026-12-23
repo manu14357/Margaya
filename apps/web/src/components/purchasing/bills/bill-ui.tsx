@@ -3,10 +3,16 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { Badge } from "@/components/ui/badge";
-import type { BillProblem, BillStatus } from "@/fetchers/finance/bills";
+import type {
+  BillLine,
+  BillProblem,
+  BillStatus,
+  BillSummary,
+} from "@/fetchers/finance/bills";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import { formatAmount } from "../price";
+import { trimZeros } from "../quote-ui";
 
 export const BILL_STATUSES = [
   "draft",
@@ -32,11 +38,30 @@ export function useBillStatusLabels(): Record<BillStatus, string> {
   };
 }
 
-/** The status, plus "Mismatch" or "Paid" when they say more. */
+/** What a credit's line is for, in words. */
+export function useCreditReasonLabels(): Record<
+  NonNullable<BillLine["creditReason"]>,
+  string
+> {
+  const { t } = useTranslation();
+  return {
+    returned: t("purchasing:bills.credit.reasons.returned"),
+    not_received: t("purchasing:bills.credit.reasons.notReceived"),
+    price: t("purchasing:bills.credit.reasons.price"),
+    fee: t("purchasing:bills.credit.reasons.fee"),
+  };
+}
+
+/** An amount as it counts against what is owed: a credit is below zero. */
+export const owedAmount = (kind: BillSummary["kind"], amount: string) =>
+  kind === "credit" && Number(amount) !== 0 ? `-${amount}` : amount;
+
+/** The status, plus "Credit", "Mismatch" or "Paid" when they say more. */
 export function BillStatusBadge({
   bill,
 }: {
   bill: {
+    kind: BillSummary["kind"];
     status: BillStatus;
     matchResult: "ok" | "mismatch" | null;
     paidOn: string | null;
@@ -46,6 +71,9 @@ export function BillStatusBadge({
   const labels = useBillStatusLabels();
   return (
     <>
+      {bill.kind === "credit" && (
+        <Badge variant="info">{t("purchasing:bills.credit.badge")}</Badge>
+      )}
       <Badge variant="outline" className="gap-1.5 font-medium">
         <span
           aria-hidden
@@ -57,7 +85,11 @@ export function BillStatusBadge({
         <Badge variant="warning">{t("purchasing:bills.mismatch")}</Badge>
       )}
       {bill.status === "approved" && bill.paidOn && (
-        <Badge variant="success">{t("purchasing:bills.paid")}</Badge>
+        <Badge variant="success">
+          {bill.kind === "credit"
+            ? t("purchasing:bills.credit.used")
+            : t("purchasing:bills.paid")}
+        </Badge>
       )}
     </>
   );
@@ -104,6 +136,21 @@ export function useBillProblem() {
         return t("purchasing:bills.problems.priceBelow", {
           billPrice: money(values.billPrice),
           receiptPrice: money(values.receiptPrice),
+        });
+      case "credit_over_returned":
+        return t("purchasing:bills.problems.creditOverReturned", {
+          credited: trimZeros(values.credited),
+          left: trimZeros(values.left),
+        });
+      case "credit_over_billed":
+        return t("purchasing:bills.problems.creditOverBilled", {
+          credited: trimZeros(values.credited),
+          left: trimZeros(values.left),
+        });
+      case "credit_over_bill":
+        return t("purchasing:bills.problems.creditOverBill", {
+          credited: money(values.credited),
+          left: money(values.left),
         });
       default:
         return t("purchasing:bills.problems.other");

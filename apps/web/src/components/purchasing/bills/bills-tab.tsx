@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Plus, ReceiptText, SearchX } from "lucide-react";
+import { Download, FileMinus, Plus, ReceiptText, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ReadDocumentButton } from "@/components/ai-extract/read-document";
@@ -24,10 +24,12 @@ import {
   type BillListQuery,
   type BillSummary,
 } from "@/fetchers/finance/bills";
+import { useExportBills } from "@/hooks/mutations/finance/use-bill-mutations";
 import { useBills } from "@/hooks/queries/finance/use-bills";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleSearch, ModuleTabProps } from "@/lib/module-search";
-import { Money } from "../price";
+import { toast } from "@/lib/toast";
+import { formatAmount, Money } from "../price";
 import { ListPager, useDay } from "../quote-ui";
 import { SupplierPicker } from "../supplier-picker";
 import { BillCreateDialog } from "./bill-create-dialog";
@@ -36,10 +38,13 @@ import {
   BILL_STATUSES,
   BillStatusBadge,
   billLink,
+  owedAmount,
   useBillStatusLabels,
 } from "./bill-ui";
+import { CreditCreateDialog } from "./credit-create-dialog";
 
 const UNPAID = "unpaid";
+const CREDITS = "credit";
 
 const pageOf = (search: ModuleSearch) =>
   Math.max(1, Math.floor(Number(search.page)) || 1);
@@ -51,6 +56,7 @@ export function billFilters(search: ModuleSearch): BillListQuery {
     ...(search.q ? { q: search.q } : {}),
     ...(status ? { status } : {}),
     ...(search.status === UNPAID ? { unpaid: "true" as const } : {}),
+    ...(search.status === CREDITS ? { kind: CREDITS } : {}),
     ...(search.supplierId ? { supplierId: search.supplierId } : {}),
   };
 }
@@ -122,7 +128,9 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
   // A new bill looks up the supplier and its orders.
   const canCreate =
     canCreateSupplierBills() && canReadSuppliers() && canReadPurchaseOrders();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<"bill" | "credit" | null>(null);
+  const exportList = useExportBills(workspaceId);
+  const { i18n } = useTranslation();
   const [text, setText] = useState(search.q ?? "");
 
   useEffect(() => setText(search.q ?? ""), [search.q]);
@@ -147,6 +155,12 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
   const filtered = Object.keys(filters).length > 0;
   const change = (patch: ModuleSearch) =>
     onSearchChange({ ...patch, page: "" });
+  const opened = (bill: { id: string }) =>
+    void navigate({
+      to: "/dashboard/workspace/$workspaceId/purchasing/bills/$billId",
+      params: { workspaceId, billId: bill.id },
+    });
+  const owed = list.data?.owed ?? [];
   const clear = () => {
     setText("");
     change({ q: "", status: "", supplierId: "" });
@@ -157,14 +171,49 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
       <PageActions>
         <ReadDocumentButton workspaceId={workspaceId} kind="supplier_bill" />
         {canCreate && (
-          <HeaderAction
-            icon={Plus}
-            label={t("purchasing:bills.new")}
-            onClick={() => setCreating(true)}
-          />
+          <>
+            <HeaderAction
+              variant="outline"
+              icon={FileMinus}
+              label={t("purchasing:bills.credit.new")}
+              onClick={() => setCreating("credit")}
+            />
+            <HeaderAction
+              icon={Plus}
+              label={t("purchasing:bills.new")}
+              onClick={() => setCreating("bill")}
+            />
+          </>
         )}
       </PageActions>
-      <ListToolbar>
+      <ListToolbar
+        trailing={
+          bills.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
+              title={t("purchasing:bills.list.export")}
+              loading={exportList.isPending}
+              onClick={() =>
+                exportList.mutate(filters, {
+                  onSuccess: ({ truncated }) => {
+                    if (truncated)
+                      toast.warning(t("purchasing:orders.toast.exportCut"));
+                  },
+                  onError: () =>
+                    toast.error(t("purchasing:orders.toast.exportFailed")),
+                })
+              }
+            >
+              <Download aria-hidden />
+              <span className="max-sm:sr-only">
+                {t("purchasing:bills.list.export")}
+              </span>
+            </Button>
+          )
+        }
+      >
         <ToolbarSearch
           value={text}
           onChange={setText}
@@ -180,6 +229,7 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
           options={[
             ...BILL_STATUSES.map((value) => ({ value, label: labels[value] })),
             { value: UNPAID, label: t("purchasing:bills.list.unpaid") },
+            { value: CREDITS, label: t("purchasing:bills.credit.filter") },
           ]}
         />
         {canReadSuppliers() && (
@@ -218,7 +268,7 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
             description={t("purchasing:bills.list.emptyDescription")}
             action={
               canCreate ? (
-                <Button size="sm" onClick={() => setCreating(true)}>
+                <Button size="sm" onClick={() => setCreating("bill")}>
                   <Plus aria-hidden />
                   {t("purchasing:bills.new")}
                 </Button>
@@ -228,6 +278,33 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
         )
       ) : (
         <>
+          {owed.length > 0 && (
+            <p className="border-border/60 border-b px-3 py-2 text-sm sm:px-4">
+              <span className="text-muted-foreground">
+                {t("purchasing:bills.list.toPay")}
+              </span>{" "}
+              <span className="font-medium">
+                {owed
+                  .map((row) =>
+                    formatAmount(row.total, row.currency, i18n.language),
+                  )
+                  .join(" · ")}
+              </span>
+              {owed.some((row) => Number(row.credits) !== 0) && (
+                <span className="text-muted-foreground">
+                  {" "}
+                  {t("purchasing:bills.list.afterCredits", {
+                    credits: owed
+                      .filter((row) => Number(row.credits) !== 0)
+                      .map((row) =>
+                        formatAmount(row.credits, row.currency, i18n.language),
+                      )
+                      .join(" · "),
+                  })}
+                </span>
+              )}
+            </p>
+          )}
           <ListRows label={t("purchasing:tabs.bills")}>
             {bills.map((bill) => (
               <li key={bill.id}>
@@ -250,14 +327,17 @@ function BillList({ workspaceId, search, onSearchChange }: ModuleTabProps) {
         <BillCreateDialog
           workspaceId={workspaceId}
           supplierId={search.supplierId}
-          open={creating}
-          onOpenChange={setCreating}
-          onCreated={(bill) =>
-            void navigate({
-              to: "/dashboard/workspace/$workspaceId/purchasing/bills/$billId",
-              params: { workspaceId, billId: bill.id },
-            })
-          }
+          open={creating === "bill"}
+          onOpenChange={(open) => setCreating(open ? "bill" : null)}
+          onCreated={opened}
+        />
+      )}
+      {canCreate && (
+        <CreditCreateDialog
+          workspaceId={workspaceId}
+          open={creating === "credit"}
+          onOpenChange={(open) => setCreating(open ? "credit" : null)}
+          onCreated={opened}
         />
       )}
     </>
@@ -286,9 +366,13 @@ function BillRow({
             className="max-sm:order-1"
             parts={[
               bill.supplierReference &&
-                t("purchasing:bills.list.reference", {
-                  reference: bill.supplierReference,
-                }),
+                (bill.kind === "credit"
+                  ? t("purchasing:bills.credit.listReference", {
+                      reference: bill.supplierReference,
+                    })
+                  : t("purchasing:bills.list.reference", {
+                      reference: bill.supplierReference,
+                    })),
               day(bill.billDate),
               bill.dueDate &&
                 bill.status !== "void" &&
@@ -297,7 +381,7 @@ function BillRow({
             ]}
           />
           <Money
-            value={bill.total}
+            value={owedAmount(bill.kind, bill.total)}
             currency={bill.currency}
             className="font-medium text-xs max-sm:order-1 sm:w-28 sm:text-end"
           />

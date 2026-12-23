@@ -113,6 +113,8 @@ function useSequenceLabel() {
         return t("records:numbering.sequences.controlled_document");
       case "supplier_bill":
         return t("records:numbering.sequences.supplier_bill");
+      case "supplier_credit":
+        return t("records:numbering.sequences.supplier_credit");
       case "risk":
         return t("records:numbering.sequences.risk");
       case "fmea":

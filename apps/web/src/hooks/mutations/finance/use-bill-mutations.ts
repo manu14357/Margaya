@@ -5,9 +5,11 @@ import {
   addBillLines,
   approveBill,
   type Bill,
+  type BillListQuery,
   type CreateBillInput,
   createBill,
   deleteBillLine,
+  exportBills,
   type FinanceSettingsInput,
   markBillPaid,
   matchBill,
@@ -20,6 +22,7 @@ import {
 } from "@/fetchers/finance/bills";
 import { appRecordKeys } from "@/hooks/queries/app-record/use-app-record";
 import { billKeys } from "@/hooks/queries/finance/use-bills";
+import { saveFile } from "@/lib/save-file";
 
 export const BILL_RECORD = "supplier_bill";
 
@@ -46,6 +49,16 @@ export function useCreateBill(workspaceId: string) {
   return useMutation({
     mutationFn: (input: CreateBillInput) => createBill(workspaceId, input),
     onSuccess: (bill) => changed(bill),
+  });
+}
+
+export function useExportBills(workspaceId: string) {
+  return useMutation({
+    mutationFn: async (query: BillListQuery) => {
+      const file = await exportBills(workspaceId, query);
+      saveFile(file.blob, file.fileName);
+      return { truncated: file.truncated };
+    },
   });
 }
 

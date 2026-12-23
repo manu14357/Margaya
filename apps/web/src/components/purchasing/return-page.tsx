@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Ban,
   Coins,
+  FileMinus,
   History,
   LayoutList,
   Paperclip,
@@ -37,6 +38,7 @@ import {
 } from "@/components/record-page/record-page-shell";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import type { SupplierReturn } from "@/fetchers/purchasing/returns";
+import { useBills } from "@/hooks/queries/finance/use-bills";
 import {
   useSupplierReturn,
   useSupplierReturnActions,
@@ -48,6 +50,7 @@ import { formatDateMedium, formatDateTime } from "@/lib/format";
 import { isClosedToMe } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
+import { CreditCreateDialog } from "./bills/credit-create-dialog";
 import { useOrderError } from "./order-ui";
 import { Money } from "./price";
 import {
@@ -134,9 +137,9 @@ function ReturnView({
   const explain = useOrderError();
   const actions = useSupplierReturnActions(workspaceId);
   const posting = useStockPosting(workspaceId);
-  const [dialog, setDialog] = useState<"lines" | "details" | "fee" | null>(
-    null,
-  );
+  const [dialog, setDialog] = useState<
+    "lines" | "details" | "fee" | "credit" | null
+  >(null);
   const view: View = VIEWS.find((known) => known === search.view) ?? "lines";
   const draft = value.status === "draft";
   const mayUpdate = permissions.canUpdatePurchaseOrders();
@@ -177,6 +180,16 @@ function ReturnView({
             label: t("purchasing:returns.changeLines"),
             icon: Rows3,
             onSelect: () => setDialog("lines"),
+          },
+        ]
+      : []),
+    ...(value.status === "shipped" && permissions.canCreateSupplierBills()
+      ? [
+          {
+            id: "credit",
+            label: t("purchasing:bills.credit.enter"),
+            icon: FileMinus,
+            onSelect: () => setDialog("credit"),
           },
         ]
       : []),
@@ -363,6 +376,22 @@ function ReturnView({
         open={dialog === "fee"}
         onOpenChange={(open) => setDialog(open ? "fee" : null)}
       />
+      <CreditCreateDialog
+        workspaceId={workspaceId}
+        source={{
+          supplierId: value.supplierId,
+          number: value.number,
+          supplierReturnId: value.id,
+        }}
+        open={dialog === "credit"}
+        onOpenChange={(open) => setDialog(open ? "credit" : null)}
+        onCreated={(credit) =>
+          void navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/bills/$billId",
+            params: { workspaceId, billId: credit.id },
+          })
+        }
+      />
       {posting.dialog}
     </>
   );
@@ -411,7 +440,11 @@ function ReturnProperties({
   value: SupplierReturn;
 }) {
   const { t, i18n } = useTranslation();
-  const { canReadStock } = useWorkspacePermission();
+  const { canReadStock, canReadSupplierBills } = useWorkspacePermission();
+  const credits = useBills(
+    canReadSupplierBills() && value.status === "shipped" ? workspaceId : "",
+    { supplierReturnId: value.id },
+  );
   const inventoryOn = useWorkspaceApps(workspaceId).isEnabled("inventory");
   const none = <span className="text-muted-foreground">—</span>;
   const issueLink = (issueId: string, label: string) => (
@@ -464,6 +497,22 @@ function ReturnProperties({
       {value.restockingFee !== null && (
         <PropertyRow label={t("purchasing:returns.fee.label")}>
           <Money value={value.restockingFee} currency={value.currency} />
+        </PropertyRow>
+      )}
+      {(credits.data?.bills.length ?? 0) > 0 && (
+        <PropertyRow label={t("purchasing:bills.credit.credits")}>
+          <span className="flex flex-col">
+            {credits.data?.bills.map((credit) => (
+              <Link
+                key={credit.id}
+                to="/dashboard/workspace/$workspaceId/purchasing/bills/$billId"
+                params={{ workspaceId, billId: credit.id }}
+                className={TEXT_LINK}
+              >
+                {credit.number}
+              </Link>
+            ))}
+          </span>
         </PropertyRow>
       )}
       <PropertyRow label={t("purchasing:returns.reason")}>

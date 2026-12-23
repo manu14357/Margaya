@@ -186,6 +186,12 @@ const bill = (over: Partial<Bill> = {}): Bill => ({
   createdAt: "2026-12-01T10:00:00.000Z",
   createdByName: "Ann",
   ownBill: false,
+  selfApproval: null,
+  kind: "bill",
+  creditedBill: null,
+  supplierReturn: null,
+  credits: [],
+  toPay: "30",
   updatedAt: "2026-12-01T10:00:00.000Z",
   lines: [
     {
@@ -247,6 +253,7 @@ describe("bill filters", () => {
       billFilters({ status: "matched", q: "INV", supplierId: "s1" }),
     ).toEqual({ status: "matched", q: "INV", supplierId: "s1" });
     expect(billFilters({ status: "unpaid" })).toEqual({ unpaid: "true" });
+    expect(billFilters({ status: "credit" })).toEqual({ kind: "credit" });
     expect(billFilters({ status: "nonsense" })).toEqual({});
   });
 
@@ -329,9 +336,98 @@ describe("bill page", () => {
     );
   });
 
+  it("lets the only person who may approve do it, and says so", async () => {
+    m.bills.getBill.mockResolvedValue(
+      bill({
+        status: "matched",
+        matchResult: "ok",
+        ownBill: true,
+        selfApproval: "only_you",
+      }),
+    );
+    m.bills.approveBill.mockResolvedValue(bill({ status: "approved" }));
+    page();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "purchasing:bills.actions.approve",
+      }),
+    );
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "purchasing:bills.approve.aloneDescription",
+    );
+    cleanup();
+
+    // A signature is asked: a second person is needed after all.
+    m.bills.getBill.mockResolvedValue(
+      bill({
+        status: "matched",
+        matchResult: "ok",
+        ownBill: true,
+        selfApproval: "signature",
+      }),
+    );
+    page();
+    expect(
+      await screen.findByRole("button", {
+        name: "purchasing:bills.actions.approve",
+      }),
+    ).toBeDisabled();
+    expect(screen.getByTestId("banner")).toHaveTextContent(
+      "purchasing:bills.banner.ownSignature",
+    );
+  });
+
+  it("shows a credit in its own words, and what is left to pay on its bill", async () => {
+    m.bills.getBill.mockResolvedValue(
+      bill({
+        kind: "credit",
+        status: "approved",
+        lines: [
+          { ...bill().lines[0], creditReason: "returned" },
+          { ...bill().lines[0], id: "l2", creditReason: "fee", amount: "5" },
+        ] as Bill["lines"],
+      }),
+    );
+    page();
+    expect(
+      await screen.findByRole("button", {
+        name: "purchasing:bills.credit.markUsed",
+      }),
+    ).toBeEnabled();
+    expect(
+      screen.getByText("purchasing:bills.credit.reasons.returned"),
+    ).toBeInTheDocument();
+    // The fee takes away from the credit.
+    expect(screen.getAllByText("-$5.00").length).toBeGreaterThan(0);
+    cleanup();
+
+    m.bills.getBill.mockResolvedValue(
+      bill({
+        status: "approved",
+        toPay: "20",
+        credits: [
+          { id: "c1", number: "SCR-1", status: "approved", total: "10" },
+          { id: "c2", number: "SCR-2", status: "draft", total: "4" },
+        ],
+      }),
+    );
+    page();
+    expect(
+      await screen.findByText("purchasing:bills.credit.toPay"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("-$10.00")).toBeInTheDocument();
+    // A draft credit takes nothing off yet.
+    expect(screen.queryByText("-$4.00")).not.toBeInTheDocument();
+  });
+
   it("says why you can't approve a bill you entered or changed", async () => {
     m.bills.getBill.mockResolvedValue(
-      bill({ status: "matched", matchResult: "ok", ownBill: true }),
+      bill({
+        status: "matched",
+        matchResult: "ok",
+        ownBill: true,
+        selfApproval: "someone_else",
+      }),
     );
     page();
     expect(
@@ -345,7 +441,12 @@ describe("bill page", () => {
     cleanup();
 
     m.bills.getBill.mockResolvedValue(
-      bill({ status: "matched", matchResult: "mismatch", ownBill: true }),
+      bill({
+        status: "matched",
+        matchResult: "mismatch",
+        ownBill: true,
+        selfApproval: "someone_else",
+      }),
     );
     page();
     expect(
@@ -455,9 +556,12 @@ describe("bill page", () => {
     page();
     await screen.findByRole("heading", { name: "Acme" });
     expect(screen.getByTestId("primary").querySelector("button")).toBeNull();
-    expect(screen.getByTestId("more").querySelectorAll("button")).toHaveLength(
-      0,
-    );
+    // Printing only reads, so a reader may.
+    expect(
+      Array.from(screen.getByTestId("more").querySelectorAll("button")).map(
+        (button) => button.textContent,
+      ),
+    ).toEqual(["pdf"]);
   });
 
   it("says when the bill is missing or not for this person", async () => {

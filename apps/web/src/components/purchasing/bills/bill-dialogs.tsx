@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, UserCheck } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSignatureStep } from "@/components/signatures/use-signature-step";
@@ -38,6 +38,7 @@ export function BillDialogs({
   onStepChange: (step: BillStep | null) => void;
 }) {
   const { t } = useTranslation();
+  const credit = bill.kind === "credit";
   const dialog = (name: BillStep) => ({
     open: step === name,
     onOpenChange: (open: boolean) => onStepChange(open ? name : null),
@@ -55,13 +56,29 @@ export function BillDialogs({
       <ReasonDialog
         required
         title={t("purchasing:bills.void.title", { number: bill.number })}
-        description={t("purchasing:bills.void.description")}
-        submitLabel={t("purchasing:bills.void.submit")}
-        dismissLabel={t("purchasing:bills.void.keep")}
+        description={
+          credit
+            ? t("purchasing:bills.credit.voidDescription")
+            : t("purchasing:bills.void.description")
+        }
+        submitLabel={
+          credit
+            ? t("purchasing:bills.credit.void")
+            : t("purchasing:bills.void.submit")
+        }
+        dismissLabel={
+          credit
+            ? t("purchasing:bills.credit.keep")
+            : t("purchasing:bills.void.keep")
+        }
         pending={mutations.void.isPending}
         onSubmit={async (reason) => {
           await mutations.void.mutateAsync(reason ?? "");
-          toast.success(t("purchasing:bills.toast.voided"));
+          toast.success(
+            credit
+              ? t("purchasing:bills.credit.voidedToast")
+              : t("purchasing:bills.toast.voided"),
+          );
         }}
         {...dialog("void")}
       />
@@ -104,6 +121,7 @@ function ApproveDialog({
     }
   }
 
+  const credit = bill.kind === "credit";
   const problems = bill.lines.reduce(
     (sum, line) => sum + (line.matchProblems?.length ?? 0),
     0,
@@ -120,7 +138,11 @@ function ApproveDialog({
       )
       .then((ran) => {
         if (!ran) return;
-        toast.success(t("purchasing:bills.toast.approved"));
+        toast.success(
+          credit
+            ? t("purchasing:bills.credit.approvedToast")
+            : t("purchasing:bills.toast.approved"),
+        );
         onOpenChange(false);
       })
       .catch((caught) => {
@@ -144,8 +166,12 @@ function ApproveDialog({
         }
         description={
           askReason
-            ? t("purchasing:bills.approve.anywayDescription")
-            : t("purchasing:bills.approve.description")
+            ? credit
+              ? t("purchasing:bills.credit.anywayDescription")
+              : t("purchasing:bills.approve.anywayDescription")
+            : credit
+              ? t("purchasing:bills.credit.approveDescription")
+              : t("purchasing:bills.approve.description")
         }
         submitLabel={
           askReason
@@ -157,12 +183,23 @@ function ApproveDialog({
         error={error}
         onSubmit={submit}
       >
+        {bill.selfApproval === "only_you" && (
+          <Alert variant="info">
+            <UserCheck aria-hidden />
+            <AlertTitle>{t("purchasing:bills.approve.aloneTitle")}</AlertTitle>
+            <AlertDescription>
+              {t("purchasing:bills.approve.aloneDescription")}
+            </AlertDescription>
+          </Alert>
+        )}
         {askReason ? (
           <>
             <Alert variant="warning">
               <TriangleAlert aria-hidden />
               <AlertTitle>
-                {t("purchasing:bills.approve.mismatchTitle")}
+                {credit
+                  ? t("purchasing:bills.credit.mismatchTitle")
+                  : t("purchasing:bills.approve.mismatchTitle")}
               </AlertTitle>
               <AlertDescription>
                 {t("purchasing:bills.approve.mismatchProblems", {
@@ -207,6 +244,7 @@ function PaidDialog({
   const { t } = useTranslation();
   const baseId = useId();
   const explain = useBillError();
+  const credit = bill.kind === "credit";
   const [day, setDay] = useState("");
   const [error, setError] = useState<string | null>(null);
   // Filled in when it opens; what loads again meanwhile leaves the typing.
@@ -222,9 +260,21 @@ function PaidDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("purchasing:bills.paidDialog.title", { number: bill.number })}
-      description={t("purchasing:bills.paidDialog.description")}
-      submitLabel={t("purchasing:bills.paidDialog.submit")}
+      title={
+        credit
+          ? t("purchasing:bills.credit.usedTitle", { number: bill.number })
+          : t("purchasing:bills.paidDialog.title", { number: bill.number })
+      }
+      description={
+        credit
+          ? t("purchasing:bills.credit.usedDescription")
+          : t("purchasing:bills.paidDialog.description")
+      }
+      submitLabel={
+        credit
+          ? t("purchasing:bills.credit.markUsed")
+          : t("purchasing:bills.paidDialog.submit")
+      }
       submitDisabled={!day}
       pending={mutations.paid.isPending}
       error={error}
@@ -240,7 +290,11 @@ function PaidDialog({
     >
       <FormField
         id={`${baseId}-day`}
-        label={t("purchasing:bills.fields.paidOn")}
+        label={
+          credit
+            ? t("purchasing:bills.credit.usedOn")
+            : t("purchasing:bills.fields.paidOn")
+        }
       >
         <Input
           id={`${baseId}-day`}

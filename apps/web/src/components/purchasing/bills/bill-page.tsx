@@ -4,6 +4,8 @@ import {
   CalendarCheck,
   CalendarX,
   CheckCheck,
+  Download,
+  FileMinus,
   FileX,
   History,
   LayoutList,
@@ -12,7 +14,12 @@ import {
   ScanSearch,
   ShieldAlert,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import {
+  cloneElement,
+  type ReactElement,
+  type ReactNode,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import RecordFavoriteButton from "@/components/app-record/record-favorite-button";
 import RecordHistory from "@/components/app-record/record-history";
@@ -37,24 +44,27 @@ import {
 import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AppGate } from "@/components/workspace-apps/app-gate";
-import type { Bill } from "@/fetchers/finance/bills";
+import { type Bill, downloadBillPdf } from "@/fetchers/finance/bills";
 import {
   BILL_RECORD,
   useBillMutations,
 } from "@/hooks/mutations/finance/use-bill-mutations";
 import { useBill } from "@/hooks/queries/finance/use-bills";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { cn } from "@/lib/cn";
 import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
+import { saveFile } from "@/lib/save-file";
 import { toast } from "@/lib/toast";
 import { Money } from "../price";
 import { trimZeros, useDay } from "../quote-ui";
-import { supplierLink } from "../supplier-ui";
+import { supplierLink, TEXT_LINK } from "../supplier-ui";
 import { BillDialogs, type BillStep } from "./bill-dialogs";
 import { useBillHistory } from "./bill-history";
 import { BillLinesSection } from "./bill-lines";
-import { BillStatusBadge, useBillError } from "./bill-ui";
+import { BillStatusBadge, billLink, useBillError } from "./bill-ui";
+import { CreditCreateDialog } from "./credit-create-dialog";
 
 const VIEWS = ["bill", "files", "history"] as const;
 type View = (typeof VIEWS)[number];
@@ -163,9 +173,12 @@ function BillView({
   const permissions = useWorkspacePermission();
   const mutations = useBillMutations(workspaceId, bill.id);
   const explain = useBillError();
-  const history = useBillHistory();
+  const history = useBillHistory(bill.kind);
   const [step, setStep] = useState<BillStep | null>(null);
+  const [crediting, setCrediting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const view: View = VIEWS.find((value) => value === search.view) ?? "bill";
+  const credit = bill.kind === "credit";
 
   const mayUpdate = permissions.canUpdateSupplierBills();
   const mayApprove = permissions.canApproveSupplierBills();
@@ -176,10 +189,32 @@ function BillView({
     mutations.match.mutate(undefined, {
       onSuccess: (saved) =>
         saved.matchResult === "ok"
-          ? toast.success(t("purchasing:bills.toast.matched"))
-          : toast.warning(t("purchasing:bills.toast.mismatch")),
+          ? toast.success(
+              credit
+                ? t("purchasing:bills.credit.matchedToast")
+                : t("purchasing:bills.toast.matched"),
+            )
+          : toast.warning(
+              credit
+                ? t("purchasing:bills.credit.mismatchToast")
+                : t("purchasing:bills.toast.mismatch"),
+            ),
       onError: (caught) => toast.error(explain(caught)),
     });
+  const download = async () => {
+    setDownloading(true);
+    try {
+      const file = await downloadBillPdf(
+        { workspaceId, billId: bill.id },
+        i18n.language,
+      );
+      saveFile(file.blob, file.fileName);
+    } catch (caught) {
+      toast.error(explain(caught));
+    } finally {
+      setDownloading(false);
+    }
+  };
   const clearPaid = () =>
     mutations.paid.mutate(null, {
       onSuccess: () => toast.success(t("purchasing:bills.toast.paidCleared")),
@@ -205,7 +240,9 @@ function BillView({
       mayUpdate &&
       bill.paidOn !== null && {
         id: "paid-change",
-        label: t("purchasing:bills.actions.changePaid"),
+        label: credit
+          ? t("purchasing:bills.credit.changeUsed")
+          : t("purchasing:bills.actions.changePaid"),
         icon: CalendarCheck,
         onSelect: () => setStep("paid"),
       },
@@ -213,16 +250,35 @@ function BillView({
       mayUpdate &&
       bill.paidOn !== null && {
         id: "paid-clear",
-        label: t("purchasing:bills.actions.clearPaid"),
+        label: credit
+          ? t("purchasing:bills.credit.clearUsed")
+          : t("purchasing:bills.actions.clearPaid"),
         icon: CalendarX,
         disabled: mutations.paid.isPending,
         onSelect: clearPaid,
       },
+    bill.status === "approved" &&
+      !credit &&
+      permissions.canCreateSupplierBills() && {
+        id: "credit",
+        label: t("purchasing:bills.credit.enter"),
+        icon: FileMinus,
+        onSelect: () => setCrediting(true),
+      },
+    {
+      id: "pdf",
+      label: t("purchasing:bills.actions.pdf"),
+      icon: Download,
+      disabled: downloading,
+      onSelect: () => void download(),
+    },
     bill.status !== "void" &&
       !bill.paidOn &&
       permissions.canVoidSupplierBills() && {
         id: "void",
-        label: t("purchasing:bills.actions.void"),
+        label: credit
+          ? t("purchasing:bills.credit.void")
+          : t("purchasing:bills.actions.void"),
         icon: Ban,
         destructive: true,
         onSelect: () => setStep("void"),
@@ -250,7 +306,7 @@ function BillView({
         }
         variant={mismatch ? "outline" : undefined}
         // The banner says why.
-        disabled={bill.ownBill}
+        disabled={bill.ownBill && bill.selfApproval !== "only_you"}
         onClick={() => setStep("approve")}
       />
     );
@@ -258,7 +314,11 @@ function BillView({
     primary = (
       <RecordPrimaryAction
         icon={CalendarCheck}
-        label={t("purchasing:bills.actions.markPaid")}
+        label={
+          credit
+            ? t("purchasing:bills.credit.markUsed")
+            : t("purchasing:bills.actions.markPaid")
+        }
         onClick={() => setStep("paid")}
       />
     );
@@ -297,7 +357,9 @@ function BillView({
         tabs={[
           {
             value: "bill",
-            label: t("purchasing:bills.views.bill"),
+            label: credit
+              ? t("purchasing:bills.credit.badge")
+              : t("purchasing:bills.views.bill"),
             icon: LayoutList,
           },
           {
@@ -378,6 +440,24 @@ function BillView({
         step={step}
         onStepChange={setStep}
       />
+      {!credit && (
+        <CreditCreateDialog
+          workspaceId={workspaceId}
+          source={{
+            supplierId: bill.supplierId,
+            number: bill.number,
+            creditedBillId: bill.id,
+          }}
+          open={crediting}
+          onOpenChange={setCrediting}
+          onCreated={(created) =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/bills/$billId",
+              params: { workspaceId, billId: created.id },
+            })
+          }
+        />
+      )}
     </>
   );
 }
@@ -386,11 +466,17 @@ function BillView({
 function BillBanner({ bill, mayApprove }: { bill: Bill; mayApprove: boolean }) {
   const { t } = useTranslation();
   const ownBill = mayApprove && bill.ownBill;
+  const alone = bill.selfApproval === "only_you";
+  const credit = bill.kind === "credit";
   if (bill.status === "void") {
     return (
       <Alert variant="error">
         <Ban aria-hidden />
-        <AlertTitle>{t("purchasing:bills.banner.voidTitle")}</AlertTitle>
+        <AlertTitle>
+          {credit
+            ? t("purchasing:bills.credit.voidBanner")
+            : t("purchasing:bills.banner.voidTitle")}
+        </AlertTitle>
         <AlertDescription>
           {t("purchasing:bills.banner.voidDescription", {
             name: bill.voidedByName ?? t("purchasing:orders.someone"),
@@ -418,10 +504,16 @@ function BillBanner({ bill, mayApprove }: { bill: Bill; mayApprove: boolean }) {
     return (
       <Alert variant="warning">
         <ShieldAlert aria-hidden />
-        <AlertTitle>{t("purchasing:bills.banner.mismatchTitle")}</AlertTitle>
+        <AlertTitle>
+          {credit
+            ? t("purchasing:bills.credit.mismatchTitle")
+            : t("purchasing:bills.banner.mismatchTitle")}
+        </AlertTitle>
         <AlertDescription>
-          {ownBill
-            ? t("purchasing:bills.banner.mismatchOwnDescription")
+          {ownBill && !alone
+            ? bill.selfApproval === "signature"
+              ? t("purchasing:bills.banner.ownSignature")
+              : t("purchasing:bills.banner.mismatchOwnDescription")
             : t("purchasing:bills.banner.mismatchDescription")}
         </AlertDescription>
       </Alert>
@@ -432,7 +524,11 @@ function BillBanner({ bill, mayApprove }: { bill: Bill; mayApprove: boolean }) {
       <Alert variant="info">
         <CheckCheck aria-hidden />
         <AlertDescription>
-          {t("purchasing:bills.banner.ownDescription")}
+          {alone
+            ? t("purchasing:bills.banner.ownAlone")
+            : bill.selfApproval === "signature"
+              ? t("purchasing:bills.banner.ownSignature")
+              : t("purchasing:bills.banner.ownDescription")}
         </AlertDescription>
       </Alert>
     );
@@ -442,7 +538,9 @@ function BillBanner({ bill, mayApprove }: { bill: Bill; mayApprove: boolean }) {
       <Alert variant="info">
         <ScanSearch aria-hidden />
         <AlertDescription>
-          {t("purchasing:bills.banner.draftDescription")}
+          {credit
+            ? t("purchasing:bills.credit.draftBanner")
+            : t("purchasing:bills.banner.draftDescription")}
         </AlertDescription>
       </Alert>
     );
@@ -463,6 +561,9 @@ function BillProperties({
   const row = (label: string, value: ReactNode) =>
     value ? <PropertyRow label={label}>{value}</PropertyRow> : null;
   const foreign = bill.currency !== bill.companyCurrency;
+  const credit = bill.kind === "credit";
+  const recordLink = (link: ReactElement, number: string) =>
+    cloneElement(link, { className: cn("font-mono", TEXT_LINK) }, number);
   return (
     <PropertyPanel title={t("purchasing:bills.details")}>
       {row(
@@ -474,10 +575,36 @@ function BillProperties({
         </span>,
       )}
       {row(
-        t("purchasing:bills.fields.supplierReference"),
+        credit
+          ? t("purchasing:bills.credit.reference")
+          : t("purchasing:bills.fields.supplierReference"),
         bill.supplierReference,
       )}
-      {row(t("purchasing:bills.fields.billDate"), day(bill.billDate))}
+      {row(
+        t("purchasing:bills.credit.ofBill"),
+        bill.creditedBill &&
+          recordLink(
+            billLink(workspaceId, bill.creditedBill.id),
+            bill.creditedBill.number,
+          ),
+      )}
+      {row(
+        t("purchasing:bills.credit.ofReturn"),
+        bill.supplierReturn &&
+          recordLink(
+            <Link
+              to="/dashboard/workspace/$workspaceId/purchasing/returns/$returnId"
+              params={{ workspaceId, returnId: bill.supplierReturn.id }}
+            />,
+            bill.supplierReturn.number,
+          ),
+      )}
+      {row(
+        credit
+          ? t("purchasing:bills.credit.date")
+          : t("purchasing:bills.fields.billDate"),
+        day(bill.billDate),
+      )}
       {row(
         t("purchasing:bills.fields.dueDate"),
         bill.dueDate && day(bill.dueDate),
@@ -510,8 +637,21 @@ function BillProperties({
             date: formatDateMedium(bill.approvedAt, i18n.language),
           }),
       )}
+      {bill.credits.length > 0 &&
+        row(
+          t("purchasing:bills.credit.credits"),
+          <span className="flex flex-col">
+            {bill.credits.map((one) => (
+              <span key={one.id}>
+                {recordLink(billLink(workspaceId, one.id), one.number)}
+              </span>
+            ))}
+          </span>,
+        )}
       {row(
-        t("purchasing:bills.fields.paidOn"),
+        credit
+          ? t("purchasing:bills.credit.usedOn")
+          : t("purchasing:bills.fields.paidOn"),
         bill.paidOn &&
           t("purchasing:bills.fields.byOn", {
             name: bill.paidMarkedByName ?? t("purchasing:orders.someone"),

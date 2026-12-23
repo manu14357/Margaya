@@ -29,7 +29,7 @@ import { useRisks } from "@/hooks/queries/quality/use-risks";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatNumber } from "@/lib/format";
-import { BillStatusBadge, billLink } from "./bills/bill-ui";
+import { BillStatusBadge, billLink, owedAmount } from "./bills/bill-ui";
 import { DueDay, OrderStatusBadge } from "./order-ui";
 import { Money } from "./price";
 import { QuoteStatusBadge, quoteLink, useDay } from "./quote-ui";
@@ -365,7 +365,7 @@ function BillsSection({
                         day(bill.billDate),
                         <Money
                           key="total"
-                          value={bill.total}
+                          value={owedAmount(bill.kind, bill.total)}
                           currency={bill.currency}
                         />,
                       ]}
