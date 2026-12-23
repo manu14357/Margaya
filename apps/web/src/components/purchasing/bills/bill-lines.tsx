@@ -203,7 +203,7 @@ function LineRow({
             </span>
           )}
         </p>
-        {line.receiptPrice !== null && (
+        {line.receiptPrice !== null && line.creditReason !== "not_received" && (
           <p className="text-muted-foreground text-xs">
             {t("purchasing:bills.lines.receiptPrice")}{" "}
             <Money
@@ -344,7 +344,9 @@ function BillTotals({ bill }: { bill: Bill }) {
           )}
         </Fragment>
       ))}
-      {credits.length > 0 &&
+      {Number(bill.otherCredits) !== 0 &&
+        row(t("purchasing:bills.credit.otherCredits"), `-${bill.otherCredits}`)}
+      {(credits.length > 0 || Number(bill.otherCredits) !== 0) &&
         row(t("purchasing:bills.credit.toPay"), bill.toPay, true)}
       {Number(bill.priceVariance) !== 0 &&
         row(t("purchasing:bills.totals.variance"), bill.priceVariance)}

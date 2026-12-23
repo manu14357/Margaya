@@ -191,6 +191,7 @@ const bill = (over: Partial<Bill> = {}): Bill => ({
   creditedBill: null,
   supplierReturn: null,
   credits: [],
+  otherCredits: "0",
   toPay: "30",
   updatedAt: "2026-12-01T10:00:00.000Z",
   lines: [
@@ -418,6 +419,17 @@ describe("bill page", () => {
     expect(screen.getByText("-$10.00")).toBeInTheDocument();
     // A draft credit takes nothing off yet.
     expect(screen.queryByText("-$4.00")).not.toBeInTheDocument();
+    cleanup();
+
+    // One on a project this person can't see: the sum still adds up.
+    m.bills.getBill.mockResolvedValue(
+      bill({ status: "approved", toPay: "23", otherCredits: "7" }),
+    );
+    page();
+    expect(
+      await screen.findByText("purchasing:bills.credit.otherCredits"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("-$7.00")).toBeInTheDocument();
   });
 
   it("says why you can't approve a bill you entered or changed", async () => {
