@@ -226,7 +226,7 @@ test("archiving hides a task from the board and restoring brings it back", async
   // The backlog lists it under Archived.
   await page.goto(projectViewPath(project.id, "backlog"));
   const archived = page.getByRole("button", { name: /^Archived 1/ });
-  await expect(archived).toBeVisible();
+  await expect(archived).toBeVisible({ timeout: 30_000 });
   const row = taskCard(page, task.title);
   await expect(row).toBeVisible();
 

@@ -429,10 +429,13 @@ test.describe("recents", () => {
         response.url().includes("/api/recent-visit") &&
         response.request().method() === "POST" &&
         (response.request().postData() ?? "").includes(task.id),
+      // Counts from before the page's first, cold load.
+      { timeout: 60_000 },
     );
     await page.goto(taskPath(workspace.id, project.id, task.id));
     await expect(page.getByPlaceholder("Click to add a title")).toHaveValue(
       task.title,
+      { timeout: 60_000 },
     );
     expect((await recorded).ok()).toBe(true);
 
