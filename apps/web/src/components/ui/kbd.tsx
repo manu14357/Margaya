@@ -25,19 +25,26 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"kbd">) {
   );
 }
 
+/** Held together with the next key; any other keys are pressed in turn. */
+const MODIFIERS = new Set(["ctrl", "⌘", "cmd", "meta", "alt", "⌥", "shift"]);
+
+/**
+ * A shortcut's keys: "Ctrl + K" for keys held together, "G H" for keys
+ * pressed one after the other. `description` says what it does, before them.
+ */
 function KbdSequence({
   keys,
   className,
   description,
-  separator = "+",
+  separator = MODIFIERS.has(keys[0]?.toLowerCase() ?? "") ? "+" : "",
 }: {
   keys: string[];
   className?: string;
   description?: string;
   separator?: string;
 }) {
-  return (
-    <KbdGroup aria-label={description} className={className}>
+  const sequence = (
+    <KbdGroup className={className}>
       {keys.map((key, index) => (
         <span key={key} className="inline-flex items-center gap-1">
           <Kbd>{key}</Kbd>
@@ -49,6 +56,13 @@ function KbdSequence({
         </span>
       ))}
     </KbdGroup>
+  );
+  if (!description) return sequence;
+  return (
+    <span className="inline-flex items-center gap-2">
+      {description}
+      {sequence}
+    </span>
   );
 }
 
