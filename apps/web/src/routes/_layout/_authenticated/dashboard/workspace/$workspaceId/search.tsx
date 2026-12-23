@@ -1,47 +1,65 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2, Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
 import { HighlightedSnippet } from "@/components/shared/highlighted-snippet";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ErrorDisplay } from "@/components/ui/error-display";
 import { Input } from "@/components/ui/input";
 import useGlobalSearch from "@/hooks/queries/search/use-global-search";
+import { getStatusLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/search",
 )({
   component: SearchComponent,
+  // The words stay in the address, so Back from a result and a reload keep
+  // the list, and a search can be shared.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => ({
+    q: typeof search.q === "string" && search.q ? search.q : undefined,
+  }),
 });
 
 function SearchComponent() {
   const { t } = useTranslation();
   const { workspaceId } = Route.useParams();
   const navigate = useNavigate();
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const { q } = Route.useSearch();
+  const debouncedQuery = q?.trim() ?? "";
+  const [searchInput, setSearchInput] = useState(q ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data, isLoading, isFetching } = useGlobalSearch({
-    q: debouncedQuery,
-    workspaceId,
-    type: "tasks",
-  });
+  const { data, error, isError, isLoading, isFetching, refetch } =
+    useGlobalSearch({
+      q: debouncedQuery,
+      workspaceId,
+      type: "tasks",
+      limit: 50,
+    });
 
-  const handleInputChange = useCallback((value: string) => {
-    setSearchInput(value);
+  const handleInputChange = useCallback(
+    (value: string) => {
+      setSearchInput(value);
 
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
 
-    debounceRef.current = setTimeout(() => {
-      setDebouncedQuery(value.trim());
-    }, 300);
-  }, []);
+      debounceRef.current = setTimeout(() => {
+        void navigate({
+          to: ".",
+          search: { q: value.trim() || undefined },
+          replace: true,
+        });
+      }, 300);
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     return () => {
@@ -54,17 +72,6 @@ function SearchComponent() {
   const results = data?.results ?? [];
   const hasQuery = debouncedQuery.length > 0;
   const showLoading = hasQuery && (isLoading || isFetching);
-
-  const quickSearchSuggestions = useMemo(
-    () => [
-      t("workspace:search.suggestionHighPriority"),
-      t("workspace:search.suggestionBug"),
-      t("workspace:search.suggestionFeature"),
-      t("workspace:search.suggestionInProgress"),
-      t("workspace:search.suggestionCompleted"),
-    ],
-    [t],
-  );
 
   return (
     <>
@@ -114,6 +121,8 @@ function SearchComponent() {
                     </p>
                   </div>
                 </div>
+              ) : isError ? (
+                <ErrorDisplay error={error} onRetry={() => void refetch()} />
               ) : results.length > 0 ? (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground mb-3">
@@ -168,9 +177,9 @@ function SearchComponent() {
                       )}
 
                       {result.status && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded border border-border bg-muted/55 text-muted-foreground flex-shrink-0">
-                          {result.status}
-                        </span>
+                        <Badge variant="outline" className="shrink-0">
+                          {getStatusLabel(result.status)}
+                        </Badge>
                       )}
                     </button>
                   ))}
@@ -197,27 +206,17 @@ function SearchComponent() {
                 {t("workspace:search.startDescription")}
               </p>
 
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t("workspace:search.quickSearchesLabel")}
-                </p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {quickSearchSuggestions.map((suggestion) => (
-                    <Button
-                      key={suggestion}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchInput(suggestion);
-                        setDebouncedQuery(suggestion);
-                      }}
-                      className="text-xs"
-                    >
-                      {suggestion}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              <Button
+                variant="outline"
+                render={
+                  <Link
+                    to="/dashboard/workspace/$workspaceId/views/$viewId"
+                    params={{ workspaceId, viewId: "all" }}
+                  />
+                }
+              >
+                {t("workspace:search.browseAll")}
+              </Button>
             </div>
           )}
         </div>

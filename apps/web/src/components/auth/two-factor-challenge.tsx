@@ -74,7 +74,8 @@ export function TwoFactorChallenge({
       }
       onSuccess();
     } catch {
-      setError(t("accountSecurity:platform.challenge.invalid"));
+      // The request never got an answer, so it says nothing about the code.
+      setError(t("auth:signInForm.failedSignIn"));
     } finally {
       setBusy(false);
     }
@@ -109,7 +110,8 @@ export function TwoFactorChallenge({
           autoFocus
           autoComplete="one-time-code"
           inputMode={mode === "totp" ? "numeric" : "text"}
-          maxLength={mode === "totp" ? 6 : 32}
+          // Apps show and copy "123 456": cut after the space is gone.
+          maxLength={mode === "totp" ? undefined : 32}
           className="font-mono tracking-widest"
           value={code}
           aria-invalid={Boolean(error)}
@@ -117,7 +119,7 @@ export function TwoFactorChallenge({
           onChange={(event) =>
             setCode(
               mode === "totp"
-                ? event.target.value.replace(/\D/g, "")
+                ? event.target.value.replace(/\D/g, "").slice(0, 6)
                 : event.target.value,
             )
           }

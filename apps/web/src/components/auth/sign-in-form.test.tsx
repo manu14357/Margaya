@@ -78,6 +78,16 @@ describe("password fields", () => {
   });
 });
 
+describe("two-factor code", () => {
+  it("takes a pasted code with a space in it", () => {
+    render(<TwoFactorChallenge onSuccess={vi.fn()} onBack={vi.fn()} />);
+    const input = screen.getByRole("textbox");
+    expect(input).not.toHaveAttribute("maxlength");
+    fireEvent.change(input, { target: { value: "123 456" } });
+    expect(input).toHaveValue("123456");
+  });
+});
+
 describe("missing fields", () => {
   it("asks for the password instead of sending an empty one", async () => {
     render(<SignInForm defaultEmail="a@margaya.test" onSuccess={vi.fn()} />);

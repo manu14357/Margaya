@@ -261,7 +261,6 @@ function RouteComponent() {
       )}
       {canCreate && (
         <Button
-          variant="outline"
           size="xs"
           onClick={handleCreateProject}
           className="gap-1"

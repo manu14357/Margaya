@@ -139,7 +139,6 @@ export function EmailVerificationPrompt({
                 }
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
                 className="w-32 font-mono tracking-widest"
                 placeholder="000000"
               />

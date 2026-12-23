@@ -115,7 +115,7 @@ function ViewRow({ view }: { view: SavedView }) {
             />
           </span>
         )}
-        <span className="hidden w-28 text-muted-foreground text-xs sm:inline">
+        <span className="hidden w-36 truncate text-end text-muted-foreground text-xs sm:inline">
           {t("views:list.updated", {
             time: formatRelativeTime(view.updatedAt),
           })}

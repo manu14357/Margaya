@@ -273,11 +273,10 @@ export function TwoFactorSection({
                     id={codeId}
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    maxLength={6}
                     className="w-32 font-mono tracking-widest"
                     value={code}
                     onChange={(event) =>
-                      setCode(event.target.value.replace(/\D/g, ""))
+                      setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                   />
                 </div>
