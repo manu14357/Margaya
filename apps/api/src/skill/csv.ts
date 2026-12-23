@@ -141,7 +141,8 @@ function checkRow(cells: Record<Column, string>, context: Context) {
       ? context.held.get(pairKey(person.id, skill.id))
       : undefined;
   const trainedOn = cells.trained_on || before?.trainedOn || "";
-  if (!isDay(trainedOn)) refuse("trained_on", "not_date");
+  if (!trainedOn) refuse("trained_on", "required");
+  else if (!isDay(trainedOn)) refuse("trained_on", "not_date");
   else if (trainedOn > context.today) {
     refuse("trained_on", "future_day");
   }

@@ -38,6 +38,14 @@ export type RecordImportReport = {
   missing?: MissingLookup[];
 };
 
+/** The header row of an import's columns, as a file to fill in. */
+export function headerTemplate(columns: string, kind?: string) {
+  return {
+    fileName: `${(kind ?? "import").replaceAll("_", "-")}.csv`,
+    csv: `${columns.split(/,\s*/).join(",")}\n`,
+  };
+}
+
 /**
  * A list's CSV import: pick a file, check it (a dry run listing every
  * problem by row), then import. Nothing is written while any row has a
@@ -66,7 +74,10 @@ export function RecordImportDialog<
   columns: string;
   /** Which import this is, for help with a file in other words. */
   importKind?: ImportKind;
-  /** A file to start from: the header row and an example row or two. */
+  /**
+   * A file to start from: the header row and an example row or two. Left out,
+   * the file has just the header row.
+   */
   template?: { fileName: string; csv: string };
   send: (input: {
     csv: string;
@@ -164,19 +175,17 @@ export function RecordImportDialog<
             />
           </div>
           <p className="text-muted-foreground text-xs">
-            {t("setupChecklist:import.columns", { columns })}
-            {template && (
-              <>
-                {" "}
-                <button
-                  type="button"
-                  className="font-medium text-foreground underline underline-offset-2"
-                  onClick={() => downloadCsv(template.fileName, template.csv)}
-                >
-                  {t("setupChecklist:import.template")}
-                </button>
-              </>
-            )}
+            {t("setupChecklist:import.columns", { columns })}{" "}
+            <button
+              type="button"
+              className="font-medium text-foreground underline underline-offset-2"
+              onClick={() => {
+                const file = template ?? headerTemplate(columns, importKind);
+                downloadCsv(file.fileName, file.csv);
+              }}
+            >
+              {t("setupChecklist:import.template")}
+            </button>
           </p>
           {importKind && (
             <ImportMatch
