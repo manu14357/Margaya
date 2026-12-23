@@ -210,7 +210,7 @@ On an order with receipts, open the more menu and select **Return to supplier**.
 
 A receipt line never gives back more than it received, counting every return that isn't cancelled. Batches and serial numbers come from the receipt. Drop-shipped goods aren't in your stock, so they can't go back this way. When the receipt has a nonconformance (NCR), the return links to it, and to its open corrective action request (SCAR).
 
-**Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill.
+**Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill. When the supplier credits it, use **Enter credit** on the shipped return: see [Credits from suppliers](#credits-from-suppliers).
 
 - **Set restocking fee** keeps what the supplier charges for taking the goods back, in the order's currency. You can set it before or after shipping. Only people who [see prices](#who-can-see-prices) see it.
 - **Order again** on a shipped return makes a draft purchase order for the same goods, at the prices of the order they came from, to the site they left. A return is ordered again only once; its page links to the new order. It needs **Create purchase orders**.
@@ -226,14 +226,44 @@ The **Bills** tab keeps the supplier's invoices and checks them against what you
 1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. The first bill of an order also takes its setup charges and its shipping, as lines you can change or delete. All orders of one bill share its currency.
 2. Change a line's quantity, price, tax code or receipt to match the invoice, or use **Add line** for a charge that isn't on an order, such as freight. **Add from orders** adds what more orders received.
 3. Select **Match**. Each line is checked against its order line and receipts: more billed than received, a price away from the price received, a voided receipt. The problems show under the line, and the bill is **Matched** or shows **Mismatch**.
-4. Someone else selects **Approve**. You can't approve a bill you entered or changed, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password.
+4. Someone else selects **Approve**. You can't approve a bill you entered or changed while anyone else in the workspace has **Approve bills**, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password. See [when you are the only one who can approve](#when-you-are-the-only-one-who-can-approve).
 5. Select **Mark paid** and the day it was paid. **Clear paid date** takes it off again.
 
-An approved bill can't be changed. **Void bill** takes it out with a reason; a paid bill needs its paid date cleared first. Attach the supplier's PDF under **Files**; **History** shows who matched, approved, paid or voided the bill.
+An approved bill can't be changed. **Void bill** takes it out with a reason; a paid bill needs its paid date cleared first, and a bill with a credit needs the credit voided first. **Download PDF** prints the bill for your own file. Attach the supplier's PDF under **Files**; **History** shows who matched, approved, paid or voided the bill.
 
 How far a bill may differ before it is a mismatch is set under **Settings** → **Bill matching**: **Price tolerance** and **Quantity tolerance**, in percent. Only admins can change them.
 
 Each line shows the price the goods were **Received at**, kept when the receipt was posted, and the **price variance**: what the received units are billed above or below that price. The price variance of approved bills is also in [Costing](/core/manufacturing/costing#purchase-price-variance).
+
+The filter **Approved, not paid** shows what is still **To pay** per currency, less the credits you haven't used yet. **Export CSV** downloads the bills you filtered, one row per line; a credit's amounts are below zero.
+
+### When you are the only one who can approve
+
+Two people look at every bill. When nobody else in the workspace has **Approve bills**, waiting for a second person would stop the work, so you can approve a bill you entered yourself. The dialog says so before you approve, and the bill's **History** and the [audit log](/core/functional/audit-log) record that you approved it alone. As soon as someone else has the right, they have to approve again.
+
+When the workspace asks for an electronic signature on supplier bills, a second person is always needed. Ask an admin to give someone else **Approve bills**, or to turn the signature off.
+
+The same goes for [controlled documents](/core/manufacturing/quality) and [expenses](/core/manufacturing/costing), and for orders, suppliers, stock adjustments, stock counts and change requests that need an approval: the person who asks can approve only when nobody else who is named can.
+
+### Credits from suppliers
+
+A credit is what a supplier takes off after billing you: goods you sent back, goods that never came, or a lower price. It has a number of its own, such as `SCR-00001`, and is listed with the bills, marked **Credit**.
+
+1. Open what the credit is for and select **Enter credit**: an approved bill, or a shipped return. For a discount without either, select **New credit** on the **Bills** tab.
+2. Enter the **Supplier's credit number** and the **Credit date**. Margaya fills in the lines: from a return, the goods that went back at the price they were billed, less the restocking fee; from a bill, what went back, what never came and what was billed above the price received.
+3. Check the lines against the supplier's credit. Each line says what it is for:
+
+| What it is for | What it does |
+| --- | --- |
+| **Goods sent back** | Checked against your shipped returns |
+| **Goods that never came** | No longer counts as billed, so you can be billed again when the goods arrive |
+| **Lower price** | Enter what comes off each unit, not the new price |
+| **Fee the supplier keeps** | Taken off the credit |
+
+4. **Match**, then have someone else **Approve** it, the same way as a bill. A credit for more than went back, or for more than the bill, shows **Mismatch**.
+5. When you take it off a payment, or the supplier pays it back, select **Mark used** and the day.
+
+An approved credit comes off what you owe, and its bill shows what is **Left to pay**. It lowers the price variance in Costing. It doesn't move stock: shipping the return already did that. A credit for a bill uses that bill's exchange rate.
 
 **Tie-out** beside the bill list shows, per order line and at the price received, the **Open receipts** (received and not billed) and the **Bills ahead** (billed and not received), with totals per currency. Matched and approved bills count.
 
@@ -359,8 +389,8 @@ Prices show only to people with **Edit purchase orders** or **View costs**. Ever
 | **Close purchase orders** (`purchase_order:close`): close, close short, cancel and reopen | No | No | Yes |
 | **Delete purchase orders** (`purchase_order:delete`): only drafts that were never released | No | No | Yes |
 | **Set item costs** (`item_cost:update`) | No | No | Yes |
-| **View bills** (`supplier_bill:read`), **Enter bills** (`supplier_bill:create`) and **Edit bills** (`supplier_bill:update`): also match bills and set the paid date | No | No | Yes |
-| **Approve bills** (`supplier_bill:approve`) that someone else entered, also over a mismatch, and **Void bills** (`supplier_bill:void`) | No | No | Yes |
+| **View bills** (`supplier_bill:read`), **Enter bills** (`supplier_bill:create`), also credits from suppliers, and **Edit bills** (`supplier_bill:update`): also match bills and set the paid date | No | No | Yes |
+| **Approve bills** (`supplier_bill:approve`) that someone else entered, also over a mismatch ([your own only when nobody else may](#when-you-are-the-only-one-who-can-approve)), and **Void bills** (`supplier_bill:void`) | No | No | Yes |
 
 With Inventory on, receiving and shipping a return also need the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/manufacturing/supplier-quotes#permissions).
 
