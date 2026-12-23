@@ -66,6 +66,7 @@ import { formatDateMedium } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
+import { OrderCreateDialog } from "./order-create-dialog";
 import { shippingLine } from "./shipping-terms";
 import { DeleteSupplierDialog, SupplierActionDialog } from "./supplier-actions";
 import {
@@ -205,7 +206,12 @@ function SupplierView({
     canReadPurchaseOrders,
     canReadRfqs,
     canReadSupplierBills,
+    canCreatePurchaseOrders,
   } = useWorkspacePermission();
+  const canOrder =
+    canCreatePurchaseOrders() &&
+    supplier.status !== "inactive" &&
+    supplier.status !== "rejected";
   const seesPurchases =
     canReadPurchaseOrders() || canReadRfqs() || canReadSupplierBills();
   const canEdit = canUpdateSuppliers();
@@ -213,6 +219,7 @@ function SupplierView({
   const exportItems = useExportSupplierItems(workspaceId);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const [asking, setAsking] = useState<"reject" | "deactivate" | null>(null);
   const historyAction = useSupplierHistoryAction();
   const fieldName = useSupplierFieldName();
@@ -307,6 +314,16 @@ function SupplierView({
     onSelect: () => setEditing(true),
   };
   const moreActions: RecordPageAction[] = [
+    ...(canOrder
+      ? [
+          {
+            id: "order",
+            label: t("purchasing:orders.new"),
+            icon: ShoppingCart,
+            onSelect: () => setOrdering(true),
+          },
+        ]
+      : []),
     ...(canEdit && lead ? [edit] : []),
     ...moves.filter((action) => action !== lead),
     ...(supplier.itemCount > 0
@@ -566,6 +583,20 @@ function SupplierView({
           supplier={supplier}
           open={editing}
           onOpenChange={setEditing}
+        />
+      )}
+      {canOrder && (
+        <OrderCreateDialog
+          workspaceId={workspaceId}
+          supplierId={supplier.id}
+          open={ordering}
+          onOpenChange={setOrdering}
+          onCreated={(order) =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+              params: { workspaceId, orderId: order.id },
+            })
+          }
         />
       )}
       <SupplierActionDialog

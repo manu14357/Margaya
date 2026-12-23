@@ -5,6 +5,7 @@ import {
   CircleOff,
   CirclePause,
   CirclePlay,
+  ClipboardList,
   FilePlus2,
   Files,
   FileText,
@@ -42,6 +43,7 @@ import {
 } from "@/components/record-page";
 import type { RecordPageAction } from "@/components/record-page/record-page-shell";
 import { InvoicesOwedStrip } from "@/components/sales/invoices-owed";
+import { SalesOrderCreateDialog } from "@/components/sales/order-create-dialog";
 import { QuoteCreateDialog } from "@/components/sales/quote-create-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AppGate } from "@/components/workspace-apps/app-gate";
@@ -198,13 +200,18 @@ function CustomerView({
   const navigate = useNavigate();
   const explain = useCustomerError();
   const { isEnabled } = useWorkspaceApps(workspaceId);
-  const { canUpdateCustomers, canDeleteCustomers, canCreateSalesQuotes } =
-    useWorkspacePermission();
+  const {
+    canUpdateCustomers,
+    canDeleteCustomers,
+    canCreateSalesQuotes,
+    canCreateSalesOrders,
+  } = useWorkspacePermission();
   const canEdit = canUpdateCustomers();
   const move = useCustomerStatus(workspaceId, customer.id);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [quoting, setQuoting] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const [stopping, setStopping] = useState<"on_hold" | "inactive" | null>(null);
   const historyAction = useCustomerHistoryAction();
   const fieldName = useCustomerFieldName();
@@ -214,6 +221,8 @@ function CustomerView({
   const stopped = status === "on_hold" || status === "inactive";
   const canQuote =
     isEnabled("sales") && canCreateSalesQuotes() && status !== "inactive";
+  const canOrder =
+    isEnabled("sales") && canCreateSalesOrders() && status !== "inactive";
 
   const openView = (next: string) =>
     void navigate({
@@ -260,6 +269,16 @@ function CustomerView({
             label: t("customers:actions.newQuote"),
             icon: FilePlus2,
             onSelect: () => setQuoting(true),
+          },
+        ]
+      : []),
+    ...(canOrder
+      ? [
+          {
+            id: "order",
+            label: t("sales:orders.new"),
+            icon: ClipboardList,
+            onSelect: () => setOrdering(true),
           },
         ]
       : []),
@@ -538,6 +557,20 @@ function CustomerView({
           customerId={customer.id}
           open={quoting}
           onOpenChange={setQuoting}
+        />
+      )}
+      {canOrder && (
+        <SalesOrderCreateDialog
+          workspaceId={workspaceId}
+          customerId={customer.id}
+          open={ordering}
+          onOpenChange={setOrdering}
+          onCreated={({ id }) =>
+            void navigate({
+              to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
+              params: { workspaceId, orderId: id },
+            })
+          }
         />
       )}
     </>

@@ -20,6 +20,7 @@ import {
   useReturnableLines,
   useSupplierReturnActions,
 } from "@/hooks/queries/purchasing/use-supplier-returns";
+import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { useOrderError } from "./order-ui";
 import { PriceInput } from "./price";
@@ -59,6 +60,12 @@ export function useReturnStatusLabels(): Record<SupplierReturnStatus, string> {
   };
 }
 
+const RETURN_DOT: Record<SupplierReturnStatus, string> = {
+  draft: "bg-(--status-backlog)",
+  shipped: "bg-(--status-completed)",
+  cancelled: "bg-(--status-cancelled)",
+};
+
 export function ReturnStatusBadge({
   status,
 }: {
@@ -66,15 +73,11 @@ export function ReturnStatusBadge({
 }) {
   const labels = useReturnStatusLabels();
   return (
-    <Badge
-      variant={
-        status === "shipped"
-          ? "info"
-          : status === "cancelled"
-            ? "outline"
-            : "secondary"
-      }
-    >
+    <Badge variant="outline" className="gap-1.5 font-medium">
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", RETURN_DOT[status])}
+      />
       {labels[status]}
     </Badge>
   );

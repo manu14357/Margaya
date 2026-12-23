@@ -29,6 +29,7 @@ import {
   useUnitsForShipment,
 } from "@/hooks/queries/inventory/use-handling-units";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "./count-errors";
 import {
@@ -56,21 +57,32 @@ export function useUnitKindLabels(): Record<Kind, string> {
   };
 }
 
+const UNIT_DOT: Record<HandlingUnitSummary["status"], string> = {
+  open: "bg-(--status-started)",
+  closed: "bg-(--status-unstarted)",
+  shipped: "bg-(--status-completed)",
+};
+
 export function UnitStatusBadge({
   status,
 }: {
   status: HandlingUnitSummary["status"];
 }) {
   const { t } = useTranslation();
-  if (status === "shipped") {
-    return <Badge variant="info">{t("inventory:units.status.shipped")}</Badge>;
-  }
-  if (status === "closed") {
-    return (
-      <Badge variant="secondary">{t("inventory:units.status.closed")}</Badge>
-    );
-  }
-  return <Badge variant="outline">{t("inventory:units.status.open")}</Badge>;
+  const labels: Record<HandlingUnitSummary["status"], string> = {
+    open: t("inventory:units.status.open"),
+    closed: t("inventory:units.status.closed"),
+    shipped: t("inventory:units.status.shipped"),
+  };
+  return (
+    <Badge variant="outline" className="gap-1.5 font-medium">
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", UNIT_DOT[status])}
+      />
+      {labels[status]}
+    </Badge>
+  );
 }
 
 /** "Box · A-01-02 · 3 lines · 2 units inside". */
