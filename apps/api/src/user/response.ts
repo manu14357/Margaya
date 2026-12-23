@@ -51,8 +51,9 @@ export const connectedAppSchema = z
       description:
         "The host that published the app's metadata document. Null for an app that registered itself: nobody checked its name.",
     }),
-    resource: z.enum(["mcp", "a2a"]).openapi({
-      description: "The endpoint the connection works at.",
+    resource: z.enum(["mcp", "a2a", "app"]).openapi({
+      description:
+        "The endpoint the connection works at: mcp, a2a, or app (a workspace's OAuth app, which reaches the REST API inside its workspace only).",
     }),
     write: z.boolean().openapi({
       description: "False for a read-only connection.",
@@ -94,6 +95,14 @@ export const accountSecuritySchema = z
 export const sessionRevokedSchema = z
   .object({ revoked: z.literal(true) })
   .openapi("UserSessionRevoked");
+
+export const passwordConfirmedSchema = z
+  .object({
+    reauthenticatedUntil: z.string().openapi({
+      description: "Until when this session counts as recent (ISO 8601).",
+    }),
+  })
+  .openapi("PasswordConfirmed");
 
 export const connectionRevokedSchema = z
   .object({ revoked: z.literal(true) })

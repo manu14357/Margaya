@@ -64,7 +64,7 @@ export type TextSource = {
   lookup(locale: string, key: string): string | undefined;
 };
 
-const LOCALE_FILES: Record<AppLocale, unknown> = {
+export const LOCALE_FILES: Record<AppLocale, unknown> = {
   "en-US": enUS,
   "az-AZ": azAZ,
   "de-DE": deDE,

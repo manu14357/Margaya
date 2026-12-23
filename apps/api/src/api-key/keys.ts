@@ -10,6 +10,7 @@ import {
   projectTable,
   workspaceUserTable,
 } from "../database/schema";
+import { isFloorOperator } from "../floor-operator/identity";
 import { hiddenProjectIdsAnywhere } from "../project/visibility";
 import {
   type ApiKeyAccess,
@@ -148,6 +149,10 @@ type CreateInput = {
  * set its permissions, so the scope can't be changed from a browser later.
  */
 export async function createScopedApiKey(userId: string, input: CreateInput) {
+  // A floor operator works only on shared devices; never through a key.
+  if (await isFloorOperator(userId)) {
+    throw new HTTPException(403, { message: "A user session is required" });
+  }
   const projectIds = [...new Set(input.projectIds ?? [])];
   await assertReachableProjects(userId, projectIds);
   const permissions = encodeScope({

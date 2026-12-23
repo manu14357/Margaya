@@ -12,17 +12,34 @@ import { HttpError } from "@/lib/http-error";
 // tests and the usage ledger. AI features add their own fetchers next to
 // this file; streaming routes go through `streamAiRoute`.
 
-/** The JSON of an ok response; otherwise an HttpError with the body. */
-export async function ok<T>(response: {
+type JsonResponse = {
   ok: boolean;
   status: number;
   text(): Promise<string>;
-  json(): Promise<T>;
-}): Promise<T> {
+  json(): Promise<unknown>;
+};
+
+/**
+ * The body of the responses that can be ok. AI routes also declare a JSON
+ * error body (`{ code: "AI_DISABLED" | ... }`) on 403/429/502, so the body
+ * is picked from the success members of the union, not from every member.
+ */
+export type OkBody<R> = R extends { ok: false }
+  ? never
+  : R extends { json(): Promise<infer T> }
+    ? T
+    : never;
+
+/** The JSON of an ok response; otherwise an HttpError with the body. */
+export async function ok<R extends JsonResponse>(
+  response: R,
+): Promise<OkBody<R>> {
   if (!response.ok) {
     throw new HttpError(response.status, await response.text());
   }
-  return response.json();
+  // `response.ok` does not narrow a generic union, so the success body is
+  // named here; the check above is what makes it true.
+  return (await response.json()) as OkBody<R>;
 }
 
 export async function getAiAvailability(

@@ -12,3 +12,9 @@ export function formatLoggedTime(seconds: number, t: Translate) {
   if (hours) return t("tasks:timeTracking.hours", { hours });
   return t("tasks:timeTracking.minutes", { minutes });
 }
+
+/** A correction adds or takes off: "+30m", "−1h 15m". */
+export function formatCorrection(seconds: number, t: Translate) {
+  const text = formatLoggedTime(Math.abs(seconds), t);
+  return seconds < 0 ? `−${text}` : `+${text}`;
+}

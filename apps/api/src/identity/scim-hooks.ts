@@ -9,6 +9,10 @@ import {
   userTable,
   workspaceUserTable,
 } from "../database/schema";
+import {
+  isFloorOperator,
+  isFloorOperatorEmail,
+} from "../floor-operator/identity";
 import { recordInstanceAudit } from "../instance-admin/audit";
 import { publishMembersChanged } from "../workspace/members-realtime";
 import {
@@ -98,7 +102,7 @@ function assertProvisionableEmail(email: string | null) {
       "invalidValue",
     );
   }
-  if (isAgentEmail(email)) {
+  if (isAgentEmail(email) || isFloorOperatorEmail(email)) {
     throw refusal(
       "BAD_REQUEST",
       400,
@@ -434,6 +438,7 @@ export async function scimMayLinkUser(
   if (!user || user.kind === "agent" || user.isAnonymous) return false;
   if (user.role?.split(",").includes("admin")) return false;
   if (bannedByAdmin(user)) return false;
+  if (await isFloorOperator(userId)) return false;
   return !(await belongsToAnotherWorkspace(userId, workspaceId));
 }
 

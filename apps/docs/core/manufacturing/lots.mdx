@@ -1,0 +1,233 @@
+---
+title: Lots and Serial Numbers
+description: Track stock by batch or serial number with expiry dates, hold what is doubtful, trace where a batch came from and went, and run a recall
+---
+
+The **Lots** app puts a number on your stock, so you know not just how much you have but exactly which. When a supplier calls about a bad batch, you can see in a minute what you made from it, what is still on the shelf and who received the rest.
+
+A **lot** is either a **batch**, which is many pieces with one number, or a **serial number**, which is one single piece.
+
+Lots is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). It needs [Inventory](/core/manufacturing/inventory), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Lots** from the main navigation. Its tabs are **Lots**, **Recalls** and **Settings**. You see the ones your role allows.
+
+## First steps
+
+1. Decide which items need a number. Most screws don't. A painted part, a chemical or a machine you sell often does.
+2. On each of those items, set **Tracking** to **By batch** or **By serial number**.
+3. If the items expire, set their [shelf life](#shelf-life-and-expiry).
+4. Receive stock, or bring in what you already have with [opening stock](#stock-you-already-have).
+
+## Choose what to track
+
+**Tracking** is on the item, and a category can give new items a starting value.
+
+| Tracking | Use it for |
+| --- | --- |
+| **Quantity only** | Stock you only count |
+| **By batch** | Material that arrives or is made in lots, such as steel, paint or food |
+| **By serial number** | Single pieces you want to follow one by one, such as machines or gauges |
+
+<Warning>
+Choose this before the item's first stock comes in. Once an item has stock movements, its tracking can't change. You then need a new item.
+</Warning>
+
+Both choices need Lots to be on. Lots can't be turned off while stock with a batch or serial number is still on hand or on its way between sites.
+
+## Numbers
+
+Leave the number empty and Margaya gives the next one: `B-00001` for batches and `S-00001` for serial numbers. You can also type or scan your own, such as the number on the supplier's label.
+
+A number is unique for its item. Two items can both have a batch `2417`.
+
+An item can have numbers of its own:
+
+1. Open the item's **Stock** tab.
+2. Under **Rules for new batches** (or **Rules for new serial numbers**), turn on **Own batch numbers for this item**.
+3. Change the **Format of the numbers** if you like. It starts with the item's number.
+
+The shared sequences are under **Settings** → **Workspace** → **Numbering**. See [Numbering](/core/manufacturing/app-records#numbering).
+
+## Shelf life and expiry
+
+On the item's **Stock** tab, **Shelf life** says where the expiry date of new stock comes from:
+
+- **It does not expire**: no date is asked.
+- **A fixed number of days**: Margaya counts from the day it was made, or else from the day it came in.
+- **Typed in when it arrives**: the receipt can't be posted without a date.
+
+The expiry date is the last good day. A lot that is good until 30 June can still be used on 30 June.
+
+For an item you make, turn on **Expiry from components**: a lot made by a work order then expires no later than the earliest-expiring lot used to make it.
+
+**When stock has expired** decides what happens next. Set it for the whole workspace in the [settings](#settings), and change it on an item when needed:
+
+| Choice | What happens |
+| --- | --- |
+| **It can't be used or shipped** | The default |
+| **Only with a reason** | The person fills in **Why expired stock is used** |
+| **Show a warning first** | They can go on after the warning |
+
+Expired stock can always be moved and counted.
+
+Every morning, people who can hold lots get one notification about lots in stock that expire soon. "Soon" is 30 days unless you change it. Margaya tells you about each lot once, and again only if its date changes.
+
+### Ask for more details
+
+Under **Written on each batch**, select **Add a property** for something your material needs, such as a heat number or a grade. It can be text, a number, a date, yes or no, or a choice from a list. Turn on **Required when stock comes in** if it may not be forgotten. An item can have up to 20 properties.
+
+## Lots in stock documents
+
+Wherever an item with tracking is moved, the form asks which batch or serial numbers it is. The numbers must add up to the quantity of the line.
+
+### When stock comes in
+
+On a receipt, one batch takes the whole quantity. Enter the number in **Batch number**, or leave it empty for the next one. If the goods came in several batches, select **Split over another batch**.
+
+**More details** has the dates and the **Supplier's batch number**. If you type a number that is there already, the stock is added to that batch and its dates stay as they are.
+
+For serial numbers, type, paste or scan them one after the other. The ones you leave out get the next numbers. A line can have up to 1,000 serial numbers.
+
+The same fields show when you receive a [purchase order](/core/manufacturing/purchasing#receive-what-arrives).
+
+With AI on, **Read a document** on the lot list reads a supplier's material or test certificate and files it under **Files** on the lots you choose, with the role **Certificate**. See [Read a document with AI](/core/manufacturing/purchasing#read-a-document-with-ai).
+
+### When stock goes out or moves
+
+Margaya fills in the batches for you, first the ones that expire first. Change them when you took something else. **First to expire** brings the suggestion back.
+
+Lots that are on hold, rejected or expired are never suggested. Lots on hold and rejected lots can't be shipped to a customer or used for a work order, and for expired ones your [rule](#shelf-life-and-expiry) decides. You can still move all of them, for example to a quarantine shelf.
+
+Stock with a batch or serial number never goes below zero, whatever the [site's rule](/core/manufacturing/inventory#stock-rules) says.
+
+### Counting
+
+A [stock count](/core/manufacturing/inventory-counts-and-scanning#count-batches-and-serial-numbers) lists each batch and each serial number on its own line.
+
+### Work orders
+
+With [Production](/core/manufacturing/production) on, a work order gets its batch number, or a serial number for each piece, when it is released. People choose or scan the batches of the material they use. This is what connects a finished piece to the material inside it.
+
+### Stock you already have
+
+The [opening stock file](/core/manufacturing/inventory#enter-opening-stock) has two more columns for these items: `lot` for the number, and `expires_on` for the date, written as `2027-06-30`. Use one row for each batch and place, and one row for each serial number.
+
+## Find a lot
+
+The **Lots** tab lists what is in stock. Switch the list to **Expires soon**, **Expired**, **Used up** or **All lots**, and filter by status or item. Search finds a lot by its number, the supplier's number or the item. If nothing shows, choose **Look in all lots**, because the lot may be used up. The export saves the list as CSV, up to 10,000 rows.
+
+<Screenshot src="lots/list" alt="The Lots tab with batches, the item each belongs to, how long it is good, which are on hold and how much is in stock" caption="The Lots tab" />
+
+To print labels, open the more menu at the top and choose **Print N labels** for the lots in the list. Narrow the list first to print only some. A lot's own page has **Print a label**. Scanning a label with a barcode scanner opens the lot.
+
+A lot's page has these tabs:
+
+- **Lot**: why it is on hold, where it is, its notes, tasks and comments.
+- **Trace**: what it was made from and where it went.
+- **Movements**: every stock movement of this lot.
+- **Files**: certificates and photos.
+- **History**: who changed, held or released it, and why.
+
+**Edit** changes the number, dates, supplier, notes and properties. Changing the **Good until** date needs a reason, which stays in the history.
+
+## Hold, release and reject
+
+When you aren't sure about a lot, put it on hold. It stays in stock, but nobody can use or ship it. Only a return to the supplier is still possible.
+
+<Screenshot src="lots/lot-page" alt="A batch on hold by a recall, with a Release button, where the stock is, its supplier and the receipt it came in with" caption="A batch on hold" />
+
+| Step | What it does |
+| --- | --- |
+| **Put on hold** | Stops use and shipping until it is released. Give a reason |
+| **Release** | Takes one hold away |
+| **Reject** | Says the lot is bad. Nobody can use it until someone accepts it |
+| **Accept again** | Takes the rejection back |
+
+Stock on hold or rejected is on hand, but not **Available**. Minimums and work orders don't count on it.
+
+A lot can have more than one hold, for example from an NCR and from a recall. It is free again only when all of them are gone. The page lists each hold with where it came from:
+
+- **Put on hold by hand**: anyone who can hold lots releases it.
+- **Inspection**: goods that are [inspected on receipt](/core/manufacturing/inventory#inspection-on-receipt). The result decides. Passed releases the lot and failed rejects it.
+- **NCR**: a [quality issue](/core/manufacturing/quality) names this lot. It holds the lot until someone decides what to do with the material. Scrapping it or sending it back rejects the lot. Other decisions release it, and a changed decision takes the NCR's own rejection back. When the person who named the lot may not hold lots, the NCR only suggests the hold (**Hold suggested**) until someone who may selects **Hold lots**. See [Affected material](/core/manufacturing/quality#affected-material).
+- **Recall**: see below.
+
+Rejecting a lot doesn't remove it. Select **Scrap or adjust** next to the place where it lies. To send it back, post a shipment with the purpose **Return to a supplier**, or a return on the purchase order.
+
+Scrapped by mistake? The lot's page lists what was scrapped under **Scrapped**. **Undo scrap** puts the pieces back where they were scrapped by correcting the adjustment to zero for this lot; the adjustment's history keeps the change. It needs **Adjust stock** (`stock:adjust`). A scrap whose adjustment was corrected already is changed on the adjustment itself.
+
+## Split and merge
+
+**Split off a part** gives some of a batch its own number, for example when one pallet got wet. Choose where it is and how much. The new lot keeps the same dates, details and holds.
+
+**Merge other lots in** does the opposite. The stock of the lots you pick moves into this one. Only available batches of the same item can be merged. If their expiry dates differ, the earliest one counts. Details that differ are dropped. Margaya warns you about both first.
+
+Serial numbers are single pieces, so they can't be split or merged. The trace still shows both lots after a split or a merge.
+
+With Production on, a serial number in stock can become a unit of another serial item with the same number: select **Convert to another item** on its page. It takes one stock adjustment, and the trace links the two. It needs **Edit work orders** and **Adjust stock**.
+
+## Trace a lot
+
+<Screenshot src="lots/trace" alt="The Trace tab of a batch: the finished batch it went into, with its work order, and the supplier's delivery it came from" caption="Where a batch went and where it came from" />
+
+The **Trace** tab answers two questions:
+
+- **Made from**: which batches and serial numbers went into this one, and which receipts and suppliers they came from.
+- **Went into**: what was made from it, and who it was **Sent out** to.
+
+The trace follows the material through every work order, split and merge in between, not just one step.
+
+A work order that took some of the batch but has nothing in stock yet is listed too, so you see where the material is right now.
+
+A trace can end early. If material goes into an item without batch or serial numbers, Margaya can't say which pieces have it, and the trace says it ends there. To follow material to the customer, track the finished item too.
+
+A very long trace shows only its first part and says so. You can save it as a CSV file. A work order in a project you can't see shows as **A work order you can't see**.
+
+## Run a recall
+
+A recall finds everything that was made from one or more bad lots, and helps you deal with it. Opening one moves no stock.
+
+<Screenshot src="lots/recall" alt="An open recall with its reason, the suspect batch, the finished batch made from it, the work order that used it and how many lots are on hold" caption="A recall" />
+
+1. Open the **Recalls** tab and select **Open a recall**, or start from the lot's own page.
+2. Add the **Suspect lots**. Margaya shows at once how many lots are affected, how many are still in stock, and who received some.
+3. Enter a **Title** and a **Reason**.
+4. Leave **Put every lot found on hold** on, so nothing more goes out.
+5. Choose a project under **Create a follow-up task in**, or **No task**.
+6. Select **Open recall**. It gets a number such as `RCL-00001`.
+
+The recall's page lists the suspect lots, what was **Made from them**, and the **Work orders that used them**. The **Who received it** tab lists the shipments and customers. **Export CSV** saves all of it, so you can contact them. Margaya doesn't contact anyone for you.
+
+If someone makes more from these lots later, the page tells you. Select **Add to the recall**, or **Look for new lots** to check again yourself.
+
+When the work is done, select **Close recall**. Choose if you want to release the lots it holds. If you don't, they stay on hold until you release them one by one. **Reopen** opens it again. Lots you released stay released.
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**:
+
+| Setting | What it does |
+| --- | --- |
+| **When stock has expired** | The rule for items without one of their own |
+| **Show as expiring soon** | How many days before the date. 30 unless you change it |
+| **Project for recalls** | Where a recall opens its task |
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See lots, traces and recalls | **View lots** (`lot:read`) | Yes | Yes | Yes | Yes |
+| Edit a lot | **Edit lots** (`lot:update`) | No | Yes | Yes | Yes |
+| Split and merge | **Edit lots** and **Move stock** (`stock:move`) | No | Yes | Yes | Yes |
+| Hold, release, reject and accept again | **Hold lots** (`lot:hold`) | No | No | Yes | Yes |
+| Open, change and close recalls | **Run recalls** (`lot:recall`) | No | No | Yes | Yes |
+| Change an item's rules for lots | **Edit items** (`item:update`) | No | Yes | Yes | Yes |
+| Change the Lots settings | **workspace:manage_settings** | No | No | Yes | Yes |
+
+Quantities, places and the names of suppliers and customers need **View stock** (`stock:read`) too. Choosing lots on a stock document needs only the right to make that document. Guests don't see lots.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Lots** when a lot's status changes, when a recall is opened or closed, and when the settings change.
+
+[Webhooks](/core/functional/webhooks#events) send `lot.*` events, such as `lot.status_changed`, `lot.expiring` and `lot.recall_opened`. They never hold a quantity. [Workspace automation](/core/functional/workspace-automation) can react when a lot expires soon, is put on hold or rejected, or when a recall is opened.
+
+Everything here is in the API. [API keys](/core/functional/account-security#api-keys) can be limited to the **Lots** area. Assistants connected through [MCP](/core/integrations/mcp) can search lots and trace them. They can't change them.

@@ -1,6 +1,8 @@
 // Pure IANA time-zone date helpers built on `Intl` only (no database).
 // utils/timezone.ts re-exports them next to the zone lookups.
 
+import { TIMEZONE_ALIASES } from "./timezone-aliases";
+
 export const DEFAULT_TIMEZONE = "UTC";
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -43,15 +45,19 @@ export function isValidTimezone(tz: string): boolean {
   }
 }
 
-/** The zone's own spelling ("utc" → "UTC"); input must be valid. */
+/**
+ * The zone's own spelling under its current name ("utc" → "UTC",
+ * "Asia/Calcutta" → "Asia/Kolkata"), which every database accepts. Input
+ * must be valid.
+ */
 export function normalizeTimezone(tz: string): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions()
-    .timeZone;
+  const name = formatterFor(tz).resolvedOptions().timeZone;
+  return TIMEZONE_ALIASES[name] ?? name;
 }
 
 /** A stored zone, or UTC when it is missing or no longer recognised. */
 export function resolveTimezone(tz: string | null | undefined): string {
-  return tz && isValidTimezone(tz) ? tz : DEFAULT_TIMEZONE;
+  return tz && isValidTimezone(tz) ? normalizeTimezone(tz) : DEFAULT_TIMEZONE;
 }
 
 export type LocalParts = {

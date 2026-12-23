@@ -1,0 +1,69 @@
+---
+title: Print records as PDF
+description: Download an item sheet, a bill of materials or a purchase order as a PDF, in your language
+---
+
+Some records can be downloaded as a PDF to print, attach to an email or hand to a supplier. The PDF is made by the server in your language, with dates and numbers written the way your language writes them, and every page carries the workspace's name, the date it was made and its page number.
+
+## Download a PDF
+
+1. Open the record, for example an item.
+2. Click the document's button in the top bar, such as **Item sheet (PDF)**. On a phone, open the **⋯** menu instead.
+3. The PDF downloads. If you can't see the record or the document, Margaya says so and nothing downloads.
+
+## Documents
+
+| Record | Document | What it shows | Who can download it |
+| --- | --- | --- | --- |
+| Item | **Item sheet** | Number, revision, name, status, kind, unit, category, description, properties, revisions, the item's picture and a QR code of its number | Anyone who can see items (`item:read`) |
+| Item | **Bill of materials** | The item's active make method: every material line with its level, quantity per and total quantity, then the operations with their work centers and times | Anyone who can also see make methods (`item_method:read`) |
+| [Stock document](/core/manufacturing/inventory#stock-documents) | **Packing slip** | What is in a shipment or a transfer to another site, with the shipping method, delivery terms, carrier and tracking number | Anyone who can view stock (`stock:read`) |
+| [Stock document](/core/manufacturing/inventory#stock-documents) | **Goods receipt** | What a receipt brought in, and where it went | Anyone who can view stock (`stock:read`) |
+| [Change request](/core/manufacturing/engineering-changes) | **Summary** | Stage, who raised and released it, each approver's decision and comment, the reason, the items and everything that changed on them, and a QR code of its number. Select it at the bottom of the change request on its task | Anyone who can see change requests and make methods (`item_method:read`) |
+| [Request for quote](/core/manufacturing/supplier-quotes#the-request-as-a-pdf) and supplier quote | **Download PDF** | The request with your company details, the lines and quantities, and room for prices and lead times. No prices, internal notes or other suppliers. It is also attached to the emails to suppliers | Anyone who can view quotes (`rfq:read`) |
+| [Work order](/core/manufacturing/production) | **Print traveler** | The operations, steps and materials to hang on the job, with a QR code for each operation | Anyone who can see the order (`work_order:read`) |
+| [Work instruction](/core/manufacturing/work-instructions) | **Print (PDF)** | Every step of the version in use, with its pictures | Anyone who can view work instructions (`work_instruction:read`) |
+| [Work instruction](/core/manufacturing/work-instructions) | **Print draft (PDF)** | The same for the draft, marked **DRAFT** | Anyone who can manage work instructions (`work_instruction:manage`) |
+
+A bill of materials prints up to 2,000 lines; a longer one says so on the page and the rest is in the CSV export. These documents never print costs.
+
+A [purchase order](/core/manufacturing/purchasing#send-it-to-the-supplier) has its own **Download PDF**. It prints your company details, the supplier, the lines and the totals. Prices are left out when your role can't see them. A draft is marked as not valid.
+
+A [production record](/core/manufacturing/production#production-record) has its own **PDF** button next to each saved version.
+
+## Email a document to the customer
+
+The [service report](/core/manufacturing/service#the-life-of-a-job) and the [return slip](/core/manufacturing/service#returns) can go straight to the customer: **Email service report** or **Email return slip** in the record's menu. The email starts addressed to the record's contact, with a text in the language you pick; add copies under **Cc**. Replies come to you, the record's history notes who got it, and sending to the same people again within two minutes asks first. You need the right to edit the record. If the server has no [email set up](/core/installation/instance-admin#email), download the PDF and send it yourself.
+
+Every PDF prints on the **Paper size** chosen in **Settings** > **Workspace** > **General**, under **Documents**: **A4**, **Letter** or **Automatic**, which follows the workspace time zone (and, with no time zone set, the reader's language: Letter for US English, A4 for the others). The company details printed on documents are kept there too. See [Company details and documents](/core/functional/settings-overview#company-details-and-documents).
+
+## Change how PDFs look
+
+Admins can change the look of every PDF in **Settings** > **Workspace** > **Printing** > **PDF layouts**. Choose **Every document (default)** to set the look for all documents, or choose one document to give it its own layout. The preview on the left uses your newest record of that document when there is one, and sample data when there isn't.
+
+- **Logo**: a PNG or JPEG up to 512 KB, printed in the header of every document. Turn off **Show the logo** to leave it out of one document.
+- **Watermark**: a PNG or JPEG up to 512 KB, printed faintly in the middle of every page. Set it on the default layout; turn off **Show the watermark** to leave it out of one document.
+- **Colour** and **Font**: a colour from a fixed list, and **Sans serif**, **Serif** or **Monospace**. Serif and monospace apply to text in Latin letters; other scripts keep their own type.
+- **Header text** and **Footer text**: a short line, such as your address or tax number. The buttons under them add a variable that prints the **Workspace name**, the **Document name**, the **Record number** or the **Print date**, written as `{{workspace}}`, `{{document}}`, `{{reference}}` and `{{date}}`.
+- **Sections**: untick the ones the document should leave out, type your own heading for a section, and move sections up or down to print them in another order. Your own headings print as you typed them in every language. A heading such as an operation's can use the values of the original, for example `Step {{number}}: {{name}}`.
+- **Table columns**: untick the ones the document should leave out.
+
+**Use the default layout** removes a document's own layout. Layouts can't run code or HTML. Anyone in the workspace can see them (`printing:read`); changing and previewing them needs `printing:manage`.
+
+A signed record's PDF ends with its [electronic signatures](/core/manufacturing/electronic-signatures#see-who-signed); they can't be hidden, renamed or moved.
+
+## Print with a note
+
+The traveler, packing slip, material issue and nonconformance report can carry a one-off note: choose **Print traveler with a note…**, **Print with a note…** or **Report with a note…** in the record's menu. The note prints at the top of that copy only, under **Note**, and isn't saved.
+
+## Languages and fonts
+
+PDFs print every language Margaya offers. Latin, Greek, Cyrillic, Vietnamese and Devanagari text use fonts that come with Margaya. Chinese, Japanese and Korean text use a larger font that the Docker images include. If you run Margaya from source, download it once with `pnpm --filter @margaya/api pdf:fonts`; without it, PDFs still download but those characters are left out, and the server logs a warning once.
+
+To keep the fonts elsewhere, set `MARGAYA_PDF_FONTS_DIR` to a folder that holds them.
+
+## API
+
+`GET /api/workspace/{workspaceId}/records/{recordType}/{recordId}/pdf/{document}` returns the PDF, for example `/records/item/{itemId}/pdf/sheet`. Add `?paper=a4` or `?paper=letter` to choose the paper, `?locale=de-DE` to choose the language, and `?note=…` (up to 1,000 characters) to print a one-off note on top. See the [API reference](/api-reference/endpoints/app-records/getRecordPdf).
+
+`GET .../pdf/{document}/email` returns the draft of a customer document's email, and `POST .../pdf/{document}/email` sends it. See [getRecordPdfEmail](/api-reference/endpoints/app-records/getRecordPdfEmail) and [emailRecordPdf](/api-reference/endpoints/app-records/emailRecordPdf).

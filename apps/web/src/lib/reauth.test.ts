@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "./http-error";
-import { isReauthRequired, useReauthStore, withReauth } from "./reauth";
+import { PasskeyError } from "./passkeys";
+import {
+  isReauthRequired,
+  ReauthCancelledError,
+  useReauthStore,
+  withReauth,
+} from "./reauth";
 
+vi.mock("@/lib/auth-client", () => ({ authClient: {} }));
 vi.mock("./i18n", () => ({ i18n: { t: (key: string) => key } }));
 
 const stale = () =>
@@ -19,6 +26,23 @@ describe("withReauth", () => {
       false,
     );
     expect(isReauthRequired(new Error("REAUTH_REQUIRED"))).toBe(false);
+    // The sign-in service's own routes (passkeys) answer with a code.
+    expect(isReauthRequired(new PasskeyError("", 403, "REAUTH_REQUIRED"))).toBe(
+      true,
+    );
+    expect(isReauthRequired(new PasskeyError("", 403, "NOPE"))).toBe(false);
+  });
+
+  it("says whose password the dialog asks for", async () => {
+    const pending = withReauth(vi.fn().mockRejectedValue(stale()), "account");
+    await vi.waitFor(() =>
+      expect(useReauthStore.getState()).toMatchObject({
+        open: true,
+        scope: "account",
+      }),
+    );
+    useReauthStore.getState().settle(false);
+    await expect(pending).rejects.toBeInstanceOf(ReauthCancelledError);
   });
 
   it("asks once, then retries the change after the password is confirmed", async () => {

@@ -119,6 +119,7 @@
 		"@margaya/editor-schema": "workspace:*",
 		"@margaya/landing": "workspace:*",
 		"@margaya/libs": "workspace:*",
+		"@margaya/apps": "workspace:*",
 		"@margaya/permissions": "workspace:*",
 		"@margaya/whiteboard": "workspace:*",
 		"@rolldown/plugin-babel": "^0.2.3",

@@ -454,7 +454,7 @@ const PROJECTS = [
       ],
       [
         "store",
-        "App Store screenshots",
+        "Screenshots for the store listing",
         "to-do",
         "low",
         ["priya"],
@@ -694,7 +694,16 @@ function safeJson(text) {
 
 export async function signIn(user) {
   const session = new Session(user);
-  const signedIn = await session.request("POST", "/auth/sign-in/email", {
+  // Several accounts sign in or up at once, which the API's own limit may refuse.
+  const patiently = async (path, body) => {
+    let answer = await session.request("POST", path, body);
+    for (let attempt = 0; answer.status === 429 && attempt < 8; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      answer = await session.request("POST", path, body);
+    }
+    return answer;
+  };
+  const signedIn = await patiently("/auth/sign-in/email", {
     email: user.email,
     password: PASSWORD,
   });
@@ -702,7 +711,7 @@ export async function signIn(user) {
     session.id = signedIn.data.user.id;
     return session;
   }
-  const signedUp = await session.request("POST", "/auth/sign-up/email", {
+  const signedUp = await patiently("/auth/sign-up/email", {
     name: user.name,
     email: user.email,
     password: PASSWORD,

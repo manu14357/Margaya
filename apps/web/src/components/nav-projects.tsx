@@ -70,6 +70,7 @@ import useDeleteProject from "@/hooks/mutations/project/use-delete-project";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useHasProjectExtensions } from "@/hooks/queries/workspace-extension/use-extensions";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import {
@@ -186,7 +187,10 @@ function ProjectSectionRows({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const isCurrent = pathname.includes(`/project/${project.id}`);
+  // The workspace prefix keeps app pages such as costing/project/:id out.
+  const isCurrent = pathname.includes(
+    `/workspace/${workspaceId}/project/${project.id}`,
+  );
   const activeSection = isCurrent ? resolveActiveSection(pathname) : null;
 
   return (
@@ -247,12 +251,17 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
     canShareProjects,
     canReadAnalytics,
     isCheckingPermissions,
+    isGuest,
   } = useWorkspacePermission();
   const canCreate = canCreateProjects();
   const canDeleteProject = canDeleteProjects();
   // Hidden until the server check answers, so it never flashes.
   const canPublish = !isCheckingPermissions && canShareProjects();
   const canReadAnalyticsNow = !isCheckingPermissions && canReadAnalytics();
+  const hasProjectExtensions = useHasProjectExtensions(
+    workspace?.id,
+    !isCheckingPermissions && !isGuest,
+  );
   // Matches the API, which gates /project/reorder on `project: ["update"]`
   // alone — not the create+update+delete bundle.
   const canReorder = canUpdateProjects() && !filter;
@@ -286,9 +295,14 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
     (project) => project.id === draggingProjectId,
   );
 
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // App pages such as costing/project/:id share the param but are not the
+  // project's own screens.
   const isCurrentProject = (projectId: string) => {
     return (
-      currentProjectId === projectId && currentWorkspaceId === workspace?.id
+      currentProjectId === projectId &&
+      currentWorkspaceId === workspace?.id &&
+      !pathname.includes(`/workspace/${currentWorkspaceId}/costing/`)
     );
   };
 
@@ -401,7 +415,10 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
                     (feature) => isProjectFeatureEnabled(project, feature),
                     undefined,
                     (capability) =>
-                      capability === "readAnalytics" && canReadAnalyticsNow,
+                      capability === "readAnalytics"
+                        ? canReadAnalyticsNow
+                        : capability === "projectExtensions" &&
+                          hasProjectExtensions,
                   );
                   return (
                     <SortableProjectItem

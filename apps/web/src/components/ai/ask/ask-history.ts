@@ -98,6 +98,9 @@ function readContext(value: unknown): AskContextItem[] {
         id: entry.id,
         label: entry.label,
         projectId: typeof entry.projectId === "string" ? entry.projectId : null,
+        ...(typeof entry.recordType === "string"
+          ? { recordType: entry.recordType }
+          : {}),
       },
     ];
   });

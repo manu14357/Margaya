@@ -1,4 +1,4 @@
-import { Clock, ListChecks, Timer, Users } from "lucide-react";
+import { Clock, Cog, ListChecks, Timer, Users } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useAnalyticsScope } from "@/components/analytics/analytics-context";
@@ -157,6 +157,14 @@ export default function TimeReportTab() {
             }
             isLoading={query.isLoading}
           />
+          {data && data.machineSeconds > 0 && (
+            <KpiTile
+              icon={Cog}
+              label={t("analytics:time.machine")}
+              value={formatLoggedTime(data.machineSeconds, t)}
+              detail={t("analytics:time.machineNote")}
+            />
+          )}
         </KpiRow>
       )}
       <div className="grid gap-3 lg:grid-cols-2">

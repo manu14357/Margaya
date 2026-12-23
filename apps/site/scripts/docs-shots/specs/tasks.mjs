@@ -116,13 +116,7 @@ const ROADMAP = {
     ],
     ["Export reports as CSV", "to-do", "medium", "theo", "Backend"],
     ["Shared project templates", "to-do", "low", "priya", "Frontend"],
-    [
-      "Calendar sync with Google and Outlook",
-      "in-review",
-      "high",
-      "jonas",
-      "Frontend",
-    ],
+    ["Two-way calendar sync", "in-review", "high", "jonas", "Frontend"],
     ["Two-factor sign-in", "done", "urgent", "theo", "Backend"],
   ],
   comment: [
@@ -562,7 +556,7 @@ const NEW_FIELDS = [
   {
     name: "Skills",
     type: "multi_select",
-    options: ["Figma", "React", "SQL", "Research", "Leadership"],
+    options: ["Prototyping", "React", "SQL", "Research", "Leadership"],
   },
   { name: "Interviewers", type: "person" },
   { name: "Portfolio", type: "url" },
@@ -623,7 +617,7 @@ async function seedHiringExtras() {
 
   const taskId = demo.hiring.tasks[FIELDS_TASK].id;
   const values = {
-    Skills: JSON.stringify(["Figma", "Research"]),
+    Skills: JSON.stringify(["Prototyping", "Research"]),
     Interviewers: JSON.stringify([priya.id, sofia.id]),
     Portfolio: "https://portfolio.studionorth.example/amara-lee",
     "Final interview": day(5, 9).toISOString(),
@@ -1379,7 +1373,7 @@ export default [
     name: "tasks/scheduled-automations",
     url: (seed) => settings(webId(seed), "workflow"),
     ready: "Roll over unfinished cycle work",
-    viewport: VERY_TALL,
+    viewport: { width: 1440, height: 3800 },
     clip: section("Scheduled automations"),
   },
 

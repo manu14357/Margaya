@@ -261,7 +261,7 @@ export default function TaskToolbar({
   // The lens bar (DESIGN-SYSTEM §6): Filter and the chips on the left, the
   // page's actions and Display on the right.
   return (
-    <div className="relative shrink-0">
+    <div className="relative shrink-0" data-tip="board.filters">
       <FilterBar
         trailing={
           rightSlot || displayMenu ? (

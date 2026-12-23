@@ -1,0 +1,21 @@
+[package]
+name = "margaya-geometry-core"
+description = "The parts of the geometry service that need no CAD kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+meshopt = "0.7"
+png = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+subtle = "2"
+url = "2"
+
+[lints]
+workspace = true

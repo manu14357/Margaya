@@ -95,7 +95,7 @@ describe("GitHub import project workflow validation", () => {
     expect(await storedTask()).toMatchObject({
       status: "to-do",
       columnId: columns.todo.id,
-      // The issue's author is external, so the task has no creator (D13).
+      // The issue's author is external, so the task has no creator.
       createdBy: null,
     });
   });

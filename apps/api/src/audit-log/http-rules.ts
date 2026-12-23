@@ -757,6 +757,13 @@ const workspaceRules: HttpRule[] = [
     before: async ({ match }) => workspaceBefore(match[1] ?? null),
     after: workspaceAfter,
   },
+  // The workspace type switch (workspace/kind.ts); its apps audit themselves.
+  {
+    method: "PUT",
+    path: /^\/api\/workspace\/([^/]+)\/kind$/,
+    before: async ({ match }) => workspaceBefore(match[1] ?? null),
+    after: workspaceAfter,
+  },
 ];
 
 // Margaya's own invitation routes (Better Auth has no role change for one).

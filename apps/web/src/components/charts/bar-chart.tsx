@@ -1,4 +1,10 @@
-import { type KeyboardEvent, type ReactNode, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useElementSize } from "@/hooks/use-element-size";
 import {
   type BarLayoutDatum,
@@ -60,6 +66,8 @@ type BarChartProps = {
   /** Vertical charts: the room one category label needs; labels thin out to fit. */
   categoryLabelWidth?: number;
   showLegend?: boolean;
+  /** A chart too wide for its place starts at its last bar: the newest day. */
+  startAtEnd?: boolean;
   className?: string;
 };
 
@@ -112,8 +120,9 @@ function ReferenceLine({
         />
       )}
       <text
+        // Above the plot, so it never covers a bar.
         x={vertical ? plot.x + plot.width : position}
-        y={vertical ? position - 4 : plot.y - 7}
+        y={plot.y - 7}
         textAnchor={vertical ? "end" : "middle"}
         paintOrder="stroke"
         strokeWidth={3}
@@ -145,6 +154,7 @@ export default function BarChart({
   totalLabel,
   categoryLabelWidth = 56,
   showLegend = true,
+  startAtEnd = false,
   className,
 }: BarChartProps) {
   const { ref, width } = useElementSize();
@@ -233,6 +243,13 @@ export default function BarChart({
       ? (seriesColors.get(seriesKey) ?? SINGLE_SERIES_COLOR)
       : (datum.color ?? series[0]?.color ?? SINGLE_SERIES_COLOR);
 
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (startAtEnd && scroller.current && svgWidth > width) {
+      scroller.current.scrollLeft = svgWidth;
+    }
+  }, [startAtEnd, svgWidth, width]);
+
   if (data.length === 0) return null;
 
   const activeBand = active === null ? null : (layout.bands[active] ?? null);
@@ -287,7 +304,10 @@ export default function BarChart({
 
   return (
     <div ref={ref} className={cn("w-full", className)}>
-      <div className={cn("w-full", svgWidth > width && "overflow-x-auto")}>
+      <div
+        ref={scroller}
+        className={cn("w-full", svgWidth > width && "overflow-x-auto")}
+      >
         <div
           className="relative"
           style={{ width: svgWidth, height: svgHeight }}

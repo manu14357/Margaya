@@ -8,6 +8,18 @@ const state = vi.hoisted(() => ({
     | Array<{ userId: string; user: { name: string; image: null } }>
     | undefined,
   isLoading: false,
+  groups: [] as Array<{ id: string; name: string; memberIds: string[] }>,
+}));
+
+vi.mock("@/hooks/queries/workspace-group/use-groups", () => ({
+  useGroups: () => ({ data: state.groups }),
+}));
+
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    isGuest: false,
+    isCheckingPermissions: false,
+  }),
 }));
 
 vi.mock(
@@ -47,6 +59,7 @@ afterEach(() => {
   cleanup();
   state.members = undefined;
   state.isLoading = false;
+  state.groups = [];
 });
 
 function member(id: string, name: string) {
@@ -318,5 +331,72 @@ describe("AssigneeMultiSelect", () => {
     );
 
     expect(screen.getByText("tasks:assignees.noMembers")).toBeInTheDocument();
+  });
+
+  describe("groups", () => {
+    it("adds a group's people who aren't assigned yet in one click", () => {
+      state.members = TEAM;
+      state.groups = [
+        { id: "g1", name: "XN Night shift", memberIds: ["ana", "cy", "gone"] },
+      ];
+      const onAddMany = vi.fn();
+      const onToggle = vi.fn();
+      render(
+        <AssigneeMultiSelect
+          workspaceId="ws"
+          selectedIds={["cy"]}
+          onToggle={onToggle}
+          onAddMany={onAddMany}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("menuitem", { name: /XN Night shift/ }));
+      expect(onAddMany).toHaveBeenCalledWith(["ana"]);
+      expect(onToggle).not.toHaveBeenCalled();
+    });
+
+    it("toggles each person on when the picker has no bulk add", () => {
+      state.members = TEAM;
+      state.groups = [{ id: "g1", name: "XN Crew", memberIds: ["ana", "cy"] }];
+      const onToggle = vi.fn();
+      render(
+        <AssigneeMultiSelect
+          workspaceId="ws"
+          selectedIds={[]}
+          onToggle={onToggle}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("menuitem", { name: /XN Crew/ }));
+      expect(onToggle.mock.calls).toEqual([
+        ["ana", true],
+        ["cy", true],
+      ]);
+    });
+
+    it("disables a group whose people are all assigned or past the limit", () => {
+      state.members = TEAM;
+      state.groups = [{ id: "g1", name: "XN Crew", memberIds: ["ana"] }];
+      render(
+        <AssigneeMultiSelect
+          workspaceId="ws"
+          selectedIds={["ana"]}
+          onToggle={vi.fn()}
+        />,
+      );
+      expect(screen.getByRole("menuitem", { name: /XN Crew/ })).toBeDisabled();
+    });
+
+    it("shows no group rows while the workspace has none", () => {
+      state.members = TEAM;
+      render(
+        <AssigneeMultiSelect
+          workspaceId="ws"
+          selectedIds={[]}
+          onToggle={vi.fn()}
+        />,
+      );
+      expect(screen.queryByRole("menuitem")).toBeNull();
+    });
   });
 });

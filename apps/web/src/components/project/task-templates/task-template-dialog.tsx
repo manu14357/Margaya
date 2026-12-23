@@ -468,6 +468,9 @@ function AssigneePicker({
                 : selectedIds.filter((id) => id !== userId),
             )
           }
+          onAddMany={(userIds) =>
+            onChange([...new Set([...selectedIds, ...userIds])])
+          }
           onClear={() => onChange([])}
         />
       </PopoverContent>

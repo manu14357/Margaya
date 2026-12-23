@@ -207,7 +207,8 @@ test("a locked page is read-only for a member until the owner unlocks it", async
     content: "Settled decisions.",
   });
   await openPageScreen(page, project.id, doc.id);
-  await page.getByRole("button", { name: "Lock page" }).click();
+  await page.getByRole("button", { name: "Page actions" }).click();
+  await page.getByRole("menuitem", { name: "Lock page" }).click();
   await expect(toastText(page, "Page locked")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Locked", exact: true }),
@@ -227,6 +228,14 @@ test("a locked page is read-only for a member until the owner unlocks it", async
   await expect(member.getByRole("button", { name: "Lock page" })).toHaveCount(
     0,
   );
+  await member.getByRole("button", { name: "Page actions" }).click();
+  await expect(
+    member.getByRole("menuitem", { name: "Copy link" }),
+  ).toBeVisible();
+  await expect(
+    member.getByRole("menuitem", { name: /^(Lock page|Unlock)/ }),
+  ).toHaveCount(0);
+  await member.keyboard.press("Escape");
 
   // The API refuses the member's edit too.
   const memberApi = await apiAs("member");
@@ -381,7 +390,7 @@ test("a page link from one page shows as a backlink on the other", async ({
   await page.keyboard.type("/wiki");
   await page
     .locator(".margaya-tiptap-slash-menu")
-    .getByRole("button", { name: /Link to page/ })
+    .getByRole("option", { name: /Link to page/ })
     .click();
   const search = page.getByRole("textbox", { name: "Search pages" }).last();
   await expect(search).toBeVisible();
@@ -427,7 +436,7 @@ test("an @mention in a page notifies the member", async ({
   await page.keyboard.type("Over to you @Mia");
   await page
     .locator(".margaya-mention-list")
-    .getByRole("button", { name: "Mia Member" })
+    .getByRole("option", { name: /Mia Member$/ })
     .click();
   await expect(pageEditor(page)).toContainText("Mia Member");
   await waitForStoredPage(

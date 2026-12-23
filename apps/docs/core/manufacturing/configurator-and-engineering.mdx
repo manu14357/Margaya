@@ -1,0 +1,86 @@
+---
+title: Configurator and engineering
+description: Build configurable products from answers, describe materials, keep the engineering BOM apart from the manufacturing BOM, track compliance and run formulas with co-products
+---
+
+These tools belong to the [Items](/core/manufacturing/items) app. Open **Items**, then **Configurator** in the Items panel, or use the **Configure** and **Engineering** tabs on an item. Nothing here needs setting up until you use it: an item is only configurable, a formula or part of a compliance report once you make it so.
+
+| Permission | What it allows |
+| --- | --- |
+| **View configurable products** (`configurator:read`) | See questions, rules and configurations. Viewers and members have it. |
+| **Edit configurable products** (`configurator:update`) | Add questions and rules. Admins and owners have it. |
+| **Edit items** (`item:update`) | Set an item's material and its compliance declarations. |
+| **Edit draft methods** (`item_method:update`) | Change the engineering BOM, build the manufacturing BOM and edit formulas. |
+| **Manage Items settings** (`item_settings:manage`) | Material properties, compliance substances and the material number pattern. |
+
+## Configurable items
+
+A configurable item asks questions when it is ordered, and rules turn the answers into its materials, steps and price.
+
+1. Open an item that is made (supply **Make**) and has an active method, then the **Configure** tab.
+2. Select **Make configurable**.
+3. Select **Add question**. A question is a **Number** (with a lowest and highest value and a unit), a **Choice** (one per line) or **Yes or no**. Its **Key** is the name rules use, such as `length_mm`. **Help text** shows under the question when someone answers it. Questions can sit in groups.
+4. Select **Add rule** and choose what it decides:
+   - **Material line and quantity**: a line of the method, with a quantity such as `length_mm / 1000`. When an item's lines have rules and none holds, the line is left out.
+   - **Step and its times**: a step of the method, with setup and run minutes.
+   - **Price change**: an amount added to the price, in the workspace currency. Only people who can see sales prices see, add or change these rules.
+   - **Allowed answers**: narrows a question, for example a length from 500 to 3000 only when `material = "Steel"`.
+5. Each rule can have an **Only when** test, such as `material = "Steel" and painted`.
+
+Rules are short expressions with numbers, the question keys, `+ - * /`, comparisons (`= != < <= > >=`), `and`, `or`, `not`, `if(test, yes, no)` and `min`, `max`, `round`, `ceil` and `floor`. They are read by a small parser and are never run as code.
+
+The **Test** panel on the same tab shows what given answers produce: the materials, the steps, the price change and any problem. **Stop configuring** removes the questions and rules; orders and quote lines configured before keep what they got.
+
+### Configured work orders and quote lines
+
+- On a draft work order whose item is configurable, the **Configuration** section has **Configure**. The answers replace the order's materials and steps with the configured ones. **Clear configuration** gives the draft the item's active method again.
+- On a draft quote, **Configured lines** lists the lines whose item is configurable. **Configure** saves the answers on the line and, for people who see sales prices and when the quote is in the workspace currency, sets the line's price to the list price plus the price change. An item without a list price keeps the price on the line. Quantities added later are priced the same way.
+- The answers stay with the line. Copies and new revisions of the quote keep them, and so do the sales order made from it, copies of that order and its replacement orders. A work order made from the order line gets the configured materials and steps. The sales order and the work order show the answers in a **Configuration** section.
+- **Purchase requests** ask for the plain item and name the answers in their description, so Margaya warns first. A configured line can't ship from a supplier.
+- **Planning** plans the parts the answers take, not those of the plain method. It doesn't turn its planned order for a configured item into a work order: make that one from the sales order, so it gets the answers.
+- A work order made from an order line without answers gets every part and step. Margaya warns first, and you can still configure the draft.
+
+The result is frozen on the order or line. The same answers for the same rules, method and kits reuse the same configuration.
+
+## Materials
+
+Material items can be described by **Substance**, **Form**, **Grade**, **Finish** and **Dimension**. Grades and finishes belong to a substance, dimensions to a form.
+
+1. In **Configurator → Materials**, an admin selects **Add property** for each value, with a short **Code** such as `ST` for steel.
+2. On an item's **Engineering** tab, the **Material** section picks its properties.
+3. **New material item** creates an item from chosen properties. Its name is made from the properties when left empty.
+
+In **Items → Settings → Material numbers**, a pattern such as `{substance}-{form}-{dimension}` numbers new material items from the property codes (for example `ST-SH-2`). Without a pattern, material items take the next item number.
+
+## Engineering BOM and manufacturing BOM
+
+The **Engineering BOM** on an item's **Engineering** tab is the design's own parts list, kept apart from the methods production uses.
+
+- **Add line**, or **Start from make method** to copy the active method's lines.
+- Each line says what happens to it in the manufacturing BOM: **Keep**, **Phantom** (the part's own engineering BOM lines go in instead) or **Leave out**.
+- **Build manufacturing BOM** creates a new draft method from it. Release that draft as usual on the **Method** tab.
+- Once a manufacturing BOM is built, the two are shown side by side with each difference marked.
+- A change to the engineering BOM after that marks the item for review. It shows in **Configurator → BOM reviews** until someone selects **Mark reviewed** (or builds again).
+
+## Compliance
+
+Compliance covers **RoHS**, **REACH** and **Conflict minerals**.
+
+1. In **Configurator → Substances**, an admin lists the restricted substances declarations can name, with their CAS numbers.
+2. On an item's **Engineering** tab, **Add declaration** records a status (**Compliant**, **Exempt**, **Not compliant** or **Unknown**), from the item itself or from one of its suppliers, with an optional valid-until date, document link and substances. Each substance can have its amount in ppm, from 0 to 1,000,000. There is one declaration per regulation for the item itself and one per supplier; to change it, edit it in the list.
+3. The **Compliance** section rolls the statuses up through the BOM, per regulation. A part takes its own declaration first, then one from its supplier for that item, then a general supplier declaration. A made part is the worst of its own declaration and its components. An expired declaration counts as **Unknown**.
+4. **Export CSV** downloads the report for the finished item.
+
+## Formulas, co-products and by-products
+
+For process manufacturing, a made item can be a formula: its make method is the recipe for one batch.
+
+1. On the **Engineering** tab, type a **Batch size** and select **Make formula**.
+2. **Scale to quantity** shows the ingredients for any amount.
+3. **Add co-product or by-product** names what each batch gives besides the item, per batch.
+
+Work orders for the item copy its co-products and by-products. On the order's **Materials** tab, **Co-products and by-products** shows what is expected from the completed quantity, and **Receive** books it into stock.
+
+## Importing items, BOMs and files
+
+Other tools can send items, BOM lines and files in one request to `POST /api/configurator/{workspaceId}/import`. Items are matched by their key, kept as the item's **Outside reference**, so sending the same request again changes nothing. A BOM that differs from the item's current method becomes a new draft: a copy of the current method, with its operations, and the parts from the file. Until you activate that draft, sending the same BOM again adds no second one. The CSV import in **Items** also matches rows without a number by **Outside reference**.

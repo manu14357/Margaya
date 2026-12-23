@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TaskParentPopover from "./task-parent-popover";
+import TaskParentProperty from "./task-parent-property";
 
 const mocks = vi.hoisted(() => ({
   canUpdate: true,
@@ -166,5 +167,33 @@ describe("TaskParentPopover", () => {
     mocks.canUpdate = false;
     openPopover();
     expect(screen.queryByPlaceholderText("tasks:parent.search")).toBeNull();
+  });
+});
+
+describe("TaskParentProperty", () => {
+  const renderProperty = () =>
+    render(
+      <TaskParentProperty
+        task={
+          { id: "t1", projectId: "p-web" } as Parameters<
+            typeof TaskParentProperty
+          >[0]["task"]
+        }
+        layout="stack"
+        projectId="p-web"
+        workspaceId="w1"
+      />,
+    );
+
+  it("offers to add a parent to someone who may", () => {
+    renderProperty();
+    expect(screen.getByText("tasks:parent.add")).toBeTruthy();
+  });
+
+  it("shows None, not an offer, without task:update", () => {
+    mocks.canUpdate = false;
+    renderProperty();
+    expect(screen.getByText("tasks:parent.none")).toBeTruthy();
+    expect(screen.queryByText("tasks:parent.add")).toBeNull();
   });
 });

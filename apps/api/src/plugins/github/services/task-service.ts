@@ -25,7 +25,7 @@ export type UpdateTaskStatusResult =
   | { applied: false }
   | { applied: true; before: TaskRow; after: TaskRow };
 
-// "archived" is the legacy alias (D7): it archives the task in its column.
+// "archived" is the legacy alias: it archives the task in its column.
 const NON_COLUMN_STATUSES = new Set(["planned", "archived"]);
 
 export async function findTaskByNumber(projectId: string, taskNumber: number) {
@@ -99,12 +99,13 @@ export async function updateTaskStatus(
             id: column.id,
             name: column.name,
             requiresApproval: column.requiresApproval,
+            group: column.group,
           }
         : null,
     });
   } catch {
     console.warn(
-      `[GitHub] Skipping status update for task ${taskId}: the task is locked or "${newStatus}" requires approval`,
+      `[GitHub] Skipping status update for task ${taskId}: the task is locked, "${newStatus}" requires approval, or its required work instruction is not finished`,
     );
     return { applied: false };
   }

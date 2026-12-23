@@ -108,7 +108,9 @@ export function SettingsSection({
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 space-y-0.5">
+        {/* The 16rem basis moves the actions under the text on narrow
+            screens instead of squeezing the description into a column. */}
+        <div className="min-w-0 flex-1 basis-64 space-y-0.5">
           <h2
             id={headingId}
             className="font-semibold text-foreground text-sm leading-5"

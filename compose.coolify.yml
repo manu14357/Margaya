@@ -57,6 +57,8 @@ services:
       - MARGAYA_ACCESS_LOG=${MARGAYA_ACCESS_LOG:-false}
       - MARGAYA_LOG_FORMAT=${MARGAYA_LOG_FORMAT:-text}
       - MARGAYA_UPDATE_CHECK=${MARGAYA_UPDATE_CHECK:-}
+      # Origins that extension pages may load from, comma-separated (docs: Extensions).
+      - MARGAYA_EXTENSION_ORIGINS=${MARGAYA_EXTENSION_ORIGINS:-}
       # Optional: SMTP_*, SSO providers, GitHub integration, Sentry, Redis...
       # add them here or in the Coolify UI for the margaya service.
     volumes:

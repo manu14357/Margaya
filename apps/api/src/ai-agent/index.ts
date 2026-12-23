@@ -12,6 +12,7 @@ import {
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { enabledWorkspaceApps } from "../workspace-app/gate";
 import { decideApproval, undoStep } from "./approvals";
 import {
   cancelRun,
@@ -64,7 +65,7 @@ import {
   updateAgentBody,
   updateScheduleBody,
 } from "./schema";
-import { AGENT_TEMPLATES } from "./templates";
+import { agentTemplatesFor } from "./templates";
 // Side effects: the mention and assignment triggers, realtime hints.
 import "./triggers";
 
@@ -305,7 +306,7 @@ const templatesRoute = createRoute({
   tags: TAGS,
   summary: "List agent templates",
   description:
-    "Ready-made agents (Triage, Standup, Spec writer, Delivery risk, Customer feedback, Shift handover): instructions, role, model tier, suggested triggers, whether to prefer the local model route and, for some, a suggested schedule. Picking one only fills the new-agent form. Needs ai:manage.",
+    "Ready-made agents (Triage, Standup, Spec writer, Delivery risk, Customer feedback, Shift handover, and with the matching app on Production planner, Buyer, Quality engineer and Maintenance planner): instructions, role, model tier, suggested triggers, whether to prefer the local model route and, for some, a suggested schedule. Picking one only fills the new-agent form. Needs ai:manage.",
   middleware: [workspaceAccess.fromQuery(), requireAiManage] as const,
   request: { query: agentWorkspaceQuery },
   responses: {
@@ -463,7 +464,12 @@ const aiAgent = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listAgentsRoute, async (c) =>
     c.json(await listAgents(c.get("workspaceId"), await canManage(c)), 200),
   )
-  .openapi(templatesRoute, async (c) => c.json([...AGENT_TEMPLATES], 200))
+  .openapi(templatesRoute, async (c) =>
+    c.json(
+      agentTemplatesFor(await enabledWorkspaceApps(c.get("workspaceId"))),
+      200,
+    ),
+  )
   .openapi(listSchedulesRoute, async (c) =>
     c.json(
       await listSchedules(c.get("workspaceId"), c.req.valid("param").agentId),

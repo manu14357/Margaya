@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { HTTPException } from "hono/http-exception";
 import type { z } from "../openapi";
 import { type inspectionSectionInput, MAX_ITEMS } from "./schema";
-import { isGraded } from "./scoring";
+import { isGraded, toleranceLimits } from "./scoring";
 import type { InspectionItem, InspectionSection } from "./types";
 
 type SectionInput = z.infer<typeof inspectionSectionInput>;
@@ -33,8 +33,17 @@ export function normalizeSections(input: SectionInput[]): InspectionSection[] {
       count += 1;
       const graded = isGraded(item);
       const isNumber = item.kind === "number";
-      const min = isNumber ? (item.min ?? null) : null;
-      const max = isNumber ? (item.max ?? null) : null;
+      const tolerance = isNumber ? toleranceOf(item) : null;
+      const min = tolerance
+        ? tolerance.min
+        : isNumber
+          ? (item.min ?? null)
+          : null;
+      const max = tolerance
+        ? tolerance.max
+        : isNumber
+          ? (item.max ?? null)
+          : null;
       if (min !== null && max !== null && min > max) {
         throw new HTTPException(400, {
           message: `"${item.label}": the minimum is above the maximum`,
@@ -52,6 +61,15 @@ export function normalizeSections(input: SectionInput[]): InspectionSection[] {
         min,
         max,
         unit: isNumber ? item.unit?.trim() || null : null,
+        // Only set when used, so versions saved before tolerances existed
+        // compare equal and do not create a new version.
+        ...(tolerance
+          ? {
+              nominal: tolerance.nominal,
+              tolPlus: tolerance.tolPlus,
+              tolMinus: tolerance.tolMinus,
+            }
+          : {}),
       };
     }),
   }));
@@ -67,6 +85,42 @@ export function normalizeSections(input: SectionInput[]): InspectionSection[] {
     });
   }
   return sections;
+}
+
+/**
+ * A number item's nominal ± tolerance and the limits it gives, or null when
+ * it uses plain limits. Refuses a mix of both, and negative tolerances.
+ */
+function toleranceOf(item: SectionInput["items"][number]) {
+  const nominal = item.nominal ?? null;
+  const tolPlus = item.tolPlus ?? null;
+  const tolMinus = item.tolMinus ?? null;
+  if (nominal === null) {
+    if (tolPlus !== null || tolMinus !== null) {
+      throw new HTTPException(400, {
+        message: `"${item.label}": tolerances need a nominal value`,
+      });
+    }
+    return null;
+  }
+  if ((item.min ?? null) !== null || (item.max ?? null) !== null) {
+    throw new HTTPException(400, {
+      message: `"${item.label}": give either a nominal with tolerances, or a minimum and maximum`,
+    });
+  }
+  if (tolPlus === null && tolMinus === null) {
+    throw new HTTPException(400, {
+      message: `"${item.label}": a nominal value needs a plus or minus tolerance`,
+    });
+  }
+  const plus = tolPlus ?? 0;
+  const minus = tolMinus ?? 0;
+  return {
+    nominal,
+    tolPlus: plus,
+    tolMinus: minus,
+    ...toleranceLimits(nominal, plus, minus),
+  };
 }
 
 // jsonb does not keep key order, so compare with sorted keys.

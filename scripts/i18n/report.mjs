@@ -45,6 +45,13 @@ const externallyReadPrefixes = [
   "invitations:email.",
   // Seeded project template text, resolved by the API (project-template/).
   "projectTemplates:",
+  // Printed PDF text, resolved by the API (apps/api/src/pdf/).
+  "pdf:",
+  // Change request PDF text, resolved by the API
+  // (apps/api/src/change-request/records.ts).
+  "changeRequests:pdf.",
+  // Sample record names, resolved by the API (apps/api/src/module-help/).
+  "setupChecklist:sample.",
 ];
 const unused = new Set(
   [...localeKeys].filter(

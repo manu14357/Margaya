@@ -374,7 +374,7 @@ export function GitHubIntegrationSettings({
                 onClick={linkAccount}
               >
                 <GithubIcon aria-hidden="true" />
-                {t("settings:githubIntegration.connect")} GitHub
+                {t("settings:githubIntegration.connectGithub")}
                 {desktop && <ExternalLink aria-hidden="true" />}
               </Button>
               {desktop && (

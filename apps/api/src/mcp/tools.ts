@@ -9,13 +9,27 @@ import {
   TASK_QUERY_MODES,
 } from "../task-query/schema";
 import { type McpToolAnnotations, mcpToolAnnotations } from "./annotations";
+import { registerCustomerTools } from "./customer-tools";
+import { registerEngineeringImportTools } from "./engineering-import-tools";
+import { registerLotTools } from "./lot-tools";
+import { registerMachineTools } from "./machine-tools";
 import { mcpToolOutputSchema, structuredOf } from "./output";
+import { registerPeopleSkillTools } from "./people-skill-tools";
 import { registerPlanningTools } from "./planning-tools";
+import { registerPurchasingTools } from "./purchasing-tools";
+import { registerRecordTools } from "./record-tools";
+import { registerSalesOrderTools } from "./sales-order-tools";
+import { registerSalesQuoteTools } from "./sales-quote-tools";
+import { registerServiceJobTools } from "./service-job-tools";
+import { registerServiceUnitTools } from "./service-unit-tools";
 import {
   type AgentRunJson,
   clientSupportsTasks,
   createTaskResult,
 } from "./tasks";
+import { registerToolSearch, type ToolEntry } from "./tool-search-tools";
+import { registerWorkInstructionTools } from "./work-instruction-tools";
+import { registerWorkOrderTools } from "./work-order-tools";
 
 type McpToolResult = {
   content: Array<{ type: "text"; text: string }>;
@@ -343,6 +357,8 @@ export function registerMcpTools(
   token: string,
 ): void {
   const client = new ApiClient(baseUrl, token);
+  // Every registered tool, for search_tools (tool-search-tools.ts).
+  const catalog: ToolEntry[] = [];
   const registerTool = <InputSchema extends z.ZodObject>(
     name: string,
     config: { description: string; inputSchema: InputSchema },
@@ -350,14 +366,16 @@ export function registerMcpTools(
       args: z.output<InputSchema>,
       extra?: unknown,
     ) => Promise<McpToolResult>,
-  ) =>
-    server.registerTool(name, config, async (args, extra) => {
+  ) => {
+    catalog.push({ name, description: config.description });
+    return server.registerTool(name, config, async (args, extra) => {
       const parsed = config.inputSchema.safeParse(args);
       if (!parsed.success) {
         return errorResult(z.prettifyError(parsed.error));
       }
       return callback(parsed.data, extra);
     });
+  };
 
   registerTool(
     "whoami",
@@ -1121,6 +1139,347 @@ export function registerMcpTools(
       ),
   );
 
+  // Engineering change requests (Items app), read only.
+  registerTool(
+    "get_change_request",
+    {
+      description:
+        "Get an engineering change request by ID: its number, stage (draft, in_review, approved, released or cancelled), category, reason, affected items with their drafts, the approval state and the moves you may make now. Needs change_request:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/change-request/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_change_request_diff",
+    {
+      description:
+        "Compare an engineering change request's drafts with what they replace, item by item: BOM lines, operations, item properties and files that were added, removed or changed. Never costs. Needs change_request:read and item_method:read.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/change-request/${encodeURIComponent(args.id)}/diff`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_change_request_impact",
+    {
+      description:
+        "Where an engineering change request's affected items are used now: parent bills of materials, operations that use them as tools, linked tasks, inspection checklists and other open change requests, from projects you can see. Needs change_request:read and item:read.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/change-request/${encodeURIComponent(args.id)}/impact`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  // ---- wave2-G: start ---- Items (read only). No route here returns a cost.
+  registerTool(
+    "search_items",
+    {
+      description:
+        "Search a workspace's items (parts, materials, tools, consumables, services) by number or name. Lists current revisions of active items unless asked otherwise, 50 at a time with a cursor. Each item has its number, revision, status (draft, released or obsolete), kind, supply (make, buy or stock), unit and category. Never costs. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches number or name"),
+        kind: z
+          .enum(["part", "material", "tool", "consumable", "service"])
+          .optional(),
+        status: z.enum(["draft", "released", "obsolete"]).optional(),
+        active: z
+          .enum(["active", "inactive", "all"])
+          .optional()
+          .describe("active (default), inactive or all"),
+        allRevisions: z
+          .boolean()
+          .optional()
+          .describe("true lists every revision, not only the current one"),
+        cursor: z.string().max(400).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.status) qs.set("status", args.status);
+      if (args.active) qs.set("active", args.active);
+      if (args.allRevisions) qs.set("allRevisions", "true");
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.toString();
+      return run(() =>
+        client.json(
+          `/api/items/workspace/${encodeURIComponent(args.workspaceId)}${query ? `?${query}` : ""}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_item",
+    {
+      description:
+        "Get one item revision by ID: number, revision, status, kind, supply, tracking, unit, category, description, its other revisions, how many tasks link to it and the actions allowed now. Never costs. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/items/item/${encodeURIComponent(args.id)}`, {
+          method: "GET",
+        }),
+      ),
+  );
+
+  registerTool(
+    "get_item_bom",
+    {
+      description:
+        "Get an item's bill of materials, exploded level by level from its active make method: each component with its quantity per unit of the item, with and without scrap. Loops are flagged, not walked. Never costs. Needs item_method:read; the Items app must be on.",
+      inputSchema: z.object({
+        id: nonEmptyString,
+        depth: z
+          .number()
+          .int()
+          .min(1)
+          .max(50)
+          .optional()
+          .describe("How many levels to explode"),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/items/item/${encodeURIComponent(args.id)}/bom${args.depth ? `?depth=${args.depth}` : ""}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_item_used_in",
+    {
+      description:
+        "Where an item is used: parent bills of materials, operations that need it as a tool, linked tasks and their projects (only projects you can see), inspection checklists and open change requests. Needs item:read; the Items app must be on.",
+      inputSchema: z.object({ id: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/items/item/${encodeURIComponent(args.id)}/used-in`, {
+          method: "GET",
+        }),
+      ),
+  );
+  // ---- wave2-G: end ----
+
+  // Stock levels (Inventory app): quantities only, never values.
+  registerTool(
+    "list_stock",
+    {
+      description:
+        "List what a workspace holds in stock, by item number, 50 at a time with a cursor: each item with its unit, on-hand quantity and the available part of it (stock in locations kept out of available stock does not count). With siteId the figures are that site's. Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches number or name"),
+        siteId: nonEmptyString.optional(),
+        view: z
+          .enum(["all", "in_stock", "below", "negative"])
+          .optional()
+          .describe(
+            "all (default), in_stock, below (under a minimum) or negative",
+          ),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.view) qs.set("view", args.view);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_item_stock",
+    {
+      description:
+        "Where one item is in stock: on hand and available per site and per location, with its minimum, maximum, lead time and open reorder task at each site (only tasks you can see). Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        itemId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock/items/${encodeURIComponent(args.itemId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
+  registerTool(
+    "list_stock_movements",
+    {
+      description:
+        "List stock movements, newest first, 50 at a time with a cursor: when, which item, how much went in or out, at which site and location, what kind of movement and the document behind it. Filter by item, site, location (with the places inside it), kind and posting date. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        itemId: nonEmptyString.optional(),
+        siteId: nonEmptyString.optional(),
+        locationId: nonEmptyString.optional(),
+        kind: z
+          .enum(["receipt", "shipment", "move", "adjust", "count", "scrap"])
+          .optional(),
+        from: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("First posting date, YYYY-MM-DD"),
+        to: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("Last posting date, YYYY-MM-DD"),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.itemId) qs.set("itemId", args.itemId);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.locationId) qs.set("binId", args.locationId);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.from) qs.set("from", args.from);
+      if (args.to) qs.set("to", args.to);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/stock/movements${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "list_stock_locations",
+    {
+      description:
+        "List the locations (bins) that hold stock, by code, 50 at a time with a cursor: each with its site, the path of places around it, whether it is in use and whether its stock counts as available. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z.string().max(200).optional().describe("Matches code or name"),
+        siteId: nonEmptyString.optional(),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/locations${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  // Stock documents (Inventory app), read only: quantities, never costs.
+  registerTool(
+    "list_stock_documents",
+    {
+      description:
+        "List stock documents, newest first, 50 at a time with a cursor: receipts, shipments, transfers and adjustments, each with its number, status (draft, in_approval, in_transit, posted, voided), site, partner, first item and number of lines. Use status open for everything not finished yet, and waiting inspection for receipts whose goods still wait for a check. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        q: z
+          .string()
+          .max(200)
+          .optional()
+          .describe("Matches number, partner or reference"),
+        kind: z
+          .enum(["receipt", "shipment", "transfer", "adjustment"])
+          .optional(),
+        status: z
+          .enum([
+            "open",
+            "draft",
+            "in_approval",
+            "in_transit",
+            "posted",
+            "voided",
+          ])
+          .optional(),
+        siteId: nonEmptyString.optional().describe("From or to this site"),
+        itemId: nonEmptyString.optional(),
+        waiting: z.enum(["inspection"]).optional(),
+        cursor: z.string().max(600).optional(),
+      }),
+    },
+    async (args) => {
+      const qs = new URLSearchParams();
+      if (args.q) qs.set("q", args.q);
+      if (args.kind) qs.set("kind", args.kind);
+      if (args.status) qs.set("status", args.status);
+      if (args.siteId) qs.set("siteId", args.siteId);
+      if (args.itemId) qs.set("itemId", args.itemId);
+      if (args.waiting) qs.set("waiting", args.waiting);
+      if (args.cursor) qs.set("cursor", args.cursor);
+      const query = qs.size > 0 ? `?${qs}` : "";
+      return run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/documents${query}`,
+          { method: "GET" },
+        ),
+      );
+    },
+  );
+
+  registerTool(
+    "get_stock_document",
+    {
+      description:
+        "One stock document by ID: its status, sites, partner, dates and every line with item, quantity, locations, what was moved or arrived, what is still on its way and its inspection. Quantities are decimal text in the item's unit. Never costs. Needs stock:read; the Inventory app must be on.",
+      inputSchema: z.object({
+        workspaceId: nonEmptyString,
+        documentId: nonEmptyString,
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/inventory/${encodeURIComponent(args.workspaceId)}/documents/${encodeURIComponent(args.documentId)}`,
+          { method: "GET" },
+        ),
+      ),
+  );
+
   registerTool(
     "create_label",
     {
@@ -1551,6 +1910,55 @@ export function registerMcpTools(
       ),
   );
 
+  // Costing app: the one costing tool. It submits a claim for
+  // approval and answers only the new claim's id and status, never an
+  // amount: money stays out of MCP output.
+  registerTool(
+    "add_expense",
+    {
+      description:
+        "Submit an expense or material cost on a project (optionally one of its tasks) in a workspace with the Costing app on. It waits for someone with expense:approve before it counts as cost. Needs expense:create. Returns the new expense's id and status only.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        taskId: optionalNonEmptyString,
+        description: nonEmptyString.describe("What was bought or paid for"),
+        amountMinor: z
+          .number()
+          .int()
+          .positive()
+          .describe(
+            "Amount in minor units of the workspace currency (cents for USD)",
+          ),
+        entryDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .describe("The day the cost was incurred, YYYY-MM-DD"),
+        kind: z.enum(["expense", "material"]).optional(),
+        billable: z.boolean().optional(),
+      }),
+    },
+    async (args) =>
+      run(async () => {
+        const created = (await client.json(
+          `/api/costing/project/${encodeURIComponent(args.projectId)}/expenses`,
+          {
+            method: "POST",
+            body: JSON.stringify({
+              description: args.description,
+              amountMinor: args.amountMinor,
+              entryDate: args.entryDate,
+              ...(args.taskId ? { taskId: args.taskId } : {}),
+              ...(args.kind ? { kind: args.kind } : {}),
+              ...(args.billable !== undefined
+                ? { billable: args.billable }
+                : {}),
+            }),
+          },
+        )) as { id?: unknown; status?: unknown };
+        return { id: created?.id ?? null, status: created?.status ?? null };
+      }),
+  );
+
   registerTool(
     "list_task_activity",
     {
@@ -1669,5 +2077,38 @@ export function registerMcpTools(
     client,
     run,
     fail: errorResult,
+  });
+
+  // Purchase orders: the same file as the package's.
+  registerPurchasingTools({ register: registerTool, client, run });
+
+  // Batches and serial numbers: the same file as the package's.
+  registerLotTools({ register: registerTool, client, run });
+  registerPeopleSkillTools({ register: registerTool, client, run });
+  registerMachineTools({ register: registerTool, client, run });
+  registerCustomerTools({ register: registerTool, client, run });
+  registerSalesOrderTools({ register: registerTool, client, run });
+  registerSalesQuoteTools({ register: registerTool, client, run });
+  registerServiceJobTools({ register: registerTool, client, run });
+  registerServiceUnitTools({ register: registerTool, client, run });
+
+  // Work instructions: the same file as the package's.
+  registerWorkInstructionTools({ register: registerTool, client, run });
+
+  // Work orders: the same file as the package's.
+  registerWorkOrderTools({ register: registerTool, client, run });
+
+  // Records of every app by type: the same file as the package's.
+  registerRecordTools({ register: registerTool, client, run });
+
+  // Items and BOMs from another system: the same file as the package's.
+  registerEngineeringImportTools({ register: registerTool, client, run });
+
+  // Last, so it searches every tool above: the same file as the package's.
+  registerToolSearch({
+    register: registerTool,
+    run,
+    tools: () => catalog,
+    hints: mcpToolAnnotations,
   });
 }

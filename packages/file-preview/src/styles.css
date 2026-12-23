@@ -1374,6 +1374,7 @@
 
 .mfp-model {
   position: relative;
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -1389,6 +1390,486 @@
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+/* Parts list: floats over the model, so the page never scrolls sideways; it
+   leaves the bottom row to the size. */
+.mfp-model-parts {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: min(260px, calc(100% - 16px));
+  max-height: calc(100% - 64px);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  font-size: 13px;
+}
+
+/* No room for both: the list covers the model until it is closed. */
+@container (max-width: 480px) {
+  .mfp-root .mfp-model-parts {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.mfp-model-parts-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-bottom: 1px solid var(--_border);
+}
+
+.mfp-model-parts-title {
+  margin: 0;
+  color: var(--_muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mfp-model-parts-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.mfp-model-part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+  border-radius: calc(var(--_radius) - 2px);
+}
+
+.mfp-model-part:hover {
+  background: var(--_subtle);
+}
+
+.mfp-model-part[data-selected] {
+  background: color-mix(in srgb, #e8912d 20%, transparent);
+}
+
+.mfp-model-part input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--_accent);
+  cursor: pointer;
+}
+
+.mfp-model-part-fold {
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--_muted);
+  cursor: pointer;
+}
+
+span.mfp-model-part-fold {
+  cursor: default;
+}
+
+.mfp-model-part-fold svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 120ms ease;
+}
+
+.mfp-model-part-fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+[dir="rtl"] .mfp-model-part-fold[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+
+.mfp-model-part-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mfp-model-part input:focus-visible,
+.mfp-model-part-fold:focus-visible,
+.mfp-model-part-name:focus-visible,
+.mfp-model-parts-search:focus-visible,
+.mfp-model-range:focus-visible {
+  outline: 2px solid var(--_ring);
+  outline-offset: 1px;
+}
+
+.mfp-model-part[data-off] .mfp-truncate {
+  color: var(--_muted);
+}
+
+.mfp-model-parts-search {
+  flex: none;
+  min-width: 0;
+  height: 32px;
+  margin: 6px 8px 2px;
+  padding: 0 8px;
+  border: 1px solid var(--_border);
+  border-radius: calc(var(--_radius) - 2px);
+  background: var(--_bg);
+  color: inherit;
+  font: inherit;
+}
+
+.mfp-model-parts-note {
+  padding: 8px;
+  color: var(--_muted);
+}
+
+.mfp-model-parts-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-top: 1px solid var(--_border);
+}
+
+.mfp-model-parts-chosen {
+  min-width: 0;
+}
+
+.mfp-model-parts-chosen p {
+  margin: 0;
+}
+
+.mfp-model-parts-chosen .mfp-muted {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mfp-model-chosen {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 4;
+  overflow: hidden;
+  max-width: min(320px, calc(100% - 16px));
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: color-mix(in srgb, var(--_surface) 92%, transparent);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The controls of the section cut, the exploded view and the measuring. */
+.mfp-model-tools {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+}
+
+.mfp-model-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: color-mix(in srgb, var(--_surface) 94%, transparent);
+  font-size: 12px;
+}
+
+.mfp-model-tool-name {
+  font-weight: 500;
+}
+
+.mfp-model-tool-text {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
+  max-width: 360px;
+}
+
+.mfp-model-tool-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mfp-model-tool > .mfp-model-tool-value {
+  min-width: 64px;
+  text-align: end;
+}
+
+.mfp-model-tool-close {
+  margin-inline-start: auto;
+}
+
+.mfp-model-range {
+  flex: 1 1 120px;
+  width: 140px;
+  min-width: 90px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--_accent);
+  cursor: pointer;
+}
+
+/* Where Enter takes a point while measuring from the keyboard. */
+.mfp-model-cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: none;
+  width: 21px;
+  height: 21px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mfp-model:focus-visible .mfp-model-cross,
+.mfp-model:focus-visible ~ .mfp-model-cross {
+  display: block;
+}
+
+/* Full screen where the browser has none for elements. */
+.mfp-root[data-cover] {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  height: auto;
+  max-height: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-radius: 0;
+  background: var(--_bg);
+}
+
+.mfp-model-size {
+  position: absolute;
+  bottom: 8px;
+  inset-inline-start: 8px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 3px 3px 10px;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: color-mix(in srgb, var(--_surface) 92%, transparent);
+  font-size: 12px;
+}
+
+.mfp-model-size-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mfp-model-size-text > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.mfp-model-size-value {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.mfp-model-part[data-group] {
+  font-weight: 500;
+}
+
+.mfp-model:focus-visible {
+  outline: 2px solid var(--_ring);
+  outline-offset: -2px;
+}
+
+/* The inline viewer: a tool row, the model, and its measurements below it
+   instead of over it. */
+.mfp-model-frame {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.mfp-model-frame[data-active]::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--_ring);
+  content: "";
+  pointer-events: none;
+}
+
+.mfp-model-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Covers the model until it is chosen: the wheel and a finger then scroll
+   the page, not the model. */
+.mfp-model-activate {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mfp-model-activate:focus-visible {
+  outline: 2px solid var(--_ring);
+  outline-offset: -2px;
+}
+
+.mfp-model-hint,
+.mfp-model-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--_border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--_surface) 92%, transparent);
+  color: var(--_muted);
+  font-size: 12px;
+}
+
+.mfp-model-activate:hover .mfp-model-hint {
+  color: var(--_fg);
+}
+
+.mfp-model-hint svg,
+.mfp-model-status svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.mfp-model-status {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  border-radius: var(--_radius);
+  transform: translateX(-50%);
+}
+
+.mfp-model-status.mfp-center {
+  top: 50%;
+  bottom: auto;
+  max-width: min(420px, calc(100% - 24px));
+  padding: 12px 14px;
+  transform: translate(-50%, -50%);
+}
+
+.mfp-model-viewer .mfp-model-size {
+  position: static;
+  flex: none;
+  justify-content: space-between;
+  max-width: none;
+  padding: 6px 6px 6px 12px;
+  border: 0;
+  border-top: 1px solid var(--_border);
+  border-radius: 0;
+  background: var(--_surface);
+}
+
+.mfp-model-viewer .mfp-model-parts {
+  max-height: calc(100% - 16px);
+}
+
+@media (pointer: coarse) {
+  .mfp-model-part {
+    min-height: 44px;
+  }
+
+  .mfp-model-part-fold {
+    width: 32px;
+    height: 44px;
+  }
+
+  .mfp-model-part input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mfp-model-parts-search {
+    height: 44px;
+    /* Smaller, phones zoom into the field. */
+    font-size: 16px;
+  }
+
+  .mfp-model-range {
+    height: 36px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,6 +11,8 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import ArchiveProjectSetting from "@/components/archives/archive-project-setting";
 import ProjectAccessSettings from "@/components/project/project-access-settings";
+// Project on hold.
+import ProjectHoldSetting from "@/components/project/project-hold-setting";
 import ProjectPeopleSettings from "@/components/project/project-people-settings";
 import { TasksImportExport } from "@/components/project/tasks-import-export.tsx";
 import {
@@ -594,6 +596,10 @@ function RouteComponent() {
           </SettingsRow>
         </SettingsGroup>
       </SettingsSection>
+
+      {workspace?.id && (
+        <ProjectHoldSetting projectId={projectId} workspaceId={workspace.id} />
+      )}
 
       {(canDelete || canArchive) && (
         <SettingsDangerZone

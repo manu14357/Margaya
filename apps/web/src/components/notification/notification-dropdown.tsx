@@ -39,12 +39,29 @@ import { flattenInboxPages, isUnread } from "@/lib/inbox-cache";
 import {
   getEventDataRecord,
   getFlowAnomalyTarget,
+  getGaugeNotificationTarget,
+  getHoursTarget,
   getIntakeNotificationTarget,
+  getLotsExpiringTarget,
+  getMaintenanceOrderTarget,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
+  getOperationTarget,
   getPageNotificationTarget,
+  getPlannedOrdersTarget,
   getProjectUpdateTarget,
+  getPurchaseOrderTarget,
+  getQualityRecordTarget,
+  getSalesInvoiceTarget,
+  getSalesOrderTarget,
+  getSalesQuoteTarget,
+  getServiceContractTarget,
+  getServiceJobTarget,
+  getSupplierApprovalTarget,
+  getSupplierQuoteTarget,
+  getToolNotificationTarget,
+  getTrainingNotificationTarget,
   getWhiteboardNotificationTarget,
   markdownToPlainText,
   pageNotificationSearch,
@@ -157,6 +174,194 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             params: { workspaceId: taskWorkspaceId, projectId: flow.projectId },
             search: { tab: "delivery" },
           });
+          return;
+        }
+        const gauge = getGaugeNotificationTarget(notification);
+        if (gauge && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId",
+            params: { workspaceId: taskWorkspaceId, gaugeId: gauge.gaugeId },
+          });
+          return;
+        }
+        const tool = getToolNotificationTarget(notification);
+        if (tool && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/maintenance/tools/$toolId",
+            params: { workspaceId: taskWorkspaceId, toolId: tool.toolId },
+          });
+          return;
+        }
+        const maintenance = getMaintenanceOrderTarget(notification);
+        if (maintenance && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/maintenance/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, ...maintenance },
+          });
+          return;
+        }
+        const training = getTrainingNotificationTarget(notification);
+        if (training && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/training/learn/$assignmentId",
+            params: {
+              workspaceId: taskWorkspaceId,
+              assignmentId: training.assignmentId,
+            },
+          });
+          return;
+        }
+        const qualityRecord = getQualityRecordTarget(notification);
+        if (qualityRecord && taskWorkspaceId && !onDevice) {
+          const params = { workspaceId: taskWorkspaceId };
+          if (qualityRecord.kind === "document") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/documents/$documentId",
+              params: { ...params, documentId: qualityRecord.id },
+            });
+          } else if (qualityRecord.kind === "risk") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/risks/$riskId",
+              params: { ...params, riskId: qualityRecord.id },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/quality/scars/$scarId",
+              params: { ...params, scarId: qualityRecord.id },
+            });
+          }
+          return;
+        }
+        const supplier = getSupplierApprovalTarget(notification);
+        if (supplier && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId",
+            params: { workspaceId: taskWorkspaceId, ...supplier },
+          });
+          return;
+        }
+        const order = getPurchaseOrderTarget(notification);
+        if (order && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, orderId: order.orderId },
+          });
+          return;
+        }
+        const salesQuote = getSalesQuoteTarget(notification);
+        if (salesQuote && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/quotes/$quoteId",
+            params: { workspaceId: taskWorkspaceId, ...salesQuote },
+          });
+          return;
+        }
+        const salesOrder = getSalesOrderTarget(notification);
+        if (salesOrder && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
+            params: { workspaceId: taskWorkspaceId, ...salesOrder },
+          });
+          return;
+        }
+        const salesInvoice = getSalesInvoiceTarget(notification);
+        if (salesInvoice && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId",
+            params: { workspaceId: taskWorkspaceId, ...salesInvoice },
+          });
+          return;
+        }
+        const hours = getHoursTarget(notification);
+        if (hours && taskWorkspaceId) {
+          if (hours.page === "clock") {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/people/clock",
+              params: { workspaceId: taskWorkspaceId },
+            });
+            return;
+          }
+          // A shared device has the clock and no list of hours.
+          if (!onDevice) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/people",
+              params: { workspaceId: taskWorkspaceId },
+              search: hours.search,
+            });
+            return;
+          }
+        }
+        const serviceContract = getServiceContractTarget(notification);
+        if (serviceContract && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/service/contracts/$contractId",
+            params: { workspaceId: taskWorkspaceId, ...serviceContract },
+          });
+          return;
+        }
+        const serviceJob = getServiceJobTarget(notification);
+        if (serviceJob && taskWorkspaceId && !onDevice) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/service/jobs/$jobId",
+            params: { workspaceId: taskWorkspaceId, ...serviceJob },
+          });
+          return;
+        }
+        const operation = getOperationTarget(notification);
+        if (operation && taskWorkspaceId) {
+          navigate({
+            to: "/dashboard/workspace/$workspaceId/production/floor/operations/$operationId",
+            params: { workspaceId: taskWorkspaceId, ...operation },
+          });
+          return;
+        }
+        const lots = getLotsExpiringTarget(notification);
+        if (lots && taskWorkspaceId && !onDevice) {
+          if (lots.lotId) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/lots/lot/$lotId",
+              params: { workspaceId: taskWorkspaceId, lotId: lots.lotId },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/lots",
+              params: { workspaceId: taskWorkspaceId },
+              search: { view: "expiring" },
+            });
+          }
+          return;
+        }
+        const planned = getPlannedOrdersTarget(notification);
+        if (planned && taskWorkspaceId && !onDevice) {
+          if (planned.orderId) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/production/orders/$orderId",
+              params: {
+                workspaceId: taskWorkspaceId,
+                orderId: planned.orderId,
+              },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/scheduling",
+              params: { workspaceId: taskWorkspaceId },
+            });
+          }
+          return;
+        }
+        const quote = getSupplierQuoteTarget(notification);
+        if (quote && taskWorkspaceId && !onDevice) {
+          if ("rfqId" in quote) {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId",
+              params: { workspaceId: taskWorkspaceId, rfqId: quote.rfqId },
+            });
+          } else {
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId",
+              params: { workspaceId: taskWorkspaceId, quoteId: quote.quoteId },
+            });
+          }
           return;
         }
         const updates = getProjectUpdateTarget(notification);

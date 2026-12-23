@@ -19,8 +19,8 @@ Build with AI drafts one larger plan for a single project in a dialog of its own
 Open **Build with AI…** from the command palette (`Ctrl` / `⌘` + `K`). In a project with no tasks yet, the board also offers **Build with AI…** above the columns.
 
 1. Describe what to plan. Mention the timeframe, the number of sprints or the main workstreams if you know them.
-2. Choose where to build: **into the current project**, or **a new project**. You see this choice when you opened Build with AI from a project and you may create projects.
-3. Optionally turn on **Think deeper** for larger plans. It takes longer.
+2. Under **Build into**, choose **Into** followed by the current project's name, or **A new project**. You see this choice when you opened Build with AI from a project and you may create projects.
+3. Optionally turn on **Think deeper (slower)** for larger plans. It takes longer.
 4. Choose **Draft plan**.
 
 <Screenshot src="ai/build-prompt" alt="The Build with AI dialog with a prompt to plan a four-week help center relaunch in two sprints, Build into set to A new project, the Think deeper option and Draft plan" caption="Describe the plan and choose where to build it." />
@@ -59,6 +59,10 @@ Margaya creates the plan item by item and shows the progress. Every item goes th
 - Estimates are applied when the project uses a points estimate system. The nearest value is used. A new project gets a "Story points" system (1, 2, 3, 5, 8, 13) with estimates turned on. Otherwise they are left out, and the summary says so.
 
 If some items can't be created, the rest are kept. The summary lists what was created and each item that failed, with the reason. Created items appear for your teammates right away, with the usual notifications, activity and webhooks.
+
+### Undo the plan
+
+For an hour after you create a plan, **Undo plan** takes it back. The button sits next to **Close** after creating, and when you open Build with AI again, it shows next to **You can still undo your last plan.** Undo deletes what the plan created (deleted items go to the trash) and archives anything you may not delete, with your own permissions. If anything in the plan changed after it was created, nothing is undone, and the dialog names the changed items so you can remove them by hand.
 
 <Info>
 The prompt and the project's name, description, columns, labels, cycles and modules are sent to the AI model to draft the plan. The tasks you create are not sent anywhere; creating the plan makes no AI call.

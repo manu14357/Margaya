@@ -122,6 +122,8 @@ export async function createInspection(
     start?: boolean;
     location?: string | null;
     assetId?: string | null;
+    /** The work-order operation it checks. */
+    operationId?: string;
   },
 ): Promise<InspectionRun> {
   return read(await api().task[":taskId"].$post({ param: { taskId }, json }));

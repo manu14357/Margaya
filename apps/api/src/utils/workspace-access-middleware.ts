@@ -52,10 +52,13 @@ async function readJsonObjectBody(
   return raw as Record<string, unknown>;
 }
 
+// Marks the resolvers, so the route inventory test can find workspace routes.
+export const WORKSPACE_RESOLVER = Symbol.for("margaya.workspaceResolver");
+
 export function workspaceAccessMiddleware(
   config: WorkspaceAccessMiddlewareConfig,
 ) {
-  return async (c: Context, next: Next) => {
+  const resolver = async (c: Context, next: Next) => {
     const userId = c.get("userId");
 
     if (!userId) {
@@ -189,6 +192,7 @@ export function workspaceAccessMiddleware(
 
     return next();
   };
+  return Object.assign(resolver, { [WORKSPACE_RESOLVER]: true });
 }
 
 /**

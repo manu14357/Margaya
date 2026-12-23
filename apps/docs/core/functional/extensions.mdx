@@ -1,0 +1,99 @@
+---
+title: Extensions
+description: Show your workspace's own small apps inside Margaya as a project tab or a task button, with a signed context token
+---
+
+An extension is a web page your team builds and hosts. Margaya opens it in a sandboxed frame, either as a tab in each project's **Apps** section or as a button in the task sidebar, and tells the page who is looking and where with a signed token.
+
+Margaya never fetches the page itself: the person's browser loads it.
+
+<Note>
+Before the first extension works, whoever runs the server has to allow its address. See [Allow the page on your server](#allow-the-page-on-your-server).
+</Note>
+
+## Add an extension
+
+1. Open **Settings** → **Workspace** → **Extensions**. You need the **Manage settings** permission (admins have it).
+2. Click **Add extension** and fill in:
+   - **Name**: the tab or button label.
+   - **Page address**: an `https` address (`http` only for `localhost`). It can't be this Margaya's own address or hold a user name or password.
+   - **Where it shows**: **Project tab (Apps)** or **Task button**.
+   - **Who sees it**: **Everyone in the workspace**, or **People with a permission**, such as `task:update`. Guests never see extensions.
+3. Copy the **Signing secret**. It is shown only once; Margaya stores it encrypted.
+
+Use the switch to turn an extension off or on, the pencil button to edit it, the key button to make a new secret (the old one stops working at once), and the bin button to delete it. A workspace can have up to 50 extensions.
+
+## Allow the page on your server
+
+Margaya's web server only lets pages load frames from a fixed list of addresses, so a frame from any other address shows a message instead of the page. If you run the server, name your extension's origin (scheme, host and port, without a path):
+
+1. Set `MARGAYA_EXTENSION_ORIGINS` on the web container, or on the combined Margaya container. Separate several with commas:
+
+   ```bash
+   MARGAYA_EXTENSION_ORIGINS=https://apps.example.com,https://tools.example.com:8443
+   ```
+
+2. Recreate the container. With Docker Compose, put the line in `.env` and run `docker compose up -d`. With Helm, add it under `extraEnv`.
+
+Only `https` origins count (`http` just for `localhost` and `127.0.0.1`), and wildcards and paths are refused. If one was left out, the container's log says which entry. Taking an origin out of the setting blocks it again after the next start.
+
+List only the addresses you use. If another proxy in front of Margaya sends its own `Content-Security-Policy`, browsers apply both, so add the origin there too.
+
+Your page must also allow being framed: its own `frame-ancestors` has to name Margaya's address, and it must not send `X-Frame-Options: DENY` or `SAMEORIGIN`.
+
+## What your page receives
+
+When the frame loads, Margaya posts a message to the page's exact origin:
+
+```js
+{ type: "margaya:context", token: "<JWT>", expiresAt: "2026-12-12T10:05:00.000Z" }
+```
+
+The token never goes in the page address. To get a fresh one (it lasts five minutes), post `{ type: "margaya:token-request" }` to `window.parent`.
+
+The token is a JWT signed with **HS256** using the extension's secret. Its claims are ids only:
+
+| Claim | Meaning |
+| --- | --- |
+| `iss` | This Margaya's API address |
+| `aud` | `margaya-extension:<extension id>` |
+| `sub` | The person's user id |
+| `workspace_id`, `project_id`, `task_id` | Where it was opened (`null` when not applicable) |
+| `placement` | `project_tab` or `task_button` |
+| `iat`, `exp`, `jti` | Issued at, expiry and a unique id |
+
+Check the token on your own server before trusting it. With Node.js:
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verifyMargayaToken(token, secret, extensionId) {
+  const [header, body, signature] = token.split(".");
+  const expected = createHmac("sha256", secret)
+    .update(`${header}.${body}`)
+    .digest();
+  const given = Buffer.from(signature, "base64url");
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return null;
+  }
+  const claims = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  if (claims.aud !== `margaya-extension:${extensionId}`) return null;
+  if (claims.exp <= Math.floor(Date.now() / 1000)) return null;
+  return claims;
+}
+```
+
+In the page, only accept messages from Margaya's own origin:
+
+```js
+window.addEventListener("message", (event) => {
+  if (event.origin !== "https://margaya.example.com") return;
+  if (event.data?.type === "margaya:context") {
+    fetch("/api/session", { method: "POST", body: event.data.token });
+  }
+});
+```
+
+## Who can open it
+
+Opening an extension checks, every time, that it is on, that the person has its permission, and that they can see the project or task. A project or task they can't see answers "not found". Adding, changing, re-keying and deleting extensions are recorded in the [audit log](/core/functional/audit-log).

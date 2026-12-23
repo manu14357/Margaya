@@ -4,7 +4,7 @@ import { cycleTable, cycleTaskTable, taskTable } from "../../database/schema";
 import { featureOn } from "../context";
 import type { SetFilterKey } from "./registry";
 
-/** The token for "the current cycle of the task's own project" (UTC, D2). */
+/** The token for "the current cycle of the task's own project" (UTC). */
 export const CURRENT_CYCLE = "current";
 
 const MEMBERSHIP_ALIAS = "cycle_task_filter";

@@ -41,7 +41,7 @@ import {
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { isVectorStoreReady, vectorCast } from "./vector-store";
 
-// Semantic and hybrid retrieval (D1).
+// Semantic and hybrid retrieval.
 //
 // `hybridSearchWorkspace` is `searchWorkspace` plus nearest neighbours by
 // embedding, merged with Reciprocal Rank Fusion. Without pgvector, without

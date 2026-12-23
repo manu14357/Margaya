@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import * as Sentry from "@sentry/node";
 import { nodeProfilingIntegration } from "@sentry/profiling-node";
+import { withoutSecretHeaders } from "./utils/secret-headers";
 import { isSensitiveOutboundRequest } from "./utils/sensitive-outbound";
 
 function parseSampleRate(value: string | undefined) {
@@ -34,13 +35,15 @@ if (process.env.SENTRY_DSN) {
     sendDefaultPii: false,
     tracesSampleRate,
     profilesSampleRate,
+    beforeSend: withoutSecretHeaders,
+    beforeSendTransaction: withoutSecretHeaders,
     integrations: [
       nodeProfilingIntegration(),
       Sentry.httpIntegration({
         ignoreOutgoingRequests: isSensitiveOutboundRequest,
-        // Import requests carry whole files and access tokens: their
-        // bodies are never attached to an error report.
-        ignoreIncomingRequestBody: (url) => url.startsWith("/api/import-run/"),
+        // Bodies carry passwords, tokens, prices and whole files, so none is
+        // ever attached to an error report.
+        maxIncomingRequestBodySize: "none",
       }),
       Sentry.nativeNodeFetchIntegration({
         ignoreOutgoingRequests: isSensitiveOutboundRequest,

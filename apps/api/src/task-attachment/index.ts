@@ -75,7 +75,7 @@ const createAttachmentUploadRoute = createRoute({
   tags: TAGS,
   summary: "Create attachment upload URL",
   description:
-    "Step 1 of 3: get a presigned URL. PUT the file's bytes to it with the returned headers, then call the finalize route. Any content type is accepted, up to S3_MAX_IMAGE_UPLOAD_BYTES (10 MB by default) and 100 attachments per task.",
+    "Step 1 of 3: get a presigned URL. PUT the file's bytes to it with the returned headers, then call the finalize route. Any content type is accepted, up to S3_MAX_IMAGE_UPLOAD_BYTES (10 MB by default; 3D model and CAD files up to S3_MAX_MODEL_UPLOAD_BYTES, 200 MB by default) and 100 attachments per task.",
   middleware: [...writeAttachments] as const,
   request: { params: taskIdParam, body: jsonBody(createAttachmentUploadBody) },
   responses: {
@@ -143,7 +143,11 @@ const deleteAttachmentRoute = createRoute({
 const taskAttachment = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listTaskAttachmentsRoute, async (c) =>
     c.json(
-      await listTaskAttachments(c.req.valid("param").taskId, apiBaseUrl(c)),
+      await listTaskAttachments(
+        c.req.valid("param").taskId,
+        c.get("workspaceId"),
+        apiBaseUrl(c),
+      ),
       200,
     ),
   )

@@ -49,7 +49,7 @@ import { taskKey } from "./shared";
 // Capacity check for cycles (#10): the cycle's committed work against what
 // the team finished in comparable time before. Team-level by default; the
 // per-assignee load is only returned to people who manage cycles, and it is
-// load against their own usual, never a score (report 03, §5.1).
+// load against their own usual, never a score.
 
 const membershipJoin = and(
   eq(cycleTable.id, cycleTaskTable.cycleId),

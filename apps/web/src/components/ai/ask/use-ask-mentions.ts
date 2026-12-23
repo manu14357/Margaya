@@ -12,6 +12,7 @@ const SEARCH_KINDS: Partial<Record<string, AskContextKind>> = {
   project: "project",
   cycle: "cycle",
   module: "module",
+  record: "record",
 };
 
 /** The "@" token just before the caret: `@web` gives "web". */
@@ -50,8 +51,8 @@ function matches(term: string, ...values: (string | null | undefined)[]) {
 }
 
 /**
- * What "@" can insert for `query`: tasks, pages, projects, cycles and
- * modules from workspace search, plus people and agents. A null `query`
+ * What "@" can insert for `query`: tasks, pages, projects, cycles, modules
+ * and records of the apps from workspace search, plus people and agents. A null `query`
  * (no picker open) keeps the lookups off.
  */
 export function useAskMentions(input: {
@@ -97,6 +98,7 @@ export function useAskMentions(input: {
         id: result.id,
         label: key ? `${key} ${result.title}` : result.title,
         projectId: kind === "project" ? result.id : (result.projectId ?? null),
+        ...(kind === "record" ? { recordType: result.recordType } : {}),
       });
     }
     for (const person of people) {

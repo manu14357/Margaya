@@ -14,7 +14,11 @@ export {
   sendNotificationDigestEmail,
   sendNotificationEmail,
   sendOtpEmail,
+  sendPasskeyAddedEmail,
   sendPasswordResetEmail,
+  sendSupplierOrderEmail,
+  sendSupplierPortalInviteEmail,
+  sendSupplierQuoteRequestEmail,
   sendTrialReminderEmail,
   sendWorkspaceInvitationEmail,
 } from "./send-email";
@@ -42,6 +46,7 @@ export type {
 } from "./templates/notification-batch";
 export type {
   DigestBrief,
+  DigestLateOrder,
   DigestMention,
   DigestProjectUpdate,
   DigestTask,
@@ -53,6 +58,15 @@ export {
   emailLocales,
   resolveEmailLocale,
 } from "./templates/resolve-locale";
+export type { SupplierOrderEmailProps } from "./templates/supplier-order";
+export {
+  type SupplierPortalInviteEmailProps,
+  supplierPortalInviteSubject,
+} from "./templates/supplier-portal-invite";
+export {
+  type SupplierQuoteRequestEmailProps,
+  supplierQuoteRequestSubject,
+} from "./templates/supplier-quote-request";
 export {
   type SmtpVerifyResult,
   sendTestEmail,

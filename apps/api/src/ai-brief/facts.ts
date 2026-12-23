@@ -23,7 +23,7 @@ import type { BriefScopeType, BriefSnapshot, BriefTaskState } from "./types";
 
 // The facts a stakeholder brief is written from, all computed here: counts,
 // progress, what changed, risks and the forecast (delivery/). The model
-// only narrates them; it never computes a number (report 03, §5.4).
+// only narrates them; it never computes a number.
 
 /** Scope tasks read per brief; more are counted but not listed. */
 export const BRIEF_TASK_LIMIT = 2000;

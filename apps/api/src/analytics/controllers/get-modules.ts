@@ -47,7 +47,7 @@ type ModuleRecord = {
   hasPointsSystem: boolean;
 };
 
-/** Past its target date and not completed or cancelled (UTC today, D2). */
+/** Past its target date and not completed or cancelled (UTC today). */
 export function isModuleOverdue(
   module: { targetDate: string | null; status: string },
   today: string,

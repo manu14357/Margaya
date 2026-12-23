@@ -1,6 +1,9 @@
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { timeRefusalMessage } from "@/components/costing/time-refusal";
+import { useBillableOption } from "@/components/costing/use-billable-option";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useCreateTimeEntry from "@/hooks/mutations/time-entry/use-create-time-entry";
@@ -9,6 +12,8 @@ import { toast } from "@/lib/toast";
 
 type LogTimeFormProps = {
   taskId: string;
+  /** Offers the billable flag while the workspace's Costing app is on. */
+  workspaceId?: string;
   /** For tests: the moment the logged time ends. */
   now?: () => Date;
 };
@@ -18,6 +23,7 @@ type LogTimeFormProps = {
  */
 export default function LogTimeForm({
   taskId,
+  workspaceId,
   now = () => new Date(),
 }: LogTimeFormProps) {
   const { t } = useTranslation();
@@ -25,6 +31,11 @@ export default function LogTimeForm({
   const [duration, setDuration] = useState("");
   const [note, setNote] = useState("");
   const [invalid, setInvalid] = useState(false);
+  // Null until changed: the workspace's default applies.
+  const [billable, setBillable] = useState<boolean | null>(null);
+  const billableOption = useBillableOption(workspaceId);
+  const isBillable = billable ?? billableOption.defaultBillable;
+  const billableId = useId();
   const durationId = useId();
   const noteId = useId();
   const errorId = useId();
@@ -44,14 +55,19 @@ export default function LogTimeForm({
         startTime: start.toISOString(),
         endTime: end.toISOString(),
         description: note.trim() || undefined,
+        ...(billableOption.shown ? { billable: isBillable } : {}),
       },
       {
         onSuccess: () => {
           setDuration("");
           setNote("");
+          setBillable(null);
           toast.success(t("tasks:timeTracking.logged"));
         },
-        onError: () => toast.error(t("tasks:timeTracking.logError")),
+        onError: (failure) =>
+          toast.error(
+            timeRefusalMessage(t, failure) ?? t("tasks:timeTracking.logError"),
+          ),
       },
     );
   };
@@ -93,6 +109,18 @@ export default function LogTimeForm({
           className="h-8 text-sm"
         />
       </div>
+      {billableOption.shown && (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={billableId}
+            checked={isBillable}
+            onCheckedChange={(checked) => setBillable(checked === true)}
+          />
+          <Label htmlFor={billableId} className="text-xs">
+            {t("costing:billable.label")}
+          </Label>
+        </div>
+      )}
       <Button
         type="submit"
         size="sm"

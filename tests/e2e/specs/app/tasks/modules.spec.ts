@@ -227,10 +227,12 @@ test("a task belongs to several modules and the module page tracks progress", as
     page.getByText("added the task to module Receipts"),
   ).toBeVisible();
 
-  // The Payments page: add the second task with "Add existing".
+  // The Payments page: add the second task with "Add existing"
+  // (in the page's menu while the top bar has no room for it).
   await openModulePage(page, payments.id);
   await expect(taskCard(page, shared.title)).toBeVisible();
-  await page.getByRole("button", { name: "Add existing" }).click();
+  await page.getByRole("button", { name: "Module actions" }).click();
+  await page.getByRole("menuitem", { name: "Add existing" }).click();
   const dialog = page.getByRole("dialog", { name: "Add existing tasks" });
   await dialog
     .getByPlaceholder("Search tasks by key or title")

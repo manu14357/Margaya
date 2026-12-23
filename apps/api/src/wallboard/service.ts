@@ -3,10 +3,12 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   columnTable,
+  projectTable,
   savedViewTable,
   userTable,
   wallboardTable,
   wallboardTileTable,
+  workCenterTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { WALLBOARD_NOT_FOUND } from "./access";
@@ -35,6 +37,8 @@ import {
 export const TOO_MANY_WALLBOARDS = `A project can have at most ${MAX_WALLBOARDS_PER_PROJECT} wallboards`;
 export const UNKNOWN_VIEW =
   "A slide's view must be a view of this project shared with the workspace";
+export const UNKNOWN_WORK_CENTER =
+  "A slide's work center must be an active one of this workspace";
 export const UNKNOWN_COLUMN = "A column tile needs a column of this project";
 export const LABEL_REQUIRED = "A label tile needs a label name";
 export const NOTHING_TO_SHOW = "Add at least one slide or tile";
@@ -66,6 +70,34 @@ async function announce(
   });
 }
 
+/** A work-center slide names an active work center of the workspace. */
+async function checkWorkCenters(
+  projectId: string,
+  slides: readonly WallboardSlide[],
+) {
+  const wanted = slides.filter((slide) => slide.source === "work_center");
+  if (wanted.length === 0) return;
+  const ids = [...new Set(wanted.flatMap((slide) => slide.workCenterId ?? []))];
+  const found = ids.length
+    ? await db
+        .select({ id: workCenterTable.id })
+        .from(workCenterTable)
+        .innerJoin(
+          projectTable,
+          eq(projectTable.workspaceId, workCenterTable.workspaceId),
+        )
+        .where(
+          and(
+            eq(projectTable.id, projectId),
+            inArray(workCenterTable.id, ids),
+            eq(workCenterTable.active, true),
+          ),
+        )
+    : [];
+  if (wanted.some((slide) => !slide.workCenterId)) bad(UNKNOWN_WORK_CENTER);
+  if (found.length !== ids.length) bad(UNKNOWN_WORK_CENTER);
+}
+
 /** Slides as stored; every view must be a shared view of the project. */
 async function checkedSlides(
   projectId: string,
@@ -74,6 +106,9 @@ async function checkedSlides(
   const out: WallboardSlide[] = slides.map((slide) => ({
     source: slide.source,
     viewId: slide.source === "view" ? (slide.viewId ?? null) : null,
+    ...(slide.source === "work_center" && slide.workCenterId
+      ? { workCenterId: slide.workCenterId }
+      : {}),
     dwellSeconds: slide.dwellSeconds ?? DEFAULT_DWELL_SECONDS,
   }));
   const viewIds = [
@@ -82,6 +117,7 @@ async function checkedSlides(
   if (out.some((slide) => slide.source === "view" && !slide.viewId)) {
     bad(UNKNOWN_VIEW);
   }
+  await checkWorkCenters(projectId, out);
   if (viewIds.length > 0) {
     const found = await db
       .select({ id: savedViewTable.id })

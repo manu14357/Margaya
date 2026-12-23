@@ -22,6 +22,7 @@
  *     clip: { selector: "[role=dialog]", pad: 16 } | { x, y, width, height },
  *     viewport: { width: 1440, height: 900 },
  *     keepPointer: false,                // true keeps hover and focus from prepare
+ *     pointer: { x, y },                 // where it rests, else the bottom right corner
  *   }
  *
  * Shots are light mode only, by product decision; the dark docs theme shows
@@ -131,10 +132,17 @@ async function signInState(browser, account, seed) {
       : ACCOUNTS[account];
   if (!credentials) fail(`Unknown account "${account}" (press or owner).`);
   const context = await browser.newContext();
-  const response = await context.request.post(
-    `${API_URL}/api/auth/sign-in/email`,
-    { data: credentials, headers: { Origin: CLIENT_URL } },
-  );
+  const signIn = () =>
+    context.request.post(`${API_URL}/api/auth/sign-in/email`, {
+      data: credentials,
+      headers: { Origin: CLIENT_URL },
+    });
+  let response = await signIn();
+  // Seeding signs in too, so a short run can meet the sign-in limit.
+  for (let tries = 0; response.status() === 429 && tries < 8; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    response = await signIn();
+  }
   if (!response.ok()) {
     fail(`Sign-in as ${credentials.email} failed: ${response.status()}`);
   }
@@ -265,7 +273,11 @@ async function captureShot(browser, states, seed, shot) {
     // No hover states or focus rings left over from loading or preparing,
     // unless the spec asked for them.
     if (!shot.keepPointer) {
-      await page.mouse.move(viewport.width - 2, viewport.height - 2);
+      const { x, y } = shot.pointer ?? {
+        x: viewport.width - 2,
+        y: viewport.height - 2,
+      };
+      await page.mouse.move(x, y);
       await page.evaluate(() => document.activeElement?.blur?.());
     }
     await page.waitForTimeout(300);
@@ -339,12 +351,13 @@ if (!section) {
     "Usage: node apps/site/scripts/docs-shots/capture.mjs <section> [shotName ...]",
   );
 }
+// First: the spec files add to the workspace this makes when they load.
+const seed = await seedDemo();
 const shots = (await loadSpec(section)).filter(
   (shot) => only.length === 0 || only.includes(shot.name),
 );
 if (shots.length === 0) fail(`No shots matched: ${only.join(", ")}`);
 
-const seed = await seedDemo();
 const browser = await chromium.launch({
   channel: "msedge",
   // `localhost` over IPv6 can hang on this kind of machine; the app must

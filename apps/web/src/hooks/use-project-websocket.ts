@@ -9,6 +9,7 @@ import { invalidatePlanningProgress } from "@/hooks/mutations/task/invalidate-pl
 import { archiveQueryKeys } from "@/hooks/queries/archive/archive-query-keys";
 import { assetKeys } from "@/hooks/queries/asset-register/use-assets";
 import { commentThreadQueryKeys } from "@/hooks/queries/comment-thread/comment-thread-query-keys";
+import { isProjectCostQuery } from "@/hooks/queries/costing/costing-query-keys";
 import { inspectionKeys } from "@/hooks/queries/inspection/inspection-query-keys";
 import { intakeQueryKeys } from "@/hooks/queries/intake/intake-query-keys";
 import { moduleQueryKeys } from "@/hooks/queries/module/module-query-keys";
@@ -122,6 +123,10 @@ function catchUpProject(
     queryClient.invalidateQueries({ queryKey });
   }
   invalidatePlanningProgress(queryClient, projectId);
+  // The project's costs (only mounted cost screens refetch).
+  queryClient.invalidateQueries({
+    predicate: (query) => isProjectCostQuery(query.queryKey, projectId),
+  });
   // Open task details, comments and history refetch; ones not on screen are
   // dropped so they load fresh when opened.
   for (const queryKey of [
@@ -317,6 +322,15 @@ export function useProjectWebSocket(projectId: string) {
             });
             queryClient.invalidateQueries({
               queryKey: ["project-updates", "latest"],
+            });
+            return;
+          }
+          // The project's costs changed (time priced, a budget, an
+          // expense). Ids only; cost screens refetch through cost:read.
+          if (message.type === "COSTS_CHANGED") {
+            queryClient.invalidateQueries({
+              predicate: (query) =>
+                isProjectCostQuery(query.queryKey, message.projectId),
             });
             return;
           }

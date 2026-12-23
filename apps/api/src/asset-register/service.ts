@@ -15,11 +15,22 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   columnTable,
+  inventoryLocationTable,
   projectTable,
   registerItemTable,
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import {
+  assertRegisterDeleteKeepsStock,
+  assertRegisterEditKeepsBin,
+  binUseError,
+} from "../inventory-stock/bin-use";
+import {
+  CodedError,
+  type ImportCode,
+  type ImportValues,
+} from "../record-import/problems";
 import {
   CODE_PATTERN,
   MAX_EXTERNAL_REF,
@@ -56,28 +67,34 @@ export type ItemInput = {
   projectIds?: string[];
 };
 
-function bad(message: string): never {
+function bad(message: string, code?: ImportCode, values?: ImportValues): never {
+  if (code) throw new CodedError(code, values, message);
   throw new HTTPException(400, { message });
 }
 
 export function cleanName(raw: string): string {
   const name = raw.replace(/\s+/g, " ").trim();
-  if (!name) bad("Add a name");
+  if (!name) bad("Add a name", "required");
   if (name.length > MAX_ITEM_NAME) {
-    bad(`Names can be at most ${MAX_ITEM_NAME} characters`);
+    bad(`Names can be at most ${MAX_ITEM_NAME} characters`, "too_long", {
+      max: MAX_ITEM_NAME,
+    });
   }
   return name;
 }
 
 export function cleanCode(raw: string): string {
   const code = raw.trim();
-  if (!code) bad("Add a code");
+  if (!code) bad("Add a code", "required");
   if (code.length > MAX_ITEM_CODE) {
-    bad(`Codes can be at most ${MAX_ITEM_CODE} characters`);
+    bad(`Codes can be at most ${MAX_ITEM_CODE} characters`, "too_long", {
+      max: MAX_ITEM_CODE,
+    });
   }
   if (!CODE_PATTERN.test(code)) {
     bad(
       "Codes use letters, digits, dots, dashes, underscores and slashes, and start with a letter or digit",
+      "bad_characters",
     );
   }
   return code;
@@ -91,7 +108,9 @@ function cleanOptionalText(
   if (raw === null || raw === undefined) return null;
   const text = raw.trim();
   if (!text) return null;
-  if (text.length > max) bad(`${label} can be at most ${max} characters`);
+  if (text.length > max) {
+    bad(`${label} can be at most ${max} characters`, "too_long", { max });
+  }
   return text;
 }
 
@@ -102,10 +121,10 @@ export function cleanExternalUrl(raw: string | null | undefined) {
   try {
     url = new URL(text);
   } catch {
-    bad("Enter a full link starting with http:// or https://");
+    bad("Enter a full link starting with http:// or https://", "not_url");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    bad("Enter a full link starting with http:// or https://");
+    bad("Enter a full link starting with http:// or https://", "not_url");
   }
   return url.toString();
 }
@@ -276,10 +295,12 @@ async function assertCodeFree(
   if (row) throw new HTTPException(409, { message: CODE_TAKEN });
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  const cause = (error as { cause?: { code?: string }; code?: string }) ?? {};
-  return cause.code === "23505" || cause.cause?.code === "23505";
+function pgCode(error: unknown): string | undefined {
+  const raised = (error as { cause?: { code?: string }; code?: string }) ?? {};
+  return raised.cause?.code ?? raised.code;
 }
+
+const isUniqueViolation = (error: unknown) => pgCode(error) === "23505";
 
 export async function loadItem(id: string): Promise<ItemRow | null> {
   const [row] = await db
@@ -290,11 +311,21 @@ export async function loadItem(id: string): Promise<ItemRow | null> {
   return row ?? null;
 }
 
+/** Stock locations have their own, higher cap (inventory-stock/types.ts). */
 async function itemCount(workspaceId: string) {
   const [row] = await db
     .select({ value: count() })
     .from(registerItemTable)
-    .where(eq(registerItemTable.workspaceId, workspaceId));
+    .leftJoin(
+      inventoryLocationTable,
+      eq(inventoryLocationTable.registerItemId, registerItemTable.id),
+    )
+    .where(
+      and(
+        eq(registerItemTable.workspaceId, workspaceId),
+        isNull(inventoryLocationTable.registerItemId),
+      ),
+    );
   return row?.value ?? 0;
 }
 
@@ -420,6 +451,7 @@ export async function updateItem(
     );
   }
   if (Object.keys(changes).length === 0) return item;
+  await assertRegisterEditKeepsBin(item.id, changes);
   let row: ItemRow | undefined;
   try {
     [row] = await db
@@ -440,11 +472,20 @@ export async function updateItem(
 
 export async function deleteItem(item: ItemRow, userId: string) {
   // Links and report labels go with it (cascade); child items move to the
-  // top level (set null), and linked tasks stay.
-  const [row] = await db
-    .delete(registerItemTable)
-    .where(eq(registerItemTable.id, item.id))
-    .returning({ id: registerItemTable.id });
+  // top level (set null), and linked tasks stay. A stock location with stock
+  // or history is refused.
+  await assertRegisterDeleteKeepsStock(item.id);
+  let row: { id: string } | undefined;
+  try {
+    [row] = await db
+      .delete(registerItemTable)
+      .where(eq(registerItemTable.id, item.id))
+      .returning({ id: registerItemTable.id });
+  } catch (error) {
+    // Stock moved in or out between the check and the delete.
+    if (pgCode(error) === "23503") throw binUseError("history");
+    throw error;
+  }
   if (!row) throw new HTTPException(404, { message: ITEM_NOT_FOUND });
   await publishItemChange(item.workspaceId, item.id, "deleted", userId);
   return { id: row.id };

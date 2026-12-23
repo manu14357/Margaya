@@ -41,7 +41,7 @@ const LAUNCHER_ORIGIN = "http://tauri.localhost";
 const CLIENT = process.env.DOCS_SHOTS_CLIENT_URL ?? "http://localhost:5173";
 const SITE = process.env.DOCS_SHOTS_SITE_URL ?? "http://localhost:3001";
 /** The app version the stand-ins report; matches the mocked release. */
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 
 /** The server address the docs show instead of the local dev address. */
 const SERVER_HOST = "margaya.studionorth.example";
@@ -333,12 +333,14 @@ function coreState(
       startMinimized: true,
       updateChannel: "stable",
     },
-    // The defaults in shortcuts.rs; Today has none until you set one.
+    // The defaults in shortcuts.rs; Today and Files have none until you set
+    // one.
     shortcuts: [
       ["quickAdd", "CommandOrControl+Shift+Space"],
       ["search", "CommandOrControl+Shift+K"],
       ["screenshot", "CommandOrControl+Shift+Alt+S"],
       ["today", null],
+      ["files", null],
     ].map(([action, accelerator]) => ({
       action,
       accelerator,
@@ -518,7 +520,7 @@ const shots = [
     ready: "Personal",
     // Much taller than the default window, which scrolls, so the shot shows
     // every Settings row and the keyboard shortcuts.
-    viewport: { width: 760, height: 1800 },
+    viewport: { width: 760, height: 1900 },
     clip: { selector: "#root", pad: 0 },
   },
   {
@@ -537,7 +539,7 @@ const shots = [
     // Moving the pointer away would blur the recorder and end recording.
     keepPointer: true,
     clip: { selector: "section.shortcut-settings", pad: 12 },
-    viewport: { width: 760, height: 1800 },
+    viewport: { width: 760, height: 1900 },
   },
   {
     name: "desktop/quick-add",

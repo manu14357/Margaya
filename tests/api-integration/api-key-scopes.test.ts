@@ -11,10 +11,14 @@ import {
 import { encodeScope } from "../../apps/api/src/api-key/scope";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  itemTable,
   pageTemplateTable,
+  unitTable,
   workspaceAiSettingTable,
+  workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { MCP_READ_ONLY_PERMISSIONS } from "../../apps/api/src/mcp/scopes";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { createApiKey } from "./helpers/api-keys";
 import { resetTestDatabase } from "./helpers/database";
@@ -24,6 +28,7 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 import { ORIGIN, signUpWithSession } from "./helpers/instance-admin";
+import { productionScene } from "./helpers/production";
 
 // 4.10: API keys limited to reading, to chosen areas and to chosen
 // projects, plus the per-key request log. Keys without a scope keep full
@@ -133,6 +138,201 @@ describe("scoped API keys", () => {
       .from(schema.projectTable)
       .where(eq(schema.projectTable.id, s.allowed.id));
     expect(stillOne?.name).toBe("Allowed");
+  });
+
+  it("lets a read-only key read items, never costs, and refuses item writes", async () => {
+    const s = await seed();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspace.id,
+      appKey: "items",
+      enabled: true,
+      enabledBy: s.user.id,
+    });
+    const [unit] = await db
+      .insert(unitTable)
+      .values({
+        workspaceId: s.workspace.id,
+        code: "ea",
+        name: "Each",
+        dimension: "count",
+      })
+      .returning();
+    if (!unit) throw new Error("no unit");
+    const [item] = await db
+      .insert(itemTable)
+      .values({
+        workspaceId: s.workspace.id,
+        number: "IT-00001",
+        kind: "part",
+        name: "Bracket",
+        unitId: unit.id,
+      })
+      .returning();
+    if (!item) throw new Error("no item");
+    const scope = encodeScope({ access: "read" }) ?? undefined;
+    expect(scope?.item).toEqual(["read"]);
+    // Costs stay out of read-only keys and read-only MCP connections.
+    for (const statements of [scope, MCP_READ_ONLY_PERMISSIONS]) {
+      expect(statements).not.toHaveProperty("cost");
+      expect(statements).not.toHaveProperty("item_cost");
+      expect(statements).not.toHaveProperty("item_settings");
+    }
+    expect(MCP_READ_ONLY_PERMISSIONS?.item).toEqual(["read"]);
+    const key = await createApiKey(s.user, scope);
+
+    const list = await call(
+      s.app,
+      "GET",
+      `/api/items/workspace/${s.workspace.id}`,
+      key.headers,
+    );
+    expect(list.status, await list.clone().text()).toBe(200);
+    const one = await call(
+      s.app,
+      "GET",
+      `/api/items/item/${item.id}`,
+      key.headers,
+    );
+    expect(one.status).toBe(200);
+    const create = await call(
+      s.app,
+      "POST",
+      `/api/items/workspace/${s.workspace.id}`,
+      key.headers,
+      { kind: "part", name: "From a key", unitId: unit.id },
+    );
+    expect(create.status).toBe(403);
+  });
+
+  it("offers the newer areas, without money, and never shows more than the owner sees", async () => {
+    const s = await productionScene({
+      apps: ["people", "training", "sales", "purchasing"],
+    });
+    const member = await addWorkspaceMember(s.workspaceId, "member");
+    const { app } = createApp();
+    const ws = s.workspaceId;
+    const full = await createApiKey(s.user);
+    const ownerScope = encodeScope({ access: "read" }) ?? undefined;
+    for (const area of [
+      "planning",
+      "controlled_document",
+      "risk",
+      "inspection_plan",
+      "configurator",
+      "printing",
+      "training",
+      "tool",
+      "suggestion",
+    ] as const) {
+      expect(ownerScope?.[area], area).toEqual(["read"]);
+    }
+    for (const money of [
+      "cost",
+      "cost_rate",
+      "expense",
+      "sales_price",
+      "supplier_bill",
+      "pricing_rule",
+      "budget",
+    ]) {
+      expect(ownerScope, money).not.toHaveProperty(money);
+    }
+    const read = await createApiKey(s.user, ownerScope);
+    const get = async (path: string, headers = read.headers) =>
+      call(app, "GET", `/api${path}`, headers);
+    const make = async (
+      method: string,
+      path: string,
+      body: unknown,
+      headers = full.headers,
+    ) => {
+      const response = await call(app, method, `/api${path}`, headers, body);
+      expect(response.ok, await response.clone().text()).toBe(true);
+      // biome-ignore lint/suspicious/noExplicitAny: response bodies are read loosely here
+      return (await response.json()) as any;
+    };
+
+    // Training: the quiz without its right answers.
+    const course = await make("POST", `/training/${ws}/courses`, {
+      title: "Forklift basics",
+    });
+    await make("PUT", `/training/${ws}/courses/${course.id}/questions`, {
+      questions: [
+        {
+          kind: "true_false",
+          prompt: "Belt on",
+          options: [],
+          correct: ["true"],
+        },
+      ],
+    });
+    const coursePath = `/training/${ws}/courses/${course.id}`;
+    const ownView = await (await get(coursePath, full.headers)).json();
+    expect(ownView.questions[0].correct).toEqual(["true"]);
+    const keyView = await get(coursePath);
+    expect(keyView.status).toBe(200);
+    expect((await keyView.json()).questions[0].correct).toBeNull();
+
+    // Suggestions: never who sent an anonymous idea, and reading everyone's
+    // ideas stays with the right to review them.
+    const memberKey = await createApiKey(member);
+    const idea = await make(
+      "POST",
+      `/people/${ws}/suggestions`,
+      { title: "Quieter fans", anonymous: true },
+      memberKey.headers,
+    );
+    expect((await get(`/people/${ws}/suggestions`)).status).toBe(200);
+    expect((await get(`/people/${ws}/suggestions?scope=all`)).status).toBe(403);
+    expect((await get(`/people/${ws}/suggestions/${idea.id}`)).status).toBe(
+      404,
+    );
+    const reviewer = await createApiKey(
+      s.user,
+      encodeScope({ access: "custom", areas: { suggestion: "write" } }) ??
+        undefined,
+    );
+    const all = await get(
+      `/people/${ws}/suggestions?scope=all`,
+      reviewer.headers,
+    );
+    expect(all.status).toBe(200);
+    const ideas = await all.text();
+    expect(JSON.parse(ideas).suggestions).toMatchObject([
+      { id: idea.id, author: null, mine: false },
+    ]);
+    expect(ideas).not.toContain(member.id);
+
+    // Configurator: a price rule is there, without what it says.
+    const item = `/configurator/item/${s.itemId}`;
+    await make("POST", item, undefined);
+    await make("PUT", `${item}/rules`, {
+      kind: "price",
+      label: "Surcharge",
+      expressions: { amount: "15" },
+    });
+    expect(await (await get(item, full.headers)).text()).toContain("Surcharge");
+    for (const scope of [
+      ownerScope,
+      encodeScope({ access: "custom", areas: { configurator: "write" } }) ??
+        undefined,
+    ]) {
+      const key = await createApiKey(s.user, scope);
+      const family = await get(item, key.headers);
+      expect(family.status).toBe(200);
+      const text = await family.text();
+      expect(text).not.toContain("Surcharge");
+      expect(text).not.toContain('"15"');
+    }
+
+    // Money areas: a full key gets in, a scoped one does not.
+    for (const path of [
+      `/finance/workspace/${ws}/pricing-rules`,
+      `/finance/workspace/${ws}/bills`,
+    ]) {
+      expect((await get(path, full.headers)).status, path).toBe(200);
+      expect((await get(path)).status, path).toBe(403);
+    }
   });
 
   it("limits a custom key to its areas", async () => {

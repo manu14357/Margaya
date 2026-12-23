@@ -17,6 +17,7 @@ import {
   whiteboardTable,
   workspaceTable,
 } from "../database/schema";
+import { isFloorOperatorEmail } from "../floor-operator/identity";
 import { desktopSound } from "../notification/desktop-sound";
 import { loadQuietDecision } from "../notification/load-quiet-decision";
 import { NOT_QUIET, type QuietChannel } from "../notification/quiet";
@@ -1010,6 +1011,7 @@ function configuredChannelDeliveries({
     decryptedPreference.emailEnabled &&
     rule.emailEnabled &&
     user.email &&
+    !isFloorOperatorEmail(user.email) &&
     sendsNow("email")
   ) {
     // With a batch window the scheduler sends it later, grouped with the

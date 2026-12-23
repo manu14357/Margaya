@@ -153,10 +153,12 @@ const listLinksRoute = createRoute({
   tags: TAGS,
   summary: "List my Slack links",
   description:
-    "The caller's linked Slack accounts, one per workspace and Slack user. Slack actions by a linked Slack user run as the caller.",
+    "The caller's linked Slack accounts, one per workspace and Slack user. Slack actions by a linked Slack user run as the caller. Needs a signed-in session (not an API key).",
+  middleware: [requireUserSession] as const,
   request: {},
   responses: {
     200: jsonResponse("The caller's links", slackLinkSchema.array()),
+    403: errorResponse("An API key"),
   },
 });
 
@@ -210,10 +212,13 @@ const deleteLinkRoute = createRoute({
   path: "/links/{id}",
   tags: TAGS,
   summary: "Unlink a Slack account",
-  description: "Remove one of the caller's own Slack links.",
+  description:
+    "Remove one of the caller's own Slack links. Needs a signed-in session (not an API key).",
+  middleware: [requireUserSession] as const,
   request: { params: linkIdParam },
   responses: {
     200: jsonResponse("The link was removed", deletedSchema),
+    403: errorResponse("An API key"),
     404: errorResponse("No such link of the caller's"),
   },
 });

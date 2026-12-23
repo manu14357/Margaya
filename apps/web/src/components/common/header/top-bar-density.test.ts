@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   childrenSpill,
   clusterOverflow,
@@ -6,6 +6,7 @@ import {
   nextTopBarDensity,
   TOP_BAR_COMPACT_WIDTH,
   TOP_BAR_TIGHT_WIDTH,
+  truncatedText,
 } from "./top-bar-density";
 
 describe("densityForWidth", () => {
@@ -114,6 +115,71 @@ describe("childrenSpill", () => {
   it("is zero while every child fits, and ignores hidden children", () => {
     expect(childrenSpill(box(570, 808, [box(600, 808), box(0, 0)]))).toBe(0);
     expect(childrenSpill(null)).toBe(0);
+  });
+
+  it("ignores the fixed focus guards an open menu puts beside its button", () => {
+    const guard = box(-1, 0);
+    guard.style.position = "fixed";
+    expect(childrenSpill(box(1220, 1290, [guard, box(1262, 1290)]))).toBe(0);
+  });
+});
+
+describe("truncatedText", () => {
+  // jsdom computes no layout and not every CSS property: each element gets
+  // its own sizes and the two styles that matter.
+  const styles = new WeakMap<Element, Partial<CSSStyleDeclaration>>();
+  beforeEach(() => {
+    vi.spyOn(window, "getComputedStyle").mockImplementation(
+      (element) =>
+        ({
+          textOverflow: "clip",
+          maxWidth: "none",
+          ...styles.get(element),
+        }) as CSSStyleDeclaration,
+    );
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  // An element `width` px wide showing `client` px of `scroll` px of content.
+  function box(
+    scroll: number,
+    client: number,
+    style: Partial<CSSStyleDeclaration> = {},
+    children: HTMLElement[] = [],
+  ) {
+    const element = document.createElement("span");
+    element.append(...children);
+    styles.set(element, style);
+    Object.defineProperty(element, "scrollWidth", { value: scroll });
+    Object.defineProperty(element, "clientWidth", { value: client });
+    element.getBoundingClientRect = () => ({ width: client }) as DOMRect;
+    return element;
+  }
+  const ellipsis = { textOverflow: "ellipsis" };
+
+  it("adds up the crumbs a squeezed place cuts short", () => {
+    // "Website relaunch · WR-7" squeezed to "We… · ".
+    const place = box(0, 160, {}, [
+      box(120, 24, ellipsis),
+      box(40, 12, ellipsis),
+    ]);
+    expect(truncatedText(place)).toBe(96 + 28);
+  });
+
+  it("ignores text cut at its own max-width, clipped text and hidden text", () => {
+    const capped = box(300, 160, { ...ellipsis, maxWidth: "160px" });
+    const inCappedButton = box(300, 224, { maxWidth: "224px" }, [
+      box(300, 210, ellipsis),
+    ]);
+    const place = box(0, 600, {}, [
+      capped,
+      inCappedButton,
+      box(300, 1, { textOverflow: "clip" }),
+      box(300, 0, ellipsis),
+      box(80, 80, ellipsis),
+    ]);
+    expect(truncatedText(place)).toBe(0);
+    expect(truncatedText(null)).toBe(0);
   });
 });
 

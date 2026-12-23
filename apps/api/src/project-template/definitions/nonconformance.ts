@@ -1,10 +1,9 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": nonconformance and
-// material review. The daily-volume quality queue: inspectors and operators
-// report through the public form without a project seat, and use-as-is or
-// repair decisions always get a sub-task asking for the engineering approval
-// to be written down.
+// Nonconformance and material review. The daily-volume quality queue:
+// inspectors and operators report through the public form without a project
+// seat, and use-as-is or repair decisions always get a sub-task asking for the
+// engineering approval to be written down.
 
 const P = "projectTemplates:content.nonconformance";
 const C = "projectTemplates:common";
@@ -12,7 +11,8 @@ const OPEN = ["unstarted", "started"] as const;
 
 const template: ProjectTemplate = {
   id: "nonconformance",
-  version: 1,
+  // 2: the closed column locks its NCRs (reopen needs locked_task:reopen).
+  version: 2,
   categories: ["manufacturing", "warehouse-logistics"],
   icon: "PackageX",
   name: "projectTemplates:catalog.nonconformance.name",
@@ -51,7 +51,12 @@ const template: ProjectTemplate = {
       name: `${P}.statuses.disposition`,
       group: "started",
     },
-    { key: "closed", name: `${C}.statuses.closed`, group: "completed" },
+    {
+      key: "closed",
+      name: `${C}.statuses.closed`,
+      group: "completed",
+      locksTasks: true,
+    },
     { key: "void", name: `${P}.statuses.void`, group: "cancelled" },
   ],
 
@@ -416,10 +421,12 @@ const template: ProjectTemplate = {
       {
         key: "cert",
         title: `${P}.samples.cert`,
-        column: "closed",
+        // Not "closed": that column locks its tasks, and examples must stay
+        // removable.
+        column: "disposition",
         priority: "low",
-        startInDays: -9,
-        dueInDays: -6,
+        startInDays: -3,
+        dueInDays: 2,
         customFields: {
           "part-lot": `${P}.samples.certPart`,
           "defect-type": "documentation",

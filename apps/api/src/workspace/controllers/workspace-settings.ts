@@ -1,5 +1,7 @@
+import { workspaceKindOf } from "@margaya/apps";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { syncHolidays } from "../../calendar/holidays";
 import db from "../../database";
 import { pageTable, workspaceTable } from "../../database/schema";
 import { publishEvent } from "../../events";
@@ -25,6 +27,7 @@ export async function getWorkspaceSettings(workspaceId: string) {
       workingDays: workspaceTable.workingDays,
       holidays: workspaceTable.holidays,
       memberEmailVisibility: workspaceTable.memberEmailVisibility,
+      kind: workspaceTable.kind,
     })
     .from(workspaceTable)
     .where(eq(workspaceTable.id, workspaceId))
@@ -37,6 +40,8 @@ export async function getWorkspaceSettings(workspaceId: string) {
     workingDays: row.workingDays,
     holidays: row.holidays,
     memberEmailVisibility: memberEmailVisibilityOf(row.memberEmailVisibility),
+    // Read-only here: the type changes through workspace/kind.ts.
+    kind: workspaceKindOf(row.kind),
   };
 }
 
@@ -100,6 +105,9 @@ export async function updateWorkspaceSettings({
       .update(workspaceTable)
       .set(next)
       .where(eq(workspaceTable.id, workspaceId));
+    if (calendarChanged.includes("holidays")) {
+      await syncHolidays(tx, workspaceId, next.holidays);
+    }
     if (next.allowPublicPages) return [];
     // Turning public pages off revokes every link; publishing again issues
     // new ones.
@@ -133,5 +141,5 @@ export async function updateWorkspaceSettings({
       revokedPageIds,
     });
   }
-  return next;
+  return { ...next, kind: before.kind };
 }

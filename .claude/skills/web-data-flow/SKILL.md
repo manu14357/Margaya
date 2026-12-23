@@ -25,7 +25,7 @@ Smaller example for single-call fetchers: `apps/web/src/fetchers/label/*.ts` wit
 
 ## Steps
 
-1. **Confirm the API route exists and is typed.** The client type is `AppType` in `apps/api/src/index.ts`, consumed by `packages/libs/src/hono.ts`. A new feature router (built with `apiRouter()` from `apps/api/src/openapi.ts`) must be mounted there with `api.route("/<path>", router)` and its `typeof` added to the `AppType` union (see `trashApi`), or `client.<path>` will not type-check. API changes also need `docs-and-openapi`.
+1. **Confirm the API route exists and is typed.** The client type is `AppType` in `apps/api/src/index.ts`, consumed by `packages/libs/src/hono.ts`. A new feature router (built with `apiRouter()` from `apps/api/src/openapi.ts`) must be mounted there with `api.route("/<path>", router)` and its `typeof` added to one of the client pieces at the bottom of that file (`TaskAppType`, `WorkspaceAppType`, `PlatformAppType`, `SupplyAppType`, `OperationsAppType`; see `trashApi`), or `client.<path>` will not type-check. API changes also need `docs-and-openapi`.
 
 2. **Write the fetcher** in `apps/web/src/fetchers/<feature>/<verb-noun>.ts`. One request per function, no React. Pattern (from `fetchers/label/update-label.ts`):
    ```ts

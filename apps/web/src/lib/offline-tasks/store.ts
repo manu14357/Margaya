@@ -14,13 +14,36 @@ export type OutboxKind =
   | "attachment.upload"
   | "inspection.start"
   | "inspection.answer"
-  | "inspection.complete";
+  | "inspection.complete"
+  | "floor.start"
+  | "floor.pause"
+  | "floor.stop_reason"
+  | "floor.report"
+  | "floor.finish"
+  | "floor.step"
+  | "floor.end_shift"
+  | "instruction.photo"
+  | "instruction.answer"
+  | "instruction.finish"
+  | "service.move"
+  | "service.work"
+  | "service.part"
+  | "service.time"
+  | "service.complete"
+  | "stock.issue"
+  | "stock.return"
+  | "stock.move"
+  | "stock.count"
+  | "stock.pick"
+  | "stock.receipt";
 
 export type OutboxError = {
   /** The server's HTTP status; null when the request never got an answer. */
   status: number | null;
   /** The server's reason, as it answered it. */
   message: string;
+  /** Warnings a person may accept: sending again acknowledges them. */
+  warnings?: string[];
 };
 
 export type OutboxItem = {

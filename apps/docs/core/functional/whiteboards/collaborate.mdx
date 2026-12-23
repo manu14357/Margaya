@@ -52,12 +52,12 @@ To stop following, choose **Stop**, click the avatar again, or pan or zoom yours
 
 ## Save state
 
-The badge in the board's header shows whether your changes have reached the server:
+The badge in the board's header shows whether your changes have reached the server. While everything is stored and nothing is happening, no badge shows.
 
 | Badge | Meaning |
 | --- | --- |
-| **Saved** | Everything you did is stored. |
-| **Not saved yet** | Your latest changes are on their way. |
+| **Saved** | Everything you did is stored. It shows for a moment after each save. |
+| **Not saved yet** | The server couldn't store your latest changes yet. Margaya keeps trying; keep the tab open. |
 | **Syncing…** | You're back online and the changes you made offline are being sent. **Synced** shows for a moment once they're in. |
 | **Offline** | Your device has no connection. It shows as soon as your browser loses the network. Keep working; your changes are sent when you're back online. |
 | **Can't connect** | The board can't reach the server. Choose **Retry** to try again. |
@@ -68,7 +68,7 @@ The browser warns you before you close a tab with changes that haven't been sent
 
 If the connection drops while a board is open, you can keep drawing. Your changes sync when the connection returns and merge with what others did in the meantime.
 
-Margaya keeps a copy of each board you open on your device (in the browser's storage, or the desktop app's), so offline changes survive a reload, a closed tab or a restart and are sent the next time you open the board online. A board you opened before also opens from that copy, still editable, while the live board can't be reached. The copies are deleted when you sign out, when the board is deleted or you lose access to it, and when someone else opens a page or board in the same browser; Margaya keeps at most 50 pages and boards (about 64 MB) and removes the ones you opened longest ago first.
+Margaya keeps a copy of each board you open on your device (in the browser's storage, or the desktop app's), so offline changes survive a reload, a closed tab or a restart and are sent the next time you open the board online. A board you opened before also opens from that copy, still editable, while the live board can't be reached. The copies are deleted when you sign out, when the board is deleted or you lose access to it, when someone else opens a page or board in the same browser, and when you haven't opened the board for 30 days (90 days if it holds changes that never synced). Margaya keeps at most 50 pages and boards (about 64 MB) and removes the ones you opened longest ago first.
 
 Comments need the connection and can't be sent while you're offline.
 

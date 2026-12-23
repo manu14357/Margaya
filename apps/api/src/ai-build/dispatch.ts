@@ -40,7 +40,13 @@ const FORWARDED_HEADERS = [
 
 export type InternalResult<T> =
   | { ok: true; status: number; data: T }
-  | { ok: false; status: number; message: string };
+  | {
+      ok: false;
+      status: number;
+      message: string;
+      /** The refusal's own JSON, such as the warnings to acknowledge. */
+      body?: unknown;
+    };
 
 export type InternalApi = <T = unknown>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
@@ -48,14 +54,23 @@ export type InternalApi = <T = unknown>(
   body?: unknown,
 ) => Promise<InternalResult<T>>;
 
-function errorMessage(text: string): string {
+function errorOf(text: string): { message: string; body: unknown } {
   try {
-    const parsed = JSON.parse(text) as { message?: unknown };
-    if (typeof parsed.message === "string") return parsed.message.slice(0, 300);
+    const body = JSON.parse(text) as {
+      message?: unknown;
+      problems?: { message?: unknown }[];
+    } | null;
+    // A preflight refusal has a list of problems instead of one message.
+    const message =
+      body?.message ??
+      body?.problems?.map((problem) => problem.message).join(" ");
+    if (typeof message === "string") {
+      return { message: message.slice(0, 300), body };
+    }
   } catch {
     // Plain-text errors.
   }
-  return text.slice(0, 300);
+  return { message: text.slice(0, 300), body: null };
 }
 
 /** A caller of `/api/...` routes with this request's credentials. */
@@ -85,11 +100,7 @@ export function internalApi(c: Context): InternalApi {
     );
     const text = await response.text();
     if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        message: errorMessage(text),
-      };
+      return { ok: false, status: response.status, ...errorOf(text) };
     }
     try {
       return {
@@ -98,7 +109,12 @@ export function internalApi(c: Context): InternalApi {
         data: (text ? JSON.parse(text) : null) as never,
       };
     } catch {
-      return { ok: false, status: 502, message: "Unreadable response" };
+      return {
+        ok: false,
+        status: 502,
+        message: "Unreadable response",
+        body: null,
+      };
     }
   };
 }

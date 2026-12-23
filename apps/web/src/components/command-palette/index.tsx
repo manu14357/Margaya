@@ -16,11 +16,16 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  DESTINATION_META,
+  MODULE_DESTINATIONS,
+} from "@/components/common/shell-destinations";
 import CreateIntakeDialog from "@/components/intake/lazy-create-intake-dialog";
 import SearchCommandMenu from "@/components/search-command-menu";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
@@ -51,6 +56,7 @@ import useGlobalSearch from "@/hooks/queries/search/use-global-search";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useProjectFeatures } from "@/hooks/use-project-features";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { authClient } from "@/lib/auth-client";
@@ -65,6 +71,7 @@ import { useAskCommands } from "../ai/ask/use-ask-commands";
 import { useBuildWithAiCommand } from "../ai-build/use-build-with-ai-command";
 import { useFeedbackCommand } from "../feedback/use-feedback-command";
 import { usePageCommands } from "../page/use-page-commands";
+import { useSettingsCommands } from "../settings/use-settings-commands";
 import CreateProjectModal from "../shared/modals/create-project-modal";
 import { useWhiteboardCommands } from "../whiteboard/use-whiteboard-commands";
 import { limitPaletteToDevice } from "./device-palette";
@@ -96,8 +103,11 @@ type SearchResult = {
     | "activity"
     | "page"
     | "whiteboard"
+    | "record"
     | PlanningResultType;
   projectId?: string;
+  /** App records: the path below /dashboard/workspace/{workspaceId}/. */
+  path?: string;
   projectName?: string;
   projectSlug?: string;
   taskNumber?: number;
@@ -110,6 +120,10 @@ const PLANNING_RESULT_ICONS: Record<PlanningResultType, LucideIcon> = {
   view: Layers,
   intake: Inbox,
 };
+
+// A shortcut typed into the empty field ("gh") runs after this quiet time;
+// another key first makes it a search.
+const PALETTE_SHORTCUT_DELAY_MS = 450;
 
 // Plain-text search starts at this many characters, as typing settles.
 const SEARCH_MIN_CHARS = 2;
@@ -128,6 +142,9 @@ const PLACE_VALUES = new Set([
   "project-analytics",
   "whiteboards",
   "all-whiteboards",
+  "module-quality",
+  "module-maintenance",
+  "module-costing",
   "my-work",
   "all-tasks",
   "settings",
@@ -188,9 +205,12 @@ function CommandPalette() {
     canCreateIntake,
     canReadAnalytics,
     canCreateProjects,
+    canCreateTasks,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const canNewProject = !isCheckingPermissions && canCreateProjects();
+  // The task dialog renders nothing without the right: no command for it.
+  const canNewTask = !isCheckingPermissions && canCreateTasks();
   const onDevice = useSharedDeviceMode();
   const canNewRequest =
     Boolean(projectIdFromRoute) &&
@@ -198,6 +218,8 @@ function CommandPalette() {
     canCreateIntake() &&
     isProjectFeatureOn("intake");
   const canOpenAnalytics = !isCheckingPermissions && canReadAnalytics();
+  // Modules that are on and that I may read, as on the rail.
+  const navigableModules = useNavigableModules(workspaceId);
 
   // The palette has no trigger element (the top bar's field, the rail, the
   // mobile tabs and shortcuts all open it), so closing it would drop focus to
@@ -209,6 +231,18 @@ function CommandPalette() {
     if (active?.closest("[data-slot=command-dialog-popup]")) return;
     openerRef.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
+  }, []);
+  // A command may have opened a dialog (Search, Create task) that already took
+  // the focus; pulling it back would leave that dialog's field dead to typing.
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  const returnFocus = useCallback(() => {
+    const active = document.activeElement;
+    const isTaken =
+      active !== null &&
+      active !== document.body &&
+      active !== openerRef.current &&
+      !popupRef.current?.contains(active);
+    return isTaken ? false : openerRef.current;
   }, []);
   const openWith = useCallback(
     (nextQuery: string) => {
@@ -261,11 +295,7 @@ function CommandPalette() {
   }, [createRequest, canCreateWorkspace, openCreateProject]);
 
   useRegisterShortcuts({
-    shortcuts: {
-      [shortcuts.help.key]: () => {
-        document.dispatchEvent(new KeyboardEvent("keydown", { key: "?" }));
-      },
-    },
+    // "?" is not here: KeyboardShortcutsHelp listens for it itself.
     modifierShortcuts: {
       [shortcuts.palette.prefix]: {
         [shortcuts.palette.open]: () => {
@@ -375,6 +405,10 @@ function CommandPalette() {
   const feedbackCommand = useFeedbackCommand();
 
   const { mode, term } = parsePaletteQuery(query);
+  // Settings pages, by name and search words, once something is typed.
+  const settingsItems = useSettingsCommands(
+    open && (mode === "all" || mode === "places") ? term : "",
+  );
   const askCommands = useAskCommands({
     projectId: projectIdFromRoute,
     term: open && mode === "all" ? term : "",
@@ -594,18 +628,35 @@ function CommandPalette() {
                 },
               ]
             : []),
+          ...MODULE_DESTINATIONS.filter((key) => navigableModules.has(key)).map(
+            (key) => ({
+              value: `module-${key}`,
+              label: t("navigation:commandPalette.goToModule", {
+                name: t(DESTINATION_META[key].labelKey),
+              }),
+              onRun: () => {
+                if (!workspaceId) return;
+                navigate({
+                  href: `/dashboard/workspace/${workspaceId}/${key}`,
+                });
+              },
+            }),
+          ),
           {
             value: "settings",
             label: t("navigation:shell.settings"),
-            onRun: () =>
-              navigate({ to: "/dashboard/settings/account/information" }),
+            onRun: () => navigate({ to: "/dashboard/settings" }),
           },
-          {
-            value: "create-task",
-            label: t("navigation:commandPalette.createTask"),
-            shortcut: `${shortcuts.task.prefix} ${shortcuts.task.create}`,
-            onRun: () => setIsCreateTaskOpen(true),
-          },
+          ...(canNewTask
+            ? [
+                {
+                  value: "create-task",
+                  label: t("navigation:commandPalette.createTask"),
+                  shortcut: `${shortcuts.task.prefix} ${shortcuts.task.create}`,
+                  onRun: () => setIsCreateTaskOpen(true),
+                },
+              ]
+            : []),
           ...(canNewRequest
             ? [
                 {
@@ -617,14 +668,14 @@ function CommandPalette() {
             : []),
           ...pageCommands,
           ...whiteboardCommands,
-          {
-            value: "create-project",
-            label: t("navigation:commandPalette.createProject"),
-            shortcut: `${shortcuts.project.prefix} ${shortcuts.project.create}`,
-            onRun: () => openCreateProject(),
-          },
           ...(canNewProject
             ? [
+                {
+                  value: "create-project",
+                  label: t("navigation:commandPalette.createProject"),
+                  shortcut: `${shortcuts.project.prefix} ${shortcuts.project.create}`,
+                  onRun: () => openCreateProject(),
+                },
                 {
                   value: "new-blank-project",
                   label: t("navigation:commandPalette.newBlankProject"),
@@ -725,7 +776,9 @@ function CommandPalette() {
       canCreateWorkspace,
       canNewRequest,
       canOpenAnalytics,
+      navigableModules,
       canNewProject,
+      canNewTask,
       openCreateProject,
       projectIdFromRoute,
       viewCommands.items,
@@ -781,6 +834,20 @@ function CommandPalette() {
               <Icon aria-hidden className="size-4 opacity-72" />
             ) : undefined,
             onRun: () => navigate({ href: planningPath }),
+          },
+        ];
+      }
+      if (result.type === "record") {
+        const path = result.path;
+        if (mode !== "all" || !path || path.includes("..")) return [];
+        return [
+          {
+            value: `record:${result.id}`,
+            label: result.title,
+            hint: undefined,
+            icon: <Boxes aria-hidden className="size-4 opacity-72" />,
+            onRun: () =>
+              navigate({ href: `/dashboard/workspace/${workspaceId}/${path}` }),
           },
         ];
       }
@@ -894,6 +961,11 @@ function CommandPalette() {
             label: t("navigation:commandPalette.projects"),
             items: filterItems(projectItems).slice(0, 12),
           },
+          {
+            value: "settings-pages",
+            label: t("settings:hub.palette.group"),
+            items: settingsItems,
+          },
         ]);
       case "tasks":
         return withItems([
@@ -970,6 +1042,11 @@ function CommandPalette() {
             items: filterItems(projectItems).slice(0, 6),
           },
           {
+            value: "settings-pages",
+            label: t("settings:hub.palette.group"),
+            items: settingsItems,
+          },
+          {
             value: "results",
             label: t("navigation:search.groups.fallback"),
             items: resultItems,
@@ -998,6 +1075,7 @@ function CommandPalette() {
     entityGroup,
     submenu,
     query,
+    settingsItems,
   ]);
 
   // A shared device lists only what it can open or run.
@@ -1022,11 +1100,30 @@ function CommandPalette() {
   }, [groupedItems, onDevice]);
 
   // An item's shortcut, typed into an otherwise empty field, runs it
-  // ("gh" goes Home). Prefix characters and longer text are a search.
+  // ("gh" goes Home). Prefix characters and longer text are a search. The
+  // shortcut waits a moment first: any further key cancels it, so a code
+  // typed in lower case ("ga-0001", a gauge) stays a search, and a scanner
+  // typing a code never jumps away mid-code.
+  const pendingShortcut = useRef<number | null>(null);
+  // Read through refs: the lists rebuild on most renders, and a re-render
+  // (the typed key landing in the field) must not cancel the wait.
+  const shortcutHandlersRef = useRef(shortcutHandlers);
+  const runCommandRef = useRef(runCommand);
+  useLayoutEffect(() => {
+    shortcutHandlersRef.current = shortcutHandlers;
+    runCommandRef.current = runCommand;
+  }, [shortcutHandlers, runCommand]);
   useEffect(() => {
     if (!open) return;
+    const cancelPending = () => {
+      if (pendingShortcut.current !== null) {
+        window.clearTimeout(pendingShortcut.current);
+        pendingShortcut.current = null;
+      }
+    };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      cancelPending();
       if (submenuRef.current) {
         if (event.key === "Backspace" && queryRef.current === "") {
           event.preventDefault();
@@ -1051,19 +1148,27 @@ function CommandPalette() {
       }
       if (isPalettePrefix(event.key) && current.length === 0) return;
 
-      const typed = `${current}${event.key}`.replace(/\s+/g, "").toLowerCase();
-      const handler = shortcutHandlers.get(typed);
+      const raw = `${current}${event.key}`.replace(/\s+/g, "");
+      // Capitals are a code being searched ("GA-0001"), not a shortcut.
+      if (raw !== raw.toLowerCase()) return;
+      const handler = shortcutHandlersRef.current.get(raw);
       if (!handler) return;
 
-      event.preventDefault();
-      runCommand(handler);
+      // The key still types into the field; the command runs only if
+      // nothing follows it.
+      pendingShortcut.current = window.setTimeout(() => {
+        pendingShortcut.current = null;
+        if (queryRef.current.replace(/\s+/g, "").toLowerCase() !== raw) return;
+        runCommandRef.current(handler);
+      }, PALETTE_SHORTCUT_DELAY_MS);
     };
 
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      cancelPending();
     };
-  }, [open, shortcutHandlers, runCommand]);
+  }, [open]);
 
   const placeholder = submenu
     ? submenu.label
@@ -1094,7 +1199,8 @@ function CommandPalette() {
       >
         <CommandDialogPopup
           instant
-          finalFocus={skipFocusReturn ? false : openerRef}
+          ref={popupRef}
+          finalFocus={skipFocusReturn ? false : returnFocus}
         >
           <Command
             items={paletteGroups}

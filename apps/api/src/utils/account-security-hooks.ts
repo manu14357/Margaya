@@ -12,9 +12,14 @@ import {
   instanceAuditForAdminPath,
   isAdminMutationPath,
 } from "../instance-admin/auth-admin-paths";
-import { hasRecentAuth, reauthRequiredBody } from "../instance-admin/reauth";
+import {
+  hasRecentAuth,
+  REAUTH_REQUIRED,
+  reauthRequiredBody,
+} from "../instance-admin/reauth";
 import { publishSessionsEnded } from "../ws/credentials";
 import { instanceAdminApiKeysAllowed } from "./admin-api-keys";
+import { isMcpOAuthToken } from "./mcp-oauth-token";
 import { checkNewPassword } from "./password-policy";
 
 // Account-security rules applied in Better Auth's hooks (auth.ts):
@@ -26,11 +31,28 @@ import { checkNewPassword } from "./password-policy";
 //   and other sessions end;
 // - push devices end with the sessions, so a lost device stops showing alerts.
 //   They have no link to a session, so all of them go, and the browser that
-//   stays signed in puts itself back (withPushKeptOnThisDevice in the web app).
+//   stays signed in puts itself back (withPushKeptOnThisDevice in the web app);
+// - passkeys: a passkey signs in for good, so adding or removing one needs a
+//   recent sign-in or a confirmed password, from the person themselves (no
+//   API key, no impersonation), and the account's address is told of a new one.
 
 export const EMAIL_CHANGE_PATHS = new Set([
   "/email-otp/request-email-change",
   "/email-otp/change-email",
+]);
+
+/** The routes about the caller's own passkeys (utils/passkey-options.ts). */
+const OWN_PASSKEY_PATHS = new Set([
+  "/passkey/generate-register-options",
+  "/passkey/verify-registration",
+  "/passkey/list-user-passkeys",
+  "/passkey/update-passkey",
+  "/passkey/delete-passkey",
+]);
+const PASSKEY_CHANGE_PATHS = new Set([
+  "/passkey/generate-register-options",
+  "/passkey/verify-registration",
+  "/passkey/delete-passkey",
 ]);
 
 type HookSession = {
@@ -38,7 +60,12 @@ type HookSession = {
     string,
     unknown
   >;
-  session: { id: string; createdAt: Date | string };
+  session: {
+    id: string;
+    createdAt: Date | string;
+    token?: string;
+    impersonatedBy?: string | null;
+  };
 };
 
 export type BeforeHookContext = {
@@ -169,6 +196,30 @@ async function newPasswordOf(
   }
 }
 
+async function enforcePasskeyRules(
+  ctx: BeforeHookContext,
+  loadSession: LoadSession,
+) {
+  // The API key plugin lends a key a session; a key is not the person.
+  const session = ctx.headers?.get("x-api-key") ? null : await loadSession();
+  if (!session || isMcpOAuthToken(session.session.token)) {
+    throw new APIError("UNAUTHORIZED", { message: "Sign in first." });
+  }
+  if (!PASSKEY_CHANGE_PATHS.has(ctx.path)) return;
+  if (session.session.impersonatedBy) {
+    throw new APIError("FORBIDDEN", {
+      message: "Only the person themselves can change their passkeys.",
+    });
+  }
+  if (!(await hasRecentAuth(session.session))) {
+    throw new APIError("FORBIDDEN", {
+      code: REAUTH_REQUIRED,
+      message:
+        "Confirm it's you: enter your password or sign in again to change your passkeys.",
+    });
+  }
+}
+
 /** Runs first in the before hook; throws an APIError to refuse. */
 export async function enforceAccountSecurityRules(
   ctx: BeforeHookContext,
@@ -214,6 +265,10 @@ export async function enforceAccountSecurityRules(
     }
   }
 
+  if (OWN_PASSKEY_PATHS.has(ctx.path)) {
+    await enforcePasskeyRules(ctx, loadSession);
+  }
+
   if (EMAIL_CHANGE_PATHS.has(ctx.path)) {
     const session = await loadSession();
     if (session?.user.isAnonymous === true) {
@@ -246,6 +301,9 @@ export type EmailChangedNotice = (input: {
   userId: string;
 }) => Promise<void>;
 
+/** Tells the account's own address that a passkey can now sign in. */
+export type PasskeyAddedNotice = (input: { userId: string }) => Promise<void>;
+
 function masked(email: string) {
   const [local = "", domain = ""] = email.split("@");
   return `${local.slice(0, 1)}***@${domain}`;
@@ -255,6 +313,7 @@ function masked(email: string) {
 export async function afterAccountSecurityRules(
   ctx: AfterHookContext,
   notifyEmailChanged: EmailChangedNotice,
+  notifyPasskeyAdded: PasskeyAddedNotice,
 ): Promise<void> {
   const returned = ctx.context.returned;
   const failed =
@@ -278,6 +337,11 @@ export async function afterAccountSecurityRules(
         target: audit.target ? { ...audit.target, label } : null,
         actor: { userId: actorId },
       });
+    }
+
+    if (ctx.path === "/passkey/verify-registration") {
+      const userId = ctx.context.session?.user.id;
+      if (userId) await notifyPasskeyAdded({ userId });
     }
 
     if (ctx.path === "/email-otp/change-email") {

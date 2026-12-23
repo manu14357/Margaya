@@ -50,8 +50,8 @@ function decodeCursor(raw: string): Cursor {
  * One person's activity on the workspace's tasks, newest first: the caller's
  * own ("Your work") or a member's (their profile). Requests still in intake
  * and trashed tasks and projects are left out (they are not on the board);
- * drafts have no activity rows. Every workspace member sees every project
- * (D6), so anyone who may read tasks may read these rows.
+ * drafts have no activity rows. Every workspace member sees every project,
+ * so anyone who may read tasks may read these rows.
  */
 async function getMyActivity({
   userId,

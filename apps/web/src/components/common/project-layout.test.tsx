@@ -90,6 +90,9 @@ vi.mock("@/components/context-panel/panel-primitives", () => ({
 vi.mock("@/components/favorite/favorite-button", () => ({
   default: () => null,
 }));
+vi.mock("@/components/project/project-hold-notice", () => ({
+  default: () => null,
+}));
 vi.mock("@/components/project/project-lead-badge", () => ({
   default: () => null,
 }));

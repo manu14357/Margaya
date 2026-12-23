@@ -8,6 +8,7 @@ import {
   workspaceTable,
   workspaceUserTable,
 } from "../../database/schema";
+import { roleIncludesSql } from "../../project/visibility";
 import { foundingCutoff, isBillingEnabled, trialDays } from "../config";
 import { hashTrialEmail } from "../trial-identity";
 
@@ -33,7 +34,7 @@ export async function resolveTrialEndsAt(
     .where(
       and(
         eq(workspaceUserTable.workspaceId, workspaceId),
-        eq(workspaceUserTable.role, "owner"),
+        roleIncludesSql(workspaceUserTable.role, "owner"),
       ),
     )
     .limit(1);
@@ -49,7 +50,7 @@ export async function resolveTrialEndsAt(
       .where(
         and(
           eq(workspaceUserTable.userId, owner.userId),
-          eq(workspaceUserTable.role, "owner"),
+          roleIncludesSql(workspaceUserTable.role, "owner"),
           isNotNull(workspaceBillingTable.trialEndsAt),
         ),
       );

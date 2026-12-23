@@ -247,6 +247,32 @@ describe("OutboxPanel", () => {
     expect(screen.getByText("offline:outbox.waitingFor")).toBeInTheDocument();
   });
 
+  it("says plainly when a stock write met changed stock", () => {
+    setState({
+      items: [
+        item({
+          id: "s1",
+          kind: "stock.move",
+          summary: "2 of Bolt from A-01 to B-02.",
+          state: "attention",
+          error: { status: 422, message: "Only 1 left in A-01." },
+        }),
+        item({
+          id: "s2",
+          kind: "stock.count",
+          state: "attention",
+          error: { status: 403, message: "No access" },
+        }),
+      ],
+    });
+    render(<OutboxPanel open onOpenChange={() => undefined} />);
+    expect(screen.getAllByText("offline:outbox.stockConflict")).toHaveLength(1);
+    expect(
+      screen.getByText("offline:outbox.serverSaid:Only 1 left in A-01."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/offline:outbox\.kinds\.stockMove/)).toBeVisible();
+  });
+
   it("shows an empty state when nothing waits", () => {
     render(<OutboxPanel open onOpenChange={() => undefined} />);
     expect(screen.getByText("offline:outbox.empty")).toBeInTheDocument();

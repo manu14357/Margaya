@@ -1,9 +1,8 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": corrective
-// actions (8D). The statuses group the eight disciplines into the stages a
-// team actually moves through; the 8D task template carries all of them.
-// Closing without a confirmed effective fix sends the case back to root
+// Corrective actions (8D). The statuses group the eight disciplines into the
+// stages a team actually moves through; the 8D task template carries all of
+// them. Closing without a confirmed effective fix sends the case back to root
 // cause, so a corrective action is not closed before it is done.
 
 const P = "projectTemplates:content.corrective-actions";

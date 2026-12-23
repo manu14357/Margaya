@@ -1,6 +1,7 @@
 import { formatDateMedium } from "@/lib/format";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
 import { stripModelTokens } from "@/lib/model-tokens";
+import { formatCalendarDate } from "@/lib/recurrence";
 
 // Display text of notifications: the dropdown's title and content lines,
 // and the inbox rows' "{actor} {verb}" line. Generated notifications carry
@@ -42,6 +43,7 @@ const ACTOR_TYPES = new Set([
   "project_update_comment",
   "task_approval_requested",
   "task_approval_resolved",
+  "operation_assigned",
 ]);
 
 /** Notifications about a page; they open the page. */
@@ -76,6 +78,48 @@ const TITLE_KEYS: Record<string, string> = {
   ai_agent_reply: "ai:agents.reply.title",
   ai_budget_warning: "ai:budget.notice.title",
   task_approval_requested: "notifications:events.task_approval_requested.title",
+  gauge_due: "notifications:events.gauge_due.title",
+  gauge_failed: "notifications:events.gauge_failed.title",
+  maintenance_order_created:
+    "notifications:events.maintenance_order_created.title",
+  work_order_completed: "notifications:events.work_order_completed.title",
+  tool_overdue: "notifications:events.tool_overdue.title",
+  tool_life_due: "notifications:events.tool_life_due.title",
+  document_to_read: "notifications:events.document_to_read.title",
+  risk_review_due: "notifications:events.risk_review_due.title",
+  scar_answered: "notifications:events.scar_answered.title",
+  supplier_quote_submitted:
+    "notifications:events.supplier_quote_submitted.title",
+  supplier_quote_declined: "notifications:events.supplier_quote_declined.title",
+  purchase_order_confirmed:
+    "notifications:events.purchase_order_confirmed.title",
+  purchase_order_late: "notifications:events.purchase_order_late.title",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedTitle",
+  supplier_approval_requested:
+    "notifications:events.supplier_approval_requested.title",
+  operation_assigned: "notifications:events.operation_assigned.title",
+  sales_quote_answered: "sales:quotes.notice.answeredTitle",
+  sales_quote_expired: "sales:quotes.notice.expiredTitle",
+  sales_order_late: "sales:orders.notice.lateTitle",
+  sales_invoice_overdue: "sales:invoices.notice.overdueTitle",
+  service_job_assigned: "service:jobs.notice.assignedTitle",
+  service_estimate_answered: "service:jobs.notice.answeredTitle",
+  service_contract_renewal: "service:contracts.notice.renewalTitle",
+  lots_expiring: "lots:list.notice.title",
+  skills_expiring: "people:skills.notice.title",
+  work_orders_late: "scheduling:settings.notice.lateTitle",
+  work_orders_back_on_time: "scheduling:settings.notice.onTimeTitle",
+  time_week_submitted: "people:weeks.notice.submittedTitle",
+  time_week_approved: "people:weeks.notice.approvedTitle",
+  time_week_returned: "people:weeks.notice.returnedTitle",
+  time_week_reminder: "people:weeks.notice.reminderTitle",
+  time_week_waiting: "people:weeks.notice.waitingTitle",
+  attendance_forgotten: "people:attendance.notice.title",
+  suggestion_received: "people:suggestions.notice.receivedTitle",
+  suggestion_answered: "people:suggestions.notice.answeredTitle",
+  training_assigned: "training:notice.assignedTitle",
+  training_due_soon: "training:notice.dueSoonTitle",
+  training_overdue: "training:notice.overdueTitle",
 };
 
 /** Approval record outcomes, for the requester's notification. */
@@ -124,9 +168,67 @@ const CONTENT_KEYS: Record<string, string> = {
   task_assignee_changed: "notifications:events.task_assignee_changed.content",
   task_comment: "notifications:events.task_comment.content",
   task_overdue: "notifications:events.task_overdue.content",
+  gauge_due: "notifications:events.gauge_due.content",
+  gauge_failed: "notifications:events.gauge_failed.content",
+  maintenance_order_created:
+    "notifications:events.maintenance_order_created.content",
+  work_order_completed: "notifications:events.work_order_completed.content",
+  tool_overdue: "notifications:events.tool_overdue.content",
+  document_to_read: "notifications:events.document_to_read.content",
+  risk_review_due: "notifications:events.risk_review_due.content",
+  scar_answered: "notifications:events.scar_answered.content",
+  supplier_quote_submitted:
+    "notifications:events.supplier_quote_submitted.content",
+  supplier_quote_declined:
+    "notifications:events.supplier_quote_declined.content",
+  purchase_order_confirmed:
+    "notifications:events.purchase_order_confirmed.content",
+  purchase_order_late: "notifications:events.purchase_order_late.content",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedContent",
+  supplier_approval_requested:
+    "notifications:events.supplier_approval_requested.content",
+  operation_assigned: "notifications:events.operation_assigned.content",
+  sales_quote_expired: "sales:quotes.notice.expiredContent",
+  sales_order_late: "sales:orders.notice.lateContent",
+  sales_invoice_overdue: "sales:invoices.notice.overdueContent",
+  time_week_waiting: "people:weeks.notice.waiting",
+  work_orders_back_on_time: "scheduling:settings.notice.onTimeContent",
 };
 
 const VERB_KEYS: Record<string, string> = {
+  gauge_due: "notifications:inbox.verbs.gauge_due",
+  gauge_failed: "notifications:inbox.verbs.gauge_failed",
+  maintenance_order_created:
+    "notifications:inbox.verbs.maintenance_order_created",
+  work_order_completed: "notifications:inbox.verbs.work_order_completed",
+  tool_overdue: "notifications:inbox.verbs.tool_overdue",
+  tool_life_due: "notifications:inbox.verbs.tool_life_due",
+  document_to_read: "notifications:inbox.verbs.document_to_read",
+  risk_review_due: "notifications:inbox.verbs.risk_review_due",
+  scar_answered: "notifications:inbox.verbs.scar_answered",
+  supplier_quote_submitted:
+    "notifications:inbox.verbs.supplier_quote_submitted",
+  supplier_quote_declined: "notifications:inbox.verbs.supplier_quote_declined",
+  purchase_order_confirmed:
+    "notifications:inbox.verbs.purchase_order_confirmed",
+  purchase_order_late: "notifications:inbox.verbs.purchase_order_late",
+  stock_adjustment_not_posted: "inventory:documents.notice.notPostedVerb",
+  supplier_approval_requested:
+    "notifications:inbox.verbs.supplier_approval_requested",
+  operation_assigned: "notifications:inbox.verbs.operation_assigned",
+  sales_quote_answered: "sales:quotes.notice.answeredVerb",
+  sales_quote_expired: "sales:quotes.notice.expiredVerb",
+  sales_order_late: "sales:orders.notice.lateVerb",
+  sales_invoice_overdue: "sales:invoices.notice.overdueVerb",
+  service_job_assigned: "service:jobs.notice.assignedVerb",
+  service_estimate_answered: "service:jobs.notice.answeredVerb",
+  service_contract_renewal: "service:contracts.notice.renewalVerb",
+  lots_expiring: "lots:list.notice.verb",
+  skills_expiring: "people:skills.notice.verb",
+  suggestion_received: "people:suggestions.notice.receivedVerb",
+  suggestion_answered: "people:suggestions.notice.answeredVerb",
+  work_orders_late: "scheduling:settings.notice.lateVerb",
+  work_orders_back_on_time: "scheduling:settings.notice.onTimeVerb",
   task_created: "notifications:inbox.verbs.task_created",
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
@@ -201,6 +303,14 @@ function isCommentReply(
   );
 }
 
+/** The person's own forgotten clock-out, not that of somebody they manage. */
+function isOwnForgotten(
+  type: string,
+  eventData: Record<string, unknown> | null,
+): boolean {
+  return type === "attendance_forgotten" && eventData?.own === true;
+}
+
 export function getNotificationTitle(
   notification: NotificationTextSource,
   t: TranslateFn,
@@ -210,8 +320,10 @@ export function getNotificationTitle(
     ? "ai:agents.needsInput.notificationTitle"
     : isCommentReply(notification.type, eventData)
       ? "notifications:events.task_comment.titleReply"
-      : (approvalOutcomeKeys(notification.type, eventData)?.title ??
-        TITLE_KEYS[notification.type]);
+      : isOwnForgotten(notification.type, eventData)
+        ? "people:attendance.notice.ownTitle"
+        : (approvalOutcomeKeys(notification.type, eventData)?.title ??
+          TITLE_KEYS[notification.type]);
   if (eventData && key) {
     return t(key, {
       ...eventData,
@@ -275,6 +387,76 @@ export function getNotificationContent(
   const contentKey = CONTENT_KEYS[notification.type];
   if (contentKey) return t(contentKey, options);
   switch (notification.type) {
+    case "tool_life_due": {
+      const used = Number(eventData.used);
+      const limit = Number(eventData.limit);
+      return used >= limit
+        ? t("notifications:events.tool_life_due.spent", options)
+        : t("notifications:events.tool_life_due.content", {
+            ...options,
+            left: limit - used,
+          });
+    }
+    case "sales_quote_answered":
+      return quoteAnswerContent(eventData, options, t);
+    case "service_job_assigned":
+      return t("service:jobs.notice.assignedContent", {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "day") ?? ""),
+      });
+    case "service_estimate_answered":
+      return eventData.answer === "approved"
+        ? t("service:jobs.notice.approved", options)
+        : t("service:jobs.notice.declined", options);
+    case "service_contract_renewal":
+      return t("service:contracts.notice.renewalContent", {
+        ...options,
+        endsOn: formatCalendarDate(stringField(eventData, "endsOn") ?? ""),
+      });
+    case "skills_expiring":
+      return t("people:skills.notice.content", {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "expiresOn") ?? ""),
+      });
+    case "lots_expiring":
+      return t("lots:list.notice.content", {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "expiresOn") ?? ""),
+      });
+    case "work_orders_late":
+      return t("scheduling:settings.notice.lateContent", {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "dueDate") ?? ""),
+      });
+    case "time_week_submitted":
+    case "time_week_approved":
+    case "time_week_returned":
+    case "time_week_reminder":
+      return t(TIME_WEEK_CONTENT_KEYS[notification.type], {
+        ...options,
+        day: formatCalendarDate(stringField(eventData, "weekStart") ?? ""),
+      });
+    case "suggestion_answered":
+      return eventData.outcome === "task"
+        ? t("people:suggestions.notice.becameTask", options)
+        : eventData.outcome === "closed"
+          ? t("people:suggestions.notice.closed", options)
+          : t("people:suggestions.notice.answered", options);
+    case "training_assigned":
+    case "training_due_soon":
+    case "training_overdue": {
+      const dueOn = stringField(eventData, "dueOn");
+      return dueOn
+        ? t("training:notice.due", {
+            ...options,
+            day: formatCalendarDate(dueOn),
+          })
+        : t("training:notice.noDue", options);
+    }
+    case "attendance_forgotten":
+      return isOwnForgotten(notification.type, eventData)
+        ? t("people:attendance.notice.ownContent", options)
+        : t("people:attendance.notice.content", options);
     case "task_approval_requested":
       return stringField(eventData, "reason")
         ? t(
@@ -335,6 +517,29 @@ export function getNotificationContent(
   }
 }
 
+const TIME_WEEK_CONTENT_KEYS = {
+  time_week_submitted: "people:weeks.notice.submitted",
+  time_week_approved: "people:weeks.notice.approved",
+  time_week_returned: "people:weeks.notice.returned",
+  time_week_reminder: "people:weeks.notice.reminder",
+} as const;
+
+/** What the customer said to a quote. */
+function quoteAnswerContent(
+  eventData: Record<string, unknown>,
+  options: Record<string, unknown>,
+  t: TranslateFn,
+) {
+  switch (eventData.answer) {
+    case "accepted":
+      return t("sales:quotes.notice.accepted", options);
+    case "partly_accepted":
+      return t("sales:quotes.notice.partlyAccepted", options);
+    default:
+      return t("sales:quotes.notice.declined", options);
+  }
+}
+
 const FLOW_ANOMALY_KEYS: Record<string, string> = {
   throughput_low: "notifications:events.flow_anomaly.throughput_low",
   wip_high: "notifications:events.flow_anomaly.wip_high",
@@ -387,6 +592,284 @@ export function getFlowAnomalyTarget(
     "projectId",
   );
   return projectId ? { projectId } : null;
+}
+
+/** A calibration notice opens its gauge. */
+export function getGaugeNotificationTarget(
+  notification: NotificationTextSource,
+): { gaugeId: string } | null {
+  if (notification.type !== "gauge_due" && notification.type !== "gauge_failed")
+    return null;
+  const gaugeId = stringField(
+    getEventDataRecord(notification.eventData),
+    "registerItemId",
+  );
+  return gaugeId ? { gaugeId } : null;
+}
+
+/**
+ * Quality II notices open their record: a document to read, a risk due for
+ * review, or a SCAR the supplier answered.
+ */
+export function getQualityRecordTarget(
+  notification: NotificationTextSource,
+):
+  | { kind: "document"; id: string }
+  | { kind: "risk"; id: string }
+  | { kind: "scar"; id: string }
+  | null {
+  const data = getEventDataRecord(notification.eventData);
+  if (notification.type === "document_to_read") {
+    const id = stringField(data, "documentId");
+    return id ? { kind: "document", id } : null;
+  }
+  if (notification.type === "risk_review_due") {
+    const id = stringField(data, "riskId");
+    return id ? { kind: "risk", id } : null;
+  }
+  if (notification.type === "scar_answered") {
+    const id = stringField(data, "scarId");
+    return id ? { kind: "scar", id } : null;
+  }
+  return null;
+}
+
+/** A training notice opens the course to take. */
+export function getTrainingNotificationTarget(
+  notification: NotificationTextSource,
+): { assignmentId: string } | null {
+  if (!notification.type?.startsWith("training_")) return null;
+  const assignmentId = stringField(
+    getEventDataRecord(notification.eventData),
+    "assignmentId",
+  );
+  return assignmentId ? { assignmentId } : null;
+}
+
+/** A "tool not back yet" or "tool life due" notice opens the tool. */
+export function getToolNotificationTarget(
+  notification: NotificationTextSource,
+): { toolId: string } | null {
+  if (
+    notification.type !== "tool_overdue" &&
+    notification.type !== "tool_life_due"
+  )
+    return null;
+  const toolId = stringField(
+    getEventDataRecord(notification.eventData),
+    "toolId",
+  );
+  return toolId ? { toolId } : null;
+}
+
+/** A late or confirmed purchase order opens its page. */
+export function getPurchaseOrderTarget(
+  notification: NotificationTextSource,
+): { orderId: string } | null {
+  if (
+    notification.type !== "purchase_order_late" &&
+    notification.type !== "purchase_order_confirmed"
+  )
+    return null;
+  const orderId = stringField(
+    getEventDataRecord(notification.eventData),
+    "purchaseOrderId",
+  );
+  return orderId ? { orderId } : null;
+}
+
+/** A supplier sent for approval opens its page. */
+export function getSupplierApprovalTarget(
+  notification: NotificationTextSource,
+): { supplierId: string } | null {
+  if (notification.type !== "supplier_approval_requested") return null;
+  const supplierId = stringField(
+    getEventDataRecord(notification.eventData),
+    "supplierId",
+  );
+  return supplierId ? { supplierId } : null;
+}
+
+/** An answered or expired sales quote opens its page. */
+export function getSalesQuoteTarget(
+  notification: NotificationTextSource,
+): { quoteId: string } | null {
+  if (
+    notification.type !== "sales_quote_answered" &&
+    notification.type !== "sales_quote_expired"
+  )
+    return null;
+  const quoteId = stringField(
+    getEventDataRecord(notification.eventData),
+    "salesQuoteId",
+  );
+  return quoteId ? { quoteId } : null;
+}
+
+/** A late sales order opens its page. */
+export function getSalesOrderTarget(
+  notification: NotificationTextSource,
+): { orderId: string } | null {
+  if (notification.type !== "sales_order_late") return null;
+  const orderId = stringField(
+    getEventDataRecord(notification.eventData),
+    "salesOrderId",
+  );
+  return orderId ? { orderId } : null;
+}
+
+/** An overdue invoice opens its page. */
+export function getSalesInvoiceTarget(
+  notification: NotificationTextSource,
+): { invoiceId: string } | null {
+  if (notification.type !== "sales_invoice_overdue") return null;
+  const invoiceId = stringField(
+    getEventDataRecord(notification.eventData),
+    "salesInvoiceId",
+  );
+  return invoiceId ? { invoiceId } : null;
+}
+
+/** A contract's renewal notice opens the contract. */
+export function getServiceContractTarget(
+  notification: NotificationTextSource,
+): { contractId: string } | null {
+  if (notification.type !== "service_contract_renewal") return null;
+  const contractId = stringField(
+    getEventDataRecord(notification.eventData),
+    "serviceContractId",
+  );
+  return contractId ? { contractId } : null;
+}
+
+/** A planned visit or an answered estimate opens its service job. */
+export function getServiceJobTarget(
+  notification: NotificationTextSource,
+): { jobId: string } | null {
+  if (
+    notification.type !== "service_job_assigned" &&
+    notification.type !== "service_estimate_answered"
+  )
+    return null;
+  const jobId = stringField(
+    getEventDataRecord(notification.eventData),
+    "serviceJobId",
+  );
+  return jobId ? { jobId } : null;
+}
+
+/** A new maintenance order, told to a group, opens the order. */
+export function getMaintenanceOrderTarget(
+  notification: NotificationTextSource,
+): { orderId: string } | null {
+  if (notification.type !== "maintenance_order_created") return null;
+  const orderId = stringField(
+    getEventDataRecord(notification.eventData),
+    "maintenanceOrderId",
+  );
+  return orderId ? { orderId } : null;
+}
+
+/** Work given to a person opens its operation on the floor. */
+export function getOperationTarget(
+  notification: NotificationTextSource,
+): { operationId: string } | null {
+  if (notification.type !== "operation_assigned") return null;
+  const operationId = stringField(
+    getEventDataRecord(notification.eventData),
+    "operationId",
+  );
+  return operationId ? { operationId } : null;
+}
+
+/** An expiry notice opens its lot, or the list of lots that expire soon. */
+export function getLotsExpiringTarget(
+  notification: NotificationTextSource,
+): { lotId: string | null } | null {
+  if (notification.type !== "lots_expiring") return null;
+  const data = getEventDataRecord(notification.eventData);
+  return { lotId: stringField(data, "lotId") ?? null };
+}
+
+/** Orders that turned late open the order, or the plan when they are more. */
+export function getPlannedOrdersTarget(
+  notification: NotificationTextSource,
+): { orderId: string | null } | null {
+  if (
+    notification.type !== "work_orders_late" &&
+    notification.type !== "work_orders_back_on_time" &&
+    notification.type !== "work_order_completed"
+  )
+    return null;
+  const data = getEventDataRecord(notification.eventData);
+  return { orderId: stringField(data, "workOrderId") };
+}
+
+/**
+ * A week opens in the Weeks tab, somebody else's as theirs. A forgotten
+ * clock-out opens the clock for the person, and their times for a manager.
+ * Skills that run out soon open the Skills tab.
+ */
+export function getHoursTarget(notification: NotificationTextSource):
+  | { page: "clock" }
+  | {
+      page: "tab";
+      search: { tab: string; view?: string; from?: string; userId?: string };
+    }
+  | null {
+  const { type } = notification;
+  const data = getEventDataRecord(notification.eventData);
+  if (type === "skills_expiring") {
+    return { page: "tab", search: { tab: "skills", view: "expiring" } };
+  }
+  if (type === "suggestion_received" || type === "suggestion_answered") {
+    return { page: "tab", search: { tab: "suggestions" } };
+  }
+  if (type === "attendance_forgotten") {
+    if (isOwnForgotten(type, data)) return { page: "clock" };
+    const userId = stringField(data, "personId");
+    const from = stringField(data, "clockIn")?.slice(0, 10);
+    return {
+      page: "tab",
+      search: {
+        tab: "attendance",
+        view: "days",
+        ...(from ? { from } : {}),
+        ...(userId ? { userId } : {}),
+      },
+    };
+  }
+  if (type === "time_week_waiting") {
+    return { page: "tab", search: { tab: "weeks", view: "waiting" } };
+  }
+  if (!Object.hasOwn(TIME_WEEK_CONTENT_KEYS, type)) return null;
+  const from = stringField(data, "weekStart");
+  const userId =
+    type === "time_week_submitted" ? stringField(data, "personId") : null;
+  return {
+    page: "tab",
+    search: {
+      tab: "weeks",
+      ...(from ? { from } : {}),
+      ...(userId ? { userId } : {}),
+    },
+  };
+}
+
+/** A supplier's answer opens its request, or the quote when it has none. */
+export function getSupplierQuoteTarget(
+  notification: NotificationTextSource,
+): { rfqId: string } | { quoteId: string } | null {
+  if (
+    notification.type !== "supplier_quote_submitted" &&
+    notification.type !== "supplier_quote_declined"
+  )
+    return null;
+  const data = getEventDataRecord(notification.eventData);
+  const rfqId = stringField(data, "rfqId");
+  if (rfqId) return { rfqId };
+  const quoteId = stringField(data, "supplierQuoteId");
+  return quoteId ? { quoteId } : null;
 }
 
 /** A requester's outcome: accepted into a column, declined, duplicate. */

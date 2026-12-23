@@ -20,7 +20,7 @@ This guide helps you diagnose and fix common issues with the GitHub integration.
 
 **Symptoms**:
 - Red error message in Margaya UI
-- "Connect Repository" button remains disabled
+- **Connect** button remains disabled
 - Repository doesn't appear in the browser modal
 
 **Solutions**:
@@ -40,7 +40,7 @@ This guide helps you diagnose and fix common issues with the GitHub integration.
    - Verify the repository exists and you have access to it
 
 <Tip>
-Use the "Browse Repositories" feature in Margaya to see which repositories your app can access.
+Select **Browse** in the project's GitHub integration to see which repositories your app can access.
 </Tip>
 
 ### "Missing Permissions" Error
@@ -66,9 +66,6 @@ Use the "Browse Repositories" feature in Margaya to see which repositories your 
    - Go to [GitHub App installations](https://github.com/settings/installations)
    - Click "Configure" on your Margaya app
    - Review and accept the new permissions
-   - Go to [GitHub App installations](https://github.com/settings/installations)
-   - Click "Configure" next to your app
-   - Review and accept any permission changes
 
 3. **Check Organization Permissions**
    - For organization repositories, ensure the organization allows the app
@@ -125,9 +122,9 @@ If you entered the App under **Settings → Instance → Integrations**, the pag
    - Include all newlines and formatting from the `.pem` file
 
 3. **Restart Backend Service**
-   - Environment variable changes require a service restart
-   - For Docker Compose: `docker compose restart backend`
-   - For Kubernetes: `kubectl rollout restart deployment/margaya-backend`
+   - Environment variable changes require recreating the container
+   - For Docker Compose: `docker compose up -d` (a plain `restart` keeps the old values)
+   - For Kubernetes with the Helm chart: `helm upgrade` with the new values, or `kubectl rollout restart deployment/<release>-margaya` after changing a referenced secret
 
 4. **Check Log Output**
    - Look for authentication errors on startup
@@ -150,7 +147,7 @@ Make sure your private key doesn't have any extra characters or missing newlines
 
 **Solutions**:
 1. **Verify Webhook URL**
-   - Ensure the URL is publicly accessible: `https://your-domain.com/github-integration/webhook`
+   - Ensure the URL is publicly accessible: `https://your-domain.com/api/github-integration/webhook` (the **Webhook URL** shown under **Settings → Instance → Integrations**)
    - Test accessibility from external tools like curl or online checkers
    - Verify your domain has proper DNS resolution
 
@@ -206,17 +203,17 @@ Make sure your private key doesn't have any extra characters or missing newlines
    - Update the permission if needed and reinstall the app
 
 3. **Verify Branch Naming Pattern**
-   - Your branch name must match the configured pattern (default: `{slug}-{number}`)
-   - Example: For task `PROJ-123`, use branch `proj-123` or `PROJ-123`
-   - Check your project's GitHub integration settings for the configured pattern
+   - Your branch name must match the pattern `{slug}-{number}`, optionally followed by `-` and more text
+   - Example: For task `PROJ-123`, use branch `proj-123`, `PROJ-123` or `proj-123-fix-login`
+   - **Copy task branch** in the task's sidebar copies a matching name
 
 4. **Check Status Transition Configuration**
-   - Verify your status transition settings in the project GitHub integration
    - Default transitions:
      - Branch push → `in-progress`
      - PR opened → `in-review`
      - PR merged → `done`
-   - These can be customized per project
+   - A project can map each event to another column in its settings, under **Workflow** → **Integration rules**
+   - Tasks already in a completed column don't move
 
 5. **Review Webhook Delivery Logs**
    - In GitHub App settings → Advanced tab
@@ -271,7 +268,7 @@ Follow these steps to systematically test your integration:
    ```
 
 2. **Test Repository Access**
-   - Use the "Browse Repositories" feature in Margaya
+   - Select **Browse** in the project's GitHub integration
    - Verify your target repository appears in the list
    - Try connecting a test repository first
 

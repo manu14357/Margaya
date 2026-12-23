@@ -91,6 +91,19 @@ describe("webhook catalog completeness", () => {
       "publication.published",
       "publication.unpublished",
       "publication.updated",
+      "costing.expense_submitted",
+      "costing.expense_withdrawn",
+      "costing.expense_approved",
+      "costing.expense_rejected",
+      "costing.expense_voided",
+      "site.updated",
+      "site.archived",
+      "site.unarchived",
+      "item.created",
+      "item.updated",
+      "item.deleted",
+      "item.revision_created",
+      "item.status_changed",
     ]) {
       expect(INTEGRATED_INTERNAL_EVENTS, name).toContain(name);
     }
@@ -133,6 +146,37 @@ describe("webhook catalog completeness", () => {
     expect(vote?.changes({ value: 1, up: 3, down: 1 })).toEqual({
       vote: { value: 1, up: 3, down: 1 },
     });
+  });
+
+  it("places NCR events by their task, with the task privacy rules", () => {
+    for (const name of [
+      "quality.issue_created",
+      "quality.issue_updated",
+      "quality.issue_closed",
+      "quality.issue_reopened",
+      "quality.issue_deleted",
+      "quality.disposition_set",
+    ]) {
+      const issue = webhookSourceFor(name);
+      // The payload's projectId may trail a moved task: the task decides.
+      expect(
+        issue?.locate({ workspaceId: "w", projectId: "old", taskId: "t" }),
+        name,
+      ).toEqual({ workspaceId: "w", taskId: "t" });
+      expect(issue?.privacy, name).toContain("triage");
+    }
+  });
+
+  it("keeps expense claims private", () => {
+    for (const name of [
+      "costing.expense_submitted",
+      "costing.expense_withdrawn",
+      "costing.expense_approved",
+      "costing.expense_rejected",
+      "costing.expense_voided",
+    ]) {
+      expect(WEBHOOK_EXCLUDED_EVENTS[name], name).toMatch(/private/);
+    }
   });
 
   it("skips comment hints that name no comment", () => {
@@ -196,6 +240,44 @@ describe("webhook catalog completeness", () => {
       "project.updated",
     );
     expect(webhookSourceFor("task.automation_applied")?.entity).toBe("project");
+  });
+
+  it("sends manufacturing records with ids and statuses, never money", () => {
+    const order = webhookSourceFor("purchase_order.created");
+    expect(order?.event).toBe("purchase_order.created");
+    expect(order?.entity).toBe("purchase_order");
+    const data = order?.payloadData?.({
+      workspaceId: "w",
+      purchaseOrderId: "po-1",
+      number: "PO-1",
+      supplierId: "s-1",
+      total: "100",
+      unitPrice: "5",
+      userId: "u",
+    });
+    expect(data).toMatchObject({
+      id: "po-1",
+      number: "PO-1",
+      supplierId: "s-1",
+    });
+    expect(JSON.stringify(data)).not.toMatch(/total|unitPrice|100/);
+    expect(webhookSourceFor("item_method.activated")?.event).toBe(
+      "item.method_activated",
+    );
+    expect(webhookSourceFor("inventory.document_posted")?.event).toBe(
+      "stock.document_posted",
+    );
+    expect(
+      webhookSourceFor("maintenance.order_created")?.locate({
+        workspaceId: "w",
+        taskId: "t",
+      }),
+    ).toEqual({ workspaceId: "w", taskId: "t" });
+    // Custom field values may hold prices, so they stay inside.
+    expect(WEBHOOK_EXCLUDED_EVENTS["record.fields_updated"]).toMatch(/price/);
+    for (const name of ["costing.cost_entry_created", "price_list.changed"]) {
+      expect(webhookSourceFor(name), name).toBeNull();
+    }
   });
 
   it("lists every family in the catalog response", () => {

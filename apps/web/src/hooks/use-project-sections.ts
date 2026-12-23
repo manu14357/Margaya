@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useHasProjectExtensions } from "@/hooks/queries/workspace-extension/use-extensions";
 import { useProjectFeatures } from "@/hooks/use-project-features";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import {
@@ -28,22 +29,26 @@ export function useProjectSections({
     projectId,
     workspaceId,
   });
-  const { canReadAnalytics, isCheckingPermissions } = useWorkspacePermission();
+  const { canReadAnalytics, isCheckingPermissions, isGuest } =
+    useWorkspacePermission();
   // Capability-gated sections wait for the permission check, so they never
   // flash in and out.
   const canReadAnalyticsNow = !isCheckingPermissions && canReadAnalytics();
+  const hasExtensions = useHasProjectExtensions(
+    workspaceId,
+    !isCheckingPermissions && !isGuest,
+  );
 
   const sections = useMemo(
     () =>
       project
-        ? getVisibleProjectSections(
-            isEnabled,
-            undefined,
-            (capability) =>
-              capability === "readAnalytics" && canReadAnalyticsNow,
+        ? getVisibleProjectSections(isEnabled, undefined, (capability) =>
+            capability === "readAnalytics"
+              ? canReadAnalyticsNow
+              : capability === "projectExtensions" && hasExtensions,
           )
         : [],
-    [project, isEnabled, canReadAnalyticsNow],
+    [project, isEnabled, canReadAnalyticsNow, hasExtensions],
   );
 
   return {

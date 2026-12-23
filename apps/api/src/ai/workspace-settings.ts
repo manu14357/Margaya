@@ -1,3 +1,4 @@
+import { type AppKey, isAppKey } from "@margaya/apps";
 import { eq } from "drizzle-orm";
 import db from "../database";
 import {
@@ -46,6 +47,8 @@ export type WorkspaceAiPolicy = {
   allowedModels: string[] | null;
   /** A stricter destination per data tier than the instance's. */
   dataRoutes: AiDataRoutes;
+  /** Apps AI is switched off for (ai/apps.ts). */
+  disabledApps: AppKey[];
   /** Days finished agent runs are kept (ai/retention.ts); null: for good. */
   runRetentionDays: number | null;
   /** Days stored run prompts and model text are kept; null: for good. */
@@ -77,6 +80,7 @@ export const DEFAULT_WORKSPACE_AI_POLICY: WorkspaceAiPolicy = {
   allowedProviders: null,
   allowedModels: null,
   dataRoutes: {},
+  disabledApps: [],
   runRetentionDays: null,
   promptRetentionDays: null,
   conversationRetentionDays: null,
@@ -137,6 +141,7 @@ export async function loadWorkspaceAi(
       allowedProviders: s.allowedProviders ?? null,
       allowedModels: s.allowedModels ?? null,
       dataRoutes: s.dataRoutes ?? {},
+      disabledApps: (s.disabledApps ?? []).filter(isAppKey),
       runRetentionDays: s.runRetentionDays,
       promptRetentionDays: s.promptRetentionDays,
       conversationRetentionDays: s.conversationRetentionDays,
@@ -173,6 +178,7 @@ export type WorkspaceAiPatch = {
   allowedProviders?: string[] | null;
   allowedModels?: string[] | null;
   dataRoutes?: AiDataRoutes;
+  disabledApps?: AppKey[];
   runRetentionDays?: number | null;
   promptRetentionDays?: number | null;
   conversationRetentionDays?: number | null;

@@ -33,9 +33,9 @@ For each kind of data, pick one of:
 
 Only choices stricter than the server's are offered. If the server already keeps restricted projects on a local model, you can make them **Never sent**, but not open them to a cloud provider.
 
-**Local-only mode**, **Redact personal data** and **Include restricted projects** stay in **AI settings**. The strictest rule always wins.
+**Local model only**, **Redact personal data** and **Include restricted projects** stay in **AI settings**. The strictest rule always wins.
 
-These choices pick where AI model requests go. Speech-to-text is not a model request: only **Local-only mode** keeps recordings away from a speech service in the cloud. See [AI Privacy and Data](/core/functional/ai-privacy-and-data#what-is-never-stored).
+These choices pick where AI model requests go. Speech-to-text is not a model request: only local-only mode (**Local-only mode** on the server, or **Local model only** in **AI settings**) keeps recordings away from a speech service in the cloud. See [AI Privacy and Data](/core/functional/ai-privacy-and-data#what-is-never-stored).
 
 ## Providers and models
 
@@ -71,7 +71,7 @@ A clean-up runs every hour on the server and removes what is older, in small bat
 
 ## Export usage
 
-Choose a start and an end date (at most 366 days) and select **Export CSV**. The file has one row per day, feature, provider, model and person, with the number of calls, input and output tokens and the cost in US dollars by list price, at most 50,000 rows. It holds counts only, **never prompts or answers**.
+Choose a start and an end date (at most 366 days) and select **Export CSV**. The file has one row per day, feature, module, provider, model and person, with the number of calls, input and output tokens and the cost in US dollars by list price, at most 50,000 rows. It holds counts only, **never prompts or answers**.
 
 Only people with **Manage AI** can export, and only their own workspace's usage. The same export is available through the API: see [exportAiUsage](/api-reference/endpoints/ai/exportAiUsage). The usage charts are under **AI settings** > **Usage**.
 

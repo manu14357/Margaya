@@ -15,9 +15,19 @@ import {
   screen,
 } from "@testing-library/react";
 import type { Editor } from "@tiptap/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type MockInstance,
+  vi,
+} from "vitest";
 import * as Y from "yjs";
+import { useStore } from "zustand";
 import { BoardController } from "./controller";
+import { MindMapNodeEditor } from "./mindmap-node-editor";
 import { barPosition, linkTarget, RichTextOverlay } from "./rich-text-overlay";
 
 vi.mock("react-i18next", () => ({
@@ -26,9 +36,20 @@ vi.mock("react-i18next", () => ({
 
 const controllers: BoardController[] = [];
 
+// Opening the editor may write to the board, which must not happen while
+// React renders. React says so once per component, in whichever test comes
+// first, so every test here checks.
+let errors: MockInstance<typeof console.error>;
+beforeEach(() => {
+  errors = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
 afterEach(() => {
   cleanup();
   for (const controller of controllers.splice(0)) controller.dispose();
+  const said = errors.mock.calls.map((call) => String(call[0]));
+  errors.mockRestore();
+  expect(said).toEqual([]);
 });
 
 function open(element: BoardElement, isNew = false) {
@@ -45,19 +66,34 @@ function open(element: BoardElement, isNew = false) {
     isPublic: false,
   });
   controllers.push(controller);
+  const onDone = vi.fn();
+  // As on the board: the press that opens the editor also selects the
+  // element, and the other parts read the same state.
+  function Board() {
+    const editing = useStore(controller.store, (state) => state.editingTextId);
+    return (
+      <>
+        {editing && (
+          <RichTextOverlay
+            controller={controller}
+            elementId={editing}
+            isNew={isNew}
+            onDone={onDone}
+          />
+        )}
+        <MindMapNodeEditor controller={controller} />
+      </>
+    );
+  }
+  render(<Board />);
   act(() => {
     if (isNew) controller.setPreview([element], { live: false });
-    controller.update((state) => ({ ...state, editingTextId: element.id }));
+    controller.update((state) => ({
+      ...state,
+      selectedIds: [element.id],
+      editingTextId: element.id,
+    }));
   });
-  const onDone = vi.fn();
-  render(
-    <RichTextOverlay
-      controller={controller}
-      elementId={element.id}
-      isNew={isNew}
-      onDone={onDone}
-    />,
-  );
   const dom = screen.getByTestId("whiteboard-rich-editor") as HTMLElement & {
     editor: Editor;
   };
@@ -125,6 +161,25 @@ describe("RichTextOverlay", () => {
     ]);
     expect(saved.text).toBe("Plan\nDraft");
     expect(saved.height).toBeGreaterThan(80);
+  });
+
+  it("moves plain text to formatted words when it is opened", () => {
+    const { controller, editor } = open(
+      createElement("text", { text: "Hello" }),
+    );
+    expect(editor.getText()).toBe("Hello");
+    expect((controller.scene.elements[0] as TextElement).rich).not.toBeNull();
+  });
+
+  it("keeps editing while an input method handles Escape", () => {
+    const { dom, onDone } = open(createElement("text", { text: "Hello" }));
+    act(() => {
+      fireEvent.keyDown(dom, { key: "Escape", isComposing: true });
+      fireEvent.keyDown(dom, { key: "Escape", keyCode: 229 });
+    });
+    expect(onDone).not.toHaveBeenCalled();
+    close(dom);
+    expect(onDone).toHaveBeenCalledOnce();
   });
 
   it("drops a new note left empty, and removes text emptied", () => {

@@ -364,6 +364,8 @@ export async function runDetail(runId: string, caller: Caller) {
         followUpTask: followUp && followUp !== "hidden" ? followUp : null,
         followUpHidden: followUp === "hidden",
         answeredBy: personRef(answer.answeredBy),
+        gaugeId: answer.gaugeId ?? null,
+        gaugeStatus: answer.gaugeStatus ?? null,
         updatedAt: answer.updatedAt,
       };
     }),

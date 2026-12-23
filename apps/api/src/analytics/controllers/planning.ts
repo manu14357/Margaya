@@ -58,7 +58,7 @@ export const EMPTY_TALLY: PlanningTally = {
   cancelledPoints: 0,
 };
 
-/** committed = total − cancelled, pending and progress (D11). */
+/** committed = total − cancelled, pending and progress. */
 export function planningNumbers(counts: GroupCounts) {
   return {
     counts,

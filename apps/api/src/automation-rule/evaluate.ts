@@ -29,6 +29,8 @@ export type TriggerEvent = { projectId: string; taskId: string } & (
       to: string | null;
     }
   | { type: "approval_resolved"; outcome: string }
+  | { type: "inspection_failed"; checklistId: string; criticalFailed: boolean }
+  | { type: "change_request_stage_changed"; stage: string }
   /** Timed triggers name the one rule the timer job fires. */
   | { type: "schedule" | "not_started_within"; ruleId: string }
 );
@@ -179,6 +181,17 @@ export function triggerMatches(
       return (
         trigger.type === "approval_resolved" &&
         inList(trigger.outcomes, event.outcome)
+      );
+    case "inspection_failed":
+      return (
+        trigger.type === "inspection_failed" &&
+        inList(trigger.checklistIds, event.checklistId) &&
+        (!trigger.criticalOnly || event.criticalFailed)
+      );
+    case "change_request_stage_changed":
+      return (
+        trigger.type === "change_request_stage_changed" &&
+        inList(trigger.stages, event.stage)
       );
     case "custom_field_changed": {
       if (trigger.type !== "custom_field_changed") return false;

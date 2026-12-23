@@ -1,12 +1,20 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
+  findOAuthAppClient,
+  isOAuthAppClientId,
+} from "../workspace-security/oauth-apps";
+import {
   ClientMetadataError,
   isClientMetadataUrl,
   resolveClientMetadata,
 } from "./client-metadata";
 import { resourceAudience } from "./metadata";
 import { consumeState, getState, putState } from "./oauth-store";
-import { createMcpGrant, type IssuedTokens, type McpResource } from "./tokens";
+import {
+  createMcpGrant,
+  type GrantResource,
+  type IssuedTokens,
+} from "./tokens";
 
 type RegisteredClient = {
   clientId: string;
@@ -15,6 +23,8 @@ type RegisteredClient = {
   issuedAt: number;
   /** Set for a Client ID Metadata Document client: who published it. */
   metadataHost?: string;
+  /** Set for a workspace's OAuth app (workspace-security/oauth-apps.ts). */
+  app?: { workspaceId: string; workspaceName: string; allowWrite: boolean };
 };
 
 type AuthCode = {
@@ -25,7 +35,7 @@ type AuthCode = {
   /** The resource indicator as the client sent it; the token request must repeat it. */
   resource?: string;
   /** The endpoint the tokens are for. */
-  audience?: McpResource;
+  audience?: GrantResource;
   /** Whether the person allowed changes; read-only otherwise. */
   write?: boolean;
   clientName?: string;
@@ -66,6 +76,23 @@ export async function getClient(
       }
       throw error;
     }
+  }
+  // A workspace's OAuth app: registered by its admins, live while turned on.
+  if (isOAuthAppClientId(clientId)) {
+    const app = await findOAuthAppClient(clientId);
+    return app
+      ? {
+          clientId: app.clientId,
+          redirectUris: app.redirectUris,
+          clientName: app.clientName,
+          issuedAt: 0,
+          app: {
+            workspaceId: app.workspaceId,
+            workspaceName: app.workspaceName,
+            allowWrite: app.allowWrite,
+          },
+        }
+      : null;
   }
   // Registered ids are UUIDs; a long id was never registered.
   if (clientId.length > 128) return null;

@@ -64,6 +64,9 @@ type PublicForm = {
   fields: { description: string; email: string; name: string };
   customFields: unknown[];
   confirmationMessage: string | null;
+  preset: string | null;
+  photos: { mode: string; maxFiles: number; maxFileBytes: number };
+  reporterUpdates: boolean;
 };
 type IntakePage = {
   items: { id: string; source: string; task?: { title?: string } }[];
@@ -368,6 +371,9 @@ test(
       fields: { description: "required", email: "required", name: "off" },
       customFields: [],
       confirmationMessage: "Thanks, we got it.",
+      preset: null,
+      photos: { mode: "off", maxFiles: 5, maxFileBytes: 10 * 1024 * 1024 },
+      reporterUpdates: true,
     });
     expect(JSON.stringify(publicForm)).not.toContain(project.id);
     expect(JSON.stringify(publicForm)).not.toContain(world.workspace.id);
@@ -395,8 +401,12 @@ test(
           },
         }),
       ),
-    ).toEqual({ confirmationMessage: "Thanks, we got it." });
-    // The spam trap answers the same and files nothing.
+    ).toEqual({
+      confirmationMessage: "Thanks, we got it.",
+      filesSaved: 0,
+      statusPath: expect.stringMatching(/^\/request-status\/\S+$/),
+    });
+    // The spam trap thanks it the same way and files nothing.
     const trapTitle = uniqueName("Trapped request");
     expect(
       await expectJson(
@@ -409,7 +419,11 @@ test(
           },
         }),
       ),
-    ).toEqual({ confirmationMessage: "Thanks, we got it." });
+    ).toEqual({
+      confirmationMessage: "Thanks, we got it.",
+      filesSaved: 0,
+      statusPath: null,
+    });
 
     const queue = await expectJson<IntakePage>(
       await owner.get(`/api/intake/project/${project.id}`),

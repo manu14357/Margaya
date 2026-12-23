@@ -57,6 +57,9 @@ const MentionList = forwardRef<MentionListRef, MentionListProps>(
             type="button"
             key={item.id}
             className={`margaya-mention-item${index === selected ? " is-active" : ""}`}
+            // Keeps the focus in the text: without it, keys typed right
+            // after a click would reach the page's shortcuts instead.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => select(index)}
             onMouseEnter={() => setSelected(index)}
           >

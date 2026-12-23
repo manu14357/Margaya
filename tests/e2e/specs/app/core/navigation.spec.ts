@@ -221,6 +221,12 @@ test.describe("command palette", () => {
     await palette.getByRole("option", { name: /^Dark theme/ }).click();
     await expect(html).toHaveClass(/\bdark\b/);
 
+    // Back to light: the choice is saved to the account other specs share.
+    await page.keyboard.press("Control+k");
+    palette = paletteDialog(page).first();
+    await palette.getByRole("option", { name: /^Light theme/ }).click();
+    await expect(html).toHaveClass(/\blight\b/);
+
     await page.keyboard.press("Control+k");
     await paletteDialog(page)
       .first()

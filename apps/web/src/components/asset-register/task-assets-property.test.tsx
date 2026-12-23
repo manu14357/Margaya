@@ -1,12 +1,24 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TaskAssetOptions } from "./task-assets-property";
+import TaskAssetsProperty, { TaskAssetOptions } from "./task-assets-property";
 
 const state = vi.hoisted(() => ({
   items: [] as Record<string, unknown>[],
   isLoading: false,
   isError: false,
+  canEdit: true,
+}));
+
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canReadAssets: () => true,
+    canUpdateAssets: () => state.canEdit,
+    canUpdateTasks: () => state.canEdit,
+  }),
+}));
+vi.mock("@/hooks/mutations/asset-register/use-asset-mutations", () => ({
+  useSetTaskAssets: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -56,6 +68,39 @@ afterEach(() => {
   state.items = [];
   state.isLoading = false;
   state.isError = false;
+  state.canEdit = true;
+});
+
+describe("TaskAssetsProperty", () => {
+  const task = { id: "t1", projectId: "p1" } as Parameters<
+    typeof TaskAssetsProperty
+  >[0]["task"];
+
+  it("offers to add an asset to someone who may", () => {
+    render(
+      <TaskAssetsProperty
+        task={task}
+        layout="stack"
+        workspaceId="w1"
+        projectId="p1"
+      />,
+    );
+    expect(screen.getByText("assets:picker.add")).toBeInTheDocument();
+  });
+
+  it("shows None, not an offer, to a reader who can't link assets", () => {
+    state.canEdit = false;
+    render(
+      <TaskAssetsProperty
+        task={task}
+        layout="stack"
+        workspaceId="w1"
+        projectId="p1"
+      />,
+    );
+    expect(screen.getByText("assets:picker.noneLinked")).toBeInTheDocument();
+    expect(screen.queryByText("assets:picker.add")).toBeNull();
+  });
 });
 
 describe("TaskAssetOptions", () => {

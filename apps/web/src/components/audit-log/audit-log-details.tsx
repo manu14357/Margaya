@@ -1,5 +1,7 @@
+import { isAppKey } from "@margaya/apps";
 import { useTranslation } from "react-i18next";
 import { summarizeUserAgent } from "@/lib/user-agent";
+import { APP_NAME_KEYS } from "@/lib/workspace-apps";
 import type { AuditLogEntry } from "@/types/audit-log";
 
 type FieldChange = { before: unknown; after: unknown };
@@ -94,16 +96,26 @@ export function AuditLogDetails({ entry }: { entry: AuditLogEntry }) {
         </table>
       )}
       <dl className="grid max-w-2xl grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-1">
-        {other.map(([key, value]) => (
-          <div key={key} className="contents">
-            <dt>
-              <code className="font-mono text-muted-foreground text-xs">
-                {key}
-              </code>
-            </dt>
-            <dd className="break-all">{formatAuditValue(value)}</dd>
-          </div>
-        ))}
+        {other.map(([key, value]) =>
+          // A module switch: the module by name, not its key.
+          key === "appKey" && isAppKey(value) ? (
+            <div key={key} className="contents">
+              <dt className="text-muted-foreground text-xs">
+                {t("settings:workspaceAuditLog.targets.module")}
+              </dt>
+              <dd>{t(APP_NAME_KEYS[value])}</dd>
+            </div>
+          ) : (
+            <div key={key} className="contents">
+              <dt>
+                <code className="font-mono text-muted-foreground text-xs">
+                  {key}
+                </code>
+              </dt>
+              <dd className="break-all">{formatAuditValue(value)}</dd>
+            </div>
+          ),
+        )}
         <dt className="text-muted-foreground text-xs">
           {t("settings:workspaceAuditLog.details.ipAddress")}
         </dt>

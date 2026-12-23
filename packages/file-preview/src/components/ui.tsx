@@ -216,12 +216,12 @@ export function Notice({ children }: { children: ReactNode }) {
   );
 }
 
-export function LoadingState() {
+export function LoadingState({ label }: { label?: string } = {}) {
   const { labels } = usePreview();
   return (
     <div className="mfp-state" role="status" aria-live="polite">
       <LoaderCircle className="mfp-spin" aria-hidden="true" />
-      <span className="mfp-state-text">{labels.loading}</span>
+      <span className="mfp-state-text">{label ?? labels.loading}</span>
     </div>
   );
 }

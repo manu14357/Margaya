@@ -124,6 +124,42 @@ export function ownerOf(
         return keptOwner(index, data.projectId) ?? taskOwner(data.taskId);
       }
       return null;
+    // The shop floor: an operation goes with the project of its order, one's
+    // own work with the workspace.
+    case "production": {
+      if (typeof first !== "string" || !isRecord(data)) return null;
+      // A run in hand, and where the instruction of an operation stands.
+      if (second === "instruction-run" || second === "assigned-instruction") {
+        const run = second === "instruction-run" ? data : data.open;
+        const task = isRecord(run) ? run.task : null;
+        return isRecord(task) ? keptOwner(index, task.projectId) : null;
+      }
+      if (second !== "floor") return null;
+      if (queryKey[3] === "operation") {
+        const project = data.project;
+        return isRecord(project) ? keptOwner(index, project.id) : null;
+      }
+      return queryKey[3] === "mine" && workspaceKept(index, first)
+        ? { projectId: null, workspaceId: first }
+        : null;
+    }
+    // A technician's jobs: one job with its project, the list of one's own
+    // jobs and the parts to pick from with the workspace.
+    case "service": {
+      if (typeof first !== "string" || !isRecord(data)) return null;
+      if (second === "jobs" && queryKey[3] === "one") {
+        const project = data.project;
+        return isRecord(project) ? keptOwner(index, project.id) : null;
+      }
+      const mine =
+        second === "jobs" &&
+        queryKey[3] === "list" &&
+        isRecord(queryKey[4]) &&
+        queryKey[4].personId === "me";
+      return (mine || second === "floor-parts") && workspaceKept(index, first)
+        ? { projectId: null, workspaceId: first }
+        : null;
+    }
     default:
       return null;
   }

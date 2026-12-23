@@ -95,6 +95,39 @@ async function listPublicTableNames(): Promise<string[]> {
   return result.rows.map((row) => row.table_name);
 }
 
+// Same outcome as TRUNCATE ... RESTART IDENTITY CASCADE on every table, with
+// the same exclusive locks, so a background write of the previous test ends
+// first. TRUNCATE gives every table and index new files, which took seconds
+// with hundreds of tables; only the few that hold rows need work.
+function resetStatement(tableNames: string[]) {
+  const tables = tableNames.map(quoteIdentifier);
+  const list = tables.map((table) => `'${table.replaceAll("'", "''")}'`);
+
+  return sql.raw(`DO $reset$
+    DECLARE
+      name text;
+      filled boolean;
+      seq record;
+    BEGIN
+      LOCK TABLE ${tables.join(", ")} IN ACCESS EXCLUSIVE MODE;
+      SET LOCAL session_replication_role = replica;
+      FOREACH name IN ARRAY ARRAY[${list.join(", ")}] LOOP
+        EXECUTE 'SELECT EXISTS (SELECT 1 FROM ' || name || ')' INTO filled;
+        IF filled THEN
+          EXECUTE 'DELETE FROM ' || name;
+        END IF;
+      END LOOP;
+      FOR seq IN
+        SELECT format('%I.%I', schemaname, sequencename)::regclass AS id, start_value
+        FROM pg_sequences
+        WHERE schemaname = 'public' AND last_value IS NOT NULL
+      LOOP
+        PERFORM setval(seq.id, seq.start_value, false);
+      END LOOP;
+    END
+  $reset$`);
+}
+
 export async function resetTestDatabase() {
   await ensureTestDatabaseMigrated();
 
@@ -106,16 +139,12 @@ export async function resetTestDatabase() {
     );
   }
 
-  const formattedTableNames = tableNames.map(quoteIdentifier).join(", ");
+  const statement = resetStatement(tableNames);
 
   // A background write left over from the previous test can deadlock with this.
   for (let attempt = 1; ; attempt++) {
     try {
-      await db.execute(
-        sql.raw(
-          `TRUNCATE TABLE ${formattedTableNames} RESTART IDENTITY CASCADE`,
-        ),
-      );
+      await db.execute(statement);
       return;
     } catch (error) {
       const cause = (error as { cause?: { code?: string } }).cause;

@@ -25,19 +25,25 @@ function pngSize(file: string) {
  * A product screenshot in the visitor's theme. Both images are in the HTML
  * and CSS shows the one that matches, so a theme switch never waits on a
  * request. Renders nothing until the screenshots exist.
+ *
+ * Pass `eager` when the shot is above the fold: it is then the page's
+ * largest paint, and a lazy image would hold that paint back.
  */
 export function ProductShot({
   shot,
   className,
+  eager = false,
 }: {
   shot: GuideShot;
   className?: string;
+  eager?: boolean;
 }) {
   const light = pngSize(path.join(PRODUCT_DIR, `${shot.view}-light.png`));
   const dark = pngSize(path.join(PRODUCT_DIR, `${shot.view}-dark.png`));
   if (!light || !dark) return null;
 
   const image = "block h-auto w-full";
+  const loading = eager ? "eager" : undefined;
 
   return (
     <ScreenFrame caption={shot.caption} className={className}>
@@ -45,6 +51,7 @@ export function ProductShot({
         alt={shot.alt}
         className={cn(image, "dark:hidden")}
         height={light.height}
+        loading={loading}
         src={sitePath(`/images/product/${shot.view}-light.png`)}
         width={light.width}
       />
@@ -52,6 +59,7 @@ export function ProductShot({
         alt={shot.alt}
         className={cn(image, "hidden dark:block")}
         height={dark.height}
+        loading={loading}
         src={sitePath(`/images/product/${shot.view}-dark.png`)}
         width={dark.width}
       />

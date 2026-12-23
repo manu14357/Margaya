@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   mcpOauthGrantTable,
@@ -12,6 +13,7 @@ import {
   sessionTable,
   userTable,
 } from "../database/schema";
+import { isFloorOperator } from "../floor-operator/identity";
 import {
   MCP_ACCESS_TOKEN_PREFIX,
   MCP_CALL_TOKEN_PREFIX,
@@ -26,6 +28,9 @@ import { scopeAllowsWrite, scopeString } from "./scopes";
 // once. Only SHA-256 hashes are stored. None of this is a sign-in session.
 
 export type McpResource = "mcp" | "a2a";
+/** What a grant's tokens work at: an MCP or A2A endpoint, or "app" (a
+ * workspace's OAuth app, workspace-security/oauth-apps.ts) at the REST API. */
+export type GrantResource = McpResource | "app";
 
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 // A connection nobody refreshes for this long ends.
@@ -106,9 +111,13 @@ export async function createMcpGrant(input: {
   clientId: string;
   clientName?: string | null;
   clientHost?: string | null;
-  resource: McpResource;
+  resource: GrantResource;
   write: boolean;
 }): Promise<IssuedTokens> {
+  // Floor operators work only on shared devices, never through a connection.
+  if (await isFloorOperator(input.userId)) {
+    throw new HTTPException(403, { message: "Forbidden" });
+  }
   const now = new Date();
   const scope = scopeString(input.write);
   return db.transaction(async (tx) => {
@@ -149,7 +158,7 @@ export async function refreshMcpGrant(input: {
   clientId: string;
   scope?: string;
   /** When the request names a resource, it must be the grant's. */
-  resource?: McpResource;
+  resource?: GrantResource;
 }): Promise<RefreshResult> {
   if (!input.refreshToken.startsWith(MCP_REFRESH_TOKEN_PREFIX)) {
     return { ok: false, error: "invalid_grant" };
@@ -254,7 +263,7 @@ export async function refreshMcpGrant(input: {
 export type McpAccess = {
   userId: string;
   grantId: string;
-  resource: McpResource;
+  resource: GrantResource;
   write: boolean;
 };
 
@@ -264,7 +273,7 @@ export type McpAccess = {
  */
 export async function verifyMcpAccessToken(
   token: string,
-  resource: McpResource,
+  resource: GrantResource,
 ): Promise<McpAccess | null> {
   if (!token.startsWith(MCP_ACCESS_TOKEN_PREFIX)) return null;
   const now = new Date();

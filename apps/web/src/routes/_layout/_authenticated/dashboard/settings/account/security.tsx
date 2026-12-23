@@ -7,6 +7,7 @@ import {
   EmailVerificationPrompt,
   useNeedsEmailVerification,
 } from "@/components/account/email-verification-prompt";
+import { PasskeysSection } from "@/components/account/passkeys-section";
 import { TwoFactorSection } from "@/components/account/two-factor-section";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import {
@@ -30,6 +31,9 @@ function SecurityPage() {
   const { user } = useAuth();
   const needsVerification = useNeedsEmailVerification();
   const { data, isLoading, isError } = useAccountSecurity();
+  const isGuest = Boolean(
+    (user as { isAnonymous?: boolean | null } | null)?.isAnonymous,
+  );
 
   return (
     <SettingsPage
@@ -66,6 +70,9 @@ function SecurityPage() {
       {data?.hasPassword ? (
         <TwoFactorSection enabled={data.twoFactorEnabled} />
       ) : null}
+
+      {/* Sign in without a password; guests have no account to add one to. */}
+      {user && !isGuest ? <PasskeysSection /> : null}
 
       <SharedDevicePinSection />
 

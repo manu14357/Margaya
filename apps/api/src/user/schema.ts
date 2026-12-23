@@ -18,6 +18,14 @@ export const sessionParam = z.object({
   }),
 });
 
+export const confirmPasswordBody = z
+  .object({
+    password: z.string().min(1).max(256).openapi({
+      description: "Your current password.",
+    }),
+  })
+  .strict();
+
 export const connectionParam = z.object({
   id: z.string().min(1).max(255).openapi({
     description: "The connection id from GET /user/security.",
@@ -52,6 +60,21 @@ export const SIDEBAR_RAIL_ITEMS = [
   "pages",
   "whiteboards",
   "analytics",
+  // Workspace modules: listed while off too, so their place is kept.
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
+  "inventory",
+  "purchasing",
+  "lots",
+  "production",
+  "scheduling",
+  "planning",
+  "sales",
+  "service",
+  "people",
+  "training",
 ] as const;
 
 /** Sections of the Projects panel a user may reorder or hide. */
@@ -169,8 +192,12 @@ export const userPreferencesShape = {
   ganttZoom: z.enum(["week", "month", "quarter"]),
   sidebarLayout: z
     .object({
-      railOrder: z.array(z.enum(SIDEBAR_RAIL_ITEMS)).max(20),
-      railHidden: z.array(z.enum(SIDEBAR_RAIL_ITEMS)).max(20),
+      railOrder: z
+        .array(z.enum(SIDEBAR_RAIL_ITEMS))
+        .max(SIDEBAR_RAIL_ITEMS.length),
+      railHidden: z
+        .array(z.enum(SIDEBAR_RAIL_ITEMS))
+        .max(SIDEBAR_RAIL_ITEMS.length),
       panelOrder: z.array(z.enum(SIDEBAR_PANEL_SECTIONS)).max(20),
       panelHidden: z.array(z.enum(SIDEBAR_PANEL_SECTIONS)).max(20),
     })
@@ -180,6 +207,24 @@ export const userPreferencesShape = {
       description:
         "The user's own sidebar: the order of the rail destinations (Settings stays at the foot) and of the Projects panel sections, and which of them are hidden. Items missing from an order follow in the default order. Null restores the default.",
     }),
+  dismissedModuleIntros: z
+    .array(z.string().regex(/^[a-z][a-z_-]{0,39}$/))
+    .max(40)
+    .openapi({
+      description:
+        "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again.",
+    }),
+  seenTips: z
+    .array(z.string().regex(/^[a-z][a-zA-Z0-9_.-]{0,79}$/))
+    .max(400)
+    .openapi({
+      description:
+        "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again.",
+    }),
+  tipsOff: z.boolean().openapi({
+    description:
+      "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one.",
+  }),
 };
 
 export type UserPreferenceKey = keyof typeof userPreferencesShape;

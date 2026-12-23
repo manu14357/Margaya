@@ -1,0 +1,93 @@
+---
+title: Training
+description: Build courses from your own pages with a short quiz, assign them to people, departments or holders of a skill, and give a skill when somebody passes
+---
+
+The **Training** app keeps courses, who has to take them and who finished them. A course is one or more of your [pages](/core/functional/pages), with a quiz if you want one. Finishing a course can give a skill in [People](/core/manufacturing/people#skills), so the skill check on the shop floor knows about it.
+
+Training is one of the workspace [modules](/core/manufacturing/apps). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **Training** from the main navigation. It has two tabs: **My training** and **Courses**. Training needs no other module, but departments and skills come from People, so you can use them here only while People is on.
+
+## Take a course
+
+**My training** shows the courses you have to do, the earliest due date first, and the ones you finished.
+
+1. Open a course and read its pages.
+2. Answer every question and select **Hand in**. A course without a quiz has **Mark as read** instead.
+3. You see at once how many answers were right and whether you passed. If you didn't, try again: the page shows how many tries are left.
+
+You can read a course again after you finish it.
+
+## Build a course
+
+You need **Create courses** and **Edit courses**.
+
+1. On **Courses**, select **New course** and give it a title. Then set:
+
+    | Field | What it does |
+    | --- | --- |
+    | **Pass mark (%)** | The share of questions somebody needs right. 80 unless you change it |
+    | **Tries allowed** | How often somebody can hand in the quiz. Empty: no limit |
+    | **Minutes it takes** | A guide for the reader |
+    | **Skill it gives** | The skill people get when they finish |
+    | **Skill is valid for (days)** | Empty: as the skill itself says |
+
+2. Under **Pages to read**, select **Add page** and pick a project and one of its pages. Only shared pages can be part of a course, not private ones.
+3. Under **Quiz**, select **Add quiz**. A question has **One right answer**, **Several right answers** or **True or false**. With several right answers, people must pick exactly those. Select **Save quiz**.
+4. Select **Publish**. A course needs at least one page or one question.
+
+A course shows its pages as they are now. When you change a page, the course changes with it. A page that is the text of a [controlled document](/core/manufacturing/quality) is different: the course shows the approved copy of the revision in force, marked **Approved copy**, with the document's number and revision, and not the page as somebody is editing it.
+
+When a new revision of such a document comes into force, everyone who completed the course is assigned it again, due in 30 days, with a note that names the revision. To stop that for a course, edit it and turn off **Ask people again when a controlled document changes**. It is on for new courses.
+
+<Note>
+A course never opens a page its readers can't see otherwise. A page in a [restricted project](/core/functional/restricted-projects) shows only to people who can open that project, and a guest reads only pages of projects they were added to. The course marks such a page with **In a restricted project**. When a page is deleted or made private after you added it, everybody sees **Page not available** in its place. Share the page again or remove it from the course.
+</Note>
+
+### Draft with AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Training, a course has two more buttons. Both write from a text you pick: the course's own pages, another page, or a [controlled document](/core/manufacturing/quality) in force. You only see documents and pages you may open.
+
+- **Draft a page**, next to **Add page**: say what the page should be about, read and change the text, choose the project it is saved in, then select **Add to the course**. Everyone who can open that project can read the page. It also needs **Create pages**.
+- **Draft questions**, next to **Edit quiz**: each question shows its right answer and the sentence it comes from. **Check** marks one you should look at twice. Select **Approve** or **Skip** for every question. The approved ones open in the quiz editor, where you can still change them, and count only after **Save quiz**.
+
+**Archive** takes a course off everybody's list and keeps its results; **Publish again** brings it back. **Back to draft** and **Delete** work only while the course isn't assigned.
+
+## Assign a course
+
+You need **Assign training**.
+
+1. Open a published course and select **Assign**.
+2. Pick a **Person**, a **Department** or the **Holders of a skill**. You can add several.
+3. Set a **Due date** and a **Note** if you like, and select **Assign**.
+
+A department or a skill means the people in it now: somebody who joins later gets the course too, and somebody who leaves no longer has to take it.
+
+Each person gets a notification when the course is assigned, three days before the due date, and once more when it is late. Reminders stop when they finish.
+
+## See the results
+
+The **Assignments** tab of a course shows how many people are done and how many are late. Select **Results** to see each person, their score and their tries.
+
+- **Mark as done** records training that was done in person. It counts like a pass and gives the skill too.
+- **Mark as not done** puts the course back on the person's list. A skill the course gave is taken back; a skill they already had stays.
+- **Change due date** and **Take back** change or end the assignment. Who finished it stays on record.
+
+Courses somebody finished also show on their page in People, on the **Skills** tab under **Training**.
+
+<Note>
+Scores show only to the person themselves and to people with **Assign training**. They are never in notifications, the audit log, webhooks or live updates.
+</Note>
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| Take your own courses and see the list of courses | **View training** (`training:read`) | Yes | Yes | Yes | Yes |
+| Make a course | **Create courses** (`training:create`) | No | No | Yes | Yes |
+| Change, publish and archive courses and their quiz | **Edit courses** (`training:update`) | No | No | Yes | Yes |
+| Delete a course that isn't assigned | **Delete courses** (`training:delete`) | No | No | Yes | Yes |
+| Assign courses, see results, record or undo a finished course | **Assign training** (`training:assign`) | No | No | Yes | Yes |
+
+People with **View training** see a quiz's questions, but only people with **Edit courses** see the right answers.
+
+The [audit log](/core/functional/audit-log) records when a course is added, published, archived, deleted, assigned or taken back, and when a finished course is undone.

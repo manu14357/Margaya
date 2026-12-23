@@ -28,6 +28,9 @@ function useActiveWorkspace() {
     data: workspace,
     error,
     isLoading,
+    // The address names a workspace and the list that holds it is on its way.
+    // Unlike isLoading, always ends once the list has answered.
+    isResolvingRoute: !!workspaceId && isOrganizationsPending && !workspace,
     isError: !!error,
   };
 }

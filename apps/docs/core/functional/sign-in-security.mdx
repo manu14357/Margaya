@@ -1,0 +1,44 @@
+---
+title: Sign-in Security
+description: Lock idle screens after a set time, and let people from your company's email domains join the workspace on their own
+---
+
+Admins find these under **Settings → Workspace → Sign-in security**, in the **Security and access** group (it needs the right to manage workspace settings).
+
+## Idle lock
+
+The idle lock covers the screen after a while without use, so nobody can read or change work on a desk someone left. It is off until an admin picks a time.
+
+1. Open **Settings → Workspace → Sign-in security**.
+2. Under **Idle lock**, choose **Lock after**: from **5 minutes** to **8 hours**, or **Never**.
+
+When the time passes without a key press, click or scroll in any tab of this workspace in the same browser, every tab shows **Screen locked**. Enter your password and select **Unlock**, or select **Use a passkey**. **Sign out** is always there too.
+
+- The lock counts input across all tabs of the browser, and stays locked if you reload or open another address. It covers every page you're signed in to, in any workspace, until you unlock or sign out.
+- People who sign in with a provider or a code by email have no password. They unlock with a passkey, or select **Sign in again** and come back to the same page.
+- Work inside an [extension](/core/functional/extensions) isn't counted, because Margaya can't see into its frame.
+- If the server can't be reached, the screen stays locked until it answers.
+- It hides the screen; it doesn't end your session. Your server's session lifetime still applies.
+- Shared devices keep their own lock screen and PINs.
+
+## Email domains
+
+An email domain lets new colleagues join without waiting for an invitation. You first prove the workspace owns the domain with a DNS record.
+
+1. Under **Email domains**, select **Add domain** and enter the part after the @, such as `example.com`.
+2. Add the TXT record shown to your domain at your DNS provider:
+   - **Name**: `_margaya-challenge.example.com`
+   - **Value**: `margaya-domain-verification=…`
+3. Select **Check now**. DNS changes can take a while; the row says what it found (no record, a different value, or a failed lookup).
+4. Once the domain shows **Verified**, turn on **Join automatically** and pick **Join as**: **Member** or **Viewer**.
+
+From then on, someone whose **verified** email address is on that domain becomes part of the workspace the next time they sign in.
+
+- It happens once per person: if you remove someone later, signing in again doesn't add them back.
+- Guests, AI agents and floor operators never join this way, and nobody joins a workspace that is being deleted.
+- A domain belongs to one workspace at a time. If another workspace already verified it, **Check now** says so.
+- When your server's single sign-on covers the domain, the row shows **Single sign-on**: those people sign in through it and then join the same way.
+- Margaya looks the DNS record up again once a day while **Join automatically** is on, so keep the record in place. When it is missing for three days in a row, joining turns off and the workspace's admins get a notification. Add the record again, select **Check now** and turn joining back on.
+- **Remove** stops automatic joining. Everyone who already joined stays.
+
+Every change is recorded in the [audit log](/core/functional/audit-log).

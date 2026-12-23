@@ -1,0 +1,54 @@
+---
+title: All Settings
+description: Find any setting of your workspace, its apps and your account in one place, by group, by search or from the command palette
+---
+
+**All settings** puts every setting of your workspace, its apps and your account on one page. **Settings** in the rail opens it, and **All settings** at the top of the settings navigation brings you back to it. You see only the pages your role and the server allow.
+
+## Groups
+
+| Group | What it holds |
+| --- | --- |
+| **Workspace** | **General** (name, workspace type, time zone, company details, documents), **Get started**, **Members**, **Groups**, **Numbering** (while an app is on), **Billing**, **Exports**, **Backups** and **Recently deleted** |
+| **Work** | **Project settings**, **Labels**, **Approvals**, **Automation**, **AI skills** and **AI memory**, and the settings of Costing when it is on |
+| **Manufacturing** | **Sites**, **Units**, **Printing** and the settings page of each plant app that is on. The group shows only while at least one plant app is on |
+| **Security and access** | **Roles**, **Sign-in security**, **Shared devices** and **Electronic signatures** (while a plant app is on), **AI governance** and the **Audit log** |
+| **Integrations** | **Webhooks**, **OAuth apps**, **Slack app**, **Extensions**, **AI settings** and **Agents** |
+| **Account** | Your **Profile**, **Preferences**, **Notifications**, **Security**, **API keys** and **Slack** |
+
+Instance admins also find the **Instance** settings (sign-in, email, users and health) through search.
+
+## Search settings
+
+Type in **Search settings** to find a page by its name, its group or the words it is about. For example, *paper*, *currency*, *backflush* or *time zone* each find the page that has the setting. **No settings match** means no page fits; try another word.
+
+You don't have to open Settings first: type the same words in the command palette (`Ctrl` `K`, or `Cmd` `K` on a Mac), and matching pages show under **Settings**.
+
+## Settings of each app
+
+Every [app](/core/manufacturing/apps) has its own settings page under Settings, titled with the app's name, such as **Inventory settings**. It shows the same settings as the app's own **Settings** tab, and **Open Inventory** (with the app's name) takes you to the app. **Customize sidebar** also links to each app's settings page.
+
+- People who may see an app but not change its settings see the page read-only, with **Only admins can change this.**
+- When the app is off, the page says so (**Inventory is off**) and admins get **Customize sidebar** to turn it on.
+- When your role doesn't include the app, the page says **You can't see these settings**.
+
+## Company details and documents
+
+Your company's name, address, tax ID and currency are kept in one place: **Settings** > **Workspace** > **General**, under **Company details**. Every document prints them: quotes, orders, invoices, purchase orders, packing slips and reports. The Sales and Purchasing settings link here with **Open company details** instead of keeping their own copy. A document already sent keeps the details it was printed with.
+
+Below them, **Documents** has the **Paper size** every PDF prints on:
+
+- **Automatic** follows the workspace [time zone](/core/functional/personalize-your-workspace#workspace-time-zone): Letter in the countries that use it, such as the United States, Canada, Mexico and the Philippines, and A4 everywhere else. The choice shows which one it picked, for example **Automatic (A4)**. With no time zone set (UTC), each reader's language decides: **Automatic (by language)**.
+- **A4** or **Letter** prints every PDF on that paper.
+
+Changing company details and paper size needs **workspace:manage_settings** (owners and admins). See [Record PDFs](/core/manufacturing/record-pdfs).
+
+## Changes show for everyone
+
+When someone changes a setting, a role, the workspace type or an app, everyone in the workspace sees it within a moment, in the web app and the desktop app, without reloading. The same goes for records on every page: a change made by one person shows on the screens of the others who may see it.
+
+## Related
+
+- [Choosing a workspace type](/core/functional/choose-a-workspace-type)
+- [Who can do what](/core/functional/who-can-do-what): roles and their permissions
+- [Personalize your workspace](/core/functional/personalize-your-workspace): your own preferences

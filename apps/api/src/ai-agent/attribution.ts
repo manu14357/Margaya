@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { auditContext } from "../audit-log/context";
 import db from "../database";
 import { agentTable, aiRunTable, userTable } from "../database/schema";
-import { ON_BEHALF_MARKER, RUN_MARKER } from "./credential";
+import { ON_BEHALF_MARKER, RECORDS_MARKER, RUN_MARKER } from "./credential";
 
 // "Agent X on behalf of Y": a request made with a run key carries who the
 // agent acts for. Activity (eventData.via), comments and the audit log read
@@ -16,6 +16,8 @@ export type AgentVia = {
   onBehalfOf: string;
   onBehalfOfName: string | null;
   runId: string;
+  /** The run may use the record routes that name no project. */
+  records?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ export async function resolveAgentVia(key: {
     onBehalfOf,
     onBehalfOfName: person?.name ?? null,
     runId,
+    records: key.metadata?.[RECORDS_MARKER] === true,
   };
 }
 

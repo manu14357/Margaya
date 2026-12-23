@@ -320,10 +320,25 @@ export function ExternalImportDialog({
                   )}
                   <p className="text-muted-foreground">
                     {t("settings:tasksImportExport.external.contents", {
-                      comments: preview.totals.comments,
-                      checklists: preview.totals.checklists,
-                      subtasks: preview.totals.subtasks,
-                      links: preview.totals.links,
+                      comments: t(
+                        "settings:tasksImportExport.counts.comments",
+                        {
+                          count: preview.totals.comments,
+                        },
+                      ),
+                      checklists: t(
+                        "settings:tasksImportExport.counts.checklists",
+                        { count: preview.totals.checklists },
+                      ),
+                      subtasks: t(
+                        "settings:tasksImportExport.counts.subtasks",
+                        {
+                          count: preview.totals.subtasks,
+                        },
+                      ),
+                      links: t("settings:tasksImportExport.counts.links", {
+                        count: preview.totals.links,
+                      }),
                     })}
                   </p>
                 </div>

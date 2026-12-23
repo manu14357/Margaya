@@ -56,7 +56,8 @@ export type AiScope = {
 
 /**
  * What an item is. Beyond workspace entities: `web` (a web search result),
- * `file` (a file the person attached) and `note` (a memory note).
+ * `file` (a file the person attached), `note` (a memory note) and `record`
+ * (an app's record such as a work order; ai/records.ts).
  */
 export type AiContextKind =
   | "task"
@@ -66,7 +67,8 @@ export type AiContextKind =
   | "project"
   | "web"
   | "file"
-  | "note";
+  | "note"
+  | "record";
 
 /** One piece of context, with what the answer may cite. */
 export type AiContextItem = {

@@ -7,6 +7,7 @@ import EmailChangedEmail from "./email-changed";
 import MagicLinkEmail from "./magic-link";
 import type { EmailMessages } from "./messages.generated";
 import OtpEmail from "./otp";
+import PasskeyAddedEmail from "./passkey-added";
 import PasswordResetEmail from "./password-reset";
 import { type EmailLocale, emailLocales } from "./resolve-locale";
 
@@ -20,7 +21,12 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#x27;");
 }
 
-type AccountGroup = "otp" | "magicLink" | "passwordReset" | "emailChanged";
+type AccountGroup =
+  | "otp"
+  | "magicLink"
+  | "passwordReset"
+  | "emailChanged"
+  | "passkeyAdded";
 
 /** A template, built for a locale, and the copy it must render. */
 function template<G extends AccountGroup>(
@@ -94,6 +100,11 @@ const templates = [
       copy.warning,
       copy.footer,
     ],
+  ),
+  template(
+    "passkeyAdded",
+    (locale) => createElement(PasskeyAddedEmail, { locale }),
+    (copy) => [copy.title, copy.body, copy.warning, copy.footer],
   ),
 ];
 

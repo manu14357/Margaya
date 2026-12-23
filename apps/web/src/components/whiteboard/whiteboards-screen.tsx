@@ -335,7 +335,10 @@ export default function WhiteboardsScreen({
       activeSection="whiteboards"
       headerActions={
         canCreate ? (
-          <Group aria-label={t("whiteboards:list.newWhiteboard")}>
+          <Group
+            aria-label={t("whiteboards:list.newWhiteboard")}
+            data-tip="page.primary"
+          >
             <Button
               size="xs"
               className="gap-1 pointer-coarse:min-w-11"

@@ -419,7 +419,7 @@ async function ensurePlanningDemo() {
   // server needs INTAKE_EMAIL_ADDRESS) with domain lists, and a public form.
   await press.call("PUT", `/intake-email/project/${mobile.id}`, {
     enabled: true,
-    allowedDomains: ["studionorth.example", "northwind-retail.example"],
+    allowedDomains: ["studionorth.example", "harbour-retail.example"],
     blockedDomains: ["newsletters.example"],
   });
   await press.call("PUT", `/intake-form/project/${mobile.id}`, INTAKE_FORM);
@@ -1316,7 +1316,7 @@ export default [
       await page
         .getByLabel(/email/i)
         .first()
-        .fill("sam@northwind-retail.example");
+        .fill("sam@harbour-retail.example");
       await markUnion(page, [
         page.getByRole("heading", {
           name: "Report a problem with the Mobile app",

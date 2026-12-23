@@ -1,0 +1,94 @@
+---
+title: Supplier Quotes
+description: Ask several suppliers for prices with one request, compare their answers line by line and turn the best ones into purchase orders
+---
+
+When you don't know the price yet, ask for it. A **request for quote** goes to one or more suppliers, each answers on a private page, and you compare the answers and order from the ones you choose.
+
+Quotes are part of the [Purchasing](/core/manufacturing/purchasing) app. Open **Purchasing** and its **Quotes** tab, which lists your **Requests** and your **Supplier quotes**. Requests are numbered `RFQ-00001`, quotes `SQ-00001`.
+
+## Ask for prices
+
+1. On the **Quotes** tab, under **Requests**, select **New request**.
+2. Give it a **Title**. Add the day suppliers should **Answer by**, when you need the goods, and a **Note to suppliers**. **Internal notes** are never shown to a supplier.
+3. Add the lines. Each can ask for up to 5 quantities, such as 100, 500 and 1,000, so you see where the price drops.
+4. Choose the suppliers, up to 30.
+5. Send the request. Once it is sent, its lines can't change.
+
+Each supplier gets a quote and a private link of its own. If the server can send [email](/core/installation/instance-admin#email), turn on **Email the link** and Margaya writes to each supplier's contact, with the request attached as a PDF. Otherwise copy the links and send them yourself: **they are shown only once**. If a supplier loses it, use **Send a new link**. Earlier links keep working.
+
+<Info>
+If your role can't see prices, Margaya sends the emails but doesn't show you the links, because the page behind a link shows prices.
+</Info>
+
+### The request as a PDF
+
+On a request with lines, the menu has **Download PDF**. It shows the request for quote with your company details, the lines and their quantities, and room for the supplier to write prices and lead times on paper. On a supplier's quote, the same menu item gives that supplier's own copy. The PDF never holds prices, internal notes or the other suppliers. It needs **View quotes** (`rfq:read`).
+
+## What the supplier sees
+
+The link opens without signing in. The supplier sees your company details, the title, your note, the dates, who to ask (**Buyer:** with the name of the person who made the request), and the lines with their quantities. For each line they enter a price, an optional setup charge and the days to deliver, or tick **We don't offer this**. They can add their own quote number, how long the prices are valid, shipping and a note, and then select **Send prices**, or **Decline**.
+
+They can send changed prices until you close the request or settle the quote. What they type stays on their device until they send it.
+
+A supplier never sees who else you asked, anyone else's prices, what you chose or your internal notes. A link that has expired or was turned off says **This link isn't available**.
+
+You get a notification when a supplier answers or declines.
+
+## Compare the answers
+
+The **Compare** tab puts the answers side by side: for every line and quantity, each supplier's total with setup, and the days to deliver. The best price is marked **Lowest**. **Waiting**, **Not offered** and **No price** say why a cell is empty.
+
+If a supplier quotes in another currency, type a rate. It is used only to compare; the order keeps the supplier's own currency and prices.
+
+<Screenshot src="purchasing/compare-quotes" alt="The Compare tab of a request for quote: three lines, three suppliers side by side and the lowest price marked on each line" caption="Compare the answers and choose a price per line" />
+
+With AI on in Purchasing, **Compare in words** under the comparison describes how the offers differ and what speaks for and against each supplier. The amounts and percentages are the ones Margaya worked out; people who don't see purchase prices get the comparison without them. It doesn't pick a winner: you do.
+
+## Order from the best
+
+1. On **Compare**, choose one price per line. The lines can go to different suppliers.
+2. Check the total under **Your choice**. A quote that has expired shows a warning.
+3. Leave **Save all quoted prices to the suppliers' items** ticked if the next order should fill them in. It is on when you may edit suppliers.
+4. Select **Create N orders**. Margaya makes one draft purchase order per supplier and closes the request.
+
+The orders are drafts. Check, [release and send](/core/manufacturing/purchasing#release-an-order) them as usual.
+
+If you cancel or delete an order, its quote is no longer **Ordered** and you can order from it again. A request closes when you order, so select **Reopen** on the request first.
+
+## Enter a quote yourself
+
+When prices come by phone or email, you don't need a request. Under **Supplier quotes**, select **New supplier quote**, choose the supplier and type the lines and prices. Select **Accept quote** to fix the prices, then **Create order**. **Save prices to supplier** copies them, and the lead times, to the supplier's price list. It first shows what changes, old and new; **Apply changes** saves it.
+
+| Quote status | Meaning |
+| --- | --- |
+| **Draft** | Not sent, or being typed in |
+| **Waiting for supplier** | The link is out, no answer yet |
+| **Answered** | The supplier sent prices |
+| **Declined** | The supplier doesn't want to quote |
+| **Accepted** | You accepted the prices. They can't change |
+| **Ordered** | There is a purchase order for it |
+| **Cancelled** | Called off |
+
+## Close, cancel or copy a request
+
+- **Close request** stops changes. Suppliers can still read their page. You can open the request again.
+- **Cancel request** cancels its quotes and ends every link.
+- **Copy to a new request** starts a draft with the same lines.
+
+Only drafts and cancelled requests can be deleted.
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| **View quotes** (`rfq:read`) | No | Yes | Yes |
+| **Create requests for quote** (`rfq:create`) and **Edit quotes** (`rfq:update`) | No | Yes | Yes |
+| **Send requests for quote** (`rfq:send`): send, reopen, and order the chosen prices | No | No | Yes |
+| **Delete quotes** (`rfq:delete`) | No | No | Yes |
+
+Creating orders from a quote also needs **Create purchase orders**, and saving prices needs **Edit suppliers**. Prices show to the [same people](/core/manufacturing/purchasing#who-can-see-prices) as on orders.
+
+## API
+
+Every action is in the API reference under [quotes](/api-reference/endpoints/purchasing-quotes/listRfqs), and the pages suppliers open under [supplier pages](/api-reference/endpoints/public-supplier/getPublicSupplierQuote).

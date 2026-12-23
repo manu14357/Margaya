@@ -10,7 +10,7 @@ A restore needs all three of these. The database alone gives you tasks with brok
 | What | Where it lives | Without it |
 | --- | --- | --- |
 | **Database** | The `postgres_data` volume, or your own PostgreSQL server | Everything is gone. |
-| **Uploaded files** | The `uploads_data` volume, or your S3 bucket | Attachments and images in tasks and pages are broken. |
+| **Uploaded files** | The `uploads_data` volume, or your S3 bucket | Attachments and images in tasks and pages, and files on records, are broken. |
 | **Secrets** | `.env`, or `.auth-secret` on the uploads volume if you left `AUTH_SECRET` blank | Everyone is signed out. Saved SMTP passwords, OAuth client secrets, AI keys, webhook signing secrets and notification tokens can't be read and must be entered again. |
 
 If you use S3-compatible storage, back up the bucket with your provider's tools. The steps below don't copy it.

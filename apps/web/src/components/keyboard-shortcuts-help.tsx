@@ -316,7 +316,7 @@ export function KeyboardShortcutsHelp() {
       // keeps the key.
       if (e.defaultPrevented || isKeyOwningTarget(e.target)) return;
 
-      if (e.key === "?") {
+      if (e.key === shortcuts.help.key) {
         e.preventDefault();
         setOpen(true);
       }

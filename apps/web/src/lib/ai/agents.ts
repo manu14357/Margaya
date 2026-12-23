@@ -46,6 +46,14 @@ export const TOOL_KEYS: Record<string, string> = {
   bulk_move_status: "ai:agents.tools.bulk_move_status",
   ask_person: "ai:agents.tools.ask_person",
   web_search: "ai:agents.tools.web_search",
+  find_records: "ai:agents.tools.find_records",
+  read_record: "ai:agents.tools.read_record",
+  ask_planning: "ai:agents.tools.ask_planning",
+  draft_record: "ai:agents.tools.draft_record",
+  edit_record: "ai:agents.tools.edit_record",
+  add_record_lines: "ai:agents.tools.add_record_lines",
+  comment_on_record: "ai:agents.tools.comment_on_record",
+  link_record_to_task: "ai:agents.tools.link_record_to_task",
 };
 
 export const TRIGGER_KEYS: Record<string, string> = {
@@ -119,13 +127,143 @@ export type DiffLine = {
   labelValues?: Record<string, unknown>;
   before: string | null;
   after: string | null;
+  /** `before` and `after` are i18n keys, for values that are choices. */
+  valuesAreKeys?: boolean;
 };
+
+const RECORD_TYPE_KEYS: Record<string, string> = {
+  work_order: "ai:agents.change.records.work_order",
+  purchase_order: "ai:agents.change.records.purchase_order",
+  sales_order: "ai:agents.change.records.sales_order",
+  sales_quote: "ai:agents.change.records.sales_quote",
+  quality_issue: "ai:agents.change.records.quality_issue",
+  maintenance_order: "ai:agents.change.records.maintenance_order",
+  service_job: "ai:agents.change.records.service_job",
+};
+
+const RECORD_FIELD_KEYS: Record<string, string> = {
+  title: "ai:agents.change.fields.title",
+  priority: "ai:agents.change.fields.priority",
+  due_date: "ai:agents.change.fields.dueDate",
+  description: "ai:agents.change.fields.description",
+  problem: "ai:agents.change.fields.description",
+  item: "ai:agents.change.fields.item",
+  quantity: "ai:agents.change.fields.quantity",
+  start_date: "ai:agents.change.fields.startDate",
+  required_date: "ai:agents.change.fields.requiredDate",
+  promised_date: "ai:agents.change.fields.promisedDate",
+  expires_on: "ai:agents.change.fields.expiresOn",
+  planned_start: "ai:agents.change.fields.plannedStart",
+  planned_end: "ai:agents.change.fields.plannedEnd",
+  reference: "ai:agents.change.fields.reference",
+  notes: "ai:agents.change.fields.notes",
+  owner: "ai:agents.change.fields.owner",
+  supplier: "ai:agents.change.fields.supplier",
+  customer: "ai:agents.change.fields.customer",
+  work_center: "ai:agents.change.fields.workCenter",
+  severity: "ai:agents.change.fields.severity",
+  source: "ai:agents.change.fields.source",
+};
+
+const CHOICE_KEYS: Record<string, string> = {
+  minor: "ai:agents.change.values.minor",
+  major: "ai:agents.change.values.major",
+  critical: "ai:agents.change.values.critical",
+  internal: "ai:agents.change.values.internal",
+  supplier: "ai:agents.change.values.supplier",
+  customer: "ai:agents.change.values.customer",
+};
+
+const CHOICE_FIELDS = new Set(["severity", "source"]);
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 function text(value: unknown): string | null {
   if (value === null || value === undefined || value === "") return null;
   return String(value);
+}
+
+type ShownField = { name: string; value: string };
+
+const shownFields = (value: unknown): ShownField[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (field): field is ShownField =>
+          typeof field?.name === "string" && typeof field?.value === "string",
+      )
+    : [];
+
+/** A field of an app record: choices by their label, days as days. */
+function recordLine(
+  name: string,
+  before: string | null,
+  after: string | null,
+  labels: {
+    priority: (value: string) => string;
+    instant: (value: string) => string;
+  },
+): DiffLine {
+  const labelKey =
+    RECORD_FIELD_KEYS[name] ?? "ai:agents.change.fields.otherField";
+  const base = {
+    labelKey,
+    ...(RECORD_FIELD_KEYS[name] ? {} : { labelValues: { field: name } }),
+  };
+  if (CHOICE_FIELDS.has(name)) {
+    const key = (value: string | null) =>
+      value === null ? null : (CHOICE_KEYS[value] ?? value);
+    return {
+      ...base,
+      before: key(before),
+      after: key(after),
+      valuesAreKeys: true,
+    };
+  }
+  const shown = (value: string | null) => {
+    if (value === null) return null;
+    if (name === "priority") return labels.priority(value);
+    return name.startsWith("planned_") && value ? labels.instant(value) : value;
+  };
+  return { ...base, before: shown(before), after: shown(after) };
+}
+
+/** "M8 bolt × 100 · 2026-12-24 · from the usual stock". */
+function recordLines(value: unknown): DiffLine[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((line, index) => {
+    const fields = shownFields(line);
+    const of = (name: string) =>
+      fields.find((field) => field.name === name)?.value ?? "";
+    const what = of("item") || of("description");
+    return {
+      labelKey: "ai:agents.change.fields.line",
+      labelValues: { number: index + 1 },
+      before: null,
+      after: [
+        of("quantity") ? `${what} × ${of("quantity")}` : what,
+        of("item") ? of("description") : "",
+        of("required_date"),
+        of("notes"),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    };
+  });
+}
+
+/** What a change is about: "Work order", for the head of its lines. */
+function recordTypeLine(change: Record<string, unknown>): DiffLine[] {
+  const key = RECORD_TYPE_KEYS[String(change.recordType ?? "")];
+  return key
+    ? [
+        {
+          labelKey: "ai:agents.change.fields.draft",
+          before: null,
+          after: key,
+          valuesAreKeys: true,
+        },
+      ]
+    : [];
 }
 
 /**
@@ -137,13 +275,72 @@ export function changeDiff(
   labels: {
     priority: (value: string) => string;
     status: (value: string) => string;
+    /** A point in time, in the reader's own zone. */
+    instant?: (value: string) => string;
   },
 ): { taskLabel: string | null; lines: DiffLine[] } {
   if (!change) return { taskLabel: null, lines: [] };
   const taskLabel = text(change.taskLabel);
   const before = (change.before ?? {}) as Record<string, unknown>;
   const after = (change.after ?? {}) as Record<string, unknown>;
+  const recordLabels = {
+    priority: labels.priority,
+    instant: labels.instant ?? ((value: string) => value),
+  };
   switch (change.op) {
+    case "create_record":
+      return {
+        taskLabel,
+        lines: [
+          ...recordTypeLine(change),
+          ...shownFields(change.fields).map(({ name, value }) =>
+            recordLine(name, null, value, recordLabels),
+          ),
+          ...recordLines(change.lines),
+        ],
+      };
+    case "update_record": {
+      const shown = (value: unknown) => {
+        const field = value as { value?: unknown; label?: unknown } | undefined;
+        return text(field?.label) ?? text(field?.value);
+      };
+      return {
+        taskLabel,
+        lines: Object.keys(after).map((name) =>
+          // Both sides show, so an emptied or first-set field reads as such.
+          recordLine(
+            name,
+            shown(before[name]) ?? "",
+            shown(after[name]) ?? "",
+            recordLabels,
+          ),
+        ),
+      };
+    }
+    case "add_record_lines":
+      return { taskLabel, lines: recordLines(change.lines) };
+    case "comment_record":
+      return {
+        taskLabel,
+        lines: [
+          {
+            labelKey: "ai:agents.change.fields.comment",
+            before: null,
+            after: text(change.content),
+          },
+        ],
+      };
+    case "link_record_task":
+      return {
+        taskLabel,
+        lines: [
+          {
+            labelKey: "ai:agents.change.fields.linkedTask",
+            before: null,
+            after: text(change.linkedTaskLabel),
+          },
+        ],
+      };
     case "comment":
       return {
         taskLabel,

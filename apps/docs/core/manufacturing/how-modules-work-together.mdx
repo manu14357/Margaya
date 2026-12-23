@@ -1,0 +1,133 @@
+---
+title: How the modules work together
+description: Follow an order from quote to cash, a plan from demand to stock and a problem from finding to fix, and see which app, which record and which person does each step
+---
+
+Each manufacturing module has its own page. This page shows the whole: how a record in one module starts work in the next, and who does what. Read it before you set up a plant, or when you wonder where a number came from.
+
+Three flows cover most of what a plant does:
+
+| Flow | Starts with | Ends with |
+| --- | --- | --- |
+| [From quote to cash](#from-quote-to-cash) | A customer asks for a price | The invoice is paid |
+| [From plan to stock](#from-plan-to-stock) | Demand and stock levels | Goods on the shelf |
+| [From problem to fix](#from-problem-to-fix) | Something is wrong | It is solved and can't easily come back |
+
+They all rest on the same three things, so set those up well:
+
+- **Items**: one list of everything you make, buy, keep and sell. [Items](/core/manufacturing/items)
+- **Make methods**: the parts and the steps of each item you make. [Make methods](/core/manufacturing/item-methods)
+- **Work centers**: where the steps are done. [Work centers](/core/manufacturing/maintenance#work-centers-and-processes)
+
+## From quote to cash
+
+| Step | Module | Record | What happens next by itself |
+| --- | --- | --- | --- |
+| Offer a price | Sales | Quote (`QT-`) | The customer's answer reaches the quote's owner |
+| Take the order | Sales | Sales order (`SO-`) | The order gets the lines and prices the customer accepted |
+| Fill the gap | Sales, then Production or Purchasing | Work order (`WO-`) or purchase request | The line and the work stay linked, and the line shows when the work is **Done** |
+| Make it | Production | Work order | The board card moves, time and pieces add up, cost follows |
+| Check it | Quality | Inspection lot (`IL-`) | A **Final** lot opens when the work order is completed |
+| Put it away | Inventory, Lots | Receipt (`RC-`), batch or serial number | Finished pieces go into stock when the last operation is finished on the floor |
+| Ship it | Sales, Inventory | Shipment (`SH-`) | Stock goes down. Serial numbers become [units](/core/manufacturing/service#units) at the customer when Service is on |
+| Bill it | Sales | Invoice (`INV-`) | It starts with what shipped and isn't billed yet |
+
+Good to know:
+
+- **Nothing is reserved for a customer.** A work order made for an order line puts its pieces into normal stock. Look at [Outbound](/core/manufacturing/planning#outbound) to see which lines are **Ready**, **Short** or **Being made**.
+- **A final inspection doesn't hold the goods.** The finished pieces are in stock already. If your rule is "no shipping before the final check", put the check on the last operation, or [put the lot on hold](/core/manufacturing/lots#hold-release-and-reject) until it is accepted.
+- **Shipping and billing are two steps.** The Sales dashboard shows what is **Shipped, not invoiced**.
+
+Walk through it: [Make to order](/core/manufacturing/guides/make-to-order).
+
+## From plan to stock
+
+| Step | Module | Record | What happens next by itself |
+| --- | --- | --- | --- |
+| Say what you expect to sell | Planning | Expected demand | Sales orders use it up week by week |
+| Find what is short | Planning | A run, with its worklist | Each run replaces the suggestions of the run before |
+| Decide | Planning | Planned order | Nothing. A person creates the order |
+| Buy | Purchasing | Purchase order (`PO-`) | A draft until someone releases it |
+| Receive | Purchasing, Inventory | Receipt (`RC-`) | Stock goes up. Goods with a **Goods-in** plan wait in the inspection location |
+| Inspect | Quality | Inspection lot (`IL-`) | **Accepted**: the goods can be put away. **Rejected**: they move to the **Reject location** |
+| Plan the hours | Scheduling | The plan | It is made again when orders, people or machines change |
+| Make | Production | Work order (`WO-`) | Material leaves stock when it is issued, or by itself when finished pieces are received |
+| Check the bill | Purchasing | Supplier bill (`BILL-`) | The lines fill with what was received and not billed |
+
+Good to know:
+
+- **Planning looks at quantities and weeks. Scheduling looks at hours and machines.** Planning says *make 40 by week 51*. Scheduling says *the press has time on Thursday at 10:00*.
+- **Both only suggest.** Neither changes an order until a person does.
+- **Without Planning** you can still keep stock up: [minimums](/core/manufacturing/inventory#minimums-and-reorder-tasks) create reorder tasks, and [kanban cards](/core/manufacturing/inventory#kanban-cards) order a refill with one scan.
+
+Walk through it: [Make to stock with planning](/core/manufacturing/guides/make-to-stock) and [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay).
+
+## From problem to fix
+
+| What went wrong | Where it starts | Record | Where it goes |
+| --- | --- | --- | --- |
+| A bad piece on the floor | **Report a quality issue** on the operation | NCR (`QI-`) | Hold the lot, decide, correct |
+| A bad delivery | The inspection lot | NCR, with the supplier named | A corrective action request (`SCAR-`), a supplier return (`RTS-`) |
+| A gauge that failed | The gauge's page, **Results in doubt** | NCR with the measurements in doubt | Check those lots again |
+| A lot that turns out bad after it was used | The lot's page | Recall (`RCL-`) | Every lot made from it, and who received them |
+| A machine that stopped | **Machine down** on the floor, or a fault signal | Maintenance order (`MO-`) | The work center is down until the order is done, and the schedule works around it |
+| A customer's product that fails | Service | Service job (`SJ-`) or return (`RMA-`) | Repair, replace or credit |
+| A design or a method that must change | **Items** → **Changes** | Change request (`CR-`) | A new version or revision, released in one go |
+| People who need to know the new way | Quality and Training | Controlled document (`DOC-`), course | Readers confirm, and people get the skill |
+
+Good to know:
+
+- **An NCR decides, it doesn't move stock.** A disposition such as **Scrap** or **Return to supplier** rejects the lot. Someone then takes the goods out of stock. The [nonconformance guide](/core/manufacturing/guides/nonconformance-to-corrective-action#4-carry-out-the-decision) says which button does it.
+- **The work center ties production and maintenance together.** Down in Maintenance means: no new work starts there, and the plan leaves it out.
+- **The lot number ties everything together.** Track a material by batch and the trace runs from the supplier's delivery to the customer. If one step in between has no batch number, the trace ends there.
+
+Walk through it: [A nonconformance, from finding to closed](/core/manufacturing/guides/nonconformance-to-corrective-action), [A recall by lot](/core/manufacturing/guides/recall-by-lot) and [Maintenance, planned and unplanned](/core/manufacturing/guides/maintenance-planned-and-unplanned).
+
+## Who does what
+
+One person can do several of these jobs in a small plant. The names match the [role guides](/core/manufacturing/roles/planner).
+
+| Job | Does | Hands over to |
+| --- | --- | --- |
+| **Sales** | Quotes, confirms orders, tells the planner what is missing | Planner, buyer |
+| **Planner** | Runs planning, creates and releases work orders, sets the queue | Buyer, operators |
+| **Buyer** | Asks for prices, orders, follows late deliveries | Warehouse, finance |
+| **Warehouse** | Receives, puts away, brings material to the line, counts, ships | Operators, sales |
+| **Operator** | Starts, reports and finishes work, says what is wrong | Quality, maintenance |
+| **Quality engineer** | Inspects, holds lots, decides on NCRs, keeps documents | Buyer, planner, operators |
+| **Maintenance technician** | Repairs, does planned maintenance, looks after machines | Operators |
+| **Finance** | Matches and approves supplier bills, invoices, looks at cost | Buyer, sales |
+| **Admin** | Modules, roles, settings, shared devices | Everyone |
+
+## How information travels
+
+- **Links.** Each record shows the records it came from and the ones it started. Follow them instead of searching. [Record links and history](/core/manufacturing/app-records#record-links-and-history)
+- **Tasks.** A work order, an NCR, a maintenance order and a service job each have a task. Comments, people and due dates live there, and the task's project decides who sees the record.
+- **Notifications.** People hear about what concerns them: a late purchase order goes to its buyer, an answered quote to its owner. For anything else, add a rule in [workspace automation](/core/functional/workspace-automation).
+- **Live screens.** Lists, boards and wall screens update by themselves.
+- **Home.** [Plant today](/core/functional/home#plant-today) shows orders due, machines down, low stock, open NCRs, what to ship and what arrives.
+
+<Screenshot src="setup/home-plant" alt="Home of a Manufacturing workspace with Plant today: Work orders with nothing due today, 2 machines down now, 1 item below its reorder point, 12 open NCRs, 0 to ship and 0 deliveries due today with 1 late each, and 8 open in My work with 1 late, then Due today and Quick links below" caption="Plant today on Home" />
+
+## What needs what
+
+A module works with the ones that are on, and leaves out the rest. Turn on only what you use.
+
+| Module | Needs | Better with |
+| --- | --- | --- |
+| Items | Nothing | Everything below |
+| Inventory | Items | Lots, Purchasing |
+| Lots | Inventory | Quality, for holds and recalls |
+| Purchasing | Items | Inventory, so deliveries go into stock |
+| Production | Items | Maintenance, for work centers; Inventory, for material |
+| Scheduling | Production | People, for shifts and skills |
+| Planning | Items | Production, Purchasing, Sales and Inventory |
+| Sales | Items | Inventory, for shipping from stock |
+| Service | Nothing | Sales, for units and invoices |
+| Quality | Nothing | Lots, Purchasing and Production |
+| Maintenance | Nothing | Production, for machine time |
+| People | Nothing | Production, for the skill check |
+| Training | Nothing | People, for departments and skills |
+| Costing | Nothing | Production, Service and Purchasing |
+
+[Turn a module on or off](/core/manufacturing/apps) · [Set up a new plant](/core/manufacturing/set-up-a-new-plant)

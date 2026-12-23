@@ -24,6 +24,7 @@ export const ASK_CONTEXT_KINDS = [
   "module",
   "user",
   "agent",
+  "record",
 ] as const;
 
 const askTurnSchema = z
@@ -38,11 +39,15 @@ const askContextSchema = z
   .object({
     kind: z.enum(ASK_CONTEXT_KINDS),
     id: z.string().min(1).max(128),
+    recordType: z.string().min(1).max(60).optional().openapi({
+      description:
+        "With kind record: the record's type as search gives it, for example work_order.",
+    }),
   })
   .strict()
   .openapi("AskContextItem", {
     description:
-      'Something the person pointed at with "@": loaded fresh and first. Tasks and pages are cited as usual; a project brings its live counts, a cycle or module its tasks and counts, a person or agent their open assigned tasks. Unknown or invisible ids are skipped.',
+      'Something the person pointed at with "@": loaded fresh and first. Tasks and pages are cited as usual; a project brings its live counts, a cycle or module its tasks and counts, a person or agent their open assigned tasks, a record of an app (kind record with its recordType) its own fields. Unknown or invisible ids are skipped.',
   });
 
 const askAttachmentSchema = z

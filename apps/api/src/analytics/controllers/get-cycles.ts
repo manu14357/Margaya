@@ -39,7 +39,7 @@ import {
 // The cycles tab (AN4, B8 §2A.8): three statements. Counts follow the cycle
 // progress route (members in the cycle's own project, visible scope, B1
 // groups); a cycle frozen by a transfer reports its snapshot. "Today" is the
-// server's UTC date (D2).
+// server's UTC date.
 
 export const RECENT_COMPLETED_DAYS = 180;
 export const MAX_CYCLE_ROWS = 300;

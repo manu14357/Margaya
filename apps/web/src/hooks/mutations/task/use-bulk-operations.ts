@@ -26,7 +26,7 @@ export function useBulkOperations() {
     onSuccess: invalidateCommon,
   });
 
-  // Archived tasks keep their column (D7).
+  // Archived tasks keep their column.
   const bulkArchive = useMutation({
     mutationFn: async (taskIds: string[]) => {
       await bulkOperation({ taskIds, operation: "archive" });

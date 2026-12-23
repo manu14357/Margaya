@@ -1,9 +1,16 @@
 import { CircleQuestionMark, Plus } from "lucide-react";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useShell } from "@/components/common/shell-context";
 import {
   DESTINATION_META,
+  isModuleDestination,
   type ShellDestination,
 } from "@/components/common/shell-destinations";
 import {
@@ -22,9 +29,16 @@ import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { shortcuts } from "@/constants/shortcuts";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { GUEST_DESTINATIONS } from "@/lib/guest-access";
+import {
+  APP_GROUP_LABEL_KEYS,
+  DIVIDER_ONLY_GROUPS,
+  groupRailDestinations,
+  orderRailDestinations,
+} from "@/lib/rail-groups";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { visibleRailItems } from "@/lib/sidebar-layout";
 import { showWhiteboardsDestination } from "@/lib/whiteboards/workspace-whiteboards";
@@ -46,7 +60,9 @@ export function useRailDestinations(): ShellDestination[] {
     workspaceId: workspace?.id ?? "",
   });
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
-  // A shared device shows task work only (lib/shared-device.ts).
+  const modules = useNavigableModules(workspace?.id);
+  // A shared device shows task work, and the floor side of Maintenance,
+  // Inventory and Production when they are on (lib/shared-device.ts).
   const onDevice = useSharedDeviceMode();
   // Shown once the permission check settles, so it never flashes.
   const showAnalytics = !isCheckingPermissions && canReadAnalytics();
@@ -57,15 +73,27 @@ export function useRailDestinations(): ShellDestination[] {
     canRead: canReadWhiteboards(),
     projects,
   });
-  if (onDevice) return ["projects"];
-  return visibleRailItems(sidebarLayout).filter((item) => {
-    if (isGuest) {
-      return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(item);
-    }
-    if (item === "analytics") return showAnalytics;
-    if (item === "whiteboards") return showWhiteboards;
-    return true;
-  });
+  if (onDevice)
+    return [
+      "projects",
+      ...(["maintenance", "inventory", "production"] as const).filter((item) =>
+        modules.has(item),
+      ),
+    ];
+  // Work tools first, then the plant apps by group (lib/rail-groups.ts).
+  return orderRailDestinations(
+    visibleRailItems(sidebarLayout).filter((item) => {
+      if (isGuest) {
+        return (GUEST_DESTINATIONS as readonly ShellDestination[]).includes(
+          item,
+        );
+      }
+      if (item === "analytics") return showAnalytics;
+      if (item === "whiteboards") return showWhiteboards;
+      if (isModuleDestination(item)) return modules.has(item);
+      return true;
+    }),
+  );
 }
 
 export function RailBadge({
@@ -100,6 +128,10 @@ const railButton =
 const railIcon =
   "relative flex h-7 w-9 items-center justify-center rounded-full text-(--rail-area) transition-colors group-hover/rail:bg-[color-mix(in_oklab,var(--rail-area)_9%,transparent)] group-aria-[current=page]/rail:bg-[color-mix(in_oklab,var(--rail-area)_16%,transparent)] [&>svg]:size-[18px]";
 
+/** One word over nine letters needs the smaller size to stay on one line. */
+const hasLongWord = (label: string) =>
+  label.split(/\s+/).some((word) => word.length > 9);
+
 function RailItem({
   destination,
   active,
@@ -114,6 +146,7 @@ function RailItem({
   const { t } = useTranslation();
   const meta = DESTINATION_META[destination];
   const Icon = meta.icon;
+  const label = t(meta.labelKey);
 
   return (
     <button
@@ -134,10 +167,41 @@ function RailItem({
         <Icon strokeWidth={active ? 2 : 1.75} />
         {badge}
       </span>
-      <span className="line-clamp-2 max-w-full hyphens-auto px-0.5 text-center [overflow-wrap:anywhere]">
-        {t(meta.labelKey)}
+      <span
+        className={cn(
+          "line-clamp-2 w-16 hyphens-auto px-0.5 text-center [overflow-wrap:anywhere]",
+          hasLongWord(label) && "text-[10px] tracking-tight",
+        )}
+      >
+        {label}
       </span>
     </button>
+  );
+}
+
+/**
+ * A plant group's heading on the rail: a short label (Make, Stock …) where
+ * the window is tall enough, a thin divider on short windows and for groups
+ * whose one app already says the name. The group's own aria-label names it.
+ */
+function RailGroupHeading({ label }: { label: string | null }) {
+  return (
+    <div
+      aria-hidden
+      className="flex w-full flex-col items-center pt-1.5 pb-0.5"
+      data-slot="rail-group-heading"
+    >
+      {label ? (
+        <>
+          <span className="max-w-14 truncate font-semibold text-[9px] text-muted-foreground/80 uppercase leading-3 tracking-wider [@media(max-height:719px)]:hidden">
+            {label}
+          </span>
+          <span className="hidden h-px w-7 bg-sidebar-border [@media(max-height:719px)]:block" />
+        </>
+      ) : (
+        <span className="h-px w-7 bg-sidebar-border" />
+      )}
+    </div>
   );
 }
 
@@ -157,8 +221,8 @@ function RailIconButton(props: ComponentProps<"button">) {
 /**
  * The 64px rail: the workspace, the global destinations, then Create, Help,
  * Settings and the avatar. Hidden under 520px (`RAIL_BREAKPOINT`), where the
- * bottom tab bar and the panel drawer take over; it scrolls when the window
- * is too short for every item.
+ * bottom tab bar and the panel drawer take over; the destinations scroll,
+ * with a shadow at the edge they continue past, when the window is too short.
  */
 export function AppRail() {
   const { t } = useTranslation();
@@ -175,6 +239,19 @@ export function AppRail() {
   const dragRegion = useDesktopDragRegion();
   const macFrame = titleBar?.platform === "macos";
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const { sections, showHeadings } = groupRailDestinations(destinations);
+  const current = shell?.destination;
+  const itemCount = destinations.length;
+  // Modules join the list once they load, so the current one is brought into
+  // view again when it grows.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(`[data-destination="${current}"]`)
+      ?.scrollIntoView?.({ block: "nearest" });
+  }, [current, itemCount]);
+
   if (!shell) return null;
   const { destination, selectDestination } = shell;
 
@@ -182,7 +259,7 @@ export function AppRail() {
     <nav
       {...dragRegion}
       aria-label={t("navigation:shell.primary")}
-      className="hidden w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-sidebar-border border-r bg-sidebar py-2.5 text-sidebar-foreground [scrollbar-width:none] *:shrink-0 min-[520px]:flex [&::-webkit-scrollbar]:hidden"
+      className="hidden w-16 shrink-0 flex-col items-center gap-1 border-sidebar-border border-r bg-sidebar py-2.5 text-sidebar-foreground min-[520px]:flex"
       style={
         macFrame
           ? {
@@ -192,6 +269,7 @@ export function AppRail() {
           : undefined
       }
       data-slot="app-rail"
+      data-tip="shell.rail"
     >
       {!onDevice && (
         <div className="mb-2">
@@ -199,21 +277,44 @@ export function AppRail() {
         </div>
       )}
 
-      {destinations.map((id) => (
-        <RailItem
-          key={id}
-          destination={id}
-          active={destination === id}
-          onSelect={() => selectDestination(id)}
-          badge={
-            id === "inbox" ? (
-              <RailBadge count={inbox.count} label={inbox.label} />
-            ) : undefined
-          }
-        />
-      ))}
-
-      <span className="flex-1" />
+      {/* Only the destinations scroll: with many modules on a short screen,
+          Create, Settings and the account stay in reach. */}
+      <div
+        ref={listRef}
+        {...dragRegion}
+        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {sections.map((section) => {
+          const items = section.items.map((id) => (
+            <RailItem
+              key={id}
+              destination={id}
+              active={destination === id}
+              onSelect={() => selectDestination(id)}
+              badge={
+                id === "inbox" ? (
+                  <RailBadge count={inbox.count} label={inbox.label} />
+                ) : undefined
+              }
+            />
+          ));
+          if (!showHeadings || section.group === "work") return items;
+          const label = t(APP_GROUP_LABEL_KEYS[section.group]);
+          return (
+            <fieldset
+              key={section.group}
+              aria-label={label}
+              data-rail-group={section.group}
+              className="m-0 flex w-full min-w-0 flex-col items-center gap-1 border-0 p-0 *:shrink-0"
+            >
+              <RailGroupHeading
+                label={DIVIDER_ONLY_GROUPS.has(section.group) ? null : label}
+              />
+              {items}
+            </fieldset>
+          );
+        })}
+      </div>
 
       {onDevice ? null : (
         <RailFooter
@@ -244,7 +345,7 @@ function RailFooter({
             type="button"
             aria-label={t("navigation:shell.create")}
             title={`${t("navigation:shell.create")} (${shortcuts.task.prefix} ${shortcuts.task.create})`}
-            className="relative mb-1 flex size-10 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground outline-hidden transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:translate-y-0"
+            className="relative mt-1 mb-1 flex size-10 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground outline-hidden transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:translate-y-0"
           >
             <Plus className="size-5" />
           </button>
@@ -267,7 +368,7 @@ function RailFooter({
             <button
               type="button"
               aria-label={t("navigation:shell.account")}
-              className="relative mt-1 cursor-pointer rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative mt-1 shrink-0 cursor-pointer rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ShellUserAvatar />
             </button>

@@ -1,10 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Pencil, QrCode, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, QrCode, Tag, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
+import AssetMaintenanceSummary from "@/components/maintenance/asset-maintenance-summary";
 import PageTitle from "@/components/page-title";
+import { useLabelPrinting } from "@/components/printing/print-label-button";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -33,6 +35,7 @@ import {
 } from "./asset-badges";
 import { AssetFormDialog } from "./asset-form-dialog";
 import { AssetLabelsDialog } from "./asset-labels-dialog";
+import { AssetRegisterNote } from "./maintenance-note";
 
 function formatDate(value: string | Date | null | undefined) {
   if (!value) return null;
@@ -115,6 +118,14 @@ export default function AssetDetailPage({
   const [printing, setPrinting] = useState(false);
   const onDevice = useSharedDeviceMode();
   const [confirming, setConfirming] = useState(false);
+  // The designed label for printers, once the workspace has one; the QR
+  // sheet stays for everyone.
+  const labelPrinting = useLabelPrinting({
+    workspaceId,
+    kind: "asset",
+    recordId: assetId,
+    fileName: asset.data?.code,
+  });
 
   const back = (
     <TopBarBack
@@ -187,6 +198,19 @@ export default function AssetDetailPage({
                 <QrCode className="size-3" />
                 <span className="max-sm:sr-only">
                   {t("assets:detail.label")}
+                </span>
+              </Button>
+            )}
+            {!onDevice && labelPrinting.action && (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="gap-1"
+                onClick={labelPrinting.action.onSelect}
+              >
+                <Tag className="size-3" />
+                <span className="max-sm:sr-only">
+                  {labelPrinting.action.label}
                 </span>
               </Button>
             )}
@@ -267,10 +291,13 @@ export default function AssetDetailPage({
                 )}
               </p>
             )}
-            <p className="text-muted-foreground text-xs">
-              {t("assets:detail.registerNote")}
-            </p>
+            <AssetRegisterNote workspaceId={workspaceId} variant="detail" />
           </header>
+
+          <AssetMaintenanceSummary
+            workspaceId={workspaceId}
+            assetId={assetId}
+          />
 
           {item.properties.length > 0 && (
             <Section title={t("assets:detail.properties")}>
@@ -412,6 +439,7 @@ export default function AssetDetailPage({
         open={printing}
         onOpenChange={setPrinting}
       />
+      {labelPrinting.dialog}
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogPopup>
           <AlertDialogHeader>

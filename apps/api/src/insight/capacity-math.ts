@@ -1,6 +1,6 @@
 import { percentile } from "../delivery/stats";
 
-// Capacity check for cycles (report 03, #10): pure maths. Capacity is what
+// Capacity check for cycles: pure maths. Capacity is what
 // the team actually finished in comparable time before, never a target; the
 // load is what the cycle holds now. No model is involved.
 

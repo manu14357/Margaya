@@ -63,8 +63,9 @@ import {
 /** A context item with the citation token the answer uses for it. */
 export type AskItem = AiContextItem & {
   /**
-   * "T:WEB-12", "P:Roadmap", "C:WEB-12/ab12cd", "W:1" (a web result); null
-   * for computed facts, memory notes and attached files.
+   * "T:WEB-12", "P:Roadmap", "C:WEB-12/ab12cd", "R:SO-00012" (a record),
+   * "W:1" (a web result); null for computed facts, memory notes and attached
+   * files.
    */
   ref: string | null;
   updatedAt: Date | null;
@@ -905,7 +906,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
       ? structuredTaskIds(input, structuredProjects, structuredQuery)
       : Promise.resolve([]),
     query && searchTypes.length > 0
-      ? // Full-text plus semantic neighbours when the workspace has them (D1).
+      ? // Full-text plus semantic neighbours when the workspace has them.
         hybridSearchWorkspace({
           userId: scope.userId,
           workspaceId: scope.workspaceId,
@@ -1094,6 +1095,7 @@ export function sourcesOf(items: readonly AskItem[]): AskSource[] {
       item.kind === "page" ||
       item.kind === "whiteboard" ||
       item.kind === "comment" ||
+      item.kind === "record" ||
       item.kind === "web")
       ? [
           {
@@ -1110,7 +1112,7 @@ export function sourcesOf(items: readonly AskItem[]): AskSource[] {
   );
 }
 
-const CITATION_RULE = /\[([TPBCW]):([^\]\n]{1,100})\]/g;
+const CITATION_RULE = /\[([TPBCWDR]):([^\]\n]{1,100})\]/g;
 
 /** The refs an answer cites that match a source, in order of first use. */
 export function citedRefs(

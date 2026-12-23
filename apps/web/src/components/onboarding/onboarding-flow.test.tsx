@@ -82,6 +82,11 @@ vi.mock("@/hooks/queries/workspace/use-create-workspace", () => ({
 vi.mock("@/hooks/use-locale", () => ({
   useLocale: () => ({ locale: "en-US" }),
 }));
+vi.mock("@/hooks/queries/module-help/use-sample-plant", () => ({
+  useLoadSamplePlant: () => ({ mutate: vi.fn(), isPending: false }),
+  useSamplePlant: () => ({ data: undefined }),
+  useRemoveSamplePlant: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 
 const summary = (id: string, name: string, categories: string[]) => ({
   id,
@@ -273,6 +278,7 @@ describe("OnboardingFlow", () => {
       name: "Acme",
       description: "",
       userId: "u1",
+      kind: "both",
     });
     expect(readWorkspaceIntent("w1")).toBe("software-development");
   });
@@ -357,6 +363,52 @@ describe("OnboardingFlow", () => {
       name: /auth:onboarding.projectTitle/,
     });
     expect(state.createWorkspace).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a manufacturing workspace through company, plant and first item", async () => {
+    render(<OnboardingFlow />);
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: /workspaceKind:kinds.manufacturing.title/,
+      }),
+    );
+    fireEvent.change(screen.getByLabelText("auth:onboarding.workspaceName"), {
+      target: { value: "Acme" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /auth:onboarding.createWorkspace/ }),
+    );
+    await screen.findByRole("heading", {
+      name: /onboarding:manufacturing.company.title/,
+    });
+    expect(state.createWorkspace).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Acme", kind: "manufacturing" }),
+    );
+    for (const next of [
+      /onboarding:manufacturing.plant.title/,
+      /onboarding:manufacturing.start.title/,
+      /auth:onboarding.inviteTitle/,
+    ]) {
+      fireEvent.click(
+        screen.getByRole("button", { name: "auth:onboarding.skip" }),
+      );
+      await screen.findByRole("heading", { name: next });
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:onboarding.skip" }),
+    );
+    await screen.findByRole("heading", { name: "auth:onboarding.done.title" });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /onboarding:manufacturing.done.open/,
+      }),
+    );
+    expect(state.navigate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "/dashboard/workspace/$workspaceId",
+        params: { workspaceId: "w1" },
+      }),
+    );
   });
 
   it("waits for an invitation when the server does not allow creating workspaces", () => {

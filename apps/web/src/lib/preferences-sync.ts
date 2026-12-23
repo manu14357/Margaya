@@ -38,6 +38,14 @@ function pick(
   return out;
 }
 
+/** Equal values; list preferences (such as dismissed intros) by content. */
+function samePreference(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => item === b[index]);
+  }
+  return a === b;
+}
+
 /** The synced values both stores hold right now. */
 export function currentPreferences(): SyncedPreferences {
   return {
@@ -54,7 +62,7 @@ export function changedPreferences(
 ): SyncedPreferences {
   const changed: Record<string, unknown> = {};
   for (const key of keys) {
-    if (before[key] !== after[key]) changed[key] = after[key];
+    if (!samePreference(before[key], after[key])) changed[key] = after[key];
   }
   return changed as SyncedPreferences;
 }
@@ -69,7 +77,9 @@ export function chosenPreferences(
 ): SyncedPreferences {
   const chosen: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== DEFAULTS[key]) chosen[key] = value;
+    if (value !== undefined && !samePreference(value, DEFAULTS[key])) {
+      chosen[key] = value;
+    }
   }
   return chosen as SyncedPreferences;
 }

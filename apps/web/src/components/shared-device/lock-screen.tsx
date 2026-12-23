@@ -43,6 +43,8 @@ import { HttpError } from "@/lib/http-error";
 import {
   forgetSharedDeviceBrowser,
   markSharedDeviceBrowser,
+  recentDevicePeople,
+  rememberDevicePerson,
   sharedDeviceLandingPath,
 } from "@/lib/shared-device";
 
@@ -132,7 +134,7 @@ function NotEnrolled() {
       <p className="max-w-sm text-muted-foreground text-sm">
         {t("settings:sharedDeviceLock.notEnrolledDescription")}
       </p>
-      <Button render={<Link to="/auth/sign-in" />} className="h-11">
+      <Button render={<Link to="/auth/sign-in" />} className="h-11 sm:h-11">
         {t("settings:sharedDeviceLock.signIn")}
       </Button>
     </div>
@@ -171,6 +173,15 @@ function PersonStep({
           person.name.toLocaleLowerCase().includes(needle),
         )
       : people;
+  }, [people, query]);
+
+  // A long list starts with who used this device last. A short one keeps its
+  // order, so people find themselves in the same place every time.
+  const recent = useMemo(() => {
+    if (people.length < SEARCH_FROM || query.trim()) return [];
+    return recentDevicePeople().flatMap(
+      (id) => people.find((person) => person.id === id) ?? [],
+    );
   }, [people, query]);
 
   // A badge scanner types like a keyboard and ends with Enter.
@@ -226,7 +237,7 @@ function PersonStep({
           <Button
             type="submit"
             variant="outline"
-            className="h-12 shrink-0"
+            className="h-12 shrink-0 sm:h-12"
             loading={looking}
             disabled={!badge.trim() || looking}
           >
@@ -265,33 +276,66 @@ function PersonStep({
               />
             </div>
           ) : null}
-          <ul
-            className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-3"
-            aria-label={t("settings:sharedDeviceLock.peopleLabel")}
-          >
-            {shown.map((person) => (
-              <li key={person.id}>
-                <button
-                  type="button"
-                  className="flex min-h-16 w-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-start shadow-xs/5 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
-                  onClick={() => onPick(person)}
-                >
-                  <span
-                    aria-hidden
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary"
-                  >
-                    {initials(person.name)}
-                  </span>
-                  <span className="min-w-0 truncate font-medium text-base">
-                    {person.name}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {recent.length > 0 ? (
+            <>
+              <h2 className="font-medium text-muted-foreground text-sm">
+                {t("settings:sharedDeviceLock.recent")}
+              </h2>
+              <PeopleGrid
+                people={recent}
+                label={t("settings:sharedDeviceLock.recent")}
+                onPick={onPick}
+              />
+              <h2 className="mt-3 font-medium text-muted-foreground text-sm">
+                {t("settings:sharedDeviceLock.everyone")}
+              </h2>
+            </>
+          ) : null}
+          <PeopleGrid
+            people={shown}
+            label={t("settings:sharedDeviceLock.peopleLabel")}
+            onPick={onPick}
+          />
         </section>
       )}
     </div>
+  );
+}
+
+function PeopleGrid({
+  people,
+  label,
+  onPick,
+}: {
+  people: Person[];
+  label: string;
+  onPick: (person: Person) => void;
+}) {
+  return (
+    <ul
+      className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-3"
+      aria-label={label}
+    >
+      {people.map((person) => (
+        <li key={person.id}>
+          <button
+            type="button"
+            className="flex min-h-16 w-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-start shadow-xs/5 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+            onClick={() => onPick(person)}
+          >
+            <span
+              aria-hidden
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary"
+            >
+              {initials(person.name)}
+            </span>
+            <span className="min-w-0 truncate font-medium text-base">
+              {person.name}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -323,6 +367,7 @@ function PinStep({ person, onBack }: { person: Person; onBack: () => void }) {
     setWorking(true);
     try {
       const result = await unlockSharedDevice({ userId: person.id, pin });
+      rememberDevicePerson(person.id);
       // A reload, so the app starts fresh as this person.
       window.location.replace(sharedDeviceLandingPath(result));
     } catch (error) {
@@ -395,13 +440,18 @@ function PinStep({ person, onBack }: { person: Person; onBack: () => void }) {
       </div>
       <Button
         type="submit"
-        className="h-14 text-lg"
+        className="h-14 text-lg sm:h-14 sm:text-lg"
         loading={working}
         disabled={pin.length < 6 || working}
       >
         {t("settings:sharedDeviceLock.unlock")}
       </Button>
-      <Button type="button" variant="ghost" className="h-12" onClick={onBack}>
+      <Button
+        type="button"
+        variant="ghost"
+        className="h-12 sm:h-12"
+        onClick={onBack}
+      >
         {t("settings:sharedDeviceLock.notMe")}
       </Button>
     </form>

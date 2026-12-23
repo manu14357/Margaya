@@ -108,12 +108,12 @@ When the workspace's Slack app is connected, the messages a project's [Slack not
 ## Accounts and permissions
 
 - A link connects one Slack user to one Margaya account in one workspace. You see and remove your links under **Settings**, **Account**, **Slack**.
-
-<Screenshot src="integrations/slack-app-link" alt="The Slack page of account settings asking to link a Slack account: Slack user elena.marsh in Studio North will act as you in Studio North, a warning to continue only if that Slack account is yours, Link account and Cancel, and an empty Linked Slack accounts list" caption="Confirm that the Slack account is yours before linking it." />
 - Linking needs a signed-in session in the browser, not an API key, and membership of the workspace. Guests can't link.
 - If a Slack user who is already linked to someone else links again, the link moves to the new person.
 - Actions run with a short-lived key for the linked account that can only read projects, create and update tasks, add labels, assign and submit intake requests. It never exceeds the person's own role, and it is deleted after each action. Audit log entries for these actions show the API key **Slack**.
 - Disconnecting the Slack app removes the stored tokens but keeps the links, so reconnecting the same Slack workspace needs no relinking.
+
+<Screenshot src="integrations/slack-app-link" alt="The Slack page of account settings asking to link a Slack account: Slack user elena.marsh in Studio North will act as you in Studio North, a warning to continue only if that Slack account is yours, Link account and Cancel, and an empty Linked Slack accounts list" caption="Confirm that the Slack account is yours before linking it." />
 
 ## Troubleshooting
 

@@ -1,5 +1,5 @@
 import { constructWebhookEvent } from "creem/webhooks.js";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { workspaceUserTable } from "../database/schema";
@@ -10,6 +10,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
+import { roleIncludesSql } from "../project/visibility";
 import { requireUserSession } from "../utils/require-user-session";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 import { creemWebhookSecret, isBillingEnabled } from "./config";
@@ -39,7 +40,7 @@ async function requireBillingManager(userId: string, workspaceId: string) {
       and(
         eq(workspaceUserTable.workspaceId, workspaceId),
         eq(workspaceUserTable.userId, userId),
-        inArray(workspaceUserTable.role, ["owner", "admin"]),
+        roleIncludesSql(workspaceUserTable.role, "owner", "admin"),
       ),
     );
 

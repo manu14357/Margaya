@@ -129,6 +129,7 @@ export default function Page() {
                 </span>
               </div>
               <ProductShot
+                eager
                 shot={{
                   view: "board",
                   // Decorative here: the card's text already names the guide.

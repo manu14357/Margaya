@@ -713,6 +713,7 @@ export default function PageEditor({
       <EditorContent
         editor={editor}
         className="margaya-tiptap-content"
+        data-tip={editable ? "page.editor" : undefined}
         onMouseMove={codeBlocks.onMouseMove}
         onMouseLeave={codeBlocks.onMouseLeave}
       />

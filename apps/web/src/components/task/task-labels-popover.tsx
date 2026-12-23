@@ -48,6 +48,8 @@ type TaskLabelsPopoverProps = {
   workspaceId: string;
   children: React.ReactNode;
   triggerNativeButton?: boolean;
+  /** An add-only trigger (no labels in it) is useless without the right. */
+  hideWhenReadOnly?: boolean;
 };
 
 type PopoverStep = "select" | "color";
@@ -57,6 +59,7 @@ export default function TaskLabelsPopover({
   workspaceId,
   children,
   triggerNativeButton = true,
+  hideWhenReadOnly = false,
 }: TaskLabelsPopoverProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -312,7 +315,7 @@ export default function TaskLabelsPopover({
 
   // Without label-update permission the trigger renders as a plain element,
   // so users can still see the existing labels without opening edit controls.
-  if (!canEdit) return <>{children}</>;
+  if (!canEdit) return hideWhenReadOnly ? null : children;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

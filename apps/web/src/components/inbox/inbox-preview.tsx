@@ -1,8 +1,10 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
   ChevronRight,
+  HardHat,
+  Headset,
   SquareArrowOutUpRight,
   X,
 } from "lucide-react";
@@ -40,12 +42,28 @@ import { ProjectScope } from "@/hooks/use-project-scope";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { formatDateTime } from "@/lib/format";
 import {
+  getGaugeNotificationTarget,
+  getHoursTarget,
+  getLotsExpiringTarget,
   getNotificationCommentId,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
+  getOperationTarget,
   getPageNotificationTarget,
+  getPlannedOrdersTarget,
   getProjectUpdateTarget,
+  getPurchaseOrderTarget,
+  getQualityRecordTarget,
+  getSalesInvoiceTarget,
+  getSalesOrderTarget,
+  getSalesQuoteTarget,
+  getServiceContractTarget,
+  getServiceJobTarget,
+  getSupplierApprovalTarget,
+  getSupplierQuoteTarget,
+  getToolNotificationTarget,
+  getTrainingNotificationTarget,
   getWhiteboardNotificationTarget,
   pageNotificationSearch,
 } from "@/lib/notification-text";
@@ -239,6 +257,8 @@ function TaskPreview({
   const approval = agentApprovalOf(notification);
   // An agent's answer that isn't on the task.
   const reply = agentReplyOf(notification);
+  const operation = getOperationTarget(notification);
+  const serviceJob = getServiceJobTarget(notification);
 
   const header = (
     <PreviewHeader
@@ -312,6 +332,38 @@ function TaskPreview({
           </CollapsiblePanel>
         </Collapsible>
         <div className="px-4 py-4">
+          {operation && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mb-4"
+              render={
+                <Link
+                  to="/dashboard/workspace/$workspaceId/production/floor/operations/$operationId"
+                  params={{ workspaceId, ...operation }}
+                />
+              }
+            >
+              <HardHat aria-hidden />
+              {t("notifications:inbox.preview.openOperation")}
+            </Button>
+          )}
+          {serviceJob && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mb-4"
+              render={
+                <Link
+                  to="/dashboard/workspace/$workspaceId/service/jobs/$jobId"
+                  params={{ workspaceId, ...serviceJob }}
+                />
+              }
+            >
+              <Headset aria-hidden />
+              {t("service:jobs.open")}
+            </Button>
+          )}
           {approval && (
             <div className="mb-4">
               <ApprovalCard
@@ -371,6 +423,20 @@ function NoticePreview({
   const page = getPageNotificationTarget(notification);
   const updates = getProjectUpdateTarget(notification);
   const board = getWhiteboardNotificationTarget(notification);
+  const quote = getSupplierQuoteTarget(notification);
+  const order = getPurchaseOrderTarget(notification);
+  const supplier = getSupplierApprovalTarget(notification);
+  const salesQuote = getSalesQuoteTarget(notification);
+  const salesOrder = getSalesOrderTarget(notification);
+  const salesInvoice = getSalesInvoiceTarget(notification);
+  const serviceContract = getServiceContractTarget(notification);
+  const lots = getLotsExpiringTarget(notification);
+  const planned = getPlannedOrdersTarget(notification);
+  const hours = getHoursTarget(notification);
+  const training = getTrainingNotificationTarget(notification);
+  const tool = getToolNotificationTarget(notification);
+  const gauge = getGaugeNotificationTarget(notification);
+  const quality = getQualityRecordTarget(notification);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -415,6 +481,35 @@ function NoticePreview({
           <p className="text-muted-foreground text-xs">
             {formatDateTime(notification.createdAt)}
           </p>
+          {hours && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                hours.page === "clock"
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/people/clock",
+                      params: { workspaceId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/people",
+                      params: { workspaceId },
+                      search: hours.search,
+                    })
+              }
+            >
+              {hours.page === "clock"
+                ? t("people:pages.clock")
+                : hours.search.tab === "weeks"
+                  ? t("people:weeks.notice.open")
+                  : hours.search.tab === "skills"
+                    ? t("people:skills.notice.open")
+                    : hours.search.tab === "suggestions"
+                      ? t("people:suggestions.notice.open")
+                      : t("people:weeks.notes.openAttendance")}
+            </Button>
+          )}
           {page && (
             <Button
               variant="outline"
@@ -459,6 +554,237 @@ function NoticePreview({
               }
             >
               {t("projectUpdates:notifications.open")}
+            </Button>
+          )}
+          {lots && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                lots.lotId
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/lots/lot/$lotId",
+                      params: { workspaceId, lotId: lots.lotId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/lots",
+                      params: { workspaceId },
+                      search: { view: "expiring" },
+                    })
+              }
+            >
+              {lots.lotId
+                ? t("lots:list.notice.openLot")
+                : t("lots:list.notice.openLots")}
+            </Button>
+          )}
+          {planned && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                planned.orderId
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/production/orders/$orderId",
+                      params: { workspaceId, orderId: planned.orderId },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/scheduling",
+                      params: { workspaceId },
+                    })
+              }
+            >
+              {planned.orderId
+                ? t("notifications:inbox.openOrder")
+                : t("scheduling:settings.notice.openPlan")}
+            </Button>
+          )}
+          {order && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+                  params: { workspaceId, orderId: order.orderId },
+                })
+              }
+            >
+              {t("notifications:inbox.openOrder")}
+            </Button>
+          )}
+          {supplier && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/purchasing/suppliers/$supplierId",
+                  params: { workspaceId, ...supplier },
+                })
+              }
+            >
+              {t("notifications:inbox.openSupplier")}
+            </Button>
+          )}
+          {salesQuote && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/quotes/$quoteId",
+                  params: { workspaceId, ...salesQuote },
+                })
+              }
+            >
+              {t("sales:quotes.notice.open")}
+            </Button>
+          )}
+          {salesOrder && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/orders/$orderId",
+                  params: { workspaceId, ...salesOrder },
+                })
+              }
+            >
+              {t("sales:orders.notice.open")}
+            </Button>
+          )}
+          {salesInvoice && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/sales/invoices/$invoiceId",
+                  params: { workspaceId, ...salesInvoice },
+                })
+              }
+            >
+              {t("sales:invoices.notice.open")}
+            </Button>
+          )}
+          {serviceContract && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/service/contracts/$contractId",
+                  params: { workspaceId, ...serviceContract },
+                })
+              }
+            >
+              {t("service:contracts.notice.open")}
+            </Button>
+          )}
+          {training && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/training/learn/$assignmentId",
+                  params: { workspaceId, ...training },
+                })
+              }
+            >
+              {t("training:notice.open")}
+            </Button>
+          )}
+          {tool && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/maintenance/tools/$toolId",
+                  params: { workspaceId, ...tool },
+                })
+              }
+            >
+              {t("notifications:events.tool_overdue.open")}
+            </Button>
+          )}
+          {gauge && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                navigate({
+                  to: "/dashboard/workspace/$workspaceId/quality/gauges/$gaugeId",
+                  params: { workspaceId, ...gauge },
+                })
+              }
+            >
+              {t("notifications:inbox.openGauge")}
+            </Button>
+          )}
+          {quality && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                quality.kind === "document"
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/quality/documents/$documentId",
+                      params: { workspaceId, documentId: quality.id },
+                    })
+                  : quality.kind === "risk"
+                    ? navigate({
+                        to: "/dashboard/workspace/$workspaceId/quality/risks/$riskId",
+                        params: { workspaceId, riskId: quality.id },
+                      })
+                    : navigate({
+                        to: "/dashboard/workspace/$workspaceId/quality/scars/$scarId",
+                        params: { workspaceId, scarId: quality.id },
+                      })
+              }
+            >
+              {quality.kind === "document"
+                ? t("notifications:inbox.openDocument")
+                : quality.kind === "risk"
+                  ? t("notifications:inbox.openRisk")
+                  : t("notifications:inbox.openRequest")}
+            </Button>
+          )}
+          {quote && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() =>
+                "rfqId" in quote
+                  ? navigate({
+                      to: "/dashboard/workspace/$workspaceId/purchasing/rfqs/$rfqId",
+                      params: { workspaceId, ...quote },
+                    })
+                  : navigate({
+                      to: "/dashboard/workspace/$workspaceId/purchasing/quotes/$quoteId",
+                      params: { workspaceId, ...quote },
+                    })
+              }
+            >
+              {"rfqId" in quote
+                ? t("purchasing:quotes.notification.openRequest")
+                : t("purchasing:quotes.notification.openQuote")}
             </Button>
           )}
         </div>

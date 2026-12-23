@@ -36,6 +36,25 @@ Each entry in the popover shows who logged it, how long it was, its date and its
 - A finished entry needs an end, so it can't be turned back into a running timer. On a running entry, leave **End** empty to keep it running, or fill it in to stop it.
 - Click the trash button and confirm with **Delete** to remove an entry.
 
+When your workspace [signs off weeks](/core/manufacturing/attendance-and-weeks#sign-off-a-week), time in a week that is handed in or approved can't be added, changed or deleted. Take the week back, or ask whoever approves it.
+
+## Billable time and costs
+
+With the [Costing](/core/manufacturing/costing) app on, logging time also offers **Billable**, and finished time is priced at the hourly rates in force on the day it was worked. Time on a day on or before the workspace's lock date can't be added, changed or deleted.
+
+A project [on hold](/core/manufacturing/costing#put-a-project-on-hold) refuses new timers and time ending after the hold began, whether or not Costing is on. Stopping a running timer always works.
+
+## Time from the shop floor
+
+With [Production](/core/manufacturing/production-floor#work-on-an-operation) on, timers of a work order land on the order's task. You find them under **Time spent** like any other entry, with the name of the operation.
+
+- Time spent setting up is marked **setup**.
+- Time a machine ran is marked **machine time** and shows the name of the work center. It belongs to no person.
+- You still have one timer. Starting an operation stops your timer on a task, and starting a task stops your timer on an operation.
+- If you correct or delete an entry, the times and costs of the operation follow.
+
+In Analytics, machine time has its own figure, **Machine time**. It isn't in the other totals.
+
 ## Permissions
 
 | Action | Viewer | Member | Admin | Owner |
@@ -69,7 +88,7 @@ How the numbers are counted:
 
 Your own running timer also shows above the tiles, with **Stop**.
 
-The report only has these totals. It doesn't list single entries or break time down by task or by day, and Margaya has no billing rates or timesheet approval. For time per task, use the **Time logged (minutes)** column of a [task export](/core/functional/export-tasks).
+The report only has these totals. It doesn't list single entries or break time down by task or by day. For time per task, use the **Time logged (minutes)** column of a [task export](/core/functional/export-tasks). Hourly rates and billable time come with the [Costing](/core/manufacturing/costing) app, and weekly sign-off with [Attendance](/core/manufacturing/attendance-and-weeks#sign-off-a-week).
 
 ## Use the API
 

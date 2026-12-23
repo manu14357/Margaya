@@ -1,0 +1,126 @@
+---
+title: Files, fields, tags and comments on records
+description: Keep drawings, 3D and CAD models, specs and certificates on items and other records, preview them in the browser, and add custom fields, tags and comments
+---
+
+Records of the workspace apps, items first, share the same set of tools: a **Files** list, **Custom fields**, **Tags** and **Comments**. They follow the record's own rights: whoever can see the record can see them, and whoever can edit the record can change them. Your server checks every request again, so hiding a button is never the only guard.
+
+## Files
+
+Open an item and choose the **Files** tab to see its files. Each row shows the file's name, what it is (**Drawing**, **Model**, **Specification**, **Certificate** or **Other**), the revision printed on it, a **Released** mark, a **Restricted** mark when only some roles may open it, its type, size and when it was added.
+
+### The 3D model
+
+An item's **Overview** starts with its **3D model**. Drop a STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF or GLB file on the card, or select **Choose file**. You see how much of it has been sent; if the connection breaks, the upload starts again by itself, and **Try again** repeats one that failed.
+
+Your server then prepares a small web version of the model in the background, with a picture and its measurements, usually within seconds. Everyone who has the item open sees it appear. The card shows the picture first and the model as soon as it is loaded:
+
+- Click or tap the model to turn and zoom it. Until then, scrolling over it scrolls the page. Press <Kbd>Esc</Kbd> or click elsewhere to let go of it.
+- With the model selected, the arrow keys turn it, <Kbd>+</Kbd> and <Kbd>-</Kbd> zoom, and <Kbd>0</Kbd> resets the view.
+- The buttons above the model reset the view, fill the screen, list the **Parts** so you can hide some, show the wireframe, save a picture, and use the side you see as the item's thumbnail.
+- Below the model are its **Size**, **Surface area** and **Volume**, in millimetres or inches. The volume is left out when a part's surface isn't closed. STL, OBJ and PLY files don't say which unit they use, so they are read as millimetres.
+- The **⋯** menu downloads the original file or the web version (GLB), adds another model, replaces or removes this one, and prepares the web version again. With several models, choose the one to show from the list above the model.
+
+Once an item has a model, it also gets a **3D** tab that shows the model large, with more tools. See [The 3D tab](/core/manufacturing/items#the-3d-tab).
+
+The models are the same files as in the **Files** list, with the same rights and the same **Released** rule. A model that replaces another keeps its details and restrictions.
+
+If the server can't prepare a model, the card says why and opens the original file in your browser instead, up to the [preview's size limits](/core/functional/file-preview#limits). An administrator can change the limits or turn the conversion off; see [3D model conversion](/core/installation/environment-variables#3d-model-conversion).
+
+### Add files
+
+1. Open the record's **Files** tab.
+2. Select **Upload** and pick one or more files, or drop files on the list.
+3. A progress message shows each upload; **Cancel** stops the rest.
+
+You need the record's edit right (for items, `item:update`) and a record you can still edit: a record that is locked, such as a released item revision under strict release control or a draft item whose [change request](/core/manufacturing/engineering-changes) is in review, keeps its files as they are.
+
+| Limit | Value |
+| --- | --- |
+| Files per record | 200 |
+| One file | Your server's upload limit (`S3_MAX_IMAGE_UPLOAD_BYTES`) |
+| 3D and CAD models (`.step`, `.stp`, `.iges`, `.igs`, `.brep`, `.stl`, `.obj`, `.glb`, `.gltf` and others) | 200 MB by default (`S3_MAX_MODEL_UPLOAD_BYTES`) |
+
+The limits show under the list. Files are stored where your server keeps uploads (local disk or S3-compatible storage) and are only ever served through Margaya, after the same checks.
+
+### Preview and download
+
+Click a file to open it in the [file preview](/core/functional/file-preview); the arrows step through the record's other files. 3D and CAD models open from the web version your server prepared, when there is one, with a **Parts** list, **Size**, **Surface area** and **Volume**. The download button saves the file under its own name.
+
+### Thumbnails
+
+An item's picture comes from its files:
+
+- On the **3D model** card or in the preview of a 3D or CAD model, turn the model to the side you want and select **Use as thumbnail** to save that view as a 300 px picture.
+- For a picture file, open the row's **⋯** menu and select **Use as thumbnail**.
+
+The item keeps that file as its picture: on its page, in the items list and on the [item sheet PDF](/core/manufacturing/record-pdfs). Until somebody chooses one, the item shows the picture your server made of its newest 3D model, and it goes away with the model. People who may not open the file don't see its picture. Thumbnails don't show in the Files list.
+
+### Files and new revisions
+
+A new revision, also one drafted by a [change request](/core/manufacturing/engineering-changes), starts with the 3D models and the thumbnail of the revision it was made from. Each model keeps its type, the revision printed on it and who may see or change it; only its **Released** mark is taken off, so you can replace it. Drawings, certificates and other files stay with their own revision.
+
+From then on the two revisions are separate: replacing or deleting a model on one leaves the other as it was.
+
+### File details
+
+Open the row's **⋯** menu and select **Edit details** to set:
+
+| Detail | What it does |
+| --- | --- |
+| **What it is** | Drawing, Model, Specification, Certificate or Other. Models without details count as **Model** |
+| **Revision on the file** | The revision printed on the drawing or document, for example `B`. It can differ from the record's own revision |
+| **Released** | A released file can't be changed or deleted until it is unreleased. Releasing and unreleasing show in the record's history |
+| **Who can open it** | Roles that may open the file. Leave all unticked for everyone who can see the record |
+| **Who can change it** | Roles that may change or delete the file. Leave all unticked for everyone who can edit the record. Keep your own role ticked |
+
+Workspace owners can always open and change every file. People who may change a file may also open it.
+
+### Delete a file
+
+Open the row's **⋯** menu, select **Delete** and confirm. A released file must be unreleased first. Deleting a record deletes its files too.
+
+## The file library
+
+**Files** (the **All files** button on a record's Files tab, or `/dashboard/workspace/{workspaceId}/files`) lists every file on the records you can see, newest first, each with a link back to its record. Search by file name and filter by record type and by file type: **3D and CAD models**, **Drawings**, **PDFs**, **Pictures**, **Documents** or **Other files**. Files of apps that are turned off, records you can't see and files restricted to other roles are left out. Thumbnails are not listed.
+
+## Custom fields
+
+A record type can have extra fields that every record of the type shows, such as a surface finish or a supplier part number. An owner or admin (or a role with `workspace:manage_settings`) adds them in the app's settings, under **Custom fields**:
+
+1. Select **Add field**.
+2. Type a **Name** and choose the **Type**: **Text**, **Number**, **Date**, **Dropdown**, **Multiple choice**, **Yes or no** or **Web address**.
+3. For a dropdown or multiple choice, type the **Choices**, one per line.
+4. Turn on **Required** if every record should have a value, then select **Add field**.
+
+The type can't change later. A choice that records use can't be removed. **Archive** hides a field on records and keeps its values; **Delete** removes the field and its values.
+
+On a record, the fields show under **Custom fields**. Select **Edit fields** to change them together; leave a field empty to clear it.
+
+## Tags
+
+**Tags** are free words on a record, such as `RoHS` or `long lead`. Type a tag and press Enter (or separate several with commas); suggestions come from the tags other records of the same type use. Select the **×** on a tag to remove it. A record holds up to 30 tags of up to 40 characters each.
+
+## Comments
+
+**Comments** collect questions and notes about a record, oldest first. People who can edit the record can comment; anyone who can see it can read the comments. You can edit your own comments; you can delete your own, and people who can edit the record can delete any.
+
+## Live updates
+
+When someone adds a file, the server finishes a 3D model, or someone changes fields or tags, or comments, everyone with the record open sees the change without reloading.
+
+## API
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/workspace/{workspaceId}/records/{recordType}/{recordId}/files` | [List a record's files](/api-reference/endpoints/record-files/listRecordFiles) |
+| `POST …/files/upload`, then a `PUT` of the bytes, then `POST …/files` | [Start](/api-reference/endpoints/record-files/createRecordFileUpload) and [finish](/api-reference/endpoints/record-files/finalizeRecordFile) an upload |
+| `PATCH …/files/{fileId}` | [Change a file's details](/api-reference/endpoints/record-files/updateRecordFile) |
+| `DELETE …/files/{fileId}` | [Delete a file](/api-reference/endpoints/record-files/deleteRecordFile) |
+| `GET /api/workspace/{workspaceId}/record-files/{fileId}` | [Download a file](/api-reference/endpoints/record-files/getRecordFile) (`?download=1` for an attachment) |
+| `GET /api/workspace/{workspaceId}/record-files/{fileId}/model` and `…/poster` | [The web model](/api-reference/endpoints/record-files/getRecordFileModel) (GLB) and [its picture](/api-reference/endpoints/record-files/getRecordFilePoster) |
+| `POST …/files/{fileId}/model` | [Make the web model again](/api-reference/endpoints/record-files/convertRecordFileModel) |
+| `GET /api/workspace/{workspaceId}/files` | [The file library](/api-reference/endpoints/record-files/listFileLibrary) |
+| `/api/workspace/{workspaceId}/record-fields/{recordType}` | [Custom field definitions](/api-reference/endpoints/record-fields/listRecordFields) |
+| `GET`/`PUT …/records/{recordType}/{recordId}/fields` and `…/tags` | [Field values](/api-reference/endpoints/record-fields/setRecordFieldValues) and [tags](/api-reference/endpoints/record-fields/setRecordTags) |
+| `…/records/{recordType}/{recordId}/comments` | [Comments](/api-reference/endpoints/record-comments/listRecordComments) |

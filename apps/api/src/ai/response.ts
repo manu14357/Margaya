@@ -1,3 +1,4 @@
+import { APP_KEYS } from "@margaya/apps";
 import { nullableResponseTimestamp, z } from "../openapi";
 import { ALLOW_LIST_PROVIDERS } from "./allow-list";
 import { DATA_TIERS, MODEL_TIERS } from "./types";
@@ -95,6 +96,10 @@ export const aiAvailabilitySchema = z
     instanceEnabled: z.boolean(),
     configured: z.boolean(),
     workspaceEnabled: z.boolean(),
+    disabledApps: z.array(z.enum(APP_KEYS)).openapi({
+      description:
+        "Apps the workspace switched AI off for. Hide AI features in them; the server refuses their calls.",
+    }),
     projectEnabled: z.boolean().nullable(),
     canUse: z.boolean(),
     canManage: z.boolean(),
@@ -241,6 +246,9 @@ export const aiSettingsSchema = z
           description:
             "The workspace's stricter destination per kind of data; kinds left out follow the instance.",
         }),
+      disabledApps: z.array(z.enum(APP_KEYS)).openapi({
+        description: "Apps AI is switched off for.",
+      }),
       runRetentionDays: z.number().int().nullable().openapi({
         description: "Days finished agent runs are kept; null keeps them.",
       }),
@@ -297,6 +305,12 @@ export const aiUsageSchema = z
     from: z.string(),
     to: z.string(),
     totals: totalsSchema,
+    byApp: z
+      .array(z.object({ app: z.enum(APP_KEYS).nullable(), ...totals }))
+      .openapi({
+        description:
+          "By the app the calls worked for; null is work outside the apps, such as tasks, pages and chat.",
+      }),
     byFeature: z.array(z.object({ feature: z.string(), ...totals })),
     byModel: z.array(
       z.object({ provider: z.string(), model: z.string(), ...totals }),

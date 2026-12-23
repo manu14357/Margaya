@@ -153,7 +153,7 @@ describe("task group resolution", () => {
     expect(taskGroupOf("gone", undefined)).toBe("unstarted");
   });
 
-  it("has no archived group: archiving is task.archivedAt (D7)", () => {
+  it("has no archived group: archiving is task.archivedAt", () => {
     // The legacy status never reaches storage; as a slug it has no column.
     expect(taskGroupOf("archived", null)).toBe("unstarted");
   });

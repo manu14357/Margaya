@@ -133,6 +133,11 @@ When CPU autoscaling is enabled, set `margaya.resources.requests.cpu`; Kubernete
 | `margaya.env.localStorage.persistence.storageClass` | Storage class (`-` for none)                                                                        | `""`                            |
 | `margaya.env.localStorage.persistence.accessMode` | `ReadWriteMany` lets several replicas share the store                                                  | `ReadWriteOnce`                 |
 | `margaya.env.localStorage.persistence.existingClaim` | Use this claim instead of creating one                                                              | `""`                            |
+| `margaya.env.geometry.url`          | Address of the optional geometry service (`GEOMETRY_SERVICE_URL`); empty keeps it off                              | `""`                            |
+| `margaya.env.geometry.sourceUrl`    | This API as the service reaches it (`GEOMETRY_SOURCE_URL`)                                                         | `""`                            |
+| `margaya.env.geometry.timeoutSeconds` | Longest time for one file (`GEOMETRY_TIMEOUT_SECONDS`)                                                           | `600`                           |
+| `margaya.env.geometry.token.existingSecret.name` | Secret with the shared bearer token (`GEOMETRY_SERVICE_TOKEN`); required with `url`                   | `""`                            |
+| `margaya.env.geometry.token.existingSecret.key` | Key in that Secret                                                                                     | `geometry-service-token`        |
 | `margaya.env.s3.endpoint`           | S3-compatible endpoint (`S3_ENDPOINT`), reachable from users' browsers. The local store is used while empty       | `""`                            |
 | `margaya.env.s3.bucket`             | Bucket (`S3_BUCKET`); required with `endpoint`                                                                    | `""`                            |
 | `margaya.env.s3.region`             | Signing region (`S3_REGION`)                                                                                       | `us-east-1`                     |
@@ -359,7 +364,7 @@ margaya:
         name: margaya-s3                     # keys access-key-id, secret-access-key
 ```
 
-Leave `existingSecret.name` empty on EKS to use the service account's IAM role. Other optional variables (`S3_MAX_IMAGE_UPLOAD_BYTES`, `S3_PRESIGN_TTL_SECONDS`, SMTP, retention periods) go in `extraEnv`.
+Leave `existingSecret.name` empty on EKS to use the service account's IAM role. Other optional variables (`S3_MAX_IMAGE_UPLOAD_BYTES`, `S3_MAX_MODEL_UPLOAD_BYTES`, `S3_PRESIGN_TTL_SECONDS`, `WORKSPACE_RESTORE_MAX_MB`, SMTP, retention periods) go in `extraEnv`.
 
 ### Health checks
 

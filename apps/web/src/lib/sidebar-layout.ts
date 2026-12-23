@@ -5,6 +5,11 @@ import type { ShellDestination } from "@/components/common/shell-destinations";
 // preferences (`sidebarLayout`); null means the default. Settings stays at
 // the rail's foot and Home is always shown, so nobody can lock themselves
 // out of navigation.
+//
+// Workspace modules (Quality, Maintenance, Costing) are rail items too. They
+// are always part of the saved order, so a module keeps its place and its
+// hidden state while it is off; the rail simply leaves out a module that is
+// off or unreadable (`useRailDestinations`).
 
 export const RAIL_ITEMS = [
   "home",
@@ -14,6 +19,20 @@ export const RAIL_ITEMS = [
   "pages",
   "whiteboards",
   "analytics",
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
+  "inventory",
+  "purchasing",
+  "lots",
+  "production",
+  "scheduling",
+  "planning",
+  "sales",
+  "service",
+  "people",
+  "training",
 ] as const satisfies readonly ShellDestination[];
 export type RailItem = (typeof RAIL_ITEMS)[number];
 
@@ -91,6 +110,22 @@ export function visiblePanelSections(
   return resolved.panelOrder.filter(
     (item) => !resolved.panelHidden.includes(item),
   );
+}
+
+/**
+ * The full order after reordering only the items a list showed: the shown
+ * items take the slots they held, in their new order, and everything left
+ * out (modules that are off, destinations the person can't open) keeps its
+ * place.
+ */
+export function mergeVisibleOrder<T extends string>(
+  full: readonly T[],
+  visibleInNewOrder: readonly T[],
+): T[] {
+  const shown = new Set<string>(visibleInNewOrder);
+  const queue = [...visibleInNewOrder];
+  const merged = full.map((item) => (shown.has(item) ? queue.shift() : item));
+  return [...merged.filter((item): item is T => item !== undefined), ...queue];
 }
 
 /** `items` with the one at `from` moved to `to` (both clamped). */

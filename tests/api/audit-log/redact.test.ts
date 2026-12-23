@@ -157,16 +157,29 @@ describe("audit actions", () => {
     const en = JSON.parse(
       readFileSync(resolve(__dirname, "../../../i18n/en-US.json"), "utf8"),
     );
-    const sentences = en.settings.workspaceAuditLog.actions as Record<
-      string,
-      string
-    >;
-    const camel = (action: string) =>
-      action.replace(/[._]([a-z])/g, (_: string, char: string) =>
-        char.toUpperCase(),
-      );
+    // The web app names each action's sentence key; most live under
+    // settings:workspaceAuditLog.actions, an app's own under its namespace.
+    const webMap = readFileSync(
+      resolve(__dirname, "../../../apps/web/src/lib/audit-log/actions.ts"),
+      "utf8",
+    );
+    const lookup = (key: string) => {
+      const [namespace, path] = key.split(":");
+      return path
+        ?.split(".")
+        .reduce<unknown>(
+          (node, part) =>
+            node && typeof node === "object"
+              ? (node as Record<string, unknown>)[part]
+              : undefined,
+          en[namespace ?? ""],
+        );
+    };
     for (const action of AUDIT_ACTIONS) {
-      expect(sentences[camel(action)], action).toBeTruthy();
+      const escaped = action.replace(/\./g, "\\.");
+      const match = webMap.match(new RegExp(`"${escaped}":\\s*"([^"]+)"`));
+      expect(match?.[1], `${action} has no web sentence key`).toBeTruthy();
+      expect(lookup(match?.[1] ?? ""), action).toEqual(expect.any(String));
     }
   });
 });

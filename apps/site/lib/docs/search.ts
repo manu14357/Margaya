@@ -8,7 +8,7 @@ export type DocsSearchEntry = {
   href: string;
   title: string;
   description: string;
-  /** `Tab › Group`. */
+  /** `Tab › Group`; the search dialog shows the tab as a badge. */
   section: string;
   method: string | null;
   path: string | null;

@@ -70,7 +70,7 @@ curl -fsS -X POST https://margaya.example.com/api/intake-email/inbound \
 
 ## Project mailboxes
 
-Project admins can connect a mailbox of their own in **Settings** > **Projects** > the project > **Intake sources** > **Project mailbox**. Every unread message there goes to that project. Passwords are stored encrypted with the server's `AUTH_SECRET`, so keep that secret in your [backups](/core/installation/backup-and-restore).
+People who can share the project can connect a mailbox of their own in **Settings** > **Projects** > the project > **Intake sources** > **Project mailbox**. Every unread message there goes to that project. Passwords are stored encrypted with the server's `AUTH_SECRET`, so keep that secret in your [backups](/core/installation/backup-and-restore).
 
 For safety, project mailboxes on private or loopback addresses are refused, as for webhooks. If your mail server is on your own network, set `MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`, or use the shared mailbox instead.
 
@@ -80,7 +80,7 @@ A project mailbox doesn't need a domain or mail server of your own. Any email ac
 
 1. Turn on IMAP access in the account's settings, if your provider requires it.
 2. If the account uses two-step sign-in, create an app password for Margaya in the account's security settings. Margaya signs in with a password, not through the provider's sign-in page.
-3. In **Intake sources** > **Project mailbox**, enter the provider's IMAP server (for example `imap.example.com`), port `993` with **TLS**, the full email address as the user name, and the app password.
+3. In **Intake sources** > **Project mailbox**, enter the provider's IMAP server (for example `imap.example.com`), choose **TLS (port 993)** under **Encryption**, and enter the full email address as the **User name** and the app password as the **Password**.
 
 ## Check that it works
 

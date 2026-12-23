@@ -108,7 +108,7 @@ export async function handleGiteaIssueOpened(
       status || "to-do",
     );
     // Only a project without columns falls back to a status:archived label;
-    // the task is then created planned and archived (D7).
+    // the task is then created planned and archived.
     const archived = parseStatusInput(targetStatus).archive;
     const resolvedStatus = archived ? PLANNED_STATUS : targetStatus;
 

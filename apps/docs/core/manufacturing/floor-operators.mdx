@@ -1,0 +1,65 @@
+---
+title: Floor Operators
+description: Add people without an email address who work only on the workspace's shared devices, each with a PIN you give them
+---
+
+Not everyone on a shop floor or in a warehouse has an email address. A floor operator is a member of the workspace without one: they work only on the workspace's [shared devices](/core/manufacturing/shared-devices), unlocking them with a PIN you give them. Everything they do is recorded under their own name, like any other person on a shared device.
+
+A floor operator:
+
+- unlocks the workspace's shared devices by picking their name on the lock screen (or scanning their badge) and typing their PIN;
+- can't sign in anywhere else: no password, email link, provider or desktop sign-in, and no account settings, API keys or MCP connections;
+- belongs to this one workspace only and can't be invited to another;
+- can never be an owner or admin.
+
+On a device, an operator does the same routine work as anyone else, within their role and the device's limits. See [What a shared device can do](/core/manufacturing/shared-devices#what-a-shared-device-can-do).
+
+## Add a floor operator
+
+1. Go to **Settings** → **Workspace** → **Shared devices** and find **Floor operators**.
+2. Select **Add operator**.
+3. Enter their **Name**, as it shows on the lock screen. Two people in the workspace can't share a name.
+4. Choose their **Role**. A shared device limits every role to routine work anyway.
+5. Optionally scan or type their **Badge code (optional)**. Scanning the badge then picks the operator on the lock screen; their PIN is still needed.
+6. Select **Add operator**.
+
+Margaya shows the operator's **PIN**: six digits, never an easily guessed one. Give it to the operator in person.
+
+<Warning>
+  This is the only time the PIN is shown. If it is lost, give the operator a new one.
+</Warning>
+
+If **Allow shared devices** is off, operators can't unlock anything until you turn it on.
+
+## Manage operators
+
+The list shows each operator's role, whether they are **Active** or **Deactivated**, and whether a badge is set. Each row has:
+
+- **New PIN**: makes a new PIN and shows it once. The old PIN stops working, any device they are unlocked on locks, and their wrong-PIN count starts again. Operators can't change their own PIN, so use this when one is forgotten or shared.
+- **Edit**: changes their name, role or badge. **Forget the badge** removes the badge code. Their PIN stays the same.
+- **Deactivate**: takes them off every lock screen and locks every device they are unlocked on. Their membership, PIN and history stay. **Reactivate** lets them unlock devices with the same PIN again.
+- **Remove**: takes them out of the workspace for good. Every device they are unlocked on locks. Their tasks, comments and time keep their name. This can't be undone.
+
+A workspace can have up to 500 floor operators.
+
+## Permissions
+
+Managing floor operators uses the member permissions, so owners and admins can do it by default:
+
+| Action | Permission |
+| --- | --- |
+| Add an operator | **Add members** (`member:create`) |
+| See operators, give a new PIN, edit, deactivate and reactivate | **Change member roles** (`member:update`) |
+| Remove an operator | **Remove members** (`member:delete`) |
+
+A few extra rules protect the PIN, because it lets whoever holds it work as the operator:
+
+- You can only give an operator a role within your own, and only change an operator who doesn't work in a [restricted project](/core/functional/restricted-projects) you can't see.
+- Adding an operator and giving a new PIN need a recent sign-in: if you signed in more than an hour ago, sign in again first.
+- Floor operators are managed only by a signed-in person, never with an API key, an MCP or A2A connection, or from a shared device.
+
+PINs and badge codes are stored only as hashes and are never shown again or written to logs.
+
+## API
+
+The operations are in the API reference under [Floor operators](/api-reference/endpoints/floor-operators/listFloorOperators).

@@ -1,0 +1,31 @@
+[package]
+name = "margaya-geometry-service"
+description = "Reads CAD and mesh files for Margaya over HTTP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "margaya-geometry"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+libc = "0.2"
+margaya-geometry-core.workspace = true
+margaya-geometry-kernel.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["native-tls-no-alpn"] }
+seccompiler = "0.5"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+
+[dev-dependencies]
+margaya-geometry-kernel = { workspace = true, features = ["samples"] }
+
+[lints]
+workspace = true

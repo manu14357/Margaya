@@ -1,13 +1,27 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Barcode,
+  CalendarRange,
   ChartLine,
+  Coins,
+  Factory,
   FileText,
   FolderKanban,
+  GraduationCap,
+  Handshake,
+  Headset,
   House,
   Inbox,
+  ListChecks,
+  Package,
   PenTool,
   Settings,
+  ShieldCheck,
+  ShoppingCart,
   UserRoundCheck,
+  Users,
+  Warehouse,
+  Wrench,
 } from "lucide-react";
 
 /**
@@ -22,14 +36,58 @@ export const SHELL_DESTINATIONS = [
   "pages",
   "whiteboards",
   "analytics",
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
+  "inventory",
+  "purchasing",
+  "lots",
+  "production",
+  "scheduling",
+  "planning",
+  "sales",
+  "service",
+  "people",
+  "training",
   "settings",
 ] as const;
 
 export type ShellDestination = (typeof SHELL_DESTINATIONS)[number];
 
+/**
+ * Destinations that are workspace modules (`@margaya/apps`): on the rail
+ * only while the module is on for the workspace and the person may read it.
+ * Each key is the module's app key and the path segment of its home.
+ */
+export const MODULE_DESTINATIONS = [
+  "quality",
+  "maintenance",
+  "costing",
+  "items",
+  "inventory",
+  "purchasing",
+  "lots",
+  "production",
+  "scheduling",
+  "planning",
+  "sales",
+  "service",
+  "people",
+  "training",
+] as const satisfies readonly ShellDestination[];
+export type ModuleDestination = (typeof MODULE_DESTINATIONS)[number];
+
+export function isModuleDestination(
+  destination: string,
+): destination is ModuleDestination {
+  return (MODULE_DESTINATIONS as readonly string[]).includes(destination);
+}
+
 export type ShellDestinationMeta = {
   id: ShellDestination;
-  labelKey: `navigation:shell.${string}`;
+  /** Static i18n key; modules use their registry name (`apps:<key>.name`). */
+  labelKey: `navigation:shell.${string}` | `apps:${string}.name`;
   icon: LucideIcon;
   /** The area hue (`styles/semantic-colors.css`) for the icon and its pill. */
   color: `var(--area-${string})`;
@@ -79,6 +137,90 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
       icon: ChartLine,
       color: "var(--area-analytics)",
     },
+    quality: {
+      id: "quality",
+      labelKey: "apps:quality.name",
+      icon: ShieldCheck,
+      color: "var(--area-quality)",
+    },
+    maintenance: {
+      id: "maintenance",
+      labelKey: "navigation:shell.maintenance",
+      icon: Wrench,
+      color: "var(--area-maintenance)",
+    },
+    costing: {
+      id: "costing",
+      labelKey: "apps:costing.name",
+      icon: Coins,
+      color: "var(--area-costing)",
+    },
+    items: {
+      id: "items",
+      labelKey: "apps:items.name",
+      icon: Package,
+      color: "var(--area-items)",
+    },
+    inventory: {
+      id: "inventory",
+      labelKey: "apps:inventory.name",
+      icon: Warehouse,
+      color: "var(--area-inventory)",
+    },
+    purchasing: {
+      id: "purchasing",
+      labelKey: "apps:purchasing.name",
+      icon: ShoppingCart,
+      color: "var(--area-purchasing)",
+    },
+    lots: {
+      id: "lots",
+      labelKey: "apps:lots.name",
+      icon: Barcode,
+      color: "var(--area-lots)",
+    },
+    production: {
+      id: "production",
+      labelKey: "apps:production.name",
+      icon: Factory,
+      color: "var(--area-production)",
+    },
+    scheduling: {
+      id: "scheduling",
+      labelKey: "apps:scheduling.name",
+      icon: CalendarRange,
+      color: "var(--area-scheduling)",
+    },
+    planning: {
+      id: "planning",
+      labelKey: "apps:planning.name",
+      icon: ListChecks,
+      color: "var(--area-planning)",
+    },
+    sales: {
+      id: "sales",
+      labelKey: "apps:sales.name",
+      icon: Handshake,
+      color: "var(--area-sales)",
+    },
+    service: {
+      id: "service",
+      labelKey: "apps:service.name",
+      icon: Headset,
+      color: "var(--area-service)",
+    },
+    people: {
+      id: "people",
+      labelKey: "apps:people.name",
+      icon: Users,
+      color: "var(--area-people)",
+    },
+    training: {
+      id: "training",
+      labelKey: "apps:training.name",
+      icon: GraduationCap,
+      color: "var(--area-people)",
+    },
     settings: {
       id: "settings",
       labelKey: "navigation:shell.settings",
@@ -123,6 +265,38 @@ export function resolveDestination(pathname: string): ShellDestination {
     case "archives":
     case "search":
       return "projects";
+    // Each module is a destination of its own.
+    case "quality":
+      return "quality";
+    case "maintenance":
+      return "maintenance";
+    case "costing":
+      return "costing";
+    case "items":
+    // The workspace file library holds items' drawings and models.
+    case "files":
+    case "configurator": // Configurator and engineering, under Items.
+      return "items";
+    case "inventory":
+      return "inventory";
+    case "purchasing":
+      return "purchasing";
+    case "lots":
+      return "lots";
+    case "production":
+      return "production";
+    case "scheduling":
+      return "scheduling";
+    case "planning":
+      return "planning";
+    case "sales":
+      return "sales";
+    case "service":
+      return "service";
+    case "people":
+      return "people";
+    case "training":
+      return "training";
     default:
       return "home";
   }
@@ -147,8 +321,23 @@ export function destinationPath(
       return `${base}/analytics`;
     case "whiteboards":
       return `${base}/whiteboards`;
+    case "quality":
+    case "maintenance":
+    case "costing":
+    case "items":
+    case "inventory":
+    case "purchasing":
+    case "lots":
+    case "production":
+    case "scheduling":
+    case "planning":
+    case "sales":
+    case "service":
+    case "people":
+    case "training":
+      return `${base}/${destination}`;
     case "settings":
-      return "/dashboard/settings/account/information";
+      return "/dashboard/settings";
   }
 }
 

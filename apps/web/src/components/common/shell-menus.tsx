@@ -1,12 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
+  BookA,
   BookOpen,
   Building2,
   Code,
   Command as CommandIcon,
   FolderPlus,
+  Info,
   Keyboard,
+  Lightbulb,
   LogOut,
+  MessageCircleQuestion,
   MessageSquareHeart,
   MonitorDown,
   PanelsLeftRight,
@@ -17,19 +21,24 @@ import {
   SquarePen,
   StickyNote,
 } from "lucide-react";
-import type { ReactElement } from "react";
+import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { helpPage } from "@/components/ai-people/help-page";
+import { PageHelpDialog } from "@/components/ai-people/page-help-dialog";
 import {
   openCommandPalette,
   requestCreate,
 } from "@/components/command-palette/palette-store";
+import { AboutDialog } from "@/components/common/about-dialog";
 import { useCustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { openFeedbackDialog } from "@/components/feedback/feedback-dialog-store";
 import { useFeedbackAvailable } from "@/components/feedback/feedback-host";
+import { GlossaryDialog } from "@/components/module-help/glossary-dialog";
 import { FocusSubmenu } from "@/components/notification/focus-mode";
 import { useSignOutGuard } from "@/components/offline/sign-out-warning";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ThemeToggleDropdown } from "@/components/theme-toggle-dropdown";
+import { requestPageTips } from "@/components/tips/tips-store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -41,6 +50,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
+import { useOptionalSidebar } from "@/components/ui/sidebar";
 import { APP_VERSION, CHANGELOG_URL } from "@/components/version-display";
 import { shortcuts } from "@/constants/shortcuts";
 import {
@@ -49,6 +59,7 @@ import {
   GITHUB_REPOSITORY_URL,
 } from "@/constants/urls";
 import useSignOut from "@/hooks/mutations/use-sign-out";
+import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -57,6 +68,7 @@ import { getDesktopShowServers, isDesktopApp } from "@/lib/desktop";
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
+import { useUserPreferencesStore } from "@/store/user-preferences";
 
 type MenuSide = "right" | "top" | "bottom";
 
@@ -80,7 +92,7 @@ export function CreateMenu({ trigger, side = "right" }: ShellMenuProps) {
   const { data: workspace } = useActiveWorkspace();
   const { data: session } = authClient.useSession();
   const { data: config } = useGetConfig();
-  const { canCreateProjects } = useWorkspacePermission();
+  const { canCreateProjects, canCreateTasks } = useWorkspacePermission();
   const canCreateWorkspace =
     session?.user?.role === "admin" ||
     (config !== undefined && !config.disableWorkspaceCreation);
@@ -96,13 +108,16 @@ export function CreateMenu({ trigger, side = "right" }: ShellMenuProps) {
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("navigation:shell.create")}</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => requestCreate("task")}>
-            <SquarePen />
-            {t("navigation:shell.newTask")}
-            <DropdownMenuShortcut>
-              {shortcuts.task.prefix} {shortcuts.task.create}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
+          {/* A viewer's task dialog would open to nothing. */}
+          {canCreateTasks() && (
+            <DropdownMenuItem onClick={() => requestCreate("task")}>
+              <SquarePen />
+              {t("navigation:shell.newTask")}
+              <DropdownMenuShortcut>
+                {shortcuts.task.prefix} {shortcuts.task.create}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
           {canCreateProjects() && (
             <DropdownMenuItem onClick={() => requestCreate("project")}>
               <FolderPlus />
@@ -150,73 +165,154 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
   const { data: config } = useGetConfig();
   const sourceUrl = config?.sourceCodeUrl ?? GITHUB_REPOSITORY_URL;
   const feedbackAvailable = useFeedbackAvailable();
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const introsHidden = useUserPreferencesStore(
+    (state) => state.dismissedModuleIntros.length > 0,
+  );
+  const resetModuleIntros = useUserPreferencesStore(
+    (state) => state.resetModuleIntros,
+  );
+  const tipsOff = useUserPreferencesStore((state) => state.tipsOff);
+  const setTipsOff = useUserPreferencesStore((state) => state.setTipsOff);
+  // On phones Help lives in the menu sheet, which would cover the tour.
+  const sidebar = useOptionalSidebar();
+  const { data: workspace } = useActiveWorkspace();
+  const { available: aiAvailable } = useAiAvailability();
+  // The page is named when the question starts, not when it is sent.
+  const [asking, setAsking] = useState<{ page?: string } | null>(null);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent
-        side={side}
-        align="end"
-        sideOffset={8}
-        className="w-max min-w-60 max-w-80"
-      >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("navigation:shell.help")}</DropdownMenuLabel>
-          <DropdownMenuItem onClick={openShortcutsHelp}>
-            <Keyboard />
-            {t("navigation:commandPalette.keyboardShortcuts")}
-            <DropdownMenuShortcut>?</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => openCommandPalette()}>
-            <CommandIcon />
-            {t("navigation:keyboardShortcuts.items.openCommandPalette")}
-            <DropdownMenuShortcut>
-              {shortcuts.palette.prefix} {shortcuts.palette.open.toUpperCase()}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            <BookOpen />
-            {t("navigation:shell.documentation")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a
-                href={CHANGELOG_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <Sparkles />
-            {t("navigation:shell.whatsNew")}
-            <DropdownMenuShortcut className="font-mono tracking-normal">
-              v{APP_VERSION}
-            </DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            render={
-              <a href={sourceUrl} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            <Code />
-            {t("navigation:shell.sourceCode")}
-          </DropdownMenuItem>
-          {feedbackAvailable && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={openFeedbackDialog}>
-                <MessageSquareHeart />
-                {t("settings:feedback.send.menuItem")}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={trigger} />
+        <DropdownMenuContent
+          side={side}
+          align="end"
+          sideOffset={8}
+          className="w-max min-w-60 max-w-80"
+        >
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("navigation:shell.help")}</DropdownMenuLabel>
+            <DropdownMenuItem onClick={openShortcutsHelp}>
+              <Keyboard />
+              {t("navigation:commandPalette.keyboardShortcuts")}
+              <DropdownMenuShortcut>?</DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openCommandPalette()}>
+              <CommandIcon />
+              {t("navigation:keyboardShortcuts.items.openCommandPalette")}
+              <DropdownMenuShortcut>
+                {shortcuts.palette.prefix}{" "}
+                {shortcuts.palette.open.toUpperCase()}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <BookOpen />
+              {t("navigation:shell.documentation")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setGlossaryOpen(true)}>
+              <BookA />
+              {t("navigation:shell.glossary")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                sidebar?.setOpenMobile(false);
+                requestPageTips();
+              }}
+            >
+              <Lightbulb />
+              {t("tips:help.show")}
+            </DropdownMenuItem>
+            {aiAvailable && workspace?.id && (
+              <DropdownMenuItem
+                onClick={() =>
+                  setAsking({ page: helpPage(window.location.pathname) })
+                }
+              >
+                <MessageCircleQuestion />
+                {t("ai:people.help.menu")}
               </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            )}
+            {tipsOff && (
+              <DropdownMenuItem
+                onClick={() => {
+                  setTipsOff(false);
+                  toast.success(t("tips:help.turnedOn"));
+                }}
+              >
+                <Lightbulb />
+                {t("tips:help.turnOn")}
+              </DropdownMenuItem>
+            )}
+            {introsHidden && (
+              <DropdownMenuItem
+                onClick={() => {
+                  resetModuleIntros();
+                  toast.success(t("navigation:shell.moduleIntrosShown"));
+                }}
+              >
+                <Lightbulb />
+                {t("navigation:shell.showModuleIntros")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              render={
+                <a
+                  href={CHANGELOG_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <Sparkles />
+              {t("navigation:shell.whatsNew")}
+              <DropdownMenuShortcut className="font-mono tracking-normal">
+                v{APP_VERSION}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <a href={sourceUrl} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <Code />
+              {t("navigation:shell.sourceCode")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setAboutOpen(true)}>
+              <Info />
+              {t("navigation:shell.about")}
+            </DropdownMenuItem>
+            {feedbackAvailable && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={openFeedbackDialog}>
+                  <MessageSquareHeart />
+                  {t("settings:feedback.send.menuItem")}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <GlossaryDialog open={glossaryOpen} onOpenChange={setGlossaryOpen} />
+      {asking && workspace?.id && (
+        <PageHelpDialog
+          workspaceId={workspace.id}
+          page={asking.page}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      <AboutDialog
+        open={aboutOpen}
+        onOpenChange={setAboutOpen}
+        sourceUrl={sourceUrl}
+      />
+    </>
   );
 }
 

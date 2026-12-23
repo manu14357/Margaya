@@ -74,7 +74,14 @@ function sample(schema: JsonSchema, key = ""): unknown {
     case "string": {
       if (schema.format === "date-time") return "2099-01-01T00:00:00.000Z";
       if (/color/i.test(key) || schema.pattern?.includes("#")) return "#ff6600";
-      if (/date|^(from|to)$/i.test(key)) return "2099-01-01";
+      if (
+        /date|^(from|to)$/i.test(key) ||
+        schema.pattern?.startsWith("^\\d{4}-")
+      ) {
+        return "2099-01-01";
+      }
+      // Amounts travel as decimal text, so they accept nothing hostile.
+      if (schema.pattern?.startsWith("^\\d")) return "1.5";
       if (/^(locale|timeZone)$/.test(key)) {
         return key === "locale" ? "en-US" : "UTC";
       }
@@ -109,7 +116,10 @@ function sample(schema: JsonSchema, key = ""): unknown {
 }
 
 // Tools whose arguments depend on each other; the rest take the sample.
-const ARGS: Record<string, (args: Record<string, unknown>) => unknown> = {};
+const ARGS: Record<string, (args: Record<string, unknown>) => unknown> = {
+  // A filter is a lower-case name, so it takes no hostile text.
+  find_records: (args) => ({ ...args, filter: "open" }),
+};
 
 function argsFor(tool: Tool): unknown {
   const generated = sample(
@@ -170,12 +180,16 @@ const READ_POSTS: Record<string, RegExp> = {
   draft_project_update: /^\/api\/project-update\/project\/[^/]+\/draft$/,
 };
 
+// Tools that answer from the server's own tool list and call no route.
+const LOCAL_TOOLS = new Set(["search_tools"]);
+
 describe("every MCP tool", () => {
   it.each(tools.map((tool) => [tool.name, tool] as const))(
     "%s calls only the API, as the caller, on the route it names",
-    async (_name, tool) => {
+    async (name, tool) => {
       const seen = await requestsOf(tool);
-      expect(seen.length).toBeGreaterThan(0);
+      if (LOCAL_TOOLS.has(name)) expect(seen).toEqual([]);
+      else expect(seen.length).toBeGreaterThan(0);
       for (const request of seen) {
         expect(request.url.origin).toBe(API);
         expect(request.auth).toBe(`Bearer ${TOKEN}`);
@@ -288,12 +302,38 @@ describe("the MCP tool files", () => {
       "../project/features",
       "../task-query/schema",
       "./annotations",
+      "./customer-tools",
+      "./engineering-import-tools",
+      "./lot-tools",
+      "./machine-tools",
       "./output",
+      "./people-skill-tools",
       "./planning-tools",
+      "./purchasing-tools",
+      "./record-tools",
+      "./sales-order-tools",
+      "./sales-quote-tools",
+      "./service-job-tools",
+      "./service-unit-tools",
       "./tasks",
+      "./tool-search-tools",
+      "./work-instruction-tools",
+      "./work-order-tools",
       "zod",
     ]);
+    expect(imports(source("customer-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("lot-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("engineering-import-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("machine-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("planning-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("people-skill-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("purchasing-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("sales-quote-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("service-job-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("service-unit-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("work-instruction-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("work-order-tools.ts"))).toEqual(["zod"]);
+    expect(imports(source("tool-search-tools.ts"))).toEqual(["zod"]);
     expect(imports(source("tasks.ts"))).toEqual([
       "@modelcontextprotocol/server",
     ]);

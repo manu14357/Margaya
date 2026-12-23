@@ -1,0 +1,320 @@
+---
+title: Maintenance
+description: Raise maintenance orders, let people report problems from the floor, run preventive plans on a schedule and see which work centers are down
+---
+
+The **Maintenance** app keeps machines running: orders for repairs, preventive plans that raise orders on a schedule, the work centers and processes your shop runs on, and the figures that show what fails most.
+
+Maintenance is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Once it is on, open **Maintenance** from the main navigation. Its tabs are **Orders**, **Preventive plans**, **Work centers**, **Machines**, **Processes**, **Failure modes**, **Tools**, **KPIs**, **OEE** and **Settings**.
+
+## Maintenance orders
+
+An order is a record attached to a task. The task carries the title, priority, assignees, due date, comments, files, time and status, so boards, automations and approvals keep working. Each order gets a number from the workspace's `MO-` sequence, such as `MO-0007` (see [Numbering](/core/manufacturing/app-records#numbering)).
+
+<Screenshot src="maintenance/orders" alt="The Orders tab of Maintenance with the setup checklist, the filters and three open orders" caption="The Orders tab" />
+
+### Raise an order
+
+1. Open **Maintenance** and select **Raise order**.
+2. Describe **What's wrong?** and choose the **Project** the order's task goes in.
+3. Set the **Impact**: **Down**, **Planned stop**, **Running with impact** or **No impact**.
+4. Pick the **Work center** and, if you like, the **Asset**. An order that is **Down** needs one of them.
+5. Leave **Priority** on **Automatic (urgent when down)** or choose one. If you like, pick an **Assignee**, a **Due date** and a **Suspected failure mode**, and add **Details**.
+6. Select **Raise order**.
+
+The project starts on the one your workspace chose for floor reports, or on the only project there is.
+
+Raising an order needs **Request maintenance** (`maintenance:create`) and permission to create tasks in the project.
+
+### Down work centers
+
+While an open order with the impact **Down** names a work center, that work center shows as **Down**, from the moment the order is raised until it is completed or cancelled. Deleting the order brings the work center back up too. An order that names only an asset takes down the work center that wraps it.
+
+### Work an order
+
+An order's page has everything the job needs: its progress, the description, photos and files, checklists, times, failure modes and comments. Change the assignee, priority, due date, impact, severity and failure modes right there.
+
+An order's status follows its task's column: **Open**, **Assigned**, **In progress**, **Completed** or **Cancelled**. Use **Start work** and **Mark complete** on the order, or move the task as usual.
+
+- **Start work** also starts your timer when the project tracks time and the order is yours or nobody's.
+- The first move to in progress stamps the **Actual start**. Completing the order stamps the **Actual end** (and, if nobody started it, an actual start from when it was raised, so no repair time is lost).
+- Completing or cancelling an order stops every timer still running on it, whoever started it.
+- Reopening a completed order clears its actual end.
+- Once an order is completed or cancelled, only its actual times and **Actual failure mode** can change, until its task is reopened. Use **Edit actuals** for those.
+
+Under **History** you see who raised, changed, started and closed the order, and when.
+
+**Delete order** removes the maintenance details and keeps the task in its project; delete the task there if the work is gone too.
+
+### Help from AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Maintenance, an order has two more buttons:
+
+- **Suggest likely causes** reads the machine's past orders and says what it may be and what to check first. Each cause links to the orders it rests on.
+- **Draft a checklist** proposes points to check for this job. Untick what you don't want and select **Save checklist**. It becomes a checklist of the project and is added to the order. It needs [Inspections](/core/functional/inspections) in the project and the right to edit the project. On a preventive plan, the same button makes the checklist the plan's next orders use.
+
+Limits are filled in only when a record holds them. **Undo** takes a saved checklist back until somebody has used it.
+
+### Find orders
+
+The **Orders** tab shows the open orders, newest first, with their priority when it is high and their due date in red once it has passed. Search, or narrow the list with **Assigned to me**, **Down**, **Overdue**, the status, the source and the work center.
+
+## Report a problem from the floor
+
+**Report a problem** opens a short form for people on the shop floor: **What's wrong?**, **Where?** and **Has it stopped?** (**Yes, it's down** or **No, still running**). **Send report** raises a reactive order and shows its number. A report that says it's down marks the work center down at once.
+
+Floor reports go to one project, chosen in the Maintenance **Settings** tab under **Project for floor reports**. Until a project is picked, the form says **Floor reports are off**. Sending a report needs **Request maintenance** (`maintenance:create`).
+
+To tell people when a problem is reported, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
+
+Operators who can't see the maintenance project can still say a machine is down: **Machine down** on the shop floor's **Station** view raises the same kind of **Down** order in the **Project for floor reports**, with only the right to report work on orders. See [When something is wrong](/core/manufacturing/production-floor#when-something-is-wrong).
+
+On a [shared device](/core/manufacturing/shared-devices), people can report a problem, see the orders and the scoreboard, and work an order.
+
+## Preventive plans
+
+A plan raises a maintenance order on a schedule, once per due date, so routine care never gets missed.
+
+### Add a plan
+
+1. Open **Preventive plans** and select **Add plan**.
+2. Give it a **Name**, such as *Grease the press bearings*, and choose the **Project** its orders go in, the **Work center** or **Asset**, and an optional **Assignee** and **Priority**.
+3. Set the schedule: **Repeats** (**Daily**, **Weekly**, **Monthly**, **Quarterly** or **Yearly**), **Every** how many, and for weekly plans **On these days**.
+4. Optionally set the **First due date** (empty starts one interval from today) and **Lead days**, which raise each order that many days before it is due.
+5. Optionally add **Estimated minutes**, an **Inspection checklist**, a **Procedure** and **Parts** (one per line).
+6. Turn on **Move off non-working days** to move an occurrence that falls on a non-working day to the next working day. Occurrences that land on the same day become one, so a daily plan skips weekends instead of piling up on Monday.
+7. Turn on **Takes the work center offline** if the work stops the machine. It needs **Estimated minutes**.
+8. Optionally choose **Also by use**: **Machine run hours** or **Pieces made**, and how many. The plan then also raises an order once the work center's machine has run that many hours, or that many good and scrapped pieces were reported at the work center, since the plan's last order. Whichever comes first, the calendar or the use, raises the order. Run hours come from the work center's [machine](#machines) signals. It needs a **Work center**, or an **Asset** that is on one.
+
+### How orders are raised
+
+- Margaya checks the plans about every 15 minutes and raises the orders that are due within their lead days. Saving a plan does the same at once.
+- Each order is due on its occurrence day and is a **Preventive** order with the impact **Planned stop**. With an inspection checklist, the order's task gets that [inspection](/core/functional/inspections).
+- One order per plan and due date: running twice never raises a second one.
+- A plan that counts use shows how far it is, such as *320 of 500 hours run*, on its page. Every order of the plan, from the calendar or from use, starts the count again. Changing what it counts starts it again too; changing only how many keeps the count.
+- **Create due orders now** raises any due orders straight away.
+- **Pause** stops a plan. **Resume** starts it again from the next occurrence after today: occurrences missed while it was paused are skipped. Changing the schedule does the same; editing anything else, such as the procedure or the assignee, keeps the next due date.
+- Deleting a plan stops it. Orders it already raised stay.
+
+### Tell groups about new orders
+
+In the **Settings** tab, **Tell groups about new maintenance orders** lists the [workspace groups](/core/functional/workspace-groups). Tick a group, such as **Maintenance crew**, and everyone in it who can see maintenance gets a notice for each new order, whoever or whatever raised it. Nobody hears of an order they opened themselves, and people who can't see the order's project are left out. Changing this needs **workspace:manage_settings**.
+
+## Spare parts
+
+List the items a job uses under **Spare parts** on a maintenance order or a preventive plan. A plan's parts are copied onto each order it raises. The free-text **Parts** field of a plan still works and goes into the order's description.
+
+- **Add part**: choose the **Item**, the **Quantity** and, if you like, the **Site** it usually comes from and a **Note**.
+- Until a part is issued, it is reserved for the order. The item's page shows **Reserved for maintenance**: what open orders still need of it. Completed and cancelled orders reserve nothing.
+- **Issue** takes the part out of stock with a stock document. Leave the quantity as it is to issue all that is still reserved. Issuing needs the [Inventory](/core/manufacturing/inventory) app and the right to move stock.
+- **Bring back** returns unused parts to stock, also after the order is done. When only some of several batches or serial numbers come back, you choose which.
+- Voiding the issue's stock document puts the quantity back on the order. A part that was issued can't be removed: bring it back first.
+- People who may read costs see what the issued parts cost. Costs never appear in notifications or the activity.
+
+Changing parts needs the right to update maintenance; issuing and bringing back also need the right to move stock.
+
+## Work centers and processes
+
+A work center is a place where work runs: a machine, a cell or a line. Add one under **Work centers** with **Add work center**:
+
+| Field | What it is |
+| --- | --- |
+| **Name** | Such as *Press 4* or *Paint line* |
+| **Department** | Optional |
+| **Machine (asset)** | Optional. The asset from [Assets and locations](/core/functional/assets-and-locations) this work center wraps. One work center per asset |
+| **Default time unit** | **Minutes** or **Hours** |
+| **Runs around the clock** | For work centers that never stop |
+| **Processes it can run** | Processes from the **Processes** tab |
+| **Notes** | Optional |
+
+Rates for work centers are kept in [Costing](/core/manufacturing/costing).
+
+- **Deactivate** takes a work center out of pickers, new orders and plans and keeps its history. **Activate** brings it back.
+- A work center that orders, plans or processes still use can't be deleted; deactivate it instead.
+- **Export CSV** downloads every work center. **Import CSV** takes a file of up to 1 MB: **Check file** shows what would change and lists any problem in your language, rows match existing work centers by name, and either every row is imported or none.
+
+The work center's page shows whether it is down, its open orders, its preventive plans, its last closed orders, the next preventive order, and its downtime and mean time to repair over 90 days. When a [machine](#machines) sends signals for it, the **Machine** section shows what it did.
+
+With [AI on](/core/functional/ai-setup) for Maintenance, **Summarize this machine** tells the machine's last year in a few sentences: its failures, repair times, what was found and what is planned, next to the year before. The figures it uses are listed below the text.
+
+A process is a kind of work and the work centers that can do it. Add one under **Processes** with a **Name**, a **Type** (**Process**, **Assembly**, **Inspection** or **Outside (supplier)**) and the **Work centers that run it**. An outside process is done by a supplier and runs on no work center; every other process needs at least one.
+
+## Machines
+
+A machine's controller, a sensor or a small script can tell Margaya what the machine is doing: running, idle, at a fault or switched off. Each work center has at most one machine that does. The **Machines** tab lists them with their state, since when, and their **Last signal**.
+
+<Screenshot src="maintenance/machines" alt="The Machines tab with one machine running and one in fault, their controller, site and last signal" caption="Machines" />
+
+### Add a machine
+
+You need **Manage machine signals** (`machine_signal:manage`).
+
+1. On the **Machines** tab, select **Add machine**.
+2. Choose the work center and give it a **Name**, such as *Saw controller*.
+3. Set **Offline after (minutes)**: a machine that sends nothing for this long shows as **Offline**. 15 minutes unless you change it, up to a day.
+4. Turn on **Add running time to the running operation** if you want running time to become machine time on the floor. It needs the [Production](/core/manufacturing/production) app. See [Running time](#running-time).
+5. Turn on **Raise a maintenance request for a fault** and set **After (minutes)** to raise an order when a fault lasts that long. It needs a **Project for floor reports** in the Maintenance **Settings**.
+6. Select **Add machine**.
+
+Margaya shows the **Machine key** once. Copy it into the program that sends the signals: the dialog closes only after you copied it. Anyone who has the key can send signals for this machine, and Margaya keeps only a hash of it.
+
+On a machine's row, **Replace key** makes a new key; the old one stops working at once. **Turn off** stops its key until you **Turn on** the machine again, and keeps its history. A machine that never sent a signal can be deleted.
+
+### Send signals
+
+Any device that can make a web request can send signals. Send a `POST` to `/api/machine-push` on your Margaya address, with the key as a bearer token. No one signs in.
+
+```bash
+curl -X POST https://margaya.example.com/api/machine-push \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"id": "signal-1", "state": "running"}'
+```
+
+A signal has:
+
+| Field | What it is |
+| --- | --- |
+| `id` | Your own id for the signal. A repeated id is ignored, so sending again after a failed request is safe |
+| `state` | `running` (**Running**: it works), `idle` (**Idle**: it is on and waits), `down` (**Fault**: it can't work) or `offline` (**Offline**: it was switched off) |
+| `at` | Optional. When it happened, such as `2026-01-31T08:30:00Z`. Without it, the signal counts as now |
+| `note` | Optional. A short text, up to 200 characters, such as the fault code |
+
+To send up to 100 signals at once, put them in a list named `signals`: `{"signals": [ ... ]}`. A request is at most 64 KB.
+
+Good to know:
+
+- Send the state again every few minutes, even when nothing changed. Silence shows as **Offline**.
+- Signals count in the order they happened. One from before the last signal heard changes nothing: history that is written stays.
+- An `at` more than 2 minutes ahead of the server is refused, and so is one older than 3 days. The **Machines** tab then says **Its clock is ahead** or **Its signals are too old**. The answer lists the refused ids, so you can send them again with the right time.
+- Each machine can send up to 120 requests a minute.
+- A wrong, replaced or turned-off key gets `401`, and so does a key of a workspace where Maintenance is off.
+
+The **How to send signals** dialog on the **Machines** tab shows the same example with your own address.
+
+### States and history
+
+The state shows on the **Machines** tab, in the **Station** view of the [shop floor](/core/manufacturing/production-floor) and on the [scoreboard](#kpis-and-the-scoreboard).
+
+On the work center's page, the **Machine** section covers a **Period** of 7, 14 or 31 days: the time **Running**, the **Time with a fault**, the number of **Faults** and the **Longest fault**. A bar for each day, from midnight to midnight where the machine stands, shows its running time, and **Latest faults** lists the faults with their notes. History is kept for 180 days.
+
+<Screenshot src="maintenance/machine-history" alt="The Machine section of a work center page with its state history" caption="A machine's history" />
+
+### A fault that lasts
+
+With **Raise a maintenance request for a fault** on, a fault that lasts longer than **After (minutes)** raises a maintenance order in the project for floor reports, with the impact **Down**, like a report from the floor would. That marks the work center **Down**. There is one order per fault, and none when an open order already holds the work center down.
+
+### Running time
+
+With **Add running time to the running operation** on, the time a machine runs becomes machine time of the operation loaded on its work center: the one someone works on there (the latest to start), else the one the machine last ran for and nobody stopped, else the only one under way. A short idle stretch of up to 5 minutes, such as changing a part, doesn't end a run. Running time under a minute is dropped.
+
+A machine timer someone starts at the work center is taken over by the signals. One someone stops stays stopped for the rest of that run.
+
+Running time that fits no operation waits under **Time to review** on the **Machines** tab, with **To review** and **Decided** to choose from:
+
+- **Choose operation** answers **What did the machine run for?**. Search by order, item or operation. The time is added to that operation.
+- **Dismiss** says why it was no work, such as a warm-up or a test run.
+- **Take back** undoes a decision. Time that was added leaves its operation.
+
+Time nobody decides on leaves the list after 30 days, marked **Nobody decided in time**. Choosing an operation needs **Manage machine signals** and **Report work** (`work_order:report`).
+
+## Failure modes
+
+Failure modes record why something broke, so the KPIs can show what fails most. Add them under **Failure modes** with a name and a **Type** (**Maintenance**, **Quality**, **Operations** or **Other**). An order records a suspected and an actual failure mode. A failure mode that an order records can't be deleted; deactivate it instead.
+
+**Import CSV** on the **Failure modes** tab adds many at once. The columns are **name**, **type** (`maintenance`, `quality`, `operations` or `other`) and **active** (`yes` or `no`, or the words for them in your language). A new name adds a failure mode; a name you already have (in any case) updates its type and active flag, and blank cells keep what is stored. **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
+
+## KPIs and the scoreboard
+
+The **KPIs** tab covers a period you choose (**From**, **To**; at most 2 years) and compares it with the period before:
+
+- **Mean time to repair**, **Mean time between failures**, **Downtime**, **Failures** and **Repairs**;
+- **Work centers down**, **Open orders**, and preventive work that is **Overdue**, **Due today** or **Due this week**;
+- **Most downtime by work center**, **Most failures by work center**, **Most failures by asset**, **Failure modes**, **Shortest time between failures** (by work center) and **Failures over time**.
+
+Repair time runs from when work started (or the order was raised) to completion. Downtime counts the time an order marked **Down** kept a work center stopped, inside the period: two orders at the same time count once, and cancelled orders don't count. KPIs never show costs.
+
+**Mean time between failures** is running time divided by the repair orders raised in the period (orders from a preventive plan don't count). Running time is worked out per work center:
+
+- while its [machine](#machines) was heard, the time the machine reported **Running**;
+- for the rest (no machine, not connected yet, or **Offline**), its working hours (from its calendar, or around the clock when **Runs around the clock** is on) less the time orders marked **Down** kept it stopped.
+
+**Shortest time between failures** names what each work center used in the period: **Machine signals**, **Working hours**, or **Signals and working hours** when both counted. A period with no failures shows no time between failures.
+
+## OEE
+
+The **OEE** tab shows overall equipment effectiveness for each work center over the days you choose with **From** and **To** (the last 30 days by default, at most 2 years). Pick a work center to see only that one. It needs **View maintenance** and **View work centers**.
+
+Each work center shows four figures, and the totals at the top add up all work centers before dividing:
+
+- **Availability**: the share of its working hours it ran. While its machine was heard, that is the time the machine reported **Running** inside its working hours. For the time it wasn't heard (before it was connected, or while it was **Offline**), it is the working hours less the time orders marked **Down** kept it stopped and the stops recorded on the floor (see [When work stops](/core/manufacturing/production-floor#when-work-stops)); time that is both counts once.
+- **Performance**: the run time the reported pieces should have taken, from each operation's run time per piece, divided by the time it ran, outside working hours too when the machine reported it. When pieces took less time than planned, it shows 100% marked **(capped)**.
+- **Quality**: good pieces out of good plus scrapped pieces reported on the floor. Rework isn't counted.
+- **OEE**: availability times performance times quality.
+
+Performance and quality come from the pieces reported in [Production](/core/manufacturing/production-floor). While Production is off they show no data, and so does OEE; availability still shows. A work center that made different items adds their run times together, so performance is a guide, not an exact speed. OEE shows counts and minutes only, never costs. It updates by itself when orders, machine signals or reported pieces change.
+
+**Scoreboard** opens a page made for a wall display: each active work center with whether it is down and since when, its breakdowns in the last 30 days, its last completed order, and **Needs attention** or **On track**.
+
+<Screenshot src="roles/technician-scoreboard" alt="The maintenance scoreboard: one work center down, counts of what is down, needs attention, overdue and due today, and a card per work center with its orders" caption="The scoreboard" />
+
+To put it on a wall screen that rotates with other slides, add a **Maintenance scoreboard** slide to a [wallboard](/core/functional/wallboards#slides). The screen link needs no sign-in, and the slide counts only maintenance orders of the wallboard's project.
+
+With [AI on](/core/functional/ai-setup) for Maintenance, **Explain these figures** says what held OEE down in the period you chose and how it compares with the period before: which machines, which stop reasons and which repairs. Every figure in it is one from this page or is listed below the text.
+
+## Tool crib
+
+The **Tools** tab lists the tools your crib lends out, with where each one is now: **In**, **Out** or **Overdue**.
+
+- **Add tool** asks for a name and, if you like, a serial number, a site and a shelf or bin. A tool gets a number such as `TL-0001` when you save it. Link the **Item** of kind tool it is, and the **Gauge** if the tool is one.
+- **Check out** hands a tool to a member, a contractor (with the People app on) or a work order (with the Production app on), with an optional **Due back** time and a note. A tool that is already out can't be checked out again until someone checks it in.
+- A tool linked to a gauge can't go out while the gauge is past its calibration due date, failed its last calibration, has never been calibrated or is retired.
+- **Check in** takes it back, with a note if something is wrong with it.
+- Set **Where** to **Checked out** to see every tool that is out and who has it, or to **Overdue** for the ones past their due-back time.
+- **Mark lost** and **Retire** take a tool out of use; a lost or retired tool can't be checked out. **Mark found** or **Put back in use** reverses it. A tool that is out has to come back first.
+- A tool that was never checked out can be deleted. Once it has a history, retire it instead.
+
+A tool's page shows who has it now and its whole history: who had it, who handed it out and took it back, and when. Once a tool is past its due-back time, the member who has it gets one **Tool not back yet** notification. For a contractor or a work order, the person who handed it out gets it. Tools hold no costs.
+
+### Tool life
+
+Cutters, inserts, dies and punches wear out after so many uses. Give a tool a **Life limit (uses)** when you add or edit it, and its page shows a **Tool life** section: how many uses it has had, how many are left and a bar against the limit.
+
+<Screenshot src="maintenance/tool-life" alt="The page of an end mill marked Life due: 462 of 500 uses on the bar, how many are left, and the uses counted so far" caption="A tool close to the end of its life" />
+
+- Uses are counted on their own when an operation on a work order reports pieces: each tool named on the operation that is checked out to that work order gets one use per reported piece, good, scrap or rework. A correction that takes pieces back takes the uses back too.
+- **Count uses** adds uses by hand, for example strokes read off a press. A negative number takes back a miscount; the count never goes below 0. It needs **Issue tools**; taking a tool at its limit back below it needs **Edit tools**.
+- At 90% of the limit the tool shows **Life due**, and members who may edit tools, plus the member who has it out, get one **Tool life due** notification.
+- At the limit it shows **At life limit** and can't be checked out. Someone who may edit tools can **Allow past limit** with a reason; the tool then shows **Past life limit** and can go out until its life is reset.
+- **Reset life**, after regrinding or replacing it, starts the count again from 0. The old count, the reason and every counted use stay in the tool's life log.
+- A tool without a limit still keeps a running count; the limit can be set later.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See orders, plans, KPIs and the scoreboard | **View maintenance** (`maintenance:read`) | Yes | Yes | Yes | Yes |
+| Raise orders and report problems | **Request maintenance** (`maintenance:create`) | No | Yes | Yes | Yes |
+| Work orders; add and edit plans; create due orders now | **Work on maintenance** (`maintenance:update`) | No | Yes | Yes | Yes |
+| Delete orders and plans; manage failure modes; change the Maintenance settings | **Delete maintenance** (`maintenance:delete`) | No | No | Yes | Yes |
+| See work centers and processes | **View work centers** (`work_center:read`) | Yes | Yes | Yes | Yes |
+| Add, edit, import, deactivate and delete work centers and processes | **Manage work centers** (`work_center:manage`) | No | No | Yes | Yes |
+| See machines, what they do now and their history | **View machines** (`machine_signal:read`) | Yes | Yes | Yes | Yes |
+| Add machines, replace their keys, decide about running time | **Manage machine signals** (`machine_signal:manage`) | No | No | Yes | Yes |
+| See tools, where they are and who has them | **View tools** (`tool:read`) | Yes | Yes | Yes | Yes |
+| Check tools out and in | **Issue tools** (`tool:issue`) | No | Yes | Yes | Yes |
+| Count tool uses | **Issue tools** (`tool:issue`) | No | Yes | Yes | Yes |
+| Add, edit, mark lost, retire and delete tools; reset a tool's life or allow it past its limit | **Edit tools** (`tool:update`) | No | No | Yes | Yes |
+
+Custom roles can mix these. Orders and plans in [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project.
+
+## Export, audit log and API
+
+- **Export CSV** on the **Orders** toolbar downloads the orders as filtered on screen, up to 10,000 rows, with their task, work centers, asset, assignee, dates and failure modes. Orders of [restricted projects](/core/functional/restricted-projects) you can't see are left out, and the file holds no costs. On phones the button shows only its icon.
+- The [audit log](/core/functional/audit-log) records under **Maintenance** when an order is raised, changed, changes status or is deleted. An entry names the order by its number and lists which fields changed, never their contents. Entries of an order in a restricted project stay hidden from people who can't see the project.
+- Under **Machines**, it records when a machine is added, changed, gets a new key or is deleted, and decisions about running time. It never holds a key.
+- Under **Tools**, it records when a tool is added, edited, changes status or is deleted, when its life is reset and when it is allowed past its life limit. Check-outs, check-ins and counted uses stay in the tool's own history.
+
+Every action is in the API reference under [Maintenance](/api-reference/endpoints/maintenance/listMaintenanceOrders), [Maintenance: work centers](/api-reference/endpoints/maintenance-work-centers/listWorkCenters), [Maintenance: plans](/api-reference/endpoints/maintenance-plans/listMaintenancePlans) and [Maintenance: machines](/api-reference/endpoints/maintenance-machines/listMachines). API keys can be limited to the Maintenance and work center areas like any other area, and to **Machines**, which a key can only read; see [API keys](/core/functional/account-security#api-keys). Assistants connected through [MCP](/core/integrations/mcp) can read machines with `list_machines` and `get_machine_state`; they need **View machines** and never see a machine's key.
+
+[Webhooks](/core/functional/webhooks#events) send `maintenance.order_created`, `maintenance.order_updated`, `maintenance.order_status_changed`, `maintenance.order_completed`, `maintenance.order_deleted`, and `maintenance.work_center_down` and `maintenance.work_center_up` when a work center goes down or comes back up. They never hold costs.

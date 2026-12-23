@@ -14,11 +14,13 @@ import {
 import { Label } from "@/components/ui/label";
 import { useConfirmInstanceAdminPassword } from "@/hooks/mutations/instance-admin/use-instance-admin-mutations";
 import useSignOut from "@/hooks/mutations/use-sign-out";
+import { useConfirmPassword } from "@/hooks/mutations/user/use-confirm-password";
 import useAccountSecurity from "@/hooks/queries/user/use-account-security";
 import { isWrongPassword, useReauthStore } from "@/lib/reauth";
 
 /**
- * Asks for the password when an instance change needs a recent sign-in.
+ * Asks for the password when an instance change, or adding or removing a
+ * passkey, needs a recent sign-in.
  * Accounts without a password (social, OIDC, email codes) sign in again.
  */
 export function ReauthDialog() {
@@ -30,8 +32,11 @@ export function ReauthDialog() {
 function ReauthDialogBody() {
   const { t } = useTranslation();
   const settle = useReauthStore((state) => state.settle);
+  const forAccount = useReauthStore((state) => state.scope) === "account";
   const security = useAccountSecurity();
-  const confirm = useConfirmInstanceAdminPassword();
+  const confirmAsAdmin = useConfirmInstanceAdminPassword();
+  const confirmOwn = useConfirmPassword();
+  const confirm = forAccount ? confirmOwn : confirmAsAdmin;
   const signOut = useSignOut();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -64,9 +69,13 @@ function ReauthDialogBody() {
         <DialogHeader>
           <DialogTitle>{t("accountSecurity:reauth.title")}</DialogTitle>
           <DialogDescription>
-            {hasPassword
-              ? t("accountSecurity:reauth.description")
-              : t("accountSecurity:reauth.noPassword")}
+            {forAccount
+              ? hasPassword
+                ? t("accountSecurity:reauth.accountDescription")
+                : t("accountSecurity:reauth.accountNoPassword")
+              : hasPassword
+                ? t("accountSecurity:reauth.description")
+                : t("accountSecurity:reauth.noPassword")}
           </DialogDescription>
         </DialogHeader>
         {hasPassword ? (

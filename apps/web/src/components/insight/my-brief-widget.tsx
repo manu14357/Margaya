@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Sparkles, Sunrise } from "lucide-react";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAiLocale } from "@/components/editor/ai/use-ai-locale";
 import WidgetSection, {
@@ -20,6 +20,7 @@ import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { useMyBrief } from "@/hooks/queries/insight/use-insight";
 import { useAiTextStream } from "@/hooks/use-ai-text-stream";
 import { linkCitations } from "@/lib/ai/brief-citations";
+import { BriefGroup, PlantBrief, plantCitations } from "./my-brief-plant";
 
 // The Markdown renderer loads with the first summary, not with Home.
 const loadAiMarkdown = () => import("@/components/ai/ai-markdown");
@@ -50,7 +51,8 @@ export default function MyBriefWidget({
       data.blocked.total +
       data.mentions.total +
       data.following.total ===
-      0;
+      0 &&
+    data.plant.length === 0;
 
   return (
     <WidgetSection
@@ -71,8 +73,11 @@ export default function MyBriefWidget({
         <WidgetEmpty>{t("insight:myBrief.empty")}</WidgetEmpty>
       ) : (
         <div className="space-y-3">
-          <SummaryOutput summary={summary} />
-          <TaskGroup
+          <SummaryOutput
+            summary={summary}
+            plant={plantCitations(workspaceId, data.plant)}
+          />
+          <BriefGroup
             title={t("insight:myBrief.overdue", { total: data.overdue.total })}
             total={data.overdue.total}
             shown={data.overdue.items.length}
@@ -80,8 +85,8 @@ export default function MyBriefWidget({
             {data.overdue.items.map((task) => (
               <TaskRow key={task.id} task={task} onOpenTask={onOpenTask} />
             ))}
-          </TaskGroup>
-          <TaskGroup
+          </BriefGroup>
+          <BriefGroup
             title={t("insight:myBrief.dueToday", {
               total: data.dueToday.total,
             })}
@@ -91,8 +96,8 @@ export default function MyBriefWidget({
             {data.dueToday.items.map((task) => (
               <TaskRow key={task.id} task={task} onOpenTask={onOpenTask} />
             ))}
-          </TaskGroup>
-          <TaskGroup
+          </BriefGroup>
+          <BriefGroup
             title={t("insight:myBrief.blocked", { total: data.blocked.total })}
             total={data.blocked.total}
             shown={data.blocked.items.length}
@@ -116,8 +121,8 @@ export default function MyBriefWidget({
                 })}
               />
             ))}
-          </TaskGroup>
-          <TaskGroup
+          </BriefGroup>
+          <BriefGroup
             title={t("insight:myBrief.mentions", {
               total: data.mentions.total,
             })}
@@ -166,8 +171,8 @@ export default function MyBriefWidget({
                 </span>
               </li>
             ))}
-          </TaskGroup>
-          <TaskGroup
+          </BriefGroup>
+          <BriefGroup
             title={t("insight:myBrief.following", {
               total: data.following.total,
             })}
@@ -184,36 +189,15 @@ export default function MyBriefWidget({
                   .join(", ")}
               />
             ))}
-          </TaskGroup>
+          </BriefGroup>
+          <PlantBrief
+            workspaceId={workspaceId}
+            sections={data.plant}
+            onOpenTask={onOpenTask}
+          />
         </div>
       )}
     </WidgetSection>
-  );
-}
-
-function TaskGroup({
-  title,
-  total,
-  shown,
-  children,
-}: {
-  title: string;
-  total: number;
-  shown: number;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  if (total === 0) return null;
-  return (
-    <div className="space-y-1">
-      <h3 className="font-medium text-muted-foreground text-xs">{title}</h3>
-      <ul className="space-y-1 text-sm">{children}</ul>
-      {total > shown && (
-        <p className="text-muted-foreground text-xs">
-          {t("insight:myBrief.more", { count: total - shown })}
-        </p>
-      )}
-    </div>
   );
 }
 
@@ -284,7 +268,14 @@ function SummaryButton({ summary }: { summary: Summary }) {
   );
 }
 
-function SummaryOutput({ summary }: { summary: Summary }) {
+function SummaryOutput({
+  summary,
+  plant,
+}: {
+  summary: Summary;
+  /** The plant's orders on the page: a number of theirs links to its page. */
+  plant: { key: string; url: string }[];
+}) {
   const { t } = useTranslation();
   const { stream, citations } = summary;
   if (!summary.available || stream.status === "idle") return null;
@@ -306,7 +297,9 @@ function SummaryOutput({ summary }: { summary: Summary }) {
         </p>
       ) : stream.text ? (
         <Suspense fallback={writing}>
-          <AiMarkdown text={linkCitations(stream.text, citations)} />
+          <AiMarkdown
+            text={linkCitations(stream.text, [...plant, ...citations])}
+          />
         </Suspense>
       ) : (
         writing

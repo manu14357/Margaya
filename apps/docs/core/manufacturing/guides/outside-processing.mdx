@@ -1,0 +1,75 @@
+---
+title: Outside processing
+description: Send one step of a work order, such as plating or heat treatment, to a supplier and get the pieces back into the flow
+---
+
+Use this guide when a supplier does a step in the middle of your work, such as plating, painting or heat treatment. The pieces leave, come back and go on to the next operation.
+
+<Info>
+**Modules:** Items, Production, Maintenance (for processes), Purchasing. **Better with:** Quality, for an inspection when the pieces come back.
+</Info>
+
+## Set it up once
+
+1. In **Maintenance** → **Processes**, add a process with the type **Outside (supplier)**, such as *Zinc plating*. It needs no work center.
+2. In **Purchasing**, open the supplier's **Items and prices** tab. Under **Outside processes**, select **Add process**, and give the price per piece, a minimum charge and the lead time in days.
+3. In the item's make method, add the operation at the right place in the routing and choose the outside process.
+
+## 1. Send the pieces out
+
+**Who:** a planner or supervisor, with **Edit work orders** and **Create purchase orders**.
+
+1. Finish the operation before it, so the pieces are ready.
+2. Open the operation on the shop floor page. On the card that says a supplier does this operation, select **Send to supplier**.
+3. Pick the supplier, change the quantity if you need to, and select **Create purchase order**.
+
+<Screenshot src="guides/outside-processing-card" alt="A zinc plating operation on a tablet, with the card saying a supplier does this operation and a Send to supplier button below the Good, Scrap, Rework and Finish buttons" caption="Send the operation to a supplier" />
+
+Margaya writes a draft purchase order with one service line. While the supplier has the work, the operation leaves the floor queue, and the order's **Flow** tab shows that it is out.
+
+<Screenshot src="guides/outside-processing-flow" alt="The Flow tab of a work order: the first operation done, the zinc plating operation marked Out at the plating supplier, and the final check waiting" caption="The Flow tab shows the operation is out" />
+
+## 2. Order it
+
+**Who:** the buyer.
+
+Open the draft purchase order, check the price, then select **Release** and **Send to supplier**. The price is the supplier's price per piece. Below the minimum charge, the difference is added as a setup charge.
+
+Put the paper in the box: the purchase order PDF, and the work order's traveler if the supplier needs the operation's details.
+
+## 3. Get the pieces back
+
+**Who:** the warehouse.
+
+Open the purchase order and select **Receive**. Each receipt reports the pieces as good on the operation. When all of them are back, the operation finishes and the next one can start.
+
+Each receipt also charges the work order the purchase line's price for the pieces received. People who may see costs find it as **Outside work** on the order's **Costs** tab. You don't add it by hand.
+
+## 4. Check them
+
+**Who:** quality or the next operator.
+
+A supplier's work is often checked before it goes on. Give the **next** operation an **Operation** inspection plan, or add a required step to it, such as *Coating thickness*.
+
+## 5. Pay
+
+**Who:** finance.
+
+Match the supplier's bill to the purchase order as for any other purchase. [Match the bill](/core/manufacturing/guides/buy-and-pay#8-match-the-bill)
+
+## When it goes differently
+
+| What happens | What to do |
+| --- | --- |
+| Pieces are missing | The operation stays open. When you accept fewer, someone finishes it short, if your [settings](/core/manufacturing/production#on-the-floor) allow it |
+| The supplier spoiled some | Receive only the good ones. Report the rest as **Scrap** on the operation, and open an NCR with the **Supplier** named |
+| You do the work yourself after all | Before anything came back, select **Take back** on the **Outside work** card. Then cancel the purchase order in Purchasing. Margaya leaves it alone |
+| The receipt is booked, but the operation doesn't move | An earlier operation isn't done. The operation's page says how many came back. Finish the earlier one, then report them |
+
+## Common questions
+
+**I can't send the operation out.** Its process must have the type **Outside (supplier)**, and Purchasing must be on.
+
+**Can operators send work out from a shared tablet?** No. They see that the work is outside. Sending it and taking it back happen from your own computer.
+
+More: [Send work to a supplier](/core/manufacturing/outside-work-and-batches#send-work-to-a-supplier)

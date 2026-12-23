@@ -1,0 +1,108 @@
+---
+title: Numbering, Record Links and Scanning
+description: How app records such as NCRs, gauges and maintenance orders are numbered, linked to tasks, tracked in their history and opened with a scanner
+---
+
+The [apps](/core/manufacturing/apps) share a few building blocks: readable numbers for their records, links between records and tasks, a history of every record, and a scanner that opens what a code names. They are there only while at least one app is on.
+
+## Numbering
+
+App records get readable numbers, such as `QI-0042`. Each kind of record has its own sequence:
+
+| Sequence | App | Starts as |
+| --- | --- | --- |
+| **Quality issues** | [Quality](/core/manufacturing/quality) (NCRs) | `QI-0001` |
+| **Gauges** | [Quality](/core/manufacturing/quality#gauges) | `GA-0001` |
+| Inspection plans | [Quality](/core/manufacturing/quality#inspection-plans-and-lots) | `IP-0001` |
+| Inspection lots | [Quality](/core/manufacturing/quality#inspection-plans-and-lots) | `IL-00001` |
+| **Ballooned drawings** | [Quality](/core/manufacturing/quality#drawings-and-balloons) | `DR-0001` |
+| Controlled documents | [Quality](/core/manufacturing/quality#controlled-documents) | `DOC-0001` |
+| Risks | [Quality](/core/manufacturing/quality#the-risk-register) | `RSK-0001` |
+| FMEAs | [Quality](/core/manufacturing/quality#fmea) | `FMEA-0001` |
+| Supplier corrective action requests | [Quality](/core/manufacturing/quality#supplier-quality) | `SCAR-0001` |
+| **Maintenance orders** | [Maintenance](/core/manufacturing/maintenance) | `MO-0001` |
+| Tools | [Maintenance](/core/manufacturing/maintenance#tool-crib) | `TL-0001` |
+| Items | [Items](/core/manufacturing/items) | `IT-00001` |
+| Change requests | [Items](/core/manufacturing/engineering-changes) | `CR-0001` |
+| **Stock receipts** | [Inventory](/core/manufacturing/inventory#stock-documents) | `RC-00001` |
+| **Stock shipments** | [Inventory](/core/manufacturing/inventory#stock-documents) | `SH-00001` |
+| **Material issues** | [Inventory](/core/manufacturing/inventory#stock-documents) | `IS-00001` |
+| **Stock transfers** | [Inventory](/core/manufacturing/inventory#stock-documents) | `TR-00001` |
+| **Stock adjustments** | [Inventory](/core/manufacturing/inventory#stock-documents) | `AD-00001` |
+| Stock counts | [Inventory](/core/manufacturing/inventory-counts-and-scanning#count-stock) | `CT-00001` |
+| Kanban cards | [Inventory](/core/manufacturing/inventory#kanban-cards) | `KB-00001` |
+| **Suppliers** | [Purchasing](/core/manufacturing/purchasing#suppliers) | `SU-00001` |
+| **Purchase orders** | [Purchasing](/core/manufacturing/purchasing#purchase-orders) | `PO-00001` |
+| **Requests for quote** | [Purchasing](/core/manufacturing/supplier-quotes) | `RFQ-00001` |
+| **Supplier quotes** | [Purchasing](/core/manufacturing/supplier-quotes) | `SQ-00001` |
+| Returns to suppliers | [Purchasing](/core/manufacturing/purchasing#return-goods-to-a-supplier) | `RTS-00001` |
+| Supplier bills | [Purchasing](/core/manufacturing/purchasing#supplier-bills) | `BILL-00001` |
+| **Work orders** | [Production](/core/manufacturing/production) | `WO-00001` |
+| **Work instructions** | [Production](/core/manufacturing/work-instructions) | `WI-00001` |
+| **Operation batches** | [Production](/core/manufacturing/outside-work-and-batches#run-a-batch) | `OB-00001` |
+| Material requests | [Production](/core/manufacturing/outside-work-and-batches#material-to-the-line) | `MR-00001` |
+| **Batches** | [Lots](/core/manufacturing/lots#numbers) | `B-00001` |
+| **Serial numbers** | [Lots](/core/manufacturing/lots#numbers) | `S-00001` |
+| **Recalls** | [Lots](/core/manufacturing/lots#run-a-recall) | `RCL-00001` |
+| Customers | [Sales or Service](/core/manufacturing/customers) | `CU-00001` |
+| Quotes | [Sales](/core/manufacturing/sales#quotes) | `QT-00001` |
+| Sales orders | [Sales](/core/manufacturing/sales#sales-orders) | `SO-00001` |
+| Invoices | [Sales or Service](/core/manufacturing/sales#invoices) | `INV-00001` |
+| Service jobs | [Service](/core/manufacturing/service#service-jobs) | `SJ-00001` |
+| Customer returns | [Service](/core/manufacturing/service#returns) | `RMA-00001` |
+| Service contracts | [Service](/core/manufacturing/service#contracts) | `SC-00001` |
+
+Open **Settings** → **Workspace** → **Numbering** to see the sequences of the apps that are on, each with its **Next number**. Select **Edit** to change:
+
+- **Prefix** and **Suffix**: up to 32 characters each. They may hold the tokens `{yyyy}`, `{yy}`, `{mm}`, `{ww}`, `{dd}` and `{site}`, for example `MO-{yyyy}-` for `MO-2026-0007`. Dates use the workspace time zone at the moment a number is taken.
+- **Minimum digits**: 1 to 12. A longer number is never cut short.
+- **Next counter**: it can only move up.
+
+Numbers count up for ever: they never restart each year, and a number once taken is never given out again, even when its record is deleted. Gaps can happen when a save fails. Date tokens change only the text, not the counter.
+
+Numbering needs **workspace:manage_settings** (owners and admins by default). Others see only a note that they can't change it.
+
+## Record links and history
+
+An NCR's page has a **Tasks** panel for the tasks that plan the work it needs:
+
+- **Link task** links a task of the workspace you can see. Linking it twice changes nothing.
+- **Create task** creates a task in a project you choose and links it to the record in one step. It shows as **Created from this record**.
+- Unlinking removes the link; the task stays.
+
+Linking needs permission to edit the record and the task, and a task that isn't locked. Tasks in the trash or in projects you can't see are left out of the panel.
+
+NCRs and gauges also have a **History**: who created the record, changed it, moved it between states, linked or unlinked tasks, or went ahead despite warnings. The history is never edited. Select **Show older** to go further back, or **Download CSV** to save it as a spreadsheet: when, who, what and the fields that changed, newest first, up to 1,250 entries.
+
+### Warnings before you go on
+
+Some actions check the record first, such as closing an NCR. Problems that block the action are listed under **This can't be done yet**. Warnings are listed under **Check before you go on**: select **Go ahead** to continue anyway, and the warnings you accepted are kept in the record's history.
+
+## Scanning
+
+With at least one app on, a barcode or QR scanner that types like a keyboard (a keyboard-wedge scanner, or a phone app that types what it scans) works anywhere in the workspace outside a text field. Scan a code and Margaya opens what it names:
+
+- a link to a page of this workspace, such as a QR label;
+- a task key, such as `WEB-12`, in a project you can see;
+- an asset or location code from [Assets and locations](/core/functional/assets-and-locations), if you can see the register. A location that holds stock opens its [Inventory](/core/manufacturing/inventory#locations) page if you can view stock;
+- the number of an app record, such as `QI-0042` or `MO-0007`, of an app that is on and that your role can read.
+
+When more than one thing matches, Margaya asks **Open which one?**. When nothing matches, it says so. A scan only ever opens a page: it never changes anything, so scanning twice is harmless. The [Scan page](/core/manufacturing/inventory-counts-and-scanning#the-scan-page) of Inventory reads the scanner itself: there a scan fills in the move or the count, and nothing is saved until you confirm.
+
+Margaya tells a scanner from a person typing by speed: a scanner types the whole code within milliseconds and ends it with Enter or Tab.
+
+## Saved views, columns and changing many rows
+
+The lists of items, purchase orders, suppliers, work orders, sales orders, quotes, invoices, customers and controlled documents share three tools in their toolbar. On a phone they show as icons.
+
+- **Views** keeps the list's filters, search and sort under a name. Set the filters, then select **Views** > **Save as a view…**. Choose the view later to get the same list back in one click; it writes the filters to the page address, so you can still bookmark or share the link. A view is yours alone unless you tick **Share with everyone who can open this list**, which needs **workspace:manage_settings** (owners and admins by default). Only those people can change or delete a shared view; you can always delete your own.
+- **Columns** shows or hides parts of each row, such as the total or the due day. Your choice is kept for you, per list, in this browser. A saved view keeps its columns too.
+- **Change a field** sets one field on the rows you tick, for example the buyer or the needed-by day of purchase orders, the owner or promised day of sales orders, the priority or due day of work orders, the status or owner of customers, or the owner or kind of controlled documents. Each row is changed as if you had edited it yourself: it needs your right to change that record, and the record's own checks, history and updates run. Rows that can't change are listed with the reason; the others still change. Prices, costs and amounts are never offered here.
+
+<Screenshot src="sales/orders-bulk" alt="The sales orders list in the saved view To ship, soonest first, with two orders ticked and the Change a field dialog setting their promised date" caption="Change one field on the chosen orders" />
+
+Items keep their own **Change selected** for category, supply, tracking and active.
+
+## API
+
+The API reference lists these under [Numbering](/api-reference/endpoints/numbering/listNumberSequences), [App records](/api-reference/endpoints/app-records/listRecordTasks), [Scan](/api-reference/endpoints/scan/resolveScan) and [List views](/api-reference/endpoints/list-views/listListViews) (saved views and changing many rows). Through the API you can also list the records linked to a task and export a record type's list as CSV (UTF-8, up to 10,000 rows).

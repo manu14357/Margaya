@@ -18,6 +18,7 @@ import {
   getWorkspaceDeletion,
   scheduleWorkspaceDeletion,
 } from "../workspace-deletion/service";
+import workspaceSecurity from "../workspace-security";
 import getMyWorkspacePermissionsCtrl from "./controllers/get-my-workspace-permissions";
 import getWorkspaceMemberCtrl from "./controllers/get-workspace-member";
 import getWorkspaceMembersCtrl from "./controllers/get-workspace-members";
@@ -30,6 +31,16 @@ import {
   getWorkspaceDeletionRoute,
   scheduleWorkspaceDeletionRoute,
 } from "./deletion-routes";
+import {
+  getWorkspaceKind,
+  previewKindSwitch,
+  switchWorkspaceKind,
+} from "./kind";
+import {
+  getWorkspaceKindRoute,
+  previewWorkspaceKindRoute,
+  switchWorkspaceKindRoute,
+} from "./kind-routes";
 import { canSeeMemberEmails } from "./member-emails";
 import {
   workspaceMemberListSchema,
@@ -111,6 +122,29 @@ const getMyWorkspacePermissionsRoute = createRoute({
 });
 
 const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
+  .openapi(getWorkspaceKindRoute, async (c) =>
+    c.json({ kind: await getWorkspaceKind(c.get("workspaceId")) }, 200),
+  )
+  .openapi(previewWorkspaceKindRoute, async (c) =>
+    c.json(
+      await previewKindSwitch({
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        to: c.req.valid("query").kind,
+      }),
+      200,
+    ),
+  )
+  .openapi(switchWorkspaceKindRoute, async (c) =>
+    c.json(
+      await switchWorkspaceKind({
+        workspaceId: c.get("workspaceId"),
+        userId: c.get("userId"),
+        to: c.req.valid("json").kind,
+      }),
+      200,
+    ),
+  )
   .openapi(getWorkspaceSettingsRoute, async (c) =>
     c.json(await getWorkspaceSettings(c.get("workspaceId")), 200),
   )
@@ -198,6 +232,8 @@ const workspace = apiRouter<BaseVariables & { workspaceId: string }>()
       ),
       200,
     ),
-  );
+  )
+  // Idle lock, email domains and OAuth apps (workspace-security/).
+  .route("/", workspaceSecurity);
 
 export default workspace;

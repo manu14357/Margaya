@@ -2,9 +2,11 @@ import { asc, inArray, lt } from "drizzle-orm";
 import db from "../database";
 import {
   assetTable,
+  recordAttachmentTable,
   storageUploadTable,
   whiteboardAssetTable,
 } from "../database/schema";
+import { modelKeysInUse } from "../model-conversion/queue";
 import { HOURLY_JOB_HOLD_MS, withJobLease } from "../scheduler/leader-lock";
 import { InvalidStorageKeyError, sweepLocalTempFiles } from "./local";
 import { deleteS3Object, storageDriver } from "./s3";
@@ -49,8 +51,9 @@ async function sweepBatch(cutoff: Date, outcome: SweepOutcome) {
   if (rows.length === 0) return { done: true };
 
   const keys = rows.map((row) => row.objectKey);
-  // Whiteboard images are finalized into their own table.
-  const [assets, boardImages] = await Promise.all([
+  // Whiteboard images, record files and their web models have tables of
+  // their own.
+  const [assets, boardImages, recordFiles, modelKeys] = await Promise.all([
     db
       .select({ objectKey: assetTable.objectKey })
       .from(assetTable)
@@ -59,10 +62,16 @@ async function sweepBatch(cutoff: Date, outcome: SweepOutcome) {
       .select({ objectKey: whiteboardAssetTable.objectKey })
       .from(whiteboardAssetTable)
       .where(inArray(whiteboardAssetTable.objectKey, keys)),
+    db
+      .select({ objectKey: recordAttachmentTable.objectKey })
+      .from(recordAttachmentTable)
+      .where(inArray(recordAttachmentTable.objectKey, keys)),
+    modelKeysInUse(keys),
   ]);
-  const finalized = new Set(
-    [...assets, ...boardImages].map((row) => row.objectKey),
-  );
+  const finalized = new Set([
+    ...[...assets, ...boardImages, ...recordFiles].map((row) => row.objectKey),
+    ...modelKeys,
+  ]);
 
   const settled: string[] = [];
   let failed = false;

@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import { HttpError } from "@/lib/http-error";
+import { UploadConnectionError } from "@/lib/put-file";
 import { toast } from "@/lib/toast";
 import { StorageUploadError } from "@/lib/upload-task-attachment";
 
@@ -43,9 +44,11 @@ export function uploadFailureMessage(
   const reason =
     error instanceof StorageUploadError
       ? t("tasks:attachments.toast.storageError")
-      : error instanceof Error && error.message
-        ? error.message
-        : t("tasks:attachments.toast.unknownError");
+      : error instanceof UploadConnectionError
+        ? t("common:uploads.connection")
+        : error instanceof Error && error.message
+          ? error.message
+          : t("tasks:attachments.toast.unknownError");
   return t("tasks:attachments.toast.failed", { filename, reason });
 }
 
@@ -73,7 +76,12 @@ export function selectUploadFiles(files: readonly File[], t: TFunction) {
 type UploadFilesOptions<T> = {
   files: readonly File[];
   t: TFunction;
-  upload: (file: File, signal: AbortSignal) => Promise<T>;
+  /** `onProgress` takes the bytes sent so far and shows the share. */
+  upload: (
+    file: File,
+    signal: AbortSignal,
+    onProgress: (sent: number) => void,
+  ) => Promise<T>;
   /** Called after each file, in order; false stops the rest (say, the editor closed). */
   onUploaded?: (result: T, file: File) => boolean | undefined;
   /** The success toast, from what uploaded; the default counts the files. */
@@ -126,7 +134,19 @@ export async function uploadFilesWithProgress<T>({
       if (controller.signal.aborted) break;
       if (index > 0) toast.update(toastId, progress(index));
       try {
-        const result = await upload(file, controller.signal);
+        let shown = 0;
+        const result = await upload(file, controller.signal, (sent) => {
+          const percent = Math.min(100, Math.floor((sent / file.size) * 100));
+          if (percent === shown) return;
+          shown = percent;
+          const { title, description } = progress(index);
+          toast.update(toastId, {
+            title,
+            description: [description, `${percent}%`]
+              .filter(Boolean)
+              .join(" · "),
+          });
+        });
         if (controller.signal.aborted) break;
         results.push(result);
         if (onUploaded?.(result, file) === false) {

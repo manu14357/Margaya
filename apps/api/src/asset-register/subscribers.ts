@@ -1,6 +1,7 @@
 import { currentAutomation } from "../automation-rule/context";
 import { subscribeToEvent } from "../events";
 import { insertTaskActivity } from "../task-activity/insert-activity";
+import { hintRecordReaders } from "../ws/record-hints";
 
 // Task history for asset links: one row per item added or removed, with a
 // snapshot of its code and name so it stays readable after edits and
@@ -35,3 +36,21 @@ subscribeToEvent<{
     }
   }
 });
+
+// Assets and locations are workspace records: ASSETS_CHANGED with the id
+// only, to members who may read them. A bulk import is one trailing hint.
+subscribeToEvent<{ workspaceId?: string; itemId?: string }>(
+  "asset.changed",
+  async (data) => {
+    if (!data?.workspaceId) return;
+    await hintRecordReaders(
+      {
+        workspaceId: data.workspaceId,
+        type: "ASSETS_CHANGED",
+        recordType: "asset",
+        recordId: data.itemId ?? null,
+      },
+      { asset: ["read"] },
+    );
+  },
+);

@@ -280,6 +280,7 @@ export function EditorToolbar({
         aria-label={t("whiteboardEditor:tools.label")}
         className="max-w-[calc(100vw-1rem)] gap-0.5 overflow-x-auto shadow-lg/5 pointer-coarse:gap-0"
         data-testid="whiteboard-dock"
+        data-tip="whiteboard.toolbar"
       >
         {primary.map(renderSlot)}
         {more}
@@ -296,6 +297,7 @@ export function EditorToolbar({
       aria-label={t("whiteboardEditor:tools.label")}
       className="gap-0.5 shadow-lg/5"
       data-testid="whiteboard-dock"
+      data-tip="whiteboard.toolbar"
     >
       {groups.map((group, index) => (
         <span key={group[0]} className="contents">

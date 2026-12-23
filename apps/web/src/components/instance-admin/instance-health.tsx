@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CompactDate } from "@/components/ui/compact-date";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatBytes } from "@/lib/format-bytes";
 import type {
   InstanceHealth,
   InstanceHealthCheck,
@@ -61,6 +62,7 @@ export function useCheckLabels() {
     storage: t("instanceAdmin:health.checks.storage"),
     email: t("instanceAdmin:health.checks.email"),
     ai: t("instanceAdmin:health.checks.ai"),
+    geometry: t("instanceAdmin:health.checks.geometry"),
   } satisfies Record<InstanceHealthCheck["id"], string>;
 }
 
@@ -84,8 +86,11 @@ export function useCheckDetail() {
           ? t("instanceAdmin:health.codes.redisDisabled")
           : t("instanceAdmin:health.codes.aiDisabled");
       case "not_configured":
-        return check.id === "email"
-          ? t("instanceAdmin:health.codes.emailNotConfigured")
+        if (check.id === "email") {
+          return t("instanceAdmin:health.codes.emailNotConfigured");
+        }
+        return check.id === "geometry"
+          ? t("instanceAdmin:health.codes.geometryNotConfigured")
           : t("instanceAdmin:health.codes.aiNotConfigured");
       case "s3":
         return t("instanceAdmin:health.codes.s3");
@@ -376,6 +381,12 @@ export function HealthActivity({ health }: { health: InstanceHealth }) {
         </Fact>
         <Fact label={t("instanceAdmin:health.activity.webhookFailed")}>
           {queues ? formatNumber(queues.webhookFailed24h) : "-"}
+        </Fact>
+        <Fact label={t("instanceAdmin:health.activity.geometryPending")}>
+          {queues ? formatNumber(queues.geometryPending) : "-"}
+        </Fact>
+        <Fact label={t("instanceAdmin:health.activity.geometryBytes")}>
+          {queues ? formatBytes(queues.geometryBytes) : "-"}
         </Fact>
         <Fact label={t("instanceAdmin:health.activity.boardSockets")}>
           {formatNumber(connections.project)}

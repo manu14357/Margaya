@@ -165,6 +165,7 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
             aria-multiline={false}
             placeholder={t("tasks:detail.titlePlaceholder")}
             readOnly={!canEdit}
+            data-tip="task.title"
             className="block h-auto w-full resize-none appearance-none overflow-hidden break-words border-0 bg-transparent p-0 font-heading text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground outline-none placeholder:text-foreground/45"
             onFocus={() => {
               titleAtFocusRef.current = form.getValues("title");

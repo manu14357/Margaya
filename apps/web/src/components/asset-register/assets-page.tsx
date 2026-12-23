@@ -57,6 +57,7 @@ import {
 import { AssetFormDialog } from "./asset-form-dialog";
 import { AssetImportDialog } from "./asset-import-dialog";
 import { AssetLabelsDialog } from "./asset-labels-dialog";
+import { AssetRegisterNote } from "./maintenance-note";
 
 const ALL = "all";
 const SEARCH_DEBOUNCE_MS = 250;
@@ -379,9 +380,7 @@ export default function AssetsPage({ workspaceId }: { workspaceId: string }) {
       >
         <div className="flex h-full min-h-0 flex-col">
           <div className="space-y-2 border-border/80 border-b bg-card px-3 py-2 sm:px-4">
-            <p className="text-muted-foreground text-xs">
-              {t("assets:subtitle")}
-            </p>
+            <AssetRegisterNote workspaceId={workspaceId} variant="list" />
             <div className="flex flex-wrap items-center gap-1.5">
               <ToggleGroup
                 size="sm"

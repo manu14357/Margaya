@@ -12,6 +12,7 @@ import { createDocsScene } from "./docs/docs-scene";
 import { createIntegrationsScene } from "./integrations/integrations-scene";
 import { createJiraScene } from "./jira/jira-scene";
 import { createMcpScene } from "./mcp/mcp-scene";
+import { createPlantScene } from "./plant/plant-scene";
 import { createPublicBoardScene } from "./public-board/public-board-scene";
 import { createTrashScene } from "./trash/trash-scene";
 
@@ -32,6 +33,7 @@ const links = {
     ai: "/features/ai",
     docs: "/features/docs",
     automate: "/features/automate",
+    manufacturing: "/features/manufacturing",
     selfHost: "/features/self-host",
   },
 } as LandingLinks;
@@ -50,6 +52,7 @@ const scenes: DemoScene<any, any>[] = [
   createAskScene(demo),
   createJiraScene(),
   createPublicBoardScene(demo),
+  createPlantScene(),
 ];
 
 function show(node: React.ReactNode) {

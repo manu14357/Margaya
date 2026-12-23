@@ -40,28 +40,7 @@ import { usePreview } from "../../context";
 import { useElementSize, useFullscreen } from "../../hooks";
 import { formatLabel } from "../../labels";
 import type { RendererProps } from "../../types";
-import { PdfAssetFactory } from "./assets";
-
-type PdfLib = typeof import("pdfjs-dist");
-
-let libPromise: Promise<PdfLib> | null = null;
-
-/** The PDF library with its worker, loaded once. */
-function loadPdfjs(): Promise<PdfLib> {
-  libPromise ??= Promise.all([
-    import("pdfjs-dist"),
-    import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
-  ])
-    .then(([lib, worker]) => {
-      lib.GlobalWorkerOptions.workerSrc = worker.default;
-      return lib;
-    })
-    .catch((error: unknown) => {
-      libPromise = null;
-      throw error;
-    });
-  return libPromise;
-}
+import { loadPdfjs, MAX_CANVAS_PIXELS, openPdf, type PdfLib } from "./pdfjs";
 
 type PageSize = { width: number; height: number; rotate: number };
 
@@ -72,8 +51,6 @@ const GAP = 12;
 const LETTER: PageSize = { width: 612, height: 792, rotate: 0 };
 const PADDING = 16;
 const THUMB_WIDTH = 112;
-// Canvas pixels per page, kept under what browsers allocate reliably.
-const MAX_CANVAS_PIXELS = 16_000_000;
 
 type Zoom = { mode: "width" | "page" | "custom"; scale: number };
 
@@ -378,14 +355,7 @@ export default function PdfRenderer({ source, bytes }: RendererProps) {
     (async () => {
       const pdfjs = await loadPdfjs();
       if (cancelled) return;
-      task = pdfjs.getDocument({
-        // The library moves the buffer to its worker: hand it a copy.
-        data: (bytes ?? new Uint8Array()).slice(),
-        BinaryDataFactory: PdfAssetFactory,
-        cMapPacked: true,
-        enableXfa: false,
-        stopAtErrors: false,
-      } as Parameters<PdfLib["getDocument"]>[0]);
+      task = openPdf(pdfjs, bytes ?? new Uint8Array());
       const loaded = await task.promise;
       const pageSizes = await Promise.all(
         Array.from({ length: loaded.numPages }, async (_, index) => {

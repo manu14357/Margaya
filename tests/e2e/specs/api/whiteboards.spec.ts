@@ -565,96 +565,39 @@ test("every whiteboard route answers 403 with the feature switched off", async (
 });
 
 test(
-  "an image upload must really be an image",
+  "whiteboard images need object storage, and an SVG is never one",
   covers(
     "createWhiteboardAssetUpload",
     "finalizeWhiteboardAsset",
     "getWhiteboardAsset",
   ),
   async () => {
+    // The e2e API runs without storage. The stored-file half (a renamed SVG is
+    // caught by its bytes, a real PNG is served back) runs against the local
+    // file store in tests/api-integration/whiteboards-assets.test.ts.
     const member = world.as("member");
     const board = await newBoard();
+    const assets = `/api/whiteboard/${board.id}/assets`;
+    const image = { filename: "dot.png", contentType: "image/png", size: 70 };
 
-    // SVG is never accepted, even declared honestly.
     await expectStatus(
-      await member.post(`/api/whiteboard/${board.id}/assets`, {
-        data: {
-          filename: "drawing.svg",
-          contentType: "image/svg+xml",
-          size: 100,
-        },
+      await member.post(assets, {
+        data: { ...image, filename: "x.svg", contentType: "image/svg+xml" },
       }),
       400,
     );
-
-    // An SVG renamed to .png and declared as image/png.
-    const fakePng = Buffer.from(
-      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
-    );
-    const fake = await expectJson<{
-      assetId: string;
-      upload: { uploadUrl: string; headers: Record<string, string> };
-    }>(
-      await member.post(`/api/whiteboard/${board.id}/assets`, {
-        data: {
-          filename: "drawing.png",
-          contentType: "image/png",
-          size: fakePng.length,
-        },
-      }),
-    );
-    const put = await member.put(fake.upload.uploadUrl, {
-      headers: fake.upload.headers,
-      data: fakePng,
-    });
-    expect(put.status(), await put.text()).toBeLessThan(300);
-    const rejected = await expectStatus(
-      await member.post(
-        `/api/whiteboard/${board.id}/assets/${fake.assetId}/finalize`,
-        { data: { contentType: "image/png", size: fakePng.length } },
-      ),
-      400,
-    );
-    expect(rejected).toContain("not a PNG");
     await expectStatus(
-      await member.get(`/api/whiteboard/${board.id}/assets/${fake.assetId}`),
-      404,
+      await world.as("viewer").post(assets, { data: image }),
+      403,
     );
-
-    // A real 1x1 PNG goes through and is served back as a PNG.
-    const png = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-      "base64",
-    );
-    const real = await expectJson<{
-      assetId: string;
-      upload: { uploadUrl: string; headers: Record<string, string> };
-    }>(
-      await member.post(`/api/whiteboard/${board.id}/assets`, {
-        data: {
-          filename: "dot.png",
-          contentType: "image/png",
-          size: png.length,
-        },
+    await expectStatus(await member.post(assets, { data: image }), 503);
+    await expectStatus(
+      await member.post(`${assets}/e2e-unknown-asset/finalize`, {
+        data: { contentType: "image/png", size: 70 },
       }),
+      503,
     );
-    const putReal = await member.put(real.upload.uploadUrl, {
-      headers: real.upload.headers,
-      data: png,
-    });
-    expect(putReal.status(), await putReal.text()).toBeLessThan(300);
-    await expectJson(
-      await member.post(
-        `/api/whiteboard/${board.id}/assets/${real.assetId}/finalize`,
-        { data: { contentType: "image/png", size: png.length } },
-      ),
-    );
-    const served = await world
-      .as("viewer")
-      .get(`/api/whiteboard/${board.id}/assets/${real.assetId}`);
-    expect(served.status()).toBe(200);
-    expect(served.headers()["content-type"]).toBe("image/png");
-    expect(served.headers()["x-content-type-options"]).toBe("nosniff");
+    await expectStatus(await member.get(`${assets}/e2e-unknown-asset`), 404);
   },
 );
 

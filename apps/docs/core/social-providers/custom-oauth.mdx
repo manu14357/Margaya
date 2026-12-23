@@ -25,6 +25,8 @@ You can configure a custom OAuth/OIDC provider in the app, as an instance admin 
 | `CUSTOM_OAUTH_TOKEN_URL` | Token exchange endpoint URL | `https://id.example.com/api/oidc/token` |
 | `CUSTOM_OAUTH_USER_INFO_URL` | User info endpoint URL | `https://id.example.com/api/oidc/userinfo` |
 
+If your provider has a discovery document, you can set `CUSTOM_OAUTH_DISCOVERY_URL` instead of the three endpoint URLs.
+
 ### Optional Variables
 
 | Variable | Description | Default |
@@ -33,7 +35,7 @@ You can configure a custom OAuth/OIDC provider in the app, as an instance admin 
 | `CUSTOM_OAUTH_SCOPES` | Comma-separated list of OAuth scopes | `profile,email` |
 | `CUSTOM_OAUTH_RESPONSE_TYPE` | OAuth response type | `code` |
 | `CUSTOM_AUTH_PKCE` | Enable/disable PKCE (Proof Key for Code Exchange) | `true` |
-| `CUSTOM_OAUTH_LOGOUT_URL` | Logout endpoint URL (optional) | `https://id.example.com/api/oidc/logout` |
+| `CUSTOM_OAUTH_LOGOUT_URL` | Logout endpoint URL, such as `https://id.example.com/api/oidc/logout` | - |
 | `CUSTOM_OAUTH_AUTO_LOGIN` | Auto-redirect to the custom OAuth provider, bypassing the login page | `false` |
 
 ## Setup Steps
@@ -60,7 +62,7 @@ As an [instance admin](/core/installation/instance-admin), open **Settings** > *
 5. Adjust **Scopes**, **Use PKCE**, **Sign in automatically** and the **Logout URL** if needed.
 6. Select **Save**. No restart is needed.
 
-<Screenshot src="admin/oauth-custom" alt="The Configure Custom OAuth / OIDC panel with the callback URL, client ID and secret, button label, discovery URL and endpoint fields, scopes, and switches for PKCE and automatic sign-in" caption="Everything the environment variables set can also be set in this panel." />
+<Screenshot src="admin/oauth-custom" alt="The Custom OAuth / OIDC sign-in panel with the callback URL, client ID and secret, button label, discovery URL and endpoint fields, scopes, and switches for PKCE and automatic sign-in" caption="Everything the environment variables set can also be set in this panel." />
 
 If you configure the provider here, skip steps 3 and 4.
 

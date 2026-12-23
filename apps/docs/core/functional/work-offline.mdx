@@ -29,6 +29,10 @@ In a project kept available offline you can read its board, lists and the tasks 
 - add photos and files to a task;
 - start an inspection, answer its items (pass, fail, N/A, numbers, text and photos) and sign it off.
 
+On the [shop floor](/core/manufacturing/production-floor#without-a-connection) you can keep working on the operation you have open: start and pause it, say why work stopped, report pieces, answer steps, finish it and end your shift. In a [work instruction](/core/manufacturing/work-instructions#follow-an-instruction) you can answer steps, take photos and finish it. On a [service job](/core/manufacturing/service#without-a-connection) you can start, hold and resume it, write its notes, log time, add parts and complete it.
+
+Stock writes are kept too: issuing material to an order and returning it, a move, a count result or a picked line on the [Scan page](/core/manufacturing/inventory-counts-and-scanning), and receiving a purchase order. The screen says **Saved on this device** instead of the document number. Scanning a label still needs the server to look it up, so scan while you have a connection; if it drops before you confirm, the write waits on your device. Stock writes are sent strictly in the order you made them.
+
 Everything else (settings, deleting, imports, pages and whiteboards) needs a connection. Pages and whiteboards have their own offline copies; see [Pages](/core/functional/pages#offline) and [Collaborate on a board](/core/functional/whiteboards/collaborate#work-offline).
 
 A task you create offline appears on its board right away, marked **Waiting to sync**, and gets its number once it reaches the server. Changes waiting for a task are listed under its comment box, with their state.
@@ -63,8 +67,9 @@ The server checks every change when it arrives, exactly as if you had made it on
 - the task was moved into a column that needs an [approval](/core/functional/approvals) first, or the task is locked;
 - you no longer have access to the project, or the task was deleted;
 - an inspection can't be signed off yet because a required item or photo is missing, or someone else completed it.
+- the stock changed after you saved a stock write: someone took the last pieces, moved them or counted the place first. The outbox says **The stock changed after this was saved** with the server's reason, and later stock writes wait until you retry or discard it.
 
-Fix the cause if you can (for example, get the approval), then select **Retry**: the change is sent again with the same key. Or select **Discard** to delete it from your device. If other waiting changes depend on it, such as comments on a task that couldn't be created, they are discarded with it, and Margaya says how many before you confirm. Later changes to the same task wait until you retry or discard the one that needs attention; photos and files upload on their own and don't wait.
+Fix the cause if you can (for example, get the approval), then select **Retry**: the change is sent again with the same key. When the server only warned about a change, such as on the shop floor or a service job, the button reads **Send anyway**: sending it again accepts the warning. Or select **Discard** to delete it from your device. A change still **Waiting to sync** can be discarded too. If other waiting changes depend on it, such as comments on a task that couldn't be created, they are discarded with it, and Margaya says how many before you confirm. Later changes to the same task wait until you retry or discard the one that needs attention; photos and files upload on their own and don't wait.
 
 If your session ends while changes are waiting, the bar asks you to sign in again; your changes are sent once you have.
 
@@ -78,7 +83,7 @@ Offline data belongs to you and stays only on your device. It is deleted:
 - when you lose access to a project or are removed from a workspace: Margaya deletes that project's copy the next time it hears this from the server, at the latest the next time Margaya opens online;
 - when you select **Stop keeping offline** for a project, or its data is older than two weeks.
 
-On a [shared device](/core/functional/shared-devices), nothing is stored offline: each person's session there keeps no copies and no waiting changes, and a device that locks or switches people wipes any offline data. People on a shared device need a connection to save their work.
+On a [shared device](/core/manufacturing/shared-devices), nothing is stored offline: each person's session there keeps no copies and no waiting changes, and a device that locks or switches people wipes any offline data. People on a shared device need a connection to save their work.
 
 Offline data isn't encrypted on the device, like the browser's own cache. Use device encryption and a screen lock on devices that leave the building.
 
@@ -95,12 +100,15 @@ Server windows of the [desktop app](/core/functional/desktop-app) work offline t
 
 ## For administrators and developers
 
-Waiting changes are replayed through the normal API with an `Idempotency-Key` header: a key of 8 to 200 letters, digits, `-`, `_`, `.` or `:`. Only the routes the offline queue uses honour it:
+Waiting changes are replayed through the normal API with an `Idempotency-Key` header: a key of 8 to 200 letters, digits, `-`, `_`, `.` or `:`. The routes the offline queue uses honour it:
 
 - `POST /api/task/{projectId}` (create a task) and `PUT /api/task/status/{id}` (move a task)
 - `POST /api/label` (a label on a new task)
 - `POST /api/activity/comment` and `POST /api/comment/{taskId}` (comment)
 - `POST /api/task-attachment/{taskId}/finalize` (attach a photo or file)
 - `POST /api/inspection/run/{runId}/start`, `PUT /api/inspection/run/{runId}/items/{itemId}` and `POST /api/inspection/run/{runId}/complete` (inspections)
+- `POST /api/production/{workspaceId}/floor/end-shift` and the changes to an operation under `/api/production/{workspaceId}/floor/operations/{operationId}`: `start`, `pause`, `stop-reason`, `reports`, `finish`, `reopen` and step answers (shop floor)
+- `POST /api/service/{workspaceId}/jobs/{jobId}/time` (time on a service job). The other service job changes carry the key as `idempotencyKey` in the request body instead.
+- Stock writes carry the key as `idempotencyKey` in the request body: material issue and return (`/api/production/{workspaceId}/orders/{orderId}/materials/issue` and `/return`), `POST /api/inventory/{workspaceId}/moves`, count results (`/api/inventory/{workspaceId}/counts/{countId}/entries`), a picked line of a picking list (`PUT /api/inventory/{workspaceId}/picking-lists/{documentId}/lines/{lineId}`) and `POST /api/purchasing/{workspaceId}/orders/{orderId}/receive`. The key is saved with the posting for 7 days.
 
-On every other route the header is ignored: the request runs normally and nothing is stored. The first successful answer to a key is kept for 24 hours and returned for repeats, marked with `Idempotent-Replayed: true`; a refused request keeps nothing, so the same key can be retried. A repeat still has to pass the route's access checks, so someone who lost access since gets the usual refusal, not the stored answer. Keys belong to one credential of one user: a person's sign-in, one API key or one connection each have their own. A key reused with another path, query or body is refused with `422`, and a repeat sent while the first request still runs gets `409`. Each user keeps at most 500 answers; the oldest give way. Nothing else needs to be set up: there is no extra service, and single-instance installations work as they are.
+A few other routes honour it too, such as some production and expense routes. On a route that doesn't, the header is ignored: the request runs normally and nothing is stored. The first successful answer to a key is kept for 24 hours and returned for repeats, marked with `Idempotent-Replayed: true`; a refused request keeps nothing, so the same key can be retried. A repeat still has to pass the route's access checks, so someone who lost access since gets the usual refusal, not the stored answer. Keys belong to one credential of one user: a person's sign-in, one API key or one connection each have their own. A key reused with another path, query or body is refused with `422`, and a repeat sent while the first request still runs gets `409`. Each user keeps at most 500 answers; the oldest give way. Nothing else needs to be set up: there is no extra service, and single-instance installations work as they are.

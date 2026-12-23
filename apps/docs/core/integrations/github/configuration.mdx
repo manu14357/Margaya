@@ -37,7 +37,8 @@ GitHub sign-in uses separate OAuth variables (`GITHUB_OAUTH_CLIENT_ID` / `GITHUB
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
 | `GITHUB_APP_ID` | Your GitHub App's ID | ✅ | `123456` |
-| `GITHUB_PRIVATE_KEY` | Full private key content (with newlines) | ✅ | `-----BEGIN RSA...` |
+| `GITHUB_PRIVATE_KEY` | Full private key content (with newlines, or on one line with `\n` between lines) | ✅ | `-----BEGIN RSA...` |
+| `GITHUB_PRIVATE_KEY_BASE64` | The `.pem` file encoded as base64, for hosts whose settings can't hold several lines. Used instead of `GITHUB_PRIVATE_KEY` when both are set | Optional | `LS0tLS1CRUdJTi...` |
 | `GITHUB_WEBHOOK_SECRET` | Secret for webhook verification | ✅ | `your-secret` |
 | `GITHUB_APP_NAME` | App slug for installation URLs in the UI | ⚠️ | `margaya-mycompany` |
 
@@ -49,12 +50,12 @@ GitHub sign-in uses separate OAuth variables (`GITHUB_OAUTH_CLIENT_ID` / `GITHUB
 
 ### Docker Compose
 
-Update your `compose.yml` file:
+Add the variables to the `.env` file the `margaya` service reads (see [Environment File](#environment-file)), or set them in your `compose.yml`:
 
 ```yaml
 services:
-  backend:
-    image: ghcr.io/manu14357/api:latest
+  margaya:
+    image: ghcr.io/manu14357/margaya:latest
     environment:
       # ... other environment variables
       GITHUB_APP_ID: "123456"
@@ -96,22 +97,13 @@ stringData:
   GITHUB_APP_NAME: "margaya-mycompany"
 ```
 
-Then reference it in your deployment:
+Then reference it in the Helm chart's values:
 
 ```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: margaya-backend
-spec:
-  template:
-    spec:
-      containers:
-      - name: backend
-        image: ghcr.io/manu14357/api:latest
-        envFrom:
-        - secretRef:
-            name: github-integration
+margaya:
+  extraEnvFrom:
+    - secretRef:
+        name: github-integration
 ```
 
 ### Environment File
@@ -146,7 +138,7 @@ Once the GitHub App is set up (on the Integrations page, or with environment var
 <Step>
 **Connect your GitHub account**
 
-Margaya checks that you administer the repository before it links it. If your Margaya account isn't linked to GitHub yet, the section asks you to select **Connect GitHub** and approve the link on GitHub. The GitHub account doesn't need to use the same email as your Margaya account. This needs [GitHub sign-in](/core/social-providers/github) to be set up on the instance; until it is, the section says *Ask your instance administrator to enable GitHub sign-in*. GitHub sign-in counts as set up whether its client ID and secret come from environment variables or were saved under **Instance → Authentication**. If GitHub refuses the link, you come back to the same page with a message that names GitHub's error; *incorrect client credentials* in the server log means the saved client secret doesn't belong to the client ID.
+Margaya checks that you administer the repository before it links it. If your Margaya account isn't linked to GitHub yet, the section asks you to select **Connect GitHub** and approve the link on GitHub. The GitHub account doesn't need to use the same email as your Margaya account. This needs [GitHub sign-in](/core/social-providers/github) to be set up on the instance; until it is, the section says *Ask your instance administrator to enable GitHub sign-in*. GitHub sign-in counts as set up whether its client ID and secret come from environment variables or were saved under **Settings** → **Instance** → **Authentication**. If GitHub refuses the link, you come back to the same page with a message that names GitHub's error; *incorrect client credentials* in the server log means the saved client secret doesn't belong to the client ID.
 </Step>
 
 <Step>
@@ -213,7 +205,7 @@ Test branch-based workflow:
 7. Verify the task moves to "done"
 
 <Info>
-Default branch pattern is `{slug}-{number}`. You can customize this in project settings.
+Branches are matched with the pattern `{slug}-{number}` (see [Branch Naming Patterns](#branch-naming-patterns)).
 </Info>
 </Step>
 
@@ -241,43 +233,32 @@ Test both directions:
 
 </Steps>
 
-## Advanced Configuration
+## How branches and pull requests move tasks
 
 ### Branch Naming Patterns
 
-Configure how Margaya matches branches to tasks in your project's GitHub integration settings:
-
-**Predefined Patterns:**
-- `{slug}-{number}` (default) - e.g., `proj-123`
-- `{slug}-{number}-{title}` - e.g., `proj-123-fix-bug`
-- `{number}` - e.g., `123`
-- `{number}-{title}` - e.g., `123-fix-bug`
-- `feature/{slug}-{number}` - e.g., `feature/proj-123`
-- `fix/{slug}-{number}` - e.g., `fix/proj-123`
-
-**Custom Regex:**
-You can also provide a custom regex pattern for more complex matching.
+Margaya matches a branch to a task with the pattern `{slug}-{number}`, for example `proj-123`. Anything after it is ignored, so `proj-123-fix-login` matches too. Case doesn't matter.
 
 <Tip>
-The `{slug}` variable is your project's slug (case-insensitive), `{number}` is the task number, and `{title}` is an optional slug of the task title.
+`{slug}` is your project's slug and `{number}` is the task number. The branch button (**Copy task branch**) in the task's sidebar copies a matching name.
 </Tip>
 
-### Status Transition Configuration
+### Status Transitions
 
-Customize when tasks automatically change status:
+Tasks change status automatically on these events:
 
-| Event | Default Status | Customizable |
-|-------|---------------|--------------|
-| Branch Push | `in-progress` | ✅ |
-| PR Opened | `in-review` | ✅ |
-| PR Merged | `done` | ✅ |
+| Event | Default column |
+|-------|---------------|
+| **Branch push** | `in-progress` |
+| **PR opened** | `in-review` |
+| **PR merged** | `done` |
 
-Configure these in your project's GitHub integration settings to match your workflow.
+To pick other columns, open the project's settings, then **Workflow**, and set a column for each event under **Integration rules** (**Issue opened** and **Issue closed** are there too). Without a rule, Margaya uses the column with the default slug, or the project's first column. The branch pattern can't be changed.
 
 In the task's activity, these changes are signed with the GitHub account that pushed, opened or merged (marked **via GitHub**), or with **GitHub** when the event names no account. Inbox notifications about them carry the same name, and a task created from a GitHub issue shows the issue's author as its creator. The task's **Resources** list picks up new branches and pull requests live, without a reload.
 
 <Warning>
-Status transitions only apply if the task is not already in "done" status. This prevents accidentally reopening completed tasks.
+Status transitions only apply if the task is not already in a completed column. This prevents accidentally reopening completed tasks.
 </Warning>
 
 ### Label Synchronization
@@ -290,7 +271,7 @@ Margaya automatically creates and syncs these label types:
 
 **Custom Labels:**
 - Any labels added to GitHub issues (not starting with `priority:` or `status:`) are synced to Margaya
-- Labels added in Margaya can be synced to GitHub (if configured)
+- Labels added to a task in Margaya are not sent to GitHub
 
 ### Multiple Organizations
 If you need to connect repositories from multiple GitHub organizations:

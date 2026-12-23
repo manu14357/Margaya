@@ -22,6 +22,7 @@ import {
   setTopicText,
   takeFreshTopic,
 } from "./mindmap";
+import { isComposingKey } from "./text-overlay";
 import { toScreen } from "./viewport";
 
 // Edits one mind map topic in place. Every keystroke previews the refitted
@@ -187,7 +188,7 @@ function NodeEditor({
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (event.nativeEvent.isComposing) return;
+        if (isComposingKey(event)) return;
         if (event.key === "Escape") {
           event.preventDefault();
           cancelOrFinish();

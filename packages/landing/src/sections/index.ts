@@ -8,6 +8,7 @@ export { LandingFooter } from "./footer";
 export { HeroSection } from "./hero-section";
 export { InsightSection } from "./insight-section";
 export { KeyboardSection } from "./keyboard-section";
+export { ManufacturingSection } from "./manufacturing-section";
 export { LandingNavbar } from "./navbar";
 export { OwnItSection } from "./own-it-section";
 export { PlanSection } from "./plan-section";

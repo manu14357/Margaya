@@ -47,7 +47,7 @@ import { fitRich, isRichEditable, type RichElement, richOf } from "./rich-fit";
 
 export { isRichEditable };
 
-import { openTextEditSession } from "./text-overlay";
+import { isComposingKey, openTextEditSession } from "./text-overlay";
 import { toScreen } from "./viewport";
 
 // The editor for formatted words (notes and free text): a real rich text
@@ -171,27 +171,39 @@ type RichTextOverlayProps = {
   onDone: () => void;
 };
 
-export function RichTextOverlay({
+export function RichTextOverlay(props: RichTextOverlayProps) {
+  const { controller: c, elementId, isNew } = props;
+  const [fragment, setFragment] = useState<Y.XmlFragment | null | undefined>(
+    isNew ? null : undefined,
+  );
+  // Opening the shared words may write to the board (an older note or plain
+  // text is moved to them first), so it waits for the render to end; the
+  // editor still mounts before the next paint.
+  useLayoutEffect(() => {
+    if (isNew) return;
+    setFragment(
+      isRichEditable(c.get(elementId)) ? c.richFragmentFor(elementId) : null,
+    );
+  }, [c, elementId, isNew]);
+  if (fragment === undefined) return null;
+  return <RichTextEditor {...props} fragment={fragment} />;
+}
+
+function RichTextEditor({
   controller: c,
   elementId,
   isNew,
   onDone,
-}: RichTextOverlayProps) {
+  fragment,
+}: RichTextOverlayProps & {
+  /** The shared words, or null when edited alone (a new element). */
+  fragment: Y.XmlFragment | null;
+}) {
   const { t } = useTranslation();
   const found = c.get(elementId);
   const original = useRef<RichElement | undefined>(
     isRichEditable(found) ? found : undefined,
   );
-  // The shared words, opened once (an older note is moved to them first).
-  const shared = useRef<Y.XmlFragment | null | undefined>(undefined);
-  if (shared.current === undefined) {
-    shared.current =
-      !isNew && original.current ? c.richFragmentFor(elementId) : null;
-    // Opening may have turned plain free text into formatted words.
-    const opened = c.get(elementId);
-    if (shared.current && isRichEditable(opened)) original.current = opened;
-  }
-  const fragment = shared.current;
   // This session's own typing, kept apart from collaborators' for undo.
   const endWords = useRef<(() => HistoryEffect | undefined) | null>(null);
   if (fragment && !endWords.current)
@@ -542,7 +554,8 @@ export function RichTextOverlay({
       onKeyDown={(event) => {
         // Board shortcuts never fire while words are being edited.
         event.stopPropagation();
-        if (event.nativeEvent.isComposing) return;
+        // Keys that pick or cancel an input method's candidate belong to it.
+        if (isComposingKey(event)) return;
         if (
           event.key === "Escape" ||
           (event.key === "Enter" && (event.ctrlKey || event.metaKey))

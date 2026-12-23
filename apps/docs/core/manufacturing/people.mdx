@@ -1,0 +1,294 @@
+---
+title: People
+description: Keep a directory of your people with their managers, departments and shifts, plan absences, and record which skills they have and where the work needs them
+---
+
+The **People** app records who works with you: their profile, who they report to, their department and shift, when they are away, and which skills they have. The skill check on the shop floor and the [schedule](/core/manufacturing/scheduling) both read it.
+
+People is one of the workspace [modules](/core/manufacturing/apps). It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) turns it on in **Customize sidebar** under **Modules**. Then open **People** from the main navigation. Its tabs are **People**, **Skills**, **Absences**, **Attendance**, **Weeks**, **Contractors**, **Suggestions** and **Settings**. You see the ones your role allows. The **Clock in and out** page is in the side panel.
+
+Two parts have their own guide:
+
+- [Attendance and weeks](/core/manufacturing/attendance-and-weeks): clocking in and out, and signing off a week of hours.
+- [Scheduling](/core/manufacturing/scheduling): who works at which work center, and when the work gets done.
+
+## First steps
+
+1. Open **Settings** and add your **Departments** and **Shifts**.
+2. Add the **Profile fields** you want to keep, if any.
+3. Fill in the profiles: open a person and select **Edit profile**, or import a file.
+4. Add the skills your work needs on the **Skills** tab, and give them to the people who have them.
+
+## The directory
+
+The **People** tab lists every member of the workspace. Search by name, job title or department, and filter by **Department** and **Who**: **Everyone**, **My team** or **Away today**. Filtering by a department includes the departments inside it. **My profile** opens your own page.
+
+Each person has a page with the tabs **Profile**, **Skills**, **Absences** and **History**. The profile shows:
+
+| Section | What it holds |
+| --- | --- |
+| **Details** | **Job title**, **Email**, **Phone**, **Department**, **Manager**, **Site**, **Shift** and **Work center** |
+| **Employment** | **Employee number**, **Started on** and **Hours a week** |
+| **More about them** | The [profile fields](#profile-fields) of your workspace |
+| **Team** | The people who report to this person |
+| **Private notes** | Notes only people who can edit profiles see |
+
+**Hours a week** is used for attendance and planning. Leave it empty to use the workspace's hours from **Settings**.
+
+<Screenshot src="people/directory" alt="The People tab listing everyone with their title, department and shift" caption="The people directory" />
+
+### Who sees what
+
+| What | Who sees it |
+| --- | --- |
+| Name, picture, job title, department, manager, site, shift, work center, phone, profile fields that are not private, and the days someone is away | Everyone with **View people** |
+| **Employee number**, **Started on**, **Hours a week**, and why someone is away | The person, their managers (however many levels up) and people with **Edit people** |
+| The note and certificates of a skill they hold | The person, their managers and people with **Edit skills** |
+| **Private notes** and private profile fields | People with **Edit people**. A private field the person fills in themselves is shown to them too |
+
+Webhooks, the audit log, notifications and AI assistants never get a value from the last three rows.
+
+### Edit a profile
+
+People with **Edit people** (`people:update`) select **Edit profile** on anyone's page. Everyone else can change only their own **Phone** and the profile fields marked **People fill it in themselves**.
+
+A person can't report to someone who reports to them, directly or through others.
+
+<Screenshot src="people/person" alt="Theo Okafor's profile with the job title, department, manager, shift, work center and employment details" caption="A person's profile" />
+
+### Managers
+
+The **Manager** field builds your organisation chart. A manager can:
+
+- see the employment details and absence reasons of the people below them, at every level;
+- plan absences for them;
+- see, correct and approve their [attendance and weeks](/core/manufacturing/attendance-and-weeks).
+
+They need no extra permission for this. **My team** lists the people who report to you.
+
+## Departments
+
+Open **Settings**, then **Departments**, and select **New department**. Give it a **Name**, choose what it is **Part of** if it sits inside another department, and name a **Lead**.
+
+A department with people in it, or with departments inside it, can't be deleted. Move them first.
+
+### Departments in approval policies
+
+With People on, an [approval policy](/core/functional/approval-policies) can name **Departments** as approvers, up to 10. Everyone in the department and its lead are asked, after the named people. A department inside a named one counts only when it is named too. A department that a policy names can't be deleted until you change the policy.
+
+## Profile fields
+
+Profile fields keep what your workspace needs to know about people, such as a locker number or a forklift licence number. Open **Settings**, then **Profile fields**, and select **New field**.
+
+1. Enter a **Name** and choose the **Type**: **Text**, **Number**, **Date**, **Yes or no** or **Choice**. A choice needs its **Choices**, one per line.
+2. Turn on **Private** for a field only people who can edit profiles should see.
+3. Turn on **People fill it in themselves** to let each person change it on their own profile.
+
+A workspace has up to 50 fields. Once people have a value, the type can't change, and a choice someone has can't be removed. Deleting a field deletes every value of it.
+
+## Shifts
+
+A shift says when people work. Open **Settings**, then **Shifts**, and select **New shift**.
+
+1. Give it a **Name**, such as *Early* or *Night*.
+2. Set when it **Starts** and **Ends**. A shift can run past midnight: an end before the start means it **Ends the next day**.
+3. Enter the **Break (minutes)** and choose the **Days**.
+4. Choose a site, or leave it for **Every site**.
+
+Then set each person's **Shift** on their profile. Attendance counts a person's planned hours from their shift, in the time zone of their site. Someone who clocks in a little before a shift that starts at midnight counts on the day of the shift.
+
+A shift that people, work centers or a staffing plan use can't be deleted. Turn it off instead.
+
+### Work center shifts
+
+Under **Work center shifts**, choose which shifts each work center runs. Leave all unticked to run every shift of its site. [Scheduling](/core/manufacturing/scheduling#working-hours-and-holidays) plans work only in these hours. People with **Edit people** or **Manage working hours** can change it.
+
+## Absences
+
+The **Absences** tab shows who is away, as a **Calendar** of the month or a **List** of what is **Coming up** and **Past**.
+
+<Steps>
+  <Step title="Add an absence">
+    Select **Add absence** and choose the **Person**.
+  </Step>
+  <Step title="Choose the days">
+    Set **From** and **To**. Leave **Whole days**, or enter the **Hours off a day** for part of a day, like a doctor's visit.
+  </Step>
+  <Step title="Say why">
+    Choose the **Reason**: **Vacation**, **Sick**, **Training** or **Other**. Add a **Note** if you like, and select **Save**.
+  </Step>
+</Steps>
+
+You can add absences for yourself and for the people you manage. People with **Edit people** add them for anyone. One absence lasts up to 366 days, and a person can't be away twice on the same day.
+
+The reason and the note are seen only by the person, their managers and people with **Edit people**. Everyone else sees **Away**. The schedule, the staffing board and attendance know when someone is away, never why.
+
+With [Scheduling](/core/manufacturing/scheduling) on, people who can edit the schedule also see **Add overtime** here: extra hours for a person at a work center on one day. Overtime counts toward the work center's capacity.
+
+<Screenshot src="people/absences" alt="The Absences tab as a month calendar, with a row per person and the days they are away" caption="Absences" />
+
+## Skills
+
+A skill is something a person must be able to do before they do the work, such as *TIG welding* or *Forklift*. The **Skills** tab has three views:
+
+- **List**: every skill, with how many people may work alone with it and how many run out soon or ran out.
+- **Matrix**: people down the side, skills across the top, and each person's level. Filter by department or work center to see more people at once.
+- **Expiring**: skills that run out in the coming weeks, or already ran out.
+
+<Screenshot src="people/skills-matrix" alt="The skills matrix: people in rows, skills in columns, with each person's level" caption="The skills matrix" />
+
+### Add a skill
+
+You need **Edit skills** (`skill:update`).
+
+1. Select **New skill** and enter its **Name** and a **Description**.
+2. Choose a **Process** if operations of that process need this skill.
+3. Enter how long the skill is **Valid for (days)**, from 1 to 3650. Leave it empty when it never runs out.
+4. Select **Save**.
+
+**Turn off** keeps a skill and its history but stops asking for it. **Delete skill** removes it from everyone and from every place that needs it. Past work keeps its history.
+
+### Give a skill to people
+
+On the skill's page, select **Give skill**, or on a person's **Skills** tab, select **Give skill**.
+
+1. Choose the **People**.
+2. Choose the **Level**: **Learning** works with help, **Able** works alone and **Expert** can teach others.
+3. Enter the day they were **Trained on**. The **Last valid day** is worked out from the training day when you leave it empty.
+4. Add a **Note**, and the certificate files under **Certificates**.
+
+**Renew** records new training or a new level. The new dates replace the old ones. **Take away** removes the skill; the person can no longer start work that needs it, and their history stays.
+
+Before a skill runs out, the person and their manager get one notice. Choose how many days ahead in **Settings**, under **Warn before a skill runs out** (30 days unless you change it).
+
+<Screenshot src="people/skill-page" alt="The Coating line operation skill with four people, their training dates, expiry dates and levels" caption="A skill and the people who hold it" />
+
+### Where a skill is needed
+
+A skill can be needed in three ways. All of them count.
+
+| Where | How to set it | What it asks for |
+| --- | --- | --- |
+| A process | On the skill's **Where it's needed** tab, under **Process**, turn on the switch that says the process **asks for a skill** | The level **Able**. Choose under **Without it** whether to **Stop the start** or **Warn only** |
+| A work center or an item | On the skill's **Where it's needed** tab, under **Needed at**, select **Add a place** | The **Lowest level** you choose, and **Stop the start** or **Warn only** |
+| One operation of a make method | In the item's [make method](/core/manufacturing/item-methods), choose **Skill needed** on the operation | The level **Able**. It always stops the start |
+
+When a process asks for a skill but no skill is tied to it, the **Skills** tab says so. Select **Don't ask for a skill** to switch it off, or add a skill with that process.
+
+### The skill check on the floor
+
+When People is on, Margaya checks a person's skills each time they start an operation, report pieces or answer a step: on the floor, in the web app, through the API and when offline work is sent later. Work done offline is checked against the day it was done.
+
+The operation page shows **Skills for this operation** with **You may do this** or **You don't have this skill**. A missing skill, one that ran out or a level that is too low stops the start, or only warns, depending on how the skill is needed.
+
+<Tip>
+A supervisor with **Edit skills** can select **Allow without the skill** on the operation, choose a person and give a reason. That one person may then work on that one operation. The order's history says who allowed whom, and the reason is seen only by the person, their managers and people with **Edit skills**. **Take back the pass** removes it again.
+</Tip>
+
+A supervisor can also give the pass before anyone stands at the machine: the work order's page has a **Skills** section that lists the open operations needing a skill, each with its passes. It shows only to people with **Edit skills**, and only when an operation of the order needs a skill.
+
+## Contractors and partners
+
+The **Contractors** tab lists the people from outside who work on site: contractors and partners. Everyone who can see people sees the list. Only people with **Edit people** add and change contractors, and only they see a contractor's **Email**, **Phone** and **Notes**.
+
+Search by name or company, and choose **Active**, **On site today** or **All**. **On site today** shows the active contractors whose access dates cover today, in the workspace's time zone.
+
+### Add a contractor
+
+1. Select **New contractor**.
+2. Enter the **Name**, and choose the **Type**: **Contractor** or **Partner**.
+3. Add the **Company**, **Email**, **Phone** and **Site** if you want.
+4. Enter **Access from** and **Access until**: the days they may come in. Leave both empty to let them in any day.
+5. Select **Save**.
+
+On the contractor's page, select **Add skill** to record a skill they hold and its **Last day**. A skill shows **Until** its last day, **Runs out** in the weeks before that day, and **Ran out** after it. **Change last day** renews it and **Remove skill** takes it away.
+
+**Make inactive** keeps a contractor and their history but takes them off the list and off new orders; **Make active** brings them back. **Delete contractor** works only while they are on no order, job or tool hand-out. Otherwise make them inactive instead.
+
+### Contractors on orders and jobs
+
+Maintenance orders and service jobs have a **Contractors** section. Select **Add contractor** to say who works on it, and the **X** next to a name to take them off. You need to be able to change the order or the job, and to see people.
+
+When a contractor isn't let in today, or on the day the order or job is planned, the section shows **Not let in today** or **Not let in on the planned day**. It's a warning: the contractor stays on.
+
+## Suggestion box
+
+The **Suggestions** tab collects ideas to make work better.
+
+1. Select **New idea**.
+2. Write **Your idea** in one line and add the **Details**.
+3. Turn on **Send anonymously** if reviewers shouldn't know it was you.
+4. Select **Send idea**.
+
+**My ideas** shows the ideas you sent, with their answers. You can **Withdraw** an idea until it has an answer. You get a notification when a reviewer answers your idea, closes it or turns it into a task.
+
+Reviewers see **All ideas**, filtered by **Open**, **Closed** or **All**, and get a notification for each new idea. Select an idea to open it on the right. There a reviewer can **Send answer**, **Answer and close**, **Close**, **Reopen**, or **Turn into task**: choose a **Project** you can add tasks to, and the idea closes with a link to its task.
+
+<Note>
+An anonymous idea never says who sent it: not to reviewers, and not in notifications, the audit log, webhooks, workspace backups or the task it becomes. Only the person who sent it sees it as theirs.
+</Note>
+
+### Help from AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for People, reviewers have two more buttons:
+
+- **Group similar**, above the open ideas, shows ideas that ask for much the same. Select one to open it. Nothing is changed or sent.
+- **Draft an answer**, under the answer field, writes a first answer. Type a few words first, such as "yes, in March", and the draft says that. Read it, change it, then send it yourself.
+
+Only an idea's title and text go to the model: never who sent it, and not that it was anonymous. Names of members, email addresses and phone numbers in the text are replaced first. What an idea says can still point to its writer, so keep that in mind when you write one.
+
+## Settings
+
+The **Settings** tab needs **Edit people**. Under **General**:
+
+| Setting | What it does |
+| --- | --- |
+| **Hours a week** | For people without their own hours. 40 unless you change it |
+| **Count overtime per** | **Week** (the default): hours past the week's planned hours. **Day**: hours past each day's planned hours, added up. See [Planned hours and overtime](/core/manufacturing/attendance-and-weeks#planned-hours-and-overtime) |
+| **Clock in and out** | Lets people record when they arrive and leave. See [Attendance and weeks](/core/manufacturing/attendance-and-weeks) |
+| **Forgot to clock out after** | Hours after which an open time counts as forgotten, from 1 to 48 |
+| **Weeks are signed off** | Each week's hours are handed in and approved |
+| **Warn before a skill runs out** | Days ahead |
+
+The other sections are **Departments**, **Profile fields**, **Shifts** and **Work center shifts**.
+
+<Screenshot src="people/settings" alt="People settings with the shifts, including a night shift that passes midnight, and the shifts each work center runs" caption="Shifts in People settings" />
+
+## Import and export
+
+On the **People** tab, people with **Edit people** use **Export CSV** and, in the menu, **Import**. The columns are `email`, `employee_number`, `title`, `department`, `manager_email`, `site`, `shift`, `work_center`, `phone`, `weekly_hours` and `started_on`, plus one `field_` column for each profile field. An exported file imports back unchanged.
+
+- A row names a member by email or by employee number. An import never invites anybody and never changes a name or an email.
+- A blank cell never clears a value.
+- An unknown department, site, shift, work center or manager is a problem of that row. Nothing is made up.
+- Private notes are in neither file.
+
+On the **Skills** tab, everyone who can see skills can use **Export CSV**, and people with **Edit skills** find **Import** in the menu. Both use one row per person and skill: `email`, `skill`, `level` (1, 2 or 3), `trained_on`, `expires_on` and `note`. The import gives, renews and corrects skills. It never takes one away, creates a skill or invites anybody.
+
+If your file has other column names, see [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names).
+
+**Check file** lists every problem by row and column, in your language, and saves nothing. **Import** then writes every row, or none. A file holds up to 5,000 rows and 2 MB. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See profiles, departments, shifts and who is away | **View people** (`people:read`) | Yes | Yes | Yes | Yes |
+| Edit profiles, departments, shifts, absences, profile fields and the settings; import and export | **Edit people** (`people:update`) | No | No | Yes | Yes |
+| See skills, who has them and until when | **View skills** (`skill:read`) | Yes | Yes | Yes | Yes |
+| Add skills, give them, say where they are needed, allow work without a skill | **Edit skills** (`skill:update`) | No | No | Yes | Yes |
+| Send ideas to the suggestion box | `suggestion:create` | No | Yes | Yes | Yes |
+| See your own ideas and their answers | `suggestion:read` | No | Yes | Yes | Yes |
+| See every idea, answer, close, reopen and turn ideas into tasks | `suggestion:manage` | No | No | Yes | Yes |
+
+Contractors use **View people** and **Edit people**.
+
+Everyone always sees their own profile, and managers see their own people as described above. Change roles under **Settings** → **Workspace** → **Roles**.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records changes to profiles, departments, shifts, absences, skills, contractors and the settings, and each pass to work without a skill. Entries name the person, never a private value. The suggestion box is not in the audit log or in webhooks, so anonymous ideas stay anonymous.
+
+[Webhooks](/core/functional/webhooks#events) have the families **Profiles**, **Absences** and **Skills of people**. They say whose profile or skill changed and which days someone is away, never why or what a note says. A [workspace automation](/core/functional/workspace-automation) rule can react when **A person's skill runs out soon**.
+
+Everything here is in the API reference under [People](/api-reference/endpoints/people/listPeople). [API keys](/core/functional/account-security#api-keys) can be limited to the **People** and **Skills** areas. Assistants connected through [MCP](/core/integrations/mcp) can list who has which skill, with names only and no other personal details.

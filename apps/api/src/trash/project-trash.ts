@@ -3,12 +3,16 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { assetTable, projectTable, taskTable } from "../database/schema";
 import { publishEvent } from "../events";
+import { removeTaskOwnedRecordData } from "../record-link/service";
+import { assertProjectFreeOfJobs } from "../service-job/task-guard";
 import { handOverAssets } from "../storage/asset-handover";
 import { deleteS3Keys } from "../storage/cleanup-assets";
+import { assertProjectFreeOfSignedTime } from "../time-week/guard";
 import {
   deleteBoardAssetObjects,
   projectBoardAssetKeys,
 } from "../whiteboard/assets";
+import { assertProjectFreeOfOrders } from "../work-order/task-guard";
 import { restoreBatch } from "./task-trash";
 
 // Project trash (C7). Deleting a project stamps it and every live task in it
@@ -36,6 +40,9 @@ export async function trashProject(
 ) {
   const now = new Date();
   const result = await db.transaction(async (tx) => {
+    await assertProjectFreeOfOrders(tx, projectId);
+    await assertProjectFreeOfJobs(tx, projectId);
+    await assertProjectFreeOfSignedTime(tx, projectId);
     const [project] = await tx
       .update(projectTable)
       .set({ deletedAt: now, deletedBy: userId })
@@ -126,6 +133,7 @@ export async function hardDeleteProject(
   project: ProjectRow,
   userId: string | null,
 ) {
+  await assertProjectFreeOfSignedTime(db, project.id);
   const assets = await db
     .select({
       id: assetTable.id,
@@ -138,10 +146,27 @@ export async function hardDeleteProject(
   const orphans = await handOverAssets(assets, { projectId: project.id });
   // Whiteboard images belong to their boards only: they all go.
   const boardImageKeys = await projectBoardAssetKeys(project.id);
-  const [deleted] = await db
-    .delete(projectTable)
-    .where(eq(projectTable.id, project.id))
-    .returning();
+  const deleted = await db.transaction(async (tx) => {
+    // App records owned by the project's tasks (NCRs, maintenance orders)
+    // go with them by cascade; their links, history and favourites have no
+    // foreign key, so they are removed here first, in the same transaction.
+    const taskIds = await tx
+      .select({ id: taskTable.id })
+      .from(taskTable)
+      .where(eq(taskTable.projectId, project.id));
+    // Chunked: one statement holds a bounded number of parameters.
+    for (let index = 0; index < taskIds.length; index += 1000) {
+      await removeTaskOwnedRecordData(
+        tx,
+        taskIds.slice(index, index + 1000).map((task) => task.id),
+      );
+    }
+    const [row] = await tx
+      .delete(projectTable)
+      .where(eq(projectTable.id, project.id))
+      .returning();
+    return row ?? null;
+  });
   if (!deleted) return null;
   if (orphans.length > 0) {
     deleteS3Keys(orphans.map((asset) => asset.objectKey)).catch(() => {});

@@ -71,6 +71,50 @@ describe("draftFromWallboard", () => {
   });
 });
 
+describe("a work center slide", () => {
+  it("survives loading and saving", () => {
+    const slides = [
+      {
+        source: "work_center" as const,
+        viewId: null,
+        workCenterId: "saw",
+        dwellSeconds: 20,
+      },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([
+      { target: "center:saw", dwellSeconds: "20" },
+    ]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "work_center", workCenterId: "saw", dwellSeconds: 20 },
+    ]);
+  });
+
+  it("keeps the production schedule's slide", () => {
+    const slides = [
+      { source: "schedule" as const, viewId: null, dwellSeconds: 45 },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([{ target: "schedule", dwellSeconds: "45" }]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "schedule", dwellSeconds: 45 },
+    ]);
+  });
+
+  it("keeps the maintenance scoreboard's slide", () => {
+    const slides = [
+      { source: "maintenance" as const, viewId: null, dwellSeconds: 30 },
+    ];
+    const draft = draftFromWallboard({ ...existing, slides });
+    expect(draft.slides).toEqual([
+      { target: "maintenance", dwellSeconds: "30" },
+    ]);
+    expect(draftToInput(draft).slides).toEqual([
+      { source: "maintenance", dwellSeconds: 30 },
+    ]);
+  });
+});
+
 describe("parseNumber", () => {
   it("reads empty as null and accepts a decimal comma", () => {
     expect(parseNumber("  ")).toBeNull();

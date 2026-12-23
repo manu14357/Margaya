@@ -86,7 +86,7 @@ export function InstanceAiSettingsPage() {
     )
   ) : null;
 
-  // pgvector on the database: semantic search needs it (D1).
+  // pgvector on the database: semantic search needs it.
   const vectorStore = status.data?.vectorStore;
   const vectorBadge =
     vectorStore === "ready" ? (

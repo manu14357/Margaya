@@ -1,0 +1,116 @@
+---
+title: Buy, receive and pay
+description: Take a purchase from the request to the paid supplier bill, with prices from several suppliers, inspection on arrival and a match of order, receipt and bill
+---
+
+Use this guide for anything you buy: material, parts or services. It ends with the three-way match: what you ordered, what arrived and what the supplier bills.
+
+<Info>
+**Modules:** Items, Purchasing. **Better with:** Inventory, Quality, Lots, Costing.
+</Info>
+
+## Before you start
+
+- The supplier has a contact with an email address, and the item is on its **Items and prices** tab.
+- The Inventory [settings](/core/manufacturing/inventory#settings) name a **Receiving location** for the site. For goods you inspect, add an **Inspection location** and a **Reject location** that don't count as available stock.
+- For inspection by plan, the item has an active **Goods-in** plan. [Inspection plans](/core/manufacturing/quality#inspection-plans-and-lots)
+
+## 1. Ask for it
+
+**Who:** anyone who may create tasks in the request project.
+
+On **Purchasing** → **Requests**, select **New request**, say what you need and by when, and select **Send request**. A sales order line and the planning worklist can start a purchase too.
+
+## 2. Find the price
+
+**Who:** the buyer.
+
+When the price is known, skip this step. Otherwise:
+
+1. On **Quotes**, select **New request**, add the lines and choose the suppliers.
+2. Send it. Each supplier answers on a private page.
+3. On **Compare**, choose one price per line and create the orders. Margaya makes one draft purchase order per supplier.
+
+[Supplier quotes](/core/manufacturing/supplier-quotes)
+
+## 3. Order
+
+**Who:** the buyer. Releasing needs **Release purchase orders**.
+
+1. Open the draft. From a request, select **Create purchase order**.
+2. Check quantities, prices, **Ship to** and **Needed by**.
+3. Select **Release**. When an approval policy covers the total, the button is **Ask for approval**, and the order is released when the approvers agree.
+4. Select **Send to supplier**. The supplier confirms on the page behind the link, with the day it arrives. For an answer by phone, select **Note confirmation**.
+
+To change a released order, select **Change order**, give the reason, release it again and send the new revision.
+
+## 4. Follow it
+
+**Who:** the buyer.
+
+The buyer gets a notification when a line is late. The **Dashboard** lists late orders and orders that aren't confirmed. When the supplier names a new day, enter it under **Edit details**, so planning and scheduling use the real date.
+
+## 5. Receive
+
+**Who:** the warehouse. It needs **Receive purchase orders** and, with Inventory on, **Move stock**.
+
+1. On the order, select **Receive** and choose the **Site**.
+2. Enter the **Packing slip number** and what arrived, or select **Everything**.
+3. For batches, enter the supplier's lot number and the expiry date. You need them for a [recall](/core/manufacturing/guides/recall-by-lot).
+4. Select **Receive**.
+
+If less came than ordered, the order is **Partly received**. If the rest isn't coming, select **Close short** on the line.
+
+## 6. Inspect
+
+**Who:** quality.
+
+Goods with a goods-in plan, or with **Inspect on receipt** turned on, wait in the inspection location. They are on hand but not available.
+
+- **With an inspection plan**: open the lot under **Quality** → **Inspections**, fill in the readings and select **Accept** or **Reject**. Accepted goods can be put away. Rejected goods move to the **Reject location**.
+- **Without a plan**: on the receipt, select **Record inspection** and choose **Passed** or **Failed**.
+
+Then the warehouse selects **Put away** and chooses the location.
+
+## 7. If it is wrong
+
+**Who:** quality and the buyer.
+
+1. On the rejected lot, select **Open NCR** and name the **Supplier**.
+2. Set the disposition to **Return to supplier**.
+3. On the purchase order, open **More actions** and select **Return to supplier**. Enter the quantities and the reason, select **Start return**, then **Ship return**.
+4. If the supplier must explain, select **Ask for corrective action** on the NCR. [Nonconformance guide](/core/manufacturing/guides/nonconformance-to-corrective-action)
+
+A return doesn't change the order's received quantity or the bill. Agree with the supplier on a credit or new goods.
+
+## 8. Match the bill
+
+**Who:** finance, or a buyer with the right to enter bills.
+
+1. On **Purchasing** → **Bills**, select **New bill**. Choose the **Supplier** and the **Orders**, and enter the **Supplier's invoice number**. The lines fill with what arrived and isn't billed yet.
+2. Change quantities and prices to what the invoice says. Use **Add line** for freight.
+3. Attach the supplier's PDF under **Files**.
+4. Select **Match**. The bill becomes **Matched** or shows **Mismatch**, with the problem under each line.
+5. A second person selects **Approve**. For a mismatch, they select **Approve anyway** and give a reason.
+6. After you paid at your bank, select **Mark paid**.
+
+<Screenshot src="guides/buy-and-pay-mismatch" alt="A matched supplier bill marked Mismatch: the line is billed at $7.95 but was received at $7.40, with the price variance under the line and Approve anyway in the top bar" caption="A mismatch, with the problem under the line" />
+
+[Supplier bills](/core/manufacturing/purchasing#supplier-bills)
+
+## 9. Close the month
+
+**Who:** finance.
+
+- **Tie-out** on the Bills tab lists **Open receipts** (received, not billed) and **Bills ahead** (billed, not received).
+- **Costing** → **Price variance** shows where the bill differed from the price at receipt.
+
+<Screenshot src="guides/buy-and-pay-tie-out" alt="The Tie-out view of the Bills tab: totals of open receipts and bills ahead, then each order line with what was received, what was billed and the price at receipt" caption="The tie-out" />
+
+## Common questions
+
+**The bill can't be approved.** You entered or changed it, so someone else has to approve it.
+
+**The supplier billed freight that isn't on the order.** Use **Add line** and leave it without an order. It isn't checked against a receipt, so look at the amount yourself before you approve.
+
+**The delivery was booked on the wrong order.** Void the receipt in **Inventory** → **Documents**, then receive it on the right one. It needs **Adjust stock**.

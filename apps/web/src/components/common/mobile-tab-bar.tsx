@@ -1,6 +1,6 @@
 import { Menu, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { RailBadge } from "@/components/app-rail";
+import { RailBadge, useRailDestinations } from "@/components/app-rail";
 import { useShell } from "@/components/common/shell-context";
 import {
   DESTINATION_META,
@@ -54,17 +54,27 @@ function DestinationTab({ id }: { id: ShellDestination }) {
 export default function MobileTabBar() {
   const { t } = useTranslation();
   const { openMobile, setOpenMobile } = useSidebar();
-  // A shared device shows task work only: Projects and the drawer.
+  // A shared device: Projects, its floor modules, and the drawer.
   const onDevice = useSharedDeviceMode();
+  const destinations = useRailDestinations();
+  const columns =
+    !onDevice || destinations.length > 3
+      ? "grid-cols-5"
+      : destinations.length > 2
+        ? "grid-cols-4"
+        : destinations.length > 1
+          ? "grid-cols-3"
+          : "grid-cols-2";
 
   return (
     <nav
       aria-label={t("navigation:shell.primary")}
-      className={`grid shrink-0 ${onDevice ? "grid-cols-2" : "grid-cols-5"} items-center border-t bg-card px-1.5 pb-[env(safe-area-inset-bottom)] min-[520px]:hidden`}
+      className={`grid shrink-0 ${columns} items-center border-t bg-card px-1.5 pb-[env(safe-area-inset-bottom)] min-[520px]:hidden`}
       data-slot="mobile-tab-bar"
+      data-tip="shell.rail"
     >
       {onDevice ? (
-        <DestinationTab id="projects" />
+        destinations.map((id) => <DestinationTab key={id} id={id} />)
       ) : (
         <>
           <DestinationTab id="home" />

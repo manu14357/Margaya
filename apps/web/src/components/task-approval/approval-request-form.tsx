@@ -39,10 +39,17 @@ export default function ApprovalRequestForm({
   taskId,
   projectId,
   onDone,
+  initial,
 }: {
   taskId: string;
   projectId: string;
   onDone?: () => void;
+  /** Asking again: the approvers and the rule of the earlier request. */
+  initial?: {
+    approverIds: string[];
+    requiredCount: number;
+    ordered: boolean;
+  };
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -50,9 +57,15 @@ export default function ApprovalRequestForm({
   const agentIds = useActiveWorkspaceAgentIds();
   const { data: audience = [], isLoading } = useApprovalCandidates(projectId);
   const request = useRequestTaskApproval(taskId);
-  const [approverIds, setApproverIds] = useState<string[]>([]);
-  const [required, setRequired] = useState<string>(ALL);
-  const [ordered, setOrdered] = useState(false);
+  const [picked, setApproverIds] = useState<string[]>(
+    initial?.approverIds ?? [],
+  );
+  const [required, setRequired] = useState<string>(
+    initial && initial.requiredCount < initial.approverIds.length
+      ? String(initial.requiredCount)
+      : ALL,
+  );
+  const [ordered, setOrdered] = useState(initial?.ordered ?? false);
   const [reason, setReason] = useState("");
   const [search, setSearch] = useState("");
 
@@ -63,6 +76,11 @@ export default function ApprovalRequestForm({
       ),
     [audience, user?.id, agentIds],
   );
+  // Someone asked last time may no longer be able to approve here.
+  const approverIds = useMemo(() => {
+    const able = new Set(people.map((person) => person.id));
+    return picked.filter((personId) => able.has(personId));
+  }, [picked, people]);
   const shown = useMemo(() => {
     const query = search.trim().toLowerCase();
     return query
@@ -145,8 +163,12 @@ export default function ApprovalRequestForm({
                       checked={checked}
                       disabled={!checked && full}
                       onCheckedChange={(value) =>
-                        setApproverIds((current) =>
-                          toggleApprover(current, person.id, Boolean(value)),
+                        setApproverIds(
+                          toggleApprover(
+                            approverIds,
+                            person.id,
+                            Boolean(value),
+                          ),
                         )
                       }
                     />

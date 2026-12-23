@@ -5,6 +5,8 @@ import db from "../database";
 import {
   apikeyTable,
   calendarFeedTable,
+  mcpOauthGrantTable,
+  oauthAppTable,
   projectMemberTable,
   projectTable,
   pushSubscriptionTable,
@@ -20,6 +22,7 @@ import { publishSessionsEnded } from "../ws/credentials";
 // once whatever is done here. This clears what would otherwise linger:
 // - their restricted-project memberships, which a later re-invitation would
 //   silently bring back;
+// - their connections to the workspace's OAuth apps;
 // - sessions pointing at the workspace as the active one;
 // - project-limited keys: this workspace's projects leave the key's scope, and
 //   a key with no project left is deleted (an empty list would mean no limit).
@@ -74,6 +77,22 @@ export async function endMemberAccess({
         and(
           eq(calendarFeedTable.workspaceId, workspaceId),
           eq(calendarFeedTable.userId, userId),
+        ),
+      );
+    // Their connections to the workspace's own OAuth apps, for the same reason.
+    await tx
+      .delete(mcpOauthGrantTable)
+      .where(
+        and(
+          eq(mcpOauthGrantTable.userId, userId),
+          eq(mcpOauthGrantTable.resource, "app"),
+          inArray(
+            mcpOauthGrantTable.clientId,
+            tx
+              .select({ clientId: oauthAppTable.clientId })
+              .from(oauthAppTable)
+              .where(eq(oauthAppTable.workspaceId, workspaceId)),
+          ),
         ),
       );
     await tx

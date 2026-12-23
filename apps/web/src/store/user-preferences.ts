@@ -122,6 +122,19 @@ type UserPreferencesStore = {
    */
   timeZone: string | null;
   setTimeZone: (timeZone: string | null) => void;
+
+  /** Modules (app keys) whose intro card the user dismissed. */
+  dismissedModuleIntros: string[];
+  dismissModuleIntro: (appKey: string) => void;
+  /** Shows every module's intro card again. */
+  resetModuleIntros: () => void;
+
+  /** Pages (tip set ids) whose tour the user has seen; each shows once. */
+  seenTips: string[];
+  markTipsSeen: (tipSet: string) => void;
+  /** No tour starts by itself; Help → Show tips still opens one. */
+  tipsOff: boolean;
+  setTipsOff: (off: boolean) => void;
 };
 
 /** Defaults of the preferences the server keeps per user. */
@@ -147,6 +160,9 @@ export const DEFAULT_USER_PREFERENCES = {
   notificationSound: DEFAULT_NOTIFICATION_SOUND,
   quietDelivery: DEFAULT_QUIET_DELIVERY,
   focusUntil: null as string | null,
+  dismissedModuleIntros: [] as string[],
+  seenTips: [] as string[],
+  tipsOff: false,
 };
 
 export const useUserPreferencesStore = create<UserPreferencesStore>()(
@@ -268,6 +284,30 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
 
       timeZone: null,
       setTimeZone: (timeZone) => set({ timeZone }),
+
+      dismissedModuleIntros: DEFAULT_USER_PREFERENCES.dismissedModuleIntros,
+      // A new array on every change, so the server sync sees it.
+      dismissModuleIntro: (appKey) =>
+        set((state) =>
+          state.dismissedModuleIntros.includes(appKey)
+            ? state
+            : {
+                dismissedModuleIntros: [...state.dismissedModuleIntros, appKey],
+              },
+        ),
+      resetModuleIntros: () => set({ dismissedModuleIntros: [] }),
+
+      seenTips: DEFAULT_USER_PREFERENCES.seenTips,
+      // A new array on every change, so the server sync sees it. The oldest
+      // ids drop off past the server's limit.
+      markTipsSeen: (tipSet) =>
+        set((state) =>
+          state.seenTips.includes(tipSet)
+            ? state
+            : { seenTips: [...state.seenTips, tipSet].slice(-400) },
+        ),
+      tipsOff: DEFAULT_USER_PREFERENCES.tipsOff,
+      setTipsOff: (tipsOff) => set({ tipsOff }),
     }),
     {
       name: "user-preferences",

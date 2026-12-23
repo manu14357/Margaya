@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankDocs } from "@/components/docs/docs-search";
+import { rankDocs, splitSection } from "@/components/docs/docs-search";
 import { renderDocMarkdown } from "./markdown";
 import { buildDocsSearchIndex, type DocsSearchEntry } from "./search";
 import { getAllDocPages, getDocPageBody } from "./source";
@@ -9,10 +9,10 @@ describe("buildDocsSearchIndex", () => {
 
   it("has one entry per page and stays small enough to load lazily", () => {
     expect(index).toHaveLength(getAllDocPages().length);
-    // A budget, not a target: about 475 KB once the plant and warehouse
-    // guides and their API reference pages landed, so a raise here should
-    // follow real growth in the docs, not a bloated entry.
-    expect(JSON.stringify(index).length).toBeLessThan(525_000);
+    // A budget, not a target: about 1.26 MB once the manufacturing guides by
+    // job and role and the AI, drawing and 3D API pages landed, so a raise
+    // here should follow real growth in the docs, not a bloated entry.
+    expect(JSON.stringify(index).length).toBeLessThan(1_350_000);
   });
 
   it("deep-links headings to ids the rendered page really has", () => {
@@ -27,6 +27,17 @@ describe("buildDocsSearchIndex", () => {
         );
       }
     }
+  });
+
+  it("names each page's tab first in its section", () => {
+    const items = index.find((entry) =>
+      entry.href.endsWith("/core/manufacturing/items"),
+    );
+    expect(items?.section).toBe("Manufacturing › Make");
+    const cycles = index.find((entry) =>
+      entry.href.endsWith("/core/functional/cycles"),
+    );
+    expect(splitSection(cycles?.section ?? "").tab).toBe("Projects & work");
   });
 
   it("titles operations by their summary and indexes parameter names", () => {
@@ -71,6 +82,26 @@ describe("rankDocs", () => {
       ["section", "/docs/a#docker-compose"],
     ]);
     expect(rows[2]?.context).toBe("Install");
+  });
+
+  it("shows a page row's tab as a badge and its group as context", () => {
+    const rows = rankDocs(
+      [
+        entry({
+          title: "Lots",
+          section: "Manufacturing › Stock",
+          sections: [{ id: "trace-a-lot", text: "Trace lots" }],
+        }),
+      ],
+      "lots",
+    );
+    expect(rows[0]).toMatchObject({ tab: "Manufacturing", context: "Stock" });
+    // Headings sit under their page row, which already shows the tab.
+    expect(rows[1]).toMatchObject({ kind: "section", tab: null });
+    expect(splitSection("API Reference")).toEqual({
+      tab: "API Reference",
+      group: "",
+    });
   });
 
   it("requires every term to match somewhere on the page", () => {

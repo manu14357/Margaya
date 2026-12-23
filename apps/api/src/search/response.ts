@@ -35,6 +35,7 @@ export const searchResultSchema = z
       "module",
       "view",
       "intake",
+      "record",
     ]),
     title: z.string().openapi({
       description:
@@ -69,6 +70,14 @@ export const searchResultSchema = z
         "For task, comment, page and whiteboard results: highlighted body text around the match.",
     }),
     priority: z.string().optional(),
+    recordType: z.string().optional().openapi({
+      description:
+        "For app record results: the record type, for example quality_issue.",
+    }),
+    path: z.string().optional().openapi({
+      description:
+        "For app record results: the web path below /dashboard/workspace/{workspaceId}/.",
+    }),
     status: z.string().optional().openapi({
       description:
         "A task's column slug, a module's status, or an intake request's effective status.",

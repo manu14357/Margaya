@@ -81,6 +81,14 @@ const BY_EXTENSION: Record<string, FileKind> = {
   obj: "model3d",
   glb: "model3d",
   gltf: "model3d",
+  ply: "model3d",
+  "3mf": "model3d",
+  step: "model3d",
+  stp: "model3d",
+  iges: "model3d",
+  igs: "model3d",
+  brep: "model3d",
+  brp: "model3d",
 };
 
 /** Extension → highlighter language id for code and structured data. */

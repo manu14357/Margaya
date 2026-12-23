@@ -135,7 +135,7 @@ function FeedbackTable({ feedback }: { feedback: UsageFeedback }) {
             return (
               <tr key={row.id} className="align-middle">
                 <td className="w-[45%] py-1 pr-2">
-                  <span className="block truncate text-foreground">
+                  <span className="block break-words text-foreground">
                     {row.label}
                   </span>
                   <span
@@ -283,7 +283,7 @@ function RankedTable({ title, rows }: { title: string; rows: UsageRow[] }) {
           {rows.map((row) => (
             <tr key={row.id} className="align-middle">
               <td className="w-[45%] py-1 pr-2">
-                <span className="block truncate text-foreground">
+                <span className="block break-words text-foreground">
                   {row.label}
                 </span>
                 <span

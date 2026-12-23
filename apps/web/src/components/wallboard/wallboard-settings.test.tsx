@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   wallboards: [] as unknown[],
+  production: false,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -40,6 +41,17 @@ vi.mock("@/hooks/queries/view/use-get-views", () => ({
       { id: "view-private", name: "My view", access: "private" },
     ],
   }),
+}));
+vi.mock("@/hooks/queries/production/use-floor", () => ({
+  useFloorWorkCenters: (_workspaceId: string, enabled: boolean) => ({
+    data: enabled ? { workCenters: [{ id: "saw", name: "Saw" }] } : undefined,
+  }),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({ isEnabled: () => m.production }),
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canReadWorkOrders: () => true }),
 }));
 vi.mock("@/hooks/queries/column/use-get-columns", () => ({
   useGetColumns: () => ({ data: [] }),

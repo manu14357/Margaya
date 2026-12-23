@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   checking: false,
   guest: false,
   layout: null as Record<string, unknown> | null,
+  modules: new Set<string>(),
 }));
 
 // The rail's menus and switcher pull in the whole shell; the hook needs none.
@@ -25,6 +26,9 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     isCheckingPermissions: m.checking,
     isGuest: m.guest,
   }),
+}));
+vi.mock("@/hooks/use-navigable-modules", () => ({
+  useNavigableModules: () => m.modules,
 }));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "w1" } }),
@@ -50,6 +54,7 @@ beforeEach(() => {
   m.checking = false;
   m.guest = false;
   m.layout = null;
+  m.modules = new Set();
 });
 
 afterEach(() => {
@@ -98,8 +103,41 @@ describe("useRailDestinations", () => {
     expect(rail()).toContain("pages");
   });
 
+  it("shows a module only while it is on and readable, in the saved order", () => {
+    expect(rail()).not.toContain("quality");
+    m.modules = new Set(["quality", "costing"]);
+    // Costing sits with the work tools; the plant groups follow them.
+    expect(rail().slice(-2)).toEqual(["costing", "quality"]);
+    m.layout = {
+      railOrder: ["costing", "home"],
+      railHidden: ["quality"],
+    };
+    const shown = rail();
+    expect(shown[0]).toBe("costing");
+    expect(shown).not.toContain("quality");
+    expect(shown).not.toContain("maintenance");
+  });
+
+  it("keeps modules off a guest's rail", () => {
+    m.guest = true;
+    m.modules = new Set(["quality"]);
+    expect(rail()).toEqual(["inbox", "my-work", "projects"]);
+  });
+
   it("shows only Projects on a shared device", () => {
     setSharedDeviceMode(true);
     expect(rail()).toEqual(["projects"]);
+  });
+
+  it("adds Maintenance on a shared device, and no other module", () => {
+    setSharedDeviceMode(true);
+    m.modules = new Set(["quality", "costing", "maintenance"]);
+    expect(rail()).toEqual(["projects", "maintenance"]);
+  });
+
+  it("adds the shop floor of Production on a shared device", () => {
+    setSharedDeviceMode(true);
+    m.modules = new Set(["purchasing", "production"]);
+    expect(rail()).toEqual(["projects", "production"]);
   });
 });

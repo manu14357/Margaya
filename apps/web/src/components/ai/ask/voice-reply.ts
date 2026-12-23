@@ -75,7 +75,7 @@ export function createSilenceDetector(
 }
 
 const MAX_SPOKEN_CHARS = 600;
-const CITATION = /\s?\[(?:[TPCWD]):[^\]\n]{1,100}\]/g;
+const CITATION = /\s?\[(?:[TPBCWDR]):[^\]\n]{1,100}\]/g;
 
 /**
  * An answer as plain sentences to read aloud: no citations, Markdown, code,

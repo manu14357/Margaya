@@ -1,0 +1,204 @@
+---
+title: Customers
+description: Keep the companies you sell to and service, with their contacts, addresses, part numbers, files and prices, and follow every deal from the first request to the order
+---
+
+Customers are shared by two modules. [Sales](/core/manufacturing/sales) quotes, sells and invoices to them, and [Service](/core/manufacturing/service) repairs what they bought. Both have a **Customers** tab, and they show the same customers. A customer, its contacts and its addresses are entered once and used everywhere.
+
+Customers need **Sales** or **Service** to be on. Both start on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When a [module](/core/manufacturing/apps) is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar** and chooses **Turn on for the workspace** under **Modules**. Sales also needs [Items](/core/manufacturing/items). With both off, customers stay as they are, but nobody can open them.
+
+<Screenshot src="customers/list" alt="The Customers tab of Sales with the search, the status and type filters, the Views and Columns buttons, and customers with their numbers, types and statuses" caption="The Customers tab" />
+
+## Add a customer
+
+1. Open **Sales** or **Service**, then the **Customers** tab, and select **New customer**.
+2. Enter the **Name**. Only the name is needed. The rest can follow later. A **Contact person**, the **Type**, the **Email** and the **Phone** sit right below it.
+3. Open **More details** for the **Currency**, the **Price list**, the **Payment terms**, the **Days to pay**, the **Shipping method**, the **Delivery terms**, the **Carrier**, the **Tax (%)**, the **Tax ID**, the **Website**, the **Number in another system**, the **Owner** and the **Notes**.
+4. Select **Add customer**.
+
+Each customer gets a number from the `CU-` sequence, such as `CU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)). A name you already use is refused, and a name that looks like another customer's shows a warning first.
+
+- **Type** is your own word for a group of customers, such as *Distributor*. Types sort the list and can have their own [price list](#price-lists).
+- **Days to pay** decides when an invoice is due. Left empty, the **Days to pay** in the Sales settings counts.
+- **Notes** are for your team only. Customers never see them.
+- **Number in another system** keeps the customer's number from another tool, for example your accounting.
+- **Shipping method**, **Delivery terms** and **Carrier** are how goods usually travel to the customer. New [sales orders](/core/manufacturing/sales#create-an-order) start with them, and each shipment starts with the order's.
+
+Changing a customer never changes a quote, an order or an invoice that was already sent. Those keep the details they were sent with.
+
+You can also add a customer while you work: the customer picker on a quote, an order or a job offers **Add "name"** when nothing matches.
+
+## Statuses
+
+| Status | What it means |
+| --- | --- |
+| **Prospect** | Somebody you might sell to. Customers made from a [request](#requests-from-a-form-or-email) start here |
+| **Active** | A customer you sell to |
+| **On hold** | Quotes and orders can still be prepared, but not confirmed or shipped until you take the customer off hold |
+| **Turned off** | No new quotes, orders or jobs can name the customer. Everything done for them stays |
+
+On the customer's page, use **Make active**, **Put on hold**, **Turn off**, **Take off hold** or **Turn on**. A customer can go from any status to any other, except back to **Prospect**. A turned off customer's [portal](/core/manufacturing/sales#the-customer-portal) stops opening.
+
+## The customer's page
+
+The page has the tabs **Overview**, **Documents**, **Part numbers**, **Files** and **History**.
+
+<Screenshot src="customers/customer" alt="A customer's page with its contacts, addresses and portal link, and its type, owner, currency, payment terms and price list beside them" caption="A customer's page" />
+
+- **Overview**: what the customer owes, its **Contacts** and **Addresses**, the notes and the [portal link](/core/manufacturing/sales#the-customer-portal).
+- **Documents**: quotes, orders, invoices, deals, service jobs, units and returns of this customer, newest first. You see the kinds your role may open.
+- **Part numbers**: what the customer calls your items. See [below](#customer-part-numbers).
+- **Files**: files of the customer, and which of them [the customer can see](#share-files-with-the-customer).
+- **History**: every change, with who made it.
+
+### Contacts and addresses
+
+Select **Add contact** for each person you deal with, with a **Role** such as **Buyer**, **Accounts** or **Service**. The first contact is the **Main** one. Choose **Main contact** on another to move the mark.
+
+Select **Add address** for each place. **Goods can be sent here** makes it a **Ship to** address, and **Invoices can be sent here** a **Bill to** address. The first address is both. New quotes, orders and invoices start with the main contact and these addresses, and you can pick others on each one.
+
+A document already sent keeps the contact and the address it was sent to, even when you change or delete them later.
+
+### Customer part numbers
+
+Many customers order your items under their own numbers. On the **Part numbers** tab, select **Add part number** and choose the **Item**, **Their part number** and, if you like, **Their name for it**. Their number then prints next to yours on quotes, orders and invoices.
+
+You can do the same from the item: its page has a **Sales** section with the part numbers of every customer. A new revision of an item keeps the part numbers of the one before it.
+
+### Share files with the customer
+
+On the **Files** tab of a customer, or of one of its quotes, orders, invoices, jobs, units or returns, select **Share with customer** next to a file. It then shows on the customer's [portal](/core/manufacturing/sales#the-customer-portal) and on the status page of that record. **Stop sharing** takes it off again at once.
+
+Only pictures and PDFs can be shared, and only files you may open yourself. A file that is deleted, or moved to a record of another customer, is shared nowhere. Sharing needs **Share with customers** (`customer:share`).
+
+## Find and import customers
+
+Search by name or number, and filter by status and type. **Export CSV** saves the filtered list. Tick customers to set their status or owner at once, and save filters as views; see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
+
+**Import customers** reads a CSV file of up to 5,000 rows and 2 MB. Only the `name` column is needed. Export the list to get a file with every column.
+
+1. Choose the file, or paste the rows.
+2. Under **Customers you have already**, choose **Leave them as they are** or **Update them from the file**. Rows match your customers by `number`, or else by name.
+3. Select **Check the file**. It lists every problem, the customers that will change and the new ones that look like a customer you have. Nothing is saved yet.
+4. Import. Every row is saved, or none.
+
+| Column | What it holds |
+| --- | --- |
+| `number`, `name`, `status`, `type`, `currency` | The customer itself |
+| `email`, `phone`, `website` | How to reach them |
+| `payment_terms`, `payment_days`, `tax_id`, `tax_percent` | What their documents say |
+| `external_ref`, `notes` | The number in another system, and your notes |
+| `contact_name`, `contact_email`, `contact_phone` | One contact, for a new customer |
+| `address_name`, `address_line1`, `address_line2`, `city`, `region`, `postal_code`, `country` | One address, for a new customer |
+
+An empty cell never clears a value. The status, contacts and addresses of a customer you already have only change on its page. No column holds a price.
+
+## Delete a customer
+
+**Delete** removes the customer with its contacts, addresses and part numbers. It can't be undone. A customer that documents, units or deals name can't be deleted. Turn it off instead: it stays in their history.
+
+## Price lists
+
+What a customer pays for an item is looked up in this order:
+
+1. The customer's own **Price list**.
+2. A price list for the customer's **Type**.
+3. The **Standard** list: the items' own sale prices.
+
+When a list doesn't price the item, or prices it only from a larger quantity, the next list is asked. A line with no price anywhere stays empty until somebody types one. A typed price always stays. [Pricing rules](/core/manufacturing/sales#pricing-rules) can then take a discount off the list price or set a fixed price.
+
+Every list has one currency, and a customer gets the lists in the currency of the quote or order. Margaya never converts a price.
+
+<Screenshot src="customers/price-list" alt="A price list for distributors with its items, each with a price from quantity 1 and lower prices for larger quantities" caption="A price list with quantity breaks" />
+
+### Sale prices of an item
+
+An item's own sale price is the one most customers pay. Set it on the item's page under **Sales**: select **Set a price**, or **Change**. It goes on the **Standard** list of that currency, which Margaya makes the first time.
+
+### Make a price list
+
+1. Open **Sales** > **Prices** and select **New price list**.
+2. Give it a **Name**, such as *Distributors 2027*, and a currency.
+3. For a group, choose the **Customer type**. Customers of that type use the list, unless they have one of their own.
+4. Set **Valid from** and **Valid until** if the list only counts for a while.
+5. Under **Copy prices from**, start from another list in the same currency, or **Start empty**.
+6. Select **Create list**.
+
+To give a list to one customer, choose it as the customer's **Price list**. When two lists are for the same type, the one that started last wins.
+
+On the list, **Add item** puts an item on it. Each item has breaks: a price **From quantity** 1, a lower one from 100, and so on, up to 50 breaks. A line takes the price of the highest break its quantity reaches. **Take off** removes the item, and its customers pay its standard price again.
+
+**Import CSV**, next to **Add item**, sets many prices at once. The file has one row per item and break, with the columns `item` (the item number), `revision` (only when several revisions share the number), `min_quantity` (the break, 1 when empty) and `price`, in the list's currency. **Check file** lists every problem by row; nothing is saved while any row has one. Each item in the file gets exactly the breaks the file gives it; items the file leaves out keep their prices. It needs the same rights as changing the list.
+
+**Turn off** stops a list from being used without deleting it. **Delete** removes the list and its prices; its customers fall back to the list of their type, else the standard one. Quotes and orders always keep the prices they have.
+
+### Who sees prices
+
+Prices, discounts and totals show only to people with **View sales prices** (`sales_price:read`). Everyone else sees **Hidden**, and their screens show quantities only. The **Prices** tab doesn't show for them. Margins on a quote also need **View costs** (`cost:read`).
+
+Price lists need **View sales prices** to open. Changing a price list, its prices or an item's own sale price needs **Edit price lists** (`sales_price:update`), which only owners and admins have by default. A list that a customer has as its own **Price list** is that customer's data too, so changing it also needs **Edit customers** (`customer:update`).
+
+## The sales pipeline
+
+The **Pipeline** tab of Sales shows your deals by stage. A deal is a task in one project, so people can comment, attach files and assign it like any other work. The columns of that project are the stages.
+
+<Screenshot src="customers/pipeline" alt="The Pipeline tab as a board, with deals in stages from lead to negotiation, each with its customer, value and expected close date" caption="Deals by stage" />
+
+### Set up the pipeline
+
+An admin opens the **Pipeline** tab and chooses:
+
+- **Create the pipeline project**: a new project from the Sales pipeline template, with the usual stages and with **Intake** on, so requests can arrive. Its form and email address start closed.
+- **Choose a project**: a project you have.
+
+The project is also set under **Sales** > **Settings** > **Pipeline project**. People who can't see that project see **You can't open the pipeline project** on the tab.
+
+### Work with deals
+
+1. Select **New deal**. Only the **Name** is needed. A **Customer**, a **Value** and an **Expected close** date help you plan.
+2. Drag the deal from stage to stage, or use **Move to** in its menu. The **Board** and **List** views show the same deals.
+3. Select **Create quote** in the deal's menu to start a quote for it. The quote and the deal stay linked.
+
+A deal is won when its task moves to a done column, and lost when it moves to a cancelled column. This works however it moves: on the board, from the task, through the API or by an automation. **Mark won** and **Mark lost** do it for you. **Mark lost** asks **Why was it lost?** and offers the reasons from the settings. **Open again** takes a deal back.
+
+Values in different currencies are never added up: the totals show one line per currency. Filter by **Outcome** (**Open**, **Won**, **Lost** or **All**) and by customer.
+
+### Requests from a form or email
+
+Requests that arrive in the pipeline project's [intake](/core/functional/intake), by its form or email address, are listed under **New requests**. Each says whether the sender is a **Known customer** or a **New customer**. **Copy the request form link** gives you the address of the form to put on your website.
+
+1. Select **Take on**.
+2. Pick an **Existing customer**, or keep **New customer** and check the **Customer name**. The sender becomes the contact.
+3. Leave **Start a draft quote** on to begin the quote right away.
+4. Confirm. The request becomes a deal in the first stage, and a new customer starts as a **Prospect**.
+
+Either all of it happens or none. Taking on a request needs permission to triage the project's intake, **Create quotes** (`sales_quote:create`), and **Create customers** or **Edit customers**.
+
+## Settings
+
+Under **Sales** > **Settings**:
+
+- **Customer fields** adds your own fields to every customer.
+- **Reasons a deal is lost** are offered when a deal or a quote is lost. A reason that was used can't be deleted; turn it off instead.
+- **Company details** are printed on every document. They are kept in **Settings** > **Workspace** > **General**; **Open company details** takes you there. See [Company details and documents](/core/functional/settings-overview#company-details-and-documents).
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| **View customers** (`customer:read`) | Yes | Yes | Yes |
+| **Create customers** (`customer:create`) and **Edit customers** (`customer:update`): contacts, addresses, part numbers and status | No | Yes | Yes |
+| **Delete customers** (`customer:delete`): only customers no document names | No | No | Yes |
+| **Share with customers** (`customer:share`): portal links and shared files | No | No | Yes |
+| **View sales prices** (`sales_price:read`) | No | Yes | Yes |
+| **Edit price lists** (`sales_price:update`): price lists, their prices and items' own sale prices | No | No | Yes |
+| **View quotes** (`sales_quote:read`): also the pipeline | Yes | Yes | Yes |
+| **Create quotes** (`sales_quote:create`): also deals | No | Yes | Yes |
+
+Guests have none of these. Change roles under **Settings** > **Workspace** > **Roles**.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Customers** when a customer is added, changes status, is deleted or customers are imported, and under **Prices** when a price list changes. [Webhooks](/core/functional/webhooks#events) send `customer.created`, `customer.updated`, `customer.deleted` and `sales_opportunity.outcome_changed`. None of them holds a price.
+
+Everything here is in the API reference under [customers and prices](/api-reference/endpoints/customers/listCustomers) and the [pipeline](/api-reference/endpoints/sales/getSalesPipeline). [API keys](/core/functional/account-security#api-keys) can be limited to the **Customers** area. Assistants connected through [MCP](/core/integrations/mcp) can search customers and read one, with its newest documents. They never see prices or tax details.

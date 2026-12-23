@@ -1,0 +1,450 @@
+import {
+  addDecimal,
+  compareDecimal,
+  fitsQuantityColumn,
+  isDecimalString,
+  roundDecimal,
+} from "@margaya/apps";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { HTTPException } from "hono/http-exception";
+import {
+  workOrderMaterialTable,
+  workOrderOperationTable,
+  workOrderTable,
+} from "../database/schema";
+import {
+  loadStockItems,
+  type StockItem,
+  stockItemLabel,
+} from "../inventory/catalog";
+import { postSourceDocument } from "../inventory-document/post-source";
+import type { LotQuantity } from "../lot/service";
+import { WORK_ORDER_RECORD_TYPE } from "../production/types";
+import { assertQuantityFitsUnit } from "../unit/service";
+import type { PostingContext, PostingProblem } from "../utils/posting";
+import { materialFor, plannedPieces } from "../work-order/quantities";
+import type { WorkOrderRow } from "../work-order/service";
+import { loadProductionSettings } from "../work-order/settings";
+import { postOutputCost } from "../work-order-cost/ledger";
+import { remaining, smaller } from "./allocation";
+import {
+  announceOrder,
+  assertMovable,
+  currentQuantities,
+  isTracked,
+  loadMaterials,
+  lockMaterials,
+  type MaterialRow,
+  orderHistory,
+  siteOf,
+  writesStock,
+} from "./common";
+import { receivedLots, settleMadeExpiry } from "./expiry";
+import { type MaterialMoveLine, moveMaterial } from "./moves";
+import { takenWithReceipt } from "./stock";
+import { completeUnits, ensureReceivedUnits, outputLots } from "./units";
+
+// Finished goods into stock, and the material their pieces used.
+
+export type ReceiveOutputInput = {
+  order: WorkOrderRow;
+  userId: string;
+  postingDate: string;
+  quantity?: string;
+  binId?: string | null;
+  lots?: LotQuantity[];
+  acknowledgedWarnings?: readonly string[];
+};
+
+const decimalsOf = (
+  items: ReadonlyMap<string, StockItem>,
+  material: MaterialRow,
+) => items.get(material.itemId)?.unitDecimals ?? 6;
+
+/**
+ * What the backflush lines lack once `received` pieces are in stock. A line
+ * someone issued by hand already takes only the difference.
+ */
+export function backflushLines(
+  materials: readonly MaterialRow[],
+  items: ReadonlyMap<string, StockItem>,
+  received: string,
+): MaterialMoveLine[] {
+  return materials.flatMap((material) => {
+    if (material.consume !== "backflush") return [];
+    const quantity = remaining(
+      materialFor(material, received, decimalsOf(items, material)),
+      material.issuedQuantity,
+    );
+    return compareDecimal(quantity, "0") > 0
+      ? [{ materialId: material.id, quantity }]
+      : [];
+  });
+}
+
+/**
+ * The pieces automatic material is taken for: the good ones received and,
+ * unless the settings say otherwise, the scrapped ones. A scrapped piece used
+ * its material as much as a good one did.
+ */
+export async function backflushBasis(
+  context: Pick<PostingContext, "tx">,
+  order: Pick<WorkOrderRow, "workspaceId">,
+  counters: { received: string; scrapped: string },
+): Promise<string> {
+  const settings = await loadProductionSettings(context.tx, order.workspaceId);
+  return settings.backflushScrap
+    ? addDecimal(counters.received, counters.scrapped)
+    : counters.received;
+}
+
+/**
+ * Takes the automatic material of pieces scrapped since: what the basis now
+ * needs minus what is on the order already, so a repeat or a replay takes
+ * nothing twice. Stock that refuses (none in the bin) never refuses the
+ * scrap report: the next receipt takes it with its own checks.
+ */
+export async function backflushScrapped(
+  context: PostingContext,
+  input: { order: WorkOrderRow; userId: string; postingDate: string },
+): Promise<void> {
+  const { order, userId } = input;
+  const settings = await loadProductionSettings(context.tx, order.workspaceId);
+  if (!settings.backflushScrap) return;
+  const steps: (() => unknown)[] = [];
+  try {
+    await context.tx.transaction(async (tx) => {
+      const inner: PostingContext = {
+        tx,
+        afterCommit: (step) => void steps.push(step),
+      };
+      const counters = await currentQuantities(tx, order.id);
+      const materials = await loadMaterials(tx, order.id);
+      if (!materials.some((material) => material.consume === "backflush")) {
+        return;
+      }
+      const postStock = await writesStock(order);
+      const items = await loadStockItems(
+        tx,
+        order.workspaceId,
+        materials.map((material) => material.itemId),
+      );
+      await moveMaterial(inner, {
+        order,
+        userId,
+        direction: "out",
+        postingDate: input.postingDate,
+        lines: backflushLines(
+          materials.filter(
+            (material) => !postStock || !isTracked(items.get(material.itemId)),
+          ),
+          items,
+          addDecimal(counters.received, counters.scrapped),
+        ),
+        automatic: true,
+        history: "material_backflushed",
+      });
+    });
+  } catch (error) {
+    if (error instanceof HTTPException && error.status < 500) return;
+    throw error;
+  }
+  for (const step of steps) context.afterCommit(step);
+}
+
+/** Batch and serial material nobody issued for these pieces yet. */
+function untracedProblems(
+  materials: readonly MaterialRow[],
+  items: ReadonlyMap<string, StockItem>,
+  received: string,
+): PostingProblem[] {
+  return materials.flatMap((material): PostingProblem[] => {
+    const item = items.get(material.itemId);
+    if (!item || !isTracked(item)) return [];
+    const missing = remaining(
+      materialFor(material, received, item.unitDecimals),
+      material.issuedQuantity,
+    );
+    if (compareDecimal(missing, "0") === 0) return [];
+    const label = stockItemLabel(item);
+    return [
+      {
+        code: "tracked_material_missing",
+        severity: "warn",
+        message: `${label}: ${missing} ${item.unitCode} used by these pieces has no batch or serial number yet. Issue it to keep them traceable.`,
+        values: { item: label, missing, unit: item.unitCode },
+        target: { type: "work_order_material", id: material.id },
+      },
+    ];
+  });
+}
+
+async function hasOpenOperations(context: PostingContext, orderId: string) {
+  const [row] = await context.tx
+    .select({ id: workOrderOperationTable.id })
+    .from(workOrderOperationTable)
+    .where(
+      and(
+        eq(workOrderOperationTable.workOrderId, orderId),
+        notInArray(workOrderOperationTable.status, ["done", "cancelled"]),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
+/** The body of `receiveOutput` in service.ts. */
+export async function postOutput(
+  context: PostingContext,
+  input: ReceiveOutputInput,
+): Promise<{ documentId: string | null; quantity: string }> {
+  const { order, userId, postingDate } = input;
+  const { tx } = context;
+  const counters = await currentQuantities(tx, order.id);
+  const waiting = remaining(counters.completed, counters.received);
+  if (
+    input.quantity !== undefined &&
+    (!isDecimalString(input.quantity) ||
+      !fitsQuantityColumn(input.quantity) ||
+      compareDecimal(input.quantity, "0") <= 0)
+  ) {
+    throw new HTTPException(400, { message: "quantity: a number above zero" });
+  }
+  const quantity = roundDecimal(input.quantity ?? waiting);
+  if (compareDecimal(quantity, "0") === 0) {
+    return { documentId: null, quantity: "0" };
+  }
+  assertMovable(order);
+  const postStock = await writesStock(order);
+  const siteId = siteOf(order, postStock);
+  const materials = await loadMaterials(tx, order.id);
+  const items = await loadStockItems(tx, order.workspaceId, [
+    order.itemId,
+    ...materials.map((material) => material.itemId),
+  ]);
+  const item = items.get(order.itemId);
+  if (!item) throw new HTTPException(400, { message: "Item not found" });
+  assertQuantityFitsUnit(quantity, {
+    code: item.unitCode,
+    decimals: item.unitDecimals,
+  });
+
+  const total = addDecimal(counters.received, quantity);
+  const basis = await backflushBasis(context, order, {
+    received: total,
+    scrapped: counters.scrapped,
+  });
+  const problems: PostingProblem[] = [];
+  if (compareDecimal(quantity, waiting) > 0) {
+    problems.push({
+      code: "more_than_completed",
+      severity: "block",
+      message: `${waiting} ${item.unitCode} is finished and not received yet. Report the good pieces first.`,
+      values: { waiting, quantity, unit: item.unitCode },
+      target: { type: WORK_ORDER_RECORD_TYPE, id: order.id },
+    });
+  }
+  if (postStock) problems.push(...untracedProblems(materials, items, basis));
+
+  const lots =
+    postStock && isTracked(item) && problems.every((p) => p.severity === "warn")
+      ? input.lots?.length
+        ? input.lots
+        : await outputLots(context, order, item, quantity, userId)
+      : undefined;
+  // Lots in stock before keep their dates (expiry.ts).
+  const receivedBefore = lots ? await receivedLots(context, order) : null;
+  const receipt = await postSourceDocument(context, {
+    workspaceId: order.workspaceId,
+    userId,
+    kind: "receipt",
+    siteId,
+    postingDate,
+    source: { type: WORK_ORDER_RECORD_TYPE, id: order.id },
+    lines: [
+      {
+        itemId: item.id,
+        quantity,
+        binId: postStock ? (input.binId ?? order.outputBinId) : null,
+        sourceLineId: order.id,
+        lots,
+      },
+    ],
+    postStock,
+    problems,
+    acknowledgedWarnings: input.acknowledgedWarnings,
+  });
+  await tx
+    .update(workOrderTable)
+    .set({ receivedQuantity: total, updatedAt: new Date() })
+    .where(eq(workOrderTable.id, order.id));
+  const [line] = receipt.lines;
+  await completeUnits(
+    context,
+    order,
+    (line?.lots ?? []).map((lot) => lot.lotId),
+  );
+  if (!postStock) await ensureReceivedUnits(context, order, total, userId);
+  if (receivedBefore) {
+    await settleMadeExpiry(context, {
+      order,
+      lotIds: (line?.lots ?? []).map((lot) => lot.lotId),
+      receivedOn: postingDate,
+      receivedBefore,
+      userId,
+    });
+  }
+  await orderHistory(tx, order, "output_received", userId, {
+    document: receipt.number,
+    quantity,
+    unit: item.unitCode,
+  });
+
+  // Material first, so the pieces carry its cost with them.
+  await moveMaterial(context, {
+    order,
+    userId,
+    direction: "out",
+    postingDate,
+    // Without a stock ledger there are no lots to ask for.
+    lines: backflushLines(
+      materials.filter(
+        (material) => !postStock || !isTracked(items.get(material.itemId)),
+      ),
+      items,
+      basis,
+    ),
+    reference: receipt.number,
+    automatic: true,
+    acknowledgedWarnings: input.acknowledgedWarnings,
+    history: "material_backflushed",
+  });
+  if (line) {
+    await postOutputCost(context, {
+      order,
+      userId,
+      entryDate: postingDate,
+      documentLineId: line.id,
+      quantity,
+      final:
+        compareDecimal(total, plannedPieces(order)) >= 0 ||
+        !(await hasOpenOperations(context, order.id)),
+    });
+  }
+  announceOrder(context, order);
+  return { documentId: receipt.documentId, quantity };
+}
+
+/**
+ * A receipt was voided or corrected down: the pieces are no longer received,
+ * and what its own backflush took for them goes back where it came from.
+ */
+export async function takeBackOutput(
+  context: PostingContext,
+  input: {
+    order: WorkOrderRow;
+    userId: string;
+    postingDate: string;
+    receiptNumber: string;
+    quantity: string;
+  },
+): Promise<void> {
+  const { order, userId, quantity } = input;
+  const { tx } = context;
+  const { received, scrapped } = await currentQuantities(tx, order.id);
+  const after = remaining(received, quantity);
+  // What scrapped pieces used stays used: only the received ones give back.
+  const keeps = await backflushBasis(context, order, {
+    received: after,
+    scrapped,
+  });
+  await tx
+    .update(workOrderTable)
+    .set({ receivedQuantity: after, updatedAt: new Date() })
+    .where(eq(workOrderTable.id, order.id));
+  await orderHistory(tx, order, "output_taken_back", userId, {
+    document: input.receiptNumber,
+    quantity,
+  });
+  const taken = await takenWithReceipt(tx, {
+    workspaceId: order.workspaceId,
+    orderId: order.id,
+    receiptNumber: input.receiptNumber,
+  });
+  const materials = await lockMaterials(tx, order.id, [...taken.keys()]);
+  const items = await loadStockItems(
+    tx,
+    order.workspaceId,
+    [...materials.values()].map((material) => material.itemId),
+  );
+  const lines: MaterialMoveLine[] = [];
+  for (const [materialId, net] of taken) {
+    const material = materials.get(materialId);
+    if (!material) continue;
+    // Never below what the pieces still received took.
+    const surplus = remaining(
+      material.issuedQuantity,
+      materialFor(material, keeps, decimalsOf(items, material)),
+    );
+    const back = smaller(smaller(net, surplus), material.issuedQuantity);
+    if (compareDecimal(back, "0") > 0)
+      lines.push({ materialId, quantity: back });
+  }
+  await moveMaterial(context, {
+    order,
+    userId,
+    direction: "in",
+    postingDate: input.postingDate,
+    lines,
+    reference: input.receiptNumber,
+    history: "material_returned",
+  });
+  announceOrder(context, order);
+}
+
+/** An issue or a return was voided or corrected down. */
+export async function takeBackMove(
+  context: PostingContext,
+  input: {
+    order: WorkOrderRow;
+    userId: string;
+    documentNumber: string;
+    /** Signed: what comes off the issued quantity of each material. */
+    quantities: ReadonlyMap<string, string>;
+  },
+): Promise<void> {
+  const { order } = input;
+  const { tx } = context;
+  const rows = await tx
+    .select()
+    .from(workOrderMaterialTable)
+    .where(
+      and(
+        eq(workOrderMaterialTable.workOrderId, order.id),
+        inArray(workOrderMaterialTable.id, [...input.quantities.keys()]),
+      ),
+    )
+    .orderBy(workOrderMaterialTable.id)
+    .for("update");
+  for (const material of rows) {
+    const off = input.quantities.get(material.id) ?? "0";
+    const left = compareDecimal(material.issuedQuantity, off);
+    if (left < 0) {
+      throw new HTTPException(409, {
+        message:
+          "Some of this material was returned from the order since. Void the return first.",
+      });
+    }
+    await tx
+      .update(workOrderMaterialTable)
+      .set({
+        issuedQuantity: sql`${workOrderMaterialTable.issuedQuantity} - ${off}::numeric`,
+        updatedAt: new Date(),
+      })
+      .where(eq(workOrderMaterialTable.id, material.id));
+  }
+  await orderHistory(tx, order, "material_move_taken_back", input.userId, {
+    document: input.documentNumber,
+  });
+  announceOrder(context, order);
+}

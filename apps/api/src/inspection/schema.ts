@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   INSPECTION_FOLLOW_UP_MODES,
   INSPECTION_ITEM_KINDS,
@@ -81,6 +82,17 @@ export const inspectionItemInput = z
       description: "number only: highest accepted value (inclusive).",
     }),
     unit: z.string().trim().max(20).nullable().optional(),
+    nominal: limit.openapi({
+      description:
+        "number only (Quality app): the nominal value. With tolPlus and tolMinus it sets the accepted range (nominal - tolMinus to nominal + tolPlus); leave min and max out then.",
+    }),
+    tolPlus: z.number().finite().min(0).nullable().optional().openapi({
+      description: "number only: the plus tolerance (zero or more).",
+    }),
+    tolMinus: z.number().finite().min(0).nullable().optional().openapi({
+      description:
+        "number only: the minus tolerance, as a zero or positive size.",
+    }),
   })
   .openapi("InspectionItemInput");
 
@@ -181,6 +193,10 @@ export const createRunBody = z
     }),
     location,
     assetId,
+    operationId: z.string().min(1).optional().openapi({
+      description:
+        "The work-order operation it checks; the task is then its order's.",
+    }),
   })
   .openapi("CreateInspectionRun");
 
@@ -206,8 +222,18 @@ const answerFields = {
   comment: z.string().max(COMMENT_MAX).nullable().optional(),
 };
 
+// Quality app: the gauge that measured a number answer. Its calibration is
+// checked when it is set; see quality/gauge-use.ts.
+const gaugeFields = {
+  gaugeId: z.string().min(1).max(64).nullable().optional().openapi({
+    description:
+      "number items, Quality app: the register item (a gauge) that measured the value; null clears it. An out-of-calibration gauge is refused (422), or with the workspace's gate set to warn answers 409 until its warning code is acknowledged.",
+  }),
+  acknowledgedWarnings: acknowledgedWarningsField,
+};
+
 export const answerBody = z
-  .object(answerFields)
+  .object({ ...answerFields, ...gaugeFields })
   .openapi("InspectionAnswerInput");
 
 export const completeRunBody = z
@@ -244,8 +270,15 @@ export const recordRunBody = z
     location,
     assetId,
     answers: z
-      .array(z.object({ itemId: z.string().min(1), ...answerFields }))
+      .array(
+        z.object({
+          itemId: z.string().min(1),
+          ...answerFields,
+          gaugeId: gaugeFields.gaugeId,
+        }),
+      )
       .max(MAX_ITEMS),
+    acknowledgedWarnings: gaugeFields.acknowledgedWarnings,
     statement: completeRunBody.shape.statement,
   })
   .openapi("RecordInspection");

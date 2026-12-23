@@ -1,0 +1,86 @@
+---
+title: A recall by lot
+description: Find everything made from a bad lot and everyone who received it, stop it from going further, and finish the recall
+---
+
+Use this guide when a lot turns out to be bad after it was used or shipped. The goal is to answer three questions fast: what is affected, where is it now, and who has it.
+
+<Info>
+**Modules:** Items, Inventory, Lots. **Better with:** Production (the trace through work orders), Sales (who received it), Quality.
+</Info>
+
+## Be ready before you need it
+
+- Track the material **and** the finished item by batch or serial number. If the finished item has no numbers, the trace ends at the work order.
+- Enter the **Supplier's batch number** when you receive goods. It is under **More details**.
+- Issue tracked material by hand or with a scan. It is never taken automatically, because nobody would know which batch it was.
+- Give at least two people **Run recalls** and **Hold lots**.
+- Practice once a year with a real lot. Open the trace, compare it with the shelf, and note how long it took.
+
+## 1. Look first
+
+**Who:** quality.
+
+1. In **Lots**, search the number. It can be your number, or the one on the supplier's label. If nothing shows, choose **Look in all lots**, because the lot may be used up.
+2. Open the **Trace** tab. **Went into** shows what was made from it and who it was **Sent out** to. **Made from** goes the other way, back to the supplier. Select **Graph** to see the whole trace as one picture.
+
+<Screenshot src="guides/recall-trace-graph" alt="The Trace tab of a seal kit batch shown as a graph: the batch on the left, an arrow to the work order that used it, and an arrow to the finished batch it made" caption="A batch's trace as a graph" />
+
+If only this one lot is affected and nothing left the plant, **Put on hold** and an [NCR](/core/manufacturing/guides/nonconformance-to-corrective-action) are enough. Otherwise go on.
+
+## 2. Open the recall
+
+**Who:** someone with **Run recalls**.
+
+1. On the **Recalls** tab, select **Open a recall**, or start it from the lot's page.
+2. Add every lot you suspect under **Suspect lots**. Margaya shows at once how many lots are affected, how many are still in stock and who received some.
+3. Enter a **Title** and the **Reason**.
+4. Leave **Put every lot found on hold** on.
+5. Choose a project under **Create a follow-up task in**, so the calls and decisions are kept in one place.
+6. Select **Open recall**.
+
+From now on nobody can use or ship the held lots.
+
+## 3. Stop what is moving
+
+**Who:** the planner and the warehouse.
+
+- Under **Work orders that used them**, open each order that isn't finished and select **Pause**.
+- Look for goods that are packed but not shipped yet.
+- Tell the floor. Margaya refuses a held lot, but parts that already lie at a machine have to be fetched by hand.
+
+## 4. Tell the customers
+
+**Who:** sales or quality. Margaya doesn't contact anyone for you.
+
+1. On the recall, the **Who received it** tab lists the customers. For a file, open **More actions** and select **Export CSV**. The file lists the lots, the shipments and the customers.
+2. Contact each customer. Give the lot or serial numbers they received.
+3. For goods that come back, create a [return](/core/manufacturing/service#returns) for each customer. Received goods wait on hold until you decide.
+
+<Screenshot src="guides/recall-who-received" alt="The Who received it tab of a recall: two lots, one still in stock and one sent out, received by two customers, with each shipment's number, date, batch and quantity" caption="Who received the recalled lots" />
+
+## 5. Decide about each lot
+
+**Who:** quality.
+
+Open an NCR for the recall and add the lots under **Affected material**. Decide for each lot, and carry it out: see [Carry out the decision](/core/manufacturing/guides/nonconformance-to-corrective-action#4-carry-out-the-decision). If a supplier's material was the cause, ask the supplier for corrective action from the same NCR.
+
+## 6. Check for more
+
+If someone made more from these lots in the meantime, the recall's page says so. Select **Add to the recall**. **Look for new lots** checks again at any time.
+
+## 7. Close it
+
+1. Check that every lot has a decision and every customer has answered.
+2. Select **Close recall** and add a note.
+3. Choose whether to release the lots it holds. If any of them is bad, leave them on hold and release the good ones one by one.
+
+Keep the CSV file with your quality records. The recall stays in the list, and **Reopen** opens it again.
+
+## Common questions
+
+**The trace is shorter than I expected.** Material went into an item without batch or serial numbers. The trace says where it ends.
+
+**I released a lot, but it is still on hold.** It has another hold, for example from an NCR. All holds must be gone.
+
+**Can I send a held lot back to the supplier?** Yes. A return to the supplier is the one thing a hold allows.

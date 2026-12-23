@@ -1,4 +1,6 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { cappedProjectsOf } from "../../app-record/access";
+import type { AppRecordType } from "../../app-record/registry";
 import db from "../../database";
 import {
   projectTable,
@@ -24,6 +26,7 @@ import {
   type TaskHit,
 } from "../sources";
 import { parseTextQuery, type SearchSnippet } from "../text-query";
+import { searchAppRecords } from "./app-record-search";
 import {
   type PlanningSearchResult,
   searchCycles,
@@ -48,7 +51,8 @@ type SearchParams = {
     | "cycles"
     | "modules"
     | "views"
-    | "intake";
+    | "intake"
+    | "records";
   workspaceId?: string;
   projectId?: string;
   limit?: number;
@@ -64,6 +68,8 @@ type SearchParams = {
   canReadViews?: boolean;
   /** "all" with intake:read, "own" with only intake:create, else none. */
   intakeVisibility?: "all" | "own" | "none";
+  /** App record types the caller may read, with their app on. */
+  recordTypes?: readonly AppRecordType[];
 };
 
 type SearchResult = {
@@ -76,6 +82,7 @@ type SearchResult = {
     | "activity"
     | "page"
     | "whiteboard"
+    | "record"
     | PlanningSearchResult["type"];
   title: string;
   description?: string;
@@ -96,6 +103,9 @@ type SearchResult = {
   taskId?: string;
   /** Highlighted body text around the match (`ts_headline`). */
   snippet?: SearchSnippet;
+  /** For app record results. */
+  recordType?: string;
+  path?: string;
 };
 
 function toDisplayCase(value: string) {
@@ -448,6 +458,27 @@ async function globalSearch(params: SearchParams): Promise<{
           ...planningScope,
           userId: resolvedUserId,
           ownOnly: intakeVisibility === "own",
+        }),
+      );
+    }
+    if (
+      (type === "all" || type === "records") &&
+      params.recordTypes?.length &&
+      resolvedUserId
+    ) {
+      sections.push(
+        searchAppRecords({
+          workspaceId,
+          query,
+          limit,
+          recordTypes: params.recordTypes,
+          // Records of projects hidden from the caller never show.
+          viewer: {
+            userId: resolvedUserId,
+            workspaceId,
+            hiddenProjectIds: new Set(hidden),
+            cappedProjectIds: cappedProjectsOf(resolvedUserId, workspaceId),
+          },
         }),
       );
     }

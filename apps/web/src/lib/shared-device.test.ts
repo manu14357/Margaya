@@ -7,6 +7,8 @@ import {
   isSharedDeviceMode,
   isSharedDeviceSession,
   markSharedDeviceBrowser,
+  recentDevicePeople,
+  rememberDevicePerson,
   setSharedDeviceMode,
   sharedDeviceLandingPath,
   sharedDeviceOf,
@@ -35,6 +37,16 @@ describe("shared device browser flag", () => {
     expect(isSharedDeviceBrowser()).toBe(true);
     forgetSharedDeviceBrowser();
     expect(isSharedDeviceBrowser()).toBe(false);
+  });
+});
+
+describe("recent device people", () => {
+  it("keeps the last six, newest first, and forgets them with the device", () => {
+    for (const id of ["a", "b", "c", "d", "e", "f", "g", "c"])
+      rememberDevicePerson(id);
+    expect(recentDevicePeople()).toEqual(["c", "g", "f", "e", "d", "b"]);
+    forgetSharedDeviceBrowser();
+    expect(recentDevicePeople()).toEqual([]);
   });
 });
 
@@ -88,6 +100,17 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/project/p1/inspections/r1`,
       `${base}/assets`,
       `${base}/assets/a1`,
+      `${base}/maintenance`,
+      `${base}/maintenance/request`,
+      `${base}/maintenance/scoreboard`,
+      `${base}/maintenance/orders/o1`,
+      `${base}/inventory`,
+      `${base}/inventory/scan`,
+      `${base}/production`,
+      `${base}/production/floor`,
+      `${base}/production/floor/operations/o1`,
+      `${base}/production/floor/units/l1`,
+      `${base}/production/floor/runs/r1`,
     ]) {
       expect(sharedDevicePathAllowed(path, "w1"), path).toBe(true);
     }
@@ -112,6 +135,15 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/project/p1/analytics`,
       `${base}/project/p1/inspections/r1/extra`,
       `${base}/assets/a1/edit`,
+      `${base}/maintenance/plans/p1`,
+      `${base}/maintenance/work-centers/w1`,
+      `${base}/costing`,
+      `${base}/inventory/counts/c1`,
+      `${base}/inventory/documents/d1`,
+      `${base}/inventory/locations/l1`,
+      `${base}/production/orders/o1`,
+      `${base}/production/instructions/i1`,
+      `${base}/purchasing`,
       "/dashboard/settings/projects/p1/inspections",
       "/dashboard/workspace/w2/projects",
       "/dashboard/workspace/w2/assets/a1",

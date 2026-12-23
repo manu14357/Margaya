@@ -30,8 +30,8 @@ import {
 } from "../scope";
 
 // Workspace headline numbers (AN1, B8 §2A.7): at most six statements. Task
-// numbers use the visible scope without filters; members are workspace-wide
-// (D6). The cycle, module and intake sections are null when no scope
+// numbers use the visible scope without filters; members are workspace-wide.
+// The cycle, module and intake sections are null when no scope
 // project has the feature on or the caller may not read it.
 
 export type OverviewSections = {

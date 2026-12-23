@@ -3,8 +3,10 @@ import { Cron } from "croner";
 import { runAiRetention } from "../ai/retention";
 import { enableAgentRunner, maintainAgentRuns } from "../ai-agent/runner";
 import { runAgentSchedules } from "../ai-agent/schedules";
+import { runReadingCleanup } from "../ai-extract/cleanup";
 import { runEmbeddingIndexer } from "../ai-memory/indexer";
 import { runApiRequestLogRetention } from "../api-key/request-log";
+import { runForgottenClockOuts } from "../attendance/forgotten";
 import { runAuditLogRetention } from "../audit-log/retention";
 import {
   runAutomationDueDates,
@@ -12,30 +14,58 @@ import {
   runAutomationTimers,
 } from "../automation-rule/jobs";
 import { runFlowAlerts } from "../delivery/flow-alert-job";
+import { enableGeometryRunner, maintainGeometry } from "../geometry/runner";
 import { sweepImportRuns } from "../import-run/runs";
 import { sweepAbandonedImportUploads } from "../import-run/upload";
 import { runInstanceAuditRetention } from "../instance-admin/audit-retention";
 import { wakeSnoozedIntakeItems } from "../intake/snooze-job";
 import { pollIntakeMailboxes } from "../intake-email/poll-job";
+import { runStockBalanceCheck } from "../inventory-document/jobs";
+import { runStockLevelCheck } from "../inventory-stock/jobs";
+import { runExpiryNotices } from "../lot/expiry-notices";
+import { runMachineCleanup, runMachineWatch } from "../machine-signal/jobs";
+import { runMaintenancePlans } from "../maintenance/plans";
 import { deleteExpiredStates } from "../mcp/oauth-store";
 import { runMcpOauthCleanup } from "../mcp/tokens";
+import { enableModelRunner, maintainModels } from "../model-conversion/runner";
 import { sendNotificationDigests } from "../notification-email/digest-job";
 import { flushNotificationEmails } from "../notification-email/flush";
 import { releaseHeldDeliveries } from "../notification-preferences/quiet-release";
 import { jobFinished, jobStarted, registerJob } from "../observability/jobs";
+import { runNightlyPlanning } from "../planning/jobs";
 import { runCycleRollover } from "../project-automation/cycle-rollover";
 import { runProjectAutomations } from "../project-automation/job";
 import { sendProjectUpdateReminders } from "../project-update/reminder";
+import { runOrderWatch } from "../purchase-order/jobs";
+import { runGaugeDueAlerts } from "../quality/jobs";
+import { runQualityDueJobs } from "../risk/jobs";
+import { runInvoiceOverdue } from "../sales-invoice/overdue";
+import { runSalesOrderWatch } from "../sales-order/jobs";
+import { runQuoteExpiry } from "../sales-quote/jobs";
+import { runNightlyPlans, runPlanWatch } from "../schedule/jobs";
 import { runSearchIndexBackfill } from "../search/backfill";
+import { runContractBilling } from "../service-contract/billing";
+import { runServiceWatch } from "../service-plan/watch";
 import { sweepIdleDeviceSessions } from "../shared-device/session";
+import { runSkillNotices } from "../skill/notices";
 import { sweepAbandonedUploads } from "../storage/upload-sweep";
 import { runExportCleanup } from "../task-export/cleanup";
 import { recoverExports } from "../task-export/runner";
 import { runTaskRecurrence } from "../task-recurrence/job";
+import { runWeekReminders } from "../time-week/notices";
+import { runToolOverdueNotices } from "../tool/jobs";
+import { runTrainingNotices } from "../training/notices";
 import { runTrashPurge } from "../trash/purge-job";
 import { sweepWebhookDeliveries } from "../webhook/dispatch/dispatcher";
 import { runWebhookRetention } from "../webhook/retention";
+// wave2-L: interrupted restores and old workspace rule runs.
+import { sweepWorkspaceRestores } from "../workspace-backup/restore/runs";
 import { runWorkspaceDeletionPurge } from "../workspace-deletion/purge-job";
+import {
+  resumeWorkspaceWaits,
+  sweepWorkspaceRuleRuns,
+} from "../workspace-rule/engine";
+import { runDomainRecheck } from "../workspace-security/domain-recheck";
 import { checkDueDateReminders } from "./due-date-reminders";
 import { resurfaceSnoozedNotifications } from "./notification-unsnooze";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
@@ -101,6 +131,24 @@ export function initializeScheduler(): void {
     new Cron(
       "* * * * *",
       withCheckIn("agent-runs", () => maintainAgentRuns()),
+    ),
+  );
+  // Web models of 3D and CAD files (model-conversion/runner.ts): uploads
+  // start converting at once from now on; every minute, files a crash left
+  // behind are queued again. Safe on every instance (row locks).
+  enableModelRunner();
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("model-conversion", () => maintainModels()),
+    ),
+  );
+  // The same for files the optional geometry service reads.
+  enableGeometryRunner();
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("geometry", () => maintainGeometry()),
     ),
   );
   // Agent schedules (cron in a time zone): due ones queue a run. Safe on
@@ -224,6 +272,166 @@ export function initializeScheduler(): void {
       withCheckIn("task-recurrence", () => runTaskRecurrence()),
     ),
   );
+  // Preventive maintenance orders due within their lead days. A
+  // lease keeps it to one instance; the (plan, occurrence) key refuses a
+  // second order for the same day anyway.
+  jobs.push(
+    new Cron(
+      "11,26,41,56 * * * *",
+      withCheckIn("maintenance-plans", () => runMaintenancePlans()),
+    ),
+  );
+  // Machines that went quiet, running time that has waited and faults that
+  // last too long. One instance, by lease.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("machine-watch", () => runMachineWatch()),
+    ),
+  );
+  // Old signal ids, old machine history and unanswered running time.
+  jobs.push(
+    new Cron(
+      "33 2 * * *",
+      withCheckIn("machine-cleanup", () => runMachineCleanup()),
+    ),
+  );
+  // Gauges entering their due-soon window get one calibration task
+  // each. Leader-only through its job lease; a claimed gauge is not alerted
+  // twice for the same due date.
+  jobs.push(
+    new Cron(
+      "17 * * * *",
+      withCheckIn("quality-gauge-due", () => runGaugeDueAlerts()),
+    ),
+  );
+  // Approved document revisions take effect on their day; risks
+  // whose review day came tell their owner once. Leader-only via lease.
+  jobs.push(
+    new Cron(
+      "23 * * * *",
+      withCheckIn("quality-documents-risks", () => runQualityDueJobs()),
+    ),
+  );
+  // Tools past their due-back time tell the holder once per due time.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "23 * * * *",
+      withCheckIn("tool-overdue", () => runToolOverdueNotices()),
+    ),
+  );
+  // Training assigned, due soon and overdue notices, once each per person.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "41 * * * *",
+      withCheckIn("training-notices", () => runTrainingNotices()),
+    ),
+  );
+  // Order lines past their day tell the buyer once per date, and approvals
+  // whose end no instance heard are settled. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "37 * * * *",
+      withCheckIn("purchasing-order-watch", () => runOrderWatch()),
+    ),
+  );
+  // Quotes whose last day is over in their workspace. Leader-only through
+  // its lease.
+  jobs.push(
+    new Cron(
+      "7 * * * *",
+      withCheckIn("sales-quote-expiry", () => runQuoteExpiry()),
+    ),
+  );
+  // Invoices past their due day tell their maker and invoice updaters once.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "9 * * * *",
+      withCheckIn("sales-invoice-overdue", () => runInvoiceOverdue()),
+    ),
+  );
+  // Service plans that are due make their jobs, and contracts that end soon
+  // tell people once per end day. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "13 * * * *",
+      withCheckIn("service-watch", () => runServiceWatch()),
+    ),
+  );
+  // Contract fees whose billing day has come become draft invoices.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "21 * * * *",
+      withCheckIn("contract-billing", () => runContractBilling()),
+    ),
+  );
+  // Order lines promised for a day that passed tell the owner once per day
+  // promised, and approvals whose end no instance heard are settled.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "27 * * * *",
+      withCheckIn("sales-order-watch", () => runSalesOrderWatch()),
+    ),
+  );
+  // Lots that expire soon: one notice a day per workspace, in its morning,
+  // and each lot once. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "47 * * * *",
+      withCheckIn("lots-expiry-notices", () => runExpiryNotices()),
+    ),
+  );
+  // Plans: every minute what an instance left behind, every hour the
+  // workspaces in which it is night. Leader-only through their leases.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("schedule-watch", () => runPlanWatch()),
+    ),
+  );
+  jobs.push(
+    new Cron(
+      "9 * * * *",
+      withCheckIn("schedule-nightly", () => runNightlyPlans()),
+    ),
+  );
+  // Material planning's nightly run, for workspaces that turned it on.
+  // Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "17 * * * *",
+      withCheckIn("planning-nightly", () => runNightlyPlanning()),
+    ),
+  );
+  // Skills that run out soon: the person and their manager, once per last
+  // day, in the workspace's morning. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "53 * * * *",
+      withCheckIn("people-skill-notices", () => runSkillNotices()),
+    ),
+  );
+  // Open attendance entries past the workspace's limit: the person and their
+  // manager are asked once. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "27 * * * *",
+      withCheckIn("attendance-forgotten", () => runForgottenClockOuts()),
+    ),
+  );
+  // Who hasn't handed in last week's hours: once a week per workspace, in
+  // its morning. Leader-only through its lease.
+  jobs.push(
+    new Cron(
+      "7 * * * *",
+      withCheckIn("time-week-reminders", () => runWeekReminders()),
+    ),
+  );
   // Requeues exports a crash left behind and starts queued ones on this
   // instance too; safe on every instance (row locks, no lease needed).
   jobs.push(
@@ -247,6 +455,34 @@ export function initializeScheduler(): void {
         await sweepAbandonedImportUploads();
         return sweepImportRuns();
       }),
+    ),
+  );
+  // wave2-L: fails restores whose instance stopped mid-run, removes old
+  // restore rows and workspace rule runs past their retention. Row updates
+  // and deletes only; safe on every instance.
+  jobs.push(
+    new Cron(
+      "*/5 * * * *",
+      withCheckIn("workspace-restore-sweep", async () => {
+        await sweepWorkspaceRestores();
+        await sweepWorkspaceRuleRuns();
+      }),
+    ),
+  );
+  // Automation runs paused at a wait step walk on once it is over.
+  // Safe on every instance: each wait is claimed under a row lock.
+  jobs.push(
+    new Cron(
+      "* * * * *",
+      withCheckIn("workspace-automation-waits", () => resumeWorkspaceWaits()),
+    ),
+  );
+  // Email domains people join through are looked up again every day;
+  // one whose DNS record is gone stops letting people in. One instance.
+  jobs.push(
+    new Cron(
+      "29 4 * * *",
+      withCheckIn("workspace-domain-recheck", () => runDomainRecheck()),
     ),
   );
   // Returns crashed webhook claims and sends retries that fell due; safe on
@@ -295,6 +531,14 @@ export function initializeScheduler(): void {
     new Cron(
       "57 * * * *",
       withCheckIn("ai-retention", () => runAiRetention()),
+    ),
+  );
+  // Documents read by AI: unfinished ones after a month, the files of
+  // finished ones after a week, on one instance at a time. Minute 51 is free.
+  jobs.push(
+    new Cron(
+      "51 * * * *",
+      withCheckIn("document-readings", () => runReadingCleanup()),
     ),
   );
   // Opt-in flow anomaly alerts: each opted-in project once per workspace
@@ -348,7 +592,7 @@ export function initializeScheduler(): void {
       withCheckIn("search-index-backfill", () => runSearchIndexBackfill()),
     ),
   );
-  // Optional semantic search (D1): embeds new and changed tasks, pages and
+  // Optional semantic search: embeds new and changed tasks, pages and
   // comments of workspaces that use it, under a job lease. Without AI or
   // a workspace using it each pass is a settings read. Offset from the
   // 5-minute jobs.
@@ -377,6 +621,22 @@ export function initializeScheduler(): void {
         await deleteExpiredStates();
         await runMcpOauthCleanup();
       }),
+    ),
+  );
+  // Every stock balance against the sum of its movements; a difference is
+  // set right and logged. At night, on one instance: it reads all movements.
+  jobs.push(
+    new Cron(
+      "21 2 * * *",
+      withCheckIn("inventory-balance-check", () => runStockBalanceCheck()),
+    ),
+  );
+  // Minimums and kanban levels no stock change asked about. After the
+  // balance check, so it judges repaired figures. One instance, by lease.
+  jobs.push(
+    new Cron(
+      "51 2 * * *",
+      withCheckIn("inventory-stock-levels", () => runStockLevelCheck()),
     ),
   );
   console.log(

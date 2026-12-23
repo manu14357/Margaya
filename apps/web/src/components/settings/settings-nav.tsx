@@ -2,43 +2,31 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
-  Bell,
   Blocks,
-  Bot,
   Building2,
   ClipboardCheck,
-  Code,
-  CreditCard,
-  FileDown,
   FolderKanban,
   GitBranch,
   Globe,
   Inbox,
   KeyRound,
+  LayoutGrid,
   Mail,
   MessageSquareHeart,
   MonitorPlay,
-  MonitorSmartphone,
-  NotebookPen,
   Plug,
   Ruler,
-  Scale,
-  ScrollText,
+  Search,
   ServerCog,
   Settings,
-  Shield,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
-  Tag,
   Trash2,
-  User,
   UserRound,
   Users,
-  Wand2,
-  Webhook,
+  X,
 } from "lucide-react";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   PanelHint,
@@ -53,7 +41,6 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -61,8 +48,22 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { INSTANCE_PAGE_PATHS } from "@/lib/instance-settings";
+import {
+  type SettingsGroupId,
+  searchSettings,
+  WORKSPACE_AREA_GROUPS,
+} from "./settings-catalog";
+import { useSettingsCatalog } from "./use-settings-catalog";
 
-export type SettingsArea = "account" | "workspace" | "project" | "instance";
+export type SettingsArea =
+  | "overview"
+  | "account"
+  | "workspace"
+  | "project"
+  | "instance";
+
+/** Settings' front page: every group as a card, with search. */
+export const SETTINGS_OVERVIEW_PATH = "/dashboard/settings";
 
 type NavItem = {
   id: string;
@@ -99,6 +100,9 @@ export function isWorkspaceMembersPath(pathname: string) {
 
 /** The settings area a pathname belongs to. */
 export function settingsAreaFromPath(pathname: string): SettingsArea {
+  if (pathname.replace(/\/+$/, "") === SETTINGS_OVERVIEW_PATH) {
+    return "overview";
+  }
   if (
     pathname.startsWith("/dashboard/settings/workspace") ||
     isWorkspaceMembersPath(pathname)
@@ -121,6 +125,7 @@ export function projectSettingsFromPath(pathname: string) {
 export function useSettingsAreaLabels(): Record<SettingsArea, string> {
   const { t } = useTranslation();
   return {
+    overview: t("settings:hub.overview.nav"),
     account: t("settings:account"),
     workspace: t("navigation:page.settingsWorkspaceTab"),
     project: t("navigation:sidebar.projects"),
@@ -141,19 +146,11 @@ export function useSettingsNav() {
   // Instance admins only; the API re-checks the role on every call.
   const isInstanceAdmin = session?.user?.role === "admin";
   const { data: workspace } = useActiveWorkspace();
-  const {
-    canManageWebhooks,
-    canManageWallboards,
-    canReadAuditLog,
-    isCheckingPermissions,
-    isGuest,
-  } = useWorkspacePermission();
+  const { canManageWallboards, isCheckingPermissions, isGuest } =
+    useWorkspacePermission();
   const { data: config } = useGetConfig();
-  // AI settings show only once the instance has AI on, to ai:manage holders.
-  const ai = useAiAvailability();
-  const showAiSettings = Boolean(ai.data?.instanceEnabled && ai.canManage);
-  // Skills and memory notes are for everyone who uses AI (ai:use).
-  const showAiLibrary = Boolean(ai.data?.instanceEnabled && ai.canUse);
+  // Workspace and account pages, and what search finds (settings-catalog).
+  const catalog = useSettingsCatalog();
   const { data: projects, isFetching: isFetchingProjects } = useGetProjects({
     workspaceId: workspace?.id ?? "",
   });
@@ -172,6 +169,13 @@ export function useSettingsNav() {
       : undefined);
 
   const areas: NavItem[] = [
+    {
+      id: "overview",
+      label: areaLabels.overview,
+      icon: LayoutGrid,
+      to: SETTINGS_OVERVIEW_PATH,
+      active: area === "overview",
+    },
     {
       id: "account",
       label: areaLabels.account,
@@ -221,206 +225,31 @@ export function useSettingsNav() {
   let groups: NavGroup[] = [];
   let areaLabel = "";
 
-  if (area === "account") {
-    areaLabel = areaLabels.account;
-    groups = [
-      {
-        id: "account",
-        label: areaLabel,
-        items: withActive([
-          {
-            id: "information",
-            label: t("settings:information"),
-            icon: User,
-            to: "/dashboard/settings/account/information",
-          },
-          {
-            id: "preferences",
-            label: t("settings:preferences"),
-            icon: SlidersHorizontal,
-            to: "/dashboard/settings/account/preferences",
-          },
-          {
-            id: "notifications",
-            label: t("settings:notifications"),
-            icon: Bell,
-            to: "/dashboard/settings/account/notifications",
-          },
-          {
-            id: "security",
-            label: t("settings:security"),
-            icon: ShieldCheck,
-            to: "/dashboard/settings/account/security",
-          },
-          {
-            id: "developer",
-            label: t("settings:apiKeys"),
-            icon: Code,
-            to: "/dashboard/settings/account/developer",
-          },
-          {
-            id: "slack",
-            label: t("settings:slackApp.accountNav"),
-            icon: Plug,
-            to: "/dashboard/settings/account/slack",
-          },
-        ]),
-      },
-    ];
-  } else if (area === "workspace") {
-    areaLabel = workspace?.name ?? areaLabels.workspace;
+  if (area === "account" || area === "workspace") {
     const webhooksPath = "/dashboard/settings/workspace/webhooks";
-    const membersPath = workspace?.id
-      ? `/dashboard/workspace/${workspace.id}/members`
-      : "";
     const isActive = (item: Omit<NavItem, "active">) =>
       exact(item.to) ||
       // Webhooks stays active on a webhook's detail page.
       (item.to === webhooksPath && pathname.startsWith(`${webhooksPath}/`)) ||
       (item.id === "members" && isWorkspaceMembersPath(pathname));
-    groups = [
-      {
-        id: "workspace",
-        label: areaLabel,
+    const shown: readonly SettingsGroupId[] =
+      area === "account" ? ["account"] : WORKSPACE_AREA_GROUPS;
+    areaLabel =
+      area === "account"
+        ? areaLabels.account
+        : (workspace?.name ?? areaLabels.workspace);
+    groups = catalog.groups
+      .filter((group) => shown.includes(group.id))
+      .map((group) => ({
+        id: group.id,
+        label: group.label,
         items: withActive(
-          [
-            {
-              id: "general",
-              label: t("settings:workspaceGeneral.title"),
-              icon: Settings,
-              to: "/dashboard/settings/workspace/general",
-            },
-            ...(membersPath
-              ? [
-                  {
-                    id: "members",
-                    label: t("navigation:sidebar.members"),
-                    icon: Users,
-                    to: membersPath,
-                  },
-                ]
-              : []),
-            {
-              id: "roles",
-              label: t("settings:workspaceRoles.title"),
-              icon: Shield,
-              to: "/dashboard/settings/workspace/roles",
-            },
-            {
-              id: "labels",
-              label: t("settings:workspaceLabels.title"),
-              icon: Tag,
-              to: "/dashboard/settings/workspace/labels",
-            },
-            ...(!isCheckingPermissions && canManageWebhooks()
-              ? [
-                  {
-                    id: "webhooks",
-                    label: t("settings:workspaceWebhooks.title"),
-                    icon: Webhook,
-                    to: webhooksPath,
-                  },
-                  {
-                    id: "slack",
-                    label: t("settings:slackApp.workspaceNav"),
-                    icon: Plug,
-                    to: "/dashboard/settings/workspace/slack",
-                  },
-                  {
-                    id: "shared-devices",
-                    label: t("settings:sharedDevices.title"),
-                    icon: MonitorSmartphone,
-                    to: "/dashboard/settings/workspace/shared-devices",
-                  },
-                ]
-              : []),
-            ...(config?.billingEnabled
-              ? [
-                  {
-                    id: "billing",
-                    label: t("settings:nav.billing"),
-                    icon: CreditCard,
-                    to: "/dashboard/settings/workspace/billing",
-                  },
-                ]
-              : []),
-          ],
+          group.entries
+            .filter((entry) => !entry.searchOnly)
+            .map(({ id, label, icon, to }) => ({ id, label, icon, to })),
           isActive,
         ),
-      },
-      {
-        id: "data",
-        label: t("settings:nav.groupData"),
-        items: withActive([
-          {
-            id: "exports",
-            label: t("settings:workspaceExports.title"),
-            icon: FileDown,
-            to: "/dashboard/settings/workspace/exports",
-          },
-          {
-            id: "trash",
-            label: t("settings:trash.workspaceNav"),
-            icon: Trash2,
-            to: "/dashboard/settings/workspace/trash",
-          },
-          ...(!isCheckingPermissions && canReadAuditLog()
-            ? [
-                {
-                  id: "audit-log",
-                  label: t("settings:workspaceAuditLog.title"),
-                  icon: ScrollText,
-                  to: "/dashboard/settings/workspace/audit-log",
-                },
-              ]
-            : []),
-        ]),
-      },
-      {
-        id: "ai",
-        label: t("ai:workspace.navLabel"),
-        items: withActive([
-          ...(showAiSettings
-            ? [
-                {
-                  id: "ai",
-                  label: t("settings:nav.aiSettings"),
-                  icon: Sparkles,
-                  to: "/dashboard/settings/workspace/ai",
-                },
-                {
-                  id: "ai-governance",
-                  label: t("ai:governance.navLabel"),
-                  icon: Scale,
-                  to: "/dashboard/settings/workspace/ai-governance",
-                },
-                {
-                  id: "agents",
-                  label: t("ai:agents.navLabel"),
-                  icon: Bot,
-                  to: "/dashboard/settings/workspace/agents",
-                },
-              ]
-            : []),
-          ...(showAiLibrary
-            ? [
-                {
-                  id: "ai-skills",
-                  label: t("ai:skills.navLabel"),
-                  icon: Wand2,
-                  to: "/dashboard/settings/workspace/ai-skills",
-                },
-                {
-                  id: "ai-memory",
-                  label: t("ai:memory.navLabel"),
-                  icon: NotebookPen,
-                  to: "/dashboard/settings/workspace/ai-memory",
-                },
-              ]
-            : []),
-        ]),
-      },
-    ];
+      }));
   } else if (area === "project") {
     areaLabel = project?.name ?? areaLabels.project;
     const labels: Record<(typeof PROJECT_SEGMENTS)[number], string> = {
@@ -474,6 +303,8 @@ export function useSettingsNav() {
         })),
       },
     ];
+  } else if (area === "overview") {
+    areaLabel = areaLabels.overview;
   } else {
     areaLabel = config?.instanceName ?? areaLabels.instance;
     const page = (
@@ -523,6 +354,7 @@ export function useSettingsNav() {
     area,
     areas,
     areaLabel,
+    catalog,
     groups,
     items,
     projects,
@@ -618,35 +450,136 @@ function PanelNavLink({ item }: { item: NavItem }) {
 
 /**
  * The active settings area's pages, shown in the context panel under the
- * area rows (see ContextPanelSlot), in titled groups.
+ * area rows (see ContextPanelSlot), in titled groups. The search box above
+ * them looks through every settings page (settings-catalog).
  */
 export function SettingsPanelNav() {
   const { t } = useTranslation();
   const nav = useSettingsNav();
+  const navigate = useNavigate();
+  const [term, setTerm] = useState("");
+  const results = searchSettings(nav.catalog.groups, term);
 
   return (
-    <nav aria-label={t("settings:nav.label")} className="border-t pt-1">
-      {nav.area === "project" && (
+    <nav
+      aria-label={t("settings:nav.label")}
+      className="border-t pt-1"
+      data-tip="settings.nav"
+    >
+      {/* The overview has its own, larger search box: one box per screen. */}
+      {nav.area !== "overview" && (
         <div className="px-3 pt-2 pb-1">
-          <ProjectPicker nav={nav} className="w-full" />
+          <SettingsSearchField
+            value={term}
+            onChange={setTerm}
+            onSubmit={() => {
+              const first = results[0];
+              if (!first) return;
+              setTerm("");
+              void navigate({ to: first.to });
+            }}
+          />
         </div>
       )}
-      {nav.groups.map((group) => (
-        <PanelSection
-          key={group.id}
-          label={<span className="truncate">{group.label}</span>}
-        >
-          {group.items.map((item) => (
-            <PanelNavLink key={item.id} item={item} />
+      {term.trim() && nav.area !== "overview" ? (
+        <PanelSection label={t("settings:hub.search.results")}>
+          {results.length === 0 ? (
+            <PanelHint>{t("settings:hub.search.empty")}</PanelHint>
+          ) : (
+            results.slice(0, 12).map((entry) => (
+              <SidebarMenuItem key={`${entry.group}-${entry.id}`}>
+                <SidebarMenuButton
+                  render={<Link to={entry.to} onClick={() => setTerm("")} />}
+                >
+                  <entry.icon className="size-4 opacity-75" />
+                  <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+                  <span className="max-w-24 shrink-0 truncate text-muted-foreground text-xs">
+                    {entry.groupLabel}
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))
+          )}
+        </PanelSection>
+      ) : (
+        <>
+          {nav.area === "project" && (
+            <div className="px-3 pt-2 pb-1">
+              <ProjectPicker nav={nav} className="w-full" />
+            </div>
+          )}
+          {nav.groups.map((group) => (
+            <PanelSection
+              key={group.id}
+              label={<span className="truncate">{group.label}</span>}
+            >
+              {group.items.map((item) => (
+                <PanelNavLink key={item.id} item={item} />
+              ))}
+            </PanelSection>
           ))}
-        </PanelSection>
-      ))}
-      {nav.area === "project" && !nav.project && (
-        <PanelSection>
-          <PanelHint>{t("settings:nav.pickProject")}</PanelHint>
-        </PanelSection>
+          {nav.area === "project" && !nav.project && (
+            <PanelSection>
+              <PanelHint>{t("settings:nav.pickProject")}</PanelHint>
+            </PanelSection>
+          )}
+        </>
       )}
     </nav>
+  );
+}
+
+/** The settings search box: Enter opens the first page found, Esc clears. */
+export function SettingsSearchField({
+  value,
+  onChange,
+  onSubmit,
+  autoFocus,
+  className,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className={cn("relative", className)} data-tip="settings.search">
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+      />
+      <input
+        type="search"
+        value={value}
+        // biome-ignore lint/a11y/noAutofocus: the overview opens to search on purpose
+        autoFocus={autoFocus}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onSubmit();
+          } else if (event.key === "Escape" && value) {
+            event.preventDefault();
+            onChange("");
+          }
+        }}
+        placeholder={t("settings:hub.search.placeholder")}
+        aria-label={t("settings:hub.search.label")}
+        className="h-8 w-full rounded-md border border-input bg-background ps-8 pe-8 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label={t("settings:hub.search.clear")}
+          className="absolute end-1 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -679,14 +612,17 @@ function PageTabs({ nav }: { nav: SettingsNavState }) {
   const { t } = useTranslation();
   const rowRef = useRef<HTMLElement>(null);
   const activeId = nav.items.find((item) => item.active)?.id;
+  const pageCount = nav.items.length;
 
+  // Pages join the row as rights and apps load, which moves the current one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again when the row grows
   useEffect(() => {
     if (!activeId) return;
     const active = rowRef.current?.querySelector<HTMLElement>(
       '[aria-current="page"]',
     );
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [activeId]);
+  }, [activeId, pageCount]);
 
   return (
     <nav
@@ -723,6 +659,7 @@ export function SettingsInlineNav() {
     <div className="flex shrink-0 flex-col gap-1.5 border-b bg-background px-2 py-1.5 pointer-coarse:gap-4 md:px-3">
       <nav
         aria-label={t("settings:nav.areas")}
+        data-tip="settings.nav"
         // On touch the padding holds the tabs' 44px hit areas, which the
         // scroller would otherwise clip.
         className="flex items-center gap-1 overflow-x-auto pointer-coarse:-my-2 pointer-coarse:py-2"

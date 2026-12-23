@@ -143,7 +143,7 @@ const usageRoute = createRoute({
   tags: TAGS,
   summary: "Get workspace AI usage",
   description:
-    "Calls, tokens and list-price cost from the AI ledger for a range of UTC days (default: this month, at most 366 days), in total and by feature, model, person and day. The ledger holds counts only, never prompts or answers. Needs ai:manage.",
+    "Calls, tokens and list-price cost from the AI ledger for a range of UTC days (default: this month, at most 366 days), in total and by app, feature, model, person and day. The ledger holds counts only, never prompts or answers. Needs ai:manage.",
   middleware: [workspaceAccess.fromQuery(), requireAiManage] as const,
   request: { query: aiUsageQuery },
   responses: {
@@ -159,7 +159,7 @@ const usageExportRoute = createRoute({
   path: "/usage/export",
   tags: TAGS,
   summary: "Export workspace AI usage as CSV",
-  description: `The usage the dashboard shows as a CSV attachment (UTF-8 with a byte-order mark): one row per UTC day, feature, model and person with calls, input and output tokens and list-price cost in US dollars, at most ${MAX_USAGE_EXPORT_ROWS.toLocaleString("en-US")} rows. Same range rules as GET /ai/usage. Counts only, never prompts or answers. Needs ai:manage.`,
+  description: `The usage the dashboard shows as a CSV attachment (UTF-8 with a byte-order mark): one row per UTC day, feature, model, person and app with calls, input and output tokens and list-price cost in US dollars, at most ${MAX_USAGE_EXPORT_ROWS.toLocaleString("en-US")} rows. Same range rules as GET /ai/usage. Counts only, never prompts or answers. Needs ai:manage.`,
   middleware: [workspaceAccess.fromQuery(), requireAiManage] as const,
   request: { query: aiUsageQuery },
   responses: {

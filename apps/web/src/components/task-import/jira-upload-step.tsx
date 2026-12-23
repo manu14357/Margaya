@@ -89,9 +89,15 @@ export function JiraUploadStep({
           )}
           <p className="text-muted-foreground">
             {t("settings:tasksImportExport.jira.contents", {
-              comments: preview.totals.comments,
-              subtasks: preview.totals.subtasks,
-              links: preview.totals.links,
+              comments: t("settings:tasksImportExport.counts.comments", {
+                count: preview.totals.comments,
+              }),
+              subtasks: t("settings:tasksImportExport.counts.subtasks", {
+                count: preview.totals.subtasks,
+              }),
+              links: t("settings:tasksImportExport.counts.issueLinks", {
+                count: preview.totals.links,
+              }),
             })}
           </p>
           <Collapsible>

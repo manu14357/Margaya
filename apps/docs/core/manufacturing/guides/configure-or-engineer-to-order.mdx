@@ -1,0 +1,100 @@
+---
+title: Configure or engineer to order
+description: Sell a product with choices from a set of questions, or design a new one for a single customer, and get the right parts and steps to the floor
+---
+
+Not every order is for a standard product. This guide covers two cases:
+
+- **Configure to order**: the same product with choices, such as a length, a color or a motor. You set the questions up once, and each order answers them.
+- **Engineer to order**: a product that needs design work before anyone can make it.
+
+<Info>
+**Modules:** Items, Sales, Production. **Better with:** Quality for controlled documents, Costing for the price.
+</Info>
+
+## Configure to order
+
+### 1. Set up the product once
+
+**Who:** engineering, with **Edit configurable products**.
+
+1. Open the item. It must be an item you make, with an active make method that holds **every** part and step any choice could need.
+2. On the **Configure** tab, select **Make configurable**.
+3. Select **Add question** for each choice: a **Number**, a **Choice** or **Yes or no**. Give each a short **Key**, such as `length_mm`.
+4. Select **Add rule** for each effect: which material line and how much, which step and how long, a price change, or which answers are allowed together.
+5. Try it in the **Test** panel. Enter the answers of a few real orders and compare the parts with what you built then.
+
+<Screenshot src="guides/configure-test" alt="The Configure tab of a machine guard panel: material, step and price rules above, and the Test panel with answers for width, height, finish and mesh window beside the materials and steps they give" caption="Rules and the Test panel" />
+
+[Configurable items](/core/manufacturing/configurator-and-engineering#configurable-items)
+
+### 2. Quote it
+
+**Who:** sales.
+
+1. Add the item to a draft quote.
+2. Under **Configured lines**, select **Configure** and answer the questions with the customer.
+3. The line gets the list price plus the price change of the answers, when you may see sales prices and the quote is in the workspace currency. Otherwise type the price.
+4. Send the quote.
+
+<Screenshot src="guides/configure-quote" alt="A draft quote with two machine guard panel lines priced from their answers, and under Configured lines the answers of each with a Change answers button" caption="A quote with configured lines" />
+
+### 3. Order and make it
+
+1. **Create order** on the accepted quote keeps the answers with the line.
+2. On the order line, select **Make or buy**, choose **Work order** and select **Start**. The work order gets the configured parts and steps, and shows the answers under **Configuration**.
+3. Release it and carry on as in [Make to order](/core/manufacturing/guides/make-to-order#4-plan-the-hours).
+
+<Warning>
+Make the work order from the sales order line, not from the planning worklist. Planning plans the right parts, but it doesn't create work orders for configured items, because it can't pass on the answers.
+</Warning>
+
+### When the customer changes a choice
+
+On a **draft** work order, select **Change answers** under **Configuration**. The parts and steps are set again. Once the work order is released, change its materials and operations by hand, or cancel it and start a new one from the line.
+
+## Engineer to order
+
+### 1. Quote the idea
+
+**Who:** sales and engineering.
+
+1. On the quote, select **Add line** and use **Other goods or work** with your own description. You don't need an item yet.
+2. Add the design work as a line, or as a **One-off charge** if it is billed whatever the customer picks.
+3. Type **Our cost for one** if you want to see the margin. Only people who may see costs see it.
+
+### 2. Plan the design work
+
+**Who:** engineering.
+
+On the order line, select **Make or buy**, choose **Task** and pick the design project, with a **Task template** if you have one. Discuss drawings and questions on that task. The order line shows when it is **Done**.
+
+### 3. Design the item
+
+1. Create the item, with **Make** as its supply. Add the customer's own number for it on the customer's page, under [Customer part numbers](/core/manufacturing/customers#customer-part-numbers).
+2. Add the drawings and models under **Files**.
+3. If the design has its own parts list, enter the **Engineering BOM** on the **Engineering** tab. Say for each line if production keeps it, takes its parts instead, or leaves it out. Then select **Build manufacturing BOM**. [Engineering BOM](/core/manufacturing/configurator-and-engineering#engineering-bom-and-manufacturing-bom)
+4. On the **Method** tab, add the routing: the steps, work centers and times. Activate the method.
+5. Release the first revision of the item. [Revisions](/core/manufacturing/items#revisions)
+
+### 4. Make it
+
+The first line on the order has no item, so it can't start a work order or take goods out of stock. Once the design is done:
+
+1. On the sales order, select **Add line** and choose the new item. If the order is now worth more than was approved, it needs approval again.
+2. Select **Close short** on the first line, so it doesn't ship or bill as well.
+3. On the new line, select **Make or buy** and choose **Work order**. Release it and make it as usual: [Make to order](/core/manufacturing/guides/make-to-order#5-make-it).
+
+### 5. When the design changes during the work
+
+Released items don't change by hand. Open **Items** → **Changes**, select **New change request**, and add the item with **New version** or **New revision**. After the release, new orders use the new design.
+
+A work order that exists keeps its own copy of the method. On a draft, select **Copy the current method**. On a released order, change its operations and materials on the order's page. [Engineering changes](/core/manufacturing/engineering-changes)
+
+## Common questions
+
+**Which one should I use?** If you can write down the choices before the customer calls, configure. If somebody has to draw something first, engineer.
+
+**I can't make the item configurable.** It must be an item you make, and it needs a method first.
+
+**Can the customer answer the questions online?** No. Sales answers them on the quote.

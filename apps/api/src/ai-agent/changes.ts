@@ -1,5 +1,15 @@
 import { createHash } from "node:crypto";
 import type { AgentApi, ApiResult } from "./credential";
+import {
+  applyRecordChange,
+  describeRecordChange,
+  isRecordChange,
+  type RecordAppliedRef,
+  type RecordChange,
+  type RecordUndoer,
+  recordChangePermissions,
+  undoRecordChange,
+} from "./record-changes";
 
 // The change set: every write an agent makes is one typed operation with
 // its before and after values. Applying and undoing both call the API's own
@@ -20,6 +30,8 @@ type TaskRef = { taskId: string; projectId: string; taskLabel: string };
 export type PageFields = { title?: string; content?: string };
 
 export type Change =
+  // Drafts and edits of the apps' records (record-changes.ts).
+  | RecordChange
   | (TaskRef & {
       op: "comment";
       content: string;
@@ -132,8 +144,11 @@ export type Change =
 
 export type ChangeOp = Change["op"];
 
+/** Every change but those of record-changes.ts. */
+type WorkChange = Exclude<Change, RecordChange>;
+
 /** What applying left behind, needed to undo it (ids of created rows). */
-export type AppliedRef = {
+export type AppliedRef = RecordAppliedRef & {
   commentId?: string;
   taskId?: string;
   relationId?: string;
@@ -171,6 +186,14 @@ function must<T>(result: ApiResult<T>): T {
 }
 
 const enc = encodeURIComponent;
+
+const asRecordChange = (change: Change): RecordChange | null =>
+  isRecordChange(change) ? (change as RecordChange) : null;
+
+const recordTools = {
+  must,
+  fail: (message: string, status: number) => new ChangeError(message, status),
+};
 
 /** A short fingerprint of a page's stored Markdown, to notice later edits. */
 export function pageContentHash(markdown: string): string {
@@ -226,6 +249,15 @@ async function setFields(api: AgentApi, taskId: string, fields: TaskFields) {
 export async function applyChange(
   api: AgentApi,
   change: Change,
+): Promise<AppliedRef> {
+  const record = asRecordChange(change);
+  if (record) return applyRecordChange(api, record, recordTools);
+  return applyWorkChange(api, change as WorkChange);
+}
+
+async function applyWorkChange(
+  api: AgentApi,
+  change: WorkChange,
 ): Promise<AppliedRef> {
   switch (change.op) {
     case "comment": {
@@ -378,10 +410,27 @@ export async function applyChange(
   }
 }
 
-/** Replays the inverse operation of an applied change. */
+/**
+ * Replays the inverse operation of an applied change. `undoer` takes back a
+ * drafted record; without it only the other changes can be undone.
+ */
 export async function undoChange(
   api: AgentApi,
   change: Change,
+  ref: AppliedRef,
+  undoer?: RecordUndoer,
+): Promise<void> {
+  const record = asRecordChange(change);
+  if (record) {
+    if (!undoer) throw new ChangeError("Nothing to undo", 409);
+    return undoRecordChange(api, record, ref, undoer, recordTools);
+  }
+  return undoWorkChange(api, change as WorkChange, ref);
+}
+
+async function undoWorkChange(
+  api: AgentApi,
+  change: WorkChange,
   ref: AppliedRef,
 ): Promise<void> {
   switch (change.op) {
@@ -494,6 +543,8 @@ export function changePermissions(
   change: Change,
   direction: "apply" | "undo",
 ): Record<string, string[]> {
+  const record = asRecordChange(change);
+  if (record) return recordChangePermissions(record, direction);
   switch (change.op) {
     case "create_subtask":
       return direction === "apply"
@@ -530,7 +581,10 @@ export function changeProjectIds(change: Change): string[] {
 }
 
 /** A short English line for the audit log and notifications. */
-export function describeChange(change: Change): string {
+export function describeChange(all: Change): string {
+  const record = asRecordChange(all);
+  if (record) return describeRecordChange(record);
+  const change = all as WorkChange;
   switch (change.op) {
     case "comment":
       return change.parentId

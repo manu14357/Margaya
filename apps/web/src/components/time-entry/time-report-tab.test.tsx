@@ -64,6 +64,7 @@ const report = {
   totalSeconds: 9000,
   entryCount: 3,
   runningCount: 1,
+  machineSeconds: 0,
   byPerson: [
     {
       userId: "u1",
@@ -97,6 +98,16 @@ beforeEach(() => {
 });
 
 describe("TimeReportTab", () => {
+  it("shows machine time on its own, and only where there is some", () => {
+    const { unmount } = render(<TimeReportTab />);
+    expect(screen.queryByText("analytics:time.machine")).toBeNull();
+    unmount();
+    m.report = { ...report, machineSeconds: 7200 };
+    render(<TimeReportTab />);
+    expect(screen.getByText("analytics:time.machine")).toBeInTheDocument();
+    expect(screen.getByText("analytics:time.machineNote")).toBeInTheDocument();
+  });
+
   it("shows the totals by person and by project", () => {
     render(<TimeReportTab />);
 

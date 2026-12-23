@@ -57,11 +57,16 @@ describe("instance health", () => {
     );
     expect(checks.database).toMatchObject({ status: "ok" });
     expect(checks.redis).toMatchObject({ status: "off", code: "disabled" });
+    expect(checks.geometry).toMatchObject({
+      status: "off",
+      code: "not_configured",
+    });
     expect(checks.ai).toMatchObject({ status: "off", code: "disabled" });
     expect(Object.keys(checks).sort()).toEqual([
       "ai",
       "database",
       "email",
+      "geometry",
       "redis",
       "storage",
     ]);
@@ -86,6 +91,8 @@ describe("instance health", () => {
       emailBacklog: 0,
       webhookPending: 0,
       webhookFailed24h: 0,
+      geometryPending: 0,
+      geometryBytes: 0,
     });
     expect(body.metrics).toEqual({ enabled: false, token: false, port: null });
   });

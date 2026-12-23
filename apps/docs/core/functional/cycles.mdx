@@ -38,7 +38,7 @@ Once a cycle is active, its start date is locked and its end date can't move int
 
 ## Add and remove tasks
 
-- Drag tasks into a cycle from the backlog or board, or use **Add existing tasks** to pull in tasks already in the project.
+- Drag tasks into a cycle from the backlog or board, or use **Add existing** on the cycle page to pull in tasks already in the project.
 - A task can only be in one cycle at a time; adding it to a cycle moves it out of any other.
 - Tasks can always leave a cycle, even a completed or archived one.
 
@@ -70,17 +70,17 @@ The facts are about the team's work only; there is no per-person scoring. With A
 
 ## Track progress
 
-The **Cycles** view groups cycles into Active, Upcoming, Draft and Completed. The active cycle opens with its progress, a burndown chart and its high-priority tasks; **Open cycle** shows all of its tasks.
+The **Cycles** view groups cycles into **Active**, **Upcoming** (drafts are listed there too, after the dated ones) and **Completed**; archived cycles are under **Archived**. The active cycle opens with its progress, a burndown chart and its high-priority tasks, assignees and labels; **Open cycle** shows all of its tasks.
 
 <Screenshot src="cycles/cycle-list" alt="The Cycles view with Sprint 14 active at 27% complete, its progress, burndown and high-priority tasks, and Sprint 15 upcoming" caption="The Cycles view with the active sprint expanded." />
 
-Open a cycle to see its tasks next to its counts, completion percentage, and a burn-down/burn-up chart in tasks or points, broken down by status, assignee, label, and priority. Cancelled tasks are tracked separately and never count as in-progress work.
+Open a cycle to see its tasks next to a side panel with its completion percentage, estimate total, forecast and risks, a **Burn-down** or **Burn-up** chart in tasks or points, and a breakdown by **Status**, **Assignees**, **Labels** and **Priority**. Cancelled tasks are tracked separately and never count as in-progress work.
 
 <Screenshot src="cycles/cycle-detail" alt="Sprint 14 open as a board with its side panel showing 7 days left, 27% progress, the estimate total, the forecast, risks and a burn-down chart" caption="A cycle shows its tasks next to its progress and burndown." />
 
 ## Carry work forward
 
-When a cycle completes, use **Transfer** to move its unfinished tasks (backlog, not started, or started) into a draft, upcoming, or active cycle. Completed and cancelled tasks stay behind, and the source cycle's progress report freezes at the moment of transfer so its historical numbers never change.
+When a cycle completes, use **Transfer tasks** on the cycle's banner (or **Transfer N unfinished tasks** in the cycle's actions menu in the Cycles view) to move its unfinished tasks (backlog, not started, or started) into a draft, upcoming, or active cycle. Completed and cancelled tasks stay behind, and the source cycle's progress report freezes at the moment of transfer so its historical numbers never change.
 
 To do this automatically, turn on **Roll over unfinished cycle work** under **Settings -> Projects -> [your project] -> Workflow -> Scheduled automations** (see [scheduled automations](/core/functional/automations#roll-over-unfinished-cycle-work)). When a cycle ends in the workspace's time zone, its unfinished tasks move to the next cycle, and the project lead gets a summary.
 
@@ -88,7 +88,7 @@ To do this automatically, turn on **Roll over unfinished cycle work** under **Se
 
 ## Archive a cycle
 
-Archiving is only available for completed cycles. An archived cycle leaves the default list and its favorites are hidden until you restore it with **Unarchive**; nothing about the cycle or its data is deleted.
+Archiving is only available for completed cycles. An archived cycle moves from the default list to **Archived**, and its favorites are hidden until you bring it back with **Restore**; nothing about the cycle or its data is deleted.
 
 ## Permissions
 
@@ -97,7 +97,7 @@ Working with cycles needs workspace **Cycle** permissions (read, create, update,
 ## Tips
 
 - Keep cycles short and consistent (one or two weeks) so status and burndown stay meaningful.
-- Use **Transfer** instead of manually moving tasks one by one when closing out a cycle.
+- Use **Transfer tasks** instead of manually moving tasks one by one when closing out a cycle.
 - A cycle's tasks stay in the project when the cycle is deleted; only the grouping goes away.
 
 ## Next

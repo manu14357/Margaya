@@ -37,6 +37,11 @@ const credentialRules: Record<string, RateLimitRule> = {
   // person and per device.
   "/shared-device/unlock": { window: 60, max: 30 },
   "/shared-device/redeem": { window: 60, max: 10 },
+  // Passkeys (passkey-options.ts): each start stores a challenge.
+  "/passkey/generate-authenticate-options": { window: 60, max: 20 },
+  "/passkey/verify-authentication": { window: 60, max: 10 },
+  "/passkey/generate-register-options": { window: 60, max: 10 },
+  "/passkey/verify-registration": { window: 60, max: 10 },
 };
 
 const DEFAULT_SIGN_UP_MAX = 3;

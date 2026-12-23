@@ -34,7 +34,7 @@ import {
 } from "./helpers/database";
 import { draftScene } from "./helpers/drafts";
 
-// Optional semantic memory (D1). The shared test Postgres has no pgvector,
+// Optional semantic memory. The shared test Postgres has no pgvector,
 // so the fallback runs there; the vector path runs when DATABASE_URL points
 // at a pgvector database (pgvector/pgvector:pg16).
 

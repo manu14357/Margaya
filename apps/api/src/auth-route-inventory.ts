@@ -276,7 +276,7 @@ export const AUTH_ROUTES: AuthRoute[] = [
     path: "/auth/update-session",
     operationId: "authUpdateSession",
     summary: "Update the session",
-    description: `Update fields of the current session.${SESSION_NOTE}`,
+    description: `A session has no fields a caller may set, so this always answers 400.${SESSION_NOTE}`,
   },
   {
     method: "get",
@@ -382,7 +382,8 @@ export const AUTH_ROUTES: AuthRoute[] = [
     path: "/auth/send-verification-email",
     operationId: "authSendVerificationEmail",
     summary: "Send a verification email",
-    description: "Email a link that verifies the address. Needs SMTP.",
+    description:
+      "Not used by Margaya, which verifies addresses with emailed codes: always answers 400.",
     open: true,
   },
   {
@@ -526,13 +527,13 @@ export const AUTH_ROUTES: AuthRoute[] = [
         "send-otp",
         "authSendTwoFactorOtp",
         "Send a two-factor code by email",
-        "Email a second-step code during sign-in. Needs SMTP.",
+        "Not set up: the second step is an authenticator app or a backup code. Always answers 400.",
       ],
       [
         "verify-otp",
         "authVerifyTwoFactorOtp",
         "Verify an emailed two-factor code",
-        "Finish a password sign-in with an emailed second-step code.",
+        "Not set up, since no second-step code is ever emailed. Always refused.",
       ],
       [
         "verify-backup-code",
@@ -875,6 +876,68 @@ export const AUTH_ROUTES: AuthRoute[] = [
     description: "Drop the shared device cookie from this browser.",
     tag: "Shared devices",
     open: true,
+  },
+
+  // Passkeys (utils/passkey-options.ts)
+  {
+    method: "get",
+    path: "/auth/passkey/generate-authenticate-options",
+    operationId: "authPasskeySignInOptions",
+    summary: "Start passkey sign-in",
+    description:
+      "Get a WebAuthn challenge for signing in with a passkey. Off when local sign-in is off.",
+    tag: "Passkeys",
+    open: true,
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/verify-authentication",
+    operationId: "authPasskeySignIn",
+    summary: "Sign in with a passkey",
+    description:
+      "Check the browser's signed passkey answer and start a session. The device must have confirmed the person (PIN, fingerprint or face).",
+    tag: "Passkeys",
+    open: true,
+  },
+  {
+    method: "get",
+    path: "/auth/passkey/generate-register-options",
+    operationId: "authPasskeyRegisterOptions",
+    summary: "Start adding a passkey",
+    description: `Get a WebAuthn challenge for adding a passkey to your account. Needs a sign-in or a password confirmed (POST /user/security/confirm-password) in the last 10 minutes; otherwise 403 with code REAUTH_REQUIRED. Never an impersonated session.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/verify-registration",
+    operationId: "authPasskeyRegister",
+    summary: "Add a passkey",
+    description: `Save the passkey the browser created, and email the account about it. Needs the same recent sign-in.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "get",
+    path: "/auth/passkey/list-user-passkeys",
+    operationId: "authListPasskeys",
+    summary: "List your passkeys",
+    description: `The passkeys on your account.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/update-passkey",
+    operationId: "authRenamePasskey",
+    summary: "Rename a passkey",
+    description: `Change one of your passkeys' names.${SESSION_NOTE}`,
+    tag: "Passkeys",
+  },
+  {
+    method: "post",
+    path: "/auth/passkey/delete-passkey",
+    operationId: "authDeletePasskey",
+    summary: "Remove a passkey",
+    description: `Remove one of your passkeys; it can no longer sign in. Needs the same recent sign-in as adding one.${SESSION_NOTE}`,
+    tag: "Passkeys",
   },
 ];
 

@@ -43,7 +43,7 @@ export function ColumnHeader({
     const { project } = useProjectStore.getState();
     if (!column.isFinal || !project) return;
 
-    // Archived tasks keep their column and leave the board (D7).
+    // Archived tasks keep their column and leave the board.
     const taskIds = column.tasks.map((task) => task.id);
     const updatedProject = produce(project, (draft) => {
       const archivedColumn = draft?.columns?.find(
@@ -113,6 +113,7 @@ export function ColumnHeader({
             onClick={onAddTask}
             className={actionClass}
             title={t("tasks:kanban.addTask")}
+            data-tip="board.addTask"
           >
             <Plus className="size-3.5" />
           </button>

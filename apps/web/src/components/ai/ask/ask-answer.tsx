@@ -2,6 +2,7 @@ import {
   FileText,
   Globe,
   MessageSquare,
+  Package,
   PenTool,
   SquareCheck,
 } from "lucide-react";
@@ -34,6 +35,7 @@ const KIND_ICONS: Record<AskSourceKind, typeof SquareCheck> = {
   comment: MessageSquare,
   web: Globe,
   whiteboard: PenTool,
+  record: Package,
 };
 
 /**

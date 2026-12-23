@@ -12,22 +12,33 @@ import {
   automationRuleTable,
   automationRunTable,
   calendarFeedTable,
+  calibrationRecordTable,
   columnTable,
   commentTable,
   commentThreadTable,
+  costEntryTable,
+  costExportTable,
+  costingSettingsTable,
+  costRateTable,
   customFieldDefinitionTable,
   customFieldValueTable,
   cycleTable,
   cycleTaskTable,
   estimatePointTable,
   estimateTable,
+  expenseTable,
   externalLinkTable,
+  failureModeTable,
   favoriteTable,
   feedbackTable,
+  floorOperatorTable,
   flowAlertTable,
+  gaugeTable,
   githubIntegrationTable,
   homePreferenceTable,
   importRunTable,
+  inspectionAnswerTable,
+  inspectionChecklistTable,
   instanceSettingTable,
   intakeEmailMessageTable,
   intakeEmailSettingsTable,
@@ -36,7 +47,12 @@ import {
   intakeItemTable,
   integrationTable,
   invitationTable,
+  itemTable,
   labelTable,
+  maintenanceOrderTable,
+  maintenanceOrderWorkCenterTable,
+  maintenancePlanTable,
+  maintenanceSettingsTable,
   mcpOauthGrantTable,
   mcpOauthTokenTable,
   moduleLinkTable,
@@ -44,6 +60,7 @@ import {
   moduleTable,
   moduleTaskTable,
   notificationTable,
+  numberSequenceTable,
   pageCollectionTable,
   pageCommentTable,
   pageReferenceTable,
@@ -53,19 +70,32 @@ import {
   pageTemplateTable,
   pageVersionTable,
   pageViewPreferenceTable,
+  postingKeyTable,
+  processTable,
+  processWorkCenterTable,
   projectAutomationTable,
+  projectBudgetTable,
   projectMemberTable,
   projectPublicationTable,
   projectTable,
   projectTemplateApplicationTable,
   publicBoardBlockTable,
   pushSubscriptionTable,
+  qualityActionTable,
+  qualityIssueLineTable,
+  qualityIssueLinkTable,
+  qualityIssueTable,
+  qualityIssueTypeTable,
+  qualitySettingsTable,
   quickLinkTable,
   reactionTable,
   recentVisitTable,
+  recordEventTable,
+  recordTaskLinkTable,
   registerItemTable,
   savedViewTable,
   sessionTable,
+  siteTable,
   stickyTable,
   taskApprovalApproverTable,
   taskApprovalRequestTable,
@@ -86,7 +116,10 @@ import {
   teamTable,
   threadCommentReactionTable,
   threadCommentTable,
+  timeEntryCostTable,
   timeEntryTable,
+  unitConversionTable,
+  unitTable,
   userNotificationPreferenceTable,
   userNotificationWorkspaceProjectTable,
   userNotificationWorkspaceRuleTable,
@@ -100,7 +133,9 @@ import {
   whiteboardTable,
   whiteboardTaskLinkTable,
   whiteboardVersionTable,
+  workCenterTable,
   workflowRuleTable,
+  workspaceAppTable,
   workspaceRoleTable,
   workspaceTable,
   workspaceUserTable,
@@ -193,6 +228,10 @@ export const projectTableRelations = relations(
     integrations: many(integrationTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
     members: many(projectMemberTable),
+    heldByUser: one(userTable, {
+      fields: [projectTable.heldBy],
+      references: [userTable.id],
+    }),
   }),
 );
 
@@ -1624,6 +1663,1378 @@ export const taskRegisterItemTableRelations = relations(
     item: one(registerItemTable, {
       fields: [taskRegisterItemTable.registerItemId],
       references: [registerItemTable.id],
+    }),
+  }),
+);
+
+export const workspaceAppTableRelations = relations(
+  workspaceAppTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [workspaceAppTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+  }),
+);
+
+export const siteTableRelations = relations(siteTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [siteTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+  registerItem: one(registerItemTable, {
+    fields: [siteTable.registerItemId],
+    references: [registerItemTable.id],
+  }),
+}));
+
+export const unitTableRelations = relations(unitTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [unitTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+}));
+
+export const unitConversionTableRelations = relations(
+  unitConversionTable,
+  ({ one }) => ({
+    fromUnit: one(unitTable, {
+      fields: [unitConversionTable.fromUnitId],
+      references: [unitTable.id],
+      relationName: "unit_conversion_from",
+    }),
+    toUnit: one(unitTable, {
+      fields: [unitConversionTable.toUnitId],
+      references: [unitTable.id],
+      relationName: "unit_conversion_to",
+    }),
+  }),
+);
+
+export const floorOperatorTableRelations = relations(
+  floorOperatorTable,
+  ({ one }) => ({
+    user: one(userTable, {
+      fields: [floorOperatorTable.userId],
+      references: [userTable.id],
+    }),
+    workspace: one(workspaceTable, {
+      fields: [floorOperatorTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+  }),
+);
+
+export const qualityIssueTableRelations = relations(
+  qualityIssueTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [qualityIssueTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [qualityIssueTable.projectId],
+      references: [projectTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [qualityIssueTable.taskId],
+      references: [taskTable.id],
+    }),
+    issueType: one(qualityIssueTypeTable, {
+      fields: [qualityIssueTable.issueTypeId],
+      references: [qualityIssueTypeTable.id],
+    }),
+    lines: many(qualityIssueLineTable),
+    links: many(qualityIssueLinkTable),
+    actions: many(qualityActionTable),
+  }),
+);
+
+export const qualityIssueTypeTableRelations = relations(
+  qualityIssueTypeTable,
+  ({ many }) => ({ issues: many(qualityIssueTable) }),
+);
+
+export const qualityIssueLineTableRelations = relations(
+  qualityIssueLineTable,
+  ({ one }) => ({
+    issue: one(qualityIssueTable, {
+      fields: [qualityIssueLineTable.issueId],
+      references: [qualityIssueTable.id],
+    }),
+    item: one(itemTable, {
+      fields: [qualityIssueLineTable.itemId],
+      references: [itemTable.id],
+    }),
+  }),
+);
+
+export const qualityIssueLinkTableRelations = relations(
+  qualityIssueLinkTable,
+  ({ one }) => ({
+    issue: one(qualityIssueTable, {
+      fields: [qualityIssueLinkTable.issueId],
+      references: [qualityIssueTable.id],
+    }),
+  }),
+);
+
+export const qualityActionTableRelations = relations(
+  qualityActionTable,
+  ({ one }) => ({
+    issue: one(qualityIssueTable, {
+      fields: [qualityActionTable.issueId],
+      references: [qualityIssueTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [qualityActionTable.taskId],
+      references: [taskTable.id],
+    }),
+  }),
+);
+
+export const gaugeTableRelations = relations(gaugeTable, ({ one }) => ({
+  registerItem: one(registerItemTable, {
+    fields: [gaugeTable.registerItemId],
+    references: [registerItemTable.id],
+  }),
+  owner: one(userTable, {
+    fields: [gaugeTable.ownerId],
+    references: [userTable.id],
+  }),
+  // The open calibration task the daily job made for the gauge.
+  dueTask: one(taskTable, {
+    fields: [gaugeTable.dueTaskId],
+    references: [taskTable.id],
+  }),
+}));
+
+export const calibrationRecordTableRelations = relations(
+  calibrationRecordTable,
+  ({ one }) => ({
+    registerItem: one(registerItemTable, {
+      fields: [calibrationRecordTable.registerItemId],
+      references: [registerItemTable.id],
+    }),
+    performedByUser: one(userTable, {
+      fields: [calibrationRecordTable.performedBy],
+      references: [userTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [calibrationRecordTable.taskId],
+      references: [taskTable.id],
+    }),
+    certificate: one(assetTable, {
+      fields: [calibrationRecordTable.certificateAttachmentId],
+      references: [assetTable.id],
+    }),
+  }),
+);
+
+export const qualitySettingsTableRelations = relations(
+  qualitySettingsTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [qualitySettingsTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    calibrationProject: one(projectTable, {
+      fields: [qualitySettingsTable.calibrationProjectId],
+      references: [projectTable.id],
+    }),
+    updatedByUser: one(userTable, {
+      fields: [qualitySettingsTable.updatedBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+// The gauge that measured an answer: its register item (gauge rows share
+// that id).
+export const inspectionAnswerTableRelations = relations(
+  inspectionAnswerTable,
+  ({ one }) => ({
+    gauge: one(registerItemTable, {
+      fields: [inspectionAnswerTable.gaugeId],
+      references: [registerItemTable.id],
+    }),
+  }),
+);
+
+export const workCenterTableRelations = relations(
+  workCenterTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [workCenterTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    site: one(siteTable, {
+      fields: [workCenterTable.siteId],
+      references: [siteTable.id],
+    }),
+    asset: one(registerItemTable, {
+      fields: [workCenterTable.registerItemId],
+      references: [registerItemTable.id],
+    }),
+    processes: many(processWorkCenterTable),
+    orders: many(maintenanceOrderTable),
+  }),
+);
+
+export const processTableRelations = relations(
+  processTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [processTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    workCenters: many(processWorkCenterTable),
+  }),
+);
+
+export const processWorkCenterTableRelations = relations(
+  processWorkCenterTable,
+  ({ one }) => ({
+    process: one(processTable, {
+      fields: [processWorkCenterTable.processId],
+      references: [processTable.id],
+    }),
+    workCenter: one(workCenterTable, {
+      fields: [processWorkCenterTable.workCenterId],
+      references: [workCenterTable.id],
+    }),
+  }),
+);
+
+export const failureModeTableRelations = relations(
+  failureModeTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [failureModeTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+  }),
+);
+
+export const maintenancePlanTableRelations = relations(
+  maintenancePlanTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [maintenancePlanTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [maintenancePlanTable.projectId],
+      references: [projectTable.id],
+    }),
+    workCenter: one(workCenterTable, {
+      fields: [maintenancePlanTable.workCenterId],
+      references: [workCenterTable.id],
+    }),
+    asset: one(registerItemTable, {
+      fields: [maintenancePlanTable.registerItemId],
+      references: [registerItemTable.id],
+    }),
+    checklist: one(inspectionChecklistTable, {
+      fields: [maintenancePlanTable.checklistId],
+      references: [inspectionChecklistTable.id],
+    }),
+    assignee: one(userTable, {
+      fields: [maintenancePlanTable.assigneeId],
+      references: [userTable.id],
+    }),
+    orders: many(maintenanceOrderTable),
+  }),
+);
+
+export const maintenanceOrderTableRelations = relations(
+  maintenanceOrderTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [maintenanceOrderTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [maintenanceOrderTable.taskId],
+      references: [taskTable.id],
+    }),
+    workCenter: one(workCenterTable, {
+      fields: [maintenanceOrderTable.workCenterId],
+      references: [workCenterTable.id],
+    }),
+    asset: one(registerItemTable, {
+      fields: [maintenanceOrderTable.registerItemId],
+      references: [registerItemTable.id],
+    }),
+    plan: one(maintenancePlanTable, {
+      fields: [maintenanceOrderTable.planId],
+      references: [maintenancePlanTable.id],
+    }),
+    suspectedFailureMode: one(failureModeTable, {
+      fields: [maintenanceOrderTable.suspectedFailureModeId],
+      references: [failureModeTable.id],
+      relationName: "maintenance_order_suspected_failure_mode",
+    }),
+    actualFailureMode: one(failureModeTable, {
+      fields: [maintenanceOrderTable.actualFailureModeId],
+      references: [failureModeTable.id],
+      relationName: "maintenance_order_actual_failure_mode",
+    }),
+    extraWorkCenters: many(maintenanceOrderWorkCenterTable),
+  }),
+);
+
+export const maintenanceOrderWorkCenterTableRelations = relations(
+  maintenanceOrderWorkCenterTable,
+  ({ one }) => ({
+    order: one(maintenanceOrderTable, {
+      fields: [maintenanceOrderWorkCenterTable.orderId],
+      references: [maintenanceOrderTable.id],
+    }),
+    workCenter: one(workCenterTable, {
+      fields: [maintenanceOrderWorkCenterTable.workCenterId],
+      references: [workCenterTable.id],
+    }),
+  }),
+);
+
+export const maintenanceSettingsTableRelations = relations(
+  maintenanceSettingsTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [maintenanceSettingsTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    requestProject: one(projectTable, {
+      fields: [maintenanceSettingsTable.requestProjectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+
+export const numberSequenceTableRelations = relations(
+  numberSequenceTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [numberSequenceTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+  }),
+);
+
+export const recordTaskLinkTableRelations = relations(
+  recordTaskLinkTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [recordTaskLinkTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [recordTaskLinkTable.taskId],
+      references: [taskTable.id],
+    }),
+    createdByUser: one(userTable, {
+      fields: [recordTaskLinkTable.createdBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const recordEventTableRelations = relations(
+  recordEventTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [recordEventTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    actor: one(userTable, {
+      fields: [recordEventTable.actorId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const postingKeyTableRelations = relations(
+  postingKeyTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [postingKeyTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    user: one(userTable, {
+      fields: [postingKeyTable.userId],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const costingSettingsTableRelations = relations(
+  costingSettingsTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [costingSettingsTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    updatedByUser: one(userTable, {
+      fields: [costingSettingsTable.updatedBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const costRateTableRelations = relations(
+  costRateTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [costRateTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    createdByUser: one(userTable, {
+      fields: [costRateTable.createdBy],
+      references: [userTable.id],
+    }),
+    costEntries: many(costEntryTable, { relationName: "cost_entry_rate" }),
+    billedEntries: many(costEntryTable, {
+      relationName: "cost_entry_bill_rate",
+    }),
+  }),
+);
+
+export const costEntryTableRelations = relations(costEntryTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [costEntryTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+  project: one(projectTable, {
+    fields: [costEntryTable.projectId],
+    references: [projectTable.id],
+  }),
+  task: one(taskTable, {
+    fields: [costEntryTable.taskId],
+    references: [taskTable.id],
+  }),
+  user: one(userTable, {
+    fields: [costEntryTable.userId],
+    references: [userTable.id],
+    relationName: "cost_entry_user",
+  }),
+  rate: one(costRateTable, {
+    fields: [costEntryTable.rateId],
+    references: [costRateTable.id],
+    relationName: "cost_entry_rate",
+  }),
+  billRate: one(costRateTable, {
+    fields: [costEntryTable.billRateId],
+    references: [costRateTable.id],
+    relationName: "cost_entry_bill_rate",
+  }),
+  // The row this one reverses (a correction).
+  reverses: one(costEntryTable, {
+    fields: [costEntryTable.reversesId],
+    references: [costEntryTable.id],
+    relationName: "cost_entry_reversal",
+  }),
+  createdByUser: one(userTable, {
+    fields: [costEntryTable.createdBy],
+    references: [userTable.id],
+    relationName: "cost_entry_creator",
+  }),
+}));
+
+export const timeEntryCostTableRelations = relations(
+  timeEntryCostTable,
+  ({ one }) => ({
+    timeEntry: one(timeEntryTable, {
+      fields: [timeEntryCostTable.timeEntryId],
+      references: [timeEntryTable.id],
+    }),
+    workspace: one(workspaceTable, {
+      fields: [timeEntryCostTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    costEntry: one(costEntryTable, {
+      fields: [timeEntryCostTable.costEntryId],
+      references: [costEntryTable.id],
+    }),
+  }),
+);
+
+export const projectBudgetTableRelations = relations(
+  projectBudgetTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [projectBudgetTable.projectId],
+      references: [projectTable.id],
+    }),
+    workspace: one(workspaceTable, {
+      fields: [projectBudgetTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    updatedByUser: one(userTable, {
+      fields: [projectBudgetTable.updatedBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+export const expenseTableRelations = relations(expenseTable, ({ one }) => ({
+  workspace: one(workspaceTable, {
+    fields: [expenseTable.workspaceId],
+    references: [workspaceTable.id],
+  }),
+  project: one(projectTable, {
+    fields: [expenseTable.projectId],
+    references: [projectTable.id],
+  }),
+  task: one(taskTable, {
+    fields: [expenseTable.taskId],
+    references: [taskTable.id],
+  }),
+  submittedByUser: one(userTable, {
+    fields: [expenseTable.submittedBy],
+    references: [userTable.id],
+    relationName: "expense_submitter",
+  }),
+  decidedByUser: one(userTable, {
+    fields: [expenseTable.decidedBy],
+    references: [userTable.id],
+    relationName: "expense_decider",
+  }),
+  costEntry: one(costEntryTable, {
+    fields: [expenseTable.costEntryId],
+    references: [costEntryTable.id],
+  }),
+}));
+
+export const costExportTableRelations = relations(
+  costExportTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [costExportTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    createdByUser: one(userTable, {
+      fields: [costExportTable.createdBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+// The Items lane keeps its own import so parallel lanes never edit one list.
+import {
+  itemCategoryTable as wave2GItemCategoryTable,
+  itemSettingsTable as wave2GItemSettingsTable,
+  itemSupersessionTable as wave2GItemSupersessionTable,
+  itemTable as wave2GItemTable,
+  taskItemTable as wave2GTaskItemTable,
+} from "./schema";
+
+export const itemCategoryTableRelations = relations(
+  wave2GItemCategoryTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2GItemCategoryTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    defaultUnit: one(unitTable, {
+      fields: [wave2GItemCategoryTable.defaultUnitId],
+      references: [unitTable.id],
+    }),
+    items: many(wave2GItemTable),
+  }),
+);
+
+export const itemTableRelations = relations(
+  wave2GItemTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2GItemTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    category: one(wave2GItemCategoryTable, {
+      fields: [wave2GItemTable.categoryId],
+      references: [wave2GItemCategoryTable.id],
+    }),
+    unit: one(unitTable, {
+      fields: [wave2GItemTable.unitId],
+      references: [unitTable.id],
+    }),
+    taskLinks: many(wave2GTaskItemTable),
+  }),
+);
+
+export const itemSettingsTableRelations = relations(
+  wave2GItemSettingsTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2GItemSettingsTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+  }),
+);
+
+export const taskItemTableRelations = relations(
+  wave2GTaskItemTable,
+  ({ one }) => ({
+    task: one(taskTable, {
+      fields: [wave2GTaskItemTable.taskId],
+      references: [taskTable.id],
+    }),
+    item: one(wave2GItemTable, {
+      fields: [wave2GTaskItemTable.itemId],
+      references: [wave2GItemTable.id],
+    }),
+    unit: one(unitTable, {
+      fields: [wave2GTaskItemTable.unitId],
+      references: [unitTable.id],
+    }),
+  }),
+);
+
+export const itemSupersessionTableRelations = relations(
+  wave2GItemSupersessionTable,
+  ({ one }) => ({
+    predecessor: one(wave2GItemTable, {
+      fields: [wave2GItemSupersessionTable.predecessorItemId],
+      references: [wave2GItemTable.id],
+      relationName: "item_supersession_predecessor",
+    }),
+    successor: one(wave2GItemTable, {
+      fields: [wave2GItemSupersessionTable.successorItemId],
+      references: [wave2GItemTable.id],
+      relationName: "item_supersession_successor",
+    }),
+  }),
+);
+
+// Make methods keep their own import so parallel lanes never edit one list.
+import {
+  inspectionChecklistTable as wave2MInspectionChecklistTable,
+  itemCostRollupTable as wave2MItemCostRollupTable,
+  itemMethodLineTable as wave2MItemMethodLineTable,
+  itemMethodOperationTable as wave2MItemMethodOperationTable,
+  itemMethodTable as wave2MItemMethodTable,
+  itemOperationParameterTable as wave2MItemOperationParameterTable,
+  itemOperationStepTable as wave2MItemOperationStepTable,
+  itemOperationToolTable as wave2MItemOperationToolTable,
+  itemTable as wave2MItemTable,
+  processTable as wave2MProcessTable,
+  workCenterTable as wave2MWorkCenterTable,
+} from "./schema";
+
+export const itemMethodTableRelations = relations(
+  wave2MItemMethodTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2MItemMethodTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    item: one(wave2MItemTable, {
+      fields: [wave2MItemMethodTable.itemId],
+      references: [wave2MItemTable.id],
+    }),
+    lines: many(wave2MItemMethodLineTable, {
+      relationName: "item_method_line_method",
+    }),
+    operations: many(wave2MItemMethodOperationTable),
+  }),
+);
+
+export const itemMethodLineTableRelations = relations(
+  wave2MItemMethodLineTable,
+  ({ one }) => ({
+    method: one(wave2MItemMethodTable, {
+      fields: [wave2MItemMethodLineTable.methodId],
+      references: [wave2MItemMethodTable.id],
+      relationName: "item_method_line_method",
+    }),
+    component: one(wave2MItemTable, {
+      fields: [wave2MItemMethodLineTable.componentItemId],
+      references: [wave2MItemTable.id],
+      relationName: "item_method_line_component",
+    }),
+    componentMethod: one(wave2MItemMethodTable, {
+      fields: [wave2MItemMethodLineTable.componentMethodId],
+      references: [wave2MItemMethodTable.id],
+      relationName: "item_method_line_component_method",
+    }),
+    operation: one(wave2MItemMethodOperationTable, {
+      fields: [wave2MItemMethodLineTable.operationId],
+      references: [wave2MItemMethodOperationTable.id],
+    }),
+    unit: one(unitTable, {
+      fields: [wave2MItemMethodLineTable.unitId],
+      references: [unitTable.id],
+    }),
+  }),
+);
+
+export const itemMethodOperationTableRelations = relations(
+  wave2MItemMethodOperationTable,
+  ({ one, many }) => ({
+    method: one(wave2MItemMethodTable, {
+      fields: [wave2MItemMethodOperationTable.methodId],
+      references: [wave2MItemMethodTable.id],
+    }),
+    process: one(wave2MProcessTable, {
+      fields: [wave2MItemMethodOperationTable.processId],
+      references: [wave2MProcessTable.id],
+    }),
+    workCenter: one(wave2MWorkCenterTable, {
+      fields: [wave2MItemMethodOperationTable.workCenterId],
+      references: [wave2MWorkCenterTable.id],
+    }),
+    inspectionChecklist: one(wave2MInspectionChecklistTable, {
+      fields: [wave2MItemMethodOperationTable.inspectionChecklistId],
+      references: [wave2MInspectionChecklistTable.id],
+    }),
+    steps: many(wave2MItemOperationStepTable),
+    tools: many(wave2MItemOperationToolTable),
+    parameters: many(wave2MItemOperationParameterTable),
+  }),
+);
+
+export const itemOperationStepTableRelations = relations(
+  wave2MItemOperationStepTable,
+  ({ one }) => ({
+    operation: one(wave2MItemMethodOperationTable, {
+      fields: [wave2MItemOperationStepTable.operationId],
+      references: [wave2MItemMethodOperationTable.id],
+    }),
+  }),
+);
+
+export const itemOperationToolTableRelations = relations(
+  wave2MItemOperationToolTable,
+  ({ one }) => ({
+    operation: one(wave2MItemMethodOperationTable, {
+      fields: [wave2MItemOperationToolTable.operationId],
+      references: [wave2MItemMethodOperationTable.id],
+    }),
+    tool: one(wave2MItemTable, {
+      fields: [wave2MItemOperationToolTable.toolItemId],
+      references: [wave2MItemTable.id],
+    }),
+  }),
+);
+
+export const itemOperationParameterTableRelations = relations(
+  wave2MItemOperationParameterTable,
+  ({ one }) => ({
+    operation: one(wave2MItemMethodOperationTable, {
+      fields: [wave2MItemOperationParameterTable.operationId],
+      references: [wave2MItemMethodOperationTable.id],
+    }),
+  }),
+);
+
+export const itemCostRollupTableRelations = relations(
+  wave2MItemCostRollupTable,
+  ({ one }) => ({
+    item: one(wave2MItemTable, {
+      fields: [wave2MItemCostRollupTable.itemId],
+      references: [wave2MItemTable.id],
+    }),
+    method: one(wave2MItemMethodTable, {
+      fields: [wave2MItemCostRollupTable.methodId],
+      references: [wave2MItemMethodTable.id],
+    }),
+  }),
+);
+
+// Change requests keep their own import so parallel lanes never edit one list.
+import {
+  changeRequestCategoryTable as wave2JChangeRequestCategoryTable,
+  changeRequestItemTable as wave2JChangeRequestItemTable,
+  changeRequestSettingsTable as wave2JChangeRequestSettingsTable,
+  changeRequestTable as wave2JChangeRequestTable,
+  itemMethodTable as wave2JItemMethodTable,
+  itemTable as wave2JItemTable,
+} from "./schema";
+
+export const changeRequestTableRelations = relations(
+  wave2JChangeRequestTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2JChangeRequestTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    task: one(taskTable, {
+      fields: [wave2JChangeRequestTable.taskId],
+      references: [taskTable.id],
+    }),
+    category: one(wave2JChangeRequestCategoryTable, {
+      fields: [wave2JChangeRequestTable.categoryId],
+      references: [wave2JChangeRequestCategoryTable.id],
+    }),
+    releasedByUser: one(userTable, {
+      fields: [wave2JChangeRequestTable.releasedBy],
+      references: [userTable.id],
+      relationName: "change_request_released_by",
+    }),
+    createdByUser: one(userTable, {
+      fields: [wave2JChangeRequestTable.createdBy],
+      references: [userTable.id],
+      relationName: "change_request_created_by",
+    }),
+    items: many(wave2JChangeRequestItemTable),
+  }),
+);
+
+export const changeRequestCategoryTableRelations = relations(
+  wave2JChangeRequestCategoryTable,
+  ({ one, many }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2JChangeRequestCategoryTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    changeRequests: many(wave2JChangeRequestTable),
+  }),
+);
+
+export const changeRequestItemTableRelations = relations(
+  wave2JChangeRequestItemTable,
+  ({ one }) => ({
+    changeRequest: one(wave2JChangeRequestTable, {
+      fields: [wave2JChangeRequestItemTable.changeRequestId],
+      references: [wave2JChangeRequestTable.id],
+    }),
+    item: one(wave2JItemTable, {
+      fields: [wave2JChangeRequestItemTable.itemId],
+      references: [wave2JItemTable.id],
+      relationName: "change_request_item_item",
+    }),
+    newItem: one(wave2JItemTable, {
+      fields: [wave2JChangeRequestItemTable.newItemId],
+      references: [wave2JItemTable.id],
+      relationName: "change_request_item_new_item",
+    }),
+    draftMethod: one(wave2JItemMethodTable, {
+      fields: [wave2JChangeRequestItemTable.draftMethodId],
+      references: [wave2JItemMethodTable.id],
+      relationName: "change_request_item_draft_method",
+    }),
+    baseMethod: one(wave2JItemMethodTable, {
+      fields: [wave2JChangeRequestItemTable.baseMethodId],
+      references: [wave2JItemMethodTable.id],
+      relationName: "change_request_item_base_method",
+    }),
+  }),
+);
+
+export const changeRequestSettingsTableRelations = relations(
+  wave2JChangeRequestSettingsTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [wave2JChangeRequestSettingsTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    project: one(projectTable, {
+      fields: [wave2JChangeRequestSettingsTable.projectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+
+import {
+  approvalPolicyTable as wave2IApprovalPolicyTable,
+  userTable as wave2IUserTable,
+  workspaceTable as wave2IWorkspaceTable,
+} from "./schema";
+
+export const approvalPolicyTableRelations = relations(
+  wave2IApprovalPolicyTable,
+  ({ one }) => ({
+    workspace: one(wave2IWorkspaceTable, {
+      fields: [wave2IApprovalPolicyTable.workspaceId],
+      references: [wave2IWorkspaceTable.id],
+    }),
+    creator: one(wave2IUserTable, {
+      fields: [wave2IApprovalPolicyTable.createdBy],
+      references: [wave2IUserTable.id],
+    }),
+  }),
+);
+
+import {
+  userTable as wave2LUserTable,
+  workspaceAutomationRuleTable as wave2LWorkspaceAutomationRuleTable,
+  workspaceAutomationRunTable as wave2LWorkspaceAutomationRunTable,
+  workspaceRestoreTable as wave2LWorkspaceRestoreTable,
+  workspaceTable as wave2LWorkspaceTable,
+} from "./schema";
+
+export const workspaceRestoreTableRelations = relations(
+  wave2LWorkspaceRestoreTable,
+  ({ one }) => ({
+    requester: one(wave2LUserTable, {
+      fields: [wave2LWorkspaceRestoreTable.requestedBy],
+      references: [wave2LUserTable.id],
+    }),
+    workspace: one(wave2LWorkspaceTable, {
+      fields: [wave2LWorkspaceRestoreTable.workspaceId],
+      references: [wave2LWorkspaceTable.id],
+    }),
+  }),
+);
+
+export const workspaceAutomationRuleTableRelations = relations(
+  wave2LWorkspaceAutomationRuleTable,
+  ({ one, many }) => ({
+    workspace: one(wave2LWorkspaceTable, {
+      fields: [wave2LWorkspaceAutomationRuleTable.workspaceId],
+      references: [wave2LWorkspaceTable.id],
+    }),
+    runs: many(wave2LWorkspaceAutomationRunTable),
+  }),
+);
+
+export const workspaceAutomationRunTableRelations = relations(
+  wave2LWorkspaceAutomationRunTable,
+  ({ one }) => ({
+    rule: one(wave2LWorkspaceAutomationRuleTable, {
+      fields: [wave2LWorkspaceAutomationRunTable.ruleId],
+      references: [wave2LWorkspaceAutomationRuleTable.id],
+    }),
+  }),
+);
+
+import {
+  itemFileMetaTable as wave2HItemFileMetaTable,
+  recordAttachmentTable as wave2HRecordAttachmentTable,
+  recordCommentTable as wave2HRecordCommentTable,
+  recordFieldDefinitionTable as wave2HRecordFieldDefinitionTable,
+  recordFieldValueTable as wave2HRecordFieldValueTable,
+  userTable as wave2HUserTable,
+  workspaceTable as wave2HWorkspaceTable,
+  recordFileModelTable as wave3PRecordFileModelTable,
+} from "./schema";
+
+export const recordAttachmentTableRelations = relations(
+  wave2HRecordAttachmentTable,
+  ({ one }) => ({
+    workspace: one(wave2HWorkspaceTable, {
+      fields: [wave2HRecordAttachmentTable.workspaceId],
+      references: [wave2HWorkspaceTable.id],
+    }),
+    creator: one(wave2HUserTable, {
+      fields: [wave2HRecordAttachmentTable.createdBy],
+      references: [wave2HUserTable.id],
+    }),
+    meta: one(wave2HItemFileMetaTable, {
+      fields: [wave2HRecordAttachmentTable.id],
+      references: [wave2HItemFileMetaTable.fileId],
+    }),
+  }),
+);
+
+export const itemFileMetaTableRelations = relations(
+  wave2HItemFileMetaTable,
+  ({ one }) => ({
+    file: one(wave2HRecordAttachmentTable, {
+      fields: [wave2HItemFileMetaTable.fileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+  }),
+);
+
+export const recordFileModelTableRelations = relations(
+  wave3PRecordFileModelTable,
+  ({ one }) => ({
+    file: one(wave2HRecordAttachmentTable, {
+      fields: [wave3PRecordFileModelTable.fileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+  }),
+);
+
+export const recordFieldDefinitionTableRelations = relations(
+  wave2HRecordFieldDefinitionTable,
+  ({ many }) => ({
+    values: many(wave2HRecordFieldValueTable),
+  }),
+);
+
+export const recordFieldValueTableRelations = relations(
+  wave2HRecordFieldValueTable,
+  ({ one }) => ({
+    definition: one(wave2HRecordFieldDefinitionTable, {
+      fields: [wave2HRecordFieldValueTable.definitionId],
+      references: [wave2HRecordFieldDefinitionTable.id],
+    }),
+  }),
+);
+
+export const recordCommentTableRelations = relations(
+  wave2HRecordCommentTable,
+  ({ one }) => ({
+    author: one(wave2HUserTable, {
+      fields: [wave2HRecordCommentTable.userId],
+      references: [wave2HUserTable.id],
+    }),
+  }),
+);
+
+import {
+  costLayerTable as w8FCostLayerTable,
+  costLayerUseTable as w8FCostLayerUseTable,
+  supplierBillLineTable as w8FSupplierBillLineTable,
+  supplierBillTable as w8FSupplierBillTable,
+  supplierTable as w8FSupplierTable,
+} from "./schema";
+
+export const supplierBillTableRelations = relations(
+  w8FSupplierBillTable,
+  ({ one, many }) => ({
+    supplier: one(w8FSupplierTable, {
+      fields: [w8FSupplierBillTable.supplierId],
+      references: [w8FSupplierTable.id],
+    }),
+    lines: many(w8FSupplierBillLineTable),
+  }),
+);
+
+export const supplierBillLineTableRelations = relations(
+  w8FSupplierBillLineTable,
+  ({ one }) => ({
+    bill: one(w8FSupplierBillTable, {
+      fields: [w8FSupplierBillLineTable.billId],
+      references: [w8FSupplierBillTable.id],
+    }),
+  }),
+);
+
+export const costLayerTableRelations = relations(
+  w8FCostLayerTable,
+  ({ many }) => ({
+    uses: many(w8FCostLayerUseTable),
+  }),
+);
+
+export const costLayerUseTableRelations = relations(
+  w8FCostLayerUseTable,
+  ({ one }) => ({
+    layer: one(w8FCostLayerTable, {
+      fields: [w8FCostLayerUseTable.layerId],
+      references: [w8FCostLayerTable.id],
+    }),
+  }),
+);
+
+// -- Q-inspection --
+import {
+  inspectionLotTable as w8QInspectionLotTable,
+  inspectionMeasurementTable as w8QInspectionMeasurementTable,
+  inspectionPlanCharacteristicTable as w8QInspectionPlanCharacteristicTable,
+  inspectionPlanTable as w8QInspectionPlanTable,
+} from "./schema";
+
+export const inspectionPlanTableRelations = relations(
+  w8QInspectionPlanTable,
+  ({ many }) => ({
+    characteristics: many(w8QInspectionPlanCharacteristicTable),
+    lots: many(w8QInspectionLotTable),
+  }),
+);
+
+export const inspectionPlanCharacteristicTableRelations = relations(
+  w8QInspectionPlanCharacteristicTable,
+  ({ one }) => ({
+    plan: one(w8QInspectionPlanTable, {
+      fields: [w8QInspectionPlanCharacteristicTable.planId],
+      references: [w8QInspectionPlanTable.id],
+    }),
+  }),
+);
+
+export const inspectionLotTableRelations = relations(
+  w8QInspectionLotTable,
+  ({ one, many }) => ({
+    plan: one(w8QInspectionPlanTable, {
+      fields: [w8QInspectionLotTable.planId],
+      references: [w8QInspectionPlanTable.id],
+    }),
+    measurements: many(w8QInspectionMeasurementTable),
+  }),
+);
+
+export const inspectionMeasurementTableRelations = relations(
+  w8QInspectionMeasurementTable,
+  ({ one }) => ({
+    lot: one(w8QInspectionLotTable, {
+      fields: [w8QInspectionMeasurementTable.lotId],
+      references: [w8QInspectionLotTable.id],
+    }),
+  }),
+);
+
+// -- Q-inspection end --
+// -- Q-documents --
+import * as w8QDocs from "./schema";
+
+export const controlledDocumentRelations = relations(
+  w8QDocs.controlledDocumentTable,
+  ({ many }) => ({
+    revisions: many(w8QDocs.controlledDocumentRevisionTable),
+    assignees: many(w8QDocs.controlledDocumentAssigneeTable),
+    links: many(w8QDocs.controlledDocumentLinkTable),
+  }),
+);
+export const controlledDocumentRevisionRelations = relations(
+  w8QDocs.controlledDocumentRevisionTable,
+  ({ one, many }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentRevisionTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+    acks: many(w8QDocs.controlledDocumentAckTable),
+  }),
+);
+export const controlledDocumentAssigneeRelations = relations(
+  w8QDocs.controlledDocumentAssigneeTable,
+  ({ one }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentAssigneeTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+  }),
+);
+export const controlledDocumentAckRelations = relations(
+  w8QDocs.controlledDocumentAckTable,
+  ({ one }) => ({
+    revision: one(w8QDocs.controlledDocumentRevisionTable, {
+      fields: [w8QDocs.controlledDocumentAckTable.revisionId],
+      references: [w8QDocs.controlledDocumentRevisionTable.id],
+    }),
+  }),
+);
+export const controlledDocumentLinkRelations = relations(
+  w8QDocs.controlledDocumentLinkTable,
+  ({ one }) => ({
+    document: one(w8QDocs.controlledDocumentTable, {
+      fields: [w8QDocs.controlledDocumentLinkTable.documentId],
+      references: [w8QDocs.controlledDocumentTable.id],
+    }),
+  }),
+);
+export const fmeaRelations = relations(w8QDocs.fmeaTable, ({ many }) => ({
+  rows: many(w8QDocs.fmeaRowTable),
+}));
+export const fmeaRowRelations = relations(w8QDocs.fmeaRowTable, ({ one }) => ({
+  fmea: one(w8QDocs.fmeaTable, {
+    fields: [w8QDocs.fmeaRowTable.fmeaId],
+    references: [w8QDocs.fmeaTable.id],
+  }),
+}));
+
+// -- Q-documents end --
+// -- Q-suppliers --
+import {
+  qualityIssueTable as w8QQualityIssueTable,
+  supplierCarTable as w8QSupplierCarTable,
+  supplierTable as w8QSupplierTable,
+} from "./schema";
+
+export const supplierCarTableRelations = relations(
+  w8QSupplierCarTable,
+  ({ one }) => ({
+    issue: one(w8QQualityIssueTable, {
+      fields: [w8QSupplierCarTable.issueId],
+      references: [w8QQualityIssueTable.id],
+    }),
+    supplier: one(w8QSupplierTable, {
+      fields: [w8QSupplierCarTable.supplierId],
+      references: [w8QSupplierTable.id],
+    }),
+  }),
+);
+
+// -- Q-suppliers end --
+
+// -- L-portal (supplier portal accounts) --
+import {
+  supplierPortalAccountTable as w8LPortalAccountTable,
+  supplierContactTable as w8LPortalContactTable,
+  supplierPortalSessionTable as w8LPortalSessionTable,
+  supplierTable as w8LPortalSupplierTable,
+} from "./schema";
+
+export const supplierPortalAccountTableRelations = relations(
+  w8LPortalAccountTable,
+  ({ one, many }) => ({
+    supplier: one(w8LPortalSupplierTable, {
+      fields: [w8LPortalAccountTable.supplierId],
+      references: [w8LPortalSupplierTable.id],
+    }),
+    contact: one(w8LPortalContactTable, {
+      fields: [w8LPortalAccountTable.contactId],
+      references: [w8LPortalContactTable.id],
+    }),
+    sessions: many(w8LPortalSessionTable),
+  }),
+);
+
+export const supplierPortalSessionTableRelations = relations(
+  w8LPortalSessionTable,
+  ({ one }) => ({
+    account: one(w8LPortalAccountTable, {
+      fields: [w8LPortalSessionTable.accountId],
+      references: [w8LPortalAccountTable.id],
+    }),
+  }),
+);
+
+// -- L-portal end --
+// -- L-returns and L-units --
+import {
+  supplierReturnLineTable as w8LReturnLineTable,
+  supplierReturnTable as w8LReturnTable,
+  handlingUnitContentTable as w8LUnitContentTable,
+  handlingUnitTable as w8LUnitTable,
+} from "./schema";
+
+export const supplierReturnTableRelations = relations(
+  w8LReturnTable,
+  ({ many }) => ({ lines: many(w8LReturnLineTable) }),
+);
+
+export const supplierReturnLineTableRelations = relations(
+  w8LReturnLineTable,
+  ({ one }) => ({
+    supplierReturn: one(w8LReturnTable, {
+      fields: [w8LReturnLineTable.returnId],
+      references: [w8LReturnTable.id],
+    }),
+  }),
+);
+
+export const handlingUnitTableRelations = relations(
+  w8LUnitTable,
+  ({ many }) => ({ contents: many(w8LUnitContentTable) }),
+);
+
+export const handlingUnitContentTableRelations = relations(
+  w8LUnitContentTable,
+  ({ one }) => ({
+    unit: one(w8LUnitTable, {
+      fields: [w8LUnitContentTable.unitId],
+      references: [w8LUnitTable.id],
+    }),
+  }),
+);
+
+// -- L-returns and L-units end --
+
+// -- X-auto (automation) --
+import {
+  workspaceAutomationRuleTable as w8XAutoRuleTable,
+  workspaceAutomationRunTable as w8XAutoRunTable,
+  workspaceAutomationWaitTable as w8XAutoWaitTable,
+} from "./schema";
+
+export const workspaceAutomationWaitTableRelations = relations(
+  w8XAutoWaitTable,
+  ({ one }) => ({
+    rule: one(w8XAutoRuleTable, {
+      fields: [w8XAutoWaitTable.ruleId],
+      references: [w8XAutoRuleTable.id],
+    }),
+    run: one(w8XAutoRunTable, {
+      fields: [w8XAutoWaitTable.runId],
+      references: [w8XAutoRunTable.id],
+    }),
+  }),
+);
+
+// -- X-sec (sign-in and apps) --
+// -- X-nav (groups, hub, extensions, MCP) --
+import {
+  implementationStepCheckTable as xNavImplementationStepCheckTable,
+  userTable as xNavUserTable,
+  workspaceExtensionTable as xNavWorkspaceExtensionTable,
+  workspaceTable as xNavWorkspaceTable,
+} from "./schema";
+
+export const implementationStepCheckTableRelations = relations(
+  xNavImplementationStepCheckTable,
+  ({ one }) => ({
+    workspace: one(xNavWorkspaceTable, {
+      fields: [xNavImplementationStepCheckTable.workspaceId],
+      references: [xNavWorkspaceTable.id],
+    }),
+    checker: one(xNavUserTable, {
+      fields: [xNavImplementationStepCheckTable.checkedBy],
+      references: [xNavUserTable.id],
+    }),
+  }),
+);
+
+export const workspaceExtensionTableRelations = relations(
+  xNavWorkspaceExtensionTable,
+  ({ one }) => ({
+    workspace: one(xNavWorkspaceTable, {
+      fields: [xNavWorkspaceExtensionTable.workspaceId],
+      references: [xNavWorkspaceTable.id],
+    }),
+    creator: one(xNavUserTable, {
+      fields: [xNavWorkspaceExtensionTable.createdBy],
+      references: [xNavUserTable.id],
+    }),
+  }),
+);
+
+import { documentReadingTable } from "./schema";
+
+export const documentReadingTableRelations = relations(
+  documentReadingTable,
+  ({ one }) => ({
+    workspace: one(workspaceTable, {
+      fields: [documentReadingTable.workspaceId],
+      references: [workspaceTable.id],
+    }),
+    sourceFile: one(wave2HRecordAttachmentTable, {
+      fields: [documentReadingTable.sourceFileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+    creator: one(userTable, {
+      fields: [documentReadingTable.createdBy],
+      references: [userTable.id],
+    }),
+  }),
+);
+
+import {
+  drawingBalloonTable as w9B2DrawingBalloonTable,
+  drawingTable as w9B2DrawingTable,
+} from "./schema";
+
+export const drawingTableRelations = relations(
+  w9B2DrawingTable,
+  ({ many }) => ({ balloons: many(w9B2DrawingBalloonTable) }),
+);
+
+export const drawingBalloonTableRelations = relations(
+  w9B2DrawingBalloonTable,
+  ({ one }) => ({
+    drawing: one(w9B2DrawingTable, {
+      fields: [w9B2DrawingBalloonTable.drawingId],
+      references: [w9B2DrawingTable.id],
+    }),
+  }),
+);
+
+import { geometryModelTable } from "./schema";
+
+export const geometryModelTableRelations = relations(
+  geometryModelTable,
+  ({ one }) => ({
+    file: one(wave2HRecordAttachmentTable, {
+      fields: [geometryModelTable.fileId],
+      references: [wave2HRecordAttachmentTable.id],
+    }),
+    asset: one(assetTable, {
+      fields: [geometryModelTable.assetId],
+      references: [assetTable.id],
     }),
   }),
 );

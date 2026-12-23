@@ -22,6 +22,7 @@ const RECENT_KEY = "margaya-docs-recent-searches";
 
 const QUICK_LINKS = [
   { title: "Install", href: "/docs/core/installation" },
+  { title: "Manufacturing overview", href: "/docs/core/manufacturing" },
   { title: "API introduction", href: "/docs/api-reference/introduction" },
   {
     title: "Keyboard shortcuts",
@@ -33,8 +34,10 @@ type Row = {
   kind: "page" | "section";
   href: string;
   title: string;
-  /** The page title for a section row; `Tab › Group` for a page row. */
+  /** The page title for a section row; the sidebar group for a page row. */
   context: string;
+  /** The docs tab a page row belongs to, shown as a badge. */
+  tab: string | null;
   /** Null for suggestions, which are not from the index. */
   entry: DocsSearchEntry | null;
 };
@@ -59,6 +62,12 @@ function loadIndex(): Promise<DocsSearchEntry[]> {
 
 function searchTerms(query: string): string[] {
   return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+/** Splits an entry's `Tab › Group` into its tab and its group. */
+export function splitSection(section: string): { tab: string; group: string } {
+  const [tab = "", ...rest] = section.split(" › ");
+  return { tab, group: rest.join(" › ") };
 }
 
 /**
@@ -106,11 +115,13 @@ export function rankDocs(entries: DocsSearchEntry[], query: string): Row[] {
   for (const { entry } of scored
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_PAGES)) {
+    const { tab, group } = splitSection(entry.section);
     rows.push({
       kind: "page",
       href: entry.href,
       title: entry.title,
-      context: entry.section,
+      context: group,
+      tab: tab || null,
       entry,
     });
     const sections = entry.sections
@@ -125,6 +136,7 @@ export function rankDocs(entries: DocsSearchEntry[], query: string): Row[] {
         href: `${entry.href}#${section.id}`,
         title: section.text,
         context: entry.title,
+        tab: null,
         entry,
       });
     }
@@ -239,6 +251,7 @@ export function DocsSearch() {
         href: item.href,
         title: item.title,
         context: "",
+        tab: null,
         entry: null,
       }));
   }, [recent, terms.length]);
@@ -459,6 +472,9 @@ export function DocsSearch() {
                       </span>
                     ) : null}
                   </span>
+                  {row.tab ? (
+                    <span className="docs-search-tab">{row.tab}</span>
+                  ) : null}
                   {selected ? (
                     <CornerDownLeft
                       aria-hidden="true"

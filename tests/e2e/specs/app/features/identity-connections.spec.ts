@@ -38,6 +38,12 @@ async function confirmPassword(page: Page) {
   expect(response.ok()).toBe(true);
 }
 
+/** Choose an entry of a connection row's "..." menu. */
+async function chooseRowAction(page: Page, name: string, action: string) {
+  await page.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("menuitem", { name: action }).click();
+}
+
 test("an instance admin connects a provider, sees the token once and replaces it", async ({
   pageAs,
 }) => {
@@ -84,7 +90,7 @@ test("an instance admin connects a provider, sees the token once and replaces it
   await expect(row).toContainText("1");
   await expect(page.getByText(token)).toBeHidden();
 
-  await row.getByRole("button", { name: "Replace token" }).click();
+  await chooseRowAction(page, name, "Replace token");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Replace token" })
@@ -94,7 +100,7 @@ test("an instance admin connects a provider, sees the token once and replaces it
   await expectStatus(await provider.get("/api/auth/scim/v2/Users"), 401);
   await provider.dispose();
 
-  await row.getByRole("button", { name: "Remove" }).click();
+  await chooseRowAction(page, name, "Remove");
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Remove" })
@@ -163,7 +169,7 @@ test("an instance admin connects a SAML provider, and people on its domain reach
     expect(new URL(visitor.url()).searchParams.get("SAMLRequest")).toBeTruthy();
     await context.close();
   } finally {
-    await row.getByRole("button", { name: "Remove" }).click();
+    await chooseRowAction(page, name, "Remove");
     await page
       .getByRole("alertdialog")
       .getByRole("button", { name: "Remove" })

@@ -12,8 +12,8 @@ import { ErrorState, FileCard, LoadingState, Toolbar } from "./components/ui";
 import { PreviewContext, type PreviewContextValue } from "./context";
 import { type DetectedFile, detectFileType } from "./detect";
 import { type FilePreviewLabels, formatLabel, resolveLabels } from "./labels";
-import { formatBytes, PREVIEW_LIMITS } from "./limits";
-import { PreviewTooLargeError, readSource } from "./load";
+import { formatBytes, previewLimitFor } from "./limits";
+import { PreviewTooLargeError, readSource, readWebModel } from "./load";
 import { deliveryOf, getPreviewRenderer } from "./registry";
 import type { PreviewSource, RendererProps } from "./types";
 
@@ -28,12 +28,23 @@ export type FilePreviewProps = {
   onOpenExternal?: () => void;
   /** Host controls placed at the end of the preview's toolbar. */
   toolbarEnd?: ReactNode;
+  /**
+   * Offered as "Use as thumbnail" on 3D models: receives a square PNG of the
+   * model from a fixed angle. Without it the button doesn't show.
+   */
+  onCaptureThumbnail?: (image: Blob) => void | Promise<void>;
   className?: string;
 };
 
 type DataState =
   | { status: "loading" }
-  | { status: "ready"; url?: string; bytes?: Uint8Array; truncated: boolean }
+  | {
+      status: "ready";
+      url?: string;
+      bytes?: Uint8Array;
+      truncated: boolean;
+      webModel?: boolean;
+    }
   | { status: "error" }
   | { status: "too-large" }
   | { status: "no-source" };
@@ -50,7 +61,7 @@ function sourceKey(source: PreviewSource): string {
 }
 
 function tooLargeUpFront(source: PreviewSource, file: DetectedFile): boolean {
-  const limit = PREVIEW_LIMITS[file.kind];
+  const limit = previewLimitFor(file);
   return (
     source.size !== undefined && source.size > limit.maxBytes && !limit.truncate
   );
@@ -64,10 +75,12 @@ function tooLargeUpFront(source: PreviewSource, file: DetectedFile): boolean {
  */
 function useFileData(source: PreviewSource, file: DetectedFile): DataState {
   const delivery = deliveryOf(file.kind);
+  const webModel = file.kind === "model3d" ? source.webModel : undefined;
   const direct = delivery === "url" && Boolean(source.url) && !source.load;
   const [state, setState] = useState<DataState>(() => {
     if (delivery === "none") return { status: "no-source" };
     if (!source.url && !source.load) return { status: "no-source" };
+    if (webModel) return { status: "loading" };
     if (tooLargeUpFront(source, file)) return { status: "too-large" };
     if (direct) return { status: "ready", url: source.url, truncated: false };
     return { status: "loading" };
@@ -82,10 +95,28 @@ function useFileData(source: PreviewSource, file: DetectedFile): DataState {
     if (state.status !== "loading") return;
     const current = sourceRef.current;
     const controller = new AbortController();
-    const limit = PREVIEW_LIMITS[file.kind];
+    const limit = previewLimitFor(file);
     let objectUrl: string | null = null;
-    readSource(current, controller.signal, limit)
-      .then(({ bytes, truncated }) => {
+    const read = async () => {
+      if (webModel) {
+        try {
+          const { bytes } = await readWebModel(current, controller.signal);
+          return { bytes, truncated: false, webModel: true };
+        } catch (error) {
+          if (controller.signal.aborted) throw error;
+          // Gone or cut off: the file itself still shows.
+          if (tooLargeUpFront(current, file)) {
+            throw new PreviewTooLargeError(limit.maxBytes);
+          }
+        }
+      }
+      return {
+        ...(await readSource(current, controller.signal, limit)),
+        webModel: false,
+      };
+    };
+    read()
+      .then(({ bytes, truncated, webModel: isWebModel }) => {
         if (controller.signal.aborted) return;
         if (delivery === "url") {
           objectUrl = URL.createObjectURL(
@@ -95,7 +126,12 @@ function useFileData(source: PreviewSource, file: DetectedFile): DataState {
           );
           setState({ status: "ready", url: objectUrl, truncated: false });
         } else {
-          setState({ status: "ready", bytes, truncated });
+          setState({
+            status: "ready",
+            bytes,
+            truncated,
+            ...(isWebModel ? { webModel: true } : {}),
+          });
         }
       })
       .catch((error: unknown) => {
@@ -158,7 +194,7 @@ function PreviewBody({
   if (state.status === "too-large") {
     return card(
       formatLabel(labels.tooLarge, {
-        size: formatBytes(PREVIEW_LIMITS[file.kind].maxBytes),
+        size: formatBytes(previewLimitFor(file).maxBytes),
       }),
     );
   }
@@ -184,6 +220,7 @@ function PreviewBody({
     url: state.url,
     bytes: state.bytes,
     truncated: state.truncated,
+    ...(state.webModel ? { webModel: true } : {}),
   };
   return (
     <RendererBoundary fallback={failed}>
@@ -215,6 +252,7 @@ export function FilePreview({
   onDownload,
   onOpenExternal,
   toolbarEnd,
+  onCaptureThumbnail,
   className,
 }: FilePreviewProps) {
   const parent = useContext(PreviewContext);
@@ -232,6 +270,7 @@ export function FilePreview({
       onDownload,
       onOpenExternal,
       toolbarEnd,
+      onCaptureThumbnail,
       rootRef,
       inside: true,
     }),
@@ -243,6 +282,7 @@ export function FilePreview({
       onDownload,
       onOpenExternal,
       toolbarEnd,
+      onCaptureThumbnail,
     ],
   );
   return (

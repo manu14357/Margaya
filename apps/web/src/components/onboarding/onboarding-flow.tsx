@@ -1,14 +1,8 @@
+import { DEFAULT_WORKSPACE_KIND, type WorkspaceKind } from "@margaya/apps";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CircleAlert,
-  CircleCheck,
-  Lock,
-  Mail,
-} from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Lock, Mail } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -44,6 +38,7 @@ import {
   useSubmitProject,
 } from "@/components/create-project/use-submit-project";
 import { IntentChips } from "@/components/create-workspace/intent-chips";
+import { WorkspaceKindCards } from "@/components/create-workspace/workspace-kind-cards";
 import { PendingInvitationList } from "@/components/invitation/pending-invitation-list";
 import PageTitle from "@/components/page-title";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
@@ -87,11 +82,35 @@ import {
   GUIDED_TOUR_TEMPLATE_ID,
 } from "@/lib/project-template-gallery";
 import { AuthDivider } from "../auth/divider";
+import {
+  CompanyStep,
+  type PlantSetup,
+  PlantStep,
+  StartStep,
+} from "./manufacturing-steps";
+import { SamplePlantDoneLine } from "./sample-plant-notice";
 import { SetupHeading, SetupLayout } from "./setup-layout";
+import { CreatedSummary, StepFooter } from "./setup-parts";
 
-type OnboardingStep = "workspace" | "project" | "invite" | "done";
+type OnboardingStep =
+  | "workspace"
+  | "project"
+  | "company"
+  | "plant"
+  | "start"
+  | "invite"
+  | "done";
 
 const NUMBERED_STEPS: OnboardingStep[] = ["workspace", "project", "invite"];
+// A manufacturing workspace: company, first site and work center, then the
+// first item or a sample plant, instead of the first project.
+const PLANT_STEPS: OnboardingStep[] = [
+  "workspace",
+  "company",
+  "plant",
+  "start",
+  "invite",
+];
 const MAX_WORKSPACE_NAME = 80;
 
 type CreatedWorkspace = { id: string; name: string };
@@ -107,6 +126,9 @@ type CreatedProject = {
 const STEP_NAME_KEYS = {
   workspace: "auth:onboarding.stepNames.workspace",
   project: "auth:onboarding.stepNames.project",
+  company: "onboarding:manufacturing.stepNames.company",
+  plant: "onboarding:manufacturing.stepNames.plant",
+  start: "onboarding:manufacturing.stepNames.start",
   invite: "auth:onboarding.stepNames.invite",
   done: "auth:onboarding.stepNames.done",
 } as const;
@@ -134,6 +156,10 @@ export function OnboardingFlow() {
   const [workspace, setWorkspace] = useState<CreatedWorkspace | null>(null);
   const [intent, setIntent] = useState<string | null>(null);
   const [project, setProject] = useState<CreatedProject | null>(null);
+  const [kind, setKind] = useState<WorkspaceKind>(DEFAULT_WORKSPACE_KIND);
+  const [plant, setPlant] = useState<PlantSetup>({});
+  const manufacturing = kind === "manufacturing";
+  const steps = manufacturing ? PLANT_STEPS : NUMBERED_STEPS;
   const [invitedCount, setInvitedCount] = useState(0);
   const [liveMessage, setLiveMessage] = useState("");
   const heading = useStepHeading();
@@ -161,7 +187,7 @@ export function OnboardingFlow() {
 
   const finish = () => {
     if (!workspace) return;
-    if (project) {
+    if (project && !manufacturing) {
       navigate({
         to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
         params: { workspaceId: workspace.id, projectId: project.id },
@@ -176,13 +202,13 @@ export function OnboardingFlow() {
     });
   };
 
-  const index = NUMBERED_STEPS.indexOf(step);
+  const index = steps.indexOf(step);
   const stepPrefix =
     index === -1
       ? undefined
       : t("auth:onboarding.stepPrefix", {
           current: index + 1,
-          total: NUMBERED_STEPS.length,
+          total: steps.length,
         });
 
   return (
@@ -190,9 +216,7 @@ export function OnboardingFlow() {
       <PageTitle title={t("auth:onboarding.workspacePageTitle")} />
       <SetupLayout
         progress={
-          index === -1
-            ? undefined
-            : { current: index + 1, total: NUMBERED_STEPS.length }
+          index === -1 ? undefined : { current: index + 1, total: steps.length }
         }
         stepName={t(STEP_NAME_KEYS[step])}
         width={step === "project" && !project ? "lg" : "md"}
@@ -210,6 +234,8 @@ export function OnboardingFlow() {
               workspace={workspace}
               intent={intent}
               onIntent={setIntent}
+              kind={kind}
+              onKind={setKind}
               headingRef={heading.ref}
               stepPrefix={stepPrefix}
               announce={announce}
@@ -220,9 +246,55 @@ export function OnboardingFlow() {
                     name: created.name,
                   }),
                 );
-                go("project");
+                go(manufacturing ? "company" : "project");
               }}
-              onContinue={() => go("project")}
+              onContinue={() => go(manufacturing ? "company" : "project")}
+            />
+          )}
+          {step === "company" && workspace && (
+            <CompanyStep
+              workspaceId={workspace.id}
+              workspaceName={workspace.name}
+              setup={plant}
+              headingRef={heading.ref}
+              stepPrefix={stepPrefix}
+              announce={announce}
+              onSaved={(patch) => {
+                setPlant((value) => ({ ...value, ...patch }));
+                go("plant");
+              }}
+              onBack={() => go("workspace", "back")}
+              onContinue={() => go("plant")}
+            />
+          )}
+          {step === "plant" && workspace && (
+            <PlantStep
+              workspaceId={workspace.id}
+              setup={plant}
+              headingRef={heading.ref}
+              stepPrefix={stepPrefix}
+              announce={announce}
+              onSaved={(patch) => {
+                setPlant((value) => ({ ...value, ...patch }));
+                if (patch.workCenter) go("start");
+              }}
+              onBack={() => go("company", "back")}
+              onContinue={() => go("start")}
+            />
+          )}
+          {step === "start" && workspace && (
+            <StartStep
+              workspaceId={workspace.id}
+              setup={plant}
+              headingRef={heading.ref}
+              stepPrefix={stepPrefix}
+              announce={announce}
+              onSaved={(patch) => {
+                setPlant((value) => ({ ...value, ...patch }));
+                go("invite");
+              }}
+              onBack={() => go("plant", "back")}
+              onContinue={() => go("invite")}
             />
           )}
           {step === "project" && workspace && (
@@ -254,14 +326,15 @@ export function OnboardingFlow() {
               stepPrefix={stepPrefix}
               onInvited={(count) => setInvitedCount((value) => value + count)}
               invitedCount={invitedCount}
-              onBack={() => go("project", "back")}
+              onBack={() => go(manufacturing ? "start" : "project", "back")}
               onContinue={() => go("done")}
             />
           )}
           {step === "done" && workspace && (
             <DoneStep
               workspace={workspace}
-              project={project}
+              project={manufacturing ? null : project}
+              plant={manufacturing ? plant : null}
               invitedCount={invitedCount}
               headingRef={heading.ref}
               onOpen={finish}
@@ -273,68 +346,12 @@ export function OnboardingFlow() {
   );
 }
 
-function StepFooter({
-  onBack,
-  children,
-}: {
-  onBack?: () => void;
-  children: React.ReactNode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center justify-between gap-2 pt-2">
-      {onBack ? (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onBack}
-          aria-label={t("auth:onboarding.back")}
-          className="min-h-11 shrink-0 sm:min-h-0"
-        >
-          <ArrowLeft className="size-4" />
-          <span className="hidden sm:inline">{t("auth:onboarding.back")}</span>
-        </Button>
-      ) : (
-        <span />
-      )}
-      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/** What an earlier step already created, shown when the user goes back. */
-export function CreatedSummary({
-  label,
-  name,
-}: {
-  label: string;
-  name: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
-      <span
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 font-heading text-sm font-semibold text-foreground"
-      >
-        {name.trim().charAt(0).toUpperCase()}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-foreground">{name}</p>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <CircleCheck className="size-3.5 text-success-foreground" />
-          {label}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function WorkspaceStep({
   workspace,
   intent,
   onIntent,
+  kind,
+  onKind,
   headingRef,
   stepPrefix,
   announce,
@@ -344,6 +361,8 @@ function WorkspaceStep({
   workspace: CreatedWorkspace | null;
   intent: string | null;
   onIntent: (intent: string | null) => void;
+  kind: WorkspaceKind;
+  onKind: (kind: WorkspaceKind) => void;
   headingRef: React.Ref<HTMLHeadingElement>;
   stepPrefix?: string;
   announce: (message: string) => void;
@@ -431,6 +450,7 @@ function WorkspaceStep({
         name: trimmed,
         description: description.trim() || "",
         userId: user?.id,
+        kind,
       });
       await queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       await authClient.organization.setActive({ organizationId: created.id });
@@ -518,6 +538,12 @@ function WorkspaceStep({
                 </Button>
               )}
             </div>
+
+            <WorkspaceKindCards
+              value={kind}
+              onChange={onKind}
+              disabled={isPending}
+            />
 
             <IntentChips
               value={intent}
@@ -1253,12 +1279,15 @@ function InviteStep({
 function DoneStep({
   workspace,
   project,
+  plant,
   invitedCount,
   headingRef,
   onOpen,
 }: {
   workspace: CreatedWorkspace;
   project: CreatedProject | null;
+  /** The manufacturing first run's results; null on the projects path. */
+  plant: PlantSetup | null;
   invitedCount: number;
   headingRef: React.Ref<HTMLHeadingElement>;
   onOpen: () => void;
@@ -1284,11 +1313,28 @@ function DoneStep({
               : t("auth:onboarding.done.project", { name: project.name }),
       );
     }
+    if (plant?.company) {
+      out.push(t("onboarding:manufacturing.done.company"));
+    }
+    if (plant?.site && plant.workCenter) {
+      out.push(
+        t("onboarding:manufacturing.done.plant", {
+          site: plant.site.name,
+          workCenter: plant.workCenter.name,
+        }),
+      );
+    }
+    if (plant?.item) {
+      out.push(
+        t("onboarding:manufacturing.done.item", { name: plant.item.name }),
+      );
+    }
+    if (plant?.sample) out.push(t("onboarding:manufacturing.done.sample"));
     if (invitedCount > 0) {
       out.push(t("auth:onboarding.done.invited", { count: invitedCount }));
     }
     return out;
-  }, [t, workspace.name, project, invitedCount]);
+  }, [t, workspace.name, project, plant, invitedCount]);
 
   return (
     <div className="space-y-6">
@@ -1319,14 +1365,19 @@ function DoneStep({
       </ul>
       <div className="space-y-2">
         <Button type="button" onClick={onOpen} className="w-full min-h-11">
-          {project
-            ? t("auth:onboarding.done.open", { name: project.name })
-            : t("auth:onboarding.done.goToWorkspace")}
+          {plant
+            ? t("onboarding:manufacturing.done.open")
+            : project
+              ? t("auth:onboarding.done.open", { name: project.name })
+              : t("auth:onboarding.done.goToWorkspace")}
           <ArrowRight className="size-4" />
         </Button>
-        {project && (
+        {plant?.sample && <SamplePlantDoneLine workspaceId={workspace.id} />}
+        {(project || plant) && (
           <p className="text-center text-muted-foreground text-xs">
-            {t("auth:onboarding.done.hint")}
+            {plant
+              ? t("onboarding:manufacturing.done.hint")
+              : t("auth:onboarding.done.hint")}
           </p>
         )}
       </div>

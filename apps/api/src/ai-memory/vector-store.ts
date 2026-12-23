@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import db from "../database";
 
-// Optional semantic memory (D1): the `ai_embedding` table lives only where
+// Optional semantic memory: the `ai_embedding` table lives only where
 // the pgvector extension exists, so it is created by this guarded runtime
 // bootstrap, never by a Drizzle migration. Installs without pgvector keep
 // full-text search and never run a vector statement.

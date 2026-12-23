@@ -1,0 +1,58 @@
+---
+title: Choosing a workspace type
+description: Pick Projects, Manufacturing or Both when you make a workspace, what each one shows, and how to switch later without losing anything
+---
+
+Every workspace has a type: **Projects**, **Manufacturing** or **Both**. The type decides which apps a workspace starts with and what **Home** opens on. It never limits what the workspace can do later, and it never decides who may do what. Roles and permissions still do that.
+
+## The three types
+
+| Type | Card text | What you get |
+| --- | --- | --- |
+| **Projects** | Plan and track work with your team. | The work tools only: tasks, boards, cycles, pages and whiteboards. No [apps](/core/manufacturing/apps) are on, so the rail and settings show no plant pages |
+| **Manufacturing** | Run a plant: items, stock, production and quality. | Every app is on, and **Home** opens on **Plant today**. Projects and tasks stay, because service jobs, requests and deals are tasks too |
+| **Both** | Projects and the plant in one workspace. | Every app is on, and **Home** is your usual Home with a **Plant** widget |
+
+Not sure? Pick **Projects** if you never make or stock physical goods. Pick **Manufacturing** if you do. Pick **Both** if you want everything in front of you from the start. You can change it later.
+
+## Choose the type for a new workspace
+
+<Screenshot src="setup/onboarding-workspace-kind" alt="What is this workspace for? with three cards: Projects, Plan and track work with your team; Manufacturing, Run a plant: items, stock, production and quality, which is selected; and Both, Projects and the plant in one workspace" caption="The three workspace types, with Manufacturing picked" />
+
+When you make a workspace, the form asks **What is this workspace for?** and shows the three types as cards. **Both** is picked unless you choose another. You see the cards in the first step of the [first-run setup](/core/functional/templates/create-a-workspace), in the **Add workspace** dialog and on the create workspace page. See [Create a workspace and project](/core/functional/create-workspace-and-project).
+
+A **Manufacturing** workspace then gets its own first run: your company and currency, your first site and work center, your first item or a sample plant to look around in, and the people to invite. See [The manufacturing first run](/core/functional/templates/create-a-workspace#the-manufacturing-first-run).
+
+Workspaces made before workspace types existed are **Both**, so nothing changes for them.
+
+## What changes with each type
+
+**Apps.** The type picks which [apps](/core/manufacturing/apps) start on. It is a starting point, not a limit: an owner or admin can still turn any app on or off in **Customize sidebar** under **Modules**. A Projects workspace that later needs Inventory just turns it on.
+
+**Rail.** The apps sit in the rail in groups, after the work tools: **Make**, **Stock**, **Buy** and **Sell** have a short heading, and **Quality**, **Maintenance** and **People** are set apart by a line. The headings show only when apps from more than one group are on.
+
+**Home.** A Manufacturing workspace opens on **Plant today**: tiles for **Work orders** due today, **Machines** down now, **Stock** below its reorder point, open **NCRs**, orders **To ship** today, **Deliveries** due today and **My work**. Each tile shows only when its app is on and you may read it. A Both workspace shows the same tiles in the **Plant** widget on the normal Home. See [Home](/core/functional/home#plant-today).
+
+**Settings.** The **Manufacturing** group of [settings](/core/functional/settings-overview) shows only while at least one plant app is on.
+
+## Switch the type later
+
+Owners and admins can change the type in **Settings** > **Workspace** > **General**, under **Workspace type**. A custom role needs both **workspace:update** and **workspace:manage_settings**. Everyone else sees the cards with **Only admins can change this.**
+
+1. Select the card of the new type.
+2. **Switch to Manufacturing?** (or the type you chose) shows what changes: the apps **Turned on**, the apps **Hidden**, and under **Stays on** the apps that can't be hidden yet, with the reason (for example, another app needs it). It also says what **Home** will open on. Between **Manufacturing** and **Both**, no apps change: **No apps change. Only Home changes.**
+3. Select **Switch to** with the type's name. Everyone in the workspace sees the change straight away, without reloading.
+
+<Screenshot src="setup/workspace-kind-switch" alt="The Switch to Manufacturing? dialog for a Projects workspace: under Turned on the apps Quality, Maintenance, Costing, Items, Inventory, Purchasing, Lots, Production, Sales, Service, Scheduling, People, Planning and Training, then Home will open on the plant dashboard, and the Cancel and Switch to Manufacturing buttons" caption="What a switch from Projects to Manufacturing turns on" />
+
+<Note>
+Switching the type never deletes anything. An app that is hidden keeps all its records, settings and history, and they come back when it is turned on again.
+</Note>
+
+The switch is recorded in the [audit log](/core/functional/audit-log), app by app. Through the API, read the type with [getWorkspaceKind](/api-reference/endpoints/workspaces/getWorkspaceKind), see what a switch would do with [previewWorkspaceKind](/api-reference/endpoints/workspaces/previewWorkspaceKind), and switch with [switchWorkspaceKind](/api-reference/endpoints/workspaces/switchWorkspaceKind).
+
+## Related
+
+- [Manufacturing overview](/core/manufacturing): what each plant app does and how they connect.
+- [Modules](/core/manufacturing/apps): turn single apps on and off.
+- [Who can do what](/core/functional/who-can-do-what): what decides what each person may do.

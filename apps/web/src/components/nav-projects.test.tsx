@@ -70,6 +70,9 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     isCheckingPermissions: false,
   }),
 }));
+vi.mock("@/hooks/queries/workspace-extension/use-extensions", () => ({
+  useHasProjectExtensions: () => false,
+}));
 vi.mock("@/components/favorite/favorite-button", () => ({
   default: () => null,
 }));

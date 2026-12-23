@@ -37,6 +37,10 @@ export function LandingFooter() {
         { label: nav.items.ai.title, href: links.features.ai },
         { label: nav.items.docs.title, href: links.features.docs },
         { label: nav.items.automate.title, href: links.features.automate },
+        {
+          label: nav.items.manufacturing.title,
+          href: links.features.manufacturing,
+        },
         { label: nav.items.selfHost.title, href: links.features.selfHost },
         { label: footer.product.download, href: site.download },
         {

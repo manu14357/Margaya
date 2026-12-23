@@ -238,11 +238,11 @@ export default function ViewFormDialog({
               <p className="text-muted-foreground text-xs">
                 {groupBy
                   ? t("views:dialog.summary", {
-                      filters: countConditions(state.filters),
+                      count: countConditions(state.filters),
                       group: t(groupLabelKey(groupBy)),
                     })
                   : t("views:dialog.summaryUngrouped", {
-                      filters: countConditions(state.filters),
+                      count: countConditions(state.filters),
                     })}
               </p>
             )}

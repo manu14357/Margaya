@@ -23,15 +23,16 @@ Everyone who can see the project can see its templates. Creating, editing and de
 | **Status** | The column new tasks land in. **Project default** uses the first not-started column. |
 | **Priority**, **Labels**, **Assignees** | Set on the new task. Without assignees, the project's default assignee applies. |
 | **Estimate** | A value of the project's active estimate system. Ignored while Estimates is off. |
+| **Repeat** | Makes every task created from the template repeat. See **Repeat** below. |
 | **Sub-tasks** | A checklist of titles. Each becomes a sub-task under the new task, in order. |
 
 If a label is deleted, a member leaves the workspace, a column is removed or the estimate system changes, the template simply leaves that value out. Deleting a template never changes tasks created from it.
 
-<Screenshot src="tasks/edit-template" alt="The Edit task template dialog for Bug report: title pattern Bug: {title}, a description with steps to reproduce, priority High, labels Backend and Bug, and three sub-tasks" caption="A template sets the fields and sub-tasks new tasks start with." />
+<Screenshot src="tasks/edit-template" alt="The Edit task template dialog for Bug report: title pattern Bug: {title}, a description with steps to reproduce, priority High, labels Backend and Bug, Repeat set to Does not repeat, and three sub-tasks" caption="A template sets the fields and sub-tasks new tasks start with." />
 
 ## Use a template
 
-**In the create dialog:** click **Template** and pick one. The form fills in with the template's values, merged with the title you typed. Everything stays editable, and you can remove sub-tasks from the checklist before you click **Create**. The **Template** button only appears when the project has templates.
+**In the create dialog:** click **Template** and pick one. The form fills in with the template's values, merged with the title you typed. Everything stays editable, and you can remove sub-tasks from the checklist before you click **Create task**. The **Template** button only appears when the project has templates.
 
 <Screenshot src="tasks/use-template" alt="The New task dialog with the title Webhook signature mismatch and the Template menu open, offering Bug report and New endpoint with three sub-tasks each" caption="Pick a template in the create dialog." />
 
@@ -39,7 +40,7 @@ If a label is deleted, a member leaves the workspace, a column is removed or the
 
 Creating a task from a template needs permission to create tasks. Its sub-tasks also need permission to update tasks; without it, the checklist is left out.
 
-**Repeat:** pick **Repeats** in the template to make every task created from it [repeat](/core/functional/repeating-tasks) daily, weekly, monthly or yearly, counted from the task's due date. Templates from the built-in project templates can carry a fuller rule, for example monthly on working days with the checklist restarted each time; the dialog shows it and keeps it unless you pick another frequency. The create dialog shows "Repeats …" under the template's sub-tasks. Making the task repeat needs permission to update tasks: in the create dialog the task is then made once, and `POST /task-template/{id}/apply` refuses with 403.
+**Repeat:** pick a frequency under **Repeat** in the template (it starts on **Does not repeat**) to make every task created from it [repeat](/core/functional/repeating-tasks) daily, weekly, monthly or yearly, counted from the task's due date. Templates from the built-in project templates can carry a fuller rule, for example monthly on working days with the checklist restarted each time; the dialog shows it and keeps it unless you pick another frequency. The create dialog shows "Repeats …" under the template's sub-tasks. Making the task repeat needs permission to update tasks. Without it, the create dialog makes the task without the repeat, and `POST /task-template/{id}/apply` refuses with 403.
 
 **Field values:** templates from the built-in project templates can also fill [custom fields](/core/functional/custom-fields), such as a defect type. The values are kept when you edit the template, and a value whose field was deleted or no longer fits it is left out.
 
@@ -70,4 +71,4 @@ No tasks are copied unless you tick **Include open tasks**.
 
 - [Configure project workflows](/core/functional/configure-workflows)
 - [Plan and execute tasks](/core/functional/plan-and-execute-tasks)
-- [Automate task cleanup](/core/functional/automations)
+- [Automate your workflow](/core/functional/automations)

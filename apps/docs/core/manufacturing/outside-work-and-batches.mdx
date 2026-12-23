@@ -1,0 +1,107 @@
+---
+title: Outside work, batches and material
+description: Send operations to suppliers, run one operation for several orders, ask the warehouse for material, rework failed pieces, and see how long work really takes
+---
+
+These parts of [Production](/core/manufacturing/production) help when work leaves the plant, when several orders run together, or when the floor needs something. None of them needs setting up before routine work: until you use them, orders and the [shop floor](/core/manufacturing/production-floor) work as before.
+
+## Send work to a supplier
+
+Some operations, such as plating or heat treatment, are done by a supplier. Add a process of the type **Outside (supplier)** in [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes), and choose it for the step in the item's [make method](/core/manufacturing/item-methods).
+
+**Say what a supplier does.** On the supplier's page in [Purchasing](/core/manufacturing/purchasing), open **Items and prices** and find **Outside processes**. Select **Add process**, pick the process, and give its price per piece, a minimum charge and the lead time in days. Only people who may see prices see and set the price fields.
+
+**Send the operation out.** On the operation's page on the shop floor, the **Outside work** card shows **Send to supplier**. Pick the supplier and, if you like, a quantity and a due date. Margaya writes a draft purchase order with one service line on the order's task:
+
+- the price is the supplier's price per piece; when the total is below the minimum charge, the difference is added as a setup price;
+- the due date is today plus the supplier's lead time, unless you give one.
+
+While the supplier has the work, the operation leaves the floor queue. The order's page lists its outside work and the purchase order's number.
+
+**Get it back.** Release the purchase order as usual, then receive it. Each receipt reports the pieces that came back as good pieces of the operation. When all of them are back, the operation finishes and the next one can start. If the floor can't take the pieces yet, for example because an earlier operation isn't done, the receipt is still booked and the operation's page says how many came back. The next receipt reports them too, or someone reports them by hand. A receipt never finishes an operation short: when pieces are missing, a person decides. Each receipt also adds the pieces to the order's [costs](/core/manufacturing/production#costs) as **Outside work**, at the purchase line's price: the price per piece plus the setup price spread over the pieces ordered. Taking a receipt back, or correcting it down, takes that cost back.
+
+**Take work back in house.** Before anything comes back, **Take back** on the card cancels the outside work and the operation returns to the queue. The purchase order is left alone: cancel it in Purchasing if it is no longer needed. Once pieces came back, outside work can't be taken back.
+
+Sending work out needs **Edit work orders** and **Create purchase orders**, with Purchasing turned on. Prices never show on the floor, in events, webhooks or AI assistants.
+
+## Run a batch
+
+A batch runs the same operation for several orders at once, such as one oven cycle for three orders.
+
+1. Open the **Batches** tab in Production and select **New batch**.
+2. Pick an operation. The list shows operations that are open on two or more orders, grouped by name and process. Operations that are already in a batch are left out.
+3. Tick the orders that go in the batch (2 to 50), and select **Plan batch**.
+
+On the batch, **Start** starts the work on every order at once. **Finish** asks how many good pieces each order made, then reports them and finishes every operation in the batch. The time between start and finish is split over the orders by their pieces and booked as ordinary work time of the person who started the batch, so each order's cost carries its own share.
+
+Starting a batch checks every order the same way the floor does: an earlier operation that isn't done, a work center that is down, held units, missing skills. If one of them only warns, select **Start anyway** to go ahead. If an order makes fewer pieces than planned, fill in **Why fewer pieces were made** when you finish. The field shows only when the Production settings allow finishing short; otherwise the batch finishes once every order has all its pieces. An order that someone finished on its own in the meantime is left out.
+
+An operation can be in one batch at a time. **Cancel batch** frees its operations; on a running batch, the time since it started is not booked. Planning and cancelling need **Edit work orders**; starting and finishing need **Report work**.
+
+On the shop floor, the operation of a batch shows **Start the batch** and **Report and finish the batch** too, also on a [shared device](/core/manufacturing/shared-devices).
+
+## Material to the line
+
+**Pick lists.** On an order's **Materials** tab, a pick list can cover the whole order or one operation's material only.
+
+**Ask for material.** On an operation's page, **Request material** asks the warehouse for an item and a quantity. It is brought to the staging location of the operation's work center unless you pick another one. This needs **Report work** and Inventory turned on.
+
+**The warehouse's queue.** The **Material requests** tab lists open requests. **Deliver** moves the material from a location you pick to the line with one stock transfer, which shows on the order's task. Delivering needs **Move stock**. The person who asked, or anyone who may move stock, can cancel a request.
+
+## Scrap parts
+
+When parts are spoiled at an operation, **Scrap parts** on the operation's page records which material, how many and why (a reason or a note). The order then needs that much more of the material, so pick lists and shortages show it. The order's page lists the scrapped parts; someone who may edit orders can take a wrong entry back with **Take back**.
+
+To scrap a whole serial unit, report it as scrap with a reason on the floor as before, and reverse that report to unscrap it.
+
+## Rework routings
+
+A rework routing is a short set of correction operations kept on an item's method, such as "Grind, then check again". Add them under **Rework routings** in the method editor: give a name, the operation it corrects (or any operation), and the steps with their minutes per piece. A step can also have a process, a work center, a setup time and instructions, as in the routing. Like the rest of a method, routings change only on a draft.
+
+When pieces fail an operation or an inspection, **Send back for rework** in the operation's menu on the [order's page](/core/manufacturing/production#change-the-operations) offers the routings for that operation under **Rework routing**. Pick one and the order gets its operations right after the failed one, for that many pieces. With **One rework operation**, send back works as before. The time and cost of rework operations go to the order.
+
+## The order's flow
+
+The **Flow** tab on an order's page draws its operations as a chart from left to right. Operations in the same column can run side by side; each column waits for the one before it. Rework operations have a dashed border. An operation that went to a supplier shows the supplier and whether the work is out or back. Select an operation to open it.
+
+## Time analysis
+
+The **Time analysis** tab shows, for each operation, how long it really took across finished orders, against plan:
+
+- the box spans the middle half of orders, the whiskers the shortest and longest, and the bar inside it the middle value;
+- the thin line is the planned average (setup plus run time for the pieces).
+
+Choose the period at the top. Open a row to see the planned and actual minutes of each order. Only hours show here, never people, rates or costs.
+
+## Serial numbers and shelf life
+
+**When serial numbers are made.** In Production's settings, **Make serial numbers** decides when a serial item's order gets its numbers: **At release** (the default), **When work starts**, or **When pieces are received**.
+
+**Expiry from components.** On an item's **Lots** settings with an expiry, turn on **Expiry from components**. A lot made by a work order then expires no later than the earliest-expiring lot used to make it. A date typed by hand is kept unless a component expires sooner. The lot's history says how the date was set.
+
+## Units and genealogy
+
+**Convert a unit.** On a serial unit's page, **Convert to another item** turns it into a unit of another serial item with the same number, for example when a part is reworked into a different version. It is one stock adjustment, so it asks for a reason, or for a note if your workspace has no stock reasons. The genealogy links the old unit to the new one. This needs **Edit work orders** and **Adjust stock**.
+
+**Genealogy graph.** On a lot's **Trace** tab, switch from **Lists** to **Graph** to see the whole tree, what the lot was made from and what was made from it, from left to right. Select a box to open the lot or the work order.
+
+## New instruction versions
+
+When a new version of a [work instruction](/core/manufacturing/work-instructions) is published, operations that haven't started take it at once. An operation already running keeps its version, and its page offers **Use version N** with the new number. Someone with **Edit work orders** can switch it when it suits the work.
+
+## Permissions
+
+| What | Needs |
+| --- | --- |
+| See outside work, batches, flow and time analysis | **View work orders** |
+| Send work out | **Edit work orders** and **Create purchase orders** |
+| Take work back in house, plan or cancel a batch, apply a rework routing | **Edit work orders** |
+| Start and finish a batch, ask for material, scrap parts | **Report work** |
+| See the material request queue | **View work orders** or **View stock** |
+| Deliver a material request | **Move stock** |
+| Set a supplier's outside processes | **Edit suppliers**; prices also need the right to see prices |
+| Convert a unit | **Edit work orders** and **Adjust stock** |
+
+On a [shared device](/core/manufacturing/shared-devices), the operation's page lets you ask for material and scrap parts, with your own rights. It shows a new instruction version, outside work and the batch, but changing those is done from your own computer.
+
+Orders in a project you can't see stay hidden: their batches, requests and outside work don't show, and asking for them directly answers as if they don't exist.

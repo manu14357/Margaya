@@ -68,7 +68,8 @@ const messages = {
 			"verifyEmailSubject": "Verify your email for Margaya",
 			"passwordResetSubject": "Reset your Margaya password",
 			"changeEmailSubject": "Confirm your new email for Margaya",
-			"emailChangedSubject": "Your Margaya email address was changed"
+			"emailChangedSubject": "Your Margaya email address was changed",
+			"passkeyAddedSubject": "A passkey was added to your Margaya account"
 		},
 		"notification": {
 			"preview": "You have a new Margaya notification",
@@ -117,7 +118,8 @@ const messages = {
 				"on_track": "On track",
 				"at_risk": "At risk",
 				"off_track": "Off track"
-			}
+			},
+			"lateOrdersHeading": "Work orders that will be late"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} updates on {{title}}",
@@ -174,6 +176,36 @@ const messages = {
 			"title": "Notifications are back on",
 			"body_one": "{{count}} notification arrived while they were paused.",
 			"body_other": "{{count}} notifications arrived while they were paused."
+		},
+		"supplierQuoteRequest": {
+			"subject": "Request for quote {{number}} from {{company}}",
+			"preview": "{{company}} asks you for a quote",
+			"greeting": "Hello {{name}},",
+			"body": "{{company}} asks you for a quote: {{title}} ({{number}}).",
+			"due": "Please answer by {{date}}.",
+			"notesLabel": "Note from the buyer",
+			"cta": "See the request and send your prices",
+			"howTo": "The link opens a page where you can fill in your prices, or say that you can't quote. You don't need an account.",
+			"expires": "The link works until {{date}}. It's meant for you only: anyone who has it can answer for your company.",
+			"footer": "You get this email because {{company}} has you as a supplier contact. If that isn't right, you can ignore it."
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} invites you to its supplier portal",
+			"preview": "Choose a password for the {{company}} supplier portal",
+			"title": "Your supplier portal at {{company}}",
+			"greeting": "Hello {{name}},",
+			"body": "{{company}} invites you to its supplier portal. There you see your purchase orders and requests for quote, confirm orders, send prices and download documents.",
+			"signInAs": "You sign in with {{email}}.",
+			"cta": "Choose your password",
+			"expires": "The link works until {{date}} and only once. If it ran out, ask your contact at {{company}} for a new one.",
+			"footer": "You get this email because {{company}} has you as a supplier contact. If that isn't right, you can ignore it."
+		},
+		"passkeyAdded": {
+			"preview": "A passkey was added to your Margaya account",
+			"title": "A passkey was added",
+			"body": "A new passkey can now sign in to your Margaya account without your password.",
+			"warning": "If you didn't add it, remove it in your account's security settings, change your password and tell your Margaya administrator.",
+			"footer": "Margaya security email"
 		}
 	},
 	az: {
@@ -240,7 +272,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya üçün e-poçt ünvanınızı təsdiqləyin",
 			"passwordResetSubject": "Margaya parolunuzu sıfırlayın",
 			"changeEmailSubject": "Margaya üçün yeni e-poçt ünvanınızı təsdiqləyin",
-			"emailChangedSubject": "Margaya e-poçt ünvanınız dəyişdirildi"
+			"emailChangedSubject": "Margaya e-poçt ünvanınız dəyişdirildi",
+			"passkeyAddedSubject": "Margaya hesabınıza giriş açarı əlavə edildi"
 		},
 		"notification": {
 			"preview": "Yeni Margaya bildirişiniz var",
@@ -289,7 +322,8 @@ const messages = {
 				"on_track": "Plan üzrə",
 				"at_risk": "Risk altında",
 				"off_track": "Plandan kənarda"
-			}
+			},
+			"lateOrdersHeading": "Gecikəcək iş sifarişləri"
 		},
 		"batchSubject": {
 			"task_one": "{{title}} üzrə {{count}} yeniləmə",
@@ -346,6 +380,36 @@ const messages = {
 			"title": "Bildirişlər yenidən aktivdir",
 			"body_one": "Bildirişlər dayandırılmışkən {{count}} bildiriş gəldi.",
 			"body_other": "Bildirişlər dayandırılmışkən {{count}} bildiriş gəldi."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir: {{title}} ({{number}}).",
+			"cta": "Sorğuya baxın və qiymətlərinizi göndərin",
+			"due": "Xahiş edirik, {{date}} tarixinədək cavab verəsiniz.",
+			"expires": "Keçid {{date}} tarixinədək işləyir. O, yalnız Sizin üçün nəzərdə tutulub: keçidi əldə edən hər kəs şirkətinizin adından cavab verə bilər.",
+			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz.",
+			"greeting": "Hörmətli {{name}},",
+			"howTo": "Keçid qiymətlərinizi daxil edə və ya təklif verə bilmədiyinizi bildirə biləcəyiniz səhifəni açır. Hesab yaratmağınıza ehtiyac yoxdur.",
+			"notesLabel": "Alıcının qeydi",
+			"preview": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir",
+			"subject": "{{company}}: {{number}} nömrəli qiymət sorğusu"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} sizi təchizatçı portalına dəvət edir",
+			"preview": "{{company}} təchizatçı portalı üçün parol seçin",
+			"title": "{{company}} şirkətində təchizatçı portalınız",
+			"greeting": "Salam, {{name}},",
+			"body": "{{company}} sizi təchizatçı portalına dəvət edir. Orada satınalma sifarişlərinizi və qiymət sorğularınızı görür, sifarişləri təsdiqləyir, qiymətləri göndərir və sənədləri endirirsiniz.",
+			"signInAs": "{{email}} ünvanı ilə daxil olursunuz.",
+			"cta": "Parolunuzu seçin",
+			"expires": "Keçid {{date}} tarixinə qədər və yalnız bir dəfə işləyir. Müddəti bitibsə, {{company}} şirkətindəki əlaqə şəxsinizdən yenisini istəyin.",
+			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya hesabınıza giriş açarı əlavə edildi",
+			"title": "Giriş açarı əlavə edildi",
+			"body": "İndi yeni giriş açarı ilə Margaya hesabınıza parolsuz daxil olmaq mümkündür.",
+			"warning": "Onu siz əlavə etməmisinizsə, hesabınızın təhlükəsizlik parametrlərindən silin, parolunuzu dəyişin və Margaya inzibatçınıza xəbər verin.",
+			"footer": "Margaya təhlükəsizlik məktubu"
 		}
 	},
 	de: {
@@ -412,7 +476,8 @@ const messages = {
 			"verifyEmailSubject": "Bestätige deine E-Mail-Adresse für Margaya",
 			"passwordResetSubject": "Setze dein Margaya-Passwort zurück",
 			"changeEmailSubject": "Bestätige deine neue E-Mail-Adresse für Margaya",
-			"emailChangedSubject": "Deine Margaya-E-Mail-Adresse wurde geändert"
+			"emailChangedSubject": "Deine Margaya-E-Mail-Adresse wurde geändert",
+			"passkeyAddedSubject": "Deinem Margaya-Konto wurde ein Passkey hinzugefügt"
 		},
 		"notification": {
 			"preview": "Du hast eine neue Margaya-Benachrichtigung",
@@ -461,7 +526,8 @@ const messages = {
 				"on_track": "Im Plan",
 				"at_risk": "Gefährdet",
 				"off_track": "Nicht im Plan"
-			}
+			},
+			"lateOrdersHeading": "Fertigungsaufträge, die zu spät fertig werden"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} Aktualisierung zu {{title}}",
@@ -518,6 +584,36 @@ const messages = {
 			"title": "Benachrichtigungen sind wieder aktiv",
 			"body_one": "{{count}} Benachrichtigung ist während der Pause eingegangen.",
 			"body_other": "{{count}} Benachrichtigungen sind während der Pause eingegangen."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} bittet Sie um ein Angebot: {{title}} ({{number}}).",
+			"cta": "Anfrage ansehen und Preise senden",
+			"due": "Bitte antworten Sie bis zum {{date}}.",
+			"expires": "Der Link ist bis zum {{date}} gültig. Er ist nur für Sie bestimmt: Wer ihn hat, kann im Namen Ihres Unternehmens antworten.",
+			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie diese E-Mail ignorieren.",
+			"greeting": "Guten Tag {{name}},",
+			"howTo": "Der Link öffnet eine Seite, auf der Sie Ihre Preise eintragen oder mitteilen können, dass Sie kein Angebot abgeben. Sie benötigen kein Konto.",
+			"notesLabel": "Hinweis vom Einkauf",
+			"preview": "{{company}} bittet Sie um ein Angebot",
+			"subject": "Angebotsanfrage {{number}} von {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} lädt Sie zum Lieferantenportal ein",
+			"preview": "Legen Sie ein Passwort für das Lieferantenportal von {{company}} fest",
+			"title": "Ihr Lieferantenportal bei {{company}}",
+			"greeting": "Guten Tag {{name}},",
+			"body": "{{company}} lädt Sie zum Lieferantenportal ein. Dort sehen Sie Ihre Bestellungen und Angebotsanfragen, bestätigen Bestellungen, senden Preise und laden Dokumente herunter.",
+			"signInAs": "Sie melden sich mit {{email}} an.",
+			"cta": "Passwort festlegen",
+			"expires": "Der Link ist bis zum {{date}} und nur einmal gültig. Falls er abgelaufen ist, bitten Sie Ihre Kontaktperson bei {{company}} um einen neuen.",
+			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie sie ignorieren."
+		},
+		"passkeyAdded": {
+			"preview": "Deinem Margaya-Konto wurde ein Passkey hinzugefügt",
+			"title": "Ein Passkey wurde hinzugefügt",
+			"body": "Mit einem neuen Passkey kann man sich jetzt ohne dein Passwort bei deinem Margaya-Konto anmelden.",
+			"warning": "Wenn du ihn nicht hinzugefügt hast, entferne ihn in den Sicherheitseinstellungen deines Kontos, ändere dein Passwort und informiere deinen Margaya-Administrator.",
+			"footer": "Sicherheits-E-Mail von Margaya"
 		}
 	},
 	el: {
@@ -584,7 +680,8 @@ const messages = {
 			"verifyEmailSubject": "Επαληθεύστε το email σας για το Margaya",
 			"passwordResetSubject": "Επαναφορά του κωδικού πρόσβασης Margaya",
 			"changeEmailSubject": "Επιβεβαιώστε το νέο σας email για το Margaya",
-			"emailChangedSubject": "Η διεύθυνση email σας στο Margaya άλλαξε"
+			"emailChangedSubject": "Η διεύθυνση email σας στο Margaya άλλαξε",
+			"passkeyAddedSubject": "Προστέθηκε κλειδί πρόσβασης στον λογαριασμό σας Margaya"
 		},
 		"notification": {
 			"preview": "Έχετε μια νέα ειδοποίηση από το Margaya",
@@ -633,7 +730,8 @@ const messages = {
 				"on_track": "Εντός πορείας",
 				"at_risk": "Σε κίνδυνο",
 				"off_track": "Εκτός πορείας"
-			}
+			},
+			"lateOrdersHeading": "Εντολές παραγωγής που θα καθυστερήσουν"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} ενημέρωση για {{title}}",
@@ -690,6 +788,36 @@ const messages = {
 			"title": "Οι ειδοποιήσεις ενεργοποιήθηκαν ξανά",
 			"body_one": "{{count}} ειδοποίηση έφτασε όσο οι ειδοποιήσεις ήταν σε παύση.",
 			"body_other": "{{count}} ειδοποιήσεις έφτασαν όσο οι ειδοποιήσεις ήταν σε παύση."
+		},
+		"supplierQuoteRequest": {
+			"body": "Η εταιρεία {{company}} σας ζητά προσφορά: {{title}} ({{number}}).",
+			"cta": "Δείτε το αίτημα και στείλτε τις τιμές σας",
+			"due": "Παρακαλούμε απαντήστε έως {{date}}.",
+			"expires": "Ο σύνδεσμος ισχύει έως {{date}}. Προορίζεται μόνο για εσάς: όποιος τον έχει μπορεί να απαντήσει εκ μέρους της εταιρείας σας.",
+			"footer": "Λαμβάνετε αυτό το email επειδή είστε καταχωρισμένοι ως επαφή προμηθευτή στην εταιρεία {{company}}. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε.",
+			"greeting": "Αγαπητέ/ή {{name}},",
+			"howTo": "Ο σύνδεσμος ανοίγει μια σελίδα όπου μπορείτε να συμπληρώσετε τις τιμές σας ή να δηλώσετε ότι δεν μπορείτε να δώσετε προσφορά. Δεν χρειάζεστε λογαριασμό.",
+			"notesLabel": "Σημείωση του αγοραστή",
+			"preview": "Η εταιρεία {{company}} σας ζητά προσφορά",
+			"subject": "Αίτημα προσφοράς {{number}} από {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "Η εταιρεία {{company}} σας προσκαλεί στην πύλη προμηθευτών της",
+			"preview": "Επιλέξτε κωδικό πρόσβασης για την πύλη προμηθευτών της εταιρείας {{company}}",
+			"title": "Η πύλη προμηθευτών σας στην εταιρεία {{company}}",
+			"greeting": "Γεια σας {{name}},",
+			"body": "Η εταιρεία {{company}} σας προσκαλεί στην πύλη προμηθευτών της. Εκεί βλέπετε τις παραγγελίες αγοράς και τα αιτήματα προσφοράς σας, επιβεβαιώνετε παραγγελίες, στέλνετε τιμές και κατεβάζετε έγγραφα.",
+			"signInAs": "Συνδέεστε με το {{email}}.",
+			"cta": "Επιλέξτε τον κωδικό πρόσβασής σας",
+			"expires": "Ο σύνδεσμος λειτουργεί έως {{date}} και μόνο μία φορά. Αν έληξε, ζητήστε νέο από την επαφή σας στην εταιρεία {{company}}.",
+			"footer": "Λαμβάνετε αυτό το email επειδή η εταιρεία {{company}} σας έχει ως επαφή προμηθευτή. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε."
+		},
+		"passkeyAdded": {
+			"preview": "Προστέθηκε κλειδί πρόσβασης στον λογαριασμό σας Margaya",
+			"title": "Προστέθηκε κλειδί πρόσβασης",
+			"body": "Ένα νέο κλειδί πρόσβασης μπορεί πλέον να συνδέεται στον λογαριασμό σας Margaya χωρίς τον κωδικό πρόσβασής σας.",
+			"warning": "Αν δεν το προσθέσατε εσείς, αφαιρέστε το από τις ρυθμίσεις ασφαλείας του λογαριασμού σας, αλλάξτε τον κωδικό πρόσβασής σας και ενημερώστε τον διαχειριστή του Margaya.",
+			"footer": "Email ασφαλείας του Margaya"
 		}
 	},
 	es: {
@@ -756,7 +884,8 @@ const messages = {
 			"verifyEmailSubject": "Verifica tu correo electrónico para Margaya",
 			"passwordResetSubject": "Restablece tu contraseña de Margaya",
 			"changeEmailSubject": "Confirma tu nuevo correo electrónico para Margaya",
-			"emailChangedSubject": "Se ha cambiado tu dirección de correo electrónico de Margaya"
+			"emailChangedSubject": "Se ha cambiado tu dirección de correo electrónico de Margaya",
+			"passkeyAddedSubject": "Se ha añadido una clave de acceso a tu cuenta de Margaya"
 		},
 		"notification": {
 			"preview": "Tienes una nueva notificación de Margaya",
@@ -811,7 +940,8 @@ const messages = {
 				"on_track": "En buen camino",
 				"at_risk": "En riesgo",
 				"off_track": "Desviado"
-			}
+			},
+			"lateOrdersHeading": "Órdenes de trabajo que van a llegar tarde"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} actualización en {{title}}",
@@ -872,6 +1002,36 @@ const messages = {
 			"body_one": "{{count}} notificación llegó durante la pausa.",
 			"body_many": "{{count}} notificaciones llegaron durante la pausa.",
 			"body_other": "{{count}} notificaciones llegaron durante la pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} le solicita una oferta: {{title}} ({{number}}).",
+			"cta": "Ver la solicitud y enviar sus precios",
+			"due": "Le rogamos que responda antes del {{date}}.",
+			"expires": "El enlace funciona hasta el {{date}}. Es solo para usted: cualquiera que lo tenga puede responder en nombre de su empresa.",
+			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo.",
+			"greeting": "Hola, {{name}}:",
+			"howTo": "El enlace abre una página donde puede indicar sus precios o comunicar que no puede presentar oferta. No necesita una cuenta.",
+			"notesLabel": "Nota del comprador",
+			"preview": "{{company}} le solicita una oferta",
+			"subject": "Solicitud de oferta {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} le invita a su portal de proveedores",
+			"preview": "Elija una contraseña para el portal de proveedores de {{company}}",
+			"title": "Su portal de proveedores en {{company}}",
+			"greeting": "Hola, {{name}}:",
+			"body": "{{company}} le invita a su portal de proveedores. En él puede ver sus pedidos de compra y solicitudes de oferta, confirmar pedidos, enviar precios y descargar documentos.",
+			"signInAs": "Inicie sesión con {{email}}.",
+			"cta": "Elegir su contraseña",
+			"expires": "El enlace funciona hasta el {{date}} y solo una vez. Si ha caducado, pida uno nuevo a su contacto en {{company}}.",
+			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo."
+		},
+		"passkeyAdded": {
+			"preview": "Se ha añadido una clave de acceso a tu cuenta de Margaya",
+			"title": "Se ha añadido una clave de acceso",
+			"body": "Una nueva clave de acceso ya puede iniciar sesión en tu cuenta de Margaya sin tu contraseña.",
+			"warning": "Si no la has añadido tú, quítala en los ajustes de seguridad de tu cuenta, cambia la contraseña y avisa al administrador de Margaya.",
+			"footer": "Correo de seguridad de Margaya"
 		}
 	},
 	fr: {
@@ -938,7 +1098,8 @@ const messages = {
 			"verifyEmailSubject": "Vérifiez votre adresse e-mail pour Margaya",
 			"passwordResetSubject": "Réinitialisez votre mot de passe Margaya",
 			"changeEmailSubject": "Confirmez votre nouvelle adresse e-mail pour Margaya",
-			"emailChangedSubject": "Votre adresse e-mail Margaya a été modifiée"
+			"emailChangedSubject": "Votre adresse e-mail Margaya a été modifiée",
+			"passkeyAddedSubject": "Une clé d'accès a été ajoutée à votre compte Margaya"
 		},
 		"notification": {
 			"preview": "Vous avez une nouvelle notification Margaya",
@@ -993,7 +1154,8 @@ const messages = {
 				"on_track": "En bonne voie",
 				"at_risk": "À risque",
 				"off_track": "En difficulté"
-			}
+			},
+			"lateOrdersHeading": "Ordres de fabrication qui seront en retard"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} mise à jour sur {{title}}",
@@ -1054,6 +1216,36 @@ const messages = {
 			"body_one": "{{count}} notification est arrivée pendant la pause.",
 			"body_many": "{{count}} notifications sont arrivées pendant la pause.",
 			"body_other": "{{count}} notifications sont arrivées pendant la pause."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vous demande un devis : {{title}} ({{number}}).",
+			"cta": "Voir la demande et envoyer vos prix",
+			"due": "Merci de répondre avant le {{date}}.",
+			"expires": "Le lien est valable jusqu'au {{date}}. Il vous est strictement réservé : toute personne qui le possède peut répondre au nom de votre entreprise.",
+			"footer": "Vous recevez cet e-mail parce que vous êtes enregistré comme contact fournisseur chez {{company}}. S'il s'agit d'une erreur, vous pouvez l'ignorer.",
+			"greeting": "Bonjour {{name}},",
+			"howTo": "Le lien ouvre une page où vous pouvez saisir vos prix ou indiquer que vous ne pouvez pas faire d'offre. Aucun compte n'est nécessaire.",
+			"notesLabel": "Note de l'acheteur",
+			"preview": "{{company}} vous demande un devis",
+			"subject": "Demande de devis {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} vous invite sur son portail fournisseurs",
+			"preview": "Choisissez un mot de passe pour le portail fournisseurs de {{company}}",
+			"title": "Votre portail fournisseurs chez {{company}}",
+			"greeting": "Bonjour {{name}},",
+			"body": "{{company}} vous invite sur son portail fournisseurs. Vous y voyez vos commandes d'achat et vos demandes de devis, confirmez des commandes, envoyez des prix et téléchargez des documents.",
+			"signInAs": "Vous vous connectez avec {{email}}.",
+			"cta": "Choisir votre mot de passe",
+			"expires": "Le lien fonctionne jusqu'au {{date}} et une seule fois. S'il a expiré, demandez-en un nouveau à votre contact chez {{company}}.",
+			"footer": "Vous recevez cet e-mail parce que {{company}} vous a enregistré comme contact fournisseur. Si c'est une erreur, vous pouvez l'ignorer."
+		},
+		"passkeyAdded": {
+			"preview": "Une clé d'accès a été ajoutée à votre compte Margaya",
+			"title": "Une clé d'accès a été ajoutée",
+			"body": "Une nouvelle clé d'accès permet désormais de se connecter à votre compte Margaya sans votre mot de passe.",
+			"warning": "Si vous ne l'avez pas ajoutée, retirez-la dans les paramètres de sécurité de votre compte, changez votre mot de passe et prévenez votre administrateur Margaya.",
+			"footer": "E-mail de sécurité Margaya"
 		}
 	},
 	hi: {
@@ -1120,7 +1312,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya के लिए अपना ईमेल सत्यापित करें",
 			"passwordResetSubject": "अपना Margaya पासवर्ड रीसेट करें",
 			"changeEmailSubject": "Margaya के लिए अपने नए ईमेल की पुष्टि करें",
-			"emailChangedSubject": "आपका Margaya ईमेल पता बदल दिया गया है"
+			"emailChangedSubject": "आपका Margaya ईमेल पता बदल दिया गया है",
+			"passkeyAddedSubject": "आपके Margaya अकाउंट में एक पासकी जोड़ी गई"
 		},
 		"notification": {
 			"preview": "आपके लिए Margaya की एक नई सूचना है",
@@ -1169,7 +1362,8 @@ const messages = {
 				"on_track": "सही दिशा में",
 				"at_risk": "जोखिम में",
 				"off_track": "पटरी से बाहर"
-			}
+			},
+			"lateOrdersHeading": "वर्क ऑर्डर जिनमें देरी होगी"
 		},
 		"batchSubject": {
 			"task_one": "{{title}} पर {{count}} अपडेट",
@@ -1226,6 +1420,36 @@ const messages = {
 			"title": "सूचनाएँ फिर से चालू हैं",
 			"body_one": "सूचनाएँ रुकी रहने के दौरान {{count}} सूचना आई।",
 			"body_other": "सूचनाएँ रुकी रहने के दौरान {{count}} सूचनाएँ आईं।"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} आपसे कोटेशन का अनुरोध करती है: {{title}} ({{number}})।",
+			"cta": "अनुरोध देखें और अपनी कीमतें भेजें",
+			"due": "कृपया {{date}} तक उत्तर दें।",
+			"expires": "यह लिंक {{date}} तक काम करेगा। यह केवल आपके लिए है: जिसके पास यह लिंक होगा, वह आपकी कंपनी की ओर से उत्तर दे सकता है।",
+			"footer": "यह ईमेल आपको इसलिए मिला है क्योंकि {{company}} के पास आप सप्लायर संपर्क के रूप में दर्ज हैं। यदि यह सही नहीं है, तो कृपया इस ईमेल को अनदेखा करें।",
+			"greeting": "नमस्ते {{name}},",
+			"howTo": "लिंक से एक पेज खुलेगा जहाँ आप अपनी कीमतें भर सकते हैं, या बता सकते हैं कि आप कोटेशन नहीं दे सकते। आपको किसी खाते की आवश्यकता नहीं है।",
+			"notesLabel": "खरीदार की ओर से नोट",
+			"preview": "{{company}} की ओर से कोटेशन का अनुरोध",
+			"subject": "{{company}} की ओर से कोटेशन अनुरोध {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} आपको अपने सप्लायर पोर्टल पर आमंत्रित करता है",
+			"preview": "{{company}} के सप्लायर पोर्टल के लिए पासवर्ड चुनें",
+			"title": "{{company}} में आपका सप्लायर पोर्टल",
+			"greeting": "नमस्ते {{name}},",
+			"body": "{{company}} आपको अपने सप्लायर पोर्टल पर आमंत्रित करता है। वहाँ आप अपने खरीद ऑर्डर और कोटेशन अनुरोध देख सकते हैं, ऑर्डर की पुष्टि कर सकते हैं, कीमतें भेज सकते हैं और दस्तावेज़ डाउनलोड कर सकते हैं।",
+			"signInAs": "आप {{email}} से साइन इन करते हैं।",
+			"cta": "अपना पासवर्ड चुनें",
+			"expires": "यह लिंक {{date}} तक और केवल एक बार काम करता है। अगर इसकी अवधि समाप्त हो गई हो, तो {{company}} में अपने संपर्क से नया लिंक माँगें।",
+			"footer": "आपको यह ईमेल इसलिए मिला है क्योंकि {{company}} में आप सप्लायर संपर्क के रूप में दर्ज हैं। अगर यह सही नहीं है, तो आप इसे अनदेखा कर सकते हैं।"
+		},
+		"passkeyAdded": {
+			"preview": "आपके Margaya अकाउंट में एक पासकी जोड़ी गई",
+			"title": "एक पासकी जोड़ी गई",
+			"body": "अब एक नई पासकी से, आपके पासवर्ड के बिना, आपके Margaya अकाउंट में साइन इन किया जा सकता है।",
+			"warning": "अगर इसे आपने नहीं जोड़ा, तो इसे अपने अकाउंट की सुरक्षा सेटिंग्स में हटाएँ, अपना पासवर्ड बदलें और अपने Margaya एडमिन को बताएँ।",
+			"footer": "Margaya सुरक्षा ईमेल"
 		}
 	},
 	id: {
@@ -1292,7 +1516,8 @@ const messages = {
 			"verifyEmailSubject": "Verifikasi email Anda untuk Margaya",
 			"passwordResetSubject": "Reset kata sandi Margaya Anda",
 			"changeEmailSubject": "Konfirmasi email baru Anda untuk Margaya",
-			"emailChangedSubject": "Alamat email Margaya Anda telah diubah"
+			"emailChangedSubject": "Alamat email Margaya Anda telah diubah",
+			"passkeyAddedSubject": "Kunci sandi ditambahkan ke akun Margaya Anda"
 		},
 		"notification": {
 			"preview": "Anda punya notifikasi Margaya baru",
@@ -1335,7 +1560,8 @@ const messages = {
 				"on_track": "Sesuai rencana",
 				"at_risk": "Berisiko",
 				"off_track": "Melenceng"
-			}
+			},
+			"lateOrdersHeading": "Perintah kerja yang akan terlambat"
 		},
 		"batchSubject": {
 			"task_other": "{{count}} pembaruan pada {{title}}",
@@ -1388,6 +1614,36 @@ const messages = {
 		"quietSummary": {
 			"title": "Notifikasi aktif kembali",
 			"body_other": "{{count}} notifikasi masuk selama notifikasi dijeda."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} meminta penawaran harga dari Anda: {{title}} ({{number}}).",
+			"cta": "Lihat permintaan dan kirim harga Anda",
+			"due": "Mohon berikan jawaban paling lambat {{date}}.",
+			"expires": "Tautan ini berlaku hingga {{date}}. Tautan ini khusus untuk Anda: siapa pun yang memilikinya dapat menjawab atas nama perusahaan Anda.",
+			"footer": "Anda menerima email ini karena {{company}} mencantumkan Anda sebagai kontak pemasok. Jika tidak sesuai, Anda dapat mengabaikannya.",
+			"greeting": "Yth. {{name}},",
+			"howTo": "Tautan ini membuka halaman tempat Anda dapat mengisi harga, atau menyatakan bahwa Anda tidak dapat memberikan penawaran. Anda tidak memerlukan akun.",
+			"notesLabel": "Catatan dari pembeli",
+			"preview": "{{company}} meminta penawaran harga dari Anda",
+			"subject": "Permintaan penawaran {{number}} dari {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} mengundang Anda ke portal pemasoknya",
+			"preview": "Pilih kata sandi untuk portal pemasok {{company}}",
+			"title": "Portal pemasok Anda di {{company}}",
+			"greeting": "Halo {{name}},",
+			"body": "{{company}} mengundang Anda ke portal pemasoknya. Di sana Anda dapat melihat pesanan pembelian dan permintaan penawaran, mengonfirmasi pesanan, mengirim harga, dan mengunduh dokumen.",
+			"signInAs": "Anda masuk dengan {{email}}.",
+			"cta": "Pilih kata sandi Anda",
+			"expires": "Tautan ini berlaku sampai {{date}} dan hanya sekali pakai. Jika sudah tidak berlaku, minta yang baru kepada kontak Anda di {{company}}.",
+			"footer": "Anda menerima email ini karena {{company}} mencatat Anda sebagai kontak pemasok. Jika itu tidak benar, abaikan saja email ini."
+		},
+		"passkeyAdded": {
+			"preview": "Kunci sandi ditambahkan ke akun Margaya Anda",
+			"title": "Kunci sandi ditambahkan",
+			"body": "Sebuah kunci sandi baru kini dapat digunakan untuk masuk ke akun Margaya Anda tanpa kata sandi.",
+			"warning": "Jika bukan Anda yang menambahkannya, hapus kunci sandi itu di pengaturan keamanan akun Anda, ubah kata sandi, dan beri tahu administrator Margaya Anda.",
+			"footer": "Email keamanan Margaya"
 		}
 	},
 	it: {
@@ -1454,7 +1710,8 @@ const messages = {
 			"verifyEmailSubject": "Verifica la tua email per Margaya",
 			"passwordResetSubject": "Reimposta la tua password Margaya",
 			"changeEmailSubject": "Conferma il tuo nuovo indirizzo email per Margaya",
-			"emailChangedSubject": "L'indirizzo email del tuo account Margaya è stato modificato"
+			"emailChangedSubject": "L'indirizzo email del tuo account Margaya è stato modificato",
+			"passkeyAddedSubject": "Una passkey è stata aggiunta al tuo account Margaya"
 		},
 		"notification": {
 			"preview": "Hai una nuova notifica da Margaya",
@@ -1509,7 +1766,8 @@ const messages = {
 				"on_track": "In linea",
 				"at_risk": "A rischio",
 				"off_track": "Fuori rotta"
-			}
+			},
+			"lateOrdersHeading": "Ordini di produzione che saranno in ritardo"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} aggiornamento su {{title}}",
@@ -1570,6 +1828,36 @@ const messages = {
 			"body_one": "{{count}} notifica è arrivata durante la pausa.",
 			"body_many": "{{count}} notifiche sono arrivate durante la pausa.",
 			"body_other": "{{count}} notifiche sono arrivate durante la pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vi chiede un'offerta: {{title}} ({{number}}).",
+			"cta": "Visualizzare la richiesta e inviare i prezzi",
+			"due": "Vi preghiamo di rispondere entro il {{date}}.",
+			"expires": "Il link è valido fino al {{date}}. È destinato solo a voi: chiunque ne sia in possesso può rispondere a nome della vostra azienda.",
+			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla.",
+			"greeting": "Buongiorno {{name}},",
+			"howTo": "Il link apre una pagina in cui potete inserire i vostri prezzi o comunicare che non potete fare un'offerta. Non serve un account.",
+			"notesLabel": "Nota dell'acquirente",
+			"preview": "{{company}} vi chiede un'offerta",
+			"subject": "Richiesta di offerta {{number}} da {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} vi invita al suo portale fornitori",
+			"preview": "Scegliete una password per il portale fornitori di {{company}}",
+			"title": "Il vostro portale fornitori di {{company}}",
+			"greeting": "Buongiorno {{name}},",
+			"body": "{{company}} vi invita al suo portale fornitori. Lì potete vedere gli ordini d'acquisto e le richieste di offerta, confermare gli ordini, inviare i prezzi e scaricare i documenti.",
+			"signInAs": "L'accesso avviene con {{email}}.",
+			"cta": "Scegliete la password",
+			"expires": "Il link è valido fino al {{date}} e può essere usato una sola volta. Se è scaduto, chiedetene uno nuovo al vostro contatto presso {{company}}.",
+			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla."
+		},
+		"passkeyAdded": {
+			"preview": "Una passkey è stata aggiunta al tuo account Margaya",
+			"title": "È stata aggiunta una passkey",
+			"body": "Ora una nuova passkey può accedere al tuo account Margaya senza la password.",
+			"warning": "Se non l'hai aggiunta tu, rimuovila nelle impostazioni di sicurezza del tuo account, cambia la password e avvisa l'amministratore di Margaya.",
+			"footer": "Email di sicurezza Margaya"
 		}
 	},
 	ja: {
@@ -1636,7 +1924,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya メールアドレスの確認",
 			"passwordResetSubject": "Margaya パスワードのリセット",
 			"changeEmailSubject": "Margaya 新しいメールアドレスの確認",
-			"emailChangedSubject": "Margaya のメールアドレスが変更されました"
+			"emailChangedSubject": "Margaya のメールアドレスが変更されました",
+			"passkeyAddedSubject": "Margaya アカウントにパスキーが追加されました"
 		},
 		"notification": {
 			"preview": "Margaya の新しい通知",
@@ -1679,7 +1968,8 @@ const messages = {
 				"on_track": "順調",
 				"at_risk": "リスクあり",
 				"off_track": "遅延"
-			}
+			},
+			"lateOrdersHeading": "遅れる見込みの製造オーダー"
 		},
 		"batchSubject": {
 			"task_other": "{{title}} の更新 {{count}} 件",
@@ -1732,6 +2022,36 @@ const messages = {
 		"quietSummary": {
 			"title": "通知を再開しました",
 			"body_other": "一時停止中に {{count}} 件の通知が届きました。"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} より、お見積りのご依頼です: {{title}}（{{number}}）。",
+			"cta": "依頼内容を確認して価格を回答する",
+			"due": "{{date}} までにご回答くださいますようお願いいたします。",
+			"expires": "このリンクは {{date}} まで有効です。リンクをお持ちの方はどなたでも貴社として回答できるため、ほかの方には共有なさらないようお願いいたします。",
+			"footer": "このメールは、{{company}} に仕入先のご担当者として登録されている方にお送りしています。お心当たりがない場合は、破棄していただいて差し支えありません。",
+			"greeting": "{{name}} 様",
+			"howTo": "リンク先のページで、価格のご入力、または見積辞退のご連絡ができます。アカウントは必要ありません。",
+			"notesLabel": "購買担当者からの連絡事項",
+			"preview": "{{company}} よりお見積りのご依頼",
+			"subject": "見積依頼 {{number}}（{{company}}）"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} から仕入先ポータルへの招待が届いています",
+			"preview": "{{company}} の仕入先ポータルのパスワードを設定してください",
+			"title": "{{company}} の仕入先ポータル",
+			"greeting": "{{name}} 様",
+			"body": "{{company}} から仕入先ポータルに招待されました。ポータルでは、発注書と見積依頼の確認、注文の確認、価格の送信、書類のダウンロードができます。",
+			"signInAs": "サインインには {{email}} を使います。",
+			"cta": "パスワードを設定",
+			"expires": "リンクの有効期限は {{date}} で、1 回だけ使えます。期限が切れた場合は、{{company}} の担当者に新しいリンクを依頼してください。",
+			"footer": "このメールは、{{company}} が仕入先の担当者としてあなたを登録しているため送信されました。お心当たりがない場合は、無視していただいてかまいません。"
+		},
+		"passkeyAdded": {
+			"preview": "Margaya アカウントにパスキーが追加されました",
+			"title": "パスキーが追加されました",
+			"body": "新しいパスキーを使って、パスワードなしで Margaya アカウントにサインインできるようになりました。",
+			"warning": "追加した覚えがない場合は、アカウントのセキュリティ設定でそのパスキーを削除し、パスワードを変更して、Margaya の管理者に連絡してください。",
+			"footer": "Margaya セキュリティメール"
 		}
 	},
 	ko: {
@@ -1798,7 +2118,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya 이메일 주소 인증",
 			"passwordResetSubject": "Margaya 비밀번호 재설정",
 			"changeEmailSubject": "Margaya 새 이메일 주소 확인",
-			"emailChangedSubject": "Margaya 이메일 주소가 변경되었습니다"
+			"emailChangedSubject": "Margaya 이메일 주소가 변경되었습니다",
+			"passkeyAddedSubject": "Margaya 계정에 패스키가 추가되었습니다"
 		},
 		"notification": {
 			"preview": "새 Margaya 알림이 있습니다",
@@ -1841,7 +2162,8 @@ const messages = {
 				"on_track": "순조로움",
 				"at_risk": "위험",
 				"off_track": "지연"
-			}
+			},
+			"lateOrdersHeading": "지연될 작업 지시"
 		},
 		"batchSubject": {
 			"task_other": "{{title}} 업데이트 {{count}}개",
@@ -1894,6 +2216,36 @@ const messages = {
 		"quietSummary": {
 			"title": "알림이 다시 켜졌습니다",
 			"body_other": "일시 중지된 동안 알림 {{count}}개가 도착했습니다."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}}에서 다음 건에 대한 견적을 요청드립니다: {{title}} ({{number}}).",
+			"cta": "요청 내용 확인 및 단가 제출",
+			"due": "{{date}}까지 회신해 주시기 바랍니다.",
+			"expires": "이 링크는 {{date}}까지 유효합니다. 귀사 전용 링크이며, 링크를 가진 사람은 누구나 귀사를 대신해 답변할 수 있으니 유의해 주시기 바랍니다.",
+			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 보내 드렸습니다. 잘못 받으신 경우 무시하셔도 됩니다.",
+			"greeting": "{{name}}님, 안녕하십니까.",
+			"howTo": "링크를 여시면 단가를 입력하시거나 견적이 어렵다고 알려 주실 수 있는 페이지가 표시됩니다. 계정은 필요하지 않습니다.",
+			"notesLabel": "구매 담당자의 메모",
+			"preview": "{{company}}에서 견적을 요청드립니다",
+			"subject": "[{{company}}] 견적 요청 {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}}에서 공급업체 포털에 초대합니다",
+			"preview": "{{company}} 공급업체 포털의 비밀번호를 설정하세요",
+			"title": "{{company}} 공급업체 포털",
+			"greeting": "안녕하세요, {{name}} 님.",
+			"body": "{{company}}에서 공급업체 포털에 초대합니다. 포털에서 발주서와 견적 요청을 보고, 발주를 확인하고, 가격을 보내고, 문서를 다운로드할 수 있습니다.",
+			"signInAs": "{{email}}(으)로 로그인합니다.",
+			"cta": "비밀번호 설정",
+			"expires": "링크는 {{date}}까지 한 번만 사용할 수 있습니다. 만료되었다면 {{company}} 담당자에게 새 링크를 요청하세요.",
+			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 받았습니다. 해당 사항이 없다면 무시하셔도 됩니다."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya 계정에 패스키가 추가되었습니다",
+			"title": "패스키가 추가되었습니다",
+			"body": "이제 새 패스키로 비밀번호 없이 Margaya 계정에 로그인할 수 있습니다.",
+			"warning": "직접 추가하지 않으셨다면 계정의 보안 설정에서 해당 패스키를 제거하고, 비밀번호를 변경한 다음 Margaya 관리자에게 알리세요.",
+			"footer": "Margaya 보안 이메일"
 		}
 	},
 	mk: {
@@ -1960,7 +2312,8 @@ const messages = {
 			"verifyEmailSubject": "Потврди ја својата е-пошта за Margaya",
 			"passwordResetSubject": "Ресетирај ја лозинката за Margaya",
 			"changeEmailSubject": "Потврди ја новата е-пошта за Margaya",
-			"emailChangedSubject": "Твојата адреса на е-пошта во Margaya е променета"
+			"emailChangedSubject": "Твојата адреса на е-пошта во Margaya е променета",
+			"passkeyAddedSubject": "На твојата сметка во Margaya е додаден клуч за пристап"
 		},
 		"notification": {
 			"preview": "Имаш ново известување од Margaya",
@@ -2009,7 +2362,8 @@ const messages = {
 				"on_track": "Според план",
 				"at_risk": "Под ризик",
 				"off_track": "Надвор од план"
-			}
+			},
+			"lateOrdersHeading": "Работни налози што ќе доцнат"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} ажурирање за {{title}}",
@@ -2066,6 +2420,36 @@ const messages = {
 			"title": "Известувањата повторно се вклучени",
 			"body_one": "{{count}} известување пристигна додека известувањата беа паузирани.",
 			"body_other": "{{count}} известувања пристигнаа додека беа паузирани."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} бара понуда од Вас: {{title}} ({{number}}).",
+			"cta": "Погледнете го барањето и испратете ги цените",
+			"due": "Ве молиме одговорете до {{date}}.",
+			"expires": "Врската важи до {{date}}. Наменета е само за Вас: секој што ја има може да одговори во име на Вашата компанија.",
+			"footer": "Ја добивате оваа порака бидејќи {{company}} Ве има евидентирано како контакт кај добавувач. Ако тоа не е точно, слободно занемарете ја.",
+			"greeting": "Почитувани {{name}},",
+			"howTo": "Врската отвора страница каде што можете да ги внесете Вашите цени или да наведете дека не можете да дадете понуда. Не Ви треба корисничка сметка.",
+			"notesLabel": "Забелешка од купувачот",
+			"preview": "{{company}} бара понуда од Вас",
+			"subject": "Барање за понуда {{number}} од {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} Ве кани на својот портал за добавувачи",
+			"preview": "Изберете лозинка за порталот за добавувачи на {{company}}",
+			"title": "Вашиот портал за добавувачи кај {{company}}",
+			"greeting": "Здраво {{name}},",
+			"body": "{{company}} Ве кани на својот портал за добавувачи. Таму ги гледате Вашите нарачки за набавка и барања за понуда, потврдувате нарачки, испраќате цени и преземате документи.",
+			"signInAs": "Се најавувате со {{email}}.",
+			"cta": "Изберете ја Вашата лозинка",
+			"expires": "Врската важи до {{date}} и може да се користи само еднаш. Ако е истечена, побарајте нова од Вашиот контакт во {{company}}.",
+			"footer": "Ја добивате оваа порака затоа што {{company}} Ве има како контакт кај добавувач. Ако тоа не е точно, можете да ја игнорирате."
+		},
+		"passkeyAdded": {
+			"preview": "На твојата сметка во Margaya е додаден клуч за пристап",
+			"title": "Додаден е клуч за пристап",
+			"body": "Отсега со нов клуч за пристап може да се најави на твојата сметка во Margaya без лозинка.",
+			"warning": "Ако не го додаде ти, отстрани го во безбедносните поставки на сметката, смени ја лозинката и извести го администраторот на Margaya.",
+			"footer": "Безбедносна е-порака од Margaya"
 		}
 	},
 	nl: {
@@ -2132,7 +2516,8 @@ const messages = {
 			"verifyEmailSubject": "Verifieer je e-mailadres voor Margaya",
 			"passwordResetSubject": "Stel je Margaya-wachtwoord opnieuw in",
 			"changeEmailSubject": "Bevestig je nieuwe e-mailadres voor Margaya",
-			"emailChangedSubject": "Je Margaya-e-mailadres is gewijzigd"
+			"emailChangedSubject": "Je Margaya-e-mailadres is gewijzigd",
+			"passkeyAddedSubject": "Er is een passkey toegevoegd aan je Margaya-account"
 		},
 		"notification": {
 			"preview": "Je hebt een nieuwe melding van Margaya",
@@ -2181,7 +2566,8 @@ const messages = {
 				"on_track": "Op schema",
 				"at_risk": "Risico",
 				"off_track": "Achter op schema"
-			}
+			},
+			"lateOrdersHeading": "Werkorders die te laat zullen zijn"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} nieuwe update voor {{title}}",
@@ -2238,6 +2624,36 @@ const messages = {
 			"title": "Meldingen staan weer aan",
 			"body_one": "Er kwam {{count}} melding binnen tijdens de pauze.",
 			"body_other": "Er kwamen {{count}} meldingen binnen tijdens de pauze."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} vraagt u om een offerte: {{title}} ({{number}}).",
+			"cta": "Aanvraag bekijken en prijzen doorgeven",
+			"due": "Wij ontvangen uw antwoord graag uiterlijk op {{date}}.",
+			"expires": "De link werkt tot en met {{date}}. Hij is alleen voor u bedoeld: iedereen die de link heeft, kan namens uw bedrijf antwoorden.",
+			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren.",
+			"greeting": "Beste {{name}},",
+			"howTo": "De link opent een pagina waarop u uw prijzen kunt invullen of kunt aangeven dat u geen offerte kunt uitbrengen. U hebt geen account nodig.",
+			"notesLabel": "Opmerking van de inkoper",
+			"preview": "{{company}} vraagt u om een offerte",
+			"subject": "Offerteaanvraag {{number}} van {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} nodigt u uit voor het leveranciersportaal",
+			"preview": "Kies een wachtwoord voor het leveranciersportaal van {{company}}",
+			"title": "Uw leveranciersportaal bij {{company}}",
+			"greeting": "Beste {{name}},",
+			"body": "{{company}} nodigt u uit voor het leveranciersportaal. Daar ziet u uw inkooporders en offerteaanvragen, bevestigt u orders, stuurt u prijzen en downloadt u documenten.",
+			"signInAs": "U logt in met {{email}}.",
+			"cta": "Kies uw wachtwoord",
+			"expires": "De link werkt tot {{date}} en maar één keer. Is hij verlopen, vraag dan uw contactpersoon bij {{company}} om een nieuwe.",
+			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren."
+		},
+		"passkeyAdded": {
+			"preview": "Er is een passkey toegevoegd aan je Margaya-account",
+			"title": "Er is een passkey toegevoegd",
+			"body": "Met een nieuwe passkey kan nu zonder je wachtwoord worden ingelogd op je Margaya-account.",
+			"warning": "Heb je deze passkey niet zelf toegevoegd? Verwijder hem dan in de beveiligingsinstellingen van je account, wijzig je wachtwoord en laat het je Margaya-beheerder weten.",
+			"footer": "Beveiligingsmail van Margaya"
 		}
 	},
 	pl: {
@@ -2304,7 +2720,8 @@ const messages = {
 			"verifyEmailSubject": "Zweryfikuj swój adres e-mail w Margaya",
 			"passwordResetSubject": "Zresetuj hasło do Margaya",
 			"changeEmailSubject": "Potwierdź nowy adres e-mail w Margaya",
-			"emailChangedSubject": "Adres e-mail Twojego konta Margaya został zmieniony"
+			"emailChangedSubject": "Adres e-mail Twojego konta Margaya został zmieniony",
+			"passkeyAddedSubject": "Do Twojego konta Margaya dodano klucz dostępu"
 		},
 		"notification": {
 			"preview": "Masz nowe powiadomienie w aplikacji Margaya",
@@ -2365,7 +2782,8 @@ const messages = {
 				"on_track": "Zgodnie z planem",
 				"at_risk": "Zagrożony",
 				"off_track": "Opóźniony"
-			}
+			},
+			"lateOrdersHeading": "Zlecenia produkcyjne, które będą opóźnione"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} aktualizacja w zadaniu {{title}}",
@@ -2430,6 +2848,36 @@ const messages = {
 			"body_few": "{{count}} powiadomienia przyszły podczas pauzy.",
 			"body_many": "{{count}} powiadomień przyszło podczas pauzy.",
 			"body_other": "{{count}} powiadomienia przyszło podczas pauzy."
+		},
+		"supplierQuoteRequest": {
+			"body": "Firma {{company}} prosi Państwa o ofertę: {{title}} ({{number}}).",
+			"cta": "Zobacz zapytanie i wyślij ceny",
+			"due": "Prosimy o odpowiedź do {{date}}.",
+			"expires": "Link działa do {{date}}. Jest przeznaczony wyłącznie dla Państwa: każdy, kto go ma, może odpowiedzieć w imieniu Państwa firmy.",
+			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować.",
+			"greeting": "Dzień dobry, {{name}},",
+			"howTo": "Link otwiera stronę, na której mogą Państwo wpisać swoje ceny albo poinformować, że nie złożą oferty. Konto nie jest potrzebne.",
+			"notesLabel": "Uwaga od zamawiającego",
+			"preview": "Firma {{company}} prosi Państwa o ofertę",
+			"subject": "Zapytanie ofertowe {{number}} od firmy {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "Firma {{company}} zaprasza Państwa do swojego portalu dostawcy",
+			"preview": "Prosimy wybrać hasło do portalu dostawcy firmy {{company}}",
+			"title": "Państwa portal dostawcy w firmie {{company}}",
+			"greeting": "Dzień dobry, {{name}},",
+			"body": "Firma {{company}} zaprasza Państwa do swojego portalu dostawcy. Widać w nim Państwa zamówienia zakupu i zapytania ofertowe; można tam potwierdzać zamówienia, wysyłać ceny i pobierać dokumenty.",
+			"signInAs": "Logowanie odbywa się adresem {{email}}.",
+			"cta": "Wybierz hasło",
+			"expires": "Link działa do {{date}} i tylko raz. Jeśli wygasł, prosimy poprosić osobę kontaktową w firmie {{company}} o nowy.",
+			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować."
+		},
+		"passkeyAdded": {
+			"preview": "Do Twojego konta Margaya dodano klucz dostępu",
+			"title": "Dodano klucz dostępu",
+			"body": "Nowym kluczem dostępu można się teraz zalogować na Twoje konto Margaya bez hasła.",
+			"warning": "Jeśli to nie Ty go dodałeś lub dodałaś, usuń go w ustawieniach zabezpieczeń konta, zmień hasło i powiadom administratora Margaya.",
+			"footer": "E-mail dotyczący bezpieczeństwa Margaya"
 		}
 	},
 	pt: {
@@ -2496,7 +2944,8 @@ const messages = {
 			"verifyEmailSubject": "Verifique seu e-mail para o Margaya",
 			"passwordResetSubject": "Redefina sua senha do Margaya",
 			"changeEmailSubject": "Confirme seu novo e-mail para o Margaya",
-			"emailChangedSubject": "Seu endereço de e-mail do Margaya foi alterado"
+			"emailChangedSubject": "Seu endereço de e-mail do Margaya foi alterado",
+			"passkeyAddedSubject": "Uma chave de acesso foi adicionada à sua conta do Margaya"
 		},
 		"notification": {
 			"preview": "Você tem uma nova notificação do Margaya",
@@ -2551,7 +3000,8 @@ const messages = {
 				"on_track": "No prazo",
 				"at_risk": "Em risco",
 				"off_track": "Fora do prazo"
-			}
+			},
+			"lateOrdersHeading": "Ordens de produção que vão atrasar"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} atualização em {{title}}",
@@ -2612,6 +3062,36 @@ const messages = {
 			"body_one": "{{count}} notificação chegou durante a pausa.",
 			"body_many": "{{count}} notificações chegaram durante a pausa.",
 			"body_other": "{{count}} notificações chegaram durante a pausa."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} solicita uma cotação à sua empresa: {{title}} ({{number}}).",
+			"cta": "Ver a solicitação e enviar os preços",
+			"due": "Pedimos a gentileza de responder até {{date}}.",
+			"expires": "O link funciona até {{date}}. Ele é destinado somente à sua empresa: qualquer pessoa que o tenha pode responder em nome dela.",
+			"footer": "Este e-mail foi enviado porque {{company}} tem o seu endereço cadastrado como contato de fornecedor. Se isso não estiver correto, desconsidere esta mensagem.",
+			"greeting": "Prezado(a) {{name}},",
+			"howTo": "O link abre uma página em que é possível preencher os preços ou informar que não poderá cotar. Não é necessário ter uma conta.",
+			"notesLabel": "Observação do comprador",
+			"preview": "{{company}} solicita uma cotação à sua empresa",
+			"subject": "Solicitação de cotação {{number}} de {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} convida você para o portal do fornecedor",
+			"preview": "Escolha uma senha para o portal do fornecedor de {{company}}",
+			"title": "Seu portal do fornecedor em {{company}}",
+			"greeting": "Olá, {{name}},",
+			"body": "{{company}} convida você para o portal do fornecedor. Nele você vê seus pedidos de compra e solicitações de cotação, confirma pedidos, envia preços e baixa documentos.",
+			"signInAs": "Você entra com {{email}}.",
+			"cta": "Escolher sua senha",
+			"expires": "O link funciona até {{date}} e só uma vez. Se ele expirou, peça um novo ao seu contato em {{company}}.",
+			"footer": "Você recebeu este e-mail porque {{company}} tem você como contato de fornecedor. Se isso não estiver certo, pode ignorá-lo."
+		},
+		"passkeyAdded": {
+			"preview": "Uma chave de acesso foi adicionada à sua conta do Margaya",
+			"title": "Uma chave de acesso foi adicionada",
+			"body": "Uma nova chave de acesso agora pode entrar na sua conta do Margaya sem a sua senha.",
+			"warning": "Se não foi você que a adicionou, remova-a nas configurações de segurança da sua conta, troque sua senha e avise o administrador do Margaya.",
+			"footer": "E-mail de segurança do Margaya"
 		}
 	},
 	ru: {
@@ -2678,7 +3158,8 @@ const messages = {
 			"verifyEmailSubject": "Подтвердите адрес электронной почты для Margaya",
 			"passwordResetSubject": "Сброс пароля Margaya",
 			"changeEmailSubject": "Подтвердите новый адрес электронной почты для Margaya",
-			"emailChangedSubject": "Адрес электронной почты в Margaya изменён"
+			"emailChangedSubject": "Адрес электронной почты в Margaya изменён",
+			"passkeyAddedSubject": "В ваш аккаунт Margaya добавлен ключ доступа"
 		},
 		"notification": {
 			"preview": "У вас новое уведомление Margaya",
@@ -2739,7 +3220,8 @@ const messages = {
 				"on_track": "По плану",
 				"at_risk": "Под угрозой",
 				"off_track": "Отстаёт от плана"
-			}
+			},
+			"lateOrdersHeading": "Производственные заказы, которые опоздают"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} обновление в задаче {{title}}",
@@ -2804,6 +3286,36 @@ const messages = {
 			"body_few": "{{count}} уведомления пришли во время паузы.",
 			"body_many": "{{count}} уведомлений пришло во время паузы.",
 			"body_other": "{{count}} уведомления пришло во время паузы."
+		},
+		"supplierQuoteRequest": {
+			"body": "Компания {{company}} просит вас прислать коммерческое предложение: {{title}} ({{number}}).",
+			"cta": "Посмотреть запрос и отправить цены",
+			"due": "Просим ответить до {{date}}.",
+			"expires": "Ссылка действует до {{date}}. Она предназначена только для вас: любой, у кого она есть, может ответить от имени вашей компании.",
+			"footer": "Вы получили это письмо, потому что указаны у компании {{company}} как контактное лицо поставщика. Если это ошибка, просто проигнорируйте его.",
+			"greeting": "Здравствуйте, {{name}}!",
+			"howTo": "По ссылке откроется страница, где можно указать цены или сообщить, что вы не можете сделать предложение. Учётная запись не нужна.",
+			"notesLabel": "Примечание от покупателя",
+			"preview": "Компания {{company}} просит вас прислать коммерческое предложение",
+			"subject": "Запрос цен {{number}} от компании {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} приглашает вас на свой портал поставщика",
+			"preview": "Придумайте пароль для портала поставщика {{company}}",
+			"title": "Ваш портал поставщика {{company}}",
+			"greeting": "Здравствуйте, {{name}}!",
+			"body": "{{company}} приглашает вас на свой портал поставщика. Там вы видите заказы и запросы цен, подтверждаете заказы, отправляете цены и скачиваете документы.",
+			"signInAs": "Для входа используйте {{email}}.",
+			"cta": "Придумать пароль",
+			"expires": "Ссылка действует до {{date}} и срабатывает только один раз. Если срок истёк, попросите новую у своего контактного лица в {{company}}.",
+			"footer": "Вы получили это письмо, потому что указаны в {{company}} как контакт поставщика. Если это ошибка, просто проигнорируйте письмо."
+		},
+		"passkeyAdded": {
+			"preview": "В ваш аккаунт Margaya добавлен ключ доступа",
+			"title": "Добавлен ключ доступа",
+			"body": "Теперь в ваш аккаунт Margaya можно войти с новым ключом доступа, без пароля.",
+			"warning": "Если вы его не добавляли, удалите его в настройках безопасности аккаунта, смените пароль и сообщите администратору Margaya.",
+			"footer": "Уведомление безопасности Margaya"
 		}
 	},
 	tr: {
@@ -2870,7 +3382,8 @@ const messages = {
 			"verifyEmailSubject": "Margaya için e-posta adresinizi doğrulayın",
 			"passwordResetSubject": "Margaya parolanızı sıfırlayın",
 			"changeEmailSubject": "Margaya için yeni e-posta adresinizi onaylayın",
-			"emailChangedSubject": "Margaya e-posta adresiniz değiştirildi"
+			"emailChangedSubject": "Margaya e-posta adresiniz değiştirildi",
+			"passkeyAddedSubject": "Margaya hesabınıza bir geçiş anahtarı eklendi"
 		},
 		"notification": {
 			"preview": "Yeni bir Margaya bildiriminiz var",
@@ -2919,7 +3432,8 @@ const messages = {
 				"on_track": "Planlandığı gibi",
 				"at_risk": "Risk altında",
 				"off_track": "Plandan sapmış"
-			}
+			},
+			"lateOrdersHeading": "Gecikecek üretim emirleri"
 		},
 		"batchSubject": {
 			"task_one": "{{title}} için {{count}} güncelleme",
@@ -2976,6 +3490,36 @@ const messages = {
 			"title": "Bildirimler yeniden açık",
 			"body_one": "Bildirimler duraklatılmışken {{count}} bildirim geldi.",
 			"body_other": "Bildirimler duraklatılmışken {{count}} bildirim geldi."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} sizden teklif rica ediyor: {{title}} ({{number}}).",
+			"cta": "Talebi görüntüleyin ve fiyatlarınızı gönderin",
+			"due": "Lütfen en geç {{date}} tarihinde yanıtlayın.",
+			"expires": "Bağlantı {{date}} tarihine kadar geçerlidir. Yalnızca size özeldir: bağlantıya sahip olan herkes şirketiniz adına yanıt verebilir.",
+			"footer": "Bu e-postayı, {{company}} kayıtlarında tedarikçi ilgili kişisi olarak yer aldığınız için alıyorsunuz. Bir yanlışlık varsa bu e-postayı dikkate almayabilirsiniz.",
+			"greeting": "Sayın {{name}},",
+			"howTo": "Bağlantı, fiyatlarınızı girebileceğiniz veya teklif veremeyeceğinizi bildirebileceğiniz bir sayfa açar. Bir hesaba ihtiyacınız yoktur.",
+			"notesLabel": "Satın almacının notu",
+			"preview": "{{company}} sizden teklif rica ediyor",
+			"subject": "Teklif talebi {{number}} – {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} sizi tedarikçi portalına davet ediyor",
+			"preview": "{{company}} tedarikçi portalı için bir parola seçin",
+			"title": "{{company}} tedarikçi portalınız",
+			"greeting": "Merhaba {{name}},",
+			"body": "{{company}} sizi tedarikçi portalına davet ediyor. Orada satın alma siparişlerinizi ve teklif taleplerinizi görür, siparişleri teyit eder, fiyat gönderir ve belge indirirsiniz.",
+			"signInAs": "{{email}} adresiyle giriş yaparsınız.",
+			"cta": "Parolanızı seçin",
+			"expires": "Bağlantı {{date}} tarihine kadar ve yalnızca bir kez çalışır. Süresi dolduysa {{company}} şirketindeki ilgili kişiden yenisini isteyin.",
+			"footer": "Bu e-postayı, {{company}} sizi tedarikçi ilgili kişisi olarak kaydettiği için alıyorsunuz. Bu doğru değilse e-postayı yok sayabilirsiniz."
+		},
+		"passkeyAdded": {
+			"preview": "Margaya hesabınıza bir geçiş anahtarı eklendi",
+			"title": "Bir geçiş anahtarı eklendi",
+			"body": "Yeni bir geçiş anahtarıyla artık Margaya hesabınıza parolanız olmadan giriş yapılabilir.",
+			"warning": "Bunu siz eklemediyseniz geçiş anahtarını hesabınızın güvenlik ayarlarından kaldırın, parolanızı değiştirin ve Margaya yöneticinize haber verin.",
+			"footer": "Margaya güvenlik e-postası"
 		}
 	},
 	uk: {
@@ -3042,7 +3586,8 @@ const messages = {
 			"verifyEmailSubject": "Підтвердьте адресу електронної пошти для Margaya",
 			"passwordResetSubject": "Скидання пароля Margaya",
 			"changeEmailSubject": "Підтвердьте нову адресу електронної пошти для Margaya",
-			"emailChangedSubject": "Адресу електронної пошти в Margaya змінено"
+			"emailChangedSubject": "Адресу електронної пошти в Margaya змінено",
+			"passkeyAddedSubject": "До вашого облікового запису Margaya додано ключ доступу"
 		},
 		"notification": {
 			"preview": "У вас нове сповіщення Margaya",
@@ -3103,7 +3648,8 @@ const messages = {
 				"on_track": "За планом",
 				"at_risk": "Під загрозою",
 				"off_track": "Відхилення від плану"
-			}
+			},
+			"lateOrdersHeading": "Виробничі замовлення, що запізняться"
 		},
 		"batchSubject": {
 			"task_one": "{{count}} оновлення в завданні {{title}}",
@@ -3168,6 +3714,36 @@ const messages = {
 			"body_few": "Під час паузи надійшло {{count}} сповіщення.",
 			"body_many": "Під час паузи надійшло {{count}} сповіщень.",
 			"body_other": "Під час паузи надійшло {{count}} сповіщення."
+		},
+		"supplierQuoteRequest": {
+			"body": "Компанія {{company}} просить вас надати комерційну пропозицію: {{title}} ({{number}}).",
+			"cta": "Переглянути запит і надіслати ціни",
+			"due": "Будь ласка, надайте відповідь до {{date}}.",
+			"expires": "Посилання діє до {{date}}. Воно призначене лише для вас: кожен, хто його має, може відповісти від імені вашої компанії.",
+			"footer": "Ви отримали цей лист, тому що компанія {{company}} зазначила вас як контактну особу постачальника. Якщо це помилка, просто проігноруйте його.",
+			"greeting": "Доброго дня, {{name}}!",
+			"howTo": "За посиланням відкриється сторінка, де ви зможете вказати свої ціни або повідомити, що не можете надати пропозицію. Обліковий запис не потрібен.",
+			"notesLabel": "Примітка від покупця",
+			"preview": "Компанія {{company}} просить вас надати комерційну пропозицію",
+			"subject": "Запит комерційної пропозиції {{number}} від {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} запрошує вас на свій портал постачальників",
+			"preview": "Виберіть пароль для порталу постачальників {{company}}",
+			"title": "Ваш портал постачальника в {{company}}",
+			"greeting": "Вітаємо, {{name}}!",
+			"body": "{{company}} запрошує вас на свій портал постачальників. Там ви бачите свої замовлення на закупівлю й запити пропозицій, підтверджуєте замовлення, надсилаєте ціни й завантажуєте документи.",
+			"signInAs": "Для входу використовуйте {{email}}.",
+			"cta": "Вибрати пароль",
+			"expires": "Посилання діє до {{date}} і лише один раз. Якщо термін минув, попросіть нове у своєї контактної особи в {{company}}.",
+			"footer": "Ви отримали цей лист, бо {{company}} має вас серед контактів постачальника. Якщо це помилка, просто проігноруйте його."
+		},
+		"passkeyAdded": {
+			"preview": "До вашого облікового запису Margaya додано ключ доступу",
+			"title": "Додано ключ доступу",
+			"body": "Відтепер у ваш обліковий запис Margaya можна ввійти з новим ключем доступу, без пароля.",
+			"warning": "Якщо ви його не додавали, видаліть його в налаштуваннях безпеки облікового запису, змініть пароль і повідомте адміністратора Margaya.",
+			"footer": "Сповіщення безпеки Margaya"
 		}
 	},
 	vi: {
@@ -3234,7 +3810,8 @@ const messages = {
 			"verifyEmailSubject": "Xác minh email của bạn cho Margaya",
 			"passwordResetSubject": "Đặt lại mật khẩu Margaya của bạn",
 			"changeEmailSubject": "Xác nhận địa chỉ email mới cho Margaya",
-			"emailChangedSubject": "Địa chỉ email Margaya của bạn đã được thay đổi"
+			"emailChangedSubject": "Địa chỉ email Margaya của bạn đã được thay đổi",
+			"passkeyAddedSubject": "Một khóa truy cập đã được thêm vào tài khoản Margaya của bạn"
 		},
 		"notification": {
 			"preview": "Bạn có thông báo mới từ Margaya",
@@ -3277,7 +3854,8 @@ const messages = {
 				"on_track": "Đúng tiến độ",
 				"at_risk": "Có rủi ro",
 				"off_track": "Chệch hướng"
-			}
+			},
+			"lateOrdersHeading": "Lệnh sản xuất sẽ bị trễ"
 		},
 		"batchSubject": {
 			"task_other": "{{count}} cập nhật cho {{title}}",
@@ -3330,6 +3908,36 @@ const messages = {
 		"quietSummary": {
 			"title": "Thông báo đã bật lại",
 			"body_other": "{{count}} thông báo đã đến trong lúc thông báo bị tạm dừng."
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} kính đề nghị Quý công ty báo giá: {{title}} ({{number}}).",
+			"cta": "Xem yêu cầu và gửi báo giá",
+			"due": "Kính mong Quý công ty phản hồi chậm nhất ngày {{date}}.",
+			"expires": "Liên kết có hiệu lực đến ngày {{date}} và chỉ dành riêng cho Quý công ty: bất kỳ ai có liên kết này đều có thể trả lời thay cho Quý công ty.",
+			"footer": "Quý công ty nhận được email này vì {{company}} đã lưu địa chỉ này làm liên hệ nhà cung cấp. Nếu có nhầm lẫn, xin vui lòng bỏ qua email.",
+			"greeting": "Kính gửi {{name}},",
+			"howTo": "Liên kết sẽ mở một trang để Quý công ty điền giá, hoặc cho biết không thể báo giá. Không cần tạo tài khoản.",
+			"notesLabel": "Ghi chú của bên mua",
+			"preview": "{{company}} kính đề nghị Quý công ty báo giá",
+			"subject": "Yêu cầu báo giá {{number}} từ {{company}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} mời bạn vào cổng nhà cung cấp",
+			"preview": "Chọn mật khẩu cho cổng nhà cung cấp của {{company}}",
+			"title": "Cổng nhà cung cấp của bạn tại {{company}}",
+			"greeting": "Xin chào {{name}},",
+			"body": "{{company}} mời bạn vào cổng nhà cung cấp. Tại đó bạn có thể xem đơn mua hàng và yêu cầu báo giá, xác nhận đơn hàng, gửi giá và tải tài liệu.",
+			"signInAs": "Bạn đăng nhập bằng {{email}}.",
+			"cta": "Chọn mật khẩu",
+			"expires": "Liên kết có hiệu lực đến {{date}} và chỉ dùng được một lần. Nếu liên kết đã hết hạn, hãy xin người liên hệ của bạn tại {{company}} một liên kết mới.",
+			"footer": "Bạn nhận được email này vì {{company}} ghi nhận bạn là người liên hệ của nhà cung cấp. Nếu không đúng, bạn có thể bỏ qua."
+		},
+		"passkeyAdded": {
+			"preview": "Một khóa truy cập đã được thêm vào tài khoản Margaya của bạn",
+			"title": "Đã thêm một khóa truy cập",
+			"body": "Giờ đây có thể dùng một khóa truy cập mới để đăng nhập vào tài khoản Margaya của bạn mà không cần mật khẩu.",
+			"warning": "Nếu bạn không thêm khóa này, hãy gỡ nó trong cài đặt bảo mật của tài khoản, đổi mật khẩu và báo cho quản trị viên Margaya của bạn.",
+			"footer": "Email bảo mật Margaya"
 		}
 	},
 	zh: {
@@ -3396,7 +4004,8 @@ const messages = {
 			"verifyEmailSubject": "验证你的 Margaya 邮箱地址",
 			"passwordResetSubject": "重置你的 Margaya 密码",
 			"changeEmailSubject": "确认你的 Margaya 新邮箱地址",
-			"emailChangedSubject": "你的 Margaya 邮箱地址已更改"
+			"emailChangedSubject": "你的 Margaya 邮箱地址已更改",
+			"passkeyAddedSubject": "你的 Margaya 账户已添加通行密钥"
 		},
 		"notification": {
 			"preview": "你有一条新的 Margaya 通知",
@@ -3439,7 +4048,8 @@ const messages = {
 				"on_track": "进展顺利",
 				"at_risk": "有风险",
 				"off_track": "已偏离"
-			}
+			},
+			"lateOrdersHeading": "将会逾期的工单"
 		},
 		"batchSubject": {
 			"task_other": "“{{title}}”有 {{count}} 条新动态",
@@ -3492,6 +4102,36 @@ const messages = {
 		"quietSummary": {
 			"title": "通知已恢复",
 			"body_other": "暂停期间收到了 {{count}} 条通知。"
+		},
+		"supplierQuoteRequest": {
+			"body": "{{company}} 诚邀贵公司报价：{{title}}（{{number}}）。",
+			"cta": "查看询价单并提交报价",
+			"due": "请在 {{date}} 前回复。",
+			"expires": "此链接在 {{date}} 前有效，仅供您本人使用：任何持有此链接的人都可以代表贵公司答复。",
+			"footer": "您收到此邮件，是因为 {{company}} 将您登记为供应商联系人。如有误，请忽略此邮件。",
+			"greeting": "{{name}}，您好：",
+			"howTo": "打开链接后，您可以在页面上填写价格，或告知无法报价。无需注册账户。",
+			"notesLabel": "采购方备注",
+			"preview": "{{company}} 诚邀贵公司报价",
+			"subject": "来自 {{company}} 的询价单 {{number}}"
+		},
+		"supplierPortalInvite": {
+			"subject": "{{company}} 邀请你使用其供应商门户",
+			"preview": "为 {{company}} 供应商门户设置密码",
+			"title": "你在 {{company}} 的供应商门户",
+			"greeting": "{{name}}，你好！",
+			"body": "{{company}} 邀请你使用其供应商门户。你可以在门户中查看采购订单和询价单、确认订单、提交报价以及下载文件。",
+			"signInAs": "你的登录邮箱为 {{email}}。",
+			"cta": "设置密码",
+			"expires": "此链接在 {{date}} 之前有效，且只能使用一次。如果链接已失效，请向你在 {{company}} 的联系人索取新链接。",
+			"footer": "你收到此邮件，是因为 {{company}} 将你登记为供应商联系人。如果信息有误，可以忽略此邮件。"
+		},
+		"passkeyAdded": {
+			"preview": "你的 Margaya 账户已添加通行密钥",
+			"title": "已添加通行密钥",
+			"body": "现在可以使用一个新的通行密钥登录你的 Margaya 账户，无需密码。",
+			"warning": "如果不是你添加的，请在账户的安全设置中将其移除，更改密码，并告知你的 Margaya 管理员。",
+			"footer": "Margaya 安全邮件"
 		}
 	},
 } satisfies Record<EmailLocale, object>;
@@ -3611,6 +4251,69 @@ const notificationTexts = {
 					"contentApproved": "Your approval request for {{taskTitle}} was approved",
 					"contentRejected": "Your approval request for {{taskTitle}} was rejected",
 					"contentChangesRequested": "Changes were requested on {{taskTitle}}"
+				},
+				"gauge_due": {
+					"title": "Calibration due: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Record its calibration to keep using it."
+				},
+				"gauge_failed": {
+					"title": "Calibration failed: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repair or replace the gauge, then record a new calibration."
+				},
+				"supplier_quote_submitted": {
+					"title": "{{supplierName}} answered {{requestNumber}}",
+					"content": "The prices are in. Open the request to compare them."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} declined {{requestNumber}}",
+					"content": "They won't quote this time."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} was confirmed",
+					"content": "{{confirmedBy}} confirmed the order."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} is late",
+					"content_one": "{{count}} line from {{supplierName}} hasn't arrived on its day.",
+					"content_other": "{{count}} lines from {{supplierName}} haven't arrived on their day."
+				},
+				"operation_assigned": {
+					"title": "{{operationName}} on {{orderNumber}} is yours",
+					"content": "{{itemNumber}} {{itemName}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Approve supplier {{supplierNumber}} {{supplierName}}",
+					"content": "A supplier was sent for approval. Approve or reject it."
+				},
+				"tool_overdue": {
+					"title": "Tool not back yet: {{toolNumber}} {{toolName}}",
+					"content": "It was due back at the crib and is still checked out.",
+					"open": "Open the tool"
+				},
+				"document_to_read": {
+					"title": "Please read: {{number}} {{title}} (revision {{revision}})",
+					"content": "Open the document, read it, then press “I have read it”."
+				},
+				"risk_review_due": {
+					"title": "Risk review due: {{number}} {{title}}",
+					"content": "Review the risk's scores and actions, then set the next review date."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} answered {{scarNumber}}",
+					"content": "Read the answer, then accept it or send it back."
+				},
+				"maintenance_order_created": {
+					"title": "New maintenance order: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Work order finished: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Tool life due: {{toolNumber}} {{toolName}}",
+					"content": "{{left}} of {{limit}} uses left. Plan to regrind or replace it.",
+					"spent": "It reached its limit of {{limit}} uses. Regrind or replace it."
 				}
 			},
 			"reminderLeadTime": {
@@ -3774,6 +4477,69 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} üçün təsdiq sorğunuz təsdiqləndi",
 					"contentRejected": "{{taskTitle}} üçün təsdiq sorğunuz rədd edildi",
 					"contentChangesRequested": "{{taskTitle}} üzrə dəyişiklik istənildi"
+				},
+				"gauge_due": {
+					"content": "Ondan istifadəyə davam etmək üçün kalibrləməsini qeyd edin.",
+					"title": "Kalibrləmə vaxtı çatıb: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ölçü alətini təmir edin və ya dəyişdirin, sonra yeni kalibrləməni qeyd edin.",
+					"title": "Kalibrləmə uğursuz oldu: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Sifarişi təsdiqləyən: {{confirmedBy}}.",
+					"title": "{{orderNumber}} təsdiqləndi"
+				},
+				"purchase_order_late": {
+					"content_one": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
+					"content_other": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
+					"title": "{{orderNumber}} gecikir"
+				},
+				"supplier_quote_declined": {
+					"content": "Bu dəfə qiymət təklifi verməyəcəklər.",
+					"title": "{{supplierName}} {{requestNumber}} sorğusundan imtina etdi"
+				},
+				"supplier_quote_submitted": {
+					"content": "Qiymətlər gəlib. Müqayisə etmək üçün sorğunu açın.",
+					"title": "{{supplierName}} {{requestNumber}} sorğusuna cavab verdi"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "{{supplierNumber}} {{supplierName}} təchizatçısını təsdiqləyin",
+					"content": "Təchizatçı təsdiqə göndərildi. Onu təsdiqləyin və ya rədd edin."
+				},
+				"tool_overdue": {
+					"title": "Alət hələ qaytarılmayıb: {{toolNumber}} {{toolName}}",
+					"content": "Alət anbarına qaytarılma vaxtı çatıb, lakin hələ də götürülmüş sayılır.",
+					"open": "Aləti aç"
+				},
+				"document_to_read": {
+					"title": "Oxuyun: {{number}} {{title}} ({{revision}} reviziyası)",
+					"content": "Sənədi açın, oxuyun, sonra “Oxudum” düyməsini basın."
+				},
+				"risk_review_due": {
+					"title": "Riski nəzərdən keçirmə vaxtıdır: {{number}} {{title}}",
+					"content": "Riskin qiymətlərini və tədbirlərini nəzərdən keçirin, sonra növbəti baxış tarixini təyin edin."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} cavab verdi: {{scarNumber}}",
+					"content": "Cavabı oxuyun, sonra qəbul edin və ya geri göndərin."
+				},
+				"maintenance_order_created": {
+					"title": "Yeni texniki xidmət sifarişi: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "İş sifarişi bitdi: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Alətin resursu bitir: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} istifadədən {{left}} qalıb. Yenidən itilənməsini və ya dəyişdirilməsini planlaşdırın.",
+					"spent": "{{limit}} istifadə həddinə çatıb. Onu yenidən itiləyin və ya dəyişdirin."
 				}
 			},
 			"reminderLeadTime": {
@@ -3937,6 +4703,69 @@ const notificationTexts = {
 					"contentApproved": "Deine Freigabeanfrage für {{taskTitle}} wurde genehmigt",
 					"contentRejected": "Deine Freigabeanfrage für {{taskTitle}} wurde abgelehnt",
 					"contentChangesRequested": "Für {{taskTitle}} wurden Änderungen angefordert"
+				},
+				"gauge_due": {
+					"content": "Erfasse die Kalibrierung, um das Prüfmittel weiter zu verwenden.",
+					"title": "Kalibrierung fällig: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repariere oder ersetze das Prüfmittel und erfasse dann eine neue Kalibrierung.",
+					"title": "Kalibrierung nicht bestanden: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} hat die Bestellung bestätigt.",
+					"title": "{{orderNumber}} wurde bestätigt"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} Position von {{supplierName}} ist nicht termingerecht eingetroffen.",
+					"content_other": "{{count}} Positionen von {{supplierName}} sind nicht termingerecht eingetroffen.",
+					"title": "{{orderNumber}} ist überfällig"
+				},
+				"supplier_quote_declined": {
+					"content": "Diesmal kommt von dort kein Angebot.",
+					"title": "{{supplierName}} hat für {{requestNumber}} abgesagt"
+				},
+				"supplier_quote_submitted": {
+					"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen.",
+					"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
+				},
+				"supplier_approval_requested": {
+					"title": "Lieferant {{supplierNumber}} {{supplierName}} genehmigen",
+					"content": "Ein Lieferant wurde zur Genehmigung eingereicht. Genehmige oder lehne ihn ab."
+				},
+				"tool_overdue": {
+					"title": "Werkzeug noch nicht zurück: {{toolNumber}} {{toolName}}",
+					"content": "Es sollte zurück in der Werkzeugausgabe sein und ist noch ausgegeben.",
+					"open": "Werkzeug öffnen"
+				},
+				"document_to_read": {
+					"title": "Bitte lesen: {{number}} {{title}} (Revision {{revision}})",
+					"content": "Öffne das Dokument, lies es und klicke dann auf „Ich habe es gelesen“."
+				},
+				"risk_review_due": {
+					"title": "Risikoüberprüfung fällig: {{number}} {{title}}",
+					"content": "Überprüfe die Bewertungen und Maßnahmen des Risikos und lege dann das nächste Überprüfungsdatum fest."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} hat {{scarNumber}} beantwortet",
+					"content": "Lies die Antwort und nimm sie an oder schicke sie zurück."
+				},
+				"maintenance_order_created": {
+					"title": "Neuer Instandhaltungsauftrag: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Fertigungsauftrag abgeschlossen: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Standzeit fällig: {{toolNumber}} {{toolName}}",
+					"content": "Noch {{left}} von {{limit}} Einsätzen. Plane das Nachschleifen oder den Ersatz ein.",
+					"spent": "Die Grenze von {{limit}} Einsätzen ist erreicht. Schleife das Werkzeug nach oder ersetze es."
 				}
 			},
 			"reminderLeadTime": {
@@ -4100,6 +4929,69 @@ const notificationTexts = {
 					"contentApproved": "Το αίτημα έγκρισής σας για {{taskTitle}} εγκρίθηκε",
 					"contentRejected": "Το αίτημα έγκρισής σας για {{taskTitle}} απορρίφθηκε",
 					"contentChangesRequested": "Ζητήθηκαν αλλαγές στην εργασία {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Καταγράψτε τη βαθμονόμησή του για να συνεχίσετε να το χρησιμοποιείτε.",
+					"title": "Απαιτείται βαθμονόμηση: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Επισκευάστε ή αντικαταστήστε το όργανο μέτρησης και μετά καταγράψτε νέα βαθμονόμηση.",
+					"title": "Η βαθμονόμηση απέτυχε: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Η παραγγελία επιβεβαιώθηκε από {{confirmedBy}}.",
+					"title": "Η {{orderNumber}} επιβεβαιώθηκε"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} γραμμή από {{supplierName}} δεν έφτασε στην ημέρα της.",
+					"content_other": "{{count}} γραμμές από {{supplierName}} δεν έφτασαν στην ημέρα τους.",
+					"title": "Η {{orderNumber}} καθυστερεί"
+				},
+				"supplier_quote_declined": {
+					"content": "Δεν θα δώσουν προσφορά αυτήν τη φορά.",
+					"title": "{{supplierName}}: άρνηση για το {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Οι τιμές έφτασαν. Ανοίξτε το αίτημα για να τις συγκρίνετε.",
+					"title": "{{supplierName}}: απάντηση στο {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Σας ανατέθηκε η φάση {{operationName}} της {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Εγκρίνετε τον προμηθευτή {{supplierNumber}} {{supplierName}}",
+					"content": "Ένας προμηθευτής στάλθηκε για έγκριση. Εγκρίνετε ή απορρίψτε τον."
+				},
+				"tool_overdue": {
+					"title": "Εργαλείο που δεν επιστράφηκε ακόμη: {{toolNumber}} {{toolName}}",
+					"content": "Έπρεπε να έχει επιστραφεί στην εργαλειοθήκη και είναι ακόμη χορηγημένο.",
+					"open": "Άνοιγμα του εργαλείου"
+				},
+				"document_to_read": {
+					"title": "Διαβάστε: {{number}} {{title}} (αναθεώρηση {{revision}})",
+					"content": "Ανοίξτε το έγγραφο, διαβάστε το και μετά πατήστε «Επισήμανση ως αναγνωσμένου»."
+				},
+				"risk_review_due": {
+					"title": "Κίνδυνος προς επανεξέταση: {{number}} {{title}}",
+					"content": "Επανεξετάστε τις βαθμολογίες και τις ενέργειες του κινδύνου και μετά ορίστε την επόμενη ημερομηνία επανεξέτασης."
+				},
+				"scar_answered": {
+					"title": "Ο προμηθευτής {{supplierName}} απάντησε στο {{scarNumber}}",
+					"content": "Διαβάστε την απάντηση και μετά αποδεχτείτε την ή επιστρέψτε την."
+				},
+				"maintenance_order_created": {
+					"title": "Νέα εντολή συντήρησης: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Η εντολή παραγωγής ολοκληρώθηκε: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Λήξη διάρκειας ζωής: {{toolNumber}} {{toolName}}",
+					"content": "Απομένουν {{left}} από {{limit}} χρήσεις. Προγραμματίστε τρόχισμα ή αντικατάσταση.",
+					"spent": "Έφτασε το όριο των {{limit}} χρήσεων. Τροχίστε το ή αντικαταστήστε το."
 				}
 			},
 			"reminderLeadTime": {
@@ -4265,6 +5157,70 @@ const notificationTexts = {
 					"contentApproved": "Tu solicitud de aprobación de {{taskTitle}} se ha aprobado",
 					"contentRejected": "Tu solicitud de aprobación de {{taskTitle}} se ha rechazado",
 					"contentChangesRequested": "Se han pedido cambios en {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registra su calibración para seguir usándolo.",
+					"title": "Calibración pendiente: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repara o sustituye el instrumento y registra después una nueva calibración.",
+					"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Pedido confirmado por {{confirmedBy}}.",
+					"title": "Se ha confirmado {{orderNumber}}"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
+					"content_one": "{{count}} línea de {{supplierName}} no ha llegado en su fecha.",
+					"content_other": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
+					"title": "{{orderNumber}} va con retraso"
+				},
+				"supplier_quote_declined": {
+					"content": "Esta vez no presentará oferta.",
+					"title": "{{supplierName}} ha rechazado {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ya están los precios. Abre la solicitud para compararlos.",
+					"title": "{{supplierName}} ha respondido a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} de {{orderNumber}} es para ti"
+				},
+				"supplier_approval_requested": {
+					"title": "Aprobar el proveedor {{supplierNumber}} {{supplierName}}",
+					"content": "Se ha enviado un proveedor para su aprobación. Apruébalo o recházalo."
+				},
+				"tool_overdue": {
+					"title": "Herramienta sin devolver: {{toolNumber}} {{toolName}}",
+					"content": "Tenía que volver al almacén de herramientas y sigue prestada.",
+					"open": "Abrir la herramienta"
+				},
+				"document_to_read": {
+					"title": "Lectura pendiente: {{number}} {{title}} (revisión {{revision}})",
+					"content": "Abre el documento, léelo y luego pulsa «Lo he leído»."
+				},
+				"risk_review_due": {
+					"title": "Revisión de riesgo pendiente: {{number}} {{title}}",
+					"content": "Revisa las puntuaciones y acciones del riesgo y fija la fecha de la próxima revisión."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ha respondido a {{scarNumber}}",
+					"content": "Lee la respuesta y acéptala o devuélvela."
+				},
+				"maintenance_order_created": {
+					"title": "Nueva orden de mantenimiento: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Orden de trabajo terminada: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vida útil a punto de agotarse: {{toolNumber}} {{toolName}}",
+					"content": "Quedan {{left}} de {{limit}} usos. Planifica reafilarla o sustituirla.",
+					"spent": "Ha llegado a su límite de {{limit}} usos. Reafílala o sustitúyela."
 				}
 			},
 			"reminderLeadTime": {
@@ -4433,6 +5389,70 @@ const notificationTexts = {
 					"contentApproved": "Votre demande d'approbation pour {{taskTitle}} a été approuvée",
 					"contentRejected": "Votre demande d'approbation pour {{taskTitle}} a été refusée",
 					"contentChangesRequested": "Des modifications ont été demandées sur {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Enregistrez son étalonnage pour continuer à l'utiliser.",
+					"title": "Étalonnage à faire : {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Réparez ou remplacez l'instrument, puis enregistrez un nouvel étalonnage.",
+					"title": "Étalonnage non conforme : {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} a confirmé la commande.",
+					"title": "La commande {{orderNumber}} a été confirmée"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
+					"content_one": "{{count}} ligne du fournisseur {{supplierName}} n'est pas arrivée à la date prévue.",
+					"content_other": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
+					"title": "La commande {{orderNumber}} est en retard"
+				},
+				"supplier_quote_declined": {
+					"content": "Ce fournisseur ne fera pas d'offre cette fois.",
+					"title": "{{supplierName}} a décliné {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Les prix sont arrivés. Ouvrez la demande pour les comparer.",
+					"title": "{{supplierName}} a répondu à {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée"
+				},
+				"supplier_approval_requested": {
+					"title": "Approuver le fournisseur {{supplierNumber}} {{supplierName}}",
+					"content": "Un fournisseur a été soumis à approbation. Approuvez-le ou refusez-le."
+				},
+				"tool_overdue": {
+					"title": "Outil pas encore rendu : {{toolNumber}} {{toolName}}",
+					"content": "Il devait revenir au magasin d'outils et est toujours sorti.",
+					"open": "Ouvrir l'outil"
+				},
+				"document_to_read": {
+					"title": "À lire : {{number}} {{title}} (révision {{revision}})",
+					"content": "Ouvrez le document, lisez-le, puis appuyez sur « Je l'ai lu »."
+				},
+				"risk_review_due": {
+					"title": "Revue de risque à faire : {{number}} {{title}}",
+					"content": "Revoyez l'évaluation et les actions du risque, puis fixez la date de la prochaine revue."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} a répondu à {{scarNumber}}",
+					"content": "Lisez la réponse, puis acceptez-la ou renvoyez-la."
+				},
+				"maintenance_order_created": {
+					"title": "Nouvel ordre de maintenance : {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordre de fabrication terminé : {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Fin de vie proche : {{toolNumber}} {{toolName}}",
+					"content": "Il reste {{left}} utilisations sur {{limit}}. Prévoyez de le réaffûter ou de le remplacer.",
+					"spent": "Il a atteint sa limite de {{limit}} utilisations. Réaffûtez-le ou remplacez-le."
 				}
 			},
 			"reminderLeadTime": {
@@ -4599,6 +5619,69 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध स्वीकृत हुआ",
 					"contentRejected": "{{taskTitle}} के लिए आपका स्वीकृति अनुरोध अस्वीकार हुआ",
 					"contentChangesRequested": "{{taskTitle}} में बदलाव माँगे गए"
+				},
+				"gauge_due": {
+					"content": "इसका उपयोग जारी रखने के लिए इसका कैलिब्रेशन दर्ज करें।",
+					"title": "कैलिब्रेशन नियत: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "गेज की मरम्मत करें या उसे बदलें, फिर नया कैलिब्रेशन दर्ज करें।",
+					"title": "कैलिब्रेशन फ़ेल: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ने ऑर्डर की पुष्टि की।",
+					"title": "{{orderNumber}} की पुष्टि हुई"
+				},
+				"purchase_order_late": {
+					"content_one": "{{supplierName}} की {{count}} लाइन अपने दिन पर नहीं पहुँची।",
+					"content_other": "{{supplierName}} की {{count}} लाइनें अपने दिन पर नहीं पहुँचीं।",
+					"title": "{{orderNumber}} में देरी है"
+				},
+				"supplier_quote_declined": {
+					"content": "वे इस बार कोटेशन नहीं देंगे।",
+					"title": "{{supplierName}} ने {{requestNumber}} के लिए मना किया"
+				},
+				"supplier_quote_submitted": {
+					"content": "कीमतें आ गई हैं। तुलना करने के लिए अनुरोध खोलें।",
+					"title": "{{supplierName}} ने {{requestNumber}} का जवाब दिया"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} का {{operationName}} आपको सौंपा गया"
+				},
+				"supplier_approval_requested": {
+					"title": "सप्लायर {{supplierNumber}} {{supplierName}} को स्वीकृत करें",
+					"content": "एक सप्लायर स्वीकृति के लिए भेजा गया। उसे स्वीकृत या अस्वीकार करें।"
+				},
+				"tool_overdue": {
+					"title": "टूल अभी वापस नहीं आया: {{toolNumber}} {{toolName}}",
+					"content": "इसे टूल क्रिब में वापस आना था और यह अब भी जारी है।",
+					"open": "टूल खोलें"
+				},
+				"document_to_read": {
+					"title": "कृपया पढ़ें: {{number}} {{title}} (संशोधन {{revision}})",
+					"content": "दस्तावेज़ खोलें, उसे पढ़ें, फिर “मैंने पढ़ लिया” दबाएँ।"
+				},
+				"risk_review_due": {
+					"title": "जोखिम की समीक्षा का समय: {{number}} {{title}}",
+					"content": "जोखिम के स्कोर और कार्रवाइयों की समीक्षा करें, फिर अगली समीक्षा की तारीख तय करें।"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ने {{scarNumber}} का जवाब दिया",
+					"content": "जवाब पढ़ें, फिर उसे स्वीकार करें या वापस भेजें।"
+				},
+				"maintenance_order_created": {
+					"title": "नया मेंटेनेंस ऑर्डर: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "वर्क ऑर्डर पूरा हुआ: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "टूल लाइफ़ पूरी होने वाली है: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} में से {{left}} उपयोग बाकी हैं। इसकी री-ग्राइंडिंग या बदलने की योजना बनाएँ।",
+					"spent": "यह {{limit}} उपयोगों की अपनी सीमा तक पहुँच गया है। इसे री-ग्राइंड करें या बदलें।"
 				}
 			},
 			"reminderLeadTime": {
@@ -4760,6 +5843,68 @@ const notificationTexts = {
 					"contentApproved": "Permintaan persetujuan Anda untuk {{taskTitle}} disetujui",
 					"contentRejected": "Permintaan persetujuan Anda untuk {{taskTitle}} ditolak",
 					"contentChangesRequested": "Perubahan diminta pada {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Catat kalibrasinya agar tetap dapat digunakan.",
+					"title": "Saatnya kalibrasi: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru.",
+					"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} mengonfirmasi pesanan.",
+					"title": "{{orderNumber}} dikonfirmasi"
+				},
+				"purchase_order_late": {
+					"content_other": "{{count}} baris dari {{supplierName}} belum datang pada harinya.",
+					"title": "{{orderNumber}} terlambat"
+				},
+				"supplier_quote_declined": {
+					"content": "Kali ini mereka tidak akan memberi penawaran.",
+					"title": "{{supplierName}} menolak {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Harganya sudah masuk. Buka permintaan untuk membandingkannya.",
+					"title": "{{supplierName}} menjawab {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda"
+				},
+				"supplier_approval_requested": {
+					"title": "Setujui pemasok {{supplierNumber}} {{supplierName}}",
+					"content": "Seorang pemasok telah diajukan untuk disetujui. Setujui atau tolak."
+				},
+				"tool_overdue": {
+					"title": "Perkakas belum kembali: {{toolNumber}} {{toolName}}",
+					"content": "Perkakas ini sudah waktunya kembali ke gudang perkakas, tetapi masih dipinjam.",
+					"open": "Buka perkakas"
+				},
+				"document_to_read": {
+					"title": "Harap dibaca: {{number}} {{title}} (revisi {{revision}})",
+					"content": "Buka dokumennya, baca, lalu tekan “Saya sudah membacanya”."
+				},
+				"risk_review_due": {
+					"title": "Saatnya meninjau risiko: {{number}} {{title}}",
+					"content": "Tinjau nilai dan tindakan risiko, lalu tetapkan tanggal tinjauan berikutnya."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} menjawab {{scarNumber}}",
+					"content": "Baca jawabannya, lalu terima atau kirim kembali."
+				},
+				"maintenance_order_created": {
+					"title": "Perintah pemeliharaan baru: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Perintah kerja selesai: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Umur pakai perkakas hampir habis: {{toolNumber}} {{toolName}}",
+					"content": "Tersisa {{left}} dari {{limit}} pemakaian. Rencanakan untuk mengasah ulang atau menggantinya.",
+					"spent": "Perkakas ini sudah mencapai batas {{limit}} pemakaian. Asah ulang atau ganti perkakas ini."
 				}
 			},
 			"reminderLeadTime": {
@@ -4922,6 +6067,70 @@ const notificationTexts = {
 					"contentApproved": "La tua richiesta di approvazione per {{taskTitle}} è stata approvata",
 					"contentRejected": "La tua richiesta di approvazione per {{taskTitle}} è stata rifiutata",
 					"contentChangesRequested": "Sono state richieste modifiche a {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registra la taratura per continuare a usarlo.",
+					"title": "Taratura in scadenza: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ripara o sostituisci lo strumento, poi registra una nuova taratura.",
+					"title": "Taratura non superata: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ha confermato l'ordine.",
+					"title": "{{orderNumber}} è stato confermato"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
+					"content_one": "{{count}} riga di {{supplierName}} non è arrivata il giorno previsto.",
+					"content_other": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
+					"title": "{{orderNumber}} è in ritardo"
+				},
+				"supplier_quote_declined": {
+					"content": "Questa volta non farà un'offerta.",
+					"title": "{{supplierName}} ha rifiutato {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "I prezzi sono arrivati. Apri la richiesta per confrontarli.",
+					"title": "{{supplierName}} ha risposto a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "La fase {{operationName}} di {{orderNumber}} è assegnata a te"
+				},
+				"supplier_approval_requested": {
+					"title": "Approva il fornitore {{supplierNumber}} {{supplierName}}",
+					"content": "Un fornitore è stato inviato per l'approvazione. Approvalo o rifiutalo."
+				},
+				"tool_overdue": {
+					"title": "Attrezzatura non ancora restituita: {{toolNumber}} {{toolName}}",
+					"content": "Doveva tornare in attrezzeria e risulta ancora in prestito.",
+					"open": "Apri l'attrezzatura"
+				},
+				"document_to_read": {
+					"title": "Da leggere: {{number}} {{title}} (revisione {{revision}})",
+					"content": "Apri il documento, leggilo, poi premi «L'ho letto»."
+				},
+				"risk_review_due": {
+					"title": "Riesame del rischio in scadenza: {{number}} {{title}}",
+					"content": "Riesamina i punteggi e le azioni del rischio, poi imposta la data del prossimo riesame."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ha risposto a {{scarNumber}}",
+					"content": "Leggi la risposta, poi accettala o rimandala indietro."
+				},
+				"maintenance_order_created": {
+					"title": "Nuovo ordine di manutenzione: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordine di produzione completato: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vita dell'attrezzatura in scadenza: {{toolNumber}} {{toolName}}",
+					"content": "Restano {{left}} utilizzi su {{limit}}. Pianifica la riaffilatura o la sostituzione.",
+					"spent": "Ha raggiunto il limite di {{limit}} utilizzi. Riaffilala o sostituiscila."
 				}
 			},
 			"reminderLeadTime": {
@@ -5086,6 +6295,68 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} の承認依頼が承認されました",
 					"contentRejected": "{{taskTitle}} の承認依頼が却下されました",
 					"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
+				},
+				"gauge_due": {
+					"content": "使用を続けるには、校正を記録してください。",
+					"title": "校正期限: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "ゲージを修理または交換してから、新しい校正を記録してください。",
+					"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} が受注を確認しました。",
+					"title": "{{orderNumber}} の受注が確認されました"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}} からの {{count}} 件の明細が、予定日に届いていません。",
+					"title": "{{orderNumber}} が納期遅れです"
+				},
+				"supplier_quote_declined": {
+					"content": "今回は見積を辞退するとのことです。",
+					"title": "{{supplierName}} が {{requestNumber}} を辞退しました"
+				},
+				"supplier_quote_submitted": {
+					"content": "価格が届きました。見積依頼を開いて比較してください。",
+					"title": "{{supplierName}} が {{requestNumber}} に回答しました"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
+				},
+				"supplier_approval_requested": {
+					"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
+					"content": "仕入先の承認が依頼されました。承認または却下してください。"
+				},
+				"tool_overdue": {
+					"title": "工具が未返却です: {{toolNumber}} {{toolName}}",
+					"content": "工具室への返却期限を過ぎていますが、まだ貸出中です。",
+					"open": "工具を開く"
+				},
+				"document_to_read": {
+					"title": "お読みください: {{number}} {{title}}（リビジョン {{revision}}）",
+					"content": "文書を開いて読み、「読みました」を押してください。"
+				},
+				"risk_review_due": {
+					"title": "リスクの見直し期限です: {{number}} {{title}}",
+					"content": "リスクの評価と対応を見直し、次の見直し日を設定してください。"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} が {{scarNumber}} に回答しました",
+					"content": "回答を読み、承認するか差し戻してください。"
+				},
+				"maintenance_order_created": {
+					"title": "新しい保全オーダー: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "製造オーダー完了: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "工具寿命の期限: {{toolNumber}} {{toolName}}",
+					"content": "残り使用回数は {{limit}} 回中 {{left}} 回です。再研削または交換を計画してください。",
+					"spent": "使用回数の上限 {{limit}} 回に達しました。再研削または交換してください。"
 				}
 			},
 			"reminderLeadTime": {
@@ -5244,6 +6515,68 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}}에 대한 승인 요청이 승인되었습니다",
 					"contentRejected": "{{taskTitle}}에 대한 승인 요청이 거절되었습니다",
 					"contentChangesRequested": "{{taskTitle}}에 수정이 요청되었습니다"
+				},
+				"gauge_due": {
+					"content": "계속 사용하려면 교정을 기록하세요.",
+					"title": "교정 기한 도래: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요.",
+					"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}}님이 발주서를 확인했습니다.",
+					"title": "{{orderNumber}} 확인됨"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}}의 항목 {{count}}개가 예정일에 도착하지 않았습니다.",
+					"title": "{{orderNumber}} 납기 지연"
+				},
+				"supplier_quote_declined": {
+					"content": "이번에는 견적을 내지 않습니다.",
+					"title": "{{supplierName}}이(가) {{requestNumber}} 견적을 거절했습니다"
+				},
+				"supplier_quote_submitted": {
+					"content": "단가가 도착했습니다. 요청을 열어 비교하세요.",
+					"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다"
+				},
+				"supplier_approval_requested": {
+					"title": "공급업체 승인 요청: {{supplierNumber}} {{supplierName}}",
+					"content": "공급업체 승인이 요청되었습니다. 승인하거나 반려하세요."
+				},
+				"tool_overdue": {
+					"title": "아직 반납되지 않은 공구: {{toolNumber}} {{toolName}}",
+					"content": "공구실 반납 기한이 지났지만 아직 대여 중입니다.",
+					"open": "공구 열기"
+				},
+				"document_to_read": {
+					"title": "읽어 주세요: {{number}} {{title}}(리비전 {{revision}})",
+					"content": "문서를 열어 읽은 다음 ‘읽었습니다’를 누르세요."
+				},
+				"risk_review_due": {
+					"title": "리스크 검토 예정: {{number}} {{title}}",
+					"content": "리스크의 점수와 조치를 검토한 다음, 다음 검토일을 설정하세요."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}이(가) {{scarNumber}}에 답변했습니다",
+					"content": "답변을 읽은 다음 수락하거나 돌려보내세요."
+				},
+				"maintenance_order_created": {
+					"title": "새 정비 오더: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "작업 지시 완료: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "공구 수명 도래: {{toolNumber}} {{toolName}}",
+					"content": "사용 가능 횟수가 {{limit}}회 중 {{left}}회 남았습니다. 재연마나 교체를 계획하세요.",
+					"spent": "사용 한도 {{limit}}회에 도달했습니다. 재연마하거나 교체하세요."
 				}
 			},
 			"reminderLeadTime": {
@@ -5404,6 +6737,69 @@ const notificationTexts = {
 					"contentApproved": "Твоето барање за одобрување на {{taskTitle}} е одобрено",
 					"contentRejected": "Твоето барање за одобрување на {{taskTitle}} е одбиено",
 					"contentChangesRequested": "Побарани се промени на {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Евидентирај го неговото калибрирање за да продолжиш да го користиш.",
+					"title": "Рок за калибрирање: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Поправи го или замени го мерниот инструмент, па евидентирај ново калибрирање.",
+					"title": "Неуспешно калибрирање: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} ја потврди нарачката.",
+					"title": "{{orderNumber}} е потврдена"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} ставка од {{supplierName}} не пристигна на својот ден.",
+					"content_other": "{{count}} ставки од {{supplierName}} не пристигнаа на својот ден.",
+					"title": "{{orderNumber}} доцни"
+				},
+				"supplier_quote_declined": {
+					"content": "Овојпат нема да дадат понуда.",
+					"title": "{{supplierName}} го одби {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Цените пристигнаа. Отвори го барањето за да ги споредиш.",
+					"title": "{{supplierName}} одговори на {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Доделена ти е операција: {{operationName}}, {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Одобри го добавувачот {{supplierNumber}} {{supplierName}}",
+					"content": "Добавувач е испратен на одобрување. Одобри го или одбиј го."
+				},
+				"tool_overdue": {
+					"title": "Алатот сè уште не е вратен: {{toolNumber}} {{toolName}}",
+					"content": "Требаше да се врати во алатницата, а сè уште е издаден.",
+					"open": "Отвори го алатот"
+				},
+				"document_to_read": {
+					"title": "Те молиме прочитај: {{number}} {{title}} (ревизија {{revision}})",
+					"content": "Отвори го документот, прочитај го, а потоа притисни „Го прочитав“."
+				},
+				"risk_review_due": {
+					"title": "Ризик за преглед: {{number}} {{title}}",
+					"content": "Прегледај ги оценките и мерките за ризикот, а потоа постави го следниот датум за преглед."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} одговори на {{scarNumber}}",
+					"content": "Прочитај го одговорот, а потоа прифати го или врати го."
+				},
+				"maintenance_order_created": {
+					"title": "Нов налог за одржување: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Работниот налог е завршен: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Векот истекува: {{toolNumber}} {{toolName}}",
+					"content": "Преостануваат {{left}} од {{limit}} употреби. Планирај преострување или замена.",
+					"spent": "Ја достигна границата од {{limit}} употреби. Преостри го или замени го."
 				}
 			},
 			"reminderLeadTime": {
@@ -5567,6 +6963,69 @@ const notificationTexts = {
 					"contentApproved": "Je goedkeuringsverzoek voor {{taskTitle}} is goedgekeurd",
 					"contentRejected": "Je goedkeuringsverzoek voor {{taskTitle}} is afgewezen",
 					"contentChangesRequested": "Er zijn wijzigingen gevraagd voor {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Leg de kalibratie vast om het meetmiddel te blijven gebruiken.",
+					"title": "Kalibratie nodig: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast.",
+					"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} heeft de order bevestigd.",
+					"title": "{{orderNumber}} is bevestigd"
+				},
+				"purchase_order_late": {
+					"content_one": "{{count}} regel van {{supplierName}} is niet op de afgesproken dag aangekomen.",
+					"content_other": "{{count}} regels van {{supplierName}} zijn niet op de afgesproken dag aangekomen.",
+					"title": "{{orderNumber}} is te laat"
+				},
+				"supplier_quote_declined": {
+					"content": "De leverancier brengt deze keer geen offerte uit.",
+					"title": "{{supplierName}} heeft {{requestNumber}} afgewezen"
+				},
+				"supplier_quote_submitted": {
+					"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken.",
+					"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} van {{orderNumber}} is voor jou"
+				},
+				"supplier_approval_requested": {
+					"title": "Leverancier {{supplierNumber}} {{supplierName}} goedkeuren",
+					"content": "Een leverancier is ter goedkeuring aangeboden. Keur hem goed of wijs hem af."
+				},
+				"tool_overdue": {
+					"title": "Gereedschap nog niet terug: {{toolNumber}} {{toolName}}",
+					"content": "Het had terug moeten zijn bij de gereedschapsuitgifte en is nog uitgeleend.",
+					"open": "Gereedschap openen"
+				},
+				"document_to_read": {
+					"title": "Lees dit document: {{number}} {{title}} (revisie {{revision}})",
+					"content": "Open het document, lees het en klik daarna op ‘Ik heb het gelezen’."
+				},
+				"risk_review_due": {
+					"title": "Risicobeoordeling nodig: {{number}} {{title}}",
+					"content": "Beoordeel de scores en maatregelen van het risico en stel daarna de volgende beoordelingsdatum in."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} heeft {{scarNumber}} beantwoord",
+					"content": "Lees het antwoord en accepteer het of stuur het terug."
+				},
+				"maintenance_order_created": {
+					"title": "Nieuwe onderhoudsorder: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Werkorder klaar: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Standtijd bijna op: {{toolNumber}} {{toolName}}",
+					"content": "Nog {{left}} van {{limit}} keer gebruik. Plan naslijpen of vervangen.",
+					"spent": "De grens van {{limit}} keer gebruik is bereikt. Laat het naslijpen of vervang het."
 				}
 			},
 			"reminderLeadTime": {
@@ -5734,6 +7193,71 @@ const notificationTexts = {
 					"contentApproved": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została zatwierdzona",
 					"contentRejected": "Twoja prośba o zatwierdzenie zadania {{taskTitle}} została odrzucona",
 					"contentChangesRequested": "Poproszono o zmiany w zadaniu {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Zarejestruj wzorcowanie, aby nadal używać tego przyrządu.",
+					"title": "Termin wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie.",
+					"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Zamówienie potwierdził(a) {{confirmedBy}}.",
+					"title": "Potwierdzono {{orderNumber}}"
+				},
+				"purchase_order_late": {
+					"content_few": "{{supplierName}}: {{count}} pozycje nie dotarły w terminie.",
+					"content_many": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
+					"content_one": "{{supplierName}}: {{count}} pozycja nie dotarła w terminie.",
+					"content_other": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
+					"title": "{{orderNumber}} jest opóźnione"
+				},
+				"supplier_quote_declined": {
+					"content": "Tym razem nie złoży oferty.",
+					"title": "{{supplierName}}: odmowa na {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ceny już są. Otwórz zapytanie, aby je porównać.",
+					"title": "{{supplierName}}: odpowiedź na {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Przypisano Ci operację {{operationName}} w zleceniu {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Zatwierdź dostawcę {{supplierNumber}} {{supplierName}}",
+					"content": "Dostawca został wysłany do zatwierdzenia. Zatwierdź go lub odrzuć."
+				},
+				"tool_overdue": {
+					"title": "Narzędzie jeszcze nie wróciło: {{toolNumber}} {{toolName}}",
+					"content": "Termin zwrotu do narzędziowni minął, a narzędzie jest nadal wydane.",
+					"open": "Otwórz narzędzie"
+				},
+				"document_to_read": {
+					"title": "Do przeczytania: {{number}} {{title}} (rewizja {{revision}})",
+					"content": "Otwórz dokument, przeczytaj go, a potem naciśnij „Oznacz jako przeczytane”."
+				},
+				"risk_review_due": {
+					"title": "Termin przeglądu ryzyka: {{number}} {{title}}",
+					"content": "Przejrzyj oceny i działania dla tego ryzyka, a potem ustaw datę następnego przeglądu."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}: odpowiedź na {{scarNumber}}",
+					"content": "Przeczytaj odpowiedź, a potem ją przyjmij lub odeślij do poprawy."
+				},
+				"maintenance_order_created": {
+					"title": "Nowe zlecenie utrzymania ruchu: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Zlecenie produkcyjne zakończone: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Kończy się trwałość: {{toolNumber}} {{toolName}}",
+					"content": "Zostało {{left}} z {{limit}} użyć. Zaplanuj przeszlifowanie lub wymianę.",
+					"spent": "Osiągnięto limit {{limit}} użyć. Przeszlifuj lub wymień narzędzie."
 				}
 			},
 			"reminderLeadTime": {
@@ -5905,6 +7429,70 @@ const notificationTexts = {
 					"contentApproved": "Seu pedido de aprovação para {{taskTitle}} foi aprovado",
 					"contentRejected": "Seu pedido de aprovação para {{taskTitle}} foi rejeitado",
 					"contentChangesRequested": "Foram solicitadas alterações em {{taskTitle}}"
+				},
+				"gauge_due": {
+					"content": "Registre a calibração para continuar usando este instrumento.",
+					"title": "Calibração a vencer: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Repare ou substitua o instrumento e depois registre uma nova calibração.",
+					"title": "Calibração reprovada: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} confirmou o pedido.",
+					"title": "{{orderNumber}} foi confirmado"
+				},
+				"purchase_order_late": {
+					"content_many": "{{count}} de linhas de {{supplierName}} não chegaram na data prevista.",
+					"content_one": "{{count}} linha de {{supplierName}} não chegou na data prevista.",
+					"content_other": "{{count}} linhas de {{supplierName}} não chegaram na data prevista.",
+					"title": "{{orderNumber}} está atrasado"
+				},
+				"supplier_quote_declined": {
+					"content": "O fornecedor não vai cotar desta vez.",
+					"title": "{{supplierName}} recusou {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Os preços chegaram. Abra a solicitação para compará-los.",
+					"title": "{{supplierName}} respondeu a {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} em {{orderNumber}} é com você"
+				},
+				"supplier_approval_requested": {
+					"title": "Aprovar o fornecedor {{supplierNumber}} {{supplierName}}",
+					"content": "Um fornecedor foi enviado para aprovação. Aprove-o ou rejeite-o."
+				},
+				"tool_overdue": {
+					"title": "Ferramenta ainda não devolvida: {{toolNumber}} {{toolName}}",
+					"content": "Ela já deveria ter voltado ao almoxarifado de ferramentas e continua emprestada.",
+					"open": "Abrir a ferramenta"
+				},
+				"document_to_read": {
+					"title": "Leia: {{number}} {{title}} (revisão {{revision}})",
+					"content": "Abra o documento, leia-o e depois clique em \"Já li\"."
+				},
+				"risk_review_due": {
+					"title": "Revisão de risco pendente: {{number}} {{title}}",
+					"content": "Revise a pontuação e as ações do risco e depois defina a próxima data de revisão."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} respondeu a {{scarNumber}}",
+					"content": "Leia a resposta e depois aceite-a ou devolva-a."
+				},
+				"maintenance_order_created": {
+					"title": "Nova ordem de manutenção: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Ordem de produção concluída: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Vida útil no fim: {{toolNumber}} {{toolName}}",
+					"content": "Restam {{left}} de {{limit}} usos. Programe a reafiação ou a substituição.",
+					"spent": "Ela atingiu o limite de {{limit}} usos. Reafie ou substitua."
 				}
 			},
 			"reminderLeadTime": {
@@ -6075,6 +7663,71 @@ const notificationTexts = {
 					"contentApproved": "Ваш запрос на утверждение «{{taskTitle}}» одобрен",
 					"contentRejected": "Ваш запрос на утверждение «{{taskTitle}}» отклонён",
 					"contentChangesRequested": "По «{{taskTitle}}» запрошены изменения"
+				},
+				"gauge_due": {
+					"content": "Запишите калибровку, чтобы и дальше пользоваться этим средством измерений.",
+					"title": "Срок калибровки: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Отремонтируйте или замените средство измерений, затем запишите новую калибровку.",
+					"title": "Калибровка не пройдена: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Кто подтвердил: {{confirmedBy}}.",
+					"title": "Заказ {{orderNumber}} подтверждён"
+				},
+				"purchase_order_late": {
+					"content_few": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
+					"content_many": "{{count}} строк от поставщика {{supplierName}} не поступили в срок.",
+					"content_one": "{{count}} строка от поставщика {{supplierName}} не поступила в срок.",
+					"content_other": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
+					"title": "Заказ {{orderNumber}} просрочен"
+				},
+				"supplier_quote_declined": {
+					"content": "На этот раз предложения не будет.",
+					"title": "Отказ по запросу {{requestNumber}}: {{supplierName}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Цены получены. Откройте запрос, чтобы сравнить их.",
+					"title": "Ответ на запрос {{requestNumber}}: {{supplierName}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Вам назначена операция «{{operationName}}» в заказе {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Утвердите поставщика {{supplierNumber}} {{supplierName}}",
+					"content": "Поставщик отправлен на утверждение. Утвердите или отклоните его."
+				},
+				"tool_overdue": {
+					"title": "Инструмент ещё не возвращён: {{toolNumber}} {{toolName}}",
+					"content": "Его должны были вернуть в кладовую, но он всё ещё выдан.",
+					"open": "Открыть инструмент"
+				},
+				"document_to_read": {
+					"title": "Прочитайте: {{number}} {{title}} (ревизия {{revision}})",
+					"content": "Откройте документ, прочитайте его, затем нажмите «Подтвердить прочтение»."
+				},
+				"risk_review_due": {
+					"title": "Пора пересмотреть риск: {{number}} {{title}}",
+					"content": "Проверьте оценки риска и меры по нему, затем укажите дату следующего пересмотра."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} ответил на {{scarNumber}}",
+					"content": "Прочитайте ответ, затем примите его или верните на доработку."
+				},
+				"maintenance_order_created": {
+					"title": "Новый наряд на техобслуживание: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Производственный заказ завершён: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Стойкость на исходе: {{toolNumber}} {{toolName}}",
+					"content": "Осталось {{left}} из {{limit}} использований. Запланируйте переточку или замену.",
+					"spent": "Достигнут предел в {{limit}} использований. Переточите или замените инструмент."
 				}
 			},
 			"reminderLeadTime": {
@@ -6244,6 +7897,69 @@ const notificationTexts = {
 					"contentApproved": "{{taskTitle}} için onay isteğiniz onaylandı",
 					"contentRejected": "{{taskTitle}} için onay isteğiniz reddedildi",
 					"contentChangesRequested": "{{taskTitle}} üzerinde değişiklik istendi"
+				},
+				"gauge_due": {
+					"content": "Kullanmaya devam etmek için kalibrasyonunu kaydedin.",
+					"title": "Kalibrasyon zamanı geldi: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Ölçü aletini onarın veya değiştirin, ardından yeni bir kalibrasyon kaydedin.",
+					"title": "Kalibrasyon başarısız: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Siparişi teyit eden: {{confirmedBy}}.",
+					"title": "{{orderNumber}} teyit edildi"
+				},
+				"purchase_order_late": {
+					"content_one": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
+					"content_other": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
+					"title": "{{orderNumber}} gecikti"
+				},
+				"supplier_quote_declined": {
+					"content": "Bu sefer teklif vermeyecekler.",
+					"title": "{{supplierName}}, {{requestNumber}} talebini reddetti"
+				},
+				"supplier_quote_submitted": {
+					"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın.",
+					"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı"
+				},
+				"supplier_approval_requested": {
+					"title": "{{supplierNumber}} {{supplierName}} tedarikçisini onaylayın",
+					"content": "Bir tedarikçi onaya gönderildi. Onaylayın veya reddedin."
+				},
+				"tool_overdue": {
+					"title": "Takım henüz geri gelmedi: {{toolNumber}} {{toolName}}",
+					"content": "Takımhaneye dönmesi gereken süre geçti ve takım hâlâ zimmetli.",
+					"open": "Takımı aç"
+				},
+				"document_to_read": {
+					"title": "Lütfen okuyun: {{number}} {{title}} (revizyon {{revision}})",
+					"content": "Belgeyi açın, okuyun, ardından “Okudum” düğmesine basın."
+				},
+				"risk_review_due": {
+					"title": "Risk gözden geçirme zamanı: {{number}} {{title}}",
+					"content": "Riskin puanlarını ve eylemlerini gözden geçirin, ardından bir sonraki gözden geçirme tarihini belirleyin."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}, {{scarNumber}} talebini yanıtladı",
+					"content": "Yanıtı okuyun, ardından kabul edin veya geri gönderin."
+				},
+				"maintenance_order_created": {
+					"title": "Yeni bakım emri: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Üretim emri bitti: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Takım ömrü doluyor: {{toolNumber}} {{toolName}}",
+					"content": "{{limit}} kullanımdan {{left}} kaldı. Bileme veya değiştirme planlayın.",
+					"spent": "{{limit}} kullanımlık sınırına ulaştı. Bileyin veya değiştirin."
 				}
 			},
 			"reminderLeadTime": {
@@ -6411,6 +8127,71 @@ const notificationTexts = {
 					"contentApproved": "Ваш запит на погодження {{taskTitle}} схвалено",
 					"contentRejected": "Ваш запит на погодження {{taskTitle}} відхилено",
 					"contentChangesRequested": "Щодо {{taskTitle}} запитано зміни"
+				},
+				"gauge_due": {
+					"content": "Запишіть калібрування, щоб і далі користуватися цим засобом вимірювань.",
+					"title": "Термін калібрування: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Відремонтуйте або замініть засіб вимірювань, а потім запишіть нове калібрування.",
+					"title": "Калібрування не пройдено: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "Замовлення підтверджено: {{confirmedBy}}.",
+					"title": "{{orderNumber}} підтверджено"
+				},
+				"purchase_order_late": {
+					"content_few": "{{count}} рядки від {{supplierName}} не надійшли вчасно.",
+					"content_many": "{{count}} рядків від {{supplierName}} не надійшли вчасно.",
+					"content_one": "{{count}} рядок від {{supplierName}} не надійшов вчасно.",
+					"content_other": "{{count}} рядка від {{supplierName}} не надійшли вчасно.",
+					"title": "{{orderNumber}} прострочено"
+				},
+				"supplier_quote_declined": {
+					"content": "Цього разу пропозиції не буде.",
+					"title": "{{requestNumber}}: {{supplierName}} не надасть пропозиції"
+				},
+				"supplier_quote_submitted": {
+					"content": "Ціни надійшли. Відкрийте запит, щоб порівняти їх.",
+					"title": "{{requestNumber}}: відповідь від {{supplierName}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "Вам призначено операцію «{{operationName}}» у {{orderNumber}}"
+				},
+				"supplier_approval_requested": {
+					"title": "Погодьте постачальника {{supplierNumber}} {{supplierName}}",
+					"content": "Постачальника надіслано на погодження. Погодьте або відхиліть його."
+				},
+				"tool_overdue": {
+					"title": "Інструмент ще не повернуто: {{toolNumber}} {{toolName}}",
+					"content": "Його мали повернути до інструментальної комори, але він досі виданий.",
+					"open": "Відкрити інструмент"
+				},
+				"document_to_read": {
+					"title": "Прочитайте, будь ласка: {{number}} {{title}} (ревізія {{revision}})",
+					"content": "Відкрийте документ, прочитайте його, потім натисніть «Підтвердити прочитання»."
+				},
+				"risk_review_due": {
+					"title": "Час переглянути ризик: {{number}} {{title}}",
+					"content": "Перегляньте оцінки ризику й дії щодо нього, потім задайте дату наступного перегляду."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}}: отримано відповідь на {{scarNumber}}",
+					"content": "Прочитайте відповідь, потім прийміть її або поверніть."
+				},
+				"maintenance_order_created": {
+					"title": "Новий наряд на техобслуговування: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Виробниче замовлення завершено: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Ресурс інструмента вичерпується: {{toolNumber}} {{toolName}}",
+					"content": "Залишилося {{left}} з {{limit}} використань. Сплануйте переточування або заміну.",
+					"spent": "Досягнуто ліміту в {{limit}} використань. Переточіть або замініть інструмент."
 				}
 			},
 			"reminderLeadTime": {
@@ -6578,6 +8359,68 @@ const notificationTexts = {
 					"contentApproved": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã được chấp thuận",
 					"contentRejected": "Yêu cầu phê duyệt {{taskTitle}} của bạn đã bị từ chối",
 					"contentChangesRequested": "{{taskTitle}} được yêu cầu chỉnh sửa"
+				},
+				"gauge_due": {
+					"content": "Hãy ghi nhận hiệu chuẩn để tiếp tục sử dụng.",
+					"title": "Đến hạn hiệu chuẩn: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới.",
+					"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} đã xác nhận đơn hàng.",
+					"title": "{{orderNumber}} đã được xác nhận"
+				},
+				"purchase_order_late": {
+					"content_other": "{{count}} dòng từ {{supplierName}} chưa đến đúng ngày.",
+					"title": "{{orderNumber}} bị trễ"
+				},
+				"supplier_quote_declined": {
+					"content": "Lần này họ không báo giá.",
+					"title": "{{supplierName}} đã từ chối {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "Đã có giá. Hãy mở yêu cầu để so sánh.",
+					"title": "{{supplierName}} đã trả lời {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{operationName}} của {{orderNumber}} được giao cho bạn"
+				},
+				"supplier_approval_requested": {
+					"title": "Phê duyệt nhà cung cấp {{supplierNumber}} {{supplierName}}",
+					"content": "Một nhà cung cấp đã được gửi để phê duyệt. Hãy phê duyệt hoặc từ chối."
+				},
+				"tool_overdue": {
+					"title": "Dụng cụ chưa được trả: {{toolNumber}} {{toolName}}",
+					"content": "Dụng cụ đã đến hạn trả về kho dụng cụ nhưng vẫn đang được mượn.",
+					"open": "Mở dụng cụ"
+				},
+				"document_to_read": {
+					"title": "Vui lòng đọc: {{number}} {{title}} (bản sửa đổi {{revision}})",
+					"content": "Mở tài liệu, đọc, rồi nhấn “Tôi đã đọc”."
+				},
+				"risk_review_due": {
+					"title": "Đến hạn xem xét rủi ro: {{number}} {{title}}",
+					"content": "Xem lại điểm và hành động của rủi ro, rồi đặt ngày xem xét tiếp theo."
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} đã trả lời {{scarNumber}}",
+					"content": "Đọc câu trả lời, rồi chấp nhận hoặc gửi trả lại."
+				},
+				"maintenance_order_created": {
+					"title": "Lệnh bảo trì mới: {{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "Lệnh sản xuất đã hoàn tất: {{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "Dụng cụ sắp hết tuổi thọ: {{toolNumber}} {{toolName}}",
+					"content": "Còn {{left}} trên {{limit}} lần dùng. Hãy lên kế hoạch mài lại hoặc thay thế.",
+					"spent": "Dụng cụ đã đạt giới hạn {{limit}} lần dùng. Hãy mài lại hoặc thay thế."
 				}
 			},
 			"reminderLeadTime": {
@@ -6736,6 +8579,68 @@ const notificationTexts = {
 					"contentApproved": "你对 {{taskTitle}} 的审批请求已通过",
 					"contentRejected": "你对 {{taskTitle}} 的审批请求被拒绝",
 					"contentChangesRequested": "{{taskTitle}} 被要求修改"
+				},
+				"gauge_due": {
+					"content": "请记录校准以继续使用。",
+					"title": "校准到期：{{gaugeNumber}} {{gaugeName}}"
+				},
+				"gauge_failed": {
+					"content": "请维修或更换该量具，然后记录新的校准。",
+					"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}"
+				},
+				"purchase_order_confirmed": {
+					"content": "{{confirmedBy}} 确认了订单。",
+					"title": "{{orderNumber}} 已确认"
+				},
+				"purchase_order_late": {
+					"content_other": "{{supplierName}} 有 {{count}} 行未按期到货。",
+					"title": "{{orderNumber}} 已逾期"
+				},
+				"supplier_quote_declined": {
+					"content": "对方此次不报价。",
+					"title": "{{supplierName}} 谢绝了 {{requestNumber}}"
+				},
+				"supplier_quote_submitted": {
+					"content": "价格已收到。打开询价单即可比较。",
+					"title": "{{supplierName}} 答复了 {{requestNumber}}"
+				},
+				"operation_assigned": {
+					"content": "{{itemNumber}} {{itemName}}",
+					"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
+				},
+				"supplier_approval_requested": {
+					"title": "审批供应商 {{supplierNumber}} {{supplierName}}",
+					"content": "有供应商已提交审批。请批准或驳回。"
+				},
+				"tool_overdue": {
+					"title": "工具尚未归还：{{toolNumber}} {{toolName}}",
+					"content": "该工具应已归还工具库，但仍处于领用状态。",
+					"open": "打开工具"
+				},
+				"document_to_read": {
+					"title": "请阅读：{{number}} {{title}}（修订版 {{revision}}）",
+					"content": "打开文件并阅读，然后点击“我已阅读”。"
+				},
+				"risk_review_due": {
+					"title": "风险评审到期：{{number}} {{title}}",
+					"content": "请检查该风险的评分和措施，然后设置下次评审日期。"
+				},
+				"scar_answered": {
+					"title": "{{supplierName}} 已答复 {{scarNumber}}",
+					"content": "请阅读答复，然后接受或退回。"
+				},
+				"maintenance_order_created": {
+					"title": "新维护工单：{{orderNumber}}",
+					"content": "{{orderTitle}}"
+				},
+				"work_order_completed": {
+					"title": "生产工单已完工：{{workOrderNumber}}",
+					"content": "{{workOrderTitle}}"
+				},
+				"tool_life_due": {
+					"title": "工具寿命即将到期：{{toolNumber}} {{toolName}}",
+					"content": "{{limit}} 次使用中还剩 {{left}} 次。请安排修磨或更换。",
+					"spent": "已达到 {{limit}} 次使用的上限。请修磨或更换。"
 				}
 			},
 			"reminderLeadTime": {

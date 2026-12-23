@@ -1,0 +1,228 @@
+---
+title: Scheduling
+description: Plan work orders against the real hours of each work center, see when every order will finish and why, and give the floor the plan's order of work
+---
+
+The **Scheduling** app plans the operations of your open [work orders](/core/manufacturing/production) on the work centers that do them. It respects working hours, holidays, maintenance, earlier operations, material and, if you want, who is at work and which skills they have. It shows when each order will really finish, and why a step can't start earlier.
+
+The plan never changes an order by itself. It suggests: people decide.
+
+Scheduling is one of the workspace [modules](/core/manufacturing/apps). It needs [Production](/core/manufacturing/production), so turn that on first. An owner or admin (or a custom role with **workspace:manage_settings**) turns both on in **Customize sidebar** under **Modules**. Then open **Scheduling** from the main navigation. Its tabs are **Timeline**, **Board**, **Staffing**, **Capacity** and **Settings**. You see the ones your role allows.
+
+## First steps
+
+1. Set the working hours and holidays on the **Settings** tab.
+2. Make sure each operation has a work center. Work centers come from [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes).
+3. Release your work orders. The first plan is made by itself a moment later, or select **Plan again** on the **Timeline**.
+
+## Working hours and holidays
+
+The **Settings** tab needs **Manage working hours** (`calendar:manage`).
+
+### Which hours a work center has
+
+Each work center takes its hours from the first of these that says something:
+
+1. **Runs around the clock**, set on the [work center](/core/manufacturing/maintenance#work-centers-and-processes).
+2. Its own shifts, under **Work center shifts** in the [People](/core/manufacturing/people#work-center-shifts) settings.
+3. The shifts of its site.
+4. The working hours of its site.
+5. The workspace's working hours.
+
+**Hours of the work centers** on the **Settings** tab lists each work center with where its hours come from and how many hours a week that makes.
+
+### The workspace and its sites
+
+Under **Working hours**, choose the **Working days** and the **Hours** (**From** and **Until**). Turn on **Ends the next day** for hours past midnight. Times are in the workspace's time zone. The working days are the same as in the workspace settings, so [repeating tasks](/core/functional/repeating-tasks#skip-non-working-days) follow them too.
+
+Under **Sites**, a site can have **Own working hours** in its own time zone. Otherwise it works **As the workspace**. When shifts set the hours of a site, it says so.
+
+Days of a clock change are as long as they really are: eight hours of night shift are seven in spring and nine in autumn.
+
+### Holidays
+
+Under **Holidays**, select **Add holiday**, choose the **Date**, give it a **Name** if you like, and choose **Where**: **Everywhere** or one site. Nothing is planned on these days. Holidays for everyone are the same list as in the workspace settings, so repeating tasks and maintenance plans skip them as well. A workspace keeps up to 500.
+
+<Screenshot src="scheduling/settings" alt="Scheduling settings with the planning rules, the working hours, a site whose shifts set its hours, and the start of the holidays" caption="Working hours and holidays" />
+
+## The plan
+
+Margaya makes a plan forward from now, one operation at a time per work center:
+
+1. Work somebody is doing now goes on for as long as it still takes.
+2. Then work that was started and put down, in the order it was started.
+3. Starts that someone [pinned](#pin-a-start-or-a-need-by-date) keep their place.
+4. Then order by order, by how firm the due date is, the priority and the due date. Each operation goes after the ones it waits for, in the first gap that is long enough.
+
+An operation that began is never interrupted by another one. It pauses where the work center is closed. The plan looks up to a year ahead.
+
+Besides working hours and holidays, the plan respects:
+
+- maintenance: while a [down](/core/manufacturing/maintenance#down-work-centers) order holds a work center, and the planned time of preventive work that takes it offline;
+- [machine signals](/core/manufacturing/maintenance#machines): a machine that reports **Fault** closes its work center from that moment until it reports that it is up again, even without a maintenance order. Operators can also [mark a machine down](/core/manufacturing/production-floor#when-something-is-wrong) from the floor;
+- parts made by other orders, which come first;
+- the settings below.
+
+### Settings of the plan
+
+Under **Planning** on the **Settings** tab. Changing them needs **workspace:manage_settings**, and every change makes a new plan.
+
+| Setting | What it does |
+| --- | --- |
+| **Plan again after changes** | On by default. Orders, reported work, hours and people make a new plan a moment later. Off: only when someone selects **Plan again** |
+| **Plan only with people** | Work centers are used only in the hours somebody is put there on the **Staffing** tab. Off: their open hours count. A site can choose its own under **Sites** |
+| **Plan only with the right skills** | Work that needs a [skill](/core/manufacturing/people#where-a-skill-is-needed) goes only to people who have it |
+| **Wait for material** | Work starts when its material should be there, from stock or what is on its way. Off: missing material is shown, and nothing waits for it |
+
+With **Plan again after changes** on, many changes close together make one plan: it waits until things are quiet for 15 seconds, and never more than two minutes. Every night, a new plan also picks up what changed with the passing of time.
+
+## Timeline
+
+The **Timeline** shows the planned work as bars over time.
+
+<Info>
+The status line says when the plan was made, how many orders changed since then, how many orders are late, and how many operations have no time. Select the last one to see the list **Without a time**.
+</Info>
+
+- **Rows**: one row per **Work centers** or per **Orders**.
+- **Zoom**: **Day**, **Week** or **Month**. Move with **Earlier**, **Today** and **Later**.
+- Search orders and operations, filter by site, or show only **Late** orders.
+- **What the colors mean** explains the marks: **Down**, **Maintenance**, **Closed**, **Now**, the **Due date**, work that is **Behind its target**, and **Other work you can't open**.
+
+Work of orders in projects you can't see shows as **Other work you can't open**, so a work center never looks free when it isn't.
+
+**Plan again** makes a new plan right away. It needs **Edit the schedule**.
+
+<Screenshot src="scheduling/timeline" alt="The scheduling timeline with operations placed on each work center across the week, closed hours in grey and two work centers down" caption="The timeline" />
+
+### Why then?
+
+Select a bar to open the operation's sheet. Its first box says when it runs and why it doesn't start earlier, in one line, such as:
+
+- an earlier operation, or another order's operation, has to finish first;
+- other work goes first at the work center;
+- the work center is closed, down or out for maintenance until a time;
+- nobody who can do this is planned at the work center;
+- the order starts later, or someone set this start time;
+- material arrives on a day, or is missing with no arrival date.
+
+Below it you find when the order finishes and is due, the **Deadline**, the **Work** (setup and running time) and what is **Left to do**, the work center's **Hours**, the steps that **Has to finish first**, who **Can do it**, and any **Missing material**. **Open operation** and **Open** with the order's number take you there.
+
+When the plan is older than a change, the sheet says what changed.
+
+<Screenshot src="scheduling/why" alt="The sheet of an operation showing when it runs, why, what has to finish first and the work center's hours" caption="Why an operation is planned when it is" />
+
+With AI on, **Explain** in this panel puts the reason into a few sentences. How many people have the skill is all it is told about them: never a name, and never why somebody is away.
+
+### Deadlines
+
+The **Deadline** says how firm an order's due date is. The plan puts firmer orders first.
+
+| Deadline | Meaning |
+| --- | --- |
+| **As soon as possible** | Goes first, whatever the date |
+| **Must be met** | Comes before orders whose date can move |
+| **Can move** | The usual one for every order |
+| **No deadline** | The plan ignores the due date, and the order is never late |
+
+### Pin a start or a need-by date
+
+People with **Edit the schedule** (`schedule:update`) can steer one operation from its sheet:
+
+- **Keep a start time** pins the start. The plan works around it. **Let the plan choose** removes the pin.
+- **Needed by** is worked back from the order's due date. Select **Change** to set it by hand: the plan puts first what is needed first. **Use the plan's** goes back to the worked-out date.
+
+Saving makes a new plan. Neither changes the work order.
+
+### What if this order went first?
+
+Select **Try it** under **What if this order went first?**. Margaya makes the plan once more in memory with this order first. It shows when the order would finish, whether that is on time, and which other orders would finish later because of it, also how many in projects you can't see. Nothing changes. It works for draft orders too.
+
+**Explain** under the result sums up what would move and what would become late. Nothing changes until you change it.
+
+### Use the suggested order
+
+**Use the suggested order** gives the [queues](/core/manufacturing/production-floor#plan-the-queue) of the work centers the plan's sequence. Places set by hand in the queues are replaced. The orders' dates stay as they are. It needs **Edit the schedule** and **Edit work orders**.
+
+## Board
+
+The **Board** shows the open work orders in a column for each day they are due, with **No due date** and the days before and after the range at the sides. Each card says when the plan finishes the order, and whether that is late.
+
+Drag a card to another day to change the order's due date, or use **Change due date** and **Take the due date off** in its menu. **Show on the timeline** opens the order there. Changing the date needs **Edit work orders**.
+
+When an order has **No deadline**, the plan would ignore its new date, so Margaya asks how firm the date is in the same step.
+
+With the keyboard: press Space to pick up an order, the arrow keys to choose a day, and Space again to drop it. Escape puts it back.
+
+<Screenshot src="scheduling/board" alt="The scheduling board with work orders in a column for the day they are due" caption="The board" />
+
+## Staffing
+
+The **Staffing** tab shows **Who works where**: work centers down the side, days across the top, and the people above the grid with their hours this week. Each cell shows how much work the plan puts there that day.
+
+To put somebody on a work center, drag the person to a work center and a day, or select the empty cell. Then choose:
+
+- the **Shift**, or the **Whole day**;
+- the **Hours**. Empty means the whole shift or day;
+- **Overtime**, for hours on top of the normal ones;
+- a **Note**.
+
+**Copy last week** copies everyone's places to this week. People who are already there, away or on a holiday are left out.
+
+<Screenshot src="scheduling/staffing" alt="The staffing week: work centers in rows, days in columns, with the people placed on each and warnings where something is missing" caption="Staffing" />
+
+### Warnings
+
+Margaya warns you, and lets you go on, when the person is:
+
+- away that day;
+- missing a skill this work needs;
+- working another shift;
+- planned for more hours than a working day;
+- put on a work center that is closed that day.
+
+The staffing board knows when someone is away, never why. Changing it needs **Edit the schedule**. With **Plan only with people** on, it decides where work can be planned.
+
+## Capacity
+
+The **Capacity** tab shows **Booked hours against open hours, by week**, for each work center, as a **Chart** or a **Table**. A week shows the **Open hours**, the **Booked hours**, the share that is **Booked**, and, with staffing, the **People planned**. A work center **Over capacity** stands out. Select a week to show it on the timeline.
+
+<Screenshot src="scheduling/capacity" alt="Capacity per work center, comparing planned work with the hours available" caption="Capacity" />
+
+## Late orders
+
+When a new plan finishes an order after its due date, Margaya tells once that the order **is going to be late**. When a later plan finishes it in time again, it tells once that it **is back on time**.
+
+- The people the order's task is assigned to get a notification. When nobody is, the people who can edit the schedule get it. Only people who can see the order's project hear about it.
+- One notice covers all the orders of one plan.
+- Your [email digest](/core/functional/account-notifications) lists **Work orders that will be late**.
+- A [workspace automation](/core/functional/workspace-automation) rule can react when **the plan says a work order will be late** or when **a late work order is back on time**. Webhooks send `work_order.late` and `work_order.back_on_time`.
+
+On a work order's page, **Planned finish** shows when the plan finishes it, marked when it is late. Select it to open the order on the timeline.
+
+With AI on, you can also ask [Ask AI](/core/functional/ask-ai#orders-stock-and-planning) *Why is SO-00012 late?*. The answer gives the same reasons the schedule gives, with links to the records.
+
+## On the floor and on the wall
+
+The [Shop floor](/core/manufacturing/production-floor#the-schedule-on-the-floor) page has a **Schedule** view: what runs at each work center **Now**, what **Comes next** and when, and **You work here today** where the staffing board puts you. It shows the plan; it doesn't change anything. Without a plan, work shows in the order of its queue. It works on [shared devices](/core/manufacturing/shared-devices) too.
+
+A [wallboard](/core/functional/wallboards#slides) can show the **Production schedule** as a slide.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See the plan, the board, staffing and capacity | **View the schedule** (`schedule:read`) and **View work orders** | Yes | Yes | Yes | Yes |
+| Plan again, pin starts, set need-by dates and deadlines, plan who works where | **Edit the schedule** (`schedule:update`) | No | No | Yes | Yes |
+| Give the queues the plan's order | **Edit the schedule** and **Edit work orders** | No | No | Yes | Yes |
+| Change due dates on the board | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
+| Change working hours, site hours and holidays | **Manage working hours** (`calendar:manage`) | No | No | Yes | Yes |
+| Change the settings of the plan | **workspace:manage_settings** | No | No | Yes | Yes |
+
+Orders of [restricted projects](/core/functional/restricted-projects) stay hidden from people who can't see the project.
+
+## Audit log and API
+
+The [audit log](/core/functional/audit-log) records changes to the scheduling settings, to working hours and holidays, and each time someone gives the floor the plan's order of work.
+
+Everything here is in the API reference under [Scheduling](/api-reference/endpoints/scheduling/getSchedulePlan). [API keys](/core/functional/account-security#api-keys) can be limited to the **Schedule** area.

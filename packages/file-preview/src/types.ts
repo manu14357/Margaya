@@ -14,6 +14,13 @@ export type PreviewSource = {
   /** Sent with `fetch(url)`; default "same-origin". */
   credentials?: RequestCredentials;
   load?: (signal: AbortSignal) => Promise<Blob | ArrayBuffer>;
+  /**
+   * A 3D model the host already converted: a binary glTF shown instead of
+   * the file, which is read only when this one can't be.
+   */
+  webModel?: { url: string };
+  /** A picture of a 3D model, for a browser that can't draw it. */
+  poster?: string | null;
 };
 
 /** What a renderer receives once its file is ready. */
@@ -26,4 +33,6 @@ export type RendererProps = {
   bytes?: Uint8Array;
   /** Only the first part of the file was read. */
   truncated: boolean;
+  /** `bytes` are the source's web model, not the file. */
+  webModel?: boolean;
 };

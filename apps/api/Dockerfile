@@ -14,6 +14,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/email/package.json ./packages/email/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/permissions/package.json ./packages/permissions/
+COPY packages/apps/package.json ./packages/apps/
 COPY packages/editor-schema/package.json ./packages/editor-schema/
 COPY packages/whiteboard/package.json ./packages/whiteboard/
 COPY apps/api/package.json ./apps/api/
@@ -26,10 +27,15 @@ COPY packages/typescript-config ./packages/typescript-config
 COPY packages/email ./packages/email
 COPY packages/libs ./packages/libs
 COPY packages/permissions ./packages/permissions
+COPY packages/apps ./packages/apps
 COPY packages/editor-schema ./packages/editor-schema
 COPY packages/whiteboard ./packages/whiteboard
 COPY i18n ./i18n
 COPY apps/api ./apps/api
+# PDF fonts: the CJK collection is too big for the repo, so fetch it pinned
+RUN mkdir -p /app/apps/api/assets/fonts && \
+  wget -q -O /app/apps/api/assets/fonts/NotoSansCJK-Regular.ttc https://github.com/notofonts/noto-cjk/raw/Sans2.004/Sans/OTC/NotoSansCJK-Regular.ttc && \
+  echo "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a  /app/apps/api/assets/fonts/NotoSansCJK-Regular.ttc" | sha256sum -c -
 
 # Build email package first
 WORKDIR /app/packages/email
@@ -37,6 +43,10 @@ RUN pnpm run build
 
 # Build permissions package
 WORKDIR /app/packages/permissions
+RUN pnpm run build
+
+# Build the optional-app registry, units and quantity rules
+WORKDIR /app/packages/apps
 RUN pnpm run build
 
 # Build the editor schema shared with the web editor
@@ -65,6 +75,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/email/package.json ./packages/email/
 COPY packages/permissions/package.json ./packages/permissions/
+COPY packages/apps/package.json ./packages/apps/
 COPY packages/editor-schema/package.json ./packages/editor-schema/
 COPY packages/whiteboard/package.json ./packages/whiteboard/
 COPY apps/api/package.json ./apps/api/
@@ -96,8 +107,10 @@ COPY --from=prod-deps --chown=appuser:appuser /app ./
 # Built application and workspace packages
 COPY --from=builder --chown=appuser:appuser /app/apps/api/dist ./apps/api/dist
 COPY --from=builder --chown=appuser:appuser /app/apps/api/drizzle ./apps/api/drizzle
+COPY --from=builder --chown=appuser:appuser /app/apps/api/assets/fonts ./apps/api/assets/fonts
 COPY --from=builder --chown=appuser:appuser /app/packages/email ./packages/email
 COPY --from=builder --chown=appuser:appuser /app/packages/permissions ./packages/permissions
+COPY --from=builder --chown=appuser:appuser /app/packages/apps/dist ./packages/apps/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/editor-schema/dist ./packages/editor-schema/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/whiteboard/dist ./packages/whiteboard/dist
 # Margaya's guides, which Ask AI searches for questions about using Margaya
@@ -107,6 +120,13 @@ ENV MARGAYA_DOCS_DIR=/app/apps/docs/core
 # Fail the build early if the runtime dependency layout is broken on the target architecture
 RUN cd /app/apps/api && node -e "const fs=require('fs');for(const m of ['bcryptjs','hono','pg','drizzle-orm','better-auth','ioredis','valibot','octokit','@modelcontextprotocol/sdk','@margaya/editor-schema']){fs.accessSync('node_modules/'+m+'/package.json')};fs.accessSync('node_modules/@margaya/editor-schema/dist/index.js')" && \
   node --input-type=module -e "for (const m of ['@margaya/editor-schema','@margaya/whiteboard','@margaya/email','@margaya/permissions']) await import(m)"
+
+# 3D model conversion: the worker next to the bundle, and the CAD kernel as its
+# own unmodified files with their licences (LGPL-2.1: replaceable, see docs)
+RUN cd /app/apps/api && node -e "const fs=require('fs');const k='node_modules/occt-import-js/';for(const f of ['dist/model-conversion/worker.js',k+'LICENSE.md',k+'dist/occt-import-js.js',k+'dist/occt-import-js.wasm',k+'dist/license.occt.txt',k+'dist/license.occt-import-js.txt'])fs.accessSync(f)"
+
+# Reading documents: its worker, and the PDF engine as WebAssembly
+RUN cd /app/apps/api && node -e "const fs=require('fs');for(const f of ['dist/ai-extract/document-worker.js','node_modules/@embedpdf/pdfium/dist/pdfium.wasm'])fs.accessSync(f)"
 
 # Switch to non-root user
 USER appuser

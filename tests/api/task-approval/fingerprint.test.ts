@@ -44,6 +44,18 @@ describe("task approval fingerprint", () => {
     expect(query).toMatch(/d\.type <> 'formula'/);
   });
 
+  // An MRB approval covers the NCR's material and dispositions.
+  it("counts NCR lines as fields, adding nothing when there are none", async () => {
+    const { queries, reader } = capture();
+    // biome-ignore lint/suspicious/noExplicitAny: a stand-in reader
+    await taskFingerprints(["t1"], reader as any);
+    const [query] = queries;
+    expect(query).toContain("from quality_issue_line l");
+    expect(query).toContain("l.disposition");
+    // '#ncr:' || null is null, so a task without lines keeps its old hash.
+    expect(query).toMatch(/coalesce\('#ncr:' \|\| \(/);
+  });
+
   it("reads nothing for no tasks", async () => {
     const { reader } = capture();
     // biome-ignore lint/suspicious/noExplicitAny: a stand-in reader

@@ -1,0 +1,137 @@
+---
+title: Make methods
+description: Describe how an item is made, with versioned bills of materials and routing operations, see where an item is used, and roll up what it costs to make
+---
+
+A **make method** says how an [item](/core/manufacturing/items) is made: its **bill of materials** (the parts, materials and consumables one unit needs) and its **routing** (the operations that make it, in order). Methods live on the item's **Method** tab, inside the Items module, and need the module to be on.
+
+An item can have several method versions. At most one is **Active**: the one that counts. Changes happen on a **Draft**; activating a draft archives the version that was active. **Archived** versions stay as history and can be made active again.
+
+## Versions
+
+The version menu above the method lets you switch versions and act on the one you see:
+
+- **Start a draft** (or **New draft from this version**) copies the version you are looking at, lines and operations included, as the item's next version. **New blank draft** starts empty.
+- **Activate** makes a draft the active version. Parent bills of materials that used another version of this item move to the new one, so a sub-assembly change reaches every product that uses it. Activating the active version again is refused.
+- **Make active again** restores an archived version the same way.
+- **Copy to another item** copies the version as the next version of another item, as a draft or, with the release permission, straight to active.
+- **Export BOM as CSV** downloads the exploded bill of materials.
+- **Delete draft** deletes a draft and its lines and operations, after you confirm. It is refused while an [inspection plan](/core/manufacturing/quality) checks one of its operations.
+
+A draft that belongs to an [engineering change](/core/manufacturing/engineering-changes) shows the change's number. It can be edited while the change is a draft, is frozen while the change is in review or approved, and becomes active when the change is released, not from the version menu.
+
+## The bill of materials
+
+Each line names a component (a part, material or consumable) and how much one unit of the item needs:
+
+| Field | Meaning |
+| --- | --- |
+| **Quantity per unit** | How many of the component one unit of the item needs. Must be above zero. |
+| **Unit** | The component's own unit, or another one. A different unit needs a **conversion factor**: how many of the component's units one line unit holds (500 g of a sheet sold in kg has a factor of 0.001). |
+| **Scrap %** | The share of the material that is lost, from 0 up to (not including) 100. With 10%, 10 of every 100 are lost, so 100 good ones need 111.1. Work orders, planning and the cost roll-up all count it this way. |
+| **Line type** | **Sub-assembly** or **Kit** for a component you make; **Bought** or **From stock** for one you buy or keep. **Follow the component** picks it from the component's supply. |
+| **Used at operation** | The routing operation that consumes it, if any. |
+| **Take from stock by itself** | A work order takes this part out of stock without anyone issuing it. See [below](#material-that-is-taken-by-itself). |
+
+An item can't be part of itself, at any depth: a line that would close a loop (A uses B, B uses C, C uses A) is refused, and so is a component of the item itself. A component created by an engineering change can only be used by drafts of that change until the change is released. The component list of such a draft offers the new parts of its own change. A component that is obsolete, a draft revision, or replaced by another item asks you to confirm first.
+
+Select a component to open its item. **Older revision** marks a line whose component has a newer current revision; see [Use a new revision in bills of materials](/core/manufacturing/items#use-a-new-revision-in-bills-of-materials).
+
+Use the row menu to edit a line, move it up or down, or remove it.
+
+### Material that is taken by itself
+
+Turn on **Take from stock by itself** for small parts nobody wants to count out, such as screws or glue. The line then shows **Taken by itself**. When finished pieces of a [work order](/core/manufacturing/production#let-material-be-taken-automatically) are received into stock, Margaya takes the quantity those pieces need. With it off, people issue the part by hand.
+
+Parts tracked by batch or serial number always have to be issued by hand or with a scan, so that you know which number went in.
+
+## Routing
+
+Operations are numbered 10, 20, 30 in their order. Each has:
+
+- a **name** and a **type**: **Process**, **Assembly** or **Inspection**;
+- where it happens: a **work center** (when the Maintenance module is on) or a place you type, and optionally a **process**;
+- **Setup (minutes per lot)**, spent once per lot, and the **Run time per unit**. Give the run time in minutes, seconds or hours per unit, or as units per minute or per hour; it is kept as minutes per unit;
+- **Runs alongside the previous operation**, for steps that overlap;
+- **Instructions** for the operator;
+- for an inspection operation, an **inspection checklist**;
+- with [Production](/core/manufacturing/production) on, a **Work instruction** people follow step by step. Turn on **The instruction must be finished before the operation** when nobody may skip it. See [Work instructions](/core/manufacturing/work-instructions#use-it-on-an-operation).
+
+From an operation's menu you can also add:
+
+- **Steps**: what the operator records, as **Pass or fail**, **Number** (with the lowest and highest allowed value and a unit), **Text**, **Photo** or **Pick from a list**.
+- **Tools**: tool items the operation needs, each once.
+- **Parameters**: named settings such as a temperature or a speed. Names are unique per operation.
+
+Below the routing, **Rework routings** holds short sets of correction steps that an order runs when pieces fail an operation or an inspection. See [Rework routings](/core/manufacturing/outside-work-and-batches#rework-routings).
+
+## Import lines and operations from CSV
+
+A draft's **Bill of materials** and **Routing** sections each have **Import CSV**. Choose the file and select **Check file**: every row is checked with the same rules as the forms, and each problem is listed by row and column. Nothing is written while any row has a problem. When the check is clean, select **Import** and all rows are written at once. **Download a template** gives you a file with the right header and example rows.
+
+| Import | Columns |
+| --- | --- |
+| BOM lines | `component` (the item number) and `quantity` are needed. Optional: `revision` (when several revisions share the number), `unit` (a unit code; empty means the component's unit), `conversion_factor` (needed with another unit), `scrap_percent`, `operation` (the name of an operation of this draft) and `note`. |
+| Routing operations | `name` is needed. Optional: `type` (`process`, `assembly` or `inspection`; empty means process), `work_center` (a work center's name), `setup_minutes`, `run_minutes` (minutes per unit) and `instruction`. |
+
+A row whose component, or whose operation name, is already on the draft changes that line, but only in the columns the file has. Other rows are added at the end. Lines and operations that the file leaves out stay as they are. Import the routing first if BOM lines name their operations.
+
+Some lines can't be imported. They have to be added on the page:
+
+- a component that asks you to confirm first (obsolete, a draft revision, or replaced by another item);
+- a component that would close a loop.
+
+Steps, tools and parameters of an operation are added on the page.
+
+You need the same right as for editing a draft (`item_method:update`). An active or archived version, or a draft frozen by its engineering change, refuses the import.
+
+## What work orders use
+
+A [work order](/core/manufacturing/production) copies the **Active** version when it is created: operations, steps, tools, parameters and materials. Kits are replaced by their parts, and a sub-assembly stays one line that you take from stock or make with an order of its own.
+
+Activating a new version later changes no order. An order that is still a draft offers to copy the new one.
+
+## When a method can't be changed
+
+Only a draft can be changed. The editor says why when it can't:
+
+- the version is active or archived: start a new draft;
+- the draft belongs to an engineering change in review or approved;
+- the item revision is released and Items **Settings** → [**Changes to released items**](/core/manufacturing/items#changes-to-released-items) is **Refuse**: make a new revision, or use an engineering change.
+
+With **Warn first** (the default), changes to a released revision's method ask you to confirm first. With **Allow**, they save without asking. Activating a version, and copying one straight to active, follow the same setting.
+
+## How it is made and where it is used
+
+Both are on the item's **Structure** tab.
+
+<Screenshot src="items/structure" alt="The Structure tab of an item: the bill of materials level by level under How it is made, and Where it is used below it" caption="The Structure tab" />
+
+- **How it is made** shows the active method (the newest draft when none is active yet, marked **Draft**) exploded level by level: each component with its quantity for one unit of the item, with scrap added down the tree. Expand or collapse a sub-assembly to see its parts. A loop is marked, not followed, and a very large tree is cut short with a note; export it to get every line.
+- **Where it is used** lists the bills of materials (active and draft) that use the item, the operations that need it as a tool, the tasks linked to it and their projects, the inspection checklists its operations name, and the open engineering changes that are changing it. Tasks in projects you can't see are never listed.
+
+## Cost roll-up
+
+The **cost roll-up**, shown to people who can read costs, adds up what one unit costs to make:
+
+- **Material**: sub-assemblies are rolled up through their own methods; bought and stocked components use the unit cost you enter for the run. Components with no cost are listed as missing.
+- **Labour** and **Overhead**: each operation's setup time shared across the **lot size**, plus its run time, at the [Costing](/core/manufacturing/costing) rates in force today: the work center's rate, else the average of the work centers that run its process, else the workspace default. Labour, machine and overhead rates are each looked up this way, so a work center with only a machine rate still gets the default labour rate. Overhead is charged once.
+- **Machine**: run time at the machine rate.
+
+Scrap is included at every level. Each run is saved as a snapshot you can look back at; the costs you entered are reused by the next run. A roll-up is a report: it never changes an item. A work order makes its own estimate when it is [released](/core/manufacturing/production#costs).
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| View make methods (`item_method:read`) | Yes | Yes | Yes |
+| Edit draft methods (`item_method:update`) | No | Yes | Yes |
+| Activate make methods (`item_method:release`) | No | No | Yes |
+| Run cost roll-ups (`item_cost:update`) | No | No | Yes |
+| See roll-up amounts (`cost:read`) | No | No | Yes |
+
+Guests have none of them. Custom roles can grant each one, and API keys can be limited to them. Existing workspaces get the make-method permissions on their built-in roles automatically.
+
+## API
+
+Everything here is available through the [API](/api-reference/endpoints/item-methods/listItemMethods). Writes that need a confirmation answer `409` with the warnings to send back in `acknowledgedWarnings`; refusals answer `409 METHOD_LOCKED` (with the reason), `409 METHOD_ALREADY_ACTIVE` or `422 BOM_LOOP`. Events and live updates carry ids only, never quantities or costs.

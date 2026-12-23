@@ -12,7 +12,7 @@ import { assertValidTaskStatus } from "../validate-task-fields";
 
 // An explicit status write. The legacy `archived` status archives the task
 // and keeps its column; a real status moves it and restores it when it was
-// archived (D7).
+// archived.
 async function updateTaskStatus({
   id,
   status,

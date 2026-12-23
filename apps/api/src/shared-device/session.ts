@@ -12,6 +12,7 @@ import {
 import { auditContext } from "../audit-log/context";
 import db from "../database";
 import {
+  floorOperatorTable,
   sessionTable,
   sharedDeviceSessionTable,
   sharedDeviceSettingsTable,
@@ -229,6 +230,7 @@ export async function resolveSharedDeviceSession(input: {
       lastUsedAt: sharedDeviceTable.lastUsedAt,
       enabled: sharedDeviceSettingsTable.enabled,
       idleMinutes: sharedDeviceSettingsTable.idleMinutes,
+      operatorDeactivatedAt: floorOperatorTable.deactivatedAt,
     })
     .from(sharedDeviceSessionTable)
     .innerJoin(
@@ -238,6 +240,12 @@ export async function resolveSharedDeviceSession(input: {
     .leftJoin(
       sharedDeviceSettingsTable,
       eq(sharedDeviceSettingsTable.workspaceId, sharedDeviceTable.workspaceId),
+    )
+    // A floor operator switched off while a device unlocked them: the
+    // session that slipped past the deactivation ends on its next request.
+    .leftJoin(
+      floorOperatorTable,
+      eq(floorOperatorTable.userId, sharedDeviceSessionTable.userId),
     )
     .where(eq(sharedDeviceSessionTable.sessionId, input.sessionId))
     .limit(1);
@@ -250,6 +258,7 @@ export async function resolveSharedDeviceSession(input: {
       row.userId === input.userId &&
       row.workspaceId === row.deviceWorkspaceId &&
       row.enabled === true &&
+      !row.operatorDeactivatedAt &&
       row.secretHash &&
       secret &&
       sameDigest(hashSecret(secret), row.secretHash) &&

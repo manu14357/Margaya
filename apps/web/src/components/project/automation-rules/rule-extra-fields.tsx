@@ -14,6 +14,7 @@ import { MultiPicker, SinglePicker } from "./pickers";
 import {
   ACKNOWLEDGE_WHEN,
   APPROVAL_OUTCOMES,
+  CHANGE_REQUEST_STAGES,
   CREATE_TASK_LINKS,
   fieldFamily,
   isListOp,
@@ -773,6 +774,48 @@ export function ApprovalTriggerFields({
                 outcomes: values as (typeof APPROVAL_OUTCOMES)[number][],
               }
             : { type: "approval_resolved" },
+        )
+      }
+    />
+  );
+}
+
+export function ChangeRequestStageTriggerFields({
+  trigger,
+  disabled,
+  onChange,
+}: {
+  trigger: Trigger<"change_request_stage_changed">;
+  disabled?: boolean;
+  onChange: (trigger: AutomationTrigger) => void;
+}) {
+  const { t } = useTranslation();
+  const names: Record<(typeof CHANGE_REQUEST_STAGES)[number], string> = {
+    draft: t("changeRequests:stages.draft"),
+    in_review: t("changeRequests:stages.in_review"),
+    approved: t("changeRequests:stages.approved"),
+    released: t("changeRequests:stages.released"),
+    cancelled: t("changeRequests:stages.cancelled"),
+  };
+  const stages: Option[] = CHANGE_REQUEST_STAGES.map((stage) => ({
+    id: stage,
+    name: names[stage],
+  }));
+  return (
+    <MultiPicker
+      values={trigger.stages ?? []}
+      options={stages}
+      label={t(`${K}.changeRequestStage.label`)}
+      emptyLabel={t(`${K}.changeRequestStage.any`)}
+      disabled={disabled}
+      onChange={(values) =>
+        onChange(
+          values.length > 0
+            ? {
+                type: "change_request_stage_changed",
+                stages: values as (typeof CHANGE_REQUEST_STAGES)[number][],
+              }
+            : { type: "change_request_stage_changed" },
         )
       }
     />

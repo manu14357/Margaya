@@ -316,7 +316,7 @@ export const instanceHealthSchema = z
     }),
     checks: z.array(
       z.object({
-        id: z.enum(["database", "redis", "storage", "email", "ai"]),
+        id: z.enum(["database", "redis", "storage", "email", "ai", "geometry"]),
         status: checkStatus,
         code: z.string().nullable().openapi({
           description:
@@ -367,6 +367,12 @@ export const instanceHealthSchema = z
         emailBacklog: z.number().int(),
         webhookPending: z.number().int(),
         webhookFailed24h: z.number().int(),
+        geometryPending: z.number().int().openapi({
+          description: "3D files waiting for the geometry service.",
+        }),
+        geometryBytes: z.number().openapi({
+          description: "Bytes stored of what the geometry service made.",
+        }),
       })
       .nullable(),
     connections: z.object({

@@ -22,7 +22,7 @@ import { columnTable, taskTable } from "../database/schema";
 
 export const PLANNED_STATUS = "planned";
 /**
- * Legacy input alias only (D7): writing this status archives the task and
+ * Legacy input alias only: writing this status archives the task and
  * keeps its column. Stored rows never carry it after the boot migration;
  * being archived is `task.archivedAt`.
  */
@@ -235,7 +235,7 @@ export function liveTaskConditionOf(task: { deletedAt: AnyPgColumn }): SQL {
 /** The task is not in the trash. */
 export const liveTaskCondition = liveTaskConditionOf(taskTable);
 
-/** The archived-task condition (D7): `archivedAt` is set. */
+/** The archived-task condition: `archivedAt` is set. */
 export const archivedTaskCondition = isNotNull(taskTable.archivedAt);
 
 export type ArchivedScope = "exclude" | "include" | "only";

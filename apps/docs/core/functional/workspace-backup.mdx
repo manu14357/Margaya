@@ -1,0 +1,53 @@
+---
+title: Back Up and Restore a Workspace
+description: Make a full backup of a workspace as one file, and restore a backup into a new workspace with new ids
+---
+
+A workspace backup is one file with everything in the workspace, made to be restored: projects, tasks, comments, pages, whiteboards, app records (NCRs, inspections, maintenance orders, items, change requests and more), settings and, if you like, the stored files. Restoring a backup always makes a **new** workspace. It never changes or replaces an existing one.
+
+Only workspace **Owners** can make and download backups, signed in themselves: API keys and MCP connections can't reach backups, not even an owner's. To take your data somewhere else in readable files, use [Export a whole workspace](/core/functional/export-workspace) instead.
+
+## Make a backup
+
+1. Open **Settings** > **Workspace** > **Backups**.
+2. Select **Back up now**.
+3. Leave **Include files** on to put attachments and the pictures in pages, whiteboards and records in the backup. Without them the file is much smaller, but a restore leaves those files out.
+4. Select **Start backup**.
+
+The backup is made in the background. It shows in the **Backups** list once it is ready; download it from the row's menu before it expires. Backups expire like exports do, after the instance's export retention time (7 days by default).
+
+<Warning>A backup holds all of your workspace's data, including member names and email addresses. Keep it somewhere safe.</Warning>
+
+### What is never in a backup
+
+- Passwords, sessions, two-factor settings and sign-in accounts.
+- API keys, webhook secrets, integration connections and their tokens, SSO and SCIM settings, and AI provider keys.
+- Public share links of pages, whiteboards and project boards, and the links [suppliers](/core/manufacturing/purchasing#what-the-supplier-sees) open.
+- Notifications, the audit log, export history, and other people's private pages with their canvases, files and comments.
+- Shared devices and their PINs.
+
+## Restore a backup
+
+1. Open **Settings** > **Workspace** > **Backups** and go to **Restore a backup**.
+2. Select **Choose backup file** and pick the `.zip` file.
+3. Margaya checks the file first and writes nothing. The check shows the workspace's name, when it was backed up, how many records and files it holds, and who of its people will join.
+4. Give the new workspace a name (the backup's name by default) and select **Restore into new workspace**, then confirm.
+5. When the restore finishes, select **Open the new workspace**.
+
+You become the owner of the new workspace. What a restore does:
+
+- **Every record gets a new id.** Links between records, mentions and links inside pages and comments are pointed at the new records.
+- **People are matched by email.** You always join. On instances where you are an instance admin, people of the backup who already have an account here join too, never as owners. Everyone else is left out: invite them afterwards. Things they wrote stay, and records that need an author are credited to you.
+- **Automation rules come back switched off**, so you can check them before they run.
+- **Public sharing is off**: public pages, boards and A2A access start switched off.
+- **Integrations, webhooks and API keys** are not restored; set them up again.
+
+A backup made by a newer version of Margaya is refused: update this server first. A file that is not a backup, or one that was changed or damaged, is refused too.
+
+## Limits
+
+- One backup in progress per workspace.
+- Backups are ZIP files of at most **4 GB**. A workspace with more files can still be backed up without them.
+- One restore at a time per person, and one per server. Uploads are limited to **2 GB** by default; self-hosted instances change this with `WORKSPACE_RESTORE_MAX_MB`.
+- A restore needs the right to create workspaces: on servers where only instance admins may create workspaces, only they can restore.
+- Restore history keeps your checks and restores for 30 days.

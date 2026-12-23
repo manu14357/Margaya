@@ -1,0 +1,322 @@
+---
+title: Common questions and fixes
+description: The messages people meet most in the manufacturing apps, what they mean and what to do about them
+---
+
+Look here first when something doesn't work the way you expect. The questions are grouped by where they come up.
+
+## Access and pages
+
+<AccordionGroup>
+<Accordion title="I don't see a module">
+
+Three things can hide it:
+
+1. It is off for the workspace. An admin turns it on in **Customize sidebar** under **Modules**.
+2. You hid it in your own sidebar. Open **Customize sidebar** and show it again.
+3. Your role can't view it. Ask an admin to check your role. [Who can do what](/core/functional/who-can-do-what)
+
+</Accordion>
+<Accordion title="A button that others have is missing for me">
+
+Your role doesn't have the right for it. Each module page ends with a table of rights: find the action there, and ask an admin for that right by its name.
+
+</Accordion>
+<Accordion title="I can see the list, but one order is missing">
+
+Its task is in a project you can't see. Orders, NCRs, maintenance orders and service jobs follow the project of their task. [Restricted projects](/core/functional/restricted-projects)
+
+</Accordion>
+<Accordion title="Prices or costs show as Hidden">
+
+Prices on purchase orders need **Edit purchase orders** or **View costs**. Sales prices need **View sales prices**. Costs need **View costs**. This is on purpose: Margaya never shows money to someone whose role doesn't allow it.
+
+</Accordion>
+<Accordion title="The number changed prefix, or numbers are missing in between">
+
+An admin can change the prefix under **Settings** → **Workspace** → **Numbering**. A gap is normal: a number that was taken is never given out again, even when the record was deleted. An admin may also have set the next number higher.
+
+</Accordion>
+</AccordionGroup>
+
+## On the floor
+
+<AccordionGroup>
+<Accordion title="The order isn't released yet">
+
+A draft is still being planned. Ask the planner to select **Release** on the order.
+
+</Accordion>
+<Accordion title="The order is paused">
+
+Someone paused the whole order. Someone with **Edit work orders** selects **Resume** on it.
+
+</Accordion>
+<Accordion title="These come first and aren't done">
+
+An earlier operation is still open. Finish it, or report its pieces. An admin can allow an early start under **Start before the operation ahead is done** in the Production settings.
+
+</Accordion>
+<Accordion title="The work center is down">
+
+There is an open maintenance order that marks it as down. When the machine works again, somebody selects **Mark complete** on that order. Until then, a planner can move the work to another work center.
+
+</Accordion>
+<Accordion title="The inspection lot has to be decided first">
+
+The operation has an inspection plan. Quality records the readings and selects **Accept** or **Reject** in **Quality** → **Inspections**.
+
+</Accordion>
+<Accordion title="I can't finish: steps are still open">
+
+Required steps must be answered and passed. A value outside its limits counts as failed, so measure again or report the piece. Someone with **Edit work orders** can select **Finish anyway** and give a reason.
+
+</Accordion>
+<Accordion title="A supplier does this work">
+
+The operation is out with a supplier. Receiving the purchase order reports the pieces. [Outside processing](/core/manufacturing/guides/outside-processing)
+
+</Accordion>
+<Accordion title="Maintenance can't be told yet">
+
+No project is set for reports from the floor. An admin chooses the **Project for floor reports** in the Maintenance settings.
+
+</Accordion>
+<Accordion title="My reports are waiting on the device">
+
+You worked without a connection. They are sent when it is back. If one is refused, the page asks you to open the offline changes and settle it. [Work offline](/core/functional/work-offline#when-a-change-needs-attention)
+
+</Accordion>
+</AccordionGroup>
+
+## Work orders
+
+<AccordionGroup>
+<Accordion title="I changed the make method, but the order still has the old parts">
+
+An order keeps its own copy. On a draft, select **Copy the current method**. On a released order, change its materials and operations on the order's page.
+
+</Accordion>
+<Accordion title="I can't release the order">
+
+With Inventory on, the order needs a site. An operation that must follow a work instruction needs one that is published. The message names what is missing.
+
+</Accordion>
+<Accordion title="The material row says Short">
+
+There isn't enough **available** stock at the order's site. Stock on hold, expired, waiting for inspection or at another site doesn't count. You can still release the order.
+
+</Accordion>
+<Accordion title="Material wasn't taken by itself">
+
+Material with batch or serial numbers is never taken automatically, because nobody said which number was used. Issue it by hand or with a scan.
+
+</Accordion>
+<Accordion title="I can't receive the finished pieces">
+
+You can receive only what was reported as good. Report the pieces on the last operation first.
+
+</Accordion>
+<Accordion title="I closed an order too early">
+
+Closing is final. For more pieces, make a new order. To correct the stock, use an adjustment.
+
+</Accordion>
+</AccordionGroup>
+
+## Stock
+
+<AccordionGroup>
+<Accordion title="On hand is 100, but available is 0">
+
+The stock is there, but nobody may use it. It waits for inspection, is on hold or rejected, is expired, or lies in a location that doesn't count as available. The item's **Stock** tab shows which.
+
+</Accordion>
+<Accordion title="Stock went below zero">
+
+Something was shipped before it was received. Book the receipt. To stop it from happening again, set **Stock below zero** to **Don't allow** in the Inventory settings.
+
+</Accordion>
+<Accordion title="Received goods don't show as available">
+
+The item is inspected on arrival. Record the inspection or decide the lot, then select **Put away**.
+
+</Accordion>
+<Accordion title="This site has no inspection location">
+
+An admin sets an **Inspection location** for the site in the Inventory settings. It must be a location that doesn't count as available stock.
+
+</Accordion>
+<Accordion title="I can't change an item's unit or tracking">
+
+The item has stock movements already, so its unit and tracking are fixed. Create a new item and move the stock over with adjustments.
+
+</Accordion>
+<Accordion title="I posted a document with the wrong quantity">
+
+Posted documents are never edited. Someone with **Adjust stock** uses **Correct quantity** on the line, or **Void** for the whole document.
+
+</Accordion>
+<Accordion title="I can't void a receipt">
+
+The goods aren't where the receipt put them any more. Move them back first. If they were put away after an inspection, void the put-away first.
+
+</Accordion>
+<Accordion title="My adjustment didn't change the stock">
+
+It needs approval. Once it is approved it posts by itself. If the stock changed in the meantime, it stays waiting, and someone with **Adjust stock** posts it.
+
+</Accordion>
+</AccordionGroup>
+
+## Buying
+
+<AccordionGroup>
+<Accordion title="The button says Ask for approval, but it doesn't work">
+
+No project is set for the approval tasks. An admin sets the **Project for approval tasks** in the Purchasing settings.
+
+</Accordion>
+<Accordion title="The supplier isn't approved yet">
+
+Your workspace orders from approved suppliers only. Someone with **Approve suppliers** approves the supplier. Changing a supplier's name or tax ID takes the approval away.
+
+</Accordion>
+<Accordion title="More arrived than I ordered, and I can't receive it">
+
+An admin can allow some extra under **Allow this much extra**. Or change the order, release it again, and receive the rest.
+
+</Accordion>
+<Accordion title="The bill shows a mismatch">
+
+The problem stands under the line: billed more than received, a price other than the price at receipt, or a voided receipt. Correct the bill or book the missing receipt, then select **Match again**. When the bill is right, someone selects **Approve anyway** with a reason.
+
+</Accordion>
+<Accordion title="I can't approve this bill">
+
+You entered or changed it, so someone else has to approve it.
+
+</Accordion>
+</AccordionGroup>
+
+## Selling and service
+
+<AccordionGroup>
+<Accordion title="I can't confirm the sales order">
+
+**Fix this first** lists why. Often the customer's order number or a promised date is missing, or the customer is on hold.
+
+</Accordion>
+<Accordion title="I can't ship">
+
+You need **Confirm sales orders**, and with Inventory on also **Move stock**. If you have both, there isn't enough available stock, a lot is on hold, or the order needs approval again.
+
+</Accordion>
+<Accordion title="The invoice says nothing is left to bill">
+
+Everything that shipped is on an invoice already, maybe on a draft. Drafts count too. Look under **Invoices** for that order.
+
+</Accordion>
+<Accordion title="The customer says the link doesn't work">
+
+Links end after some time, and when the person who made the link leaves or loses the right to share. Make a new one under **Customer links**.
+
+</Accordion>
+<Accordion title="I can't complete a service job">
+
+It needs a **Resolution**: write what was done first.
+
+</Accordion>
+<Accordion title="A finished service job has no Make invoice button">
+
+Jobs under warranty, and jobs a contract includes, aren't billed. If the customer should pay, change the job's **Coverage** and say why.
+
+</Accordion>
+</AccordionGroup>
+
+## Quality and lots
+
+<AccordionGroup>
+<Accordion title="We decided on the NCR, but the stock didn't move">
+
+A disposition is a decision only. [Carry out the decision](/core/manufacturing/guides/nonconformance-to-corrective-action#4-carry-out-the-decision) on the lot, the purchase order or the work order.
+
+</Accordion>
+<Accordion title="A lot is still on hold after I released it">
+
+It has another hold, from an inspection, an NCR or a recall. The lot's page lists them all.
+
+</Accordion>
+<Accordion title="No inspection lot opened">
+
+The plan must be **Active** and be for this stage and this item. **Goods-in** lots open when a receipt is posted, **Operation** lots when the operation starts, and **Final** lots when the order is completed.
+
+</Accordion>
+<Accordion title="A measurement is refused because of the gauge">
+
+Its calibration is overdue, failed or was never done. Record a calibration, or choose another gauge.
+
+</Accordion>
+<Accordion title="I can't approve the document">
+
+You started, changed or sent this revision, so someone else must approve it.
+
+</Accordion>
+<Accordion title="People already passed the course. How do I ask them again?">
+
+Take back the old assignment and assign the course again. [Train people](/core/manufacturing/guides/change-a-procedure-and-train#4-train-people)
+
+</Accordion>
+</AccordionGroup>
+
+## Planning and scheduling
+
+<AccordionGroup>
+<Accordion title="Planning suggests something I already ordered">
+
+Every draft counts as supply, also one written by hand or made from **Make or buy**, so planning doesn't suggest the same work twice. Select a week on **Grids**: such orders are marked **Draft** under what is coming. Delete or cancel a draft you won't use.
+
+</Accordion>
+<Accordion title="I can't create a work order from the worklist">
+
+The Production settings need a **Project** for new orders, and you need the right to create work orders and tasks there.
+
+</Accordion>
+<Accordion title="Apply isn't offered on a line">
+
+Purchase orders, and work orders to cancel, you change on the order itself. The line says so.
+
+</Accordion>
+<Accordion title="An operation has no time in the schedule">
+
+Select **Without a time** on the **Timeline** to see why. Often the operation has no work center, or the work center has no working hours.
+
+</Accordion>
+<Accordion title="The schedule didn't change after I moved an order">
+
+Plans are made a moment after a change. If **Plan again after changes** is off, select **Plan again**.
+
+</Accordion>
+</AccordionGroup>
+
+## Files and imports
+
+<AccordionGroup>
+<Accordion title="The import lists problems and saves nothing">
+
+That is how it works: every row is saved, or none. Correct the rows it names and check the file again.
+
+</Accordion>
+<Accordion title="The import says a file was imported already">
+
+Opening stock refuses the same rows a second time, so stock is never doubled. To correct an import, void the receipts it made.
+
+</Accordion>
+<Accordion title="Emails don't go out">
+
+The server has no email set up. Use the PDF or a link and send it yourself, or ask whoever runs the server to [set up email](/core/installation/instance-admin#email).
+
+</Accordion>
+</AccordionGroup>
+
+Still stuck? Read the page of the module, or open **Help** in the app.

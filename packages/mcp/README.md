@@ -140,6 +140,7 @@ For headless or sandboxed environments where opening a browser is impractical, s
 
 - Session: `whoami`, `list_workspaces`, `list_workspace_members`, `list_notifications`
 - Search: `search`
+- Find a tool: `search_tools` (describe the job in a few words; it returns the best-fitting tool names and whether each only reads, and reads no workspace data)
 - Projects: `list_projects`, `get_project`, `create_project`, `update_project`, `list_project_columns`, `list_project_templates`, `create_project_from_template`
 - Tasks: `list_tasks`, `get_task`, `create_task`, `update_task`, `delete_task`, `move_task`, `update_task_status`, `update_task_assignee`, `set_task_assignees`, `update_task_assignees`, `update_task_due_date`, `list_task_activity`
 - Time entries: `list_task_time_entries`, `get_time_entry`, `create_time_entry`, `update_time_entry`
@@ -154,6 +155,23 @@ For headless or sandboxed environments where opening a browser is impractical, s
 - Whiteboards: `list_whiteboards`, `get_whiteboard`, `add_whiteboard_sticky`
 - Inspections: `list_inspection_checklists`, `list_inspections`, `list_task_inspections`, `get_inspection`, `record_inspection`
 - Assets and locations (read only): `list_assets`, `get_asset`, `list_asset_tasks`
+- Engineering change requests (read only): `get_change_request`, `get_change_request_diff`, `get_change_request_impact` (needs the Items app on)
+- Items (read only): `search_items`, `get_item`, `get_item_bom`, `list_item_used_in` (needs the Items app on; never returns costs)
+- Engineering import: `import_engineering_data` (items and BOM lines by another system's keys; sending the same data again changes nothing; needs the Items app on)
+- Stock levels (read only): `list_stock`, `get_item_stock`, `list_stock_movements`, `list_stock_locations` (needs the Inventory app on; never returns costs)
+- Stock documents (read only): `list_stock_documents`, `get_stock_document` (receipts, shipments, transfers and adjustments; needs the Inventory app on; never returns costs)
+- Purchase orders: `list_purchase_orders`, `get_purchase_order`, `list_purchase_receipts`, `create_purchase_order_draft` (needs the Purchasing app on; never returns prices, and no tool releases or sends an order)
+- Work orders (read only): `search_work_orders`, `get_work_order`, `list_work_center_queue` (needs the Production app on; names the customer record and whether the due date is hard or soft; never returns costs)
+- Batches and serial numbers (read only): `search_lots`, `get_lot`, `trace_lot` (what a lot was made from and who got it; needs the Lots app on)
+- Customers (read only): `search_customers`, `get_customer` (needs the Sales or Service app on; never returns prices or tax details)
+- Sales orders (read only): `search_sales_orders`, `get_sales_order` (needs the Sales app on; never returns prices)
+- Quotes (read only): `search_quotes`, `get_quote` (needs the Sales app on; never returns prices or costs)
+- Service jobs (read only): `search_service_jobs`, `get_service_job` (needs the Service app on; never returns prices, costs or contact details)
+- Products at customers (read only): `search_service_units` (with what is in warranty today; needs the Service app on)
+- People and skills (read only): `list_people_skills` (who can do which work, with levels and last days; names only; needs the People app on)
+- Machines (read only): `list_machines` (each machine's state now, since when and when it was last heard), `get_machine_state` (a work center's machine: minutes running, idle, down and offline per day, stops and faults); never keys; needs machine_signal:read and the Maintenance app on
+- Records of the manufacturing apps (read only): `find_records` and `read_record` (one record type per call: items, stock, lots, orders, quotes, suppliers, customers, service, maintenance, quality, requests for quote and planning actions), `ask_planning` (why an order is late, what can be built, what runs out; needs Planning; never returns prices, costs or contact details)
+- Work instructions (read only): `get_work_instruction` (needs the Production app on)
 - Approvals: `get_task_approvals`, `request_task_approval` (no tool decides an approval; approvers decide in the app or through the API themselves)
 - Agents: `list_agents`, `run_agent`, `get_agent_run`
 

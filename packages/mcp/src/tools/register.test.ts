@@ -49,6 +49,24 @@ describe("registerTools", () => {
     );
   });
 
+  it("finds tools by words with search_tools, without calling the API", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn() };
+    registerTools(server as never, { client: client as never });
+
+    const names = [...tools.keys()];
+    expect(names.at(-1)).toBe("search_tools");
+    const result = await tools
+      .get("search_tools")
+      ?.handler({ query: "trace a lot", limit: 3 });
+    const body = JSON.parse(result?.content[0]?.text ?? "{}") as {
+      tools: { name: string; readOnly: boolean }[];
+    };
+    expect(body.tools[0]).toMatchObject({ name: "trace_lot", readOnly: true });
+    expect(body.tools.length).toBeLessThanOrEqual(3);
+    expect(client.json).not.toHaveBeenCalled();
+  });
+
   it("says who the caller is without handing back the credential", async () => {
     const { server, tools } = createServerMock();
     const client = {

@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   Camera,
+  CheckCheck,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -8,6 +9,12 @@ import {
   Loader2,
   MessageSquare,
   MoveRight,
+  Package,
+  PackageCheck,
+  PackageMinus,
+  PackagePlus,
+  ScanBarcode,
+  Timer,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,6 +63,27 @@ const KIND_ICON: Record<OutboxKind, ReactNode> = {
   "inspection.start": <ClipboardCheck aria-hidden className="size-4" />,
   "inspection.answer": <ClipboardCheck aria-hidden className="size-4" />,
   "inspection.complete": <ClipboardCheck aria-hidden className="size-4" />,
+  "floor.start": <Timer aria-hidden className="size-4" />,
+  "floor.pause": <Timer aria-hidden className="size-4" />,
+  "floor.stop_reason": <MessageSquare aria-hidden className="size-4" />,
+  "floor.report": <Package aria-hidden className="size-4" />,
+  "floor.finish": <CheckCheck aria-hidden className="size-4" />,
+  "floor.step": <ClipboardCheck aria-hidden className="size-4" />,
+  "floor.end_shift": <Timer aria-hidden className="size-4" />,
+  "instruction.photo": <Camera aria-hidden className="size-4" />,
+  "instruction.answer": <ClipboardCheck aria-hidden className="size-4" />,
+  "instruction.finish": <CheckCheck aria-hidden className="size-4" />,
+  "service.move": <MoveRight aria-hidden className="size-4" />,
+  "service.work": <MessageSquare aria-hidden className="size-4" />,
+  "service.part": <Package aria-hidden className="size-4" />,
+  "service.time": <Timer aria-hidden className="size-4" />,
+  "service.complete": <CheckCheck aria-hidden className="size-4" />,
+  "stock.issue": <PackageMinus aria-hidden className="size-4" />,
+  "stock.return": <PackagePlus aria-hidden className="size-4" />,
+  "stock.move": <MoveRight aria-hidden className="size-4" />,
+  "stock.count": <ScanBarcode aria-hidden className="size-4" />,
+  "stock.pick": <PackageCheck aria-hidden className="size-4" />,
+  "stock.receipt": <PackagePlus aria-hidden className="size-4" />,
 };
 
 export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
@@ -75,7 +103,67 @@ export function OutboxKindLabel({ kind }: { kind: OutboxKind }) {
       return <>{t("offline:outbox.kinds.inspectionAnswer")}</>;
     case "inspection.complete":
       return <>{t("offline:outbox.kinds.inspectionComplete")}</>;
+    case "floor.start":
+      return <>{t("offline:outbox.kinds.floorStart")}</>;
+    case "floor.pause":
+      return <>{t("offline:outbox.kinds.floorPause")}</>;
+    case "floor.stop_reason":
+      return <>{t("offline:outbox.kinds.floorStopReason")}</>;
+    case "floor.report":
+      return <>{t("offline:outbox.kinds.floorReport")}</>;
+    case "floor.finish":
+      return <>{t("offline:outbox.kinds.floorFinish")}</>;
+    case "floor.step":
+      return <>{t("offline:outbox.kinds.floorStep")}</>;
+    case "floor.end_shift":
+      return <>{t("offline:outbox.kinds.floorEndShift")}</>;
+    case "instruction.photo":
+      return <>{t("offline:outbox.kinds.instructionPhoto")}</>;
+    case "instruction.answer":
+      return <>{t("offline:outbox.kinds.instructionAnswer")}</>;
+    case "instruction.finish":
+      return <>{t("offline:outbox.kinds.instructionFinish")}</>;
+    case "service.move":
+      return <>{t("offline:outbox.kinds.serviceMove")}</>;
+    case "service.work":
+      return <>{t("offline:outbox.kinds.serviceWork")}</>;
+    case "service.part":
+      return <>{t("offline:outbox.kinds.servicePart")}</>;
+    case "service.time":
+      return <>{t("offline:outbox.kinds.serviceTime")}</>;
+    case "service.complete":
+      return <>{t("offline:outbox.kinds.serviceComplete")}</>;
+    case "stock.issue":
+      return <>{t("offline:outbox.kinds.stockIssue")}</>;
+    case "stock.return":
+      return <>{t("offline:outbox.kinds.stockReturn")}</>;
+    case "stock.move":
+      return <>{t("offline:outbox.kinds.stockMove")}</>;
+    case "stock.count":
+      return <>{t("offline:outbox.kinds.stockCount")}</>;
+    case "stock.pick":
+      return <>{t("offline:outbox.kinds.stockPick")}</>;
+    case "stock.receipt":
+      return <>{t("offline:outbox.kinds.stockReceipt")}</>;
   }
+}
+
+/**
+ * A stock write the server refused on replay: what was there when it was
+ * saved has changed since (taken, moved, counted or received by someone
+ * else), so the person decides again.
+ */
+export function isStockConflict(item: OutboxItem): boolean {
+  return (
+    item.kind.startsWith("stock.") &&
+    item.state === "attention" &&
+    item.error?.status !== null &&
+    item.error?.status !== undefined &&
+    item.error.status >= 400 &&
+    item.error.status < 500 &&
+    item.error.status !== 403 &&
+    item.error.status !== 404
+  );
 }
 
 /** The sync state, in words and with an icon (never colour alone). */
@@ -155,6 +243,11 @@ function OutboxRow({
           {t("offline:outbox.waitingFor")}
         </p>
       )}
+      {isStockConflict(item) && (
+        <p className="font-medium text-sm">
+          {t("offline:outbox.stockConflict")}
+        </p>
+      )}
       {item.error && item.state !== "synced" && (
         <p
           className={
@@ -190,7 +283,9 @@ function OutboxRow({
               }
             }}
           >
-            {t("offline:outbox.retry")}
+            {item.error?.warnings
+              ? t("offline:outbox.sendAnyway")
+              : t("offline:outbox.retry")}
           </Button>
         </div>
       )}

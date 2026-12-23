@@ -1,13 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
   auditLogTable,
+  materialRequestTable,
   projectMemberTable,
   sharedDeviceSessionTable,
   sharedDeviceTable,
   userDevicePinTable,
+  workOrderMaterialTable,
+  workOrderPartScrapTable,
+  workspaceAppTable,
+  workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import {
@@ -29,6 +34,7 @@ import {
   resetInstanceState,
   signUpWithSession,
 } from "./helpers/instance-admin";
+import { floorScene } from "./helpers/production-floor";
 
 // Shared devices (apps/api/src/shared-device): an admin enrolls a tablet for
 // one workspace; people unlock it with their own PIN, and get a short,
@@ -886,6 +892,244 @@ describe("API integration: shared devices", () => {
     ).toBe(401);
   });
 
+  it("reports a machine problem from the floor, inside the device's projects", async () => {
+    await db.insert(workspaceAppTable).values({
+      workspaceId,
+      appKey: "maintenance",
+      enabled: true,
+      enabledBy: owner.id,
+    });
+    const base = `/api/maintenance/workspace/${workspaceId}`;
+    const pickProject = async (requestProjectId: string) => {
+      const response = await request(`${base}/settings`, ownerCookie, {
+        method: "PUT",
+        body: { requestProjectId },
+      });
+      expect(response.status, await response.clone().text()).toBe(200);
+    };
+    await pickProject(lineProject);
+    const { browser } = await unlockedWorker({
+      name: "Line tablet",
+      projectIds: [lineProject],
+    });
+    const report = () =>
+      request(`${base}/requests`, browser.header, {
+        method: "POST",
+        body: { title: "Belt slips" },
+      });
+    const sent = await report();
+    expect(sent.status, await sent.clone().text()).toBe(200);
+    const order = (await sent.json()) as {
+      id: string;
+      allowedActions: string[];
+    };
+    // Reading it back is fine; changing the record is office work.
+    expect(order.allowedActions).toEqual([]);
+    expect(
+      (await request(`/api/maintenance/orders/${order.id}`, browser.header))
+        .status,
+    ).toBe(200);
+    const patch = await request(
+      `/api/maintenance/orders/${order.id}`,
+      browser.header,
+      { method: "PATCH", body: { impact: "down" } },
+    );
+    expect(patch.status).toBe(403);
+    // An order outside the device's projects is neither listed nor opened.
+    const office = await request("/api/maintenance/orders", ownerCookie, {
+      method: "POST",
+      body: { projectId: dockProject, title: "Dock door" },
+    });
+    expect(office.status, await office.clone().text()).toBe(200);
+    const dockOrder = (await office.json()) as { id: string };
+    const list = (await (
+      await request(`${base}/orders`, browser.header)
+    ).json()) as { items: { id: string }[] };
+    expect(list.items.map((item) => item.id)).toEqual([order.id]);
+    expect(
+      (await request(`/api/maintenance/orders/${dockOrder.id}`, browser.header))
+        .status,
+    ).toBe(404);
+    // Reports that go to a project the device can't reach are off for it.
+    await pickProject(dockProject);
+    expect((await report()).status).toBe(404);
+    const settings = await request(`${base}/settings`, browser.header);
+    expect(await settings.json()).toEqual({
+      requestProjectId: null,
+      requestProjectName: null,
+    });
+  });
+
+  describe("at an operation of the Production app", () => {
+    /** The plant is the scene's workspace; the worker joins it as `role`. */
+    async function operationOnDevice(
+      role: string,
+      device: (scene: {
+        projectId: string;
+        other: string;
+      }) => Record<string, unknown> = () => ({ name: "Saw tablet" }),
+    ) {
+      const scene = await floorScene();
+      // From here on people sign in for real.
+      vi.restoreAllMocks();
+      workspaceId = scene.workspaceId;
+      await db.insert(schema.workspaceUserTable).values([
+        { workspaceId, userId: owner.id, role: "owner", joinedAt: new Date() },
+        { workspaceId, userId: worker.id, role, joinedAt: new Date() },
+      ]);
+      await db
+        .insert(workspaceAppTable)
+        .values({ workspaceId, appKey: "inventory", enabled: true })
+        .onConflictDoNothing();
+      const other = await createProjectFixture({
+        workspaceId,
+        name: "Other line",
+        slug: "OTH",
+      });
+      const [material] = await db
+        .select()
+        .from(workOrderMaterialTable)
+        .where(eq(workOrderMaterialTable.workOrderId, scene.first.id));
+      if (!material) throw new Error("no material");
+      const { browser } = await unlockedWorker(
+        device({ projectId: scene.project.id, other: other.project.id }),
+      );
+      const api = `/api/production/${workspaceId}`;
+      const operation = `${api}/operations/${scene.first.cut}`;
+      const tap = (method: string, path: string, body?: unknown) =>
+        request(path, browser.header, { method, body });
+      return {
+        scene,
+        api,
+        operation,
+        tap,
+        extras: () => tap("GET", `${operation}/extras`),
+        ask: () =>
+          tap("POST", `${operation}/material-requests`, {
+            itemId: material.itemId,
+            quantity: "5",
+          }),
+        scrap: () =>
+          tap("POST", `${operation}/part-scrap`, {
+            materialId: material.id,
+            quantity: "1",
+            note: "Torn seal",
+          }),
+      };
+    }
+    type AtOperation = Awaited<ReturnType<typeof operationOnDevice>>;
+    const statuses = async (s: AtOperation) => [
+      (await s.extras()).status,
+      (await s.ask()).status,
+      (await s.scrap()).status,
+    ];
+    const nothingSaved = async () => {
+      expect(await db.select().from(materialRequestTable)).toEqual([]);
+      expect(await db.select().from(workOrderPartScrapTable)).toEqual([]);
+    };
+
+    it("asks for material and scraps parts as the person, and no more", async () => {
+      // An owner, so that every refusal below is the device's.
+      const s = await operationOnDevice("owner");
+      expect(await statuses(s)).toEqual([200, 200, 200]);
+      const [asked] = await db.select().from(materialRequestTable);
+      expect(asked).toMatchObject({ status: "open", requestedBy: worker.id });
+      const [scrapped] = await db.select().from(workOrderPartScrapTable);
+      expect(scrapped).toMatchObject({
+        note: "Torn seal",
+        recordedBy: worker.id,
+      });
+      const text = await (await s.extras()).text();
+      expect(text).toContain("Torn seal");
+      expect(text).not.toMatch(/"[A-Za-z]*(?:cost|rate|price)[A-Za-z]*":/i);
+
+      for (const [method, path] of [
+        ["POST", `${s.operation}/outside`],
+        ["DELETE", `${s.operation}/outside`],
+        ["POST", `${s.operation}/instruction/accept`],
+        ["POST", `${s.operation}/reworks/x/apply`],
+        ["POST", `${s.api}/batches`],
+        ["POST", `${s.api}/batches/x/cancel`],
+        ["GET", `${s.api}/material-requests`],
+        ["POST", `${s.api}/material-requests/${asked?.id}/deliver`],
+        ["POST", `${s.api}/material-requests/${asked?.id}/cancel`],
+        [
+          "POST",
+          `${s.api}/orders/${s.scene.first.id}/part-scrap/${scrapped?.id}/reverse`,
+        ],
+        ["POST", `${s.api}/units/x/convert`],
+      ] as const) {
+        const answer = await s.tap(
+          method,
+          path,
+          method === "POST" ? {} : undefined,
+        );
+        expect([method, path, answer.status]).toEqual([method, path, 403]);
+      }
+      // The batch an operation runs in is worked here, not planned here.
+      expect((await s.tap("GET", `${s.api}/batches`)).status).toBe(200);
+      for (const step of ["start", "finish"]) {
+        const answer = await s.tap("POST", `${s.api}/batches/x/${step}`, {});
+        expect(answer.status, step).not.toBe(403);
+      }
+    });
+
+    it("keeps to the rights of the person who unlocked it", async () => {
+      const s = await operationOnDevice("viewer");
+      // A viewer reads work orders and reports nothing.
+      expect(await statuses(s)).toEqual([200, 403, 403]);
+      const become = (role: string) =>
+        db
+          .update(schema.workspaceUserTable)
+          .set({ role })
+          .where(
+            and(
+              eq(schema.workspaceUserTable.workspaceId, workspaceId),
+              eq(schema.workspaceUserTable.userId, worker.id),
+            ),
+          );
+      await db.insert(workspaceRoleTable).values({
+        workspaceId,
+        role: "visitor",
+        permission: JSON.stringify({
+          workspace: ["read"],
+          project: ["read"],
+          task: ["read"],
+        }),
+      });
+      await become("visitor");
+      expect(await statuses(s)).toEqual([403, 403, 403]);
+
+      // A project role below the workspace role holds on the device too.
+      await become("member");
+      const projectId = s.scene.project.id;
+      await db
+        .update(schema.projectTable)
+        .set({ visibility: "restricted" })
+        .where(eq(schema.projectTable.id, projectId));
+      expect(await statuses(s)).toEqual([404, 404, 404]);
+      await db
+        .insert(projectMemberTable)
+        .values({ projectId, userId: worker.id, role: "viewer" });
+      expect(await statuses(s)).toEqual([200, 403, 403]);
+      await nothingSaved();
+      await db
+        .update(projectMemberTable)
+        .set({ role: "member" })
+        .where(eq(projectMemberTable.projectId, projectId));
+      expect(await statuses(s)).toEqual([200, 200, 200]);
+    });
+
+    it("finds only operations of the device's projects", async () => {
+      const s = await operationOnDevice("owner", ({ other }) => ({
+        name: "Other tablet",
+        projectIds: [other],
+      }));
+      expect(await statuses(s)).toEqual([404, 404, 404]);
+      await nothingSaved();
+    });
+  });
+
   it("gives an instance admin no admin reach on a device", async () => {
     // The owner signed up first, so they are the instance admin.
     expect((await setPin(ownerCookie, "739164")).status).toBe(200);
@@ -1256,6 +1500,98 @@ describe("API integration: shared devices", () => {
         )
       ).status,
     ).toBe(401);
+  });
+
+  it("moves a device to another browser with a new setup link", async () => {
+    const { browser, deviceId } = await unlockedWorker();
+    const link = (cookie: string, id = deviceId) =>
+      request(`/api/shared-device/${id}/setup-link`, cookie, {
+        method: "POST",
+      });
+    expect((await link(workerCookie)).status).toBe(403);
+    expect((await link(browser.header)).status).toBe(403);
+    expect((await link(ownerCookie, "nope")).status).toBe(404);
+    const stranger = await signUpWithSession(app, "stranger@example.com");
+    expect((await link(stranger.cookie)).status).toBe(404);
+
+    const first = (await (await link(ownerCookie)).json()) as {
+      setupCode: string;
+    };
+    const response = await link(ownerCookie);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const { device, setupCode } = (await response.json()) as {
+      device: { id: string };
+      setupCode: string;
+    };
+    expect(device.id).toBe(deviceId);
+    const [row] = await db
+      .select()
+      .from(sharedDeviceTable)
+      .where(eq(sharedDeviceTable.id, deviceId));
+    expect(row?.setupCodeHash).toBeTruthy();
+    expect(row?.setupCodeHash).not.toBe(setupCode);
+    // The old browser works until the link is used, and only the newest
+    // link does.
+    expect(
+      (await request("/api/shared-device/device", browser.header)).status,
+    ).toBe(200);
+    expect(
+      (await authPost(app, "/shared-device/redeem", { code: first.setupCode }))
+        .status,
+    ).toBe(400);
+    const tablet = new Jar();
+    expect(
+      tablet.take(
+        await authPost(app, "/shared-device/redeem", { code: setupCode }),
+      ).status,
+    ).toBe(200);
+    expect(
+      (await request("/api/shared-device/device", tablet.header)).status,
+    ).toBe(200);
+    expect(
+      (await request("/api/shared-device/device", browser.header)).status,
+    ).toBe(401);
+    expect(await deviceSessions(worker.id)).toHaveLength(0);
+
+    await db
+      .update(schema.sessionTable)
+      .set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000) })
+      .where(eq(schema.sessionTable.userId, owner.id));
+    const stale = await link(ownerCookie);
+    expect(stale.status).toBe(403);
+    expect(await stale.text()).toMatch(/sign in again/i);
+  });
+
+  it("forgets the device in this browser and ends who was unlocked on it", async () => {
+    const { browser, deviceId } = await unlockedWorker();
+    const forget = (headers: Record<string, string>) =>
+      authPost(app, "/shared-device/forget", {}, headers);
+    const bearer = await forget({
+      Authorization: `Bearer ${browser.value("session_token")}`,
+    });
+    expect(bearer.status).toBe(401);
+    expect(await deviceSessions(worker.id)).toHaveLength(1);
+
+    const used = browser.header;
+    expect(browser.take(await forget({ cookie: used })).status).toBe(200);
+    expect(browser.value("shared_device")).toBeNull();
+    expect(browser.value("session_token")).toBeNull();
+    expect(await deviceSessions(worker.id)).toHaveLength(0);
+    expect(
+      (await request(`/api/project?workspaceId=${workspaceId}`, used)).status,
+    ).toBe(401);
+    // Only this browser forgot: the device is still enrolled, and the
+    // person's own sign-in elsewhere goes on.
+    const [row] = await db
+      .select()
+      .from(sharedDeviceTable)
+      .where(eq(sharedDeviceTable.id, deviceId));
+    expect(row?.secretHash).toBeTruthy();
+    expect((await request("/api/user/security", workerCookie)).status).toBe(
+      200,
+    );
+    // Nothing to forget is fine too.
+    expect((await forget({})).status).toBe(200);
   });
 
   it("locks people out when they remove their PIN or the workspace turns devices off", async () => {

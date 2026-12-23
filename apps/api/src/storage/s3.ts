@@ -25,11 +25,29 @@ import {
   statLocalObject,
   writeLocalObject,
 } from "./local";
-import { signUploadToken } from "./upload-token";
+import { signSourceToken, signUploadToken } from "./upload-token";
 
 config();
 
 const DEFAULT_MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024;
+const DEFAULT_MAX_MODEL_UPLOAD_BYTES = 200 * 1024 * 1024;
+
+// 3D model and CAD files, which are far larger than images: task attachments
+// with these extensions may reach S3_MAX_MODEL_UPLOAD_BYTES instead.
+export const MODEL_FILE_EXTENSIONS: ReadonlySet<string> = new Set([
+  "stl",
+  "obj",
+  "ply",
+  "3mf",
+  "glb",
+  "gltf",
+  "step",
+  "stp",
+  "iges",
+  "igs",
+  "brep",
+  "brp",
+]);
 const DEFAULT_PRESIGN_TTL_SECONDS = 300;
 
 const allowedImageMimeTypes = new Set([
@@ -209,6 +227,31 @@ function getMaxImageUploadBytes() {
   return parsePositiveInt(
     process.env.S3_MAX_IMAGE_UPLOAD_BYTES,
     DEFAULT_MAX_IMAGE_UPLOAD_BYTES,
+  );
+}
+
+/** Whether a file name or object key ends in a 3D model or CAD extension. */
+export function isModelFileName(name: string | null | undefined) {
+  if (!name) return false;
+  const base = name.split("/").pop() ?? "";
+  if (!base.includes(".")) return false;
+  return MODEL_FILE_EXTENSIONS.has(base.split(".").pop()?.toLowerCase() ?? "");
+}
+
+/**
+ * The cap for one file: S3_MAX_MODEL_UPLOAD_BYTES (200 MiB by default) for
+ * model files, S3_MAX_IMAGE_UPLOAD_BYTES for the rest. The model cap never
+ * lowers the general one.
+ */
+export function maxUploadBytesFor(name?: string | null) {
+  const general = getMaxImageUploadBytes();
+  if (!isModelFileName(name)) return general;
+  return Math.max(
+    general,
+    parsePositiveInt(
+      process.env.S3_MAX_MODEL_UPLOAD_BYTES,
+      DEFAULT_MAX_MODEL_UPLOAD_BYTES,
+    ),
   );
 }
 
@@ -507,8 +550,10 @@ export function buildStorageObjectKey(context: TaskImageUploadContext) {
 export function validateTaskAssetUploadInput(
   contentType: string,
   size: number,
+  /** Task attachments pass it so model files get the model cap. */
+  filename?: string,
 ) {
-  const maxImageUploadBytes = getMaxImageUploadBytes();
+  const maxImageUploadBytes = maxUploadBytesFor(filename);
 
   if (!contentType.trim()) {
     throw new Error("A valid content type is required.");
@@ -528,7 +573,13 @@ export function validateTaskAssetUploadInput(
 export async function createTaskImageUploadUrl(
   context: TaskImageUploadContext & { size: number },
 ): Promise<TaskImageUploadUrl> {
-  validateTaskAssetUploadInput(context.contentType, context.size);
+  // Callers check their own cap first (description images the image cap);
+  // here the file name lets a model attachment reach the model cap.
+  validateTaskAssetUploadInput(
+    context.contentType,
+    context.size,
+    context.filename,
+  );
   if (usesLocalStorage()) {
     const key = buildObjectKey(context);
     return {
@@ -565,6 +616,62 @@ export async function createTaskImageUploadUrl(
   };
 }
 
+/**
+ * A presigned PUT (or local upload link) for a key the caller built itself,
+ * S3_KEY_PREFIX already applied (see buildPrivateObjectKey). The caller
+ * validates the upload first and checks the key on finalize.
+ */
+export async function createObjectUploadUrl(
+  key: string,
+  contentType: string,
+  size: number,
+): Promise<TaskImageUploadUrl> {
+  if (usesLocalStorage()) {
+    return {
+      key,
+      uploadUrl: localUploadUrl(key, contentType, size),
+      headers: { "Content-Type": contentType },
+    };
+  }
+  const config = getStorageConfig();
+  const uploadUrl = await getSignedUrl(
+    getClient(config),
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: key,
+      ContentType: contentType,
+      ContentLength: size,
+    }),
+    {
+      expiresIn: config.presignTtlSeconds,
+      signableHeaders: new Set(["content-length", "content-type"]),
+    },
+  );
+  return { key, uploadUrl, headers: { "Content-Type": contentType } };
+}
+
+/**
+ * A short-lived address of one stored object for a helper service: a
+ * presigned S3 GET, or this API's signed link under `apiBase` (ending in
+ * /api) for the built-in store. It carries no session and no key.
+ */
+export async function createObjectSourceUrl(
+  key: string,
+  apiBase: string,
+  ttlSeconds: number,
+): Promise<string> {
+  if (usesLocalStorage()) {
+    const token = signSourceToken(key, Date.now() + ttlSeconds * 1000);
+    return `${apiBase}/storage/source/${token}`;
+  }
+  const config = getStorageConfig();
+  return getSignedUrl(
+    getClient(config),
+    new GetObjectCommand({ Bucket: config.bucket, Key: key }),
+    { expiresIn: ttlSeconds },
+  );
+}
+
 export class InvalidUploadedAssetError extends Error {}
 
 /** Call only after checking the object's task/workspace key prefix. */
@@ -598,7 +705,7 @@ export async function verifyTaskAssetUpload(
   }
 
   const size = object.ContentLength;
-  if (typeof size === "number" && size > config.maxImageUploadBytes) {
+  if (typeof size === "number" && size > maxUploadBytesFor(key)) {
     // Also remove oversized objects made with a still-valid older upload URL.
     // Invalid client size claims never cause deletion of an in-limit object.
     try {
@@ -640,7 +747,7 @@ async function verifyLocalUpload(
   if (!object) {
     throw new InvalidUploadedAssetError("Uploaded object was not found.");
   }
-  if (object.size > getMaxImageUploadBytes()) {
+  if (object.size > maxUploadBytesFor(key)) {
     await deleteLocalObject(key);
     throw new InvalidUploadedAssetError(
       "Uploaded object exceeds the maximum upload size.",

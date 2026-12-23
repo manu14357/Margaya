@@ -10,14 +10,18 @@ describe("isLocalSignInPath", () => {
     "/email-otp/send-verification-otp",
     "/request-password-reset",
     "/reset-password",
+    "/passkey/generate-authenticate-options",
+    "/passkey/verify-authentication",
   ])("blocks %s", (path) => {
     expect(isLocalSignInPath(path)).toBe(true);
   });
 
-  it.each(["/sign-in/social", "/callback/google", "/get-session"])(
-    "allows %s",
-    (path) => {
-      expect(isLocalSignInPath(path)).toBe(false);
-    },
-  );
+  it.each([
+    "/sign-in/social",
+    "/callback/google",
+    "/get-session",
+    "/passkey/list-user-passkeys",
+  ])("allows %s", (path) => {
+    expect(isLocalSignInPath(path)).toBe(false);
+  });
 });

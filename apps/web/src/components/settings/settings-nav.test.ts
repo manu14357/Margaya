@@ -10,7 +10,10 @@ const {
 
 describe("settingsAreaFromPath", () => {
   it.each([
+    ["/dashboard/settings", "overview"],
+    ["/dashboard/settings/", "overview"],
     ["/dashboard/settings/account/information", "account"],
+    ["/dashboard/settings/workspace/production", "workspace"],
     ["/dashboard/settings/workspace/roles", "workspace"],
     ["/dashboard/settings/workspace/webhooks/abc", "workspace"],
     // Members keeps its workspace URL but is a workspace setting.

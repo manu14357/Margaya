@@ -100,50 +100,58 @@ export default function TaskPickerDialog({
                 </div>
               </CommandEmpty>
             )}
-            <CommandList>
-              {(group: PickerGroup, groupIndex: number) => (
-                <Fragment key={group.value}>
-                  <CommandGroup items={group.items}>
-                    <CommandGroupLabel>{group.label}</CommandGroupLabel>
-                    <CommandCollection>
-                      {(item: PickerTask) => (
-                        <CommandItem
-                          key={`${group.value}-${item.id}`}
-                          value={item}
-                          onClick={() => onPick(item)}
-                          className="flex items-center gap-3 py-2"
-                        >
-                          {getColumnIcon(
-                            item.status,
-                            item.column?.isFinal ?? false,
-                            item.column?.icon,
-                            item.column?.group,
-                          )}
-                          <span
-                            className="shrink-0 font-mono text-muted-foreground text-xs"
-                            title={item.projectName}
+            {status && visibleGroups.length === 0 ? (
+              // Nothing to list yet: the status stands in for the list
+              // rather than leaving an empty list strip above it.
+              <div className="px-4 py-6 text-center text-muted-foreground text-sm">
+                {status}
+              </div>
+            ) : (
+              <CommandList>
+                {(group: PickerGroup, groupIndex: number) => (
+                  <Fragment key={group.value}>
+                    <CommandGroup items={group.items}>
+                      <CommandGroupLabel>{group.label}</CommandGroupLabel>
+                      <CommandCollection>
+                        {(item: PickerTask) => (
+                          <CommandItem
+                            key={`${group.value}-${item.id}`}
+                            value={item}
+                            onClick={() => onPick(item)}
+                            className="flex items-center gap-3 py-2"
                           >
-                            {item.key}
-                          </span>
-                          <span className="flex-1 truncate text-sm">
-                            {item.title}
-                          </span>
-                          {item.hint && (
-                            <span className="hidden max-w-[45%] shrink-0 truncate text-muted-foreground text-xs sm:inline">
-                              {item.hint}
+                            {getColumnIcon(
+                              item.status,
+                              item.column?.isFinal ?? false,
+                              item.column?.icon,
+                              item.column?.group,
+                            )}
+                            <span
+                              className="shrink-0 font-mono text-muted-foreground text-xs"
+                              title={item.projectName}
+                            >
+                              {item.key}
                             </span>
-                          )}
-                        </CommandItem>
-                      )}
-                    </CommandCollection>
-                  </CommandGroup>
-                  {groupIndex < visibleGroups.length - 1 && (
-                    <CommandSeparator />
-                  )}
-                </Fragment>
-              )}
-            </CommandList>
-            {status && (
+                            <span className="flex-1 truncate text-sm">
+                              {item.title}
+                            </span>
+                            {item.hint && (
+                              <span className="hidden max-w-[45%] shrink-0 truncate text-muted-foreground text-xs sm:inline">
+                                {item.hint}
+                              </span>
+                            )}
+                          </CommandItem>
+                        )}
+                      </CommandCollection>
+                    </CommandGroup>
+                    {groupIndex < visibleGroups.length - 1 && (
+                      <CommandSeparator />
+                    )}
+                  </Fragment>
+                )}
+              </CommandList>
+            )}
+            {status && visibleGroups.length > 0 && (
               <div className="px-4 pb-3 text-muted-foreground text-xs">
                 {status}
               </div>

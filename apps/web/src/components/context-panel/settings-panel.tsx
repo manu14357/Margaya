@@ -1,10 +1,17 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { Building2, FolderKanban, ServerCog, UserRound } from "lucide-react";
+import {
+  Building2,
+  FolderKanban,
+  LayoutGrid,
+  ServerCog,
+  UserRound,
+} from "lucide-react";
 import {
   PanelLink,
   PanelSection,
 } from "@/components/context-panel/panel-primitives";
 import {
+  SETTINGS_OVERVIEW_PATH,
   settingsAreaFromPath,
   useSettingsAreaLabels,
 } from "@/components/settings/settings-nav";
@@ -13,7 +20,8 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { authClient } from "@/lib/auth-client";
 
 /**
- * Settings: the top-level areas (Members is a page of Workspace). Settings
+ * Settings: the overview of every setting, then the top-level areas
+ * (Members is a page of Workspace). Settings
  * pages add their own sub-navigation below these rows through
  * <ContextPanelSlot>.
  */
@@ -30,6 +38,12 @@ export function SettingsPanel({ workspaceId }: { workspaceId: string }) {
 
   return (
     <PanelSection>
+      <PanelLink
+        label={labels.overview}
+        icon={LayoutGrid}
+        active={area === "overview"}
+        onSelect={() => navigate({ to: SETTINGS_OVERVIEW_PATH })}
+      />
       <PanelLink
         label={labels.account}
         icon={UserRound}

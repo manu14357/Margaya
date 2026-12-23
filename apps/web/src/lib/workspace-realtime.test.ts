@@ -13,10 +13,13 @@ function handle(message: Record<string, unknown>) {
   });
 }
 
+// The plant dashboard's and the Get started checklist's own keys are tested
+// with them (plant-realtime, implementation-realtime).
+const OWN_TESTS = ["plant-summary", "implementation"];
 const keys = () =>
-  invalidateQueries.mock.calls.map(
-    ([arg]) => (arg as { queryKey?: unknown }).queryKey ?? "predicate",
-  );
+  invalidateQueries.mock.calls
+    .map(([arg]) => (arg as { queryKey?: unknown }).queryKey ?? "predicate")
+    .filter((key) => !(Array.isArray(key) && OWN_TESTS.includes(key[0])));
 
 beforeEach(() => {
   invalidateQueries.mockClear();
@@ -59,6 +62,7 @@ describe("handleWorkspaceUserMessage", () => {
       ["workspace", "full"],
       ["workspace-settings", "ws-1"],
       ["cycles"],
+      ["company-profile", "ws-1"],
     ]);
   });
 
@@ -71,6 +75,41 @@ describe("handleWorkspaceUserMessage", () => {
       ["archives"],
       ["trash"],
     ]);
+  });
+
+  it("refreshes the workspace's apps, sites and units", () => {
+    expect(
+      handle({ type: "WORKSPACE_APPS_UPDATED", workspaceId: "ws-1" }),
+    ).toBe(true);
+    handle({ type: "SITES_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "UNITS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([
+      ["workspace-apps", "ws-1"],
+      ["module-setup", "ws-1"],
+      ["sites", "ws-1"],
+      ["units", "ws-1"],
+    ]);
+  });
+
+  it("refreshes the idle lock, email domains and OAuth apps", () => {
+    handle({ type: "WORKSPACE_SECURITY_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "WORKSPACE_DOMAINS_UPDATED", workspaceId: "ws-1" });
+    handle({ type: "OAUTH_APPS_UPDATED", workspaceId: "ws-1" });
+    expect(keys()).toEqual([
+      ["workspace-security", "ws-1", "settings"],
+      ["workspace-security", "ws-1", "domains"],
+      ["workspace-security", "ws-1", "oauth-apps"],
+    ]);
+  });
+
+  it("refreshes the workspace's Quality screens", () => {
+    expect(handle({ type: "QUALITY_CHANGED", workspaceId: "ws-1" })).toBe(true);
+    expect(keys()).toEqual([["quality", "ws-1"]]);
+  });
+
+  it("refreshes the workspace's Costing screens", () => {
+    expect(handle({ type: "COSTING_UPDATED", workspaceId: "ws-1" })).toBe(true);
+    expect(keys()).toEqual([["costing", "ws-1"]]);
   });
 
   it("refreshes label pickers and the labels shown on tasks", () => {
@@ -111,6 +150,105 @@ describe("handleWorkspaceUserMessage", () => {
   it("refreshes the sidebar collections and open collections", () => {
     handle({ type: "PAGE_COLLECTIONS_UPDATED", workspaceId: "ws-1" });
     expect(keys()).toEqual([["page-collections"]]);
+  });
+
+  // Every record hint and settings hint the API sends (ws/record-hints.ts,
+  // ws/settings-hints.ts and the apps' subscribers.ts), with what it makes
+  // stale. A hint without a branch here would change nothing on screen.
+  it.each([
+    ["ITEMS_CHANGED", [["items", "ws-1"]]],
+    [
+      "STOCK_CHANGED",
+      [
+        ["inventory", "ws-1"],
+        ["lots", "ws-1"],
+      ],
+    ],
+    ["LOTS_CHANGED", [["lots", "ws-1"]]],
+    [
+      "PURCHASING_CHANGED",
+      [
+        ["purchasing", "ws-1"],
+        ["costing", "ws-1"],
+      ],
+    ],
+    [
+      "PRODUCTION_CHANGED",
+      [
+        ["production", "ws-1"],
+        ["maintenance", "oee", "ws-1"],
+      ],
+    ],
+    ["CHANGE_REQUESTS_CHANGED", [["change-requests", "ws-1"]]],
+    ["SALES_CHANGED", [["sales", "ws-1"]]],
+    ["SERVICE_CHANGED", [["service", "ws-1"]]],
+    ["PEOPLE_CHANGED", [["people", "ws-1"]]],
+    ["SCHEDULE_CHANGED", [["scheduling", "ws-1"]]],
+    [
+      "CUSTOMERS_CHANGED",
+      [
+        ["customers", "ws-1"],
+        ["sales", "ws-1"],
+        ["service", "ws-1"],
+      ],
+    ],
+    [
+      "MACHINES_CHANGED",
+      [
+        ["maintenance", "machines", "ws-1"],
+        ["maintenance", "scoreboard", "ws-1"],
+        ["maintenance", "kpis", "ws-1"],
+        ["maintenance", "oee", "ws-1"],
+        ["production", "ws-1", "floor"],
+      ],
+    ],
+    [
+      "MAINTENANCE_CHANGED",
+      [
+        ["maintenance"],
+        ["production", "ws-1", "floor"],
+        ["scheduling", "ws-1"],
+      ],
+    ],
+    ["ASSETS_CHANGED", [["assets"]]],
+    [
+      "WORKSPACE_ROLES_UPDATED",
+      [
+        ["workspace-roles", "ws-1"],
+        ["workspace-capabilities", "ws-1"],
+        ["who-can", "ws-1"],
+        ["workspace-users", "ws-1"],
+        ["project-rights"],
+        ["project-audience"],
+      ],
+    ],
+    ["NUMBERING_UPDATED", [["numbering", "ws-1"]]],
+    ["APPROVAL_POLICIES_UPDATED", [["approval-policies", "ws-1"]]],
+    [
+      "AI_SETTINGS_UPDATED",
+      [
+        ["ai", "settings", "ws-1"],
+        ["ai", "availability", "ws-1"],
+      ],
+    ],
+    ["PAGE_TEMPLATES_UPDATED", [["page-templates"]]],
+    ["WALLBOARDS_UPDATED", [["wallboards"]]],
+    ["EXCHANGE_RATES_UPDATED", [["costing", "ws-1", "exchange-rates"]]],
+  ])("refreshes what %s names", (type, expected) => {
+    expect(handle({ type, workspaceId: "ws-1" })).toBe(true);
+    expect(keys()).toEqual(expect.arrayContaining(expected));
+  });
+
+  it("refreshes only Maintenance for an order, not the floor or the plan", () => {
+    handle({
+      type: "MAINTENANCE_CHANGED",
+      workspaceId: "ws-1",
+      recordType: "maintenance_order",
+      recordId: "o1",
+    });
+    expect(keys()).toContainEqual(["maintenance"]);
+    expect(keys()).not.toContainEqual(["scheduling", "ws-1"]);
+    expect(keys()).not.toContainEqual(["production", "ws-1", "floor"]);
   });
 
   it("leaves other messages to other handlers", () => {

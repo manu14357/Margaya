@@ -638,3 +638,545 @@ export function formulaFromFieldKeys(
   const result = visit(expression, 1);
   return missing || !isRecord(result) ? null : result;
 }
+
+// --- rule expressions --------------------------------------------------------
+//
+// The same idea for rules over named answers (the configurator): a short
+// text such as `length / 1000 * 2` or `material = "steel" and length > 500`
+// is read by a small parser into a JSON tree, checked against the answers'
+// types and computed by walking it. Nothing is evaluated as code. Values are
+// numbers, yes/no and text (a choice); a missing answer makes the result
+// missing, which a condition reads as "no".
+
+export type RuleValueType = "number" | "boolean" | "text";
+
+export const RULE_COMPARE_OPS = ["eq", "ne", "lt", "lte", "gt", "gte"] as const;
+export type RuleCompareOp = (typeof RULE_COMPARE_OPS)[number];
+export const RULE_FUNCTIONS = ["min", "max", "round", "ceil", "floor"] as const;
+export type RuleFunction = (typeof RULE_FUNCTIONS)[number];
+
+export type RuleExpression =
+  | { type: "number"; value: number }
+  | { type: "text"; value: string }
+  | { type: "boolean"; value: boolean }
+  | { type: "param"; key: string }
+  | {
+      type: "arithmetic";
+      op: ArithmeticOp;
+      left: RuleExpression;
+      right: RuleExpression;
+    }
+  | { type: "negate"; value: RuleExpression }
+  | {
+      type: "compare";
+      op: RuleCompareOp;
+      left: RuleExpression;
+      right: RuleExpression;
+    }
+  | { type: "and" | "or"; left: RuleExpression; right: RuleExpression }
+  | { type: "not"; value: RuleExpression }
+  | {
+      type: "if";
+      cond: RuleExpression;
+      then: RuleExpression;
+      else: RuleExpression;
+    }
+  | { type: "call"; fn: RuleFunction; args: RuleExpression[] };
+
+export const MAX_RULE_TEXT = 500;
+const MAX_RULE_TEXT_VALUE = 200;
+
+type RuleToken =
+  | { kind: "number"; value: number; at: number }
+  | { kind: "text"; value: string; at: number }
+  | { kind: "name"; value: string; at: number }
+  | { kind: "symbol"; value: string; at: number };
+
+const RULE_SYMBOLS = [
+  "<=",
+  ">=",
+  "!=",
+  "<>",
+  "==",
+  "&&",
+  "||",
+  "+",
+  "-",
+  "*",
+  "/",
+  "(",
+  ")",
+  ",",
+  "<",
+  ">",
+  "=",
+  "!",
+];
+
+function tokenizeRule(source: string): RuleToken[] {
+  const tokens: RuleToken[] = [];
+  let at = 0;
+  while (at < source.length) {
+    const char = source[at] as string;
+    if (/\s/.test(char)) {
+      at += 1;
+      continue;
+    }
+    if (/[0-9.]/.test(char)) {
+      const match = /^(\d+(\.\d+)?|\.\d+)/.exec(source.slice(at));
+      if (!match) fail(`A number is not written right at ${at + 1}`);
+      tokens.push({ kind: "number", value: Number(match[0]), at });
+      at += match[0].length;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      const end = source.indexOf(char, at + 1);
+      if (end < 0) fail(`A text that starts at ${at + 1} is not closed`);
+      const value = source.slice(at + 1, end);
+      if (value.length > MAX_RULE_TEXT_VALUE) fail("A text is too long");
+      tokens.push({ kind: "text", value, at });
+      at = end + 1;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(char)) {
+      const match = /^[A-Za-z_][A-Za-z0-9_]*/.exec(source.slice(at));
+      const word = (match?.[0] ?? char) as string;
+      tokens.push({ kind: "name", value: word, at });
+      at += word.length;
+      continue;
+    }
+    const symbol = RULE_SYMBOLS.find((entry) => source.startsWith(entry, at));
+    if (!symbol) fail(`"${char}" can't be used at ${at + 1}`);
+    tokens.push({ kind: "symbol", value: symbol, at });
+    at += symbol.length;
+  }
+  return tokens;
+}
+
+const COMPARE_SYMBOLS: Record<string, RuleCompareOp> = {
+  "=": "eq",
+  "==": "eq",
+  "!=": "ne",
+  "<>": "ne",
+  "<": "lt",
+  "<=": "lte",
+  ">": "gt",
+  ">=": "gte",
+};
+
+/**
+ * Reads a rule written as text into its tree, without checking names or
+ * types. Throws FormulaError with a message fit for a 400.
+ */
+export function parseRuleText(source: string): RuleExpression {
+  const text = source.trim();
+  if (!text) fail("Write an expression");
+  if (text.length > MAX_RULE_TEXT) {
+    fail(`An expression has at most ${MAX_RULE_TEXT} characters`);
+  }
+  const tokens = tokenizeRule(text);
+  let index = 0;
+  let nodes = 0;
+  const peek = () => tokens[index];
+  const isSymbol = (value: string) => {
+    const token = peek();
+    return token?.kind === "symbol" && token.value === value;
+  };
+  const isWord = (value: string) => {
+    const token = peek();
+    return token?.kind === "name" && token.value.toLowerCase() === value;
+  };
+  const count = <T>(node: T): T => {
+    nodes += 1;
+    if (nodes > MAX_FORMULA_NODES * 2) fail("This expression is too long");
+    return node;
+  };
+  const expect = (value: string) => {
+    if (!isSymbol(value)) {
+      const token = peek();
+      fail(
+        token
+          ? `"${value}" is missing at ${token.at + 1}`
+          : `"${value}" is missing at the end`,
+      );
+    }
+    index += 1;
+  };
+
+  const orExpr = (depth: number): RuleExpression => {
+    if (depth > MAX_FORMULA_DEPTH * 2) fail("This expression nests too deep");
+    let left = andExpr(depth);
+    while (isWord("or") || isSymbol("||")) {
+      index += 1;
+      left = count({ type: "or", left, right: andExpr(depth) });
+    }
+    return left;
+  };
+  const andExpr = (depth: number): RuleExpression => {
+    let left = notExpr(depth);
+    while (isWord("and") || isSymbol("&&")) {
+      index += 1;
+      left = count({ type: "and", left, right: notExpr(depth) });
+    }
+    return left;
+  };
+  const notExpr = (depth: number): RuleExpression => {
+    if (isWord("not") || isSymbol("!")) {
+      index += 1;
+      return count({ type: "not", value: notExpr(depth + 1) });
+    }
+    return compareExpr(depth);
+  };
+  const compareExpr = (depth: number): RuleExpression => {
+    const left = addExpr(depth);
+    const token = peek();
+    if (token?.kind === "symbol" && COMPARE_SYMBOLS[token.value]) {
+      index += 1;
+      return count({
+        type: "compare",
+        op: COMPARE_SYMBOLS[token.value] as RuleCompareOp,
+        left,
+        right: addExpr(depth),
+      });
+    }
+    return left;
+  };
+  const addExpr = (depth: number): RuleExpression => {
+    let left = mulExpr(depth);
+    while (isSymbol("+") || isSymbol("-")) {
+      const op = (peek() as RuleToken).value === "+" ? "add" : "subtract";
+      index += 1;
+      left = count({ type: "arithmetic", op, left, right: mulExpr(depth) });
+    }
+    return left;
+  };
+  const mulExpr = (depth: number): RuleExpression => {
+    let left = unary(depth);
+    while (isSymbol("*") || isSymbol("/")) {
+      const op = (peek() as RuleToken).value === "*" ? "multiply" : "divide";
+      index += 1;
+      left = count({ type: "arithmetic", op, left, right: unary(depth) });
+    }
+    return left;
+  };
+  const unary = (depth: number): RuleExpression => {
+    if (isSymbol("-")) {
+      index += 1;
+      return count({ type: "negate", value: unary(depth + 1) });
+    }
+    return primary(depth);
+  };
+  const primary = (depth: number): RuleExpression => {
+    const token = peek();
+    if (!token) fail("The expression ends too early");
+    index += 1;
+    if (token.kind === "number") {
+      return count({ type: "number", value: token.value });
+    }
+    if (token.kind === "text")
+      return count({ type: "text", value: token.value });
+    if (token.kind === "symbol") {
+      if (token.value === "(") {
+        const inner = orExpr(depth + 1);
+        expect(")");
+        return inner;
+      }
+      fail(`"${token.value}" can't be used at ${token.at + 1}`);
+    }
+    const word = token.value.toLowerCase();
+    if (word === "true" || word === "yes") {
+      return count({ type: "boolean", value: true });
+    }
+    if (word === "false" || word === "no") {
+      return count({ type: "boolean", value: false });
+    }
+    if (isSymbol("(")) {
+      index += 1;
+      const args: RuleExpression[] = [];
+      if (!isSymbol(")")) {
+        args.push(orExpr(depth + 1));
+        while (isSymbol(",")) {
+          index += 1;
+          args.push(orExpr(depth + 1));
+        }
+      }
+      expect(")");
+      if (word === "if") {
+        if (args.length !== 3) fail("if needs three parts: if(test, yes, no)");
+        const [cond, then, otherwise] = args as [
+          RuleExpression,
+          RuleExpression,
+          RuleExpression,
+        ];
+        return count({ type: "if", cond, then, else: otherwise });
+      }
+      if (!(RULE_FUNCTIONS as readonly string[]).includes(word)) {
+        fail(`"${token.value}" is not a function`);
+      }
+      return count({ type: "call", fn: word as RuleFunction, args });
+    }
+    return count({ type: "param", key: word });
+  };
+
+  const tree = orExpr(1);
+  const rest = peek();
+  if (rest) fail(`Unexpected "${String(rest.value)}" at ${rest.at + 1}`);
+  return tree;
+}
+
+/**
+ * Checks a rule tree against the answers it may read and returns its type.
+ * `want` asks for a type; a number where yes/no is wanted is refused.
+ */
+export function checkRuleExpression(
+  tree: unknown,
+  types: (key: string) => RuleValueType | undefined,
+  want?: RuleValueType,
+): RuleValueType {
+  const typeOf = (node: unknown, depth: number): RuleValueType => {
+    if (depth > MAX_FORMULA_DEPTH * 3) fail("This expression nests too deep");
+    if (!isRecord(node) || typeof node.type !== "string") {
+      fail("Each part of an expression needs a type");
+    }
+    const sub = (key: string) => typeOf(node[key], depth + 1);
+    const needs = (key: string, type: RuleValueType, what: string) => {
+      if (sub(key) !== type) fail(what);
+    };
+    switch (node.type) {
+      case "number":
+        if (typeof node.value !== "number" || !Number.isFinite(node.value)) {
+          fail("A number is not right");
+        }
+        if (Math.abs(node.value) > MAX_FORMULA_CONSTANT) {
+          fail("A number in an expression must be between -1e12 and 1e12");
+        }
+        return "number";
+      case "text":
+        if (typeof node.value !== "string") fail("A text is not right");
+        return "text";
+      case "boolean":
+        if (typeof node.value !== "boolean") fail("A yes or no is not right");
+        return "boolean";
+      case "param": {
+        const key = typeof node.key === "string" ? node.key : "";
+        const type = types(key);
+        if (!type) fail(`There is no question "${key.slice(0, 40)}"`);
+        return type;
+      }
+      case "arithmetic":
+        if (!(ARITHMETIC_OPS as readonly unknown[]).includes(node.op)) {
+          fail("An arithmetic step is not right");
+        }
+        needs("left", "number", "Only numbers can be added or multiplied");
+        needs("right", "number", "Only numbers can be added or multiplied");
+        return "number";
+      case "negate":
+        needs("value", "number", "Only a number can be negative");
+        return "number";
+      case "compare": {
+        if (!(RULE_COMPARE_OPS as readonly unknown[]).includes(node.op)) {
+          fail("A comparison is not right");
+        }
+        const left = sub("left");
+        const right = sub("right");
+        if (left !== right) {
+          fail("Both sides of a comparison must be the same kind of value");
+        }
+        if (left !== "number" && node.op !== "eq" && node.op !== "ne") {
+          fail("Only numbers can be smaller or larger");
+        }
+        return "boolean";
+      }
+      case "and":
+      case "or":
+        needs("left", "boolean", "and and or join yes or no tests");
+        needs("right", "boolean", "and and or join yes or no tests");
+        return "boolean";
+      case "not":
+        needs("value", "boolean", "not turns a yes or no test around");
+        return "boolean";
+      case "if": {
+        needs("cond", "boolean", "The test of if must be yes or no");
+        const then = sub("then");
+        if (sub("else") !== then) {
+          fail("Both answers of if must be the same kind of value");
+        }
+        return then;
+      }
+      case "call": {
+        const args = Array.isArray(node.args) ? node.args : [];
+        const arity = node.fn === "min" || node.fn === "max" ? 2 : 1;
+        if (!(RULE_FUNCTIONS as readonly unknown[]).includes(node.fn)) {
+          fail("Unknown function");
+        }
+        if (args.length !== arity) {
+          fail(
+            `${String(node.fn)} takes ${arity === 2 ? "two numbers" : "one number"}`,
+          );
+        }
+        for (const arg of args) {
+          if (typeOf(arg, depth + 1) !== "number") {
+            fail(`${String(node.fn)} works on numbers`);
+          }
+        }
+        return "number";
+      }
+      default:
+        fail("Unknown expression part");
+    }
+  };
+  const type = typeOf(tree, 1);
+  if (want && type !== want) {
+    fail(
+      want === "boolean"
+        ? "This must be a yes or no test"
+        : want === "number"
+          ? "This must give a number"
+          : "This must give a text",
+    );
+  }
+  return type;
+}
+
+export type RuleValue = number | boolean | string | null;
+
+/** Computes a checked rule tree; null when an answer it reads is missing. */
+export function evaluateRule(
+  tree: RuleExpression,
+  answers: Readonly<Record<string, RuleValue | undefined>>,
+): RuleValue {
+  const walk = (node: RuleExpression): RuleValue => {
+    switch (node.type) {
+      case "number":
+      case "text":
+      case "boolean":
+        return node.value;
+      case "param":
+        return answers[node.key] ?? null;
+      case "negate": {
+        const value = walk(node.value);
+        return typeof value === "number" ? -value : null;
+      }
+      case "arithmetic": {
+        const left = walk(node.left);
+        const right = walk(node.right);
+        if (typeof left !== "number" || typeof right !== "number") return null;
+        let result: number;
+        switch (node.op) {
+          case "add":
+            result = left + right;
+            break;
+          case "subtract":
+            result = left - right;
+            break;
+          case "multiply":
+            result = left * right;
+            break;
+          case "divide":
+            if (right === 0) return null;
+            result = left / right;
+            break;
+        }
+        return Number.isFinite(result) ? result : null;
+      }
+      case "compare": {
+        const left = walk(node.left);
+        const right = walk(node.right);
+        if (left === null || right === null) return null;
+        const a = comparable(left);
+        const b = comparable(right);
+        switch (node.op) {
+          case "eq":
+            return a === b;
+          case "ne":
+            return a !== b;
+          case "lt":
+            return a < b;
+          case "lte":
+            return a <= b;
+          case "gt":
+            return a > b;
+          case "gte":
+            return a >= b;
+        }
+        return null;
+      }
+      case "and": {
+        // A known "no" decides, even with the other side missing.
+        const left = walk(node.left);
+        if (left === false) return false;
+        const right = walk(node.right);
+        if (right === false) return false;
+        return left === true && right === true ? true : null;
+      }
+      case "or": {
+        const left = walk(node.left);
+        if (left === true) return true;
+        const right = walk(node.right);
+        if (right === true) return true;
+        return left === false && right === false ? false : null;
+      }
+      case "not": {
+        const value = walk(node.value);
+        return typeof value === "boolean" ? !value : null;
+      }
+      case "if": {
+        const cond = walk(node.cond);
+        if (cond === null) return null;
+        return walk(cond === true ? node.then : node.else);
+      }
+      case "call": {
+        const values = node.args.map(walk);
+        if (values.some((value) => typeof value !== "number")) return null;
+        const [a, b] = values as number[];
+        switch (node.fn) {
+          case "min":
+            return Math.min(a as number, b as number);
+          case "max":
+            return Math.max(a as number, b as number);
+          case "round":
+            return Math.round(withoutNoise(a as number));
+          case "ceil":
+            return Math.ceil(withoutNoise(a as number));
+          case "floor":
+            return Math.floor(withoutNoise(a as number));
+        }
+        return null;
+      }
+    }
+  };
+  return walk(tree);
+}
+
+/**
+ * The number without what binary arithmetic adds to it, at 9 decimals:
+ * 0.07 * 100 is 7.000000000000001, and rounding that up would give 8.
+ */
+function withoutNoise(value: number): number {
+  return Number(Number(value.toPrecision(15)).toFixed(9));
+}
+
+/** Text compares case by case, numbers without their noise. */
+function comparable<Value extends number | boolean | string>(value: Value) {
+  if (typeof value === "string") return value.toLowerCase();
+  return typeof value === "number" ? withoutNoise(value) : value;
+}
+
+/** The answer keys a rule tree reads. */
+export function ruleParamKeys(tree: unknown): string[] {
+  const keys = new Set<string>();
+  const visit = (node: unknown, depth: number) => {
+    if (!isRecord(node) || depth > MAX_FORMULA_DEPTH * 3) return;
+    if (node.type === "param" && typeof node.key === "string") {
+      keys.add(node.key);
+    }
+    for (const key of ["left", "right", "value", "cond", "then", "else"]) {
+      if (isRecord(node[key])) visit(node[key], depth + 1);
+    }
+    if (Array.isArray(node.args)) {
+      for (const arg of node.args) visit(arg, depth + 1);
+    }
+  };
+  visit(tree, 1);
+  return [...keys];
+}

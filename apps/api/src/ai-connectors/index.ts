@@ -33,7 +33,7 @@ import {
 // Side effect: approved connector calls run through ai-agent/changes.
 import "./agent-tools";
 
-// Outbound MCP connectors (report: AI gaps §8): outside MCP servers whose
+// Outbound MCP connectors: outside MCP servers whose
 // tools agents with web access may call. Shared connectors need ai:manage;
 // anyone with ai:use may add personal ones, used only in runs on their
 // behalf.

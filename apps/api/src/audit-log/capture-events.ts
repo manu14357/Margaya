@@ -1,11 +1,20 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { CONFIGURATOR_AUDIT_EVENTS } from "../configurator/audit";
 import db from "../database";
 import { pageTable, projectTable, whiteboardTable } from "../database/schema";
 import { subscribeToEvent } from "../events";
+import { MACHINE_AUDIT_EVENTS } from "../machine-signal/audit";
+import { MAINTENANCE_AUDIT_EVENTS } from "../maintenance/audit";
+import { PLANNING_AUDIT_EVENTS } from "../planning/audit";
+import { SCHEDULE_AUDIT_EVENTS } from "../schedule/audit";
+import { SERVICE_JOB_AUDIT_EVENTS } from "../service-job/audit";
+import { SERVICE_RETURN_AUDIT_EVENTS } from "../service-return/audit";
 import {
   BOARD_LIFECYCLE_EVENTS,
   boardLifecycleActions,
 } from "../whiteboard/activity-map";
+import { WORK_INSTRUCTION_AUDIT_EVENTS } from "../work-instruction/audit";
+import { WORK_ORDER_AUDIT_EVENTS } from "../work-order/audit";
 import type { AuditAction } from "./actions";
 import { type AuditRequestStore, auditContext } from "./context";
 import { type AuditInput, recordAudit, trackAudit } from "./record";
@@ -86,6 +95,101 @@ function workspaceEntry(
   };
 }
 
+const COST_RATE_ACTIONS = {
+  created: "costing.rate_created",
+  updated: "costing.rate_updated",
+  deleted: "costing.rate_deleted",
+} as const satisfies Record<string, AuditAction>;
+
+/** A cost rate change: the rate's id only, never its amount (it reveals pay). */
+async function costRateEntry(data: EventData): Promise<AuditInput | null> {
+  const workspaceId = str(data.workspaceId);
+  const rateId = str(data.rateId);
+  const kind = str(data.action);
+  if (
+    !workspaceId ||
+    !rateId ||
+    !kind ||
+    !Object.hasOwn(COST_RATE_ACTIONS, kind)
+  )
+    return null;
+  return {
+    workspaceId,
+    action: COST_RATE_ACTIONS[kind as keyof typeof COST_RATE_ACTIONS],
+    target: { type: "cost_rate", id: rateId },
+    actor: { userId: str(data.userId) },
+  };
+}
+
+/**
+ * An expense decision: the claim's id and project (which keeps a restricted
+ * project's claims out of the log for readers who can't see it); never the
+ * amount or description.
+ */
+function expenseEntry(action: AuditAction): Mapper {
+  return async (data) => {
+    const workspaceId = str(data.workspaceId);
+    const expenseId = str(data.expenseId);
+    if (!workspaceId || !expenseId) return null;
+    return {
+      workspaceId,
+      action,
+      target: { type: "expense", id: expenseId },
+      metadata: { projectId: str(data.projectId) },
+      actor: { userId: str(data.userId) },
+    };
+  };
+}
+
+/** A workspace site, labelled with its code. */
+function siteEntry(
+  action: AuditAction,
+  metadata?: (data: EventData) => Record<string, unknown>,
+): Mapper {
+  return async (data) => {
+    const workspaceId = str(data.workspaceId);
+    const siteId = str(data.siteId);
+    if (!workspaceId || !siteId) return null;
+    return {
+      workspaceId,
+      action,
+      target: { type: "site", id: siteId, label: str(data.code) },
+      metadata: metadata?.(data) ?? null,
+      actor: { userId: str(data.userId) },
+    };
+  };
+}
+
+// wave2-I: an entry about an approval policy (ids, names and field names).
+function approvalPolicyEntry(action: AuditAction): Mapper {
+  return async (data) => {
+    const workspaceId = str(data.workspaceId);
+    const policyId = str(data.policyId);
+    if (!workspaceId || !policyId) return null;
+    return {
+      workspaceId,
+      action,
+      target: { type: "approval_policy", id: policyId, label: str(data.name) },
+      metadata: {
+        recordType: str(data.recordType),
+        ...(data.changed ? { changed: list(data.changed) } : {}),
+      },
+      actor: { userId: str(data.userId) },
+    };
+  };
+}
+
+/** Names of the numbering fields whose value differs between two states. */
+function changedSequenceFields(before: unknown, after: unknown): string[] {
+  if (!before || !after || typeof before !== "object") return [];
+  if (typeof after !== "object") return [];
+  const old = before as Record<string, unknown>;
+  const now = after as Record<string, unknown>;
+  return [...new Set([...Object.keys(old), ...Object.keys(now)])].filter(
+    (key) => old[key] !== now[key],
+  );
+}
+
 /** An entry about a page (publishing); the title is the label. */
 function pageEntry(action: AuditAction, data: EventData): AuditInput | null {
   const workspaceId = str(data.workspaceId);
@@ -157,6 +261,23 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
   ...Object.fromEntries(
     BOARD_LIFECYCLE_EVENTS.map((name) => [name, whiteboardEntries(name)]),
   ),
+  // Maintenance orders (maintenance/audit.ts).
+  ...MAINTENANCE_AUDIT_EVENTS,
+  // Machines that send signals (machine-signal/audit.ts).
+  ...MACHINE_AUDIT_EVENTS,
+  // Engineering settings, imports and compliance (configurator/audit.ts).
+  ...CONFIGURATOR_AUDIT_EVENTS,
+  // Service jobs and the Service settings (service-job/audit.ts).
+  ...SERVICE_JOB_AUDIT_EVENTS,
+  // Customer units and returns (service-return/audit.ts).
+  ...SERVICE_RETURN_AUDIT_EVENTS,
+  // Work instructions (work-instruction/audit.ts).
+  ...WORK_INSTRUCTION_AUDIT_EVENTS,
+  ...WORK_ORDER_AUDIT_EVENTS,
+  // The plan's settings and hours (schedule/audit.ts).
+  ...SCHEDULE_AUDIT_EVENTS,
+  // Planning settings and decided suggestions (planning/audit.ts).
+  ...PLANNING_AUDIT_EVENTS,
   "workspace.created": async (data) => {
     const workspaceId = str(data.workspaceId);
     if (!workspaceId) return null;
@@ -181,6 +302,32 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
     workspaceEntry("workspace.public_pages_changed", data, {
       allowPublicPages: data.allowPublicPages ?? null,
       revokedLinks: list(data.revokedPageIds).length,
+    }),
+  // Customize sidebar → Modules (workspace-app/service.ts).
+  "workspace.app_enabled": async (data) =>
+    workspaceEntry("workspace.app_enabled", data, {
+      appKey: data.appKey ?? null,
+    }),
+  "workspace.app_disabled": async (data) =>
+    workspaceEntry("workspace.app_disabled", data, {
+      appKey: data.appKey ?? null,
+    }),
+  "workspace.app_settings_updated": async (data) =>
+    workspaceEntry("workspace.app_settings_changed", data, {
+      appKey: data.appKey ?? null,
+      changed: list(data.changes),
+    }),
+  // A module's intro card → Load / Remove sample data (module-help/).
+  "module.sample_data_loaded": async (data) =>
+    workspaceEntry("workspace.sample_data_loaded", data, {
+      appKey: data.appKey ?? null,
+      records: typeof data.records === "number" ? data.records : null,
+    }),
+  "module.sample_data_removed": async (data) =>
+    workspaceEntry("workspace.sample_data_removed", data, {
+      appKey: data.appKey ?? null,
+      removed: typeof data.removed === "number" ? data.removed : null,
+      kept: typeof data.kept === "number" ? data.kept : null,
     }),
   "page.published": async (data) => pageEntry("page.published", data),
   "page.unpublished": async (data) => pageEntry("page.unpublished", data),
@@ -247,12 +394,82 @@ export const EVENT_ACTIONS: Record<string, Mapper> = {
     wallboardId: data.wallboardId ?? null,
     wallboardName: data.wallboardName ?? null,
   })),
+  "project.held": project("project.held"),
+  "project.resumed": project("project.resumed"),
+  "site.created": siteEntry("site.created"),
+  "site.updated": siteEntry("site.updated", (data) => ({
+    changed: list(data.changes),
+  })),
+  "site.archived": siteEntry("site.updated", () => ({
+    changed: ["archived"],
+    archived: true,
+  })),
+  "site.unarchived": siteEntry("site.updated", () => ({
+    changed: ["archived"],
+    archived: false,
+  })),
+  "site.deleted": siteEntry("site.deleted"),
+  "unit.changed": async (data) => workspaceEntry("unit.changed", data),
+  "numbering.sequence_updated": async (data) =>
+    workspaceEntry("numbering.sequence_updated", data, {
+      sequenceKey: str(data.sequenceKey),
+      changed: changedSequenceFields(data.before, data.after),
+    }),
+  "record.list_exported": async (data) =>
+    workspaceEntry("record.list_exported", data, {
+      recordType: str(data.recordType),
+      rows: typeof data.rows === "number" ? data.rows : null,
+    }),
+  "costing.rate_changed": costRateEntry,
+  // Finance settings name what changed, never an amount.
+  "finance.settings_changed": async (data) =>
+    workspaceEntry("finance.settings_changed", data, {
+      changed: list(data.changed),
+      methodChanged: data.methodChanged === true,
+    }),
+  "finance.tax_codes_changed": async (data) =>
+    workspaceEntry("finance.tax_codes_changed", data, {
+      taxCodeId: str(data.taxCodeId),
+      code: str(data.code),
+      change: str(data.change),
+      changed: list(data.changed),
+    }),
+  "costing.settings_updated": async (data) =>
+    workspaceEntry("costing.settings_changed", data, {
+      changed: list(data.changed),
+      lockDate: str(data.lockDate),
+      previousLockDate: str(data.previousLockDate),
+    }),
+  "costing.exported": async (data) => {
+    const workspaceId = str(data.workspaceId);
+    const exportId = str(data.exportId);
+    if (!workspaceId || !exportId) return null;
+    return {
+      workspaceId,
+      action: "costing.exported",
+      target: { type: "export", id: exportId },
+      metadata: {
+        format: str(data.format),
+        from: str(data.from),
+        to: str(data.to),
+        lockedThrough: str(data.lockedThrough),
+      },
+      actor: { userId: str(data.userId) },
+    };
+  },
+  "costing.expense_approved": expenseEntry("costing.expense_approved"),
+  "costing.expense_rejected": expenseEntry("costing.expense_rejected"),
+  "costing.expense_voided": expenseEntry("costing.expense_voided"),
   "publication.published": project("public_board.published"),
   "publication.unpublished": project("public_board.unpublished"),
   "publication.link_rotated": project("public_board.link_rotated"),
   "publication.updated": project("public_board.settings_changed", (data) => ({
     changed: list(data.changes),
   })),
+  // wave2-I: approval policies.
+  "approval_policy.created": approvalPolicyEntry("approval_policy.created"),
+  "approval_policy.updated": approvalPolicyEntry("approval_policy.updated"),
+  "approval_policy.deleted": approvalPolicyEntry("approval_policy.deleted"),
 };
 
 for (const [eventName, map] of Object.entries(EVENT_ACTIONS)) {

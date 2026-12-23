@@ -1,0 +1,362 @@
+---
+title: Service
+description: Keep track of the products your customers have and their warranty, plan repairs and visits, have the customer approve the estimate online, bill the work and handle what comes back
+---
+
+The **Service** app is for the work you do on products after they are sold: repairs in your shop, visits at the customer, and goods that come back. It knows which **units** each customer has and whether they are still in warranty, so a job starts with the right facts.
+
+Service is one of the workspace [modules](/core/manufacturing/apps). It needs no other module. It starts on in a new Manufacturing or Both [workspace](/core/functional/choose-a-workspace-type). When it is off, an owner or admin (or a custom role with **workspace:manage_settings**) opens **Customize sidebar**, finds Service under **Modules** and chooses **Turn on for the workspace**. Then open **Service** from the main navigation. Its tabs are **Jobs**, **Dispatch**, **Units**, **Contracts**, **Plans**, **Returns**, **Customers** and **Settings**; with [Sales](/core/manufacturing/sales) off there is an **Invoices** tab too. You see the ones your role allows. The **My jobs** page for technicians is in the side panel.
+
+Customers are shared with Sales. See [Customers](/core/manufacturing/customers) for their contacts, addresses, files and portal.
+
+Service does more with other modules on:
+
+| Module | What it adds |
+| --- | --- |
+| [Inventory](/core/manufacturing/inventory) | Parts used on a job leave stock, and returned goods come back into it |
+| [Sales](/core/manufacturing/sales) | Serial numbers you ship become units at the customer, and returns name the order the goods went out on |
+| [Costing](/core/manufacturing/costing) | Hourly rates, so the time on a job gets a cost |
+| [Assets and locations](/core/functional/assets-and-locations) | A QR label on a unit, to look it up or report a problem |
+
+## First steps
+
+1. Open **Settings** and choose the **Project for jobs**. Every job gets a task there.
+2. Set the **Usual hourly price** if you bill by the hour.
+3. Add a customer, then a unit they have.
+4. Open a service job.
+
+## Service jobs
+
+A job is one repair or visit for one customer. Each job gets a number from the `SJ-` sequence and a task of its own, which is its card on the board. The task keeps the title, people, due date, comments, files and time. The project of that task decides who sees the job.
+
+<Screenshot src="service/jobs" alt="The Jobs tab of Service with jobs in different statuses, their customers, units, people and due dates, one of them late" caption="The Jobs tab" />
+
+### Open a job
+
+You need **Create service jobs** (`service_job:create`) and permission to create tasks in the project.
+
+1. On the **Jobs** tab, select **New job**. You can also select **New job** on a unit's page.
+2. Enter a **Title**, such as *Pump makes a noise*, and choose the **Customer**.
+3. Choose the **Unit**, or leave **No unit**. Write the **Problem**: what the customer says is wrong.
+4. Choose the **Project** if the settings don't name one, **Where** the work happens (**In our shop** or **At the customer**) and the **Due** date.
+5. Open **More details** for **Who** works on it, the **Coverage**, the **Contact**, the **Address**, the **Priority** and the **Customer reference**.
+6. Select **Make job**.
+
+Jobs start in two more places:
+
+- **On a task**: the task's **Service job** property has **Make service job**. The task becomes the job's card.
+- **From a unit's label**: when somebody scans a unit's [label](#give-a-unit-a-label) and reports a problem, the request arrives as a task. **Make service job** on that task starts with the unit and its customer filled in.
+
+### Coverage and billing
+
+**Coverage** says who pays:
+
+| Coverage | Meaning |
+| --- | --- |
+| **Billable** | The customer pays, and the job can be [invoiced](#bill-the-customer) |
+| **Warranty** | Covered by the unit's warranty |
+| **Contract** | Covered by a [service contract](#contracts). It can be invoiced only when the contract is **Billed at the contract rate** |
+
+With a unit, Margaya suggests the coverage from its warranty: **From the unit's warranty**. Out of warranty, a unit that an active contract covers gets **Contract**, and the job shows the contract under **Contract** with what is used and when to **Respond by**. Changing the coverage later asks **Why it changes**.
+
+**Billing** is **Time and parts**, at an **Hourly price** (new jobs start with the **Usual hourly price** from the settings), or one **Fixed price** for the whole job.
+
+### The job's page
+
+The page has the tabs **Job**, **Estimate**, **Costs**, **Customer**, **Files** and **History**.
+
+<Screenshot src="service/job" alt="A service job in progress with the problem, the findings and the parts used, and its customer, unit, coverage and people beside it" caption="A service job" />
+
+- **Work**: the **Problem**, the **Findings** and the **Resolution**. Select **Write** to fill them in.
+- **Parts and charges**: **Add part** for a part used on the job, **Add charge** for something to bill that isn't a part, such as travel.
+- **Time**: **Start timer**, **Stop** or **Log time**. This is the time of the job's task. Starting a timer also starts a job that waits.
+- **Costs**: what the job cost you. Labour is priced by [Costing](/core/manufacturing/costing#rates), parts at what they cost when they were used. Shows only with **View costs** (`cost:read`).
+- **Customer**: the message for the customer and the [status page links](#what-the-customer-sees).
+
+### Parts
+
+Select **Add part**, choose the item, or leave it empty for a part that isn't an item, and enter the quantity. With Inventory on, turn on **Take it from stock** and choose the **Site** and **Bin**, or **Any bin**. The part leaves stock right away, or, with **Take parts from stock** set to **When the job is finished**, it shows **Leaves stock at finish** and all such parts leave the technician's [van](#settings) or the job's site in one step when the job is completed. Reopening the job brings them back. Parts tracked by batch or serial number name the ones used.
+
+**Take back** in the part's menu returns some or all of it. A part from stock goes back to the bin it came from. **Edit** changes the words or the price.
+
+### Customer signature
+
+Under **Customer signature** on the job, select **Get signature**. The customer types their name and signs with a finger, pen or mouse; **Use the typed name** writes the name instead. The name becomes the job's **Signed by**, and the signature goes on the job report. **Sign again** replaces it, and **Remove signature** takes it and the name off.
+
+Once the job is done, the customer can also sign on the [status page](#what-the-customer-sees), once. Nobody in your team can replace or remove that signature; reopening the job takes it off, and the customer signs again.
+
+When the findings, the resolution or the parts change after the signature, the job and its report say that it is **out of date**. So get the signature when the notes and the parts are complete.
+
+### The life of a job
+
+| Status | Meaning | What you can do next |
+| --- | --- | --- |
+| **Open** | Waiting to start | **Start work**, **Put on hold**, **Complete**, **Cancel job** |
+| **In progress** | Somebody works on it | **Put on hold**, **Complete**, **Cancel job** |
+| **On hold** | Waiting, for parts or for the customer | **Resume work**, **Complete**, **Cancel job** |
+| **Completed** | The work is done | **Reopen**, **Make invoice** |
+| **Cancelled** | Called off | Nothing |
+
+- **Put on hold** asks why the job waits. Only your team sees the reason.
+- **Complete** asks what was found and done. A job can't be completed without a **Resolution**. When the job has no signature yet, enter **Received by**: the customer's person who received the finished work, for the service report. Running timers on the job are stopped, and Margaya warns when the estimate still waits for an answer.
+- **Reopen** works while no invoice stands for the job. It takes the customer's signature off, after a question, so they sign again for the new work.
+- **Cancel job** stops it. Parts on it stay until you take them back, and its links stop working.
+- **Delete job** only works for a job with no time, parts or people on it. You can move its task to the trash at the same time.
+
+The job moves its card to the matching column of the board. Dragging the card never changes the job. The task of a job can't go to the trash unless the job was cancelled.
+
+**Download service report (PDF)** gives the customer a paper of what was wrong, what was done, the parts used and the hours, with **Received by** and a line for the signature. It never shows prices. **Email service report** sends it to the job's contact as a PDF, with your text and a **Cc** for copies; it needs **Edit service jobs**, and the job's history notes who got it.
+
+## Contracts
+
+A contract says what a customer's service covers and until when. Each gets a number from the `SC-` sequence.
+
+1. On the **Contracts** tab, select **New contract**. Choose the **Customer**, a **Name**, **Starts on** and, if it ends, **Ends on**.
+2. Set what it includes: a **Response time** in hours, **Included visits** and **Included hours**. Empty means no limit.
+3. Choose how **Covered work** is billed: **Included, not billed**, or **Billed at the contract rate** with a **Contract rate** per hour.
+4. Under **What it covers**, pick units or addresses. With none picked, it covers every unit of the customer.
+
+A job counts as a visit, and its logged time counts against the hours, within the contract's term. When finishing a job would go past what the contract includes, **Complete** asks first. Accepting it makes the job **Billable**, so the customer pays for it.
+
+On the contract's page, **Renew** sets a new end. The next term starts the day after the old end and counts visits and hours from zero; until then the contract goes on covering work as before. **Cancel contract** stops it covering new jobs, **Restart** brings it back, and a contract no job has used can be deleted. Admins get a notification **Renewal notice** days before the end.
+
+| State | Meaning |
+| --- | --- |
+| **Upcoming** | It starts later |
+| **Active** | It covers work today |
+| **Expired** | Its end has passed. **Renew** it to cover work again |
+| **Cancelled** | It covers no new jobs |
+
+### Recurring fee
+
+A contract can also bill a fixed fee each period. In the contract's form, set the **Fee per period** in the customer's currency, how often it is **Billed** (**Monthly**, **Quarterly** or **Yearly**) and the **Next billing day**, the first day of the next period to invoice. Leave the fee empty for no fee.
+
+On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on; the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
+
+The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the next **Planned invoices** and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
+
+Drafts need [Sales](/core/manufacturing/sales) on. Setting a fee needs **View sales prices** and the right to create invoices, because the drafts follow from it. **Invoice now** needs the right to create invoices too.
+
+## Plans
+
+A plan is planned service on one customer unit, every few months, every so many running hours, or both (whichever comes first).
+
+1. On the **Plans** tab, or under **Service plans** on a unit, select **New plan**.
+2. Choose the **Unit**, a **Name**, and **Every how many months** and/or **Every how many running hours**. **Make the job days before** makes it ahead of the due day.
+
+Every hour Margaya makes a job for each plan that falls due, never a second one while the last is open. **Make job now** makes it at once. For plans by running hours, select **Read hours** on the unit and enter its counter; a reading lower than the last one is refused. A reading makes the jobs that fall due in the projects where you may make jobs; the others follow at the next hourly check. **Pause** stops a plan; the jobs it made stay.
+
+## Estimates
+
+When the customer should agree to the cost first, write an estimate on the **Estimate** tab.
+
+1. Select **Add line** for each line: **Labour** in hours, a **Part** or a **Charge**, with its price.
+2. Select **Send estimate** and choose **By email** or **Only make a link**. By email, check **To**, **Cc**, **Language**, **Subject** and **Message**; the link goes under the message.
+3. For a link only, copy it from **The estimate's link**. It is shown only once.
+
+The customer opens the link without signing in, sees the work and parts with their prices and the terms, and selects **Approve** or **Decline**. They can answer once. The person who made the job and the people on its task get a notification.
+
+<Screenshot src="service/estimate" alt="The page a customer opens from an estimate's link, with the problem, the labour and parts and their prices, the total, and buttons to approve or decline" caption="What the customer sees of an estimate" />
+
+While the customer has the estimate, its lines and the job's prices can't change. Approving a fixed-price job fixes its price.
+
+- When the customer answers by phone or email, select **The customer approved** or **The customer declined** and enter **Who answered**.
+- **New version** takes the estimate back to change it. The customer's link stops working, and an approval no longer counts. Send it again.
+- **PDF** downloads the estimate.
+
+## Bill the customer
+
+When a **Billable** job is completed, or a **Contract** job whose contract is **Billed at the contract rate**, select **Make invoice**. For **Time and parts**, check the **Hours to bill**; they start with the hours logged on the job. Margaya makes a draft [invoice](/core/manufacturing/sales#invoices) with the hours at the job's hourly price and the parts and charges used, or with the fixed price. Check it, then send it like any other invoice.
+
+A job has one invoice. Voiding the invoice lets you bill the job again. Billing needs **Bill service jobs** (`service_job:bill`) and **View sales prices** (`sales_price:read`).
+
+## Dispatch
+
+The **Dispatch** tab plans who goes to which job, on which day. Choose **Day** or **Week**, and move with **Today**, **Day before** and **Day after**, or **Last week** and **Next week**.
+
+<Screenshot src="service/dispatch" alt="The Dispatch tab for a week, with a row per person, their planned visits by day, and the jobs that still wait for a visit" caption="The dispatch board" />
+
+1. Select **Plan visit**, or **Add** on a person's day, or **Plan a visit** next to a job under **Jobs waiting for a visit**.
+2. Choose the **Job**, the person (**Who**), the **Day** and the **Hours**, and add a **Note** for the person who goes there.
+3. Save. The person gets a notification with the job, the customer and the day.
+
+The board shows each person's hours a day, taken from their weekly hours. It marks a day when the person is **Away**, or when more is planned than the day has. It never stops you: the visit is planned anyway, with a warning. **Jobs waiting for a visit** lists the open jobs nobody is planned for from today on.
+
+A person can only be planned on a job whose project they can see. Planning needs **Dispatch service jobs** (`service_job:dispatch`).
+
+## Units
+
+A unit is one product at one customer: a machine, a device, anything you look after. Units know their serial number, where they are and how long their warranty runs.
+
+<Screenshot src="service/unit" alt="A unit's page with its jobs, service plans, returns and label, and its warranty for labour and parts, customer and serial number on the right" caption="A unit" />
+
+### Add units
+
+On the **Units** tab, select **New unit**. Choose the **Customer**, the **Product** (or **Not one of our products**), the **Serial number**, the **Name** and the **Address**. With a **Shipped on** day, the **Labour warranty until** and **Parts warranty until** days are worked out from the warranty months in the settings; you can type them yourself.
+
+Units also come from:
+
+- **Shipments**: with **Make units from shipments** on (the default), every serial number that leaves on a [sales order](/core/manufacturing/sales#ship) becomes a unit at the customer, or moves there. Taking the shipment back undoes it.
+- **Import**: a CSV file with a customer (`customer_number` or `customer`) and a serial number or name on each row. The other columns are `item`, `address`, `shipped_on`, `labour_warranty_ends`, `parts_warranty_ends` and `notes`. The import only adds: a unit that is there already stays as it is.
+
+### Warranty and status
+
+| Warranty | Meaning |
+| --- | --- |
+| **In warranty** | Labour and parts are covered today |
+| **Labour in warranty** or **Parts in warranty** | Only one of them is |
+| **Out of warranty** | Both have ended |
+| **No warranty** | The unit has none |
+
+Filter the list by **Ends soon** to see units whose warranty ends within 30 days.
+
+| Status | Meaning |
+| --- | --- |
+| **In service** | At the customer |
+| **At our depot** | With you, for a repair |
+| **Returned** | Sent back for good |
+| **Retired** | Out of use. It keeps its history but gets no new jobs or returns |
+
+The unit's page lists its jobs, returns and shipments, and its **History**. **Move to another customer** gives the unit to another customer; turn on **Start the warranty again** to count the warranty from the day of the move. **Retire** and **Put back in service** change its status. A unit that was shipped or has jobs or returns can't be deleted; retire it instead.
+
+### Give a unit a label
+
+Under **Label and problem reports** on the unit's page, select **Add a label**. The unit gets an [asset](/core/functional/assets-and-locations), with the serial number as its **Asset code** unless you type another, and you can **Print label**. People scan the label to open the unit, or to **Report a problem**, which arrives as a request in the project you chose for the label. The asset names no customer, because everyone in the workspace can read the asset register.
+
+Creating a new asset needs permission to create assets. **Remove the link** keeps the asset and only unlinks it.
+
+## Returns
+
+A return is what a customer sends back, with its own number from the `RMA-` sequence.
+
+<Screenshot src="service/return" alt="A received return with two lines, what came back and why, a repair job for the unit and a credit for the other line" caption="A customer return" />
+
+1. On the **Returns** tab, select **New return**. Choose the **Customer**, and the **Sales order** the goods went out on if there is one. Under **What comes back**, add a line per unit or product, with the **Quantity** and the **Reason**. A unit is always one piece.
+2. Select **Authorize**. The customer gets its number. **Download return slip** gives the paper that goes in the box, and **Email return slip** sends it to the return's contact (with **Cc** for copies), for people who can edit returns.
+3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**.
+4. For each line, select **Decide** and choose what happens.
+5. Select **Close return** when every line is done.
+
+A return names no more than the order shipped, less what other returns of it already ask for.
+
+With Inventory on, received goods wait on hold at the site's **Inspection location** from the [Inventory settings](/core/manufacturing/inventory#settings), or at another location for goods on hold, until you decide. They don't count as available. Goods that come for repair stay the customer's and never enter your stock. With Inventory off, only the return's own quantities change.
+
+### Decide what happens
+
+| Decision | What it does |
+| --- | --- |
+| **Repair** | Makes a service job for it. The product stays the customer's. When the repair is done, **Send back** returns it, with the **Carrier** and **Tracking number** |
+| **Replace** | The customer gets a new one. Write down the **Replacement order** |
+| **Credit** | The customer gets money back. Write down the **Credit note** |
+| **Back to stock** | It goes into your stock, at the location you choose |
+| **Scrap** | It is thrown away, with a **Scrap reason** |
+| **Nothing to do** | Nothing is wrong, or the customer wants it back as it is |
+
+For a replacement, a credit or nothing to do, also say what happens with the goods: **Put it in stock**, **Scrap it** or **Send it back to the customer**. A repair job goes to the **Project for jobs**, or asks for a **Project for the repair job**.
+
+For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices, as negative lines. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
+
+### Reasons and restocking fee
+
+Under **Returns** in the settings, keep a list of **Return reasons**, such as "Arrived damaged" or "Wrong part". Each line of a return offers them as buttons under its **Reason**, so the same reason is always written the same way. A line can still say something else.
+
+The **Restocking fee** is the part of a credit that you keep back, in percent. A new return starts with the fee from the settings, and **Edit** on a return changes it as **Restocking fee (%)**. When you select **Make credit note**, the note gets one more line, **Restocking fee (10%)**, for that part of what its lines credit. A fee of 0 adds no line. Changing the fee later doesn't change a credit note that is already made.
+
+### Return limits
+
+Under **Return limits** in the settings, say how late and how much customers may send back: **Within days of shipping**, **At most**, or both, for every customer and item or for one customer or item. The most specific limit counts. A return past its limit can't be authorized; people who may delete returns can accept it anyway.
+
+**Take decision back** undoes a decision. A decision that made a credit note or replacement order stays until that is voided or cancelled. One that moved goods is taken back by voiding its stock document, listed under **Stock documents**, and a repair once its job is finished or cancelled.
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Being written. **Back to draft** brings an authorized return back while nothing came in |
+| **Authorized** | The customer has the number and can send the goods |
+| **Received** | Goods came in. The rest may still come |
+| **Closed** | Done. **Reopen** opens it again |
+| **Cancelled** | Nothing comes back. Only possible while nothing came in |
+
+## Technicians: My jobs
+
+**My jobs** in the side panel is made for a phone or tablet at the customer or in the shop.
+
+<Screenshot src="service/floor" alt="The My jobs page on a tablet, with the scan field on top and the jobs planned for the signed-in technician, each with its customer, unit and visit day" caption="My jobs on a tablet" />
+
+- **Scan or type a serial number, job or customer**. A scan opens the job, or offers **New job for** the unit or the customer.
+- The list shows your open jobs and the day of each visit.
+- On a job: **Start work**, **Put on hold**, **Resume work** and **Complete**, the **Notes** (findings and resolution), **Log time**, **Add part**, its checklists, and **Photos and files**. No prices show here.
+
+### Without a connection
+
+With a project kept available offline on the device, a technician's job keeps working without a connection: starting, holding and resuming it, the notes, logged time, parts and completing it wait on the device and are sent, in order, when it is back online. Each is sent through the same request, so nothing happens twice. Anything the server refuses shows in the offline outbox to retry or discard.
+
+### On a shared device
+
+On a [shared device](/core/manufacturing/shared-devices), Service shows only **My jobs**. People can find a job, a unit or a customer, open a new job, start, hold, resume and complete it, run their timer, write the findings and resolution, add and take back parts, and add photos. The device never shows prices, and it can't reach estimates, invoices, dispatch, units, returns, costs or the settings. A device limited to some projects shows only the jobs of those projects and can't open new ones.
+
+## What the customer sees
+
+Two kinds of link, both without signing in:
+
+- **Status page**: under **Status page links** on the job's **Customer** tab. It shows how far the job is (**Received**, **Being worked on**, **Waiting** or **Done**), when it was received, started and done, the **Message for the customer** and the files you [shared](/core/manufacturing/customers#share-files-with-the-customer). Never prices, names of your team or why the job waits.
+- **Estimate**: made by sending the [estimate](#estimates).
+
+### Draft the message from your notes
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Service, the window that edits the **Message for the customer** has **Draft from the job's notes**.
+
+1. Tick the notes the customer may read about: the problem, what was found, what was done, and comments on the job. Only comments that are already shared with the customer start ticked.
+2. Select **Write the draft**. Only the ticked notes are used. Names and amounts of money are left out.
+3. Select **Use this**, change what you want, and save. The customer sees nothing before that.
+
+Links work for the days set under **Links work for** unless you choose another time. A cancelled job can't be shared. Each time a link is opened, Margaya checks that the person who made it still may share the job and can still see its project; when they leave the workspace or lose that right, the link stops working. Jobs also show on the customer's [portal](/core/manufacturing/sales#the-customer-portal).
+
+With **Email customers** on in the settings, the job's contact gets a short email when work starts, waits and is done, each once, with a link to the status page. The email names no price and never says why the job waits.
+
+## Settings
+
+The **Settings** tab needs **workspace:manage_settings**.
+
+| Setting | What it does |
+| --- | --- |
+| **Project for jobs** | New jobs get their task here. People who can see the project can see its jobs. **Ask each time** leaves the choice to whoever opens a job |
+| **Usual hourly price** | What an hour costs the customer on a new job |
+| **Estimate terms** | Printed under every estimate |
+| **Email customers** | The job's contact gets an email when work starts, waits and is done. Off by default |
+| **Links work for** | How long new status and estimate links work. 90 days unless you change it |
+| **Labour warranty** and **Parts warranty** | Months of warranty for new units, from the day they ship. 12 months each unless you change them |
+| **Make units from shipments** | A serial number that leaves on a shipment becomes a unit at the customer. On by default |
+| **Take parts from stock** | **When they are added**, or **When the job is finished**: then all parts leave stock in one step at the finish, and come back if the job is reopened |
+| **Vans** | With Inventory on, the site and location each technician's parts come from when they leave stock at the finish |
+| **Restocking fee** and **Return reasons** | The fee a new return keeps back from its credit note, and the reasons return lines offer. See [Reasons and restocking fee](#reasons-and-restocking-fee) |
+| **Return limits** | How late and how much customers may send back. See [Return limits](#return-limits) |
+
+## Permissions
+
+| Permission | Viewer | Member | Admin and owner |
+| --- | --- | --- | --- |
+| **View service jobs** (`service_job:read`) | Yes | Yes | Yes |
+| **Create service jobs** (`service_job:create`) and **Edit service jobs** (`service_job:update`): parts, time, the work and the status | No | Yes | Yes |
+| **Dispatch service jobs** (`service_job:dispatch`) | No | No | Yes |
+| **Bill service jobs** (`service_job:bill`): prices, estimates and the invoice | No | No | Yes |
+| **Delete service jobs** (`service_job:delete`) | No | No | Yes |
+| **View customer units** (`service_unit:read`) | Yes | Yes | Yes |
+| **Create customer units** (`service_unit:create`) and **Edit customer units** (`service_unit:update`) | No | Yes | Yes |
+| **Delete customer units** (`service_unit:delete`) | No | No | Yes |
+| **View returns** (`service_return:read`) | Yes | Yes | Yes |
+| **Create returns** (`service_return:create`) and **Edit returns** (`service_return:update`): receive and decide | No | Yes | Yes |
+| **Delete returns** (`service_return:delete`): also accept a return past its limit | No | No | Yes |
+| **View contracts** (`service_contract:read`) | Yes | Yes | Yes |
+| **Create contracts**, **Edit contracts** and **Delete contracts** (`service_contract:create`, `:update`, `:delete`) | No | No | Yes |
+
+Plans and running hours need **Edit customer units**, and making a plan's job also **Create service jobs**. A signature needs **Edit service jobs**. Logging time on a job also needs the right to update tasks (`task:update`). Prices on jobs, estimates and the contract rate also need **View sales prices** (`sales_price:read`), and costs need **View costs** (`cost:read`). With Inventory on, parts from stock and received goods also need the right to move stock. For customers, see [Customers](/core/manufacturing/customers#permissions). Guests don't see Service. Change roles under **Settings** > **Workspace** > **Roles**.
+
+A job follows its project. In a [restricted project](/core/functional/restricted-projects), only its people see the job.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Service jobs**, **Customer units** and **Customer returns** when a job is created, changes status, has its estimate answered or is deleted, when a unit changes, when a return changes status, when a customer signs, and under **Service contracts** when a contract is created or changes.
+
+[Webhooks](/core/functional/webhooks#events) send `service_job.created`, `service_job.status_changed`, `service_job.estimate_answered`, `service_unit.created`, `service_unit.changed`, `service_return.received`, `service_return.status_changed`, `service_job.signed`, `service_contract.created` and `service_contract.changed`, never with a price or a contract rate. [Workspace automation](/core/functional/workspace-automation) can react when a job is made or completed, an estimate is approved or declined, and a return is authorized, received or closed.
+
+Everything here is in the API reference under [Service](/api-reference/endpoints/service/listServiceJobs). [API keys](/core/functional/account-security#api-keys) can be limited to the **Service jobs**, **Customer units** and **Returns** areas. Assistants connected through [MCP](/core/integrations/mcp) can search and read jobs and units. They never see prices, costs or contact details.

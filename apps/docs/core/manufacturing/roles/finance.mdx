@@ -1,0 +1,69 @@
+---
+title: For finance
+description: Your day, your pages, your rights and common questions when you bill customers, check supplier bills and look at what things cost
+---
+
+You bill what left, pay only for what arrived, and know what the stock and the work cost. Margaya keeps these records and checks them. It isn't your general ledger: your bookkeeping system stays where the payments and the accounts are.
+
+## Your day
+
+1. **Bill what shipped.** In **Sales** → **Dashboard**, look at **Shipped, not invoiced**. Open each order and select **Create invoice**.
+2. **Book what was paid.** On **Invoices**, select **Mark as paid** on the ones the bank shows.
+3. **Chase what is late.** Filter by **Overdue**, or open **What customers owe**.
+4. **Enter supplier bills.** In **Purchasing** → **Bills**, select **New bill**, then **Match**.
+5. **Approve.** Approve the bills others entered. You can't approve your own.
+
+<Screenshot src="roles/finance-owed" alt="The Invoices tab of Sales with what customers owe at the top, three open invoices and one overdue, and the invoices below with one overdue since an earlier date" caption="What customers owe" />
+
+## At the end of the month
+
+1. In **Purchasing** → **Bills** → **Tie-out**, check the **Open receipts**: goods you have and nobody billed yet. Check the **Bills ahead** too.
+2. In **Costing** → **Price variance**, look at what cost more than expected.
+3. In **Costing** → **Valuation**, export what the stock is worth on the last day.
+4. In **Production** → **Dashboard**, look at **Work in progress**, and ask for finished orders to be closed.
+5. In **Costing** → **Exports**, export the costs. Ask an admin to export with **Lock exported costs** turned on, so the month can't change any more: only someone who may change workspace settings sees that box.
+
+## Your pages
+
+| Page | What you do there |
+| --- | --- |
+| **Sales** → **Invoices** | Bill customers and follow payment |
+| **Purchasing** → **Bills** | Match, approve and mark bills as paid |
+| **Costing** → **Projects**, **Expenses**, **Rates** | Budgets, expenses and hourly rates (**Rates** only with **View cost rates**) |
+| **Costing** → **Valuation**, **Price variance**, **Exports** | What stock is worth, price differences, files for your books |
+| A work order's **Costs** tab | What an order was meant to cost and what it did |
+
+## Your rights
+
+Start with the **Finance** template. It covers:
+
+| For | Rights |
+| --- | --- |
+| Customer invoices | **View invoices**, **Create invoices**, **Edit invoices**, **Send invoices**, **View sales prices**, **View sales orders**, **View customers** |
+| Supplier bills | **View bills**, **Enter bills**, **Edit bills**, **Approve bills**, **Void bills**, **View purchase orders**, **View suppliers** |
+| Costs | **View costs**, **View budgets**, **View work orders**, **View stock**, **View items** |
+| Expenses | **View expenses**, **Approve expenses** |
+| Service, if you bill it | **View service jobs**, **Bill service jobs** |
+
+It doesn't show cost rates, because they reveal what people earn. Add **View cost rates** if you need them.
+
+Give the role to at least two people, because nobody approves a bill they entered or changed. Setting the lock date and the tolerances is for admins.
+
+## Common questions
+
+**Can I change an invoice I sent?** No. Select **Void invoice**, then **Make a copy**, correct it and send it.
+
+**The customer paid only a part.** Margaya knows paid and not paid, not parts. Leave it open until all the money is in, and add a note in your books.
+
+**How do I give money back?** Make an invoice with a line below zero. For returned goods, **Make credit note** on the customer return does it for you. That also needs **Edit returns**, which the template doesn't include.
+
+**The bill is higher than the order.** The bill shows **Mismatch**. Ask the buyer. If it is right, **Approve anyway** with a reason.
+
+**Why has an order no labour cost?** The work center has no rate, or an exchange rate is missing. Someone with **Manage cost rates** sets it, then someone with **Edit work orders** selects **Add the missing costs** on the order.
+
+**Which cost does stock have?** The workspace uses **Average cost** or **First in, first out**. It is one setting for all items. [What the stock is worth](/core/manufacturing/costing#what-the-stock-is-worth)
+
+## Read more
+
+- [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay#8-match-the-bill)
+- [Invoices](/core/manufacturing/sales#invoices) · [Supplier bills](/core/manufacturing/purchasing#supplier-bills) · [Costing](/core/manufacturing/costing)

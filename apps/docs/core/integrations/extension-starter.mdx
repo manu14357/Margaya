@@ -1,0 +1,60 @@
+---
+title: Extension starter
+description: A small example app on the public API. It signs in with an API key, lists workspaces and projects, creates a task and verifies signed webhook deliveries.
+---
+
+The extension starter is a small app in the Margaya repository, at `apps/extension-starter`. Copy it when you build your own tool on Margaya: a plant screen, a sync job or a bot. It has no runtime dependencies and runs on Node.js 24 or newer.
+
+It does three things:
+
+- It signs in with an [API key](/api-reference/authentication), sent in the `x-api-key` header.
+- It calls operations by their **operationId** from the committed OpenAPI document (`apps/docs/openapi.json`) instead of by hand-written paths, so a changed path only needs a new spec.
+- It receives [workspace webhooks](/core/functional/webhooks) and checks their signatures.
+
+<Note>
+A key acts as the person who created it, with that person's role in each workspace. Give the app its own user with only the role it needs, and keep the key out of source control.
+</Note>
+
+## Run the walk-through
+
+<Steps>
+<Step title="Create an API key">
+In Margaya, open **Settings** → **Account** → **API keys** and select **Create API key**.
+</Step>
+<Step title="Run the starter">
+From the repository root:
+
+```bash
+cd apps/extension-starter
+MARGAYA_URL=https://pm.example.com MARGAYA_API_KEY=your-key pnpm start
+```
+
+It prints who the key belongs to, their workspaces and the first workspace's projects. Set `MARGAYA_WORKSPACE_ID` to pick another workspace. The URL must use `https://`, except on `localhost`.
+</Step>
+<Step title="Create a task">
+Add `MARGAYA_PROJECT_ID=<project id>` to create one task in that project. The starter checks first that the project is in the chosen workspace.
+</Step>
+</Steps>
+
+To follow another Margaya version, point `MARGAYA_OPENAPI` at that version's `openapi.json` file or URL.
+
+## Receive webhooks
+
+```bash
+MARGAYA_WEBHOOK_SECRET=the-secret-shown-once PORT=8787 pnpm webhook
+```
+
+Then add the receiver's public address as a workspace webhook. Webhooks only reach ports 80 and 443, so put the receiver behind your HTTPS proxy (for example `https://your-host/` forwarding to port 8787), or ask the instance admin to allow the port with `MARGAYA_OUTBOUND_ALLOWED_PORTS`. For each delivery, the receiver:
+
+1. reads the raw body before parsing it;
+2. checks `X-Margaya-Signature-256` against HMAC-SHA256 of `<X-Margaya-Timestamp>.<raw body>`, and accepts any of the `v1=` entries (there are two while a rotated secret is still valid);
+3. refuses timestamps more than 5 minutes away from its clock;
+4. answers `204` at once, skips a `X-Margaya-Delivery` id it has already handled, and does the work afterwards.
+
+## Tests
+
+```bash
+pnpm --filter @margaya/extension-starter test
+```
+
+The tests cover the operation lookup, the client and the signature check. They also confirm that the committed spec still has every operation the walk-through calls.

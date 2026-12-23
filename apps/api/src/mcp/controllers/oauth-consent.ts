@@ -1,10 +1,14 @@
+import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { auth } from "../../auth";
+import db from "../../database";
+import { workspaceUserTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import type { z } from "../../openapi";
 import { carriesDeviceSessionToken } from "../../shared-device/session";
 import { isDeviceSessionToken } from "../../shared-device/tokens";
 import { isMcpCredential } from "../../utils/mcp-oauth-token";
+import { auditOAuthAppAuthorized } from "../../workspace-security/oauth-apps";
 import { oauthIssuer, resourceAudience } from "../metadata";
 import {
   consumeAuthorizationRequest,
@@ -20,6 +24,20 @@ import type {
   clientRegistrationSchema,
 } from "../schemas";
 import { scopeAllowsWrite } from "../scopes";
+
+async function isWorkspaceMember(workspaceId: string, userId: string) {
+  const [row] = await db
+    .select({ id: workspaceUserTable.id })
+    .from(workspaceUserTable)
+    .where(
+      and(
+        eq(workspaceUserTable.workspaceId, workspaceId),
+        eq(workspaceUserTable.userId, userId),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
 
 const clientUrl = process.env.MARGAYA_CLIENT_URL || "http://localhost:5173";
 
@@ -118,7 +136,9 @@ export async function beginMcpAuthorization(
     redirectUri: input.redirect_uri,
     state: input.state,
     resource: input.resource,
-    writeRequested: scopeAllowsWrite(input.scope),
+    // A workspace's OAuth app asks for changes only when its admins allow it.
+    writeRequested:
+      scopeAllowsWrite(input.scope) && (client.app?.allowWrite ?? true),
   });
   const consentUrl = new URL("/mcp/authorize", clientUrl);
   consentUrl.searchParams.set("request_id", requestId);
@@ -138,7 +158,10 @@ export async function getMcpAuthorizationRequest(requestId: string) {
     ...(client.metadataHost
       ? { client_metadata_host: client.metadataHost }
       : {}),
-    resource: resourceAudience(request.resource),
+    ...(client.app ? { workspace_name: client.app.workspaceName } : {}),
+    resource: client.app
+      ? ("app" as const)
+      : resourceAudience(request.resource),
     write_requested: request.writeRequested === true,
   };
 }
@@ -170,6 +193,17 @@ export async function decideMcpAuthorizationRequest(params: {
     return buildAuthorizationRedirect(request, { error: "access_denied" });
   }
 
+  // A workspace's OAuth app works inside its workspace: only its members
+  // may connect it, and changes only when its admins allow them.
+  if (
+    client.app &&
+    !(await isWorkspaceMember(client.app.workspaceId, userId))
+  ) {
+    throwOAuthError(403, "not_a_member");
+  }
+  const write =
+    params.decision.write === true && (client.app?.allowWrite ?? true);
+
   const code = await createAuthCode(
     {
       clientId: request.clientId,
@@ -177,9 +211,9 @@ export async function decideMcpAuthorizationRequest(params: {
       codeChallenge: request.codeChallenge,
       redirectUri: request.redirectUri,
       resource: request.resource,
-      audience: resourceAudience(request.resource),
+      audience: client.app ? "app" : resourceAudience(request.resource),
       // The person's choice, whatever the client asked for.
-      write: params.decision.write === true,
+      write,
       clientName: client.clientName,
       clientHost: client.metadataHost,
     },
@@ -190,5 +224,12 @@ export async function decideMcpAuthorizationRequest(params: {
     userId,
     redirectUri: request.redirectUri,
   });
+  if (client.app) {
+    await auditOAuthAppAuthorized({
+      clientId: request.clientId,
+      userId,
+      write,
+    });
+  }
   return buildAuthorizationRedirect(request, { code });
 }

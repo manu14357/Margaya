@@ -6,7 +6,7 @@ import { type AiDestination, allowedTarget } from "./router";
 import type { DataTier } from "./types";
 import type { WorkspaceAiPolicy } from "./workspace-settings";
 
-// Where embeddings go (D1). They always use the instance's OpenAI-compatible
+// Where embeddings go. They always use the instance's OpenAI-compatible
 // embeddings endpoint (ai.embeddings.*); the fake provider stands in when it
 // is the instance provider and no endpoint is set (development and tests).
 //

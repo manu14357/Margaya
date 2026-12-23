@@ -5,6 +5,7 @@ import {
   dayNumber,
   dayString,
   evaluateFormula,
+  evaluateRule,
   type FormulaCalendar,
   type FormulaDefinition,
   FormulaError,
@@ -14,6 +15,7 @@ import {
   formulaTaskDates,
   formulaUsesBusinessDays,
   parseFormulaDefinition,
+  parseRuleText,
   remapFormulaFields,
 } from "../../../apps/api/src/custom-field/formula";
 
@@ -397,6 +399,31 @@ describe("business day arithmetic", () => {
     expect(
       addBusinessDays(monday, 5, { workingDays: [], holidays: [] }),
     ).toBeNull();
+  });
+});
+
+describe("binary arithmetic", () => {
+  it("never shows in a formula's value", () => {
+    const value = (left: number, right: number) =>
+      evaluateFormula(
+        {
+          result: "number",
+          expression: op("multiply", num(left), num(right)),
+        } as FormulaDefinition,
+        {} as FormulaInputs,
+      );
+    expect(value(0.07, 100)).toBe("7");
+    expect(value(1.15, 100)).toBe("115");
+  });
+
+  it("never moves ceil, floor and round to the next number", () => {
+    const value = (text: string) => evaluateRule(parseRuleText(text), {});
+    expect(value("ceil(0.07 * 100)")).toBe(7);
+    expect(value("floor(1.15 * 100)")).toBe(115);
+    expect(value("round(1.005 * 100)")).toBe(101);
+    expect(value("ceil(7.0001)")).toBe(8);
+    expect(value("floor(6.9999)")).toBe(6);
+    expect(value("ceil(-2.5)")).toBe(-2);
   });
 });
 

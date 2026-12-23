@@ -59,6 +59,61 @@ const READ_ONLY = new Set([
   "get_agent_run",
   "get_task_approvals",
   "list_custom_fields",
+  // Engineering change requests (Items app).
+  "get_change_request",
+  "get_change_request_diff",
+  "get_change_request_impact",
+  // Items (Items app).
+  "search_items",
+  "get_item",
+  "get_item_bom",
+  "list_item_used_in",
+  // Stock levels (Inventory app).
+  "list_stock",
+  "get_item_stock",
+  "list_stock_movements",
+  "list_stock_locations",
+  "list_stock_documents",
+  "get_stock_document",
+  // Purchase orders (Purchasing app).
+  "list_purchase_orders",
+  "get_purchase_order",
+  "list_purchase_receipts",
+  // Records of every app, by type.
+  "find_records",
+  "read_record",
+  "ask_planning",
+  // Work instructions (Production app).
+  "get_work_instruction",
+  // Work orders (Production app).
+  "search_work_orders",
+  "get_work_order",
+  "list_work_center_queue",
+  // Batches and serial numbers (Lots app).
+  "search_lots",
+  "get_lot",
+  "trace_lot",
+  // Who can do which work (People app).
+  "list_people_skills",
+  // Machines that send signals (Maintenance app).
+  "list_machines",
+  "get_machine_state",
+  // Customers (Sales and Service apps).
+  "search_customers",
+  "get_customer",
+  // Sales orders (Sales app).
+  "search_sales_orders",
+  "get_sales_order",
+  // Quotes (Sales app).
+  "search_quotes",
+  "get_quote",
+  // Customer units (Service app).
+  "search_service_units",
+  // Service jobs (Service app).
+  "search_service_jobs",
+  "get_service_job",
+  // Searches this server's own tool list; reads no workspace data.
+  "search_tools",
 ]);
 
 // Deletes, replacements of whole lists or contents, bulk moves, triage
@@ -91,6 +146,11 @@ const ADDITIVE = new Set([
   "add_module_link",
   "record_inspection",
   "request_task_approval",
+  // Costing app: submits an expense claim (HTTP server only).
+  "add_expense",
+  // Items app: adds and updates items and draft BOMs by outside keys; never
+  // deletes, and the same data again changes nothing.
+  "import_engineering_data",
 ]);
 
 // Tools that may reach beyond this Margaya instance: an agent with web

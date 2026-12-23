@@ -454,6 +454,16 @@ function afterSynced(item: OutboxItem, data: unknown) {
   if (item.kind.startsWith("inspection.")) {
     void client.invalidateQueries({ queryKey: ["inspections"] });
   }
+  if (item.kind.startsWith("floor.") || item.kind.startsWith("instruction.")) {
+    void client.invalidateQueries({
+      queryKey: ["production", item.workspaceId],
+    });
+  }
+  if (item.kind.startsWith("stock.")) {
+    for (const area of ["inventory", "production", "lots", "purchasing"]) {
+      void client.invalidateQueries({ queryKey: [area, item.workspaceId] });
+    }
+  }
   if (item.kind === "task.create" && item.payload.parentId) {
     void client.invalidateQueries({ queryKey: ["task-relations"] });
   }
@@ -497,9 +507,11 @@ export async function sendOrQueue<T>({
   }
   const idempotencyKey = `outbox-${crypto.randomUUID()}`;
   // A change to something still waiting to sync goes after it.
-  const pointsAtLocal =
-    refsIn({ payload: change.payload, taskId: change.taskId }).size > 0;
-  if (onlineManager.isOnline() && state.online && !pointsAtLocal) {
+  const behind =
+    refsIn({ payload: change.payload, taskId: change.taskId }).size > 0 ||
+    current.outbox.isSending(change);
+  const reachable = onlineManager.isOnline() && state.online;
+  if (reachable && !behind) {
     try {
       return { queued: false, data: await direct(idempotencyKey) };
     } catch (error) {
@@ -523,7 +535,8 @@ export async function sendOrQueue<T>({
     }
     throw error;
   }
-  if (onlineManager.isOnline()) {
+  if (reachable && behind) void syncNow();
+  else if (onlineManager.isOnline()) {
     if (current.retryTimer) clearTimeout(current.retryTimer);
     current.retryTimer = setTimeout(() => void syncNow(), UNREACHABLE_RETRY_MS);
   }

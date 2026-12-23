@@ -32,6 +32,7 @@ import {
   useUpdateChecklist,
 } from "@/hooks/mutations/inspection/use-inspection-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { toast } from "@/lib/toast";
 import { inspectionError } from "./inspection-badges";
 
@@ -47,10 +48,18 @@ type DraftItem = {
   photoOnFail: boolean;
   critical: boolean;
   weight: string;
+  /** How a number's accepted values are given. */
+  limits: LimitStyle;
   min: string;
   max: string;
+  nominal: string;
+  tolPlus: string;
+  tolMinus: string;
   unit: string;
 };
+
+/** Lowest and highest, or a nominal with a plus and a minus tolerance. */
+type LimitStyle = "range" | "tolerance";
 
 type DraftSection = {
   key: string;
@@ -93,8 +102,12 @@ function newItem(): DraftItem {
     photoOnFail: false,
     critical: false,
     weight: "1",
+    limits: "range",
     min: "",
     max: "",
+    nominal: "",
+    tolPlus: "",
+    tolMinus: "",
     unit: "",
   };
 }
@@ -103,7 +116,7 @@ function newSection(): DraftSection {
   return { key: newKey(), title: "", items: [newItem()] };
 }
 
-function toDraft(checklist: InspectionChecklist | null): Draft {
+export function toDraft(checklist: InspectionChecklist | null): Draft {
   if (!checklist) {
     return {
       name: "",
@@ -138,8 +151,15 @@ function toDraft(checklist: InspectionChecklist | null): Draft {
         photoOnFail: item.photoOnFail,
         critical: item.critical,
         weight: String(item.weight),
+        limits:
+          item.nominal === null || item.nominal === undefined
+            ? ("range" as const)
+            : ("tolerance" as const),
         min: numberText(item.min),
         max: numberText(item.max),
+        nominal: numberText(item.nominal),
+        tolPlus: numberText(item.tolPlus),
+        tolMinus: numberText(item.tolMinus),
         unit: item.unit ?? "",
       })),
     })),
@@ -151,6 +171,41 @@ const parseNumber = (text: string) => {
   const value = Number(text.replace(",", "."));
   return Number.isFinite(value) ? value : null;
 };
+
+/**
+ * A number item's limits for the API, which takes either a nominal with
+ * tolerances or a lowest and highest value, never both.
+ */
+function limitsOf(item: DraftItem) {
+  if (item.kind !== "number") return { min: null, max: null };
+  if (item.limits === "tolerance" && parseNumber(item.nominal) !== null) {
+    return {
+      min: null,
+      max: null,
+      nominal: parseNumber(item.nominal),
+      tolPlus: parseNumber(item.tolPlus),
+      tolMinus: parseNumber(item.tolMinus),
+    };
+  }
+  return item.limits === "tolerance"
+    ? { min: null, max: null }
+    : { min: parseNumber(item.min), max: parseNumber(item.max) };
+}
+
+/** The first problem with a number item's tolerance, as an i18n key. */
+function toleranceError(item: DraftItem): string | null {
+  const plus = parseNumber(item.tolPlus);
+  const minus = parseNumber(item.tolMinus);
+  const empty =
+    !item.nominal.trim() && !item.tolPlus.trim() && !item.tolMinus.trim();
+  if (empty) return null;
+  if (parseNumber(item.nominal) === null || (plus === null && minus === null)) {
+    return "inspections:builder.errorTolerance";
+  }
+  return (plus ?? 0) < 0 || (minus ?? 0) < 0
+    ? "inspections:builder.errorToleranceSign"
+    : null;
+}
 
 /** The request body, or the i18n key of the first problem. */
 export function toInput(
@@ -168,6 +223,11 @@ export function toInput(
   }
   for (const item of items) {
     if (item.kind !== "number") continue;
+    if (item.limits === "tolerance") {
+      const error = toleranceError(item);
+      if (error) return { ok: false, error };
+      continue;
+    }
     const min = parseNumber(item.min);
     const max = parseNumber(item.max);
     if (min !== null && max !== null && min > max) {
@@ -214,8 +274,7 @@ export function toInput(
                   Math.max(0, Math.round(parseNumber(item.weight) ?? 1)),
                 )
               : undefined,
-            min: item.kind === "number" ? parseNumber(item.min) : null,
-            max: item.kind === "number" ? parseNumber(item.max) : null,
+            ...limitsOf(item),
             unit: item.kind === "number" ? item.unit.trim() || null : null,
           })),
         })),
@@ -252,10 +311,40 @@ function ToggleRow({
   );
 }
 
+/** A small labelled number or text field of an item's limits. */
+function LimitField({
+  label,
+  value,
+  onChange,
+  text = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  text?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="flex min-w-0 flex-col justify-end gap-1">
+      <label htmlFor={id} className="text-muted-foreground text-xs">
+        {label}
+      </label>
+      <Input
+        id={id}
+        inputMode={text ? undefined : "decimal"}
+        maxLength={text ? 20 : undefined}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
 function ItemEditor({
   item,
   index,
   count,
+  offerTolerance,
   onChange,
   onMove,
   onRemove,
@@ -263,6 +352,8 @@ function ItemEditor({
   item: DraftItem;
   index: number;
   count: number;
+  /** Nominal ± tolerance is for measured parts: the Quality app offers it. */
+  offerTolerance: boolean;
   onChange: (patch: Partial<DraftItem>) => void;
   onMove: (delta: number) => void;
   onRemove: () => void;
@@ -272,9 +363,10 @@ function ItemEditor({
     label: useId(),
     help: useId(),
     weight: useId(),
-    min: useId(),
-    max: useId(),
-    unit: useId(),
+  };
+  const limitStyles: Record<LimitStyle, string> = {
+    range: t("inspections:builder.limitsRange"),
+    tolerance: t("inspections:builder.limitsTolerance"),
   };
   const graded = item.kind === "pass_fail" || item.kind === "number";
   const name =
@@ -359,40 +451,78 @@ function ItemEditor({
       </div>
 
       {item.kind === "number" && (
-        <div className="grid grid-cols-3 gap-2">
-          <div className="flex flex-col gap-1">
-            <label htmlFor={ids.min} className="text-muted-foreground text-xs">
-              {t("inspections:builder.min")}
-            </label>
-            <Input
-              id={ids.min}
-              inputMode="decimal"
-              value={item.min}
-              onChange={(event) => onChange({ min: event.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor={ids.max} className="text-muted-foreground text-xs">
-              {t("inspections:builder.max")}
-            </label>
-            <Input
-              id={ids.max}
-              inputMode="decimal"
-              value={item.max}
-              onChange={(event) => onChange({ max: event.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor={ids.unit} className="text-muted-foreground text-xs">
-              {t("inspections:builder.unit")}
-            </label>
-            <Input
-              id={ids.unit}
-              value={item.unit}
-              maxLength={20}
-              onChange={(event) => onChange({ unit: event.target.value })}
-            />
-          </div>
+        <div className="space-y-3">
+          {(offerTolerance || item.limits === "tolerance") && (
+            <div className="flex flex-col gap-1">
+              <span className="text-muted-foreground text-xs">
+                {t("inspections:builder.limits")}
+              </span>
+              <Select
+                value={item.limits}
+                onValueChange={(value) =>
+                  value && onChange({ limits: value as LimitStyle })
+                }
+              >
+                <SelectTrigger
+                  className="sm:w-64"
+                  aria-label={t("inspections:builder.limits")}
+                >
+                  <SelectValue>{limitStyles[item.limits]}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {(["range", "tolerance"] as const).map((style) => (
+                    <SelectItem key={style} value={style}>
+                      {limitStyles[style]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {item.limits === "tolerance" ? (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <LimitField
+                label={t("inspections:builder.nominal")}
+                value={item.nominal}
+                onChange={(nominal) => onChange({ nominal })}
+              />
+              <LimitField
+                label={t("inspections:builder.tolPlus")}
+                value={item.tolPlus}
+                onChange={(tolPlus) => onChange({ tolPlus })}
+              />
+              <LimitField
+                label={t("inspections:builder.tolMinus")}
+                value={item.tolMinus}
+                onChange={(tolMinus) => onChange({ tolMinus })}
+              />
+              <LimitField
+                text
+                label={t("inspections:builder.unit")}
+                value={item.unit}
+                onChange={(unit) => onChange({ unit })}
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              <LimitField
+                label={t("inspections:builder.min")}
+                value={item.min}
+                onChange={(min) => onChange({ min })}
+              />
+              <LimitField
+                label={t("inspections:builder.max")}
+                value={item.max}
+                onChange={(max) => onChange({ max })}
+              />
+              <LimitField
+                text
+                label={t("inspections:builder.unit")}
+                value={item.unit}
+                onChange={(unit) => onChange({ unit })}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -453,6 +583,7 @@ export default function ChecklistEditor({
   const create = useCreateChecklist(projectId);
   const update = useUpdateChecklist();
   const { data: projects } = useGetProjects({ workspaceId });
+  const offerTolerance = useWorkspaceApps(workspaceId).isEnabled("quality");
   const ids = {
     name: useId(),
     description: useId(),
@@ -603,6 +734,7 @@ export default function ChecklistEditor({
                     item={item}
                     index={index}
                     count={section.items.length}
+                    offerTolerance={offerTolerance}
                     onChange={(patch) =>
                       setItems(section.key, (items) =>
                         items.map((entry) =>

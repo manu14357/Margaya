@@ -98,6 +98,16 @@ describe("API key scopes", () => {
   it("lets read-only keys read and query, nothing else", () => {
     expect(readOnlyKeyAllows("GET", "/api/project")).toBe(true);
     expect(readOnlyKeyAllows("POST", "/api/task-query")).toBe(true);
+    expect(
+      readOnlyKeyAllows("POST", "/api/configurator/item/abc/preview"),
+    ).toBe(true);
+    expect(readOnlyKeyAllows("POST", "/api/configurator/item/abc")).toBe(false);
+    expect(
+      readOnlyKeyAllows("POST", "/api/configurator/item/abc/preview/x"),
+    ).toBe(false);
+    expect(readOnlyKeyAllows("PUT", "/api/configurator/item/abc/preview")).toBe(
+      false,
+    );
     expect(readOnlyKeyAllows("POST", "/api/task/abc")).toBe(false);
     expect(readOnlyKeyAllows("DELETE", "/api/project/abc")).toBe(false);
   });
@@ -123,5 +133,21 @@ describe("API key scopes", () => {
     ] as const) {
       expect(projectScopedWorkspaceRouteAllowed(method, path)).toBe(false);
     }
+  });
+
+  it("offers items and machines as areas, machines read only", () => {
+    const stored = encodeScope({
+      access: "custom",
+      areas: { item: "write", machine_signal: "write" },
+    });
+    expect(stored?.item).toEqual(["create", "read", "update", "delete"]);
+    expect(stored?.machine_signal).toEqual(["read"]);
+    expect(areasOf(decodeScope(stored).permissions)).toEqual({
+      item: "write",
+      machine_signal: "read",
+    });
+    const reader = encodeScope({ access: "read" });
+    expect(reader?.machine_signal).toEqual(["read"]);
+    expect(reader?.item).toEqual(["read"]);
   });
 });

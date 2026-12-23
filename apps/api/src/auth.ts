@@ -1,4 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
+import { passkey } from "@better-auth/passkey";
 import { scim } from "@better-auth/scim";
 import { sso } from "@better-auth/sso";
 import {
@@ -7,6 +8,7 @@ import {
   sendEmailChangedEmail,
   sendMagicLinkEmail,
   sendOtpEmail,
+  sendPasskeyAddedEmail,
   sendPasswordResetEmail,
   sendWorkspaceInvitationEmail,
 } from "@margaya/email";
@@ -55,8 +57,19 @@ import {
 } from "./billing/controllers/find-billable-workspaces";
 import { syncWorkspaceSeats } from "./billing/controllers/sync-seats";
 import db, { schema } from "./database";
-import { scimProviderTable, ssoProviderTable } from "./database/schema";
+import {
+  passkeyTable,
+  scimProviderTable,
+  ssoProviderTable,
+} from "./database/schema";
 import { publishEvent } from "./events";
+import {
+  refuseFloorOperatorInvitation,
+  refuseFloorOperatorManagerRole,
+  refuseFloorOperatorMember,
+  refuseFloorOperatorSession,
+} from "./floor-operator/guards";
+import { retireRemovedOperator } from "./floor-operator/identity";
 import {
   assertSamlEmailInDomain,
   assertSamlSignInAllowed,
@@ -122,6 +135,7 @@ import {
 import { isCloud } from "./utils/is-cloud";
 import { isDisposableEmail } from "./utils/is-disposable-email";
 import { isLocalSignInPath } from "./utils/is-local-sign-in-path";
+import { passkeyOptions } from "./utils/passkey-options";
 import { hashPassword } from "./utils/password-hash";
 import {
   PASSWORD_MAX_LENGTH,
@@ -152,13 +166,21 @@ import {
   isGuestNarrowedPath,
   narrowOrganizationReadForGuest,
 } from "./workspace/guest-organization-reads";
+import {
+  applyStartingApps,
+  assertKindOnCreate,
+  assertKindOnUpdate,
+  takeRequestedKind,
+} from "./workspace/kind";
 import { publishMembersChanged } from "./workspace/members-realtime";
 import {
   isWorkspacePendingDeletion,
   WORKSPACE_LOCKED_MESSAGE,
 } from "./workspace-deletion/lock";
 import { isWorkspaceDeletionDue } from "./workspace-deletion/service";
+import { joinByVerifiedDomain } from "./workspace-security/domains";
 import { publishSessionsEnded } from "./ws/credentials";
+import { afterRoleWrite } from "./ws/settings-hints";
 import { publishProfileChanged } from "./ws/workspace-hints";
 
 config();
@@ -174,7 +196,7 @@ async function clearProjectRolesAfterRemoval(
 }
 
 // The plugin shape follows the environment at startup, exactly as before
-// instance settings existed (D20). A variable that turns a plugin off also
+// instance settings existed. A variable that turns a plugin off also
 // locks its setting for the life of the process, so the panel can never need
 // the missing plugin; disabled paths keep Better Auth's own 404.
 const guestPluginRegistered = process.env.DISABLE_GUEST_ACCESS !== "true";
@@ -385,6 +407,7 @@ function createAuthInstance(
         twoFactor: schema.twoFactorTable,
         scimProvider: scimProviderTable,
         ssoProvider: ssoProviderTable,
+        passkey: passkeyTable,
       },
     }),
     user: {
@@ -578,6 +601,15 @@ function createAuthInstance(
                 input: true,
                 required: false,
               },
+              // What the workspace is for: "projects", "manufacturing" or
+              // "both". It picks the starting apps and the home screen;
+              // workspace/kind.ts checks the value.
+              kind: {
+                type: "string",
+                input: true,
+                required: false,
+                defaultValue: "both",
+              },
             },
           },
           member: {
@@ -642,6 +674,7 @@ function createAuthInstance(
             if (!check.ok) {
               throw new APIError("BAD_REQUEST", { message: check.reason });
             }
+            assertKindOnCreate(organization.kind, organization.slug);
           },
           afterCreateOrganization: async ({ organization, user }) => {
             // Seed the editable default roles for this workspace. Each
@@ -685,6 +718,14 @@ function createAuthInstance(
               ownerEmail: user.name,
               ownerId: user.id,
             });
+            // The type's starting apps (workspace/kind.ts); best effort.
+            await applyStartingApps({
+              workspaceId: organization.id,
+              userId: user.id,
+              kind: takeRequestedKind(organization.slug),
+            }).catch((error) => {
+              console.error("Failed to switch on the starting apps", error);
+            });
           },
           beforeDeleteOrganization: async ({ organization }) => {
             const billable = await findBillableWorkspaces([organization.id]);
@@ -712,8 +753,12 @@ function createAuthInstance(
           },
           // A workspace pending deletion is read-only.
           // (The update hook's `organization` is the patch, without an id.)
-          beforeUpdateOrganization: async ({ member }) => {
+          beforeUpdateOrganization: async ({ member, organization }) => {
             await assertOrganizationWritable(member?.organizationId);
+            await assertKindOnUpdate(
+              member?.organizationId,
+              organization?.kind,
+            );
           },
           // Name, slug and logo show in every member's switcher and header.
           afterUpdateOrganization: async ({ organization, member }) => {
@@ -728,6 +773,7 @@ function createAuthInstance(
           beforeCreateInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
             await refuseAgentInvitation(invitation?.email);
+            await refuseFloorOperatorInvitation(invitation?.email);
           },
           beforeAcceptInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
@@ -735,10 +781,12 @@ function createAuthInstance(
           beforeAddMember: async ({ member }) => {
             await assertOrganizationWritable(member?.organizationId);
             await refuseAgentMember(member?.userId);
+            await refuseFloorOperatorMember(member?.userId);
           },
           beforeUpdateMemberRole: async ({ member, newRole }) => {
             await assertOrganizationWritable(member?.organizationId);
             await refuseAgentManagerRole(member?.userId, newRole);
+            await refuseFloorOperatorManagerRole(member?.userId, newRole);
           },
           afterAddMember: async ({ member }) => {
             if (member?.organizationId) {
@@ -784,6 +832,15 @@ function createAuthInstance(
               );
             }
             if (member?.organizationId) {
+              await retireRemovedOperator(
+                member.organizationId,
+                member.userId,
+              ).catch((error) => {
+                console.error(
+                  "Retiring a removed floor operator failed:",
+                  error,
+                );
+              });
               // Better Auth also lets someone remove themselves here.
               const actorId = requestActor(auditContext.getStore())?.userId;
               await afterWorkspaceMemberRemoved(
@@ -903,6 +960,8 @@ function createAuthInstance(
       authHandoff(),
       desktopSignIn(),
       sharedDeviceAuth(),
+      // Sign in with a passkey (utils/passkey-options.ts).
+      passkey(passkeyOptions(clientUrl)),
       openAPI(),
     ],
     session: {
@@ -928,12 +987,20 @@ function createAuthInstance(
         create: {
           before: async (session, ctx) => {
             await refuseAgentSession(session);
+            // Floor operators get device sessions only (floor-operator/).
+            await refuseFloorOperatorSession(session);
             // Keep the address itself, not Better Auth's /64 IPv6 network,
             // so people can recognise their sessions.
             const ipAddress = clientIpFromHeaders(
               ctx?.headers ?? ctx?.request?.headers,
             );
             if (ipAddress) return { data: { ...session, ipAddress } };
+          },
+          // A workspace that proved an email domain and turned on auto-join
+          // takes in people from it once, when they sign in
+          // (workspace-security/domains.ts). It never throws.
+          after: async (session) => {
+            if (session?.userId) await joinByVerifiedDomain(session.userId);
           },
         },
         // Sign-out, revoked sessions, a changed password, a deleted account:
@@ -1319,8 +1386,32 @@ function createAuthInstance(
               { newEmail, locale },
             );
           },
+          async ({ userId }) => {
+            const [row] = await db
+              .select({
+                email: schema.userTable.email,
+                locale: schema.userTable.locale,
+              })
+              .from(schema.userTable)
+              .where(eq(schema.userTable.id, userId))
+              .limit(1);
+            if (!row?.email) return;
+            await sendPasskeyAddedEmail(
+              row.email,
+              getAuthEmailCopy(row.locale).passkeyAddedSubject,
+              { locale: row.locale },
+            );
+          },
         );
         await afterSignInLockout(ctx);
+        // A custom role's rights changed: members' screens refetch them.
+        await afterRoleWrite({
+          path: ctx.path,
+          body: ctx.body,
+          returned: ctx.context.returned,
+          activeWorkspaceId: ctx.context.session?.session.activeOrganizationId,
+          userId: ctx.context.session?.user.id,
+        }).catch((error) => console.error("Role change hint failed:", error));
 
         // Leaving runs the same follow-up as an admin removing the member;
         // Better Auth calls afterRemoveMember only for the latter.
@@ -1367,6 +1458,7 @@ function createAuthInstance(
         if (
           ctx.path.startsWith("/sign-up") ||
           ctx.path.startsWith("/sign-in") ||
+          ctx.path === "/passkey/verify-authentication" ||
           isSamlAcsPath(ctx.path)
         ) {
           const newSession = ctx.context.newSession;

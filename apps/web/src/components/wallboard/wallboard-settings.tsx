@@ -64,20 +64,26 @@ import {
   useUpdateWallboard,
 } from "@/hooks/mutations/wallboard/use-wallboard-mutations";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useFloorWorkCenters } from "@/hooks/queries/production/use-floor";
 import { useGetViews } from "@/hooks/queries/view/use-get-views";
 import { useWallboards } from "@/hooks/queries/wallboard/use-wallboards";
+import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import {
   BOARD_TARGET,
+  CENTER_TARGET,
   type DraftProblem,
   draftFromWallboard,
   draftProblem,
   draftToInput,
   emptyTile,
+  MAINTENANCE_TARGET,
   MAX_SLIDES,
   MAX_TILES,
   moveItem,
   newDraft,
+  SCHEDULE_TARGET,
   screenUrl,
   type TileDraft,
   type TileKind,
@@ -339,6 +345,21 @@ export function WallboardDialog({
   const update = useUpdateWallboard(projectId);
   const views = useGetViews({ workspaceId, projectId, enabled: open });
   const columns = useGetColumns(projectId);
+  const { canReadSchedule, canReadWorkOrders, canReadMaintenance } =
+    useWorkspacePermission();
+  const { isEnabled } = useWorkspaceApps(workspaceId);
+  const production = isEnabled("production");
+  // Also while a slide has it: turning the app off must not rename the slide.
+  const schedule =
+    (isEnabled("scheduling") && canReadSchedule() && canReadWorkOrders()) ||
+    draft.slides.some(({ target }) => target === SCHEDULE_TARGET);
+  const maintenance =
+    (isEnabled("maintenance") && canReadMaintenance()) ||
+    draft.slides.some(({ target }) => target === MAINTENANCE_TARGET);
+  const centers = useFloorWorkCenters(
+    workspaceId,
+    open && production && canReadWorkOrders(),
+  );
 
   const slideOptions: Option[] = useMemo(() => {
     const shared = (Array.isArray(views.data) ? views.data : []) as {
@@ -351,8 +372,23 @@ export function WallboardDialog({
       ...shared
         .filter((view) => view.access === "workspace")
         .map((view) => ({ value: view.id, label: view.name })),
+      ...(schedule
+        ? [{ value: SCHEDULE_TARGET, label: t("wallboard:editor.schedule") }]
+        : []),
+      ...(maintenance
+        ? [
+            {
+              value: MAINTENANCE_TARGET,
+              label: t("wallboard:editor.maintenance"),
+            },
+          ]
+        : []),
+      ...(centers.data?.workCenters ?? []).map((center) => ({
+        value: `${CENTER_TARGET}${center.id}`,
+        label: t("wallboard:editor.workCenter", { name: center.name }),
+      })),
     ];
-  }, [views.data, t]);
+  }, [views.data, centers.data, schedule, maintenance, t]);
   const columnOptions: Option[] = useMemo(
     () =>
       (

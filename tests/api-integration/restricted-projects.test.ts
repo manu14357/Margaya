@@ -3,7 +3,18 @@ import { eq } from "drizzle-orm";
 import type { WSContext } from "hono/ws";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
-import { projectMemberTable } from "../../apps/api/src/database/schema";
+import {
+  inspectionLotTable,
+  inventoryDocumentTable,
+  itemTable,
+  projectMemberTable,
+  purchaseOrderTable,
+  riskTable,
+  supplierTable,
+  unitTable,
+  workOrderTable,
+  workspaceAppTable,
+} from "../../apps/api/src/database/schema";
 import { getScopeRisks } from "../../apps/api/src/delivery/risk";
 import { createApp } from "../../apps/api/src/index";
 import {
@@ -20,6 +31,12 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import {
+  floorScene,
+  type Json,
+  ok,
+  orderRow,
+} from "./helpers/production-floor";
 
 // PLAN 5.1: restricted projects. A restricted project is reached only by its
 // members and by workspace owners and admins. Everyone else gets 404 from
@@ -687,6 +704,320 @@ describe("API integration: restricted projects", () => {
       const removed = await remove(s.member, allowed.id);
       expect(removed.status, await removed.clone().text()).toBe(200);
     });
+  });
+
+  describe("work orders of several projects at once", () => {
+    const RELEASE = ["material_short", "item_not_released"];
+
+    /** One draft in an open project and one in a restricted project. */
+    const orders = async (projectRole: string) => {
+      const s = await floorScene();
+      const { project } = await createProjectFixture({
+        workspaceId: s.workspaceId,
+      });
+      const draft = async (values: Json = {}) =>
+        ok(
+          await s.request(s.owner, "POST", s.orders, {
+            itemId: s.itemId,
+            quantity: "1",
+            ...values,
+          }),
+        );
+      const open = await draft();
+      const closed = await draft({ projectId: project.id });
+      await db.insert(schema.workspaceRoleTable).values({
+        workspaceId: s.workspaceId,
+        role: "no-orders",
+        permission: JSON.stringify({ project: ["read"], task: ["read"] }),
+      });
+      await db
+        .update(schema.projectTable)
+        .set({ visibility: "restricted" })
+        .where(eq(schema.projectTable.id, project.id));
+      const person = await addWorkspaceMember(s.workspaceId, "member");
+      await db
+        .insert(projectMemberTable)
+        .values({ projectId: project.id, userId: person.id, role: projectRole })
+        .onConflictDoUpdate({
+          target: [projectMemberTable.projectId, projectMemberTable.userId],
+          set: { role: projectRole },
+        });
+      return { ...s, project, openOrder: open, closedOrder: closed, person };
+    };
+    it("won't release in bulk what the caller only reads", async () => {
+      const s = await orders("viewer");
+      const single = await s.request(
+        s.person,
+        "POST",
+        `${s.orders}/${s.closedOrder.id}/release`,
+        { acknowledgedWarnings: RELEASE },
+      );
+      expect(single.status).toBe(403);
+      const { results } = await ok(
+        await s.request(s.person, "POST", `${s.orders}/release`, {
+          orderIds: [s.closedOrder.id, s.openOrder.id],
+          acknowledgedWarnings: RELEASE,
+        }),
+      );
+      expect(results).toMatchObject([
+        {
+          orderId: s.closedOrder.id,
+          number: s.closedOrder.number,
+          released: false,
+          error: "Your role can't release orders in this project",
+        },
+        { orderId: s.openOrder.id, released: true, error: null },
+      ]);
+      expect((await orderRow(s.closedOrder.id)).status).toBe("draft");
+      expect((await orderRow(s.openOrder.id)).status).toBe("released");
+    });
+
+    it("won't make a part for an order the caller only reads", async () => {
+      const s = await orders("viewer");
+      const child = await s.request(s.person, "POST", s.orders, {
+        itemId: s.itemId,
+        quantity: "1",
+        parentWorkOrderId: s.closedOrder.id,
+      });
+      expect(child.status).toBe(403);
+    });
+
+    it("lists no orders of a project whose role reads none", async () => {
+      const s = await orders("no-orders");
+      const get = (path: string) => s.request(s.person, "GET", path);
+      expect((await get(`${s.orders}/${s.closedOrder.id}`)).status).toBe(403);
+      const ids = (await ok(await get(s.orders))).orders.map(
+        (order: Json) => order.id,
+      );
+      expect(ids).toContain(s.openOrder.id);
+      expect(ids).not.toContain(s.closedOrder.id);
+      const ofTask = await get(
+        `/production/${s.workspaceId}/tasks/${s.closedOrder.taskId}/order`,
+      );
+      expect(ofTask.status).toBe(403);
+    });
+
+    it("keeps them out of search, scans and exports too", async () => {
+      const s = await orders("no-orders");
+      const get = (path: string) => s.request(s.person, "GET", path);
+      const find = async (number: string) =>
+        (
+          await ok(
+            await get(`/search?q=${number}&workspaceId=${s.workspaceId}`),
+          )
+        ).results.filter((hit: Json) => hit.type === "record");
+      expect(await find(s.openOrder.number)).toHaveLength(1);
+      expect(await find(s.closedOrder.number)).toHaveLength(0);
+
+      const scan = (number: string) =>
+        get(`/workspace/${s.workspaceId}/scan/${number}`);
+      expect((await scan(s.openOrder.number)).status).toBe(200);
+      expect((await scan(s.closedOrder.number)).status).toBe(404);
+
+      const csv = await get(
+        `/workspace/${s.workspaceId}/records/work_order/export`,
+      );
+      expect(csv.status).toBe(200);
+      const text = await csv.text();
+      expect(text).toContain(s.openOrder.number);
+      expect(text).not.toContain(s.closedOrder.number);
+    });
+  });
+
+  describe("quality records of a restricted project", () => {
+    /** The seeded workspace with Quality on, and answers read as JSON. */
+    const quality = async () => {
+      const s = await seed();
+      const workspaceId = s.workspace.id;
+      for (const appKey of ["items", "inventory", "purchasing", "quality"]) {
+        await db
+          .insert(workspaceAppTable)
+          .values({ workspaceId, appKey, enabled: true });
+      }
+      const call = async (
+        user: User,
+        method: string,
+        path: string,
+        body?: object,
+      ) => {
+        const response = await s
+          .as(user)
+          .request(
+            `/api/quality${path}`,
+            body ? json(method, body) : { method },
+          );
+        const text = await response.text();
+        let data: Json = {};
+        if (response.ok) data = JSON.parse(text) as Json;
+        return { status: response.status, text, data };
+      };
+      return { ...s, workspaceId, call, w: `/workspace/${workspaceId}` };
+    };
+
+    it("puts a risk on a project only for people who may there", async () => {
+      const s = await quality();
+      const on = (projectId: string) => ({
+        title: "Launch slips",
+        targetType: "project",
+        projectId,
+      });
+      const create = (user: User, projectId: string) =>
+        s.call(user, "POST", `${s.w}/risks`, on(projectId));
+      // The reader is only a viewer on the restricted project.
+      expect((await create(s.reader, s.project.id)).status).toBe(403);
+      expect((await create(s.outsider, s.project.id)).status).toBe(404);
+      const made = await create(s.member, s.project.id);
+      expect(made.status, made.text).toBe(200);
+
+      const inOpen = await create(s.reader, s.open.id);
+      expect(inOpen.status, inOpen.text).toBe(200);
+      const move = (user: User, projectId: string) =>
+        s.call(user, "PATCH", `/risk/${inOpen.data.id}`, {
+          targetType: "project",
+          projectId,
+        });
+      expect((await move(s.reader, s.project.id)).status).toBe(403);
+      expect((await move(s.outsider, s.project.id)).status).toBe(404);
+      const [stored] = await db
+        .select({ projectId: riskTable.projectId })
+        .from(riskTable)
+        .where(eq(riskTable.id, inOpen.data.id));
+      expect(stored?.projectId).toBe(s.open.id);
+      expect((await move(s.member, s.project.id)).status).toBe(200);
+    });
+
+    /** One lot opened by hand, then put on a record of the project. */
+    const lotOf = async (source: "work order" | "purchase order") => {
+      const s = await quality();
+      const { workspaceId } = s;
+      const [unit] = await db
+        .insert(unitTable)
+        .values({ workspaceId, code: "EA", name: "Each", dimension: "count" })
+        .returning();
+      const [item] = await db
+        .insert(itemTable)
+        .values({
+          workspaceId,
+          number: "R-BOLT",
+          kind: "part",
+          name: "Bolt",
+          unitId: unit?.id ?? "",
+        })
+        .returning();
+      const itemId = item?.id ?? "";
+      const plan = await s.call(s.owner, "POST", `${s.w}/inspection-plans`, {
+        name: "Bolt check",
+        usage: "receipt",
+        itemId,
+        samplingRule: "first_n",
+        sampleCount: 1,
+        reviewRequired: true,
+        characteristics: [{ name: "Cracks", kind: "pass_fail" }],
+      });
+      expect(plan.status, plan.text).toBe(200);
+      await s.call(
+        s.owner,
+        "POST",
+        `/inspection-plan/${plan.data.id}/activate`,
+        {},
+      );
+      const lot = await s.call(s.owner, "POST", `${s.w}/inspection-lots`, {
+        planId: plan.data.id,
+        lotSize: "5",
+      });
+      expect(lot.status, lot.text).toBe(200);
+      const values: Partial<typeof inspectionLotTable.$inferInsert> = {};
+      if (source === "work order") {
+        const [order] = await db
+          .insert(workOrderTable)
+          .values({
+            workspaceId,
+            number: "WO-1",
+            taskId: s.task.id,
+            itemId,
+            quantity: "5",
+          })
+          .returning();
+        values.workOrderId = order?.id;
+      } else {
+        const [supplier] = await db
+          .insert(supplierTable)
+          .values({
+            workspaceId,
+            number: "SU-1",
+            name: "Acme",
+            currency: "USD",
+          })
+          .returning();
+        const [order] = await db
+          .insert(purchaseOrderTable)
+          .values({
+            workspaceId,
+            number: "PO-1",
+            supplierId: supplier?.id ?? "",
+            currency: "USD",
+            projectId: s.project.id,
+          })
+          .returning();
+        const [receipt] = await db
+          .insert(inventoryDocumentTable)
+          .values({
+            workspaceId,
+            number: "RC-1",
+            kind: "receipt",
+            sourceType: "purchase_order",
+            sourceId: order?.id,
+          })
+          .returning();
+        values.documentId = receipt?.id;
+      }
+      await db
+        .update(inspectionLotTable)
+        .set(values)
+        .where(eq(inspectionLotTable.id, lot.data.id));
+      return { ...s, lot: lot.data, path: `/inspection-lot/${lot.data.id}` };
+    };
+
+    for (const source of ["work order", "purchase order"] as const) {
+      it(`caps and hides the inspection lot of a ${source}`, async () => {
+        const s = await lotOf(source);
+        const listed = async (user: User) =>
+          (await s.call(user, "GET", `${s.w}/inspection-lots`)).data.lots.map(
+            (row: Json) => row.id,
+          );
+        expect(await listed(s.outsider)).toEqual([]);
+        expect((await s.call(s.outsider, "GET", s.path)).status).toBe(404);
+        expect(await listed(s.reader)).toEqual([s.lot.id]);
+        expect((await s.call(s.reader, "GET", s.path)).status).toBe(200);
+
+        const readings = {
+          readings: [
+            {
+              characteristicId: s.lot.characteristics[0].id,
+              sampleIndex: 1,
+              result: "pass",
+            },
+          ],
+        };
+        const read = (user: User) =>
+          s.call(user, "PUT", `${s.path}/readings`, readings);
+        const decide = (user: User) =>
+          s.call(user, "POST", `${s.path}/decide`, { result: "accepted" });
+        const review = (user: User) =>
+          s.call(user, "POST", `${s.path}/review`, { approve: true });
+        expect((await read(s.reader)).status).toBe(403);
+        expect((await read(s.outsider)).status).toBe(404);
+        const recorded = await read(s.member);
+        expect(recorded.status, recorded.text).toBe(200);
+        expect((await decide(s.reader)).status).toBe(403);
+        const decided = await decide(s.member);
+        expect(decided.status, decided.text).toBe(200);
+        // Someone new to the lot, but only a viewer of its project.
+        expect((await review(s.reader)).status).toBe(403);
+        const reviewed = await review(s.owner);
+        expect(reviewed.data.status, reviewed.text).toBe("accepted");
+      });
+    }
   });
 
   describe("publishing a draft into another project", () => {

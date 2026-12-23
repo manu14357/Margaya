@@ -1,8 +1,10 @@
+import type { WorkspaceKind } from "@margaya/apps";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Building2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { WorkspaceKindCards } from "@/components/create-workspace/workspace-kind-cards";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,6 +24,7 @@ function RouteComponent() {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [kind, setKind] = useState<WorkspaceKind>("both");
   // "Required" waits until the name was typed in and cleared, or left empty.
   const [nameTouched, setNameTouched] = useState(false);
   // Someone who already has a workspace can change their mind.
@@ -45,7 +48,7 @@ function RouteComponent() {
     if (!name.trim()) return;
 
     try {
-      const createdWorkspace = await mutateAsync({ name, description });
+      const createdWorkspace = await mutateAsync({ name, description, kind });
       toast.success(t("workspace:create.success"));
       await queryClient.invalidateQueries({ queryKey: ["workspaces"] });
 
@@ -71,7 +74,7 @@ function RouteComponent() {
     <>
       <PageTitle title={t("workspace:create.pageTitle")} />
       <div className="min-h-screen w-full bg-background flex items-center justify-center p-4 overflow-y-auto">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-lg">
           <Card className="shadow-sm">
             <CardContent className="p-8">
               <div className="text-center mb-8">
@@ -134,6 +137,12 @@ function RouteComponent() {
                       className="h-10"
                     />
                   </div>
+
+                  <WorkspaceKindCards
+                    value={kind}
+                    onChange={setKind}
+                    disabled={isPending}
+                  />
                 </div>
 
                 <div className="flex flex-col gap-2 pt-4">

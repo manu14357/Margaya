@@ -9,6 +9,8 @@ export const FAVORITE_ENTITY_TYPES = [
   "view",
   "page",
   "whiteboard",
+  // An app record; the id is "<record type>:<record id>" (app-record/).
+  "app_record",
 ] as const;
 
 export const RECENT_VISIT_ENTITY_TYPES = [
@@ -19,6 +21,7 @@ export const RECENT_VISIT_ENTITY_TYPES = [
   "view",
   "page",
   "whiteboard",
+  "app_record",
 ] as const;
 
 export type FavoriteEntityType = (typeof FAVORITE_ENTITY_TYPES)[number];

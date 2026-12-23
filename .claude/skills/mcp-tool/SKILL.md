@@ -52,6 +52,7 @@ registerTool(
   - `apps/api/src/mcp/annotations.ts` and `packages/mcp/src/tools/annotations.ts`
   - `apps/api/src/mcp/output.ts` and `packages/mcp/src/tools/output.ts`
   - `apps/api/src/mcp/planning-tools.ts` and `packages/mcp/src/tools/planning-tools.ts` (cycles, modules, intake...; registered through `registerPlanningTools`). `tests/api/mcp-planning-tools.test.ts` compares them and asserts the length of `PLANNING_TOOL_NAMES`. Update that count when you add a planning tool.
+  - `apps/api/src/mcp/purchasing-tools.ts` and `packages/mcp/src/tools/purchasing-tools.ts` (purchase orders). `tests/api/mcp-tools.test.ts` compares them.
 - Do not bump the package version or `packages/mcp/server.json` unless a release is requested (`.github/workflows/publish-mcp.yml` publishes it).
 
 ## 4. Docs
@@ -71,7 +72,7 @@ Add the tool to its group in both lists:
 ## Done when
 
 - [ ] The tool exists in both `apps/api/src/mcp/tools.ts` (or `planning-tools.ts`) and `packages/mcp/src/tools/register.ts`, with the same name and behavior
-- [ ] It is classified in `annotations.ts` (not left to the unknown-is-destructive default), and the shared files are identical (`diff apps/api/src/mcp/annotations.ts packages/mcp/src/tools/annotations.ts` prints nothing; same for `output.ts` and `planning-tools.ts`)
+- [ ] It is classified in `annotations.ts` (not left to the unknown-is-destructive default), and the shared files are identical (`diff apps/api/src/mcp/annotations.ts packages/mcp/src/tools/annotations.ts` prints nothing; same for `output.ts`, `planning-tools.ts` and `purchasing-tools.ts`)
 - [ ] `pnpm --filter @margaya/api test:unit tests/api/mcp` passes
 - [ ] `pnpm --filter @margaya/mcp test` and `pnpm --filter @margaya/mcp build` pass
 - [ ] `pnpm --filter @margaya/api test:integration tests/api-integration/mcp-api-key.test.ts` passes when auth or scope behavior matters

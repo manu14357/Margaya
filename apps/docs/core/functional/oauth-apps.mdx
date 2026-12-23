@@ -1,0 +1,30 @@
+---
+title: OAuth Apps
+description: Let people sign in to your own apps with their Margaya account and let those apps use the API inside your workspace
+---
+
+An OAuth app is a tool your team builds, such as a wall dashboard or a small mobile app, that people sign in to with their Margaya account. The app then calls the [REST API](/api-reference/introduction) as that person, inside this workspace only.
+
+## Register an app
+
+1. Open **Settings** → **Workspace** → **OAuth apps**. You need the **Manage settings** permission (admins have it).
+2. Select **Register app** and fill in:
+   - **Name**: shown to people when they agree to connect.
+   - **Redirect addresses**: where people come back with a code, one per line (up to 10). `https` only, `http` just for `localhost`.
+   - **Allow changes**: off, every connection is read-only. On, each person still chooses whether the app may make changes.
+3. Copy the **Client ID** and **Client secret**. The secret is shown once; Margaya keeps only a hash.
+
+Each app row shows how many people are connected, when it was last used and the end of its secret. Under **More**: **Turn off** (the app can't sign anyone in and its connections end), **New secret** (the old one stops working at once) and **Delete**.
+
+## Connect your app
+
+The page lists the addresses your app needs under **Addresses for your app**. The flow is standard OAuth 2.1 with PKCE:
+
+1. Send the person to the **Authorization address** with `response_type=code`, your `client_id`, a `redirect_uri` from the list, a `code_challenge` (S256) and `scope=margaya:read` (add `margaya:write` to ask for changes).
+2. They see your app's name and the workspace, and select **Approve**. Only members of the workspace can approve.
+3. Exchange the code at the **Token address** with your client ID and secret (HTTP Basic or form fields) and the `code_verifier`. You get an access token and a refresh token.
+4. Call `GET /api/oauth/app-session` with `Authorization: Bearer <access token>` to learn who signed in, which workspace it is and whether changes are allowed.
+
+The token works at the project, task, planning and app routes of this workspace, with the person's own rights. It can read how the workspace is set up, such as which apps are on and the approval rules, but never change it. It can't reach another workspace, backups or account routes, and it never works as a sign-in. Turning **Allow changes** off ends the app's connections at once; people connect again read-only. People see the app under **Settings** → **Account** → **Security** → **Connected apps** and can disconnect it there.
+
+Registering, changing, connecting and deleting apps are recorded in the [audit log](/core/functional/audit-log).

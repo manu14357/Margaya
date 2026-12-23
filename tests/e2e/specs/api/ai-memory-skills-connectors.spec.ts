@@ -982,7 +982,7 @@ test(
     expect(headers["cache-control"]).toBe("no-store");
     const csv = (await response.body()).toString("utf8");
     expect(csv).toBe(
-      '﻿"day","feature","provider","model","user_id","user","calls","input_tokens","output_tokens","cost_usd"\r\n',
+      '﻿"day","feature","provider","model","user_id","user","calls","input_tokens","output_tokens","cost_usd","app"\r\n',
     );
     // The default range (this month) has no ledger rows either.
     const month = await world

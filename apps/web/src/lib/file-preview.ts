@@ -10,6 +10,10 @@ export type PreviewFile = {
   name: string;
   mimeType?: string;
   size?: number;
+  /** A 3D or CAD file's converted model (binary glTF), when it has one. */
+  webModelUrl?: string;
+  /** Its picture, for a device that can't draw 3D. */
+  posterUrl?: string;
   /** Set by callers that already know (an editor image is an image). */
   kind?: "image";
 };

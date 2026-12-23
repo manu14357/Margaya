@@ -1,0 +1,134 @@
+---
+title: Stock Counts and Scanning
+description: Count stock, with or without showing what is expected, correct the differences, and look up, move and count stock with a phone or a hand scanner
+---
+
+This page covers two parts of [Inventory](/core/manufacturing/inventory): stock counts, and the **Scan** page people use on the floor.
+
+## Count stock
+
+A count compares what is on the shelf with what Margaya expects, and corrects the difference. Each count has a number, such as `CT-00001`.
+
+### Create a count
+
+You need **View stock** (`stock:read`) and **Count stock** (`stock:count`).
+
+1. Open **Inventory**, then **Counts**, and select **New count**.
+2. Choose the **Site**. To count a part of it, choose **Locations**, **Items** or **Item categories**. A location includes everything inside it. Choose nothing to count the whole site.
+3. Leave **Blind count** on to hide what is expected from the people who count.
+4. Turn on **Include empty places** to also list places that held the item before and are empty now.
+5. Select **Create count**, then **Start counting** when you are ready.
+
+Starting writes down what Margaya expects in each place. You don't have to stop work: goods can move while you count, and only the difference you found is corrected later. A place can be on one running count at a time, and a count holds up to 10,000 places.
+
+### Enter results
+
+Enter the number next to each place in the list, or scan a location and an item on the [Scan page](#the-scan-page). Filter the list by what is counted and what isn't.
+
+- **Add a found item** records something that wasn't on the list.
+- If a place already has a result, choose **Add to it: N** or **Replace it: N**.
+- A place without a result is not counted. Enter `0` when the shelf is empty.
+
+<Screenshot src="inventory/count" alt="A stock count in progress with the places to count, the results entered so far and the Finish counting button" caption="A count in progress" />
+
+### Count batches and serial numbers
+
+With [Lots](/core/manufacturing/lots) on, each batch in a place has its own line in the count, and so does each serial number.
+
+- For a **batch**, enter its number from the label and then the quantity.
+- For a **serial number**, there is no quantity. Choose **It is here** or **Not here**.
+
+If Margaya doesn't know the number, it asks you to check the label. When the number is right, enter the **Expiry date on the label, if any** and select **Add it as new**. Otherwise select **Change the number**.
+
+Lots that are on hold, rejected or expired are counted like any other.
+
+### What a blind count hides
+
+While people count, a blind count hides the expected quantity and the difference from the people who count, on the count and in its export, so nobody copies the number. Managers who may post counts, people with **Adjust stock** (`stock:adjust`), still see them all along: the count says **Hidden from people who count; you see it**. Everyone else who can view stock sees them when the count is posted.
+
+The **Scan** page also hides the quantities of places on a running blind count from people without **Adjust stock**.
+
+<Warning>
+A blind count hides quantities only on the count and on the Scan page. The **Stock** tab, an item's page and the documents still show them to anyone with **View stock**. To keep the numbers from someone who counts, give them a custom role with **Count stock** but without **View stock**. They then get only the **Counts** tab and the **Scan** page of Inventory.
+</Warning>
+
+### Count with a file
+
+On a started count, **Export to CSV** saves the list of places. Fill in the `counted` column and bring it back with **Import results**. Rows with an empty `counted` cell are skipped. Problems with the file are listed in your language. If the shelves were counted earlier, set **Counted at**, so that goods moved since then are left alone. The file is checked first, and either all rows are saved or none. The limit is 10,000 rows and 4 MB.
+
+### Review and correct the stock
+
+1. Select **Finish counting**. Margaya tells you when places have no result; their stock stays as it is.
+2. Look at the places that differ. To check some again, select them and count them again. **Count more** reopens the whole count.
+3. Select **Correct the stock**. This writes one movement for each difference. When nothing differs, select **Close the count**.
+
+Correcting the stock needs **View stock**, **Count stock** and **Adjust stock** together, so by default it is for admins and owners. It can't be undone; count again if a result was wrong.
+
+When an [approval policy](/core/functional/approval-policies) covers **Stock counts**, the count goes to the approvers first and corrects the stock by itself once they approve. A declined count goes back to review.
+
+**Cancel the count** stops it without changing any stock. Only a draft can be deleted.
+
+## The Scan page
+
+The **Scan** page is made for a phone, a tablet or a hand scanner. Open it from the Inventory side panel. People see it when they may move or count stock, and each job needs its own right:
+
+| Job | What it does | Needs |
+| --- | --- | --- |
+| **Look up** | Shows what is in a location, or where an item is | **View stock**, **Count stock** or **Move stock**. Without **View stock**, it shows where things are but no quantities |
+| **Move** | Moves an item to another location of the same site | **Move stock** |
+| **Count** | Enters results for a running count | **Count stock** |
+| **Pick** | Picks an open picking list line by line | **View stock** and **Move stock** |
+
+<Screenshot src="inventory/scan" alt="The Scan page on a phone with the Look up, Move, Count and Pick jobs, and a scanned shelf with the two items on it" caption="The Scan page on a phone" />
+
+### Scan a code
+
+There are three ways to enter a code:
+
+- **A hand scanner.** Just scan; you don't have to tap a field first.
+- **The camera.** Select **Scan with the camera**. The button shows only in browsers that can read codes themselves, and only when Margaya runs over HTTPS.
+- **By hand.** Type a location code or an item number and select **Find**. If there is no exact match, you get the closest ones.
+
+The page reads location codes, item numbers and the QR codes on Margaya labels. With Lots on, it also reads batch and serial numbers.
+
+### Move stock
+
+Scan the item, the place it comes from and the place it goes to, in any order. Enter the quantity, or tap **All of it: N**, and select **Move**. For a move to another site, use a [transfer](/core/manufacturing/inventory#transfers).
+
+For an item with batches, scan the batch label, or choose the batch on the page. For an item with serial numbers, scan one number after the other from the same place, and move them all at once.
+
+### Fix a quantity
+
+People who may **Adjust stock** see **Adjust stock here** under a looked-up location and **Adjust this item** under an item. It opens the same adjustment as in Inventory, with the place or item filled in, so a wrong quantity found at the shelf can be fixed there. Where an approval policy covers adjustments, it goes for approval first. A shared device never offers it.
+
+### Count on the floor
+
+1. Choose **Count**. If several counts are running, pick yours.
+2. Scan the location, then the item.
+3. Enter the number and save it. Then scan the next item.
+
+For an item with batches or serial numbers, scan the label of the batch or the piece instead.
+
+**Still to count** lists what is left in the location. Choose **Count stock in no location** for goods at the site that have no location. If you typed a number and didn't save it, the next scan waits until you do.
+
+Starting, finishing and posting a count happen on the count's own page.
+
+### Pick a list
+
+1. Choose **Pick**. It shows the open [picking lists](/core/manufacturing/inventory#picking-lists) given to you; select **Everyone** to see all of them. Pick a list.
+2. The lines left to pick are in the order you walk them: by location, then by item. Scan a location, an item or a batch, or tap a line.
+3. Take what the line asks for and select **Picked all**. If there is less, select **Short** and enter what you found. If there is none, select **None here**.
+
+When you scan a location first, the line takes the stock from there. A scanned batch or serial number replaces the one the line named. Once every line moved, the list is done. Lines found short or not at all stay on the list, which someone finishes in Inventory; lines that never moved are dropped.
+
+<Screenshot src="inventory/pick-phone" alt="A picking list on a phone: the scan field and the lines left to pick, each with its location, item and quantity" caption="Picking a list on a phone" />
+
+### When the connection drops
+
+If the connection drops after you scanned, select **Move**, save the count or mark the picked line anyway. The page says **Saved on this device**, and the move, count result or picked line is sent when you're back online, in the order you made them. If the stock changed in the meantime, it waits in your offline changes for you to check. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention). A shared device keeps nothing offline, so there the move or count needs a connection.
+
+## On a shared device
+
+On a [shared device](/core/manufacturing/shared-devices), Inventory has only the **Scan** page. People can look up and move stock, enter count results and pick picking lists, as far as their role allows. The device never shows what a location holds while picking. Documents, adjustments, settings and the rest of a count need their own sign-in.
+
+A device that is limited to some projects can still look up where an item is and move stock to another location, because stock doesn't belong to a project. It sees no quantities, and the page says **Quantities are not shown here. You can still see where things are and move them.** Counting and picking stay off on such a device: a count's list is the stock of a whole site, and a picking list belongs to no project.

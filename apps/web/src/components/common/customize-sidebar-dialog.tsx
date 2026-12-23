@@ -30,7 +30,10 @@ import {
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
-import { DESTINATION_META } from "@/components/common/shell-destinations";
+import {
+  DESTINATION_META,
+  isModuleDestination,
+} from "@/components/common/shell-destinations";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,9 +45,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { CustomizeModulesSection } from "@/components/workspace-apps/customize-modules-section";
+import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useNavigableModules } from "@/hooks/use-navigable-modules";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { GUEST_DESTINATIONS } from "@/lib/guest-access";
+import { APP_GROUP_LABEL_KEYS, groupRailDestinations } from "@/lib/rail-groups";
+import { useSharedDeviceMode } from "@/lib/shared-device";
 import {
   ALWAYS_SHOWN_RAIL_ITEMS,
   isDefaultSidebarLayout,
+  mergeVisibleOrder,
   moveItem,
   type PanelSection,
   type RailItem,
@@ -247,7 +258,10 @@ function SortableList({
 /**
  * "Customize sidebar": the user's own order of the rail destinations and the
  * Projects panel sections, and which of them show. Changes apply at once and
- * sync to the user's other devices; only this user sees them.
+ * sync to the user's other devices; only this user sees them. Modules are
+ * rail destinations too, listed while they are on; the Modules section
+ * lists every module and, for people who manage workspace settings, turns
+ * them on or off for the whole workspace.
  */
 export function CustomizeSidebarDialog() {
   const { t } = useTranslation();
@@ -258,13 +272,41 @@ export function CustomizeSidebarDialog() {
   );
   const [announcement, setAnnouncement] = useState("");
   const layout = resolveSidebarLayout(sidebarLayout);
+  const { data: workspace } = useActiveWorkspace();
+  const navigableModules = useNavigableModules(workspace?.id);
+  // Floor devices have no sidebar of their own to customize.
+  const onDevice = useSharedDeviceMode();
+  const {
+    canReadAnalytics,
+    canReadWhiteboards,
+    isCheckingPermissions,
+    isGuest,
+  } = useWorkspacePermission();
+  // Only what the rail could show me, by the same rights (app-rail.tsx): a
+  // module that is off or that I can't open, Analytics or Whiteboards without
+  // their read right, keep their saved place but are not offered.
+  const mayShow = (id: RailItem) => {
+    if (isGuest) return (GUEST_DESTINATIONS as readonly string[]).includes(id);
+    if (isModuleDestination(id)) return navigableModules.has(id);
+    if (id === "analytics") return !isCheckingPermissions && canReadAnalytics();
+    if (id === "whiteboards")
+      return !isCheckingPermissions && canReadWhiteboards();
+    return true;
+  };
+  const shownRail = layout.railOrder.filter(mayShow);
+  const setRailShown = (id: RailItem, shown: boolean) =>
+    save({
+      railHidden: shown
+        ? layout.railHidden.filter((item) => item !== id)
+        : [...layout.railHidden.filter((item) => item !== id), id],
+    });
 
   const save = (patch: Partial<SidebarLayout>) => {
     const next = { ...layout, ...patch };
     setSidebarLayout(isDefaultSidebarLayout(next) ? null : next);
   };
 
-  const railItems: ListItem[] = layout.railOrder.map((id) => {
+  const railItems: ListItem[] = shownRail.map((id) => {
     const meta = DESTINATION_META[id];
     return {
       id,
@@ -275,6 +317,14 @@ export function CustomizeSidebarDialog() {
       hideable: !ALWAYS_SHOWN_RAIL_ITEMS.includes(id),
     };
   });
+  const railSections = groupRailDestinations(shownRail).sections.map(
+    (section) => ({
+      group: section.group,
+      items: section.items.flatMap(
+        (id) => railItems.find((item) => item.id === id) ?? [],
+      ),
+    }),
+  );
   const panelItems: ListItem[] = layout.panelOrder.map((id) => ({
     id,
     label: t(PANEL_META[id].labelKey),
@@ -285,7 +335,7 @@ export function CustomizeSidebarDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("navigation:customize.title")}</DialogTitle>
           <DialogDescription>
@@ -293,19 +343,41 @@ export function CustomizeSidebarDialog() {
           </DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-5">
-          <SortableList
-            label={t("navigation:customize.rail")}
-            items={railItems}
-            announce={setAnnouncement}
-            onReorder={(ids) => save({ railOrder: ids as RailItem[] })}
-            onToggle={(id, shown) =>
-              save({
-                railHidden: shown
-                  ? layout.railHidden.filter((item) => item !== id)
-                  : [...layout.railHidden, id as RailItem],
-              })
-            }
-          />
+          {/* The rail's groups (lib/rail-groups.ts): work tools, then each
+              plant group; items move within their group. */}
+          {railSections.map((section, index) => (
+            <SortableList
+              key={section.group}
+              label={
+                index === 0 && section.group === "work"
+                  ? t("navigation:customize.rail")
+                  : t(APP_GROUP_LABEL_KEYS[section.group])
+              }
+              items={section.items}
+              announce={setAnnouncement}
+              onReorder={(ids) =>
+                save({
+                  railOrder: mergeVisibleOrder(
+                    layout.railOrder,
+                    ids as RailItem[],
+                  ),
+                })
+              }
+              onToggle={(id, shown) => setRailShown(id as RailItem, shown)}
+            />
+          ))}
+          {workspace?.id && !onDevice ? (
+            <CustomizeModulesSection
+              workspaceId={workspace.id}
+              navigable={navigableModules}
+              isHidden={(key) =>
+                (layout.railHidden as readonly string[]).includes(key)
+              }
+              onShowChange={(key, shown) =>
+                isModuleDestination(key) && setRailShown(key, shown)
+              }
+            />
+          ) : null}
           <SortableList
             label={t("navigation:customize.projectsPanel")}
             items={panelItems}

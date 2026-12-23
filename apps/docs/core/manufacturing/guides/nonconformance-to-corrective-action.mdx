@@ -1,0 +1,119 @@
+---
+title: A nonconformance, from finding to closed
+description: Record a bad part, hold it, decide what happens to it, carry the decision out, ask the supplier why, and make sure it doesn't come back
+---
+
+Use this guide when something isn't as it should be. It goes from the first report on the floor to a closed NCR with a corrective action that was checked. The whole of it is often called CAPA: corrective and preventive action.
+
+<Info>
+**Modules:** Quality. **Better with:** Lots (to hold the material), Inventory, Production, Purchasing (for supplier requests).
+</Info>
+
+## 1. Report it
+
+**Who:** whoever finds it. It needs **Raise NCRs**.
+
+| Where you are | What to select |
+| --- | --- |
+| At a machine | **Report a quality issue** on the operation's **Details** tab |
+| At goods-in or a final check | **Open NCR** on the rejected inspection lot |
+| At a finished checklist with failed items | **Open an NCR** on the inspection |
+| At a gauge that failed | **Open NCR** under **Results in doubt** |
+| Anywhere else | **New NCR** in **Quality** |
+
+Say what is wrong and how many, and add a photo. The rest can wait.
+
+## 2. Contain it
+
+**Who:** quality. The goal is that no bad piece goes further.
+
+1. On the NCR, under **Affected material**, select **Add material** for each item, and pick its batch or serial number.
+2. The lot goes on hold. If the line shows **Hold suggested**, someone with the right to hold lots selects **Hold lots**.
+3. Did other batches come from the same material or machine? Look at the **Trace** tab of the lot, and add them too.
+4. Add a **Containment** action for what people must do now, such as *Sort the parts in B-01-3*, with an owner and a due date.
+
+The NCR shows **Contained** once all containment actions are done. If bad goods already left, start a [recall](/core/manufacturing/guides/recall-by-lot).
+
+## 3. Decide
+
+**Who:** quality, with **Close NCRs**.
+
+For each line, choose the disposition:
+
+| Disposition | What it does to the lot | Use it when |
+| --- | --- | --- |
+| **Use as is** | Releases it | It works although it is out of tolerance |
+| **Concession** | Releases it | The customer agreed to accept it |
+| **Rework** or **Repair** | Releases it, so work can go on | It can be made good |
+| **Scrap** | Rejects it | It can't be saved |
+| **Return to supplier** | Rejects it | The supplier takes it back |
+| **Return to customer** | Rejects it | It belongs to the customer |
+
+When the line covers only part of a batch, a rejecting decision keeps the whole batch on hold. Use **Split off a part** on the lot's page first to give the bad pieces their own number, so the rest can be used.
+
+<Warning>
+**Rework** and **Repair** free the lot at once, before anyone did the rework. When nobody may use it until it is checked again, select **Put on hold** on the lot's page yourself, and **Release** it after the check.
+</Warning>
+
+## 4. Carry out the decision
+
+A disposition is a decision. By itself it moves no stock. Under each decided line of **Affected material**, the NCR offers the step that fits it, and nothing moves until you confirm it in that step's form:
+
+| Decision | Who | What to do |
+| --- | --- | --- |
+| **Scrap** | Someone with **Adjust stock** | Select **Scrap the stock** on the line. The form has the item, lot and quantity filled in: pick where it is taken from and a scrap reason, then select **Scrap**. The adjustment is linked to the line, and the line shows its number. Where adjustments need approval, it counts once it is approved |
+| **Return to customer** | Someone with **Move stock** | Select **Return to customer** on the line, pick where it leaves from, optionally the customer and a tracking number, then **Ship back**. It leaves on a shipment with no invoice, linked to the line |
+| **Return to supplier** | Someone with **Edit purchase orders** | Select **Start supplier return** on the line, pick the supplier and the site it leaves from, then **Start return**. The draft return is linked to the NCR; check its lines and select **Ship return** on its page. You can also start the return on the purchase order |
+| **Use as is**, **Concession** | Nobody | The lot's hold is released when you decide |
+| **Rework**, **Repair** | The planner or supervisor, then quality | Do the work (on an open work order, send the pieces back for rework on the operation and pick a [rework routing](/core/manufacturing/outside-work-and-batches#rework-routings) if there is one; for goods in stock, add a **Correction** action). The lot stays on hold until someone who decides dispositions selects **Mark rework done** on the line. **Undo** holds it again |
+
+An NCR with a held lot that still waits for its rework can't be closed, and neither can one whose scrap or return is not posted yet. To change a decision that was carried out, void its stock document first. When none of the material is left in stock, the line says so and closing only asks you to confirm.
+
+<Screenshot src="guides/ncr-held-lot" alt="An NCR for torn seal kits: the held batch under Affected material decided as Return to supplier with a Start supplier return button, the containment, root cause, corrective and verification actions, and the supplier on the right" caption="A decided line offers its next step" />
+
+## 5. Ask the supplier
+
+**Who:** quality. Skip this when the cause is your own.
+
+1. Choose the **Supplier** on the NCR.
+2. Select **Ask for corrective action**. Write what went wrong, choose the sections they must answer and set **Answer by**.
+3. Select **Send link**. The supplier answers on a private page.
+4. Read the answer. Select **Accept answer**, or **Send back** with a note.
+5. Select **Close request**.
+
+<Screenshot src="guides/scar-answer" alt="A corrective action request marked Answered, with what was asked, the supplier's containment, root cause and corrective action, and the Accept answer and Send back buttons" caption="The supplier's answer" />
+
+[Supplier quality](/core/manufacturing/quality#supplier-quality)
+
+## 6. Find the cause and fix it
+
+**Who:** quality, with the people who do the work.
+
+Add an action for each step, with its **Kind**:
+
+1. **Root cause**: find out why it happened. Ask *why* until you reach something you can change.
+2. **Corrective action**: change that thing. It is often one of these:
+    - a step, a limit or a tool in the make method, through a [change request](/core/manufacturing/engineering-changes)
+    - a [work instruction](/core/manufacturing/work-instructions) or a controlled document, with training: see [Change a procedure and train people](/core/manufacturing/guides/change-a-procedure-and-train)
+    - a new characteristic in the inspection plan
+    - a preventive maintenance plan for the machine
+3. **Preventive action**: do the same where it could happen next.
+4. **Verification**: after a while, check that it worked. Look at the control chart on the **SPC** tab, the **Scrap by reason** on the Production dashboard, or the next lots.
+
+If the item or operation has an [FMEA](/core/manufacturing/quality#fmea), fill in the scores after the action.
+
+## 7. Close it
+
+**Who:** quality, with **Close NCRs**.
+
+Select **Close NCR**. A line without a decision blocks closing. So does a missing **Verification** action, when the settings require one. Open actions only warn. Select **Download report (PDF)** if the customer wants to see it.
+
+If the problem comes back, select **Reopen** and give the reason.
+
+## Common questions
+
+**Why is the lot still on hold after we decided?** Another NCR, an inspection or a recall holds it too. The lot's page lists each hold and where it came from.
+
+**We open the same NCR again and again.** Make an [NCR template](/core/manufacturing/quality#settings) for it. Then give the group of NCRs one **Type**, so the dashboard shows how often it happens.
+
+**Who sees an NCR?** Everyone who may view NCRs and can see the project of its task.

@@ -67,7 +67,7 @@ installDesktopNavigation((href) => {
 installDesktopAppBehaviour({
   openSettings: () => {
     if (!router.state.location.pathname.startsWith("/dashboard")) return;
-    void router.navigate({ to: "/dashboard/settings/account/information" });
+    void router.navigate({ to: "/dashboard/settings" });
   },
 });
 
@@ -87,7 +87,8 @@ if (!rootElement.innerHTML) {
           <ThemeProvider>
             <AuthProvider>
               <AppI18nProvider>
-                <KeyboardShortcutsProvider>
+                {/* Scanner bursts never run shortcuts (lib/scan/wedge). */}
+                <KeyboardShortcutsProvider scanGuard>
                   <App />
                   <KeyboardShortcutsHelp />
                   <ChunkLoadPrompt />

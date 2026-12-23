@@ -25,7 +25,7 @@ export function requestImagePreview(element: Element, preview: ImagePreview) {
 export function imageDownloadUrl(src: string): string {
   try {
     const url = new URL(src, window.location.href);
-    if (/\/asset\/[^/]+\/?$/.test(url.pathname)) {
+    if (/\/(asset|record-files)\/[^/]+\/?$/.test(url.pathname)) {
       url.searchParams.set("download", "1");
       return url.toString();
     }

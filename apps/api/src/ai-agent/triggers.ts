@@ -9,6 +9,7 @@ import {
   userTable,
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
+import { isFloorOperator } from "../floor-operator/identity";
 import {
   INTAKE_ITEM_CREATED,
   type IntakeItemCreatedEvent,
@@ -18,7 +19,7 @@ import { onIntakeItemCreated } from "./intake-trigger";
 import { memberStatements, satisfies } from "./rights";
 import { enqueueRun } from "./runner";
 
-// Event subscribers that only enqueue (report 02, G9): an @mention of an
+// Event subscribers that only enqueue: an @mention of an
 // agent in a comment, a reply in a thread under an agent's comment, or
 // assigning a task to an agent, queues a run whose
 // principal is the person who did it. A new intake request queues a run of
@@ -57,7 +58,10 @@ async function isHuman(userId: string | null | undefined): Promise<boolean> {
     .from(userTable)
     .where(eq(userTable.id, userId))
     .limit(1);
-  return row?.kind === "human";
+  if (row?.kind !== "human") return false;
+  // A floor operator works only inside a shared device's ceiling; an agent
+  // run would act on their full workspace role, so they never start one.
+  return !(await isFloorOperator(userId));
 }
 
 /** Enabled agents of the workspace among these user ids. */

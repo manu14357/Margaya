@@ -39,6 +39,15 @@ describe("handleUnauthorized", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("leaves the supplier portal on its own sign-in", () => {
+    const replace = stubLocation("/supplier-portal/orders/o1");
+    handleUnauthorized();
+    const replaceOnHome = stubLocation("/supplier-portal");
+    handleUnauthorized();
+    expect(replace).not.toHaveBeenCalled();
+    expect(replaceOnHome).not.toHaveBeenCalled();
+  });
+
   it("stays quiet while a sign-out runs", () => {
     const replace = stubLocation("/dashboard");
     beginSignOut();

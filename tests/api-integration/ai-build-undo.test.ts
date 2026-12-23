@@ -75,6 +75,9 @@ const plan = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const day = (offset: number) =>
+  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
 /** Everything the build makes in an existing project. */
 const fullPlan = () =>
   plan({
@@ -85,8 +88,9 @@ const fullPlan = () =>
         ref: "c1",
         name: "Sprint 1",
         description: "",
-        startDate: "2026-12-01",
-        endDate: "2026-12-14",
+        // Relative to today: a cycle that has already ended refuses new tasks.
+        startDate: day(0),
+        endDate: day(13),
       },
     ],
     modules: [{ ref: "m1", name: "Content", description: "" }],

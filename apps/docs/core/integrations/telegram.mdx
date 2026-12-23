@@ -66,7 +66,7 @@ If `getUpdates` returns an empty result, send a fresh message in Telegram and re
 2. Pick the project in the project switcher and open **Integrations**.
 3. Expand **Telegram integration**.
 4. Paste your **Bot token**.
-5. Enter the **Chat ID**.
+5. Enter the **Chat ID** (or a channel's `@username`).
 6. Optionally enter a **Topic thread ID** to post into a specific forum topic.
 7. Optionally add a **Chat label** for your own reference.
 8. Under **Event notifications**, choose which events to post.
@@ -93,10 +93,10 @@ You can change these toggles at any time in the integration settings.
 
 Margaya sends formatted Telegram messages with:
 
-- The event title
-- A direct link to the task in Margaya
+- The event title in bold
+- The task number and title, linked to the task in Margaya
 - Project, status, and priority details
-- The name of the user who triggered the event when available
+- The name of the user who triggered the event (or "Margaya" for automated changes)
 
 Make sure [`MARGAYA_CLIENT_URL`](/core/installation/environment-variables) is set to your public Margaya URL so task links work correctly.
 

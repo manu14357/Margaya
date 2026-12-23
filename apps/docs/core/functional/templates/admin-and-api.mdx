@@ -13,7 +13,7 @@ Project templates and starter sets are built into Margaya. They ship with the se
 | Have the template's new workspace labels created | **label:create**. Without it, labels that already exist in the workspace are still used, and the rest are skipped, together with any automation rule that names a skipped label. |
 | Add example tasks | **task:create** |
 | Remove a project's example tasks | **task:delete** (Owners and Admins), or being the person who created the project from its template and still holding **task:create**. Both are checked against the caller's current role and, for an API key, its scope. |
-| Apply a starter set | **project:create**, plus **task:create** for example tasks. The first-run setup also sets the workspace time zone, which needs **workspace:manage_settings**. |
+| Apply a starter set | **project:create**, plus **task:create** for example tasks. Without **task:create**, the repeating tasks a template sets up are left out. The first-run setup also sets the workspace time zone, which needs **workspace:manage_settings**. |
 | Turn on a template's request form | **project:share**, as for any [request form](/core/functional/intake#share-a-public-request-form) |
 
 Creating from a template needs only **project:create**, even though a template sets up things a Member can't otherwise change, such as statuses, custom fields, saved views, automation rules and the request form. Everything is created as part of the one create request, inside the new project. Afterwards, changing those settings needs the usual permissions.
@@ -39,7 +39,7 @@ Templates themselves live in the server's code, not the database. A newer releas
 | Method and path | What it does |
 | --- | --- |
 | `GET /api/project-template` | The gallery: categories and template summaries (name, pitch, categories, icon, suggested key and privacy, counts of what each creates). Optional `locale`, and `category`, a category id such as `software-development`; an unknown category answers `400`. |
-| `GET /api/project-template/{id}` | Everything a template creates: statuses with their groups, labels, fields, views, rules, pages, feature switches, whether it sets up a request form, and its example tasks. |
+| `GET /api/project-template/{id}` | Everything a template creates: statuses with their groups, labels, fields, views, rules, pages, feature switches, whether it sets up a request form, the date it asks for (if any), the repeating tasks and inspection checklists it sets up, and its example tasks. |
 | `GET /api/project-template/starters` | The starter sets and the projects each creates. |
 | `POST /api/project` | Creates a project. With `template: { "id", "sampleData", "locale" }` it starts from a template; `features` overrides any of the template's switches. |
 | `POST /api/workspace/{workspaceId}/starter` | Creates every project of a starter set (`starterId`, `sampleData`, `locale`, `timezone`) in one transaction. Answers `409` when the workspace already has any project, including restricted projects the caller can't see. |
@@ -74,7 +74,7 @@ Reference pages: [listProjectTemplates](/api-reference/endpoints/project-templat
 The [MCP server](/core/integrations/mcp), over HTTP and in the stdio package, has two tools:
 
 - `list_project_templates` lists the templates and categories in the caller's language. Optional `category` and `locale`.
-- `create_project_from_template` creates a project from a template: `workspaceId`, `templateId`, `name` and `slug` (a template's `suggestedKey` is a good default), plus optional `icon`, `sampleData`, `visibility`, `features` and `locale`. It needs the same permissions as the app and returns the project with its `template` block.
+- `create_project_from_template` creates a project from a template: `workspaceId`, `templateId`, `name` and `slug` (a template's `suggestedKey` is a good default), plus optional `icon`, `sampleData`, `recurringTasks`, `anchorDate`, `visibility`, `features` and `locale`. It needs the same permissions as the app and returns the project with its `template` block.
 
 ## Webhooks and the audit log
 

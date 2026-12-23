@@ -23,9 +23,16 @@ type InspectionItemCardProps = {
   blocker?: Blocker;
   onAnswer: (input: AnswerInput) => void;
   onPhoto: (file: File) => Promise<void>;
+  /** Number items: the gauge behind the value (Quality app). */
+  gauge?: ReactNode;
   /** Follow-up and amend actions of a completed run. */
   actions?: ReactNode;
 };
+
+// Measured values need every decimal they were entered with: the usual two
+// or three would turn a limit of 12.0005 into 12.
+export const formatMeasured = (value: number) =>
+  formatNumber(value, { maximumFractionDigits: 10 });
 
 const RESULT_STYLES = {
   pass: "border-success bg-success/12 text-success-foreground",
@@ -33,22 +40,45 @@ const RESULT_STYLES = {
   na: "border-foreground/40 bg-accent text-foreground",
 } as const;
 
-/** "2 to 5 bar", "at least 2", "at most 5", or null without limits. */
+/**
+ * "2 to 5 bar", "at least 2", "at most 5", the nominal with its tolerances,
+ * or null without limits.
+ */
 export function useLimitText(item: InspectionItem) {
   const { t } = useTranslation();
   const unit = item.unit ? ` ${item.unit}` : "";
+  if (
+    typeof item.nominal === "number" &&
+    item.min !== null &&
+    item.max !== null
+  ) {
+    return t("inspections:run.limitTolerance", {
+      nominal: formatMeasured(item.nominal),
+      plus: formatMeasured(item.tolPlus ?? 0),
+      minus: formatMeasured(item.tolMinus ?? 0),
+      min: formatMeasured(item.min),
+      max: formatMeasured(item.max),
+      unit,
+    });
+  }
   if (item.min !== null && item.max !== null) {
     return t("inspections:run.limitRange", {
-      min: formatNumber(item.min),
-      max: formatNumber(item.max),
+      min: formatMeasured(item.min),
+      max: formatMeasured(item.max),
       unit,
     });
   }
   if (item.min !== null) {
-    return t("inspections:run.limitMin", { min: formatNumber(item.min), unit });
+    return t("inspections:run.limitMin", {
+      min: formatMeasured(item.min),
+      unit,
+    });
   }
   if (item.max !== null) {
-    return t("inspections:run.limitMax", { max: formatNumber(item.max), unit });
+    return t("inspections:run.limitMax", {
+      max: formatMeasured(item.max),
+      unit,
+    });
   }
   return null;
 }
@@ -346,7 +376,7 @@ function ReadOnlyValue({
   if (item.kind === "number" && answer.numberValue !== null) {
     return (
       <p className="font-medium text-base tabular-nums">
-        {formatNumber(answer.numberValue)}
+        {formatMeasured(answer.numberValue)}
         {item.unit ? ` ${item.unit}` : ""}
       </p>
     );
@@ -369,6 +399,7 @@ export default function InspectionItemCard({
   blocker,
   onAnswer,
   onPhoto,
+  gauge,
   actions,
 }: InspectionItemCardProps) {
   const { t } = useTranslation();
@@ -479,6 +510,7 @@ export default function InspectionItemCard({
       ) : (
         <ReadOnlyValue item={item} answer={answer} />
       )}
+      {item.kind === "number" && gauge}
 
       {needsPhoto && editable && (
         <div

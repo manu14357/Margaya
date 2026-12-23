@@ -5,6 +5,7 @@
 import { DEFAULT_ROLE_NAMES } from "@margaya/permissions";
 import { and, asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { keepCopiesRestricted } from "../controlled-document/copies";
 import db from "../database";
 import {
   projectMemberTable,
@@ -152,6 +153,11 @@ export async function setProjectVisibility(input: {
       .update(projectTable)
       .set({ visibility: input.visibility })
       .where(eq(projectTable.id, input.projectId));
+    await keepCopiesRestricted(
+      tx,
+      input.projectId,
+      input.visibility === "restricted",
+    );
     // Whoever restricts the project, and its lead, keep their access.
     if (input.visibility === "restricted") {
       await ensureProjectMembers(

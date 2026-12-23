@@ -5,12 +5,13 @@ import {
   LandingThemeMenu,
   LandingThemeSwitch,
 } from "@margaya/landing";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, House, Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { SiteLandingProviders } from "@/components/landing/site-landing";
 import { siteLinks } from "@/lib/site-links";
 import { sitePath } from "@/lib/site-url";
 import { DocsSearch } from "./docs-search";
+import { DocsTabIcon } from "./docs-tab-icon";
 
 export type DocsHeaderTab = { tab: string; href: string; active: boolean };
 
@@ -28,8 +29,9 @@ function GithubMark({ className }: { className?: string }) {
 }
 
 /**
- * The docs-only header: logo and "Docs", the section links, search, theme,
- * GitHub and Get started. Narrow screens keep the logo, search and a menu.
+ * The docs-only header: logo and "Docs", the section links (the docs.json
+ * tabs), search, theme, GitHub and Get started. Below 80rem the tabs move into
+ * the menu and above the sidebar; phones keep the logo, search and a menu.
  */
 export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
   const menuRef = useRef<HTMLDialogElement>(null);
@@ -91,7 +93,7 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
               aria-label="Open site menu"
               aria-haspopup="dialog"
               onClick={() => menuRef.current?.showModal()}
-              className="docs-icon-button lg:hidden"
+              className="docs-icon-button xl:hidden"
             >
               <Menu aria-hidden="true" className="size-4" />
             </button>
@@ -129,10 +131,12 @@ export function DocsHeader({ tabs }: { tabs: DocsHeaderTab[] }) {
                   aria-current={tab.active ? "page" : undefined}
                   className="docs-sheet-link"
                 >
+                  <DocsTabIcon tab={tab.tab} />
                   {tab.tab}
                 </a>
               ))}
               <a href={sitePath("/")} className="docs-sheet-link">
+                <House aria-hidden="true" className="size-4 shrink-0" />
                 Margaya home
               </a>
             </nav>

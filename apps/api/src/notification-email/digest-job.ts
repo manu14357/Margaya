@@ -2,6 +2,7 @@ import { sendNotificationDigestEmail } from "@margaya/email";
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import db from "../database";
 import { userNotificationPreferenceTable, userTable } from "../database/schema";
+import { isFloorOperatorEmail } from "../floor-operator/identity";
 import { withJobLease } from "../scheduler/leader-lock";
 import { getUserTimezone } from "../utils/timezone";
 import { buildDigestWorkspaces } from "./digest-content";
@@ -135,7 +136,8 @@ async function runDigests(now: Date): Promise<DigestOutcome> {
   let sent = 0;
   let degraded = false;
   for (const candidate of candidates) {
-    if (!candidate.email) continue;
+    // Floor operators have no mailbox (floor-operator/identity.ts).
+    if (!candidate.email || isFloorOperatorEmail(candidate.email)) continue;
     try {
       if (
         await sendDigestIfDue(

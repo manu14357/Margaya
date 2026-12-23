@@ -3,7 +3,9 @@ import {
   Calendar,
   ClipboardCheck,
   CopyPlus,
+  Factory,
   FileText,
+  Headset,
   Link as LinkIcon,
   ListTree,
   MapPin,
@@ -101,6 +103,15 @@ export function getTaskDetailActivityIcon(type: string): ReactNode {
     case "asset_linked":
     case "asset_unlinked":
       return <MapPin className={iconClass} />;
+    case "work_order_created":
+    case "work_order_status_changed":
+    case "work_order_deleted":
+      return <Factory className={iconClass} />;
+    case "service_job_created":
+    case "service_job_status_changed":
+    case "service_job_estimate_answered":
+    case "service_job_deleted":
+      return <Headset className={iconClass} />;
     case "approval_requested":
     case "approval_decided":
     case "approval_resolved":
@@ -535,6 +546,40 @@ export function renderTaskDetailActivity(
           : t("activity:assetUnlinked", values),
       );
     }
+    case "work_order_created":
+    case "work_order_deleted":
+    case "work_order_status_changed": {
+      const number = text(data.number) ?? "…";
+      if (activity.type === "work_order_created") {
+        return line(t("activity:workOrder.created", { number }));
+      }
+      if (activity.type === "work_order_deleted") {
+        return line(t("activity:workOrder.deleted", { number }));
+      }
+      const key = WORK_ORDER_STATUS_KEYS[text(data.status) ?? ""];
+      return key ? line(t(key, { number })) : null;
+    }
+    case "service_job_created":
+    case "service_job_deleted":
+    case "service_job_status_changed":
+    case "service_job_estimate_answered": {
+      const number = text(data.number) ?? "…";
+      if (activity.type === "service_job_created") {
+        return line(t("service:jobs.activity.created", { number }));
+      }
+      if (activity.type === "service_job_deleted") {
+        return line(t("service:jobs.activity.deleted", { number }));
+      }
+      if (activity.type === "service_job_estimate_answered") {
+        return line(
+          data.answer === "approved"
+            ? t("service:jobs.activity.approved", { number })
+            : t("service:jobs.activity.declined", { number }),
+        );
+      }
+      const key = SERVICE_JOB_STATUS_KEYS[text(data.status) ?? ""];
+      return key ? line(t(key, { number })) : null;
+    }
     case "inspection_amended":
       return line(
         t("activity:inspectionAmended", {
@@ -553,6 +598,24 @@ export function renderTaskDetailActivity(
       return null;
   }
 }
+
+const SERVICE_JOB_STATUS_KEYS: Record<string, string> = {
+  open: "service:jobs.activity.open",
+  in_progress: "service:jobs.activity.inProgress",
+  on_hold: "service:jobs.activity.onHold",
+  completed: "service:jobs.activity.completed",
+  cancelled: "service:jobs.activity.cancelled",
+};
+
+const WORK_ORDER_STATUS_KEYS: Record<string, string> = {
+  draft: "activity:workOrder.draft",
+  released: "activity:workOrder.released",
+  in_progress: "activity:workOrder.inProgress",
+  paused: "activity:workOrder.paused",
+  completed: "activity:workOrder.completed",
+  closed: "activity:workOrder.closed",
+  cancelled: "activity:workOrder.cancelled",
+};
 
 const APPROVAL_DECISION_KEYS: Record<string, string> = {
   approved: "activity:approvalApproved",

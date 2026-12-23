@@ -1,13 +1,12 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates", second wave:
-// daily equipment and safety checks. The template installs pass/fail
-// checklists (forklift pre-shift, rack walk, clean-inspect-lubricate, area
-// safety walk) and repeating tasks that carry a fresh inspection on every
-// occurrence. A failed item opens a follow-up task, which the rules turn into
-// a repair that stays out of service until someone records who fixed it.
-// The checklists follow the structure of public sample truck checklists; the
-// employer still decides what its checks must cover.
+// Daily equipment and safety checks. The template installs pass/fail checklists
+// (forklift pre-shift, rack walk, clean-inspect-lubricate, area safety walk)
+// and repeating tasks that carry a fresh inspection on every occurrence. A
+// failed item opens a follow-up task, which the rules turn into a repair that
+// stays out of service until someone records who fixed it. The checklists
+// follow the structure of public sample truck checklists; the employer still
+// decides what its checks must cover.
 
 const P = "projectTemplates:content.daily-equipment-checks";
 const C = "projectTemplates:common";

@@ -258,9 +258,24 @@ export function hiddenProjectIds(
 
 type Reader = Pick<typeof db, "select">;
 
+/**
+ * Raw SQL: a stored role column names any of `names`. A member may hold
+ * several roles ("member,admin"), so comparing the column itself misses them.
+ */
+export function roleIncludesSql(
+  role: SQLWrapper,
+  ...names: readonly string[]
+): SQL<boolean> {
+  const wanted = sql.join(
+    names.map((name) => sql`${name}`),
+    sql`, `,
+  );
+  return sql<boolean>`string_to_array(replace(${role}, ' ', ''), ',') && ARRAY[${wanted}]::text[]`;
+}
+
 /** Raw SQL: a stored role column holds the guest role (isGuestRole). */
 function guestRoleSql(role: SQLWrapper): SQL<boolean> {
-  return sql<boolean>`string_to_array(replace(${role}, ' ', ''), ',') && ARRAY['guest']::text[]`;
+  return roleIncludesSql(role, "guest");
 }
 
 /**
@@ -603,8 +618,7 @@ export function projectVisibleSql(
             SELECT 1 FROM workspace_member AS visibility_manager
             WHERE visibility_manager.workspace_id = visibility_project.workspace_id
               AND visibility_manager.user_id = ${userId}
-              AND string_to_array(replace(visibility_manager.role, ' ', ''), ',')
-                && ARRAY['owner', 'admin']::text[]
+              AND ${roleIncludesSql(sql`visibility_manager.role`, "owner", "admin")}
           )
         )
       )

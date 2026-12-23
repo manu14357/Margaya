@@ -177,11 +177,22 @@ export default function TaskPropertiesSidebar({
   // id. A slot without one spans the whole row instead.
   const slotLabels: Record<string, string> = {
     parent: t("tasks:parent.label"),
+    opportunity: t("sales:pipeline.task.label"),
     assets: t("assets:picker.rowLabel"),
     cycle: t("cycles:picker.label"),
     module: t("modules:picker.label"),
     estimate: t("tasks:estimate.label"),
     timeTracking: t("tasks:timeTracking.label"),
+    items: t("items:task.label"),
+    workOrder: t("production:orders.taskPanel.title"),
+    serviceJob: t("service:jobs.taskPanel.title"),
+    costing: t("costing:task.label"),
+    approval: t("approvals:property.label"),
+    changeRequest: t("changeRequests:task.title"),
+    maintenanceOrder: t("maintenance:task.title"),
+    workInstruction: t("production:instructions.task.label"),
+    qualityIssue: t("quality:task.title"),
+    appRecords: t("records:taskRecords.title"),
   };
 
   const dueStatus = task?.dueDate
@@ -198,6 +209,7 @@ export default function TaskPropertiesSidebar({
     <section
       aria-label={t("tasks:properties.title")}
       className={cn("flex min-w-0 flex-col gap-2 p-3", className)}
+      data-tip="task.properties"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
@@ -428,7 +440,11 @@ export default function TaskPropertiesSidebar({
                   </TaskLabelsPopover>
                 ),
               )}
-              <TaskLabelsPopover task={task} workspaceId={workspaceId}>
+              <TaskLabelsPopover
+                task={task}
+                workspaceId={workspaceId}
+                hideWhenReadOnly
+              >
                 <Button
                   variant="ghost"
                   size="icon-xs"

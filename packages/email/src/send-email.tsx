@@ -22,9 +22,21 @@ import NotificationDigestEmail, {
 } from "./templates/notification-digest";
 import type { OtpEmailProps } from "./templates/otp";
 import OtpEmail from "./templates/otp";
+import PasskeyAddedEmail, {
+  type PasskeyAddedEmailProps,
+} from "./templates/passkey-added";
 import PasswordResetEmail, {
   type PasswordResetEmailProps,
 } from "./templates/password-reset";
+import SupplierOrderEmail, {
+  type SupplierOrderEmailProps,
+} from "./templates/supplier-order";
+import SupplierPortalInviteEmail, {
+  type SupplierPortalInviteEmailProps,
+} from "./templates/supplier-portal-invite";
+import SupplierQuoteRequestEmail, {
+  type SupplierQuoteRequestEmailProps,
+} from "./templates/supplier-quote-request";
 import TrialReminderEmail, {
   type TrialReminderEmailProps,
 } from "./templates/trial-reminder";
@@ -112,6 +124,26 @@ export const sendEmailChangedEmail = async (
   }
 };
 
+/** Tells an account that a passkey was added to it. */
+export const sendPasskeyAddedEmail = async (
+  to: string,
+  subject: string,
+  data: PasskeyAddedEmailProps,
+) => {
+  if (!isSmtpConfigured()) return;
+  const emailTemplate = await render(PasskeyAddedEmail(data));
+  try {
+    await getSmtpTransport().sendMail({
+      from: getSmtpFrom(),
+      to,
+      subject,
+      html: emailTemplate,
+    });
+  } catch (error) {
+    console.error("Error sending passkey-added notice", error);
+  }
+};
+
 export type EmailResult = {
   success: boolean;
   reason?: "SMTP_NOT_CONFIGURED";
@@ -173,6 +205,11 @@ async function sendHtmlAndText(
   to: string,
   subject: string,
   element: ReactElement,
+  options: {
+    replyTo?: string;
+    cc?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
 ): Promise<EmailResult> {
   if (!isSmtpConfigured()) {
     return { success: false, reason: "SMTP_NOT_CONFIGURED" };
@@ -187,6 +224,7 @@ async function sendHtmlAndText(
     subject,
     html,
     text,
+    ...options,
   });
   return { success: true };
 }
@@ -232,3 +270,47 @@ export const sendIntakeReporterEmail = (
   data: IntakeReporterEmailProps,
 ): Promise<EmailResult> =>
   sendHtmlAndText(to, subject, IntakeReporterEmail(data));
+
+/**
+ * Asks a supplier for a quote, with their private link. Replies go to the
+ * buyer. Throws on SMTP failure.
+ */
+export const sendSupplierQuoteRequestEmail = (
+  to: string,
+  subject: string,
+  data: SupplierQuoteRequestEmailProps,
+  options: {
+    replyTo?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierQuoteRequestEmail(data), options);
+
+/**
+ * Invites a supplier contact to the supplier portal, with the link where
+ * they choose a password. Replies go to the inviter. Throws on SMTP failure.
+ */
+export const sendSupplierPortalInviteEmail = (
+  to: string,
+  subject: string,
+  data: SupplierPortalInviteEmailProps,
+  options: { replyTo?: string } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierPortalInviteEmail(data), options);
+
+/**
+ * Sends a document (an order, quote, invoice, report…) with its PDF attached.
+ * Replies go to the sender; `cc` people get a copy and see who else did.
+ * Throws on SMTP failure.
+ */
+export const sendSupplierOrderEmail = (
+  to: string,
+  subject: string,
+  data: SupplierOrderEmailProps,
+  options: {
+    replyTo?: string;
+    cc?: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
+  } = {},
+): Promise<EmailResult> =>
+  sendHtmlAndText(to, subject, SupplierOrderEmail(data), options);

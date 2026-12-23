@@ -13,7 +13,8 @@ export const TASK_EXPORT_STATUSES = [
 ] as const;
 export type TaskExportStatus = (typeof TASK_EXPORT_STATUSES)[number];
 
-export const TASK_EXPORT_KINDS = ["tasks", "workspace"] as const;
+// backup: an owner-only workspace backup for restore (workspace-backup/).
+export const TASK_EXPORT_KINDS = ["tasks", "workspace", "backup"] as const;
 export type TaskExportKind = (typeof TASK_EXPORT_KINDS)[number];
 
 /**

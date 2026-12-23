@@ -92,8 +92,13 @@ export const authorizationRequestResponseSchema = z
       description:
         "For a client identified by a metadata document URL: the host that published it. The client name comes from that document. Missing for a client that registered itself: nobody checked its name.",
     }),
-    resource: z.enum(["mcp", "a2a"]).openapi({
-      description: "The endpoint the connection is for.",
+    workspace_name: z.string().optional().openapi({
+      description:
+        "For a workspace's OAuth app: the workspace it was registered in and works inside.",
+    }),
+    resource: z.enum(["mcp", "a2a", "app"]).openapi({
+      description:
+        "The endpoint the connection is for: mcp, a2a, or app (a workspace's OAuth app, at the REST API).",
     }),
     write_requested: z.boolean().openapi({
       description:

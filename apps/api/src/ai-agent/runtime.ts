@@ -43,6 +43,11 @@ import {
 import { projectsOutsideHome } from "./cross-project";
 import { type AgentRow, agentMonthSpendMicros, getAgent } from "./identity";
 import { pagePath, scrubAgentText } from "./known-entities";
+import {
+  findRecordTool,
+  offeredRecordTools,
+  RECORD_RULES,
+} from "./manufacturing-tools";
 import { outsideTools } from "./outside";
 import {
   cappedStatements,
@@ -82,7 +87,13 @@ import {
 
 export { ASSIGN_REQUEST };
 
-// One agent run, end to end (report 02, §4.7–4.8):
+/**
+ * An agent an admin limited to chosen projects stays inside them: most
+ * records of the apps belong to no project, so it gets none of their tools.
+ */
+const reachesRecords = (agent: AgentRow) => agent.projectIds === null;
+
+// One agent run, end to end:
 //   1. checks AI is on, the agent is enabled and both the agent and the
 //      invoker are still members; the invoker needs ai:use;
 //   2. caps the run's rights at agent role ∩ invoker, and its reach at
@@ -528,6 +539,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
       onBehalfOf: run.principalUserId,
       statements,
       projectIds: [...scope.projectIds],
+      records: reachesRecords(agent),
       ttlMs: WALL_CLOCK_MS + 5 * 60 * 1000,
     });
     keyId = key.id;
@@ -553,10 +565,15 @@ export async function executeRun(run: AiRunRow): Promise<void> {
       seen: [],
       projectId: run.projectId,
       taskId: run.taskId,
+      records: reachesRecords(agent)
+        ? { scope, api, disabledApps: policy.disabledApps }
+        : null,
     };
     const questionsAsked = run.input?.answers?.length ?? 0;
+    const recordTools = offeredRecordTools(statements, ctx.records ?? null);
     const tools: ToolDef[] = [
       ...offeredTools(statements),
+      ...recordTools,
       ...(questionsAsked < MAX_QUESTIONS ? [ASK_PERSON] : []),
       ...(agent.webAccess
         ? await outsideTools({
@@ -578,6 +595,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
         tools.some((tool) => tool.risk !== "read")
           ? "You may change tasks with the write tools."
           : "You have read-only access: you can't change anything, only read and report.",
+        ...(recordTools.length > 0 ? [RECORD_RULES] : []),
       ],
     });
     const messages: ChatMessage[] = [
@@ -710,7 +728,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
         seq += 1;
         toolCalls += 1;
         const offered = toolByName.get(call.name);
-        const def = offered ?? findTool(call.name);
+        const def = offered ?? findTool(call.name) ?? findRecordTool(call.name);
         const risk = def?.risk ?? null;
         const args = redactLogArgs(call.input);
         if (toolCalls > MAX_TOOL_CALLS) {
@@ -938,7 +956,7 @@ export async function executeRun(run: AiRunRow): Promise<void> {
             action: "agent.change_applied",
             target: {
               type: "task",
-              id: change.op === "bulk_set_status" ? null : change.taskId,
+              id: "taskId" in change ? change.taskId : null,
               label: describeChange(change),
             },
             metadata: {

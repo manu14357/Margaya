@@ -1,0 +1,116 @@
+---
+title: Modules
+description: Turn on only the optional modules a workspace needs, such as Quality, Maintenance, Inventory, Production and Costing, add them to your sidebar, and set up the sites and units of measure they share
+---
+
+Margaya does project work out of the box. **Modules** add optional areas on top, such as **Quality**, **Maintenance** and **Costing**. Each workspace turns on only the modules it needs; a module that is off stays out of the way, so routine work never gets heavier because a module exists.
+
+| Module | What it does |
+| --- | --- |
+| [Quality](/core/manufacturing/quality) | Nonconformance reports (NCRs) with dispositions and corrective actions, and gauge calibration |
+| [Maintenance](/core/manufacturing/maintenance) | Maintenance orders, floor reports, preventive plans, work centers and maintenance KPIs |
+| [Costing](/core/manufacturing/costing) | Cost and bill rates, project budgets, expenses with approval, a lock date and cost exports |
+| [Inventory](/core/manufacturing/inventory) | Stock per site and storage place, stock documents, minimums, kanban cards and stock counts. Needs [Items](/core/manufacturing/items) |
+| [Purchasing](/core/manufacturing/purchasing) | Suppliers and their prices, requests for quote, purchase orders with approval, and receiving. Needs [Items](/core/manufacturing/items) |
+| [Production](/core/manufacturing/production) | Work orders, a queue for each work center, reporting on the shop floor, work instructions and what each order costs. Needs [Items](/core/manufacturing/items) |
+| [Lots](/core/manufacturing/lots) | Batches and serial numbers with expiry dates, holds, traces and recalls. Needs [Inventory](/core/manufacturing/inventory) |
+| [Sales](/core/manufacturing/sales) | [Customers](/core/manufacturing/customers) and their prices, a pipeline of deals, quotes customers accept online, sales orders, shipments and invoices. Needs [Items](/core/manufacturing/items) |
+| [Service](/core/manufacturing/service) | Units at customers with their warranty, service jobs with estimates and a dispatch board, and returns. Shares [Customers](/core/manufacturing/customers) with Sales |
+| [People](/core/manufacturing/people) | Profiles, departments, shifts, absences and skills, with [attendance and weekly sign-off](/core/manufacturing/attendance-and-weeks) |
+| [Training](/core/manufacturing/training) | Courses from your own pages with a quiz, assigned to people, departments or holders of a skill. A pass can give a skill |
+| [Scheduling](/core/manufacturing/scheduling) | A plan of every work order against the hours of each work center, a staffing board and capacity per week. Needs [Production](/core/manufacturing/production) |
+| [Planning](/core/manufacturing/planning) | What to order, make, move or cancel, worked out week by week from demand, stock and lead times, with expected demand and delivery date checks. Needs [Items](/core/manufacturing/items) |
+
+The modules share [numbering, record links and scanning](/core/manufacturing/app-records).
+
+## Turn a module on or off
+
+Modules are managed in **Customize sidebar**:
+
+1. Open your account menu (your avatar) and choose **Customize sidebar**. It is also in **Settings** → **Account** → **Preferences**.
+2. Under **Modules**, find the module.
+3. Choose **Turn on for the workspace**, or **Turn off** and confirm in the dialog.
+
+Owners and admins can switch modules, as can any custom role with **workspace:manage_settings**. Everyone else sees the list without these buttons, and a module that is off says **Ask an admin to turn this on.**
+
+Which modules a new workspace starts with depends on its [type](/core/functional/choose-a-workspace-type): none for **Projects**, every module for **Manufacturing** and **Both**. Workspaces made before workspace types existed keep the modules they had, and switching the type later turns modules on or hides them. A module that is off also offers **Turn on** on its own page to people who may switch it, next to **Customize sidebar**.
+
+### What off means
+
+- The module disappears from the sidebar for everyone in the workspace.
+- Its pages show what the module does instead of its screens. Admins get a **Turn on** button there; others are asked to contact an admin.
+- Its API routes refuse requests with `403` and the code `APP_DISABLED`.
+- **Nothing is deleted.** Turn the module back on and its records, settings and history are all still there.
+
+### Modules that need other modules
+
+Some modules can build on others:
+
+- You can't turn a module on until the modules it needs are on. Its row says which ones to turn on first. Inventory, for example, needs Items, and Lots needs Inventory.
+- You can't turn a module off while another module that needs it is on. Turn that one off first.
+- Lots also stays on while stock with a batch or serial number is on hand or on its way between sites. Use up or adjust that stock first.
+
+**Customize sidebar** lists only the modules your version offers.
+
+## Modules in the sidebar
+
+A module that is on gets its own place in the main navigation, with its own icon, next to **Pages** and **Analytics**. Each person sees a module there only when their role lets them read it (Inventory also shows for people who may only count or move stock); a role without it doesn't see the module, and the API refuses that person anyway. Every module you can open is also in the command palette as **Go to** and its name, such as **Go to Quality** or **Go to Inventory**.
+
+Like the rest of the main navigation, you can reorder modules or hide one from your own sidebar in **Customize sidebar**: drag the module under **Main navigation**, or use its switch under **Modules**. Only you see this change. A module you hid or moved keeps its place while it is off, and comes back there when it is turned on again.
+
+## Module settings
+
+Every module that is on, except Training, has a settings page under **Settings**, such as **Costing settings**, in the **Manufacturing** group (Costing is under **Work**). The **Settings** button on its row under **Modules** opens it. Changing a module's settings needs **workspace:manage_settings**; others see the page read-only, with **Only admins can change this.** See [All settings](/core/functional/settings-overview#settings-of-each-app).
+
+## Sites
+
+**Sites** are the plants, warehouses and offices where work happens. Modules use them to say where something is, such as which plant a quality issue was found at.
+
+Open **Settings → Sites** to manage them. Each site has:
+
+| Field | What it is |
+| --- | --- |
+| **Code** | A short code, unique in the workspace, such as `LDS`. Letters, digits and `. _ -`, up to 20 characters. Case doesn't matter when codes are compared |
+| **Name** | Up to 120 characters |
+| **Time zone** | Optional. Sets when the site's day starts, for example `Europe/London` |
+| **Location on the asset register** | Optional. Links the site to a top-level location in [Assets and locations](/core/functional/assets-and-locations). Each location links to at most one site |
+
+**Archive** a site you no longer use: it leaves pickers, and records that point to it keep it. **Restore** brings it back. A site that records still point to can't be deleted; archive it instead.
+
+Everyone in the workspace can read sites. Changing them needs **workspace:manage_settings**.
+
+## Units of measure
+
+**Settings → Units** lists the units quantities are counted in, grouped by what they measure: count, length, mass, volume, area and time.
+
+The first time anyone opens the list, Margaya adds a standard set: Each, Pair, Dozen and other counts, seconds to days, and the metric units. The imperial units are added too, but turned off.
+
+- **Measurement system** switches between metric and imperial standard units. Counts and time stay on, and your own units don't change.
+- **Add unit** creates your own unit, such as Pallet or Drum. Pick what it measures and how many decimal places it allows (0 to 6).
+- Turning a unit off hides it from pickers; records that use it keep it. A unit that records use can't be deleted.
+- **Each** (`EA`) is the unit every count falls back to. It can't be renamed, turned off or deleted.
+- Unit codes are unique in the workspace, whatever their case.
+
+### Conversions
+
+A conversion says how many of one unit make another, such as **1 DZ = 12 EA**. Conversions:
+
+- work both ways: 1 DZ = 12 EA also means 1 EA = 0.083333 DZ;
+- chain through units that measure the same thing: with mm → m and in → m, Margaya can convert millimetres to inches;
+- never mix measures: a mass never converts to a length.
+
+The standard units come with their conversions. Factors are above zero and have up to 12 digits before and after the decimal point.
+
+### How quantities are stored
+
+Every quantity in Margaya follows one rule, so totals always add up:
+
+- Quantities are exact decimals with up to **6 decimal places**, never floating-point numbers.
+- Rounding goes half away from zero: 0.0000005 becomes 0.000001, and -0.0000005 becomes -0.000001.
+- Two quantities are equal when they are equal after rounding.
+- A unit's decimal places limit what can be entered in it: a unit with 0 decimal places, such as Each, takes whole numbers only.
+- When a quantity is split, such as across lots, the parts always add up to the whole; the rounding remainder goes to the parts that lost the most in rounding.
+
+## API
+
+The API reference lists the operations under [Apps](/api-reference/endpoints/apps/listWorkspaceApps), [Sites](/api-reference/endpoints/sites/listSites) and [Units](/api-reference/endpoints/units/listUnits); the API calls modules apps. Switching a module, changing its settings and changing sites or units sends realtime updates to other open windows, and switching a module or changing its settings is recorded in the [audit log](/core/functional/audit-log).

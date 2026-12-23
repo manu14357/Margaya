@@ -16,7 +16,7 @@ import { covers } from "../../helpers/openapi";
 // so nothing here reaches outside the machine.
 
 type Check = {
-  id: "database" | "redis" | "storage" | "email" | "ai";
+  id: "database" | "redis" | "storage" | "email" | "ai" | "geometry";
   status: "ok" | "warning" | "error" | "off";
   code: string | null;
   latencyMs: number | null;
@@ -112,6 +112,7 @@ test(
       "ai",
       "database",
       "email",
+      "geometry",
       "redis",
       "storage",
     ]);

@@ -8,9 +8,15 @@ import {
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { assertTasksFreeOfJobs } from "../service-job/task-guard";
 import { withAssigneeIds } from "../task/assignees";
 import { entryColumn, PLANNED_STATUS } from "../task/scope";
 import { MAX_RELATION_WALK } from "../task-relation/checks";
+import {
+  assertTasksFreeOfSignedTime,
+  taskHoldsSignedTime,
+} from "../time-week/guard";
+import { assertTasksFreeOfOrders } from "../work-order/task-guard";
 import { hardDeleteTasks } from "./hard-delete";
 
 // Task trash (C7). Deleting a task stamps `deletedAt`/`deletedBy` on it and
@@ -130,6 +136,9 @@ export async function trashTasks(
         if (!onlyWithin.taskIds.has(id)) below.delete(id);
       }
     }
+    await assertTasksFreeOfOrders(tx, [...rootIds, ...below.keys()]);
+    await assertTasksFreeOfJobs(tx, [...rootIds, ...below.keys()]);
+    await assertTasksFreeOfSignedTime(tx, [...rootIds, ...below.keys()]);
     const batchOf = (id: string): string => {
       if (singleBatch && firstRoot) return firstRoot;
       let current = id;
@@ -378,12 +387,19 @@ export async function emptyProjectTrash(
   userId: string | null,
 ) {
   const rows = await db
-    .select({ id: taskTable.id })
+    .select({ id: taskTable.id, held: taskHoldsSignedTime })
     .from(taskTable)
     .where(
       and(eq(taskTable.projectId, projectId), isNotNull(taskTable.deletedAt)),
     );
-  const ids = rows.map((row) => row.id);
+  const ids = rows.filter((row) => !row.held).map((row) => row.id);
+  // Only tasks whose hours were signed off are left: say why they stay.
+  if (ids.length === 0) {
+    await assertTasksFreeOfSignedTime(
+      db,
+      rows.map((row) => row.id),
+    );
+  }
   await hardDeleteTasks(ids, userId);
   return ids.length;
 }

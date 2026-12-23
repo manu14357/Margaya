@@ -1,7 +1,6 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": receiving
-// exceptions and freight claims (OS&D).
+// Receiving exceptions and freight claims (OS&D).
 //
 // Claim windows come from the carrier or supplier agreement and differ by
 // country and mode, so the template never computes one: people set the claim

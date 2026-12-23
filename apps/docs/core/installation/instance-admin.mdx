@@ -11,7 +11,7 @@ The first account created on a new instance is its instance admin. Admins can ad
 
 Instance admins see an **Instance** tab in **Settings**. A person who has just been made an admin sees the tab once their browser refreshes its session, for example after they reload the page. The API checks the role on every request, so the tab is only a shortcut: non-admins who open an Instance page are sent back to their account settings.
 
-The Instance pages are **General**, **Users**, **Admins**, **Workspaces** and **Public boards**, then a **Server** group with **Authentication**, **Email**, **AI** and **Health**.
+The Instance pages are **General**, **Users**, **Admins**, **Workspaces**, **Public boards** and **Feedback**, then a **Server** group with **Authentication**, **Email**, **AI**, **Integrations** and **Health**. The first group is headed with the instance name.
 
 <Info>
 Instance settings are separate from workspace roles. Being an instance admin doesn't change a person's role in any workspace.
@@ -164,7 +164,7 @@ To turn the requirement off from the server, set `REQUIRE_TWO_FACTOR=false` and 
 
 ## Email
 
-Configure the SMTP server Margaya uses for sign-in codes, invitations and notifications. The page shows **Email is set up** once a host and a From address are set.
+Configure the SMTP server Margaya uses for sign-in codes, invitations and notifications, and for sending [purchase orders](/core/manufacturing/purchasing#send-it-to-the-supplier) and [requests for quote](/core/manufacturing/supplier-quotes) to suppliers. The page shows **Email is set up** once a host and a From address are set.
 
 | Field | Notes |
 | --- | --- |
@@ -218,7 +218,7 @@ AI is off until you turn it on. Under **AI**, select **Allow AI**, choose a prov
 
 **Integrations** holds the **GitHub App** that repository sync uses: importing issues, keeping issues and tasks in step, and linking pull requests and branches. It's separate from [GitHub sign-in](/core/social-providers/github), which members use to link their GitHub account. Until the App is set up, projects can't browse, verify or connect repositories, and their GitHub section says so (with a **Set up the GitHub App** link for instance admins).
 
-While nothing is set up, the page lists the steps and links to GitHub's **New GitHub App** form. The full walkthrough is in [GitHub App setup](/core/integrations/github/setup).
+While nothing is set up, the page lists the steps, and **Create a GitHub App** opens GitHub's form for a new App. The full walkthrough is in [GitHub App setup](/core/integrations/github/setup).
 
 | Field | Notes |
 | --- | --- |
@@ -266,7 +266,7 @@ The page lists every instance admin, and marks your own row.
 The last active instance admin can't be removed. The button is disabled for the only admin, and the API refuses the request.
 </Warning>
 
-<Screenshot src="admin/admins" alt="The Admins page listing an instance admin marked You with a Remove admin icon, and the Audit trail below with a Recovery CLI entry that made an account an instance admin" caption="Admins and the audit trail share one page." />
+<Screenshot src="admin/admins" alt="The Admins page listing two instance admins, one marked You, each with a Remove admin icon, and the Audit trail below with no changes recorded yet" caption="Admins and the audit trail share one page." />
 
 ### Confirm it's you
 
@@ -288,7 +288,7 @@ docker compose exec -e MARGAYA_NEW_PASSWORD='a long new passphrase' margaya node
 docker compose exec margaya node apps/api/dist/cli/admin.js reset-two-factor you@example.com
 ```
 
-It also has `list-admins`, `demote-admin` (never the last admin), `unban-user` and `reset-two-factor`, which removes two-factor from an account and signs it out everywhere. Without `MARGAYA_NEW_PASSWORD`, `reset-password` prints a generated password once. On Kubernetes, run the same command with `kubectl exec` in the Margaya pod. Every run that changes an account appears in the audit trail as **Recovery CLI**.
+It also has `list-admins`, `demote-admin` (never the last admin), `unban-user` and `reset-two-factor`, which removes two-factor from an account and signs it out everywhere. Without `MARGAYA_NEW_PASSWORD`, `reset-password` prints a generated password once. On Kubernetes, run the same command with `kubectl exec` in the Margaya pod. Every run that changes an account appears in the audit trail, marked "(recovery CLI)".
 
 The same CLI prints keys for web push with `generate-push-keys`. See [Web push](/core/installation/environment-variables#web-push).
 

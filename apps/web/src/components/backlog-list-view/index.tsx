@@ -288,7 +288,7 @@ function BacklogListView({
 
     const plannedTasks = project.plannedTasks || [];
     const archivedTasks = project.archivedTasks || [];
-    // Archived tasks keep their column (D7): the section a task sits in, not
+    // Archived tasks keep their column: the section a task sits in, not
     // its status, says where it comes from.
     const sourceSection = archivedTasks.some((task) => task.id === activeTaskId)
       ? "archived"

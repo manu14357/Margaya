@@ -1260,6 +1260,8 @@ export default [
     name: "whiteboards/template-menu",
     url: (seed) => boardsPath(seed),
     ready: PLANNING,
+    // The menu stops at the window edge, so the window fits all of it.
+    viewport: { width: 1440, height: 1500 },
     prepare: async (page) => {
       await page
         .getByRole("button", { name: "More ways to create a whiteboard" })

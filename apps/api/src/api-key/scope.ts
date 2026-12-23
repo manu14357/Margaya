@@ -37,6 +37,63 @@ export const API_KEY_AREAS = [
   "asset",
   // Reopening locked (closed) tasks; write-only, reopening is a POST.
   "locked_task",
+  // The Quality app's NCRs, and its gauges and calibrations.
+  "quality_issue",
+  "gauge",
+  // The Maintenance app (orders, plans, KPIs) and its work centers.
+  "maintenance",
+  "work_center",
+  // The Items app's item master (items, revisions, categories, task links).
+  "item",
+  // The Items app's engineering change requests.
+  "change_request",
+  // The Items app's make methods (BOM and routing versions).
+  "item_method",
+  // The Inventory app's stock, bins, documents and counts.
+  "stock",
+  // The Purchasing app's suppliers, orders and requests for quote.
+  "supplier",
+  "purchase_order",
+  "rfq",
+  // The Production app's work orders and work instructions.
+  "work_order",
+  "work_instruction",
+  // The Lots app's batches, serial units, trace and recalls.
+  "lot",
+  // Customers, the Sales app and the Service app.
+  "customer",
+  "sales_quote",
+  "sales_order",
+  "sales_invoice",
+  "service_job",
+  "service_unit",
+  "service_return",
+  "service_contract",
+  // The People and Scheduling apps.
+  "people",
+  "skill",
+  "attendance",
+  "schedule",
+  // What machines do now and did. Read only: machine sources and
+  // their keys are managed in the app.
+  "machine_signal",
+  // Material planning, controlled documents, the risk register, inspection
+  // plans, configurable items, printing, training, the tool crib and the
+  // suggestion box.
+  "planning",
+  "controlled_document",
+  "risk",
+  "inspection_plan",
+  "configurator",
+  "printing",
+  "training",
+  "tool",
+  "suggestion",
+  // Left out on purpose, so no chosen or read-only key holds them: cost,
+  // cost_rate, expense, item_cost, sales_price, pricing_rule, budget and
+  // supplier_bill. They are money through and through. Sales quotes, orders
+  // and invoices are offered because they answer without amounts for such a
+  // key: the right to see sales prices is one of those left out.
 ] as const;
 export type ApiKeyArea = (typeof API_KEY_AREAS)[number];
 
@@ -52,10 +109,15 @@ const areaActions = statement as unknown as Record<
   readonly string[]
 >;
 
+// Areas a key may only read, whatever level is asked for.
+const READ_ONLY_AREAS: ReadonlySet<ApiKeyArea> = new Set(["machine_signal"]);
+
 /** Every action of an area at a level ("write" is all of them). */
 export function actionsFor(area: ApiKeyArea, level: AreaLevel): string[] {
   const all = [...(areaActions[area] ?? [])];
-  return level === "write" ? all : all.filter((action) => action === "read");
+  return level === "write" && !READ_ONLY_AREAS.has(area)
+    ? all
+    : all.filter((action) => action === "read");
 }
 
 /** The stored permissions of a scope, or null for full, unlimited access. */
@@ -167,6 +229,11 @@ export type RequestApiKey = {
   readOnly?: boolean;
   /** Set for a person's session on a shared device (shared-device/scope.ts). */
   sharedDevice?: { id: string; name: string; workspaceId: string } | null;
+  /**
+   * Set for a workspace OAuth app's token (workspace-security/app-token.ts):
+   * the only workspace it reaches.
+   */
+  appWorkspaceId?: string | null;
 };
 
 /** The API key of the request in flight, read from the request store. */
@@ -178,13 +245,18 @@ export function currentRequestApiKey(): RequestApiKey | undefined {
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 // POST routes that only read, which read-only keys may call.
-const READ_ONLY_POSTS = new Set(["/api/task-query", "/api/task-query/"]);
+const READ_ONLY_POSTS = [
+  /^\/api\/task-query\/?$/,
+  // Runs the rules of a configurable item on the sent answers.
+  /^\/api\/configurator\/item\/[^/]+\/preview$/,
+];
 
 /** Whether a read-only key may make this request. */
 export function readOnlyKeyAllows(method: string, path: string): boolean {
   const upper = method.toUpperCase();
   return (
-    SAFE_METHODS.has(upper) || (upper === "POST" && READ_ONLY_POSTS.has(path))
+    SAFE_METHODS.has(upper) ||
+    (upper === "POST" && READ_ONLY_POSTS.some((route) => route.test(path)))
   );
 }
 

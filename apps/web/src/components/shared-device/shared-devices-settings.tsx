@@ -1,6 +1,7 @@
 import { MonitorSmartphone, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FloorOperatorsSection } from "@/components/floor-operator/floor-operators-section";
 import {
   SettingsEmptyState,
   SettingsGroup,
@@ -225,6 +226,11 @@ export default function SharedDevicesSettings({
           </p>
         ) : null}
       </SettingsSection>
+
+      <FloorOperatorsSection
+        workspaceId={workspaceId}
+        devicesEnabled={settings.enabled}
+      />
 
       <SharedDeviceDialog
         workspaceId={workspaceId}

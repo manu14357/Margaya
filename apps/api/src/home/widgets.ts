@@ -8,6 +8,8 @@ export const HOME_WIDGET_KEYS = [
   "my-brief",
   "pinned-reports",
   "project-updates",
+  // The plant dashboard's tiles; empty (and left out) without plant apps.
+  "plant",
 ] as const;
 
 export type HomeWidgetKey = (typeof HOME_WIDGET_KEYS)[number];
@@ -76,16 +78,18 @@ export function normalizeHomeWidgets(stored: unknown): HomeWidget[] {
   return widgets;
 }
 
-/** True when the list names every known widget exactly once. */
-export function listsEveryWidgetOnce(
-  widgets: readonly { key: string }[],
-): boolean {
-  const keys = new Set(widgets.map((widget) => widget.key));
-  return (
-    widgets.length === HOME_WIDGET_KEYS.length &&
-    keys.size === widgets.length &&
-    HOME_WIDGET_KEYS.every((key) => keys.has(key))
-  );
+/**
+ * The sent list completed: each key it leaves out keeps its saved (or
+ * default) entry, after the sent ones in saved order, so a client that
+ * predates a widget can still save. Null when a key is sent twice.
+ */
+export function completeWidgetList(
+  sent: readonly HomeWidget[],
+  saved: readonly HomeWidget[],
+): HomeWidget[] | null {
+  const keys = new Set(sent.map((widget) => widget.key));
+  if (keys.size !== sent.length) return null;
+  return [...sent, ...saved.filter((widget) => !keys.has(widget.key))];
 }
 
 export function sameWidgetList(

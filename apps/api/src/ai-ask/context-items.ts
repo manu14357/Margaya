@@ -433,7 +433,8 @@ export async function loadAskContextRefs(input: Load): Promise<AskItem[]> {
       items = await cycleItems(input, ref.id, today);
     } else if (ref.kind === "module") {
       items = await moduleItems(input, ref.id, today);
-    } else {
+    } else if (ref.kind !== "record") {
+      // Records are read with the person's own requests (records.ts).
       items = await personItems(input, ref, today);
     }
     for (const item of items) {

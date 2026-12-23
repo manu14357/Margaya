@@ -32,6 +32,27 @@ describe("securityHeaders", () => {
     );
   });
 
+  it("keeps a download's sandbox on top of the API policy, and nothing else of it", async () => {
+    const hono = new Hono();
+    hono.use("*", securityHeaders());
+    hono.get("/api/public-customer/file", (c) =>
+      c.body("%PDF", 200, {
+        "content-security-policy": "default-src 'none'; sandbox",
+      }),
+    );
+    hono.get("/api/loose", (c) =>
+      c.body("x", 200, { "content-security-policy": "default-src *" }),
+    );
+    const file = await hono.request("/api/public-customer/file");
+    expect(file.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox",
+    );
+    const loose = await hono.request("/api/loose");
+    expect(loose.headers.get("content-security-policy")).toBe(
+      "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    );
+  });
+
   it("sends HSTS only when the API is served over HTTPS", async () => {
     vi.stubEnv("MARGAYA_API_URL", "http://localhost:1337");
     const plain = await app().request("/api/thing");

@@ -3,10 +3,14 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   assetTable,
+  geometryModelTable,
   projectTable,
   taskTable,
   userTable,
 } from "../database/schema";
+import { geometryColumns } from "../geometry/files";
+import { queueGeometry } from "../geometry/queue";
+import { type GeometryRow, toGeometryModel } from "../geometry/state";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Reader = Pick<Transaction, "select">;
@@ -40,9 +44,11 @@ export async function selectAttachments(where: SQL, reader: Reader = db) {
       creatorId: userTable.id,
       creatorName: userTable.name,
       creatorImage: userTable.image,
+      geometry: geometryColumns,
     })
     .from(assetTable)
     .leftJoin(userTable, eq(userTable.id, assetTable.createdBy))
+    .leftJoin(geometryModelTable, eq(geometryModelTable.assetId, assetTable.id))
     .where(where)
     .orderBy(desc(assetTable.createdAt), desc(assetTable.id));
 }
@@ -68,7 +74,26 @@ export function toTaskAttachment(row: AttachmentRow, apiBaseUrl: string) {
         ? { id: row.creatorId, name: row.creatorName, image: row.creatorImage }
         : null,
     createdAt: row.createdAt,
+    model: toGeometryModel(
+      row.geometry as GeometryRow | null,
+      row.filename,
+      apiBaseUrl,
+    ),
   };
+}
+
+/** Sends attached CAD files to the geometry service, where there is one. */
+export function queueAttachmentModels(
+  workspaceId: string,
+  rows: ReadonlyArray<{ id: string; filename: string }>,
+) {
+  return queueGeometry(
+    workspaceId,
+    rows.map((row) => ({
+      source: { assetId: row.id },
+      fileName: row.filename,
+    })),
+  );
 }
 
 export async function countAttachments(taskId: string, reader: Reader = db) {

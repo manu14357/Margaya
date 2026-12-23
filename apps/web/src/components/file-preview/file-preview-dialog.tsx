@@ -38,7 +38,15 @@ import { toast } from "@/lib/toast";
 import { useFilePreviewLabels } from "./use-file-preview-labels";
 import { useResolvedTheme } from "./use-resolved-theme";
 
-export type FilePreviewState = { files: PreviewFile[]; index: number };
+export type FilePreviewState = {
+  files: PreviewFile[];
+  index: number;
+  /**
+   * Offered on 3D models as "Use as thumbnail": receives a 300 px PNG of
+   * the model from the side shown (record pages set their picture).
+   */
+  onCaptureThumbnail?: (file: PreviewFile, image: Blob) => void | Promise<void>;
+};
 
 /**
  * One file at a time, full size, with the files around it a keypress away.
@@ -75,6 +83,7 @@ export function FilePreviewDialog({
           file={file}
           index={index}
           total={files.length}
+          onCaptureThumbnail={state?.onCaptureThumbnail}
           onStep={(step) =>
             setIndex((current) =>
               Math.min(Math.max(current + step, 0), files.length - 1),
@@ -89,10 +98,21 @@ export function FilePreviewDialog({
 /** Opens the preview from anywhere in a component; render `dialog` once. */
 export function useFilePreview() {
   const [state, setState] = useState<FilePreviewState | null>(null);
-  const open = useCallback((files: PreviewFile[], index = 0) => {
-    if (files.length === 0) return;
-    setState({ files, index: Math.min(Math.max(index, 0), files.length - 1) });
-  }, []);
+  const open = useCallback(
+    (
+      files: PreviewFile[],
+      index = 0,
+      options: Pick<FilePreviewState, "onCaptureThumbnail"> = {},
+    ) => {
+      if (files.length === 0) return;
+      setState({
+        files,
+        index: Math.min(Math.max(index, 0), files.length - 1),
+        ...options,
+      });
+    },
+    [],
+  );
   return {
     open,
     isOpen: state !== null,
@@ -143,6 +163,12 @@ export function previewSourceOf(file: PreviewFile): PreviewSource {
     size: file.size,
     url: onServer || direct ? file.url : undefined,
     credentials: onServer ? "include" : "omit",
+    ...(file.webModelUrl && isServerFileUrl(file.webModelUrl)
+      ? { webModel: { url: file.webModelUrl } }
+      : {}),
+    ...(file.posterUrl && isServerFileUrl(file.posterUrl)
+      ? { poster: file.posterUrl }
+      : {}),
   };
 }
 
@@ -151,11 +177,13 @@ function FilePreviewPopup({
   index,
   total,
   onStep,
+  onCaptureThumbnail,
 }: {
   file: PreviewFile;
   index: number;
   total: number;
   onStep: (step: number) => void;
+  onCaptureThumbnail?: FilePreviewState["onCaptureThumbnail"];
 }) {
   const { t } = useTranslation();
   const popupRef = useRef<HTMLDivElement>(null);
@@ -199,6 +227,13 @@ function FilePreviewPopup({
       : t("common:filePreview.openInNewTab"),
   );
   const onDownload = useCallback(() => downloadFile(file), [file]);
+  const captureThumbnail = useMemo(
+    () =>
+      onCaptureThumbnail
+        ? (image: Blob) => onCaptureThumbnail(file, image)
+        : undefined,
+    [onCaptureThumbnail, file],
+  );
 
   const meta = [
     file.size ? formatBytes(file.size) : null,
@@ -356,6 +391,7 @@ function FilePreviewPopup({
           theme={theme}
           onDownload={onDownload}
           onOpenExternal={openExternal}
+          onCaptureThumbnail={captureThumbnail}
           className="margaya-file-preview"
         />
       </div>

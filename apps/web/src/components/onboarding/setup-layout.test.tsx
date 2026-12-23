@@ -28,4 +28,18 @@ describe("SetupLayout", () => {
     );
     expect(signOut.mutate).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps the phone header tight enough for the step name", () => {
+    render(
+      <SetupLayout progress={{ current: 2, total: 3 }} stepName="First project">
+        <p>step</p>
+      </SetupLayout>,
+    );
+
+    const label = screen.getByText(/First project/).closest("span.truncate");
+    expect(label?.textContent).toBe("auth:onboarding.progress · First project");
+    // At 390px the 16px and 12px gaps cut the name to "First proj…".
+    expect(screen.getByRole("banner").className).toContain("gap-2 ");
+    expect(label?.parentElement?.className).toContain("gap-2 sm:gap-3");
+  });
 });

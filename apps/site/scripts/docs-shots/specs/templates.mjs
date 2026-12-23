@@ -341,7 +341,8 @@ const shots = [
       await signUpFreshUser(page);
     },
     prepare: fillOnboardingName,
-    clip: { x: 440, y: 248, width: 560, height: 464 },
+    viewport: { width: 1440, height: 1100 },
+    clip: { selector: "main > div", pad: 24 },
   },
   {
     name: "templates/onboarding-first-project",

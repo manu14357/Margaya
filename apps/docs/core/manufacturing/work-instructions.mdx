@@ -1,0 +1,216 @@
+---
+title: Work Instructions
+description: Write how a job is done step by step, with photos, video and checks, publish it in versions, and have people follow it at the machine or on a task
+---
+
+A work instruction shows how a job is done, one step at a time. A step can have photos, a video and a check, such as a measured value or a photo of the result. People follow it on a phone, a tablet or a shared device, and Margaya keeps their answers.
+
+Work instructions are part of [Production](/core/manufacturing/production). Open them on the **Instructions** tab. You can use them for an operation of a work order, or for an ordinary task, such as a machine clean or a packing job.
+
+## Write an instruction
+
+Writing needs **Manage work instructions** (`work_instruction:manage`), which admins and owners have by default.
+
+<Screenshot src="production/instruction" alt="A published work instruction with four steps: text to read, a temperature to enter between two limits, and a pass or fail check" caption="A work instruction" />
+
+1. On the **Instructions** tab, select **New instruction**.
+2. Give it a **Name** and, if you like, a **Short description** and an **Item**. With an item, it also shows on that item's page.
+3. Select **Create**. Its number is something like `WI-00001`, and it starts as a draft.
+4. Select **Add step** and fill in the step. **Save and add another** keeps the form open for the next one.
+5. Select **Publish** when it is ready. Until then, only people who can manage instructions see it.
+
+A step has these fields:
+
+| Field | What it is for |
+| --- | --- |
+| **Title** | What the step is about, in a few words |
+| **What to do** | The text. Type `/` for lists and more |
+| **Photos, videos and files** | Select **Add files**, or **Choose from this instruction** to use a file again. Each one can have a caption |
+| **Video link** | An address that starts with `https://`. Links from common video sites play inside the step. Others open in a new tab |
+| **Check** | What the person records. See below |
+| **Required before finishing** | The instruction can't be finished until this step is answered |
+
+<Tip>
+Say one thing per step. A photo of the right result helps more than a long text.
+</Tip>
+
+An instruction can have up to 100 steps, and a step up to 12 files. Change the order with **Move up** and **Move down**.
+
+### Add a check
+
+| Check | What the person does |
+| --- | --- |
+| **No check** | Reads the step. When the step is required, they confirm that it was done |
+| **Pass or fail** | Answers a **Question**, such as "Is the cable tight?" |
+| **Number** | Types a value. Set the **Lowest value**, the **Highest value** and the **Unit** |
+| **Text** | Writes a short answer |
+| **Photo** | Takes a photo |
+| **Pick from a list** | Chooses one of your answers. Enter one per line, at least two |
+
+A number outside the limits is saved and marked **Outside the limits**.
+
+<Info>
+A failed check or a number outside the limits doesn't stop anyone. It counts as an answer. If a bad result has to stop the work, use a step on the operation or an [inspection](/core/functional/inspections) instead.
+</Info>
+
+### Draft with AI
+
+When [AI is on](/core/functional/ai-setup) for the workspace and for Production, people who manage instructions have three more buttons. Nothing is saved before you say so, and what you save is always a draft that somebody still has to publish.
+
+- **Draft with AI**, on the **Instructions** tab: pick an **Item** to start from its routing and materials, paste **Notes or an old document**, add up to six photos, or combine them. Each proposed step says what it is based on. Untick the ones you don't want, then select **Create draft**. A photo becomes part of the instruction only when a step you keep shows it.
+- **Draft missing steps**, under a draft's steps, proposes only what the draft doesn't have yet.
+- **Use plain words** rewrites a draft's steps in short sentences. Compare each one with **Show the text before**. Limits, checks and pictures stay as they are.
+
+A step marked **Not sure** has little behind it. A number that is in none of your sources is listed under the step, and that step starts unticked. **Still missing** lists what a good instruction needs and your sources don't say. After saving, **Undo** in the message takes it back.
+
+### Show a step on the 3D model
+
+A step can show the item's 3D model, with the parts of that step marked. On a draft, open the step's **⋯** menu and select **3D view**.
+
+1. Pick the **Model**. **Use the item's model** brings in the 3D file of the instruction's item; **Upload a model** adds another. The model becomes a file of the instruction, so published versions keep it even when the item's files change.
+2. Under **Parts**, tick parts, or click them in the model, then choose **This step** (drawn marked), **See-through** or **Hidden**. **Hide later parts** hides the parts that later steps put in, so the model looks as it does at this step.
+3. Turn the model to the view you want and select **Keep this view**. Without a saved view, the step shows the whole model.
+4. Under **Move**, pick the side the parts **Comes from** and the **Distance (mm)**: the parts start there and move into place in a straight line. **Suggest** proposes a side from the sizes of the parts. When your administrator runs the [geometry service](/core/installation/environment-variables#geometry-service), it also checks the real shapes along the move and says whether the parts touch anything. **Play** shows the move.
+5. Select **Save view**. A picture of the view is saved with it, for devices that can't draw 3D.
+
+**Parts and BOM** lists the parts that no step uses, and the item's BOM lines with the steps that use them. A part and a BOM line belong together when the part's name holds the item's number or name, such as `1001_Bracket` for item `1001`. **In no step** marks a BOM line that no step shows yet.
+
+**Order** proposes an order for the steps from the model. Select **Suggest order**: the steps about the parts of an assembly come before the step that fits the whole assembly, and the rest follow the order of the **Parts** list. Steps without a 3D view on this model keep their place. You see the proposed list, with each step's old number, and nothing moves until you select **Use this order**. **Keep my order** leaves the steps as they are.
+
+<Screenshot src="production/step-order" alt="The Order tab of a step's 3D view: the pump drive model beside the proposed list of steps, each with its old number, and the Use this order button" caption="A step order suggested from the model" />
+
+While following the instruction, the 3D view comes first in the step, before its photos. **Replay** plays the move again and **Reset view** goes back to the saved view. The model and the pictures are read once when the instruction is opened, so the next steps still show them if the connection drops. Where 3D can't be drawn, the saved picture is shown.
+
+<Info>
+Margaya doesn't plan an assembly from the shapes of the model by itself. That takes minutes of processor time for each model, and the result still needs steps fixed by hand. You write each step's view yourself, **Suggest** helps with one move at a time, and **Suggest order** only reads the parts tree to propose an order you can take or leave.
+</Info>
+
+## Versions
+
+People always follow a published version. You change an instruction by making a new one.
+
+- **Publish** puts the draft in use. Add a line under **What changed**, so others see why. The version before it becomes **Replaced**.
+- **New version** starts a draft that is a copy of the version in use. There is one draft at a time.
+- **Start a new version from this**, on the **Versions** tab, goes back to an older version.
+- **Delete draft** throws the draft away. Published versions stay.
+
+**Work that hasn't started takes the new version at once. Work that already started keeps the version it has.** This is also true for operations of orders that were released before. The page of an operation that is running offers to use the new version. Switching needs **Edit work orders**. See [New instruction versions](/core/manufacturing/outside-work-and-batches#new-instruction-versions).
+
+The **Versions** tab lists every version with who published it and when. Under **What changed**, choose two versions to see which steps were added, removed, changed or moved.
+
+### Copy, print and archive
+
+The menu on the page has:
+
+- **Edit details** for the name, the description and the item.
+- **Duplicate**, which makes a new instruction with the same steps and its own number.
+- **Print (PDF)** for the version in use, and **Print draft (PDF)** for the draft.
+- **Archive**, when it is no longer used. Nobody can start it, and it stops blocking tasks. Orders released before keep it. **Restore** brings it back.
+- **Delete**, only for an instruction that was never published.
+
+## Use it on an operation
+
+Link the instruction where the item is made, so that every new order has it:
+
+1. Open the item and go to its **Method** tab. Start a draft of the [make method](/core/manufacturing/item-methods) if there isn't one.
+2. Edit the operation and choose the **Work instruction**.
+3. Turn on **The instruction must be finished before the operation** if nobody may skip it.
+4. Activate the method.
+
+To change one order only, edit the operation on the [order's page](/core/manufacturing/production#change-the-operations). There the switch is called **Must be finished before the operation**.
+
+An order can't be released while a required instruction isn't published. When it isn't required, you get a warning.
+
+## Use it on a task
+
+Any task can have one work instruction, with or without a work order.
+
+1. Open the task. In its properties, select **Add instruction**.
+2. Choose the instruction.
+3. Leave **Finish it before the task can be completed** on, or turn it off when it is only a help.
+4. Select **Save**.
+
+With it on, nobody can move the task to a completed status before the instruction is finished. This also holds for changes to many tasks at once and for the API.
+
+Adding one needs permission to edit the task. Changing or removing a required one also needs **Edit work orders** (`work_order:update`).
+
+## Follow an instruction
+
+On an operation, open the **Instruction** tab. On a task, select the instruction in the task's properties. Then select **Open instructions**. The steps fill the whole screen.
+
+1. Read the step and give your answer. **Add a note** if something was different.
+2. Select **Next**. On a required step without a check, the button says **Done, next** and confirms the step.
+3. After the last step, **Review** lists your answers and what is still open. Select a step to go back to it.
+4. Select **Finish**.
+
+You can close the page and come back later with **Continue**. Someone from the next shift can carry on where you stopped. Each answer keeps the name of the person who gave it. To change an answer before you finish, go back and answer again. The newest one counts.
+
+After that, **See the answers** shows the result, and **Follow it again** starts a new run. A finished run can't be changed.
+
+When an order makes pieces with serial numbers, each piece can have a run of its own.
+
+Following an instruction needs **Follow work instructions** (`work_instruction:run`), which members have. If the connection drops, keep going: your answers, photos and **Finish** are kept on the device and sent when you are back online. A photo waits on the device until it is sent. **Discard this run** needs a connection.
+
+### Read it in your language
+
+When AI is on and the instruction is written in another language than your Margaya, **Translate** shows its steps in yours, on the instruction's page and while you follow it. The page then says which language it was translated from, and **Show original** is one press away. The answers of a list stay in their own words, because that is what your answer is saved as. When a translated step has other numbers than the original, you see the step as it was written, with a note. The instruction itself doesn't change.
+
+### Finish with steps open
+
+Sometimes a required step can't be done. People with **Supervise work orders** (`work_order:supervise`) see **Finish with steps open** on the review page. They give a reason, and their name and the reason stay with the run. Only owners and admins have this right by default; give it to a supervisor's custom role when needed.
+
+**Discard this run** deletes an unfinished run with its answers and photos. The person who started it can do this, and so can people with **Manage work instructions**.
+
+## See the results
+
+The **Where used** tab shows the make methods, orders and tasks that use the instruction. Below them, **Runs** lists who followed it, when, for which order or task, and in which version. A run is **In progress**, **Finished** or **Finished with steps open**. Open one to see the answers and photos.
+
+The answers of an order's instructions are also part of its [production record](/core/manufacturing/production#production-record).
+
+You only see uses and runs in projects you can see.
+
+## Permissions
+
+| Action | Permission | Viewer | Member | Admin | Owner |
+| --- | --- | --- | --- | --- | --- |
+| See published instructions and their results | **View work instructions** (`work_instruction:read`) | Yes | Yes | Yes | Yes |
+| Follow instructions | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
+| Write, publish, archive and delete them, and see drafts | **Manage work instructions** (`work_instruction:manage`) | No | No | Yes | Yes |
+| Finish with required steps open | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
+
+Guests don't see work instructions. While Production is off, instructions are hidden and don't hold back any task.
+
+## Audit log, API and AI assistants
+
+The [audit log](/core/functional/audit-log) records under **Work instructions** when one is created, published, archived, restored or deleted, and when a run is finished with steps open.
+
+[Webhooks](/core/functional/webhooks#events) send `work_instruction.published` and `work_instruction.run_finished`. The second one says how many checks failed, and never holds the answers.
+
+Everything here is in the API. [API keys](/core/functional/account-security#api-keys) can be limited to the **Work instructions** area. Assistants connected through [MCP](/core/integrations/mcp) can read a published instruction.
+
+## Check yourself
+
+Answer each question, then open it to check.
+
+<AccordionGroup>
+<Accordion title="Does a failed check stop the work?">
+
+No. A failed check or a number outside the limits counts as an answer. If a bad result must stop the work, use a step on the operation or an inspection.
+
+</Accordion>
+<Accordion title="You publish a new version. Which version does work already under way use?">
+
+It keeps the version it started with. Work that hasn't started takes the new version at once.
+
+</Accordion>
+<Accordion title="Who may finish an instruction with required steps open?">
+
+People with **Supervise work orders**. By default only admins and owners have it, and they must give a reason.
+
+</Accordion>
+<Accordion title="Who may write and publish instructions?">
+
+People with **Manage work instructions**, which admins and owners have by default. Until you publish, only they see the draft.
+
+</Accordion>
+</AccordionGroup>

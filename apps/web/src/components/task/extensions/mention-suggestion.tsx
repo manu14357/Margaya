@@ -11,6 +11,25 @@ type MentionSuggestionOptions = {
   getMembers: () => MentionMember[];
 };
 
+const MEMBERS_POLL_MS = 100;
+
+/**
+ * The members, once there are any: a workspace or project always has some, so
+ * an empty list is still loading. The menu asks for its items only when the
+ * text changes, so without the wait an "@name" typed right after the page
+ * opened would never show anyone. `signal` ends the wait when the text changes
+ * or the menu closes.
+ */
+async function loadedMembers(
+  getMembers: () => MentionMember[],
+  signal?: AbortSignal,
+): Promise<MentionMember[]> {
+  while (getMembers().length === 0 && !signal?.aborted) {
+    await new Promise((resolve) => setTimeout(resolve, MEMBERS_POLL_MS));
+  }
+  return getMembers();
+}
+
 // Adds an @-triggered autocomplete of workspace members to an editor. On select
 // it inserts a `margayaMention` node (which round-trips through Markdown). Built on
 // @tiptap/suggestion so it stays self-contained and does not touch the editor's
@@ -29,9 +48,10 @@ export const MentionSuggestion = Extension.create<MentionSuggestionOptions>({
       char: "@",
       pluginKey: new PluginKey("margayaMentionSuggestion"),
       allowSpaces: false,
-      items: ({ query }) => {
+      items: async ({ query, signal }) => {
         const q = query.toLowerCase();
-        return getMembers()
+        const members = await loadedMembers(getMembers, signal);
+        return members
           .filter((m) => m.label?.toLowerCase().includes(q))
           .slice(0, 8);
       },

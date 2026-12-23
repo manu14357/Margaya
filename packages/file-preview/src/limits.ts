@@ -1,4 +1,5 @@
-import type { FileKind } from "./detect";
+import { isCadExtension } from "./cad-formats";
+import type { DetectedFile, FileKind } from "./detect";
 
 const KB = 1024;
 const MB = 1024 * KB;
@@ -32,9 +33,26 @@ export const PREVIEW_LIMITS: Record<FileKind, PreviewLimit> = {
   video: { maxBytes: Number.POSITIVE_INFINITY },
   audio: { maxBytes: Number.POSITIVE_INFINITY },
   archive: { maxBytes: 250 * MB },
-  model3d: { maxBytes: 120 * MB },
+  // Matches the default model upload cap (S3_MAX_MODEL_UPLOAD_BYTES); mesh
+  // files parse in a worker, so the page stays responsive.
+  model3d: { maxBytes: 200 * MB },
   unknown: { maxBytes: 0 },
 };
+
+/**
+ * CAD files (STEP, IGES, BREP) are tessellated by a geometry kernel whose
+ * memory grows many times faster than the file, so they stop well below
+ * the mesh formats' limit.
+ */
+export const CAD_PREVIEW_MAX_BYTES = 80 * MB;
+
+/** The limit that applies to one detected file. */
+export function previewLimitFor(file: DetectedFile): PreviewLimit {
+  if (file.kind === "model3d" && isCadExtension(file.extension)) {
+    return { maxBytes: CAD_PREVIEW_MAX_BYTES };
+  }
+  return PREVIEW_LIMITS[file.kind];
+}
 
 /** Code above this is shown as plain text: highlighting it would stall. */
 export const HIGHLIGHT_LIMIT = { bytes: 400 * KB, lines: 12_000 };

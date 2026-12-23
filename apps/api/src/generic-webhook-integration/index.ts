@@ -17,7 +17,10 @@ import {
   normalizeGenericWebhookConfig,
   validateGenericWebhookConfig,
 } from "../plugins/generic-webhook/config";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { genericWebhookIntegrationSchema } from "./response";
 import { createWebhookBody, updateWebhookBody } from "./schema";
@@ -183,7 +186,19 @@ const genericWebhookIntegration = apiRouter<
 >()
   .openapi(getGenericWebhookIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");
-    return c.json(await getGenericWebhookIntegration(projectId), 200);
+    const integration = await getGenericWebhookIntegration(projectId);
+    // Even masked, parts of the URL and signing secret are for the people
+    // who manage the integration, not every reader of the project.
+    if (
+      integration &&
+      !(await hasWorkspacePermission(c, { workspace: ["manage_settings"] }))
+    ) {
+      return c.json(
+        { ...integration, maskedWebhookUrl: null, maskedSecret: null },
+        200,
+      );
+    }
+    return c.json(integration, 200);
   })
   .openapi(createGenericWebhookIntegrationRoute, async (c) => {
     const { projectId } = c.req.valid("param");

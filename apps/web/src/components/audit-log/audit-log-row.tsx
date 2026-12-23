@@ -1,3 +1,4 @@
+import { isAppKey } from "@margaya/apps";
 import { Bot, ChevronRight, KeyRound, ServerCog } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,6 +13,7 @@ import { TruncatedText } from "@/components/ui/truncated-text";
 import { auditActionSentence } from "@/lib/audit-log/actions";
 import { cn } from "@/lib/cn";
 import { getInitials } from "@/lib/get-initials";
+import { APP_NAME_KEYS } from "@/lib/workspace-apps";
 import type { AuditLogEntry } from "@/types/audit-log";
 import { AuditLogDetails } from "./audit-log-details";
 
@@ -31,7 +33,48 @@ const TARGET_TYPE_KEYS: Record<string, string> = {
   agent_run: "settings:workspaceAuditLog.targets.agentRun",
   task: "settings:workspaceAuditLog.targets.task",
   coding_agent_profile: "settings:workspaceAuditLog.targets.codingAgentProfile",
+  cost_rate: "settings:workspaceAuditLog.targets.costRate",
+  expense: "settings:workspaceAuditLog.targets.expense",
+  site: "settings:workspaceAuditLog.targets.site",
+  quality_issue: "settings:workspaceAuditLog.targets.qualityIssue",
+  inspection_run: "settings:workspaceAuditLog.targets.inspectionRun",
+  inspection_plan: "quality:audit.targets.inspectionPlan",
+  inspection_lot: "quality:audit.targets.inspectionLot",
+  drawing: "quality:audit.targets.drawing",
+  supplier_car: "quality:audit.targets.scar",
+  gauge: "settings:workspaceAuditLog.targets.gauge",
+  controlled_document: "quality:documents.audit.target",
+  risk: "quality:risks.audit.target",
+  fmea: "quality:fmea.audit.target",
+  maintenance_order: "settings:workspaceAuditLog.targets.maintenanceOrder",
+  inventory_count: "inventory:counts.audit.target",
+  inventory_document: "inventory:documents.audit.target",
+  work_instruction: "production:instructions.audit.target",
+  floor_operator: "settings:workspaceAuditLog.targets.floorOperator",
+  shared_device: "settings:workspaceAuditLog.targets.sharedDevice",
 };
+
+/**
+ * What a row names as its target. Module switches are recorded against the
+ * workspace with the module in `appKey`: they name the module instead.
+ */
+export function auditTarget(
+  entry: AuditLogEntry,
+  t: (key: string) => string,
+): { label: string | null; typeKey?: string } | null {
+  const appKey = (entry.metadata as Record<string, unknown> | null)?.appKey;
+  if (entry.action.startsWith("workspace.app_") && isAppKey(appKey)) {
+    return {
+      label: t(APP_NAME_KEYS[appKey]),
+      typeKey: "settings:workspaceAuditLog.targets.module",
+    };
+  }
+  if (!entry.target) return null;
+  return {
+    label: entry.target.label,
+    typeKey: TARGET_TYPE_KEYS[entry.target.type],
+  };
+}
 
 const COLUMN_COUNT = 5;
 
@@ -135,9 +178,8 @@ export function AuditLogRow({ entry, expanded, onToggle }: AuditLogRowProps) {
   const { t } = useTranslation();
   const sentence = auditActionSentence(entry.action);
   const detailsId = `audit-details-${entry.id}`;
-  const targetTypeKey = entry.target
-    ? TARGET_TYPE_KEYS[entry.target.type]
-    : undefined;
+  const target = auditTarget(entry, t);
+  const targetTypeKey = target?.typeKey;
 
   return (
     <>
@@ -155,19 +197,19 @@ export function AuditLogRow({ entry, expanded, onToggle }: AuditLogRowProps) {
         </SettingsTableCell>
         <SettingsTableCell kind="primary" className="leading-5">
           {t(sentence.key, sentence.values)}
-          {entry.target && (
+          {target && (
             <SettingsTableMeta hideAbove="md">
               <span className="min-w-0 wrap-break-word">
-                {entry.target.label ?? "—"}
+                {target.label ?? "—"}
                 {targetTypeKey && <> ({t(targetTypeKey)})</>}
               </span>
             </SettingsTableMeta>
           )}
         </SettingsTableCell>
         <SettingsTableCell hideBelow="md">
-          {entry.target ? (
+          {target ? (
             <span className="block min-w-0">
-              <TruncatedText text={entry.target.label ?? "—"} />
+              <TruncatedText text={target.label ?? "—"} />
               {targetTypeKey && (
                 <span className="block text-muted-foreground text-xs">
                   {t(targetTypeKey)}

@@ -2,7 +2,8 @@ import type { AskSource } from "@/fetchers/ai/ask";
 import { parseAskChart } from "./ask-blocks";
 
 // Citation tokens in Ask answers: [T:WEB-12] (task), [P:<page title>] (page),
-// [B:<board title>] (whiteboard), [C:WEB-12/ab12cd] (comment), [W:1] (a web search result) and [D:1] (a
+// [B:<board title>] (whiteboard), [C:WEB-12/ab12cd] (comment), [R:SO-00012] (a record
+// of an app: an order, an item, a supplier), [W:1] (a web search result) and [D:1] (a
 // section of Margaya's documentation, linking out like a web result). The
 // API lists what an answer may cite; tokens that match none stay plain text,
 // so an invented one never links.
@@ -11,7 +12,7 @@ import { parseAskChart } from "./ask-blocks";
 // after it ("[T:WEB-6] , so"): a linked citation drops it, so the comma sits
 // right after the chip. Unknown tokens keep their text as written.
 const CITATION_RULE =
-  /\[([TPBCWD]):([^\]\n]{1,100})\](?:[ \t]+(?=[,.;:!?)…]))?/g;
+  /\[([TPBCWDR]):([^\]\n]{1,100})\](?:[ \t]+(?=[,.;:!?)…]))?/g;
 
 export const CITE_HREF_PREFIX = "#ask-cite-";
 

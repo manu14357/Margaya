@@ -13,6 +13,7 @@ export const ASK_CONTEXT_KINDS = [
   "module",
   "user",
   "agent",
+  "record",
 ] as const;
 export type AskContextKind = (typeof ASK_CONTEXT_KINDS)[number];
 
@@ -22,6 +23,8 @@ export type AskContextItem = {
   id: string;
   label: string;
   projectId?: string | null;
+  /** For a record of an app: its type, for example work_order. */
+  recordType?: string;
 };
 
 /** A file attached to a question; `data` is base64 and never saved. */
@@ -388,10 +391,13 @@ export function useAskSession(input: {
       const workspaceId = input.workspaceId;
       if (!workspaceId) return null;
       const history = historyBefore(earlier);
-      const context = (options.context ?? []).map(({ kind, id }) => ({
-        kind,
-        id,
-      }));
+      const context = (options.context ?? []).map(
+        ({ kind, id, recordType }) => ({
+          kind,
+          id,
+          ...(recordType ? { recordType } : {}),
+        }),
+      );
       const attachments = (options.attachments ?? []).map(
         ({ name, mediaType, data }) => ({ name, mediaType, data }),
       );

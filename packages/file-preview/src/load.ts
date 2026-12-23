@@ -126,6 +126,25 @@ export async function readSource(
   return { bytes, truncated };
 }
 
+/** A web model stays far below this; the cap only stops a runaway answer. */
+const WEB_MODEL_MAX_BYTES = 512 * 1024 * 1024;
+
+/** The bytes of the host's converted model (`source.webModel`). */
+export function readWebModel(
+  source: PreviewSource,
+  signal: AbortSignal,
+): Promise<ReadResult> {
+  return readSource(
+    {
+      name: source.name,
+      url: source.webModel?.url,
+      credentials: source.credentials,
+    },
+    signal,
+    { maxBytes: WEB_MODEL_MAX_BYTES },
+  );
+}
+
 /** NUL bytes near the start: an image, archive or other binary file. */
 export function looksBinary(bytes: Uint8Array): boolean {
   const end = Math.min(bytes.byteLength, 8192);

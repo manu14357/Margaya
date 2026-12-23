@@ -1,4 +1,5 @@
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+import { importProblemFields } from "../record-import/problems";
 import { itemKindSchema, itemPropertySchema, itemStatusSchema } from "./schema";
 
 export const assetSchema = z
@@ -127,7 +128,9 @@ export const importResultSchema = z
     rows: z.number(),
     created: z.number(),
     updated: z.number(),
-    problems: z.array(z.object({ row: z.number(), message: z.string() })),
+    problems: z.array(
+      z.object({ ...importProblemFields, column: z.string().nullable() }),
+    ),
     problemCount: z.number(),
     applied: z.boolean().openapi({
       description:

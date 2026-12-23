@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   toastError: vi.fn(),
   canReadAnalytics: true,
+  kind: "projects" as "projects" | "manufacturing" | "both",
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -28,6 +29,13 @@ vi.mock("@/fetchers/home/update-home-preferences", () => ({
   default: mocks.update,
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("@/hooks/use-workspace-kind", () => ({
+  useWorkspaceKind: () => ({
+    kind: mocks.kind,
+    showsManufacturing: mocks.kind !== "projects",
+    isLoading: false,
+  }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadAnalytics: () => mocks.canReadAnalytics,
@@ -91,6 +99,7 @@ describe("ManageWidgetsDialog", () => {
           { key: "my-brief", enabled: false },
           { key: "pinned-reports", enabled: false },
           { key: "project-updates", enabled: false },
+          { key: "plant", enabled: true },
         ],
       }),
     );
@@ -127,6 +136,7 @@ describe("ManageWidgetsDialog", () => {
           { key: "my-brief", enabled: false },
           { key: "pinned-reports", enabled: false },
           { key: "project-updates", enabled: false },
+          { key: "plant", enabled: true },
         ],
       }),
     );
@@ -149,6 +159,24 @@ describe("ManageWidgetsDialog", () => {
     expect(queryClient.getQueryData(homePreferencesQueryKey("ws-1"))).toEqual(
       saved,
     );
+  });
+
+  it("lists the Plant widget only in a both-type workspace", () => {
+    const plantRow = () =>
+      screen.queryByRole("switch", {
+        name: "home:manage.toggle:home:plant.widgetTitle",
+      });
+    renderDialog();
+    expect(plantRow()).toBeNull();
+    cleanup();
+    mocks.kind = "manufacturing";
+    renderDialog();
+    expect(plantRow()).toBeNull();
+    cleanup();
+    mocks.kind = "both";
+    renderDialog();
+    expect(plantRow()).toBeInTheDocument();
+    mocks.kind = "projects";
   });
 
   it("names every drag handle", () => {

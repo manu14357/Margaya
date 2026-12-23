@@ -43,7 +43,7 @@ async function scene() {
   return { ...s, call, ok };
 }
 
-describe("API integration: archiving keeps the column (D7)", () => {
+describe("API integration: archiving keeps the column", () => {
   beforeEach(async () => {
     await resetTestDatabase();
   });
@@ -392,7 +392,7 @@ describe("API integration: archiving keeps the column (D7)", () => {
   });
 });
 
-describe("API integration: deleting a column with archived tasks (D7)", () => {
+describe("API integration: deleting a column with archived tasks", () => {
   beforeEach(async () => {
     await resetTestDatabase();
   });
@@ -470,7 +470,7 @@ describe("API integration: deleting a column with archived tasks (D7)", () => {
   });
 });
 
-describe("API integration: archive boot migration (D7)", () => {
+describe("API integration: archive boot migration", () => {
   beforeEach(async () => {
     await resetTestDatabase();
   });

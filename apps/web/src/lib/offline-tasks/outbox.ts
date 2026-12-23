@@ -1,4 +1,5 @@
 import { HttpError } from "@/lib/http-error";
+import { readPreflight, warningCodes } from "@/lib/posting/preflight";
 import type {
   OfflineTaskStore,
   OutboxError,
@@ -88,15 +89,42 @@ export type Failure =
 
 const STILL_PROCESSING = /still being processed/i;
 
+/** A JSON refusal's own sentence (a stock conflict names who and what). */
+function jsonMessage(body: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const message =
+      parsed && typeof parsed === "object"
+        ? (parsed as { message?: unknown }).message
+        : null;
+    return typeof message === "string" && message.trim()
+      ? message.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function messageOf(error: HttpError) {
-  const text = error.message.trim();
+  // A posting names its problems as data; their sentences are the reason.
+  const problems = readPreflight(error)?.problems;
+  const text = problems
+    ? problems.map((problem) => problem.message).join(" ")
+    : (jsonMessage(error.message) ?? error.message.trim());
   return text.length > 500 ? `${text.slice(0, 500)}…` : text;
 }
 
 /** What a failed send means for the change. */
 export function classifyFailure(error: unknown): Failure {
   if (error instanceof HttpError) {
-    const failure = { status: error.status, message: messageOf(error) };
+    const preflight = readPreflight(error);
+    const failure: OutboxError = {
+      status: error.status,
+      message: messageOf(error),
+      ...(preflight?.kind === "warnings" && {
+        warnings: warningCodes(preflight.problems),
+      }),
+    };
     if (error.status === 401) return { type: "auth" };
     if (
       error.status === 408 ||
@@ -123,14 +151,23 @@ export function classifyFailure(error: unknown): Failure {
 }
 
 /** The things a change touches: changes to the same one replay in order. */
-export function chainKeys(item: OutboxItem): string[] {
+export function chainKeys(
+  item: Pick<OutboxItem, "kind" | "taskId" | "payload"> & { id?: string },
+): string[] {
   const keys: string[] = [];
-  if (item.kind === "task.create") keys.push(`task:${localRef(item.id)}`);
+  if (item.kind === "task.create" && item.id)
+    keys.push(`task:${localRef(item.id)}`);
   else if (item.kind !== "attachment.upload" && item.taskId) {
     keys.push(`task:${item.taskId}`);
   }
-  const runId = item.payload.runId;
+  const { runId, operationId, workspaceId } = item.payload;
   if (typeof runId === "string") keys.push(`run:${runId}`);
+  if (typeof operationId === "string") keys.push(`operation:${operationId}`);
+  // Stock writes replay in the order they were made: a move out of a place
+  // may need the receipt into it, a return the issue before it.
+  if (item.kind.startsWith("stock.") && typeof workspaceId === "string") {
+    keys.push(`stock:${workspaceId}`);
+  }
   return keys;
 }
 
@@ -264,6 +301,8 @@ export function createOutbox({
     for (const earlier of ordered) {
       if (byOrder(earlier, item) >= 0) break;
       if (earlier.state === "synced") continue;
+      // Why work stopped says nothing about what comes after it.
+      if (earlier.kind === "floor.stop_reason") continue;
       if (chainKeys(earlier).some((key) => keys.has(key))) return earlier;
       // A comment on a task created offline also waits for the create.
       if (keys.has(`task:${localRef(earlier.id)}`)) return earlier;
@@ -367,7 +406,10 @@ export function createOutbox({
       };
       await save(current);
       // The photo is on the server now.
-      if (current.kind === "attachment.upload") {
+      if (
+        current.kind === "attachment.upload" ||
+        current.kind === "instruction.photo"
+      ) {
         void store.removeBlob(current.id).catch(() => undefined);
       }
       onSynced?.(current, data);
@@ -499,18 +541,34 @@ export function createOutbox({
     },
     process,
     blockedBy,
+    /** An earlier change to the same thing is on its way to the server. */
+    isSending(change: NewOutboxItem): boolean {
+      const keys = chainKeys({ ...change, taskId: change.taskId ?? null });
+      return items.some(
+        (item) =>
+          (item.state === "waiting" || item.state === "syncing") &&
+          chainKeys(item).some((key) => keys.includes(key)),
+      );
+    },
     dependentsOf,
     /** A synced change's server id, or null. */
     serverIdOf(id: string): string | null {
       const target = find(id);
       return target?.state === "synced" ? (target.result?.id ?? null) : null;
     },
-    /** Sends a change that needs attention again, with the same key. */
+    /**
+     * Sends a change that needs attention again, with the same key. After
+     * warnings, sending it again accepts them: the person has read them.
+     */
     async retry(id: string) {
       const item = find(id);
       if (item?.state !== "attention") return;
+      const accepted = item.error?.warnings;
       await save({
         ...item,
+        ...(accepted && {
+          payload: { ...item.payload, acknowledgedWarnings: accepted },
+        }),
         state: "waiting",
         attempts: 0,
         error: null,

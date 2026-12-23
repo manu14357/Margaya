@@ -20,7 +20,6 @@ import {
 import {
   boardColumn,
   dayLabel,
-  localDay,
   openPopover,
   openTaskPage,
   taskCard,
@@ -28,6 +27,7 @@ import {
   toast,
   toolbarButton,
   waitForBoardReady,
+  ymd,
 } from "../../../helpers/task-ui";
 import { uniqueName } from "../../../helpers/ui";
 
@@ -121,66 +121,84 @@ test("the feature switch shows and hides the Cycles section", async ({
   await expect(page.getByText("Plan work in cycles")).toBeVisible();
 });
 
-test("a cycle is created with dates and an overlapping one is refused", async ({
-  page,
-  api,
-}) => {
-  await page.goto(projectViewPath(project.id, "cycles"));
-  await expect(page.getByText("Plan work in cycles")).toBeVisible({
-    timeout: 30_000,
-  });
+// The seeded workspace keeps its days in UTC, so a cycle's first day is a UTC
+// day. The browser runs in UTC here too: elsewhere "today" is another date for
+// part of the day, and the cycle would not have started yet.
+test.describe("in the workspace's time zone", () => {
+  test.use({ timezoneId: "UTC" });
 
-  const start = localDay(0);
-  const end = localDay(13);
-  await page.getByRole("button", { name: "New cycle" }).first().click();
-  let dialog = page.getByRole("dialog", { name: "New cycle" });
-  await dialog.getByLabel("Name").fill("Sprint A");
-  await dialog.getByLabel("Description").fill("The first sprint.");
-  await dialog.getByRole("button", { name: "Dates", exact: true }).click();
-  await pickRange(page, start, end);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Create cycle" }).click();
-  await expect(toast(page, "Cycle created")).toBeVisible();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole("link", { name: "Sprint A" })).toBeVisible();
+  /** Local noon on the UTC date `offsetDays` from today. */
+  function workspaceDay(offsetDays: number): Date {
+    const now = new Date();
+    return new Date(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + offsetDays,
+      12,
+    );
+  }
 
-  // A second cycle may not overlap the first.
-  await page.getByRole("button", { name: "New cycle" }).first().click();
-  dialog = page.getByRole("dialog", { name: "New cycle" });
-  await dialog.getByLabel("Name").fill("Sprint B");
-  await dialog.getByRole("button", { name: "Dates", exact: true }).click();
-  await pickRange(page, localDay(5), localDay(9));
-  await page.keyboard.press("Escape");
-  await dialog.getByRole("button", { name: "Create cycle" }).click();
-  await expect(
-    dialog.getByText(
-      "These dates overlap with “Sprint A”. Choose other dates or save it as a draft.",
-    ),
-  ).toBeVisible();
-  await expect(dialog).toBeVisible();
+  test("a cycle is created with dates and an overlapping one is refused", async ({
+    page,
+    api,
+  }) => {
+    await page.goto(projectViewPath(project.id, "cycles"));
+    await expect(page.getByText("Plan work in cycles")).toBeVisible({
+      timeout: 30_000,
+    });
 
-  // Clear the dates and pick a free range instead.
-  await dialog.getByRole("button", { name: "Clear dates" }).click();
-  await dialog.getByRole("button", { name: "Dates", exact: true }).click();
-  await pickRange(page, localDay(14), localDay(20));
-  await page.keyboard.press("Escape");
-  await dialog.getByRole("button", { name: "Create cycle" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole("link", { name: "Sprint B" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Upcoming/ })).toBeVisible();
+    const start = workspaceDay(0);
+    const end = workspaceDay(13);
+    await page.getByRole("button", { name: "New cycle" }).first().click();
+    let dialog = page.getByRole("dialog", { name: "New cycle" });
+    await dialog.getByLabel("Name").fill("Sprint A");
+    await dialog.getByLabel("Description").fill("The first sprint.");
+    await dialog.getByRole("button", { name: "Dates", exact: true }).click();
+    await pickRange(page, start, end);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Create cycle" }).click();
+    await expect(toast(page, "Cycle created")).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("link", { name: "Sprint A" })).toBeVisible();
 
-  const cycles = await listCycles(api);
-  const byName = new Map(cycles.map((cycle) => [cycle.name, cycle]));
-  expect(byName.get("Sprint A")).toMatchObject({
-    startDate: dayOffset(0),
-    endDate: dayOffset(13),
-    status: "current",
-  });
-  expect(byName.get("Sprint B")).toMatchObject({
-    startDate: dayOffset(14),
-    endDate: dayOffset(20),
-    status: "upcoming",
+    // A second cycle may not overlap the first.
+    await page.getByRole("button", { name: "New cycle" }).first().click();
+    dialog = page.getByRole("dialog", { name: "New cycle" });
+    await dialog.getByLabel("Name").fill("Sprint B");
+    await dialog.getByRole("button", { name: "Dates", exact: true }).click();
+    await pickRange(page, workspaceDay(5), workspaceDay(9));
+    await page.keyboard.press("Escape");
+    await dialog.getByRole("button", { name: "Create cycle" }).click();
+    await expect(
+      dialog.getByText(
+        "These dates overlap with “Sprint A”. Choose other dates or save it as a draft.",
+      ),
+    ).toBeVisible();
+    await expect(dialog).toBeVisible();
+
+    // Clear the dates and pick a free range instead.
+    await dialog.getByRole("button", { name: "Clear dates" }).click();
+    await dialog.getByRole("button", { name: "Dates", exact: true }).click();
+    await pickRange(page, workspaceDay(14), workspaceDay(20));
+    await page.keyboard.press("Escape");
+    await dialog.getByRole("button", { name: "Create cycle" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("link", { name: "Sprint B" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Upcoming/ })).toBeVisible();
+
+    const cycles = await listCycles(api);
+    const byName = new Map(cycles.map((cycle) => [cycle.name, cycle]));
+    expect(byName.get("Sprint A")).toMatchObject({
+      startDate: ymd(workspaceDay(0)),
+      endDate: ymd(end),
+      status: "current",
+    });
+    expect(byName.get("Sprint B")).toMatchObject({
+      startDate: ymd(workspaceDay(14)),
+      endDate: ymd(workspaceDay(20)),
+      status: "upcoming",
+    });
   });
 });
 
@@ -216,10 +234,12 @@ test("tasks join a cycle from the task picker and the Add existing dialog", asyn
     page.getByText("added the task to cycle Sprint Pick"),
   ).toBeVisible();
 
-  // "Add existing" on the cycle page.
+  // "Add existing" on the cycle page (in its menu while the top bar has no
+  // room for it).
   await openCyclePage(page, cycle.id);
   await expect(taskCard(page, viaPicker.title)).toBeVisible();
-  await page.getByRole("button", { name: "Add existing" }).click();
+  await page.getByRole("button", { name: "Cycle actions" }).click();
+  await page.getByRole("menuitem", { name: "Add existing" }).click();
   const dialog = page.getByRole("dialog", { name: "Add existing tasks" });
   await dialog
     .getByPlaceholder("Search tasks by key or title")

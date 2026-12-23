@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AskFullPage } from "./ask-full-page";
 
 const mocks = vi.hoisted(() => ({
-  availability: { available: false, isLoading: false },
+  availability: { available: false, isPending: false },
+  sharedDevice: false,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -11,6 +12,9 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/queries/ai/use-ai", () => ({
   useAiAvailability: () => mocks.availability,
+}));
+vi.mock("@/lib/shared-device", () => ({
+  isSharedDeviceMode: () => mocks.sharedDevice,
 }));
 vi.mock("@/components/common/layout", () => {
   const Layout = () => null;
@@ -24,11 +28,12 @@ vi.mock("@/components/common/layout", () => {
 
 afterEach(() => {
   cleanup();
+  mocks.sharedDevice = false;
 });
 
 describe("AskFullPage", () => {
   it("keeps a top bar, the window's title row, when AI is unavailable", () => {
-    mocks.availability = { available: false, isLoading: false };
+    mocks.availability = { available: false, isPending: false };
     const { container } = render(<AskFullPage />);
     expect(container.querySelector("[data-slot='top-bar']")).not.toBeNull();
     expect(
@@ -37,8 +42,34 @@ describe("AskFullPage", () => {
     expect(screen.getByText("ai:ask.fullPageUnavailable")).toBeInTheDocument();
   });
 
+  it("centres the unavailable message instead of leaving it under the top bar", () => {
+    mocks.availability = { available: false, isPending: false };
+    const { container } = render(<AskFullPage />);
+    const message = screen.getByText("ai:ask.fullPageUnavailable");
+    expect(message).toHaveClass("m-auto");
+    // The empty chat slot would otherwise grow and push the message up.
+    const slot = message.nextElementSibling;
+    expect(slot).toHaveClass("hidden");
+    expect(slot).not.toHaveClass("flex-1");
+    expect(container.querySelectorAll(".flex-1")).toHaveLength(1);
+  });
+
+  it("keeps the title row, and claims nothing, until availability is known", () => {
+    mocks.availability = { available: false, isPending: true };
+    const { container } = render(<AskFullPage />);
+    expect(container.querySelector("[data-slot='top-bar']")).not.toBeNull();
+    expect(screen.queryByText("ai:ask.fullPageUnavailable")).toBeNull();
+  });
+
+  it("says AI is unavailable on a shared device, which never asks", () => {
+    mocks.sharedDevice = true;
+    mocks.availability = { available: false, isPending: true };
+    render(<AskFullPage />);
+    expect(screen.getByText("ai:ask.fullPageUnavailable")).toBeInTheDocument();
+  });
+
   it("leaves the top row to the chat's own header when AI is available", () => {
-    mocks.availability = { available: true, isLoading: false };
+    mocks.availability = { available: true, isPending: false };
     const { container } = render(<AskFullPage />);
     expect(container.querySelector("[data-slot='top-bar']")).toBeNull();
     expect(screen.getByRole("heading", { name: "ai:ask.title" })).toHaveClass(

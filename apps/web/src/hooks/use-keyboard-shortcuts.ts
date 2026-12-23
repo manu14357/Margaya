@@ -3,9 +3,22 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
+import { DEFAULT_WEDGE_OPTIONS } from "@/lib/scan/wedge";
 import { isKeyOwningTarget, shortcutKey } from "@/lib/shortcut-key";
+
+/**
+ * Keys closer together than this belong to one burst: a keyboard-wedge
+ * scanner "typing" a code (the scan router's own threshold). People are
+ * slower, even when two keys roll over.
+ */
+export const SCAN_BURST_GAP_MS = DEFAULT_WEDGE_OPTIONS.maxGapMs;
+/** This many keys in one burst make it a scan, never shortcuts. */
+export const SCAN_BURST_MIN_KEYS = DEFAULT_WEDGE_OPTIONS.minLength;
 
 export function getModifierKeyText(): string {
   if (typeof window === "undefined") return "";
@@ -53,10 +66,27 @@ export function useActiveShortcutPrefix(): string | null {
   return useContext(KeyboardShortcutsContext)?.activePrefix ?? null;
 }
 
+type Burst = {
+  /** Keys waiting to see whether more follow at scanner speed. */
+  queue: KeyboardEvent[];
+  lastAt: number;
+  /** The current burst is a scan: its keys are dropped until it pauses. */
+  scanning: boolean;
+  timer: number | null;
+};
+
 export function KeyboardShortcutsProvider({
   children,
+  scanGuard = false,
 }: {
   children: React.ReactNode;
+  /**
+   * Hold single-key and sequence shortcuts for a moment so a scanner's
+   * burst ("ga-0001" typed in a few milliseconds, without Shift) is never
+   * read as "g a" and friends. The app turns it on; a held key runs as soon
+   * as the next one is late enough to be a person's.
+   */
+  scanGuard?: boolean;
 }) {
   const [shortcuts, setShortcuts] = useState<Map<string, ShortcutHandler>>(
     new Map(),
@@ -67,7 +97,13 @@ export function KeyboardShortcutsProvider({
   const [modifierShortcuts, setModifierShortcuts] = useState<
     Map<string, ShortcutHandler>
   >(new Map());
-  const [activePrefix, setActivePrefix] = useState<string | null>(null);
+  const [activePrefix, setActivePrefixState] = useState<string | null>(null);
+  // Read by keys flushed together, before a re-render catches up.
+  const activePrefixRef = useRef<string | null>(null);
+  const setActivePrefix = useCallback((prefix: string | null) => {
+    activePrefixRef.current = prefix;
+    setActivePrefixState(prefix);
+  }, []);
   const [prefixTimeout, setPrefixTimeout] = useState<number | null>(null);
 
   const resetPrefix = useCallback(() => {
@@ -76,7 +112,7 @@ export function KeyboardShortcutsProvider({
       window.clearTimeout(prefixTimeout);
       setPrefixTimeout(null);
     }
-  }, [prefixTimeout]);
+  }, [prefixTimeout, setActivePrefix]);
 
   const setPrefixWithTimeout = useCallback(
     (prefix: string) => {
@@ -93,7 +129,7 @@ export function KeyboardShortcutsProvider({
 
       setPrefixTimeout(timeout);
     },
-    [prefixTimeout],
+    [prefixTimeout, setActivePrefix],
   );
 
   const registerShortcut = useCallback(
@@ -212,6 +248,7 @@ export function KeyboardShortcutsProvider({
         return;
       }
 
+      const activePrefix = activePrefixRef.current;
       if (activePrefix && sequentialShortcuts.has(activePrefix)) {
         const prefixMap = sequentialShortcuts.get(activePrefix);
         if (prefixMap?.has(key)) {
@@ -237,7 +274,6 @@ export function KeyboardShortcutsProvider({
       }
     },
     [
-      activePrefix,
       shortcuts,
       sequentialShortcuts,
       modifierShortcuts,
@@ -246,15 +282,107 @@ export function KeyboardShortcutsProvider({
     ],
   );
 
+  // Held keys run through the latest handler, whatever it was when held.
+  // Synced in an effect, not during render, so the provider stays pure
+  // (and its context value stable; see the value below).
+  const handleRef = useRef(handleKeyPress);
+  useLayoutEffect(() => {
+    handleRef.current = handleKeyPress;
+  }, [handleKeyPress]);
+  const burstRef = useRef<Burst>({
+    queue: [],
+    lastAt: Number.NEGATIVE_INFINITY,
+    scanning: false,
+    timer: null,
+  });
+
+  const flushBurst = useCallback(() => {
+    const burst = burstRef.current;
+    if (burst.timer !== null) window.clearTimeout(burst.timer);
+    burst.timer = null;
+    const held = burst.queue;
+    burst.queue = [];
+    for (const event of held) handleRef.current(event);
+  }, []);
+
+  /** Whether a key would run or start a shortcut right now. */
+  const wouldHandle = useCallback(
+    (event: KeyboardEvent) => {
+      const key = shortcutKey(event).toLowerCase();
+      const prefix = activePrefixRef.current;
+      return (
+        shortcuts.has(key) ||
+        sequentialShortcuts.has(key) ||
+        Boolean(prefix && sequentialShortcuts.get(prefix)?.has(key))
+      );
+    },
+    [shortcuts, sequentialShortcuts],
+  );
+
+  const guardedKeyPress = useCallback(
+    (event: KeyboardEvent) => {
+      if (
+        event.isComposing ||
+        event.key === "Process" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        isKeyOwningTarget(event.target)
+      ) {
+        handleKeyPress(event);
+        return;
+      }
+      const burst = burstRef.current;
+      const now = performance.now();
+      const gap = now - burst.lastAt;
+      if (gap > SCAN_BURST_GAP_MS) {
+        // A pause: the last burst is over (its held keys already ran).
+        flushBurst();
+        burst.scanning = false;
+      }
+      burst.lastAt = now;
+      // Mid-scan, every key (the ending Enter included) belongs to the code.
+      if (burst.scanning) return;
+      if (event.key.length !== 1) {
+        flushBurst();
+        handleKeyPress(event);
+        return;
+      }
+      burst.queue.push(event);
+      if (burst.queue.length >= SCAN_BURST_MIN_KEYS) {
+        // A scan: drop what was held, and any half-typed sequence.
+        if (burst.timer !== null) window.clearTimeout(burst.timer);
+        burst.timer = null;
+        burst.queue = [];
+        burst.scanning = true;
+        resetPrefix();
+        return;
+      }
+      // Keep the key from doing anything else while it waits.
+      if (wouldHandle(event)) event.preventDefault();
+      if (burst.timer !== null) window.clearTimeout(burst.timer);
+      burst.timer = window.setTimeout(flushBurst, SCAN_BURST_GAP_MS + 1);
+    },
+    [flushBurst, handleKeyPress, resetPrefix, wouldHandle],
+  );
+
   useEffect(() => {
-    document.addEventListener("keydown", handleKeyPress);
+    const listener = scanGuard ? guardedKeyPress : handleKeyPress;
+    document.addEventListener("keydown", listener);
     return () => {
-      document.removeEventListener("keydown", handleKeyPress);
+      document.removeEventListener("keydown", listener);
       if (prefixTimeout) {
         window.clearTimeout(prefixTimeout);
       }
     };
-  }, [handleKeyPress, prefixTimeout]);
+  }, [guardedKeyPress, handleKeyPress, prefixTimeout, scanGuard]);
+
+  useEffect(() => {
+    const burst = burstRef.current;
+    return () => {
+      if (burst.timer !== null) window.clearTimeout(burst.timer);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -264,15 +392,28 @@ export function KeyboardShortcutsProvider({
     };
   }, [prefixTimeout]);
 
-  const value = {
-    registerShortcut,
-    registerSequentialShortcut,
-    registerModifierShortcut,
-    unregisterShortcut,
-    unregisterSequentialShortcut,
-    unregisterModifierShortcut,
-    activePrefix,
-  };
+  // Stable between renders: consumers re-register their shortcuts whenever
+  // the context changes, and each registration re-renders this provider.
+  const value = useMemo(
+    () => ({
+      registerShortcut,
+      registerSequentialShortcut,
+      registerModifierShortcut,
+      unregisterShortcut,
+      unregisterSequentialShortcut,
+      unregisterModifierShortcut,
+      activePrefix,
+    }),
+    [
+      registerShortcut,
+      registerSequentialShortcut,
+      registerModifierShortcut,
+      unregisterShortcut,
+      unregisterSequentialShortcut,
+      unregisterModifierShortcut,
+      activePrefix,
+    ],
+  );
 
   return React.createElement(
     KeyboardShortcutsContext.Provider,

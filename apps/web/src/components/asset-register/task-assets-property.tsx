@@ -226,9 +226,11 @@ export default function TaskAssetsProperty({
 
   const summary =
     linked.length === 0
-      ? stack
-        ? t("assets:picker.add")
-        : t("assets:picker.chip")
+      ? !stack
+        ? t("assets:picker.chip")
+        : editable
+          ? t("assets:picker.add")
+          : t("assets:picker.noneLinked")
       : stack
         ? linked.map((asset) => asset.code).join(", ")
         : linked.length === 1

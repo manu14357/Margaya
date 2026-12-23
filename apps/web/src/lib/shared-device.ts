@@ -48,6 +48,7 @@ export function markSharedDeviceBrowser(): void {
 export function forgetSharedDeviceBrowser(): void {
   try {
     window.localStorage.removeItem(DEVICE_BROWSER_KEY);
+    window.localStorage.removeItem(RECENT_PEOPLE_KEY);
   } catch {
     // Nothing stored.
   }
@@ -64,6 +65,36 @@ export function sharedDeviceOf(
   return typeof id === "string" && typeof name === "string"
     ? { id, name }
     : null;
+}
+
+// Who unlocked this device last, newest first. Ids only; the lock screen
+// shows a name only while the API still lists the person.
+const RECENT_PEOPLE_KEY = "margaya:shared-device-recent";
+const MAX_RECENT_PEOPLE = 6;
+
+export function recentDevicePeople(): string[] {
+  try {
+    const stored: unknown = JSON.parse(
+      window.localStorage.getItem(RECENT_PEOPLE_KEY) ?? "[]",
+    );
+    return Array.isArray(stored)
+      ? stored.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberDevicePerson(id: string): void {
+  try {
+    const next = [id, ...recentDevicePeople().filter((item) => item !== id)];
+    window.localStorage.setItem(
+      RECENT_PEOPLE_KEY,
+      JSON.stringify(next.slice(0, MAX_RECENT_PEOPLE)),
+    );
+  } catch {
+    // Private mode: the list simply stays alphabetical.
+  }
 }
 
 /** Milliseconds left before an idle device locks; 0 or less means now. */
@@ -125,10 +156,26 @@ export function useSharedDeviceMode(): boolean {
 const DEVICE_PROJECT_PAGE =
   /^(?:|board|backlog|calendar|gantt|spreadsheet|views(?:\/.*)?|task\/[^/]+|inspections(?:\/[^/]+)?)$/;
 
+// The Maintenance app's floor side: the orders, one order, reporting a
+// problem and the wall scoreboard. Plans, lists, KPIs, work-center pages and
+// settings are office screens.
+const DEVICE_MAINTENANCE_PAGE =
+  /^maintenance(?:\/(?:request|scoreboard|orders\/[^/]+))?$/;
+
+// The Inventory app's floor side: the Scan page, where the app's own address
+// leads on a device.
+const DEVICE_INVENTORY_PAGE = /^inventory(?:\/scan)?$/;
+
+// The Production app's floor side: the floor, one operation, the unit a label
+// opens and an instruction's run. The app's own address leads to the floor.
+const DEVICE_PRODUCTION_PAGE =
+  /^production(?:\/floor(?:\/(?:operations|units|runs)\/[^/]+)?)?$/;
+
 /**
  * Whether a device session may open this app path: the device workspace's
- * project list, search, asset pages (read-only there), and its projects'
- * task views, tasks and inspection runs.
+ * project list, search, asset pages (read-only there), the floor side of
+ * Maintenance, Inventory and Production, and its projects' task views, tasks
+ * and inspection runs.
  */
 export function sharedDevicePathAllowed(
   pathname: string,
@@ -143,6 +190,9 @@ export function sharedDevicePathAllowed(
   if (/^task\/[^/]+$/.test(rest)) return true;
   // The asset register, where a machine's QR label leads.
   if (/^assets(?:\/[^/]+)?$/.test(rest)) return true;
+  if (DEVICE_MAINTENANCE_PAGE.test(rest)) return true;
+  if (DEVICE_INVENTORY_PAGE.test(rest)) return true;
+  if (DEVICE_PRODUCTION_PAGE.test(rest)) return true;
   const project = /^project\/[^/]+(?:\/(.*))?$/.exec(rest);
   return project ? DEVICE_PROJECT_PAGE.test(project[1] ?? "") : false;
 }

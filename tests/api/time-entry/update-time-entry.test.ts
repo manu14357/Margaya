@@ -3,11 +3,25 @@ import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 const mockSelect = vi.fn();
 const mockUpdate = vi.fn();
 
-vi.mock("../../../apps/api/src/database", () => ({
-  default: {
+vi.mock("../../../apps/api/src/database", () => {
+  const db = {
     select: (...args: unknown[]) => mockSelect(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
-  },
+    // Corrections of the entry are dropped before it changes.
+    delete: () => ({ where: async () => [] }),
+    // The edit and its costing run in one transaction on the same handle.
+    transaction: (run: (tx: unknown) => unknown) => run(db),
+  };
+  return { default: db };
+});
+
+// Costing (the lock-date guard and the re-pricing) has its own tests.
+vi.mock("../../../apps/api/src/costing/time-cost", () => ({
+  guardTimeEntryChange: vi.fn(async () => {}),
+  syncTimeEntryCost: vi.fn(async () => null),
+}));
+vi.mock("../../../apps/api/src/costing/ledger", () => ({
+  publishLedgerChange: vi.fn(async () => {}),
 }));
 
 import updateTimeEntry from "../../../apps/api/src/time-entry/controllers/update-time-entry";

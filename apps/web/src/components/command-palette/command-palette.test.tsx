@@ -14,6 +14,7 @@ import { openCommandPalette } from "./palette-store";
 type Handlers = Record<string, Record<string, () => void>>;
 const m = vi.hoisted(() => ({
   navigate: vi.fn(),
+  singleShortcuts: {} as Record<string, () => void>,
   modifierShortcuts: {} as Handlers,
   sequentialShortcuts: {} as Handlers,
   openView: vi.fn(),
@@ -22,8 +23,26 @@ const m = vi.hoisted(() => ({
   lockPage: vi.fn(),
   openAsk: vi.fn(),
   openBuild: vi.fn(),
+  modules: new Set(["quality"]) as ReadonlySet<string>,
+  canCreate: true,
 }));
 
+vi.mock("../settings/use-settings-commands", () => ({
+  // The real hook searches the settings catalogue (tested on its own); here
+  // a typed word finds one page.
+  useSettingsCommands: (term: string) =>
+    term.toLowerCase().startsWith("pap")
+      ? [
+          {
+            value: "settings-page:workspace:general",
+            label: "General",
+            hint: "Workspace",
+            onRun: () =>
+              m.navigate({ to: "/dashboard/settings/workspace/general" }),
+          },
+        ]
+      : [],
+}));
 vi.mock("./use-view-commands", () => ({
   useViewCommands: () => ({
     label: "Views",
@@ -126,13 +145,18 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/use-keyboard-shortcuts", () => ({
   useRegisterShortcuts: (options: {
+    shortcuts?: Record<string, () => void>;
     modifierShortcuts?: Handlers;
     sequentialShortcuts?: Handlers;
   }) => {
+    m.singleShortcuts = options.shortcuts ?? {};
     m.modifierShortcuts = options.modifierShortcuts ?? {};
     m.sequentialShortcuts = options.sequentialShortcuts ?? {};
   },
   getModifierKeyText: () => "Ctrl",
+}));
+vi.mock("@/hooks/use-navigable-modules", () => ({
+  useNavigableModules: () => m.modules,
 }));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: { id: "w1" } }),
@@ -147,7 +171,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canCreateIntake: () => false,
     canReadAnalytics: () => true,
-    canCreateProjects: () => true,
+    canCreateProjects: () => m.canCreate,
+    canCreateTasks: () => m.canCreate,
     isCheckingPermissions: false,
   }),
 }));
@@ -214,7 +239,11 @@ vi.mock("@/hooks/queries/search/use-global-search", () => ({
     };
   },
 }));
-vi.mock("@/components/search-command-menu", () => ({ default: () => null }));
+vi.mock("@/components/search-command-menu", () => ({
+  default: ({ open }: { open: boolean }) =>
+    // biome-ignore lint/a11y/noAutofocus: as the real search field does
+    open ? <input aria-label="global search" autoFocus /> : null,
+}));
 vi.mock("@/components/shared/modals/create-task-modal", () => ({
   default: () => null,
 }));
@@ -232,6 +261,7 @@ afterEach(() => {
   cleanup();
   m.navigate.mockClear();
   m.searchQueries = [];
+  m.canCreate = true;
   useOpenTaskStore.setState({ taskId: null, title: null, commands: [] });
 });
 
@@ -251,6 +281,54 @@ function typeQuery(value: string) {
 }
 
 describe("CommandPalette", () => {
+  it("goes to a module that is on, and lists no module that is off", () => {
+    render(<CommandPalette />);
+    openPalette();
+    const options = screen.getAllByRole("option", {
+      name: "navigation:commandPalette.goToModule",
+    });
+    // Quality only: Maintenance and Costing are off.
+    expect(options).toHaveLength(1);
+    fireEvent.click(options[0] as HTMLElement);
+    expect(m.navigate).toHaveBeenCalledWith({
+      href: "/dashboard/workspace/w1/quality",
+    });
+  });
+
+  it("runs a typed shortcut only when nothing follows it, so lower-case codes stay a search", () => {
+    vi.useFakeTimers();
+    try {
+      render(<CommandPalette />);
+      openPalette();
+      const input = screen.getByPlaceholderText(
+        "navigation:commandPalette.inputPlaceholder",
+      );
+      const type = (text: string) => {
+        for (const key of text) {
+          const value = `${(input as HTMLInputElement).value}${key}`;
+          fireEvent.keyDown(input, { key });
+          fireEvent.change(input, { target: { value } });
+        }
+      };
+
+      // "ga" would go to All tasks; "ga-0001" is a gauge code.
+      type("ga-0001");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(m.navigate).not.toHaveBeenCalled();
+
+      fireEvent.change(input, { target: { value: "" } });
+      type("gh");
+      expect(m.navigate).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(m.navigate).toHaveBeenCalledWith({
+        to: "/dashboard/workspace/$workspaceId",
+        params: { workspaceId: "w1" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("registers the g sequences for workspace pages, without opening the palette", () => {
     render(<CommandPalette />);
     const go = m.sequentialShortcuts.g ?? {};
@@ -345,6 +423,28 @@ describe("CommandPalette", () => {
     expect(m.openView).toHaveBeenCalledTimes(1);
   });
 
+  it("finds settings pages by their search words, and opens one", () => {
+    render(<CommandPalette />);
+    openPalette();
+    expect(screen.queryByText("settings:hub.palette.group")).toBeNull();
+    typeQuery("paper");
+    expect(screen.getByText("settings:hub.palette.group")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: /General/ }));
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/settings/workspace/general",
+    });
+  });
+
+  it("opens the settings overview from Settings", () => {
+    render(<CommandPalette />);
+    openPalette();
+    const [settings] = screen.getAllByRole("option", {
+      name: /navigation:shell\.settings/,
+    });
+    fireEvent.click(settings as HTMLElement);
+    expect(m.navigate).toHaveBeenCalledWith({ to: "/dashboard/settings" });
+  });
+
   it("narrows to actions with the > prefix", () => {
     render(<CommandPalette />);
     openPalette();
@@ -357,6 +457,24 @@ describe("CommandPalette", () => {
     ).toBeInTheDocument();
     // Places are not actions.
     expect(screen.queryByRole("option", { name: "Members" })).toBeNull();
+  });
+
+  it("offers no create commands to people who may not create", () => {
+    m.canCreate = false;
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery(">create");
+
+    expect(
+      screen.queryByRole("option", {
+        name: /navigation:commandPalette.createTask/,
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("option", {
+        name: /navigation:commandPalette.createProject/,
+      }),
+    ).toBeNull();
   });
 
   it("jumps to places and projects with the / prefix", () => {
@@ -427,6 +545,33 @@ describe("CommandPalette", () => {
     );
     await waitFor(() => expect(field).toHaveFocus());
     field.remove();
+  });
+
+  it("leaves the focus in a dialog a command opened", async () => {
+    const field = document.createElement("button");
+    document.body.append(field);
+    render(<CommandPalette />);
+    field.focus();
+    act(() => openCommandPalette());
+    fireEvent.click(
+      screen.getByRole("option", { name: /^navigation:commandPalette.search/ }),
+    );
+
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-slot='command-dialog-popup']"),
+      ).toBeNull(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.getByLabelText("global search")).toHaveFocus();
+    field.remove();
+  });
+
+  // Sending "?" on from a shortcut made the shortcut fire again, for ever: the
+  // shortcut list reopened as soon as it closed.
+  it("leaves ? to the shortcut list", () => {
+    render(<CommandPalette />);
+    expect(m.singleShortcuts).not.toHaveProperty(["?"]);
   });
 
   it("stays as it was with no task open", () => {

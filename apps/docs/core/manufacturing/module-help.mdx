@@ -1,0 +1,77 @@
+---
+title: Module Intros, Glossary and Sample Data
+description: Get started with each manufacturing module using its intro card, the setup checklist, the glossary and sample data you can remove in one click
+---
+
+Each [module](/core/manufacturing/apps) opens with a short intro card on its first tab. It says what the module is for, lists the first things to set up, links to the glossary and, for admins, can load sample data to try the module with.
+
+## The intro card
+
+The card shows on the first tab of a module, such as **Quality**, **Items** or **Inventory**, while the module is on:
+
+- The **Setup checklist** lists a few first steps. A step is ticked once its record exists in the workspace, whoever made it. Select a step to open the tab where it is done.
+- **Glossary** opens the glossary at the module's words.
+- **Sample data** loads or removes sample records, for the modules that have them (owners and admins only; see below).
+
+The card hides itself once every step is done and no sample data is loaded. To hide it sooner, select **Hide this intro** (the **X**). Hiding is per person and follows your account to other devices. To see the cards again, open **Help** and select **Show module intros again**.
+
+| Module | Checklist steps |
+| --- | --- |
+| Quality | Add an NCR type, record your first NCR, add a gauge |
+| Maintenance | Add a work center, add failure modes, raise a maintenance order, plan preventive maintenance |
+| Costing | Set a rate for time, give a project a budget, set a lock date |
+| Items | Add an item category, add your first item, give an item a method |
+| Inventory | Add a stock location, enter your opening stock, do your first count |
+| Purchasing | Add a supplier, add an item a supplier sells, create a purchase order |
+| Production | Choose the project for work orders, create a work order, report work on an operation |
+| Lots | Track an item by batch or serial number, receive or create your first lot |
+| Scheduling | Set working hours and holidays, run the first plan |
+| Sales | Add a customer, send a quote, confirm an order |
+| Service | Choose the project for service jobs, add a customer's unit, open a service job |
+| People | Complete a person's profile, add a skill, set up a shift |
+| Planning | Check the planning settings, set how an item is planned (on the item's page), run planning |
+| Training | Write a course, give a course to someone |
+| Configurator (a page under Items) | Make an item configurable, add a material property, add a substance |
+
+## Glossary
+
+The glossary explains the words the modules use, such as *NCR*, *disposition*, *calibration interval*, *failure mode*, *MTTR*, *lock date*, *revision* and *bill of materials*. Open it from **Help** → **Glossary**, or from a module's intro card, where it starts at that module's words. Type in the search field to look across every module; search matches the term and its explanation. The [manufacturing glossary](/core/manufacturing/glossary) in these docs is longer.
+
+## Sample data
+
+Owners and admins (and custom roles with **workspace:manage_settings** that can also create projects and tasks) can select **Load sample data** on a module's intro card. Sample data is there only while the module is on, and each module can hold one set at a time. Every sample record's name starts with **Sample**, in the language you use Margaya in:
+
+| Module | What loads |
+| --- | --- |
+| Quality | A sample NCR project with two NCRs, and a sample micrometer on the asset register made a gauge |
+| Maintenance | A sample maintenance project, two work centers, two failure modes and one maintenance order |
+| Costing | A sample project with a budget (money, hours and a labour line). No rates are added, because a rate prices everyone's real time entries |
+
+**Remove sample data** deletes the sample records and moves the sample project to the [trash](/core/functional/trash-and-restore), where it can still be restored for a while. Records you made are never touched. A sample record that your own work now depends on stays and becomes a normal record: for example a sample failure mode a real order records, a sample work center a real order or plan uses, or a sample gauge that has a calibration. Margaya tells you how many stayed.
+
+Loading and removing sample data are recorded in the [audit log](/core/functional/audit-log) under **Workspace**.
+
+## A sample plant
+
+A sample plant is one small factory across the apps that are on, so you can try the whole flow at once. The [manufacturing first run](/core/functional/templates/create-a-workspace#the-manufacturing-first-run) offers it as **Load a sample plant**. It needs Items on, and loads:
+
+- a finished product (**Sample: Bracket assembly**) made from three bought parts, with its bill of materials and a two-step routing on two work centers, and a site when the workspace has none;
+- only where the app is on: a stock location with opening stock of the parts (Inventory), a customer (Sales or Service), a supplier of the parts (Purchasing), a draft work order (Production) and a machine that sends signals on the first work center (Maintenance).
+
+No prices, rates or costs are loaded. Loading needs **workspace:manage_settings** and the rights to create each of these records; a missing right stops the whole load before anything is made.
+
+While it is loaded, admins see **This workspace has a sample plant** at the top of [Home](/core/functional/home#plant-today). **Remove sample data** there, after **Remove the sample plant?**, deletes the example records; your own records stay. A sample record your own work now uses, such as a released work order or stock that moved on, is kept, and Margaya says how many were kept.
+
+## Page tips
+
+Besides the intro card, many pages show a few tips the first time you open them. **Help** → **Show tips for this page** brings them back. See [Page tips](/core/functional/home#page-tips).
+
+## Ask about this page
+
+**Help** → **Ask about this page** answers a question about the page you have open, such as "How do I print a label from here?". The answer comes from these guides and links to the parts it used. It can't see your records, and it changes no setting: it tells you what to do. When the guides don't cover something, it says so.
+
+It is there when [AI is on](/core/functional/ai-setup) for the workspace and your role may use it.
+
+## API
+
+The intro card's data comes from [Get a module's setup checklist](/api-reference/endpoints/apps/getModuleSetup), which needs the module's read permission. [Load](/api-reference/endpoints/apps/loadModuleSampleData) and [remove](/api-reference/endpoints/apps/removeModuleSampleData) sample data need **workspace:manage_settings**; loading also needs **project:create** and **task:create**. A second load while sample data is loaded answers `409`. The sample plant has its own routes: [state](/api-reference/endpoints/apps/getSamplePlant), [load](/api-reference/endpoints/apps/loadSamplePlant) and [remove](/api-reference/endpoints/apps/removeSamplePlant).

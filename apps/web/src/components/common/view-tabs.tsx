@@ -155,6 +155,7 @@ export function ViewTabs({
         className,
       )}
       data-slot="view-tabs"
+      data-tip="page.tabs"
     >
       <div
         ref={scroller}
@@ -177,6 +178,7 @@ export function ViewTabs({
                     hidden.includes(tab.value) && "hidden",
                   )}
                   data-view-tab={tab.value}
+                  data-tip={`page.tab.${tab.value}`}
                 >
                   {tab.separated && (
                     <span

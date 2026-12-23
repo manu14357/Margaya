@@ -5,7 +5,9 @@ description: Keep a register of the machines, vehicles, sites, areas and lines y
 
 **Assets & locations** is a workspace register: a list of the things and places your tasks point at. A press, a forklift, a dock door, a cold store, a line, a building. Each entry has a code you can print on a label, and its page shows the work linked to it.
 
-It is a register, not a maintenance or inventory system. It holds no quantities, costs, meter readings or spare parts, and it doesn't plan maintenance. If you keep those records in another system, put that system's ID in the **External ID** field and link to it.
+It is a register, not a maintenance or inventory system. It holds no quantities, costs, meter readings or spare parts, and it doesn't plan maintenance. If you keep those records in another system, put that system's ID in the **External ID** field and link to it. With the [Maintenance](/core/manufacturing/maintenance) module on, plan and record an asset's upkeep there: the register shows an **Open Maintenance** link.
+
+With the [Inventory](/core/manufacturing/inventory) module on, a location here can also hold stock. The quantities are kept in Inventory, not in the register. A location that holds stock, or once did, can't be deleted here or turned into an asset.
 
 ## What an entry holds
 
@@ -40,7 +42,7 @@ Click an entry to open its page.
 
 1. Click **Add**.
 2. Choose the **Kind**, then enter a **Name** and a **Code**.
-3. Optionally pick the location it's **Inside**, a **Status**, **Properties**, an **External ID** and link, the **Projects** that may use it, and **Notes**.
+3. Optionally pick the **Inside location**, a **Status**, **Properties**, an **External ID** and link, the **Projects** that may use it, and **Notes**.
 4. Click **Add**.
 
 Only a location can hold other entries. Deleting a location moves what it held to the top level. Deleting an entry removes its links from tasks and inspections; the tasks and inspections stay.
@@ -60,7 +62,7 @@ Click **Import CSV**, then choose a file or paste the text. The columns are:
 | `external_url` | No | External link, `http` or `https` |
 | `notes` | No | |
 
-Click **Check file** first. Margaya lists every problem with its row number, such as a duplicate code, an unknown parent or a loop. **Import** writes the file only when every row is fine; otherwise nothing changes. A file holds up to 2,000 rows and 1 MB. Columns that aren't in the file keep their current values on updated entries.
+Click **Check file** first. Margaya lists every problem with its row number, in your language, such as a duplicate code, an unknown parent or a loop. **Import** writes the file only when every row is fine; otherwise nothing changes. A file holds up to 2,000 rows and 1 MB. Columns that aren't in the file keep their current values on updated entries.
 
 **Export CSV** downloads the whole register in the same columns, plus the properties.
 
@@ -89,17 +91,17 @@ Both need **asset:read**, so guests and API keys without the **Assets and locati
 An entry's page shows:
 
 - its fields, the locations that hold it and the entries inside it
-- **Open tasks** and **Done tasks** linked to it
+- the open and done tasks linked to it
 - **Inspections** done on it, or on tasks linked to it
 - **Requests** sent from its labels or linked to it, for people who can see intake requests
 
-Tasks in [restricted projects](/core/functional/restricted-projects) you can't see never appear, and they aren't counted.
+Tasks in [restricted projects](/core/functional/restricted-projects) you can't see never appear, and they aren't counted. The same goes for the projects an entry is offered in: a restricted project you can't see isn't listed, and saving the entry keeps it.
 
-<Screenshot src="assets/asset-page" alt="The page of Forklift FL-03: its place Leeds plant > Warehouse, status In service, external ID, properties such as Make and Serial number, 2 open tasks, a failed inspection and 1 done task" caption="An asset's page gathers the work linked to it." /> The same goes for the projects an entry is offered in: a restricted project you can't see isn't listed, and saving the entry keeps it.
+<Screenshot src="assets/asset-page" alt="The page of Forklift FL-03: its place Leeds plant > Warehouse, status In service, external ID, properties such as Make and Serial number, 2 open tasks, a failed inspection and 1 done task" caption="An asset's page gathers the work linked to it." />
 
 ## Labels and QR codes
 
-Select entries in the list and click **Print labels**, or click **Label** on an entry's page. Choose what the code opens:
+Select entries in the list and click **Print N labels**, or click **Label** on an entry's page. Choose what the code opens:
 
 - **Open the item's page** is for people who are signed in to the workspace.
 - **Report a problem** opens a project's [request form](/core/functional/intake#share-a-public-request-form) with the entry filled in. Anyone with the label can send a request, without signing in. The request arrives in the project's intake already linked to the entry, and stays linked when it's accepted as a task.
@@ -108,7 +110,7 @@ For **Report a problem**, pick the project whose form receives the reports. This
 
 <Screenshot src="assets/labels-dialog" alt="The Print labels dialog for 3 items with Report a problem chosen and the project Plant maintenance picked" caption="Report a problem labels open a project's request form with the entry filled in." />
 
-Then choose a label sheet and print, as described in [QR codes and labels](/core/functional/qr-codes-and-labels#print-label-sheets).
+Click **Next**, then choose a label sheet and print, as described in [QR codes and labels](/core/functional/qr-codes-and-labels#print-label-sheets).
 
 ## Inspections
 

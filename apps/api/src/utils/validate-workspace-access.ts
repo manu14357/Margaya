@@ -1,6 +1,8 @@
 import { isGuestRole } from "@margaya/permissions";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { currentAgentVia } from "../ai-agent/attribution";
+import { agentRecordRouteAllowed } from "../ai-agent/record-routes";
 import {
   currentRequestApiKey,
   projectScopedWorkspaceRouteAllowed,
@@ -40,6 +42,10 @@ async function assertApiKeyProjectScope(
   const allowed =
     c &&
     (projectScopedWorkspaceRouteAllowed(c.req.method, c.req.path) ||
+      // An agent's run works in its projects, and on the workspace's records
+      // when it was given them; those lists leave out hidden projects.
+      (currentAgentVia()?.records &&
+        agentRecordRouteAllowed(c.req.method, c.req.path)) ||
       // A shared device limited to projects still reads its workspace (who
       // is in it, its labels); only reads that narrow to its projects.
       (device &&
@@ -95,6 +101,11 @@ export async function validateWorkspaceAccess(
   // A person unlocked on a shared device reaches its workspace only.
   const device = currentRequestApiKey()?.sharedDevice;
   if (device && device.workspaceId !== workspaceId) {
+    throw new HTTPException(404, { message: "Not found" });
+  }
+  // A workspace OAuth app's token likewise (workspace-security/app-token.ts).
+  const appWorkspaceId = currentRequestApiKey()?.appWorkspaceId;
+  if (appWorkspaceId && appWorkspaceId !== workspaceId) {
     throw new HTTPException(404, { message: "Not found" });
   }
 

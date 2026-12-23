@@ -188,7 +188,7 @@ export async function prepareTaskCreate({
   }
 
   // The legacy "archived" status creates an archived task in the entry
-  // column (D7).
+  // column.
   const statusInput = parseStatusInput(resolvedStatus);
   const landing = statusInput.archive
     ? await archivedTaskLanding(db, projectId, "entry")

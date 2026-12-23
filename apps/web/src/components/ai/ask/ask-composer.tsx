@@ -10,6 +10,7 @@ import {
   Loader2,
   type LucideIcon,
   Mic,
+  Package,
   Paperclip,
   RefreshCcw,
   Repeat,
@@ -74,6 +75,7 @@ export const CONTEXT_ICONS: Record<AskContextKind, LucideIcon> = {
   module: Boxes,
   user: User,
   agent: Bot,
+  record: Package,
 };
 
 const MODE_KEYS: Record<AskMode, string> = {

@@ -275,6 +275,54 @@ describe("InboxPreview", () => {
     expect(mocks.navigate).toHaveBeenCalledWith({ href: link });
   });
 
+  it.each([
+    ["document_to_read", "documentId", "quality/documents/$documentId"],
+    ["risk_review_due", "riskId", "quality/risks/$riskId"],
+    ["scar_answered", "scarId", "quality/scars/$scarId"],
+    ["gauge_due", "registerItemId", "quality/gauges/$gaugeId"],
+  ])("opens the record of a %s notice", (type, field, path) => {
+    renderPreview(
+      inboxNotification({
+        type,
+        task: null,
+        resourceType: "workspace",
+        resourceId: "ws",
+        eventData: { [field]: "r1" },
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /notifications:inbox\.open/ }),
+    );
+    const param = path.split("$")[1] as string;
+    expect(mocks.navigate).toHaveBeenCalledWith({
+      to: `/dashboard/workspace/$workspaceId/${path}`,
+      params: { workspaceId: "ws", [param]: "r1" },
+    });
+  });
+
+  it("names what a suggestion notice opens", () => {
+    renderPreview(
+      inboxNotification({
+        type: "suggestion_received",
+        task: null,
+        resourceType: "workspace",
+        resourceId: "ws",
+        eventData: {},
+      }),
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: "people:weeks.notes.openAttendance",
+      }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "people:suggestions.notice.open" }),
+    );
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      expect.objectContaining({ search: { tab: "suggestions" } }),
+    );
+  });
+
   it("keeps a template-built body as plain text", () => {
     const { container } = renderPreview(
       inboxNotification({

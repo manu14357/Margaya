@@ -7,7 +7,8 @@ import { setSharedDeviceMode } from "@/lib/shared-device";
 // On a shared device the shell shows task work only: no Home, Inbox, Your
 // work or Create, and no favorites (the API refuses them there).
 
-const { favoriteToggle } = vi.hoisted(() => ({
+const { destinations, favoriteToggle } = vi.hoisted(() => ({
+  destinations: vi.fn(() => ["projects"]),
   favoriteToggle: vi.fn(() => ({
     isFavorite: false,
     label: "favorite",
@@ -27,7 +28,10 @@ vi.mock("@/components/common/shell-menus", () => ({
 vi.mock("@/components/common/use-shell-badges", () => ({
   useInboxBadge: () => ({ count: 0, label: "" }),
 }));
-vi.mock("@/components/app-rail", () => ({ RailBadge: () => null }));
+vi.mock("@/components/app-rail", () => ({
+  RailBadge: () => null,
+  useRailDestinations: destinations,
+}));
 vi.mock("@/components/ui/sidebar", () => ({
   useSidebar: () => ({ openMobile: false, setOpenMobile: vi.fn() }),
 }));
@@ -67,6 +71,29 @@ describe("shared device mode", () => {
     render(<MobileTabBar />);
     expect(tabNames()).toEqual([
       "navigation:shell.projects",
+      "navigation:shell.menu",
+    ]);
+  });
+
+  it("adds Maintenance on a device when the rail offers it", () => {
+    destinations.mockReturnValueOnce(["projects", "maintenance"]);
+    setSharedDeviceMode(true);
+    render(<MobileTabBar />);
+    expect(tabNames()).toEqual([
+      "navigation:shell.projects",
+      "navigation:shell.maintenance",
+      "navigation:shell.menu",
+    ]);
+  });
+
+  it("adds Inventory on a device when the rail offers it", () => {
+    destinations.mockReturnValueOnce(["projects", "maintenance", "inventory"]);
+    setSharedDeviceMode(true);
+    render(<MobileTabBar />);
+    expect(tabNames()).toEqual([
+      "navigation:shell.projects",
+      "navigation:shell.maintenance",
+      "apps:inventory.name",
       "navigation:shell.menu",
     ]);
   });

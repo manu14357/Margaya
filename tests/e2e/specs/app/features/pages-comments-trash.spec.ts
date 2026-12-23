@@ -51,16 +51,24 @@ test("a page takes comments, and can be watched and unwatched", async ({
   await expect(panel.getByText("Is this still right?")).toBeVisible();
   await expect(panel.getByText("No comments yet")).toHaveCount(0);
 
-  // Commenting starts watching; the button stops it, and starts it again.
-  const stop = page.getByRole("button", { name: "Stop watching" });
-  await expect(stop).toHaveAttribute("aria-pressed", "true");
+  // Commenting starts watching; the page menu stops it, and starts it again.
+  const actions = page.getByRole("button", { name: "Page actions" });
+  const stop = page.getByRole("menuitem", { name: "Stop watching" });
+  const watch = page.getByRole("menuitem", { name: "Watch page" });
+  await actions.click();
+  await expect(watch).toHaveCount(0);
   await stop.click();
-  const watch = page.getByRole("button", { name: "Watch page" });
-  await expect(watch).toHaveAttribute("aria-pressed", "false");
+  await expect(stop).toHaveCount(0);
+  await actions.click();
   await watch.click();
+  await expect(watch).toHaveCount(0);
+  await actions.click();
   await expect(stop).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(stop).toHaveCount(0);
 
-  // The comment stays after a reload, and is removed only after confirming.
+  // The comment stays after a reload. It opens a thread, so removing it removes
+  // the thread, and only after confirming.
   await page.reload();
   await expect(panel.getByText("Is this still right?")).toBeVisible({
     timeout: 60_000,
@@ -70,7 +78,7 @@ test("a page takes comments, and can be watched and unwatched", async ({
     .click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   const confirm = page.getByRole("alertdialog", {
-    name: "Delete this comment?",
+    name: "Delete this thread?",
   });
   await confirm.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(panel.getByText("No comments yet")).toBeVisible();

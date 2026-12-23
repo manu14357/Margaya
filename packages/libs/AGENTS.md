@@ -4,7 +4,7 @@ The web app's only request layer: the typed Hono client (`client`), the per-tab 
 
 ## How the client type works
 
-- `client` is `hc<AppType>(...)`. `AppType` is a hand-maintained union of router types at the bottom of `apps/api/src/index.ts`. A router that is mounted in `createApp()` but missing from that union is invisible to the client, so web code calling it fails to typecheck. Add new routers to the union.
+- `client` is typed `ApiClient`, the join of one `hc<...>` client per piece: `TaskAppType`, `WorkspaceAppType`, `PlatformAppType`, `SupplyAppType` and `OperationsAppType`, hand-maintained unions of router types at the bottom of `apps/api/src/index.ts` (`WorkAppType`, `ManufacturingAppType` and `AppType` join them). A client type over more than about 70 routers passes the compiler's instantiation limit (TS2589), and then every response in the web app turns into `never` or `{}`. So keep the pieces, and split one in two (with its own client type here) before it grows past about 60. A router that is mounted in `createApp()` but missing from every piece is invisible to the client, so web code calling it fails to typecheck. Add new routers to the piece they belong to.
 - Request and response types come from the routes' Zod schemas and handler return types. Changing a route's path, method, params or response shape is a breaking change for every web fetcher that calls it; typecheck the web app after any API route change.
 - The package ships source (`main` and `types` point at `src/index.ts`), so there is no build step. `@margaya/api` is a dev dependency used for types only; never import API runtime code here.
 

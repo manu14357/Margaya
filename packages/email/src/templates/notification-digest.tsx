@@ -55,6 +55,15 @@ export type DigestProjectUpdate = {
   url: string;
 };
 
+/** A work order the plan finishes after its due date. */
+export type DigestLateOrder = {
+  number: string;
+  url: string;
+  projectName: string;
+  /** The due date, already formatted for the reader. */
+  dueLabel: string;
+};
+
 export type DigestWorkspace = {
   name: string;
   inboxUrl: string;
@@ -70,6 +79,9 @@ export type DigestWorkspace = {
   brief?: DigestBrief;
   /** Updates on projects the reader follows, newest first. */
   projectUpdates?: DigestProjectUpdate[];
+  /** Work orders that will be late (Scheduling app), soonest due first. */
+  lateOrders?: DigestLateOrder[];
+  moreLateOrders?: number;
 };
 
 // Project update copy, read loosely: locales generated before these keys
@@ -87,6 +99,14 @@ function projectUpdateCopy(lang: string): Required<ProjectUpdateCopy> {
       own.projectUpdatesHeading ?? english.projectUpdatesHeading ?? "",
     health: { ...english.health, ...own.health },
   };
+}
+
+/** Like the project update copy: English until a locale has its own. */
+function lateOrdersHeading(lang: string): string {
+  type Copy = { lateOrdersHeading?: string };
+  const own = emailCopy(lang).notificationDigest as Copy;
+  const english = emailCopy("en-US").notificationDigest as Copy;
+  return own.lateOrdersHeading ?? english.lateOrdersHeading ?? "";
 }
 
 export type NotificationDigestEmailProps = {
@@ -160,6 +180,27 @@ const NotificationDigestEmail = ({
                 {workspace.moreDueTasks > 0 ? (
                   <Text style={{ ...styles.muted, margin: "4px 0 0" }}>
                     {plural(copy, "more", lang, workspace.moreDueTasks)}
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
+            {workspace.lateOrders && workspace.lateOrders.length > 0 ? (
+              <>
+                <Text style={sectionHeading}>{lateOrdersHeading(lang)}</Text>
+                {workspace.lateOrders.map((order) => (
+                  <Text key={order.url} style={line}>
+                    {"• "}
+                    <Link href={order.url} style={{ color: "#047857" }}>
+                      {order.number}
+                    </Link>
+                    <span style={{ color: "#b91c1c" }}>
+                      {` · ${copy.due} ${order.dueLabel} · ${order.projectName}`}
+                    </span>
+                  </Text>
+                ))}
+                {workspace.moreLateOrders ? (
+                  <Text style={{ ...styles.muted, margin: "4px 0 0" }}>
+                    {plural(copy, "more", lang, workspace.moreLateOrders)}
                   </Text>
                 ) : null}
               </>

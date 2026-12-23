@@ -80,7 +80,7 @@ describe("DocsSearch", () => {
       href: "/docs/core/installation/docker-compose",
       title: "Docker Compose",
       description: "Run Margaya with Docker Compose",
-      section: "Guides › Installation",
+      section: "Self-hosting › Installation",
       method: null,
       path: null,
       sections: [{ id: "start-the-stack", text: "Start the Docker stack" }],
@@ -90,7 +90,7 @@ describe("DocsSearch", () => {
       href: "/docs/core/cycles",
       title: "Cycles",
       description: "Time-boxed planning",
-      section: "Guides › Planning",
+      section: "Projects & work › Planning",
       method: null,
       path: null,
       sections: [],
@@ -132,6 +132,12 @@ describe("DocsSearch", () => {
     ]);
     expect(options[0]?.getAttribute("aria-selected")).toBe("true");
     expect(options[0]?.querySelector("mark")?.textContent).toBe("Docker");
+    // The page row names its tab; the heading row under it doesn't repeat it.
+    expect(options[0]?.querySelector(".docs-search-tab")?.textContent).toBe(
+      "Self-hosting",
+    );
+    expect(options[0]?.textContent).toContain("Installation");
+    expect(options[1]?.querySelector(".docs-search-tab")).toBeNull();
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(options[1]?.getAttribute("aria-selected")).toBe("true");
@@ -151,6 +157,7 @@ describe("DocsSearch", () => {
     expect(options.map((option) => option.textContent)).toEqual([
       "Cycles",
       "Install",
+      "Manufacturing overview",
       "API introduction",
       "Keyboard shortcuts",
     ]);

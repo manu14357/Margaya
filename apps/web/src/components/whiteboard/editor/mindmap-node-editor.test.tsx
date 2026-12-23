@@ -126,6 +126,9 @@ describe("MindMapNodeEditor", () => {
     render(<MindMapNodeEditor controller={c} />);
     const field = screen.getByTestId("whiteboard-mindmap-editor");
     fireEvent.change(field, { target: { value: "Budget" } });
+    // Escape that cancels an input method belongs to it, not to the editor.
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 229 });
+    expect(field).toBeInTheDocument();
     fireEvent.keyDown(field, { key: "Escape" });
     expect(topics(c)).toHaveLength(3);
 

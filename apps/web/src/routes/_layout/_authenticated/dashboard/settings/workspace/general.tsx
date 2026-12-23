@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import WorkspaceA2aSetting from "@/components/settings/workspace-a2a-setting";
+import { WorkspaceGeneralExtras } from "@/components/settings/workspace-general-extras";
+import { WorkspaceKindSetting } from "@/components/settings/workspace-kind-setting";
 import WorkspaceMemberEmailsSetting from "@/components/settings/workspace-member-emails-setting";
 import WorkspacePublicPagesSetting from "@/components/settings/workspace-public-pages-setting";
 import WorkspaceTimezoneSetting from "@/components/settings/workspace-timezone-setting";
@@ -432,6 +434,13 @@ function RouteComponent() {
           </form>
         </Form>
       </SettingsSection>
+
+      {workspace?.id && (
+        <WorkspaceKindSetting workspaceId={workspace.id} canEdit={canEdit} />
+      )}
+      {workspace?.id && (
+        <WorkspaceGeneralExtras workspaceId={workspace.id} canEdit={canEdit} />
+      )}
 
       {isOwner ? (
         <SettingsSection

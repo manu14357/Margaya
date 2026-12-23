@@ -1,6 +1,9 @@
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { timeRefusalMessage } from "@/components/costing/time-refusal";
+import { useBillableOption } from "@/components/costing/use-billable-option";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useUpdateTimeEntry from "@/hooks/mutations/time-entry/use-update-time-entry";
@@ -12,6 +15,7 @@ type EditableEntry = {
   startTime: string;
   endTime: string | null;
   description: string | null;
+  billable?: boolean;
 };
 
 type FormError = "startInvalid" | "endRequired" | "endBeforeStart";
@@ -30,10 +34,13 @@ const ERROR_KEYS = {
  */
 export default function EditTimeEntryForm({
   taskId,
+  workspaceId,
   entry,
   onDone,
 }: {
   taskId: string;
+  /** Offers the billable flag while the workspace's Costing app is on. */
+  workspaceId?: string;
   entry: EditableEntry;
   onDone: () => void;
 }) {
@@ -45,6 +52,9 @@ export default function EditTimeEntryForm({
   const [end, setEnd] = useState(initialEnd);
   const [note, setNote] = useState(entry.description ?? "");
   const [error, setError] = useState<FormError | null>(null);
+  const billableOption = useBillableOption(workspaceId);
+  const [billable, setBillable] = useState(entry.billable ?? false);
+  const billableId = useId();
   const startId = useId();
   const endId = useId();
   const noteId = useId();
@@ -71,6 +81,9 @@ export default function EditTimeEntryForm({
         startTime,
         endTime: endTime ?? undefined,
         description: note.trim(),
+        ...(billableOption.shown && billable !== (entry.billable ?? false)
+          ? { billable }
+          : {}),
       },
       {
         onSuccess: () => {
@@ -78,7 +91,10 @@ export default function EditTimeEntryForm({
           onDone();
         },
         onError: (failure) =>
-          toast.error(failure.message || t("tasks:timeTracking.editError")),
+          toast.error(
+            timeRefusalMessage(t, failure) ??
+              (failure.message || t("tasks:timeTracking.editError")),
+          ),
       },
     );
   };
@@ -130,6 +146,18 @@ export default function EditTimeEntryForm({
           className="h-8 text-xs"
         />
       </div>
+      {billableOption.shown && (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={billableId}
+            checked={billable}
+            onCheckedChange={(checked) => setBillable(checked === true)}
+          />
+          <Label htmlFor={billableId} className="text-xs">
+            {t("costing:billable.label")}
+          </Label>
+        </div>
+      )}
       {error && (
         <p id={errorId} className="text-destructive text-xs">
           {t(ERROR_KEYS[error])}

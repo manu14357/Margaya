@@ -6,7 +6,7 @@ description: Configure S3-compatible storage for private images and attachments 
 ## Overview
 
 Margaya supports private uploads in task descriptions, task comments, the
-Attachments panel and pages.
+Attachments panel, pages and the files on records.
 
 ## Built-in file store (no S3 needed)
 
@@ -202,6 +202,7 @@ Optional:
 | --- | --- |
 | `S3_PUBLIC_BASE_URL` | Optional public asset base URL. Margaya does not require this for the current private asset flow. |
 | `S3_MAX_IMAGE_UPLOAD_BYTES` | Maximum allowed upload size in bytes for images and other uploaded files |
+| `S3_MAX_MODEL_UPLOAD_BYTES` | Maximum size in bytes for task attachments that are 3D model or CAD files (default 200 MiB) |
 | `S3_PRESIGN_TTL_SECONDS` | Presigned upload URL lifetime |
 
 ## Using an IAM role (AWS S3) instead of static keys
@@ -244,7 +245,10 @@ Object keys start with `S3_KEY_PREFIX` (when set), then:
 
 - `workspace/<id>/project/<id>/task/<id>/...` for attachments and for images in descriptions and comments
 - `workspace/<id>/project/<id>/page/<id>/files/...` for files in [pages](/core/functional/pages)
-- `exports/<workspace id>/<export id>/...` for [task exports](/core/functional/export-tasks)
+- `workspace/<id>/records/<record type>/<record id>/...` for files on records, such as items, work orders and quality records
+- `workspace/<id>/restored/...` for files brought over by a [workspace restore](/core/functional/workspace-backup)
+- `document-readings/<workspace id>/...` for documents AI is asked to read
+- `exports/<workspace id>/<export id>/...` for [task exports](/core/functional/export-tasks) and [workspace exports](/core/functional/export-workspace)
 
 Margaya deletes these objects itself: when an attachment is deleted, when a task or project is deleted permanently (by hand or by the trash purge after `TRASH_RETENTION_DAYS`; a file that other text in the workspace still links is kept for that text), and when an export is deleted or expires. Deletes happen right after the database change; if storage cannot be reached at that moment, the object is left behind.
 

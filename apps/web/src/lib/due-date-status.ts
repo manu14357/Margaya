@@ -16,7 +16,7 @@ export function isTaskCompleted(
   if (columns?.length) {
     return columns.find((column) => column.slug === status)?.isFinal ?? false;
   }
-  // Archiving says nothing about completion (D7): archived tasks keep their
+  // Archiving says nothing about completion: archived tasks keep their
   // column.
   return status === "done";
 }

@@ -1,5 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ImportMatch } from "@/components/ai-people/import-match";
+import { ImportProblems } from "@/components/record-import/import-problems";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -122,6 +124,15 @@ export function AssetImportDialog({
               {t("assets:import.columns")}
             </p>
           </div>
+          <ImportMatch
+            kind="assets"
+            csv={csv}
+            onApply={(next) => {
+              setCsv(next);
+              setResult(null);
+              setError(null);
+            }}
+          />
           {result && (
             <div aria-live="polite" className="space-y-2 text-sm">
               {result.problemCount === 0 ? (
@@ -138,14 +149,7 @@ export function AssetImportDialog({
                       count: result.problemCount,
                     })}
                   </p>
-                  <ul className="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2 text-xs">
-                    {result.problems.map((problem) => (
-                      <li key={`${problem.row}-${problem.message}`}>
-                        {t("assets:import.row", { row: problem.row })}{" "}
-                        {problem.message}
-                      </li>
-                    ))}
-                  </ul>
+                  <ImportProblems problems={result.problems} />
                 </>
               )}
             </div>

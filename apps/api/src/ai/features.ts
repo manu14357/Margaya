@@ -40,6 +40,23 @@ export const AI_FEATURES = [
   "speech",
   // Whiteboards: brainstorm notes, group notes into themes, summarize.
   "whiteboard",
+  // Manufacturing: documents and drawings read into drafts a person checks.
+  "document_extract",
+  "drawing_read",
+  // Manufacturing: explanations and drafts, by area.
+  "planning_assist",
+  "sales_assist",
+  "purchasing_assist",
+  "production_assist",
+  "quality_assist",
+  "maintenance_assist",
+  "service_assist",
+  "people_assist",
+  "training_assist",
+  // Matching the columns of an import file.
+  "import_assist",
+  // "Ask about this page" on settings and module pages.
+  "page_help",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];

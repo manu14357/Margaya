@@ -1,0 +1,95 @@
+---
+title: Change a procedure and train people
+description: Change a controlled document or a work instruction, get it approved, train the people who use it, and be sure the floor works the new way
+---
+
+Use this guide when the way of working changes, for example after an NCR, an audit or a new machine. A change only counts when the person at the machine knows it.
+
+<Info>
+**Modules:** Quality (controlled documents), Production (work instructions), Training, People (departments and skills). Also Items, when the make method changes.
+</Info>
+
+## What to use for what
+
+| You want to | Use |
+| --- | --- |
+| Show an operator what to do, step by step, with photos and checks | A [work instruction](/core/manufacturing/work-instructions) |
+| Keep a rule or a procedure under revision control, with approval and a list of readers | A [controlled document](/core/manufacturing/quality#controlled-documents) |
+| Check that people understood it, with a quiz | A [course](/core/manufacturing/training) |
+| Let only trained people do a step | A [skill](/core/manufacturing/people#skills) that the work needs |
+| Change parts, steps, times or limits of an item | A [change request](/core/manufacturing/engineering-changes) |
+
+A small change often needs only one of them. A risky one can need them all, in the order below.
+
+## 1. Change the procedure
+
+**Who:** the document's author, with **Edit documents**.
+
+1. Open the document in **Quality** → **Documents** and select **New revision**. The revision in force stays in force.
+2. Change the text: edit the page, or add a new file and pick **Use as the text** in its menu.
+3. Say **What changed** and select **Send for review**.
+
+## 2. Approve it, with a day to start
+
+**Who:** someone else, with **Release documents**. You can't approve what you wrote yourself.
+
+Select **Approve** and pick the day it is **In force from**. Choose a day after the training. Until then, the old revision stays in force.
+
+Approving keeps a copy of the text. Later changes to the page don't change it.
+
+## 3. Prepare the work instruction
+
+**Who:** the author of the instruction.
+
+Open the instruction, select **New version** and change the draft. Don't select **Publish** yet: when you publish, operations that haven't started take the new version at once. So publish on the day the new way starts.
+
+## 4. Train people
+
+**Who:** someone with **Edit courses** and **Assign training**.
+
+1. In **Training**, select **New course** and use **Add page** for the document's page, or open the course you have. Add a short quiz about what changed. Choose a **Skill it gives** if a skill protects the step.
+2. Select **Publish**, then **Assign** it to the **Department** or to the **Holders of a skill**, with a **Due date** before the new day.
+3. Watch **Assignments** and **Results**. For people you trained at the machine, select **Mark as done**.
+
+<Screenshot src="guides/course-assignments" alt="The Assignments tab of a course about the new seal depth check, assigned to four people with a due date, two of them done" caption="A course's assignments" />
+
+When the new revision comes into force, the course asks everyone who finished it to take it again: each gets a new assignment, due in 30 days. Who finished it the first time stays on record. To stop that for one course, edit it and turn off **Ask people again when a controlled document changes**.
+
+A page that is the text of a controlled document shows in the course as the approved copy of the revision in force, marked **Approved copy**. Edits to the page reach the course only with the next approved revision.
+
+## 5. Tell the readers
+
+**Who:** the document's author.
+
+Under **Readers**, choose who must read the document. When the revision takes effect, each reader gets a notification and confirms with **I have read it**. The list shows who hasn't yet.
+
+<Screenshot src="guides/document-readers" alt="A controlled procedure with revision 1 in force and revision 2 approved to take effect a week later, its readers with three of five who read it, and the work instruction it is used for" caption="A new revision with the day it takes effect, and its readers" />
+
+## 6. Put it on the floor
+
+On the day it starts:
+
+1. The document takes effect by itself.
+2. Select **Publish** on the work instruction, and write **What changed**.
+3. Check **Used for** on the document. An item, operation or work instruction named there shows the document on the shop floor.
+4. An operation that is running keeps its old version, and its page offers to use the new one. A supervisor with **Edit work orders** switches it when it is safe.
+
+<Screenshot src="guides/operation-use-version" alt="A running operation on a tablet with a note that a newer version of its work instruction is out and a Use version 2 button, and the controlled document it uses below" caption="A running operation offered the new version" />
+
+If the work needs the skill, people without it can't start, or get a warning, as the skill says. [Where a skill is needed](/core/manufacturing/people#where-a-skill-is-needed)
+
+## 7. Check that it works
+
+- In **Quality** → **Documents**, look at how many people read it.
+- In **Training** → **Courses**, look at who is late.
+- At the machine, ask one person per shift to show you the step.
+
+If the change came from an NCR, finish its **Verification** action now. [Nonconformance guide](/core/manufacturing/guides/nonconformance-to-corrective-action#6-find-the-cause-and-fix-it)
+
+## Common questions
+
+**Why does the floor still show the old document?** The new revision isn't in force yet. Its page says from which day it is.
+
+**Do readers have to do the course too?** The two are separate. Reading confirms that people saw the document. A course checks that they understood it. For a small change, readers are enough.
+
+**What about someone who joins later?** A course assigned to a department or to holders of a skill reaches them by itself. Add them to the document's readers by hand.

@@ -1,3 +1,4 @@
+import type { WorkspaceKind } from "@margaya/apps";
 import { authClient } from "@/lib/auth-client";
 import {
   createUniqueWorkspaceSlug,
@@ -9,6 +10,7 @@ export type CreateWorkspaceRequest = {
   description?: string;
   slug?: string;
   logo?: string;
+  kind?: WorkspaceKind;
 };
 
 const createWorkspace = async ({
@@ -16,6 +18,7 @@ const createWorkspace = async ({
   description,
   slug,
   logo,
+  kind,
 }: CreateWorkspaceRequest) => {
   const metadata = description ? { description } : undefined;
   const existingWorkspaces = slug
@@ -34,6 +37,7 @@ const createWorkspace = async ({
       slug: workspaceSlug,
       logo,
       metadata,
+      ...(kind ? { kind } : {}),
     });
 
     if (!error) {

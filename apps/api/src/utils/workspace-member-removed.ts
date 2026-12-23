@@ -2,6 +2,7 @@ import { syncWorkspaceSeats } from "../billing/controllers/sync-seats";
 import { endSharedDeviceSessions } from "../shared-device/session";
 import { endMemberAccess } from "../workspace/end-member-access";
 import { publishMembersChanged } from "../workspace/members-realtime";
+import { keepOutOfDomainJoin } from "../workspace-security/domains";
 
 /**
  * What follows a member leaving a workspace, whether an admin removed them or
@@ -16,6 +17,10 @@ export async function afterWorkspaceMemberRemoved(
   { byThemselves }: { byThemselves: boolean },
 ) {
   if (userId) {
+    // Their email domain must not add them back on their next sign-in.
+    await keepOutOfDomainJoin(workspaceId, userId).catch((error) => {
+      console.error("Keeping a removed member out failed:", error);
+    });
     await endMemberAccess({ workspaceId, userId, byThemselves }).catch(
       (error) => {
         console.error("Ending access after member removal failed:", error);

@@ -1,13 +1,12 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": audits and
-// findings. One project holds the audit program (audits as labelled tasks
-// on a calendar) and the findings each audit raises. A finding cannot be
-// closed until someone ticks "Fix verified": a rule sends it back to
-// Verifying, because closing findings before the fix is checked is a common
-// inspection finding in itself.
+// Audits and findings. One project holds the audit program (audits as labelled
+// tasks on a calendar) and the findings each audit raises. A finding cannot be
+// closed until someone ticks "Fix verified": a rule sends it back to Verifying,
+// because closing findings before the fix is checked is a common inspection
+// finding in itself.
 //
-// The report's "Planned" status is "Scheduled" here: "planned" is a reserved
+// The usual "Planned" status is "Scheduled" here: "planned" is a reserved
 // column slug.
 
 const P = "projectTemplates:content.audits-findings";

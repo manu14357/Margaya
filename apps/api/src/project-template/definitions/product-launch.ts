@@ -1,9 +1,8 @@
 import type { ProjectTemplate } from "../types";
 
-// Research report "Manufacturing and warehouse templates": product launch
-// (stage-gate, advanced quality planning, production part approval, first
-// article). The phases overlap, so modules carry the phase and each
-// deliverable carries its own status. The creator picks the launch date;
+// Product launch (stage-gate, advanced quality planning, production part
+// approval, first article). The phases overlap, so modules carry the phase and
+// each deliverable carries its own status. The creator picks the launch date;
 // the example plan's gates and deliverables count back from it.
 
 const P = "projectTemplates:content.product-launch";

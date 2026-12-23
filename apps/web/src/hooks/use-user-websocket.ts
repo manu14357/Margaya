@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import authorizeDesktopSignIn from "@/fetchers/desktop/authorize-desktop-sign-in";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { agentKeys } from "@/hooks/queries/ai/use-agents";
+import { floorOperatorKeys } from "@/hooks/queries/floor-operator/floor-operator-keys";
 import { taskDraftQueryKeys } from "@/hooks/queries/task-draft/task-draft-query-keys";
 import { userPreferencesQueryKey } from "@/hooks/use-preferences-sync";
 import { handleAgentUserMessage } from "@/lib/ai/agent-realtime";
@@ -22,6 +23,7 @@ import {
   SESSION_ENDED_CLOSE_CODE,
   stillSignedIn,
 } from "@/lib/realtime-session";
+import { handleRecordUserMessage } from "@/lib/record-files/realtime";
 import { onSignOut } from "@/lib/sign-out";
 import { handleTaskExportUserMessage } from "@/lib/task-export/realtime";
 import { invalidateTaskQueries } from "@/lib/task-query/cache";
@@ -207,6 +209,8 @@ export function useUserWebSocket() {
               ["project-rights"],
               ["project-audience"],
               agentKeys.all,
+              // Floor operators are members too (Shared devices settings).
+              floorOperatorKeys.all,
             ]) {
               queryClient.invalidateQueries({ queryKey });
             }
@@ -223,6 +227,8 @@ export function useUserWebSocket() {
           handleAgentUserMessage(queryClient, message);
           // Instance admins: the Feedback page's summary and list.
           handleFeedbackUserMessage(queryClient, message);
+          // Files, fields, tags and comments on app records.
+          handleRecordUserMessage(queryClient, message);
           // Shared workspace data: profiles, the workspace, projects,
           // labels, workspace views, favorites and recents.
           handleWorkspaceUserMessage(queryClient, message, {

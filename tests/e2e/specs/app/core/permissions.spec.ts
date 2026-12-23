@@ -117,7 +117,7 @@ test.describe("viewer", () => {
     await page.goto("/dashboard/settings/workspace/roles");
     await expect(
       page.getByText(
-        "You need admin or owner permissions to manage workspace roles.",
+        "You need the “Change role permissions” permission to manage workspace roles.",
       ),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "New role" })).toHaveCount(0);
@@ -195,7 +195,7 @@ test.describe("member", () => {
     await page.goto("/dashboard/settings/workspace/roles");
     await expect(
       page.getByText(
-        "You need admin or owner permissions to manage workspace roles.",
+        "You need the “Change role permissions” permission to manage workspace roles.",
       ),
     ).toBeVisible();
 

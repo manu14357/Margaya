@@ -17,13 +17,13 @@ Managing wallboards needs the **wallboard:manage** permission, which **Admin** a
 
 <Steps>
   <Step title="Open the project's settings">
-    Go to **Settings**, open **Projects**, select the project and open the **Wallboards** tab.
+    Go to **Settings**, open **Projects**, select the project and open **Wallboards**. It's listed only for people who may manage wallboards.
   </Step>
   <Step title="Start a new wallboard">
     Click **New wallboard** and give it a name, such as *Line 2 shift board*. Pick a **Dark** or **Light** theme and choose whether to show the clock.
   </Step>
   <Step title="Choose the slides">
-    Each slide is the **Project board** or a shared view of the project, shown for the number of seconds you set (10 to 600). Use the arrows to change the order. A wallboard holds up to 12 slides.
+    Each slide is the **Project board**, a shared view of the project, a work center, the **Production schedule** or the **Maintenance scoreboard**, shown for the number of seconds you set (10 to 600). Use the arrows to change the order. A wallboard holds up to 12 slides.
   </Step>
   <Step title="Add number tiles">
     Add up to 8 tiles. See [Number tiles](#number-tiles).
@@ -43,6 +43,9 @@ A wallboard needs at least one slide or one tile. A project holds up to 20 wallb
 
 - **Project board** shows the project's columns and the tasks in them. It works even when views are turned off for the project.
 - **Shared views** show the view the way it is saved: its filters, grouping and the fields it shows. Board views show as a board, list and table views as a list, and calendar views as the next 14 days. Only views shared with the workspace can be slides, so a private view never reaches a wall. If a view is made private or deleted later, the screen skips it.
+- **Work centers** show what runs at a work center under **Now** and what comes next under **Next**. With the [Production](/core/manufacturing/production-floor) app on, pick **Work center: …** with the work center's name under **Slide N shows**. The slide shows only work orders of the wallboard's project, and says **Down** or **In maintenance** when the work center is out of use.
+- **Production schedule** shows the [plan](/core/manufacturing/scheduling) for the work centers that have work of the wallboard's project: what runs now and what comes next with its planned start, and which work is **Late** or **not planned**. It also says when a work center is down. Work centers with nothing planned come last, dimmed, with **Nothing planned**. Up to 9 work centers fit, then the screen says how many more there are. It needs the Scheduling app, and the person the wallboard reads as must be able to see the schedule and the work orders. If either stops, the screen skips the slide.
+- **Maintenance scoreboard** shows each active work center with [Maintenance](/core/manufacturing/maintenance#kpis-and-the-scoreboard): **Down**, **Needs attention** or **On track**, its overdue preventive orders, those due today and in the next 7 days, its repairs in the last 30 days and when work was last done. Work centers that need someone come first. Up to 12 fit, then the screen says how many more there are. It counts only maintenance orders of the wallboard's project and shows no names of people. It needs the Maintenance app, and the person the wallboard reads as must be able to view maintenance. If either stops, the screen skips the slide.
 - Each group shows up to 15 tasks and how many more there are. Screens show task titles, keys and the fields the view shows, never descriptions, comments or attachments.
 
 ## Number tiles
@@ -99,7 +102,7 @@ Anyone with the screen link can see the wallboard. Treat it like a key.
 - **Turn off the screen link** stops it without making a new one. Make a new link when you need the screen back.
 - **Delete** removes the wallboard, its tiles and its link.
 
-<Screenshot src="wallboard/settings-list" alt="The Wallboards tab of a project's settings, listing two wallboards with their slide and tile counts, whose rights each shows, when the link was last used, and Edit, New screen link, Turn off and Delete buttons" caption="Each wallboard shows whose rights it reads with and when its link was last used." />
+<Screenshot src="wallboard/settings-list" alt="The Wallboards page of a project's settings, listing two wallboards with their slide and tile counts, whose rights each shows, when the link was last used, and Edit, New screen link, Turn off and Delete buttons" caption="Each wallboard shows whose rights it reads with and when its link was last used." />
 
 ## Send values from a script
 

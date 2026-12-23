@@ -49,7 +49,7 @@ export function OwnItSection() {
 
   return (
     <LandingSection id="own-it" copy={copy}>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="flex flex-col items-start gap-6">
           <figure className="w-full overflow-hidden rounded-xl border border-border bg-card shadow-xs">
             <div className="flex items-center gap-1.5 border-border border-b bg-sidebar px-3 py-2">

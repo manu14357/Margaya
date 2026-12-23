@@ -58,9 +58,16 @@ export function fromDateTimeInput(value: string) {
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 
-type TimeEntryLike = { duration: number | null };
+type TimeEntryLike = { duration: number | null; workKind?: string | null };
 
-/** Seconds logged across finished entries (a running one has no duration). */
+/**
+ * Seconds people logged across finished entries (a running one has no
+ * duration). A machine's time is no one's, so it is not in the total.
+ */
 export function totalLoggedSeconds(entries: readonly TimeEntryLike[]) {
-  return entries.reduce((sum, entry) => sum + (entry.duration ?? 0), 0);
+  return entries.reduce(
+    (sum, entry) =>
+      entry.workKind === "machine" ? sum : sum + (entry.duration ?? 0),
+    0,
+  );
 }

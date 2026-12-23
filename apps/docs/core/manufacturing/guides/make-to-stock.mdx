@@ -1,0 +1,112 @@
+---
+title: Make to stock with planning
+description: Keep finished goods and parts on the shelf by planning from expected demand, sales orders and safety stock, week by week
+---
+
+Use this guide when you sell from the shelf and want to know, each week, what to make and buy. It uses the [Planning](/core/manufacturing/planning) app.
+
+<Info>
+**Modules:** Items, Planning, Inventory, Production, Purchasing. **Better with:** Sales, Scheduling.
+</Info>
+
+## Before you start
+
+Planning is only as good as what it reads. Check these first:
+
+- **Stock is right.** Do a [count](/core/manufacturing/inventory-counts-and-scanning#count-stock) of the items you plan.
+- **Every made item has an active make method.** Planning explodes it to find the parts.
+- **Bought items have a supplier and a lead time**, on the supplier's **Items and prices** tab.
+- **Open orders have real dates.** An order with an old date looks like a delivery that is coming.
+- Production's settings name a **Project** for new orders. Without it, planned work orders can't be created.
+
+## 1. Say how each item is planned
+
+**Who:** the planner, with the right to edit planning settings.
+
+1. Open the item. In its **Planning** section, find **How it is planned at this site**.
+2. Choose a **Reorder policy**:
+
+    | Your situation | Policy |
+    | --- | --- |
+    | Expensive, or made only when needed | **Exactly what is short** |
+    | Steady use, such as standard parts | **Reorder point** |
+    | You always make or buy a fixed quantity | **Fixed quantity** |
+    | Many small needs you want to combine | **Cover several weeks** |
+    | You decide by hand | **Manual (no suggestions)** |
+
+3. Set the **Safety stock**, and a **Minimum order** or **Order multiple** if you have one.
+4. On the Planning **Settings** tab, set the **Horizon (weeks)** to look past your longest total lead time. Set the **Time fence (days)** to the days you don't want to change any more.
+
+## 2. Enter what you expect to sell
+
+**Who:** the planner with sales.
+
+On **Expected demand**, type a quantity per item and week, or select **Import CSV**. Sales orders promised in a week use up that week's expected demand, so nothing counts twice. [Expected demand](/core/manufacturing/planning#expected-demand)
+
+## 3. Run planning
+
+**Who:** the planner. It needs the right to run planning.
+
+Select **Run planning**, or turn on **Run every night** in the settings. Then open **Grids** and turn on **Needs attention**. Red is short, amber is below safety stock. Select a cell to see where its numbers come from.
+
+<Screenshot src="guides/make-to-stock-grids" alt="The Grids tab with Needs attention on: a guide roller week by week, with what is needed, coming and planned, and the first two weeks short in red" caption="A short week on the grid" />
+
+## 4. Work through the worklist
+
+**Who:** the planner.
+
+| Suggestion | What it means | What to do |
+| --- | --- | --- |
+| **Make** | An item you make will be short | **Create order**: a draft work order |
+| **Order** | An item you buy will be short | **Create order**: a draft purchase order |
+| **Expedite** | An open order comes too late | **Apply** for a work order that hasn't started. For a purchase order, ask the supplier for an earlier day |
+| **Defer** | An open order comes too early | **Apply**, or move the date on the order |
+| **Cancel** | Nothing needs the order any more | Cancel it on the order itself |
+
+<Screenshot src="guides/make-to-stock-worklist" alt="The planning worklist with Order lines for bought parts and their supplier, and an Expedite line that brings a work order forward, each with the reason, the dates and the Create order or Apply button" caption="The worklist after a run" />
+
+- Tick several lines to handle them at once.
+- Select **Dismiss** for a line you don't agree with. It stays away until you select **Reopen**.
+- To keep a planned order as it is through the next runs, select its lock, **Firm it: runs keep it**, on the **Planned orders** tab.
+
+<Tip>
+One run already plans the parts too, level by level. Create the orders for the finished goods and for their parts from the same worklist.
+</Tip>
+
+## 5. Buy
+
+**Who:** the buyer.
+
+The purchase orders are drafts. Check the prices, then **Release** and **Send to supplier**. See [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay).
+
+## 6. Make
+
+**Who:** the planner, operators and the warehouse.
+
+1. Release the work orders. **Release drafts** in the menu of the **Work orders** tab does many at once.
+2. With Scheduling on, check the **Timeline** for orders that finish after their due date, and **Capacity** for work centers that are full. [Scheduling](/core/manufacturing/scheduling)
+3. Operators make the pieces. Finishing the last operation puts them into stock.
+
+## 7. Look back each week
+
+- **Planning** → **Runs** shows when planning last ran and how many suggestions it made.
+- **Production** → **Dashboard** shows orders finished on time or late, and scrap by reason.
+- **Production** → **Time analysis** shows where the planned times are wrong. Correct them in the make method.
+- **Inventory** → **Stock** → **Below minimum** shows what still runs low.
+
+## Without the Planning app
+
+Small plants often do well with less:
+
+- Set a **Minimum** and an **Order quantity** on the item's **Stock** tab. Margaya creates a reorder task when stock falls below it.
+- Hang a [kanban card](/core/manufacturing/inventory#kanban-cards) at the bin. One scan starts a work order, a purchase order or a transfer.
+
+## Common questions
+
+**Planning suggests nothing for an item.** Check that its policy isn't **Manual (no suggestions)**, that it is active, and that the need falls inside the horizon.
+
+**It suggests to buy an item we make.** The item's supply is set to **Buy**. Change it to **Make** on the item.
+
+**It suggests to make what I already have an order for.** Every open order counts, drafts too, also those written by hand or made from **Make or buy**. Check that the order is for the same site, and select the week on **Grids** to see what is coming; drafts are marked **Draft**.
+
+**It wants to make parts we have.** The stock is on hold, expired, waiting for inspection, or in a location that doesn't count as available.

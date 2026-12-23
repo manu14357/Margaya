@@ -3,7 +3,7 @@
 	"shots": {
 		"account/api-key-create": {
 			"width": 512,
-			"height": 1268,
+			"height": 997,
 			"format": "webp"
 		},
 		"account/api-key-requests": {
@@ -32,8 +32,8 @@
 			"format": "webp"
 		},
 		"account/customize-sidebar": {
-			"width": 448,
-			"height": 638,
+			"width": 512,
+			"height": 1368,
 			"format": "webp"
 		},
 		"account/delete-account": {
@@ -83,12 +83,12 @@
 		},
 		"account/preferences-appearance": {
 			"width": 744,
-			"height": 524,
+			"height": 761,
 			"format": "webp"
 		},
 		"account/preferences-theme": {
 			"width": 744,
-			"height": 524,
+			"height": 761,
 			"format": "webp"
 		},
 		"account/push-notifications": {
@@ -153,7 +153,7 @@
 		},
 		"admin/health": {
 			"width": 1128,
-			"height": 824,
+			"height": 885,
 			"format": "webp"
 		},
 		"admin/oauth-custom": {
@@ -232,8 +232,8 @@
 			"format": "webp"
 		},
 		"ai/ask-answer": {
-			"width": 512,
-			"height": 534,
+			"width": 760,
+			"height": 660,
 			"format": "webp"
 		},
 		"ai/build-prompt": {
@@ -268,12 +268,12 @@
 		},
 		"ai/editor-ai-menu": {
 			"width": 249,
-			"height": 267,
+			"height": 519,
 			"format": "webp"
 		},
 		"ai/editor-ai-preview": {
-			"width": 699,
-			"height": 231,
+			"width": 882,
+			"height": 301,
 			"format": "webp"
 		},
 		"ai/governance": {
@@ -293,7 +293,7 @@
 		},
 		"ai/new-agent": {
 			"width": 512,
-			"height": 708,
+			"height": 1768,
 			"format": "webp"
 		},
 		"ai/rule-from-description": {
@@ -328,7 +328,7 @@
 		},
 		"ai/usage": {
 			"width": 752,
-			"height": 790,
+			"height": 1019,
 			"format": "webp"
 		},
 		"ai/workspace-settings": {
@@ -441,6 +441,26 @@
 			"height": 306,
 			"format": "webp"
 		},
+		"customers/customer": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/pipeline": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"customers/price-list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"cycles/cycle-detail": {
 			"width": 1128,
 			"height": 900,
@@ -458,7 +478,7 @@
 		},
 		"cycles/rollover-setting": {
 			"width": 752,
-			"height": 360,
+			"height": 452,
 			"format": "webp"
 		},
 		"data/archived-project-banner": {
@@ -518,7 +538,7 @@
 		},
 		"data/import-dialog": {
 			"width": 448,
-			"height": 756,
+			"height": 1102,
 			"format": "webp"
 		},
 		"data/import-export-row": {
@@ -557,8 +577,8 @@
 			"format": "webp"
 		},
 		"data/project-trash": {
-			"width": 768,
-			"height": 543,
+			"width": 1128,
+			"height": 705,
 			"format": "webp"
 		},
 		"data/trello-map": {
@@ -628,7 +648,7 @@
 		},
 		"desktop/download-page": {
 			"width": 1440,
-			"height": 833,
+			"height": 852,
 			"format": "webp"
 		},
 		"desktop/notification-sounds": {
@@ -663,7 +683,7 @@
 		},
 		"desktop/server-list": {
 			"width": 760,
-			"height": 1610,
+			"height": 1682,
 			"format": "webp"
 		},
 		"desktop/server-window": {
@@ -673,7 +693,7 @@
 		},
 		"desktop/settings-shortcuts": {
 			"width": 712,
-			"height": 367,
+			"height": 432,
 			"format": "webp"
 		},
 		"desktop/today": {
@@ -727,8 +747,8 @@
 			"format": "webp"
 		},
 		"getting-around/create-workspace": {
-			"width": 448,
-			"height": 418,
+			"width": 512,
+			"height": 622,
 			"format": "webp"
 		},
 		"getting-around/favorite-star": {
@@ -753,7 +773,7 @@
 		},
 		"getting-around/home-manage-widgets": {
 			"width": 384,
-			"height": 442,
+			"height": 526,
 			"format": "webp"
 		},
 		"getting-around/inbox": {
@@ -814,6 +834,111 @@
 		"getting-around/your-work-summary": {
 			"width": 1128,
 			"height": 900,
+			"format": "webp"
+		},
+		"guides/buy-and-pay-mismatch": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/buy-and-pay-tie-out": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/configure-quote": {
+			"width": 1440,
+			"height": 1100,
+			"format": "webp"
+		},
+		"guides/configure-test": {
+			"width": 1440,
+			"height": 1100,
+			"format": "webp"
+		},
+		"guides/contract-used": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/course-assignments": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/document-readers": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/job-contract-coverage": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/make-to-order-make-or-buy": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/make-to-order-order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/make-to-stock-grids": {
+			"width": 1440,
+			"height": 560,
+			"format": "webp"
+		},
+		"guides/make-to-stock-worklist": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/ncr-held-lot": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/operation-use-version": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"guides/outside-processing-card": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"guides/outside-processing-flow": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/preventive-order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/recall-trace-graph": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/recall-who-received": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/scar-answer": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"guides/station-machine-down": {
+			"width": 1024,
+			"height": 1180,
 			"format": "webp"
 		},
 		"home/project-updates-widget": {
@@ -986,6 +1111,101 @@
 			"height": 583,
 			"format": "webp"
 		},
+		"inventory/count": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/document": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/item-stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/kanban-card": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/locations": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/pick-phone": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"inventory/scan": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"inventory/stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/changes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/item-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/structure": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/lot-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/recall": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/trace": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/machine-history": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/machines": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/tool-life": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"mcp/consent": {
 			"width": 433,
 			"height": 856,
@@ -1116,6 +1336,106 @@
 			"height": 447,
 			"format": "webp"
 		},
+		"people/absences": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/attendance-week": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/clock": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"people/directory": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/person": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/skill-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/skills-matrix": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"people/weeks-approve": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/costs": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"production/floor-operation": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"production/instruction": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/materials": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/order-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/queue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/record": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/step-order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"project-updates/composer": {
 			"width": 752,
 			"height": 572,
@@ -1124,6 +1444,36 @@
 		"project-updates/timeline": {
 			"width": 1128,
 			"height": 620,
+			"format": "webp"
+		},
+		"purchasing/compare-quotes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/order-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/supplier-page": {
+			"width": 1100,
+			"height": 1080,
+			"format": "webp"
+		},
+		"purchasing/supplier-prices": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"qr/label-sheet-dialog": {
@@ -1139,6 +1489,211 @@
 		"qr/task-qr-dialog": {
 			"width": 384,
 			"height": 540,
+			"format": "webp"
+		},
+		"quality/gauge-study": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/issue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/admin-modules": {
+			"width": 512,
+			"height": 868,
+			"format": "webp"
+		},
+		"roles/buyer-dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/finance-owed": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/operator-my-work": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"roles/planner-queue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/quality-lot-grid": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/sales-outbound": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/technician-scoreboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"roles/warehouse-scan": {
+			"width": 390,
+			"height": 844,
+			"format": "webp"
+		},
+		"sales/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/import-open-orders": {
+			"width": 512,
+			"height": 550,
+			"format": "webp"
+		},
+		"sales/invoice": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/orders-bulk": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/portal": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"sales/public-quote": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"sales/quote": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/board": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/capacity": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"scheduling/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/staffing": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/timeline": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"scheduling/why": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/dispatch": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/estimate": {
+			"width": 1100,
+			"height": 860,
+			"format": "webp"
+		},
+		"service/floor": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"service/job": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/jobs": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/return": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"service/unit": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"setup/get-started": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"setup/home-plant": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"setup/item-import-check": {
+			"width": 576,
+			"height": 566,
+			"format": "webp"
+		},
+		"setup/onboarding-workspace-kind": {
+			"width": 544,
+			"height": 206,
+			"format": "webp"
+		},
+		"setup/roles-templates": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"setup/settings-overview": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"setup/workspace-kind-switch": {
+			"width": 512,
+			"height": 344,
 			"format": "webp"
 		},
 		"shared-devices/lock-screen": {
@@ -1278,7 +1833,7 @@
 		},
 		"tasks/edit-template": {
 			"width": 576,
-			"height": 862,
+			"height": 962,
 			"format": "webp"
 		},
 		"tasks/guest-access": {
@@ -1303,7 +1858,7 @@
 		},
 		"tasks/project-features": {
 			"width": 752,
-			"height": 672,
+			"height": 753,
 			"format": "webp"
 		},
 		"tasks/public-board": {
@@ -1312,8 +1867,8 @@
 			"format": "webp"
 		},
 		"tasks/publish-menu": {
-			"width": 387,
-			"height": 529,
+			"width": 424,
+			"height": 555,
 			"format": "webp"
 		},
 		"tasks/publish-moderation": {
@@ -1348,7 +1903,7 @@
 		},
 		"tasks/scheduled-automations": {
 			"width": 752,
-			"height": 360,
+			"height": 467,
 			"format": "webp"
 		},
 		"tasks/task-sheet": {
@@ -1408,7 +1963,7 @@
 		},
 		"templates/onboarding-name": {
 			"width": 560,
-			"height": 464,
+			"height": 660,
 			"format": "webp"
 		},
 		"templates/preview": {
@@ -1508,7 +2063,7 @@
 		},
 		"wallboard/editor-dialog": {
 			"width": 672,
-			"height": 1379,
+			"height": 1347,
 			"format": "webp"
 		},
 		"wallboard/link-dialog": {
@@ -1723,7 +2278,7 @@
 		},
 		"whiteboards/template-menu": {
 			"width": 313,
-			"height": 522,
+			"height": 810,
 			"format": "webp"
 		},
 		"whiteboards/toolbar": {

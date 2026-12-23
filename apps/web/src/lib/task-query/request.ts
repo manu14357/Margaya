@@ -1,3 +1,4 @@
+import { currentZoneName } from "@/lib/timezone-names";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { TaskQueryInclude, TaskQueryRequest } from "@/types/task-query";
 import { withBaseConditions } from "./filter-tree";
@@ -11,7 +12,9 @@ export type WeekStart = 0 | 1 | 6;
 
 export function browserTimeZone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    return currentZoneName(
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    );
   } catch {
     return "UTC";
   }

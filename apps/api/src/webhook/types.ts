@@ -34,6 +34,70 @@ export const WEBHOOK_ENTITY_TYPES = [
   "intake_item",
   "estimate",
   "webhook",
+  "inspection_run",
+  "quality_issue",
+  "gauge",
+  // Inspection lots (Quality app).
+  "inspection_lot",
+  // Supplier corrective action requests (Quality app).
+  "supplier_car",
+  // Controlled documents, risks and FMEAs (Quality app).
+  "controlled_document",
+  "risk",
+  "fmea",
+  // Engineering change requests (Items app).
+  "change_request",
+  // Work instructions (Production app).
+  "work_instruction",
+  "work_instruction_run",
+  // Batch and serial lots, and their recalls (Lots app).
+  "lot",
+  "lot_recall",
+  // Work orders (Production app).
+  "work_order",
+  // Customers (Sales and Service apps) and opportunities (Sales app).
+  "customer",
+  "sales_opportunity",
+  // Quotes (Sales app).
+  "sales_quote",
+  // Sales orders (Sales app).
+  "sales_order",
+  // Invoices (Sales app).
+  "sales_invoice",
+  // Products at customers, and their returns (Service app).
+  "service_unit",
+  "service_return",
+  // Service jobs (Service app).
+  "service_job",
+  // Service contracts (Service app); never the rate.
+  "service_contract",
+  // A work center's machine (Maintenance app).
+  "machine",
+  // Attendance entries and time weeks (People app).
+  "attendance",
+  "time_week",
+  // Profiles, days away and who has which skill (People app).
+  "person",
+  "member_absence",
+  "member_skill",
+  // Purchase orders and suppliers (Purchasing app), items and make methods
+  // (Items app), stock documents and counts (Inventory app), any app
+  // record's links, files and comments, and maintenance orders and work
+  // centers (Maintenance app). Never money.
+  "purchase_order",
+  "supplier",
+  "item",
+  "item_method",
+  "stock_document",
+  "stock_count",
+  "record",
+  "maintenance_order",
+  "work_center",
+  // Supplier bills (ids and statuses, never amounts).
+  "supplier_bill",
+  // Supplier returns and handling units (ids and statuses).
+  "supplier_return",
+  "handling_unit",
 ] as const;
 export type WebhookEntityType = (typeof WEBHOOK_ENTITY_TYPES)[number];
 

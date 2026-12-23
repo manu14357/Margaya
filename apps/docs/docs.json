@@ -35,92 +35,221 @@
 		{
 			"source": "/core/guide/migrating-from-v1",
 			"destination": "/core/installation/environment-variables"
+		},
+		{
+			"source": "/core/functional/apps",
+			"destination": "/core/manufacturing/apps"
+		},
+		{
+			"source": "/core/functional/module-help",
+			"destination": "/core/manufacturing/module-help"
+		},
+		{
+			"source": "/core/functional/items",
+			"destination": "/core/manufacturing/items"
+		},
+		{
+			"source": "/core/functional/item-methods",
+			"destination": "/core/manufacturing/item-methods"
+		},
+		{
+			"source": "/core/functional/engineering-changes",
+			"destination": "/core/manufacturing/engineering-changes"
+		},
+		{
+			"source": "/core/functional/production",
+			"destination": "/core/manufacturing/production"
+		},
+		{
+			"source": "/core/functional/production-floor",
+			"destination": "/core/manufacturing/production-floor"
+		},
+		{
+			"source": "/core/functional/work-instructions",
+			"destination": "/core/manufacturing/work-instructions"
+		},
+		{
+			"source": "/core/functional/scheduling",
+			"destination": "/core/manufacturing/scheduling"
+		},
+		{
+			"source": "/core/functional/inventory",
+			"destination": "/core/manufacturing/inventory"
+		},
+		{
+			"source": "/core/functional/inventory-counts-and-scanning",
+			"destination": "/core/manufacturing/inventory-counts-and-scanning"
+		},
+		{
+			"source": "/core/functional/lots",
+			"destination": "/core/manufacturing/lots"
+		},
+		{
+			"source": "/core/functional/purchasing",
+			"destination": "/core/manufacturing/purchasing"
+		},
+		{
+			"source": "/core/functional/supplier-quotes",
+			"destination": "/core/manufacturing/supplier-quotes"
+		},
+		{
+			"source": "/core/functional/customers",
+			"destination": "/core/manufacturing/customers"
+		},
+		{
+			"source": "/core/functional/sales",
+			"destination": "/core/manufacturing/sales"
+		},
+		{
+			"source": "/core/functional/service",
+			"destination": "/core/manufacturing/service"
+		},
+		{
+			"source": "/core/functional/quality",
+			"destination": "/core/manufacturing/quality"
+		},
+		{
+			"source": "/core/functional/maintenance",
+			"destination": "/core/manufacturing/maintenance"
+		},
+		{
+			"source": "/core/functional/people",
+			"destination": "/core/manufacturing/people"
+		},
+		{
+			"source": "/core/functional/attendance-and-weeks",
+			"destination": "/core/manufacturing/attendance-and-weeks"
+		},
+		{
+			"source": "/core/functional/costing",
+			"destination": "/core/manufacturing/costing"
+		},
+		{
+			"source": "/core/functional/app-records",
+			"destination": "/core/manufacturing/app-records"
+		},
+		{
+			"source": "/core/functional/record-pdfs",
+			"destination": "/core/manufacturing/record-pdfs"
+		},
+		{
+			"source": "/core/functional/record-files",
+			"destination": "/core/manufacturing/record-files"
+		},
+		{
+			"source": "/core/functional/shared-devices",
+			"destination": "/core/manufacturing/shared-devices"
+		},
+		{
+			"source": "/core/functional/floor-operators",
+			"destination": "/core/manufacturing/floor-operators"
 		}
 	],
 	"navigation": {
 		"tabs": [
 			{
-				"tab": "Guides",
+				"tab": "Get started",
+				"groups": [
+					{
+						"group": "Start here",
+						"pages": [
+							"index",
+							"core/index",
+							"core/functional/choose-a-workspace-type",
+							"core/functional/create-workspace-and-project"
+						]
+					},
+					{
+						"group": "Templates",
+						"pages": [
+							"core/functional/templates/create-a-workspace",
+							"core/functional/templates/create-a-project",
+							"core/functional/templates/catalog",
+							"core/functional/templates/admin-and-api"
+						]
+					},
+					{
+						"group": "Getting around",
+						"pages": [
+							"core/functional/home",
+							"core/functional/your-work",
+							"core/functional/inbox",
+							"core/functional/favorites-and-recent-items",
+							"core/functional/keyboard-shortcuts",
+							"core/functional/calendar-feeds",
+							"core/functional/member-profiles"
+						]
+					},
+					{
+						"group": "Desktop app",
+						"pages": [
+							"core/functional/desktop-app",
+							"core/functional/desktop-app-quick-add-and-search"
+						]
+					},
+					{
+						"group": "Your account",
+						"pages": [
+							"core/functional/manage-your-account",
+							"core/functional/account-security",
+							"core/functional/account-notifications",
+							"core/functional/feedback"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Projects & work",
 				"groups": [
 					{
 						"group": "Overview",
-						"pages": ["index", "core/index"]
+						"pages": ["core/functional/index"]
 					},
 					{
-						"group": "Functional Guides",
+						"group": "Tasks and boards",
 						"pages": [
-							"core/functional/index",
-							"core/functional/create-workspace-and-project",
-							{
-								"group": "Templates",
-								"pages": [
-									"core/functional/templates/create-a-project",
-									"core/functional/templates/create-a-workspace",
-									"core/functional/templates/catalog",
-									"core/functional/templates/admin-and-api"
-								]
-							},
-							{
-								"group": "Getting around",
-								"pages": [
-									"core/functional/home",
-									"core/functional/your-work",
-									"core/functional/inbox",
-									"core/functional/favorites-and-recent-items",
-									"core/functional/calendar-feeds",
-									"core/functional/keyboard-shortcuts",
-									"core/functional/desktop-app",
-									"core/functional/desktop-app-quick-add-and-search",
-									"core/functional/member-profiles"
-								]
-							},
-							{
-								"group": "Tasks and boards",
-								"pages": [
-									"core/functional/plan-and-execute-tasks",
-									"core/functional/quick-add",
-									"core/functional/multiple-assignees",
-									"core/functional/bulk-edit-tasks",
-									"core/functional/custom-fields",
-									"core/functional/time-tracking",
-									"core/functional/description-history",
-									"core/functional/file-preview",
-									"core/functional/collaborate-with-team",
-									"core/functional/configure-workflows",
-									"core/functional/project-features-and-column-groups",
-									"core/functional/restricted-projects",
-									"core/functional/guest-access",
-									"core/functional/manage-workspace-labels",
-									"core/functional/automations",
-									"core/functional/task-templates",
-									"core/functional/repeating-tasks",
-									"core/functional/publish-a-project-board",
-									"core/functional/wallboards",
-									"core/functional/qr-codes-and-labels",
-									"core/functional/assets-and-locations",
-									"core/functional/work-offline"
-								]
-							},
-							{
-								"group": "Planning",
-								"pages": [
-									"core/functional/backlog-planning",
-									"core/functional/cycles",
-									"core/functional/modules",
-									"core/functional/estimates",
-									"core/functional/views",
-									"core/functional/intake",
-									"core/functional/analytics",
-									"core/functional/forecast-and-risk",
-									"core/functional/project-updates",
-									"core/functional/inspections",
-									"core/functional/approvals"
-								]
-							},
-							{
-								"group": "Pages and drafts",
-								"pages": ["core/functional/pages", "core/functional/drafts"]
-							},
+							"core/functional/plan-and-execute-tasks",
+							"core/functional/quick-add",
+							"core/functional/multiple-assignees",
+							"core/functional/bulk-edit-tasks",
+							"core/functional/custom-fields",
+							"core/functional/time-tracking",
+							"core/functional/description-history",
+							"core/functional/file-preview",
+							"core/functional/collaborate-with-team",
+							"core/functional/configure-workflows",
+							"core/functional/project-features-and-column-groups",
+							"core/functional/manage-workspace-labels",
+							"core/functional/task-templates",
+							"core/functional/repeating-tasks",
+							"core/functional/drafts"
+						]
+					},
+					{
+						"group": "Planning",
+						"pages": [
+							"core/functional/backlog-planning",
+							"core/functional/cycles",
+							"core/functional/modules",
+							"core/functional/estimates",
+							"core/functional/views",
+							"core/functional/intake",
+							"core/functional/analytics",
+							"core/functional/forecast-and-risk",
+							"core/functional/project-updates"
+						]
+					},
+					{
+						"group": "Automate and approve",
+						"pages": [
+							"core/functional/automations",
+							"core/functional/approvals"
+						]
+					},
+					{
+						"group": "Pages and whiteboards",
+						"pages": [
+							"core/functional/pages",
 							{
 								"group": "Whiteboards",
 								"pages": [
@@ -137,107 +266,278 @@
 									"core/functional/whiteboards/phones-tablets-and-desktop",
 									"core/functional/whiteboards/limits-and-troubleshooting"
 								]
-							},
-							{
-								"group": "AI",
-								"pages": [
-									"core/functional/ai-overview",
-									"core/functional/ai-setup",
-									"core/functional/ai-privacy-and-data",
-									"core/functional/ai-governance",
-									"core/functional/ask-ai",
-									"core/functional/build-mode",
-									"core/functional/build-with-ai",
-									"core/functional/ai-writing",
-									"core/functional/ai-triage-and-briefs",
-									"core/functional/ai-skills-and-memory",
-									"core/functional/ai-agents",
-									"core/functional/coding-agents",
-									"core/functional/my-brief"
-								]
-							},
-							{
-								"group": "Data",
-								"pages": [
-									"core/functional/import-tasks-from-csv",
-									"core/functional/import-from-jira",
-									"core/functional/import-from-trello",
-									"core/functional/import-from-linear",
-									"core/functional/import-from-asana",
-									"core/functional/import-github-issues",
-									"core/functional/import-pages",
-									"core/functional/export-tasks",
-									"core/functional/export-workspace",
-									"core/functional/archives",
-									"core/functional/trash-and-restore",
-									"core/functional/audit-log",
-									"core/functional/webhooks"
-								]
-							},
-							{
-								"group": "Account and workspace",
-								"pages": [
-									"core/functional/manage-your-account",
-									"core/functional/account-security",
-									"core/functional/shared-devices",
-									"core/functional/account-notifications",
-									"core/functional/feedback",
-									"core/functional/personalize-your-workspace"
-								]
 							}
 						]
 					},
+					{
+						"group": "Field and frontline work",
+						"pages": [
+							"core/functional/inspections",
+							"core/functional/assets-and-locations",
+							"core/functional/qr-codes-and-labels",
+							"core/functional/wallboards",
+							"core/functional/work-offline",
+							"core/functional/publish-a-project-board"
+						]
+					},
+					{
+						"group": "AI",
+						"pages": [
+							"core/functional/ai-overview",
+							"core/functional/ask-ai",
+							"core/functional/build-mode",
+							"core/functional/build-with-ai",
+							"core/functional/ai-writing",
+							"core/functional/ai-triage-and-briefs",
+							"core/functional/ai-skills-and-memory",
+							"core/functional/ai-agents",
+							"core/functional/coding-agents",
+							"core/functional/my-brief"
+						]
+					},
+					{
+						"group": "Import, export and clean up",
+						"pages": [
+							"core/functional/import-tasks-from-csv",
+							"core/functional/import-from-jira",
+							"core/functional/import-from-trello",
+							"core/functional/import-from-linear",
+							"core/functional/import-from-asana",
+							"core/functional/import-github-issues",
+							"core/functional/import-pages",
+							"core/functional/export-tasks",
+							"core/functional/archives",
+							"core/functional/trash-and-restore"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Manufacturing",
+				"groups": [
+					{
+						"group": "Start here",
+						"pages": [
+							"core/manufacturing/index",
+							"core/manufacturing/how-modules-work-together",
+							"core/manufacturing/set-up-a-new-plant",
+							"core/manufacturing/apps",
+							"core/manufacturing/module-help",
+							"core/manufacturing/common-questions",
+							"core/manufacturing/glossary"
+						]
+					},
+					{
+						"group": "Guides from start to finish",
+						"pages": [
+							"core/manufacturing/guides/make-to-order",
+							"core/manufacturing/guides/make-to-stock",
+							"core/manufacturing/guides/buy-and-pay",
+							"core/manufacturing/guides/configure-or-engineer-to-order",
+							"core/manufacturing/guides/outside-processing",
+							"core/manufacturing/guides/nonconformance-to-corrective-action",
+							"core/manufacturing/guides/recall-by-lot",
+							"core/manufacturing/guides/maintenance-planned-and-unplanned",
+							"core/manufacturing/guides/service-job-under-contract",
+							"core/manufacturing/guides/change-a-procedure-and-train"
+						]
+					},
+					{
+						"group": "Guides by role",
+						"pages": [
+							"core/manufacturing/roles/planner",
+							"core/manufacturing/roles/buyer",
+							"core/manufacturing/roles/operator",
+							"core/manufacturing/roles/warehouse",
+							"core/manufacturing/roles/quality-engineer",
+							"core/manufacturing/roles/maintenance-technician",
+							"core/manufacturing/roles/sales",
+							"core/manufacturing/roles/finance",
+							"core/manufacturing/roles/admin"
+						]
+					},
+					{
+						"group": "Make",
+						"pages": [
+							"core/manufacturing/items",
+							"core/manufacturing/item-methods",
+							"core/manufacturing/engineering-changes",
+							"core/manufacturing/configurator-and-engineering",
+							"core/manufacturing/production",
+							"core/manufacturing/production-floor",
+							"core/manufacturing/outside-work-and-batches",
+							"core/manufacturing/work-instructions",
+							"core/manufacturing/scheduling",
+							"core/manufacturing/planning"
+						]
+					},
+					{
+						"group": "Stock",
+						"pages": [
+							"core/manufacturing/inventory",
+							"core/manufacturing/inventory-counts-and-scanning",
+							"core/manufacturing/lots"
+						]
+					},
+					{
+						"group": "Buy",
+						"pages": [
+							"core/manufacturing/purchasing",
+							"core/manufacturing/supplier-quotes"
+						]
+					},
+					{
+						"group": "Sell and service",
+						"pages": [
+							"core/manufacturing/customers",
+							"core/manufacturing/sales",
+							"core/manufacturing/service"
+						]
+					},
+					{
+						"group": "Quality",
+						"pages": ["core/manufacturing/quality"]
+					},
+					{
+						"group": "Maintenance",
+						"pages": ["core/manufacturing/maintenance"]
+					},
+					{
+						"group": "People",
+						"pages": [
+							"core/manufacturing/people",
+							"core/manufacturing/attendance-and-weeks",
+							"core/manufacturing/training"
+						]
+					},
+					{
+						"group": "Costs",
+						"pages": ["core/manufacturing/costing"]
+					},
+					{
+						"group": "On the floor",
+						"pages": [
+							"core/manufacturing/shared-devices",
+							"core/manufacturing/floor-operators"
+						]
+					},
+					{
+						"group": "Records",
+						"pages": [
+							"core/manufacturing/app-records",
+							"core/manufacturing/record-pdfs",
+							"core/manufacturing/labels-and-printers",
+							"core/manufacturing/electronic-signatures",
+							"core/manufacturing/record-files"
+						]
+					}
+				]
+			},
+			{
+				"tab": "Administration",
+				"groups": [
+					{
+						"group": "Settings",
+						"pages": [
+							"core/functional/settings-overview",
+							"core/functional/get-started-checklist"
+						]
+					},
+					{
+						"group": "Members and access",
+						"pages": [
+							"core/functional/who-can-do-what",
+							"core/functional/workspace-groups",
+							"core/functional/guest-access",
+							"core/functional/sign-in-security",
+							"core/functional/restricted-projects",
+							"core/functional/personalize-your-workspace"
+						]
+					},
+					{
+						"group": "Workspace rules",
+						"pages": [
+							"core/functional/approval-policies",
+							"core/functional/workspace-automation"
+						]
+					},
+					{
+						"group": "AI settings",
+						"pages": [
+							"core/functional/ai-setup",
+							"core/functional/ai-governance",
+							"core/functional/ai-privacy-and-data"
+						]
+					},
+					{
+						"group": "Data and history",
+						"pages": [
+							"core/functional/export-workspace",
+							"core/functional/workspace-backup",
+							"core/functional/audit-log"
+						]
+					},
+					{
+						"group": "Integrations",
+						"pages": [
+							"core/functional/webhooks",
+							"core/functional/extensions",
+							"core/functional/oauth-apps",
+							"core/integrations/outgoing-webhooks",
+							"core/integrations/mcp",
+							"core/integrations/mcp-stateless",
+							"core/integrations/a2a",
+							"core/integrations/slack",
+							"core/integrations/slack-app",
+							"core/integrations/discord",
+							"core/integrations/mattermost",
+							"core/integrations/telegram",
+							"core/integrations/extension-starter",
+							{
+								"group": "GitHub",
+								"pages": [
+									"core/integrations/github/setup",
+									"core/integrations/github/configuration",
+									"core/integrations/github/troubleshooting"
+								]
+							},
+							{
+								"group": "Gitea",
+								"pages": ["core/integrations/gitea/setup"]
+							}
+						]
+					}
+				]
+			},
+			{
+				"tab": "Self-hosting",
+				"groups": [
 					{
 						"group": "Installation",
 						"pages": [
 							"core/installation/index",
 							"core/installation/docker-compose",
+							"core/installation/environment-variables",
+							"core/installation/start-services",
 							"core/installation/object-storage-and-image-uploads",
 							"core/installation/storage-backends",
-							"core/installation/environment-variables",
 							"core/installation/email-intake",
+							"core/installation/desktop-app"
+						]
+					},
+					{
+						"group": "Run your server",
+						"pages": [
 							"core/installation/instance-admin",
 							"core/installation/health-page",
 							"core/installation/monitoring",
-							"core/installation/desktop-app",
-							"core/installation/start-services",
 							"core/installation/migration",
 							"core/installation/backup-and-restore",
 							"core/installation/verify-a-release"
 						]
 					},
 					{
-						"group": "Platform",
-						"pages": ["platform/licensing"]
-					},
-					{
-						"group": "GitHub Integration",
-						"pages": [
-							"core/integrations/github/setup",
-							"core/integrations/github/configuration",
-							"core/integrations/github/troubleshooting"
-						]
-					},
-					{
-						"group": "Gitea Integration",
-						"pages": ["core/integrations/gitea/setup"]
-					},
-					{
-						"group": "Integrations",
-						"pages": [
-							"core/integrations/mcp",
-							"core/integrations/mcp-stateless",
-							"core/integrations/a2a",
-							"core/integrations/discord",
-							"core/integrations/slack",
-							"core/integrations/slack-app",
-							"core/integrations/mattermost",
-							"core/integrations/telegram",
-							"core/integrations/outgoing-webhooks"
-						]
-					},
-					{
-						"group": "Authentication Providers",
+						"group": "Sign-in providers",
 						"pages": [
 							"core/social-providers/github",
 							"core/social-providers/google",
@@ -251,12 +551,16 @@
 						]
 					},
 					{
-						"group": "Deployment & Operations",
+						"group": "Deployment",
 						"pages": [
 							"core/reverse-proxy/nginx",
 							"core/deployments/railway",
 							"core/deployments/coolify"
 						]
+					},
+					{
+						"group": "Licensing",
+						"pages": ["platform/licensing", "platform/third-party-notices"]
 					}
 				]
 			},
@@ -297,7 +601,9 @@
 							"api-reference/endpoints/projects/createAutomationRule",
 							"api-reference/endpoints/projects/listAutomationRuns",
 							"api-reference/endpoints/projects/updateAutomationRule",
-							"api-reference/endpoints/projects/deleteAutomationRule"
+							"api-reference/endpoints/projects/deleteAutomationRule",
+							"api-reference/endpoints/projects/holdProject",
+							"api-reference/endpoints/projects/resumeProject"
 						]
 					},
 					{
@@ -647,6 +953,34 @@
 						]
 					},
 					{
+						"group": "Backups",
+						"pages": [
+							"api-reference/endpoints/backups/createWorkspaceBackup",
+							"api-reference/endpoints/backups/listWorkspaceBackups",
+							"api-reference/endpoints/backups/restoreWorkspaceBackup",
+							"api-reference/endpoints/backups/listWorkspaceRestores",
+							"api-reference/endpoints/backups/getWorkspaceRestore",
+							"api-reference/endpoints/backups/deleteWorkspaceRestore"
+						]
+					},
+					{
+						"group": "Workspace automation",
+						"pages": [
+							"api-reference/endpoints/workspace-automation/listWorkspaceRules",
+							"api-reference/endpoints/workspace-automation/createWorkspaceRule",
+							"api-reference/endpoints/workspace-automation/updateWorkspaceRule",
+							"api-reference/endpoints/workspace-automation/deleteWorkspaceRule",
+							"api-reference/endpoints/workspace-automation/listWorkspaceRuleRuns",
+							"api-reference/endpoints/workspace-automation/retryWorkspaceRuleRun",
+							"api-reference/endpoints/workspace-automation/listAutomationTemplates",
+							"api-reference/endpoints/workspace-automation/switchOnAutomationTemplate",
+							"api-reference/endpoints/workspace-automation/testWorkspaceRule",
+							"api-reference/endpoints/workspace-automation/listWorkspaceRuleDestinations",
+							"api-reference/endpoints/workspace-automation/listWorkspaceRuleVersions",
+							"api-reference/endpoints/workspace-automation/restoreWorkspaceRuleVersion"
+						]
+					},
+					{
 						"group": "Imports",
 						"pages": [
 							"api-reference/endpoints/imports/importPages",
@@ -781,6 +1115,1633 @@
 						]
 					},
 					{
+						"group": "Apps",
+						"pages": [
+							"api-reference/endpoints/apps/listWorkspaceApps",
+							"api-reference/endpoints/apps/setWorkspaceApp",
+							"api-reference/endpoints/apps/getWorkspaceAppSettings",
+							"api-reference/endpoints/apps/updateWorkspaceAppSettings",
+							"api-reference/endpoints/apps/getModuleSetup",
+							"api-reference/endpoints/apps/loadModuleSampleData",
+							"api-reference/endpoints/apps/removeModuleSampleData",
+							"api-reference/endpoints/apps/getSamplePlant",
+							"api-reference/endpoints/apps/loadSamplePlant",
+							"api-reference/endpoints/apps/removeSamplePlant",
+							"api-reference/endpoints/apps/getImplementationHub",
+							"api-reference/endpoints/apps/checkImplementationStep",
+							"api-reference/endpoints/apps/listWorkspaceExtensions",
+							"api-reference/endpoints/apps/createWorkspaceExtension",
+							"api-reference/endpoints/apps/listAvailableWorkspaceExtensions",
+							"api-reference/endpoints/apps/updateWorkspaceExtension",
+							"api-reference/endpoints/apps/deleteWorkspaceExtension",
+							"api-reference/endpoints/apps/rotateWorkspaceExtensionSecret",
+							"api-reference/endpoints/apps/launchWorkspaceExtension",
+							"api-reference/endpoints/apps/planImplementationStep"
+						]
+					},
+					{
+						"group": "Sites",
+						"pages": [
+							"api-reference/endpoints/sites/listSites",
+							"api-reference/endpoints/sites/createSite",
+							"api-reference/endpoints/sites/updateSite",
+							"api-reference/endpoints/sites/deleteSite"
+						]
+					},
+					{
+						"group": "Units",
+						"pages": [
+							"api-reference/endpoints/units/listUnits",
+							"api-reference/endpoints/units/createUnit",
+							"api-reference/endpoints/units/setUnitSystem",
+							"api-reference/endpoints/units/updateUnit",
+							"api-reference/endpoints/units/deleteUnit",
+							"api-reference/endpoints/units/createUnitConversion",
+							"api-reference/endpoints/units/updateUnitConversion",
+							"api-reference/endpoints/units/deleteUnitConversion"
+						]
+					},
+					{
+						"group": "Numbering",
+						"pages": [
+							"api-reference/endpoints/numbering/listNumberSequences",
+							"api-reference/endpoints/numbering/previewNextNumber",
+							"api-reference/endpoints/numbering/updateNumberSequence"
+						]
+					},
+					{
+						"group": "App records",
+						"pages": [
+							"api-reference/endpoints/app-records/createTaskFromRecord",
+							"api-reference/endpoints/app-records/exportRecordList",
+							"api-reference/endpoints/app-records/getRecordHistory",
+							"api-reference/endpoints/app-records/getRecordPdf",
+							"api-reference/endpoints/app-records/getRecordPdfEmail",
+							"api-reference/endpoints/app-records/emailRecordPdf",
+							"api-reference/endpoints/app-records/linkRecordTask",
+							"api-reference/endpoints/app-records/listRecordTasks",
+							"api-reference/endpoints/app-records/listTaskRecords",
+							"api-reference/endpoints/app-records/unlinkRecordTask",
+							"api-reference/endpoints/app-records/findRecordFacts",
+							"api-reference/endpoints/app-records/readRecordFacts",
+							"api-reference/endpoints/app-records/answerPlantQuestion"
+						]
+					},
+					{
+						"group": "Record files",
+						"pages": [
+							"api-reference/endpoints/record-files/listRecordFiles",
+							"api-reference/endpoints/record-files/createRecordFileUpload",
+							"api-reference/endpoints/record-files/finalizeRecordFile",
+							"api-reference/endpoints/record-files/updateRecordFile",
+							"api-reference/endpoints/record-files/deleteRecordFile",
+							"api-reference/endpoints/record-files/getRecordFile",
+							"api-reference/endpoints/record-files/getRecordFileModel",
+							"api-reference/endpoints/record-files/getRecordFilePoster",
+							"api-reference/endpoints/record-files/convertRecordFileModel",
+							"api-reference/endpoints/record-files/listFileLibrary"
+						]
+					},
+					{
+						"group": "Record fields and tags",
+						"pages": [
+							"api-reference/endpoints/record-fields/listRecordFields",
+							"api-reference/endpoints/record-fields/createRecordField",
+							"api-reference/endpoints/record-fields/updateRecordField",
+							"api-reference/endpoints/record-fields/deleteRecordField",
+							"api-reference/endpoints/record-fields/getRecordFieldValues",
+							"api-reference/endpoints/record-fields/setRecordFieldValues",
+							"api-reference/endpoints/record-fields/getRecordTags",
+							"api-reference/endpoints/record-fields/setRecordTags",
+							"api-reference/endpoints/record-fields/listRecordTagSuggestions"
+						]
+					},
+					{
+						"group": "Record comments",
+						"pages": [
+							"api-reference/endpoints/record-comments/listRecordComments",
+							"api-reference/endpoints/record-comments/addRecordComment",
+							"api-reference/endpoints/record-comments/editRecordComment",
+							"api-reference/endpoints/record-comments/deleteRecordComment"
+						]
+					},
+					{
+						"group": "Scan",
+						"pages": ["api-reference/endpoints/scan/resolveScan"]
+					},
+					{
+						"group": "Items",
+						"pages": [
+							"api-reference/endpoints/items/listItems",
+							"api-reference/endpoints/items/createItem",
+							"api-reference/endpoints/items/bulkUpdateItems",
+							"api-reference/endpoints/items/importItems",
+							"api-reference/endpoints/items/getItem",
+							"api-reference/endpoints/items/updateItem",
+							"api-reference/endpoints/items/deleteItem",
+							"api-reference/endpoints/items/listItemRevisions",
+							"api-reference/endpoints/items/createItemRevision",
+							"api-reference/endpoints/items/releaseItem",
+							"api-reference/endpoints/items/obsoleteItem",
+							"api-reference/endpoints/items/useItemRevisionInBoms",
+							"api-reference/endpoints/items/listItemTasks",
+							"api-reference/endpoints/items/getItemSupersession",
+							"api-reference/endpoints/items/setItemSupersession",
+							"api-reference/endpoints/items/clearItemSupersession",
+							"api-reference/endpoints/items/renumberItem",
+							"api-reference/endpoints/items/listItemCategories",
+							"api-reference/endpoints/items/createItemCategory",
+							"api-reference/endpoints/items/updateItemCategory",
+							"api-reference/endpoints/items/deleteItemCategory",
+							"api-reference/endpoints/items/getItemSettings",
+							"api-reference/endpoints/items/updateItemSettings",
+							"api-reference/endpoints/items/getTaskItems",
+							"api-reference/endpoints/items/setTaskItems",
+							"api-reference/endpoints/items/getItemCost",
+							"api-reference/endpoints/items/setItemCost",
+							"api-reference/endpoints/items/clearItemCost"
+						]
+					},
+					{
+						"group": "Items: methods",
+						"pages": [
+							"api-reference/endpoints/item-methods/listItemMethods",
+							"api-reference/endpoints/item-methods/createItemMethod",
+							"api-reference/endpoints/item-methods/getItemMethod",
+							"api-reference/endpoints/item-methods/updateItemMethod",
+							"api-reference/endpoints/item-methods/deleteItemMethod",
+							"api-reference/endpoints/item-methods/activateItemMethod",
+							"api-reference/endpoints/item-methods/copyItemMethod",
+							"api-reference/endpoints/item-methods/addItemMethodLine",
+							"api-reference/endpoints/item-methods/importItemMethodLines",
+							"api-reference/endpoints/item-methods/reorderItemMethodLines",
+							"api-reference/endpoints/item-methods/updateItemMethodLine",
+							"api-reference/endpoints/item-methods/deleteItemMethodLine",
+							"api-reference/endpoints/item-methods/addItemMethodOperation",
+							"api-reference/endpoints/item-methods/importItemMethodOperations",
+							"api-reference/endpoints/item-methods/reorderItemMethodOperations",
+							"api-reference/endpoints/item-methods/updateItemMethodOperation",
+							"api-reference/endpoints/item-methods/deleteItemMethodOperation",
+							"api-reference/endpoints/item-methods/addItemOperationStep",
+							"api-reference/endpoints/item-methods/reorderItemOperationSteps",
+							"api-reference/endpoints/item-methods/updateItemOperationStep",
+							"api-reference/endpoints/item-methods/deleteItemOperationStep",
+							"api-reference/endpoints/item-methods/addItemOperationTool",
+							"api-reference/endpoints/item-methods/updateItemOperationTool",
+							"api-reference/endpoints/item-methods/deleteItemOperationTool",
+							"api-reference/endpoints/item-methods/addItemOperationParameter",
+							"api-reference/endpoints/item-methods/updateItemOperationParameter",
+							"api-reference/endpoints/item-methods/deleteItemOperationParameter",
+							"api-reference/endpoints/item-methods/getItemBom",
+							"api-reference/endpoints/item-methods/exportItemBom",
+							"api-reference/endpoints/item-methods/listItemUsedIn",
+							"api-reference/endpoints/item-methods/getItemMethodOptions",
+							"api-reference/endpoints/item-methods/runItemCostRollup",
+							"api-reference/endpoints/item-methods/listItemCostRollups",
+							"api-reference/endpoints/item-methods/getItemCostRollup",
+							"api-reference/endpoints/item-methods/listReworkRoutings",
+							"api-reference/endpoints/item-methods/addReworkRouting",
+							"api-reference/endpoints/item-methods/updateReworkRouting",
+							"api-reference/endpoints/item-methods/deleteReworkRouting"
+						]
+					},
+					{
+						"group": "Change requests",
+						"pages": [
+							"api-reference/endpoints/change-requests/listChangeRequests",
+							"api-reference/endpoints/change-requests/createChangeRequest",
+							"api-reference/endpoints/change-requests/getChangeRequest",
+							"api-reference/endpoints/change-requests/getTaskChangeRequest",
+							"api-reference/endpoints/change-requests/updateChangeRequest",
+							"api-reference/endpoints/change-requests/deleteChangeRequest",
+							"api-reference/endpoints/change-requests/changeChangeRequestStage",
+							"api-reference/endpoints/change-requests/addChangeRequestItem",
+							"api-reference/endpoints/change-requests/updateChangeRequestItem",
+							"api-reference/endpoints/change-requests/removeChangeRequestItem",
+							"api-reference/endpoints/change-requests/getChangeRequestDiff",
+							"api-reference/endpoints/change-requests/getChangeRequestImpact",
+							"api-reference/endpoints/change-requests/checkChangeRequestRelease",
+							"api-reference/endpoints/change-requests/releaseChangeRequest",
+							"api-reference/endpoints/change-requests/listChangeRequestCategories",
+							"api-reference/endpoints/change-requests/createChangeRequestCategory",
+							"api-reference/endpoints/change-requests/renameChangeRequestCategory",
+							"api-reference/endpoints/change-requests/deleteChangeRequestCategory"
+						]
+					},
+					{
+						"group": "Quality",
+						"pages": [
+							"api-reference/endpoints/quality/getQualitySettings",
+							"api-reference/endpoints/quality/updateQualitySettings",
+							"api-reference/endpoints/quality/listQualityIssueTypes",
+							"api-reference/endpoints/quality/createQualityIssueType",
+							"api-reference/endpoints/quality/updateQualityIssueType",
+							"api-reference/endpoints/quality/listGaugeTypes",
+							"api-reference/endpoints/quality/createGaugeType",
+							"api-reference/endpoints/quality/updateGaugeType",
+							"api-reference/endpoints/quality/listQualityIssues",
+							"api-reference/endpoints/quality/createQualityIssue",
+							"api-reference/endpoints/quality/createQualityIssueFromInspection",
+							"api-reference/endpoints/quality/listQualityActions",
+							"api-reference/endpoints/quality/getQualityDashboard",
+							"api-reference/endpoints/quality/getQualityIssueForTask",
+							"api-reference/endpoints/quality/getQualityIssue",
+							"api-reference/endpoints/quality/updateQualityIssue",
+							"api-reference/endpoints/quality/deleteQualityIssue",
+							"api-reference/endpoints/quality/closeQualityIssue",
+							"api-reference/endpoints/quality/reopenQualityIssue",
+							"api-reference/endpoints/quality/addQualityIssueLine",
+							"api-reference/endpoints/quality/updateQualityIssueLine",
+							"api-reference/endpoints/quality/deleteQualityIssueLine",
+							"api-reference/endpoints/quality/setQualityDisposition",
+							"api-reference/endpoints/quality/setQualityReworkDone",
+							"api-reference/endpoints/quality/addQualityIssueLink",
+							"api-reference/endpoints/quality/removeQualityIssueLink",
+							"api-reference/endpoints/quality/addQualityAction",
+							"api-reference/endpoints/quality/updateQualityAction",
+							"api-reference/endpoints/quality/removeQualityAction",
+							"api-reference/endpoints/quality/listGauges",
+							"api-reference/endpoints/quality/getGauge",
+							"api-reference/endpoints/quality/upsertGauge",
+							"api-reference/endpoints/quality/importGauges",
+							"api-reference/endpoints/quality/holdQualityIssueLots",
+							"api-reference/endpoints/quality/deleteQualityIssueTemplate",
+							"api-reference/endpoints/quality/updateQualityIssueTemplate",
+							"api-reference/endpoints/quality/createQualityIssueTemplate",
+							"api-reference/endpoints/quality/listQualityIssueTemplates",
+							"api-reference/endpoints/quality/removeGauge",
+							"api-reference/endpoints/quality/listCalibrations",
+							"api-reference/endpoints/quality/recordCalibration",
+							"api-reference/endpoints/quality/listGaugeStudies",
+							"api-reference/endpoints/quality/getGaugeStudy",
+							"api-reference/endpoints/quality/createGaugeStudy",
+							"api-reference/endpoints/quality/updateGaugeStudy",
+							"api-reference/endpoints/quality/deleteGaugeStudy",
+							"api-reference/endpoints/quality/listInspectionPlans",
+							"api-reference/endpoints/quality/createInspectionPlan",
+							"api-reference/endpoints/quality/getItemControlPlan",
+							"api-reference/endpoints/quality/previewInspectionSampling",
+							"api-reference/endpoints/quality/getInspectionPlan",
+							"api-reference/endpoints/quality/updateInspectionPlan",
+							"api-reference/endpoints/quality/deleteInspectionPlan",
+							"api-reference/endpoints/quality/activateInspectionPlan",
+							"api-reference/endpoints/quality/reviseInspectionPlan",
+							"api-reference/endpoints/quality/archiveInspectionPlan",
+							"api-reference/endpoints/quality/listInspectionLots",
+							"api-reference/endpoints/quality/createInspectionLot",
+							"api-reference/endpoints/quality/getInspectionLot",
+							"api-reference/endpoints/quality/recordInspectionReadings",
+							"api-reference/endpoints/quality/decideInspectionLot",
+							"api-reference/endpoints/quality/reviewInspectionLot",
+							"api-reference/endpoints/quality/cancelInspectionLot",
+							"api-reference/endpoints/quality/openInspectionLotIssue",
+							"api-reference/endpoints/quality/listControlledDocuments",
+							"api-reference/endpoints/quality/createControlledDocument",
+							"api-reference/endpoints/quality/copyControlledDocument",
+							"api-reference/endpoints/quality/listControlledDocumentsInForce",
+							"api-reference/endpoints/quality/getControlledDocument",
+							"api-reference/endpoints/quality/updateControlledDocument",
+							"api-reference/endpoints/quality/deleteControlledDocument",
+							"api-reference/endpoints/quality/startControlledDocumentRevision",
+							"api-reference/endpoints/quality/updateControlledDocumentRevision",
+							"api-reference/endpoints/quality/deleteControlledDocumentRevision",
+							"api-reference/endpoints/quality/getControlledDocumentText",
+							"api-reference/endpoints/quality/submitControlledDocumentRevision",
+							"api-reference/endpoints/quality/sendBackControlledDocumentRevision",
+							"api-reference/endpoints/quality/approveControlledDocumentRevision",
+							"api-reference/endpoints/quality/retireControlledDocument",
+							"api-reference/endpoints/quality/setControlledDocumentReaders",
+							"api-reference/endpoints/quality/acknowledgeControlledDocument",
+							"api-reference/endpoints/quality/linkControlledDocument",
+							"api-reference/endpoints/quality/unlinkControlledDocument",
+							"api-reference/endpoints/quality/listRisks",
+							"api-reference/endpoints/quality/createRisk",
+							"api-reference/endpoints/quality/getRisk",
+							"api-reference/endpoints/quality/updateRisk",
+							"api-reference/endpoints/quality/deleteRisk",
+							"api-reference/endpoints/quality/listFmeas",
+							"api-reference/endpoints/quality/createFmea",
+							"api-reference/endpoints/quality/getFmea",
+							"api-reference/endpoints/quality/updateFmea",
+							"api-reference/endpoints/quality/deleteFmea",
+							"api-reference/endpoints/quality/addFmeaRow",
+							"api-reference/endpoints/quality/updateFmeaRow",
+							"api-reference/endpoints/quality/deleteFmeaRow",
+							"api-reference/endpoints/quality/setQualityIssueSupplier",
+							"api-reference/endpoints/quality/listScars",
+							"api-reference/endpoints/quality/createScar",
+							"api-reference/endpoints/quality/getScar",
+							"api-reference/endpoints/quality/updateScar",
+							"api-reference/endpoints/quality/deleteScar",
+							"api-reference/endpoints/quality/sendScar",
+							"api-reference/endpoints/quality/decideScar",
+							"api-reference/endpoints/quality/closeScar",
+							"api-reference/endpoints/quality/getSupplierScorecard",
+							"api-reference/endpoints/quality/getSupplierScorecardTrend",
+							"api-reference/endpoints/quality/listSpcCharacteristics",
+							"api-reference/endpoints/quality/getSpcChart",
+							"api-reference/endpoints/quality/getCalibrationImpact",
+							"api-reference/endpoints/quality/listDrawings",
+							"api-reference/endpoints/quality/createDrawing",
+							"api-reference/endpoints/quality/getDrawing",
+							"api-reference/endpoints/quality/updateDrawing",
+							"api-reference/endpoints/quality/deleteDrawing",
+							"api-reference/endpoints/quality/setDrawingFile",
+							"api-reference/endpoints/quality/reviseDrawing",
+							"api-reference/endpoints/quality/getDrawingCallouts",
+							"api-reference/endpoints/quality/parseDrawingCallout",
+							"api-reference/endpoints/quality/readDrawing",
+							"api-reference/endpoints/quality/readDrawingWithAi",
+							"api-reference/endpoints/quality/decideDrawingBalloons",
+							"api-reference/endpoints/quality/mergeDrawingBalloons",
+							"api-reference/endpoints/quality/removeDrawingBalloons",
+							"api-reference/endpoints/quality/renumberDrawingBalloons",
+							"api-reference/endpoints/quality/createDrawingBalloon",
+							"api-reference/endpoints/quality/updateDrawingBalloon",
+							"api-reference/endpoints/quality/addDrawingToInspectionPlan",
+							"api-reference/endpoints/quality/undoAddDrawingToInspectionPlan",
+							"api-reference/endpoints/quality/exportDrawingCharacteristics",
+							"api-reference/endpoints/quality/labelInspectionSample",
+							"api-reference/endpoints/quality/reviewControlledDocument",
+							"api-reference/endpoints/quality/splitQualityIssueLine",
+							"api-reference/endpoints/quality/listQualityIssueRecordLinks",
+							"api-reference/endpoints/quality/startQualityIssueChangeRequest",
+							"api-reference/endpoints/quality/carryOutQualityIssueLine",
+							"api-reference/endpoints/quality/listWorkspaceCalibrations"
+						]
+					},
+					{
+						"group": "Maintenance",
+						"pages": [
+							"api-reference/endpoints/maintenance/listMaintenanceOrders",
+							"api-reference/endpoints/maintenance/createMaintenanceOrder",
+							"api-reference/endpoints/maintenance/createMaintenanceRequest",
+							"api-reference/endpoints/maintenance/getMaintenanceOrder",
+							"api-reference/endpoints/maintenance/updateMaintenanceOrder",
+							"api-reference/endpoints/maintenance/deleteMaintenanceOrder",
+							"api-reference/endpoints/maintenance/getTaskMaintenanceOrder",
+							"api-reference/endpoints/maintenance/listFailureModes",
+							"api-reference/endpoints/maintenance/createFailureMode",
+							"api-reference/endpoints/maintenance/updateFailureMode",
+							"api-reference/endpoints/maintenance/deleteFailureMode",
+							"api-reference/endpoints/maintenance/importFailureModes",
+							"api-reference/endpoints/maintenance/getMaintenanceSettings",
+							"api-reference/endpoints/maintenance/updateMaintenanceSettings",
+							"api-reference/endpoints/maintenance/getMaintenanceKpis",
+							"api-reference/endpoints/maintenance/getMaintenanceScoreboard",
+							"api-reference/endpoints/maintenance/getWorkCenterMaintenanceSummary",
+							"api-reference/endpoints/maintenance/getAssetMaintenanceSummary",
+							"api-reference/endpoints/maintenance/getMaintenanceOee"
+						]
+					},
+					{
+						"group": "Maintenance: work centers",
+						"pages": [
+							"api-reference/endpoints/maintenance-work-centers/listWorkCenters",
+							"api-reference/endpoints/maintenance-work-centers/createWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/exportWorkCenters",
+							"api-reference/endpoints/maintenance-work-centers/importWorkCenters",
+							"api-reference/endpoints/maintenance-work-centers/getWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/updateWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/deleteWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/activateWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/deactivateWorkCenter",
+							"api-reference/endpoints/maintenance-work-centers/listProcesses",
+							"api-reference/endpoints/maintenance-work-centers/createProcess",
+							"api-reference/endpoints/maintenance-work-centers/updateProcess",
+							"api-reference/endpoints/maintenance-work-centers/deleteProcess"
+						]
+					},
+					{
+						"group": "Maintenance: plans",
+						"pages": [
+							"api-reference/endpoints/maintenance-plans/listMaintenancePlans",
+							"api-reference/endpoints/maintenance-plans/createMaintenancePlan",
+							"api-reference/endpoints/maintenance-plans/getMaintenancePlan",
+							"api-reference/endpoints/maintenance-plans/updateMaintenancePlan",
+							"api-reference/endpoints/maintenance-plans/deleteMaintenancePlan",
+							"api-reference/endpoints/maintenance-plans/generateMaintenancePlan"
+						]
+					},
+					{
+						"group": "Maintenance: machines",
+						"pages": [
+							"api-reference/endpoints/maintenance-machines/sendMachineSignals",
+							"api-reference/endpoints/maintenance-machines/listMachines",
+							"api-reference/endpoints/maintenance-machines/getMachineHistory",
+							"api-reference/endpoints/maintenance-machines/createMachineSource",
+							"api-reference/endpoints/maintenance-machines/updateMachineSource",
+							"api-reference/endpoints/maintenance-machines/deleteMachineSource",
+							"api-reference/endpoints/maintenance-machines/replaceMachineSourceKey",
+							"api-reference/endpoints/maintenance-machines/listMachineTime",
+							"api-reference/endpoints/maintenance-machines/listMachineTimeOperations",
+							"api-reference/endpoints/maintenance-machines/assignMachineTime",
+							"api-reference/endpoints/maintenance-machines/dismissMachineTime",
+							"api-reference/endpoints/maintenance-machines/reopenMachineTime"
+						]
+					},
+					{
+						"group": "Costing",
+						"pages": [
+							"api-reference/endpoints/costing/getCostingSettings",
+							"api-reference/endpoints/costing/previewBilling",
+							"api-reference/endpoints/costing/runBilling",
+							"api-reference/endpoints/costing/updateCostingSettings",
+							"api-reference/endpoints/costing/previewCostingLock",
+							"api-reference/endpoints/costing/listExchangeRates",
+							"api-reference/endpoints/costing/createExchangeRate",
+							"api-reference/endpoints/costing/deleteExchangeRate",
+							"api-reference/endpoints/costing/listCostRates",
+							"api-reference/endpoints/costing/createCostRate",
+							"api-reference/endpoints/costing/updateCostRate",
+							"api-reference/endpoints/costing/deleteCostRate",
+							"api-reference/endpoints/costing/listCostingProjects",
+							"api-reference/endpoints/costing/getProjectCosts",
+							"api-reference/endpoints/costing/setProjectBudget",
+							"api-reference/endpoints/costing/priceProjectTime",
+							"api-reference/endpoints/costing/listProjectCostEntries",
+							"api-reference/endpoints/costing/getTaskCosts",
+							"api-reference/endpoints/costing/createExpense",
+							"api-reference/endpoints/costing/listExpenses",
+							"api-reference/endpoints/costing/approveExpense",
+							"api-reference/endpoints/costing/rejectExpense",
+							"api-reference/endpoints/costing/voidExpense",
+							"api-reference/endpoints/costing/withdrawExpense",
+							"api-reference/endpoints/costing/listCostExports",
+							"api-reference/endpoints/costing/createCostExport",
+							"api-reference/endpoints/costing/getPurchasePriceVariance"
+						]
+					},
+					{
+						"group": "Inventory",
+						"pages": [
+							"api-reference/endpoints/inventory/getInventorySettings",
+							"api-reference/endpoints/inventory/updateInventorySettings",
+							"api-reference/endpoints/inventory/listInventorySiteSettings",
+							"api-reference/endpoints/inventory/updateInventorySiteSettings",
+							"api-reference/endpoints/inventory/listStockReasons",
+							"api-reference/endpoints/inventory/createStockReason",
+							"api-reference/endpoints/inventory/updateStockReason",
+							"api-reference/endpoints/inventory/deleteStockReason",
+							"api-reference/endpoints/inventory/listStorageRules",
+							"api-reference/endpoints/inventory/createStorageRule",
+							"api-reference/endpoints/inventory/updateStorageRule",
+							"api-reference/endpoints/inventory/deleteStorageRule",
+							"api-reference/endpoints/inventory/listPickingLists",
+							"api-reference/endpoints/inventory/createPickingList",
+							"api-reference/endpoints/inventory/assignPickingList",
+							"api-reference/endpoints/inventory/getPickingList",
+							"api-reference/endpoints/inventory/setPickingListLine",
+							"api-reference/endpoints/inventory/listStockSupply",
+							"api-reference/endpoints/inventory/getItemStockSupply",
+							"api-reference/endpoints/inventory/listStorageTypes",
+							"api-reference/endpoints/inventory/createStorageType",
+							"api-reference/endpoints/inventory/renameStorageType",
+							"api-reference/endpoints/inventory/deleteStorageType"
+						]
+					},
+					{
+						"group": "Inventory: stock and locations",
+						"pages": [
+							"api-reference/endpoints/inventory-stock/listStockItemOptions",
+							"api-reference/endpoints/inventory-stock/listStockLocationOptions",
+							"api-reference/endpoints/inventory-stock/listStock",
+							"api-reference/endpoints/inventory-stock/listStockMovements",
+							"api-reference/endpoints/inventory-stock/exportStockMovements",
+							"api-reference/endpoints/inventory-stock/importOpeningStock",
+							"api-reference/endpoints/inventory-stock/getItemStock",
+							"api-reference/endpoints/inventory-stock/updateItemStockSettings",
+							"api-reference/endpoints/inventory-stock/listKanbanCards",
+							"api-reference/endpoints/inventory-stock/createKanbanCard",
+							"api-reference/endpoints/inventory-stock/getKanbanCard",
+							"api-reference/endpoints/inventory-stock/updateKanbanCard",
+							"api-reference/endpoints/inventory-stock/deleteKanbanCard",
+							"api-reference/endpoints/inventory-stock/requestKanbanRefill",
+							"api-reference/endpoints/inventory-stock/listStockLocations",
+							"api-reference/endpoints/inventory-stock/createStockLocation",
+							"api-reference/endpoints/inventory-stock/listAdoptableLocations",
+							"api-reference/endpoints/inventory-stock/adoptStockLocations",
+							"api-reference/endpoints/inventory-stock/getStockLocation",
+							"api-reference/endpoints/inventory-stock/updateStockLocation",
+							"api-reference/endpoints/inventory-stock/deleteStockLocation",
+							"api-reference/endpoints/inventory-stock/listStockLocationContents",
+							"api-reference/endpoints/inventory-stock/scanStockCode",
+							"api-reference/endpoints/inventory-stock/getStockAtLocation",
+							"api-reference/endpoints/inventory-stock/getStockOfItem"
+						]
+					},
+					{
+						"group": "Inventory: documents",
+						"pages": [
+							"api-reference/endpoints/inventory-documents/listStockDocuments",
+							"api-reference/endpoints/inventory-documents/createStockDocument",
+							"api-reference/endpoints/inventory-documents/getStockDocument",
+							"api-reference/endpoints/inventory-documents/updateStockDocument",
+							"api-reference/endpoints/inventory-documents/deleteStockDocument",
+							"api-reference/endpoints/inventory-documents/addStockDocumentLines",
+							"api-reference/endpoints/inventory-documents/updateStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/deleteStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/postStockDocument",
+							"api-reference/endpoints/inventory-documents/submitStockAdjustment",
+							"api-reference/endpoints/inventory-documents/withdrawStockAdjustment",
+							"api-reference/endpoints/inventory-documents/voidStockDocument",
+							"api-reference/endpoints/inventory-documents/correctStockDocumentLine",
+							"api-reference/endpoints/inventory-documents/pickStockTransferLine",
+							"api-reference/endpoints/inventory-documents/undoStockTransferLine",
+							"api-reference/endpoints/inventory-documents/finishStockTransfer",
+							"api-reference/endpoints/inventory-documents/receiveStockTransfer",
+							"api-reference/endpoints/inventory-documents/closeStockTransfer",
+							"api-reference/endpoints/inventory-documents/inspectReceiptLine",
+							"api-reference/endpoints/inventory-documents/startReceiptInspection",
+							"api-reference/endpoints/inventory-documents/openReceiptLineIssue",
+							"api-reference/endpoints/inventory-documents/putAwayReceipt",
+							"api-reference/endpoints/inventory-documents/moveStock",
+							"api-reference/endpoints/inventory-documents/adjustStock"
+						]
+					},
+					{
+						"group": "Inventory: counts",
+						"pages": [
+							"api-reference/endpoints/inventory-counts/listStockCounts",
+							"api-reference/endpoints/inventory-counts/createStockCount",
+							"api-reference/endpoints/inventory-counts/getStockCount",
+							"api-reference/endpoints/inventory-counts/updateStockCount",
+							"api-reference/endpoints/inventory-counts/deleteStockCount",
+							"api-reference/endpoints/inventory-counts/startStockCount",
+							"api-reference/endpoints/inventory-counts/confirmStockCount",
+							"api-reference/endpoints/inventory-counts/reopenStockCount",
+							"api-reference/endpoints/inventory-counts/postStockCount",
+							"api-reference/endpoints/inventory-counts/cancelStockCount",
+							"api-reference/endpoints/inventory-counts/listStockCountLines",
+							"api-reference/endpoints/inventory-counts/recordStockCountResult",
+							"api-reference/endpoints/inventory-counts/updateStockCountLine",
+							"api-reference/endpoints/inventory-counts/removeStockCountLine",
+							"api-reference/endpoints/inventory-counts/exportStockCount",
+							"api-reference/endpoints/inventory-counts/importStockCount"
+						]
+					},
+					{
+						"group": "Purchasing",
+						"pages": [
+							"api-reference/endpoints/purchasing/getPurchasingSettings",
+							"api-reference/endpoints/purchasing/updatePurchasingSettings",
+							"api-reference/endpoints/purchasing/listPurchaseRequests",
+							"api-reference/endpoints/purchasing/createPurchaseRequest",
+							"api-reference/endpoints/purchasing/setUpPurchaseRequests",
+							"api-reference/endpoints/purchasing/getPurchaseRequest",
+							"api-reference/endpoints/purchasing/createOrderFromRequest",
+							"api-reference/endpoints/purchasing/getPurchasingDashboard",
+							"api-reference/endpoints/purchasing/getSupplierPortalSettings",
+							"api-reference/endpoints/purchasing/updateSupplierPortalSettings",
+							"api-reference/endpoints/purchasing/listSupplierPortalAccounts",
+							"api-reference/endpoints/purchasing/inviteSupplierPortalContact",
+							"api-reference/endpoints/purchasing/resendSupplierPortalInvite",
+							"api-reference/endpoints/purchasing/disableSupplierPortalAccount",
+							"api-reference/endpoints/purchasing/enableSupplierPortalAccount",
+							"api-reference/endpoints/purchasing/signOutSupplierPortalAccount",
+							"api-reference/endpoints/purchasing/listSupplierProcesses",
+							"api-reference/endpoints/purchasing/listProcessSuppliers",
+							"api-reference/endpoints/purchasing/setSupplierProcess",
+							"api-reference/endpoints/purchasing/removeSupplierProcess",
+							"api-reference/endpoints/purchasing/previewPurchaseOrderPrices",
+							"api-reference/endpoints/purchasing/previewSupplierQuotePrices",
+							"api-reference/endpoints/purchasing/listSupplierBills",
+							"api-reference/endpoints/purchasing/createSupplierBill",
+							"api-reference/endpoints/purchasing/listBillableOrders",
+							"api-reference/endpoints/purchasing/getSupplierBillTieOut",
+							"api-reference/endpoints/purchasing/getSupplierBill",
+							"api-reference/endpoints/purchasing/updateSupplierBill",
+							"api-reference/endpoints/purchasing/listSupplierBillReceipts",
+							"api-reference/endpoints/purchasing/addSupplierBillLines",
+							"api-reference/endpoints/purchasing/updateSupplierBillLine",
+							"api-reference/endpoints/purchasing/deleteSupplierBillLine",
+							"api-reference/endpoints/purchasing/matchSupplierBill",
+							"api-reference/endpoints/purchasing/approveSupplierBill",
+							"api-reference/endpoints/purchasing/markSupplierBillPaid",
+							"api-reference/endpoints/purchasing/voidSupplierBill",
+							"api-reference/endpoints/purchasing/getSupplierPerformance"
+						]
+					},
+					{
+						"group": "Purchasing: suppliers",
+						"pages": [
+							"api-reference/endpoints/purchasing-suppliers/listSuppliers",
+							"api-reference/endpoints/purchasing-suppliers/createSupplier",
+							"api-reference/endpoints/purchasing-suppliers/importSuppliers",
+							"api-reference/endpoints/purchasing-suppliers/getSupplier",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplier",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplier",
+							"api-reference/endpoints/purchasing-suppliers/changeSupplierStatus",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplierContact",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/deleteSupplierLocation",
+							"api-reference/endpoints/purchasing-suppliers/listSupplierItems",
+							"api-reference/endpoints/purchasing-suppliers/addSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/exportSupplierItems",
+							"api-reference/endpoints/purchasing-suppliers/importSupplierItems",
+							"api-reference/endpoints/purchasing-suppliers/updateSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/removeSupplierItem",
+							"api-reference/endpoints/purchasing-suppliers/setSupplierItemPrices",
+							"api-reference/endpoints/purchasing-suppliers/listItemSuppliers"
+						]
+					},
+					{
+						"group": "Purchasing: orders",
+						"pages": [
+							"api-reference/endpoints/purchasing-orders/listPurchaseOrders",
+							"api-reference/endpoints/purchasing-orders/createPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/exportPurchaseOrders",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/updatePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/deletePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/listPurchaseOrderRevisions",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderPdf",
+							"api-reference/endpoints/purchasing-orders/duplicatePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderLineDefaults",
+							"api-reference/endpoints/purchasing-orders/addPurchaseOrderLines",
+							"api-reference/endpoints/purchasing-orders/sortPurchaseOrderLines",
+							"api-reference/endpoints/purchasing-orders/updatePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/deletePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/checkPurchaseOrderRelease",
+							"api-reference/endpoints/purchasing-orders/releasePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/withdrawPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/amendPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/discardPurchaseOrderChange",
+							"api-reference/endpoints/purchasing-orders/closePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/cancelPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/reopenPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/shortClosePurchaseOrderLine",
+							"api-reference/endpoints/purchasing-orders/confirmPurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/savePurchaseOrderPrices",
+							"api-reference/endpoints/purchasing-orders/receivePurchaseOrder",
+							"api-reference/endpoints/purchasing-orders/getPurchaseOrderEmail",
+							"api-reference/endpoints/purchasing-orders/sendPurchaseOrder"
+						]
+					},
+					{
+						"group": "Purchasing: quotes",
+						"pages": [
+							"api-reference/endpoints/purchasing-quotes/listRfqs",
+							"api-reference/endpoints/purchasing-quotes/createRfq",
+							"api-reference/endpoints/purchasing-quotes/getRfq",
+							"api-reference/endpoints/purchasing-quotes/updateRfq",
+							"api-reference/endpoints/purchasing-quotes/deleteRfq",
+							"api-reference/endpoints/purchasing-quotes/addRfqLine",
+							"api-reference/endpoints/purchasing-quotes/updateRfqLine",
+							"api-reference/endpoints/purchasing-quotes/deleteRfqLine",
+							"api-reference/endpoints/purchasing-quotes/addRfqSupplier",
+							"api-reference/endpoints/purchasing-quotes/removeRfqSupplier",
+							"api-reference/endpoints/purchasing-quotes/sendRfq",
+							"api-reference/endpoints/purchasing-quotes/changeRfqStatus",
+							"api-reference/endpoints/purchasing-quotes/duplicateRfq",
+							"api-reference/endpoints/purchasing-quotes/compareRfqQuotes",
+							"api-reference/endpoints/purchasing-quotes/chooseRfqWinners",
+							"api-reference/endpoints/purchasing-quotes/orderRfq",
+							"api-reference/endpoints/purchasing-quotes/listSupplierQuotes",
+							"api-reference/endpoints/purchasing-quotes/createSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/getSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/updateSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/deleteSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/addSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/updateSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/deleteSupplierQuoteLine",
+							"api-reference/endpoints/purchasing-quotes/sendSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/changeSupplierQuoteStatus",
+							"api-reference/endpoints/purchasing-quotes/orderSupplierQuote",
+							"api-reference/endpoints/purchasing-quotes/saveSupplierQuotePrices"
+						]
+					},
+					{
+						"group": "Notification groups",
+						"pages": [
+							"api-reference/endpoints/notification-groups/listNotifyGroups",
+							"api-reference/endpoints/notification-groups/setNotifyGroups"
+						]
+					},
+					{
+						"group": "Import",
+						"pages": [
+							"api-reference/endpoints/import/importOpenSalesOrders",
+							"api-reference/endpoints/import/importOpenPurchaseOrders",
+							"api-reference/endpoints/import/importOpenWorkOrders"
+						]
+					},
+					{
+						"group": "List views",
+						"pages": [
+							"api-reference/endpoints/list-views/listListViews",
+							"api-reference/endpoints/list-views/createListView",
+							"api-reference/endpoints/list-views/updateListView",
+							"api-reference/endpoints/list-views/deleteListView",
+							"api-reference/endpoints/list-views/bulkUpdateListRows"
+						]
+					},
+					{
+						"group": "3D models",
+						"pages": [
+							"api-reference/endpoints/3d-models/getGeometryModel",
+							"api-reference/endpoints/3d-models/listModelDimensions",
+							"api-reference/endpoints/3d-models/getGeometryWebModel",
+							"api-reference/endpoints/3d-models/getGeometryPoster",
+							"api-reference/endpoints/3d-models/rebuildGeometryModel",
+							"api-reference/endpoints/3d-models/proposeModelBom",
+							"api-reference/endpoints/3d-models/createDraftBomFromModel",
+							"api-reference/endpoints/3d-models/checkModelInterference"
+						]
+					},
+					{
+						"group": "Supplier portal",
+						"pages": [
+							"api-reference/endpoints/supplier-portal/signInSupplierPortal",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalInvite",
+							"api-reference/endpoints/supplier-portal/acceptSupplierPortalInvite",
+							"api-reference/endpoints/supplier-portal/signOutSupplierPortal",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalHome",
+							"api-reference/endpoints/supplier-portal/listSupplierPortalOrders",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalOrder",
+							"api-reference/endpoints/supplier-portal/confirmSupplierPortalOrder",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalOrderPdf",
+							"api-reference/endpoints/supplier-portal/listSupplierPortalQuotes",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalQuote",
+							"api-reference/endpoints/supplier-portal/submitSupplierPortalQuote",
+							"api-reference/endpoints/supplier-portal/declineSupplierPortalQuote",
+							"api-reference/endpoints/supplier-portal/getSupplierPortalQuotePdf",
+							"api-reference/endpoints/supplier-portal/listSupplierPortalDocuments",
+							"api-reference/endpoints/supplier-portal/listSupplierPortalCorrectiveActions"
+						]
+					},
+					{
+						"group": "Passkeys",
+						"pages": [
+							"api-reference/endpoints/passkeys/authPasskeySignInOptions",
+							"api-reference/endpoints/passkeys/authPasskeySignIn",
+							"api-reference/endpoints/passkeys/authPasskeyRegisterOptions",
+							"api-reference/endpoints/passkeys/authPasskeyRegister",
+							"api-reference/endpoints/passkeys/authListPasskeys",
+							"api-reference/endpoints/passkeys/authRenamePasskey",
+							"api-reference/endpoints/passkeys/authDeletePasskey"
+						]
+					},
+					{
+						"group": "Maintenance: parts",
+						"pages": [
+							"api-reference/endpoints/maintenance-parts/listMaintenanceOrderParts",
+							"api-reference/endpoints/maintenance-parts/addMaintenanceOrderPart",
+							"api-reference/endpoints/maintenance-parts/updateMaintenanceOrderPart",
+							"api-reference/endpoints/maintenance-parts/removeMaintenanceOrderPart",
+							"api-reference/endpoints/maintenance-parts/issueMaintenanceOrderPart",
+							"api-reference/endpoints/maintenance-parts/returnMaintenanceOrderPart",
+							"api-reference/endpoints/maintenance-parts/listMaintenancePlanParts",
+							"api-reference/endpoints/maintenance-parts/addMaintenancePlanPart",
+							"api-reference/endpoints/maintenance-parts/updateMaintenancePlanPart",
+							"api-reference/endpoints/maintenance-parts/removeMaintenancePlanPart",
+							"api-reference/endpoints/maintenance-parts/getMaintenanceReservedParts"
+						]
+					},
+					{
+						"group": "Maintenance: tools",
+						"pages": [
+							"api-reference/endpoints/maintenance-tools/listToolsOut",
+							"api-reference/endpoints/maintenance-tools/listTools",
+							"api-reference/endpoints/maintenance-tools/createTool",
+							"api-reference/endpoints/maintenance-tools/getTool",
+							"api-reference/endpoints/maintenance-tools/updateTool",
+							"api-reference/endpoints/maintenance-tools/deleteTool",
+							"api-reference/endpoints/maintenance-tools/checkOutTool",
+							"api-reference/endpoints/maintenance-tools/checkInTool",
+							"api-reference/endpoints/maintenance-tools/recordToolUses",
+							"api-reference/endpoints/maintenance-tools/resetToolLife",
+							"api-reference/endpoints/maintenance-tools/overrideToolLife"
+						]
+					},
+					{
+						"group": "Handling units",
+						"pages": [
+							"api-reference/endpoints/handling-units/listHandlingUnits",
+							"api-reference/endpoints/handling-units/createHandlingUnit",
+							"api-reference/endpoints/handling-units/listHandlingUnitsForShipment",
+							"api-reference/endpoints/handling-units/getHandlingUnitSettings",
+							"api-reference/endpoints/handling-units/updateHandlingUnitSettings",
+							"api-reference/endpoints/handling-units/getHandlingUnit",
+							"api-reference/endpoints/handling-units/updateHandlingUnit",
+							"api-reference/endpoints/handling-units/deleteHandlingUnit",
+							"api-reference/endpoints/handling-units/packHandlingUnit",
+							"api-reference/endpoints/handling-units/unpackHandlingUnit",
+							"api-reference/endpoints/handling-units/setHandlingUnitStatus",
+							"api-reference/endpoints/handling-units/nestHandlingUnit",
+							"api-reference/endpoints/handling-units/moveHandlingUnit",
+							"api-reference/endpoints/handling-units/setHandlingUnitShipment"
+						]
+					},
+					{
+						"group": "Drop shipments",
+						"pages": [
+							"api-reference/endpoints/drop-shipments/listPurchaseOrderDropShips",
+							"api-reference/endpoints/drop-shipments/receivePurchaseOrderDropShip",
+							"api-reference/endpoints/drop-shipments/listSalesOrderDropShips",
+							"api-reference/endpoints/drop-shipments/createSalesOrderDropShip"
+						]
+					},
+					{
+						"group": "Supplier returns",
+						"pages": [
+							"api-reference/endpoints/supplier-returns/listSupplierReturns",
+							"api-reference/endpoints/supplier-returns/createSupplierReturn",
+							"api-reference/endpoints/supplier-returns/listReturnableReceiptLines",
+							"api-reference/endpoints/supplier-returns/getSupplierReturn",
+							"api-reference/endpoints/supplier-returns/updateSupplierReturn",
+							"api-reference/endpoints/supplier-returns/setSupplierReturnLines",
+							"api-reference/endpoints/supplier-returns/shipSupplierReturn",
+							"api-reference/endpoints/supplier-returns/cancelSupplierReturn",
+							"api-reference/endpoints/supplier-returns/reopenSupplierReturn",
+							"api-reference/endpoints/supplier-returns/orderSupplierReturnReplacement"
+						]
+					},
+					{
+						"group": "Contractors",
+						"pages": [
+							"api-reference/endpoints/contractors/listContractors",
+							"api-reference/endpoints/contractors/createContractor",
+							"api-reference/endpoints/contractors/getContractor",
+							"api-reference/endpoints/contractors/updateContractor",
+							"api-reference/endpoints/contractors/deleteContractor",
+							"api-reference/endpoints/contractors/setContractorSkill",
+							"api-reference/endpoints/contractors/removeContractorSkill",
+							"api-reference/endpoints/contractors/listTaskContractors",
+							"api-reference/endpoints/contractors/addTaskContractor",
+							"api-reference/endpoints/contractors/removeTaskContractor"
+						]
+					},
+					{
+						"group": "Suggestions",
+						"pages": [
+							"api-reference/endpoints/suggestions/listSuggestions",
+							"api-reference/endpoints/suggestions/createSuggestion",
+							"api-reference/endpoints/suggestions/getSuggestion",
+							"api-reference/endpoints/suggestions/withdrawSuggestion",
+							"api-reference/endpoints/suggestions/answerSuggestion",
+							"api-reference/endpoints/suggestions/closeSuggestion",
+							"api-reference/endpoints/suggestions/reopenSuggestion",
+							"api-reference/endpoints/suggestions/convertSuggestion"
+						]
+					},
+					{
+						"group": "Planning",
+						"pages": [
+							"api-reference/endpoints/planning/getPlanningSettings",
+							"api-reference/endpoints/planning/updatePlanningSettings",
+							"api-reference/endpoints/planning/getItemPlanning",
+							"api-reference/endpoints/planning/updateItemPlanning",
+							"api-reference/endpoints/planning/listPlanningRuns",
+							"api-reference/endpoints/planning/runPlanning",
+							"api-reference/endpoints/planning/listPlanningActions",
+							"api-reference/endpoints/planning/applyPlanningActions",
+							"api-reference/endpoints/planning/decidePlanningActions",
+							"api-reference/endpoints/planning/listPlannedOrders",
+							"api-reference/endpoints/planning/updatePlannedOrder",
+							"api-reference/endpoints/planning/deletePlannedOrder",
+							"api-reference/endpoints/planning/convertPlannedOrders",
+							"api-reference/endpoints/planning/getPlanningGrid",
+							"api-reference/endpoints/planning/getPlanningGridCell",
+							"api-reference/endpoints/planning/getDemandForecast",
+							"api-reference/endpoints/planning/saveDemandForecast",
+							"api-reference/endpoints/planning/clearDemandForecast",
+							"api-reference/endpoints/planning/importDemandForecast",
+							"api-reference/endpoints/planning/getItemBuild",
+							"api-reference/endpoints/planning/checkDeliveryDate",
+							"api-reference/endpoints/planning/getOutboundSchedule"
+						]
+					},
+					{
+						"group": "Finance",
+						"pages": [
+							"api-reference/endpoints/finance/getFinanceSettings",
+							"api-reference/endpoints/finance/updateFinanceSettings",
+							"api-reference/endpoints/finance/listTaxCodes",
+							"api-reference/endpoints/finance/createTaxCode",
+							"api-reference/endpoints/finance/updateTaxCode",
+							"api-reference/endpoints/finance/deleteTaxCode",
+							"api-reference/endpoints/finance/getStockValuation",
+							"api-reference/endpoints/finance/listPricingRules",
+							"api-reference/endpoints/finance/createPricingRule",
+							"api-reference/endpoints/finance/updatePricingRule",
+							"api-reference/endpoints/finance/deletePricingRule",
+							"api-reference/endpoints/finance/rollUpSalesQuoteCost"
+						]
+					},
+					{
+						"group": "Training",
+						"pages": [
+							"api-reference/endpoints/training/listTrainingCourses",
+							"api-reference/endpoints/training/createTrainingCourse",
+							"api-reference/endpoints/training/getTrainingCourse",
+							"api-reference/endpoints/training/updateTrainingCourse",
+							"api-reference/endpoints/training/deleteTrainingCourse",
+							"api-reference/endpoints/training/setTrainingCourseStatus",
+							"api-reference/endpoints/training/saveTrainingQuestions",
+							"api-reference/endpoints/training/listTrainingAssignments",
+							"api-reference/endpoints/training/assignTrainingCourse",
+							"api-reference/endpoints/training/updateTrainingAssignment",
+							"api-reference/endpoints/training/deleteTrainingAssignment",
+							"api-reference/endpoints/training/getTrainingRoster",
+							"api-reference/endpoints/training/recordTrainingCompletion",
+							"api-reference/endpoints/training/removeTrainingCompletion",
+							"api-reference/endpoints/training/getPersonTraining",
+							"api-reference/endpoints/training/getMyTraining",
+							"api-reference/endpoints/training/openMyTrainingCourse",
+							"api-reference/endpoints/training/submitTrainingAttempt",
+							"api-reference/endpoints/training/markTrainingRead"
+						]
+					},
+					{
+						"group": "Configurator",
+						"pages": [
+							"api-reference/endpoints/configurator/listConfiguratorFamilies",
+							"api-reference/endpoints/configurator/getConfiguratorFamily",
+							"api-reference/endpoints/configurator/makeItemConfigurable",
+							"api-reference/endpoints/configurator/stopConfiguringItem",
+							"api-reference/endpoints/configurator/saveConfiguratorGroup",
+							"api-reference/endpoints/configurator/deleteConfiguratorGroup",
+							"api-reference/endpoints/configurator/saveConfiguratorParameter",
+							"api-reference/endpoints/configurator/deleteConfiguratorParameter",
+							"api-reference/endpoints/configurator/saveConfiguratorRule",
+							"api-reference/endpoints/configurator/deleteConfiguratorRule",
+							"api-reference/endpoints/configurator/previewConfiguration",
+							"api-reference/endpoints/configurator/getItemConfiguration",
+							"api-reference/endpoints/configurator/getWorkOrderConfiguration",
+							"api-reference/endpoints/configurator/configureWorkOrder",
+							"api-reference/endpoints/configurator/clearWorkOrderConfiguration",
+							"api-reference/endpoints/configurator/listQuoteLineConfigurations",
+							"api-reference/endpoints/configurator/listSalesOrderLineConfigurations",
+							"api-reference/endpoints/configurator/configureQuoteLine"
+						]
+					},
+					{
+						"group": "Engineering",
+						"pages": [
+							"api-reference/endpoints/engineering/listMaterialProperties",
+							"api-reference/endpoints/engineering/saveMaterialProperty",
+							"api-reference/endpoints/engineering/deleteMaterialProperty",
+							"api-reference/endpoints/engineering/getEngineeringSettings",
+							"api-reference/endpoints/engineering/updateEngineeringSettings",
+							"api-reference/endpoints/engineering/getItemMaterial",
+							"api-reference/endpoints/engineering/setItemMaterial",
+							"api-reference/endpoints/engineering/createMaterialItem",
+							"api-reference/endpoints/engineering/getEngineeringBom",
+							"api-reference/endpoints/engineering/addEngineeringBomLine",
+							"api-reference/endpoints/engineering/updateEngineeringBomLine",
+							"api-reference/endpoints/engineering/deleteEngineeringBomLine",
+							"api-reference/endpoints/engineering/startEngineeringBomFromMethod",
+							"api-reference/endpoints/engineering/buildManufacturingBom",
+							"api-reference/endpoints/engineering/markManufacturingBomReviewed",
+							"api-reference/endpoints/engineering/listManufacturingBomReviews",
+							"api-reference/endpoints/engineering/importEngineeringData"
+						]
+					},
+					{
+						"group": "Compliance",
+						"pages": [
+							"api-reference/endpoints/compliance/listComplianceSubstances",
+							"api-reference/endpoints/compliance/saveComplianceSubstance",
+							"api-reference/endpoints/compliance/deleteComplianceSubstance",
+							"api-reference/endpoints/compliance/listItemDeclarations",
+							"api-reference/endpoints/compliance/listSupplierDeclarations",
+							"api-reference/endpoints/compliance/saveComplianceDeclaration",
+							"api-reference/endpoints/compliance/deleteComplianceDeclaration",
+							"api-reference/endpoints/compliance/getComplianceReport",
+							"api-reference/endpoints/compliance/exportComplianceReport"
+						]
+					},
+					{
+						"group": "Process manufacturing",
+						"pages": [
+							"api-reference/endpoints/process-manufacturing/getItemFormula",
+							"api-reference/endpoints/process-manufacturing/setItemFormula",
+							"api-reference/endpoints/process-manufacturing/clearItemFormula",
+							"api-reference/endpoints/process-manufacturing/saveFormulaOutput",
+							"api-reference/endpoints/process-manufacturing/deleteFormulaOutput",
+							"api-reference/endpoints/process-manufacturing/listWorkOrderOutputs",
+							"api-reference/endpoints/process-manufacturing/receiveWorkOrderByProduct"
+						]
+					},
+					{
+						"group": "Printing",
+						"pages": [
+							"api-reference/endpoints/printing/getPrintingSettings",
+							"api-reference/endpoints/printing/updatePrintingSettings",
+							"api-reference/endpoints/printing/listPrinters",
+							"api-reference/endpoints/printing/createPrinter",
+							"api-reference/endpoints/printing/updatePrinter",
+							"api-reference/endpoints/printing/deletePrinter",
+							"api-reference/endpoints/printing/testPrinter",
+							"api-reference/endpoints/printing/listLabelTemplates",
+							"api-reference/endpoints/printing/createLabelTemplate",
+							"api-reference/endpoints/printing/previewLabelTemplate",
+							"api-reference/endpoints/printing/getLabelTemplate",
+							"api-reference/endpoints/printing/updateLabelTemplate",
+							"api-reference/endpoints/printing/deleteLabelTemplate",
+							"api-reference/endpoints/printing/getPrintOptions",
+							"api-reference/endpoints/printing/printLabel",
+							"api-reference/endpoints/printing/downloadLabel",
+							"api-reference/endpoints/printing/printLabels",
+							"api-reference/endpoints/printing/downloadLabels",
+							"api-reference/endpoints/printing/listItemGtins",
+							"api-reference/endpoints/printing/saveItemGtins",
+							"api-reference/endpoints/printing/listPrintJobs",
+							"api-reference/endpoints/printing/retryPrintJob",
+							"api-reference/endpoints/printing/listPdfTemplates",
+							"api-reference/endpoints/printing/getPdfLogo",
+							"api-reference/endpoints/printing/putPdfLogo",
+							"api-reference/endpoints/printing/deletePdfLogo",
+							"api-reference/endpoints/printing/savePdfTemplate",
+							"api-reference/endpoints/printing/resetPdfTemplate",
+							"api-reference/endpoints/printing/previewPdfTemplate"
+						]
+					},
+					{
+						"group": "Signatures",
+						"pages": [
+							"api-reference/endpoints/signatures/getSignatureSettings",
+							"api-reference/endpoints/signatures/updateSignatureSettings",
+							"api-reference/endpoints/signatures/listRecordSignatures",
+							"api-reference/endpoints/signatures/getMySignatureImage",
+							"api-reference/endpoints/signatures/putMySignatureImage",
+							"api-reference/endpoints/signatures/deleteMySignatureImage",
+							"api-reference/endpoints/signatures/getMySignatureImageFile",
+							"api-reference/endpoints/signatures/createSignaturePasskeyChallenge"
+						]
+					},
+					{
+						"group": "Production",
+						"pages": [
+							"api-reference/endpoints/production/listWorkOrders",
+							"api-reference/endpoints/production/createWorkOrder",
+							"api-reference/endpoints/production/createWorkOrderSeries",
+							"api-reference/endpoints/production/releaseWorkOrders",
+							"api-reference/endpoints/production/getTaskWorkOrder",
+							"api-reference/endpoints/production/getWorkOrder",
+							"api-reference/endpoints/production/updateWorkOrder",
+							"api-reference/endpoints/production/deleteWorkOrder",
+							"api-reference/endpoints/production/checkWorkOrder",
+							"api-reference/endpoints/production/getWorkOrderMadeParts",
+							"api-reference/endpoints/production/duplicateWorkOrder",
+							"api-reference/endpoints/production/copyWorkOrderMethod",
+							"api-reference/endpoints/production/saveWorkOrderMethod",
+							"api-reference/endpoints/production/releaseWorkOrder",
+							"api-reference/endpoints/production/pauseWorkOrder",
+							"api-reference/endpoints/production/resumeWorkOrder",
+							"api-reference/endpoints/production/completeWorkOrder",
+							"api-reference/endpoints/production/reopenWorkOrder",
+							"api-reference/endpoints/production/closeWorkOrder",
+							"api-reference/endpoints/production/cancelWorkOrder",
+							"api-reference/endpoints/production/addWorkOrderOperation",
+							"api-reference/endpoints/production/sortWorkOrderOperations",
+							"api-reference/endpoints/production/updateWorkOrderOperation",
+							"api-reference/endpoints/production/deleteWorkOrderOperation",
+							"api-reference/endpoints/production/sendBackWorkOrderPieces",
+							"api-reference/endpoints/production/getProductionSettings",
+							"api-reference/endpoints/production/updateProductionSettings",
+							"api-reference/endpoints/production/getProductionStatusColumns",
+							"api-reference/endpoints/production/updateProductionStatusColumns",
+							"api-reference/endpoints/production/listProductionReasons",
+							"api-reference/endpoints/production/createProductionReason",
+							"api-reference/endpoints/production/updateProductionReason",
+							"api-reference/endpoints/production/deleteProductionReason",
+							"api-reference/endpoints/production/getOperationExtras",
+							"api-reference/endpoints/production/getWorkOrderExtras",
+							"api-reference/endpoints/production/acceptNewerInstruction",
+							"api-reference/endpoints/production/applyReworkRouting",
+							"api-reference/endpoints/production/sendOperationOutside",
+							"api-reference/endpoints/production/cancelOutsideWork",
+							"api-reference/endpoints/production/listOperationBatches",
+							"api-reference/endpoints/production/createOperationBatch",
+							"api-reference/endpoints/production/startOperationBatch",
+							"api-reference/endpoints/production/finishOperationBatch",
+							"api-reference/endpoints/production/cancelOperationBatch",
+							"api-reference/endpoints/production/listMaterialRequests",
+							"api-reference/endpoints/production/requestMaterial",
+							"api-reference/endpoints/production/deliverMaterialRequest",
+							"api-reference/endpoints/production/cancelMaterialRequest",
+							"api-reference/endpoints/production/scrapParts",
+							"api-reference/endpoints/production/reversePartScrap",
+							"api-reference/endpoints/production/convertUnit",
+							"api-reference/endpoints/production/getOperationTimeAnalysis",
+							"api-reference/endpoints/production/listOperationModels"
+						]
+					},
+					{
+						"group": "Production: shop floor",
+						"pages": [
+							"api-reference/endpoints/production-shop-floor/getFloorQueue",
+							"api-reference/endpoints/production-shop-floor/getMyFloorWork",
+							"api-reference/endpoints/production-shop-floor/listFloorWorkCenters",
+							"api-reference/endpoints/production-shop-floor/scanOnFloor",
+							"api-reference/endpoints/production-shop-floor/getUnitTraveler",
+							"api-reference/endpoints/production-shop-floor/getFloorOperation",
+							"api-reference/endpoints/production-shop-floor/startOperation",
+							"api-reference/endpoints/production-shop-floor/pauseOperation",
+							"api-reference/endpoints/production-shop-floor/reportOperationQuantity",
+							"api-reference/endpoints/production-shop-floor/reverseOperationQuantity",
+							"api-reference/endpoints/production-shop-floor/finishOperation",
+							"api-reference/endpoints/production-shop-floor/reopenOperation",
+							"api-reference/endpoints/production-shop-floor/answerOperationStep",
+							"api-reference/endpoints/production-shop-floor/endShift",
+							"api-reference/endpoints/production-shop-floor/dispatchOperation",
+							"api-reference/endpoints/production-shop-floor/explainOperationStop",
+							"api-reference/endpoints/production-shop-floor/listWorkOrderStops"
+						]
+					},
+					{
+						"group": "Production: material and output",
+						"pages": [
+							"api-reference/endpoints/production-material-and-output/getWorkOrderMaterials",
+							"api-reference/endpoints/production-material-and-output/addWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/scanWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/issueWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/returnWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/createWorkOrderPickingList",
+							"api-reference/endpoints/production-material-and-output/updateWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/removeWorkOrderMaterial",
+							"api-reference/endpoints/production-material-and-output/getWorkOrderOutput",
+							"api-reference/endpoints/production-material-and-output/receiveWorkOrderOutput",
+							"api-reference/endpoints/production-material-and-output/listProductionDemand",
+							"api-reference/endpoints/production-material-and-output/getItemProductionDemand"
+						]
+					},
+					{
+						"group": "Production: costs and records",
+						"pages": [
+							"api-reference/endpoints/production-costs-and-records/getWorkOrderCost",
+							"api-reference/endpoints/production-costs-and-records/addWorkOrderCost",
+							"api-reference/endpoints/production-costs-and-records/removeWorkOrderCost",
+							"api-reference/endpoints/production-costs-and-records/priceWorkOrder",
+							"api-reference/endpoints/production-costs-and-records/listProductionRecords",
+							"api-reference/endpoints/production-costs-and-records/saveProductionRecord",
+							"api-reference/endpoints/production-costs-and-records/getProductionRecord",
+							"api-reference/endpoints/production-costs-and-records/reviewProductionRecord",
+							"api-reference/endpoints/production-costs-and-records/confirmProductionRecord",
+							"api-reference/endpoints/production-costs-and-records/getProductionRecordPdf",
+							"api-reference/endpoints/production-costs-and-records/getProductionDashboard",
+							"api-reference/endpoints/production-costs-and-records/exportWorkInProgress",
+							"api-reference/endpoints/production-costs-and-records/listWorkInProgress",
+							"api-reference/endpoints/production-costs-and-records/markMachineDown",
+							"api-reference/endpoints/production-costs-and-records/undoWorkOrderIssue"
+						]
+					},
+					{
+						"group": "Work instructions",
+						"pages": [
+							"api-reference/endpoints/work-instructions/listWorkInstructions",
+							"api-reference/endpoints/work-instructions/createWorkInstruction",
+							"api-reference/endpoints/work-instructions/getWorkInstruction",
+							"api-reference/endpoints/work-instructions/updateWorkInstruction",
+							"api-reference/endpoints/work-instructions/deleteWorkInstruction",
+							"api-reference/endpoints/work-instructions/archiveWorkInstruction",
+							"api-reference/endpoints/work-instructions/restoreWorkInstruction",
+							"api-reference/endpoints/work-instructions/duplicateWorkInstruction",
+							"api-reference/endpoints/work-instructions/compareWorkInstructionVersions",
+							"api-reference/endpoints/work-instructions/getWorkInstructionUse",
+							"api-reference/endpoints/work-instructions/listWorkInstructionRuns",
+							"api-reference/endpoints/work-instructions/createWorkInstructionVersion",
+							"api-reference/endpoints/work-instructions/getWorkInstructionVersion",
+							"api-reference/endpoints/work-instructions/discardWorkInstructionDraft",
+							"api-reference/endpoints/work-instructions/publishWorkInstructionVersion",
+							"api-reference/endpoints/work-instructions/addWorkInstructionStep",
+							"api-reference/endpoints/work-instructions/orderWorkInstructionSteps",
+							"api-reference/endpoints/work-instructions/updateWorkInstructionStep",
+							"api-reference/endpoints/work-instructions/deleteWorkInstructionStep",
+							"api-reference/endpoints/work-instructions/getOperationWorkInstruction",
+							"api-reference/endpoints/work-instructions/startOperationWorkInstruction",
+							"api-reference/endpoints/work-instructions/getTaskWorkInstruction",
+							"api-reference/endpoints/work-instructions/linkTaskWorkInstruction",
+							"api-reference/endpoints/work-instructions/unlinkTaskWorkInstruction",
+							"api-reference/endpoints/work-instructions/startTaskWorkInstruction",
+							"api-reference/endpoints/work-instructions/getWorkInstructionRun",
+							"api-reference/endpoints/work-instructions/discardWorkInstructionRun",
+							"api-reference/endpoints/work-instructions/answerWorkInstructionStep",
+							"api-reference/endpoints/work-instructions/finishWorkInstructionRun",
+							"api-reference/endpoints/work-instructions/useWorkInstructionItemModel"
+						]
+					},
+					{
+						"group": "Lots",
+						"pages": [
+							"api-reference/endpoints/lots/listLots",
+							"api-reference/endpoints/lots/exportLots",
+							"api-reference/endpoints/lots/getLot",
+							"api-reference/endpoints/lots/updateLot",
+							"api-reference/endpoints/lots/holdLot",
+							"api-reference/endpoints/lots/releaseLotHold",
+							"api-reference/endpoints/lots/rejectLot",
+							"api-reference/endpoints/lots/acceptLot",
+							"api-reference/endpoints/lots/splitLot",
+							"api-reference/endpoints/lots/mergeLots",
+							"api-reference/endpoints/lots/getLotSettings",
+							"api-reference/endpoints/lots/updateLotSettings",
+							"api-reference/endpoints/lots/getItemLotSettings",
+							"api-reference/endpoints/lots/updateItemLotSettings",
+							"api-reference/endpoints/lots/saveItemLotProperties",
+							"api-reference/endpoints/lots/listItemLots",
+							"api-reference/endpoints/lots/listLotScraps",
+							"api-reference/endpoints/lots/undoLotScrap"
+						]
+					},
+					{
+						"group": "Lots: trace and recalls",
+						"pages": [
+							"api-reference/endpoints/lots-trace-and-recalls/traceLot",
+							"api-reference/endpoints/lots-trace-and-recalls/exportLotTrace",
+							"api-reference/endpoints/lots-trace-and-recalls/previewRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/openRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/listRecalls",
+							"api-reference/endpoints/lots-trace-and-recalls/getRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/updateRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/exportRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/refreshRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/holdRecallLots",
+							"api-reference/endpoints/lots-trace-and-recalls/closeRecall",
+							"api-reference/endpoints/lots-trace-and-recalls/reopenRecall"
+						]
+					},
+					{
+						"group": "Share links",
+						"pages": [
+							"api-reference/endpoints/share-links/listShareLinks",
+							"api-reference/endpoints/share-links/createShareLink",
+							"api-reference/endpoints/share-links/revokeShareLink"
+						]
+					},
+					{
+						"group": "Public supplier pages",
+						"pages": [
+							"api-reference/endpoints/public-supplier/getPublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/submitPublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/declinePublicSupplierQuote",
+							"api-reference/endpoints/public-supplier/getPublicPurchaseOrder",
+							"api-reference/endpoints/public-supplier/confirmPublicPurchaseOrder",
+							"api-reference/endpoints/public-supplier/getPublicScar",
+							"api-reference/endpoints/public-supplier/answerPublicScar"
+						]
+					},
+					{
+						"group": "Customers",
+						"pages": [
+							"api-reference/endpoints/customers/listCustomers",
+							"api-reference/endpoints/customers/createCustomer",
+							"api-reference/endpoints/customers/listCustomerTypes",
+							"api-reference/endpoints/customers/importCustomers",
+							"api-reference/endpoints/customers/getCustomer",
+							"api-reference/endpoints/customers/updateCustomer",
+							"api-reference/endpoints/customers/deleteCustomer",
+							"api-reference/endpoints/customers/setCustomerStatus",
+							"api-reference/endpoints/customers/listCustomerDocuments",
+							"api-reference/endpoints/customers/addCustomerContact",
+							"api-reference/endpoints/customers/updateCustomerContact",
+							"api-reference/endpoints/customers/deleteCustomerContact",
+							"api-reference/endpoints/customers/addCustomerAddress",
+							"api-reference/endpoints/customers/updateCustomerAddress",
+							"api-reference/endpoints/customers/deleteCustomerAddress",
+							"api-reference/endpoints/customers/listCustomerPartNumbers",
+							"api-reference/endpoints/customers/setCustomerPartNumber",
+							"api-reference/endpoints/customers/deleteCustomerPartNumber",
+							"api-reference/endpoints/customers/listItemCustomerPartNumbers",
+							"api-reference/endpoints/customers/listPriceLists",
+							"api-reference/endpoints/customers/createPriceList",
+							"api-reference/endpoints/customers/getPriceList",
+							"api-reference/endpoints/customers/updatePriceList",
+							"api-reference/endpoints/customers/deletePriceList",
+							"api-reference/endpoints/customers/listPriceListItems",
+							"api-reference/endpoints/customers/setPriceListItem",
+							"api-reference/endpoints/customers/importPriceListPrices",
+							"api-reference/endpoints/customers/getItemSalePrices",
+							"api-reference/endpoints/customers/setItemSalePrice",
+							"api-reference/endpoints/customers/getCustomerPrice",
+							"api-reference/endpoints/customers/listCustomerSharedFiles",
+							"api-reference/endpoints/customers/shareCustomerFile",
+							"api-reference/endpoints/customers/unshareCustomerFile"
+						]
+					},
+					{
+						"group": "Sales",
+						"pages": [
+							"api-reference/endpoints/sales/getSalesSettings",
+							"api-reference/endpoints/sales/updateSalesSettings",
+							"api-reference/endpoints/sales/listSalesReasons",
+							"api-reference/endpoints/sales/createSalesReason",
+							"api-reference/endpoints/sales/updateSalesReason",
+							"api-reference/endpoints/sales/deleteSalesReason",
+							"api-reference/endpoints/sales/listSalesRules",
+							"api-reference/endpoints/sales/createSalesRule",
+							"api-reference/endpoints/sales/updateSalesRule",
+							"api-reference/endpoints/sales/deleteSalesRule",
+							"api-reference/endpoints/sales/getSalesPipeline",
+							"api-reference/endpoints/sales/createSalesOpportunity",
+							"api-reference/endpoints/sales/setUpSalesPipeline",
+							"api-reference/endpoints/sales/listSalesPipelineRequests",
+							"api-reference/endpoints/sales/createOpportunityFromRequest",
+							"api-reference/endpoints/sales/getSalesOpportunity",
+							"api-reference/endpoints/sales/updateSalesOpportunity",
+							"api-reference/endpoints/sales/setSalesOpportunityOutcome",
+							"api-reference/endpoints/sales/listSalesQuotes",
+							"api-reference/endpoints/sales/createSalesQuote",
+							"api-reference/endpoints/sales/exportSalesQuotes",
+							"api-reference/endpoints/sales/getSalesQuote",
+							"api-reference/endpoints/sales/updateSalesQuote",
+							"api-reference/endpoints/sales/deleteSalesQuote",
+							"api-reference/endpoints/sales/compareSalesQuotes",
+							"api-reference/endpoints/sales/getSalesQuotePdf",
+							"api-reference/endpoints/sales/addSalesQuoteLines",
+							"api-reference/endpoints/sales/sortSalesQuoteLines",
+							"api-reference/endpoints/sales/updateSalesQuoteLine",
+							"api-reference/endpoints/sales/deleteSalesQuoteLine",
+							"api-reference/endpoints/sales/repriceSalesQuote",
+							"api-reference/endpoints/sales/getSalesQuoteEmailDraft",
+							"api-reference/endpoints/sales/sendSalesQuote",
+							"api-reference/endpoints/sales/emailSalesQuote",
+							"api-reference/endpoints/sales/acceptSalesQuote",
+							"api-reference/endpoints/sales/loseSalesQuote",
+							"api-reference/endpoints/sales/reviseSalesQuote",
+							"api-reference/endpoints/sales/copySalesQuote",
+							"api-reference/endpoints/sales/cancelSalesQuote",
+							"api-reference/endpoints/sales/convertSalesQuote",
+							"api-reference/endpoints/sales/listSalesInvoices",
+							"api-reference/endpoints/sales/createSalesInvoice",
+							"api-reference/endpoints/sales/exportSalesInvoices",
+							"api-reference/endpoints/sales/getSalesInvoicesOwed",
+							"api-reference/endpoints/sales/listSalesOrdersToInvoice",
+							"api-reference/endpoints/sales/getSalesOrderLinesToInvoice",
+							"api-reference/endpoints/sales/getSalesInvoice",
+							"api-reference/endpoints/sales/updateSalesInvoice",
+							"api-reference/endpoints/sales/deleteSalesInvoice",
+							"api-reference/endpoints/sales/getSalesInvoicePdf",
+							"api-reference/endpoints/sales/getSalesInvoiceLineDefaults",
+							"api-reference/endpoints/sales/addSalesInvoiceLine",
+							"api-reference/endpoints/sales/updateSalesInvoiceLine",
+							"api-reference/endpoints/sales/deleteSalesInvoiceLine",
+							"api-reference/endpoints/sales/copySalesInvoice",
+							"api-reference/endpoints/sales/markSalesInvoiceSent",
+							"api-reference/endpoints/sales/getSalesInvoiceEmail",
+							"api-reference/endpoints/sales/emailSalesInvoice",
+							"api-reference/endpoints/sales/markSalesInvoicePaid",
+							"api-reference/endpoints/sales/markSalesInvoiceUnpaid",
+							"api-reference/endpoints/sales/voidSalesInvoice"
+						]
+					},
+					{
+						"group": "Sales orders",
+						"pages": [
+							"api-reference/endpoints/sales-orders/listSalesOrders",
+							"api-reference/endpoints/sales-orders/createSalesOrder",
+							"api-reference/endpoints/sales-orders/exportSalesOrders",
+							"api-reference/endpoints/sales-orders/getSalesDashboard",
+							"api-reference/endpoints/sales-orders/getSalesItemDemand",
+							"api-reference/endpoints/sales-orders/getSalesOrder",
+							"api-reference/endpoints/sales-orders/updateSalesOrder",
+							"api-reference/endpoints/sales-orders/deleteSalesOrder",
+							"api-reference/endpoints/sales-orders/getSalesOrderPdf",
+							"api-reference/endpoints/sales-orders/getSalesOrderPackingSlip",
+							"api-reference/endpoints/sales-orders/duplicateSalesOrder",
+							"api-reference/endpoints/sales-orders/getSalesOrderLineDefaults",
+							"api-reference/endpoints/sales-orders/addSalesOrderLines",
+							"api-reference/endpoints/sales-orders/sortSalesOrderLines",
+							"api-reference/endpoints/sales-orders/updateSalesOrderLine",
+							"api-reference/endpoints/sales-orders/deleteSalesOrderLine",
+							"api-reference/endpoints/sales-orders/checkSalesOrderConfirm",
+							"api-reference/endpoints/sales-orders/confirmSalesOrder",
+							"api-reference/endpoints/sales-orders/withdrawSalesOrder",
+							"api-reference/endpoints/sales-orders/closeSalesOrder",
+							"api-reference/endpoints/sales-orders/cancelSalesOrder",
+							"api-reference/endpoints/sales-orders/reopenSalesOrder",
+							"api-reference/endpoints/sales-orders/closeSalesOrderLineShort",
+							"api-reference/endpoints/sales-orders/makeSalesOrderLine",
+							"api-reference/endpoints/sales-orders/shipSalesOrder",
+							"api-reference/endpoints/sales-orders/getSalesOrderEmail",
+							"api-reference/endpoints/sales-orders/sendSalesOrder"
+						]
+					},
+					{
+						"group": "Service",
+						"pages": [
+							"api-reference/endpoints/service/getServiceSettings",
+							"api-reference/endpoints/service/updateServiceSettings",
+							"api-reference/endpoints/service/listServiceUnits",
+							"api-reference/endpoints/service/createServiceUnit",
+							"api-reference/endpoints/service/importServiceUnits",
+							"api-reference/endpoints/service/getServiceUnit",
+							"api-reference/endpoints/service/updateServiceUnit",
+							"api-reference/endpoints/service/deleteServiceUnit",
+							"api-reference/endpoints/service/moveServiceUnit",
+							"api-reference/endpoints/service/changeServiceUnitStatus",
+							"api-reference/endpoints/service/createServiceUnitAsset",
+							"api-reference/endpoints/service/removeServiceUnitAsset",
+							"api-reference/endpoints/service/listServiceJobs",
+							"api-reference/endpoints/service/createServiceJob",
+							"api-reference/endpoints/service/getTaskServiceJob",
+							"api-reference/endpoints/service/getServiceJob",
+							"api-reference/endpoints/service/updateServiceJob",
+							"api-reference/endpoints/service/deleteServiceJob",
+							"api-reference/endpoints/service/getServiceJobCosts",
+							"api-reference/endpoints/service/startServiceJob",
+							"api-reference/endpoints/service/holdServiceJob",
+							"api-reference/endpoints/service/resumeServiceJob",
+							"api-reference/endpoints/service/reopenServiceJob",
+							"api-reference/endpoints/service/completeServiceJob",
+							"api-reference/endpoints/service/cancelServiceJob",
+							"api-reference/endpoints/service/writeServiceJobWork",
+							"api-reference/endpoints/service/saveServiceEstimate",
+							"api-reference/endpoints/service/getServiceEstimatePdf",
+							"api-reference/endpoints/service/getServiceEstimateEmail",
+							"api-reference/endpoints/service/sendServiceEstimate",
+							"api-reference/endpoints/service/answerServiceEstimate",
+							"api-reference/endpoints/service/reviseServiceEstimate",
+							"api-reference/endpoints/service/addServiceJobPart",
+							"api-reference/endpoints/service/updateServiceJobPart",
+							"api-reference/endpoints/service/returnServiceJobPart",
+							"api-reference/endpoints/service/startServiceJobTimer",
+							"api-reference/endpoints/service/stopServiceJobTimer",
+							"api-reference/endpoints/service/invoiceServiceJob",
+							"api-reference/endpoints/service/getServiceDispatchBoard",
+							"api-reference/endpoints/service/planServiceVisit",
+							"api-reference/endpoints/service/updateServiceVisit",
+							"api-reference/endpoints/service/removeServiceVisit",
+							"api-reference/endpoints/service/findForService",
+							"api-reference/endpoints/service/findServiceParts",
+							"api-reference/endpoints/service/listServiceReturns",
+							"api-reference/endpoints/service/createServiceReturn",
+							"api-reference/endpoints/service/getServiceReturn",
+							"api-reference/endpoints/service/updateServiceReturn",
+							"api-reference/endpoints/service/deleteServiceReturn",
+							"api-reference/endpoints/service/authorizeServiceReturn",
+							"api-reference/endpoints/service/reviseServiceReturn",
+							"api-reference/endpoints/service/receiveServiceReturn",
+							"api-reference/endpoints/service/decideServiceReturnLine",
+							"api-reference/endpoints/service/sendServiceReturnLineBack",
+							"api-reference/endpoints/service/undoServiceReturnDecision",
+							"api-reference/endpoints/service/closeServiceReturn",
+							"api-reference/endpoints/service/reopenServiceReturn",
+							"api-reference/endpoints/service/cancelServiceReturn",
+							"api-reference/endpoints/service/listServiceContracts",
+							"api-reference/endpoints/service/createServiceContract",
+							"api-reference/endpoints/service/getServiceContract",
+							"api-reference/endpoints/service/updateServiceContract",
+							"api-reference/endpoints/service/deleteServiceContract",
+							"api-reference/endpoints/service/renewServiceContract",
+							"api-reference/endpoints/service/invoiceServiceContract",
+							"api-reference/endpoints/service/cancelServiceContract",
+							"api-reference/endpoints/service/restartServiceContract",
+							"api-reference/endpoints/service/listServicePlans",
+							"api-reference/endpoints/service/createServicePlan",
+							"api-reference/endpoints/service/updateServicePlan",
+							"api-reference/endpoints/service/deleteServicePlan",
+							"api-reference/endpoints/service/runServicePlan",
+							"api-reference/endpoints/service/readServiceUnitMeter",
+							"api-reference/endpoints/service/listServiceVans",
+							"api-reference/endpoints/service/saveServiceVan",
+							"api-reference/endpoints/service/removeServiceVan",
+							"api-reference/endpoints/service/getServiceJobSignature",
+							"api-reference/endpoints/service/signServiceJob",
+							"api-reference/endpoints/service/removeServiceJobSignature",
+							"api-reference/endpoints/service/listServiceReturnLimits",
+							"api-reference/endpoints/service/createServiceReturnLimit",
+							"api-reference/endpoints/service/updateServiceReturnLimit",
+							"api-reference/endpoints/service/deleteServiceReturnLimit",
+							"api-reference/endpoints/service/logServiceJobTime",
+							"api-reference/endpoints/service/makeServiceReturnCreditNote",
+							"api-reference/endpoints/service/makeServiceReturnReplacementOrder"
+						]
+					},
+					{
+						"group": "People",
+						"pages": [
+							"api-reference/endpoints/people/listPeople",
+							"api-reference/endpoints/people/exportPeople",
+							"api-reference/endpoints/people/importPeople",
+							"api-reference/endpoints/people/getPerson",
+							"api-reference/endpoints/people/updatePerson",
+							"api-reference/endpoints/people/listDepartments",
+							"api-reference/endpoints/people/createDepartment",
+							"api-reference/endpoints/people/updateDepartment",
+							"api-reference/endpoints/people/deleteDepartment",
+							"api-reference/endpoints/people/listPersonFields",
+							"api-reference/endpoints/people/createPersonField",
+							"api-reference/endpoints/people/updatePersonField",
+							"api-reference/endpoints/people/deletePersonField",
+							"api-reference/endpoints/people/listShifts",
+							"api-reference/endpoints/people/createShift",
+							"api-reference/endpoints/people/updateShift",
+							"api-reference/endpoints/people/deleteShift",
+							"api-reference/endpoints/people/listWorkCenterShifts",
+							"api-reference/endpoints/people/setWorkCenterShifts",
+							"api-reference/endpoints/people/listAbsences",
+							"api-reference/endpoints/people/createAbsence",
+							"api-reference/endpoints/people/updateAbsence",
+							"api-reference/endpoints/people/deleteAbsence",
+							"api-reference/endpoints/people/getPeopleSettings",
+							"api-reference/endpoints/people/updatePeopleSettings",
+							"api-reference/endpoints/people/listSkills",
+							"api-reference/endpoints/people/createSkill",
+							"api-reference/endpoints/people/getSkillMatrix",
+							"api-reference/endpoints/people/listExpiringSkills",
+							"api-reference/endpoints/people/exportSkills",
+							"api-reference/endpoints/people/importSkills",
+							"api-reference/endpoints/people/getSkill",
+							"api-reference/endpoints/people/updateSkill",
+							"api-reference/endpoints/people/deleteSkill",
+							"api-reference/endpoints/people/setSkillRequirement",
+							"api-reference/endpoints/people/removeSkillRequirement",
+							"api-reference/endpoints/people/listSkillHolders",
+							"api-reference/endpoints/people/giveSkill",
+							"api-reference/endpoints/people/removeSkillHolder",
+							"api-reference/endpoints/people/listPersonSkills",
+							"api-reference/endpoints/people/getOperationSkills",
+							"api-reference/endpoints/people/grantSkillPass",
+							"api-reference/endpoints/people/removeSkillPass"
+						]
+					},
+					{
+						"group": "Attendance",
+						"pages": [
+							"api-reference/endpoints/attendance/getClock",
+							"api-reference/endpoints/attendance/clockIn",
+							"api-reference/endpoints/attendance/clockOut",
+							"api-reference/endpoints/attendance/listWhoIsIn",
+							"api-reference/endpoints/attendance/getAttendanceWeek",
+							"api-reference/endpoints/attendance/exportAttendance",
+							"api-reference/endpoints/attendance/listAttendance",
+							"api-reference/endpoints/attendance/addAttendance",
+							"api-reference/endpoints/attendance/reviewAttendance",
+							"api-reference/endpoints/attendance/getAttendanceHistory",
+							"api-reference/endpoints/attendance/correctAttendance",
+							"api-reference/endpoints/attendance/voidAttendance",
+							"api-reference/endpoints/attendance/restoreAttendance"
+						]
+					},
+					{
+						"group": "Time weeks",
+						"pages": [
+							"api-reference/endpoints/time-weeks/listWaitingTimeWeeks",
+							"api-reference/endpoints/time-weeks/submitTimeWeek",
+							"api-reference/endpoints/time-weeks/approveTimeWeeks",
+							"api-reference/endpoints/time-weeks/correctTimeEntry",
+							"api-reference/endpoints/time-weeks/withdrawTimeWeek",
+							"api-reference/endpoints/time-weeks/approveTimeWeek",
+							"api-reference/endpoints/time-weeks/returnTimeWeek",
+							"api-reference/endpoints/time-weeks/reopenTimeWeek",
+							"api-reference/endpoints/time-weeks/listTimeWeeks",
+							"api-reference/endpoints/time-weeks/getTimeWeek"
+						]
+					},
+					{
+						"group": "Scheduling",
+						"pages": [
+							"api-reference/endpoints/scheduling/listHolidays",
+							"api-reference/endpoints/scheduling/setHoliday",
+							"api-reference/endpoints/scheduling/deleteHoliday",
+							"api-reference/endpoints/scheduling/getWorkingCalendars",
+							"api-reference/endpoints/scheduling/updateWorkspaceHours",
+							"api-reference/endpoints/scheduling/updateSiteCalendar",
+							"api-reference/endpoints/scheduling/getScheduleSettings",
+							"api-reference/endpoints/scheduling/updateScheduleSettings",
+							"api-reference/endpoints/scheduling/getSchedulePlan",
+							"api-reference/endpoints/scheduling/getSchedulePlanState",
+							"api-reference/endpoints/scheduling/runSchedulePlan",
+							"api-reference/endpoints/scheduling/publishSchedulePlan",
+							"api-reference/endpoints/scheduling/getScheduledOperation",
+							"api-reference/endpoints/scheduling/updateScheduledOperation",
+							"api-reference/endpoints/scheduling/updateScheduledOrder",
+							"api-reference/endpoints/scheduling/askScheduleWhatIf",
+							"api-reference/endpoints/scheduling/getScheduleCapacity",
+							"api-reference/endpoints/scheduling/getStaffingBoard",
+							"api-reference/endpoints/scheduling/createStaffingAssignment",
+							"api-reference/endpoints/scheduling/copyStaffing",
+							"api-reference/endpoints/scheduling/updateStaffingAssignment",
+							"api-reference/endpoints/scheduling/deleteStaffingAssignment",
+							"api-reference/endpoints/scheduling/getFloorSchedule"
+						]
+					},
+					{
+						"group": "Public customer pages",
+						"pages": [
+							"api-reference/endpoints/public-customer-pages/getPublicSalesQuote",
+							"api-reference/endpoints/public-customer-pages/getPublicSalesQuotePdf",
+							"api-reference/endpoints/public-customer-pages/acceptPublicSalesQuote",
+							"api-reference/endpoints/public-customer-pages/declinePublicSalesQuote",
+							"api-reference/endpoints/public-customer-pages/getPublicSalesOrder",
+							"api-reference/endpoints/public-customer-pages/getPublicSalesOrderFile",
+							"api-reference/endpoints/public-customer-pages/getPublicServiceJob",
+							"api-reference/endpoints/public-customer-pages/getPublicServiceJobFile",
+							"api-reference/endpoints/public-customer-pages/getPublicServiceEstimate",
+							"api-reference/endpoints/public-customer-pages/getPublicServiceEstimatePdf",
+							"api-reference/endpoints/public-customer-pages/answerPublicServiceEstimate",
+							"api-reference/endpoints/public-customer-pages/getPublicCustomerPortal",
+							"api-reference/endpoints/public-customer-pages/getPublicCustomerPortalFile",
+							"api-reference/endpoints/public-customer-pages/signPublicServiceJob"
+						]
+					},
+					{
 						"group": "Approvals",
 						"pages": [
 							"api-reference/endpoints/task-approvals/getTaskApprovals",
@@ -793,6 +2754,15 @@
 							"api-reference/endpoints/task-approvals/getApprovalSettings",
 							"api-reference/endpoints/task-approvals/updateApprovalSettings",
 							"api-reference/endpoints/task-approvals/getMyApprovals"
+						]
+					},
+					{
+						"group": "Approval policies",
+						"pages": [
+							"api-reference/endpoints/approval-policies/listApprovalPolicies",
+							"api-reference/endpoints/approval-policies/createApprovalPolicy",
+							"api-reference/endpoints/approval-policies/updateApprovalPolicy",
+							"api-reference/endpoints/approval-policies/deleteApprovalPolicy"
 						]
 					},
 					{
@@ -936,7 +2906,8 @@
 						"group": "Home",
 						"pages": [
 							"api-reference/endpoints/home/getHomePreferences",
-							"api-reference/endpoints/home/updateHomePreferences"
+							"api-reference/endpoints/home/updateHomePreferences",
+							"api-reference/endpoints/home/getPlantSummary"
 						]
 					},
 					{
@@ -1021,7 +2992,55 @@
 							"api-reference/endpoints/ai/aiWhiteboardGroup",
 							"api-reference/endpoints/ai/aiWhiteboardMindMap",
 							"api-reference/endpoints/ai/aiWhiteboardSummarize",
-							"api-reference/endpoints/ai/getAiBudgetStatus"
+							"api-reference/endpoints/ai/getAiBudgetStatus",
+							"api-reference/endpoints/ai/uploadDocumentToRead",
+							"api-reference/endpoints/ai/listUnfinishedDocuments",
+							"api-reference/endpoints/ai/readRecordFile",
+							"api-reference/endpoints/ai/getDocumentReading",
+							"api-reference/endpoints/ai/deleteDocumentReading",
+							"api-reference/endpoints/ai/readDocument",
+							"api-reference/endpoints/ai/getDocumentPagePicture",
+							"api-reference/endpoints/ai/matchDocument",
+							"api-reference/endpoints/ai/draftFromDocument",
+							"api-reference/endpoints/ai/undoDocumentDraft",
+							"api-reference/endpoints/ai/aiExplainPlanningAction",
+							"api-reference/endpoints/ai/aiExplainDeliveryDate",
+							"api-reference/endpoints/ai/suggestExpectedDemand",
+							"api-reference/endpoints/ai/aiExplainExpectedDemand",
+							"api-reference/endpoints/ai/aiExplainScheduledOperation",
+							"api-reference/endpoints/ai/aiExplainScheduleChange",
+							"api-reference/endpoints/ai/listSimilarQuotes",
+							"api-reference/endpoints/ai/getQuoteChecklist",
+							"api-reference/endpoints/ai/aiCheckQuoteRequest",
+							"api-reference/endpoints/ai/aiDraftQuoteCover",
+							"api-reference/endpoints/ai/aiDraftQuoteScope",
+							"api-reference/endpoints/ai/aiCompareSupplierQuotes",
+							"api-reference/endpoints/ai/aiDraftLateOrderMessage",
+							"api-reference/endpoints/ai/aiSummarizeSupplierRecord",
+							"api-reference/endpoints/ai/aiDraftWorkInstruction",
+							"api-reference/endpoints/ai/aiRewriteWorkInstruction",
+							"api-reference/endpoints/ai/aiTranslateWorkInstruction",
+							"api-reference/endpoints/ai/listAiHandoverShifts",
+							"api-reference/endpoints/ai/aiShiftHandover",
+							"api-reference/endpoints/ai/aiSimilarNcrs",
+							"api-reference/endpoints/ai/aiInvestigateNcr",
+							"api-reference/endpoints/ai/aiDraft8dReport",
+							"api-reference/endpoints/ai/aiProposeFmeaRows",
+							"api-reference/endpoints/ai/aiProposeCharacteristics",
+							"api-reference/endpoints/ai/aiExplainSpc",
+							"api-reference/endpoints/ai/aiExplainOee",
+							"api-reference/endpoints/ai/aiLikelyCauses",
+							"api-reference/endpoints/ai/aiDraftOrderChecklist",
+							"api-reference/endpoints/ai/aiDraftPlanChecklist",
+							"api-reference/endpoints/ai/aiMachineLife",
+							"api-reference/endpoints/ai/listJobNotesForSummary",
+							"api-reference/endpoints/ai/aiJobSummary",
+							"api-reference/endpoints/ai/aiGroupIdeas",
+							"api-reference/endpoints/ai/aiIdeaAnswer",
+							"api-reference/endpoints/ai/aiQuestionDrafts",
+							"api-reference/endpoints/ai/aiCoursePageDraft",
+							"api-reference/endpoints/ai/aiMatchImport",
+							"api-reference/endpoints/ai/aiPageHelp"
 						]
 					},
 					{
@@ -1186,6 +3205,18 @@
 						]
 					},
 					{
+						"group": "Floor operators",
+						"pages": [
+							"api-reference/endpoints/floor-operators/listFloorOperators",
+							"api-reference/endpoints/floor-operators/createFloorOperator",
+							"api-reference/endpoints/floor-operators/resetFloorOperatorPin",
+							"api-reference/endpoints/floor-operators/deactivateFloorOperator",
+							"api-reference/endpoints/floor-operators/reactivateFloorOperator",
+							"api-reference/endpoints/floor-operators/updateFloorOperator",
+							"api-reference/endpoints/floor-operators/removeFloorOperator"
+						]
+					},
+					{
 						"group": "Workflow Rules",
 						"pages": [
 							"api-reference/endpoints/workflow-rules/getWorkflowRules",
@@ -1238,12 +3269,35 @@
 							"api-reference/endpoints/workspaces/getWorkspaceMembers",
 							"api-reference/endpoints/workspaces/getWorkspaceMember",
 							"api-reference/endpoints/workspaces/getMyWorkspacePermissions",
+							"api-reference/endpoints/workspaces/getWhoCanReport",
 							"api-reference/endpoints/workspaces/getWorkspaceSettings",
 							"api-reference/endpoints/workspaces/updateWorkspaceSettings",
 							"api-reference/endpoints/workspaces/getWorkspaceDeletion",
 							"api-reference/endpoints/workspaces/scheduleWorkspaceDeletion",
 							"api-reference/endpoints/workspaces/cancelWorkspaceDeletion",
-							"api-reference/endpoints/workspaces/applyWorkspaceStarter"
+							"api-reference/endpoints/workspaces/applyWorkspaceStarter",
+							"api-reference/endpoints/workspaces/getCompanyProfile",
+							"api-reference/endpoints/workspaces/updateCompanyProfile",
+							"api-reference/endpoints/workspaces/previewWorkspaceKind",
+							"api-reference/endpoints/workspaces/switchWorkspaceKind",
+							"api-reference/endpoints/workspaces/getWorkspaceKind",
+							"api-reference/endpoints/workspaces/getWorkspaceSecurity",
+							"api-reference/endpoints/workspaces/updateWorkspaceSecurity",
+							"api-reference/endpoints/workspaces/listWorkspaceDomains",
+							"api-reference/endpoints/workspaces/addWorkspaceDomain",
+							"api-reference/endpoints/workspaces/verifyWorkspaceDomain",
+							"api-reference/endpoints/workspaces/updateWorkspaceDomain",
+							"api-reference/endpoints/workspaces/removeWorkspaceDomain",
+							"api-reference/endpoints/workspaces/listOAuthApps",
+							"api-reference/endpoints/workspaces/createOAuthApp",
+							"api-reference/endpoints/workspaces/updateOAuthApp",
+							"api-reference/endpoints/workspaces/deleteOAuthApp",
+							"api-reference/endpoints/workspaces/rotateOAuthAppSecret",
+							"api-reference/endpoints/workspaces/listWorkspaceGroups",
+							"api-reference/endpoints/workspaces/createWorkspaceGroup",
+							"api-reference/endpoints/workspaces/renameWorkspaceGroup",
+							"api-reference/endpoints/workspaces/deleteWorkspaceGroup",
+							"api-reference/endpoints/workspaces/setWorkspaceGroupMembers"
 						]
 					},
 					{
@@ -1344,7 +3398,8 @@
 						"pages": [
 							"api-reference/endpoints/instance/getInstanceStatus",
 							"api-reference/endpoints/instance/getReadiness",
-							"api-reference/endpoints/instance/getMetrics"
+							"api-reference/endpoints/instance/getMetrics",
+							"api-reference/endpoints/instance/reportCspViolation"
 						]
 					},
 					{
@@ -1482,7 +3537,8 @@
 							"api-reference/endpoints/authentication/authServiceOk",
 							"api-reference/endpoints/authentication/authErrorPage",
 							"api-reference/endpoints/authentication/authReference",
-							"api-reference/endpoints/authentication/authOpenApiSchema"
+							"api-reference/endpoints/authentication/authOpenApiSchema",
+							"api-reference/endpoints/api-reference/getOAuthAppSession"
 						]
 					},
 					{
@@ -1534,7 +3590,8 @@
 							"api-reference/endpoints/user/updateUserTimezone",
 							"api-reference/endpoints/user/getAccountSecurity",
 							"api-reference/endpoints/user/revokeUserSession",
-							"api-reference/endpoints/user/revokeUserConnection"
+							"api-reference/endpoints/user/revokeUserConnection",
+							"api-reference/endpoints/user/confirmAccountPassword"
 						]
 					},
 					{
@@ -1542,7 +3599,8 @@
 						"pages": [
 							"api-reference/endpoints/assets/getAsset",
 							"api-reference/endpoints/assets/getSignedAssetFile",
-							"api-reference/endpoints/assets/uploadStorageObject"
+							"api-reference/endpoints/assets/uploadStorageObject",
+							"api-reference/endpoints/assets/readStorageSource"
 						]
 					},
 					{
