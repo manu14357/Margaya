@@ -69,7 +69,13 @@ afterEach(() => {
     fn.mockReset();
 });
 
-const can = { request: true, decide: true, cancel: false, reopen: false };
+const can = {
+  request: true,
+  requestSelf: false,
+  decide: true,
+  cancel: false,
+  reopen: false,
+};
 
 function approvals(overrides: Partial<TaskApprovals> = {}): TaskApprovals {
   return {

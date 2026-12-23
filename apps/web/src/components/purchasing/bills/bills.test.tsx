@@ -214,6 +214,7 @@ const bill = (over: Partial<Bill> = {}): Bill => ({
       taxRate: null,
       amount: "30",
       receiptPrice: null,
+      creditReason: null,
       priceVariance: null,
       matchProblems: null,
     },

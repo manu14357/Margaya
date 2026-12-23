@@ -60,7 +60,9 @@ export function HintsLayer() {
 
   useLayoutEffect(() => {
     useHintsStore.setState({ current });
-    return () => useHintsStore.setState({ current: null });
+    return () => {
+      useHintsStore.setState({ current: null });
+    };
   }, [current]);
   useRegisterShortcuts(SHORTCUTS);
 

@@ -562,8 +562,10 @@ function BillProperties({
     value ? <PropertyRow label={label}>{value}</PropertyRow> : null;
   const foreign = bill.currency !== bill.companyCurrency;
   const credit = bill.kind === "credit";
-  const recordLink = (link: ReactElement, number: string) =>
-    cloneElement(link, { className: cn("font-mono", TEXT_LINK) }, number);
+  const recordLink = (
+    link: ReactElement<{ className?: string }>,
+    number: string,
+  ) => cloneElement(link, { className: cn("font-mono", TEXT_LINK) }, number);
   return (
     <PropertyPanel title={t("purchasing:bills.details")}>
       {row(
