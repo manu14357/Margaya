@@ -39,7 +39,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { formatTaskKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
-import { FormField } from "./document-fields";
+import { FormField, useFormSite } from "./document-fields";
 import { SiteFilter } from "./list-parts";
 import { BinPicker, SitePicker } from "./pickers";
 
@@ -348,7 +348,8 @@ export function PickingListDialog({
   const create = useCreatePickingList(workspaceId);
   const [task, setTask] = useState<PickerTask | null>(null);
   const [choosing, setChoosing] = useState(false);
-  const [siteId, setSiteId] = useState<string | null>(null);
+  const [chosenSite, setSiteId] = useState<string | null>(null);
+  const { siteId } = useFormSite(workspaceId, chosenSite);
   const [binId, setBinId] = useState<string | null>(null);
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

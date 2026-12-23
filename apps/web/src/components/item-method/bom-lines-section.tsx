@@ -255,7 +255,7 @@ export function BomLinesSection({
                   <span className="hidden text-sm @2xl:block">
                     {labels.lineType[line.lineType]}
                   </span>
-                  <span className="hidden truncate text-muted-foreground text-sm @2xl:block">
+                  <span className="hidden break-words text-muted-foreground text-sm @2xl:block">
                     {operation ?? "—"}
                   </span>
                   <div className="row-span-2 flex justify-end @2xl:row-span-1">

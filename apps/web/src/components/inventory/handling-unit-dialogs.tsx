@@ -32,6 +32,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "./count-errors";
+import { useFormSite } from "./document-fields";
 import {
   BinPicker,
   QuantityInput,
@@ -163,7 +164,8 @@ export function CreateUnitDialog({
   const kinds = useUnitKindLabels();
   const { create } = useHandlingUnitActions(workspaceId);
   const [kind, setKind] = useState<Kind>("box");
-  const [siteId, setSiteId] = useState<string | null>(null);
+  const [chosenSite, setSiteId] = useState<string | null>(null);
+  const { siteId } = useFormSite(workspaceId, chosenSite);
   const [binId, setBinId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
