@@ -80,3 +80,24 @@ The report is read-only. To change who can do something, edit the role above it,
 ## API
 
 `GET /api/workspace/{workspaceId}/roles/who-can?permission=task:delete`. See the [API reference](/api-reference/endpoints/workspaces/getWhoCanReport).
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Someone can't do their work">
+
+Look up the permission in the **Who can do what** report. If the person is not in the list, change their role under **Members**, or add the permission to their role.
+
+</Accordion>
+<Accordion title="I gave a permission, but the button is still missing">
+
+The app may be off, or the project may be [restricted](/core/functional/restricted-projects) with a narrower role for that person.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Groups](/core/functional/workspace-groups)
+- [Guests](/core/functional/guest-access)
+- [Restricted projects](/core/functional/restricted-projects)

@@ -75,3 +75,9 @@ Workspace **Admins** and **Owners**. A custom role needs **manage settings**, an
 ## Use the API
 
 Start one with `POST /api/task-export/workspace` and an API key with full access, or one that covers the permissions above. It behaves like other exports from there: follow its status with `GET /api/task-export/{id}` (or the `EXPORT_UPDATED` message on the user WebSocket) and download the file from `GET /api/task-export/{id}/download`. See the **Exports** section of the API reference. API keys limited to specific projects can't start one.
+
+## Next
+
+- [Export tasks](/core/functional/export-tasks): as a spreadsheet
+- [Back up and restore a workspace](/core/functional/workspace-backup)
+- [The audit log](/core/functional/audit-log)

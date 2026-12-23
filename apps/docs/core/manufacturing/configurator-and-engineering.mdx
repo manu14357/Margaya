@@ -84,3 +84,34 @@ Work orders for the item copy its co-products and by-products. On the order's **
 ## Importing items, BOMs and files
 
 Other tools can send items, BOM lines and files in one request to `POST /api/configurator/{workspaceId}/import`. Items are matched by their key, kept as the item's **Outside reference**, so sending the same request again changes nothing. A BOM that differs from the item's current method becomes a new draft: a copy of the current method, with its operations, and the parts from the file. Until you activate that draft, sending the same BOM again adds no second one. The CSV import in **Items** also matches rows without a number by **Outside reference**.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Make configurable is not there">
+
+The item has to be made (supply **Make**) and needs an active [make method](/core/manufacturing/item-methods). You also need **Edit configurable products**.
+
+</Accordion>
+<Accordion title="A line is missing from the configured order">
+
+The line has rules, and none of them held for these answers. Try the same answers in the **Test** panel.
+
+</Accordion>
+<Accordion title="I changed a rule. What happens to open orders?">
+
+Nothing. The result is frozen on each order and quote line.
+
+</Accordion>
+<Accordion title="A finished item shows Unknown">
+
+One of its parts has no declaration, or an expired one. The list under **Compliance** shows which part it is.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Configure or engineer to order](/core/manufacturing/guides/configure-or-engineer-to-order): a whole order, step by step
+- [Make methods](/core/manufacturing/item-methods)
+- [Quotes and sales orders](/core/manufacturing/sales)

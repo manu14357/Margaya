@@ -70,3 +70,29 @@ To print your handwritten signature next to your name on signed PDFs, open **Set
 - `GET /api/signatures/workspace/{workspaceId}/settings` lists every step and whether it needs a signature. `PUT` the same path with `{"kinds": ["change_request"]}` sets them.
 - `GET /api/signatures/workspace/{workspaceId}/records/{recordType}/{recordId}` lists a record's signatures.
 - A step that needs a signature takes `"signature": {"password": "…", "meaning": "released", "comment": "…"}` in its request body. To sign with a passkey instead, `POST /api/signatures/passkey/challenge` for WebAuthn options, pass them to `navigator.credentials.get()`, and send the answer as `"signature": {"passkey": {…}, "meaning": "released"}`; a refused passkey answers `403` with the code `SIGNATURE_PASSKEY_INVALID`. Without one, it answers `400` with the code `SIGNATURE_REQUIRED`. A wrong password answers `403` with the code `SIGNATURE_INVALID`. An API key answers `403` with the code `SIGNATURE_SESSION_REQUIRED`.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="The dialog doesn't ask me to sign">
+
+That step is off. An admin turns it on under **Where signatures are needed**.
+
+</Accordion>
+<Accordion title="I sign in with a provider and have no password">
+
+Set a password or add a passkey under **Account** > **Security** first. Either one can sign.
+
+</Accordion>
+<Accordion title="I signed by mistake">
+
+A signature is never edited or removed. Correct the record the usual way, for example with a new revision, and sign that one.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Controlled documents](/core/manufacturing/quality#controlled-documents)
+- [Close an NCR](/core/manufacturing/quality#close-an-ncr)
+- [The audit log](/core/functional/audit-log)

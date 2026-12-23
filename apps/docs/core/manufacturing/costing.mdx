@@ -187,3 +187,35 @@ To let members claim expenses, give their role **Submit expenses** under **Setti
 ## API and MCP
 
 Every action is in the API reference under [Costing](/api-reference/endpoints/costing/getCostingSettings), and holding a project under [Projects](/api-reference/endpoints/projects/holdProject). The built-in [MCP endpoint](/core/integrations/mcp) has an `add_expense` tool to submit an expense for approval; it answers with the new expense's id and status only, never amounts.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Some hours show No rate">
+
+No rate covers the day of that time. Add a rate for the person, their role or the **Workspace default** that starts on or before that day. Then open the costs of the project and select **Cost this time**.
+
+</Accordion>
+<Accordion title="I can't change an old time entry">
+
+Its day is on or before the **Lock date**, so its cost is fixed. An admin can move or clear the lock date on the **Settings** tab.
+
+</Accordion>
+<Accordion title="I can't delete a rate">
+
+It has already priced some work (**In use**). Set an end date on it and add a new rate that starts the day after.
+
+</Accordion>
+<Accordion title="I submitted an expense, but the cost of the project is the same">
+
+An expense counts once somebody approves it. You can never approve your own.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Track time on tasks](/core/functional/time-tracking): where the hours come from
+- [What a work order costs](/core/manufacturing/production#costs)
+- [Supplier bills](/core/manufacturing/purchasing#supplier-bills)
+- [A day in finance](/core/manufacturing/roles/finance)

@@ -110,3 +110,9 @@ Build mode works in the chat on anything in the workspace: it creates, edits, as
 | `POST /api/ai/chat/undo` | Reverts one applied action with its undo token. |
 
 `POST /api/ai/chat/plan` returns one JSON body by default. Send `Accept: text/event-stream` to get Server-Sent Events instead: `context` (the fact counts, the items read in full with titles and links, the number of memory notes and earlier turns), `reasoning` while the model thinks (with text only when the instance shows reasoning), then `done` with the plan, including `reasoningMs`, or `error` with a `code` and `message`.
+
+## Next
+
+- [Ask AI](/core/functional/ask-ai)
+- [Build with AI](/core/functional/build-with-ai)
+- [AI agents](/core/functional/ai-agents)

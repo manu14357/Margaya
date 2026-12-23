@@ -111,3 +111,34 @@ All routes are under `/api/printing/workspace/{workspaceId}`:
 - `GET` and `PUT /items/{itemId}/gtins` read and replace an item's GTINs.
 - `GET /jobs` lists the print jobs you sent (everyone's with `printing:manage`), and `POST /jobs/{jobId}/retry` sends a failed job again.
 - `GET /label-templates` and `/printers` read designs and printers. A printer's `host` and `port` are null without `printing:manage`, which `GET /settings` (the allow-list) also needs.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Print label isn't in the menu">
+
+It shows once there is a label design for that kind of record or a printer. Until then the menu has the QR label.
+
+</Accordion>
+<Accordion title="A printer says Address not allowed">
+
+Its address is not in the list under **Allowed printer addresses**. Add it there, then select **Test**.
+
+</Accordion>
+<Accordion title="A label failed with Could not reach the printer">
+
+Check that the printer is on and connected and that its address is right. Then select **Send again** in the **Print queue**.
+
+</Accordion>
+<Accordion title="The label comes out in the wrong size">
+
+Compare the **Label size** of the design with the roll in the printer, and **Resolution (dpi)** with the data sheet of the printer.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [QR codes and labels](/core/functional/qr-codes-and-labels): sheets of labels for tasks, assets and locations
+- [Print records as PDF](/core/manufacturing/record-pdfs)
+- [Counts and scanning](/core/manufacturing/inventory-counts-and-scanning)

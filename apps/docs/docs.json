@@ -171,6 +171,7 @@
 					{
 						"group": "Getting around",
 						"pages": [
+							"core/functional/find-your-way-around",
 							"core/functional/home",
 							"core/functional/your-work",
 							"core/functional/inbox",

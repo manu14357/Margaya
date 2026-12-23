@@ -104,3 +104,9 @@ Releasing also needs **Activate make methods** (`item_method:release`). Seeing w
 Everything here is available through the [API](/api-reference/endpoints/change-requests/listChangeRequests). Release answers `409` with the warnings to send back in `acknowledgedWarnings`, or `422` when something blocks it. Moves on a stage you didn't see answer `409 STATUS_CONFLICT`, and changes to a frozen change request answer `409 CHANGE_FROZEN`.
 
 The [MCP server](/core/integrations/mcp) has read-only tools: `get_change_request`, `get_change_request_diff` and `get_change_request_impact`.
+
+## Next
+
+- [Approval policies](/core/functional/approval-policies): who approves a change
+- [Make methods](/core/manufacturing/item-methods)
+- [Electronic signatures](/core/manufacturing/electronic-signatures): sign a release

@@ -42,3 +42,24 @@ From then on, someone whose **verified** email address is on that domain becomes
 - **Remove** stops automatic joining. Everyone who already joined stays.
 
 Every change is recorded in the [audit log](/core/functional/audit-log).
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Check now finds no record">
+
+DNS changes can take a while. Make sure the name of the record starts with `_margaya-challenge`, and that your DNS provider did not add your domain to it a second time.
+
+</Accordion>
+<Accordion title="Someone with our address didn't join">
+
+They need a **verified** email address and join at their **next** sign-in. Someone you removed from the workspace is not added back; invite them again.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Your own sign-in and sessions](/core/functional/account-security)
+- [Shared devices](/core/manufacturing/shared-devices)
+- [Single sign-on](/core/social-providers/saml-and-scim)

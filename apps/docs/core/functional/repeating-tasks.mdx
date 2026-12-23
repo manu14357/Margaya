@@ -73,3 +73,9 @@ Open the task, click its repeat setting and click **Stop repeating**. Tasks crea
 - API: `GET`, `PUT` and `DELETE /api/task-recurrence/{taskId}`. A weekday of the month is `monthWeek` (1 to 4, or -1 for the last) with `monthWeekday` (0 Sunday to 6 Saturday); the two options are `skipNonWorkingDays` and `resetSubtasks`. Working days and holidays are part of `GET` and `PATCH /api/workspace/{workspaceId}/settings`.
 - MCP: `get_task_recurrence`, `set_task_recurrence` and `remove_task_recurrence` (see [MCP](/core/integrations/mcp)). The MCP tool sets the frequency, the days and the end; set a weekday of the month and the two options in the app or over the API.
 - Webhooks and integrations see each new instance as a newly created task.
+
+## Next
+
+- [Task templates](/core/functional/task-templates)
+- [Automations](/core/functional/automations)
+- [Working days](/core/functional/personalize-your-workspace)
