@@ -111,3 +111,11 @@ export async function notifyGroupRecipients(
   const skip = new Set(exclude.filter(Boolean));
   return people.filter((id) => readers.has(id) && !skip.has(id));
 }
+
+/** Whether somebody chose groups for a topic, whoever is in them now. */
+export async function topicHasGroups(
+  workspaceId: string,
+  topic: NotifyTopic,
+): Promise<boolean> {
+  return ((await savedGroupIds(workspaceId)).get(topic) ?? []).length > 0;
+}

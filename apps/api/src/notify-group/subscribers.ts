@@ -8,8 +8,9 @@ import {
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
 import { notifySystem } from "../notification/system";
+import { memberIdsWith } from "../utils/member-ids-with";
 import { broadcastToWorkspace } from "../ws/workspace-hints";
-import { notifyGroupRecipients } from "./service";
+import { notifyGroupRecipients, topicHasGroups } from "./service";
 
 // Tells the groups chosen in a module's settings about its events. Each
 // notice is one row per person; createNotification still checks that they
@@ -83,15 +84,10 @@ void subscribeToEvent<Data>("maintenance.order_created", async (data) => {
   const orderId = str(data.orderId);
   if (!workspaceId || !orderId) return;
   const actorId = str(data.userId);
-  const userIds = await notifyGroupRecipients(
-    workspaceId,
-    "maintenance_order",
-    [actorId],
-  );
-  if (userIds.length === 0) return;
   const [order] = await db
     .select({
       number: maintenanceOrderTable.number,
+      fromFloor: maintenanceOrderTable.fromFloor,
       taskId: maintenanceOrderTable.taskId,
       title: taskTable.title,
     })
@@ -100,6 +96,20 @@ void subscribeToEvent<Data>("maintenance.order_created", async (data) => {
     .where(eq(maintenanceOrderTable.id, orderId))
     .limit(1);
   if (!order) return;
+  let userIds = await notifyGroupRecipients(workspaceId, "maintenance_order", [
+    actorId,
+  ]);
+  // The floor is told that maintenance has its report. While nobody chose
+  // who that is, it is the people who manage maintenance.
+  if (
+    order.fromFloor &&
+    !(await topicHasGroups(workspaceId, "maintenance_order"))
+  ) {
+    userIds = (
+      await memberIdsWith(workspaceId, { maintenance: ["delete"] })
+    ).filter((id) => id !== actorId);
+  }
+  if (userIds.length === 0) return;
   await tell(userIds, {
     type: MAINTENANCE_ORDER_NOTICE,
     title: `New maintenance order: ${order.number} ${order.title}`,
