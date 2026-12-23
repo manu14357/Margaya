@@ -25,9 +25,12 @@ import { MAX_NOTES, MAX_TEXT, ORDER_NOT_FOUND } from "./types";
 // a call. It confirms the last released revision; the next revision asks
 // again (release.ts clears it).
 
-/** Only a released order that nobody is changing can be confirmed. */
+/**
+ * Only a released order that nobody is changing can be confirmed, and only
+ * while something is still to come: the supplier says when it arrives.
+ */
 export function canAcknowledge(order: OrderRow): boolean {
-  return stateAllows("confirm", order, []);
+  return order.status !== "received" && stateAllows("confirm", order, []);
 }
 
 /** What a supplier may see of an order. No internal notes, no people here. */
