@@ -1119,6 +1119,12 @@ async function ensureTraining({ press, people, id, project }) {
       });
       course = { ...(created.course ?? created), status: "draft" };
     }
+    // A course an earlier run made before its page was there.
+    if (body.pageIds && course.pages === 0) {
+      await press.call("PATCH", `${path}/${course.id}`, {
+        pageIds: body.pageIds,
+      });
+    }
     if (course.status === "draft") {
       await press.call("PUT", `${path}/${course.id}/questions`, {
         questions: questions.map(([kind, prompt, options, correct]) => ({
