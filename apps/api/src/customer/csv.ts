@@ -26,6 +26,7 @@ import {
 import { bad, cleanLine } from "../supplier/clean";
 import { identityKeys } from "../supplier/names";
 import type { CellValue } from "../task-export/encoders/cell";
+import { latestTime } from "../utils/clock";
 import {
   type CustomerFields,
   type CustomerInput,
@@ -551,7 +552,7 @@ export async function importCustomers(input: {
   existing?: ImportMode;
   checkedAt?: string;
 }): Promise<CustomerImportReport> {
-  const now = new Date();
+  const now = await latestTime();
   const asked = input.checkedAt ? new Date(input.checkedAt) : now;
   const extra: Extra = {
     existing: input.existing ?? "skip",

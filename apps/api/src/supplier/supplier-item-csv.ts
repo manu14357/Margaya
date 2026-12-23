@@ -25,6 +25,7 @@ import {
   runRecordImport,
   thrownProblem,
 } from "../record-import";
+import { databaseTime } from "../utils/clock";
 import type { Transaction } from "../utils/posting";
 import { cleanCurrency, cleanLine, isForeignKeyViolation } from "./clean";
 import type { ImportMode } from "./csv";
@@ -749,13 +750,6 @@ const ITEM_ACTIONS = [
   "prices_changed",
   "price_saved",
 ];
-
-async function databaseTime(): Promise<Date> {
-  const { rows } = await db.execute<{ now: string }>(
-    sql`select floor(extract(epoch from clock_timestamp()) * 1000)::text as now`,
-  );
-  return new Date(Number(rows[0]?.now));
-}
 
 /**
  * Locks the supplier and the file's items, and refuses when anything the

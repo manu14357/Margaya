@@ -22,6 +22,7 @@ import {
   thrownProblem,
 } from "../record-import";
 import type { CellValue } from "../task-export/encoders/cell";
+import { latestTime } from "../utils/clock";
 import { bad, cleanLine } from "./clean";
 import {
   ADDRESS_FIELDS,
@@ -582,7 +583,7 @@ export async function importSuppliers(input: {
   existing?: ImportMode;
   checkedAt?: string;
 }): Promise<SupplierImportReport> {
-  const now = new Date();
+  const now = await latestTime();
   const asked = input.checkedAt ? new Date(input.checkedAt) : now;
   const extra = {
     existing: input.existing ?? ("skip" as const),
