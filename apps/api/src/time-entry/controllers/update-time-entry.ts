@@ -22,7 +22,7 @@ type UpdateTimeEntryParams = {
   timeEntryId: string;
   userId: string;
   /** Whether the caller may change entries others logged (as for delete). */
-  mayChangeOthers: () => Promise<boolean>;
+  mayChangeOthers: (operationId: string | null) => Promise<boolean>;
   startTime: Date;
   endTime?: Date;
   description?: string;
@@ -42,7 +42,10 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
   if (!existingTimeEntry) {
     throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });
   }
-  if (existingTimeEntry.userId !== userId && !(await mayChangeOthers())) {
+  if (
+    existingTimeEntry.userId !== userId &&
+    !(await mayChangeOthers(existingTimeEntry.operationId))
+  ) {
     throw new HTTPException(403, {
       message: "Only the person who logged this time can change it",
     });

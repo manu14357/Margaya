@@ -6,7 +6,9 @@ import {
   answerOperationStep,
   type DispatchInput,
   dispatchOperation,
+  type EarlierWorkInput,
   endShift,
+  enterEarlierWork,
   explainStop,
   type FinishedOperation,
   type FinishInput,
@@ -262,6 +264,41 @@ export function useOperationActions(
 }
 
 export type OperationActions = ReturnType<typeof useOperationActions>;
+
+/**
+ * Work of the past days, entered on the order. It can complete the order,
+ * which receives what was made. Online only.
+ */
+export function useEnterEarlierWork(
+  workspaceId: string,
+  order: { id: string; task: { id: string } },
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (work: {
+      operationId: string;
+      input: EarlierWorkInput;
+      key: string;
+    }) =>
+      enterEarlierWork(
+        { workspaceId, operationId: work.operationId },
+        work.input,
+        work.key,
+      ),
+    onSettled: () => {
+      for (const queryKey of [
+        ["production", workspaceId],
+        ["inventory", workspaceId],
+        ["lots", workspaceId],
+        ["maintenance", workspaceId],
+        appRecordKeys.history("work_order", order.id),
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+      invalidateTimeEntries(queryClient, [order.task.id]);
+    },
+  });
+}
 
 /** Says why a stop in an order's list happened. Not an offline action. */
 export function useExplainStop(workspaceId: string) {

@@ -165,6 +165,12 @@ export function useDescribeFloorProblem(unit?: string) {
           return t("production:floor.problems.instructionOpen");
         case "timers_running":
           return t("production:floor.problems.timersRunning");
+        case "earlier_timer_running":
+          return t("production:orders.earlier.timerRunning");
+        case "earlier_time_overlaps":
+          return t("production:orders.earlier.overlaps");
+        case "earlier_machine_overlaps":
+          return t("production:orders.earlier.machineOverlaps");
         case "process_elsewhere":
           return t("production:floor.problems.processElsewhere", {
             workCenter: text("workCenter"),

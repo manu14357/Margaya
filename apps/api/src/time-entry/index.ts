@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { parseProjectIdsParam } from "../analytics/schema";
 import {
@@ -179,7 +180,7 @@ const updateTimeEntryRoute = createRoute({
   tags: ["Time Entries"],
   summary: "Update time entry",
   description:
-    "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default). Answers 403 while time tracking is turned off for the entry's project.",
+    "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Answers 403 while time tracking is turned off for the entry's project.",
   middleware: [
     visibleTimeEntry(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -242,7 +243,7 @@ const deleteTimeEntryRoute = createRoute({
   tags: ["Time Entries"],
   summary: "Delete time entry",
   description:
-    "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default). Answers 403 while time tracking is turned off for the entry's project.",
+    "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Answers 403 while time tracking is turned off for the entry's project.",
   middleware: [
     visibleTimeEntry(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -267,6 +268,16 @@ const deleteTimeEntryRoute = createRoute({
 });
 
 type Variables = BaseVariables & { workspaceId: string };
+
+/**
+ * Who may correct time somebody else logged: whoever may delete tasks, and
+ * for time on an operation also whoever supervises work orders, since they
+ * enter it for others (production-floor/earlier-work.ts).
+ */
+const mayCorrect = (c: Context) => async (operationId: string | null) =>
+  (await hasWorkspacePermission(c, { task: ["delete"] })) ||
+  (operationId !== null &&
+    (await hasWorkspacePermission(c, { work_order: ["supervise"] })));
 
 const timeEntry = apiRouter<Variables>()
   // Before "/{id}", which would otherwise take these paths for an entry id.
@@ -342,7 +353,7 @@ const timeEntry = apiRouter<Variables>()
       await updateTimeEntry({
         timeEntryId: id,
         userId: c.get("userId"),
-        mayChangeOthers: () => hasWorkspacePermission(c, { task: ["delete"] }),
+        mayChangeOthers: mayCorrect(c),
         startTime: new Date(startTime),
         endTime: endTime ? new Date(endTime) : undefined,
         description,
@@ -366,7 +377,7 @@ const timeEntry = apiRouter<Variables>()
       await deleteTimeEntry({
         timeEntryId: c.req.valid("param").id,
         userId: c.get("userId"),
-        mayDeleteOthers: () => hasWorkspacePermission(c, { task: ["delete"] }),
+        mayDeleteOthers: mayCorrect(c),
       }),
       200,
     ),

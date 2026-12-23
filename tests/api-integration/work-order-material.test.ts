@@ -4,6 +4,7 @@ import db, { type schema } from "../../apps/api/src/database";
 import {
   inventoryBalanceTable,
   inventoryDocumentTable,
+  inventoryLedgerTable,
   inventoryLocationTable,
   itemMethodLineTable,
   itemTable,
@@ -735,6 +736,55 @@ describe("finished goods", () => {
     await ok(await s.post(other.id, "output/receive"));
     expect((await material(other.materialId)).issued).toBe(12);
     expect(await onHand(s.materialId)).toBe(34);
+  });
+
+  it("posts material and finished goods of earlier work on the day of the work", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const operations = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    const day = (ago: number) =>
+      new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+    const enter = async (index: number, ago: number, body: Json) =>
+      ok(
+        await s.request(
+          s.user,
+          "POST",
+          `/production/${s.workspaceId}/operations/${operations[index]?.id}/earlier-work`,
+          {
+            userId: s.user.id,
+            // Over midnight: the day it began.
+            start: `${day(ago)}T22:00:00.000Z`,
+            end: `${day(ago - 1)}T06:00:00.000Z`,
+            finish: true,
+            ...body,
+          },
+        ),
+      );
+    const posted = async (itemId: string) =>
+      (
+        await db
+          .select()
+          .from(inventoryLedgerTable)
+          .where(eq(inventoryLedgerTable.itemId, itemId))
+          .orderBy(inventoryLedgerTable.entryNumber)
+      ).map((row) => [row.postingDate, Number(row.quantity)]);
+
+    await enter(0, 9, { good: "10", scrap: "1", note: "Bent" });
+    expect((await posted(s.materialId)).slice(1)).toEqual([[day(9), -2]]);
+    await enter(1, 7, { good: "10" });
+    await enter(2, 5, { good: "10" });
+    expect((await posted(s.materialId)).slice(1)).toEqual([
+      [day(9), -2],
+      [day(5), -20],
+    ]);
+    expect(await posted(s.itemId)).toEqual([[day(5), 10]]);
+    expect(await received(order.id)).toBe(10);
   });
 
   it("never refuses a scrap report because the automatic material is short", async () => {

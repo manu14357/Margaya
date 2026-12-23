@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   failed: false,
   canUpdate: true,
   canDelete: false,
+  canSupervise: false,
   entries: [] as Array<Record<string, unknown>>,
   // The Costing app's billable flag.
   billableShown: false,
@@ -63,6 +64,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateTasks: () => m.canUpdate,
     canDeleteTasks: () => m.canDelete,
+    canSuperviseWorkOrders: () => m.canSupervise,
   }),
 }));
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
@@ -96,6 +98,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.canUpdate = true;
   m.canDelete = false;
+  m.canSupervise = false;
   m.entries = [];
   m.running = null;
   m.failed = false;
@@ -269,6 +272,18 @@ describe("TaskTimeTracking", () => {
   it("offers delete on every entry to someone who may delete tasks", () => {
     m.canDelete = true;
     m.entries = twoEntries();
+    renderRow();
+    fireEvent.click(
+      screen.getByRole("button", { name: /tasks:timeTracking.spentAria/ }),
+    );
+
+    expect(deleteButtons()).toHaveLength(2);
+  });
+
+  it("offers delete on work order time to who supervises work orders", () => {
+    m.canSupervise = true;
+    const [mine, theirs] = twoEntries();
+    m.entries = [mine, theirs, { ...theirs, id: "cut", operationId: "op" }];
     renderRow();
     fireEvent.click(
       screen.getByRole("button", { name: /tasks:timeTracking.spentAria/ }),

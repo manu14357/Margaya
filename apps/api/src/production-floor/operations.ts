@@ -91,6 +91,11 @@ type Caller = {
   acknowledgedWarnings?: readonly string[];
   /** When it was done, for an action that waited on an offline device. */
   at?: Date;
+  /**
+   * The day stock moves are posted on, for work entered later
+   * (earlier-work.ts). Left out: today.
+   */
+  postingDay?: string;
 };
 
 const NEWER_TIMER =
@@ -485,7 +490,8 @@ export async function reportQuantity(
     await backflushScrapped(context, {
       order: updated,
       userId: input.userId,
-      postingDate: await workspaceToday(order.workspaceId, tx),
+      postingDate:
+        input.postingDay ?? (await workspaceToday(order.workspaceId, tx)),
     });
   }
   await rememberWarnings(context, order, input.userId, acknowledged);
@@ -506,7 +512,7 @@ export async function reportQuantity(
  * Finishes an operation whose target is reached. When something still keeps
  * it open (a step, the stock), the report stays and people finish by hand.
  */
-async function finishIfReached(
+export async function finishIfReached(
   context: PostingContext,
   order: WorkOrderRow,
   input: Caller,
@@ -526,6 +532,7 @@ async function finishIfReached(
           userId: input.userId,
           operationId: operation.id,
           at: input.at,
+          postingDay: input.postingDay,
         },
       ),
     );
@@ -788,17 +795,28 @@ export async function finishOperation(
   let current = await refreshOrderProgress(context, order);
   const { operations } = await loadOrderOperations(tx, order.id);
   if (operations.every((one) => ["done", "cancelled"].includes(one.status))) {
+    // Done when the last of its operations was, however late that is told.
+    const completedAt = new Date(
+      Math.max(
+        at.getTime(),
+        ...operations.map((one) => one.finishedAt?.getTime() ?? 0),
+      ),
+    );
     current = await withWarnings(acknowledged, async () => {
       await receiveOutput(context, {
         order: current,
         userId: input.userId,
-        postingDate: await workspaceToday(order.workspaceId, tx),
+        postingDate:
+          input.postingDay && completedAt.getTime() === at.getTime()
+            ? input.postingDay
+            : await workspaceToday(order.workspaceId, tx),
         acknowledgedWarnings: input.acknowledgedWarnings,
       });
       return changeWorkOrderStatus(context, {
         order: await loadWorkOrder(tx, order.workspaceId, order.id),
         to: "completed",
         userId: input.userId,
+        completedAt,
       });
     });
   }

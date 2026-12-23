@@ -134,6 +134,58 @@ export const reportBody = z
   })
   .openapi("ReportQuantityInput");
 
+const instant = z.iso.datetime({ offset: true });
+const unitIds = z
+  .array(id)
+  .max(MAX_UNITS_PER_REPORT)
+  .refine((ids) => new Set(ids).size === ids.length, "Name a unit once")
+  .optional();
+
+export const earlierWorkBody = z
+  .object({
+    userId: id.nullable().openapi({
+      description:
+        "Who did the work: a member who can see the order. null with kind machine.",
+    }),
+    kind: z.enum(TIME_ENTRY_WORK_KINDS).default("labour").openapi({
+      description:
+        "setup and labour are the person's time; machine is the work center's.",
+    }),
+    start: instant.openapi({
+      description:
+        "At most 92 days ago. The work belongs to the day it starts on, in the workspace's time zone.",
+    }),
+    end: instant.openapi({
+      description:
+        "After the start, at most 24 hours later and not in the future. The pieces are dated here.",
+    }),
+    good: quantity.optional(),
+    goodLotIds: unitIds.openapi({
+      description: "The serial units or the batch the good pieces are.",
+    }),
+    scrap: quantity.optional().openapi({
+      description: "Needs a reason or a note.",
+    }),
+    scrapReasonId: id.nullable().optional(),
+    scrapLotIds: unitIds.openapi({
+      description: "The serial units or the batch the scrapped pieces are.",
+    }),
+    note: text(2000),
+    finish: z.boolean().optional().openapi({
+      description:
+        "Finishes the operation with it, under the checks of finishing it on the floor.",
+    }),
+    shortReason: text(500).openapi({
+      description: "Why it is finished below its target.",
+    }),
+    acknowledgedWarnings: acknowledgedWarningsField,
+  })
+  .refine(({ kind, userId }) => (kind === "machine") === (userId === null), {
+    path: ["userId"],
+    message: "Name the person, or null with kind machine",
+  })
+  .openapi("EarlierWorkInput");
+
 export const reverseBody = z
   .object({ note: text(2000) })
   .openapi("ReverseQuantityInput");

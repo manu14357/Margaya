@@ -20,7 +20,8 @@ import { assertNotCorrection, dropCorrections } from "../corrections";
 
 /**
  * Deletes a time entry. Its author may always delete it; anyone else needs
- * the right to delete tasks (workspace admins and owners by default). An
+ * the right to delete tasks (workspace admins and owners by default), or for
+ * time on a work order's operation the right to supervise work orders. An
  * entry whose author was removed can only be deleted that way.
  */
 async function deleteTimeEntry({
@@ -30,7 +31,7 @@ async function deleteTimeEntry({
 }: {
   timeEntryId: string;
   userId: string;
-  mayDeleteOthers: () => Promise<boolean>;
+  mayDeleteOthers: (operationId: string | null) => Promise<boolean>;
 }) {
   const [entry] = await db
     .select({
@@ -45,7 +46,7 @@ async function deleteTimeEntry({
     .limit(1);
   if (!entry) throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });
 
-  if (entry.userId !== userId && !(await mayDeleteOthers())) {
+  if (entry.userId !== userId && !(await mayDeleteOthers(entry.operationId))) {
     throw new HTTPException(403, {
       message: "Only the person who logged this time can delete it",
     });

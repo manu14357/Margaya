@@ -189,6 +189,36 @@ A change can be refused later, for example when the order was paused in the mean
 
 Opening other orders, issuing material and taking back reports need a connection.
 
+An action can wait on the device for up to 24 hours. After that it is refused, and a supervisor adds the work [on the order](#enter-earlier-work).
+
+## Enter earlier work
+
+A plant that starts in the middle of a month, a day the network was down, a shift that forgot to report: a supervisor adds that work afterwards.
+
+1. Open the order and find the operation under **Operations**.
+2. In its menu, select **Enter earlier work**.
+3. Choose **Who did it**: a person, or the machine of the work center. For a person, choose if it was **Work** or **Setup**.
+4. Fill in **From** and **To**, in your own time zone. One entry is one shift: at most 24 hours.
+5. Enter the good and the scrapped pieces. Scrap needs a reason or a note, as on the floor. For serial numbers, choose the units.
+6. Turn on **The operation was finished with this work** when it was, then select **Save the work**.
+
+The time and the pieces count on the day they were made, so output, scrap, hours, costs and [OEE](/core/manufacturing/maintenance) are right for that day. A night shift belongs to the day it began. Material that Margaya takes by itself, and finished goods, are posted on the day of the work too. No timer starts or stops.
+
+The rules of the floor stay the same: earlier operations come first, not more pieces than planned, the skills of the person, steps and inspections before finishing. Margaya also refuses:
+
+| What | What to do |
+| --- | --- |
+| Work more than 92 days ago | Leave it out, or write it in the order's notes |
+| Time that overlaps other time of the same person or machine | Choose other times, or correct the time that is there |
+| A day that is locked in [Costing](/core/manufacturing/costing) | Ask the person who locks the books |
+| A week that was [handed in or approved](/core/manufacturing/attendance-and-weeks) | Have the week sent back or opened again |
+| An order that is a draft, on hold, completed, closed or cancelled | Release, resume or reopen the order first |
+| Finishing while somebody works on the operation | Save the work without finishing it |
+
+The order's history says who entered it, for whom and for which time. The person sees the time in their own hours and gets a notification. To correct it, take the report back on the operation's **Reports** tab, and change or delete the time under **Time spent** on the order's task.
+
+This needs **Supervise work orders** (`work_order:supervise`).
+
 ## On a shared device
 
 On a [shared device](/core/manufacturing/shared-devices), people unlock the tablet with their own PIN, so each report has the right name. They can use the **Shop floor** page with its **Schedule**, say why work stopped, follow work instructions, issue and return material, and clock in and out.
@@ -211,6 +241,7 @@ Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time
 | Start, pause, report, answer steps, finish, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
 | Plan the queue, finish anyway, open again, take back other people's reports, explain other people's stops | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
 | Finish with a work instruction's required steps open | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
+| Enter earlier work, and correct other people's time on an operation | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
 | Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 
 You see only the operations of orders whose project you can see.

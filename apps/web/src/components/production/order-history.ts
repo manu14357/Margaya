@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSkillPassHistory } from "@/components/people/people-history";
 import type { WorkOrderStatus } from "@/fetchers/production/work-orders";
+import { formatDateTime } from "@/lib/format";
 import { useCostHistory } from "./cost-history";
 import { usePriorityLabels } from "./order-ui";
 import { useWorkOrderStatusLabels } from "./status";
@@ -10,7 +11,8 @@ const text = (value: unknown) =>
 
 /** How the shared history tells what happened to a work order. */
 export function useWorkOrderHistory() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const when = (value: unknown) => formatDateTime(text(value), i18n.language);
   const statuses = useWorkOrderStatusLabels();
   const priorities = usePriorityLabels();
   const describeCost = useCostHistory();
@@ -83,6 +85,17 @@ export function useWorkOrderHistory() {
       }
       case "operation_reopened":
         return t("production:orders.history.operationReopened", { operation });
+      case "earlier_work_entered": {
+        const what = {
+          operation,
+          from: when(changes.start),
+          to: when(changes.end),
+        };
+        const person = text(changes.person);
+        return person
+          ? t("production:orders.history.earlierWork", { ...what, person })
+          : t("production:orders.history.earlierMachineWork", what);
+      }
       case "sent_back":
         return t("production:orders.history.sentBack", {
           operation,

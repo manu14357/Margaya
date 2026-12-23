@@ -2248,6 +2248,7 @@
 							"api-reference/endpoints/production-shop-floor/pauseOperation",
 							"api-reference/endpoints/production-shop-floor/reportOperationQuantity",
 							"api-reference/endpoints/production-shop-floor/reverseOperationQuantity",
+							"api-reference/endpoints/production-shop-floor/enterEarlierWork",
 							"api-reference/endpoints/production-shop-floor/finishOperation",
 							"api-reference/endpoints/production-shop-floor/reopenOperation",
 							"api-reference/endpoints/production-shop-floor/answerOperationStep",

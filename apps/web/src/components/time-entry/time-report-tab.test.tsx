@@ -27,6 +27,7 @@ vi.mock("@/hooks/queries/time-entry/use-get-time-report", () => ({
     return {
       data: m.report,
       error: m.error,
+      isError: m.error !== null,
       isLoading: m.isLoading,
       refetch: m.refetch,
     };

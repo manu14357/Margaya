@@ -227,6 +227,11 @@ const ORDER_EDITS = {
   delete: { in: ["draft"], permission: { work_order: ["update"] } },
   /** Pieces that have to be done again. */
   send_back: { in: ON_FLOOR, permission: { work_order: ["update"] } },
+  /** Work of the past days that nobody recorded. */
+  enter_earlier_work: {
+    in: ON_FLOOR,
+    permission: { work_order: ["supervise"] },
+  },
   /** An order for a part this one needs. */
   create_child: { in: OPEN, permission: { work_order: ["create"] } },
   duplicate: {

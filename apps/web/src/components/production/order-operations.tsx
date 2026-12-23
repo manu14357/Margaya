@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Ellipsis,
   ExternalLink,
+  History,
   Pencil,
   Plus,
   Trash2,
@@ -39,6 +40,7 @@ import type {
 import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-order-mutations";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
+import { EarlierWorkDialog } from "./earlier-work-dialog";
 import { OperationDialog } from "./order-operation-dialog";
 import { can, useOrderError } from "./order-ui";
 import { leftToSendBack, SendBackDialog } from "./send-back-dialog";
@@ -47,6 +49,7 @@ import { OperationStatusBadge, QuantityProgress } from "./status";
 type Open =
   | { kind: "form"; operation: WorkOrderOperation | null }
   | { kind: "back"; operation: WorkOrderOperation }
+  | { kind: "earlier"; operation: WorkOrderOperation }
   | { kind: "remove"; operation: WorkOrderOperation };
 
 /** The ids with `id` one place up or down; null at the end of the list. */
@@ -125,6 +128,7 @@ export function OrderOperationsSection({
                     if (next) sortOperations.mutate(next, { onError: failed });
                   }}
                   onSendBack={() => setOpen({ kind: "back", operation })}
+                  onEarlierWork={() => setOpen({ kind: "earlier", operation })}
                   onRemove={() => setOpen({ kind: "remove", operation })}
                 />
               }
@@ -143,6 +147,12 @@ export function OrderOperationsSection({
         workspaceId={workspaceId}
         order={order}
         operation={open?.kind === "back" ? open.operation : null}
+        onClose={close}
+      />
+      <EarlierWorkDialog
+        workspaceId={workspaceId}
+        order={order}
+        operation={open?.kind === "earlier" ? open.operation : null}
         onClose={close}
       />
       <ConfirmDelete
@@ -263,6 +273,7 @@ function OperationMenu({
   onEdit,
   onMove,
   onSendBack,
+  onEarlierWork,
   onRemove,
 }: {
   order: WorkOrder;
@@ -274,16 +285,19 @@ function OperationMenu({
   onEdit: () => void;
   onMove: (by: -1 | 1) => void;
   onSendBack: () => void;
+  onEarlierWork: () => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
+  const unfinished =
+    operation.status !== "done" && operation.status !== "cancelled";
+  const earlier = can(order, "enter_earlier_work") && unfinished;
   const sendBack =
     can(order, "send_back") &&
-    operation.status !== "done" &&
-    operation.status !== "cancelled" &&
+    unfinished &&
     compareDecimal(leftToSendBack(order.operations, operation).left, "0") > 0;
   const removable = editable && operation.untouched;
-  if (!editable && !sendBack) return null;
+  if (!editable && !sendBack && !earlier) return null;
   const label = t("production:orders.operations.actionsFor", {
     name: operation.name,
   });
@@ -322,6 +336,12 @@ function OperationMenu({
           <MenuItem onClick={onSendBack}>
             <Undo2 aria-hidden />
             {t("production:orders.sendBack.action")}
+          </MenuItem>
+        )}
+        {earlier && (
+          <MenuItem onClick={onEarlierWork}>
+            <History aria-hidden />
+            {t("production:orders.earlier.action")}
           </MenuItem>
         )}
         {removable && (
