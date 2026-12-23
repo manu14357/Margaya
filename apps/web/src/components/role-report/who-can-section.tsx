@@ -57,17 +57,18 @@ export function WhoCanSection({
   }, [hiddenResources, resourceLabel, permissionLabel]);
 
   const shown = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return groups;
+    // "delete tasks" is the action of one label and the resource of another,
+    // so each word may match anywhere.
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return groups;
     return groups
       .map((group) => ({
         ...group,
-        options: group.options.filter(
-          (option) =>
-            option.label.toLowerCase().includes(query) ||
-            option.value.includes(query) ||
-            group.label.toLowerCase().includes(query),
-        ),
+        options: group.options.filter((option) => {
+          const text =
+            `${option.label} ${group.label} ${option.value}`.toLowerCase();
+          return words.every((word) => text.includes(word));
+        }),
       }))
       .filter((group) => group.options.length > 0);
   }, [groups, search]);
