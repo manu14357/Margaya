@@ -1,4 +1,5 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { isGuestRole } from "@margaya/permissions";
+import { and, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { recordAudit, trackAudit } from "../audit-log/record";
 import {
@@ -8,10 +9,13 @@ import {
   recordTaskLinkTable,
   taskTable,
   userTable,
+  workspaceUserTable,
 } from "../database/schema";
+import { usersWhoCanSeeProject } from "../project/visibility";
 import { recordEvent } from "../record-event";
 import type { SignatureKind } from "../signature/kinds";
 import { requiredKinds } from "../signature/service";
+import { canStillAct } from "../utils/can-still-act";
 import { memberIdsWith } from "../utils/member-ids-with";
 import { type Executor, policyApproverIds } from "./members";
 
@@ -56,14 +60,7 @@ export async function someoneElseAmong(
   const [person] = await executor
     .select({ id: userTable.id })
     .from(userTable)
-    .where(
-      and(
-        inArray(userTable.id, others),
-        // An AI agent never approves, and a banned person can't sign in.
-        sql`${userTable.kind} <> 'agent'`,
-        sql`${userTable.banned} is not true`,
-      ),
-    )
+    .where(and(inArray(userTable.id, others), canStillAct))
     .limit(1);
   return Boolean(person);
 }
@@ -107,11 +104,43 @@ export async function assertSelfApproval(
 }
 
 /**
+ * The members who may change tasks. Members and admins count whether or not
+ * they can see the project; an outside guest only in a project they were
+ * invited to, since a guest has no part in anything else here.
+ */
+async function taskEditors(
+  executor: Executor,
+  workspaceId: string,
+  projectId: string,
+): Promise<string[]> {
+  const ids = await memberIdsWith(workspaceId, { task: ["update"] }, executor);
+  if (ids.length === 0) return ids;
+  const members = await executor
+    .select({ id: workspaceUserTable.userId, role: workspaceUserTable.role })
+    .from(workspaceUserTable)
+    .where(
+      and(
+        eq(workspaceUserTable.workspaceId, workspaceId),
+        inArray(workspaceUserTable.userId, ids),
+      ),
+    );
+  const guests = members.filter((member) => isGuestRole(member.role));
+  const invited = await usersWhoCanSeeProject(
+    projectId,
+    guests.map((guest) => guest.id),
+    executor,
+  );
+  return members
+    .filter((member) => !isGuestRole(member.role) || invited.has(member.id))
+    .map((member) => member.id);
+}
+
+/**
  * For approvals that run on a task: whether the person who asked may decide
  * themself. `policyId` is the policy that asked, as it stands now: whoever
  * else it names holds the right. Without a policy only a change request's
  * task qualifies, and everyone in the workspace who may change tasks holds
- * the right. no_policy: the policy is gone or no longer names the person, or
+ * the right (taskEditors). no_policy: the policy is gone or no longer names the person, or
  * it is a plain task, where approval is a choice.
  */
 export async function taskSelfApproval(
@@ -120,6 +149,7 @@ export async function taskSelfApproval(
 ): Promise<SelfApproval | "no_policy"> {
   const [task] = await executor
     .select({
+      projectId: taskTable.projectId,
       workspaceId: projectTable.workspaceId,
       changeRequestId: changeRequestTable.id,
     })
@@ -139,7 +169,7 @@ export async function taskSelfApproval(
   if (!policy && !task.changeRequestId) return "no_policy";
   const holders = policy
     ? await policyApproverIds(executor, task.workspaceId, policy)
-    : await memberIdsWith(task.workspaceId, { task: ["update"] }, executor);
+    : await taskEditors(executor, task.workspaceId, task.projectId);
   if (await someoneElseAmong(executor, holders, input.userId)) {
     return "someone_else";
   }

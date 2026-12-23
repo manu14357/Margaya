@@ -1,5 +1,5 @@
 import { isGuestRole } from "@margaya/permissions";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import db from "../database";
 import {
   projectMemberTable,
@@ -12,13 +12,15 @@ import {
   projectPeople,
   usersWhoCanSeeProject,
 } from "../project/visibility";
+import { canStillAct } from "../utils/can-still-act";
 import { roleStatements } from "../utils/role-ceiling";
 
 type Approver = { id: string; name: string };
 
 /**
  * The people among `userIds` who may be named as approvers on a task of the
- * project: workspace members (never AI agents) who can see the project and
+ * project: workspace members who can still act (utils/can-still-act.ts: never
+ * AI agents, banned people or deactivated operators), can see the project and
  * may change its tasks (task:update). Their workspace role counts, capped by
  * their project role wherever one caps them (a guest's, or a member's in a
  * restricted project), the same way requests are checked
@@ -64,8 +66,8 @@ export async function eligibleApprovers(
         and(
           eq(workspaceUserTable.workspaceId, project.workspaceId),
           inArray(workspaceUserTable.userId, ids),
-          // AI agents never decide approvals.
-          sql`${userTable.kind} <> 'agent'`,
+          // Asked and unable to answer, a request would wait for good.
+          canStillAct,
         ),
       ),
     usersWhoCanSeeProject(projectId, ids, executor),

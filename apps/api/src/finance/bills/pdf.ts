@@ -146,7 +146,7 @@ export function billPdfSpec(input: {
             : { t: "purchasing:bills.totals.total" },
           value: amount(bill.total),
         },
-        ...(bill.credits.some((one) => one.status === "approved")
+        ...(compareDecimal(bill.toPay, bill.total) !== 0
           ? [
               {
                 label: { t: "purchasing:bills.credit.toPay" } as const,

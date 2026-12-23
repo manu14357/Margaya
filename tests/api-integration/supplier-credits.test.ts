@@ -456,8 +456,32 @@ describe("a credit for a bill", () => {
     ]);
     const csv = await s.request(reader, "GET", `${s.bills}/export`);
     expect(csv.text).not.toContain(ofBill.json.number);
+    // A credit on a hidden project keeps its number to itself, also on a
+    // bill everyone sees; what is left to pay stays right.
+    const [open] = await db
+      .insert(supplierBillTable)
+      .values({
+        workspaceId: s.workspaceId,
+        supplierId: s.supplierId,
+        number: "BILL-Y",
+        status: "approved",
+        billDate: "2026-12-01",
+        currency: "USD",
+        total: "100",
+      })
+      .returning();
+    await db
+      .update(supplierBillTable)
+      .set({ creditedBillId: open?.id, status: "approved" })
+      .where(eq(supplierBillTable.id, ofReturn.json.id));
+    const seen = await s.ok(reader, "GET", `${s.bills}/${open?.id}`);
+    expect(seen).toMatchObject({ credits: [], otherCredits: "1", toPay: "99" });
+    expect(JSON.stringify(seen)).not.toContain(ofReturn.json.number);
+    const whole = await s.ok(s.owner, "GET", `${s.bills}/${open?.id}`);
+    expect(whole).toMatchObject({ otherCredits: "0", toPay: "99" });
+    expect(whole.credits).toHaveLength(1);
     // Someone who sees the project sees them all.
-    expect((await s.ok(s.owner, "GET", s.bills)).bills).toHaveLength(5);
+    expect((await s.ok(s.owner, "GET", s.bills)).bills).toHaveLength(6);
   });
 
   it("asks why when a return without an order is credited twice", async () => {

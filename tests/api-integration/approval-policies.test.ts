@@ -8,6 +8,7 @@ import db, { schema } from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
   changeRequestTable,
+  floorOperatorTable,
   projectMemberTable,
   taskApprovalRequestTable,
   unitTable,
@@ -347,7 +348,15 @@ describe("one person who may approve, and a project others can't see", () => {
         requestedBy: s.member.id,
         reason: "SU-1",
       });
-    return { ...s, ben, taskId, name, ask, mia: s.member };
+    return {
+      ...s,
+      ben,
+      projectId: project.id,
+      taskId,
+      name,
+      ask,
+      mia: s.member,
+    };
   }
 
   it("counts everyone the policy names, also who can't see the project", async () => {
@@ -432,7 +441,56 @@ describe("one person who may approve, and a project others can't see", () => {
       .update(schema.workspaceUserTable)
       .set({ role: "viewer" })
       .where(ne(schema.workspaceUserTable.userId, s.mia.id));
+    // A guest may change tasks too, but only where they were invited.
+    const guest = await addWorkspaceMember(s.workspace.id, "guest");
+    await db.insert(projectMemberTable).values({
+      projectId: s.projectId,
+      userId: guest.id,
+      role: "member",
+    });
+    await expect(askMyself()).rejects.toMatchObject({ status: 400 });
+    await db
+      .delete(projectMemberTable)
+      .where(eq(projectMemberTable.userId, guest.id));
     await expect(askMyself()).resolves.toEqual(expect.any(String));
+  });
+
+  it("never asks only someone who can't act any more", async () => {
+    const s = await hidden();
+    await db.insert(projectMemberTable).values({
+      projectId: s.projectId,
+      userId: s.ben.id,
+      role: "member",
+    });
+    await db.insert(approvalPolicyTable).values({
+      workspaceId: s.workspace.id,
+      recordType: "supplier",
+      name: "New suppliers",
+      approverUserIds: [s.mia.id, s.ben.id],
+    });
+    const asked = async () => {
+      const result = await s.ask();
+      await db.delete(taskApprovalRequestTable);
+      return result.required ? result.approverIds : [];
+    };
+    const ban = (values: { banned: boolean; banExpires?: Date | null }) =>
+      db
+        .update(schema.userTable)
+        .set(values)
+        .where(eq(schema.userTable.id, s.ben.id));
+    expect(await asked()).toEqual([s.ben.id]);
+    await ban({ banned: true });
+    expect(await asked()).toEqual([s.mia.id]);
+    // A ban that ran out is over.
+    await ban({ banned: true, banExpires: new Date(Date.now() - 60_000) });
+    expect(await asked()).toEqual([s.ben.id]);
+    await ban({ banned: false, banExpires: null });
+    await db.insert(floorOperatorTable).values({
+      workspaceId: s.workspace.id,
+      userId: s.ben.id,
+      deactivatedAt: new Date(),
+    });
+    expect(await asked()).toEqual([s.mia.id]);
   });
 });
 

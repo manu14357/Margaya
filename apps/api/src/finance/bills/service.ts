@@ -1730,7 +1730,7 @@ export async function billDetail(caller: BillCaller, billId: string) {
     lines.map(({ line }) => ({ ...line, amount: signedAmount(line) })),
     currencyDigits(bill.bill.currency),
   );
-  const links = await creditLinks(bill.bill);
+  const links = await creditLinks(caller, bill.bill);
   const people = [
     bill.bill.approvedBy,
     bill.bill.overrideBy,
@@ -1829,7 +1829,7 @@ export async function billDetail(caller: BillCaller, billId: string) {
 }
 
 /** The other side of a credit: its bill and return, or a bill's credits. */
-async function creditLinks(bill: BillRow) {
+async function creditLinks(caller: BillCaller, bill: BillRow) {
   const [creditedBill] = bill.creditedBillId
     ? await db
         .select({ id: supplierBillTable.id, number: supplierBillTable.number })
@@ -1845,7 +1845,8 @@ async function creditLinks(bill: BillRow) {
         .from(supplierReturnTable)
         .where(eq(supplierReturnTable.id, bill.supplierReturnId))
     : [];
-  const credits =
+  const { hiddenProjectIds } = caller;
+  const all =
     bill.kind === "bill"
       ? await db
           .select({
@@ -1853,6 +1854,9 @@ async function creditLinks(bill: BillRow) {
             number: supplierBillTable.number,
             status: supplierBillTable.status,
             total: supplierBillTable.total,
+            hidden: hiddenProjectIds.length
+              ? sql<boolean>`${onHiddenProject(hiddenProjectIds)}`
+              : sql<boolean>`false`,
           })
           .from(supplierBillTable)
           .where(
@@ -1863,18 +1867,18 @@ async function creditLinks(bill: BillRow) {
           )
           .orderBy(asc(supplierBillTable.createdAt))
       : [];
+  const approved = (rows: typeof all) =>
+    rows
+      .filter((credit) => credit.status === "approved")
+      .reduce((sum, credit) => addDecimal(sum, credit.total), "0");
   return {
     creditedBill: creditedBill ?? null,
     supplierReturn: supplierReturn ?? null,
-    credits,
+    credits: all.flatMap(({ hidden, ...credit }) => (hidden ? [] : [credit])),
+    /** On projects the caller can't see: only what they take off `toPay`. */
+    otherCredits: approved(all.filter((credit) => credit.hidden)),
     /** What is left to pay once the approved credits are taken off. */
-    toPay: credits.reduce(
-      (left, credit) =>
-        credit.status === "approved"
-          ? addDecimal(left, negate(credit.total))
-          : left,
-      bill.total,
-    ),
+    toPay: addDecimal(bill.total, negate(approved(all))),
   };
 }
 

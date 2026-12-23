@@ -72,7 +72,14 @@ export const supplierBillDetailSchema = z
       .array(
         z.object({ id: z.string(), number: z.string(), status, total: money }),
       )
-      .openapi({ description: "Credits of this bill that are not void." }),
+      .openapi({
+        description:
+          "Credits of this bill that are not void, on projects you can see.",
+      }),
+    otherCredits: money.openapi({
+      description:
+        "What approved credits on projects you can't see take off this bill, without saying which.",
+    }),
     toPay: money.openapi({
       description: "The total less the approved credits of this bill.",
     }),
