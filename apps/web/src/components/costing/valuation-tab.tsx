@@ -302,7 +302,7 @@ function ValuationRow({
         t("costing:valuation.unitCost"),
         row.unitCost === null
           ? t("costing:valuation.noCost")
-          : money(row.unitCost, 6),
+          : money(row.unitCost, 4),
         row.unitCost === null,
       )}
       {cell(
