@@ -134,7 +134,7 @@ export default [
       await click(page, "option", "Lindqvist Packaging");
       await page.getByText("Mobile app").first().click();
       await click(page, "button", "Preview");
-      await page.getByText("What will be billed").first().waitFor();
+      await page.getByText("Total before tax").first().waitFor();
     },
   }),
   screen("costing/exports", "costing?tab=exports", "Earlier exports"),
