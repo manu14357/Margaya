@@ -12,6 +12,7 @@ import {
   ilike,
   inArray,
   ne,
+  not,
   notInArray,
   or,
   type SQL,
@@ -77,6 +78,7 @@ import {
   type SupplierBillEvent,
   type SupplierBillEventData,
 } from "./types";
+import { onHiddenProject } from "./visibility";
 
 // Supplier bills: a bill of one supplier against its purchase orders and
 // receipts, in one currency. Statuses: draft → matched → approved, or void.
@@ -211,32 +213,23 @@ async function wroteBill(
   return Boolean(change);
 }
 
-/** The projects of the orders a bill's lines name. */
-async function billProjects(
-  executor: typeof db | Transaction,
-  billId: string,
-): Promise<string[]> {
-  const rows = await executor
-    .selectDistinct({ projectId: purchaseOrderTable.projectId })
-    .from(supplierBillLineTable)
-    .innerJoin(
-      purchaseOrderTable,
-      eq(purchaseOrderTable.id, supplierBillLineTable.orderId),
-    )
-    .where(eq(supplierBillLineTable.billId, billId));
-  return rows.flatMap((row) => row.projectId ?? []);
-}
-
 async function assertVisible(
   executor: typeof db | Transaction,
   caller: BillCaller,
   billId: string,
 ) {
   if (caller.hiddenProjectIds.length === 0) return;
-  const hidden = new Set(caller.hiddenProjectIds);
-  if ((await billProjects(executor, billId)).some((id) => hidden.has(id))) {
-    throw new HTTPException(404, { message: BILL_NOT_FOUND });
-  }
+  const [hidden] = await executor
+    .select({ id: supplierBillTable.id })
+    .from(supplierBillTable)
+    .where(
+      and(
+        eq(supplierBillTable.id, billId),
+        onHiddenProject(caller.hiddenProjectIds),
+      ),
+    )
+    .limit(1);
+  if (hidden) throw new HTTPException(404, { message: BILL_NOT_FOUND });
 }
 
 async function lockBill(
@@ -810,9 +803,9 @@ async function creditSource(
   let bill = input.creditedBillId
     ? await billToCredit(tx, caller, input.creditedBillId)
     : null;
+  if (bill) assertSameSupplier(bill.supplierId, input.supplierId);
   if (!input.supplierReturnId) {
     if (!bill) return { bill, returnId: null, currency: null, lines: [] };
-    assertSameSupplier(bill.supplierId, input.supplierId);
     const ids = (await loadLines(tx, bill.id)).flatMap(
       (line) => line.orderLineId ?? [],
     );
@@ -1616,12 +1609,7 @@ export function billConditions(caller: BillCaller, query: BillFilter) {
           ilike(supplierTable.name, `%${escapeLikePattern(query.q)}%`),
         )
       : undefined,
-    hidden.length > 0
-      ? sql`not exists (select 1 from ${supplierBillLineTable} l join ${purchaseOrderTable} o on o.id = l.order_id where l.bill_id = ${supplierBillTable.id} and o.project_id in (${sql.join(
-          hidden.map((id) => sql`${id}`),
-          sql`, `,
-        )}))`
-      : undefined,
+    hidden.length > 0 ? not(onHiddenProject(hidden)) : undefined,
   );
 }
 

@@ -859,6 +859,10 @@ export const taskApprovalRequestTableRelations = relations(
       fields: [taskApprovalRequestTable.requestedBy],
       references: [userTable.id],
     }),
+    policy: one(wave2IApprovalPolicyTable, {
+      fields: [taskApprovalRequestTable.policyId],
+      references: [wave2IApprovalPolicyTable.id],
+    }),
     approvers: many(taskApprovalApproverTable),
   }),
 );
@@ -2680,6 +2684,7 @@ import {
   costLayerUseTable as w8FCostLayerUseTable,
   supplierBillLineTable as w8FSupplierBillLineTable,
   supplierBillTable as w8FSupplierBillTable,
+  supplierReturnTable as w8FSupplierReturnTable,
   supplierTable as w8FSupplierTable,
 } from "./schema";
 
@@ -2689,6 +2694,18 @@ export const supplierBillTableRelations = relations(
     supplier: one(w8FSupplierTable, {
       fields: [w8FSupplierBillTable.supplierId],
       references: [w8FSupplierTable.id],
+    }),
+    creditedBill: one(w8FSupplierBillTable, {
+      fields: [w8FSupplierBillTable.creditedBillId],
+      references: [w8FSupplierBillTable.id],
+      relationName: "supplierBillCredits",
+    }),
+    credits: many(w8FSupplierBillTable, {
+      relationName: "supplierBillCredits",
+    }),
+    supplierReturn: one(w8FSupplierReturnTable, {
+      fields: [w8FSupplierBillTable.supplierReturnId],
+      references: [w8FSupplierReturnTable.id],
     }),
     lines: many(w8FSupplierBillLineTable),
   }),

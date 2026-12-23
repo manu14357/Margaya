@@ -229,7 +229,7 @@ export async function creditLinesOfBill(
 type ReturnRow = typeof supplierReturnTable.$inferSelect;
 
 export async function loadReturnToCredit(
-  executor: Executor,
+  executor: Transaction,
   workspaceId: string,
   returnId: string,
 ): Promise<ReturnRow> {
@@ -242,7 +242,8 @@ export async function loadReturnToCredit(
         eq(supplierReturnTable.workspaceId, workspaceId),
       ),
     )
-    .limit(1);
+    // Voiding its shipment waits for this credit, and then refuses.
+    .for("update");
   if (!row) throw new HTTPException(404, { message: "Return not found" });
   if (row.status !== "shipped") {
     throw new HTTPException(409, {
@@ -424,9 +425,12 @@ export async function matchCredit(
       }
       pool.set(id, atLeastZero(less(free, line.quantity)));
     };
+    // What goods were worth: a lower price is not about goods.
+    if (line.creditReason !== "price") {
+      match.receiptPrice = input.receiptPrice(id);
+    }
     if (line.creditReason === "returned") {
       check(sentBack, "credit_over_returned");
-      match.receiptPrice = input.receiptPrice(id);
       if (match.receiptPrice !== null) {
         match.priceVariance = negate(
           input.round(
@@ -472,6 +476,34 @@ export async function matchCredit(
           credited: roundDecimal(credit.total),
           left: atLeastZero(free),
         },
+      });
+    }
+  }
+  if (credit.supplierReturnId) {
+    // Two credits of one return are matched one after the other.
+    await tx
+      .select({ id: supplierReturnTable.id })
+      .from(supplierReturnTable)
+      .where(eq(supplierReturnTable.id, credit.supplierReturnId))
+      .for("update");
+    const [earlier] = await tx
+      .select({ number: supplierBillTable.number })
+      .from(supplierBillTable)
+      .where(
+        and(
+          eq(supplierBillTable.supplierReturnId, credit.supplierReturnId),
+          inArray(supplierBillTable.status, ["matched", "approved"]),
+          ne(supplierBillTable.id, credit.id),
+        ),
+      )
+      .limit(1);
+    // Goods returned without an order line have no quantity to check, so a
+    // second credit for them needs someone to say why.
+    for (const line of earlier ? lines : []) {
+      if (line.creditReason !== "returned" || line.orderLineId) continue;
+      result.get(line.id)?.problems.push({
+        code: "credit_return_again",
+        values: { number: earlier?.number ?? "" },
       });
     }
   }

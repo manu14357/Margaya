@@ -30,6 +30,7 @@ import {
   qualityIssueTable,
   type SupplierReturnStatus,
   siteTable,
+  supplierBillTable,
   supplierCarTable,
   supplierReturnLineTable,
   supplierReturnTable,
@@ -1070,6 +1071,23 @@ registerDocumentSource(SUPPLIER_RETURN_RECORD_TYPE, {
     if (!whole) {
       throw conflict(
         "This shipment sends a supplier return: void the whole shipment instead of correcting a line",
+      );
+    }
+    // A credit for it would go on taking off what is owed for goods that
+    // are back in stock.
+    const [credit] = await tx
+      .select({ number: supplierBillTable.number })
+      .from(supplierBillTable)
+      .where(
+        and(
+          eq(supplierBillTable.supplierReturnId, row.id),
+          ne(supplierBillTable.status, "void"),
+        ),
+      )
+      .limit(1);
+    if (credit) {
+      throw conflict(
+        `${credit.number} credits this return. Void the credit first.`,
       );
     }
     const [saved] = await tx

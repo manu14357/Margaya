@@ -19,7 +19,7 @@ export const supplierBillProblemSchema = z
   .object({
     code: z.string().openapi({
       description:
-        "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt; on a credit credit_over_returned, credit_over_billed or credit_over_bill.",
+        "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt; on a credit credit_over_returned, credit_over_billed, credit_over_bill or credit_return_again.",
     }),
     values: z.record(z.string(), z.string()).optional(),
   })

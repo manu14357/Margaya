@@ -5,12 +5,15 @@ import {
   inventoryBalanceTable,
   inventoryLocationTable,
   itemTable,
+  projectTable,
   registerItemTable,
   siteTable,
   supplierBillLineTable,
+  supplierBillTable,
+  workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
-import { addWorkspaceMember } from "./helpers/fixtures";
+import { addWorkspaceMember, createProjectFixture } from "./helpers/fixtures";
 import { type Json, purchasingScene, type User } from "./helpers/purchasing";
 
 // Credits from suppliers end to end: filled from a return or a bill, matched
@@ -68,8 +71,9 @@ async function scene() {
   const bills = `/finance/workspace/${workspaceId}/bills`;
 
   /** An order of 10 at 5.00, `received` of it received. */
-  const ordered = async (received: string) => {
+  const ordered = async (received: string, body: Json = {}) => {
     const { id } = await s.ok(owner, "POST", orders, {
+      ...body,
       supplierId,
       lines: [{ itemId, quantity: "10", unitPrice: "5" }],
     });
@@ -228,9 +232,45 @@ describe("a credit for a return", () => {
       .where(eq(inventoryBalanceTable.itemId, s.itemId));
     expect(Number(stock?.onHand)).toBe(8);
 
+    // The supplier's page adds up the same way: 8 units at 5, 8 too dear.
+    const { prices } = await s.ok(
+      s.owner,
+      "GET",
+      `${s.p}/suppliers/${s.supplierId}/performance`,
+    );
+    expect(prices).toMatchObject({
+      billedLines: 1,
+      varianceLines: 1,
+      billedValue: "40",
+      variance: "8",
+    });
+
+    // The goods can't come back into stock while the credit counts.
+    const { document } = await s.ok(
+      s.owner,
+      "GET",
+      `${s.p}/returns/${back.id}`,
+    );
+    const unship = () =>
+      s.request(
+        s.owner,
+        "POST",
+        `/inventory/${s.workspaceId}/documents/${document.id}/void`,
+        { reason: "Wrong box" },
+      );
+    const held = await unship();
+    expect(held.status, held.text).toBe(409);
+    expect(held.text).toContain("SCR-00001 credits this return");
+
     // Nothing is left to credit for this return.
     const again = await s.credit({ supplierReturnId: back.id });
     expect(again.json.lines).toEqual([]);
+
+    for (const id of [json.id, again.json.id]) {
+      await s.step(id, "void", { reason: "Not sent after all" }, s.admin);
+    }
+    const free = await unship();
+    expect(free.status, free.text).toBeLessThan(300);
   });
 
   it("refuses more than went back unless a reason is given", async () => {
@@ -301,6 +341,12 @@ describe("a credit for a bill", () => {
     // Only the lower price is variance: 8 received units billed 1 too dear.
     expect(approved.priceVariance).toBe("-8");
     expect((await variance(s)).total).toBe("0");
+    const { prices } = await s.ok(
+      s.owner,
+      "GET",
+      `${s.p}/suppliers/${s.supplierId}/performance`,
+    );
+    expect(prices).toMatchObject({ billedValue: "40", variance: "0" });
     expect(await tieOut()).toEqual([]);
     expect((await s.owed())[0].total).toBe("40");
 
@@ -338,6 +384,110 @@ describe("a credit for a bill", () => {
     expect(
       (await s.step(bill.id, "void", { reason: "Wrong" }, s.admin)).status,
     ).toBe(200);
+  });
+
+  it("keeps to one supplier, and to people who may see its bill", async () => {
+    const s = await scene();
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    await db
+      .update(projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(projectTable.id, project.id));
+    const order = await s.ordered("10", { projectId: project.id });
+    const bill = await s.billed(order, "10", "5");
+    const back = await s.sentBack(order, "1");
+
+    // A return of one supplier never credits another's bill.
+    const elsewhere = await s.supplier("Other");
+    const [theirs] = await db
+      .insert(supplierBillTable)
+      .values({
+        workspaceId: s.workspaceId,
+        supplierId: elsewhere,
+        number: "BILL-X",
+        status: "approved",
+        billDate: "2026-12-01",
+        currency: "USD",
+        total: "100",
+      })
+      .returning();
+    const crossed = await s.credit({
+      supplierReturnId: back.id,
+      creditedBillId: theirs?.id,
+    });
+    expect(crossed.status, crossed.text).toBe(400);
+    expect(crossed.text).toContain("another supplier's");
+
+    // Free lines only: what it credits still says which project it is on.
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "bill-reader",
+      permission: JSON.stringify({
+        workspace: ["read"],
+        supplier_bill: ["read"],
+      }),
+    });
+    const reader = await addWorkspaceMember(s.workspaceId, "bill-reader");
+    const lines = [{ description: "Goodwill", quantity: "1", unitPrice: "1" }];
+    const ofBill = await s.credit({ creditedBillId: bill.id, lines });
+    const ofReturn = await s.credit({ supplierReturnId: back.id, lines });
+    const free = await s.credit({ lines });
+    await db
+      .update(supplierBillTable)
+      .set({ creditedBillId: null })
+      .where(eq(supplierBillTable.id, ofReturn.json.id));
+    for (const credit of [ofBill, ofReturn]) {
+      const path = `${s.bills}/${credit.json.id}`;
+      expect((await s.request(reader, "GET", path)).status).toBe(404);
+      expect((await s.request(reader, "GET", `${path}/pdf`)).status).toBe(404);
+      const history = await s.request(
+        reader,
+        "GET",
+        `/workspace/${s.workspaceId}/records/supplier_bill/${credit.json.id}/history`,
+      );
+      expect(history.status).toBe(404);
+    }
+    const list = await s.ok(reader, "GET", s.bills);
+    expect(list.bills.map((row: Json) => row.number).sort()).toEqual([
+      "BILL-X",
+      free.json.number,
+    ]);
+    const csv = await s.request(reader, "GET", `${s.bills}/export`);
+    expect(csv.text).not.toContain(ofBill.json.number);
+    // Someone who sees the project sees them all.
+    expect((await s.ok(s.owner, "GET", s.bills)).bills).toHaveLength(5);
+  });
+
+  it("asks why when a return without an order is credited twice", async () => {
+    const s = await scene();
+    const order = await s.ordered("10");
+    expect(order.id).toBeTruthy();
+    const back = await s.ok(s.owner, "POST", `${s.p}/returns`, {
+      supplierId: s.supplierId,
+      siteId: s.siteId,
+      lines: [
+        { itemId: s.itemId, quantity: "2", binId: s.binId, reason: "Bent" },
+      ],
+    });
+    await s.ok(s.owner, "POST", `${s.p}/returns/${back.id}/ship`, {});
+    const goods = [
+      {
+        description: "Bolts",
+        quantity: "2",
+        unitPrice: "5",
+        creditReason: "returned",
+      },
+    ];
+    const first = await s.credit({ supplierReturnId: back.id, lines: goods });
+    await s.approve(first.json.id);
+    const second = await s.credit({ supplierReturnId: back.id, lines: goods });
+    const matched = await s.step(second.json.id, "match");
+    expect(matched.json.matchResult, matched.text).toBe("mismatch");
+    expect(matched.json.lines[0].matchProblems).toEqual([
+      { code: "credit_return_again", values: { number: "SCR-00001" } },
+    ]);
   });
 
   it("refuses a draft bill, a credit and a fee on goods", async () => {

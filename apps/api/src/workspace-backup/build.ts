@@ -39,11 +39,11 @@ import {
 } from "./catalog";
 import {
   BACKUP_FORMAT,
-  BACKUP_README,
-  BACKUP_VERSION,
   type BackupManifest,
   type BackupPerson,
   BYTES_PER_DATA_FILE,
+  backupReadme,
+  backupVersion,
   ROWS_PER_FILE,
 } from "./format";
 import { backupShapes, type TableShape } from "./structure";
@@ -255,6 +255,7 @@ export async function buildWorkspaceBackup(
   const tables: BackupManifest["tables"] = {};
   const files: FileRef[] = [];
   let taskCount = 0;
+  let supplierCredits = false;
   try {
     for (const shape of shapes) {
       const columns = exportedColumns(shape.entry);
@@ -276,6 +277,9 @@ export async function buildWorkspaceBackup(
       for await (const page of tableRows(shape, condition)) {
         for (const record of page) {
           const archived = toArchiveRow(record, shape.entry, columns);
+          if (shape.name === "supplier_bill" && archived.kind === "credit") {
+            supplierCredits = true;
+          }
           const text = JSON.stringify(archived);
           chunk.push(text);
           chunkBytes += text.length;
@@ -349,9 +353,10 @@ export async function buildWorkspaceBackup(
       }
     }
 
+    const version = backupVersion({ supplierCredits });
     const manifest: BackupManifest = {
       format: BACKUP_FORMAT,
-      version: BACKUP_VERSION,
+      version,
       createdAt: now.toISOString(),
       workspace: {
         id: workspace.id,
@@ -371,7 +376,7 @@ export async function buildWorkspaceBackup(
       files: { stored, missing, bytes },
       leftOut: BACKUP_LEFT_OUT,
     };
-    await writer.add("README.md", [BACKUP_README], { compress: true });
+    await writer.add("README.md", [backupReadme(version)], { compress: true });
     await writer.add(
       "manifest.json",
       [`${JSON.stringify(manifest, null, 2)}\n`],

@@ -5,9 +5,7 @@ import {
 } from "../../app-record/registry";
 import db from "../../database";
 import {
-  purchaseOrderTable,
   type SupplierBillStatus,
-  supplierBillLineTable,
   supplierBillTable,
   supplierTable,
 } from "../../database/schema";
@@ -15,6 +13,7 @@ import { registerSequence } from "../../numbering/definitions";
 import { PURCHASING_APP_KEY } from "../../purchasing/types";
 import { escapeLikePattern } from "../../search/like-pattern";
 import { SUPPLIER_BILL_RECORD_TYPE, SUPPLIER_CREDIT_SEQUENCE } from "./types";
+import { onHiddenProject } from "./visibility";
 
 // Supplier bills for the shared record services: files (the supplier's
 // PDF), history, links, search and scan. The title is the supplier's name;
@@ -111,19 +110,15 @@ registerAppRecordType({
   canView: async (viewer, ids) => {
     if (viewer.hiddenProjectIds.size === 0) return new Set(ids);
     const blocked = await db
-      .selectDistinct({ billId: supplierBillLineTable.billId })
-      .from(supplierBillLineTable)
-      .innerJoin(
-        purchaseOrderTable,
-        eq(purchaseOrderTable.id, supplierBillLineTable.orderId),
-      )
+      .select({ id: supplierBillTable.id })
+      .from(supplierBillTable)
       .where(
         and(
-          inArray(supplierBillLineTable.billId, [...ids]),
-          inArray(purchaseOrderTable.projectId, [...viewer.hiddenProjectIds]),
+          inArray(supplierBillTable.id, [...ids]),
+          onHiddenProject(viewer.hiddenProjectIds),
         ),
       );
-    const hidden = new Set(blocked.map((row) => row.billId));
+    const hidden = new Set(blocked.map((row) => row.id));
     return new Set(ids.filter((id) => !hidden.has(id)));
   },
   // A void bill keeps its files as they were.
