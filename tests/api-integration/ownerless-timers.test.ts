@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { auditFilterConditions } from "../../apps/api/src/audit-log/controllers/list-audit-log";
 import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db, { schema } from "../../apps/api/src/database";
 import {
@@ -22,6 +23,7 @@ const DAY = 24 * HOUR;
 let workspaceId: string;
 let ownerId: string;
 let taskId: string;
+let projectId: string;
 
 async function openEntry(
   values: Partial<typeof schema.timeEntryTable.$inferInsert> = {},
@@ -72,6 +74,7 @@ beforeEach(async () => {
     })
     .returning();
   taskId = task?.id ?? "";
+  projectId = project.id;
 });
 
 describe("timers of deleted accounts", () => {
@@ -118,6 +121,21 @@ describe("timers of deleted accounts", () => {
 
     expect(await endOwnerlessTimers()).toEqual({ ended: 0, locked: 0 });
     expect(await notes()).toHaveLength(2);
+  });
+
+  it("keeps the note from people the project is hidden from", async () => {
+    await openEntry();
+    await endOwnerlessTimers();
+    await settleAuditWrites();
+
+    const seen = (hiddenProjectIds: string[]) =>
+      db
+        .select({ action: auditLogTable.action })
+        .from(auditLogTable)
+        .where(auditFilterConditions(workspaceId, { hiddenProjectIds }));
+
+    expect(await seen(["another-project"])).toHaveLength(1);
+    expect(await seen([projectId])).toHaveLength(0);
   });
 
   it("leaves a timer on a locked costing day as it is", async () => {

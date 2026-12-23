@@ -50,6 +50,7 @@ export async function endOwnerlessTimers(): Promise<{
       operationId: timeEntryTable.operationId,
       taskId: taskTable.id,
       taskNumber: taskTable.number,
+      projectId: projectTable.id,
       projectKey: projectTable.slug,
       workspaceId: projectTable.workspaceId,
       timezone: workspaceTable.timezone,
@@ -102,7 +103,12 @@ export async function endOwnerlessTimers(): Promise<{
               ? null
               : `${entry.projectKey}-${entry.taskNumber}`,
         },
-        metadata: { timeEntryId: entry.id, startedAt: entry.startTime },
+        // The project hides the entry from people who can't open it.
+        metadata: {
+          projectId: entry.projectId,
+          timeEntryId: entry.id,
+          startedAt: entry.startTime,
+        },
       });
     } catch (error) {
       console.error(`Ending the ownerless timer ${entry.id} failed`, error);
