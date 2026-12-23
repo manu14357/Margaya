@@ -128,6 +128,8 @@ function CommandInput({
           "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0",
           className,
         )}
+        // A placeholder alone is no name once something is typed.
+        aria-label={placeholder}
         placeholder={placeholder}
         size="lg"
         startAddon={<SearchIcon />}
