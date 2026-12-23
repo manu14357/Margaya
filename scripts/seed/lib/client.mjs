@@ -115,7 +115,12 @@ export class Session {
         continue;
       }
       if (response.status === 429 && attempt < 12) {
-        const wait = Number(response.headers.get("retry-after")) || 6;
+        // The sign-in service names the header with an X-.
+        const wait =
+          Number(
+            response.headers.get("retry-after") ??
+              response.headers.get("x-retry-after"),
+          ) || 6;
         await response.arrayBuffer();
         await sleep(Math.min(wait, 60) * 1000);
         continue;

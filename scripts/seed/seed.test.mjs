@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { AREAS } from "./areas/index.mjs";
 import { PEOPLE, WORKSPACE } from "./company.mjs";
 import { COVERED } from "./coverage.mjs";
+import { Session } from "./lib/client.mjs";
 import { SeedContext } from "./lib/context.mjs";
 import { at, day, mondayOffset, workOffset } from "./lib/dates.mjs";
 import { findWorkspace, retireWorkspace } from "./lib/people.mjs";
@@ -180,4 +182,27 @@ test("a story that stopped half way sends only the rest", async () => {
   assert.deepEqual(sent, ["first", "third", "second"]);
   await ctx.scene("story", story);
   assert.equal(sent.length, 3);
+});
+
+test("a server that asks for patience is asked again", async () => {
+  let asked = 0;
+  const server = createServer((_request, response) => {
+    asked += 1;
+    if (asked < 3) response.writeHead(429, { "X-Retry-After": "1" });
+    response.end(JSON.stringify({ id: "new" }));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const apiURL = `http://127.0.0.1:${server.address().port}`;
+    const session = new Session(
+      { apiURL, clientURL: apiURL },
+      { name: "Test" },
+    );
+    assert.deepEqual(await session.call("POST", "/auth/sign-up/email", {}), {
+      id: "new",
+    });
+    assert.equal(asked, 3);
+  } finally {
+    server.close();
+  }
 });

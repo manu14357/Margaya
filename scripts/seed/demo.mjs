@@ -195,9 +195,17 @@ async function main() {
       `"${WORKSPACE.name}" is already on this server, but it was made from another copy of these scripts, so this run cannot know what is missing.\nNothing was changed. Use --fresh to replace it with a new one.`,
     );
   }
+  const slow = setTimeout(
+    () =>
+      log(
+        "  this server takes only a few new accounts a minute, so the first run waits here for about five minutes",
+      ),
+    15_000,
+  );
   for (const [key, person] of Object.entries(PEOPLE)) {
     ctx.people[key] ??= await signIn(target, person);
   }
+  clearTimeout(slow);
   log(`  ${Object.keys(PEOPLE).length} people signed in`);
   if (!workspace) {
     workspace = await createWorkspace(ctx.people.elena);
