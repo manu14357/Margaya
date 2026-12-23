@@ -1,6 +1,7 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Session, User } from "better-auth/types";
 import { HTTPException } from "hono/http-exception";
+import { requestIssueMessage } from "./utils/request-issue";
 
 export { createRoute } from "@hono/zod-openapi";
 export { z };
@@ -49,7 +50,7 @@ export function apiRouter<V extends BaseVariables = BaseVariables>() {
         const field = issue?.path.join(".");
         throw new HTTPException(400, {
           message: issue
-            ? `${field || "request"}: ${issue.message}`
+            ? `${field || "request"}: ${requestIssueMessage(issue)}`
             : "Invalid request",
         });
       }

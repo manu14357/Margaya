@@ -37454,7 +37454,8 @@
                   "supplier_return",
                   "service_return",
                   "item",
-                  "inventory_lot"
+                  "inventory_lot",
+                  "inspection_lot"
                 ]
               },
               "recordId": {
@@ -159555,7 +159556,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "color": {
                     "type": "string"
@@ -159712,7 +159714,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "color": {
                     "type": "string"
@@ -200204,7 +200207,8 @@
                 "supplier_return",
                 "service_return",
                 "item",
-                "inventory_lot"
+                "inventory_lot",
+                "inspection_lot"
               ],
               "description": "With recordId: only NCRs linked to this app record."
             },
@@ -283767,7 +283771,7 @@
           "Purchasing"
         ],
         "summary": "Create a supplier bill",
-        "description": "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet; the currency comes from the orders. Needs supplier_bill:create.",
+        "description": "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet, and the first bill of an order takes its setup charges and shipping as lines of their own; the currency comes from the orders. Needs supplier_bill:create.",
         "parameters": [
           {
             "schema": {
@@ -284299,7 +284303,7 @@
           "Purchasing"
         ],
         "summary": "Add lines to a supplier bill",
-        "description": "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet. The bill goes back to draft. Needs supplier_bill:update.",
+        "description": "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet, with their setup charges and shipping the first time. The bill goes back to draft. Needs supplier_bill:update.",
         "parameters": [
           {
             "schema": {

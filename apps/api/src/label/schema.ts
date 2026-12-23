@@ -7,14 +7,14 @@ export const taskIdParam = z.object({ taskId: z.string() });
 export const workspaceIdParam = z.object({ workspaceId: z.string() });
 
 export const createLabelBody = z.object({
-  name: z.string(),
+  name: z.string().trim().min(1),
   color: z.string(),
   workspaceId: z.string(),
   taskId: z.string().optional(),
 });
 
 export const updateLabelBody = z.object({
-  name: z.string(),
+  name: z.string().trim().min(1),
   color: z.string(),
 });
 
