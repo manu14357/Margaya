@@ -45,6 +45,7 @@ import {
   getGaugeNotificationTarget,
   getHoursTarget,
   getLotsExpiringTarget,
+  getNoticeLink,
   getNotificationCommentId,
   getNotificationContent,
   getNotificationMarkdown,
@@ -437,6 +438,7 @@ function NoticePreview({
   const tool = getToolNotificationTarget(notification);
   const gauge = getGaugeNotificationTarget(notification);
   const quality = getQualityRecordTarget(notification);
+  const link = getNoticeLink(notification, workspaceId);
   // An agent's question from a run without a task (a schedule, the Agent
   // Desk): answered right here, as on a task.
   const reply = agentReplyOf(notification);
@@ -577,6 +579,16 @@ function NoticePreview({
               {lots.lotId
                 ? t("lots:list.notice.openLot")
                 : t("lots:list.notice.openLots")}
+            </Button>
+          )}
+          {link && (
+            <Button
+              variant="outline"
+              size="xs"
+              className="mt-1 w-fit"
+              onClick={() => navigate({ href: link.href })}
+            >
+              {t(link.labelKey)}
             </Button>
           )}
           {planned && (

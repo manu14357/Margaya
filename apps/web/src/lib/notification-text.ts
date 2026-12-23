@@ -949,6 +949,67 @@ export function getWhiteboardNotificationTarget(
   return projectId && whiteboardId ? { projectId, whiteboardId } : null;
 }
 
+/** An automation's record, as the API names its page below the workspace. */
+const RECORD_PATH = /^[\w-]+(?:\/[\w-]+)+(?:\?[\w=&%-]*)?$/;
+
+/**
+ * Notices whose page is not one of the typed targets above: the automation's
+ * record, the stock document that was not posted, the cycle the open work
+ * moved to, and the settings an owner has to look at.
+ */
+export function getNoticeLink(
+  notification: NotificationTextSource,
+  workspaceId: string,
+): { href: string; labelKey: string } | null {
+  const data = getEventDataRecord(notification.eventData);
+  const workspace = `/dashboard/workspace/${workspaceId}`;
+  switch (notification.type) {
+    case "automation_notice": {
+      const path = stringField(data, "recordPath");
+      if (path && RECORD_PATH.test(path)) {
+        return {
+          href: `${workspace}/${path}`,
+          labelKey: "notifications:inbox.openRecord",
+        };
+      }
+      // A rule that was switched off names no record.
+      return stringField(data, "recordId") || stringField(data, "projectId")
+        ? null
+        : {
+            href: "/dashboard/settings/workspace/automation",
+            labelKey: "notifications:inbox.openAutomation",
+          };
+    }
+    case "stock_adjustment_not_posted": {
+      const id = stringField(data, "stockDocumentId");
+      return id
+        ? {
+            href: `${workspace}/inventory/documents/${id}`,
+            labelKey: "notifications:inbox.openRecord",
+          }
+        : null;
+    }
+    case "cycle_rollover": {
+      const projectId = stringField(data, "projectId");
+      const cycleId =
+        stringField(data, "targetCycleId") ?? stringField(data, "cycleId");
+      return projectId && cycleId
+        ? {
+            href: `${workspace}/project/${projectId}/cycles/${cycleId}`,
+            labelKey: "notifications:inbox.openCycle",
+          }
+        : null;
+    }
+    case "ai_budget_warning":
+      return {
+        href: "/dashboard/settings/workspace/ai",
+        labelKey: "notifications:inbox.openAiSettings",
+      };
+    default:
+      return null;
+  }
+}
+
 /** A comment notification opens the page's Comments panel. */
 export function pageNotificationSearch(notification: { type: string }): {
   panel?: "comments";

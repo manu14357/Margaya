@@ -3,6 +3,7 @@ import {
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
   getLotsExpiringTarget,
+  getNoticeLink,
   getNotificationActorName,
   getNotificationContent,
   getNotificationPreview,
@@ -440,5 +441,43 @@ describe("actors", () => {
     expect(getNotificationContent(item, t)).toBe(
       "The login timeout is set in auth.ts.",
     );
+  });
+});
+
+describe("getNoticeLink", () => {
+  const link = (type: string, eventData: unknown) =>
+    getNoticeLink({ type, title: null, content: null, eventData }, "ws")?.href;
+
+  it("opens what an automation, a stock notice or a rollover is about", () => {
+    expect(link("automation_notice", { recordPath: "quality/issues/q1" })).toBe(
+      "/dashboard/workspace/ws/quality/issues/q1",
+    );
+    expect(link("stock_adjustment_not_posted", { stockDocumentId: "d1" })).toBe(
+      "/dashboard/workspace/ws/inventory/documents/d1",
+    );
+    expect(
+      link("cycle_rollover", {
+        projectId: "p1",
+        cycleId: "c1",
+        targetCycleId: "c2",
+      }),
+    ).toBe("/dashboard/workspace/ws/project/p1/cycles/c2");
+    expect(link("ai_budget_warning", {})).toBe(
+      "/dashboard/settings/workspace/ai",
+    );
+  });
+
+  it("opens the rules when one was switched off, and never another site", () => {
+    expect(link("automation_notice", { ruleName: "Late orders" })).toBe(
+      "/dashboard/settings/workspace/automation",
+    );
+    expect(
+      link("automation_notice", {
+        recordId: "r1",
+        recordPath: "//evil.test/x",
+      }),
+    ).toBeUndefined();
+    // A project rule's notice opens its task.
+    expect(link("automation_notice", { projectId: "p1" })).toBeUndefined();
   });
 });
