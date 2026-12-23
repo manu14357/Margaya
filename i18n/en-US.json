@@ -3182,6 +3182,7 @@
 			},
 			"categories": {
 				"member": "Members and invitations",
+				"timeEntry": "Time entries",
 				"role": "Roles",
 				"apiKey": "API keys",
 				"webhook": "Webhooks",
@@ -3257,6 +3258,9 @@
 				"publicBoardLinkRotated": "Replaced a public board link",
 				"publicBoardSettingsChanged": "Changed public board settings",
 				"exportCreated": "Started an export",
+				"timeEntryEndedWithoutOwner": "Ended a timer left running by a deleted account, with no hours",
+				"timeEntryChanged": "Changed somebody else's time",
+				"timeEntryDeleted": "Deleted somebody else's time",
 				"exportDownloaded": "Downloaded an export",
 				"importRun": "Imported tasks",
 				"trashPurged": "Permanently deleted tasks from the trash",
@@ -6734,6 +6738,15 @@
 				"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 				"contentWithoutTask": "Time tracking started on a task"
 			},
+			"time_entry_changed": {
+				"title": "Your time was changed",
+				"content": "Your time on {{taskTitle}} from {{from}} is now {{newFrom}} to {{newTo}}.",
+				"contentRunning": "Your timer on {{taskTitle}} from {{from}} now starts at {{newFrom}}."
+			},
+			"time_entry_deleted": {
+				"title": "Your time was deleted",
+				"content": "Your time on {{taskTitle}} from {{from}} was deleted."
+			},
 			"task_updated": {
 				"title": "Task updated",
 				"priority": "Priority of \"{{taskTitle}}\" changed from {{oldValue}} to {{newValue}}",
@@ -6986,6 +6999,8 @@
 				"task_mention": "mentioned you",
 				"task_mention_comment": "mentioned you in a comment",
 				"time_entry_created": "logged time",
+				"time_entry_changed": "changed your time",
+				"time_entry_deleted": "deleted your time",
 				"task_updated": {
 					"priority": "changed the priority to {{newValue}}",
 					"dueDate": "changed the due date to {{newValue}}",
@@ -8227,6 +8242,8 @@
 			"editSave": "Save",
 			"edited": "Time entry updated",
 			"editError": "Couldn't update the time entry",
+			"othersFuture": "Time you change for somebody else can't be in the future.",
+			"othersTooLong": "Time you change for somebody else can be at most 24 hours long.",
 			"machine": "Machine",
 			"machineTime": "machine time",
 			"setup": "setup",
@@ -14579,6 +14596,8 @@
 				"unban": "Unban",
 				"banTitle": "Ban {{name}}?",
 				"banDescription": "They are signed out everywhere and can't sign in until the ban ends. Their API keys stop working too.",
+				"banOnlyOwnerTitle": "The only owner of {{workspaces}}",
+				"banOnlyOwnerDescription": "Until the ban ends, no owner can sign in there. If you can, have ownership passed on first.",
 				"banReason": "Reason (optional)",
 				"banDuration": "Duration",
 				"banForever": "Until unbanned",
@@ -14661,6 +14680,7 @@
 			"who": "Who",
 			"what": "What",
 			"system": "System",
+			"withoutOwner": "Left without an owner who can sign in: {{workspaces}}",
 			"actions": {
 				"instanceSettingsUpdated": "Changed instance settings",
 				"instanceAdminAdded": "Added an instance admin",
@@ -27790,7 +27810,7 @@
 			"requestedBy": "Requested by {{name}}"
 		},
 		"self": {
-			"askHint": "Nobody else in this project can approve, so you can ask yourself. The history and the audit log will say that you approved it alone.",
+			"askHint": "Nobody else in this workspace may approve, so you can ask yourself. The history and the audit log will say that you approved it alone.",
 			"decideHint": "You asked for this approval yourself, and nobody else can give it. If you approve it, the history and the audit log will say that you did it alone."
 		}
 	},
@@ -28723,7 +28743,8 @@
 				"fieldsUpdated": "changed custom fields",
 				"tagsUpdated": "set the tags to {{tags}}",
 				"tagsCleared": "removed all tags",
-				"selfApproved": "approved their own work, because nobody else here may"
+				"selfApproved": "approved their own work, because nobody else here may",
+				"selfVoided": "voided their own work, because nobody else here may"
 			},
 			"csv": {
 				"download": "Download CSV",
@@ -29145,7 +29166,8 @@
 			"voidDescription": "A reversal row takes the expense back out of the project's costs. The original row stays in the ledger.",
 			"note": "Note (optional)",
 			"approveOwnTitle": "Approve your own expense?",
-			"approveOwnDescription": "Nobody else in this workspace may approve expenses, so you can do it yourself. The audit log will say that you approved it alone."
+			"approveOwnDescription": "Nobody else in this workspace may approve expenses, so you can do it yourself. The history and the audit log will say that you approved it alone.",
+			"voidOwnDescription": "Its cost is taken back out of the project. Nobody else in this workspace may void expenses, so you can do it yourself. The history and the audit log will say that you voided it alone."
 		},
 		"expenseForm": {
 			"title": "Add expense",
@@ -32558,7 +32580,8 @@
 			"created": "Created an approval policy",
 			"updated": "Changed an approval policy",
 			"deleted": "Deleted an approval policy",
-			"selfApproved": "Approved their own record, because nobody else may"
+			"selfApproved": "Approved their own record, because nobody else may",
+			"selfVoided": "Voided their own record, because nobody else may"
 		}
 	},
 	"moduleIntro": {
@@ -38266,7 +38289,8 @@
 				"other": "This line doesn't match its order.",
 				"creditOverReturned": "Credited {{credited}} as sent back, but only {{left}} went back and is not credited yet.",
 				"creditOverBilled": "Credited {{credited}} as never received, but only {{left}} was billed without being received.",
-				"creditOverBill": "The credits of the bill come to more than the bill: {{left}} was left, this one is {{credited}}."
+				"creditOverBill": "The credits of the bill come to more than the bill: {{left}} was left, this one is {{credited}}.",
+				"creditReturnAgain": "{{number}} credits this return already."
 			},
 			"actions": {
 				"edit": "Edit details",
@@ -38439,7 +38463,8 @@
 					"markedUsed": "marked the credit used on {{date}}",
 					"usedCleared": "cleared the used date",
 					"voided": "voided the credit ({{reason}})"
-				}
+				},
+				"otherCredits": "Other credits"
 			}
 		},
 		"priceUpdates": {
@@ -39744,6 +39769,9 @@
 				"operationReopened": "opened {{operation}} again",
 				"earlierWork": "entered earlier work at {{operation}}: {{person}}, {{from}} to {{to}}",
 				"earlierMachineWork": "entered earlier machine time at {{operation}}, {{from}} to {{to}}",
+				"timeChanged": "changed the time of {{person}} at {{operation}}: from {{from}}, now {{newFrom}} to {{newTo}}",
+				"timerChanged": "changed the running timer of {{person}} at {{operation}}: from {{from}}, now since {{newFrom}}",
+				"timeDeleted": "deleted the time of {{person}} at {{operation}} from {{from}}",
 				"materialIssued": "issued material with {{document}}",
 				"materialReturned": "returned material with {{document}}",
 				"materialBackflushed": "took material out of stock with {{document}}",
@@ -39946,7 +39974,8 @@
 				"tooOld": "At most {{days}} days back.",
 				"timerRunning": "Somebody is working on it now. Save the work without finishing it, or let them finish it on the shop floor.",
 				"overlaps": "This person already has time recorded then. Choose other times, or correct the time that is there.",
-				"machineOverlaps": "The machine already has time recorded then. Choose other times, or correct the time that is there."
+				"machineOverlaps": "The machine already has time recorded then. Choose other times, or correct the time that is there.",
+				"counted": "Stock of {{items}} was counted after this work, so it can't move on that day any more. Save only the time here, report the pieces on the shop floor, and count that stock again."
 			},
 			"operationForm": {
 				"addTitle": "Add operation",
@@ -40569,6 +40598,7 @@
 				"assigneeNoAccess": "This person can't see the order.",
 				"inspectionLotOpen": "Inspection lot {{number}} has to be decided first.",
 				"inspectionLotRejected": "Inspection lot {{number}} was rejected.",
+				"inspectionLotMissing": "This work has to be inspected before it is finished. Start it or report its pieces first: that opens the inspection.",
 				"outside": "{{supplier}} does this work. Receiving the purchase order reports the pieces."
 			},
 			"savedOnDevice": "Saved on this device. It is sent when you're back online.",
