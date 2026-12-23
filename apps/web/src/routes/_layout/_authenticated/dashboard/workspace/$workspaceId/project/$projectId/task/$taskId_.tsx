@@ -154,7 +154,9 @@ function RouteComponent() {
       headerActions={
         !isLoading && task ? (
           <div className="flex items-center gap-0.5">
-            <TopBarRoomy>
+            {/* A laptop with the side panel open has a compact bar: stepping
+                and the way to the board stay until only the essentials fit. */}
+            <TopBarRoomy hideWhen="tight">
               <TaskStepper
                 projectId={projectId}
                 taskId={taskId}
@@ -190,8 +192,14 @@ function RouteComponent() {
               taskId={taskId}
               projectId={projectId}
               workspaceId={workspaceId}
-              extraItems={
-                canDelete
+              extraItems={[
+                {
+                  id: "open-on-board",
+                  label: t("tasks:detail.openOnBoard"),
+                  icon: <PanelRight className="size-4" />,
+                  onSelect: openOnBoard,
+                },
+                ...(canDelete
                   ? [
                       {
                         id: "delete",
@@ -201,8 +209,8 @@ function RouteComponent() {
                         destructive: true,
                       },
                     ]
-                  : []
-              }
+                  : []),
+              ]}
             />
             {canDelete && (
               // The confirm, and a target for the delete shortcut.

@@ -91,15 +91,18 @@ function spill(element: HTMLElement | null) {
 }
 
 /**
- * On touch a 24px button answers in a 44px area: 10px past its own edge, so
- * 4px past the actions' 6px of padding. Nobody sees it, so it is no overflow.
+ * On touch a 24px button answers in a 44px area, 10px past its own edge.
+ * Nobody sees it, so it is no overflow: counting it kept every project and
+ * task page at its tightest on tablets and touch laptops.
  */
-const TOUCH_REACH = 4;
+const TOUCH_REACH = 10;
+/** What is left of it past the 6px of padding a dense bar's actions have. */
+const TOUCH_REACH_PADDED = 4;
 
-function touchReach() {
+function touchReach(reach: number) {
   return typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)")?.matches
-    ? TOUCH_REACH
+    ? reach
     : 0;
 }
 
@@ -215,8 +218,11 @@ export function useMeasuredTopBarDensity() {
     const width = contentWidth(bar);
     const overflow = Math.max(
       spill(bar),
-      spill(place),
-      spill(trailing) - touchReach(),
+      spill(place) - touchReach(TOUCH_REACH),
+      spill(trailing) -
+        touchReach(
+          densityRef.current === "full" ? TOUCH_REACH : TOUCH_REACH_PADDED,
+        ),
       childrenSpill(trailing),
       clusterOverflow(bar, trailing),
       // Only a full bar has a denser layout that frees room for the place;
