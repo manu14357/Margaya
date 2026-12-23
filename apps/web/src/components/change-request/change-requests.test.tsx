@@ -3,6 +3,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  PageActionsOutlet,
+  PageActionsProvider,
+} from "@/components/common/page-actions";
+import {
   getItemPagePart,
   resetItemPageParts,
 } from "@/components/items/item-changes-slot";
@@ -135,9 +139,17 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** The list on the Items page, whose top bar holds its actions. */
+const List = () => (
+  <PageActionsProvider>
+    <PageActionsOutlet />
+    <ChangeRequestsList workspaceId="w1" />
+  </PageActionsProvider>
+);
+
 describe("ChangeRequestsList", () => {
   it("lists open change requests with their stage, category and items", () => {
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     expect(screen.getByText("Stronger bracket")).toBeTruthy();
     expect(screen.getByText("CR-0001")).toBeTruthy();
     expect(screen.getByText("changeRequests:stages.in_review")).toBeTruthy();
@@ -146,7 +158,7 @@ describe("ChangeRequestsList", () => {
   });
 
   it("exports with the stage always named, as the screen shows it", () => {
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     const query = JSON.parse(
       screen.getByText("export").getAttribute("data-query") ?? "{}",
     );
@@ -154,25 +166,25 @@ describe("ChangeRequestsList", () => {
   });
 
   it("offers New change request only with change_request:create", () => {
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     expect(screen.queryByText("changeRequests:list.new")).toBeNull();
     cleanup();
     m.can.canCreateChangeRequests = true;
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     fireEvent.click(screen.getByText("changeRequests:list.new"));
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("shows an empty state, and a clear action when filtered", () => {
     m.list.data = { changeRequests: [], total: 0 };
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     expect(screen.getByText("changeRequests:list.emptyTitle")).toBeTruthy();
   });
 
   it("shows a load error with a retry", () => {
     m.list.data = undefined;
     m.list.isError = true;
-    render(<ChangeRequestsList workspaceId="w1" />);
+    render(<List />);
     expect(screen.getByRole("alert")).toBeTruthy();
   });
 });
