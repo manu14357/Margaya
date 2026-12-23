@@ -1460,14 +1460,36 @@ export async function openLotIssue(input: {
   const label = item ? `${item.number} ${item.name}` : "";
   // A partial acceptance's NCR is about the part it rejected.
   const quantity = Number(rejectedPart(lot) ?? lot.lotSize);
+  const [characteristics, measurements] = await Promise.all([
+    characteristicsOf([lot.planId]),
+    measurementsOf(lot.id),
+  ]);
+  const { tallies } = verdictOf(lot, characteristics, measurements);
+  const failed = new Set(
+    tallies.filter((one) => one.failed > 0).map((one) => one.id),
+  );
+  const critical = characteristics.some(
+    (one) => one.critical && failed.has(one.id),
+  );
   const issue = await createIssue({
     workspaceId: lot.workspaceId,
     caller: { userId: input.userId, hidden: input.hiddenProjectIds },
     probe: input.probe,
+    // The way back to the readings and to the order that made the goods.
+    records: [
+      { recordType: INSPECTION_LOT_RECORD_TYPE, recordId: lot.id },
+      ...(lot.workOrderId
+        ? [{ recordType: "work_order" as const, recordId: lot.workOrderId }]
+        : []),
+    ],
     body: {
       projectId,
       title: `${lot.number}${label ? ` · ${label}` : ""}`.slice(0, 200),
       source: lot.supplierId ? "supplier" : "internal",
+      // As an inspection's NCR: what failed says how bad it is.
+      ...(failed.size > 0 && {
+        severity: critical ? ("critical" as const) : ("major" as const),
+      }),
       quantity,
       lines: lot.itemId
         ? [

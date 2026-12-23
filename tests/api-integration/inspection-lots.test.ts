@@ -582,6 +582,20 @@ describe("goods-in lots", () => {
     const ncr = await s.ok(s.member, "GET", `${s.q}/issue/${issue.issueId}`);
     expect(ncr.quantity).toBe(3);
     expect(ncr.lineItems[0].quantity).toBe(3);
+    // It leads back to the readings.
+    const { links } = await s.ok(
+      s.member,
+      "GET",
+      `${s.q}/issue/${issue.issueId}/record-links`,
+    );
+    expect(links).toEqual([
+      expect.objectContaining({
+        recordType: "inspection_lot",
+        recordId: row?.id,
+        hidden: false,
+        path: expect.stringContaining(row?.id ?? "?"),
+      }),
+    ]);
   });
 
   it("opens one lot per receipt line and cancels it when the receipt is voided", async () => {

@@ -32,6 +32,7 @@ export const LINK_RECORD_TYPES = [
   "service_return",
   "item",
   "inventory_lot",
+  "inspection_lot",
 ] as const;
 export type LinkRecordType = (typeof LINK_RECORD_TYPES)[number];
 export type GaugeStatus = GaugeSummary["status"];
@@ -145,6 +146,7 @@ export function useQualityLabels() {
         service_return: t("quality:recordType.service_return"),
         item: t("quality:recordType.item"),
         inventory_lot: t("quality:recordType.inventory_lot"),
+        inspection_lot: t("quality:recordType.inspection_lot"),
       } satisfies Record<LinkRecordType, string>,
       referenceKind: {
         item: t("quality:referenceKind.item"),

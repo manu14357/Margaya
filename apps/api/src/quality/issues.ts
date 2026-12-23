@@ -294,7 +294,7 @@ async function insertIssue(
     mayHoldLots?: boolean;
   } & IssueFields,
   lines: readonly NewLine[] = [],
-  links: (typeof qualityIssueLinkTable.$inferInsert)[] = [],
+  links: Omit<typeof qualityIssueLinkTable.$inferInsert, "issueId">[] = [],
 ) {
   const posting = {
     workspaceId: input.workspaceId,
@@ -382,6 +382,8 @@ export async function createIssue(input: {
     lines?: NewLine[];
     actions?: { kind: ActionKind; title: string; dueDate?: string }[];
   } & IssueFields;
+  /** Records it comes from, checked by the caller: the way back to them. */
+  records?: { recordType: LinkRecordType; recordId: string }[];
 }) {
   const { workspaceId, caller, body } = input;
   await assertIssueType(workspaceId, body.issueTypeId);
@@ -448,6 +450,12 @@ export async function createIssue(input: {
       quantity: body.quantity,
     },
     lines,
+    input.records?.map((record) => ({
+      workspaceId,
+      targetType: "record" as const,
+      ...record,
+      createdBy: caller.userId,
+    })),
   );
   await publishIssue("quality.issue_created", issue, caller.userId, {
     severity: issue.severity,
