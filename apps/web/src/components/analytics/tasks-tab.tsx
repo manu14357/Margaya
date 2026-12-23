@@ -180,20 +180,23 @@ export default function TasksTab({
 
   return (
     <div className="flex min-h-0 flex-col">
-      <TaskToolbar
-        workspaceId={scope.workspaceId}
-        scope={toolbarScope}
-        handle={handle}
-        displayConfig={null}
-        leftSlot={
-          contextLabel ? (
-            <ContextChip label={contextLabel} onRemove={onClearContext} />
-          ) : undefined
-        }
-        status={{ isFetching: kpi.isFetching }}
-      />
+      {/* Stays under the tabs while the charts scroll. */}
+      <div className="sticky top-0 z-20 bg-background">
+        <TaskToolbar
+          workspaceId={scope.workspaceId}
+          scope={toolbarScope}
+          handle={handle}
+          displayConfig={null}
+          leftSlot={
+            contextLabel ? (
+              <ContextChip label={contextLabel} onRemove={onClearContext} />
+            ) : undefined
+          }
+          status={{ isFetching: kpi.isFetching }}
+        />
+      </div>
       <div className="mx-auto grid w-full max-w-7xl gap-3 px-4 py-4 md:px-6 md:py-5">
-        {kpi.error ? (
+        {kpi.isError ? (
           <Card className="p-4">
             <SectionError
               error={kpi.error}
