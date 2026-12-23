@@ -320,6 +320,7 @@
 						"group": "Start here",
 						"pages": [
 							"core/manufacturing/index",
+							"core/manufacturing/every-screen",
 							"core/manufacturing/how-modules-work-together",
 							"core/manufacturing/set-up-a-new-plant",
 							"core/manufacturing/apps",
@@ -523,7 +524,8 @@
 							"core/installation/object-storage-and-image-uploads",
 							"core/installation/storage-backends",
 							"core/installation/email-intake",
-							"core/installation/desktop-app"
+							"core/installation/desktop-app",
+							"core/installation/demo-data"
 						]
 					},
 					{
