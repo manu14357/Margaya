@@ -74,7 +74,7 @@ The **Orders** tab shows the open orders, newest first, with their priority when
 
 Floor reports go to one project, chosen in the Maintenance **Settings** tab under **Project for floor reports**. Until a project is picked, the form says **Floor reports are off**. Sending a report needs **Request maintenance** (`maintenance:create`).
 
-To tell people when a problem is reported, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
+The people who manage maintenance (**maintenance:delete**) hear of every report, until you tick groups under [Tell groups about new maintenance orders](#tell-groups-about-new-orders). Then only those groups do. To tell others too, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
 
 Operators who can't see the maintenance project can still say a machine is down: **Machine down** on the shop floor's **Station** view raises the same kind of **Down** order in the **Project for floor reports**, with only the right to report work on orders. See [When something is wrong](/core/manufacturing/production-floor#when-something-is-wrong).
 
@@ -89,7 +89,7 @@ A plan raises a maintenance order on a schedule, once per due date, so routine c
 1. Open **Preventive plans** and select **Add plan**.
 2. Give it a **Name**, such as *Grease the press bearings*, and choose the **Project** its orders go in, the **Work center** or **Asset**, and an optional **Assignee** and **Priority**.
 3. Set the schedule: **Repeats** (**Daily**, **Weekly**, **Monthly**, **Quarterly** or **Yearly**), **Every** how many, and for weekly plans **On these days**.
-4. Optionally set the **First due date** (empty starts one interval from today) and **Lead days**, which raise each order that many days before it is due.
+4. Optionally set the **First due date** (empty starts one interval from today) and **Lead days**, which raise each order that many days before it is due. A weekly plan starts on the first of its chosen days on or after the first due date.
 5. Optionally add **Estimated minutes**, an **Inspection checklist**, a **Procedure** and **Parts** (one per line).
 6. Turn on **Move off non-working days** to move an occurrence that falls on a non-working day to the next working day. Occurrences that land on the same day become one, so a daily plan skips weekends instead of piling up on Monday.
 7. Turn on **Takes the work center offline** if the work stops the machine. It needs **Estimated minutes**.
@@ -238,7 +238,7 @@ Failure modes record why something broke, so the KPIs can show what fails most. 
 The **KPIs** tab covers a period you choose (**From**, **To**; at most 2 years) and compares it with the period before:
 
 - **Mean time to repair**, **Mean time between failures**, **Downtime**, **Failures** and **Repairs**;
-- **Work centers down**, **Open orders**, and preventive work that is **Overdue**, **Due today** or **Due this week**;
+- **Work centers down**, **Open orders**, and the preventive work: **Preventive, overdue**, **Preventive, due today** and **Preventive, due this week**;
 - **Most downtime by work center**, **Most failures by work center**, **Most failures by asset**, **Failure modes**, **Shortest time between failures** (by work center) and **Failures over time**.
 
 Repair time runs from when work started (or the order was raised) to completion. Downtime counts the time an order marked **Down** kept a work center stopped, inside the period: two orders at the same time count once, and cancelled orders don't count. KPIs never show costs.
