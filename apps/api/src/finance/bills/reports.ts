@@ -315,6 +315,7 @@ export async function priceVariance(
       priceVariance: supplierBillLineTable.priceVariance,
       orderLineId: supplierBillLineTable.orderLineId,
       receiptId: supplierBillLineTable.receiptId,
+      creditReason: supplierBillLineTable.creditReason,
     })
     .from(supplierBillLineTable)
     .innerJoin(
@@ -359,32 +360,36 @@ export async function priceVariance(
   let totalInStock = "0";
   let totalUsed = "0";
   let unconverted = 0;
-  const lines = shown.map(({ orderLineId: _o, receiptId: _r, ...row }) => {
-    const variance = row.priceVariance ?? "0";
-    const inCompany = inCompanyCurrency(
-      variance,
-      row.currency === company,
-      row.exchangeRate,
-      digits,
-    );
-    const share = shares.get(row.lineId) ?? "0";
-    const split =
-      inCompany === null ? null : splitVariance(inCompany, share, digits);
-    if (inCompany === null || split === null) unconverted += 1;
-    else {
-      total = addDecimal(total, inCompany);
-      totalInStock = addDecimal(totalInStock, split.inStock);
-      totalUsed = addDecimal(totalUsed, split.used);
-    }
-    return {
-      ...row,
-      priceVariance: variance,
-      companyVariance: inCompany,
-      inStockShare: share,
-      inStockVariance: split?.inStock ?? null,
-      usedVariance: split?.used ?? null,
-    };
-  });
+  const lines = shown.map(
+    ({ orderLineId: _o, receiptId: _r, creditReason, ...row }) => {
+      const variance = row.priceVariance ?? "0";
+      const inCompany = inCompanyCurrency(
+        variance,
+        row.currency === company,
+        row.exchangeRate,
+        digits,
+      );
+      // Goods sent back are not in stock any more.
+      const share =
+        creditReason === "returned" ? "0" : (shares.get(row.lineId) ?? "0");
+      const split =
+        inCompany === null ? null : splitVariance(inCompany, share, digits);
+      if (inCompany === null || split === null) unconverted += 1;
+      else {
+        total = addDecimal(total, inCompany);
+        totalInStock = addDecimal(totalInStock, split.inStock);
+        totalUsed = addDecimal(totalUsed, split.used);
+      }
+      return {
+        ...row,
+        priceVariance: variance,
+        companyVariance: inCompany,
+        inStockShare: share,
+        inStockVariance: split?.inStock ?? null,
+        usedVariance: split?.used ?? null,
+      };
+    },
+  );
   return {
     companyCurrency: company,
     lines,

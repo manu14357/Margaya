@@ -1,7 +1,7 @@
 import { and, eq, isNull, lt } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
-  NO_ELIGIBLE_APPROVER_MESSAGE,
+  askableApprovers,
   registerApprovalRecordType,
   requestRecordApproval,
 } from "../approval-policy/service";
@@ -16,7 +16,6 @@ import type { Executor } from "../inventory/catalog";
 import { createTaskFromRecord } from "../record-link/service";
 import { salesSettings } from "../sales/settings";
 import { SALES_APP_KEY, SALES_ORDER_RECORD_TYPE } from "../sales/types";
-import { eligibleApprovers } from "../task-approval/approvers";
 import cancelApproval from "../task-approval/controllers/cancel-approval";
 import { lockedTaskIds } from "../task-approval/guards";
 import type { PostingContext, PostingProblem } from "../utils/posting";
@@ -172,10 +171,13 @@ async function openRequest(order: OrderRow, userId: string) {
     });
   }
   // Before the task exists, so a policy that names nobody leaves none behind.
-  const candidates = required.approverIds.filter((id) => id !== userId);
-  if ((await eligibleApprovers(projectId, candidates)).size === 0) {
-    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
-  }
+  await askableApprovers({
+    workspaceId,
+    recordType: SALES_ORDER_RECORD_TYPE,
+    projectId,
+    approverIds: required.approverIds,
+    requestedBy: userId,
+  });
   const taskId =
     (await earlierTask(order, projectId)) ??
     (

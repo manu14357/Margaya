@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { publishEvent } from "../../events";
 import {
   apiRouter,
   type BaseVariables,
@@ -12,8 +13,11 @@ import { requirePurchasingApp } from "../../purchasing/platform";
 import { checkSignature, saveSignature } from "../../signature/service";
 import { requireUserSession } from "../../utils/require-user-session";
 import { requireWorkspacePermission } from "../../utils/require-workspace-permission";
+import { workspaceToday } from "../../utils/timezone";
 import { workspaceAccess } from "../../utils/workspace-access-middleware";
 import { requireWorkspaceApp } from "../../workspace-app/gate";
+import { billsCsv } from "./export";
+import { renderBillPdf } from "./pdf";
 import { priceVariance, tieOut } from "./reports";
 import {
   billableOrdersSchema,
@@ -29,7 +33,9 @@ import {
   billableOrdersQuery,
   billLineParam,
   billParam,
+  billPdfQuery,
   createBillBody,
+  exportBillsQuery,
   listBillsQuery,
   paidBillBody,
   priceVarianceQuery,
@@ -59,7 +65,7 @@ import { SUPPLIER_BILL_RECORD_TYPE } from "./types";
 import "./records";
 import "./subscribers";
 
-// Supplier bills under /finance (tag "Purchasing"): a bill against the
+// Supplier bills and credits under /finance (tag "Purchasing"): a bill against the
 // orders and receipts of one supplier, the three-way match, approval (over a
 // mismatch only with a reason), the paid date, void, and the tie-out. Bills
 // live in the Purchasing app; the price variance report lives in Costing
@@ -71,6 +77,8 @@ const APP_OFF = "or the Purchasing app is off (code APP_DISABLED)";
 const NOT_FOUND = "Bill not found";
 const NOT_NOW =
   "The bill's status doesn't allow this now (approved and void bills can't change)";
+
+const PAPERS = { a4: "A4", letter: "LETTER" } as const;
 
 type Variables = BaseVariables & { workspaceId: string };
 
@@ -104,13 +112,57 @@ const listRoute = createRoute({
   tags: TAGS,
   summary: "List supplier bills",
   description:
-    "Bills, newest bill date first, 50 a page. Filters: status, supplier, text (number, supplier reference, supplier name) and unpaid. Needs supplier_bill:read.",
+    "Bills and credits from suppliers, newest bill date first, 50 a page. Filters: kind, status, supplier, supplier return, text (number, supplier reference, supplier name) and unpaid, which also answers what is owed per currency. A credit's total is above zero and comes off what is owed. Needs supplier_bill:read.",
   middleware: access({ supplier_bill: ["read"] }),
   request: { params: workspaceParam, query: listBillsQuery },
   responses: {
     200: jsonResponse("A page of bills", supplierBillListSchema),
     400: errorResponse("An invalid filter"),
     403: denied("supplier_bill:read"),
+  },
+});
+
+const exportRoute = createRoute({
+  method: "get",
+  operationId: "exportSupplierBills",
+  path: "/workspace/{workspaceId}/bills/export",
+  tags: TAGS,
+  summary: "Export supplier bills as CSV",
+  description:
+    "The filtered list as CSV, one row per line, at most 10,000 rows (X-Margaya-Truncated says when it was cut). A credit's amounts are below zero, so a column adds up to what is owed. Needs supplier_bill:read.",
+  middleware: access({ supplier_bill: ["read"] }),
+  request: { params: workspaceParam, query: exportBillsQuery },
+  responses: {
+    200: {
+      description: "The CSV file",
+      content: { "text/csv": { schema: { type: "string" as const } } },
+    },
+    400: errorResponse("An invalid filter"),
+    403: denied("supplier_bill:read"),
+  },
+});
+
+const pdfRoute = createRoute({
+  method: "get",
+  operationId: "getSupplierBillPdf",
+  path: "/workspace/{workspaceId}/bills/{billId}/pdf",
+  tags: TAGS,
+  summary: "Download a supplier bill as PDF",
+  description:
+    "The bill or credit as it was entered, with who approved it and when it was paid, for your own file. Needs supplier_bill:read.",
+  middleware: access({ supplier_bill: ["read"] }),
+  request: { params: billParam, query: billPdfQuery },
+  responses: {
+    200: {
+      description: "The PDF file",
+      content: {
+        "application/pdf": {
+          schema: { type: "string" as const, format: "binary" },
+        },
+      },
+    },
+    403: denied("supplier_bill:read"),
+    404: errorResponse(NOT_FOUND),
   },
 });
 
@@ -214,7 +266,7 @@ const createBillRoute = createRoute({
   tags: TAGS,
   summary: "Create a supplier bill",
   description:
-    "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet, and the first bill of an order takes its setup charges and shipping as lines of their own; the currency comes from the orders. Needs supplier_bill:create.",
+    "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet, and the first bill of an order takes its setup charges and shipping as lines of their own; the currency comes from the orders. With kind credit it is a credit from the supplier, numbered SCR-, with positive lines: from an approved bill (creditedBillId) or a shipped return (supplierReturnId) it fills with what is still to be credited, at the bill's exchange rate. Needs supplier_bill:create.",
   middleware: access({ supplier_bill: ["create"] }),
   request: { params: workspaceParam, body: json(createBillBody) },
   responses: {
@@ -223,7 +275,10 @@ const createBillRoute = createRoute({
       "An invalid field, or orders of another supplier or currency",
     ),
     403: denied("supplier_bill:create"),
-    404: errorResponse("Supplier or order not found"),
+    404: errorResponse("Supplier, order, bill or return not found"),
+    409: errorResponse(
+      "The bill to credit is not approved, or the return was not shipped",
+    ),
   },
 });
 
@@ -326,7 +381,7 @@ const approveRoute = createRoute({
   tags: TAGS,
   summary: "Approve a supplier bill",
   description:
-    "Match the bill again and approve it. Never by someone who entered the bill or changed what it says, and only by a signed-in person, not an API key or a connection. A bill that does not match answers 409 unless overrideReason says why it is approved anyway. Takes a signature when the workspace asks one for supplier bills (400, code SIGNATURE_REQUIRED). Needs supplier_bill:approve.",
+    "Match the bill again and approve it. Not by someone who entered the bill or changed what it says, unless nobody else in the workspace may approve bills and no signature is asked for them (then the history and the audit log say so), and only by a signed-in person, not an API key or a connection. A bill that does not match answers 409 unless overrideReason says why it is approved anyway. Takes a signature when the workspace asks one for supplier bills (400, code SIGNATURE_REQUIRED). Needs supplier_bill:approve.",
   middleware: [...access({ supplier_bill: ["approve"] }), requireUserSession],
   request: { params: billParam, body: json(approveBillBody) },
   responses: {
@@ -397,12 +452,52 @@ const router = apiRouter<Variables>()
   .openapi(priceVarianceRoute, async (c) =>
     c.json(await priceVariance(await callerOf(c), c.req.valid("query")), 200),
   )
+  // Before the route of one bill, which would take "export" for its id.
+  .openapi(exportRoute, async (c) => {
+    const caller = await callerOf(c);
+    const { csv, rows, truncated } = await billsCsv(
+      caller,
+      c.req.valid("query"),
+    );
+    await publishEvent("record.list_exported", {
+      workspaceId: caller.workspaceId,
+      recordType: SUPPLIER_BILL_RECORD_TYPE,
+      userId: caller.userId,
+      rows,
+    });
+    return new Response(csv, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="supplier-bills-${await workspaceToday(caller.workspaceId)}.csv"`,
+        "Cache-Control": "no-store",
+        "X-Margaya-Truncated": String(truncated),
+      },
+    });
+  })
   .openapi(getRoute, async (c) =>
     c.json(
       await billDetail(await callerOf(c), c.req.valid("param").billId),
       200,
     ),
   )
+  .openapi(pdfRoute, async (c) => {
+    const query = c.req.valid("query");
+    const pdf = await renderBillPdf({
+      caller: await callerOf(c),
+      billId: c.req.valid("param").billId,
+      locale: await requestLocale(c, query.locale),
+      paper: query.paper && PAPERS[query.paper],
+    });
+    return new Response(new Uint8Array(pdf.bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${pdf.fileName}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  })
   .openapi(receiptsRoute, async (c) =>
     c.json(
       await billReceipts(await callerOf(c), c.req.valid("param").billId),

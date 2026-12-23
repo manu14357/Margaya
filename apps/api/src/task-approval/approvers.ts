@@ -28,11 +28,12 @@ type Approver = { id: string; name: string };
 export async function eligibleApprovers(
   projectId: string,
   userIds: readonly string[],
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<Map<string, Approver>> {
   const ids = [...new Set(userIds)];
   const out = new Map<string, Approver>();
   if (ids.length === 0) return out;
-  const [project] = await db
+  const [project] = await executor
     .select({
       workspaceId: projectTable.workspaceId,
       visibility: projectTable.visibility,
@@ -43,7 +44,7 @@ export async function eligibleApprovers(
   if (!project) return out;
 
   const [rows, visible] = await Promise.all([
-    db
+    executor
       .select({
         id: userTable.id,
         name: userTable.name,
@@ -67,15 +68,15 @@ export async function eligibleApprovers(
           sql`${userTable.kind} <> 'agent'`,
         ),
       ),
-    usersWhoCanSeeProject(projectId, ids),
+    usersWhoCanSeeProject(projectId, ids, executor),
   ]);
 
   const grants = new Map<string, Promise<boolean>>();
   const roleUpdatesTasks = (role: string) => {
     let granted = grants.get(role);
     if (!granted) {
-      granted = roleStatements(project.workspaceId, role).then((statements) =>
-        Boolean(statements?.task?.includes("update")),
+      granted = roleStatements(project.workspaceId, role, executor).then(
+        (statements) => Boolean(statements?.task?.includes("update")),
       );
       grants.set(role, granted);
     }

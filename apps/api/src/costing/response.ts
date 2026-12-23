@@ -1,3 +1,4 @@
+import { selfApprovalSchema } from "../approval-policy/self-approval-schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import { postingProblemSchema } from "../utils/posting";
 
@@ -311,7 +312,11 @@ export const expenseSchema = z
   .openapi("Expense");
 
 export const expenseListSchema = z
-  .object({ currency: z.string(), expenses: z.array(expenseSchema) })
+  .object({
+    currency: z.string(),
+    selfApproval: selfApprovalSchema,
+    expenses: z.array(expenseSchema),
+  })
   .openapi("ExpenseList");
 
 export const costExportSchema = z

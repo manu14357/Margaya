@@ -10,6 +10,7 @@ import {
   taskApprovalRequestTable,
   unitTable,
   workspaceAppTable,
+  workspaceSignatureSettingsTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { createGroup } from "../../apps/api/src/workspace-group/service";
@@ -252,7 +253,7 @@ describe("requiredApprovalsFor and requestRecordApproval", () => {
     expect(request?.status).toBe("pending");
   });
 
-  it("refuses when the requester is the only approver", async () => {
+  it("asks the requester only when nobody else named can approve", async () => {
     const s = await scene();
     const { project, columns } = await createProjectFixture({
       workspaceId: s.workspace.id,
@@ -273,16 +274,31 @@ describe("requiredApprovalsFor and requestRecordApproval", () => {
       name: "Owner only",
       approverRoles: ["owner"],
     });
-    await expect(
+    const ask = (requestedBy: string) =>
       requestRecordApproval({
         workspaceId: s.workspace.id,
         recordType: "change_request",
         recordId: "cr-2",
         taskId: task?.id ?? "",
-        requestedBy: s.owner.id,
+        requestedBy,
         reason: "Release CR-2",
-      }),
-    ).rejects.toMatchObject({ status: 409 });
+      });
+    // A signed step needs a second person, whoever is left.
+    await db.insert(workspaceSignatureSettingsTable).values({
+      workspaceId: s.workspace.id,
+      kinds: ["change_request"],
+    });
+    await expect(ask(s.owner.id)).rejects.toMatchObject({
+      status: 409,
+      message: expect.stringContaining("second person"),
+    });
+    await db.delete(workspaceSignatureSettingsTable);
+    expect(await ask(s.owner.id)).toMatchObject({ approverIds: [s.owner.id] });
+
+    // Named by nobody who can approve: refused, never skipped.
+    await db.delete(taskApprovalRequestTable);
+    await db.update(approvalPolicyTable).set({ approverRoles: ["viewer"] });
+    await expect(ask(s.owner.id)).rejects.toMatchObject({ status: 409 });
   });
 });
 

@@ -14,7 +14,7 @@ import {
 import { registerSequence } from "../../numbering/definitions";
 import { PURCHASING_APP_KEY } from "../../purchasing/types";
 import { escapeLikePattern } from "../../search/like-pattern";
-import { SUPPLIER_BILL_RECORD_TYPE } from "./types";
+import { SUPPLIER_BILL_RECORD_TYPE, SUPPLIER_CREDIT_SEQUENCE } from "./types";
 
 // Supplier bills for the shared record services: files (the supplier's
 // PDF), history, links, search and scan. The title is the supplier's name;
@@ -25,6 +25,13 @@ registerSequence({
   key: SUPPLIER_BILL_RECORD_TYPE,
   appKey: PURCHASING_APP_KEY,
   prefix: "BILL-",
+  padding: 5,
+});
+
+registerSequence({
+  key: SUPPLIER_CREDIT_SEQUENCE,
+  appKey: PURCHASING_APP_KEY,
+  prefix: "SCR-",
   padding: 5,
 });
 

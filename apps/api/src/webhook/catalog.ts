@@ -795,6 +795,7 @@ const workCenterFields = { id: "workCenterId" };
 // override reason stay in Margaya.
 const supplierBillFields = {
   id: "billId",
+  kind: "kind",
   number: "number",
   supplierId: "supplierId",
   status: "status",

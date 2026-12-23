@@ -435,10 +435,11 @@ export function notHiddenProject(
 export async function usersWhoCanSeeProject(
   projectId: string,
   userIds: readonly string[],
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<Set<string>> {
   const ids = [...new Set(userIds)];
   if (ids.length === 0) return new Set();
-  const [project] = await db
+  const [project] = await executor
     .select({
       workspaceId: projectTable.workspaceId,
       visibility: projectTable.visibility,
@@ -448,7 +449,7 @@ export async function usersWhoCanSeeProject(
     .limit(1);
   if (!project) return new Set();
   const restricted = project.visibility === "restricted";
-  const rows = await db
+  const rows = await executor
     .select({
       userId: userTable.id,
       memberId: projectMemberTable.userId,

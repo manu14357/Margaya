@@ -400,6 +400,8 @@ for (const [event, type] of [
   ["supplier_bill.approved", "supplier_bill_approved"],
 ] as const) {
   subscribeToEvent<Data>(event, async (data) => {
+    // A credit is not a bill to look at or pay.
+    if (data.kind === "credit") return;
     queue(hit(data, { type, recordType: "supplier_bill" }, "billId"));
   });
 }

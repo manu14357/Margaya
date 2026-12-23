@@ -29,9 +29,10 @@ export function splitRoles(role: unknown): string[] {
 export async function roleStatements(
   workspaceId: string,
   role: string,
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<PermissionStatements | null> {
   return (
-    (await customRoleStatements(workspaceId, role)) ??
+    (await customRoleStatements(workspaceId, role, executor)) ??
     builtInRoleStatements(role)
   );
 }

@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
@@ -207,7 +208,7 @@ async function withPolicy(s: Awaited<ReturnType<typeof scene>>) {
       .poll(async () => (await s.get(orderId)).status, { timeout: 20_000 })
       .not.toBe("in_approval");
   };
-  return { decide };
+  return { decide, approver };
 }
 
 const historyOf = (orderId: string) =>
@@ -423,7 +424,10 @@ describe("releasing", () => {
     const s = await scene();
     await withPolicy(s);
     const id = await s.draft(steel("250"));
-    await db.update(approvalPolicyTable).set({ approverUserIds: [s.owner.id] });
+    // A viewer can't decide on tasks, so nobody named is able to.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.viewer.id] });
     expect((await s.release(id)).status).toBe(409);
     expect((await s.get(id)).status).toBe("draft");
 
@@ -432,6 +436,65 @@ describe("releasing", () => {
     expect(res.status).toBe(422);
     expect(res.json.problems[0].code).toBe("approval_project_missing");
     expect((await s.get(id)).status).toBe("draft");
+  });
+});
+
+describe("one person who may approve", () => {
+  const steel = [{ description: "Steel", quantity: "1", unitPrice: "250" }];
+
+  it("approves alone, on record, only while the policy names nobody else", async () => {
+    const s = await scene();
+    const { approver } = await withPolicy(s);
+    const onlyMe = () =>
+      db.update(approvalPolicyTable).set({ approverUserIds: [s.owner.id] });
+    const decideMyself = async () => {
+      const [request] = await db
+        .select()
+        .from(taskApprovalRequestTable)
+        .where(eq(taskApprovalRequestTable.status, "pending"));
+      return s.request(
+        s.owner,
+        "POST",
+        `/task-approval/task/${request?.taskId}/decision`,
+        { requestId: request?.id, decision: "approved" },
+      );
+    };
+    await onlyMe();
+    const id = await s.draft(steel);
+    expect((await s.release(id)).json.outcome).toBe("in_approval");
+
+    // A second person got the right meanwhile: today's rule is back.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.owner.id, approver.id] });
+    const refused = await decideMyself();
+    expect(refused.status, refused.text).toBe(403);
+    expect(refused.text).toContain("Someone else can approve this now");
+    expect((await s.get(id)).status).toBe("in_approval");
+
+    await onlyMe();
+    const done = await decideMyself();
+    expect(done.status, done.text).toBe(200);
+    await expect
+      .poll(async () => (await s.get(id)).status, { timeout: 20_000 })
+      .toBe("released");
+    const actions = (await historyOf(id)).map((row) => row.action);
+    expect(actions).toContain("self_approved");
+    await settleAuditWrites();
+    const audit = await db
+      .select()
+      .from(auditLogTable)
+      .where(eq(auditLogTable.action, "approval_policy.self_approved"));
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({ targetId: id, actorUserId: s.owner.id });
+    // Asked next time, with a second person named, it is that person.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.owner.id, approver.id] });
+    const next = await s.draft(steel);
+    await s.release(next);
+    const { approval } = await s.get(next);
+    expect(approval.approvers).toHaveLength(1);
   });
 });
 

@@ -1,6 +1,11 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  assertSelfApproval,
+  auditSelfApproval,
+  selfApproval,
+} from "../approval-policy/self-approval";
 import db from "../database";
 import {
   costEntryTable,
@@ -192,8 +197,20 @@ export async function listExpenses(input: {
     input.workspaceId,
     rows.map((row) => row.id),
   );
+  const own = rows.some(
+    (row) =>
+      row.submittedBy === input.userId &&
+      (row.status === "submitted" || row.status === "approved"),
+  );
   return {
     currency,
+    selfApproval: own
+      ? await selfApproval(db, {
+          workspaceId: input.workspaceId,
+          userId: input.userId,
+          ...DECIDE_EXPENSES,
+        })
+      : null,
     expenses: rows.map((row) =>
       toExpense(row, input.hiddenProjectIds, receipts),
     ),
@@ -259,6 +276,8 @@ export const SELF_APPROVAL_MESSAGE =
 export const SELF_VOID_MESSAGE =
   "Ask someone else: you can't void your own expense.";
 
+const DECIDE_EXPENSES = { needed: { expense: ["approve"] } } as const;
+
 export async function approveExpense(
   id: string,
   userId: string,
@@ -267,6 +286,7 @@ export async function approveExpense(
   acknowledgedWarnings?: readonly string[],
 ) {
   let change: LedgerChange | null = null;
+  let alone = false;
   const row = await db.transaction(async (tx) => {
     const expense = await lockExpense(tx, id);
     assertStatus(expense.status, ["submitted"], "approved");
@@ -278,9 +298,15 @@ export async function approveExpense(
       executor: tx,
     });
     // Four eyes: the person who claims the money can't sign it off, the same
-    // rule task approvals follow.
+    // rule task approvals follow, unless nobody else may.
     if (expense.submittedBy === userId) {
-      throw new HTTPException(403, { message: SELF_APPROVAL_MESSAGE });
+      await assertSelfApproval(tx, {
+        workspaceId: expense.workspaceId,
+        userId,
+        ...DECIDE_EXPENSES,
+        refusal: SELF_APPROVAL_MESSAGE,
+      });
+      alone = true;
     }
     const { lockDate } = await getCostingSettings(expense.workspaceId, tx);
     const ledger = emptyChange(expense.workspaceId);
@@ -323,6 +349,18 @@ export async function approveExpense(
     return expense;
   });
   await publishLedgerChange(change, userId);
+  if (alone) {
+    await auditSelfApproval(
+      {
+        workspaceId: row.workspaceId,
+        projectId: row.projectId,
+        recordType: "expense",
+        recordId: id,
+        label: null,
+      },
+      userId,
+    );
+  }
   await publishExpense(
     "costing.expense_approved",
     row.workspaceId,
@@ -377,7 +415,12 @@ export async function voidExpense(
     // Four eyes again: voiding moves the ledger, so the claimant can't take
     // back their own approved claim (rejecting a pending one is withdrawing).
     if (expense.submittedBy === userId) {
-      throw new HTTPException(403, { message: SELF_VOID_MESSAGE });
+      await assertSelfApproval(tx, {
+        workspaceId: expense.workspaceId,
+        userId,
+        ...DECIDE_EXPENSES,
+        refusal: SELF_VOID_MESSAGE,
+      });
     }
     const { lockDate } = await getCostingSettings(expense.workspaceId, tx);
     const ledger = emptyChange(expense.workspaceId);

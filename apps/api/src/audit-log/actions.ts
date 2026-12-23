@@ -172,6 +172,9 @@ export const AUDIT_ACTIONS = [
   "approval_policy.created",
   "approval_policy.updated",
   "approval_policy.deleted",
+  // Someone approved their own record because nobody else may (four eyes with
+  // two eyes): the record's type and id.
+  "approval_policy.self_approved",
   // wave2-J: change requests (ids, numbers and stages; never the reason).
   "change_request.created",
   "change_request.stage_changed",

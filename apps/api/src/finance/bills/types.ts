@@ -1,6 +1,8 @@
 // Names shared by the supplier bill files.
 
 export const SUPPLIER_BILL_RECORD_TYPE = "supplier_bill" as const;
+/** Credits are numbered on their own: SCR-. */
+export const SUPPLIER_CREDIT_SEQUENCE = "supplier_credit" as const;
 export const BILL_NOT_FOUND = "Bill not found";
 
 export const SUPPLIER_BILL_EVENTS = [
@@ -24,6 +26,8 @@ export type SupplierBillEventData = {
   supplierId: string;
   userId: string | null;
   status: string;
+  /** bill, or credit: the supplier takes something off. */
+  kind: "bill" | "credit";
   from?: string | null;
   matchResult?: string | null;
   /** Approved over a mismatch. The reason stays in the bill's history. */

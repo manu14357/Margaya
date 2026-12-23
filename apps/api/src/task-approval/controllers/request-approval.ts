@@ -1,5 +1,9 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  SIGNATURE_NEEDS_OTHER_MESSAGE,
+  taskSelfApproval,
+} from "../../approval-policy/self-approval";
 import db from "../../database";
 import {
   projectTable,
@@ -54,6 +58,8 @@ async function requestApproval(input: {
   requiredCount?: number;
   ordered?: boolean;
   reason: string;
+  /** The approval policy that asks, when one does. */
+  policyId?: string;
 }) {
   const [task] = await db
     .select({
@@ -73,9 +79,20 @@ async function requestApproval(input: {
   if (approverIds.length === 0) {
     throw new HTTPException(400, { message: INVALID_APPROVERS_MESSAGE });
   }
-  // An approval record means someone other than the requester agreed.
+  // An approval record means someone other than the requester agreed, unless
+  // nobody else can (approval-policy/self-approval.ts).
   if (approverIds.includes(input.userId)) {
-    throw new HTTPException(400, { message: SELF_APPROVAL_MESSAGE });
+    const answer = await taskSelfApproval(db, {
+      taskId: task.id,
+      userId: input.userId,
+      policyId: input.policyId ?? null,
+    });
+    if (answer === "signature") {
+      throw new HTTPException(409, { message: SIGNATURE_NEEDS_OTHER_MESSAGE });
+    }
+    if (answer !== "only_you" || approverIds.length > 1) {
+      throw new HTTPException(400, { message: SELF_APPROVAL_MESSAGE });
+    }
   }
   const names = await assertApprovers(task.projectId, approverIds);
 
@@ -100,6 +117,7 @@ async function requestApproval(input: {
           requiredCount,
           ordered,
           fingerprint,
+          policyId: input.policyId ?? null,
         })
         .returning({ id: taskApprovalRequestTable.id });
       if (!request) throw new Error("Failed to create the approval request");

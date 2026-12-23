@@ -1,4 +1,9 @@
-import { SUPPLIER_BILL_STATUSES } from "../../database/schema";
+import { selfApprovalSchema } from "../../approval-policy/self-approval-schema";
+import {
+  SUPPLIER_BILL_KINDS,
+  SUPPLIER_BILL_STATUSES,
+  SUPPLIER_CREDIT_REASONS,
+} from "../../database/schema";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../../openapi";
 
 // Response schemas of the supplier bill routes. Amounts are
@@ -6,13 +11,15 @@ import { nullableResponseTimestamp, responseTimestamp, z } from "../../openapi";
 
 const money = z.string().openapi({ example: "125.50" });
 const status = z.enum(SUPPLIER_BILL_STATUSES);
+const kind = z.enum(SUPPLIER_BILL_KINDS);
+const link = z.object({ id: z.string(), number: z.string() }).nullable();
 const matchResult = z.enum(["ok", "mismatch"]).nullable();
 
 export const supplierBillProblemSchema = z
   .object({
     code: z.string().openapi({
       description:
-        "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt.",
+        "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt; on a credit credit_over_returned, credit_over_billed or credit_over_bill.",
     }),
     values: z.record(z.string(), z.string()).optional(),
   })
@@ -23,6 +30,7 @@ export const supplierBillListSchema = z
     bills: z.array(
       z.object({
         id: z.string(),
+        kind,
         number: z.string(),
         supplierId: z.string(),
         supplierName: z.string(),
@@ -38,12 +46,36 @@ export const supplierBillListSchema = z
       }),
     ),
     nextOffset: z.number().nullable(),
+    owed: z
+      .array(
+        z.object({
+          currency: z.string(),
+          bills: money,
+          credits: money,
+          total: money,
+        }),
+      )
+      .openapi({
+        description:
+          "With unpaid only: what the listed bills come to per currency, over all pages, less the credits not used yet.",
+      }),
   })
   .openapi("SupplierBillList");
 
 export const supplierBillDetailSchema = z
   .object({
     id: z.string(),
+    kind,
+    creditedBill: link.openapi({ description: "Of a credit: its bill." }),
+    supplierReturn: link.openapi({ description: "Of a credit: its return." }),
+    credits: z
+      .array(
+        z.object({ id: z.string(), number: z.string(), status, total: money }),
+      )
+      .openapi({ description: "Credits of this bill that are not void." }),
+    toPay: money.openapi({
+      description: "The total less the approved credits of this bill.",
+    }),
     number: z.string(),
     supplierId: z.string(),
     supplierName: z.string(),
@@ -91,6 +123,7 @@ export const supplierBillDetailSchema = z
       description:
         "You entered this bill or changed what it says, so someone else has to approve it.",
     }),
+    selfApproval: selfApprovalSchema,
     updatedAt: responseTimestamp,
     lines: z.array(
       z.object({
@@ -111,6 +144,7 @@ export const supplierBillDetailSchema = z
         taxCode: z.string().nullable(),
         taxRate: z.string().nullable(),
         amount: money,
+        creditReason: z.enum(SUPPLIER_CREDIT_REASONS).nullable(),
         receiptPrice: z.string().nullable(),
         priceVariance: z.string().nullable(),
         matchProblems: z.array(supplierBillProblemSchema).nullable(),

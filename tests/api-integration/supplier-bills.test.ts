@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db from "../../apps/api/src/database";
 import {
   accountTable,
@@ -9,6 +10,7 @@ import {
   projectTable,
   purchaseOrderTable,
   purchaseReceiptPriceTable,
+  recordEventTable,
   recordSignatureTable,
   siteTable,
   supplierBillLineTable,
@@ -17,6 +19,7 @@ import {
   workspaceAppTable,
   workspaceRoleTable,
   workspaceSignatureSettingsTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { billSignatureContent } from "../../apps/api/src/finance/bills/service";
 import { voidDocument } from "../../apps/api/src/inventory-document/post";
@@ -536,6 +539,58 @@ describe("who approves", () => {
     expect((await s.ok(s.admin, "GET", path)).ownBill).toBe(false);
     const approved = await s.step(bill.id, "approve", {}, s.admin);
     expect(approved.status, approved.text).toBe(200);
+  });
+
+  it("lets the only person who may approve do it, on record", async () => {
+    const s = await scene();
+    const order = await s.released();
+    await s.receive(order, "6");
+    const { json: bill } = await s.createBill({ orderIds: [order.id] });
+    const path = `${s.bills}/${bill.id}`;
+    await s.step(bill.id, "match");
+    const seat = and(
+      eq(workspaceUserTable.workspaceId, s.workspaceId),
+      eq(workspaceUserTable.userId, s.admin.id),
+    );
+    const setAdminRole = (role: string) =>
+      db.update(workspaceUserTable).set({ role }).where(seat);
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe(
+      "someone_else",
+    );
+
+    // Nobody else left, but a signature is asked: a second person is needed.
+    await setAdminRole("member");
+    await db.insert(workspaceSignatureSettingsTable).values({
+      workspaceId: s.workspaceId,
+      kinds: ["supplier_bill"],
+    });
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe("signature");
+    await db.delete(workspaceSignatureSettingsTable);
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe("only_you");
+
+    // A second person has the right again: refused on the server.
+    await setAdminRole("admin");
+    expect((await s.step(bill.id, "approve")).status).toBe(403);
+
+    await setAdminRole("member");
+    const approved = await s.step(bill.id, "approve");
+    expect(approved.status, approved.text).toBe(200);
+    const history = await db
+      .select({ action: recordEventTable.action })
+      .from(recordEventTable)
+      .where(eq(recordEventTable.recordId, bill.id));
+    expect(history.map((row) => row.action)).toEqual(
+      expect.arrayContaining(["self_approved", "approved"]),
+    );
+    await settleAuditWrites();
+    const audit = await db
+      .select({ action: auditLogTable.action })
+      .from(auditLogTable)
+      .where(eq(auditLogTable.targetId, bill.id));
+    expect(audit.map((row) => row.action).sort()).toEqual([
+      "approval_policy.self_approved",
+      "supplier_bill.approved",
+    ]);
   });
 
   it("refuses an API key", async () => {

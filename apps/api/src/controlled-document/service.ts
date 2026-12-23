@@ -10,6 +10,13 @@ import {
   sql,
 } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  assertSelfApproval,
+  auditSelfApproval,
+  type SelfApproved,
+  selfApproval,
+  writeSelfApproval,
+} from "../approval-policy/self-approval";
 import db from "../database";
 import {
   type ControlledDocumentKind,
@@ -387,6 +394,13 @@ export async function documentDetail(document: DocumentRow, viewer: Viewer) {
       ? wroteRevision(db, pending, viewer.userId)
       : Promise.resolve(false),
   ]);
+  const selfAnswer = own
+    ? await selfApproval(db, {
+        workspaceId: document.workspaceId,
+        userId: viewer.userId,
+        ...APPROVE_DOCUMENTS,
+      })
+    : null;
   const pageIds = revisions.flatMap((row) => row.bodyPageId ?? []);
   const fileIds = revisions.flatMap((row) => row.bodyFileId ?? []);
   const [pages, files] = await Promise.all([
@@ -475,6 +489,7 @@ export async function documentDetail(document: DocumentRow, viewer: Viewer) {
       body: body(row),
       effectiveFrom: row.effectiveFrom,
       own: own && row.id === pending?.id,
+      selfApproval: row.id === pending?.id ? selfAnswer : null,
       submittedBy: person(row.submittedBy),
       submittedAt: row.submittedAt,
       reviewNote: row.reviewNote,
@@ -941,6 +956,18 @@ export async function sendBackRevision(
 export const SELF_APPROVAL_MESSAGE =
   "Ask someone else: you can't approve a revision you started, changed or sent for review.";
 
+const APPROVE_DOCUMENTS = {
+  needed: { controlled_document: ["approve"] },
+  signatureKind: "controlled_document",
+} as const;
+
+const approvedAlone = (document: DocumentRow): SelfApproved => ({
+  workspaceId: document.workspaceId,
+  recordType: RECORD_TYPE,
+  recordId: document.id,
+  label: document.number,
+});
+
 /**
  * What a signature covers: the revision as it is approved, with the hash of
  * its text, so a change of the page or the file would show.
@@ -984,8 +1011,14 @@ export async function approveRevision(
   // Outside the transaction: a large file takes a while to read.
   const before = await revisionOf(db, document, revisionId);
   assertStep(before, "approve");
+  const mayAlone = {
+    workspaceId: document.workspaceId,
+    userId,
+    ...APPROVE_DOCUMENTS,
+    refusal: SELF_APPROVAL_MESSAGE,
+  };
   if (await wroteRevision(db, before, userId)) {
-    throw new HTTPException(403, { message: SELF_APPROVAL_MESSAGE });
+    await assertSelfApproval(db, mayAlone);
   }
   await savePageBody(before.bodyPageId);
   const hash = before.bodyFileId ? await fileHash(db, before.bodyFileId) : null;
@@ -993,8 +1026,10 @@ export async function approveRevision(
     await lockDocument(tx, document.id);
     const revision = await revisionOf(tx, document, revisionId);
     assertStep(revision, "approve");
-    if (await wroteRevision(tx, revision, userId)) {
-      throw new HTTPException(403, { message: SELF_APPROVAL_MESSAGE });
+    const alone = await wroteRevision(tx, revision, userId);
+    if (alone) {
+      await assertSelfApproval(tx, mayAlone);
+      await writeSelfApproval(tx, approvedAlone(document), userId);
     }
     if (revision.bodyFileId !== before.bodyFileId) {
       throw conflict("The revision changed. Open it again.");
@@ -1017,8 +1052,9 @@ export async function approveRevision(
     });
     const promoted =
       day.day <= today ? await promote(tx, document, revision, userId) : null;
-    return { revision, promoted };
+    return { revision, promoted, alone };
   });
+  if (outcome.alone) await auditSelfApproval(approvedAlone(document), userId);
   await emit(EVENTS.approved, document, userId, {
     revisionId: outcome.revision.id,
     revision: outcome.revision.revision,

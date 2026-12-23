@@ -1,7 +1,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
-  NO_ELIGIBLE_APPROVER_MESSAGE,
+  askableApprovers,
   registerApprovalRecordType,
   requestRecordApproval,
   requiredApprovalsFor,
@@ -24,7 +24,6 @@ import {
 } from "../inventory/types";
 import { notifySystem } from "../notification/system";
 import { createTaskFromRecord } from "../record-link/service";
-import { eligibleApprovers } from "../task-approval/approvers";
 import cancelApproval from "../task-approval/controllers/cancel-approval";
 import { lockedTaskIds } from "../task-approval/guards";
 import { memberIdsWith } from "../utils/member-ids-with";
@@ -206,10 +205,13 @@ export async function submitDocument(
   if (!projectId) throw new Error("unreachable: the preflight blocked");
 
   // Before the task exists, so a policy that names nobody leaves none behind.
-  const candidates = required.approverIds.filter((id) => id !== userId);
-  if ((await eligibleApprovers(projectId, candidates)).size === 0) {
-    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
-  }
+  await askableApprovers({
+    workspaceId,
+    recordType: ADJUSTMENT_APPROVAL_TYPE,
+    projectId,
+    approverIds: required.approverIds,
+    requestedBy: userId,
+  });
   const title = `Approve stock adjustment ${document.number}`;
   const taskId =
     (await earlierTask(document, projectId)) ??

@@ -564,6 +564,7 @@ async function sameReference(
           and(
             eq(supplierBillTable.workspaceId, workspaceId),
             eq(supplierBillTable.supplierId, party.id),
+            eq(supplierBillTable.kind, "bill"),
             ne(supplierBillTable.status, "void"),
             sameText(supplierBillTable.supplierReference, reference),
           ),
