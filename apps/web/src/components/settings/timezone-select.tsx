@@ -80,7 +80,7 @@ export default function TimezoneSelect({
           variant="outline"
           disabled={disabled}
           aria-label={`${label}: ${triggerText}`}
-          className="w-full justify-between font-normal sm:w-80"
+          className="w-full max-w-full justify-between font-normal sm:w-80"
         >
           <span className="truncate">{triggerText}</span>
           <ChevronsUpDown className="size-3.5 text-muted-foreground" />

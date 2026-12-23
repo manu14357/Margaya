@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Sparkles, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
+import { SettingsPage } from "@/components/settings-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -115,6 +117,7 @@ function SectionHeader({
 }
 
 function RouteComponent() {
+  const { t } = useTranslation();
   const { workspace, isAdmin } = useWorkspacePermission();
   const workspaceId = workspace?.id;
   const canManage = isAdmin;
@@ -134,16 +137,10 @@ function RouteComponent() {
 
   if (!billing?.billingEnabled) {
     return (
-      <>
-        <PageTitle title="Billing" />
-        <div className="mx-auto w-full max-w-3xl space-y-2 px-4 pt-4 pb-12 md:px-6 md:pt-6">
-          <h1 className="font-semibold text-2xl">Billing</h1>
-          <p className="text-muted-foreground text-sm">
-            Billing isn't enabled on this instance. Self-hosted Margaya includes
-            every feature, free forever.
-          </p>
-        </div>
-      </>
+      <SettingsPage
+        title={t("settings:nav.billing")}
+        description={t("settings:hub.billingOff")}
+      />
     );
   }
 
