@@ -222,6 +222,7 @@ function ContractorView({
         ]}
         tab={view}
         onTabChange={(next) => setView(next === "tasks" ? "tasks" : "skills")}
+        propertiesOpen
         properties={
           <PropertyPanel title={t("people:contractors.about")}>
             <PropertyRow label={t("people:contractors.fields.kind")}>

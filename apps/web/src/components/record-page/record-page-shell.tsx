@@ -79,6 +79,8 @@ export type RecordPageShellProps = {
   children: ReactNode;
   /** The properties aside (a `PropertyPanel`); folded above on phones. */
   properties?: ReactNode;
+  /** The facts are what people come for: unfolded on phones too. */
+  propertiesOpen?: boolean;
 };
 
 /** The top bar's primary action: icon and label, icon only on phones. */
@@ -181,6 +183,7 @@ export function RecordPageShell({
   onTabChange,
   children,
   properties,
+  propertiesOpen,
 }: RecordPageShellProps) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -248,7 +251,10 @@ export function RecordPageShell({
                   aria-label={t("records:page.properties")}
                   className="@4xl/record:sticky @4xl/record:top-0 @4xl/record:order-2 min-w-0"
                 >
-                  <CollapsibleProperties within="record">
+                  <CollapsibleProperties
+                    within="record"
+                    startOpen={propertiesOpen}
+                  >
                     {properties}
                   </CollapsibleProperties>
                 </aside>

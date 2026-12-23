@@ -222,6 +222,7 @@ function PersonView({
             replace: true,
           })
         }
+        propertiesOpen
         properties={
           <PersonProperties workspaceId={workspaceId} person={person} />
         }

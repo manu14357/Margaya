@@ -11,15 +11,18 @@ import { cn } from "@/lib/cn";
  */
 export function CollapsibleProperties({
   within = "viewport",
+  startOpen = false,
   children,
 }: {
   /** What the page's own two-column breakpoint looks at. */
   within?: "viewport" | "record";
+  /** For records whose facts are what people come for, such as a person. */
+  startOpen?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const byRecord = within === "record";
   return (
     <>
