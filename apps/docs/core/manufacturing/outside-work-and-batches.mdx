@@ -34,6 +34,8 @@ A batch runs the same operation for several orders at once, such as one oven cyc
 2. Pick an operation. The list shows operations that are open on two or more orders, grouped by name and process. Operations that are already in a batch are left out.
 3. Tick the orders that go in the batch (2 to 50), and select **Plan batch**.
 
+<Screenshot src="production/batches" alt="The Batches tab with a batch of three operations that share a step" caption="Operations of several orders, run together" />
+
 On the batch, **Start** starts the work on every order at once. **Finish** asks how many good pieces each order made, then reports them and finishes every operation in the batch. The time between start and finish is split over the orders by their pieces and booked as ordinary work time of the person who started the batch, so each order's cost carries its own share.
 
 Starting a batch checks every order the same way the floor does: an earlier operation that isn't done, a work center that is down, held units, missing skills. If one of them only warns, select **Start anyway** to go ahead. If an order makes fewer pieces than planned, fill in **Why fewer pieces were made** when you finish. The field shows only when the Production settings allow finishing short; otherwise the batch finishes once every order has all its pieces. An order that someone finished on its own in the meantime is left out.
@@ -47,6 +49,10 @@ On the shop floor, the operation of a batch shows **Start the batch** and **Repo
 **Pick lists.** On an order's **Materials** tab, a pick list can cover the whole order or one operation's material only.
 
 **Ask for material.** On an operation's page, **Request material** asks the warehouse for an item and a quantity. It is brought to the staging location of the operation's work center unless you pick another one. This needs **Report work** and Inventory turned on.
+
+<Screenshot src="production/material-requests" alt="The Material requests tab with what the floor asked for, how much, for which operation and by whom" caption="What the floor asked the warehouse for" />
+
+<Screenshot src="production/ask-material" alt="The Request material dialog of an operation with the item and the quantity" caption="Ask the warehouse for material" />
 
 **The warehouse's queue.** The **Material requests** tab lists open requests. **Deliver** moves the material from a location you pick to the line with one stock transfer, which shows on the order's task. Delivering needs **Move stock**. The person who asked, or anyone who may move stock, can cancel a request.
 
@@ -74,6 +80,10 @@ The **Time analysis** tab shows, for each operation, how long it really took acr
 
 - the box spans the middle half of orders, the whiskers the shortest and longest, and the bar inside it the middle value;
 - the thin line is the planned average (setup plus run time for the pieces).
+
+The real time is the setup plus the longer of two times: the people's and the machine's. Somebody who attends a running machine is not counted twice, and a machine that runs alone counts.
+
+<Screenshot src="production/time-analysis" alt="The Time analysis tab comparing planned and real setup and run times per operation" caption="Planned and real times" />
 
 Choose the period at the top. Open a row to see the planned and actual minutes of each order. Only hours show here, never people, rates or costs.
 

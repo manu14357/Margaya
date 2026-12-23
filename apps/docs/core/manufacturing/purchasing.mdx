@@ -24,6 +24,8 @@ The orders and suppliers lists can keep filters as named views and hide columns.
 
 Select **New supplier** on the **Suppliers** tab. Only the name is needed. A name you already use is refused, and a similar one shows a warning. Each supplier gets a number from the `SU-` sequence, such as `SU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
+<Screenshot src="purchasing/suppliers" alt="The Suppliers tab with each supplier, its stage, its contact, how many items it sells and whether it is approved" caption="Suppliers" />
+
 A supplier's page has these tabs:
 
 - **Overview**: contacts and addresses. The main contact and the main address go on new orders.
@@ -103,6 +105,8 @@ An import never changes the unit of an item that already has prices, and never m
 ## Purchase requests
 
 A purchase request is an ordinary task in one project, so people can discuss and approve it like any other work. An admin chooses that project in **Settings** under **Project for requests**, or selects **Create the project** to make one from the Procurement template.
+
+<Screenshot src="purchasing/requests" alt="The Requests tab with what people asked to buy, how much, by when and who asked" caption="Purchase requests" />
 
 1. On the **Requests** tab, select **New request**.
 2. Say **What do you need?** To ask for items from your list, use **Add an item** and enter quantities.
@@ -204,6 +208,8 @@ In the more menu, **Copy to a new order** starts a new draft with the same lines
 
 On an order with receipts, open the more menu and select **Return to supplier**. It lists each receipt line and how much of it can still go back.
 
+<Screenshot src="purchasing/returns" alt="The Returns tab with a supplier return, its supplier, their return number and its status" caption="Returns to suppliers" />
+
 1. Give a **Reason** for every line, or another one beside a line, type the quantities and select **Start return**.
 2. The return is a draft with its own number, such as `RTS-00001`. **Edit details** takes the supplier's RMA number, the carrier, the tracking number and notes. **Change lines** changes what goes back.
 3. Select **Ship return**. With Inventory on, the goods leave stock with one shipment document, also when they were held for inspection.
@@ -223,6 +229,8 @@ A purchase order made with **Ship from supplier** on a [sales order](/core/manuf
 
 The **Bills** tab keeps the supplier's invoices and checks them against what you ordered and what arrived. Margaya doesn't pay bills: it keeps the day you paid.
 
+<Screenshot src="purchasing/bills" alt="The Bills tab with bills and credits of several suppliers, their amounts, their status and which are paid" caption="Bills and credits in one list" />
+
 1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. The first bill of an order also takes its setup charges and its shipping, as lines you can change or delete. All orders of one bill share its currency.
 2. Change a line's quantity, price, tax code or receipt to match the invoice, or use **Add line** for a charge that isn't on an order, such as freight. **Add from orders** adds what more orders received.
 3. Select **Match**. Each line is checked against its order line and receipts: more billed than received, a price away from the price received, a voided receipt. The problems show under the line, and the bill is **Matched** or shows **Mismatch**.
@@ -240,6 +248,8 @@ The filter **Approved, not paid** shows what is still **To pay** per currency, l
 ### When you are the only one who can approve
 
 Two people look at every bill. When nobody else in the workspace has **Approve bills**, waiting for a second person would stop the work, so you can approve a bill you entered yourself. The dialog says so before you approve, and the bill's **History** and the [audit log](/core/functional/audit-log) record that you approved it alone. As soon as someone else has the right, they have to approve again.
+
+<Screenshot src="purchasing/approve-alone" alt="The approve dialog of a bill with the note You approve this alone" caption="The dialog says that you approve alone." />
 
 When the workspace asks for an electronic signature on supplier bills, a second person is always needed. Ask an admin to give someone else **Approve bills**, or to turn the signature off.
 
@@ -260,10 +270,16 @@ A credit is what a supplier takes off after billing you: goods you sent back, go
 | **Lower price** | Enter what comes off each unit, not the new price |
 | **Fee the supplier keeps** | Taken off the credit |
 
+<Screenshot src="purchasing/enter-credit" alt="The Enter credit dialog of an approved bill with the supplier's credit number and the credit date" caption="Enter a credit from the bill it is for." />
+
 4. **Match**, then have someone else **Approve** it, the same way as a bill. A credit for more than went back, or for more than the bill, shows **Mismatch**.
 5. When you take it off a payment, or the supplier pays it back, select **Mark used** and the day.
 
+<Screenshot src="purchasing/credit-page" alt="A draft credit for a return, with the goods that went back at the price they were billed and a Match button" caption="Margaya fills in what went back." />
+
 An approved credit comes off what you owe, and its bill shows what is **Left to pay**. It lowers the price variance in Costing. It doesn't move stock: shipping the return already did that. A credit for a bill uses that bill's exchange rate.
+
+<Screenshot src="purchasing/bill-with-credit" alt="An approved bill with its total, the credit taken off below it and what is left to pay" caption="The bill shows what is left to pay." />
 
 **Tie-out** beside the bill list shows, per order line and at the price received, the **Open receipts** (received and not billed) and the **Bills ahead** (billed and not received), with totals per currency. Matched and approved bills count.
 
@@ -371,6 +387,8 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Tax codes** | Tax rates for single lines, shared with [Sales](/core/manufacturing/sales#tax-codes) |
 | **Supplier portal** | Lets invited supplier contacts sign in. Off at first. See [Supplier portal](#supplier-portal) |
 | **Custom fields for suppliers** | Extra fields on every supplier |
+
+<Screenshot src="purchasing/settings" alt="The Purchasing settings with the project for requests, the rules for suppliers and the supplier stages" caption="The Settings tab of Purchasing" />
 
 ## Who can see prices
 

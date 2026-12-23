@@ -52,6 +52,8 @@ App records get readable numbers, such as `QI-0042`. Each kind of record has its
 | Customer returns | [Service](/core/manufacturing/service#returns) | `RMA-00001` |
 | Service contracts | [Service](/core/manufacturing/service#contracts) | `SC-00001` |
 
+<Screenshot src="records/numbering" alt="The Numbering settings with a row for each kind of record, its prefix and the next number" caption="Choose the prefix and the next number" />
+
 Open **Settings** → **Workspace** → **Numbering** to see the sequences of the apps that are on, each with its **Next number**. Select **Edit** to change:
 
 - **Prefix** and **Suffix**: up to 32 characters each. They may hold the tokens `{yyyy}`, `{yy}`, `{mm}`, `{ww}`, `{dd}` and `{site}`, for example `MO-{yyyy}-` for `MO-2026-0007`. Dates use the workspace time zone at the moment a number is taken.
@@ -99,7 +101,7 @@ The lists of items, purchase orders, suppliers, work orders, sales orders, quote
 - **Columns** shows or hides parts of each row, such as the total or the due day. Your choice is kept for you, per list, in this browser. A saved view keeps its columns too.
 - **Change a field** sets one field on the rows you tick, for example the buyer or the needed-by day of purchase orders, the owner or promised day of sales orders, the priority or due day of work orders, the status or owner of customers, or the owner or kind of controlled documents. Each row is changed as if you had edited it yourself: it needs your right to change that record, and the record's own checks, history and updates run. Rows that can't change are listed with the reason; the others still change. Prices, costs and amounts are never offered here.
 
-<Screenshot src="sales/orders-bulk" alt="The sales orders list in the saved view To ship, soonest first, with two orders ticked and the Change a field dialog setting their promised date" caption="Change one field on the chosen orders" />
+<Screenshot src="sales/orders-bulk" alt="The sales orders list in the saved view To ship, soonest first, with three orders ticked and the Change a field dialog setting their promised date" caption="Change one field on the chosen orders" />
 
 Items keep their own **Change selected** for category, supply, tracking and active.
 

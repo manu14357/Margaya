@@ -14,6 +14,8 @@ Change requests are part of the Items module and need it to be on. Each one is a
 
 <Screenshot src="items/changes" alt="The Changes tab of the Items module with two open change requests and the New change request button" caption="Open change requests on the Changes tab" />
 
+<Screenshot src="items/new-change" alt="The New change request dialog with a title, a category and the reason for the change" caption="Raise a change request" />
+
 Give it a title, and optionally a reason and a category. It starts as a **Draft**, numbered `CR-0001`, `CR-0002` and so on (the format can be changed in the workspace's numbering settings).
 
 ## Stages
@@ -43,6 +45,8 @@ Add each item the change touches, with the kind of change:
 | **New version** | Activates a new version of the item's [make method](/core/manufacturing/item-methods), on the same revision. Use it when parts made either way are interchangeable. Only for items you make: a bought item without a method gets a new revision. |
 | **New revision** | Releases a new revision of the item, with its own make method. The old revision stays as history. |
 | **New part** | Creates a new item, inactive until release. It can **replace** an existing item, with a cutover. |
+
+<Screenshot src="items/change-request" alt="A change request on its task with its stage, the affected item and the buttons to move it on" caption="A change request with its affected items" />
 
 Each item gets a **draft**: a draft make method, and for a new revision or a new part, a draft item. Select **Edit draft** to change its bill of materials and routing. The draft belongs to the change request: it can't be activated from the item's version menu, and it is frozen while the change is in review or approved. **Files** opens the files of a new revision or a new part. A new revision starts with the 3D models and the thumbnail of the revision it replaces; add its drawings and other files, and replace a model that changed, before you send the change for review.
 

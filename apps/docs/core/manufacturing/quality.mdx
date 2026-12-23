@@ -11,6 +11,8 @@ Quality is one of the workspace [modules](/core/manufacturing/apps). It starts o
 
 A nonconformance report (NCR) is a record attached to a task. The task carries the title, assignees, due date, comments and status, so boards, views, automations and approvals keep working as usual. The NCR adds the quality details. Each NCR gets a number from the workspace's `QI-` sequence, such as `QI-0042` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
+<Screenshot src="quality/issues" alt="The NCRs tab with open NCRs, their severity, whether they are contained, how many lines are not decided, their source, due date and owner" caption="The NCR list. Late dates show in red" />
+
 ### Open an NCR
 
 1. Open **Quality** and select **New NCR**.
@@ -19,6 +21,8 @@ A nonconformance report (NCR) is a record attached to a task. The task carries t
 4. Describe **What is wrong** and add **Details** if you like.
 5. Optionally set the **Owner** and **Due date**, add a first line of **Affected material**, and tick the **Required actions**. Each ticked action opens as a sub-task.
 6. Select **Open NCR**.
+
+<Screenshot src="quality/new-issue" alt="The New NCR dialog with the template, the project, what is wrong, the details, the owner and the due date" caption="Open an NCR" />
 
 To attach an NCR to a task you already have, open the task and select **Open an NCR** in its **NCR** panel. A task holds at most one NCR.
 
@@ -66,6 +70,8 @@ When only part of a line needs another decision, for example 4 of 10 covers are 
 ### Actions
 
 Corrective and preventive actions are sub-tasks of the NCR's task, each with a kind: **Containment**, **Correction**, **Root cause**, **Corrective action**, **Preventive action**, **Verification** or **Communication**. Under **Actions**, select **Add action**, pick its **Kind**, describe what needs to be done, optionally choose an owner and a due date, and select **Add action** again. Each action's status, owner and due date can be changed in its row. You can also change an action's kind or remove the kind; removing it keeps the sub-task and its work.
+
+<Screenshot src="quality/actions" alt="The Actions tab with the actions of every NCR, their kind, owner and due date" caption="Every action of every NCR in one list" />
 
 The **Actions** tab of the app lists the actions of every NCR you can see, open ones by default and the earliest due first. Filter them by owner (**Anyone's** or **Assigned to me**), **State** and **Kind**.
 
@@ -135,6 +141,8 @@ Select **New plan** and choose its **Stage**:
 | **Operation** | An item at one operation of its make method |
 | **Final** | The finished item of a work order |
 
+<Screenshot src="quality/inspection-plan" alt="An inspection plan with its sampling and four characteristics, three measured between limits and one pass or fail" caption="An inspection plan" />
+
 An **Operation** plan follows the make method. When a new version copied from the one in use becomes active, the plan moves to the same operation there, also when you renamed or moved it. Orders made from the version before are still inspected. A plan you made for the new version itself stays with it.
 
 Then choose the **Sampling**:
@@ -171,6 +179,8 @@ Lots open by themselves:
 - **Operation**: when a work order operation with an active plan starts. The operation can't finish until its lot is decided. A rejected lot only warns, so someone can decide what to do with the work.
 - **Final**: when a work order is completed. While the lot is open, the batches and serial numbers the order made are on hold, and so are those received later: they can't be shipped or used. Accepting the lot releases them; rejecting it rejects them. Items not tracked by batch or serial number can't be held one by one, so check the work order's lot before you ship them.
 
+<Screenshot src="quality/inspections" alt="The Inspections tab with inspection lots, their plan, their result and what still waits" caption="Inspection lots and plans" />
+
 Select **Open lot** to check a batch by hand. Opening the same receipt line or operation again never makes a second lot.
 
 With AQL plans, the sample can switch between normal, tightened and reduced inspection, based on the recent lots of the same plan and supplier. Reduced inspection is used only when **Allow reduced inspection** is on in the settings. Margaya keeps the sample on the lot when it opens.
@@ -204,6 +214,8 @@ To know which piece each sample is, scan its serial number or label into **Scan 
 
 To keep only the good part of a lot, record every reading, then turn on **Accept only part of the lot**, type the **Accepted quantity** and write why the rest is rejected in the note. The quantity must be more than 0 and less than the lot size. A part may be accepted even when readings fail, because the note records why. The lot shows as **Accepted**, with how much was accepted and how much rejected.
 
+<Screenshot src="quality/lot-decision" alt="An accepted inspection lot with its readings and the decision" caption="A decided lot keeps its readings and who decided" />
+
 When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on inspection decisions, the decision asks for your password first.
 
 When the plan asks for review, the lot goes to **In review**. Anyone who recorded a reading on it or decided it can't review it. The reviewer can **Approve** it, or **Send back** with a note for more readings. When the workspace asks for electronic signatures on inspection reviews, approving asks for your password. Nothing happens to stock before approval.
@@ -229,6 +241,8 @@ A balloon is a number on a drawing that names one thing to check, such as a size
 - **Find sizes** reads all the sizes of the PDF's text at once. Nothing is asked of an AI model. Found balloons wait as **To check** until you keep or dismiss them. **Accept** keeps every one Margaya is sure about; those marked **Look twice** stay for you.
 - **Read with AI** is there when AI is on for Quality. It reads a page, or a part of it you drag over, of a scan or a drawing whose letters are lines. The AI only copies out the text; the limits are worked out by Margaya, and nothing is kept until you keep it.
 
+<Screenshot src="quality/drawing-balloons" alt="A flange drawing with a numbered balloon at each dimension, and the list of characteristics beside it" caption="A ballooned drawing with its characteristics" />
+
 **New revision** takes the changed drawing. Balloons that still match keep their numbers. New, changed and missing ones wait for you: keep the new size or the old one, and agree that a size is gone or keep it. Older revisions can be read, not changed.
 
 **Add to plan** turns the kept balloons into characteristics of a draft inspection plan, with their balloon numbers. It shows what will change first. An active plan gets a new draft revision, so inspectors see nothing until somebody activates it. **Undo** in the message takes it back for an hour. Doing it again after a change updates the same characteristics.
@@ -246,6 +260,8 @@ The **Control plan** of an item lists every active plan of the item, from goods-
 The **Documents** tab keeps the procedures, work instructions, forms, specifications and policies people must follow. Each one gets a number from the `DOC-` sequence and has revisions, so there is always one version in force and a record of the earlier ones.
 
 The list can keep its filters as named views and hide columns, and with **Edit documents** you can tick rows to set their owner or kind at once. See [Saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
+
+<Screenshot src="quality/documents" alt="The Documents tab with a procedure, a form, a specification and a policy, their revision and status" caption="Controlled documents and the revision in force" />
 
 ### Write and release a document
 
@@ -300,6 +316,8 @@ The **Risks** tab has two lists. **Show** switches between them.
 
 Select **New risk**, describe it, and give it a **Likelihood** and a **Severity** from 1 to 5. The score is one times the other, and sets the level: **Low**, **Medium** or **High**.
 
+<Screenshot src="quality/risks" alt="The Risks tab with risks and one opportunity, their score, status, owner and review date" caption="The risk register, the highest score first" />
+
 Set **Type** to **Opportunity** for a chance to do better rather than a threat, such as a second supplier that would cut lead times. An opportunity is scored the same way, with **Benefit** in place of severity, and a high one shows in green rather than red. Filter the list by **Type** to see one or the other. On the risk's page, set its owner, what it is about (an item, a supplier, a work center or a project), its status and the day to **Review** it. The owner gets a notification when that day comes, and the list can show only risks whose review is overdue.
 
 What you do about a risk are ordinary tasks, linked under **Tasks** on its page.
@@ -321,6 +339,8 @@ An FMEA lists how an item or an operation can fail. Select **New FMEA**, choose 
 - **Occurrence**: how often it happens;
 - **Detection**: how hard it is to notice before it leaves.
 
+<Screenshot src="quality/fmea" alt="A process FMEA with three failure modes, their effect, cause and current checks, and the RPN of each" caption="A process FMEA" />
+
 The **RPN** is the three multiplied. Rows are marked **Act on this first** when their RPN or severity is high. Once the action is done, fill in the scores after it, and the row shows the new RPN with the old one beside it.
 
 With [AI on](/core/functional/ai-setup) for Quality, **Suggest failure modes** proposes rows the FMEA doesn't have yet, from the item, its routing and past NCRs. **Add** opens the row for you to change and save. It never proposes scores: those are for your team to give.
@@ -329,9 +349,11 @@ With [AI on](/core/functional/ai-setup) for Quality, **Suggest failure modes** p
 
 This needs the [Purchasing](/core/manufacturing/purchasing) app and the right to see suppliers.
 
+<Screenshot src="quality/suppliers" alt="The Suppliers tab of Quality with corrective action requests and the scorecard of each supplier" caption="Supplier quality" />
+
 ### Supplier NCRs and corrective action requests
 
-On an NCR, choose its **Supplier**. Then select **Ask for corrective action** to open a supplier corrective action request (SCAR), numbered from the `SCAR-` sequence. Write what went wrong, choose the sections they must answer, set **Answer by**, then select **Send link**. If you change the request after you sent it, the supplier is asked to read the new text before their answer is accepted.
+On an NCR, choose its **Supplier**. Then select **Ask for corrective action** to open a supplier corrective action request (SCAR), numbered from the `SCAR-` sequence. Write what went wrong under **What we ask** (the request can't be sent while it is empty), choose the sections they must answer, set **Answer by**, then select **Send link**. If you change the request after you sent it, the supplier is asked to read the new text before their answer is accepted.
 
 The link opens a page without sign-in. It shows your request, its number, the NCR's number and the answer form, and nothing else of your workspace. Links expire and you can turn each one off. A link still opens the request, to read only, after the supplier has answered. To turn it off then, select **Supplier links** in the **More** menu. If you send the request another way, for example as the PDF, select **Mark as sent** in the **More** menu.
 
@@ -369,6 +391,8 @@ The **SPC** tab lists every number your inspection plans measure, once it has tw
 - With several readings per lot, each point is a lot's mean, and a second chart shows the range within each lot (X-bar and R). Large lots are split in fives.
 - With one reading per lot, each point is a reading, and the second chart shows the change from one to the next (I and MR).
 
+<Screenshot src="quality/spc" alt="A control chart of an outside diameter with its limits and the capability figures" caption="A control chart of a characteristic" />
+
 The limits come from the readings themselves, not from the plan. They say how much the process normally moves. **Points to look at** lists each point outside the control limits, and each point that is the eighth or later in a row on one side of the mean.
 
 **Cp** and **Cpk** compare the process with the plan's limits. A Cpk of 1.33 or more is marked **Capable**, 1 to 1.33 **Just fits**, and under 1 **Not capable**. With fewer than 25 readings, take the limits and Cpk as a first impression only.
@@ -384,6 +408,8 @@ With [AI on](/core/functional/ai-setup) for Quality, **Explain this chart** says
 ## Gauges
 
 A gauge is an asset from [Assets and locations](/core/functional/assets-and-locations) whose calibration you track. It keeps its name and code, and gets a gauge number from the `GA-` sequence.
+
+<Screenshot src="quality/gauges" alt="The Gauges tab with gauges that are calibrated, due soon and overdue, and their next due date" caption="Gauges and when they fall due" />
 
 ### Add a gauge
 
@@ -406,6 +432,8 @@ Open the gauge and select **Record calibration**. Fill in:
 - optionally the **Standard used**, the **Outside lab** (leave it empty if you calibrated it yourself), **Temperature (°C)** and **Humidity (%)**;
 - **Readings**: for each **Point**, the **Nominal**, the value **As found** and **As left**, and the **Unit**;
 - an optional **Note**.
+
+<Screenshot src="quality/record-calibration" alt="The Record calibration dialog with the day, the result, the standard used, the room climate and the readings as found and as left" caption="Record a calibration" />
 
 When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on calibration records, the dialog also asks for your password and whether you approve or review the record. The signatures show on the gauge page.
 
@@ -436,6 +464,8 @@ When a gauge's newest calibration is a fail, its page shows **Results in doubt**
 | **Due soon** | The due date is within the workspace's due-soon window |
 | **Overdue** | The due day is over. A gauge can still be used on its due day |
 | **Failed** | The last calibration failed |
+
+<Screenshot src="quality/gauge" alt="The page of a gauge with its calibration records and its status, interval and next due date" caption="A gauge with its records" />
 
 The status is worked out each time it is shown, so it is never out of date.
 
@@ -481,15 +511,21 @@ The gauge's **Calibration summary (PDF)** lists the finished studies with their 
 - **Export CSV** on the **NCRs** and **Gauges** toolbars downloads the list as it is filtered on screen: the search and every filter that is set. The file holds what you may see, up to 10,000 rows; NCRs of [restricted projects](/core/functional/restricted-projects) you can't see are left out. It holds no costs. On phones the button shows only its icon.
 - **Import CSV** on the **Gauges** toolbar (needs **Manage gauges**, `gauge:update`) makes assets gauges or updates them. Each row names an asset by its `code`; the other columns are `role` (`master` or `working`), `calibration_interval_days` (1 to 3650) and `owner` (a member's email, or their name when it is unique). Blank cells keep what is stored, calibrations are never imported, and a gauge export imports back (its other columns are ignored). **Check file** lists every problem by row, in your language; nothing is imported while any row has one.
 
+<Screenshot src="quality/import-gauges" alt="The Import gauges dialog with the file to choose, the columns it needs and Download a template" caption="Start from the template." />
+
 ## Dashboard
 
 The **Dashboard** tab shows **Open NCRs**, **Not contained**, **Actions overdue**, **Closed in 30 days**, **Average days to close** and **Inspections failed (30 days)**. Select one of the first three to open its list. Below are charts of NCRs **Opened and closed per week**, **Open NCRs by type**, **Open NCRs by severity**, **Open NCRs by source**, **Open NCRs by age**, **Open NCRs by supplier** for people who can see suppliers and, for people who can see gauges, **Gauges by status**.
+
+<Screenshot src="quality/dashboard" alt="The Quality dashboard with the open NCRs, those not contained, late actions, and NCRs by type, severity, source and age" caption="The Quality dashboard" />
 
 To look back at a stretch of time, pick days in **From** and **To**. The type, severity, source and supplier charts then count the NCRs opened in those days, and a line above them says how many were opened and closed. **All time** goes back to the NCRs open now. **Download CSV** saves the figures on screen, period included, as a CSV file. Two cards at the bottom list the NCRs **Recently opened** and the open ones **Assigned to me**; select an NCR to open it.
 
 ## Settings
 
 The **Settings** tab holds the **Quality settings**. Changing them needs **workspace:manage_settings**.
+
+<Screenshot src="quality/settings" alt="The Quality settings with what an NCR needs before it closes, NCR types and NCR templates" caption="The Settings tab of Quality" />
 
 | Setting | What it does |
 | --- | --- |

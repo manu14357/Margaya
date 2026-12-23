@@ -13,6 +13,8 @@ What an item costs is on its **Cost** tab, which only people with **View costs**
 
 The **Items** tab lists the current revision of every active item, sorted by number. Search by number or name, and filter by kind, category, supply, status, or active and inactive items. **Show more** loads the next page. The search and filters are part of the page address, so they are still there when you come back from an item, and a copied link opens the same list. **Views** and **Columns** in the toolbar keep a set of filters under a name and choose what each row shows: see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
+<Screenshot src="items/list" alt="The Items tab with parts and materials, their picture, number, name, status, kind and supply, and the filters above" caption="The item list" />
+
 Each row shows the item's picture (when any item in the list has one), its number (and revision), its name, its status, and its kind, supply, unit and category. Marks show when an item is **Inactive**, **Superseded** or was created **From a change**.
 
 ### Add an item
@@ -29,6 +31,8 @@ Each row shows the item's picture (when any item in the list has one), its numbe
 | **Tracking** | **Not tracked** or **Quantity only**, and with [Lots](/core/manufacturing/lots) on also **By batch** or **By serial number**. With [Inventory](/core/manufacturing/inventory#items-that-keep-stock) on, every item that is tracked keeps stock; once an item has stock movements, its tracking and unit can't change. A service is never tracked. |
 | **Unit** | One of the workspace's [units of measure](/core/manufacturing/apps#units-of-measure); **Each** when left out |
 | **Outside reference** and **Outside link** | A reference in another system, and an `http` or `https` link to it |
+
+<Screenshot src="items/new-item" alt="The New item dialog with the name, the kind, the supply, the unit and the category" caption="Add an item" />
 
 The number and kind can't change after an item is created. A new item starts as a **Draft**.
 
@@ -110,6 +114,8 @@ When your administrator runs the [geometry service](/core/installation/environme
 
 A revision is a version of an item. The first revision has no label; the next ones are **A**, **B** and so on (or the next number when you count with digits).
 
+<Screenshot src="items/revisions" alt="The Revisions tab of an item with its revisions and the New revision button" caption="Revisions of an item" />
+
 | Status | Meaning |
 | --- | --- |
 | **Draft** | Being prepared. Everything can change. |
@@ -151,6 +157,8 @@ The name, description, category and other descriptive details stay editable on r
 
 Categories group items and give new items their starting values: a default kind, supply, tracking and unit. Manage them in the **Categories** tab with **New category**. A category can be archived (it stays on its items but is no longer offered) and restored, or deleted, which removes it from its items. Managing categories needs **Manage Items settings** (`item_settings:manage`).
 
+<Screenshot src="items/categories" alt="The Categories tab with four categories and what a new item in each starts with" caption="Item categories" />
+
 ## Replacements
 
 On an item's **Overview**, **Replaced by** records what replaces the item:
@@ -183,6 +191,8 @@ The **Settings** tab (also under **Customize sidebar** → **Modules** → **Ite
 
 - **Changes to released items**: see above.
 - **Item numbers**: **Automatic** takes the next number unless one is typed; **Typed** needs a number on every new item.
+
+<Screenshot src="items/settings" alt="The Items settings with release control, item numbers and material numbers" caption="The Settings tab of Items" />
 
 ## Permissions
 

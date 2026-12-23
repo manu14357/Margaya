@@ -23,7 +23,7 @@ Production works on its own, and does more with other modules on:
 | [Costing](/core/manufacturing/costing) | Hourly rates, so time on an order gets a cost |
 | [Quality](/core/manufacturing/quality) | Quality issues reported from the floor |
 
-<Screenshot src="production/orders" alt="The Work orders tab with four orders for a guide roller, from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
+<Screenshot src="production/orders" alt="The Work orders tab with orders from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
 
 ## First steps
 
@@ -40,6 +40,8 @@ You need **Create work orders** (`work_order:create`) and permission to create t
 2. Choose the **Item**, the **Quantity**, the **Due date** and the **Project**. With more than one site, choose the **Site** too.
 3. Open **More details** for a **Start date**, **Extra for scrap**, a **Priority**, a **Customer**, a **Reference** and **Notes**. The notes show on the floor.
 4. Select **Create work order**.
+
+<Screenshot src="production/new-order" alt="The New work order dialog with the item, the quantity, the dates, the customer and the project" caption="A new work order" />
 
 **Extra for scrap** is how many more pieces to start, because some will fail. Material and operations are planned for the ordered pieces plus the extra ones.
 
@@ -120,7 +122,7 @@ Only admins and owners can close by default.
 
 ### Cancel
 
-**Cancel order** stops the work and can't be undone. Give a reason. Margaya warns you about material that is still out, pieces that are already in stock, orders that make parts for this one, and costs that will be written off.
+**Cancel order** stops the work and can't be undone. Give a reason. Margaya warns you about material that is still out, pieces that are already in stock, orders that make parts for this one, and costs that will be written off. If somebody is still working on it, Margaya says so and asks first, because cancelling stops their timers.
 
 Return unused material before you cancel. What you don't return counts as used.
 
@@ -307,6 +309,8 @@ The dashboard counts only orders in projects you can see.
 ## Settings
 
 The **Settings** tab needs **workspace:manage_settings**.
+
+<Screenshot src="production/settings" alt="The Production settings with what a new work order starts with and what people can do on the floor" caption="The Settings tab of Production" />
 
 ### New work orders
 

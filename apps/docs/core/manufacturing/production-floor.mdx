@@ -187,6 +187,8 @@ If the connection drops while you are on an operation, keep working. Starting, p
 
 A change can be refused later, for example when the order was paused in the meantime. The page then asks you to open the offline changes and settle it. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention).
 
+If you need a skill that only warns, Margaya asks when you tap **Start**, not after the connection is back.
+
 Opening other orders, issuing material and taking back reports need a connection.
 
 An action can wait on the device for up to 24 hours. After that it is refused, and a supervisor adds the work [on the order](#enter-earlier-work).
@@ -201,6 +203,8 @@ A plant that starts in the middle of a month, a day the network was down, a shif
 4. Fill in **From** and **To**, in your own time zone. One entry is one shift: at most 24 hours.
 5. Enter the good and the scrapped pieces. Scrap needs a reason or a note, as on the floor. For serial numbers, choose the units.
 6. Turn on **The operation was finished with this work** when it was, then select **Save the work**.
+
+<Screenshot src="production/enter-earlier-work" alt="The Enter earlier work dialog with who did it, the kind of work, from and to, the good and scrapped pieces, a note and the switch for a finished operation" caption="Work of the past days, entered afterwards" />
 
 The time and the pieces count on the day they were made, so output, scrap, hours, costs and [OEE](/core/manufacturing/maintenance) are right for that day. A night shift belongs to the day it began. Material that Margaya takes by itself, and finished goods, are posted on the day of the work too. No timer starts or stops.
 

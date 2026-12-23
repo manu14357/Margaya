@@ -16,6 +16,8 @@ Anyone in the workspace can see these tabs (`printing:read`), without the printe
 3. Choose the **Printer** and the number of **Copies**. When there is more than one design for this kind of label, choose the **Design** too. The printer set up for the record's site and work center is picked for you. To print the label yourself, choose **Download PDF** as the printer.
 4. Click **Print** (or **Download PDF**).
 
+<Screenshot src="printing/print-label" alt="The Print label dialog with the printer and the number of copies" caption="Print a label" />
+
 Anyone who can see the record can print its label. The label never shows costs or prices.
 
 To print a whole sheet of QR labels, use **Print labels** in the items, lots or locations list. See [QR codes and labels](/core/functional/qr-codes-and-labels).
@@ -39,6 +41,8 @@ The traveler, packing slip, material issue and nonconformance report can carry a
 2. Choose what the label is for, give it a name and pick a **Label size**. The design starts from the standard layout for that kind.
 3. Click **Create and open**.
 
+<Screenshot src="printing/labels" alt="The Labels tab with two label designs, what they are for and their size" caption="Your label designs" />
+
 In the designer:
 
 - **Add to the label** adds **Text**, a **Field** (a value from the record, such as its number), a **Barcode** (Code 128), a **QR code**, a **DataMatrix**, a **Line** or a **Box**. A DataMatrix starts with the record's **GS1 data**; see [GS1 barcodes](#gs1-barcodes).
@@ -47,6 +51,8 @@ In the designer:
 - With the keyboard, <Kbd>Tab</Kbd> goes from element to element and selects it. Arrow keys move the selected element by 1 mm (5 mm with <Kbd>Shift</Kbd>), and <Kbd>Delete</Kbd> removes it.
 - **Preview** shows the label filled with sample values.
 - Tick **Default design for this kind** to print this design unless someone picks another one.
+
+<Screenshot src="printing/designer" alt="The label designer with a shelf label: a QR code, the item number, its name and a barcode, and the properties of the selected element on the right" caption="The label designer" />
 
 A label holds up to 60 elements. Each design prints the same way as a PDF and on a label printer.
 
@@ -81,6 +87,10 @@ Margaya sends labels in ZPL straight to network label printers, over a raw TCP c
 2. Click **Add printer**, then fill in its **Name**, **Address**, **Port** and **Resolution (dpi)**.
 3. Choose its **Site** and **Work center**, and tick the **Labels it prints**. With none ticked, it prints every kind.
 4. Click **Test** on the printer to send a test label.
+
+<Screenshot src="printing/printers" alt="The Printers tab with three printers, their site, the labels they print and what they print by themselves, above the allowed addresses" caption="Printers and the addresses Margaya may send labels to" />
+
+<Screenshot src="printing/add-printer" alt="The Add a printer dialog with the name, address, port, resolution, site and work center" caption="Add a printer" />
 
 Under **Prints by itself**, tick what the printer prints without anyone asking:
 

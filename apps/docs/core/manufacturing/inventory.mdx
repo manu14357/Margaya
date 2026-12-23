@@ -90,6 +90,8 @@ Every movement comes from a document. Each kind has its own number:
 | **Adjustment** | `AD-00001` | The stock is wrong, damaged or scrapped |
 | **Material issue** | `IS-00001` | A work order uses material |
 
+<Screenshot src="inventory/documents" alt="The Documents tab with receipts, shipments, transfers and adjustments, their status and date" caption="Stock documents" />
+
 Receipts for a purchase order are made on the order in [Purchasing](/core/manufacturing/purchasing) and show up here too. In the same way, a [work order](/core/manufacturing/production#material) makes its material issues and the receipts of its finished goods. To undo one, use **Take back** on the order.
 
 ### Create and post a document
@@ -98,6 +100,8 @@ Receipts for a purchase order are made on the order in [Purchasing](/core/manufa
 2. Choose **What happens**, the **Site** (or **From site** and **To site**) and, if you like, a **Purpose**, the customer or supplier, a **Reference**, a **Carrier** and a **Tracking number**. A shipment also takes a **Shipping method** and **Delivery terms**; a shipment made from a sales order starts with the order's. Select **Create draft**.
 3. Select **Add line** and pick the item, the quantity and the location. A document holds up to 500 lines.
 4. Post it: **Receive** a receipt, **Ship** a shipment, **Move all** for a transfer inside a site, **Send** for a transfer between sites, or **Adjust stock** for an adjustment.
+
+<Screenshot src="inventory/new-document" alt="The New document dialog with what happens, the site and the reference" caption="A new stock document" />
 
 A draft changes nothing, and you can still change its details. The stock changes when you post; after that the details stay as they were. The posting date can be in the past but not in the future.
 
@@ -157,6 +161,8 @@ The **Picking** tab is a board: **To pick** and **Being picked**, oldest first. 
 - **Picker** sets who picks the list.
 - **Download picking list** in the menu prints it, in the order of the places you take things from, with a box to tick per line.
 
+<Screenshot src="inventory/picking" alt="The Picking tab as a board with one list to pick and its progress" caption="Picking lists" />
+
 The list posts itself when every line has moved. If some lines were not found, use **Finish without the rest**: what never moved is dropped. A scanner can report each line as picked, short (less was found) or not found; sending the same line twice changes nothing.
 
 ### Correct or void
@@ -195,6 +201,8 @@ The **Stock** tab shows the items in stock. Search by number or name, pick a sit
 Stock in [lots](/core/manufacturing/lots) past their expiry date is shown apart, for example **12 pcs expired**, on the **Stock** tab, an item's stock and each location. It is not counted as available, so nothing plans on it, even where your [shelf-life rule](/core/manufacturing/lots#shelf-life-and-expiry) still lets someone use it with a reason. "Past" is counted in the workspace's time zone.
 
 The **Movements** tab lists every change, newest first. Besides receipts, shipments, moves, adjustments, counts and scrap, it shows what was **Issued to work**, what was **Made**, and batches that were **Split or merged**. Filter it by item, kind, site, location and dates. **Export CSV** saves the filtered list, up to 10,000 rows. The **Stock**, **Documents** and **Counts** tabs have an export too.
+
+<Screenshot src="inventory/movements" alt="The Movements tab with each change of stock, its item, place, quantity and who made it" caption="Every movement, newest first" />
 
 The export of the **Stock** tab has one row per item and site, with what is on hand, what is available and the minimum. With **Below minimum** or **Below zero** chosen, it lists only the sites where that is the case. It never holds costs.
 
@@ -236,6 +244,8 @@ Planning needs **Adjust stock** (`stock:adjust`), and permission to create tasks
 
 A kanban card hangs where goods are used. Someone scans it when the bin is nearly empty, and the refill is on its way.
 
+<Screenshot src="inventory/kanban" alt="The Kanban cards tab with cards, the place each belongs to and the ones that asked for a refill" caption="Kanban cards" />
+
 1. Open **Kanban cards** and select **New card**.
 2. Choose the **Item**, the **Site**, the **Refill quantity** and **Where it is used**.
 3. Under **What a refill does**, choose **Create a task** and a **Project**, **Prepare a transfer** and the location to **Take it from**, **Start a work order** for an item you make, or **Order from a supplier** and the **Supplier**. A make card's work orders go to its **Project**, or to Production's default project. Make cards need [Production](/core/manufacturing/production) and the right to create work orders. Supplier cards need [Purchasing](/core/manufacturing/purchasing) and the right to create purchase orders.
@@ -257,6 +267,8 @@ A handling unit is a box or a pallet with goods in it. It has its own 18-digit n
 3. To pack boxes on a pallet, open the pallet and select **Add a unit inside**, or open the box and select **Put inside another unit**. Units nest up to 5 deep.
 4. Select **Close unit** when it is full.
 
+<Screenshot src="inventory/handling-units" alt="The page of a pallet that is being packed, with the two boxes on it and their numbers" caption="A pallet with its boxes" />
+
 **Move unit** takes an outer unit, with everything inside it, to another location of its site with one transfer. To undo a move, move the unit back; its transfer can't be voided.
 
 On a shipment, select **Add handling units** and add closed units of that site. The shipment lists them, and they show as **Shipped** while it is posted. Adding units doesn't fill in the shipment's lines. **Take off shipment** works until the shipment is posted.
@@ -270,6 +282,8 @@ Print labels for locations from the **Locations** tab or a location's page, for 
 ## Settings
 
 The **Settings** tab needs **workspace:manage_settings**.
+
+<Screenshot src="inventory/settings" alt="The Inventory settings with the stock rules and, for each site, where goods arrive and wait for inspection" caption="The Settings tab of Inventory" />
 
 ### Stock rules
 

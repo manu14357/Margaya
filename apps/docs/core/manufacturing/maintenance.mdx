@@ -11,7 +11,7 @@ Maintenance is one of the workspace [modules](/core/manufacturing/apps). It star
 
 An order is a record attached to a task. The task carries the title, priority, assignees, due date, comments, files, time and status, so boards, automations and approvals keep working. Each order gets a number from the workspace's `MO-` sequence, such as `MO-0007` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
-<Screenshot src="maintenance/orders" alt="The Orders tab of Maintenance with the setup checklist, the filters and three open orders" caption="The Orders tab" />
+<Screenshot src="maintenance/orders" alt="The Orders tab of Maintenance with the filters and the open orders, each with its status, work center, person and due date" caption="The Orders tab" />
 
 ### Raise an order
 
@@ -21,6 +21,8 @@ An order is a record attached to a task. The task carries the title, priority, a
 4. Pick the **Work center** and, if you like, the **Asset**. An order that is **Down** needs one of them.
 5. Leave **Priority** on **Automatic (urgent when down)** or choose one. If you like, pick an **Assignee**, a **Due date** and a **Suspected failure mode**, and add **Details**.
 6. Select **Raise order**.
+
+<Screenshot src="maintenance/raise-order" alt="The Raise a maintenance order dialog with what is wrong, the project, the impact, the work center and the priority" caption="Raise an order" />
 
 The project starts on the one your workspace chose for floor reports, or on the only project there is.
 
@@ -72,6 +74,8 @@ The **Orders** tab shows the open orders, newest first, with their priority when
 
 **Report a problem** opens a short form for people on the shop floor: **What's wrong?**, **Where?** and **Has it stopped?** (**Yes, it's down** or **No, still running**). **Send report** raises a reactive order and shows its number. A report that says it's down marks the work center down at once.
 
+<Screenshot src="maintenance/report-problem" alt="The Report a problem page on a tablet, with what is wrong, where, and whether the machine has stopped" caption="Anyone on the floor can report a problem" />
+
 Floor reports go to one project, chosen in the Maintenance **Settings** tab under **Project for floor reports**. Until a project is picked, the form says **Floor reports are off**. Sending a report needs **Request maintenance** (`maintenance:create`).
 
 The people who manage maintenance (**maintenance:delete**) hear of every report, until you tick groups under [Tell groups about new maintenance orders](#tell-groups-about-new-orders). Then only those groups do. To tell others too, add a [workspace automation rule](/core/functional/workspace-automation) with the trigger **a problem is reported from the floor**.
@@ -83,6 +87,8 @@ On a [shared device](/core/manufacturing/shared-devices), people can report a pr
 ## Preventive plans
 
 A plan raises a maintenance order on a schedule, once per due date, so routine care never gets missed.
+
+<Screenshot src="maintenance/plans" alt="The Preventive plans tab with plans, how often each comes back and when it is due next" caption="Preventive plans" />
 
 ### Add a plan
 
@@ -241,6 +247,8 @@ The **KPIs** tab covers a period you choose (**From**, **To**; at most 2 years) 
 - **Work centers down**, **Open orders**, and the preventive work: **Preventive, overdue**, **Preventive, due today** and **Preventive, due this week**;
 - **Most downtime by work center**, **Most failures by work center**, **Most failures by asset**, **Failure modes**, **Shortest time between failures** (by work center) and **Failures over time**.
 
+<Screenshot src="maintenance/kpis" alt="The KPIs tab with the time between failures, the time to repair and the work centers that stood still the longest" caption="Maintenance figures" />
+
 Repair time runs from when work started (or the order was raised) to completion. Downtime counts the time an order marked **Down** kept a work center stopped, inside the period: two orders at the same time count once, and cancelled orders don't count. KPIs never show costs.
 
 **Mean time between failures** is running time divided by the repair orders raised in the period (orders from a preventive plan don't count). Running time is worked out per work center:
@@ -261,11 +269,13 @@ Each work center shows four figures, and the totals at the top add up all work c
 - **Quality**: good pieces out of good plus scrapped pieces reported on the floor. Rework isn't counted.
 - **OEE**: availability times performance times quality.
 
+<Screenshot src="maintenance/oee" alt="The OEE tab with the totals for all work centers and, below them, availability, performance, quality and OEE of each work center" caption="OEE of every work center over the last 30 days" />
+
 Performance and quality come from the pieces reported in [Production](/core/manufacturing/production-floor). While Production is off they show no data, and so does OEE; availability still shows. A work center that made different items adds their run times together, so performance is a guide, not an exact speed. OEE shows counts and minutes only, never costs. It updates by itself when orders, machine signals or reported pieces change.
 
 **Scoreboard** opens a page made for a wall display: each active work center with whether it is down and since when, its breakdowns in the last 30 days, its last completed order, and **Needs attention** or **On track**.
 
-<Screenshot src="roles/technician-scoreboard" alt="The maintenance scoreboard: one work center down, counts of what is down, needs attention, overdue and due today, and a card per work center with its orders" caption="The scoreboard" />
+<Screenshot src="roles/technician-scoreboard" alt="The maintenance scoreboard: the work centers that are down, counts of what is down, needs attention, overdue and due today, and a card per work center with its orders" caption="The scoreboard" />
 
 To put it on a wall screen that rotates with other slides, add a **Maintenance scoreboard** slide to a [wallboard](/core/functional/wallboards#slides). The screen link needs no sign-in, and the slide counts only maintenance orders of the wallboard's project.
 
@@ -274,6 +284,8 @@ With [AI on](/core/functional/ai-setup) for Maintenance, **Explain these figures
 ## Tool crib
 
 The **Tools** tab lists the tools your crib lends out, with where each one is now: **In**, **Out** or **Overdue**.
+
+<Screenshot src="maintenance/tools" alt="The Tools tab with tools, who has each one and when it is due back" caption="The tool crib" />
 
 - **Add tool** asks for a name and, if you like, a serial number, a site and a shelf or bin. A tool gets a number such as `TL-0001` when you save it. Link the **Item** of kind tool it is, and the **Gauge** if the tool is one.
 - **Check out** hands a tool to a member, a contractor (with the People app on) or a work order (with the Production app on), with an optional **Due back** time and a note. A tool that is already out can't be checked out again until someone checks it in.
