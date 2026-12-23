@@ -74,12 +74,12 @@ test("sub-tasks are created inline and completed with their checkbox", async ({
 
   const first = uniqueName("Sub one");
   const second = uniqueName("Sub two");
-  await page.getByRole("button", { name: "Add sub-task" }).click();
+  await page.getByRole("button", { name: "Add sub-task", exact: true }).click();
   const input = page.getByPlaceholder("Sub-task title...");
   await input.fill(first);
   await input.press("Enter");
   await expect(page.getByRole("button", { name: first })).toBeVisible();
-  await page.getByRole("button", { name: "Add sub-task" }).click();
+  await page.getByRole("button", { name: "Add sub-task", exact: true }).click();
   await input.fill(second);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("button", { name: second })).toBeVisible();
@@ -431,10 +431,12 @@ test("a sub-task created in the sheet shows on the board", async ({
   await page.goto(boardPath(project.id));
   await waitForBoardReady(page);
   await taskCard(page, parent.title).click();
-  const sheet = page
-    .getByRole("dialog")
-    .filter({ has: page.getByRole("button", { name: "Add sub-task" }) });
-  await sheet.getByRole("button", { name: "Add sub-task" }).click();
+  const sheet = page.getByRole("dialog").filter({
+    has: page.getByRole("button", { name: "Add sub-task", exact: true }),
+  });
+  await sheet
+    .getByRole("button", { name: "Add sub-task", exact: true })
+    .click();
   const title = uniqueName("Sheet child");
   await sheet.getByPlaceholder("Sub-task title...").fill(title);
   await sheet.getByPlaceholder("Sub-task title...").press("Enter");
