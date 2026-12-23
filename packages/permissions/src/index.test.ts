@@ -814,6 +814,15 @@ describe("role templates", () => {
     expect(
       can("finance", { sales_invoice: ["send"], supplier_bill: ["approve"] }),
     ).toBe(true);
+    // A plant manager sets the plant apps up and writes in its projects.
+    expect(
+      can("plant_manager", {
+        item_settings: ["manage"],
+        maintenance: ["delete"],
+        page: ["create", "update"],
+        whiteboard: ["create", "update"],
+      }),
+    ).toBe(true);
   });
 
   it("keeps money out of the roles that don't handle it", () => {
